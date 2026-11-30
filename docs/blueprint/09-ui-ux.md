@@ -1,0 +1,133 @@
+# 09 — UI/UX & Navigasi
+
+> Bagian dari [blueprint.md](../../blueprint.md). Berlaku untuk semua platform. Komponen dasar ada di `packages/ui` (berbasis shadcn/ui + Tailwind).
+
+## 1. Prinsip Desain
+1. **Tenang dan fokus, bukan ramai.** Aplikasi anti-malas tidak boleh terasa seperti game kasino: tanpa confetti berlebihan, glassmorphism, atau gradien pelangi.
+2. **Satu layar, satu tugas utama.** Tombol utama di setiap layar jelas dan berupa kata kerja ("Mulai fokus", "Simpan jadwal").
+3. **Tegas tapi tidak mempermalukan.** Guard dan Lazy Lock memakai bahasa suportif yang selalu menunjukkan jalan keluar.
+4. **Selalu bisa dijelaskan.** Setiap angka (kuota, skor) punya tautan "Kenapa?" yang menampilkan rinciannya.
+5. **Offline itu normal.** Tidak ada spinner tanpa akhir. Data lokal langsung tampil, lalu sync berjalan diam-diam.
+
+## 2. Gaya Visual
+| Token | Nilai awal (bisa disesuaikan) |
+|---|---|
+| Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri); angka timer memakai `font-variant-numeric: tabular-nums` |
+| Warna dasar | Netral (slate/zinc) ±60% permukaan |
+| Warna sekunder | Permukaan kartu dan border ±30% |
+| Aksen | **Breaker Orange** (±`#F97316`) ±10%, khusus aksi utama dan sorotan |
+| Status | Hijau = tercapai, Kuning = peringatan, Merah = bentrok berat atau diblokir, Ungu = tidur |
+| Tema | Terang & gelap (ikut sistem, bisa diganti) |
+| Radius / jarak | Radius 12px kartu, 8px input; skala jarak 4/8 pt |
+| Gerak | 150–250 ms, ease-out; hormati `prefers-reduced-motion` |
+| Ikon | lucide-react, garis 1,75 |
+
+## 3. Navigasi
+**Android (bottom nav, 5 item):**
+`Hari Ini · Jadwal · Produktif · Buku · Lainnya`
+- *Lainnya* berisi Workspace, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+- **Bar timer** melayang di atas bottom nav saat sesi berjalan.
+- Workspace dan Reader tampil layar penuh (bottom nav disembunyikan).
+
+**Windows & Web (sidebar kiri, bisa diciutkan):**
+`Hari Ini · Jadwal · Produktif · Workspace · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
+- Windows punya **ikon tray**: sisa Waktu Santai, sesi berjalan, buka aplikasi, jeda Guard.
+- Di Web, menu yang tidak didukung diberi badge "Aplikasi" dan membuka halaman ajakan unduh.
+
+**Rute (React Router, mode SPA):**
+```
+/                    → Hari Ini
+/schedule            → Jadwal (?view=day|week|agenda|month)
+/schedule/new        → Wizard jadwal
+/schedule/:id        → Detail/ubah
+/schedule/routine/:anchorId → Editor Rangkaian Rutinitas
+/focus               → Produktif (board terakhir)
+/focus/boards/:id    → Board
+/focus/stats         → Statistik produktif
+/workspace           → Daftar whiteboard
+/workspace/:id       → Editor (layar penuh)
+/books               → Perpustakaan
+/books/:id/read      → Reader (layar penuh)
+/guard               → Ringkasan Lazy Guard
+/guard/apps          → Aplikasi dibatasi
+/wakeup              → Daftar alarm
+/wakeup/morning      → Layar pagi
+/coach               → Laporan AI Coach
+/settings/*          → Pengaturan (akun, jadwal, guard, produktif, wakeup, coach, sinkronisasi, tentang)
+/onboarding/*        → Onboarding
+```
+
+## 4. Layar Hari Ini (Beranda)
+```
+┌────────────────────────────────────────┐
+│ Selamat pagi, Okta 👋        Sen, 7 Des │
+├────────────────────────────────────────┤
+│ ▸ BERIKUTNYA                            │
+│   Kuliah Algoritma · 08:00 (48 mnt)     │
+│   🔒 Mode Fokus aktif selama kuliah     │
+├──────────────────┬─────────────────────┤
+│ 🕌 Dzuhur  11:52  │ ⏳ Waktu Santai      │
+│   celah 12:00 ✓  │   45 / 75 mnt  Kenapa?│
+├──────────────────┴─────────────────────┤
+│ 🎯 Produktif hari ini  1j 20m / 3j      │
+│ ████████░░░░░░░░░░  44%   Skor 62       │
+├────────────────────────────────────────┤
+│ ☑ Rangkaian pagi: Mandi ✓ Sarapan ◻ …  │
+│ 📌 Kartu tenggat hari ini (2)           │
+├────────────────────────────────────────┤
+│ [ ▶ Mulai fokus ] [ + Jadwal ] [ ✎ Catat ]│
+└────────────────────────────────────────┘
+```
+Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kartu "Lengkapi setup" muncul selama ada langkah onboarding yang dilewati.
+
+## 5. Onboarding (pertama kali)
+1. **Selamat datang** (3 slide: masalah → cara kerja → janji privasi)
+2. **Akun:** daftar/masuk
+3. **Zona waktu & lokasi:** untuk waktu sholat; bisa dimatikan
+4. **Jadwal dasar:** jam tidur & bangun, tambah cepat kuliah/kerja
+5. **Target produktif harian** (default 3 jam)
+6. *(Android/Windows)* **Lazy Guard:** izin + aplikasi + kuota (bisa dilewati)
+7. *(Android)* **Wake Up:** izin + alarm pertama + uji tantangan (bisa dilewati)
+8. **Selesai**, lanjut ke Hari Ini
+
+## 6. Inventaris Layar (minimal)
+| Modul | Layar |
+|---|---|
+| Auth | Masuk, Daftar, Lupa sandi |
+| Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
+| Jadwal | Hari/Minggu/Agenda/Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
+| Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
+| Workspace | Daftar, Editor, Dialog tabel, Pilih template |
+| Buku | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
+| Lazy Guard | Ringkasan, Kenapa kuotaku segini, Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
+| Wake Up | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
+| Coach | Laporan mingguan, Riwayat laporan |
+| Pengaturan | Akun, Perangkat, Notifikasi, Sinkronisasi (status + antrean gagal), Tampilan, Bahasa, Tentang, Hapus akun |
+
+## 7. Keadaan Layar (wajib di setiap daftar dan halaman)
+- **Kosong:** ilustrasi sederhana + satu tombol aksi ("Belum ada jadwal. **Buat jadwal pertama**").
+- **Memuat:** tanpa indikator < 100 ms; skeleton untuk muatan > 300 ms.
+- **Error:** tidak menyalahkan pengguna, menjelaskan apa yang terjadi dan apa yang bisa dilakukan, plus tombol coba lagi.
+- **Offline:** banner tipis "Offline. Perubahan tersimpan di perangkat dan dikirim saat online."
+- **Tidak didukung di platform ini:** penjelasan + tautan unduh aplikasi.
+
+## 8. Gaya Bahasa (Microcopy)
+- Sapaan "kamu", santai tapi sopan. Bahasa Indonesia sebagai bahasa utama; English tersedia lewat i18n.
+- Tombol diawali kata kerja: "Simpan jadwal", "Mulai fokus", "Matikan alarm". Hindari "OK", "Submit", "Proses".
+
+| ❌ Hindari | ✅ Gunakan |
+|---|---|
+| "Kamu malas sekali hari ini." | "Hari ini baru 40 menit produktif. Yuk 25 menit fokus dulu." |
+| "AKSES DITOLAK" | "Waktu Santai habis untuk hari ini. Besok mulai lagi dari 60 menit." |
+| "Error 500" | "Gagal menyimpan ke server. Tenang, datanya aman di perangkat dan akan dicoba lagi." |
+| "Bentrok!" | "Olahraga bertabrakan dengan Rapat Organisasi pada 12 Des. Geser ke 09:00?" |
+
+## 9. Aksesibilitas
+- Target sentuh ≥ 44×44 px; kontras teks minimal WCAG AA.
+- Semua tombol ikon punya `aria-label` dan tooltip (desktop).
+- Navigasi keyboard penuh di desktop/web: fokus terlihat, dialog mengunci fokus, Esc menutup. DnD Board bisa memakai keyboard.
+- Mendukung pembesaran font sistem Android hingga 200% tanpa layout rusak.
+- Tidak mengandalkan warna saja: status juga memakai ikon atau teks.
+
+## 10. Responsif
+Lebar 360–1440 px tanpa scroll horizontal. Breakpoint: `< 640` mobile (bottom nav), `640–1024` tablet (sidebar ciut), `> 1024` desktop (sidebar penuh, Board multi-kolom, Minggu 7 kolom).

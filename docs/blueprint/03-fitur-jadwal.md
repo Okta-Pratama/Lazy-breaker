@@ -1,0 +1,138 @@
+# 03 — Fitur Jadwal (`schedule`)
+
+> Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `events`, `event_exceptions`, `checkins` · Logika: `packages/core/src/schedule/`
+
+## 1. Tujuan
+Menjadi **pengingat, pengatur waktu, dan manajer waktu**: tahu apa yang harus dilakukan sekarang, apa berikutnya, apakah ada jadwal **bentrok**, dan apakah jam tidur cukup untuk kondisi yang benar-benar fit.
+
+## 2. Jenis Jadwal (sesuai permintaan pemilik)
+
+| Permintaan pemilik | Implementasi | Contoh |
+|---|---|---|
+| Jadwal rutinan: sholat, kuliah, kerja, **tidur** | `routine` (kuliah/kerja), **sholat otomatis** (virtual, dihitung harian), `sleep` | Kuliah Senin–Rabu 08:00; Tidur 22:30–05:30 |
+| Event rutinan berkala | `recurring` dengan `INTERVAL` | Olahraga tiap 3 minggu; rapat organisasi tiap Jumat ke-2 dan ke-4 |
+| Jadwal sederhana (mandi, sarapan, berangkat) | `step` di dalam **Rangkaian Rutinitas** | Mandi → Sarapan → Berangkat, dihitung mundur dari Kuliah |
+| Event sesekali | `once` | Seminar 10 Des 13:00 |
+
+## 3. Layar & Alur
+
+### 3.1 Tampilan
+- **Hari Ini** (di Beranda): linimasa vertikal dengan garis "sekarang", event berikutnya + hitung mundur, sholat berikutnya, tombol check-in.
+- **Minggu:** grid 7 hari (desktop), atau geser per hari (mobile).
+- **Agenda:** daftar 30 hari ke depan, dikelompokkan per hari.
+- **Bulan:** titik warna per kategori, ketuk untuk membuka agenda hari itu.
+
+```
+┌ Hari Ini — Senin, 7 Des ─────────────── 07:12 ┐
+│ ● Sekarang: Sarapan (sampai 07:30)            │
+│ ▸ Berikutnya: Berangkat 07:30 · 18 menit lagi │
+│ 🕌 Dzuhur 11:52 · ada celah 12:00–12:20 ✓     │
+├───────────────────────────────────────────────┤
+│ 04:20  Bangun (alarm Subuh −10) ✓             │
+│ 04:31  Subuh ✓                                │
+│ 06:55  Mandi ✓                                │
+│ 07:10  Sarapan  ◀ sekarang                    │
+│ 07:30  Berangkat                              │
+│ 08:00  Kuliah Algoritma   🔒 Fokus            │
+│ ...                                           │
+│ 22:30  Tidur              🔒 Ketat            │
+└───────────────────────────────────────────────┘
+```
+
+### 3.2 Membuat jadwal (wizard singkat)
+1. **"Jadwal apa?"** Lima kartu: Rutin · Berkala · Rangkaian Rutinitas · Sekali · Tidur. Sholat diatur di Pengaturan, tidak lewat wizard ini.
+2. Isi detail. Pengulangan memakai pemilih ramah ("Setiap [3] [minggu] pada [Sabtu]"), lalu dikonversi ke RRULE.
+3. **Prioritas:** Wajib (3) / Penting (2) / Fleksibel (1).
+4. **Mode Guard selama event:** Tidak ada / Fokus / Ketat. Default diambil dari kategori: kuliah dan kerja = Fokus, tidur = Ketat.
+5. **Pengingat:** default 10 menit sebelum, bisa ditambah (mis. 60 dan 10 menit).
+6. **Pemeriksaan bentrok otomatis** sebelum disimpan (lihat §5).
+
+### 3.3 Rangkaian Rutinitas (editor)
+```
+Event utama: Kuliah Algoritma (Sen, Rab 08:00)
+
+  Mandi         [ 15] mnt   mulai 06:55   (offset −65)
+  Sarapan       [ 20] mnt   mulai 07:10   (offset −50)   ← dihitung mundur otomatis
+  Berangkat     [ 30] mnt   mulai 07:30   (offset −30)
+  ───────────── tiba 08:00 ─────────────
+  [+ Tambah langkah]   ☐ Pasang alarm Wake Up di langkah pertama
+```
+- Setiap langkah disimpan sebagai `events.kind = 'step'`, dengan `anchor_offset_minutes` dihitung dari total durasi langkah sesudahnya (negatif).
+- Jika event utama punya jam berbeda per hari, langkah ikut menyesuaikan di setiap kejadian.
+- Pilihan "Pasang alarm" membuat `wake_alarms` dengan `time_mode = 'linked_event'` ke event utama dan `offset_minutes` = offset langkah pertama.
+- Notifikasi berurutan: "Waktunya Mandi (15 menit) → berikutnya Sarapan".
+
+### 3.4 Mengubah jadwal berulang
+Pilihan: **Hanya kejadian ini** (`event_exceptions`, `reschedule`/`skip`) · **Ini dan berikutnya** (event lama diberi `until_date`, lalu dibuat event baru) · **Semua kejadian**.
+
+### 3.5 Check-in
+Notifikasi dan linimasa punya tombol **Selesai / Telat / Lewati**. Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini ("Kuliah tadi hadir?"). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
+
+## 4. Sholat
+- Dihitung dengan library `adhan` dari koordinat `profiles.latitude/longitude` dan zona waktu.
+- **Default parameter Kemenag RI:** sudut Subuh 20°, Isya 18°, Ashar mazhab Syafi'i, ihtiyat +2 menit. **Wajib diverifikasi** terhadap jadwal resmi Kemenag untuk 3 kota (mis. Jakarta, Surabaya, Probolinggo) dalam tes. Toleransi ±2 menit.
+- Koreksi manual ± menit per waktu sholat.
+- **Model "jendela":** setiap sholat punya `window = [waktu sholat, waktu sholat berikutnya)` dan `duration` (default 15 menit). Sholat **tidak dianggap bentrok** hanya karena bertumpuk dengan kuliah. Sholat bentrok hanya jika **tidak ada celah ≥ durasi** di dalam jendelanya. Jika ada celah, pengingat dijadwalkan di awal celah pertama.
+- Lokasi diminta saat onboarding (izin GPS, atau ketik nama kota → koordinat). Jika berpindah kota lebih dari 50 km, tawarkan pembaruan lokasi.
+
+## 5. Deteksi Bentrok (`packages/core/src/schedule/conflicts.ts`)
+
+```ts
+export interface Occurrence {
+  key: string;               // `${eventId}:${yyyy-mm-dd}` atau `prayer:dzuhur:${date}`
+  eventId?: string; prayer?: PrayerName;
+  kind: EventKind | 'prayer';
+  title: string;
+  start: Date; end: Date;    // instan UTC (sudah memperhitungkan zona waktu)
+  priority: 1 | 2 | 3;
+  window?: { start: Date; end: Date }; // khusus sholat
+}
+
+export function expandOccurrences(events: EventRow[], exceptions: ExceptionRow[], range: Range, tz: string): Occurrence[];
+export function computePrayerOccurrences(range: Range, loc: GeoPoint, settings: PrayerSettings, tz: string): Occurrence[];
+export function detectConflicts(occ: Occurrence[], opts?: { ignoreKinds?: EventKind[] }): Conflict[];
+export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start: Date; end: Date }[];
+```
+
+**Algoritma:**
+1. Ekspansi semua event aktif dalam rentang (default 90 hari ke depan) memakai `rrule` + `event_exceptions`. `step` diekspansi dari kejadian anchor-nya.
+2. Urutkan berdasarkan `start`, lalu sweep-line: setiap pasangan dengan `a.end > b.start` adalah tumpang-tindih. Event yang hanya bersentuhan (`a.end == b.start`) bukan bentrok.
+3. **Tingkat keparahan:**
+   - Wajib × Wajib = **Bentrok berat** (merah). Simpan hanya dengan konfirmasi eksplisit.
+   - Wajib × lainnya = **Peringatan** (kuning).
+   - Fleksibel × Fleksibel = **Info** (abu-abu).
+   - Apa pun × Tidur = **"Mengurangi tidur X menit"** (ungu).
+   - Sholat = cek celah dalam jendela (§4).
+4. Kelompokkan per pasangan event: *"Olahraga (tiap 3 minggu, Sab 07:00) bentrok dengan Rapat Organisasi pada 3 tanggal: 12 Des, 2 Jan, 23 Jan."*
+5. Saran perbaikan sederhana: geser ke slot kosong terdekat dengan durasi sama di hari yang sama.
+
+**Tidur sehat:** jika durasi `sleep` di bawah `minHealthyMinutes` (default 7 jam), tampilkan peringatan lembut. Rekomendasi umum orang dewasa 7–9 jam, bisa diatur. Tampilkan "utang tidur" mingguan dari check-in tidur.
+
+## 6. Pengingat (Notifikasi)
+- `planNotifications(occurrences, settings, horizonDays=14)` di core menghasilkan daftar `PlannedNotification` **deterministik**: `id` = hash 31-bit dari `occurrenceKey + offset`, agar penjadwalan ulang idempoten.
+- Dikirim ke `NotificationsPort.replacePlan()` saat: aplikasi dibuka, setelah sync, setelah jadwal atau pengaturan berubah, dan setiap hari pertama aplikasi dibuka.
+- **Android:** channel terpisah: `jadwal` (default), `sholat` (suara adzan, bisa dimatikan), `rangkaian` (prioritas tinggi). Aksi notifikasi: Selesai · Tunda 5 menit · Lewati. Hari ke-12 tanpa aplikasi dibuka: notifikasi "Buka Lazy Breaker agar pengingat tetap aktif". Batas alarm sistem dijaga dengan horizon 14 hari.
+- **Windows:** `scheduler.rs` menyimpan rencana dan menembakkan notifikasi Windows (toast) walaupun jendela tersembunyi di tray.
+- **Web:** hanya saat tab terbuka (Notification API). Tampilkan banner "Pasang aplikasi Android/Windows untuk pengingat andal".
+
+## 7. Integrasi
+- **Guard:** `GuardNativeConfig.lockWindows` berisi semua kejadian 48 jam ke depan dengan `guard_mode ≠ none` + jendela sholat (jika `prayer.guardMode ≠ none`) + jendela tidur. Native mengunci sesuai jendela ini walaupun offline.
+- **Wake Up:** `resolveAlarmTimes()` memakai occurrence dari modul ini (sleep end, langkah pertama rangkaian, Subuh).
+- **Skor:** check-in event wajib, sholat, dan tidur dipakai skor harian (05).
+
+## 8. Kasus Tepi (wajib dites)
+- Event melewati tengah malam (tidur 22:30–05:30), termasuk di batas hari lokal 04:00.
+- `INTERVAL=3` minggu dengan `start_date` di masa lalu: ekspansi harus mulai dari kejadian yang benar.
+- Pengecualian `skip` dan `reschedule` pada jadwal berulang.
+- Pengguna pindah zona waktu (WIB → WITA): jadwal mengikuti `events.timezone`, ditampilkan di zona perangkat dengan label kecil.
+- Rangkaian Rutinitas yang anchor-nya di-skip, sehingga langkahnya juga ikut tidak muncul.
+- Sholat dengan seluruh jendela tertutup event wajib, sehingga muncul peringatan "tidak ada celah".
+- Tahun kabisat dan tanggal 31 untuk aturan bulanan (`BYMONTHDAY=31`).
+
+## 9. Definition of Done (Fase 3)
+- [ ] CRUD 5 jenis jadwal + editor Rangkaian Rutinitas + pengaturan sholat & tidur
+- [ ] Tampilan Hari Ini, Minggu, Agenda, Bulan
+- [ ] Deteksi bentrok + pesan per pasangan + saran slot
+- [ ] Pengingat di Android (bertahan setelah reboot), Windows (tray), Web (tab terbuka)
+- [ ] Check-in dari notifikasi & linimasa
+- [ ] Unit test core ≥ 90% cakupan, termasuk semua kasus tepi §8 dan verifikasi sholat 3 kota

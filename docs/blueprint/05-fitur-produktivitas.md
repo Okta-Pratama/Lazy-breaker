@@ -1,0 +1,91 @@
+# 05 — Fitur Produktif: Board, Timer, Statistik (`productivity`)
+
+> Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `boards`, `board_columns`, `cards`, `activity_types`, `activity_sessions`, `goals`, view `v_daily_productivity` · Logika: `packages/core/src/productivity/`
+
+## 1. Tujuan
+- Mengelola pekerjaan ala **Trello** (board → kolom → kartu).
+- Melacak **berapa lama produktif dan aktif**, serta mencatat **semua aktivitas produktif**: membaca, ngoding, belajar, bekerja, olahraga, menulis, dan jenis buatan sendiri.
+- Menjadi "mata uang" untuk Lazy Guard: menit produktif menghasilkan Waktu Santai.
+
+## 2. Board (ala Trello)
+- Banyak board. Board default "Papan Utama" dengan kolom *Akan Dikerjakan · Sedang Dikerjakan · Selesai* dibuat saat daftar.
+- **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
+  - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
+- **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, tautan ke whiteboard atau buku.
+- Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi.
+- **Batas WIP** per kolom (opsional): peringatan visual bila terlampaui.
+- **Filter:** label, prioritas, tenggat (hari ini, minggu ini, terlambat). Tampilan "Hari Ini" menampilkan kartu bertenggat hari ini di Beranda.
+- Kartu bertenggat ikut dijadwalkan sebagai pengingat (1 jam sebelum) oleh perencana notifikasi Jadwal.
+- Tombol **▶ Mulai** di kartu memulai sesi dengan `card_id` dan jenis aktivitas kartu.
+
+```
+┌ Papan Utama ──────────────────────────────────────────────┐
+│ Akan Dikerjakan (4)   │ Sedang Dikerjakan (2/3) │ Selesai │
+│ ┌───────────────────┐ │ ┌─────────────────────┐ │ ...     │
+│ │ Tugas Basis Data  │ │ │ Fitur login app     │ │         │
+│ │ 🏷 kuliah ⏰ Kam   │ │ │ 💻 Ngoding ▶ 00:23  │ │         │
+│ │ ☑ 2/5   ▶ Mulai   │ │ └─────────────────────┘ │         │
+│ └───────────────────┘ │                         │         │
+└───────────────────────────────────────────────────────────┘
+```
+
+## 3. Timer & Sesi Aktivitas
+- **Bar timer global** selalu terlihat saat sesi berjalan: `● Ngoding 00:23:11  [⏸] [⏹]`.
+- **Hanya satu sesi berjalan** (dijaga index unik di database). Memulai sesi baru menawarkan "Akhiri sesi sebelumnya?".
+- **Durasi tidak bergantung pada timer yang terus jalan.** Yang disimpan hanya `started_at`, jeda, dan `ended_at`, sehingga sesi tetap akurat walaupun aplikasi ditutup, HP restart, atau sesi dilanjutkan di perangkat lain.
+- **Jeda/lanjut:** `paused_at` disimpan lokal, lalu akumulasi masuk ke `paused_seconds`.
+- **Idle (Windows):** tidak ada input selama `idleAutoPauseMinutes` (default 5 menit) memicu jeda otomatis yang dihitung mundur sejak input terakhir. Saat kembali muncul pilihan: *"Kamu idle 12 menit. Tetap hitung atau buang?"*
+- **Pengaman lupa matikan:** sesi lebih dari `maxSessionHours` (default 4 jam) memunculkan konfirmasi "Masih jalan?". Tanpa jawaban sampai 1 jam berikutnya, sesi dihentikan pada waktu interaksi terakhir yang diketahui.
+- **Selesai:** konfirmasi jenis aktivitas, catatan, dan rating fokus 1–5 (opsional). `active_seconds = durasi − jeda − idle`.
+- **Pomodoro** (opsional): 25/5, istirahat panjang 15 menit setiap 4 siklus. Istirahat **tidak** dihitung produktif.
+- **Kunci fokus:** selama sesi berjalan, aplikasi terbatas dikunci (default aktif, lihat 04 §2.7).
+- **Sumber sesi:** `timer` · `pomodoro` · `manual` · `reader` (otomatis dari Buku) · `workspace` (opsional dari Workspace) · `auto` (cadangan untuk deteksi otomatis di masa depan).
+
+### Catat Manual
+Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit tadi pagi". Untuk penghitungan kuota, menit manual dibatasi `manualCountCapMinutes` (default 120 per hari) agar tetap jujur. Statistik tetap menampilkan semuanya.
+
+## 4. Jenis Aktivitas & Target
+- Default: Membaca, Ngoding, Belajar, Bekerja, Olahraga, Menulis, Lainnya (bobot 0,8). Pengguna bisa menambah jenis sendiri (mis. Mengaji, Desain, Bahasa Inggris), ikon, warna, dan **bobot 0–2**.
+- **Target harian total** (`dailyTargetMinutes`, default 180 menit, diatur saat onboarding).
+- **Target per jenis**: harian atau mingguan (mis. Membaca 30 menit/hari, Olahraga 150 menit/minggu).
+
+## 5. Skor Harian (0–100) (`packages/core/src/productivity/score.ts`)
+
+| Komponen | Poin maks | Nilai |
+|---|---|---|
+| Produktif vs target | 45 | `min(1, menit berbobot ÷ target)` |
+| Hadir di event wajib | 15 | `(done + 0,5 × late) ÷ total event wajib` |
+| Sholat tepat waktu *(jika check-in sholat aktif)* | 10 | `(done + 0,5 × late) ÷ 5` |
+| Tidur tepat waktu | 10 | 1 jika tidak memakai aplikasi terbatas di jendela tidur dan sudah check-in tidur |
+| Bangun tepat waktu | 10 | 1 jika alarm dimatikan lewat tantangan ≤ 5 menit tanpa snooze |
+| Waktu Santai terkendali | 10 | 1 jika `dipakai ≤ diberikan`, selain itu `max(0, 1 − lebih ÷ diberikan)` |
+
+**Normalisasi:** komponen tanpa data (mis. tidak memasang alarm, tidak ada event wajib) **dikeluarkan**, lalu `skor = 100 × Σ poin didapat ÷ Σ poin maks komponen yang berlaku`. Layar skor selalu menampilkan rinciannya.
+
+## 6. Statistik
+- **Hari ini:** total produktif vs target (cincin), per jenis, sesi, skor + rincian.
+- **Minggu:** bar bertumpuk per jenis per hari, rata-rata skor, target tercapai berapa hari.
+- **Heatmap 12 minggu** ala GitHub (menit produktif per hari).
+- **Streak:** hari berturut-turut target tercapai (dipakai `bonus_streak`).
+- **Jam paling produktif:** distribusi per jam.
+- **Rasio aktif:** `active_seconds ÷ durasi total` (terutama di Windows yang punya deteksi idle).
+- Ekspor CSV.
+
+## 7. Integrasi
+| Dengan | Perilaku |
+|---|---|
+| Lazy Guard | Sesi selesai → hitung ulang `earned_productive` → kirim konfigurasi baru ke native. Sesi berjalan → kunci fokus dan anti-curang |
+| Buku | Reader membuat sesi `reader` + `book_id` otomatis |
+| Workspace | Opsional: waktu aktif menyunting dicatat sebagai jenis pilihan pengguna (`workspaceCountsAs`); kartu bisa membuka whiteboard tertaut |
+| Jadwal | Kartu bertenggat masuk perencana notifikasi; Hari Ini menampilkan kartu bertenggat |
+| Skor & Coach | Data utama laporan mingguan |
+
+## 8. Tahap Lanjut (opsional, Fase 10+)
+Windows: deteksi aplikasi produktif (VS Code, IntelliJ, Word, Figma desktop) yang dipakai lebih dari 20 menit tanpa timer, lalu menawarkan "Catat sebagai Ngoding?". Disimpan sebagai `source = 'auto'` **hanya setelah pengguna setuju**.
+
+## 9. Definition of Done (Fase 4)
+- [ ] Board: CRUD board/kolom/kartu, DnD (sentuh + mouse + keyboard), checklist, label, filter
+- [ ] Timer global, jeda, pomodoro, pengaman 4 jam, catat manual, satu sesi aktif (termasuk penanganan konflik dua perangkat)
+- [ ] Jenis aktivitas & target bisa diatur
+- [ ] Skor harian dengan rincian + statistik (hari, minggu, heatmap, streak)
+- [ ] Unit test `score.ts`, agregasi, dan posisi DnD; tes E2E alur kartu → timer → statistik

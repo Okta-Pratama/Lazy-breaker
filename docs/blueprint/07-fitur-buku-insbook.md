@@ -1,0 +1,67 @@
+# 07 — Fitur Buku: Kelanjutan Insbook (`books`)
+
+> Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `books`, `reading_progress`, `book_annotations` (+ `book_catalog` bila diperlukan) · Bucket `book-files`, `book-covers`
+
+## 1. Posisi Insbook dalam Lazy Breaker
+Lazy Breaker adalah **kelanjutan dari Insbook** (`insbook.vercel.app`). Insbook menjadi **modul Buku**. Prinsipnya:
+1. **Paritas dulu.** Semua yang bisa dilakukan di Insbook harus bisa dilakukan di modul Buku sebelum fitur baru ditambahkan.
+2. **Port, bukan tulis ulang**, jika kode Insbook memakai teknologi web yang cocok (JS/TS/React/HTML). Jika tidak cocok (mis. PHP/Laravel server-rendered), logika dan desainnya dijadikan acuan lalu modul ditulis ulang dalam React.
+3. **Insbook lama tetap online** sampai modul Buku setara. Setelah itu `insbook.vercel.app` diarahkan (redirect) ke `/books` di web Lazy Breaker.
+
+## 2. Audit Insbook (Fase 0), dilakukan Claude Code
+Source ada di `legacy/insbook/`. Hasil audit ditulis di `AllInThis/Condition.md` bagian **"Audit Insbook"** dan di `AllInThis/About.md` (sejarah):
+
+| Yang dicatat | Pertanyaan |
+|---|---|
+| Teknologi | Framework, bahasa, build tool, dependensi penting, versi |
+| Fitur | Daftar fitur yang terlihat pengguna (perpustakaan, reader, pencarian, kategori, bookmark, dll.) |
+| Sumber buku | Upload pengguna? Katalog statis? API eksternal? Format (EPUB/PDF/teks/HTML)? |
+| Penyimpanan data | localStorage, IndexedDB, file JSON, Supabase/Firebase/DB lain? Ada akun pengguna? |
+| UI/UX | Tema, warna, tipografi, komponen yang layak dipertahankan |
+| Kualitas | Bagian yang rapuh, bug yang diketahui, hal yang tidak perlu dibawa |
+| Keputusan | **Port** (bagian mana) vs **tulis ulang** (bagian mana), dengan alasan |
+
+Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan sebelum memindahkan kode.
+
+## 3. Fitur Target Modul Buku
+### 3.1 Perpustakaan
+- Rak "Sedang Dibaca", "Selesai", "Semua". Sampul, judul, penulis, progres %.
+- **Tambah buku:** upload EPUB/PDF (maks 100 MB), atau dari katalog Insbook (jika ada), atau tautan.
+- Metadata EPUB (judul, penulis, sampul) diekstrak otomatis saat upload.
+- Cari dan urutkan (terakhir dibaca, judul, progres).
+
+### 3.2 Reader
+- **EPUB:** `foliate-js` atau `epub.js`. **Jika Insbook sudah memakai salah satunya, pertahankan.** Lokasi disimpan sebagai **CFI**.
+- **PDF:** `pdfjs-dist`. Lokasi = nomor halaman.
+- **Pengaturan baca:** ukuran font, jenis font, spasi baris, margin, tema (terang/sepia/gelap), mode halaman atau gulir.
+- Daftar isi, pencarian dalam buku, bookmark, **highlight** (warna), **catatan** pada highlight.
+- **Mode Fokus Baca:** layar penuh, sembunyikan UI. Di Android, Guard mengunci aplikasi terbatas selama mode ini (lewat sesi produktif yang berjalan).
+
+### 3.3 Progres & Sinkronisasi
+- `reading_progress` diperbarui (debounce 5 detik) setiap ganti halaman/posisi. Sinkron lintas perangkat, dengan tawaran "Lanjutkan dari halaman 120 (dibaca di Windows)".
+- `finished_at` diisi saat progres ≥ 98% dan pengguna menekan "Tandai selesai" (atau otomatis di halaman terakhir).
+
+### 3.4 Offline
+- File buku di-cache: Android/Windows di filesystem aplikasi (Capacitor Filesystem / Tauri fs), web di Cache Storage/IndexedDB. Ada indikator "Tersedia offline" dan tombol hapus cache.
+
+## 4. Sesi Membaca Otomatis (integrasi Produktif)
+- Membuka reader memulai sesi `source = 'reader'`, `activity_type = membaca`, `book_id = …`. Jika ada sesi lain berjalan, tawarkan untuk menggantinya.
+- **Jeda otomatis** jika tidak ada pergantian halaman/gulir selama `readerIdlePauseMinutes` (default 3 menit). Lanjut otomatis saat ada aktivitas.
+- Keluar dari reader atau aplikasi ke latar belakang lebih dari 1 menit akan mengakhiri sesi.
+- Sesi di bawah 1 menit tidak disimpan.
+- **Target membaca** (mis. 30 menit/hari) memakai `goals` dengan jenis Membaca.
+
+## 5. Statistik Membaca
+Menit membaca per hari/minggu, buku selesai per bulan, rata-rata halaman per sesi, streak membaca. Ditampilkan di modul Buku dan di statistik Produktif.
+
+## 6. Hak Cipta
+Modul Buku hanya menampilkan file milik pengguna sendiri, buku domain publik, atau katalog Insbook yang memang sudah ada. Lazy Breaker **tidak** mendistribusikan buku berhak cipta. File pengguna berada di bucket **privat** (`book-files/{user_id}/…`).
+
+## 7. Definition of Done (Fase 2)
+- [ ] Laporan audit Insbook disetujui pemilik
+- [ ] Paritas fitur Insbook (checklist dari audit, semua tercentang)
+- [ ] Upload EPUB/PDF + metadata + sampul ke Storage
+- [ ] Reader EPUB & PDF dengan pengaturan baca, daftar isi, cari, bookmark, highlight, catatan
+- [ ] Progres sinkron lintas perangkat + cache offline
+- [ ] Sesi Membaca otomatis tercatat dengan aturan jeda
+- [ ] Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor

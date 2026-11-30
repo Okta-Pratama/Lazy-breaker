@@ -1,0 +1,57 @@
+# 06 — Fitur Workspace (`workspace`)
+
+> Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `whiteboards`, `whiteboard_files` · RPC `save_whiteboard` · Bucket `whiteboard-files`
+
+## 1. Tujuan
+Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks bebas, kotak, panah, garis, gambar tangan, gambar/foto, dan **tabel**.
+
+## 2. Teknologi
+- Komponen React **`@excalidraw/excalidraw`**, dibungkus `features/workspace/WhiteboardEditor.tsx`.
+- **Rute di-lazy-load** karena bundelnya besar, supaya start aplikasi tidak melambat.
+- **Aset & font di-host sendiri:** salin aset Excalidraw ke `apps/app/public/excalidraw-assets/` lalu set `window.EXCALIDRAW_ASSET_PATH`. Tanpa ini, font diambil dari CDN dan **gagal saat offline** (Android/Windows).
+- Tema Excalidraw mengikuti tema aplikasi (terang/gelap). Bahasa UI Excalidraw: `id-ID` jika tersedia, selain itu `en`.
+
+## 3. Daftar Whiteboard
+- Grid kartu dengan thumbnail, judul, waktu ubah terakhir. Bisa disematkan (pin), dicari, dan diurutkan.
+- **Buat baru** dari: Kosong · Catatan Kuliah (Cornell) · Mind Map · Rencana Mingguan · Diskusi/Brainstorm · Sketsa Kanban.
+- Template = fungsi di `packages/core/src/workspace/templates.ts` yang menghasilkan elemen awal (`convertToExcalidrawElements`).
+
+## 4. Tool Tambahan: **Tabel**
+Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solusinya:
+- Tombol "Tabel" di toolbar kustom → dialog: jumlah baris, kolom, lebar/tinggi sel, baris judul (ya/tidak).
+- Generator membuat **persegi panjang per sel + teks terikat (bound text)**, lalu dikelompokkan (`groupIds`) agar bisa dipindah sebagai satu kesatuan. Baris judul diberi latar.
+- **Batasan yang perlu dijelaskan di UI:** setelah dimasukkan, menambah baris atau kolom = buat ulang tabel (tombol "Ubah ukuran tabel" di menu konteks grup yang dikenali lewat `customData.lbTable`). Isi sel tetap bisa diedit langsung.
+- Simpan metadata di `customData` elemen: `{ lbTable: { id, rows, cols, row, col } }`.
+
+## 5. Penyimpanan & Sinkronisasi
+- **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboards.scene` + `baseVersion`).
+- **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → RPC `save_whiteboard(id, title, scene, baseVersion)`.
+- **Konflik** (`WHITEBOARD_VERSION_CONFLICT`): jangan menimpa. Simpan versi lokal sebagai whiteboard **baru** "Judul (salinan konflik, 7 Des 14:20)", muat versi server di editor, lalu tampilkan toast yang menjelaskan apa yang terjadi.
+- **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `theme`). Jangan simpan seluruh `appState`.
+- **File/gambar:** Excalidraw menyimpan gambar sebagai dataURL di `files`. Saat menyimpan: unggah ke bucket `whiteboard-files/{user_id}/{whiteboard_id}/{fileId}`, catat di `whiteboard_files`, dan **hapus dataURL dari payload server**. Saat memuat: unduh lewat signed URL, ubah ke dataURL, lalu cache di Dexie/Filesystem untuk offline. Batas 10 MB per gambar; kompres gambar > 2 MB (sisi terpanjang 2048 px).
+- **Thumbnail:** `exportToBlob` ukuran kecil (maks 480 px) setiap kali menyimpan ke server, diunggah ke `whiteboard-files/{user_id}/{whiteboard_id}/thumb.png`.
+
+## 6. Ekspor & Impor
+- Ekspor PNG, SVG, dan `.excalidraw` (JSON). Di Android lewat share sheet, di Windows lewat dialog simpan, di web lewat unduhan.
+- Impor `.excalidraw`.
+- Opsional: tempel teks Mermaid → diagram (`@excalidraw/mermaid-to-excalidraw`).
+
+## 7. Pengalaman di Tiap Platform
+- **Windows/Web:** layar penuh, pintasan keyboard Excalidraw aktif.
+- **Android:** rute tanpa bottom nav (layar penuh), dukungan stylus, tombol kembali sistem menyimpan lalu keluar. Peringatan lembut bila layar < 360 dp.
+- Semua platform bisa offline.
+
+## 8. Integrasi
+- Kartu Board bisa menautkan whiteboard, dan whiteboard menampilkan "Ditautkan ke kartu X".
+- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar.
+
+## 9. Bukan Cakupan v1
+Kolaborasi realtime (beberapa orang di satu kanvas), komentar, dan berbagi publik. Rencana v2: Supabase Realtime broadcast + tabel `whiteboard_members`.
+
+## 10. Definition of Done (Fase 5)
+- [ ] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
+- [ ] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
+- [ ] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji)
+- [ ] Gambar ke Storage + cache offline + thumbnail
+- [ ] Ekspor PNG/SVG/.excalidraw, impor .excalidraw
+- [ ] Bisa dipakai offline di Android & Windows (diuji dengan mode pesawat)

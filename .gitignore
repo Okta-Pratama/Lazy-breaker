@@ -1,0 +1,24 @@
+# Rahasia / environment
+.env
+.env.*
+!.env.example
+
+# Dependensi & hasil build
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+*.local
+
+# Log
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
