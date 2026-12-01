@@ -1,0 +1,15 @@
+import type { PlatformAdapters } from '../../create-platform';
+import { createWebIdle } from './idle';
+import { createWebNotifications } from './notifications';
+import { createWebSecureStorage } from './secure-storage';
+import { createUnsupportedGuard, createUnsupportedWakeAlarm } from './unsupported';
+
+export function createWebAdapters(): PlatformAdapters {
+  return {
+    notifications: createWebNotifications(),
+    guard: createUnsupportedGuard(),
+    wakeAlarm: createUnsupportedWakeAlarm(),
+    idle: createWebIdle(),
+    secureStorage: createWebSecureStorage(),
+  };
+}
