@@ -31,3 +31,9 @@ export {
   type UpdatePatch,
 } from './repo/repository';
 export { useLiveRows } from './repo/use-live-rows';
+export {
+  createSupabaseClient,
+  type LbSupabaseClient,
+  type SupabaseConfig,
+} from './remote/supabase-client';
+export { classifyFailure, SupabaseGateway } from './remote/supabase-gateway';

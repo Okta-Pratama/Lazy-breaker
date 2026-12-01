@@ -10,10 +10,13 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:int": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
     "@lazy-breaker/core": "workspace:*",
+    "@lazy-breaker/platform": "workspace:*",
+    "@supabase/supabase-js": "^2.119.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0"
   },

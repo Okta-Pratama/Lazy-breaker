@@ -25,7 +25,8 @@
     "android:sync": "pnpm --filter @lazy-breaker/app android:sync",
     "android:open": "pnpm --filter @lazy-breaker/app android:open",
     "desktop:dev": "pnpm --filter @lazy-breaker/app desktop:dev",
-    "desktop:build": "pnpm --filter @lazy-breaker/app desktop:build"
+    "desktop:build": "pnpm --filter @lazy-breaker/app desktop:build",
+    "test:int": "pnpm --filter @lazy-breaker/db test:int"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
