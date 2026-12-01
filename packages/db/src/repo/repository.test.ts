@@ -133,6 +133,49 @@ describe('repository', () => {
     expect((await db.outbox.toArray())[0]?.rowId).toBe(A);
   });
 
+  it('tabel ber-kunci alami: dua perangkat membuat baris yang sama → id sama (upsert, bukan ganda)', async () => {
+    const other = new LazyBreakerDb(`lb-repo-other-${String(n)}`);
+    await other.open();
+    const BOOK = '01938a6e-6c00-7000-8000-00000000b00c';
+    const input = {
+      book_id: BOOK,
+      location: 'page:1',
+      percent: 0,
+      last_read_at: null,
+      finished_at: null,
+    };
+    const onPhone = await createRepository(db, 'reading_progress', deps).create(input);
+    const onLaptop = await createRepository(other, 'reading_progress', deps).create({
+      ...input,
+      location: 'page:9',
+    });
+    await other.delete();
+
+    expect(onLaptop.id).toBe(onPhone.id);
+    expect(onPhone.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5/);
+  });
+
+  it('quota_ledger: satu id per hari untuk "base", id acak untuk penyesuaian manual', async () => {
+    const ledger = createRepository(db, 'quota_ledger', deps);
+    const row = (reason: 'base' | 'manual_adjust', delta: number) => ({
+      ledger_date: '2026-12-01',
+      delta_minutes: delta,
+      reason,
+      ref_table: null,
+      ref_id: null,
+      note: null,
+      created_by: 'engine' as const,
+    });
+    const base1 = await ledger.create(row('base', 60));
+    const base2 = await ledger.create(row('base', 70));
+    const manual1 = await ledger.create(row('manual_adjust', 5));
+    const manual2 = await ledger.create(row('manual_adjust', 5));
+
+    expect(base2.id).toBe(base1.id);
+    expect(manual2.id).not.toBe(manual1.id);
+    expect((await ledger.get(base1.id))?.delta_minutes).toBe(70);
+  });
+
   it('softDelete ditolak untuk tabel tanpa deleted_at', async () => {
     const settings = createRepository(db, 'user_settings', deps);
     await expect(settings.softDelete(A)).rejects.toThrow();

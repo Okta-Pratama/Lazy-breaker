@@ -1,4 +1,4 @@
-import { rowSchemas, type RowOf, type SyncTableName } from '@lazy-breaker/core';
+import { deterministicId, rowSchemas, type RowOf, type SyncTableName } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '../local/database';
 import { enqueue } from '../local/outbox';
 import { tableMeta } from '../local/table-meta';
@@ -98,7 +98,10 @@ export function createRepository<T extends SyncTableName>(
         created_at: stamp,
         updated_at: stamp,
       };
-      if (meta.pk === 'id') row.id = deps.newId(nowMs);
+      if (meta.pk === 'id') {
+        const natural = meta.naturalKey?.(row);
+        row.id = natural ? deterministicId([table, ...natural.map(String)]) : deps.newId(nowMs);
+      }
       if (meta.softDelete) row.deleted_at = null;
       return write(validate(row), nowMs);
     },
