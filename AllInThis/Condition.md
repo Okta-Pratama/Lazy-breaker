@@ -27,7 +27,8 @@
 - [ ] Uji integrasi `pnpm test:int` (sync ujung-ke-ujung ke Supabase lokal): **ditulis, belum dijalankan** — Docker Desktop mati di tengah sesi
 - [ ] Data dari satu browser muncul di browser lain: **uji pemilik** (langkah di §6)
 - [ ] Offline lalu online tidak kehilangan data: **uji pemilik** (langkah di §6); otomatis sudah dicakup tes sync #3 dan #8
-- [x] `pnpm verify` hijau: lint, typecheck (termasuk cek drift Zod ↔ database), 168 tes Vitest, build web
+- [x] `pnpm verify` hijau: lint, typecheck (termasuk cek drift Zod ↔ database), 176 tes Vitest, build web
+- [x] Review akhir oleh reviewer terpisah: 2 Critical + 4 Important diperbaiki dengan TDD (lihat §4). Migration 000014 dan tes pgTAP 14 **belum dijalankan** (Docker mati)
 - [x] AllInThis + README (Instalasi, Testing, Struktur Tabel) diperbarui; commit Conventional Commits
 
 ## 2. Yang Sudah Berjalan
@@ -54,6 +55,8 @@
 - Build Android (`assembleDebug`) belum pernah dijalankan karena JDK 21 belum terpasang.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Diperbaiki setelah review akhir:** pull inkremental ke Supabase sungguhan gagal (cursor id kosong); baris yang dibuat offline tidak terlihat perangkat lain (updated_at dari jam perangkat); akun kedua di perangkat bersama ditolak (id perangkat); kunci rahasia di env → layar putih; id deterministik untuk kunci alami belum ada; cek-antrean & tulis saat pull tidak atomik.
+- **Temuan minor dari review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong (tanpa loader) saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); skema belum di-deploy (PGRST205) dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email yang sudah terdaftar (keputusan pemilik); halaman masuk mewajibkan sandi ≥ 8; placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (jangan jalankan `supabase test db --linked`).
 - **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
 - Keluar saat offline menghapus perubahan yang belum terkirim (sudah ada konfirmasi bernama yang menyebut jumlahnya).
 - Jika profil gagal tersinkron saat pertama masuk di perangkat baru (offline), aplikasi menampilkan "Butuh internet sekali untuk memulai".
