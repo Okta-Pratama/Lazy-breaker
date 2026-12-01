@@ -1,5 +1,13 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@lazy-breaker/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useUiStore, type LanguagePreference, type ThemePreference } from '@/app/stores/ui-store';
 import { Page } from '@/shared/Page';
 import { ChoiceGroup, type ChoiceOption } from '@/shared/ChoiceGroup';
@@ -48,6 +56,17 @@ export function Component() {
           </CardContent>
         </Card>
         <AccountCard />
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('sync.title')}</CardTitle>
+            <CardDescription>{t('sync.settingsDescription')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link to="/settings/sync">{t('sync.settingsLink')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>{t('settings.otherTitle')}</CardTitle>

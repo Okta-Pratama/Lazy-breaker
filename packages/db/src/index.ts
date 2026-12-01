@@ -37,3 +37,4 @@ export {
   type SupabaseConfig,
 } from './remote/supabase-client';
 export { classifyFailure, SupabaseGateway } from './remote/supabase-gateway';
+export { discardDead, retryDead } from './sync/dead-letter';

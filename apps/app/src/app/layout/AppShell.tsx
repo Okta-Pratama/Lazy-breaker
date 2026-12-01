@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 import { BottomNav } from './BottomNav';
+import { OfflineBanner } from './OfflineBanner';
 import { Sidebar } from './Sidebar';
 
 export interface RouteHandle {
@@ -31,6 +32,7 @@ export function AppShell() {
         pt = tinggi status bar; pb = bottom nav (5rem) + bar gestur/tombol di HP.
       */}
       <main className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]">
+        <OfflineBanner />
         <Outlet />
       </main>
       <BottomNav />

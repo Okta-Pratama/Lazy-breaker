@@ -246,5 +246,41 @@
     "step1": "Open apps/app/.env.local (copy it from apps/app/.env.example if missing).",
     "step2": "Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (Publishable/anon key, not service_role).",
     "step3": "Stop and restart pnpm dev."
+  },
+  "sync": {
+    "title": "Sync",
+    "statusTitle": "Status",
+    "state": {
+      "idle": "Synced",
+      "never": "Never synced",
+      "syncing": "Syncing…",
+      "offline": "Offline",
+      "error": "Some changes will be retried"
+    },
+    "lastSynced": "Last synced",
+    "neverShort": "Never",
+    "pendingLabel": "Queue",
+    "pending_one": "{{count}} change waiting to be sent",
+    "pending_other": "{{count}} changes waiting to be sent",
+    "syncNow": "Sync now",
+    "deadTitle": "Changes rejected by the server",
+    "deadListLabel": "Changes rejected by the server",
+    "deadEmptyTitle": "Nothing is stuck",
+    "deadEmptyDescription": "The server accepted every change.",
+    "deadMeta": "{{when}} · code {{code}}",
+    "retry": "Try again",
+    "discard": "Discard change",
+    "dead": {
+      "forbidden": "The server rejected this change due to access rights. This usually means the data belongs to another account.",
+      "invalid": "The server rejected this change because it breaks a data rule (e.g. a duplicate or out-of-range value).",
+      "notFound": "This data no longer exists on the server.",
+      "other": "The server rejected this change. Try again, or discard it if not needed."
+    },
+    "banner": {
+      "label": "Connection status",
+      "text": "Offline. Changes are saved on this device and sent when online."
+    },
+    "settingsLink": "View sync status",
+    "settingsDescription": "How data moves between your devices, and any changes that are stuck."
   }
 }

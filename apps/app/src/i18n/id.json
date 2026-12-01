@@ -246,5 +246,41 @@
     "step1": "Buka file apps/app/.env.local (salin dari apps/app/.env.example jika belum ada).",
     "step2": "Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY (Publishable/anon key, bukan service_role).",
     "step3": "Hentikan lalu jalankan ulang pnpm dev."
+  },
+  "sync": {
+    "title": "Sinkronisasi",
+    "statusTitle": "Status",
+    "state": {
+      "idle": "Tersinkron",
+      "never": "Belum pernah sinkron",
+      "syncing": "Menyinkronkan…",
+      "offline": "Offline",
+      "error": "Sebagian perubahan akan dicoba lagi"
+    },
+    "lastSynced": "Terakhir sinkron",
+    "neverShort": "Belum pernah",
+    "pendingLabel": "Antrean",
+    "pending_one": "{{count}} perubahan menunggu dikirim",
+    "pending_other": "{{count}} perubahan menunggu dikirim",
+    "syncNow": "Sinkronkan sekarang",
+    "deadTitle": "Perubahan yang ditolak server",
+    "deadListLabel": "Perubahan yang ditolak server",
+    "deadEmptyTitle": "Tidak ada yang tertahan",
+    "deadEmptyDescription": "Semua perubahan diterima server.",
+    "deadMeta": "{{when}} · kode {{code}}",
+    "retry": "Coba lagi",
+    "discard": "Buang perubahan",
+    "dead": {
+      "forbidden": "Server menolak perubahan ini karena hak akses. Biasanya terjadi jika data milik akun lain.",
+      "invalid": "Server menolak perubahan ini karena isinya tidak sesuai aturan data (mis. ganda atau di luar batas).",
+      "notFound": "Data ini sudah tidak ada di server.",
+      "other": "Server menolak perubahan ini. Coba lagi, atau buang jika tidak diperlukan."
+    },
+    "banner": {
+      "label": "Status koneksi",
+      "text": "Offline. Perubahan tersimpan di perangkat dan dikirim saat online."
+    },
+    "settingsLink": "Lihat status sinkronisasi",
+    "settingsDescription": "Status kirim-terima data antar perangkat dan perubahan yang tertahan."
   }
 }
