@@ -1,0 +1,193 @@
+import { z } from 'zod';
+
+/**
+ * Bentuk JSON kolom `user_settings.*` (02-database §5).
+ * Setiap field punya default, sehingga baris baru berisi `{}` langsung menjadi pengaturan lengkap.
+ * `.prefault({})` (bukan `.default`) supaya objek kosong tetap di-parse dan default di dalamnya terisi.
+ */
+
+const minutes = (max = 1440) => z.number().int().min(0).max(max);
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Format jam HH:MM');
+
+export const prayerNameSchema = z.enum(['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya']);
+export type PrayerName = z.infer<typeof prayerNameSchema>;
+
+export const guardModeSchema = z.enum(['none', 'focus', 'strict']);
+
+const prayerSchema = z
+  .object({
+    enabled: z.boolean().default(true),
+    // Parameter Kemenag: subuh 20°, isya 18°, mazhab Syafi'i — verifikasi dengan jadwal resmi.
+    method: z.literal('kemenag').default('kemenag'),
+    ihtiyatMinutes: z.number().int().min(0).max(10).default(2),
+    adjustments: z
+      .object({
+        subuh: z.number().int().min(-30).max(30).default(0),
+        dzuhur: z.number().int().min(-30).max(30).default(0),
+        ashar: z.number().int().min(-30).max(30).default(0),
+        maghrib: z.number().int().min(-30).max(30).default(0),
+        isya: z.number().int().min(-30).max(30).default(0),
+      })
+      .prefault({}),
+    durationMinutes: minutes(120).default(15),
+    enabledPrayers: z
+      .array(prayerNameSchema)
+      .default(['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya']),
+    reminderOffsets: z.array(minutes(240)).default([10, 0]),
+    guardMode: guardModeSchema.default('focus'),
+    adhanSound: z.string().min(1).default('builtin:adzan_1'),
+  })
+  .prefault({});
+
+export const scheduleSettingsSchema = z
+  .object({
+    prayer: prayerSchema,
+    sleep: z
+      .object({
+        targetMinutes: minutes().default(480),
+        minHealthyMinutes: minutes().default(420),
+        windDownMinutes: minutes(240).default(30),
+      })
+      .prefault({}),
+    defaultReminderOffsets: z.array(minutes(10080)).default([10]),
+    conflictLookaheadDays: z.number().int().min(1).max(365).default(90),
+    notificationHorizonDays: z.number().int().min(1).max(60).default(14),
+  })
+  .prefault({});
+
+export const guardSettingsSchema = z
+  .object({
+    enabled: z.boolean().default(true),
+    baseDailyMinutes: minutes().default(60),
+    minDailyMinutes: minutes().default(0),
+    maxDailyMinutes: minutes().default(180),
+    adaptiveWeekly: z.boolean().default(true),
+    earn: z
+      .object({
+        blockMinutes: minutes().default(30),
+        rewardMinutes: minutes().default(10),
+        maxPerDay: minutes().default(60),
+        manualCountCapMinutes: minutes().default(120),
+      })
+      .prefault({}),
+    bonus: z
+      .object({
+        wakeOnTime: minutes().default(5),
+        sleepOnTime: minutes().default(10),
+        streakPercent: z.number().int().min(0).max(100).default(10),
+      })
+      .prefault({}),
+    penalty: z
+      .object({
+        sleepViolationMultiplier: z.number().min(0).max(10).default(2),
+        missedHardEvent: minutes().default(10),
+        emergencyMultiplier: z.number().min(0).max(10).default(2),
+        guardOff: minutes().default(30),
+      })
+      .prefault({}),
+    lazyLock: z
+      .object({
+        enabled: z.boolean().default(true),
+        checkTime: clock.default('20:00'),
+        minProgressPercent: z.number().int().min(0).max(100).default(30),
+        unlockSessionMinutes: minutes(240).default(25),
+      })
+      .prefault({}),
+    emergency: z
+      .object({
+        enabled: z.boolean().default(true),
+        grantMinutes: minutes(60).default(5),
+        maxPerDay: z.number().int().min(0).max(10).default(2),
+        waitSeconds: z.number().int().min(0).max(600).default(30),
+      })
+      .prefault({}),
+    warnBeforeMinutes: z.array(minutes(60)).default([5, 1]),
+    rollover: z
+      .object({
+        enabled: z.boolean().default(false),
+        maxMinutes: minutes().default(30),
+      })
+      .prefault({}),
+    alwaysAllowed: z
+      .array(z.string().min(1))
+      .default(['com.android.dialer', 'com.google.android.apps.maps']),
+  })
+  .prefault({});
+
+export const productivitySettingsSchema = z
+  .object({
+    dailyTargetMinutes: minutes().default(180),
+    pomodoro: z
+      .object({
+        focus: z.number().int().min(1).max(180).default(25),
+        shortBreak: z.number().int().min(1).max(60).default(5),
+        longBreak: z.number().int().min(1).max(120).default(15),
+        every: z.number().int().min(1).max(12).default(4),
+      })
+      .prefault({}),
+    focusLockDuringSession: z.boolean().default(true),
+    idleAutoPauseMinutes: minutes(120).default(5),
+    maxSessionHours: z.number().int().min(1).max(24).default(4),
+    /** Slug activity_type untuk sesi Workspace; null = tidak dihitung. */
+    workspaceCountsAs: z.string().nullable().default(null),
+    readerIdlePauseMinutes: minutes(120).default(3),
+    prayerCheckins: z.boolean().default(true),
+  })
+  .prefault({});
+
+export const challengeTypeSchema = z.enum(['face', 'object', 'pose', 'dance', 'math']);
+
+export const wakeupSettingsSchema = z
+  .object({
+    defaultChallenges: z.array(challengeTypeSchema).default(['face', 'object']),
+    objectTargets: z
+      .array(z.string().min(1))
+      .default(['spoon', 'fork', 'cup', 'toothbrush', 'bottle']),
+    headphoneVolumeCapPercent: z.number().int().min(10).max(100).default(40),
+    morningScreen: z.boolean().default(true),
+  })
+  .prefault({});
+
+export const coachSettingsSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    shareAppNames: z.boolean().default(false),
+    /** ISO: 1 = Senin … 7 = Minggu */
+    weeklyDay: z.number().int().min(1).max(7).default(7),
+    weeklyTime: clock.default('19:00'),
+  })
+  .prefault({});
+
+export const uiSettingsSchema = z
+  .object({
+    /** Label per warna highlight (dibawa dari Insbook, dulu di localStorage). */
+    highlightLabels: z.record(z.string(), z.string().max(40)).default({}),
+    /** Urutan & visibilitas kartu Hari Ini (09 §4); kosong = urutan bawaan. */
+    todayCards: z.array(z.string()).default([]),
+    /** Draf onboarding: jam tidur/bangun sebelum event `sleep` dibuat di Fase 3. */
+    onboardingDraft: z
+      .object({ sleepTime: clock.optional(), wakeTime: clock.optional() })
+      .default({}),
+  })
+  .prefault({});
+
+export const userSettingsSchema = z.object({
+  schedule: scheduleSettingsSchema,
+  guard: guardSettingsSchema,
+  productivity: productivitySettingsSchema,
+  wakeup: wakeupSettingsSchema,
+  coach: coachSettingsSchema,
+  ui: uiSettingsSchema,
+});
+
+export type UserSettings = z.infer<typeof userSettingsSchema>;
+export type ScheduleSettings = z.infer<typeof scheduleSettingsSchema>;
+export type GuardSettings = z.infer<typeof guardSettingsSchema>;
+export type ProductivitySettings = z.infer<typeof productivitySettingsSchema>;
+export type WakeupSettings = z.infer<typeof wakeupSettingsSchema>;
+export type CoachSettings = z.infer<typeof coachSettingsSchema>;
+export type UiSettings = z.infer<typeof uiSettingsSchema>;
+
+export function defaultUserSettings(): UserSettings {
+  return userSettingsSchema.parse({});
+}
