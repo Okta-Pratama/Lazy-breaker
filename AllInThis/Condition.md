@@ -4,13 +4,13 @@
 > **Terakhir diperbarui:** 2026-12-01 (Fase 1)
 
 ## 1. Fase Aktif
-**Fase 1 (Supabase, Auth, Sinkronisasi): kode selesai di branch `feat/fase-1-supabase-sync` (bercabang dari `feat/fase-0b-fondasi`, keduanya belum di-merge/push).** Tersisa: uji integrasi dengan Supabase lokal (Docker berhenti di tengah sesi), migration ke project cloud, dan uji manual pemilik. Berikutnya: **Fase 2 (Buku)**.
+**Fase 1 (Supabase, Auth, Sinkronisasi): selesai dan teruji di Supabase lokal, di branch `feat/fase-1-supabase-sync` (bercabang dari `feat/fase-0b-fondasi`, keduanya belum di-merge/push).** Tersisa: migration ke project cloud (butuh login pemilik) dan merge/push. Berikutnya: **Fase 2 (Buku)**.
 
 | Fase | Status |
 |---|---|
 | 0A Audit Insbook | ✅ Selesai |
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
-| 1 Supabase, Auth, Sync | 🟡 Kode selesai, menunggu uji integrasi + uji pemilik |
+| 1 Supabase, Auth, Sync | ✅ Selesai di lokal (cloud menunggu `db push` pemilik) |
 | 2 Buku | ⏳ |
 | 3 Jadwal | ⏳ |
 | 4 Produktif | ⏳ |
@@ -22,13 +22,13 @@
 | 10 Polish & Rilis | ⏳ |
 
 ### Definition of Done Fase 1
-- [x] Tes RLS hijau: `pnpm db:test` 80 tes pgTAP (13 skenario 02 §7), dan tes isolasi terbukti gagal saat satu policy dilonggarkan
+- [x] Tes RLS hijau: `pnpm db:test` 83 tes pgTAP (15 file, termasuk updated_at server saat INSERT) (13 skenario 02 §7), dan tes isolasi terbukti gagal saat satu policy dilonggarkan
 - [x] Tes sync hijau: 11 tes sync engine (edit offline, cursor kembar, commit terlambat, antrean gagal, sesi ganda, jaringan putus) + 2 tes antrean gagal
-- [ ] Uji integrasi `pnpm test:int` (sync ujung-ke-ujung ke Supabase lokal): **ditulis, belum dijalankan** — Docker Desktop mati di tengah sesi
-- [ ] Data dari satu browser muncul di browser lain: **uji pemilik** (langkah di §6)
-- [ ] Offline lalu online tidak kehilangan data: **uji pemilik** (langkah di §6); otomatis sudah dicakup tes sync #3 dan #8
+- [x] Uji integrasi `pnpm test:int` 2/2 lulus ke Supabase lokal: dua perangkat, sync kedua (inkremental), baris dibuat offline, isolasi RLS
+- [x] Data dari satu perangkat muncul di perangkat lain: uji integrasi + uji manual (keluar → data lokal kosong → masuk → langsung ke Hari Ini; data ditarik dari server)
+- [x] Offline lalu online tidak kehilangan data: uji manual di browser (API Supabase lokal dimatikan → onboarding diselesaikan offline → 3 perubahan antre + banner offline → API dihidupkan → antrean 0, data tercek langsung di database)
 - [x] `pnpm verify` hijau: lint, typecheck (termasuk cek drift Zod ↔ database), 176 tes Vitest, build web
-- [x] Review akhir oleh reviewer terpisah: 2 Critical + 4 Important diperbaiki dengan TDD (lihat §4). Migration 000014 dan tes pgTAP 14 **belum dijalankan** (Docker mati)
+- [x] Review akhir oleh reviewer terpisah: 2 Critical + 4 Important diperbaiki dengan TDD (lihat §4). migration 000014 dan tes pgTAP 14 sudah dijalankan dan lulus
 - [x] AllInThis + README (Instalasi, Testing, Struktur Tabel) diperbarui; commit Conventional Commits
 
 ## 2. Yang Sudah Berjalan
