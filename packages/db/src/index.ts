@@ -1,2 +1,23 @@
-// Diisi di Fase 1: Supabase client, Dexie, sync engine, repository.
-export {};
+export {
+  LazyBreakerDb,
+  type DeadEntry,
+  type KvEntry,
+  type OutboxEntry,
+  type SyncCursor,
+} from './local/database';
+export { enqueue, hasPending } from './local/outbox';
+export { pushOrder, tableMeta, type TableMeta } from './local/table-meta';
+export {
+  GatewayNetworkError,
+  type PullCursor,
+  type PushResult,
+  type RemoteGateway,
+  type Row,
+} from './sync/gateway';
+export {
+  SyncEngine,
+  type SyncEngineOptions,
+  type SyncReport,
+  type SyncState,
+  type SyncStatus,
+} from './sync/engine';

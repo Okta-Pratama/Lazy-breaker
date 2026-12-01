@@ -1,0 +1,209 @@
+import { newId, type RowOf } from '@lazy-breaker/core';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { LazyBreakerDb } from '../local/database';
+import { enqueue } from '../local/outbox';
+import { FakeGateway } from '../testing';
+import { SyncEngine } from './engine';
+
+const A = '11111111-1111-4111-8111-111111111111';
+const B = '22222222-2222-4222-8222-222222222222';
+let clock = Date.UTC(2026, 11, 1, 8, 0, 0);
+const now = () => (clock += 1000);
+const iso = (ms: number) => new Date(ms).toISOString();
+
+function board(title: string, user = A): RowOf<'boards'> {
+  const t = now();
+  return {
+    id: newId(t),
+    user_id: user,
+    title,
+    description: null,
+    color: null,
+    position: 0,
+    is_archived: false,
+    created_at: iso(t),
+    updated_at: iso(t),
+    deleted_at: null,
+  };
+}
+
+function session(started: number): RowOf<'activity_sessions'> {
+  return {
+    id: newId(started),
+    user_id: A,
+    device_id: null,
+    activity_type_id: '01938a6e-6c00-7000-8000-00000000aaaa',
+    card_id: null,
+    book_id: null,
+    whiteboard_id: null,
+    source: 'timer',
+    started_at: iso(started),
+    ended_at: null,
+    paused_seconds: 0,
+    active_seconds: null,
+    note: null,
+    focus_rating: null,
+    created_at: iso(started),
+    updated_at: iso(started),
+    deleted_at: null,
+  };
+}
+
+/** Tulis baris lokal + antre di outbox, seperti yang dilakukan repository. */
+async function writeLocal<T extends 'boards' | 'activity_sessions'>(
+  db: LazyBreakerDb,
+  table: T,
+  row: RowOf<T>,
+) {
+  await db.transaction('rw', [db.table(table), db.outbox], async () => {
+    await db.table(table).put(row);
+    await enqueue(db, table, row.id, now());
+  });
+}
+
+let db: LazyBreakerDb;
+let gateway: FakeGateway;
+let engine: SyncEngine;
+let dbCount = 0;
+
+beforeEach(async () => {
+  db = new LazyBreakerDb(`lb-test-${String(++dbCount)}`);
+  await db.open();
+  gateway = new FakeGateway({ userId: A });
+  engine = new SyncEngine({ db, gateway, now });
+});
+
+afterEach(async () => {
+  await db.delete();
+});
+
+describe('SyncEngine', () => {
+  it('push lalu pull: outbox kosong dan baris lokal memakai updated_at server', async () => {
+    const row = board('Papan Kuliah');
+    await writeLocal(db, 'boards', row);
+
+    const report = await engine.syncNow();
+
+    expect(report.pushed).toBe(1);
+    expect(await db.outbox.count()).toBe(0);
+    const server = gateway.get('boards', row.id);
+    expect(server?.title).toBe('Papan Kuliah');
+    const local = await db.rows('boards').get(row.id);
+    expect(local?.updated_at).toBe(server?.updated_at);
+  });
+
+  it('perubahan dari perangkat lain muncul setelah pull', async () => {
+    const remote = board('Dari laptop');
+    gateway.serverWrite('boards', remote);
+
+    await engine.syncNow();
+
+    expect((await db.rows('boards').get(remote.id))?.title).toBe('Dari laptop');
+  });
+
+  it('pull tidak menimpa edit offline yang masih antre, lalu edit lokal menang setelah push', async () => {
+    const row = board('Awal');
+    gateway.serverWrite('boards', row);
+    await engine.syncNow();
+
+    // Offline: edit lokal; sementara itu perangkat lain juga mengubah baris yang sama.
+    await writeLocal(db, 'boards', { ...row, title: 'Edit offline' });
+    gateway.serverWrite('boards', { ...row, title: 'Edit perangkat lain' });
+
+    await engine.pull();
+    expect((await db.rows('boards').get(row.id))?.title).toBe('Edit offline');
+
+    await engine.syncNow();
+    expect(gateway.get('boards', row.id)?.title).toBe('Edit offline');
+    expect((await db.rows('boards').get(row.id))?.title).toBe('Edit offline');
+  });
+
+  it('tidak melewatkan baris ber-updated_at kembar di batas batch', async () => {
+    gateway.freezeClock();
+    const rows = [board('Satu'), board('Dua'), board('Tiga')];
+    for (const r of rows) gateway.serverWrite('boards', r);
+    engine = new SyncEngine({ db, gateway, now, pullBatchSize: 2 });
+
+    await engine.pull();
+
+    expect(await db.rows('boards').count()).toBe(3);
+  });
+
+  it('error permanen masuk outbox_dead tanpa memblokir baris lain', async () => {
+    const ok = board('Boleh');
+    const forbidden = board('Milik orang lain', B); // RLS menolak user_id pengguna lain
+    await writeLocal(db, 'boards', forbidden);
+    await writeLocal(db, 'boards', ok);
+
+    const report = await engine.syncNow();
+
+    expect(report.dead).toBe(1);
+    expect(gateway.get('boards', ok.id)).toBeDefined();
+    expect(await db.outbox.count()).toBe(0);
+    const dead = await db.outbox_dead.toArray();
+    expect(dead).toHaveLength(1);
+    expect(dead[0]?.rowId).toBe(forbidden.id);
+    expect(dead[0]?.code).toBe('42501');
+  });
+
+  it('error sementara tetap di outbox dengan attempts bertambah', async () => {
+    await writeLocal(db, 'boards', board('Nanti'));
+    gateway.failTransientOnce();
+
+    await engine.syncNow();
+
+    const [entry] = await db.outbox.toArray();
+    expect(entry?.attempts).toBe(1);
+    expect(await db.outbox_dead.count()).toBe(0);
+  });
+
+  it('dua sesi berjalan dari dua perangkat: yang lama dihentikan tepat saat sesi baru mulai', async () => {
+    const older = session(Date.UTC(2026, 11, 1, 9, 0, 0));
+    const newer = session(Date.UTC(2026, 11, 1, 9, 30, 0));
+    gateway.serverWrite('activity_sessions', older); // perangkat lain, sudah tersinkron
+    await writeLocal(db, 'activity_sessions', newer); // perangkat ini, offline
+
+    await engine.syncNow();
+
+    const running = gateway.rows('activity_sessions').filter((s) => s.ended_at === null);
+    expect(running.map((s) => s.id)).toEqual([newer.id]);
+    expect(gateway.get('activity_sessions', older.id)?.ended_at).toBe(newer.started_at);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('soft delete tersinkron sebagai deleted_at', async () => {
+    const row = board('Hapus aku');
+    await writeLocal(db, 'boards', row);
+    await engine.syncNow();
+
+    await writeLocal(db, 'boards', { ...row, deleted_at: iso(now()) });
+    await engine.syncNow();
+
+    expect(gateway.get('boards', row.id)?.deleted_at).not.toBeNull();
+  });
+
+  it('jaringan putus: status offline, data lokal utuh, sync berikutnya berhasil', async () => {
+    const row = board('Tetap aman');
+    await writeLocal(db, 'boards', row);
+    gateway.setOnline(false);
+
+    const report = await engine.syncNow();
+
+    expect(report.offline).toBe(true);
+    expect(engine.getStatus().state).toBe('offline');
+    expect(await db.outbox.count()).toBe(1);
+    expect((await db.rows('boards').get(row.id))?.title).toBe('Tetap aman');
+
+    gateway.setOnline(true);
+    await engine.syncNow();
+    expect(gateway.get('boards', row.id)).toBeDefined();
+    expect(engine.getStatus().state).toBe('idle');
+  });
+
+  it('dua pemicu sync bersamaan hanya menjalankan satu putaran', async () => {
+    await writeLocal(db, 'boards', board('Sekali'));
+    const [a, b] = await Promise.all([engine.syncNow(), engine.syncNow()]);
+    expect(a).toBe(b);
+    expect(gateway.pushCalls).toBe(1);
+  });
+});
