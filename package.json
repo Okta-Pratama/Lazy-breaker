@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @lazy-breaker/app dev",
     "build": "pnpm --filter @lazy-breaker/app build",
-    "lint": "eslint . --cache && prettier --check .",
+    "lint": "node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js . --cache && prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "format": "prettier --write .",
