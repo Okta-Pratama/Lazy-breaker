@@ -1,0 +1,127 @@
+{
+  "app": {
+    "name": "Lazy Breaker",
+    "tagline": "Bikin malas jadi lebih repot daripada produktif."
+  },
+  "nav": {
+    "main": "Navigasi utama",
+    "today": "Hari Ini",
+    "schedule": "Jadwal",
+    "focus": "Produktif",
+    "workspace": "Workspace",
+    "books": "Buku",
+    "guard": "Lazy Guard",
+    "wakeup": "Wake Up",
+    "stats": "Statistik",
+    "coach": "Coach",
+    "settings": "Pengaturan",
+    "more": "Lainnya",
+    "moreTitle": "Menu lainnya",
+    "moreDescription": "Fitur lain di Lazy Breaker",
+    "collapseSidebar": "Ciutkan sidebar",
+    "expandSidebar": "Lebarkan sidebar",
+    "appOnly": "Aplikasi"
+  },
+  "common": {
+    "back": "Kembali",
+    "comingInPhase": "Hadir di Fase {{phase}}"
+  },
+  "placeholder": {
+    "title": "Halaman ini sedang dibangun",
+    "description": "Bagian ini mulai bisa dipakai di Fase {{phase}}."
+  },
+  "unsupported": {
+    "title": "Belum bisa dipakai di browser",
+    "description": "{{feature}} butuh akses ke perangkat, jadi hanya tersedia di aplikasi Android atau Windows.",
+    "action": "Lihat cara pasang aplikasi"
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Alamat ini tidak ada di Lazy Breaker. Mungkin tautannya sudah berubah.",
+    "action": "Kembali ke Hari Ini"
+  },
+  "error": {
+    "title": "Ada yang tidak beres di layar ini",
+    "description": "Datamu aman di perangkat. Coba muat ulang layar ini.",
+    "action": "Muat ulang layar"
+  },
+  "today": {
+    "title": "Hari Ini",
+    "emptyTitle": "Belum ada rencana hari ini",
+    "emptyDescription": "Jadwal, sesi fokus, dan Waktu Santai akan terkumpul di sini.",
+    "action": "Buat jadwal pertama"
+  },
+  "schedule": {
+    "title": "Jadwal",
+    "emptyTitle": "Belum ada jadwal",
+    "emptyDescription": "Tambahkan kuliah, kerja, atau rutinitas. Bentrok akan langsung ketahuan.",
+    "action": "Buat jadwal pertama",
+    "newTitle": "Jadwal baru",
+    "detailTitle": "Detail jadwal",
+    "routineTitle": "Rangkaian rutinitas"
+  },
+  "focus": {
+    "title": "Produktif",
+    "emptyTitle": "Belum ada board",
+    "emptyDescription": "Susun tugas di board, lalu mulai sesi fokus dari kartunya.",
+    "action": "Buat board pertama",
+    "boardTitle": "Board",
+    "statsTitle": "Statistik",
+    "statsEmptyTitle": "Belum ada data produktif",
+    "statsEmptyDescription": "Statistik muncul setelah sesi fokus pertamamu selesai.",
+    "statsAction": "Mulai fokus"
+  },
+  "workspace": {
+    "title": "Workspace",
+    "emptyTitle": "Belum ada whiteboard",
+    "emptyDescription": "Tempat corat-coret ide, diagram, dan tabel.",
+    "action": "Buat whiteboard",
+    "editorTitle": "Editor whiteboard"
+  },
+  "books": {
+    "title": "Buku",
+    "emptyTitle": "Perpustakaanmu masih kosong",
+    "emptyDescription": "Tambahkan PDF atau EPUB. Waktu membaca otomatis tercatat sebagai sesi produktif.",
+    "action": "Tambah buku",
+    "readerTitle": "Pembaca"
+  },
+  "guard": {
+    "title": "Lazy Guard",
+    "emptyTitle": "Lazy Guard belum aktif",
+    "emptyDescription": "Pilih aplikasi yang ingin dibatasi. Waktu Santai bertambah setiap kamu produktif.",
+    "action": "Atur Lazy Guard",
+    "appsTitle": "Aplikasi dibatasi"
+  },
+  "wakeup": {
+    "title": "Wake Up",
+    "emptyTitle": "Belum ada alarm",
+    "emptyDescription": "Alarm yang baru mati setelah kamu benar-benar bangun.",
+    "action": "Buat alarm pertama",
+    "morningTitle": "Layar pagi"
+  },
+  "coach": {
+    "title": "AI Coach",
+    "emptyTitle": "Belum ada laporan mingguan",
+    "emptyDescription": "Coach merangkum minggumu dan memberi saran kuota. Kamu yang memutuskan.",
+    "action": "Aktifkan Coach"
+  },
+  "onboarding": {
+    "title": "Selamat datang",
+    "emptyTitle": "Kenalan dulu dengan Lazy Breaker",
+    "emptyDescription": "Atur zona waktu, jadwal dasar, dan target harian dalam beberapa langkah.",
+    "action": "Mulai setup"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "appearance": "Tampilan",
+    "theme": "Tema",
+    "themeSystem": "Ikuti sistem",
+    "themeLight": "Terang",
+    "themeDark": "Gelap",
+    "language": "Bahasa",
+    "languageId": "Bahasa Indonesia",
+    "languageEn": "English",
+    "otherTitle": "Pengaturan lain",
+    "otherDescription": "Akun, sinkronisasi, notifikasi, dan perangkat hadir bersama fiturnya."
+  }
+}

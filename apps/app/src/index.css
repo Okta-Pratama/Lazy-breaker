@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@lazy-breaker/ui/theme.css';
+
+/* Tailwind 4 hanya memindai folder app; kelas di paket ui perlu didaftarkan. */
+@source '../../../packages/ui/src';

@@ -1,0 +1,127 @@
+{
+  "app": {
+    "name": "Lazy Breaker",
+    "tagline": "Make laziness more work than being productive."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "today": "Today",
+    "schedule": "Schedule",
+    "focus": "Focus",
+    "workspace": "Workspace",
+    "books": "Books",
+    "guard": "Lazy Guard",
+    "wakeup": "Wake Up",
+    "stats": "Stats",
+    "coach": "Coach",
+    "settings": "Settings",
+    "more": "More",
+    "moreTitle": "More",
+    "moreDescription": "Other Lazy Breaker features",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "appOnly": "App"
+  },
+  "common": {
+    "back": "Back",
+    "comingInPhase": "Coming in Phase {{phase}}"
+  },
+  "placeholder": {
+    "title": "This page is under construction",
+    "description": "This part becomes usable in Phase {{phase}}."
+  },
+  "unsupported": {
+    "title": "Not available in the browser yet",
+    "description": "{{feature}} needs device access, so it is only available in the Android or Windows app.",
+    "action": "See how to install the app"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This address doesn't exist in Lazy Breaker. The link may have changed.",
+    "action": "Back to Today"
+  },
+  "error": {
+    "title": "Something went wrong on this screen",
+    "description": "Your data is safe on this device. Try reloading this screen.",
+    "action": "Reload screen"
+  },
+  "today": {
+    "title": "Today",
+    "emptyTitle": "Nothing planned for today yet",
+    "emptyDescription": "Your schedule, focus sessions, and Free Time will gather here.",
+    "action": "Create your first schedule"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "emptyTitle": "No schedules yet",
+    "emptyDescription": "Add classes, work, or routines. Conflicts show up right away.",
+    "action": "Create your first schedule",
+    "newTitle": "New schedule",
+    "detailTitle": "Schedule details",
+    "routineTitle": "Routine chain"
+  },
+  "focus": {
+    "title": "Focus",
+    "emptyTitle": "No boards yet",
+    "emptyDescription": "Organize tasks on a board, then start a focus session from a card.",
+    "action": "Create your first board",
+    "boardTitle": "Board",
+    "statsTitle": "Stats",
+    "statsEmptyTitle": "No productivity data yet",
+    "statsEmptyDescription": "Stats appear after your first focus session ends.",
+    "statsAction": "Start focusing"
+  },
+  "workspace": {
+    "title": "Workspace",
+    "emptyTitle": "No whiteboards yet",
+    "emptyDescription": "A place to sketch ideas, diagrams, and tables.",
+    "action": "Create a whiteboard",
+    "editorTitle": "Whiteboard editor"
+  },
+  "books": {
+    "title": "Books",
+    "emptyTitle": "Your library is empty",
+    "emptyDescription": "Add a PDF or EPUB. Reading time is logged as a focus session automatically.",
+    "action": "Add a book",
+    "readerTitle": "Reader"
+  },
+  "guard": {
+    "title": "Lazy Guard",
+    "emptyTitle": "Lazy Guard is not active yet",
+    "emptyDescription": "Choose the apps to limit. Free Time grows every time you're productive.",
+    "action": "Set up Lazy Guard",
+    "appsTitle": "Limited apps"
+  },
+  "wakeup": {
+    "title": "Wake Up",
+    "emptyTitle": "No alarms yet",
+    "emptyDescription": "Alarms that only stop once you're truly awake.",
+    "action": "Create your first alarm",
+    "morningTitle": "Morning screen"
+  },
+  "coach": {
+    "title": "AI Coach",
+    "emptyTitle": "No weekly reports yet",
+    "emptyDescription": "Coach sums up your week and suggests quotas. You make the call.",
+    "action": "Turn on Coach"
+  },
+  "onboarding": {
+    "title": "Welcome",
+    "emptyTitle": "Get to know Lazy Breaker",
+    "emptyDescription": "Set your time zone, basic schedule, and daily target in a few steps.",
+    "action": "Start setup"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeSystem": "Match system",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "language": "Language",
+    "languageId": "Bahasa Indonesia",
+    "languageEn": "English",
+    "otherTitle": "Other settings",
+    "otherDescription": "Account, sync, notifications, and devices arrive with their features."
+  }
+}
