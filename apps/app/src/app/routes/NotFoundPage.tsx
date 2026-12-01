@@ -7,7 +7,11 @@ export function Component() {
   const { t } = useTranslation();
   return (
     <div className="flex min-h-[60dvh] items-center justify-center">
-      <EmptyState icon={Compass} title={t('notFound.title')} description={t('notFound.description')}>
+      <EmptyState
+        icon={Compass}
+        title={t('notFound.title')}
+        description={t('notFound.description')}
+      >
         <Button asChild>
           <Link to="/">{t('notFound.action')}</Link>
         </Button>

@@ -1,6 +1,6 @@
 import { Outlet, ScrollRestoration, useMatches } from 'react-router';
-import { BottomNav } from './bottom-nav';
-import { Sidebar } from './sidebar';
+import { BottomNav } from './BottomNav';
+import { Sidebar } from './Sidebar';
 
 export interface RouteHandle {
   /** Reader dan editor whiteboard tampil tanpa navigasi (09 §3). */

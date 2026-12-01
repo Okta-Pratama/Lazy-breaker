@@ -1,7 +1,7 @@
 import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { MoreSheet } from './more-sheet';
+import { MoreSheet } from './MoreSheet';
 import { findActiveNavKey, navItems } from './nav-items';
 
 const itemClass =

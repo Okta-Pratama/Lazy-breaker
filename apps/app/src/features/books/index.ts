@@ -1,9 +1,9 @@
 import type { RouteObject } from 'react-router';
-import type { RouteHandle } from '@/app/layout/app-shell';
+import type { RouteHandle } from '@/app/layout/AppShell';
 
 const fullscreen: RouteHandle = { fullscreen: true };
 
 export const booksRoutes: RouteObject[] = [
-  { path: 'books', lazy: () => import('./routes/library-page') },
-  { path: 'books/:id/read', handle: fullscreen, lazy: () => import('./routes/reader-page') },
+  { path: 'books', lazy: () => import('./routes/LibraryPage') },
+  { path: 'books/:id/read', handle: fullscreen, lazy: () => import('./routes/ReaderPage') },
 ];

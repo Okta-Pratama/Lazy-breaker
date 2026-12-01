@@ -1,7 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { usePlatform } from '@/app/platform-context';
-import { ComingSoon, Page, UnsupportedOnPlatform } from '@/shared/page';
+import { usePlatform } from '@/app/use-platform';
+import { ComingSoon, Page, UnsupportedOnPlatform } from '@/shared/Page';
 
 export function Component() {
   const { t } = useTranslation();

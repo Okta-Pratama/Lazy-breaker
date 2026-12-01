@@ -2,7 +2,7 @@ import type { Platform } from '@lazy-breaker/platform';
 import { TooltipProvider } from '@lazy-breaker/ui';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { PlatformProvider } from './platform-context';
+import { PlatformProvider } from './PlatformProvider';
 import { queryClient as defaultQueryClient } from './query-client';
 import { useTheme } from './theme/use-theme';
 

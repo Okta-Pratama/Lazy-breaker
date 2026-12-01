@@ -15,8 +15,8 @@ function flatten(tree: Tree, prefix = ''): Map<string, string> {
 }
 
 describe('kamus i18n', () => {
-  const idKeys = flatten(id as Tree);
-  const enKeys = flatten(en as Tree);
+  const idKeys = flatten(id);
+  const enKeys = flatten(en);
 
   it('en.json punya kunci yang persis sama dengan id.json', () => {
     expect([...enKeys.keys()].sort()).toEqual([...idKeys.keys()].sort());

@@ -3,7 +3,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useMediaQuery } from '@/shared/use-media-query';
-import { usePlatform } from '../platform-context';
+import { usePlatform } from '../use-platform';
 import { useUiStore } from '../stores/ui-store';
 import { findActiveNavKey, navItems } from './nav-items';
 
@@ -43,7 +43,8 @@ export function Sidebar() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-                  active && 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
+                  active &&
+                    'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
                   !expanded && 'justify-center px-0',
                 )}
               >

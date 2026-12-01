@@ -1,7 +1,6 @@
 import { createPlatform, type Platform } from '@lazy-breaker/platform';
-import { createContext, useContext, useState, type ReactNode } from 'react';
-
-const PlatformContext = createContext<Platform | null>(null);
+import { useState, type ReactNode } from 'react';
+import { PlatformContext } from './use-platform';
 
 export function PlatformProvider({
   platform,
@@ -13,10 +12,4 @@ export function PlatformProvider({
 }) {
   const [value] = useState(() => platform ?? createPlatform());
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;
-}
-
-export function usePlatform(): Platform {
-  const platform = useContext(PlatformContext);
-  if (!platform) throw new Error('usePlatform harus dipakai di dalam <PlatformProvider>');
-  return platform;
 }

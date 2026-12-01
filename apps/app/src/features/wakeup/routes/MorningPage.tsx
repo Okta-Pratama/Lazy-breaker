@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { SubPage } from '@/shared/page';
+import { SubPage } from '@/shared/Page';
 
 // Layar pagi (ringkasan setelah bangun) juga relevan di web, jadi tidak dibatasi platform.
 export function Component() {

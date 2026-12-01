@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { SubPage } from '@/shared/page';
+import { SubPage } from '@/shared/Page';
 
 export function Component() {
   const { t } = useTranslation();

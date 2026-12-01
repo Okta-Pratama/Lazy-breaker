@@ -9,8 +9,8 @@ import { settingsRoutes } from '@/features/settings';
 import { todayRoutes } from '@/features/today';
 import { wakeupRoutes } from '@/features/wakeup';
 import { workspaceRoutes } from '@/features/workspace';
-import { RouteErrorFallback } from './error-boundary';
-import { AppShell } from './layout/app-shell';
+import { RouteErrorFallback } from './RouteErrorFallback';
+import { AppShell } from './layout/AppShell';
 
 /**
  * Setiap fitur dibungkus rute tanpa path yang punya errorElement sendiri:
@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <AppShell />,
     errorElement: <RouteErrorFallback />,
-    children: [...featureRoutes, { path: '*', lazy: () => import('./routes/not-found') }],
+    children: [...featureRoutes, { path: '*', lazy: () => import('./routes/NotFoundPage') }],
   },
 ];
 

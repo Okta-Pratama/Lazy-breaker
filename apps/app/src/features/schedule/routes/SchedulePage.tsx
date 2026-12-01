@@ -1,6 +1,6 @@
 import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ComingSoon, Page } from '@/shared/page';
+import { ComingSoon, Page } from '@/shared/Page';
 
 export function Component() {
   const { t } = useTranslation();

@@ -11,7 +11,7 @@ import {
 import { Ellipsis } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { usePlatform } from '../platform-context';
+import { usePlatform } from '../use-platform';
 import { findActiveNavKey, navItems } from './nav-items';
 
 /** Sheet "Lainnya" di HP: Workspace, Lazy Guard, Wake Up, Statistik, Coach, Pengaturan. */

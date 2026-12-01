@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FullscreenPage } from '@/shared/page';
+import { FullscreenPage } from '@/shared/Page';
 
 export function Component() {
   const { t } = useTranslation();

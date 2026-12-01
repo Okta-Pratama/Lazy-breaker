@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @lazy-breaker/app dev",
     "build": "pnpm --filter @lazy-breaker/app build",
-    "lint": "eslint . --cache",
+    "lint": "eslint . --cache && prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "format": "prettier --write .",
@@ -26,7 +26,15 @@
     "desktop:build": "pnpm --filter @lazy-breaker/app desktop:build"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "jiti": "^2.7.0",
     "prettier": "^3.10.1",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

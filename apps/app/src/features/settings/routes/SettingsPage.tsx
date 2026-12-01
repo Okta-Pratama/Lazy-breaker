@@ -1,0 +1,58 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@lazy-breaker/ui';
+import { useTranslation } from 'react-i18next';
+import { useUiStore, type LanguagePreference, type ThemePreference } from '@/app/stores/ui-store';
+import { Page } from '@/shared/Page';
+import { ChoiceGroup, type ChoiceOption } from '../components/ChoiceGroup';
+
+const themeOptions: ChoiceOption<ThemePreference>[] = [
+  { value: 'system', labelKey: 'settings.themeSystem' },
+  { value: 'light', labelKey: 'settings.themeLight' },
+  { value: 'dark', labelKey: 'settings.themeDark' },
+];
+
+const languageOptions: ChoiceOption<LanguagePreference>[] = [
+  { value: 'id', labelKey: 'settings.languageId' },
+  { value: 'en', labelKey: 'settings.languageEn' },
+];
+
+export function Component() {
+  const { t } = useTranslation();
+  const theme = useUiStore((s) => s.theme);
+  const setTheme = useUiStore((s) => s.setTheme);
+  const language = useUiStore((s) => s.language);
+  const setLanguage = useUiStore((s) => s.setLanguage);
+
+  return (
+    <Page title={t('settings.title')}>
+      <div className="flex max-w-2xl flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('settings.appearance')}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            <ChoiceGroup
+              name="theme"
+              legend={t('settings.theme')}
+              options={themeOptions}
+              value={theme}
+              onChange={setTheme}
+            />
+            <ChoiceGroup
+              name="language"
+              legend={t('settings.language')}
+              options={languageOptions}
+              value={language}
+              onChange={setLanguage}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('settings.otherTitle')}</CardTitle>
+            <CardDescription>{t('settings.otherDescription')}</CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    </Page>
+  );
+}

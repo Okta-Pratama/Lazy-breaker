@@ -3,7 +3,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createQueryClient } from './query-client';
-import { Providers } from './providers';
+import { Providers } from './Providers';
 import { routes } from './router';
 import { useUiStore } from './stores/ui-store';
 
@@ -16,6 +16,13 @@ function renderAt(path: string) {
   );
 }
 
+/** Sidebar dan bottom nav sama-sama ada di DOM (CSS yang menyembunyikan salah satunya). */
+function mainNav(name = 'Navigasi utama'): HTMLElement {
+  const [nav] = screen.getAllByRole('navigation', { name });
+  if (!nav) throw new Error('navigasi utama tidak ditemukan');
+  return nav;
+}
+
 afterEach(() => {
   act(() => useUiStore.getState().setLanguage('id'));
 });
@@ -24,15 +31,16 @@ describe('AppShell dan rute', () => {
   it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
     renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
-    const nav = screen.getAllByRole('navigation', { name: 'Navigasi utama' })[0];
-    expect(nav).toBeDefined();
-    expect(within(nav!).getByRole('link', { name: /Jadwal/ })).toHaveAttribute('href', '/schedule');
+    expect(within(mainNav()).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
+      'href',
+      '/schedule',
+    );
   });
 
   it('menandai item nav yang aktif dengan aria-current', async () => {
     renderAt('/schedule');
     await screen.findByRole('heading', { level: 1, name: 'Jadwal' });
-    const nav = screen.getAllByRole('navigation', { name: 'Navigasi utama' })[0]!;
+    const nav = mainNav();
     expect(within(nav).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
       'aria-current',
       'page',
@@ -54,7 +62,9 @@ describe('AppShell dan rute', () => {
 
   it('menampilkan halaman tidak ditemukan untuk rute asing', async () => {
     renderAt('/tidak-ada');
-    expect(await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kembali ke Hari Ini' })).toHaveAttribute('href', '/');
   });
 
@@ -63,7 +73,7 @@ describe('AppShell dan rute', () => {
     expect(
       await screen.findByRole('heading', { name: 'Belum bisa dipakai di browser' }),
     ).toBeInTheDocument();
-    const nav = screen.getAllByRole('navigation', { name: 'Navigasi utama' })[0]!;
+    const nav = mainNav();
     expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).toHaveTextContent('Aplikasi');
   });
 
@@ -71,8 +81,10 @@ describe('AppShell dan rute', () => {
     renderAt('/');
     await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
     act(() => useUiStore.getState().setLanguage('en'));
-    const nav = await screen.findAllByRole('navigation', { name: 'Main navigation' });
-    expect(within(nav[0]!).getByRole('link', { name: /Today/ })).toBeInTheDocument();
+    await screen.findAllByRole('navigation', { name: 'Main navigation' });
+    expect(
+      within(mainNav('Main navigation')).getByRole('link', { name: /Today/ }),
+    ).toBeInTheDocument();
   });
 
   it('memuat setiap rute dari blueprint tanpa jatuh ke 404', async () => {

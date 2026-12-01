@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { usePlatform } from '@/app/platform-context';
-import { Page, SubPage, UnsupportedOnPlatform } from '@/shared/page';
+import { usePlatform } from '@/app/use-platform';
+import { Page, SubPage, UnsupportedOnPlatform } from '@/shared/Page';
 
 export function Component() {
   const { t } = useTranslation();
