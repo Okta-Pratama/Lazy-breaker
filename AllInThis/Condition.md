@@ -1,15 +1,15 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-01 (Fase 0A)
+> **Terakhir diperbarui:** 2026-12-01 (Fase 0B)
 
 ## 1. Fase Aktif
-**Fase 0A (Kenalan & Audit Insbook): selesai, menunggu persetujuan pemilik.** Berikutnya: **Fase 0B (Fondasi Monorepo)**.
+**Fase 0B (Fondasi Monorepo): selesai di branch `feat/fase-0b-fondasi`, menunggu uji pemilik dan persetujuan.** Berikutnya: **Fase 1 (Supabase, Auth, Sinkronisasi)**.
 
 | Fase | Status |
 |---|---|
-| 0A Audit Insbook | ✅ Selesai, menunggu persetujuan |
-| 0B Fondasi | ⏳ |
+| 0A Audit Insbook | ✅ Selesai |
+| 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
 | 1 Supabase, Auth, Sync | ⏳ |
 | 2 Buku | ⏳ |
 | 3 Jadwal | ⏳ |
@@ -21,45 +21,64 @@
 | 9 AI Coach | ⏳ |
 | 10 Polish & Rilis | ⏳ |
 
-## 2. Yang Sudah Ada
-- Dokumen blueprint lengkap (`blueprint.md`, `docs/blueprint/01–10`, `CLAUDE.md`, `PROMPTS.md`, `README.md`).
-- Draf skema SQL yang sudah diuji di PostgreSQL 16 dengan tiruan Supabase (`docs/blueprint/sql/`).
-- Source Insbook di `legacy/Insbook/` (identik dengan repo `Okta-Pratama/InsBook` commit `ffe4230`).
-- Repo git + remote `github.com/Okta-Pratama/Lazy-breaker` (commit awal `9be358e`), `.gitignore` root yang mengecualikan `.env`.
-- Hasil audit Insbook (§8 di bawah).
+### Definition of Done Fase 0B
+- [x] `pnpm verify` hijau (lint + Prettier, typecheck, 39 tes Vitest + 3 tes Rust, build web)
+- [x] `pnpm dev` menampilkan layout + navigasi (dicek di 375, 768, 1280 px)
+- [ ] `pnpm android:open` membuka Android Studio dan aplikasi jalan di emulator: **menunggu pemilik** (butuh JDK 21 + Android Studio). `pnpm android:sync` sudah berhasil.
+- [x] `pnpm desktop:dev` membuka jendela Tauri (lihat §2)
+- [x] AllInThis (4 file) + README diperbarui, commit Conventional Commits
+
+## 2. Yang Sudah Berjalan
+- Monorepo pnpm: `apps/app`, `packages/{core,db,platform,ui}`.
+- **Web:** layout responsif (bottom nav 5 item + sheet "Lainnya" di <640 px; sidebar ikon di 640–1024 px; sidebar penuh yang bisa diciutkan di >1024 px), semua rute 09 §3 sebagai placeholder dengan keadaan kosong, halaman 404, rute layar penuh (Reader, editor Workspace) tanpa navigasi, Error Boundary per fitur.
+- **Pengaturan > Tampilan:** tema (sistem/terang/gelap) dan bahasa (Indonesia/English), tersimpan di perangkat. Mode gelap tidak berkedip saat dimuat.
+- **Platform:** `detectPlatform()`, `Capabilities`, kelima port; di web Lazy Guard dan Wake Up diberi badge "Aplikasi" dan halaman "Belum bisa dipakai di browser".
+- **Core:** `toLocalDay()` dan `isValidTimeZone()` (TDD, cakupan 100%).
+- **Aturan lapisan** dijaga ESLint (core murni, fitur tidak memanggil Capacitor/Tauri, fitur lain hanya lewat `index.ts`); sudah dibuktikan dengan file pelanggar sementara.
+- **Android:** proyek Capacitor 9 di `apps/app/android` (`com.oktapratama.lazybreaker`, compileSdk/targetSdk 37, minSdk 26).
+- **Windows:** Tauri 2 di `apps/app/src-tauri` (jendela utama 1280×800, ikon tray Buka/Keluar, target NSIS + MSI).
+- **CI:** `.github/workflows/ci.yml` (lint, typecheck, test, build web).
 
 ## 3. Yang Belum Ada
-- Kode aplikasi Lazy Breaker (monorepo, app, packages).
-- Project Supabase untuk Lazy Breaker, CI.
+- Supabase, auth, Dexie, sync (Fase 1). Semua fitur (Fase 2–9).
+- `pnpm test:e2e`, `pnpm db:*` masih placeholder yang mencetak pesan fase.
+- Build Android (`assembleDebug`) belum pernah dijalankan karena JDK 21 belum terpasang.
+- `pnpm desktop:build` (installer) belum dicoba; baru `desktop:dev`.
 
 ## 4. Bug & Keterbatasan yang Diketahui
-- Belum ada kode Lazy Breaker. Bug Insbook dicatat di §8.6.
+- Notifikasi web hanya berbunyi selama tab terbuka (sesuai 01 §3).
+- Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8.
+- Content Security Policy Tauri masih `null`; diatur saat Supabase masuk (Fase 1) agar domainnya bisa diizinkan.
+- Chunk JS utama ±546 KB (±175 KB gzip), hampir seluruhnya react-dom + react-router. Pemecahan vendor chunk bisa dilakukan di Fase 10.
+- Badge "Aplikasi" disembunyikan secara visual saat sidebar dalam mode ikon (tetap terbaca screen reader).
 
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
-- **Nama folder legacy:** blueprint menulis `legacy/insbook/`, folder sebenarnya `legacy/Insbook/` (huruf I besar). Windows tidak peduli, tetapi git dan CI Linux peka huruf besar/kecil. Perlu diputuskan pemilik (lihat §7).
-- **`legacy/Insbook/.env` berisi URL + anon key Supabase Insbook yang masih hidup.** Sudah dikecualikan `.gitignore` dan tidak ada di commit. Jangan pernah di-commit.
-- **Tool belum lengkap** untuk Fase 0B: pnpm, Docker, Supabase CLI, JDK 21, Android Studio (lihat §9).
-- **Kebijakan Android berubah tiap versi.** Sebelum Fase 6 dan 8, verifikasi ulang aturan foreground service (`specialUse`), peluncuran dari latar belakang dengan overlay, exact alarm, dan full-screen intent di developer.android.com untuk `targetSdk` yang dipakai. SDK yang terpasang: platform `android-37`, build-tools 36.0.0.
+- **pnpm tidak ada di PATH terminal baru.** Terpasang di `%APPDATA%\npm`, tetapi folder itu belum masuk PATH user. Tambahkan ke PATH, atau jalankan `corepack enable pnpm` di PowerShell admin.
+- **Capacitor 9.0.0 sangat baru:** pnpm otomatis mengecualikannya dari batas umur rilis minimum (`minimumReleaseAgeExclude` di `pnpm-workspace.yaml`). Hapus pengecualian itu setelah versinya cukup umur.
+- **TypeScript dikunci 6.0.x** karena typescript-eslint belum mendukung TypeScript 7.
+- **Nama folder legacy:** blueprint menulis `legacy/insbook/`, folder sebenarnya `legacy/Insbook/`. Belum diputuskan (lihat §7).
+- **`legacy/Insbook/.env` berisi kunci Supabase Insbook yang masih hidup.** Dikecualikan `.gitignore`. Jangan pernah di-commit.
+- **Kebijakan Android berubah tiap versi.** Sebelum Fase 6 dan 8, verifikasi ulang aturan foreground service (`specialUse`), overlay, exact alarm, dan full-screen intent untuk targetSdk 37.
 - **Google Play:** AccessibilityService untuk aplikasi non-aksesibilitas butuh deklarasi + pengungkapan. Build `play` tidak memakainya.
 - **Merek HP di Indonesia** agresif mematikan layanan latar. Uji Guard & Wake Up di HP fisik.
-- **Waktu sholat:** parameter Kemenag (Subuh 20°, Isya 18°, ihtiyat 2 menit) harus diverifikasi terhadap jadwal resmi.
-- **Excalidraw offline:** aset/font wajib di-host sendiri.
-- **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
+- **Waktu sholat:** parameter Kemenag harus diverifikasi terhadap jadwal resmi.
+- **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore (`*.jks`, `*.keystore` sudah di `.gitignore`).
 
 ## 6. Langkah Berikutnya
-1. Pemilik membaca audit (§8) dan menjawab pertanyaan di §7.
-2. Pemilik memasang tool yang belum ada (§9).
-3. Jalankan **Prompt Fase 0B**.
+1. Pemilik mencoba Fase 0B (langkah di ringkasan akhir fase) dan memasang JDK 21 + Android Studio untuk uji emulator.
+2. Pemilik memutuskan merge branch `feat/fase-0b-fondasi` ke `main` dan push.
+3. Pemilik menjawab pertanyaan di §7 (terutama Supabase project).
+4. Jalankan **Prompt Fase 1**.
 
 ## 7. Info yang Ditunggu dari Pemilik
 - [x] Source code Insbook → `legacy/Insbook/`
-- [ ] **Setuju dengan rekomendasi port vs tulis ulang** (§8.7)?
-- [ ] **Data Insbook di produksi:** berapa buku di katalog dan berapa pengguna aktif? Perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya saja?
-- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (blueprint 07 §6: hanya katalog yang memang sudah ada dan legal)
-- [ ] **Supabase:** project baru untuk Lazy Breaker (direkomendasikan) atau memakai project Insbook?
-- [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` agar sesuai blueprint (direkomendasikan), atau blueprint yang disesuaikan?
-- [ ] Merek & versi Android HP yang dipakai untuk uji (mempengaruhi panduan OEM)
-- [ ] Konfirmasi kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
+- [x] Rekomendasi port vs tulis ulang (§8.7) disetujui saat memulai Fase 0B
+- [ ] **Supabase:** project baru untuk Lazy Breaker (direkomendasikan) atau memakai project Insbook? Dibutuhkan di Fase 1.
+- [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya?
+- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain?
+- [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
+- [ ] Merek & versi Android HP yang dipakai untuk uji
+- [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 
 ## 8. Audit Insbook
 
@@ -166,11 +185,11 @@ Skrip impor (`supabase/scripts/import-insbook.ts`) dibuat di Fase 2 **jika** pem
 - [ ] Label per warna highlight (sekarang tersinkron)
 - [ ] Catatan per halaman + catatan umum seluruh buku, hapus catatan
 
-## 9. Tool di Komputer Pemilik (dicek 2026-12-01)
+## 9. Tool di Komputer Pemilik (dicek ulang 2026-12-01, Fase 0B)
 | Tool | Status | Catatan |
 |---|---|---|
 | Node.js | ✅ v24.13.0 | npm 11.6.2, corepack 0.34.5 |
-| pnpm | ❌ Belum ada | `corepack enable pnpm` |
+| pnpm | ✅ 12.25.1 (Fase 0B) | Dipasang `npm i -g pnpm` ke `%APPDATA%\npm`; folder itu **belum ada di PATH** terminal baru (tambahkan ke PATH atau `corepack enable pnpm` sebagai admin) |
 | Git | ✅ 2.53.0 | |
 | Docker Desktop | ❌ Belum ada | Dibutuhkan Supabase lokal (Fase 1). `winget install Docker.DockerDesktop`, aktifkan WSL 2 |
 | Supabase CLI | ❌ Belum ada | Cukup sebagai devDependency proyek (`pnpm add -D supabase`), dipasang di Fase 1 |

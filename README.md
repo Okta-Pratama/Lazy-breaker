@@ -9,7 +9,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 ![Status](https://img.shields.io/badge/status-dalam%20pengembangan-orange)
 ![Versi](https://img.shields.io/badge/versi-0.0.0-lightgrey)
 ![Lisensi](https://img.shields.io/badge/lisensi-TBD-lightgrey)
-<!-- Ganti dengan badge CI setelah Fase 0B: ![CI](https://github.com/<user>/lazy-breaker/actions/workflows/ci.yml/badge.svg) -->
+[![CI](https://github.com/Okta-Pratama/Lazy-breaker/actions/workflows/ci.yml/badge.svg)](https://github.com/Okta-Pratama/Lazy-breaker/actions/workflows/ci.yml)
 
 </div>
 
@@ -36,6 +36,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 
 | Status | Fitur | Ringkasan |
 |---|---|---|
+| ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
 | 🚧 | **Jadwal** | Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), Rangkaian Rutinitas (mandi → sarapan → berangkat), event sekali, **waktu sholat otomatis**, jadwal tidur, **deteksi bentrok**, pengingat offline |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
@@ -74,44 +75,40 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 
 ## 📋 Prasyarat
 
-| Kebutuhan | Untuk |
-|---|---|
-| Node.js LTS + **pnpm** | Semua |
-| Git | Semua |
-| Docker Desktop + Supabase CLI | Database lokal |
-| Android Studio (SDK, emulator) + HP Android | Build & uji Android |
-| Rust (rustup) + Visual Studio Build Tools (C++) | Build Windows (Tauri) |
-| Akun Supabase | Backend |
+| Kebutuhan | Versi | Untuk |
+|---|---|---|
+| Node.js | ≥ 22 (dikembangkan dengan 24, lihat `.nvmrc`) | Semua |
+| **pnpm** | 12 (`packageManager` di `package.json`) | Semua |
+| Git | terbaru | Semua |
+| Android Studio + **JDK 21** (SDK 37, emulator) | terbaru | Build & uji Android |
+| Rust (rustup, toolchain MSVC) + Visual Studio Build Tools (C++) + WebView2 | Rust ≥ 1.92 | Build Windows (Tauri) |
+| Docker Desktop + Supabase CLI | — | Database lokal (mulai Fase 1) |
+| Akun Supabase | — | Backend (mulai Fase 1) |
+
+Pasang pnpm (tanpa hak admin): `npm i -g pnpm`, lalu pastikan folder `%APPDATA%\npm` ada di `PATH`.
 
 ---
 
 ## 🚀 Instalasi
 
-> 🚧 Perintah final ditulis dan diuji di Fase 0B dan 1.
-
 ```bash
-git clone https://github.com/<username>/lazy-breaker.git
-cd lazy-breaker
+git clone https://github.com/Okta-Pratama/Lazy-breaker.git
+cd Lazy-breaker
 pnpm install
-
-# Database lokal
-pnpm db:start
-pnpm db:reset
-
-# Konfigurasi
-cp apps/app/.env.example apps/app/.env.local   # isi VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY
 ```
+
+Konfigurasi Supabase (`apps/app/.env.local`, contoh di `apps/app/.env.example`) dan database lokal (`pnpm db:start`, `pnpm db:reset`) baru dibutuhkan mulai Fase 1.
 
 ---
 
 ## ▶️ Cara Pakai
 
 ```bash
-pnpm dev             # Web (http://localhost:5173)
-pnpm android:sync    # Build web lalu sinkron ke proyek Android
-pnpm android:open    # Buka di Android Studio → Run ▶
-pnpm desktop:dev     # Aplikasi Windows (mode dev)
-pnpm desktop:build   # Installer .exe
+pnpm dev             # Web di http://localhost:5173
+pnpm android:sync    # Build web lalu salin ke proyek Android
+pnpm android:open    # Buka apps/app/android di Android Studio → Run ▶
+pnpm desktop:dev     # Aplikasi Windows (Tauri) mode dev
+pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 ```
 
 **Mulai pertama kali:** daftar akun → atur zona waktu & lokasi (untuk sholat) → isi jam tidur, kuliah/kerja → tentukan target produktif → (Android) aktifkan Lazy Guard & Wake Up.
@@ -123,19 +120,20 @@ pnpm desktop:build   # Installer .exe
 ## 🧪 Testing
 
 ```bash
-pnpm verify          # lint + typecheck + unit test + build
-pnpm test            # unit test (Vitest)
-pnpm test:e2e        # end-to-end web (Playwright)
-pnpm db:test         # tes database & RLS (pgTAP)
-cd apps/app/android && ./gradlew testPlayDebugUnitTest   # unit test Android
-cd apps/app/src-tauri && cargo test                      # unit test Windows
+pnpm verify          # lint (ESLint + Prettier) + typecheck + unit test + build web
+pnpm test            # unit test semua paket (Vitest)
+cd apps/app/src-tauri && cargo test && cargo clippy --all-targets -- -D warnings   # Windows
 ```
+
+Menyusul di fase berikutnya: `pnpm test:e2e` (Playwright, Fase 2), `pnpm db:test` (pgTAP, Fase 1), dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6). Untuk sekarang perintah tersebut hanya mencetak pesan "ditambahkan di Fase N".
 
 Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows).
 
 ---
 
 ## 🗄 Struktur Tabel
+
+> 🚧 Rencana skema; migration dibuat di Fase 1.
 
 Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
@@ -171,13 +169,14 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`). Skema lengk
 
 ```
 apps/app/            # Frontend React (+ android/ Capacitor, + src-tauri/ Tauri)
-packages/core/       # Logika murni + tes
-packages/db/         # Dexie, sync engine, Supabase client
+packages/core/       # Logika murni + tes (tanpa React/IO)
+packages/db/         # Dexie, sync engine, Supabase client (Fase 1)
 packages/platform/   # Port & adapter web/android/desktop
-packages/ui/         # Design system
-supabase/            # Migration, Edge Functions, tes pgTAP
+packages/ui/         # Design system (shadcn/ui + token tema)
+supabase/            # Migration, Edge Functions, tes pgTAP (Fase 1)
 AllInThis/           # Dokumentasi hidup proyek
 docs/blueprint/      # Spesifikasi lengkap
+legacy/Insbook/      # Source Insbook (referensi port Fase 2)
 ```
 
 ---

@@ -1,16 +1,18 @@
 # 🛠 Tech — Teknologi, Struktur File, Skema Database
 
 > Diperbarui setiap ada dependensi, folder, migration, atau kontrak native baru (lihat `CLAUDE.md` §3.3).
-> **Status: rencana.** Versi diisi saat instalasi di Fase 0B.
+> **Status: Fase 0B terpasang** (2026-12-01). Baris bertanda _(Fase N)_ masih rencana.
 
 ## 1. Teknologi
 | Lapisan | Teknologi | Versi terpasang |
 |---|---|---|
-| Runtime & paket | Node.js LTS, pnpm workspaces | _(Fase 0B)_ |
-| Bahasa | TypeScript (strict), Kotlin, Rust | _(Fase 0B)_ |
-| UI | React, Vite, React Router (SPA), Tailwind CSS, shadcn/ui (Radix), lucide-react | _(Fase 0B)_ |
-| State & form | TanStack Query, Zustand, React Hook Form, Zod | _(Fase 0B/1)_ |
-| i18n | i18next (id utama, en) | _(Fase 0B)_ |
+| Runtime & paket | Node.js, pnpm workspaces | Node 24.13.0 (min. 22), pnpm 12.25.1 |
+| Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1, Kotlin _(Fase 6)_ |
+| Build web | Vite, @vitejs/plugin-react | 8.4.0, 6.3.0 |
+| UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
+| Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
+| State & form | TanStack Query, Zustand; React Hook Form, Zod _(Fase 1)_ | 5.108.4, 5.1.0 |
+| i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
 | Offline | Dexie | _(Fase 1)_ |
 | Backend | Supabase (PostgreSQL, Auth, Storage, Realtime, Edge Functions), Supabase CLI | _(Fase 1)_ |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
@@ -18,13 +20,44 @@
 | Grafik | Recharts | _(Fase 4)_ |
 | Workspace | @excalidraw/excalidraw | _(Fase 5)_ |
 | Reader | foliate-js / epub.js (sesuai audit Insbook), pdfjs-dist | _(Fase 2)_ |
-| Android | Capacitor (+ local-notifications, preferences, app, filesystem), Room, DataStore, CameraX, ML Kit Face/Pose, MediaPipe Tasks Vision | _(Fase 0B/6/8)_ |
-| Windows | Tauri 2 (+ notification, autostart, single-instance, store, deep-link, updater), crate `windows`, `sysinfo`, `tokio`, `serde` | _(Fase 0B/7)_ |
+| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
+| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
-| Testing | Vitest, RTL, fake-indexeddb, Playwright, pgTAP, JUnit, Robolectric, cargo test | _(bertahap)_ |
-| Tooling | ESLint, Prettier, GitHub Actions | _(Fase 0B)_ |
+| Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, Playwright, pgTAP, JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1 |
+| Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
 
-## 2. Struktur File (rencana)
+## 2. Struktur File
+
+### 2.1 Yang sudah ada (Fase 0B)
+```
+lazy-breaker/
+├── .github/workflows/ci.yml        lint → typecheck → test → build web
+├── eslint.config.js                aturan lapisan (01 §2) + Prettier
+├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
+├── apps/app/
+│   ├── index.html                  skrip anti-kilatan tema gelap
+│   ├── vite.config.ts · vitest.config.ts · capacitor.config.ts · vercel.json · .env.example
+│   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
+│   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
+│   └── src/
+│       ├── app/                    Providers, PlatformProvider + use-platform, router, RouteErrorFallback,
+│       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, nav-items
+│       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
+│       │   └── theme/use-theme.ts
+│       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
+│       │                           workspace, books, guard, wakeup, coach, settings, onboarding
+│       ├── shared/                 Page, ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, useMediaQuery
+│       ├── i18n/                   id.json (utama), en.json, index.ts
+│       └── test/setup.ts
+└── packages/
+    ├── core/src/time/              toLocalDay, isValidTimeZone (+ folder kosong fitur lain)
+    ├── db/src/index.ts             kosong, diisi Fase 1
+    ├── platform/src/               detect, capabilities, create-platform, ports/*, adapters/{web,android,desktop}
+    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state}, styles/theme.css
+```
+Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.
+
+### 2.2 Rencana lengkap
 ```
 lazy-breaker/
 ├── AllInThis/            History.md · About.md · Tech.md · Condition.md
@@ -72,7 +105,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Storage:** `book-files`, `book-covers`, `whiteboard-files`, `avatars` (privat, path `{user_id}/…`).
 **Migration:** _(daftar file diisi di Fase 1)_
 
-## 4. Kontrak Native (rencana, detail di 01-arsitektur.md §7)
+## 4. Kontrak Native
+**Sudah ada (Fase 0B):** antarmuka TypeScript kelima port (`NotificationsPort`, `GuardPort`, `WakeAlarmPort`, `IdlePort`, `SecureStoragePort`) di `packages/platform/src/ports`. Adapter web sudah berfungsi; Guard/WakeAlarm di web melempar `PlatformUnsupportedError`. Adapter android/desktop sementara memakai adapter web. Tray Windows: menu "Buka Lazy Breaker" dan "Keluar" (`src-tauri/src/tray.rs`).
+
+**Rencana** (detail di 01-arsitektur.md §7):
 - Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.
 - Android `WakeAlarmPlugin`: getPermissionStatus, openPermissionSettings, replaceSchedule, testRing, pullLogs.
 - Tauri: `guard_apply_config`, `guard_start`, `guard_stop`, `guard_pull_usage`, `guard_list_apps`, `scheduler_replace_plan`, `idle_seconds`, `app_set_autostart`.
