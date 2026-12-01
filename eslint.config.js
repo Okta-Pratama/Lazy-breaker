@@ -14,6 +14,32 @@ const nativeBridges = [
   },
 ];
 
+// no-restricted-imports tidak memeriksa import() dinamis, jadi dijaga lewat selector AST.
+const nativeDynamicImports = [
+  {
+    selector: 'ImportExpression[source.value=/^@(capacitor|tauri-apps)\\//]',
+    message: 'Pakai @lazy-breaker/platform (01-arsitektur §2 aturan 2).',
+  },
+];
+
+const crossFeatureDynamicImport = {
+  selector: 'ImportExpression[source.value=/^@\\/features\\/[^/]+\\//]',
+  message: 'Impor fitur lain hanya lewat index.ts-nya: @/features/<nama>.',
+};
+
+/** @param {string} escapeRegex pola import relatif yang keluar dari folder fitur */
+const featurePatterns = (escapeRegex) => [
+  ...nativeBridges,
+  {
+    regex: '^@/features/[^/]+/.+',
+    message: 'Impor fitur lain hanya lewat index.ts-nya: @/features/<nama>.',
+  },
+  {
+    regex: escapeRegex,
+    message: 'Jangan keluar dari folder fitur dengan import relatif; pakai alias @/.',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -86,43 +112,50 @@ export default tseslint.config(
       ],
       'no-restricted-syntax': [
         'error',
+        ...nativeDynamicImports,
         {
-          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
-          message: 'Waktu disuntikkan sebagai parameter di packages/core (CLAUDE.md §7).',
+          selector: 'ImportExpression[source.value=/^(react|dexie|@supabase\\/)/]',
+          message: 'packages/core murni: tanpa React, Dexie, atau Supabase.',
         },
-        {
-          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+        // Date.now() dan globalThis.Date.now() / window.Date.now()
+        ...[
+          "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          "CallExpression[callee.object.property.name='Date'][callee.property.name='now']",
+          "NewExpression[callee.name='Date'][arguments.length=0]",
+          "NewExpression[callee.property.name='Date'][arguments.length=0]",
+        ].map((selector) => ({
+          selector,
           message: 'Waktu disuntikkan sebagai parameter di packages/core (CLAUDE.md §7).',
-        },
+        })),
       ],
     },
   },
 
-  // Aturan lapisan 2 & 3: fitur tidak menyentuh native langsung dan tidak menembus fitur lain.
+  // Aturan lapisan 2: seluruh app (app/, shared/, features/) dan ui tidak menyentuh native langsung.
   {
-    files: ['apps/app/src/features/**/*.{ts,tsx}'],
+    files: ['apps/app/src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            ...nativeBridges,
-            {
-              regex: '^@/features/[^/]+/.+',
-              message: 'Impor fitur lain hanya lewat index.ts-nya: @/features/<nama>.',
-            },
-            {
-              regex: '^\\.\\./\\.\\./',
-              message: 'Jangan keluar dari folder fitur dengan ../../; pakai alias @/.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: nativeBridges }],
+      'no-restricted-syntax': ['error', ...nativeDynamicImports],
+    },
+  },
+
+  // Aturan lapisan 3: fitur hanya memakai fitur lain lewat index.ts-nya.
+  // Dua blok terpisah karena opsi no-restricted-imports tidak digabung antar blok:
+  // file di akar fitur (index.ts) tidak boleh `../` sama sekali; file lebih dalam tidak boleh `../../`.
+  {
+    files: ['apps/app/src/features/*/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: featurePatterns('^\\.\\./') }],
+      'no-restricted-syntax': ['error', ...nativeDynamicImports, crossFeatureDynamicImport],
     },
   },
   {
-    files: ['packages/ui/src/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: nativeBridges }] },
+    files: ['apps/app/src/features/*/*/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: featurePatterns('^\\.\\./\\.\\./') }],
+      'no-restricted-syntax': ['error', ...nativeDynamicImports, crossFeatureDynamicImport],
+    },
   },
 
   prettier,
