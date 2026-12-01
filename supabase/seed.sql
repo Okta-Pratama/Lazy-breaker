@@ -1,0 +1,2 @@
+-- Data contoh untuk pengembangan lokal (supabase db reset).
+-- Sengaja kosong: data awal pengguna dibuat trigger handle_new_user saat mendaftar.

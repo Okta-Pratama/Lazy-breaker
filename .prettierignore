@@ -7,3 +7,4 @@ pnpm-lock.yaml
 **/android/
 **/src-tauri/target/
 **/src-tauri/gen/
+supabase/config.jsonc
