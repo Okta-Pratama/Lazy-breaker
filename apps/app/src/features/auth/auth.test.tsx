@@ -24,6 +24,12 @@ describe('gerbang auth', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
   });
 
+  it('secret key di env → layar petunjuk yang menyebut kunci rahasia', () => {
+    render(<AppRoot services={null} configError="secret_key" />);
+    expect(screen.getByRole('heading', { name: 'Server belum dikonfigurasi' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/kunci rahasia/i);
+  });
+
   it('env Supabase kosong → layar petunjuk, bukan layar putih', () => {
     render(<AppRoot services={null} />);
     expect(screen.getByRole('heading', { name: 'Server belum dikonfigurasi' })).toBeInTheDocument();

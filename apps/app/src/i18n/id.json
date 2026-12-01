@@ -245,7 +245,8 @@
     "description": "Aplikasi belum tahu alamat Supabase yang dipakai.",
     "step1": "Buka file apps/app/.env.local (salin dari apps/app/.env.example jika belum ada).",
     "step2": "Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY (Publishable/anon key, bukan service_role).",
-    "step3": "Hentikan lalu jalankan ulang pnpm dev."
+    "step3": "Hentikan lalu jalankan ulang pnpm dev.",
+    "secretKey": "Kunci yang diisi adalah kunci rahasia (service_role / secret). Kunci itu bisa melewati semua pengaman data, jadi aplikasi menolaknya. Ganti dengan Publishable key atau anon key."
   },
   "sync": {
     "title": "Sinkronisasi",

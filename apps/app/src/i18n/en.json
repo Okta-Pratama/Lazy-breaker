@@ -245,7 +245,8 @@
     "description": "The app doesn't know which Supabase project to use yet.",
     "step1": "Open apps/app/.env.local (copy it from apps/app/.env.example if missing).",
     "step2": "Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (Publishable/anon key, not service_role).",
-    "step3": "Stop and restart pnpm dev."
+    "step3": "Stop and restart pnpm dev.",
+    "secretKey": "The key you entered is a secret key (service_role / secret). It bypasses all data protection, so the app refuses it. Use the Publishable key or anon key instead."
   },
   "sync": {
     "title": "Sync",

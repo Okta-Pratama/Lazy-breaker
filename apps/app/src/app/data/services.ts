@@ -28,6 +28,26 @@ export function readSupabaseEnv(env: Record<string, unknown>): SupabaseEnv | nul
   return parsed.success ? parsed.data : null;
 }
 
+export type ConfigError = 'missing' | 'secret_key';
+
+/**
+ * Siapkan services dari env tanpa pernah melempar error: kesalahan konfigurasi harus tampil
+ * sebagai layar petunjuk, bukan layar putih.
+ */
+export function bootstrapServices(
+  env: Record<string, unknown>,
+  storage: SecureStoragePort,
+): { ok: true; services: Services } | { ok: false; reason: ConfigError } {
+  const parsed = readSupabaseEnv(env);
+  if (!parsed) return { ok: false, reason: 'missing' };
+  try {
+    return { ok: true, services: createServices(parsed, storage) };
+  } catch {
+    // createSupabaseClient hanya melempar untuk kunci rahasia.
+    return { ok: false, reason: 'secret_key' };
+  }
+}
+
 export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Services {
   const client = createSupabaseClient({
     url: env.VITE_SUPABASE_URL,
