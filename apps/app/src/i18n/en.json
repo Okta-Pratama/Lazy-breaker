@@ -45,7 +45,8 @@
   "error": {
     "title": "Something went wrong on this screen",
     "description": "Your data is safe on this device. Try reloading this screen.",
-    "action": "Reload screen"
+    "action": "Reload screen",
+    "home": "Back to Today"
   },
   "today": {
     "title": "Today",

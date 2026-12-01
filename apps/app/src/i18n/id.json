@@ -45,7 +45,8 @@
   "error": {
     "title": "Ada yang tidak beres di layar ini",
     "description": "Datamu aman di perangkat. Coba muat ulang layar ini.",
-    "action": "Muat ulang layar"
+    "action": "Muat ulang layar",
+    "home": "Kembali ke Hari Ini"
   },
   "today": {
     "title": "Hari Ini",

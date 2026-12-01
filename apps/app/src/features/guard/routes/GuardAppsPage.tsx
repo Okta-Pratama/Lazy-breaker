@@ -8,7 +8,7 @@ export function Component() {
   if (!capabilities.appGuard) {
     return (
       <Page title={t('guard.appsTitle')}>
-        <UnsupportedOnPlatform feature={t('guard.title')} />
+        <UnsupportedOnPlatform feature={t('guard.title')} capability="appGuard" />
       </Page>
     );
   }

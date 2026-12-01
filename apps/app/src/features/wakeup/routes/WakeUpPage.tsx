@@ -17,7 +17,7 @@ export function Component() {
           phase={8}
         />
       ) : (
-        <UnsupportedOnPlatform feature={t('wakeup.title')} />
+        <UnsupportedOnPlatform feature={t('wakeup.title')} capability="wakeUp" />
       )}
     </Page>
   );

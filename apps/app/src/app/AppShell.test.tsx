@@ -1,9 +1,11 @@
 import { createPlatform, type PlatformKind } from '@lazy-breaker/platform';
 import { act, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AppShell } from './layout/AppShell';
 import { createQueryClient } from './query-client';
 import { Providers } from './Providers';
+import { RouteErrorFallback } from './RouteErrorFallback';
 import { routes } from './router';
 import { useUiStore } from './stores/ui-store';
 
@@ -24,6 +26,7 @@ function mainNav(name = 'Navigasi utama'): HTMLElement {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   act(() => useUiStore.getState().setLanguage('id'));
 });
 
@@ -44,6 +47,52 @@ describe('fitur khusus Android di aplikasi Windows', () => {
       await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/browser/)).not.toBeInTheDocument();
+  });
+});
+
+describe('Wake Up di web', () => {
+  it('menyebut Android saja, bukan "Android atau Windows", karena Windows tidak punya Wake Up', async () => {
+    renderAt('/wakeup');
+    expect(
+      await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Windows/)).not.toBeInTheDocument();
+    expect(within(mainNav()).getByRole('link', { name: /Wake Up/ })).toHaveTextContent('Android');
+  });
+});
+
+describe('error di rute layar penuh', () => {
+  it('tetap memberi jalan kembali ke Hari Ini walau navigasi tersembunyi', async () => {
+    const Boom = () => {
+      throw new Error('reader rusak');
+    };
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/',
+          element: <AppShell />,
+          errorElement: <RouteErrorFallback />,
+          children: [
+            {
+              errorElement: <RouteErrorFallback />,
+              children: [{ path: 'boom', handle: { fullscreen: true }, Component: Boom }],
+            },
+          ],
+        },
+      ],
+      { initialEntries: ['/boom'] },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <Providers platform={createPlatform('web')} queryClient={createQueryClient()}>
+        <RouterProvider router={router} />
+      </Providers>,
+    );
+    expect(await screen.findByRole('link', { name: 'Kembali ke Hari Ini' })).toHaveAttribute(
+      'href',
+      '/',
+    );
+    expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
   });
 });
 

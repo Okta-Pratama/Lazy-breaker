@@ -2,8 +2,9 @@ import { Badge, Button, EmptyState } from '@lazy-breaker/ui';
 import { ArrowLeft, Construction, MonitorSmartphone, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Capabilities } from '@lazy-breaker/platform';
 import { Link } from 'react-router';
-import { usePlatform } from '@/app/use-platform';
+import { isAndroidOnly } from './is-android-only';
 
 /** Kerangka halaman biasa: satu judul (h1) + isi. */
 export function Page({ title, children }: { title: string; children: ReactNode }) {
@@ -91,17 +92,24 @@ export function FullscreenPage({
   );
 }
 
-/** Fitur yang butuh akses perangkat, dibuka di platform yang tidak mendukungnya (09 §7). */
-export function UnsupportedOnPlatform({ feature }: { feature: string }) {
+/**
+ * Fitur yang butuh akses perangkat, dibuka di platform yang tidak mendukungnya (09 §7).
+ * Pesannya menyebut di mana fitur itu ADA, supaya pengguna tidak memasang aplikasi yang salah.
+ */
+export function UnsupportedOnPlatform({
+  feature,
+  capability,
+}: {
+  feature: string;
+  capability: keyof Capabilities;
+}) {
   const { t } = useTranslation();
-  const { kind } = usePlatform();
-  // Di web yang kurang adalah aplikasinya; di Windows yang kurang adalah HP Android.
-  const onWeb = kind === 'web';
+  const androidOnly = isAndroidOnly(capability);
   return (
     <EmptyState
       icon={MonitorSmartphone}
-      title={t(onWeb ? 'unsupported.title' : 'unsupported.androidTitle')}
-      description={t(onWeb ? 'unsupported.description' : 'unsupported.androidDescription', {
+      title={t(androidOnly ? 'unsupported.androidTitle' : 'unsupported.title')}
+      description={t(androidOnly ? 'unsupported.androidDescription' : 'unsupported.description', {
         feature,
       })}
     />

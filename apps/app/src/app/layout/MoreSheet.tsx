@@ -18,7 +18,7 @@ import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { kind, capabilities } = usePlatform();
+  const { capabilities } = usePlatform();
   const activeKey = findActiveNavKey(pathname);
   const items = navItems.filter((i) => i.mobile === 'more');
 
@@ -34,7 +34,7 @@ export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
         <ul className="grid grid-cols-3 gap-2 py-2">
           {items.map((item) => {
             const Icon = item.icon;
-            const badgeKey = unavailableBadgeKey(item, kind, capabilities);
+            const badgeKey = unavailableBadgeKey(item, capabilities);
             const active = item.key === activeKey;
             return (
               <li key={item.key}>

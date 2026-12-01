@@ -1,4 +1,4 @@
-import type { Capabilities, PlatformKind } from '@lazy-breaker/platform';
+import type { Capabilities } from '@lazy-breaker/platform';
 import {
   AlarmClock,
   BookOpen,
@@ -12,6 +12,7 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react';
+import { isAndroidOnly } from '@/shared/is-android-only';
 
 export interface NavItem {
   key: string;
@@ -66,15 +67,11 @@ function matches(path: string, pathname: string): boolean {
 
 /**
  * Kunci i18n badge untuk item yang tidak didukung platform ini, atau `undefined` jika didukung.
- * Di web artinya "butuh aplikasi"; di Windows satu-satunya yang kurang adalah fitur khusus Android.
+ * Badge menyebut di mana fitur itu ADA: "Android" jika hanya Android, selain itu "Aplikasi".
  */
-export function unavailableBadgeKey(
-  item: NavItem,
-  kind: PlatformKind,
-  capabilities: Capabilities,
-): string | undefined {
+export function unavailableBadgeKey(item: NavItem, capabilities: Capabilities): string | undefined {
   if (!item.requires || capabilities[item.requires]) return undefined;
-  return kind === 'web' ? 'nav.appOnly' : 'nav.androidOnly';
+  return isAndroidOnly(item.requires) ? 'nav.androidOnly' : 'nav.appOnly';
 }
 
 /**

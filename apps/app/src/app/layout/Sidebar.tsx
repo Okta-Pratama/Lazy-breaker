@@ -11,7 +11,7 @@ import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 export function Sidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { kind, capabilities } = usePlatform();
+  const { capabilities } = usePlatform();
   const collapsed = useUiStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -35,7 +35,7 @@ export function Sidebar() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const label = t(item.labelKey);
-            const badgeKey = unavailableBadgeKey(item, kind, capabilities);
+            const badgeKey = unavailableBadgeKey(item, capabilities);
             const active = item.key === activeKey;
             const link = (
               <Link

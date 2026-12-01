@@ -17,7 +17,7 @@ export function Component() {
           phase={kind === 'desktop' ? 7 : 6}
         />
       ) : (
-        <UnsupportedOnPlatform feature={t('guard.title')} />
+        <UnsupportedOnPlatform feature={t('guard.title')} capability="appGuard" />
       )}
     </Page>
   );
