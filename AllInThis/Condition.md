@@ -22,7 +22,7 @@
 | 10 Polish & Rilis | ⏳ |
 
 ### Definition of Done Fase 0B
-- [x] `pnpm verify` hijau (lint + Prettier, typecheck, 39 tes Vitest + 3 tes Rust, build web)
+- [x] `pnpm verify` hijau (lint + Prettier, typecheck, 63 tes Vitest + 3 tes Rust, build web)
 - [x] `pnpm dev` menampilkan layout + navigasi (dicek di 375, 768, 1280 px)
 - [ ] `pnpm android:open` membuka Android Studio dan aplikasi jalan di emulator: **menunggu pemilik** (butuh JDK 21 + Android Studio). `pnpm android:sync` sudah berhasil.
 - [x] `pnpm desktop:dev` membuka jendela Tauri (lihat §2)
@@ -32,9 +32,11 @@
 - Monorepo pnpm: `apps/app`, `packages/{core,db,platform,ui}`.
 - **Web:** layout responsif (bottom nav 5 item + sheet "Lainnya" di <640 px; sidebar ikon di 640–1024 px; sidebar penuh yang bisa diciutkan di >1024 px), semua rute 09 §3 sebagai placeholder dengan keadaan kosong, halaman 404, rute layar penuh (Reader, editor Workspace) tanpa navigasi, Error Boundary per fitur.
 - **Pengaturan > Tampilan:** tema (sistem/terang/gelap) dan bahasa (Indonesia/English), tersimpan di perangkat. Mode gelap tidak berkedip saat dimuat.
-- **Platform:** `detectPlatform()`, `Capabilities`, kelima port; di web Lazy Guard dan Wake Up diberi badge "Aplikasi" dan halaman "Belum bisa dipakai di browser".
+- **Platform:** `detectPlatform()`, `Capabilities`, `platformsWith()`, kelima port. Di web Lazy Guard diberi badge "Aplikasi"; Wake Up diberi badge "Android" (di web dan Windows) dengan pesan "Hanya tersedia di Android".
 - **Core:** `toLocalDay()` dan `isValidTimeZone()` (TDD, cakupan 100%).
-- **Aturan lapisan** dijaga ESLint (core murni, fitur tidak memanggil Capacitor/Tauri, fitur lain hanya lewat `index.ts`); sudah dibuktikan dengan file pelanggar sementara.
+- **Aturan lapisan** dijaga ESLint (core murni termasuk `globalThis.Date.now()`, seluruh app tidak memanggil Capacitor/Tauri termasuk `import()` dinamis, fitur lain hanya lewat `index.ts`) dan diuji otomatis di `apps/app/src/test/eslint-layers.test.ts`.
+- **Kontras warna** WCAG AA dijaga tes `packages/ui/src/styles/contrast.test.ts` (tema terang memakai oranye lebih gelap `#C2410C` untuk tombol).
+- Error di rute layar penuh tetap menampilkan tombol "Kembali ke Hari Ini".
 - **Android:** proyek Capacitor 9 di `apps/app/android` (`com.oktapratama.lazybreaker`, compileSdk/targetSdk 37, minSdk 26).
 - **Windows:** Tauri 2 di `apps/app/src-tauri` (jendela utama 1280×800, ikon tray Buka/Keluar, target NSIS + MSI).
 - **CI:** `.github/workflows/ci.yml` (lint, typecheck, test, build web).
@@ -50,7 +52,16 @@
 - Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8.
 - Content Security Policy Tauri masih `null`; diatur saat Supabase masuk (Fase 1) agar domainnya bisa diizinkan.
 - Chunk JS utama ±546 KB (±175 KB gzip), hampir seluruhnya react-dom + react-router. Pemecahan vendor chunk bisa dilakukan di Fase 10.
-- Badge "Aplikasi" disembunyikan secara visual saat sidebar dalam mode ikon (tetap terbaca screen reader).
+- Badge "Aplikasi"/"Android" disembunyikan secara visual saat sidebar dalam mode ikon (640–1024 px), tetap terbaca screen reader.
+- **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.** Padding `safe-area-inset` sudah ditambahkan; jika WebView melaporkan inset 0, judul halaman bisa tertutup status bar. Uji di emulator API 35+ dengan navigasi gestur dan 3 tombol.
+- Temuan minor dari review akhir (ditunda):
+  - `.npmrc` `engine-strict` tidak berlaku di pnpm 12 (pindahkan ke `engineStrict` di `pnpm-workspace.yaml`).
+  - `apps/app/android/gradlew` ter-commit tanpa izin eksekusi; perlu `chmod +x` sebelum workflow `android.yml` (Fase 6).
+  - `toLocalDay` bergantung pada pola locale `en-CA`, dan string ISO tanpa offset dibaca di zona waktu mesin. Tes zona negatif/setengah jam/DST mundur perlu ditambah.
+  - `vercel.json` hanya berlaku bila Root Directory Vercel = `apps/app`; rewrite sebaiknya mengecualikan `/assets/`.
+  - Nama file hook `use-*.ts` belum mengikuti CLAUDE.md §7 (`useXxx.ts`).
+  - Notifikasi web: `new Notification()` melempar error di Chrome Android (butuh service worker); id ganda membuat timer yatim (diperbaiki di Fase 3).
+  - Di Windows, `guard.isSupported()` masih `false` walau `capabilities.appGuard` `true` (adapter asli di Fase 6/7).
 
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
 - **pnpm tidak ada di PATH terminal baru.** Terpasang di `%APPDATA%\npm`, tetapi folder itu belum masuk PATH user. Tambahkan ke PATH, atau jalankan `corepack enable pnpm` di PowerShell admin.

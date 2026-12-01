@@ -20,6 +20,11 @@ Branch: `feat/fase-0b-fondasi` (belum di-merge ke `main`, belum di-push).
 - `.github/workflows/ci.yml`, `README.md`, keempat file `AllInThis/`
 
 **Commit:**
+- `b66b1d0` fix(app): jalan kembali dari error layar penuh, pesan Wake Up khusus Android, safe-area
+- `903494b` build: tutup celah aturan lapisan ESLint dan uji aturannya
+- `82fef5c` fix(platform): SecureStorage web tidak mengembalikan sesi basi; tambah platformsWith
+- `75131e0` fix(ui): kontras warna primary dan destructive memenuhi WCAG AA
+- `65e70bc` docs: README dan AllInThis Fase 0B
 - `98bb364` ci: workflow lint, typecheck, test, build
 - `9ffdbb5` fix(app): badge dan pesan fitur khusus Android yang tepat di Windows
 - `7980c2b` build(desktop): tambah Tauri 2 dengan jendela utama dan ikon tray
@@ -37,7 +42,7 @@ Branch: `feat/fase-0b-fondasi` (belum di-merge ke `main`, belum di-push).
 - `42e2acb` docs: rencana implementasi Fase 0B
 - `9838b22` docs: audit Insbook dan ringkasan Fase 0A di AllInThis
 
-**Catatan:** `pnpm verify` hijau (39 tes Vitest), `cargo clippy -D warnings` bersih, `cargo test` 3/3, `pnpm desktop:dev` membuka jendela. Build Gradle Android belum dijalankan karena JDK 21 belum terpasang (lihat Condition.md). Rencana lengkap: `docs/superpowers/plans/2026-12-01-fase-0b-fondasi.md`.
+**Catatan:** Review akhir oleh reviewer terpisah menemukan 0 Critical, 6 Important, 10 Minor. Lima Important diperbaiki dengan TDD (kontras warna, celah aturan ESLint, sesi basi di SecureStorage, jebakan error di layar penuh, pesan Wake Up di web); satu (inset layar Android) diperbaiki di CSS tetapi harus diuji di emulator. Minor dicatat di Condition.md §4. `pnpm verify` hijau (63 tes Vitest), `cargo clippy -D warnings` bersih, `cargo test` 3/3, `pnpm desktop:dev` membuka jendela. Build Gradle Android belum dijalankan karena JDK 21 belum terpasang (lihat Condition.md). Rencana lengkap: `docs/superpowers/plans/2026-12-01-fase-0b-fondasi.md`.
 
 ---
 

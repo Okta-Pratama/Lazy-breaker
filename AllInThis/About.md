@@ -51,6 +51,8 @@ Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratu
 | 17 | 2026-12-01 | Rute dimuat malas lewat `lazy` milik React Router (modul mengekspor `Component`), bukan `React.lazy` | Code splitting bawaan router, tanpa boilerplate Suspense | `React.lazy` + `<Suspense>` di setiap rute |
 | 18 | 2026-12-01 | Placeholder fitur menampilkan tombol nonaktif + badge **"Hadir di Fase N"** yang terlihat, bukan tooltip | Tooltip tidak muncul di layar sentuh dan pada tombol nonaktif | Tooltip "Hadir di Fase N" |
 | 19 | 2026-12-01 | `pnpm lint` = ESLint **+ Prettier --check** | Format kode ikut dijaga di CI, bukan hanya di editor | Prettier hanya lokal |
+| 20 | 2026-12-01 | Warna `primary` tema terang memakai **orange-700 `#C2410C`** dengan teks putih; tema gelap tetap Breaker Orange `#F97316` dengan teks gelap. `#F97316` tetap dipakai untuk ring fokus, favicon, dan aksen | Teks putih di atas `#F97316` hanya 2,8:1, gagal WCAG AA (09 §9 mewajibkan AA). Dijaga oleh tes `contrast.test.ts` | Tombol oranye terang dengan teks putih (tidak terbaca bagi sebagian pengguna) |
+| 21 | 2026-12-01 | Pesan "tidak didukung" dan badge nav ditentukan **per kemampuan** (`platformsWith`), bukan per platform | Wake Up hanya ada di Android; pesan "Android atau Windows" membuat pengguna memasang aplikasi yang salah | Satu pesan umum "butuh aplikasi" |
 | 11 | 2026-12-01 | **Usulan, menunggu persetujuan:** katalog Insbook dipindah ke tabel baru `book_catalog`, bukan ke `books` pribadi; reader PDF di-port (`react-pdf`), auth/perpustakaan/lapisan data ditulis ulang | Hasil audit Fase 0A (Condition.md §8.7); sesuai 02-database §8 | Memaksakan katalog ke `books`; menulis ulang reader dari nol |
 
 ## 5. Pelajaran yang Didapat
