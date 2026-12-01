@@ -37,6 +37,8 @@ export interface SyncEngineOptions {
 }
 
 const UNIQUE_VIOLATION = '23505';
+/** Jendela tumpang-tindih pull untuk transaksi yang commit terlambat. */
+const PULL_OVERLAP_MS = 30_000;
 
 /**
  * Sinkronisasi offline-first (01-arsitektur §4): PUSH outbox → PULL per tabel → merge LWW.
@@ -224,7 +226,15 @@ export class SyncEngine {
     const schema = rowSchemas[table];
     const store = this.db.rows(table);
     let cursorRow = await this.db.sync_cursors.get(table);
-    let cursor = cursorRow ? { updatedAt: cursorRow.updatedAt, id: cursorRow.id } : null;
+    // updated_at diisi now() saat transaksi MULAI, tetapi baris baru terlihat saat COMMIT. Transaksi
+    // lambat bisa muncul dengan updated_at di belakang cursor. Mulai sedikit lebih awal (jendela
+    // tumpang-tindih); baris yang sudah ada hanya ditimpa versi yang sama, jadi aman.
+    let cursor = cursorRow
+      ? {
+          updatedAt: new Date(Date.parse(cursorRow.updatedAt) - PULL_OVERLAP_MS).toISOString(),
+          id: '',
+        }
+      : null;
     let applied = 0;
 
     for (;;) {

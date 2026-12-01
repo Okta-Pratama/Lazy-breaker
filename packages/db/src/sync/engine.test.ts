@@ -129,6 +129,18 @@ describe('SyncEngine', () => {
     expect(await db.rows('boards').count()).toBe(3);
   });
 
+  it('tetap menarik baris yang commit terlambat dengan updated_at sedikit di belakang cursor', async () => {
+    gateway.serverWrite('boards', board('Sudah ditarik'));
+    await engine.pull();
+
+    // Transaksi lain mulai lebih dulu tetapi baru commit sekarang: updated_at-nya 2 detik lebih lama.
+    const late = board('Commit terlambat');
+    gateway.serverWriteLate('boards', late, 2000);
+    await engine.pull();
+
+    expect((await db.rows('boards').get(late.id))?.title).toBe('Commit terlambat');
+  });
+
   it('error permanen masuk outbox_dead tanpa memblokir baris lain', async () => {
     const ok = board('Boleh');
     const forbidden = board('Milik orang lain', B); // RLS menolak user_id pengguna lain

@@ -44,6 +44,15 @@ export class FakeGateway implements RemoteGateway {
     this.store(table).set(String(row[pk]), { ...row, updated_at: this.tick() });
   }
 
+  /**
+   * Transaksi yang commit terlambat: baris baru terlihat dengan `updated_at` yang LEBIH LAMA
+   * dari baris yang sudah ditarik perangkat lain (urutan commit ≠ urutan now()).
+   */
+  serverWriteLate(table: SyncTableName, row: Row, ageMs: number): void {
+    const stamp = new Date(this.clockMs - ageMs).toISOString();
+    this.store(table).set(String(row.id), { ...row, updated_at: stamp });
+  }
+
   get(table: SyncTableName, id: string): Row | undefined {
     return this.tables.get(table)?.get(id);
   }
