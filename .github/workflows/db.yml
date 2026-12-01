@@ -28,7 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Hanya layanan yang dibutuhkan untuk migration + tes (lebih cepat).
-      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,supavisor
 
       - run: pnpm db:reset
       - run: pnpm db:test
