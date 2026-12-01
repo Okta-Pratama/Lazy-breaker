@@ -1,4 +1,4 @@
-import type { Capabilities } from '@lazy-breaker/platform';
+import type { Capabilities, PlatformKind } from '@lazy-breaker/platform';
 import {
   AlarmClock,
   BookOpen,
@@ -62,6 +62,19 @@ export const navItems: readonly NavItem[] = [
 function matches(path: string, pathname: string): boolean {
   if (path === '/') return pathname === '/';
   return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+/**
+ * Kunci i18n badge untuk item yang tidak didukung platform ini, atau `undefined` jika didukung.
+ * Di web artinya "butuh aplikasi"; di Windows satu-satunya yang kurang adalah fitur khusus Android.
+ */
+export function unavailableBadgeKey(
+  item: NavItem,
+  kind: PlatformKind,
+  capabilities: Capabilities,
+): string | undefined {
+  if (!item.requires || capabilities[item.requires]) return undefined;
+  return kind === 'web' ? 'nav.appOnly' : 'nav.androidOnly';
 }
 
 /**

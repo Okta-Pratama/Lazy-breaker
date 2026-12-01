@@ -5,13 +5,13 @@ import { Link, useLocation } from 'react-router';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { usePlatform } from '../use-platform';
 import { useUiStore } from '../stores/ui-store';
-import { findActiveNavKey, navItems } from './nav-items';
+import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 
 /** Sidebar ≥640px: ciut (ikon saja) di 640–1024, penuh di >1024 kecuali diciutkan (09 §10). */
 export function Sidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { capabilities } = usePlatform();
+  const { kind, capabilities } = usePlatform();
   const collapsed = useUiStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -35,7 +35,7 @@ export function Sidebar() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const label = t(item.labelKey);
-            const appOnly = item.requires ? !capabilities[item.requires] : false;
+            const badgeKey = unavailableBadgeKey(item, kind, capabilities);
             const active = item.key === activeKey;
             const link = (
               <Link
@@ -50,9 +50,9 @@ export function Sidebar() {
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
                 <span className={cn('flex-1 truncate', !expanded && 'sr-only')}>{label}</span>
-                {appOnly ? (
+                {badgeKey ? (
                   <Badge variant="secondary" className={cn(!expanded && 'sr-only')}>
-                    {t('nav.appOnly')}
+                    {t(badgeKey)}
                   </Badge>
                 ) : null}
               </Link>

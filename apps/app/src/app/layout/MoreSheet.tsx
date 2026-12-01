@@ -12,13 +12,13 @@ import { Ellipsis } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { usePlatform } from '../use-platform';
-import { findActiveNavKey, navItems } from './nav-items';
+import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 
 /** Sheet "Lainnya" di HP: Workspace, Lazy Guard, Wake Up, Statistik, Coach, Pengaturan. */
 export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { capabilities } = usePlatform();
+  const { kind, capabilities } = usePlatform();
   const activeKey = findActiveNavKey(pathname);
   const items = navItems.filter((i) => i.mobile === 'more');
 
@@ -34,7 +34,7 @@ export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
         <ul className="grid grid-cols-3 gap-2 py-2">
           {items.map((item) => {
             const Icon = item.icon;
-            const appOnly = item.requires ? !capabilities[item.requires] : false;
+            const badgeKey = unavailableBadgeKey(item, kind, capabilities);
             const active = item.key === activeKey;
             return (
               <li key={item.key}>
@@ -49,7 +49,7 @@ export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
                   >
                     <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
                     <span>{t(item.labelKey)}</span>
-                    {appOnly ? <Badge variant="secondary">{t('nav.appOnly')}</Badge> : null}
+                    {badgeKey ? <Badge variant="secondary">{t(badgeKey)}</Badge> : null}
                   </Link>
                 </SheetClose>
               </li>

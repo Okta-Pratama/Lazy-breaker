@@ -20,7 +20,8 @@
     "moreDescription": "Fitur lain di Lazy Breaker",
     "collapseSidebar": "Ciutkan sidebar",
     "expandSidebar": "Lebarkan sidebar",
-    "appOnly": "Aplikasi"
+    "appOnly": "Aplikasi",
+    "androidOnly": "Android"
   },
   "common": {
     "back": "Kembali",
@@ -32,7 +33,9 @@
   },
   "unsupported": {
     "title": "Belum bisa dipakai di browser",
-    "description": "{{feature}} butuh akses ke perangkat, jadi hanya tersedia di aplikasi Android atau Windows."
+    "description": "{{feature}} butuh akses ke perangkat, jadi hanya tersedia di aplikasi Android atau Windows.",
+    "androidTitle": "Hanya tersedia di Android",
+    "androidDescription": "{{feature}} memakai alarm dan kamera HP, jadi hanya ada di aplikasi Android."
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",

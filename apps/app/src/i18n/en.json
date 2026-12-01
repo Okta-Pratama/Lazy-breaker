@@ -20,7 +20,8 @@
     "moreDescription": "Other Lazy Breaker features",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
-    "appOnly": "App"
+    "appOnly": "App",
+    "androidOnly": "Android"
   },
   "common": {
     "back": "Back",
@@ -32,7 +33,9 @@
   },
   "unsupported": {
     "title": "Not available in the browser yet",
-    "description": "{{feature}} needs device access, so it is only available in the Android or Windows app."
+    "description": "{{feature}} needs device access, so it is only available in the Android or Windows app.",
+    "androidTitle": "Only available on Android",
+    "androidDescription": "{{feature}} uses your phone's alarm and camera, so it is only in the Android app."
   },
   "notFound": {
     "title": "Page not found",

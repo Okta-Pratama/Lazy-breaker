@@ -1,4 +1,4 @@
-import { createPlatform } from '@lazy-breaker/platform';
+import { createPlatform, type PlatformKind } from '@lazy-breaker/platform';
 import { act, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,10 +7,10 @@ import { Providers } from './Providers';
 import { routes } from './router';
 import { useUiStore } from './stores/ui-store';
 
-function renderAt(path: string) {
+function renderAt(path: string, kind: PlatformKind = 'web') {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(
-    <Providers platform={createPlatform('web')} queryClient={createQueryClient()}>
+    <Providers platform={createPlatform(kind)} queryClient={createQueryClient()}>
       <RouterProvider router={router} />
     </Providers>,
   );
@@ -25,6 +25,26 @@ function mainNav(name = 'Navigasi utama'): HTMLElement {
 
 afterEach(() => {
   act(() => useUiStore.getState().setLanguage('id'));
+});
+
+describe('fitur khusus Android di aplikasi Windows', () => {
+  it('memberi Wake Up badge "Android", bukan "Aplikasi", dan Lazy Guard tanpa badge', async () => {
+    renderAt('/', 'desktop');
+    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    const nav = mainNav();
+    const wakeUp = within(nav).getByRole('link', { name: /Wake Up/ });
+    expect(wakeUp).toHaveTextContent('Android');
+    expect(wakeUp).not.toHaveTextContent('Aplikasi');
+    expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).not.toHaveTextContent('Aplikasi');
+  });
+
+  it('menjelaskan bahwa Wake Up hanya ada di Android, bukan menyebut browser', async () => {
+    renderAt('/wakeup', 'desktop');
+    expect(
+      await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/browser/)).not.toBeInTheDocument();
+  });
 });
 
 describe('AppShell dan rute', () => {

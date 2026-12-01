@@ -3,6 +3,7 @@ import { ArrowLeft, Construction, MonitorSmartphone, type LucideIcon } from 'luc
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { usePlatform } from '@/app/use-platform';
 
 /** Kerangka halaman biasa: satu judul (h1) + isi. */
 export function Page({ title, children }: { title: string; children: ReactNode }) {
@@ -93,11 +94,16 @@ export function FullscreenPage({
 /** Fitur yang butuh akses perangkat, dibuka di platform yang tidak mendukungnya (09 §7). */
 export function UnsupportedOnPlatform({ feature }: { feature: string }) {
   const { t } = useTranslation();
+  const { kind } = usePlatform();
+  // Di web yang kurang adalah aplikasinya; di Windows yang kurang adalah HP Android.
+  const onWeb = kind === 'web';
   return (
     <EmptyState
       icon={MonitorSmartphone}
-      title={t('unsupported.title')}
-      description={t('unsupported.description', { feature })}
+      title={t(onWeb ? 'unsupported.title' : 'unsupported.androidTitle')}
+      description={t(onWeb ? 'unsupported.description' : 'unsupported.androidDescription', {
+        feature,
+      })}
     />
   );
 }
