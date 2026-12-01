@@ -129,6 +129,24 @@ describe('SyncEngine', () => {
     expect(await db.rows('boards').count()).toBe(3);
   });
 
+  it('cursor yang dikirim ke server selalu berisi uuid valid (kolom pk bertipe uuid di Postgres)', async () => {
+    gateway.serverWrite('boards', board('Pertama'));
+    await engine.pull();
+    const seen: string[] = [];
+    const original = gateway.pullSince.bind(gateway);
+    gateway.pullSince = (table, cursor, limit, meta) => {
+      if (cursor) seen.push(cursor.id);
+      return original(table, cursor, limit, meta);
+    };
+
+    await engine.pull();
+
+    expect(seen.length).toBeGreaterThan(0);
+    for (const id of seen) {
+      expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    }
+  });
+
   it('tetap menarik baris yang commit terlambat dengan updated_at sedikit di belakang cursor', async () => {
     gateway.serverWrite('boards', board('Sudah ditarik'));
     await engine.pull();

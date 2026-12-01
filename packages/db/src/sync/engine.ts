@@ -39,6 +39,7 @@ export interface SyncEngineOptions {
 const UNIQUE_VIOLATION = '23505';
 /** Jendela tumpang-tindih pull untuk transaksi yang commit terlambat. */
 const PULL_OVERLAP_MS = 30_000;
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 
 /**
  * Sinkronisasi offline-first (01-arsitektur §4): PUSH outbox → PULL per tabel → merge LWW.
@@ -232,7 +233,8 @@ export class SyncEngine {
     let cursor = cursorRow
       ? {
           updatedAt: new Date(Date.parse(cursorRow.updatedAt) - PULL_OVERLAP_MS).toISOString(),
-          id: '',
+          // UUID nol = lebih kecil dari semua id; '' ditolak Postgres karena kolom pk bertipe uuid.
+          id: NIL_UUID,
         }
       : null;
     let applied = 0;
@@ -245,9 +247,13 @@ export class SyncEngine {
         const row = parsed.data as RowOf<typeof table>;
         const id = String((row as Record<string, unknown>)[meta.pk]);
         // Edit lokal yang belum terkirim menang; ia akan dikirim di push berikutnya (LWW).
-        if (await hasPending(this.db, table, id)) continue;
-        await store.put(row);
-        applied += 1;
+        // Cek + tulis dalam SATU transaksi: edit lokal tidak bisa menyelip di antaranya.
+        const written = await this.db.transaction('rw', [store, this.db.outbox], async () => {
+          if (await hasPending(this.db, table, id)) return false;
+          await store.put(row);
+          return true;
+        });
+        if (written) applied += 1;
       }
       const last = rows.at(-1);
       if (last) {
