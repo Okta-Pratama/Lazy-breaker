@@ -1,8 +1,9 @@
-import { newId, type RowOf } from '@lazy-breaker/core';
+import { deterministicId, newId, type RowOf } from '@lazy-breaker/core';
 import { enqueue, type LazyBreakerDb } from '@lazy-breaker/db';
 import type { Platform, PlatformKind } from '@lazy-breaker/platform';
 
-const DEVICE_ID_KEY = 'device-id';
+/** Id instalasi aplikasi; tetap sama walau data lokal dihapus saat keluar. */
+const INSTALL_ID_KEY = 'install-id';
 
 /** `devices.platform` di database memakai 'windows', bukan 'desktop'. */
 export function devicePlatform(kind: PlatformKind): RowOf<'devices'>['platform'] {
@@ -10,15 +11,17 @@ export function devicePlatform(kind: PlatformKind): RowOf<'devices'>['platform']
 }
 
 /**
- * Id perangkat disimpan di SecureStorage (bukan Dexie), sehingga tetap sama walau
- * data lokal dihapus saat keluar; login ulang tidak membuat baris perangkat baru.
+ * Id baris `devices` = UUID v5 dari (instalasi, pengguna). Disimpan di SecureStorage (bukan Dexie)
+ * agar login ulang tidak membuat baris baru; dan berbeda per akun, karena RLS + FK komposit
+ * (device_id, user_id) menolak baris perangkat milik akun lain di perangkat bersama.
  */
-async function deviceId(platform: Platform, nowMs: number): Promise<string> {
-  const saved = await platform.secureStorage.get(DEVICE_ID_KEY);
-  if (saved) return saved;
-  const id = newId(nowMs);
-  await platform.secureStorage.set(DEVICE_ID_KEY, id);
-  return id;
+async function deviceId(platform: Platform, userId: string, nowMs: number): Promise<string> {
+  let install = await platform.secureStorage.get(INSTALL_ID_KEY);
+  if (!install) {
+    install = newId(nowMs);
+    await platform.secureStorage.set(INSTALL_ID_KEY, install);
+  }
+  return deterministicId(['device', install, userId]);
 }
 
 /** Daftarkan / perbarui baris `devices` untuk perangkat ini (01-arsitektur §5). */
@@ -28,7 +31,7 @@ export async function registerDevice(
   userId: string,
   nowMs: number,
 ): Promise<void> {
-  const id = await deviceId(platform, nowMs);
+  const id = await deviceId(platform, userId, nowMs);
   const stamp = new Date(nowMs).toISOString();
   const store = db.rows('devices');
   await db.transaction('rw', [store, db.outbox], async () => {
