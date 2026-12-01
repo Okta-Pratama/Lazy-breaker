@@ -21,3 +21,13 @@ export {
   type SyncState,
   type SyncStatus,
 } from './sync/engine';
+export {
+  createRepository,
+  RepositoryNotFoundError,
+  RepositoryValidationError,
+  type CreateInput,
+  type Repository,
+  type RepositoryDeps,
+  type UpdatePatch,
+} from './repo/repository';
+export { useLiveRows } from './repo/use-live-rows';

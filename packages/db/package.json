@@ -14,10 +14,16 @@
   },
   "dependencies": {
     "@lazy-breaker/core": "workspace:*",
-    "dexie": "^4.4.7"
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
     "fake-indexeddb": "^6.2.8",
+    "react": "^19.3.1",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
   }
 }
