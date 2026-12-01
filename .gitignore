@@ -22,3 +22,23 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Kunci tanda tangan Android (jangan pernah di repo)
+*.jks
+*.keystore
+
+# Native build
+**/src-tauri/target/
+**/src-tauri/gen/schemas/
+**/android/app/build/
+**/android/build/
+**/android/.gradle/
+**/android/local.properties
+**/android/capacitor-cordova-android-plugins/build/
+
+# Tooling
+*.tsbuildinfo
+playwright-report/
+test-results/
+.superpowers/
+.eslintcache

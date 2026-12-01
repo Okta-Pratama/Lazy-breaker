@@ -1,0 +1,9 @@
+legacy/
+docs/
+AllInThis/
+*.md
+pnpm-lock.yaml
+**/dist/
+**/android/
+**/src-tauri/target/
+**/src-tauri/gen/

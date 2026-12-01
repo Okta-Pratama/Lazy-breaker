@@ -1,0 +1,32 @@
+{
+  "name": "lazy-breaker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @lazy-breaker/app dev",
+    "build": "pnpm --filter @lazy-breaker/app build",
+    "lint": "eslint . --cache",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "test:e2e": "node -e \"console.error('test:e2e: Playwright ditambahkan di Fase 2.');process.exit(1)\"",
+    "db:start": "node -e \"console.error('db:start: Supabase ditambahkan di Fase 1.');process.exit(1)\"",
+    "db:reset": "node -e \"console.error('db:reset: Supabase ditambahkan di Fase 1.');process.exit(1)\"",
+    "db:test": "node -e \"console.error('db:test: Supabase ditambahkan di Fase 1.');process.exit(1)\"",
+    "db:types": "node -e \"console.error('db:types: Supabase ditambahkan di Fase 1.');process.exit(1)\"",
+    "android:sync": "pnpm --filter @lazy-breaker/app android:sync",
+    "android:open": "pnpm --filter @lazy-breaker/app android:open",
+    "desktop:dev": "pnpm --filter @lazy-breaker/app desktop:dev",
+    "desktop:build": "pnpm --filter @lazy-breaker/app desktop:build"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3"
+  }
+}
