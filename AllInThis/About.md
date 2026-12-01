@@ -11,7 +11,14 @@ Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratu
 - **Insbook** (`insbook.vercel.app`) adalah aplikasi baca buku buatan Okta Pratama sebelumnya.
 - Lazy Breaker adalah **kelanjutan** Insbook: Insbook menjadi modul **Buku** di dalamnya.
 - Ide besar: daripada membuat aplikasi terpisah untuk jadwal, pemblokir, to-do, catatan, buku, dan alarm, semuanya disatukan agar bisa saling memengaruhi. Contohnya, membaca menambah waktu main, dan jadwal tidur mengunci sosmed.
-- _(Hasil audit Insbook ditambahkan di sini pada Fase 0A: teknologi, fitur, dan apa yang dibawa ke Lazy Breaker.)_
+
+### 2.1 Sejarah singkat Insbook (dari audit Fase 0A, 2026-12-01)
+- Insbook adalah **e-reader PDF berbasis web** (nama paket `ereader-web`) yang dibuat dengan React 19, TypeScript, Vite, Tailwind CSS 4, dan Supabase, lalu di-deploy ke Vercel.
+- Riwayat commit repo `Okta-Pratama/InsBook` (7 commit): *First Commit* → *initiate* ×2 → *new update* → *ready project* → *adding vercel json url* → *new design auth* (`ffe4230`, desain ulang halaman masuk).
+- Cara kerjanya: admin mengisi **katalog buku bersama** (judul, penulis, URL PDF). Pengguna yang login bisa membaca PDF di browser, lalu menyimpan progres, satu bookmark per buku, highlight 4 warna dengan label, dan catatan (per halaman atau untuk seluruh buku).
+- Kekuatan yang dibawa ke Lazy Breaker: reader PDF (`react-pdf`) dengan Mode Zen dan toolbar yang hilang saat idle, cara menyimpan highlight sebagai koordinat ternormalisasi, panel catatan, dan warna oranye yang kini menjadi "Breaker Orange".
+- Yang ditinggalkan: pemanggilan Supabase langsung dari komponen, admin berbasis email hardcode, sampul dari render PDF, dan teks UI yang campur Inggris–Indonesia.
+- Rincian lengkap: `AllInThis/Condition.md` §8 (Audit Insbook), termasuk rekomendasi port vs tulis ulang dan checklist paritas fitur.
 
 ## 3. Fitur & Perkembangannya
 | Fitur | Diminta pemilik | Status |
@@ -35,6 +42,8 @@ Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratu
 | 7 | 2026-12-01 | Tantangan Wake Up diproses **di perangkat** (ML Kit, MediaPipe), selalu dengan fallback matematika | Privasi kamera; alarm tidak boleh gagal dimatikan | ML di cloud; tantangan tanpa fallback |
 | 8 | 2026-12-01 | Tool **Tabel** di Workspace dibuat sendiri (grup persegi + teks) | Excalidraw tidak punya elemen tabel bawaan | Mengganti Excalidraw dengan library lain |
 | 9 | 2026-12-01 | Selama timer produktif berjalan, aplikasi terbatas dikunci (bisa dimatikan) | Mencegah "curang" (timer jalan sambil main) dan mengurangi godaan | Hanya mencatat lalu mengakhiri sesi |
+| 10 | 2026-12-01 | Repo git dibuat sebelum Fase 0B (commit awal `9be358e`) dengan `.gitignore` root yang mengecualikan `.env*` | Pemilik meminta commit + push awal; `legacy/Insbook/.env` berisi kunci Supabase Insbook yang masih hidup | Menunggu commit pertama di Fase 0B (rencana awal di History.md) |
+| 11 | 2026-12-01 | **Usulan, menunggu persetujuan:** katalog Insbook dipindah ke tabel baru `book_catalog`, bukan ke `books` pribadi; reader PDF di-port (`react-pdf`), auth/perpustakaan/lapisan data ditulis ulang | Hasil audit Fase 0A (Condition.md §8.7); sesuai 02-database §8 | Memaksakan katalog ke `books`; menulis ulang reader dari nol |
 
 ## 5. Pelajaran yang Didapat
 - _(Diisi sepanjang pengembangan.)_

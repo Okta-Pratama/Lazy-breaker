@@ -1,14 +1,14 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-01
+> **Terakhir diperbarui:** 2026-12-01 (Fase 0A)
 
 ## 1. Fase Aktif
-**Pra-Fase: Blueprint selesai.** Berikutnya: **Fase 0A (Kenalan & Audit Insbook)**, gunakan prompt di `PROMPTS.md`.
+**Fase 0A (Kenalan & Audit Insbook): selesai, menunggu persetujuan pemilik.** Berikutnya: **Fase 0B (Fondasi Monorepo)**.
 
 | Fase | Status |
 |---|---|
-| 0A Audit Insbook | ⏳ Belum mulai |
+| 0A Audit Insbook | ✅ Selesai, menunggu persetujuan |
 | 0B Fondasi | ⏳ |
 | 1 Supabase, Auth, Sync | ⏳ |
 | 2 Buku | ⏳ |
@@ -23,31 +23,161 @@
 
 ## 2. Yang Sudah Ada
 - Dokumen blueprint lengkap (`blueprint.md`, `docs/blueprint/01–10`, `CLAUDE.md`, `PROMPTS.md`, `README.md`).
-- Draf skema SQL yang **sudah diuji** di PostgreSQL 16 dengan tiruan Supabase (`docs/blueprint/sql/`).
+- Draf skema SQL yang sudah diuji di PostgreSQL 16 dengan tiruan Supabase (`docs/blueprint/sql/`).
+- Source Insbook di `legacy/Insbook/` (identik dengan repo `Okta-Pratama/InsBook` commit `ffe4230`).
+- Repo git + remote `github.com/Okta-Pratama/Lazy-breaker` (commit awal `9be358e`), `.gitignore` root yang mengecualikan `.env`.
+- Hasil audit Insbook (§8 di bawah).
 
 ## 3. Yang Belum Ada
-- Kode aplikasi (belum ada sama sekali).
-- Repo git, project Supabase, CI.
+- Kode aplikasi Lazy Breaker (monorepo, app, packages).
+- Project Supabase untuk Lazy Breaker, CI.
 
 ## 4. Bug & Keterbatasan yang Diketahui
-- Belum ada (belum ada kode).
+- Belum ada kode Lazy Breaker. Bug Insbook dicatat di §8.6.
 
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
-- **Kebijakan Android berubah tiap versi.** Sebelum Fase 6 dan 8, verifikasi ulang aturan foreground service (`specialUse`), peluncuran dari latar belakang dengan overlay, exact alarm (`SCHEDULE_EXACT_ALARM` vs `USE_EXACT_ALARM`), dan full-screen intent di developer.android.com untuk `targetSdk` yang dipakai.
-- **Google Play:** AccessibilityService untuk aplikasi non-aksesibilitas butuh deklarasi + pengungkapan yang jelas. Build `play` tidak memakainya.
-- **Merek HP di Indonesia** (Xiaomi, Oppo, Vivo, Realme, Samsung, Infinix/Tecno) agresif mematikan layanan latar belakang. Uji Guard & Wake Up di HP fisik.
+- **Nama folder legacy:** blueprint menulis `legacy/insbook/`, folder sebenarnya `legacy/Insbook/` (huruf I besar). Windows tidak peduli, tetapi git dan CI Linux peka huruf besar/kecil. Perlu diputuskan pemilik (lihat §7).
+- **`legacy/Insbook/.env` berisi URL + anon key Supabase Insbook yang masih hidup.** Sudah dikecualikan `.gitignore` dan tidak ada di commit. Jangan pernah di-commit.
+- **Tool belum lengkap** untuk Fase 0B: pnpm, Docker, Supabase CLI, JDK 21, Android Studio (lihat §9).
+- **Kebijakan Android berubah tiap versi.** Sebelum Fase 6 dan 8, verifikasi ulang aturan foreground service (`specialUse`), peluncuran dari latar belakang dengan overlay, exact alarm, dan full-screen intent di developer.android.com untuk `targetSdk` yang dipakai. SDK yang terpasang: platform `android-37`, build-tools 36.0.0.
+- **Google Play:** AccessibilityService untuk aplikasi non-aksesibilitas butuh deklarasi + pengungkapan. Build `play` tidak memakainya.
+- **Merek HP di Indonesia** agresif mematikan layanan latar. Uji Guard & Wake Up di HP fisik.
 - **Waktu sholat:** parameter Kemenag (Subuh 20°, Isya 18°, ihtiyat 2 menit) harus diverifikasi terhadap jadwal resmi.
 - **Excalidraw offline:** aset/font wajib di-host sendiri.
-- **Rahasia:** jangan pernah commit `.env.local`, service role key, API key Claude, keystore.
+- **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
 
 ## 6. Langkah Berikutnya
-1. Pemilik menyiapkan checklist di `blueprint.md` §15 (terutama source Insbook di `legacy/insbook/`).
-2. Jalankan **Prompt Fase 0A**.
+1. Pemilik membaca audit (§8) dan menjawab pertanyaan di §7.
+2. Pemilik memasang tool yang belum ada (§9).
+3. Jalankan **Prompt Fase 0B**.
 
 ## 7. Info yang Ditunggu dari Pemilik
-- [ ] Source code Insbook (path/URL repo)
+- [x] Source code Insbook → `legacy/Insbook/`
+- [ ] **Setuju dengan rekomendasi port vs tulis ulang** (§8.7)?
+- [ ] **Data Insbook di produksi:** berapa buku di katalog dan berapa pengguna aktif? Perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya saja?
+- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (blueprint 07 §6: hanya katalog yang memang sudah ada dan legal)
+- [ ] **Supabase:** project baru untuk Lazy Breaker (direkomendasikan) atau memakai project Insbook?
+- [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` agar sesuai blueprint (direkomendasikan), atau blueprint yang disesuaikan?
 - [ ] Merek & versi Android HP yang dipakai untuk uji (mempengaruhi panduan OEM)
 - [ ] Konfirmasi kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 
 ## 8. Audit Insbook
-_(Diisi di Fase 0A.)_
+
+> Diaudit 2026-12-01 dari `legacy/Insbook/` (23 file sumber, ±1.600 baris komponen). Tidak ada file di `legacy/` yang diubah.
+
+### 8.1 Teknologi
+| Bagian | Yang dipakai | Versi (`package.json`) | Cocok dengan stack Lazy Breaker? |
+|---|---|---|---|
+| Framework | React + TypeScript | react ^19.2.7, typescript ~6.0.2 | ✅ Sama |
+| Build | Vite + `@vitejs/plugin-react` | vite ^8.1.1 | ✅ Sama |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`), `clsx`, `tailwind-merge` | tailwindcss ^4.3.3 | ✅ Sama |
+| Ikon | lucide-react | ^1.28.0 | ✅ Sama |
+| Routing | react-router-dom (BrowserRouter) | ^7.18.2 | ✅ Sama (mode SPA) |
+| PDF | **react-pdf** (pembungkus `pdfjs-dist`) | ^10.4.1 | ✅ Bisa dipakai lagi |
+| EPUB | — (tidak ada) | — | ➕ Fitur baru |
+| Backend | `@supabase/supabase-js` (dipanggil langsung dari komponen) | ^2.111.0 | ⚠️ Lazy Breaker lewat Dexie + sync engine |
+| Lain | `pg` | ^8.22.0 | ❌ Tidak dipakai di kode, jangan dibawa |
+| Lint | oxlint | ^1.71.0 | ➖ Diganti ESLint (aturan lapisan) |
+| Deploy | Vercel (`vercel.json`: semua rute → `/`) | — | ✅ Pola sama |
+| Tes | — (tidak ada) | — | ❌ |
+| i18n / state / validasi | — (string hardcode campuran Inggris–Indonesia, `useState` saja, tanpa Zod) | — | ❌ |
+
+Kondisi kode: `tsc -b` lolos, oxlint 0 error dan 5 warning (dependensi `useEffect` tidak lengkap ×3, variabel `err` tak terpakai, fast-refresh di `AuthContext`).
+
+### 8.2 Fitur yang terlihat pengguna
+| Area | Fitur |
+|---|---|
+| Auth | Masuk, daftar (nama lengkap), lupa sandi (email reset → `/auth`), ganti sandi dari tautan recovery, tampilkan/sembunyikan sandi, rute terlindungi |
+| Perpustakaan | Grid buku dengan **sampul = render halaman 1 PDF**, kartu "Lanjutkan Membaca" (progres terakhir), tab Notes / Highlights / Bookmarks lintas buku (dikelompokkan per buku, lompat ke halaman) |
+| Admin | Tab "Add Book" hanya untuk satu email yang di-hardcode: tambah, ubah, hapus buku (judul, penulis, URL PDF) |
+| Reader (PDF) | Gulir kontinu semua halaman, zoom, nomor halaman otomatis (IntersectionObserver), lompat ke halaman, layar penuh, toolbar hilang saat idle 3 detik, **Mode Zen** (kunci navigasi), menu mobile |
+| Bookmark | Satu bookmark per buku per pengguna, **otomatis maju** ke halaman terjauh yang dibaca |
+| Highlight | Pilih teks → 4 warna (`#fde047` kuning, `#86efac` hijau, `#f9a8d4` pink, `#fdba74` oranye) disimpan sebagai kotak-kotak koordinat per halaman; tampilkan/sembunyikan highlight; **label per warna** (mis. kuning = "Penting") |
+| Catatan | Catatan per halaman atau **catatan umum** (ringkasan/ulasan seluruh buku), hapus catatan |
+| Progres | Halaman terakhir disimpan otomatis (debounce 1 detik) dan dibuka lagi; `?page=` untuk lompat langsung |
+
+### 8.3 Sumber buku
+- **Katalog bersama yang dikelola admin.** Tabel `books` (id, title, author, pdfurl) **tidak punya `user_id`**: semua pengguna melihat buku yang sama.
+- File PDF berupa **URL eksternal** (`pdfurl`), tidak ada upload dan tidak memakai Supabase Storage.
+- Format: **PDF saja**. Tidak ada EPUB, kategori, pencarian, atau pengurutan.
+
+### 8.4 Penyimpanan data
+- **Supabase** (Auth email+password + PostgreSQL). Tidak ada data lokal kecuali **label warna highlight di `localStorage`** (tidak tersinkron antar perangkat).
+- Tabel yang dipakai kode: `books`, `reading_progress` (unik `user_id, book_id`, `page_number`), `bookmarks`, `notes` (`page_number`, `content`, `is_general`), `highlights` (`page_number`, `text_content`, `rects` JSON, `color`, `label`).
+- **Tidak ada file migration/SQL di repo**: skema dan RLS dibuat lewat dashboard Supabase, jadi policy yang sebenarnya belum bisa diaudit dari kode.
+- Tidak ada mode offline.
+
+**Pemetaan ke skema Lazy Breaker (02-database):**
+| Insbook | Lazy Breaker | Catatan |
+|---|---|---|
+| `books` (katalog bersama) | **`book_catalog` baru** (dibaca semua pengguna login, ditulis admin) lewat migration baru, sesuai 02 §8 | Jangan dipaksakan ke `books` yang pribadi. Saat pengguna membuka buku katalog, dibuat baris `books` miliknya dengan `source = 'insbook'` + `external_url` |
+| `reading_progress.page_number` | `reading_progress.location = "page:N"`, `percent = N ÷ total halaman` | |
+| `bookmarks` | `book_annotations` `kind = 'bookmark'`, `location = "page:N"` | Perilaku "maju otomatis" dipertahankan sebagai opsi |
+| `highlights` | `book_annotations` `kind = 'highlight'`, `excerpt = text_content`, `color`, `location` = JSON `{page, rects}` | Koordinat sudah dinormalisasi terhadap zoom, jadi bisa dipakai ulang |
+| `notes` (halaman) | `book_annotations` `kind = 'note'`, `location = "page:N"` | |
+| `notes` (`is_general`) | `book_annotations` `kind = 'note'`, `location = "book"` | Perlu konvensi lokasi khusus "seluruh buku" |
+| label warna (`localStorage`) | `user_settings.ui.highlightLabels` | Jadi tersinkron |
+
+Skrip impor (`supabase/scripts/import-insbook.ts`) dibuat di Fase 2 **jika** pemilik memutuskan data lama perlu dipindah (lihat §7).
+
+### 8.5 UI/UX
+- **Layak dipertahankan:** warna aksen oranye `#f97316` (sudah sama dengan "Breaker Orange" di blueprint), kartu "Lanjutkan Membaca", panel catatan di samping reader, palet 4 warna highlight + label, toolbar yang hilang saat idle, Mode Zen, halaman auth dua kolom.
+- **Diganti/disesuaikan:** font Inter → Plus Jakarta Sans (self-host), `alert()`/`confirm()` → dialog & toast, teks Inggris–Indonesia campur → i18n Bahasa Indonesia, belum ada tema gelap, belum ada keadaan kosong/error sesuai 09-ui-ux §7.
+
+### 8.6 Kualitas (rapuh / bug / tidak perlu dibawa)
+| # | Temuan | Dampak |
+|---|---|---|
+| 1 | **Sampul = render halaman 1 PDF di setiap kartu** | Membuka perpustakaan mengunduh semua PDF. Berat dan lambat; di Lazy Breaker sampul diekstrak sekali lalu disimpan di `book-covers` |
+| 2 | **Reader merender semua halaman sekaligus** (tanpa virtualisasi) | PDF ratusan halaman boros memori, terutama di HP |
+| 3 | Admin ditentukan dari **email yang di-hardcode** di frontend | Hanya menyembunyikan menu; keamanan bergantung pada RLS yang tidak terlihat di repo |
+| 4 | `deleteNote/Highlight/Bookmark` tidak memfilter `user_id`; hapus buku menghapus relasi satu per satu dari klien | Bergantung penuh pada RLS; tidak atomik. Lazy Breaker: FK `on delete cascade` + soft delete |
+| 5 | Label highlight hanya di `localStorage` | Tidak tersinkron |
+| 6 | Catatan umum disimpan dengan `page_number = 0` | Nilai ajaib, diganti `location = "book"` |
+| 7 | Komponen memanggil Supabase langsung, tanpa lapisan data/validasi | Tidak bisa offline, sulit dites |
+| 8 | Error ditangkap lalu hanya `console.error` → UI menampilkan daftar kosong | Pengguna tidak tahu ada kegagalan |
+| 9 | README masih template Vite, belum ada tes | — |
+| 10 | Dependensi `pg` tidak terpakai | — |
+
+### 8.7 Rekomendasi: Port vs Tulis Ulang
+| Bagian Insbook | Keputusan | Alasan |
+|---|---|---|
+| Reader PDF (`react-pdf`, pengaturan worker, zoom, deteksi halaman via IntersectionObserver, layar penuh, idle toolbar, Mode Zen) | **Port + perbaiki** | Teknologi sama dan sudah teruji pemilik. Tambah virtualisasi halaman, ganti panggilan Supabase dengan repository `packages/db` |
+| Penangkapan highlight (seleksi teks → rects ternormalisasi) + overlay highlight | **Port** | Logika kecil dan benar; pindahkan perhitungan rects ke fungsi murni yang bisa dites |
+| Panel catatan & highlight (`NotesPanel`) | **Port UI, tulis ulang data** | Tata letak bagus; data pindah ke `book_annotations` + label ke `user_settings` |
+| Dashboard perpustakaan | **Tulis ulang** (desain kartu sebagai acuan) | Butuh rak, pencarian, upload, sampul dari Storage, EPUB; logika lama terikat katalog admin |
+| Admin tambah/ubah buku | **Tulis ulang** sebagai pengelolaan `book_catalog` (peran admin dari database, bukan email hardcode) | Keamanan |
+| Auth (`AuthPage`, `AuthContext`, `ProtectedRoute`) | **Tulis ulang** (desain dua kolom sebagai acuan) | Fase 1 memakai `SecureStoragePort`, onboarding, registrasi perangkat, i18n |
+| `services/supabase.ts` | **Tidak dibawa** | Diganti Dexie + sync engine + Zod |
+| EPUB | **Baru** (`foliate-js` atau `epub.js`, diputuskan di Fase 2) | Insbook tidak punya EPUB |
+
+### 8.8 Checklist Paritas Fitur Insbook (wajib tercentang di Fase 2)
+- [ ] Masuk, daftar, lupa sandi, ganti sandi dari tautan email
+- [ ] Rute terlindungi (belum login → halaman masuk)
+- [ ] Perpustakaan: grid buku dengan sampul, judul, penulis
+- [ ] Kartu "Lanjutkan Membaca" dari progres terakhir
+- [ ] Tab lintas buku: semua catatan, semua highlight, semua bookmark (dikelompokkan per buku, ketuk → lompat ke halaman)
+- [ ] Katalog bersama: admin tambah/ubah/hapus buku (judul, penulis, URL PDF)
+- [ ] Reader PDF gulir kontinu + nomor halaman otomatis + lompat ke halaman
+- [ ] Zoom masuk/keluar, layar penuh
+- [ ] Toolbar hilang saat idle, Mode Zen (kunci navigasi), menu mobile
+- [ ] Progres tersimpan otomatis dan dibuka kembali di halaman terakhir; `?page=` untuk lompat langsung
+- [ ] Bookmark satu per buku, bisa dihapus, maju otomatis ke halaman terjauh
+- [ ] Highlight dari seleksi teks dengan 4 warna, tampil/sembunyi, hapus
+- [ ] Label per warna highlight (sekarang tersinkron)
+- [ ] Catatan per halaman + catatan umum seluruh buku, hapus catatan
+
+## 9. Tool di Komputer Pemilik (dicek 2026-12-01)
+| Tool | Status | Catatan |
+|---|---|---|
+| Node.js | ✅ v24.13.0 | npm 11.6.2, corepack 0.34.5 |
+| pnpm | ❌ Belum ada | `corepack enable pnpm` |
+| Git | ✅ 2.53.0 | |
+| Docker Desktop | ❌ Belum ada | Dibutuhkan Supabase lokal (Fase 1). `winget install Docker.DockerDesktop`, aktifkan WSL 2 |
+| Supabase CLI | ❌ Belum ada | Cukup sebagai devDependency proyek (`pnpm add -D supabase`), dipasang di Fase 1 |
+| JDK | ⚠️ Hanya JDK/JRE 8 | Android Gradle Plugin terbaru butuh **JDK 21**. Pakai JDK bawaan Android Studio (JBR) atau `winget install Microsoft.OpenJDK.21` |
+| Android Studio | ❌ Tidak terdeteksi | SDK ada di `%LOCALAPPDATA%\Android\Sdk` (platform android-37, build-tools 36, platform-tools, emulator, NDK), tetapi aplikasi Android Studio tidak ditemukan. `winget install Google.AndroidStudio` |
+| ANDROID_HOME | ⚠️ Belum diset | Set ke `%LOCALAPPDATA%\Android\Sdk` |
+| Rust | ✅ rustc/cargo 1.98.1, rustup 1.29.1 | Target `x86_64-pc-windows-msvc` |
+| VS Build Tools (C++) | ✅ 2019 & 2022 | Untuk Tauri |
+| WebView2 | ✅ 158.0 | Untuk Tauri |
+| GitHub CLI (`gh`) | ➖ Opsional | `winget install GitHub.cli` |
