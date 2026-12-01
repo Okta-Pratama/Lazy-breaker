@@ -1,0 +1,59 @@
+import type { Capabilities } from '@lazy-breaker/platform';
+import {
+  AlarmClock,
+  BookOpen,
+  CalendarDays,
+  ChartColumn,
+  House,
+  Settings,
+  Shapes,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  type LucideIcon,
+} from 'lucide-react';
+
+export interface NavItem {
+  key: string;
+  path: string;
+  icon: LucideIcon;
+  /** Kunci i18n untuk label. */
+  labelKey: string;
+  /** `primary` tampil di bottom nav; `more` masuk ke sheet "Lainnya". */
+  mobile: 'primary' | 'more';
+  /** Kemampuan perangkat yang dibutuhkan; jika tidak ada, item diberi badge "Aplikasi". */
+  requires?: keyof Capabilities;
+}
+
+/** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
+export const navItems: readonly NavItem[] = [
+  { key: 'today', path: '/', icon: House, labelKey: 'nav.today', mobile: 'primary' },
+  { key: 'schedule', path: '/schedule', icon: CalendarDays, labelKey: 'nav.schedule', mobile: 'primary' },
+  { key: 'focus', path: '/focus', icon: Target, labelKey: 'nav.focus', mobile: 'primary' },
+  { key: 'workspace', path: '/workspace', icon: Shapes, labelKey: 'nav.workspace', mobile: 'more' },
+  { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'primary' },
+  { key: 'guard', path: '/guard', icon: ShieldCheck, labelKey: 'nav.guard', mobile: 'more', requires: 'appGuard' },
+  { key: 'wakeup', path: '/wakeup', icon: AlarmClock, labelKey: 'nav.wakeup', mobile: 'more', requires: 'wakeUp' },
+  { key: 'stats', path: '/focus/stats', icon: ChartColumn, labelKey: 'nav.stats', mobile: 'more' },
+  { key: 'coach', path: '/coach', icon: Sparkles, labelKey: 'nav.coach', mobile: 'more' },
+  { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
+];
+
+function matches(path: string, pathname: string): boolean {
+  if (path === '/') return pathname === '/';
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+/**
+ * Item aktif = item dengan path terpanjang yang cocok. Jadi `/focus/stats` mengaktifkan
+ * Statistik, bukan Produktif, sementara `/focus/boards/1` tetap mengaktifkan Produktif.
+ */
+export function findActiveNavKey(pathname: string): string | undefined {
+  let best: NavItem | undefined;
+  for (const item of navItems) {
+    if (matches(item.path, pathname) && (!best || item.path.length > best.path.length)) {
+      best = item;
+    }
+  }
+  return best?.key;
+}

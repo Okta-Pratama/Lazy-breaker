@@ -1,0 +1,103 @@
+import { createPlatform } from '@lazy-breaker/platform';
+import { act, render, screen, within } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createQueryClient } from './query-client';
+import { Providers } from './providers';
+import { routes } from './router';
+import { useUiStore } from './stores/ui-store';
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  return render(
+    <Providers platform={createPlatform('web')} queryClient={createQueryClient()}>
+      <RouterProvider router={router} />
+    </Providers>,
+  );
+}
+
+afterEach(() => {
+  act(() => useUiStore.getState().setLanguage('id'));
+});
+
+describe('AppShell dan rute', () => {
+  it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
+    renderAt('/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    const nav = screen.getAllByRole('navigation', { name: 'Navigasi utama' })[0];
+    expect(nav).toBeDefined();
+    expect(within(nav!).getByRole('link', { name: /Jadwal/ })).toHaveAttribute('href', '/schedule');
+  });
+
+  it('menandai item nav yang aktif dengan aria-current', async () => {
+    renderAt('/schedule');
+    await screen.findByRole('heading', { level: 1, name: 'Jadwal' });
+    const nav = screen.getAllByRole('navigation', { name: 'Navigasi utama' })[0]!;
+    expect(within(nav).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('menyembunyikan navigasi di reader (layar penuh)', async () => {
+    renderAt('/books/abc/read');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pembaca' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
+    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute('href', '/books');
+  });
+
+  it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {
+    renderAt('/workspace/xyz');
+    await screen.findByRole('heading', { level: 1, name: 'Editor whiteboard' });
+    expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
+  });
+
+  it('menampilkan halaman tidak ditemukan untuk rute asing', async () => {
+    renderAt('/tidak-ada');
+    expect(await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Kembali ke Hari Ini' })).toHaveAttribute('href', '/');
+  });
+
+  it('menandai Lazy Guard sebagai khusus aplikasi di web', async () => {
+    renderAt('/guard');
+    expect(
+      await screen.findByRole('heading', { name: 'Belum bisa dipakai di browser' }),
+    ).toBeInTheDocument();
+    const nav = screen.getAllByRole('navigation', { name: 'Navigasi utama' })[0]!;
+    expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).toHaveTextContent('Aplikasi');
+  });
+
+  it('mengganti label navigasi saat bahasa diubah ke English', async () => {
+    renderAt('/');
+    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    act(() => useUiStore.getState().setLanguage('en'));
+    const nav = await screen.findAllByRole('navigation', { name: 'Main navigation' });
+    expect(within(nav[0]!).getByRole('link', { name: /Today/ })).toBeInTheDocument();
+  });
+
+  it('memuat setiap rute dari blueprint tanpa jatuh ke 404', async () => {
+    const paths = [
+      '/schedule/new',
+      '/schedule/123',
+      '/schedule/routine/a1',
+      '/focus',
+      '/focus/boards/b1',
+      '/focus/stats',
+      '/workspace',
+      '/books',
+      '/guard/apps',
+      '/wakeup',
+      '/wakeup/morning',
+      '/coach',
+      '/settings',
+      '/settings/sync',
+      '/onboarding',
+    ];
+    for (const path of paths) {
+      const { unmount } = renderAt(path);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(screen.queryByText('Halaman tidak ditemukan')).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+});

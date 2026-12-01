@@ -32,8 +32,7 @@
   },
   "unsupported": {
     "title": "Not available in the browser yet",
-    "description": "{{feature}} needs device access, so it is only available in the Android or Windows app.",
-    "action": "See how to install the app"
+    "description": "{{feature}} needs device access, so it is only available in the Android or Windows app."
   },
   "notFound": {
     "title": "Page not found",

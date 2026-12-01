@@ -32,8 +32,7 @@
   },
   "unsupported": {
     "title": "Belum bisa dipakai di browser",
-    "description": "{{feature}} butuh akses ke perangkat, jadi hanya tersedia di aplikasi Android atau Windows.",
-    "action": "Lihat cara pasang aplikasi"
+    "description": "{{feature}} butuh akses ke perangkat, jadi hanya tersedia di aplikasi Android atau Windows."
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",
