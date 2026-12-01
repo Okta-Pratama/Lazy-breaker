@@ -103,6 +103,41 @@ run('sinkronisasi dengan Supabase lokal', () => {
     expect((await laptop.db.rows('boards').get(row.id))?.title).toBe('Dari HP');
     // Data awal dari trigger pendaftaran juga ikut tertarik.
     expect(await laptop.db.rows('activity_types').count()).toBe(7);
+
+    // Pull BERIKUTNYA (inkremental, memakai cursor) juga harus berhasil dan membawa perubahan.
+    await boards.update(row.id, { title: 'Diubah di HP' });
+    await phone.engine.syncNow();
+    const second = await laptop.engine.syncNow();
+    expect(second.error).toBeNull();
+    expect((await laptop.db.rows('boards').get(row.id))?.title).toBe('Diubah di HP');
+
+    // Baris "dibuat offline" dengan jam perangkat yang tertinggal tetap sampai ke perangkat lain.
+    const old = '2020-01-01T00:00:00.000Z';
+    const offlineId = newId(Date.now());
+    await phone.db.transaction('rw', [phone.db.rows('boards'), phone.db.outbox], async () => {
+      await phone.db.rows('boards').put({
+        id: offlineId,
+        user_id: a,
+        title: 'Dibuat offline',
+        description: null,
+        color: null,
+        position: 1,
+        is_archived: false,
+        created_at: old,
+        updated_at: old,
+        deleted_at: null,
+      });
+      await phone.db.outbox.add({
+        table: 'boards',
+        rowId: offlineId,
+        createdAt: old,
+        attempts: 0,
+        revision: 0,
+      });
+    });
+    await phone.engine.syncNow();
+    await laptop.engine.syncNow();
+    expect((await laptop.db.rows('boards').get(offlineId))?.title).toBe('Dibuat offline');
   });
 
   it('pengguna lain tidak menerima data A, dan tulisan ke user_id A masuk antrean gagal', async () => {
