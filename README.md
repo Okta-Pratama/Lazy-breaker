@@ -36,6 +36,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 
 | Status | Fitur | Ringkasan |
 |---|---|---|
+| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
 | 🚧 | **Jadwal** | Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), Rangkaian Rutinitas (mandi → sarapan → berangkat), event sekali, **waktu sholat otomatis**, jadwal tidur, **deteksi bentrok**, pengingat offline |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
@@ -82,8 +83,9 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Git | terbaru | Semua |
 | Android Studio + **JDK 21** (SDK 37, emulator) | terbaru | Build & uji Android |
 | Rust (rustup, toolchain MSVC) + Visual Studio Build Tools (C++) + WebView2 | Rust ≥ 1.92 | Build Windows (Tauri) |
-| Docker Desktop + Supabase CLI | — | Database lokal (mulai Fase 1) |
-| Akun Supabase | — | Backend (mulai Fase 1) |
+| Docker Desktop (WSL 2) | terbaru | Supabase lokal untuk pengembangan & tes database |
+| Supabase CLI | 3.x (devDependency, tidak perlu dipasang global) | Migration, tes pgTAP, tipe |
+| Akun Supabase | — | Project cloud untuk uji antar perangkat |
 
 Pasang pnpm (tanpa hak admin): `npm i -g pnpm`, lalu pastikan folder `%APPDATA%\npm` ada di `PATH`.
 
@@ -97,7 +99,30 @@ cd Lazy-breaker
 pnpm install
 ```
 
-Konfigurasi Supabase (`apps/app/.env.local`, contoh di `apps/app/.env.example`) dan database lokal (`pnpm db:start`, `pnpm db:reset`) baru dibutuhkan mulai Fase 1.
+### Database lokal (Docker)
+
+```bash
+pnpm db:start        # menyalakan Supabase lokal + menerapkan semua migration
+pnpm db:status       # alamat API, Studio (http://127.0.0.1:54323), Mailpit (http://127.0.0.1:54324)
+```
+
+Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **Mailpit** untuk melihatnya.
+
+### Project Supabase cloud
+
+1. Buat project baru di [supabase.com](https://supabase.com) (region Singapore). Simpan password database di password manager.
+2. **Authentication → URL Configuration:** Site URL `http://localhost:5173`; Redirect URLs: `http://localhost:5173/**`, `tauri://localhost/**`, `http://tauri.localhost/**`, `com.oktapratama.lazybreaker://auth-callback`.
+3. Kirim skema ke cloud (password database diketik di terminal, jangan ditempel ke mana pun):
+   ```bash
+   pnpm exec supabase login
+   pnpm exec supabase link --project-ref <ref-project>
+   pnpm exec supabase db push
+   ```
+4. Salin `apps/app/.env.example` menjadi `apps/app/.env.local`, lalu isi dari **Connect → Framework** di dashboard:
+   - `VITE_SUPABASE_URL` = Project URL
+   - `VITE_SUPABASE_ANON_KEY` = Publishable key (`sb_publishable_…`) atau anon key — **bukan** service_role / secret key (aplikasi menolaknya).
+
+Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi" berisi langkah di atas.
 
 ---
 
@@ -111,7 +136,7 @@ pnpm desktop:dev     # Aplikasi Windows (Tauri) mode dev
 pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 ```
 
-**Mulai pertama kali:** daftar akun → atur zona waktu & lokasi (untuk sholat) → isi jam tidur, kuliah/kerja → tentukan target produktif → (Android) aktifkan Lazy Guard & Wake Up.
+**Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Status sinkronisasi ada di **Pengaturan → Sinkronisasi**.
 
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
@@ -125,7 +150,16 @@ pnpm test            # unit test semua paket (Vitest)
 cd apps/app/src-tauri && cargo test && cargo clippy --all-targets -- -D warnings   # Windows
 ```
 
-Menyusul di fase berikutnya: `pnpm test:e2e` (Playwright, Fase 2), `pnpm db:test` (pgTAP, Fase 1), dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6). Untuk sekarang perintah tersebut hanya mencetak pesan "ditambahkan di Fase N".
+Database (butuh Docker):
+
+```bash
+pnpm db:reset        # terapkan ulang semua migration dari nol
+pnpm db:test         # 80 tes pgTAP: RLS 24 tabel, constraint, trigger, view, storage
+pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
+pnpm test:int        # sinkronisasi ujung-ke-ujung terhadap Supabase lokal (dilewati jika mati)
+```
+
+Menyusul: `pnpm test:e2e` (Playwright, Fase 2) dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
 
 Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows).
 
@@ -133,7 +167,7 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> 🚧 Rencana skema; migration dibuat di Fase 1.
+> Migration: `supabase/migrations/` (13 file). 24 tabel, 93 policy RLS, 2 view, 4 bucket Storage privat.
 
 Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 

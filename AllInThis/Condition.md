@@ -1,16 +1,16 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-01 (Fase 0B)
+> **Terakhir diperbarui:** 2026-12-01 (Fase 1)
 
 ## 1. Fase Aktif
-**Fase 0B (Fondasi Monorepo): selesai di branch `feat/fase-0b-fondasi`, menunggu uji pemilik dan persetujuan.** Berikutnya: **Fase 1 (Supabase, Auth, Sinkronisasi)**.
+**Fase 1 (Supabase, Auth, Sinkronisasi): kode selesai di branch `feat/fase-1-supabase-sync` (bercabang dari `feat/fase-0b-fondasi`, keduanya belum di-merge/push).** Tersisa: uji integrasi dengan Supabase lokal (Docker berhenti di tengah sesi), migration ke project cloud, dan uji manual pemilik. Berikutnya: **Fase 2 (Buku)**.
 
 | Fase | Status |
 |---|---|
 | 0A Audit Insbook | ✅ Selesai |
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
-| 1 Supabase, Auth, Sync | ⏳ |
+| 1 Supabase, Auth, Sync | 🟡 Kode selesai, menunggu uji integrasi + uji pemilik |
 | 2 Buku | ⏳ |
 | 3 Jadwal | ⏳ |
 | 4 Produktif | ⏳ |
@@ -21,72 +21,80 @@
 | 9 AI Coach | ⏳ |
 | 10 Polish & Rilis | ⏳ |
 
-### Definition of Done Fase 0B
-- [x] `pnpm verify` hijau (lint + Prettier, typecheck, 63 tes Vitest + 3 tes Rust, build web)
-- [x] `pnpm dev` menampilkan layout + navigasi (dicek di 375, 768, 1280 px)
-- [ ] `pnpm android:open` membuka Android Studio dan aplikasi jalan di emulator: **menunggu pemilik** (butuh JDK 21 + Android Studio). `pnpm android:sync` sudah berhasil.
-- [x] `pnpm desktop:dev` membuka jendela Tauri (lihat §2)
-- [x] AllInThis (4 file) + README diperbarui, commit Conventional Commits
+### Definition of Done Fase 1
+- [x] Tes RLS hijau: `pnpm db:test` 80 tes pgTAP (13 skenario 02 §7), dan tes isolasi terbukti gagal saat satu policy dilonggarkan
+- [x] Tes sync hijau: 11 tes sync engine (edit offline, cursor kembar, commit terlambat, antrean gagal, sesi ganda, jaringan putus) + 2 tes antrean gagal
+- [ ] Uji integrasi `pnpm test:int` (sync ujung-ke-ujung ke Supabase lokal): **ditulis, belum dijalankan** — Docker Desktop mati di tengah sesi
+- [ ] Data dari satu browser muncul di browser lain: **uji pemilik** (langkah di §6)
+- [ ] Offline lalu online tidak kehilangan data: **uji pemilik** (langkah di §6); otomatis sudah dicakup tes sync #3 dan #8
+- [x] `pnpm verify` hijau: lint, typecheck (termasuk cek drift Zod ↔ database), 168 tes Vitest, build web
+- [x] AllInThis + README (Instalasi, Testing, Struktur Tabel) diperbarui; commit Conventional Commits
 
 ## 2. Yang Sudah Berjalan
-- Monorepo pnpm: `apps/app`, `packages/{core,db,platform,ui}`.
-- **Web:** layout responsif (bottom nav 5 item + sheet "Lainnya" di <640 px; sidebar ikon di 640–1024 px; sidebar penuh yang bisa diciutkan di >1024 px), semua rute 09 §3 sebagai placeholder dengan keadaan kosong, halaman 404, rute layar penuh (Reader, editor Workspace) tanpa navigasi, Error Boundary per fitur.
-- **Pengaturan > Tampilan:** tema (sistem/terang/gelap) dan bahasa (Indonesia/English), tersimpan di perangkat. Mode gelap tidak berkedip saat dimuat.
-- **Platform:** `detectPlatform()`, `Capabilities`, `platformsWith()`, kelima port. Di web Lazy Guard diberi badge "Aplikasi"; Wake Up diberi badge "Android" (di web dan Windows) dengan pesan "Hanya tersedia di Android".
-- **Core:** `toLocalDay()` dan `isValidTimeZone()` (TDD, cakupan 100%).
-- **Aturan lapisan** dijaga ESLint (core murni termasuk `globalThis.Date.now()`, seluruh app tidak memanggil Capacitor/Tauri termasuk `import()` dinamis, fitur lain hanya lewat `index.ts`) dan diuji otomatis di `apps/app/src/test/eslint-layers.test.ts`.
-- **Kontras warna** WCAG AA dijaga tes `packages/ui/src/styles/contrast.test.ts` (tema terang memakai oranye lebih gelap `#C2410C` untuk tombol).
-- Error di rute layar penuh tetap menampilkan tombol "Kembali ke Hari Ini".
-- **Android:** proyek Capacitor 9 di `apps/app/android` (`com.oktapratama.lazybreaker`, compileSdk/targetSdk 37, minSdk 26).
-- **Windows:** Tauri 2 di `apps/app/src-tauri` (jendela utama 1280×800, ikon tray Buka/Keluar, target NSIS + MSI).
-- **CI:** `.github/workflows/ci.yml` (lint, typecheck, test, build web).
+- **Database (Supabase lokal):** 13 migration identik dengan 02-database §6 → 24 tabel, RLS di semua tabel (93 policy), 2 view, RPC `save_whiteboard`, 4 bucket Storage privat, trigger data awal saat mendaftar.
+- **Tes database:** `supabase/tests/` (pgTAP, 14 file, 80 tes); CI `db.yml` menjalankannya + memastikan `database.types.ts` sesuai skema.
+- **packages/core:** `newId` (UUID v7), `deterministicId` (UUID v5, namespace tetap), skema Zod 24 tabel + `user_settings` dengan semua default 02 §5.
+- **packages/db:** Dexie (24 tabel + outbox, outbox_dead, sync_cursors, kv), sync engine offline-first, repository generik, gateway Supabase, client yang **menolak** secret/service_role key.
+- **Aplikasi:**
+  - Auth: daftar (konfirmasi email), masuk, lupa sandi, reset sandi dari tautan email, keluar (hapus data perangkat, konfirmasi jika ada perubahan belum terkirim).
+  - Registrasi baris `devices` setiap masuk (id perangkat tetap walau keluar-masuk).
+  - Onboarding: selamat datang (3 poin) → akun → zona waktu & lokasi opsional → jam tidur & bangun → target harian → selesai; bisa dilanjutkan setelah aplikasi ditutup.
+  - Sync otomatis: saat masuk, kembali online, aplikasi kembali ke depan, dan tiap 30 detik saat terlihat.
+  - Pengaturan › Sinkronisasi: status, waktu terakhir, antrean, perubahan yang ditolak (Coba lagi / Buang perubahan). Banner offline di semua halaman.
+  - Layar "Server belum dikonfigurasi" jika `.env.local` kosong.
+- Semua yang sudah ada di Fase 0B tetap berjalan (layout, navigasi, tema, bahasa, Android/Windows shell).
 
 ## 3. Yang Belum Ada
-- Supabase, auth, Dexie, sync (Fase 1). Semua fitur (Fase 2–9).
-- `pnpm test:e2e`, `pnpm db:*` masih placeholder yang mencetak pesan fase.
+- Migration **belum dikirim ke project Supabase cloud** pemilik (`.env.local` sudah berisi URL + publishable key cloud). Aplikasi web yang memakai project cloud baru bisa daftar/masuk setelah `supabase db push`.
+- Uji integrasi `pnpm test:int` belum pernah dijalankan (Docker mati).
+- Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
+- Login Google (opsional 01 §5) belum.
+- Deep link `com.oktapratama.lazybreaker://auth-callback` untuk email konfirmasi/reset di Android & Windows belum dipasang (Fase 6/7); di web sudah jalan.
+- `pnpm test:e2e` masih placeholder (Fase 2).
 - Build Android (`assembleDebug`) belum pernah dijalankan karena JDK 21 belum terpasang.
-- `pnpm desktop:build` (installer) belum dicoba; baru `desktop:dev`.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
+- Keluar saat offline menghapus perubahan yang belum terkirim (sudah ada konfirmasi bernama yang menyebut jumlahnya).
+- Jika profil gagal tersinkron saat pertama masuk di perangkat baru (offline), aplikasi menampilkan "Butuh internet sekali untuk memulai".
 - Notifikasi web hanya berbunyi selama tab terbuka (sesuai 01 §3).
-- Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8.
-- Content Security Policy Tauri masih `null`; diatur saat Supabase masuk (Fase 1) agar domainnya bisa diizinkan.
-- Chunk JS utama ±546 KB (±175 KB gzip), hampir seluruhnya react-dom + react-router. Pemecahan vendor chunk bisa dilakukan di Fase 10.
-- Badge "Aplikasi"/"Android" disembunyikan secara visual saat sidebar dalam mode ikon (640–1024 px), tetap terbaca screen reader.
-- **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.** Padding `safe-area-inset` sudah ditambahkan; jika WebView melaporkan inset 0, judul halaman bisa tertutup status bar. Uji di emulator API 35+ dengan navigasi gestur dan 3 tombol.
-- Temuan minor dari review akhir (ditunda):
-  - `.npmrc` `engine-strict` tidak berlaku di pnpm 12 (pindahkan ke `engineStrict` di `pnpm-workspace.yaml`).
-  - `apps/app/android/gradlew` ter-commit tanpa izin eksekusi; perlu `chmod +x` sebelum workflow `android.yml` (Fase 6).
-  - `toLocalDay` bergantung pada pola locale `en-CA`, dan string ISO tanpa offset dibaca di zona waktu mesin. Tes zona negatif/setengah jam/DST mundur perlu ditambah.
-  - `vercel.json` hanya berlaku bila Root Directory Vercel = `apps/app`; rewrite sebaiknya mengecualikan `/assets/`.
-  - Nama file hook `use-*.ts` belum mengikuti CLAUDE.md §7 (`useXxx.ts`).
-  - Notifikasi web: `new Notification()` melempar error di Chrome Android (butuh service worker); id ganda membuat timer yatim (diperbaiki di Fase 3).
-  - Di Windows, `guard.isSupported()` masih `false` walau `capabilities.appGuard` `true` (adapter asli di Fase 6/7).
+- Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8 — termasuk penyimpanan sesi (localStorage).
+- Content Security Policy Tauri masih `null`; perlu domain Supabase + hash skrip tema di `index.html` (ditunda ke Fase 7 bersama penyimpanan sesi native).
+- Chunk JS utama ±546 KB (±175 KB gzip). Pemecahan vendor chunk di Fase 10.
+- **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
+- Temuan minor dari review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `gradlew` tanpa izin eksekusi; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
 
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
-- **pnpm tidak ada di PATH terminal baru.** Terpasang di `%APPDATA%\npm`, tetapi folder itu belum masuk PATH user. Tambahkan ke PATH, atau jalankan `corepack enable pnpm` di PowerShell admin.
-- **Capacitor 9.0.0 sangat baru:** pnpm otomatis mengecualikannya dari batas umur rilis minimum (`minimumReleaseAgeExclude` di `pnpm-workspace.yaml`). Hapus pengecualian itu setelah versinya cukup umur.
-- **TypeScript dikunci 6.0.x** karena typescript-eslint belum mendukung TypeScript 7.
-- **Nama folder legacy:** blueprint menulis `legacy/insbook/`, folder sebenarnya `legacy/Insbook/`. Belum diputuskan (lihat §7).
-- **`legacy/Insbook/.env` berisi kunci Supabase Insbook yang masih hidup.** Dikecualikan `.gitignore`. Jangan pernah di-commit.
-- **Kebijakan Android berubah tiap versi.** Sebelum Fase 6 dan 8, verifikasi ulang aturan foreground service (`specialUse`), overlay, exact alarm, dan full-screen intent untuk targetSdk 37.
-- **Google Play:** AccessibilityService untuk aplikasi non-aksesibilitas butuh deklarasi + pengungkapan. Build `play` tidak memakainya.
-- **Merek HP di Indonesia** agresif mematikan layanan latar. Uji Guard & Wake Up di HP fisik.
-- **Waktu sholat:** parameter Kemenag harus diverifikasi terhadap jadwal resmi.
-- **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore (`*.jks`, `*.keystore` sudah di `.gitignore`).
+- **Docker Desktop** dipasang per-user di `%LOCALAPPDATA%\Programs\DockerDesktop`; harus **dijalankan manual** dan berstatus "Engine running" sebelum `pnpm db:start`/`db:test`/`test:int`. Sempat mati sendiri di tengah sesi (kemungkinan memori).
+- **Jangan pernah** mengisi `VITE_SUPABASE_ANON_KEY` dengan service_role/secret key (aplikasi akan menolak). Connection string "Direct" berisi password database — tidak dipakai aplikasi.
+- **Node 24.13** sedikit di bawah syarat jsdom 31 (24.15+); tes tetap jalan. Perbarui Node bila sempat.
+- **Lint memakai heap 6 GB** (lint bertipe atas skema Zod besar). Mesin 16 GB aman; CI GitHub juga.
+- **pnpm tidak ada di PATH terminal baru** (terpasang di `%APPDATA%\npm`).
+- **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur.
+- **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
+- **Nama folder legacy** `legacy/Insbook/` vs blueprint `legacy/insbook/` belum diputuskan.
+- **`legacy/Insbook/.env`** berisi kunci Supabase Insbook yang masih hidup; dikecualikan `.gitignore`.
+- Kebijakan Android, Google Play, merek HP, dan parameter waktu sholat: lihat catatan Fase 0A (tetap berlaku).
+- **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
 
 ## 6. Langkah Berikutnya
-1. Pemilik mencoba Fase 0B (langkah di ringkasan akhir fase) dan memasang JDK 21 + Android Studio untuk uji emulator.
-2. Pemilik memutuskan merge branch `feat/fase-0b-fondasi` ke `main` dan push.
-3. Pemilik menjawab pertanyaan di §7 (terutama Supabase project).
-4. Jalankan **Prompt Fase 1**.
+1. **Jalankan Docker Desktop**, lalu Claude menjalankan `pnpm db:start && pnpm db:test && pnpm test:int`.
+2. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
+   `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`.
+   Lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
+3. **Uji manual pemilik** (`pnpm dev`, buka http://localhost:5173):
+   - *Offline → online:* di Chrome, daftar → konfirmasi email → masuk. Setelah sampai langkah "Zona waktu", buka DevTools → Network → **Offline**. Selesaikan onboarding. Di Pengaturan → Sinkronisasi terlihat "Offline" dan "N perubahan menunggu dikirim". Kembalikan ke **No throttling** → dalam beberapa detik antrean menjadi 0 dan status "Tersinkron".
+   - *Dua browser:* buka Edge (atau jendela Incognito), masuk dengan akun yang sama → langsung ke **Hari Ini** tanpa onboarding. Itu bukti profil & pengaturan dari Chrome sudah tersinkron.
+   - *Keluar:* Pengaturan → Akun → Keluar → kembali ke halaman selamat datang. Masuk lagi → langsung ke Hari Ini (data ditarik ulang dari server).
+4. Review akhir Fase 1 oleh reviewer terpisah, lalu merge (urutan: 0B → main, lalu Fase 1).
+5. Jalankan **Prompt Fase 2** (Buku).
 
 ## 7. Info yang Ditunggu dari Pemilik
 - [x] Source code Insbook → `legacy/Insbook/`
 - [x] Rekomendasi port vs tulis ulang (§8.7) disetujui saat memulai Fase 0B
-- [ ] **Supabase:** project baru untuk Lazy Breaker (direkomendasikan) atau memakai project Insbook? Dibutuhkan di Fase 1.
-- [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya?
-- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain?
+- [x] **Supabase:** project baru untuk Lazy Breaker (pemilik sudah membuat dan mengisi `.env.local`)
+- [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya? (dibutuhkan Fase 2)
+- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (dibutuhkan Fase 2)
 - [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)

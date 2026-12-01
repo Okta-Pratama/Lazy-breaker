@@ -11,10 +11,11 @@
 | Build web | Vite, @vitejs/plugin-react | 8.4.0, 6.3.0 |
 | UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
 | Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
-| State & form | TanStack Query, Zustand; React Hook Form, Zod _(Fase 1)_ | 5.108.4, 5.1.0 |
+| State & validasi | TanStack Query, Zustand, Zod (skema 24 tabel + user_settings di packages/core) | 5.108.4, 5.1.0, Zod 4.6.7 |
+| ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
-| Offline | Dexie | _(Fase 1)_ |
-| Backend | Supabase (PostgreSQL, Auth, Storage, Realtime, Edge Functions), Supabase CLI | _(Fase 1)_ |
+| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv) | 4.4.7, 4.4.0 |
+| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime & Edge Functions _(Fase 9/10)_ | supabase-js 2.119.2, CLI 3.4.0 |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit | _(Fase 4)_ |
 | Grafik | Recharts | _(Fase 4)_ |
@@ -23,37 +24,49 @@
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
-| Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, Playwright, pgTAP, JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1 |
+| Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; Playwright, JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
 
 ## 2. Struktur File
 
-### 2.1 Yang sudah ada (Fase 0B)
+### 2.1 Yang sudah ada (Fase 1)
 ```
 lazy-breaker/
-├── .github/workflows/ci.yml        lint → typecheck → test → build web
+├── .github/workflows/ci.yml · db.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe
 ├── eslint.config.js                aturan lapisan (01 §2) + Prettier
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
+├── supabase/
+│   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
+│   ├── migrations/                 13 migration (lihat §3)
+│   ├── tests/                      pgTAP: 000_setup + 13 skenario 02 §7
+│   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
 │   ├── vite.config.ts · vitest.config.ts · capacitor.config.ts · vercel.json · .env.example
 │   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
 │   └── src/
-│       ├── app/                    Providers, PlatformProvider + use-platform, router, RouteErrorFallback,
-│       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, nav-items
+│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth,
+│       │   │                       PlatformProvider + use-platform, RouteErrorFallback
+│       │   ├── data/               services (env + Supabase), AuthService, DataProvider (sync terjadwal),
+│       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), device
+│       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
-│       │                           workspace, books, guard, wakeup, coach, settings, onboarding
-│       ├── shared/                 Page, ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, useMediaQuery
+│       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
+│       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
+│       ├── shared/                 Page, ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup,
+│       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
-│       └── test/setup.ts
+│       └── test/                   setup, renderApp (auth & server palsu), FakeAuth
 └── packages/
-    ├── core/src/time/              toLocalDay, isValidTimeZone (+ folder kosong fitur lain)
-    ├── db/src/index.ts             kosong, diisi Fase 1
+    ├── core/src/                   time/ (toLocalDay), ids/ (newId v7, deterministicId v5), schemas/ (Zod 24 tabel + settings)
+    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/
+    │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
+    │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/*, adapters/{web,android,desktop}
-    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state}, styles/theme.css
+    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state,text-field}, styles/theme.css
 ```
 Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.
 
@@ -103,7 +116,27 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files`, `book-covers`, `whiteboard-files`, `avatars` (privat, path `{user_id}/…`).
-**Migration:** _(daftar file diisi di Fase 1)_
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6):
+
+| File | Isi |
+|---|---|
+| `20261201000001_core.sql` | `set_updated_at()`, profiles, user_settings, devices |
+| `…02_schedule.sql` | events (+ trigger anchor), event_exceptions, checkins (+ trigger, index unik parsial) |
+| `…03_productivity_base.sql` | activity_types, goals |
+| `…04_books.sql` | books, reading_progress, book_annotations |
+| `…05_workspace.sql` | whiteboards, whiteboard_files, RPC `save_whiteboard` |
+| `…06_boards_sessions.sql` | boards, board_columns, cards, activity_sessions (+ satu sesi berjalan) |
+| `…07_guard.sql` | guard_apps, app_usage_daily, quota_ledger (+ index idempoten), guard_events |
+| `…08_wakeup.sql` | wake_alarms (+ trigger alarm yatim), wake_logs |
+| `…09_coach.sql` | coach_reports |
+| `…10_rls.sql` | RLS + 4 policy per tabel (93 total), trigger updated_at, index `(user_id, updated_at)` |
+| `…11_views.sql` | v_daily_productivity, v_daily_quota (security_invoker) |
+| `…12_signup.sql` | `handle_new_user()`: profil, settings, 7 jenis aktivitas, Papan Utama + 3 kolom |
+| `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
+
+**Tes database:** `supabase/tests/` (pgTAP, 14 file, 80 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+
+**Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
 ## 4. Kontrak Native
 **Sudah ada (Fase 0B):** antarmuka TypeScript kelima port (`NotificationsPort`, `GuardPort`, `WakeAlarmPort`, `IdlePort`, `SecureStoragePort`) di `packages/platform/src/ports`. Adapter web sudah berfungsi; Guard/WakeAlarm di web melempar `PlatformUnsupportedError`. Adapter android/desktop sementara memakai adapter web. Tray Windows: menu "Buka Lazy Breaker" dan "Keluar" (`src-tauri/src/tray.rs`).

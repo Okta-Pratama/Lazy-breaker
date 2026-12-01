@@ -5,6 +5,40 @@
 
 ---
 
+## 2026-12-01 · Fase 1 · Supabase, auth, sinkronisasi
+Branch: `feat/fase-1-supabase-sync` (dari `feat/fase-0b-fondasi`; belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `supabase/`: config.jsonc, 13 migration (identik 02 §6), 14 file tes pgTAP (80 tes), seed.sql
+- `packages/core`: `ids/` (UUID v7 & v5 deterministik), `schemas/` (Zod 24 tabel + user_settings dengan default)
+- `packages/db`: Dexie + outbox, sync engine, repository, gateway & client Supabase, antrean gagal, tipe hasil generate + cek drift, uji integrasi
+- `packages/ui`: `TextField`
+- `apps/app`: lapisan data (AuthService, DataProvider, hooks), auth (masuk/daftar/lupa/reset/keluar), onboarding (selamat datang + 4 langkah), Pengaturan › Akun & Sinkronisasi, banner offline, layar "Server belum dikonfigurasi"
+- `.github/workflows/db.yml`, README (Instalasi, Testing, Struktur Tabel), AllInThis
+
+**Commit:**
+- `39ba0b3` fix(db): pull memakai jendela tumpang-tindih agar baris yang commit terlambat tidak terlewat
+- `6e29568` refactor(settings): pisahkan DeadItem dan formatRelative
+- `bc9f3ea` feat(settings): status sinkronisasi, antrean gagal, dan banner offline
+- `dac1a92` feat(auth): daftar, masuk, lupa sandi, keluar, registrasi perangkat, dan onboarding langkah 3–6
+- `7119f07` feat(db): gateway Supabase, client dengan SecureStoragePort, dan uji integrasi lokal
+- `aa4833e` build: naikkan batas heap ESLint (lint bertipe kehabisan memori)
+- `12ff781` build(db): kecualikan tipe hasil generate dari lint; supavisor tidak dijalankan di CI
+- `f45af65` build(db): tipe database hasil generate, cek drift skema, dan workflow db.yml
+- `04ca040` test(supabase): 13 skenario pgTAP untuk RLS, constraint, trigger, view, storage
+- `1c544a5` feat(supabase): migration skema awal 24 tabel, 93 policy RLS, view, storage
+- `6d5dbf3` style(db): hapus type assertion yang tidak perlu di repository
+- `72894d2` feat(db): repository generik dan hook live query
+- `97e8a03` feat(db): Dexie, outbox, dan sync engine offline-first dengan gateway palsu untuk tes
+- `1747d3b` feat(core): skema Zod 24 tabel dan user_settings dengan default
+- `89b19ae` feat(core): uuid v7 dan v5 deterministik dengan namespace tetap
+- `34dba00` build(supabase): CLI 3.4 dan konfigurasi lokal (auth, redirect, sandi min 8)
+- `0dc3842` docs: rencana implementasi Fase 1
+
+**Catatan:** pnpm verify hijau (168 tes Vitest), pnpm db:test 80/80 pgTAP. Uji integrasi pnpm test:int belum dijalankan karena Docker Desktop mati di tengah sesi. Migration belum dikirim ke project cloud. Rencana: docs/superpowers/plans/2026-12-01-fase-1-supabase-auth-sync.md.
+
+---
+
 ## 2026-12-01 · Fase 0B · Fondasi monorepo
 Branch: `feat/fase-0b-fondasi` (belum di-merge ke `main`, belum di-push).
 
