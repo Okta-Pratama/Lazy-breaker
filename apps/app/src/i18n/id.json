@@ -109,10 +109,58 @@
     "action": "Aktifkan Coach"
   },
   "onboarding": {
-    "title": "Selamat datang",
-    "emptyTitle": "Kenalan dulu dengan Lazy Breaker",
-    "emptyDescription": "Atur zona waktu, jadwal dasar, dan target harian dalam beberapa langkah.",
-    "action": "Mulai setup"
+    "progress": "Langkah {{n}} dari {{total}}",
+    "next": "Lanjut",
+    "welcome": {
+      "problem": {
+        "title": "Malas itu terlalu gampang",
+        "body": "Satu ketukan ke game atau sosmed, satu jam hilang."
+      },
+      "how": {
+        "title": "Kita balik keadaannya",
+        "body": "Produktif menambah Waktu Santai. Malas membuatnya berkurang sampai terkunci."
+      },
+      "privacy": {
+        "title": "Datamu milikmu",
+        "body": "Data tersimpan di perangkat dan akunmu sendiri. AI Coach hanya aktif jika kamu izinkan."
+      },
+      "signUp": "Buat akun"
+    },
+    "timezone": {
+      "title": "Zona waktu & lokasi",
+      "description": "Dipakai untuk jadwal, pergantian hari, dan waktu sholat.",
+      "field": "Zona waktu",
+      "hint": "Contoh: Asia/Jakarta (WIB), Asia/Makassar (WITA), Asia/Jayapura (WIT).",
+      "invalid": "Zona waktu tidak dikenal. Coba Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura."
+    },
+    "location": {
+      "title": "Lokasi (opsional)",
+      "description": "Untuk menghitung waktu sholat yang tepat. Bisa dilewati dan diatur nanti.",
+      "set": "Lokasi tersimpan: {{lat}}, {{lon}}",
+      "failed": "Lokasi tidak bisa dibaca. Kamu bisa mengaturnya nanti di Pengaturan.",
+      "use": "Pakai lokasi saat ini"
+    },
+    "schedule": {
+      "title": "Jam tidur & bangun",
+      "description": "Jadwal tidur ikut menjaga Waktu Santai. Kuliah dan kerja bisa ditambah nanti di Jadwal.",
+      "sleep": "Jam tidur",
+      "wake": "Jam bangun",
+      "invalidTime": "Isi jam dengan format HH:MM.",
+      "outOfRange": "Lama tidur harus antara 3 dan 12 jam.",
+      "duration": "Lama tidur: {{hours}} jam {{minutes}} menit"
+    },
+    "target": {
+      "title": "Target produktif harian",
+      "description": "Berapa lama kamu ingin produktif setiap hari? Bisa diubah kapan saja.",
+      "legend": "Target per hari",
+      "hours_one": "{{count}} jam",
+      "hours_other": "{{count}} jam"
+    },
+    "done": {
+      "title": "Siap!",
+      "description": "Fondasinya sudah terpasang. Mulai dari Hari Ini.",
+      "submit": "Mulai pakai Lazy Breaker"
+    }
   },
   "settings": {
     "title": "Pengaturan",
@@ -125,6 +173,78 @@
     "languageId": "Bahasa Indonesia",
     "languageEn": "English",
     "otherTitle": "Pengaturan lain",
-    "otherDescription": "Akun, sinkronisasi, notifikasi, dan perangkat hadir bersama fiturnya."
+    "otherDescription": "Akun, sinkronisasi, notifikasi, dan perangkat hadir bersama fiturnya.",
+    "account": {
+      "title": "Akun",
+      "signOut": "Keluar",
+      "signOutHint": "Keluar menghapus data di perangkat ini. Data yang sudah tersinkron tetap aman di akunmu.",
+      "pendingWarning_one": "{{count}} perubahan belum terkirim ke server dan akan hilang jika kamu keluar sekarang.",
+      "pendingWarning_other": "{{count}} perubahan belum terkirim ke server dan akan hilang jika kamu keluar sekarang.",
+      "confirmSignOut": "Keluar dan hapus data perangkat",
+      "cancel": "Batal"
+    }
+  },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Kata sandi",
+      "name": "Nama panggilan",
+      "newPassword": "Kata sandi baru"
+    },
+    "validation": {
+      "email": "Masukkan email yang valid, misalnya nama@email.com.",
+      "passwordMin": "Minimal 8 karakter.",
+      "passwordHint": "Minimal 8 karakter. Gabungan huruf dan angka lebih aman.",
+      "name": "Isi nama panggilan (maksimal 60 karakter)."
+    },
+    "errors": {
+      "invalid_credentials": "Email atau kata sandi tidak cocok. Coba lagi.",
+      "email_not_confirmed": "Email belum dikonfirmasi. Buka tautan di email pendaftaran, lalu masuk lagi.",
+      "email_taken": "Email ini sudah terdaftar. Masuk saja, atau pakai \"Lupa kata sandi\".",
+      "weak_password": "Kata sandi terlalu mudah ditebak. Coba yang lebih panjang.",
+      "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "network": "Tidak bisa terhubung ke server. Periksa internet lalu coba lagi.",
+      "unknown": "Ada kendala di server. Coba lagi sebentar lagi."
+    },
+    "signIn": {
+      "title": "Masuk",
+      "description": "Lanjutkan dari perangkat mana pun. Datamu ikut tersinkron.",
+      "noAccount": "Belum punya akun?",
+      "submit": "Masuk"
+    },
+    "signUp": {
+      "title": "Buat akun",
+      "description": "Satu akun untuk HP, Windows, dan web.",
+      "haveAccount": "Sudah punya akun?",
+      "submit": "Buat akun",
+      "checkEmailTitle": "Cek email kamu",
+      "checkEmailDescription": "Kami mengirim tautan konfirmasi ke {{email}}. Buka tautannya, lalu masuk."
+    },
+    "forgot": {
+      "link": "Lupa kata sandi?",
+      "title": "Atur ulang kata sandi",
+      "description": "Masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.",
+      "back": "Kembali ke halaman masuk",
+      "submit": "Kirim tautan reset",
+      "sent": "Jika email itu terdaftar, tautan reset sudah dikirim. Cek juga folder spam."
+    },
+    "reset": {
+      "title": "Buat kata sandi baru",
+      "description": "Kata sandi baru langsung berlaku di semua perangkat.",
+      "expired": "Tautan reset sudah kedaluwarsa atau sudah dipakai. Minta tautan baru.",
+      "submit": "Simpan kata sandi"
+    },
+    "firstSync": {
+      "title": "Butuh internet sekali untuk memulai",
+      "description": "Data akunmu belum ada di perangkat ini. Sambungkan internet sebentar; setelah itu aplikasi tetap jalan offline.",
+      "retry": "Coba sinkron lagi"
+    }
+  },
+  "serverConfig": {
+    "title": "Server belum dikonfigurasi",
+    "description": "Aplikasi belum tahu alamat Supabase yang dipakai.",
+    "step1": "Buka file apps/app/.env.local (salin dari apps/app/.env.example jika belum ada).",
+    "step2": "Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY (Publishable/anon key, bukan service_role).",
+    "step3": "Hentikan lalu jalankan ulang pnpm dev."
   }
 }

@@ -1,0 +1,91 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { renderApp, TEST_USER } from '@/test/render-app';
+
+async function fill(label: string, value: string) {
+  const input = await screen.findByLabelText(label);
+  await userEvent.clear(input);
+  await userEvent.type(input, value);
+  return input;
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(navigator, 'geolocation');
+});
+
+describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
+  it('menyimpan zona waktu, jadwal tidur, dan target harian, lalu menandai selesai', async () => {
+    const { db, router } = await renderApp('/onboarding/timezone', { onboarded: false });
+
+    await fill('Zona waktu', 'Asia/Makassar');
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+
+    await fill('Jam tidur', '23:00');
+    await fill('Jam bangun', '05:30');
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+
+    await userEvent.click(await screen.findByRole('radio', { name: '2 jam' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mulai pakai Lazy Breaker' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    const profile = await db.rows('profiles').get(TEST_USER);
+    expect(profile?.timezone).toBe('Asia/Makassar');
+    expect(profile?.onboarding_completed).toBe(true);
+    const settings = await db.rows('user_settings').get(TEST_USER);
+    expect(settings?.schedule).toMatchObject({ sleep: { targetMinutes: 390 } });
+    expect(settings?.ui).toMatchObject({
+      onboardingDraft: { sleepTime: '23:00', wakeTime: '05:30' },
+    });
+    expect(settings?.productivity).toMatchObject({ dailyTargetMinutes: 120 });
+    // Semua tersimpan offline dulu, lalu dikirim lewat antrean sync.
+    const queued = (await db.outbox.toArray()).map((e) => e.table);
+    expect(queued).toEqual(expect.arrayContaining(['profiles', 'user_settings']));
+  });
+
+  it('menolak zona waktu yang tidak dikenal', async () => {
+    await renderApp('/onboarding/timezone', { onboarded: false });
+    await fill('Zona waktu', 'Mars/Base');
+    await userEvent.tab();
+    expect(await screen.findByText(/Zona waktu tidak dikenal/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    expect(screen.getByLabelText('Zona waktu')).toBeInTheDocument();
+  });
+
+  it('lokasi opsional: "Pakai lokasi saat ini" mengisi koordinat untuk waktu sholat', async () => {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (
+          ok: (p: { coords: { latitude: number; longitude: number } }) => void,
+        ) => {
+          ok({ coords: { latitude: -7.7543, longitude: 113.2159 } });
+        },
+      },
+    });
+    const { db } = await renderApp('/onboarding/timezone', { onboarded: false });
+    await userEvent.click(await screen.findByRole('button', { name: 'Pakai lokasi saat ini' }));
+    expect(await screen.findByText(/-7\.75/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    await screen.findByLabelText('Jam tidur');
+    const profile = await db.rows('profiles').get(TEST_USER);
+    expect(profile?.latitude).toBeCloseTo(-7.7543, 4);
+    expect(profile?.longitude).toBeCloseTo(113.2159, 4);
+  });
+
+  it('dibuka ulang di tengah jalan → lanjut dari langkah terakhir', async () => {
+    const first = await renderApp('/onboarding/timezone', { onboarded: false });
+    await fill('Zona waktu', 'Asia/Jakarta');
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    await screen.findByLabelText('Jam tidur');
+    const step = await first.db.kv.get('onboarding.step');
+    first.unmount();
+
+    const second = await renderApp('/', { onboarded: false });
+    await second.db.kv.put(step ?? { key: 'onboarding.step', value: null });
+    await second.router.navigate('/');
+    await waitFor(() => expect(second.router.state.location.pathname).toBe('/onboarding/schedule'));
+  });
+});

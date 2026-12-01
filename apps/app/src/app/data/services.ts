@@ -1,0 +1,42 @@
+import {
+  createSupabaseClient,
+  LazyBreakerDb,
+  SupabaseGateway,
+  type RemoteGateway,
+} from '@lazy-breaker/db';
+import type { SecureStoragePort } from '@lazy-breaker/platform';
+import { z } from 'zod';
+import { createSupabaseAuthService, type AuthService } from './auth-service';
+
+/** Semua dependensi data aplikasi; ditukar dengan versi palsu di tes. */
+export interface Services {
+  auth: AuthService;
+  db: LazyBreakerDb;
+  gateway: RemoteGateway;
+}
+
+const envSchema = z.object({
+  VITE_SUPABASE_URL: z.url(),
+  VITE_SUPABASE_ANON_KEY: z.string().min(20),
+});
+
+export type SupabaseEnv = z.infer<typeof envSchema>;
+
+/** `null` jika `.env.local` belum diisi atau isinya salah. */
+export function readSupabaseEnv(env: Record<string, unknown>): SupabaseEnv | null {
+  const parsed = envSchema.safeParse(env);
+  return parsed.success ? parsed.data : null;
+}
+
+export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Services {
+  const client = createSupabaseClient({
+    url: env.VITE_SUPABASE_URL,
+    anonKey: env.VITE_SUPABASE_ANON_KEY,
+    storage,
+  });
+  return {
+    auth: createSupabaseAuthService(client),
+    db: new LazyBreakerDb(),
+    gateway: new SupabaseGateway(client),
+  };
+}

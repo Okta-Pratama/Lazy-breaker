@@ -2,7 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@lazy
 import { useTranslation } from 'react-i18next';
 import { useUiStore, type LanguagePreference, type ThemePreference } from '@/app/stores/ui-store';
 import { Page } from '@/shared/Page';
-import { ChoiceGroup, type ChoiceOption } from '../components/ChoiceGroup';
+import { ChoiceGroup, type ChoiceOption } from '@/shared/ChoiceGroup';
+import { AccountCard } from '../components/AccountCard';
 
 const themeOptions: ChoiceOption<ThemePreference>[] = [
   { value: 'system', labelKey: 'settings.themeSystem' },
@@ -46,6 +47,7 @@ export function Component() {
             />
           </CardContent>
         </Card>
+        <AccountCard />
         <Card>
           <CardHeader>
             <CardTitle>{t('settings.otherTitle')}</CardTitle>

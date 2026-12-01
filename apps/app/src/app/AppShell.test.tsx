@@ -1,4 +1,5 @@
 import { createPlatform, type PlatformKind } from '@lazy-breaker/platform';
+import { renderApp } from '@/test/render-app';
 import { act, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,16 +7,10 @@ import { AppShell } from './layout/AppShell';
 import { createQueryClient } from './query-client';
 import { Providers } from './Providers';
 import { RouteErrorFallback } from './RouteErrorFallback';
-import { routes } from './router';
 import { useUiStore } from './stores/ui-store';
 
 function renderAt(path: string, kind: PlatformKind = 'web') {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  return render(
-    <Providers platform={createPlatform(kind)} queryClient={createQueryClient()}>
-      <RouterProvider router={router} />
-    </Providers>,
-  );
+  return renderApp(path, { kind });
 }
 
 /** Sidebar dan bottom nav sama-sama ada di DOM (CSS yang menyembunyikan salah satunya). */
@@ -32,7 +27,7 @@ afterEach(() => {
 
 describe('fitur khusus Android di aplikasi Windows', () => {
   it('memberi Wake Up badge "Android", bukan "Aplikasi", dan Lazy Guard tanpa badge', async () => {
-    renderAt('/', 'desktop');
+    await renderAt('/', 'desktop');
     await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
     const nav = mainNav();
     const wakeUp = within(nav).getByRole('link', { name: /Wake Up/ });
@@ -42,7 +37,7 @@ describe('fitur khusus Android di aplikasi Windows', () => {
   });
 
   it('menjelaskan bahwa Wake Up hanya ada di Android, bukan menyebut browser', async () => {
-    renderAt('/wakeup', 'desktop');
+    await renderAt('/wakeup', 'desktop');
     expect(
       await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
     ).toBeInTheDocument();
@@ -52,7 +47,7 @@ describe('fitur khusus Android di aplikasi Windows', () => {
 
 describe('Wake Up di web', () => {
   it('menyebut Android saja, bukan "Android atau Windows", karena Windows tidak punya Wake Up', async () => {
-    renderAt('/wakeup');
+    await renderAt('/wakeup');
     expect(
       await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
     ).toBeInTheDocument();
@@ -98,7 +93,7 @@ describe('error di rute layar penuh', () => {
 
 describe('AppShell dan rute', () => {
   it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
-    renderAt('/');
+    await renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
     expect(within(mainNav()).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
       'href',
@@ -107,7 +102,7 @@ describe('AppShell dan rute', () => {
   });
 
   it('menandai item nav yang aktif dengan aria-current', async () => {
-    renderAt('/schedule');
+    await renderAt('/schedule');
     await screen.findByRole('heading', { level: 1, name: 'Jadwal' });
     const nav = mainNav();
     expect(within(nav).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
@@ -117,20 +112,20 @@ describe('AppShell dan rute', () => {
   });
 
   it('menyembunyikan navigasi di reader (layar penuh)', async () => {
-    renderAt('/books/abc/read');
+    await renderAt('/books/abc/read');
     expect(await screen.findByRole('heading', { level: 1, name: 'Pembaca' })).toBeInTheDocument();
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute('href', '/books');
   });
 
   it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {
-    renderAt('/workspace/xyz');
+    await renderAt('/workspace/xyz');
     await screen.findByRole('heading', { level: 1, name: 'Editor whiteboard' });
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
   });
 
   it('menampilkan halaman tidak ditemukan untuk rute asing', async () => {
-    renderAt('/tidak-ada');
+    await renderAt('/tidak-ada');
     expect(
       await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' }),
     ).toBeInTheDocument();
@@ -138,7 +133,7 @@ describe('AppShell dan rute', () => {
   });
 
   it('menandai Lazy Guard sebagai khusus aplikasi di web', async () => {
-    renderAt('/guard');
+    await renderAt('/guard');
     expect(
       await screen.findByRole('heading', { name: 'Belum bisa dipakai di browser' }),
     ).toBeInTheDocument();
@@ -147,7 +142,7 @@ describe('AppShell dan rute', () => {
   });
 
   it('mengganti label navigasi saat bahasa diubah ke English', async () => {
-    renderAt('/');
+    await renderAt('/');
     await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
     act(() => useUiStore.getState().setLanguage('en'));
     await screen.findAllByRole('navigation', { name: 'Main navigation' });
@@ -175,7 +170,7 @@ describe('AppShell dan rute', () => {
       '/onboarding',
     ];
     for (const path of paths) {
-      const { unmount } = renderAt(path);
+      const { unmount } = await renderAt(path);
       expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
       expect(screen.queryByText('Halaman tidak ditemukan')).not.toBeInTheDocument();
       unmount();

@@ -109,10 +109,58 @@
     "action": "Turn on Coach"
   },
   "onboarding": {
-    "title": "Welcome",
-    "emptyTitle": "Get to know Lazy Breaker",
-    "emptyDescription": "Set your time zone, basic schedule, and daily target in a few steps.",
-    "action": "Start setup"
+    "progress": "Step {{n}} of {{total}}",
+    "next": "Continue",
+    "welcome": {
+      "problem": {
+        "title": "Laziness is too easy",
+        "body": "One tap on a game or social app, one hour gone."
+      },
+      "how": {
+        "title": "Let's flip that",
+        "body": "Being productive earns Free Time. Slacking drains it until apps lock."
+      },
+      "privacy": {
+        "title": "Your data is yours",
+        "body": "Data lives on your device and your own account. AI Coach only runs if you allow it."
+      },
+      "signUp": "Create account"
+    },
+    "timezone": {
+      "title": "Time zone & location",
+      "description": "Used for your schedule, day boundaries, and prayer times.",
+      "field": "Time zone",
+      "hint": "Examples: Asia/Jakarta, Asia/Makassar, Asia/Jayapura.",
+      "invalid": "Unknown time zone. Try Asia/Jakarta, Asia/Makassar, or Asia/Jayapura."
+    },
+    "location": {
+      "title": "Location (optional)",
+      "description": "Used to calculate accurate prayer times. You can skip this and set it later.",
+      "set": "Location saved: {{lat}}, {{lon}}",
+      "failed": "Couldn't read your location. You can set it later in Settings.",
+      "use": "Use current location"
+    },
+    "schedule": {
+      "title": "Bedtime & wake-up",
+      "description": "Your sleep schedule helps guard your Free Time. Classes and work can be added later in Schedule.",
+      "sleep": "Bedtime",
+      "wake": "Wake-up time",
+      "invalidTime": "Enter a time as HH:MM.",
+      "outOfRange": "Sleep must be between 3 and 12 hours.",
+      "duration": "Sleep: {{hours}} h {{minutes}} min"
+    },
+    "target": {
+      "title": "Daily focus target",
+      "description": "How long do you want to be productive each day? You can change it any time.",
+      "legend": "Target per day",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours"
+    },
+    "done": {
+      "title": "All set!",
+      "description": "The foundation is in place. Start from Today.",
+      "submit": "Start using Lazy Breaker"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -125,6 +173,78 @@
     "languageId": "Bahasa Indonesia",
     "languageEn": "English",
     "otherTitle": "Other settings",
-    "otherDescription": "Account, sync, notifications, and devices arrive with their features."
+    "otherDescription": "Account, sync, notifications, and devices arrive with their features.",
+    "account": {
+      "title": "Account",
+      "signOut": "Sign out",
+      "signOutHint": "Signing out erases data on this device. Synced data stays safe in your account.",
+      "pendingWarning_one": "{{count}} change has not reached the server and will be lost if you sign out now.",
+      "pendingWarning_other": "{{count}} changes have not reached the server and will be lost if you sign out now.",
+      "confirmSignOut": "Sign out and erase device data",
+      "cancel": "Cancel"
+    }
+  },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "name": "Nickname",
+      "newPassword": "New password"
+    },
+    "validation": {
+      "email": "Enter a valid email, for example name@email.com.",
+      "passwordMin": "At least 8 characters.",
+      "passwordHint": "At least 8 characters. Mixing letters and numbers is safer.",
+      "name": "Enter a nickname (up to 60 characters)."
+    },
+    "errors": {
+      "invalid_credentials": "Email or password doesn't match. Try again.",
+      "email_not_confirmed": "Your email is not confirmed yet. Open the link in the sign-up email, then sign in again.",
+      "email_taken": "This email is already registered. Sign in instead, or use \"Forgot password\".",
+      "weak_password": "That password is too easy to guess. Try a longer one.",
+      "rate_limited": "Too many attempts. Wait a moment and try again.",
+      "network": "Can't reach the server. Check your internet and try again.",
+      "unknown": "The server had a problem. Try again in a moment."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "description": "Pick up from any device. Your data syncs along.",
+      "noAccount": "Don't have an account?",
+      "submit": "Sign in"
+    },
+    "signUp": {
+      "title": "Create account",
+      "description": "One account for your phone, Windows, and the web.",
+      "haveAccount": "Already have an account?",
+      "submit": "Create account",
+      "checkEmailTitle": "Check your email",
+      "checkEmailDescription": "We sent a confirmation link to {{email}}. Open it, then sign in."
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "description": "Enter your account email. We'll send a link to set a new password.",
+      "back": "Back to sign in",
+      "submit": "Send reset link",
+      "sent": "If that email is registered, a reset link is on its way. Check your spam folder too."
+    },
+    "reset": {
+      "title": "Create a new password",
+      "description": "Your new password works on all devices right away.",
+      "expired": "This reset link has expired or was already used. Request a new one.",
+      "submit": "Save password"
+    },
+    "firstSync": {
+      "title": "Internet needed once to get started",
+      "description": "Your account data isn't on this device yet. Connect briefly; after that the app works offline.",
+      "retry": "Try syncing again"
+    }
+  },
+  "serverConfig": {
+    "title": "Server not configured",
+    "description": "The app doesn't know which Supabase project to use yet.",
+    "step1": "Open apps/app/.env.local (copy it from apps/app/.env.example if missing).",
+    "step2": "Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (Publishable/anon key, not service_role).",
+    "step3": "Stop and restart pnpm dev."
   }
 }

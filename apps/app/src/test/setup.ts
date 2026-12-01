@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import 'fake-indexeddb/auto';
 import { afterEach } from 'vitest';
 
 // Sebagian tes (mis. aturan ESLint) berjalan di environment node tanpa DOM.

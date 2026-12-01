@@ -1,0 +1,88 @@
+import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
+import { LazyBreakerDb } from '@lazy-breaker/db';
+import { FakeGateway } from '@lazy-breaker/db/testing';
+import { render } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import type { Session } from '@/app/data/auth-service';
+import { DataProvider } from '@/app/data/DataProvider';
+import type { Services } from '@/app/data/services';
+import { Providers } from '@/app/Providers';
+import { createQueryClient } from '@/app/query-client';
+import { routes } from '@/app/router';
+import { FakeAuth } from './fake-auth';
+
+export const TEST_USER = '11111111-1111-4111-8111-111111111111';
+const TS = '2026-12-01T00:00:00.000Z';
+
+let dbCount = 0;
+
+export interface RenderAppOptions {
+  kind?: PlatformKind;
+  /** Default: masuk sebagai TEST_USER yang sudah selesai onboarding. `null` = belum masuk. */
+  session?: Session | null;
+  onboarded?: boolean;
+  platform?: Platform;
+}
+
+export interface RenderedApp {
+  auth: FakeAuth;
+  db: LazyBreakerDb;
+  gateway: FakeGateway;
+  platform: Platform;
+  router: ReturnType<typeof createMemoryRouter>;
+}
+
+/** Profil & settings lokal seolah sudah tersinkron dari server. */
+export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: boolean) {
+  await db.rows('profiles').put({
+    id: userId,
+    display_name: 'Okta',
+    avatar_path: null,
+    timezone: 'Asia/Jakarta',
+    locale: 'id',
+    day_start_time: '04:00:00',
+    latitude: null,
+    longitude: null,
+    city: null,
+    onboarding_completed: onboarded,
+    created_at: TS,
+    updated_at: TS,
+  });
+  await db.rows('user_settings').put({
+    user_id: userId,
+    schedule: {},
+    guard: {},
+    productivity: {},
+    wakeup: {},
+    coach: {},
+    ui: {},
+    created_at: TS,
+    updated_at: TS,
+  });
+}
+
+export async function renderApp(path: string, options: RenderAppOptions = {}) {
+  const session =
+    options.session === undefined
+      ? { userId: TEST_USER, email: 'okta@test.local' }
+      : options.session;
+  const db = new LazyBreakerDb(`lb-app-test-${String(++dbCount)}`);
+  await db.open();
+  if (session) await seedProfile(db, session.userId, options.onboarded ?? true);
+
+  const auth = new FakeAuth(session);
+  const gateway = new FakeGateway({ userId: session?.userId ?? TEST_USER });
+  const platform = options.platform ?? createPlatform(options.kind ?? 'web');
+  const services: Services = { auth, db, gateway };
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+
+  const view = render(
+    <Providers platform={platform} queryClient={createQueryClient()}>
+      <DataProvider services={services} syncIntervalMs={0}>
+        <RouterProvider router={router} />
+      </DataProvider>
+    </Providers>,
+  );
+  const app: RenderedApp = { auth, db, gateway, platform, router };
+  return { ...view, ...app };
+}

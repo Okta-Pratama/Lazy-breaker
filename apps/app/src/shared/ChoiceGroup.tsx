@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 export interface ChoiceOption<T extends string> {
   value: T;
-  labelKey: string;
+  /** Kunci i18n, atau teks yang sudah diterjemahkan lewat `label`. */
+  labelKey?: string;
+  label?: string;
 }
 
 /** Grup pilihan berbentuk segmented control; tetap radio asli supaya bisa dipakai keyboard. */
@@ -43,7 +45,7 @@ export function ChoiceGroup<T extends string>({
               onChange={() => onChange(option.value)}
               className="sr-only"
             />
-            {t(option.labelKey)}
+            {option.label ?? t(option.labelKey ?? '')}
           </label>
         ))}
       </div>
