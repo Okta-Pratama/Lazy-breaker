@@ -1,0 +1,1513 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      activity_sessions: {
+        Row: {
+          active_seconds: number | null;
+          activity_type_id: string;
+          book_id: string | null;
+          card_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          device_id: string | null;
+          ended_at: string | null;
+          focus_rating: number | null;
+          id: string;
+          note: string | null;
+          paused_seconds: number;
+          source: string;
+          started_at: string;
+          updated_at: string;
+          user_id: string;
+          whiteboard_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active_seconds?: number | null;
+          activity_type_id: string;
+          book_id?: string | null;
+          card_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          device_id?: string | null;
+          ended_at?: string | null;
+          focus_rating?: number | null;
+          id?: string;
+          note?: string | null;
+          paused_seconds?: number;
+          source?: string;
+          started_at: string;
+          updated_at?: string;
+          user_id: string;
+          whiteboard_id?: string | null;
+        };
+        Update: {
+          active_seconds?: number | null;
+          activity_type_id?: string;
+          book_id?: string | null;
+          card_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          device_id?: string | null;
+          ended_at?: string | null;
+          focus_rating?: number | null;
+          id?: string;
+          note?: string | null;
+          paused_seconds?: number;
+          source?: string;
+          started_at?: string;
+          updated_at?: string;
+          user_id?: string;
+          whiteboard_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'activity_sessions_activity_type_id_user_id_fkey';
+            columns: ['activity_type_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'activity_types';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'activity_sessions_book_id_user_id_fkey';
+            columns: ['book_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'books';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'activity_sessions_card_id_user_id_fkey';
+            columns: ['card_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'activity_sessions_device_id_user_id_fkey';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'activity_sessions_whiteboard_id_user_id_fkey';
+            columns: ['whiteboard_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'whiteboards';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      activity_types: {
+        Row: {
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          icon: string | null;
+          id: string;
+          is_productive: boolean;
+          name: string;
+          position: number;
+          slug: string;
+          updated_at: string;
+          user_id: string;
+          weight: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          icon?: string | null;
+          id?: string;
+          is_productive?: boolean;
+          name: string;
+          position?: number;
+          slug: string;
+          updated_at?: string;
+          user_id: string;
+          weight?: number;
+        };
+        Update: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          icon?: string | null;
+          id?: string;
+          is_productive?: boolean;
+          name?: string;
+          position?: number;
+          slug?: string;
+          updated_at?: string;
+          user_id?: string;
+          weight?: number;
+        };
+        Relationships: [];
+      };
+      app_usage_daily: {
+        Row: {
+          app_id: string;
+          blocked_count: number;
+          created_at: string;
+          device_id: string;
+          foreground_seconds: number;
+          id: string;
+          is_limited: boolean;
+          launches: number;
+          updated_at: string;
+          usage_date: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_id: string;
+          blocked_count?: number;
+          created_at?: string;
+          device_id: string;
+          foreground_seconds?: number;
+          id?: string;
+          is_limited?: boolean;
+          launches?: number;
+          updated_at?: string;
+          usage_date: string;
+          user_id: string;
+        };
+        Update: {
+          app_id?: string;
+          blocked_count?: number;
+          created_at?: string;
+          device_id?: string;
+          foreground_seconds?: number;
+          id?: string;
+          is_limited?: boolean;
+          launches?: number;
+          updated_at?: string;
+          usage_date?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'app_usage_daily_device_id_user_id_fkey';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      board_columns: {
+        Row: {
+          board_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          is_done_column: boolean;
+          position: number;
+          title: string;
+          updated_at: string;
+          user_id: string;
+          wip_limit: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          board_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_done_column?: boolean;
+          position?: number;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+          wip_limit?: number | null;
+        };
+        Update: {
+          board_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_done_column?: boolean;
+          position?: number;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+          wip_limit?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'board_columns_board_id_user_id_fkey';
+            columns: ['board_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'boards';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      boards: {
+        Row: {
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          description: string | null;
+          id: string;
+          is_archived: boolean;
+          position: number;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          description?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          position?: number;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          description?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          position?: number;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      book_annotations: {
+        Row: {
+          book_id: string;
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          excerpt: string | null;
+          id: string;
+          kind: string;
+          location: string;
+          note: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          book_id: string;
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          excerpt?: string | null;
+          id?: string;
+          kind: string;
+          location: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          book_id?: string;
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          excerpt?: string | null;
+          id?: string;
+          kind?: string;
+          location?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'book_annotations_book_id_user_id_fkey';
+            columns: ['book_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'books';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      books: {
+        Row: {
+          author: string | null;
+          cover_path: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          external_url: string | null;
+          file_path: string | null;
+          file_size_bytes: number | null;
+          format: string;
+          id: string;
+          language: string;
+          source: string;
+          title: string;
+          total_pages: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author?: string | null;
+          cover_path?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          external_url?: string | null;
+          file_path?: string | null;
+          file_size_bytes?: number | null;
+          format: string;
+          id?: string;
+          language?: string;
+          source?: string;
+          title: string;
+          total_pages?: number | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          author?: string | null;
+          cover_path?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          external_url?: string | null;
+          file_path?: string | null;
+          file_size_bytes?: number | null;
+          format?: string;
+          id?: string;
+          language?: string;
+          source?: string;
+          title?: string;
+          total_pages?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      cards: {
+        Row: {
+          activity_type_id: string | null;
+          board_id: string;
+          checklist: NonNullable<Json>;
+          column_id: string;
+          completed_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          description: string | null;
+          due_at: string | null;
+          estimate_minutes: number | null;
+          id: string;
+          labels: string[];
+          linked_book_id: string | null;
+          linked_whiteboard_id: string | null;
+          position: number;
+          priority: number;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_type_id?: string | null;
+          board_id: string;
+          checklist?: NonNullable<Json>;
+          column_id: string;
+          completed_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          description?: string | null;
+          due_at?: string | null;
+          estimate_minutes?: number | null;
+          id?: string;
+          labels?: string[];
+          linked_book_id?: string | null;
+          linked_whiteboard_id?: string | null;
+          position?: number;
+          priority?: number;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          activity_type_id?: string | null;
+          board_id?: string;
+          checklist?: NonNullable<Json>;
+          column_id?: string;
+          completed_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          description?: string | null;
+          due_at?: string | null;
+          estimate_minutes?: number | null;
+          id?: string;
+          labels?: string[];
+          linked_book_id?: string | null;
+          linked_whiteboard_id?: string | null;
+          position?: number;
+          priority?: number;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'cards_activity_type_id_user_id_fkey';
+            columns: ['activity_type_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'activity_types';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'cards_board_id_user_id_fkey';
+            columns: ['board_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'boards';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'cards_column_id_user_id_fkey';
+            columns: ['column_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'board_columns';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'cards_linked_book_id_user_id_fkey';
+            columns: ['linked_book_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'books';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'cards_linked_whiteboard_id_user_id_fkey';
+            columns: ['linked_whiteboard_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'whiteboards';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      checkins: {
+        Row: {
+          checked_at: string;
+          created_at: string;
+          deleted_at: string | null;
+          event_id: string | null;
+          id: string;
+          note: string | null;
+          occurrence_date: string;
+          prayer: string | null;
+          source: string;
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          event_id?: string | null;
+          id?: string;
+          note?: string | null;
+          occurrence_date: string;
+          prayer?: string | null;
+          source: string;
+          status: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          event_id?: string | null;
+          id?: string;
+          note?: string | null;
+          occurrence_date?: string;
+          prayer?: string | null;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'checkins_event_id_user_id_fkey';
+            columns: ['event_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      coach_reports: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          metrics: NonNullable<Json>;
+          model: string | null;
+          period_end: string;
+          period_start: string;
+          status: string;
+          suggested_base_quota_minutes: number | null;
+          suggestions: NonNullable<Json>;
+          summary: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          metrics: NonNullable<Json>;
+          model?: string | null;
+          period_end: string;
+          period_start: string;
+          status?: string;
+          suggested_base_quota_minutes?: number | null;
+          suggestions?: NonNullable<Json>;
+          summary: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          metrics?: NonNullable<Json>;
+          model?: string | null;
+          period_end?: string;
+          period_start?: string;
+          status?: string;
+          suggested_base_quota_minutes?: number | null;
+          suggestions?: NonNullable<Json>;
+          summary?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      devices: {
+        Row: {
+          app_version: string | null;
+          capabilities: NonNullable<Json>;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          last_seen_at: string | null;
+          name: string;
+          os_version: string | null;
+          platform: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: string | null;
+          capabilities?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          last_seen_at?: string | null;
+          name: string;
+          os_version?: string | null;
+          platform: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          app_version?: string | null;
+          capabilities?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          last_seen_at?: string | null;
+          name?: string;
+          os_version?: string | null;
+          platform?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      event_exceptions: {
+        Row: {
+          action: string;
+          created_at: string;
+          deleted_at: string | null;
+          event_id: string;
+          id: string;
+          new_duration_minutes: number | null;
+          new_start_time: string | null;
+          note: string | null;
+          occurrence_date: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          event_id: string;
+          id?: string;
+          new_duration_minutes?: number | null;
+          new_start_time?: string | null;
+          note?: string | null;
+          occurrence_date: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          event_id?: string;
+          id?: string;
+          new_duration_minutes?: number | null;
+          new_start_time?: string | null;
+          note?: string | null;
+          occurrence_date?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_exceptions_event_id_user_id_fkey';
+            columns: ['event_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          all_day: boolean;
+          anchor_event_id: string | null;
+          anchor_offset_minutes: number | null;
+          category: string;
+          chain_order: number | null;
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          description: string | null;
+          duration_minutes: number;
+          guard_mode: string;
+          icon: string | null;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          location: string | null;
+          priority: number;
+          reminder_offsets: number[];
+          rrule: string | null;
+          start_date: string;
+          start_time: string | null;
+          timezone: string;
+          title: string;
+          until_date: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          all_day?: boolean;
+          anchor_event_id?: string | null;
+          anchor_offset_minutes?: number | null;
+          category?: string;
+          chain_order?: number | null;
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          description?: string | null;
+          duration_minutes?: number;
+          guard_mode?: string;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind: string;
+          location?: string | null;
+          priority?: number;
+          reminder_offsets?: number[];
+          rrule?: string | null;
+          start_date: string;
+          start_time?: string | null;
+          timezone?: string;
+          title: string;
+          until_date?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          all_day?: boolean;
+          anchor_event_id?: string | null;
+          anchor_offset_minutes?: number | null;
+          category?: string;
+          chain_order?: number | null;
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          description?: string | null;
+          duration_minutes?: number;
+          guard_mode?: string;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          location?: string | null;
+          priority?: number;
+          reminder_offsets?: number[];
+          rrule?: string | null;
+          start_date?: string;
+          start_time?: string | null;
+          timezone?: string;
+          title?: string;
+          until_date?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_anchor_event_id_user_id_fkey';
+            columns: ['anchor_event_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      goals: {
+        Row: {
+          activity_type_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          is_active: boolean;
+          period: string;
+          target_minutes: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_type_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          period: string;
+          target_minutes: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          activity_type_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          period?: string;
+          target_minutes?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'goals_activity_type_id_user_id_fkey';
+            columns: ['activity_type_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'activity_types';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      guard_apps: {
+        Row: {
+          app_id: string;
+          category: string;
+          created_at: string;
+          daily_cap_minutes: number | null;
+          deleted_at: string | null;
+          device_id: string;
+          display_name: string;
+          id: string;
+          is_limited: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_id: string;
+          category?: string;
+          created_at?: string;
+          daily_cap_minutes?: number | null;
+          deleted_at?: string | null;
+          device_id: string;
+          display_name: string;
+          id?: string;
+          is_limited?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          app_id?: string;
+          category?: string;
+          created_at?: string;
+          daily_cap_minutes?: number | null;
+          deleted_at?: string | null;
+          device_id?: string;
+          display_name?: string;
+          id?: string;
+          is_limited?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'guard_apps_device_id_user_id_fkey';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      guard_events: {
+        Row: {
+          app_id: string | null;
+          created_at: string;
+          details: NonNullable<Json>;
+          device_id: string;
+          id: string;
+          kind: string;
+          occurred_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          device_id: string;
+          id?: string;
+          kind: string;
+          occurred_at: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          app_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          device_id?: string;
+          id?: string;
+          kind?: string;
+          occurred_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'guard_events_device_id_user_id_fkey';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          city: string | null;
+          created_at: string;
+          day_start_time: string;
+          display_name: string | null;
+          id: string;
+          latitude: number | null;
+          locale: string;
+          longitude: number | null;
+          onboarding_completed: boolean;
+          timezone: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          city?: string | null;
+          created_at?: string;
+          day_start_time?: string;
+          display_name?: string | null;
+          id: string;
+          latitude?: number | null;
+          locale?: string;
+          longitude?: number | null;
+          onboarding_completed?: boolean;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          city?: string | null;
+          created_at?: string;
+          day_start_time?: string;
+          display_name?: string | null;
+          id?: string;
+          latitude?: number | null;
+          locale?: string;
+          longitude?: number | null;
+          onboarding_completed?: boolean;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      quota_ledger: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          delta_minutes: number;
+          id: string;
+          ledger_date: string;
+          note: string | null;
+          reason: string;
+          ref_id: string | null;
+          ref_table: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string;
+          deleted_at?: string | null;
+          delta_minutes: number;
+          id?: string;
+          ledger_date: string;
+          note?: string | null;
+          reason: string;
+          ref_id?: string | null;
+          ref_table?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          deleted_at?: string | null;
+          delta_minutes?: number;
+          id?: string;
+          ledger_date?: string;
+          note?: string | null;
+          reason?: string;
+          ref_id?: string | null;
+          ref_table?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      reading_progress: {
+        Row: {
+          book_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          finished_at: string | null;
+          id: string;
+          last_read_at: string | null;
+          location: string | null;
+          percent: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          book_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          last_read_at?: string | null;
+          location?: string | null;
+          percent?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          book_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          last_read_at?: string | null;
+          location?: string | null;
+          percent?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reading_progress_book_id_user_id_fkey';
+            columns: ['book_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'books';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      user_settings: {
+        Row: {
+          coach: NonNullable<Json>;
+          created_at: string;
+          guard: NonNullable<Json>;
+          productivity: NonNullable<Json>;
+          schedule: NonNullable<Json>;
+          ui: NonNullable<Json>;
+          updated_at: string;
+          user_id: string;
+          wakeup: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          coach?: NonNullable<Json>;
+          created_at?: string;
+          guard?: NonNullable<Json>;
+          productivity?: NonNullable<Json>;
+          schedule?: NonNullable<Json>;
+          ui?: NonNullable<Json>;
+          updated_at?: string;
+          user_id: string;
+          wakeup?: NonNullable<Json>;
+        };
+        Update: {
+          coach?: NonNullable<Json>;
+          created_at?: string;
+          guard?: NonNullable<Json>;
+          productivity?: NonNullable<Json>;
+          schedule?: NonNullable<Json>;
+          ui?: NonNullable<Json>;
+          updated_at?: string;
+          user_id?: string;
+          wakeup?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      wake_alarms: {
+        Row: {
+          alarm_time: string | null;
+          challenge_mode: string;
+          challenges: NonNullable<Json>;
+          created_at: string;
+          deleted_at: string | null;
+          device_id: string | null;
+          id: string;
+          is_enabled: boolean;
+          label: string;
+          linked_anchor: string | null;
+          linked_event_id: string | null;
+          linked_prayer: string | null;
+          max_ring_minutes: number;
+          offset_minutes: number;
+          once_date: string | null;
+          ramp_seconds: number;
+          repeat_days: number[];
+          snooze_max: number;
+          snooze_minutes: number;
+          sound: string;
+          time_mode: string;
+          updated_at: string;
+          user_id: string;
+          vibrate: boolean;
+          volume_percent: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          alarm_time?: string | null;
+          challenge_mode?: string;
+          challenges?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          device_id?: string | null;
+          id?: string;
+          is_enabled?: boolean;
+          label?: string;
+          linked_anchor?: string | null;
+          linked_event_id?: string | null;
+          linked_prayer?: string | null;
+          max_ring_minutes?: number;
+          offset_minutes?: number;
+          once_date?: string | null;
+          ramp_seconds?: number;
+          repeat_days?: number[];
+          snooze_max?: number;
+          snooze_minutes?: number;
+          sound?: string;
+          time_mode?: string;
+          updated_at?: string;
+          user_id: string;
+          vibrate?: boolean;
+          volume_percent?: number;
+        };
+        Update: {
+          alarm_time?: string | null;
+          challenge_mode?: string;
+          challenges?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          device_id?: string | null;
+          id?: string;
+          is_enabled?: boolean;
+          label?: string;
+          linked_anchor?: string | null;
+          linked_event_id?: string | null;
+          linked_prayer?: string | null;
+          max_ring_minutes?: number;
+          offset_minutes?: number;
+          once_date?: string | null;
+          ramp_seconds?: number;
+          repeat_days?: number[];
+          snooze_max?: number;
+          snooze_minutes?: number;
+          sound?: string;
+          time_mode?: string;
+          updated_at?: string;
+          user_id?: string;
+          vibrate?: boolean;
+          volume_percent?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wake_alarms_device_id_user_id_fkey';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'wake_alarms_linked_event_id_user_id_fkey';
+            columns: ['linked_event_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      wake_logs: {
+        Row: {
+          alarm_id: string | null;
+          challenge_results: NonNullable<Json>;
+          created_at: string;
+          device_id: string | null;
+          dismissed_at: string | null;
+          dismissed_by: string | null;
+          id: string;
+          rang_at: string | null;
+          scheduled_for: string;
+          snooze_count: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alarm_id?: string | null;
+          challenge_results?: NonNullable<Json>;
+          created_at?: string;
+          device_id?: string | null;
+          dismissed_at?: string | null;
+          dismissed_by?: string | null;
+          id?: string;
+          rang_at?: string | null;
+          scheduled_for: string;
+          snooze_count?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          alarm_id?: string | null;
+          challenge_results?: NonNullable<Json>;
+          created_at?: string;
+          device_id?: string | null;
+          dismissed_at?: string | null;
+          dismissed_by?: string | null;
+          id?: string;
+          rang_at?: string | null;
+          scheduled_for?: string;
+          snooze_count?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wake_logs_alarm_id_user_id_fkey';
+            columns: ['alarm_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'wake_alarms';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'wake_logs_device_id_user_id_fkey';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      whiteboard_files: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          excalidraw_file_id: string;
+          id: string;
+          mime_type: string;
+          size_bytes: number | null;
+          storage_path: string;
+          updated_at: string;
+          user_id: string;
+          whiteboard_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          excalidraw_file_id: string;
+          id?: string;
+          mime_type: string;
+          size_bytes?: number | null;
+          storage_path: string;
+          updated_at?: string;
+          user_id: string;
+          whiteboard_id: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          excalidraw_file_id?: string;
+          id?: string;
+          mime_type?: string;
+          size_bytes?: number | null;
+          storage_path?: string;
+          updated_at?: string;
+          user_id?: string;
+          whiteboard_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'whiteboard_files_whiteboard_id_user_id_fkey';
+            columns: ['whiteboard_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'whiteboards';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      whiteboards: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          is_pinned: boolean;
+          scene: NonNullable<Json>;
+          template: string | null;
+          thumbnail_path: string | null;
+          title: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_pinned?: boolean;
+          scene?: NonNullable<Json>;
+          template?: string | null;
+          thumbnail_path?: string | null;
+          title?: string;
+          updated_at?: string;
+          user_id: string;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_pinned?: boolean;
+          scene?: NonNullable<Json>;
+          template?: string | null;
+          thumbnail_path?: string | null;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      v_daily_productivity: {
+        Row: {
+          activity_type_id: string;
+          day: string | null;
+          seconds: number | null;
+          sessions: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'activity_sessions_activity_type_id_user_id_fkey';
+            columns: ['activity_type_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'activity_types';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      v_daily_quota: {
+        Row: {
+          day: string | null;
+          granted_minutes: number | null;
+          remaining_minutes: number | null;
+          used_minutes: number | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+    };
+    Functions: {
+      save_whiteboard: {
+        Args: { p_base_version: number; p_id: string; p_scene: Json; p_title: string };
+        Returns: number;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

@@ -21,7 +21,7 @@
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts",
+    "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts",
     "android:sync": "pnpm --filter @lazy-breaker/app android:sync",
     "android:open": "pnpm --filter @lazy-breaker/app android:open",
     "desktop:dev": "pnpm --filter @lazy-breaker/app desktop:dev",
