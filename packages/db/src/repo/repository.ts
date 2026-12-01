@@ -72,7 +72,7 @@ export function createRepository<T extends SyncTableName>(
   async function write(row: RowOf<T>, nowMs: number): Promise<RowOf<T>> {
     const id = String((row as AnyRow)[meta.pk]);
     await db.transaction('rw', [store, db.outbox], async () => {
-      await store.put(row as AnyRow);
+      await store.put(row);
       await enqueue(db, table, id, nowMs);
     });
     return row;
@@ -103,7 +103,7 @@ export function createRepository<T extends SyncTableName>(
       return write(validate(row), nowMs);
     },
 
-    update: (id, patch) => update(id, patch as AnyRow),
+    update: (id, patch) => update(id, patch),
 
     async softDelete(id) {
       if (!meta.softDelete) throw new Error(`${table} tidak mendukung hapus (tanpa deleted_at)`);
