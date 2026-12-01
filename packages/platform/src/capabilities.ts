@@ -27,3 +27,8 @@ const table: Record<PlatformKind, Capabilities> = {
 export function capabilitiesFor(kind: PlatformKind): Capabilities {
   return { ...table[kind] };
 }
+
+/** Platform yang mendukung sebuah kemampuan, urut web → android → desktop. */
+export function platformsWith(capability: keyof Capabilities): PlatformKind[] {
+  return (Object.keys(table) as PlatformKind[]).filter((kind) => table[kind][capability]);
+}

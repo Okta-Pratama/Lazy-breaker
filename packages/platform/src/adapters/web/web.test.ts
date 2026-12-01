@@ -17,6 +17,13 @@ describe('SecureStorage web', () => {
     expect(await storage.get('session')).toBeNull();
   });
 
+  it('tidak mengembalikan nilai basi setelah kunci dihapus di luar adapter (tab lain logout)', async () => {
+    const storage = createWebSecureStorage();
+    await storage.set('session', 'abc');
+    localStorage.removeItem('lb:session');
+    expect(await storage.get('session')).toBeNull();
+  });
+
   it('tetap bekerja di memori saat localStorage melempar error', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('QuotaExceededError');

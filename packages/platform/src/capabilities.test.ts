@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { capabilitiesFor } from './capabilities';
+import { capabilitiesFor, platformsWith } from './capabilities';
+
+describe('platformsWith', () => {
+  it('Wake Up hanya ada di Android', () => {
+    expect(platformsWith('wakeUp')).toEqual(['android']);
+  });
+
+  it('Lazy Guard ada di Android dan Windows', () => {
+    expect(platformsWith('appGuard')).toEqual(['android', 'desktop']);
+  });
+});
 
 describe('capabilitiesFor', () => {
   it('web tidak punya kemampuan perangkat apa pun', () => {
