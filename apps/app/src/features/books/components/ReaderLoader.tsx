@@ -113,7 +113,7 @@ export function ReaderLoader({ data, book }: { data: BookData; book: RowOf<'book
     bookRef.current = book;
   }, [book]);
 
-  // File buku: cache → Storage → tautan luar.
+  // File buku: cache perangkat → Storage (folder katalog).
   useEffect(() => {
     let cancelled = false;
     void loadBookFile(bookRef.current, {

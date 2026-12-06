@@ -273,7 +273,11 @@ function ReaderView({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) {
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"]',
+        )
+      ) {
         return;
       }
       if (event.key === 'ArrowRight') goTo(pageRef.current + 1);
@@ -410,7 +414,7 @@ function ReaderView({
 
   // --- Progres: disimpan 5 detik setelah berhenti di satu halaman, dan saat keluar ----------
   useEffect(() => {
-    // Jumlah halaman sebenarnya baru diketahui setelah PDF dibuka (buku dari katalog/tautan).
+    // Jumlah halaman sebenarnya baru diketahui setelah PDF dibuka (data halaman katalog bisa kosong).
     if (booksRepo && book.total_pages !== numPages) {
       void booksRepo.update(book.id, { total_pages: numPages });
     }
@@ -495,6 +499,8 @@ function ReaderView({
         title={book.title}
         nav={{ kind: 'pages', page, total: numPages, zoom, onGoTo: goTo, onZoom: zoomBy }}
         hidden={chrome.hidden}
+        locked={zen}
+        onReveal={chrome.show}
         bookmarked={bookmarkPage === page}
         showHighlights={showHighlights}
         fullscreen={fullscreen.active}
@@ -515,7 +521,9 @@ function ReaderView({
         ref={scrollRef}
         role="document"
         aria-label={book.title}
-        className="h-full overflow-auto overscroll-contain"
+        // Bisa difokus supaya PageUp/PageDown/Spasi menggulir halaman.
+        tabIndex={0}
+        className="h-full overflow-auto overscroll-contain focus:outline-none"
         onScroll={onScroll}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

@@ -506,7 +506,11 @@ function ReaderView({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) {
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"]',
+        )
+      ) {
         return;
       }
       if (event.key === 'ArrowLeft') void view.goLeft();
@@ -650,6 +654,8 @@ function ReaderView({
           onOpenSettings: () => setPanel('settings'),
         }}
         hidden={chrome.hidden}
+        locked={zen}
+        onReveal={chrome.show}
         bookmarked={bookmarkHere}
         showHighlights={showHighlights}
         fullscreen={fullscreen.active}
@@ -668,6 +674,8 @@ function ReaderView({
 
       <ProgressFooter
         hidden={chrome.hidden}
+        locked={zen}
+        onReveal={chrome.show}
         fraction={place?.fraction ?? 0}
         chapter={place?.tocLabel ?? null}
         onSeek={(fraction) => void view.goToFraction(fraction).then(markActivity)}
@@ -769,8 +777,12 @@ function ProgressFooter({
   fraction,
   chapter,
   onSeek,
+  locked,
+  onReveal,
 }: {
   hidden: boolean;
+  locked: boolean;
+  onReveal: () => void;
   fraction: number;
   chapter: string | null;
   onSeek: (fraction: number) => void;
@@ -785,6 +797,8 @@ function ProgressFooter({
   };
   return (
     <footer
+      inert={locked}
+      onFocus={onReveal}
       className={
         'fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-background/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur transition-all duration-300' +
         (hidden ? ' pointer-events-none translate-y-full opacity-0' : '')
@@ -804,7 +818,10 @@ function ProgressFooter({
         value={value}
         onChange={(event) => setDraft(Number(event.target.value))}
         onPointerUp={commit}
+        onPointerCancel={commit}
         onKeyUp={commit}
+        // Pembaca layar mengubah nilai tanpa tombol/pointer; lepas fokus juga menyimpan.
+        onBlur={commit}
         className="w-[min(50vw,20rem)] accent-primary"
       />
       <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">

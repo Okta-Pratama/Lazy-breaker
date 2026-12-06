@@ -73,23 +73,31 @@ export function useReaderProgress({
   const flush = useCallback(async () => {
     const { position: current, bookmark: mark, advance: next } = latest.current;
     if (!current || current.location === savedLocation.current || !progressRepo) return;
+    // Ditandai sebelum menulis supaya flush yang bersamaan tidak menulis dua kali;
+    // dikembalikan jika gagal supaya flush berikutnya (mis. saat keluar) mencoba lagi.
+    const previous = savedLocation.current;
     savedLocation.current = current.location;
     const { location, percent } = current;
-    await writeOwnPosition(db.kv, bookId, { location, percent });
-    await saveProgress({
-      repo: progressRepo,
-      bookId,
-      location,
-      percent,
-      isLastPage: current.isLast,
-      deviceId: deviceId.current,
-      nowIso: new Date().toISOString(),
-    });
-    if (mark && annotationRepo) {
-      const moved = next(mark.location, location);
-      if (moved !== null && moved !== mark.location) {
-        await annotationRepo.update(mark.id, { location: moved });
+    try {
+      await writeOwnPosition(db.kv, bookId, { location, percent });
+      await saveProgress({
+        repo: progressRepo,
+        bookId,
+        location,
+        percent,
+        isLastPage: current.isLast,
+        deviceId: deviceId.current,
+        nowIso: new Date().toISOString(),
+      });
+      if (mark && annotationRepo) {
+        const moved = next(mark.location, location);
+        if (moved !== null && moved !== mark.location) {
+          await annotationRepo.update(mark.id, { location: moved });
+        }
       }
+    } catch (error) {
+      savedLocation.current = previous;
+      console.error('Gagal menyimpan progres baca', error);
     }
   }, [progressRepo, annotationRepo, db, bookId]);
 

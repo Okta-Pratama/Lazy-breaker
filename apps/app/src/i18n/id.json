@@ -136,8 +136,7 @@
       },
       "general": "Catatan umum",
       "page": "Hal. {{page}}",
-      "position": "Posisi di buku",
-      "open": "Buka di halaman ini"
+      "position": "Posisi di buku"
     },
     "add": {
       "title": "Tambah buku",
@@ -150,7 +149,8 @@
         "error": "Katalog gagal dimuat. Coba lagi nanti.",
         "add": "Tambah",
         "addLabel": "Tambah “{{title}}” ke pustaka",
-        "loading": "Memuat katalog…"
+        "loading": "Memuat katalog…",
+        "addFailed": "Buku gagal ditambahkan. Coba lagi."
       },
       "errors": {
         "format": "Hanya file PDF atau EPUB yang bisa diunggah.",
@@ -160,8 +160,7 @@
         "server-too-large": "Server menolak ukuran file ini (batas paket Supabase). Coba file yang lebih kecil.",
         "forbidden": "Server menolak perubahan katalog. Pastikan akun ini admin.",
         "upload-failed": "Unggah gagal. Coba lagi."
-      },
-      "success": "“{{title}}” ditambahkan."
+      }
     },
     "detail": {
       "read": "Baca",
@@ -194,7 +193,8 @@
         "today": "Hari ini",
         "week": "7 hari terakhir",
         "minutes": "{{count}} menit"
-      }
+      },
+      "actionFailed": "Gagal menyimpan perubahan. Coba lagi."
     },
     "reader": {
       "loading": "Membuka buku…",
@@ -206,7 +206,6 @@
         "retry": "Coba lagi",
         "epub": "EPUB ini tidak bisa dibuka. Filenya mungkin rusak."
       },
-      "pageOf": "Hal. {{page}} / {{total}}",
       "prev": "Halaman sebelumnya",
       "next": "Halaman berikutnya",
       "goTo": "Ke halaman",

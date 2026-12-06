@@ -61,6 +61,7 @@ export function Component() {
   const offline = useOfflineAvailable(id);
   const minutes = useReadingMinutes(id, profile?.timezone ?? 'Asia/Jakarta');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
 
   if (data === undefined) {
     return (
@@ -91,18 +92,31 @@ export function Component() {
 
   async function toggleFinished() {
     if (!progressRepo || !session || !book) return;
-    await setFinished({
-      repo: progressRepo,
-      bookId: book.id,
-      finished: finishedAt === null,
-      deviceId: await currentDeviceId(platform, session.userId, Date.now()),
-      nowIso: new Date().toISOString(),
-    });
+    setActionFailed(false);
+    try {
+      await setFinished({
+        repo: progressRepo,
+        bookId: book.id,
+        finished: finishedAt === null,
+        deviceId: await currentDeviceId(platform, session.userId, Date.now()),
+        nowIso: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error('Gagal menandai buku', error);
+      setActionFailed(true);
+    }
   }
 
   async function remove() {
     if (!booksRepo || !book) return;
-    await booksRepo.softDelete(book.id);
+    setActionFailed(false);
+    try {
+      await booksRepo.softDelete(book.id);
+    } catch (error) {
+      console.error('Gagal menghapus buku', error);
+      setActionFailed(true);
+      return;
+    }
     await platform.bookFiles.remove(book.id).catch(() => undefined);
     void navigate('/books', { replace: true });
   }
@@ -157,6 +171,11 @@ export function Component() {
               {finishedAt ? t('books.detail.markUnfinished') : t('books.detail.markFinished')}
             </Button>
           </div>
+          {actionFailed ? (
+            <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+              {t('books.detail.actionFailed')}
+            </p>
+          ) : null}
         </div>
       </div>
 

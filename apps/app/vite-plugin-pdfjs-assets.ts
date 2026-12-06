@@ -50,7 +50,14 @@ export function pdfjsAssets(): Plugin {
           next();
           return;
         }
-        const relative = normalize(decodeURIComponent(url.slice(prefix.length)));
+        let relative: string;
+        try {
+          relative = normalize(decodeURIComponent(url.slice(prefix.length)));
+        } catch {
+          // URL rusak (mis. `%E0`): biarkan Vite yang menjawab, jangan membuat server error.
+          next();
+          return;
+        }
         const [dir] = relative.split(sep);
         // Hanya folder yang diizinkan; tolak `..` agar tidak bisa membaca file lain.
         if (!DIRS.includes(dir as (typeof DIRS)[number]) || relative.includes('..')) {

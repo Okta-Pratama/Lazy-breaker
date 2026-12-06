@@ -136,8 +136,7 @@
       },
       "general": "General note",
       "page": "P. {{page}}",
-      "position": "Position in book",
-      "open": "Open at this page"
+      "position": "Position in book"
     },
     "add": {
       "title": "Add book",
@@ -150,7 +149,8 @@
         "error": "Couldn't load the catalog. Try again later.",
         "add": "Add",
         "addLabel": "Add “{{title}}” to library",
-        "loading": "Loading catalog…"
+        "loading": "Loading catalog…",
+        "addFailed": "Could not add the book. Try again."
       },
       "errors": {
         "format": "Only PDF or EPUB files can be uploaded.",
@@ -160,8 +160,7 @@
         "server-too-large": "The server rejected this file size (Supabase plan limit). Try a smaller file.",
         "forbidden": "The server rejected the catalog change. Make sure this account is an admin.",
         "upload-failed": "Upload failed. Try again."
-      },
-      "success": "“{{title}}” added."
+      }
     },
     "detail": {
       "read": "Read",
@@ -194,7 +193,8 @@
         "today": "Today",
         "week": "Last 7 days",
         "minutes": "{{count}} min"
-      }
+      },
+      "actionFailed": "Could not save the change. Try again."
     },
     "reader": {
       "loading": "Opening book…",
@@ -206,7 +206,6 @@
         "retry": "Try again",
         "epub": "This EPUB cannot be opened. The file may be damaged."
       },
-      "pageOf": "P. {{page}} / {{total}}",
       "prev": "Previous page",
       "next": "Next page",
       "goTo": "Go to page",

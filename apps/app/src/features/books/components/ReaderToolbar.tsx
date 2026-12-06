@@ -19,7 +19,7 @@ import {
   ZoomOut,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { ReaderSessionStatus } from '../lib/use-reading-session';
@@ -48,6 +48,10 @@ export interface ReaderToolbarProps {
   title: string;
   nav: ReaderNav;
   hidden: boolean;
+  /** Mode Zen: toolbar tidak bisa dijangkau sama sekali, juga dengan Tab. */
+  locked?: boolean;
+  /** Fokus keyboard masuk ke toolbar yang tersembunyi → tampilkan lagi. */
+  onReveal?: () => void;
   bookmarked: boolean;
   showHighlights: boolean;
   fullscreen: boolean;
@@ -84,6 +88,29 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
   };
   const [pageInput, setPageInput] = useState('');
   const { nav } = props;
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onMenuOpenChange = props.onMenuOpenChange;
+
+  // Menu HP tertutup dengan Escape atau ketukan di luar menu (seperti menu dropdown biasa).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => {
+      setMenuOpenState(false);
+      onMenuOpenChange?.(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [menuOpen, onMenuOpenChange]);
 
   const actions: Action[] = [
     {
@@ -144,6 +171,8 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
 
   return (
     <header
+      inert={props.locked}
+      onFocus={props.onReveal}
       className={cn(
         'fixed inset-x-0 top-0 z-40 border-b bg-background/95 pt-[env(safe-area-inset-top)] shadow-sm backdrop-blur transition-all duration-300',
         props.hidden && '-translate-y-full opacity-0 pointer-events-none',
@@ -260,7 +289,7 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
           ))}
         </div>
 
-        <div className="relative sm:hidden">
+        <div ref={menuRef} className="relative sm:hidden">
           <Button
             variant="ghost"
             size="icon"

@@ -207,8 +207,13 @@ function CatalogPanel({
                     onClick={() => {
                       if (!repo) return;
                       setAdding(entry.id);
+                      setAdminError(null);
                       void addCatalogBook(entry, repo)
                         .then(onAdded)
+                        .catch((error: unknown) => {
+                          console.error('Gagal menambah buku ke pustaka', error);
+                          setAdminError(t('books.add.catalog.addFailed'));
+                        })
                         .finally(() => setAdding(null));
                     }}
                   >
