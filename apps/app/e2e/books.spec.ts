@@ -2,9 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { confirmationLink, newEmail, newPassword, serviceClient } from './support/test-data';
 
 /**
- * Alur emas Fase 2 (rencana Task 16, disesuaikan About #62/#64):
- * admin mengunggah PDF ke katalog dengan password → pembaca baru mendaftar, memilih buku dari
- * katalog, membaca sampai halaman 5 → buka lagi di halaman 5 → progres tersimpan di server.
+ * Alur emas Fase 2 (rencana Task 16, disesuaikan About #62/#64/#66):
+ * admin mengunggah PDF ke katalog dengan password → pembaca baru mendaftar, langsung melihat buku
+ * katalog di pustaka, mengunduhnya, membaca sampai halaman 5 → buka lagi di halaman 5 → progres
+ * tersimpan di server.
  */
 const BOOK_TITLE = 'Buku Uji E2E';
 
@@ -33,9 +34,9 @@ async function finishOnboarding(page: Page) {
   await expect(page).toHaveURL(/\/$/);
 }
 
-async function openAddSheet(page: Page) {
+async function openCatalogSheet(page: Page) {
   await page.goto('/books');
-  await page.getByRole('button', { name: 'Tambah buku' }).first().click();
+  await page.getByRole('button', { name: 'Kelola katalog' }).click();
   return page.getByRole('dialog');
 }
 
@@ -59,7 +60,7 @@ test.describe.serial('Buku: katalog admin → pembaca', () => {
     await signIn(page, email, password);
     await finishOnboarding(page);
 
-    const sheet = await openAddSheet(page);
+    const sheet = await openCatalogSheet(page);
     await sheet.getByLabel('Unggah buku ke katalog').setInputFiles(env('E2E_PDF'));
 
     // Password salah ditolak, katalog belum berubah.
@@ -76,7 +77,9 @@ test.describe.serial('Buku: katalog admin → pembaca', () => {
     await signOut(page);
   });
 
-  test('pembaca baru memilih buku dari katalog dan progresnya tersimpan', async ({ page }) => {
+  test('pembaca langsung melihat katalog, mengunduh, membaca, dan progresnya tersimpan', async ({
+    page,
+  }) => {
     const email = newEmail('reader');
     const password = newPassword();
 
@@ -93,16 +96,21 @@ test.describe.serial('Buku: katalog admin → pembaca', () => {
     await signIn(page, email, password);
     await finishOnboarding(page);
 
-    // Pembaca hanya bisa memilih dari katalog: tidak ada unggah, ubah, atau hapus.
-    const sheet = await openAddSheet(page);
-    await expect(sheet.getByText(BOOK_TITLE)).toBeVisible();
-    await expect(sheet.getByLabel('Unggah buku ke katalog')).toHaveCount(0);
-    await expect(sheet.getByRole('button', { name: /^Ubah|^Hapus/ })).toHaveCount(0);
-    await sheet.getByRole('button', { name: `Tambah “${BOOK_TITLE}” ke pustaka` }).click();
+    // Pustaka = katalog (About #66): buku admin langsung tampil, tanpa tombol tambah/kelola.
+    await page.goto('/books');
+    const card = page.getByRole('link', { name: new RegExp(BOOK_TITLE) });
+    await expect(card).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Kelola katalog' })).toHaveCount(0);
+    await card.click();
 
-    // Detail buku → reader → halaman 5.
+    // Detail buku: unduh file utuh ke perangkat untuk dibaca offline.
     await expect(page).toHaveURL(/\/books\/[^/]+$/);
     const detailUrl = page.url();
+    await expect(page.getByRole('button', { name: 'Hapus buku' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Unduh ke perangkat' }).click();
+    await expect(page.getByText(/Tersedia offline/)).toBeVisible();
+
+    // Reader → halaman 5.
     await page.getByRole('link', { name: 'Baca', exact: true }).click();
     await expect(page.getByText('/ 8')).toBeVisible();
     const input = await pageInput(page);
