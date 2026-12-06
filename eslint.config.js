@@ -50,6 +50,8 @@ export default tseslint.config(
       '**/android/**',
       '**/src-tauri/**',
       '.superpowers/**',
+      // Kode pihak ketiga yang disalin apa adanya (lihat README di foldernya).
+      'apps/app/src/vendor/**',
       // Hasil `pnpm db:types` (Supabase CLI); diperiksa lewat typecheck, bukan lint.
       'packages/db/src/database.types.ts',
     ],
