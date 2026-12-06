@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { env, finishOnboarding, signIn, signOut } from './support/app';
 import { confirmationLink, newEmail, newPassword, serviceClient } from './support/test-data';
 
 /**
@@ -8,31 +9,6 @@ import { confirmationLink, newEmail, newPassword, serviceClient } from './suppor
  * tersimpan di server.
  */
 const BOOK_TITLE = 'Buku Uji E2E';
-
-function env(name: string): string {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} tidak diisi global-setup`);
-  return value;
-}
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.goto('/auth/sign-in');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Kata sandi').fill(password);
-  await page.getByRole('button', { name: 'Masuk' }).click();
-  await expect(page).not.toHaveURL(/\/auth\//);
-}
-
-/** Akun baru selalu lewat onboarding 4 langkah; nilai bawaan cukup untuk tes buku. */
-async function finishOnboarding(page: Page) {
-  await expect(page).toHaveURL(/\/onboarding/);
-  for (const step of ['timezone', 'schedule', 'target']) {
-    await expect(page).toHaveURL(new RegExp(`/onboarding/${step}`));
-    await page.getByRole('button', { name: 'Lanjut' }).click();
-  }
-  await page.getByRole('button', { name: 'Mulai pakai Lazy Breaker' }).click();
-  await expect(page).toHaveURL(/\/$/);
-}
 
 async function openCatalogSheet(page: Page) {
   await page.goto('/books');
@@ -45,12 +21,6 @@ async function pageInput(page: Page) {
   await page.mouse.move(400, 300);
   await page.mouse.move(420, 320);
   return page.getByLabel('Ke halaman');
-}
-
-async function signOut(page: Page) {
-  await page.goto('/settings');
-  await page.getByRole('button', { name: 'Keluar' }).click();
-  await expect(page).toHaveURL(/\/onboarding|\/auth\//);
 }
 
 test.describe.serial('Buku: katalog admin → pembaca', () => {
