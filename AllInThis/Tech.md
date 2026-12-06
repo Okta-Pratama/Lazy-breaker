@@ -1,7 +1,7 @@
 # 🛠 Tech — Teknologi, Struktur File, Skema Database
 
 > Diperbarui setiap ada dependensi, folder, migration, atau kontrak native baru (lihat `CLAUDE.md` §3.3).
-> **Status: Fase 0B terpasang** (2026-12-01). Baris bertanda _(Fase N)_ masih rencana.
+> **Status: Fase 1 selesai, Fase 2 (Buku) berjalan** (diperbarui 2026-12-06). Baris bertanda _(Fase N)_ masih rencana.
 
 ## 1. Teknologi
 | Lapisan | Teknologi | Versi terpasang |
@@ -20,7 +20,7 @@
 | Board | @dnd-kit | _(Fase 4)_ |
 | Grafik | Recharts | _(Fase 4)_ |
 | Workspace | @excalidraw/excalidraw | _(Fase 5)_ |
-| Reader | foliate-js / epub.js (sesuai audit Insbook), pdfjs-dist | _(Fase 2)_ |
+| Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman); metadata EPUB: fflate. Reader EPUB: foliate-js / epub.js _(menunggu keputusan, About #48)_ | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3 |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
@@ -29,7 +29,7 @@
 
 ## 2. Struktur File
 
-### 2.1 Yang sudah ada (Fase 1)
+### 2.1 Yang sudah ada (Fase 1 + Fase 2 berjalan)
 ```
 lazy-breaker/
 ├── .github/workflows/ci.yml · db.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe
@@ -37,12 +37,13 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 13 migration (lihat §3)
-│   ├── tests/                      pgTAP: 000_setup + 13 skenario 02 §7
+│   ├── migrations/                 15 migration (lihat §3)
+│   ├── tests/                      pgTAP: 000_setup + 15 file (95 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
-│   ├── vite.config.ts · vitest.config.ts · capacitor.config.ts · vercel.json · .env.example
+│   ├── vite.config.ts · vite-plugin-pdfjs-assets.ts (aset pdf.js ke /pdfjs/) · vitest.config.ts
+│   │                               · capacitor.config.ts · vercel.json · .env.example
 │   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
 │   └── src/
@@ -53,20 +54,26 @@ lazy-breaker/
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
+│       ├── features/books/         routes/ (Library, BookDetail, CatalogAdmin, Reader), components/ (BooksView,
+│       │                           AddBookSheet, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
+│       │                           PdfReader, ReaderToolbar, NotesPanel, OutlinePanel, SearchPanel, SelectionPopup),
+│       │                           lib/ (hooks, add-book, book-file, metadata PDF/EPUB, pdfjs, progress-store,
+│       │                           use-reading-session, use-reader-chrome), books.test.tsx
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
 │       ├── shared/                 Page, ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup,
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
-│       └── test/                   setup, renderApp (auth & server palsu), FakeAuth
+│       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)
 └── packages/
-    ├── core/src/                   time/ (toLocalDay), ids/ (newId v7, deterministicId v5), schemas/ (Zod 24 tabel + settings)
+    ├── core/src/                   time/ (toLocalDay), ids/ (newId v7, deterministicId v5), schemas/ (Zod 24 tabel + settings
+    │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka)
     ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
-    ├── platform/src/               detect, capabilities, create-platform, ports/*, adapters/{web,android,desktop}
-    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state,text-field}, styles/theme.css
+    ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files), adapters/{web,android,desktop}
+    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state,text-field,confirm-dialog}, styles/theme.css
 ```
 Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.
 
@@ -105,7 +112,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `goals` | activity_type_id, period, target_minutes | → activity_types |
 | `boards` · `board_columns` · `cards` | position, is_done_column, wip_limit, due_at, checklist, labels, linked_* | board → kolom → kartu |
 | `activity_sessions` | activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds | 1 sesi berjalan per pengguna |
-| `books` · `reading_progress` · `book_annotations` | format, file_path, location, percent, kind | buku → progres/anotasi |
+| `books` · `reading_progress` · `book_annotations` | format, source, file_path, cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → progres/anotasi; progres → devices (set null) |
+| `book_catalog` _(online saja)_ | title, author, format, external_url, cover_url, created_by, deleted_at | tabel bersama: semua pengguna login membaca, hanya admin menulis |
+| `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
 | `whiteboards` · `whiteboard_files` | scene, version, storage_path | RPC `save_whiteboard` |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
 | `app_usage_daily` | device_id, usage_date, app_id, foreground_seconds | unik per perangkat+hari+app |
@@ -115,7 +124,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `coach_reports` | period_start, metrics, summary, suggestions, status | insert hanya oleh service role |
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
-**Storage:** `book-files`, `book-covers`, `whiteboard-files`, `avatars` (privat, path `{user_id}/…`).
+**Storage:** `book-files` (maks 100 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP), `whiteboard-files`, `avatars` (privat, path `{user_id}/…`). ⚠️ Paket Supabase Free membatasi unggahan 50 MB.
 **Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6):
 
 | File | Isi |
@@ -133,13 +142,17 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…11_views.sql` | v_daily_productivity, v_daily_quota (security_invoker) |
 | `…12_signup.sql` | `handle_new_user()`: profil, settings, 7 jenis aktivitas, Papan Utama + 3 kolom |
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
+| `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
+| `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
 
-**Tes database:** `supabase/tests/` (pgTAP, 14 file, 80 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 16 file, 95 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
 ## 4. Kontrak Native
 **Sudah ada (Fase 0B):** antarmuka TypeScript kelima port (`NotificationsPort`, `GuardPort`, `WakeAlarmPort`, `IdlePort`, `SecureStoragePort`) di `packages/platform/src/ports`. Adapter web sudah berfungsi; Guard/WakeAlarm di web melempar `PlatformUnsupportedError`. Adapter android/desktop sementara memakai adapter web. Tray Windows: menu "Buka Lazy Breaker" dan "Keluar" (`src-tauri/src/tray.rs`).
+
+**Fase 2:** `BookFilesPort` (`get`, `put`, `remove`, `keys`, `size`, `clear`) untuk file buku yang tersedia offline. Adapter web memakai IndexedDB `lazy-breaker-files` (store `book_blobs`); Android & Windows sementara memakai adapter web yang sama. Dikosongkan saat keluar akun.
 
 **Rencana** (detail di 01-arsitektur.md §7):
 - Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.

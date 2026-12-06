@@ -5,6 +5,31 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Buku: data, Storage, pustaka, reader PDF
+Branch: `feat/fase-2-buku` (dari `main`; belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-06-fase-2-buku.md`: rencana Fase 2 (17 tugas, 6 milestone)
+- `packages/core/src/books/`: lokasi (`page:N`, CFI, `book`, JSON highlight PDF), progres & tawaran selesai, bookmark maju, `resolveResume`, reducer Sesi Membaca, rects highlight (port Insbook), `shelfBooks`, `checkBookFile`; `schemas/online.ts` (book_catalog, app_admins)
+- `supabase/migrations/20261206000001_book_catalog.sql`: `app_admins` + `is_app_admin()`, `book_catalog`, `reading_progress.device_id`, batas bucket `book-files` 100 MB / `book-covers` 5 MB; `supabase/tests/15_book_catalog.test.sql` (12 tes); tes 14 tidak lagi menghitung jumlah tabel tetap
+- `packages/db`: `remote/book-storage.ts`, `remote/book-catalog.ts`, `repository.create(…, { id })`, cek drift ikut tabel online, uji integrasi `books.int.test.ts`
+- `packages/platform`: `BookFilesPort` + adapter web IndexedDB (`lazy-breaker-files`)
+- `packages/ui`: `ConfirmDialog`
+- `apps/app/src/features/books/`: Pustaka (rak, cari, urut, tab Catatan/Highlight/Bookmark), Tambah buku (unggah/katalog/tautan), Detail buku, Kelola katalog (admin), Reader PDF (toolbar, panel catatan, daftar isi, cari, popup highlight), hook Sesi Membaca; `apps/app/vite-plugin-pdfjs-assets.ts`; kunci i18n `books.*`
+
+**Commit:**
+- `c569606` feat(books): pustaka, tambah buku, detail, katalog admin, dan reader PDF
+- `cff26e0` feat(ui): ConfirmDialog pengganti confirm() bawaan
+- `ed87fb8` feat(db): repository.create bisa memakai id dari pemanggil
+- `2acca67` feat(db): file buku di Storage, katalog bersama, dan cache file offline
+- `e898fc0` feat(supabase): katalog buku bersama, admin aplikasi, perangkat pada progres baca
+- `b531f92` feat(books): logika murni lokasi, progres, sesi membaca, rects highlight
+- `ba426d8` docs: rencana implementasi Fase 2 Buku
+
+**Catatan:** `pnpm verify` hijau (lint tanpa peringatan, typecheck, 294 tes Vitest, build web), `pnpm db:test` 95/95, `pnpm test:int` 7/7. Reader PDF diuji di browser terhadap **Supabase lokal** dengan PDF uji 30 halaman (akun uji sementara, sudah dihapus): virtualisasi (hanya 3–5 halaman di DOM), lompat halaman, zoom 120% (highlight tetap pas), highlight dari seleksi, bookmark maju otomatis 10 → 25, cari di buku, daftar isi kosong, catatan per halaman, menu HP, buka lagi di halaman terakhir; data tersinkron ke server (progres 83,33% + device_id, `total_pages` terisi, highlight, bookmark, satu sesi `reader`). Belum: reader EPUB (menunggu pilihan pustaka), skrip impor Insbook, E2E Playwright, review akhir.
+
+---
+
 ## 2026-12-06 · Blueprint 1.1 · Ruang Tim, Tracking Tim, Keuangan
 Branch: `main` (belum di-push).
 

@@ -42,7 +42,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
-| 🚧 | **Buku (Insbook)** | Perpustakaan EPUB/PDF, reader, highlight & catatan, progres lintas perangkat; sesi baca tercatat otomatis |
+| 🚧 | **Buku (Insbook) · Fase 2 berjalan** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku (unggah PDF/EPUB, katalog bersama, tautan), detail buku, katalog admin, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Reader EPUB & impor data Insbook |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
@@ -66,7 +66,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Windows | Tauri 2 + Rust (pemantau proses, notifikasi, idle) → installer `.exe` |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
-| Fitur khusus | Excalidraw, @dnd-kit, rrule, adhan, Recharts, reader EPUB/PDF |
+| Fitur khusus | react-pdf + pdf.js (reader PDF), Excalidraw, @dnd-kit, rrule, adhan, Recharts, reader EPUB |
 | AI | Claude API lewat Supabase Edge Function |
 | Testing | Vitest, React Testing Library, Playwright, pgTAP, JUnit/Robolectric, cargo test |
 
@@ -154,12 +154,12 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 80 tes pgTAP: RLS 24 tabel, constraint, trigger, view, storage
+pnpm db:test         # 95 tes pgTAP: RLS 26 tabel, constraint, trigger, view, storage, katalog buku
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
-pnpm test:int        # sinkronisasi ujung-ke-ujung terhadap Supabase lokal (dilewati jika mati)
+pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
 
-Menyusul: `pnpm test:e2e` (Playwright, Fase 2) dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
+Menyusul: `pnpm test:e2e` (Playwright, akhir Fase 2) dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
 
 Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows).
 
@@ -167,9 +167,9 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (13 file). 24 tabel, 93 policy RLS, 2 view, 4 bucket Storage privat.
+> Migration: `supabase/migrations/` (15 file). 24 tabel tersinkron + 2 tabel online, 98 policy RLS, 2 view, 4 bucket Storage privat.
 
-Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
+Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
 | Kelompok | Tabel | Kolom penting |
 |---|---|---|
@@ -183,9 +183,11 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`). Skema lengk
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
 | | `boards` / `board_columns` / `cards` | `position`, `is_done_column`, `due_at`, `checklist`, `labels` |
 | | `activity_sessions` | `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds` |
-| Buku | `books` | `title`, `format`, `file_path`, `source` |
-| | `reading_progress` | `book_id`, `location`, `percent` |
-| | `book_annotations` | `kind`, `location`, `excerpt`, `note` |
+| Buku | `books` | `title`, `format`, `source`, `file_path`, `cover_path`, `total_pages` |
+| | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
+| | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |
+| | `book_catalog` _(online)_ | `title`, `author`, `format`, `external_url`, `cover_url` |
+| | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
 | Workspace | `whiteboards` | `scene` (JSON), `version` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
 | Lazy Guard | `guard_apps` | `device_id`, `app_id`, `category`, `daily_cap_minutes` |

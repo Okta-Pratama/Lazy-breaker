@@ -941,6 +941,11 @@ Struktur data Insbook belum diketahui. Saat audit Fase 0, Claude Code mencatat d
 - Jika ada katalog buku publik bersama, tambahkan tabel `book_catalog` (dibaca semua pengguna yang login, ditulis hanya admin) **lewat migration baru**. Jangan memaksakan katalog ke tabel `books` yang bersifat pribadi.
 - Skrip impor sekali jalan di `supabase/scripts/import-insbook.ts` jika ada data yang perlu dipindahkan.
 
+**Sudah dibuat (Fase 2, migration `20261206000001_book_catalog.sql`):**
+- `app_admins (user_id)`: daftar admin aplikasi. Pengguna hanya bisa membaca barisnya sendiri; diisi lewat SQL Editor (tidak ada UI). Fungsi `is_app_admin()` dipakai policy katalog.
+- `book_catalog (title, author, language, format, external_url, cover_url, created_by, deleted_at)`: katalog bersama. Dibaca semua pengguna yang login, ditulis hanya admin. **Tidak tersinkron offline** (tidak punya `user_id`); aplikasi membacanya langsung saat online lalu menyalin entri yang dipilih ke `books` milik pengguna.
+- `reading_progress.device_id` (nullable, FK komposit ke `devices`, `on delete set null`): perangkat terakhir yang menulis progres, untuk tawaran "lanjutkan dari perangkat lain".
+
 ---
 
 ## 9. Tambahan Blueprint 1.1: Ruang Tim & Keuangan (draf)
