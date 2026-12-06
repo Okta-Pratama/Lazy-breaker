@@ -7,10 +7,12 @@ import {
 } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useData } from '@/app/data/data-context';
+import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useOnline } from '@/shared/use-online';
+import { updateUiSettings, type UiSettingsUpdate } from './ui-settings';
 
 type BookRow = RowOf<'books'>;
 type ProgressRow = RowOf<'reading_progress'>;
@@ -114,8 +116,29 @@ export function useUiSettings(): { ui: UiSettings; row: RowOf<'user_settings'> |
     async () => (userId ? ((await db.rows('user_settings').get(userId)) ?? null) : null),
     [db, userId],
   );
-  const parsed = uiSettingsSchema.safeParse(row?.ui ?? {});
-  return { ui: parsed.success ? parsed.data : uiSettingsSchema.parse({}), row: row ?? null };
+  // Di-memo per baris: objek baru di setiap render membuat efek yang bergantung pada `ui.reader`
+  // berjalan ulang walau nilainya sama.
+  const ui = useMemo(() => {
+    const parsed = uiSettingsSchema.safeParse(row?.ui ?? {});
+    return parsed.success ? parsed.data : uiSettingsSchema.parse({});
+  }, [row]);
+  return { ui, row: row ?? null };
+}
+
+/** Mengubah `user_settings.ui` lewat antrean (lihat `updateUiSettings`); aman untuk klik beruntun. */
+export function useUpdateUiSettings(): (update: UiSettingsUpdate) => void {
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  const userId = session?.userId;
+  return useCallback(
+    (update: UiSettingsUpdate) => {
+      if (!repo || !userId) return;
+      updateUiSettings(db, repo, userId, update).catch((error: unknown) => {
+        console.warn('Pengaturan gagal disimpan', error);
+      });
+    },
+    [db, repo, userId],
+  );
 }
 
 /** Menit Membaca dari productivity settings (`readerIdlePauseMinutes`). */
