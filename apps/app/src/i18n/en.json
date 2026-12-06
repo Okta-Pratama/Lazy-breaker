@@ -88,7 +88,6 @@
     "action": "Add a book",
     "readerTitle": "Reader",
     "loadingLabel": "Loading books",
-    "manageCatalog": "Manage catalog",
     "continue": {
       "title": "Continue reading",
       "percent": "{{percent}}% read",
@@ -141,41 +140,26 @@
       "open": "Open at this page"
     },
     "add": {
-      "title": "Add a book",
-      "description": "Upload your own file, pick from the catalog, or paste a link.",
-      "tabs": {
-        "upload": "Upload",
-        "catalog": "Catalog",
-        "link": "Link"
-      },
-      "upload": {
-        "label": "PDF or EPUB file",
-        "hint": "Up to 100 MB. Files are stored privately in your account.",
-        "busy": "Uploading…"
-      },
+      "title": "Add book",
+      "description": "Pick a book from the catalog to add to your library.",
+      "descriptionAdmin": "Pick a book from the catalog, or upload a new book to the catalog (admin only).",
       "catalog": {
         "empty": "The catalog is empty.",
+        "emptyAdmin": "The catalog is empty. Upload the first book above.",
         "offline": "The catalog needs an internet connection.",
         "error": "Couldn't load the catalog. Try again later.",
         "add": "Add",
+        "addLabel": "Add “{{title}}” to library",
         "loading": "Loading catalog…"
       },
-      "link": {
-        "url": "PDF or EPUB link",
-        "urlHint": "Only public-domain books or books you own.",
-        "title": "Title",
-        "author": "Author (optional)",
-        "submit": "Add"
-      },
       "errors": {
-        "format": "Only PDF or EPUB files can be added.",
-        "too-large": "The file is larger than 100 MB. Try compressing or splitting it.",
+        "format": "Only PDF or EPUB files can be uploaded.",
+        "too-large": "The file is larger than 50 MB. Try compressing or splitting it.",
         "empty": "The file is empty.",
         "offline": "No internet. Uploading needs a connection; try again when online.",
         "server-too-large": "The server rejected this file size (Supabase plan limit). Try a smaller file.",
-        "upload-failed": "Upload failed. Try again.",
-        "url": "The link must start with http:// or https://",
-        "title": "Title is required."
+        "forbidden": "The server rejected the catalog change. Make sure this account is an admin.",
+        "upload-failed": "Upload failed. Try again."
       },
       "success": "“{{title}}” added."
     },
@@ -335,30 +319,41 @@
       "forPosition": "This position ({{place}})",
       "jumpPosition": "Go to this position"
     },
-    "catalog": {
-      "title": "Manage catalog",
-      "description": "The shared catalog is visible to every user. Only admins can change it.",
-      "forbidden": "This page is for catalog admins only.",
-      "offline": "Managing the catalog needs an internet connection.",
-      "empty": "The catalog is empty.",
-      "add": "Add to catalog",
+    "admin": {
+      "upload": {
+        "label": "Upload a book to the catalog",
+        "hint": "PDF or EPUB, up to 50 MB. Every user can read it, so upload only books you own, public domain, or ones you may share.",
+        "busy": "Uploading…",
+        "done": "“{{title}}” added to the catalog."
+      },
+      "confirm": {
+        "title": "Enter admin password",
+        "description": "Needed once every 15 minutes to change the catalog.",
+        "password": "Password",
+        "submit": "Continue",
+        "errors": {
+          "wrong": "Wrong password.",
+          "offline": "No internet.",
+          "failed": "Couldn't check the password. Try again."
+        }
+      },
       "edit": "Edit",
+      "editLabel": "Edit “{{title}}”",
       "delete": "Delete",
+      "deleteLabel": "Delete “{{title}}”",
       "save": "Save",
       "cancel": "Cancel",
-      "deleteTitle": "Remove “{{title}}” from the catalog?",
-      "deleteDescription": "Users who already added this book can still open it.",
-      "deleteYes": "Yes, remove",
+      "deleteTitle": "Delete “{{title}}” from the catalog?",
+      "deleteDescription": "The book leaves the catalog. Users who already added it can still read it.",
+      "deleteYes": "Yes, delete",
       "fields": {
         "title": "Title",
-        "author": "Author (optional)",
-        "url": "PDF or EPUB link",
-        "format": "Format"
+        "author": "Author (optional)"
       },
       "errors": {
         "title": "Title is required.",
-        "url": "The link must start with http:// or https://",
-        "save": "Couldn't save. Try again."
+        "save": "Couldn't save. Try again.",
+        "notAdmin": "Rejected by the server: this account is not a catalog admin."
       }
     }
   },

@@ -88,7 +88,6 @@
     "action": "Tambah buku",
     "readerTitle": "Pembaca",
     "loadingLabel": "Memuat buku",
-    "manageCatalog": "Kelola katalog",
     "continue": {
       "title": "Lanjutkan membaca",
       "percent": "{{percent}}% dibaca",
@@ -142,40 +141,25 @@
     },
     "add": {
       "title": "Tambah buku",
-      "description": "Unggah file sendiri, pilih dari katalog, atau tempel tautan.",
-      "tabs": {
-        "upload": "Unggah",
-        "catalog": "Katalog",
-        "link": "Tautan"
-      },
-      "upload": {
-        "label": "File PDF atau EPUB",
-        "hint": "Maksimal 100 MB. File disimpan privat di akunmu.",
-        "busy": "Mengunggah…"
-      },
+      "description": "Pilih buku dari katalog untuk dimasukkan ke pustakamu.",
+      "descriptionAdmin": "Pilih buku dari katalog, atau unggah buku baru ke katalog (khusus admin).",
       "catalog": {
         "empty": "Katalog masih kosong.",
+        "emptyAdmin": "Katalog masih kosong. Unggah buku pertama di atas.",
         "offline": "Katalog butuh internet.",
         "error": "Katalog gagal dimuat. Coba lagi nanti.",
         "add": "Tambah",
+        "addLabel": "Tambah “{{title}}” ke pustaka",
         "loading": "Memuat katalog…"
       },
-      "link": {
-        "url": "Tautan PDF atau EPUB",
-        "urlHint": "Hanya buku domain publik atau milikmu sendiri.",
-        "title": "Judul",
-        "author": "Penulis (opsional)",
-        "submit": "Tambahkan"
-      },
       "errors": {
-        "format": "Hanya file PDF atau EPUB yang bisa ditambahkan.",
-        "too-large": "File lebih dari 100 MB. Coba kompres atau pecah file-nya.",
+        "format": "Hanya file PDF atau EPUB yang bisa diunggah.",
+        "too-large": "File lebih dari 50 MB. Coba kompres atau pecah file-nya.",
         "empty": "File kosong.",
         "offline": "Tidak ada internet. Unggah butuh koneksi; coba lagi saat online.",
         "server-too-large": "Server menolak ukuran file ini (batas paket Supabase). Coba file yang lebih kecil.",
-        "upload-failed": "Unggah gagal. Coba lagi.",
-        "url": "Tautan harus diawali http:// atau https://",
-        "title": "Judul wajib diisi."
+        "forbidden": "Server menolak perubahan katalog. Pastikan akun ini admin.",
+        "upload-failed": "Unggah gagal. Coba lagi."
       },
       "success": "“{{title}}” ditambahkan."
     },
@@ -335,30 +319,41 @@
       "forPosition": "Posisi ini ({{place}})",
       "jumpPosition": "Ke posisi ini"
     },
-    "catalog": {
-      "title": "Kelola katalog",
-      "description": "Katalog bersama dibaca semua pengguna. Hanya admin yang bisa mengubahnya.",
-      "forbidden": "Halaman ini hanya untuk admin katalog.",
-      "offline": "Mengelola katalog butuh internet.",
-      "empty": "Katalog masih kosong.",
-      "add": "Tambah ke katalog",
+    "admin": {
+      "upload": {
+        "label": "Unggah buku ke katalog",
+        "hint": "PDF atau EPUB, maksimal 50 MB. Bisa dibaca semua pengguna, jadi unggah hanya buku milikmu, domain publik, atau yang boleh dibagikan.",
+        "busy": "Mengunggah…",
+        "done": "“{{title}}” ditambahkan ke katalog."
+      },
+      "confirm": {
+        "title": "Masukkan password admin",
+        "description": "Dibutuhkan sekali setiap 15 menit untuk mengubah katalog.",
+        "password": "Password",
+        "submit": "Lanjutkan",
+        "errors": {
+          "wrong": "Password salah.",
+          "offline": "Tidak ada internet.",
+          "failed": "Gagal memeriksa password. Coba lagi."
+        }
+      },
       "edit": "Ubah",
+      "editLabel": "Ubah “{{title}}”",
       "delete": "Hapus",
+      "deleteLabel": "Hapus “{{title}}”",
       "save": "Simpan",
       "cancel": "Batal",
       "deleteTitle": "Hapus “{{title}}” dari katalog?",
-      "deleteDescription": "Buku yang sudah ditambahkan pengguna tetap bisa mereka buka.",
+      "deleteDescription": "Buku hilang dari katalog. Pengguna yang sudah menambahkannya tetap bisa membacanya.",
       "deleteYes": "Ya, hapus",
       "fields": {
         "title": "Judul",
-        "author": "Penulis (opsional)",
-        "url": "Tautan PDF atau EPUB",
-        "format": "Format"
+        "author": "Penulis (opsional)"
       },
       "errors": {
         "title": "Judul wajib diisi.",
-        "url": "Tautan harus diawali http:// atau https://",
-        "save": "Gagal menyimpan. Coba lagi."
+        "save": "Gagal menyimpan. Coba lagi.",
+        "notAdmin": "Server menolak: akun ini bukan admin katalog."
       }
     }
   },

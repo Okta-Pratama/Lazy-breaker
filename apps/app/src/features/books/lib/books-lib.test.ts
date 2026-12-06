@@ -3,13 +3,15 @@ import { BookStorageError, createRepository, LazyBreakerDb } from '@lazy-breaker
 import type { BookFilesPort, CachedBookFile } from '@lazy-breaker/platform';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FakeBookStorage } from '@/test/fake-books';
-import { addCatalogBook, addUploadedBook, formatFromUrl, type AddBookDeps } from './add-book';
+import { FakeBookStorage, FakeCatalog } from '@/test/fake-books';
+import { addCatalogBook, uploadCatalogBook, type CatalogUploadDeps } from './add-book';
+import { ADMIN_CONFIRM_MS, isAdminConfirmed, markAdminConfirmed } from './admin-confirm';
 import { BookFileError, loadBookFile } from './book-file';
 import { readEpubMetadata } from './epub-metadata';
 import { titleFromFileName, type BookMetadata } from './metadata';
 
 const USER = '11111111-1111-4111-8111-111111111111';
+const CATALOG_ID = '0193a3b0-0000-7000-8000-000000000001';
 
 class MemoryFiles implements BookFilesPort {
   readonly map = new Map<string, CachedBookFile>();
@@ -47,23 +49,23 @@ const noMeta: BookMetadata = {
 let db: LazyBreakerDb;
 let n = 0;
 let storage: FakeBookStorage;
+let catalog: FakeCatalog;
 let cache: MemoryFiles;
-let deps: AddBookDeps;
+let deps: CatalogUploadDeps;
 
 beforeEach(async () => {
   db = new LazyBreakerDb(`lb-books-lib-${String(++n)}`);
   await db.open();
   storage = new FakeBookStorage();
+  catalog = new FakeCatalog();
+  catalog.admin = true;
+  catalog.confirmed = true;
   cache = new MemoryFiles();
-  let clock = Date.UTC(2026, 11, 6);
   deps = {
-    books: createRepository(db, 'books', { now: () => (clock += 1000), newId, userId: () => USER }),
+    catalog,
     storage,
-    cache,
     extract: () => Promise.resolve({ ...noMeta, title: 'Atomic Habits', totalPages: 320 }),
-    userId: USER,
-    newId: () => newId(Date.UTC(2026, 11, 6)),
-    now: () => 1,
+    newId: () => CATALOG_ID,
   };
 });
 
@@ -74,78 +76,115 @@ afterEach(async () => {
 const pdfFile = (name = 'buku.pdf', body = '%PDF-1.4') =>
   new File([body], name, { type: 'application/pdf' });
 
-describe('addUploadedBook', () => {
-  it('unggah file ke {user}/{id}.pdf, lalu buat baris books dengan id yang sama', async () => {
-    const result = await addUploadedBook(pdfFile(), deps);
+describe('uploadCatalogBook', () => {
+  it('unggah file ke catalog/{id}.pdf, lalu buat entri katalog dengan id yang sama', async () => {
+    const result = await uploadCatalogBook(pdfFile(), deps);
     if (!result.ok) throw new Error(result.reason);
-    expect(result.book.file_path).toBe(`${USER}/${result.book.id}.pdf`);
-    expect(result.book.title).toBe('Atomic Habits');
-    expect(result.book.total_pages).toBe(320);
-    expect(storage.files.has(`${USER}/${result.book.id}.pdf`)).toBe(true);
-    expect(cache.map.has(result.book.id)).toBe(true);
+    expect(result.entry).toMatchObject({
+      id: CATALOG_ID,
+      title: 'Atomic Habits',
+      total_pages: 320,
+      file_path: `catalog/${CATALOG_ID}.pdf`,
+      file_size_bytes: 8,
+    });
+    expect(storage.files.has(`catalog/${CATALOG_ID}.pdf`)).toBe(true);
   });
 
-  it('upload gagal (offline) → tidak ada baris books yatim', async () => {
+  it('upload gagal (offline) → tidak ada entri katalog', async () => {
     storage.failNext = new BookStorageError('offline', 'Failed to fetch');
-    expect(await addUploadedBook(pdfFile(), deps)).toEqual({ ok: false, reason: 'offline' });
-    expect(await db.rows('books').count()).toBe(0);
+    expect(await uploadCatalogBook(pdfFile(), deps)).toEqual({ ok: false, reason: 'offline' });
+    expect(catalog.rows).toHaveLength(0);
   });
 
-  it('server menolak ukuran (batas paket Supabase) → pesan khusus, tanpa baris', async () => {
+  it('server menolak ukuran (batas paket Supabase) → pesan khusus', async () => {
     storage.failNext = new BookStorageError('too-large', 'Payload too large');
-    expect(await addUploadedBook(pdfFile(), deps)).toEqual({
+    expect(await uploadCatalogBook(pdfFile(), deps)).toEqual({
       ok: false,
       reason: 'server-too-large',
     });
-    expect(await db.rows('books').count()).toBe(0);
+  });
+
+  it('Storage menolak (password admin kedaluwarsa) → forbidden', async () => {
+    storage.failNext = new BookStorageError('forbidden', 'row-level security');
+    expect(await uploadCatalogBook(pdfFile(), deps)).toEqual({ ok: false, reason: 'forbidden' });
+  });
+
+  it('entri katalog ditolak → file yang sudah terunggah dihapus lagi', async () => {
+    catalog.confirmed = false;
+    deps.extract = () =>
+      Promise.resolve({ ...noMeta, cover: new Blob(['jpg'], { type: 'image/jpeg' }) });
+    expect(await uploadCatalogBook(pdfFile(), deps)).toEqual({ ok: false, reason: 'forbidden' });
+    expect(storage.files.size).toBe(0);
+    expect(storage.covers.size).toBe(0);
   });
 
   it('format salah ditolak sebelum mengunggah apa pun', async () => {
-    const result = await addUploadedBook(new File(['x'], 'catatan.docx'), deps);
+    const result = await uploadCatalogBook(new File(['x'], 'catatan.docx'), deps);
     expect(result).toEqual({ ok: false, reason: 'format' });
     expect(storage.calls).toEqual([]);
   });
 
   it('metadata gagal dibaca → judul dari nama file', async () => {
     deps.extract = () => Promise.reject(new Error('PDF rusak'));
-    const result = await addUploadedBook(pdfFile('deep_work-cal-newport.pdf'), deps);
-    expect(result.ok && result.book.title).toBe('deep work cal newport');
+    const result = await uploadCatalogBook(pdfFile('deep_work-cal-newport.pdf'), deps);
+    expect(result.ok && result.entry.title).toBe('deep work cal newport');
   });
 
-  it('sampul diunggah dan disimpan; sampul gagal tidak menggagalkan buku', async () => {
+  it('sampul diunggah ke catalog/{id}.jpg; sampul gagal tidak menggagalkan buku', async () => {
     deps.extract = () =>
       Promise.resolve({ ...noMeta, cover: new Blob(['jpg'], { type: 'image/jpeg' }) });
-    const ok = await addUploadedBook(pdfFile(), deps);
-    expect(ok.ok && ok.book.cover_path).toBe(ok.ok ? `${USER}/${ok.book.id}.jpg` : '');
+    const ok = await uploadCatalogBook(pdfFile(), deps);
+    expect(ok.ok && ok.entry.cover_path).toBe(`catalog/${CATALOG_ID}.jpg`);
 
-    const originalCover = storage.uploadCover.bind(storage);
     storage.uploadCover = () => Promise.reject(new BookStorageError('unknown', 'x'));
-    const noCover = await addUploadedBook(pdfFile(), deps);
-    expect(noCover.ok && noCover.book.cover_path).toBeNull();
-    storage.uploadCover = originalCover;
+    deps.newId = () => '0193a3b0-0000-7000-8000-000000000002';
+    const noCover = await uploadCatalogBook(pdfFile(), deps);
+    expect(noCover.ok && noCover.entry.cover_path).toBeNull();
+  });
+});
+
+describe('admin-confirm', () => {
+  it('berlaku 14 menit untuk pengguna yang sama saja', () => {
+    markAdminConfirmed(USER, 1000);
+    expect(isAdminConfirmed(USER, 1000 + ADMIN_CONFIRM_MS - 1)).toBe(true);
+    expect(isAdminConfirmed(USER, 1000 + ADMIN_CONFIRM_MS)).toBe(false);
+    expect(isAdminConfirmed('lain', 1000)).toBe(false);
   });
 });
 
 describe('addCatalogBook', () => {
   const entry = {
-    id: '0193a3b0-0000-7000-8000-000000000001',
+    id: CATALOG_ID,
     title: 'Filsafat Teras',
     author: 'Henry Manampiring',
     language: 'id',
     format: 'pdf' as const,
-    external_url: 'https://contoh.test/teras.pdf',
-    cover_url: null,
+    file_path: `catalog/${CATALOG_ID}.pdf`,
+    cover_path: `catalog/${CATALOG_ID}.jpg`,
+    file_size_bytes: 2048,
+    total_pages: 320,
     created_by: null,
     created_at: '2026-12-06T00:00:00Z',
     updated_at: '2026-12-06T00:00:00Z',
     deleted_at: null,
   };
 
-  it('membuat buku milik sendiri (source insbook), tidak ganda jika ditambah dua kali', async () => {
-    const first = await addCatalogBook(entry, deps.books);
-    const second = await addCatalogBook(entry, deps.books);
-    expect(first.source).toBe('insbook');
-    expect(first.external_url).toBe(entry.external_url);
+  it('membuat buku milik sendiri dari katalog (data file disalin), tidak ganda', async () => {
+    let clock = Date.UTC(2026, 11, 6);
+    const books = createRepository(db, 'books', {
+      now: () => (clock += 1000),
+      newId,
+      userId: () => USER,
+    });
+    const first = await addCatalogBook(entry, books);
+    const second = await addCatalogBook(entry, books);
+    expect(first).toMatchObject({
+      source: 'catalog',
+      catalog_id: CATALOG_ID,
+      file_path: entry.file_path,
+      cover_path: entry.cover_path,
+      total_pages: 320,
+    });
     expect(second.id).toBe(first.id);
   });
 });
@@ -158,10 +197,10 @@ describe('loadBookFile', () => {
     author: null,
     language: 'id',
     format: 'pdf',
-    source: 'upload',
-    file_path: `${USER}/b1.pdf`,
+    source: 'catalog',
+    catalog_id: CATALOG_ID,
+    file_path: `catalog/${CATALOG_ID}.pdf`,
     cover_path: null,
-    external_url: null,
     file_size_bytes: 3,
     total_pages: null,
     created_at: '2026-12-06T00:00:00Z',
@@ -177,8 +216,8 @@ describe('loadBookFile', () => {
     expect(storage.calls).toEqual([]);
   });
 
-  it('unduh dari Storage lalu simpan ke cache', async () => {
-    storage.files.set(`${USER}/b1.pdf`, new Blob(['server']));
+  it('unduh file katalog dari Storage lalu simpan ke cache', async () => {
+    storage.files.set(`catalog/${CATALOG_ID}.pdf`, new Blob(['server']));
     await loadBookFile(book({}), { storage, cache, now: () => 2 });
     expect(cache.map.get('b1')?.cachedAt).toBe(2);
   });
@@ -188,22 +227,6 @@ describe('loadBookFile', () => {
     await expect(loadBookFile(book({}), { storage, cache, now: () => 2 })).rejects.toMatchObject({
       code: 'offline',
     });
-  });
-
-  it('buku tautan diunduh dari URL luar', async () => {
-    const urlBook = book({ file_path: null, source: 'link', external_url: 'https://x.test/a.pdf' });
-    const fetched: string[] = [];
-    const blob = await loadBookFile(urlBook, {
-      storage,
-      cache,
-      now: () => 2,
-      fetchUrl: (url) => {
-        fetched.push(url);
-        return Promise.resolve(new Blob(['luar']));
-      },
-    });
-    expect(fetched).toEqual(['https://x.test/a.pdf']);
-    expect(await blob.text()).toBe('luar');
   });
 
   it('error dari loader adalah BookFileError', () => {
@@ -254,10 +277,5 @@ describe('readEpubMetadata', () => {
 describe('util', () => {
   it('titleFromFileName', () => {
     expect(titleFromFileName('atomic_habits-v2.pdf')).toBe('atomic habits v2');
-  });
-
-  it('formatFromUrl', () => {
-    expect(formatFromUrl('https://x.test/buku.epub?dl=1')).toBe('epub');
-    expect(formatFromUrl('https://x.test/buku')).toBe('pdf');
   });
 });
