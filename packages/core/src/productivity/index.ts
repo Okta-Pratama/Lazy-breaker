@@ -53,3 +53,12 @@ export {
   type FilterableCard,
 } from './cards';
 export { slugFromName } from './activity-types';
+export {
+  scheduleScoreParts,
+  weekSeries,
+  type CheckinStatus,
+  type ScheduleScoreInput,
+  type ScheduleScoreParts,
+  type Tally,
+  type WeekDay,
+} from './day-score';

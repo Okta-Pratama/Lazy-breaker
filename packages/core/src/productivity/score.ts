@@ -17,8 +17,11 @@ export type ScoreKey = keyof typeof SCORE_WEIGHTS;
 export interface ScoreInput {
   productive?: { weightedMinutes: number; targetMinutes: number } | null;
   mandatoryEvents?: { done: number; late: number; total: number } | null;
-  /** Check-in sholat (hanya bila `prayerCheckins` aktif). */
-  prayers?: { done: number; late: number } | null;
+  /**
+   * Check-in sholat (hanya bila `prayerCheckins` aktif). `total` = sholat yang sudah lewat
+   * waktunya (dari `scheduleScoreParts`); tanpa `total` dianggap 5 (hari penuh).
+   */
+  prayers?: { done: number; late: number; total?: number } | null;
   sleepOnTime?: boolean | null;
   wakeOnTime?: boolean | null;
   leisure?: { usedMinutes: number; grantedMinutes: number } | null;
@@ -50,7 +53,8 @@ function ratios(input: ScoreInput): Partial<Record<ScoreKey, number>> {
     out.mandatoryEvents =
       (mandatoryEvents.done + 0.5 * mandatoryEvents.late) / mandatoryEvents.total;
   }
-  if (prayers) out.prayers = (prayers.done + 0.5 * prayers.late) / 5;
+  const prayerTotal = prayers?.total ?? 5;
+  if (prayers && prayerTotal > 0) out.prayers = (prayers.done + 0.5 * prayers.late) / prayerTotal;
   if (typeof input.sleepOnTime === 'boolean') out.sleepOnTime = input.sleepOnTime ? 1 : 0;
   if (typeof input.wakeOnTime === 'boolean') out.wakeOnTime = input.wakeOnTime ? 1 : 0;
   if (leisure) {

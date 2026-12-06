@@ -72,4 +72,11 @@ describe('dailyScore (05 §5)', () => {
     const result = dailyScore({ prayers: { done: 7, late: 0 } });
     expect(result.components[0]?.ratio).toBe(1);
   });
+  it('sholat dengan total (hanya yang sudah lewat) dibagi total itu, bukan 5', () => {
+    const result = dailyScore({ prayers: { done: 1, late: 1, total: 2 } });
+    expect(result.components).toEqual([
+      { key: 'prayers', ratio: 0.75, points: 7.5, maxPoints: 10 },
+    ]);
+    expect(dailyScore({ prayers: { done: 0, late: 0, total: 0 } }).score).toBeNull();
+  });
 });
