@@ -38,7 +38,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 |---|---|---|
 | ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
-| 🚧 | **Jadwal** | Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), Rangkaian Rutinitas (mandi → sarapan → berangkat), event sekali, **waktu sholat otomatis**, jadwal tidur, **deteksi bentrok**, pengingat offline |
+| ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
@@ -62,7 +62,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Lapisan | Teknologi |
 |---|---|
 | Frontend (satu kode) | React, TypeScript, Vite, React Router, Tailwind CSS, shadcn/ui, TanStack Query, Zustand, Zod |
-| Android | Capacitor + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit, MediaPipe) |
+| Android | Capacitor + @capacitor/local-notifications (pengingat) + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit, MediaPipe) |
 | Windows | Tauri 2 + Rust (pemantau proses, notifikasi, idle) → installer `.exe` |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
@@ -139,6 +139,12 @@ pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 
 **Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Status sinkronisasi ada di **Pengaturan → Sinkronisasi**.
 
+**Jadwal & pengingat:**
+1. **Pengaturan → Jadwal & Sholat → Perbarui lokasi** agar waktu sholat muncul (bisa juga mengatur koreksi menit, sholat aktif, durasi, mode Guard, dan jam tidur sehat).
+2. **Jadwal → Tambah** → pilih jenis (Rutin, Berkala, Rangkaian, Sekali, Tidur). Jika bertabrakan dengan jadwal lain, bentrok tampil sebelum disimpan; bentrok berat (dua jadwal Wajib) harus dikonfirmasi.
+3. **Hari Ini** menampilkan kegiatan sekarang & berikutnya, sholat berikutnya, dan tombol check-in. Kartu **Pengingat** menjelaskan lalu meminta izin notifikasi; di Android 12+ juga izin "Alarm & pengingat" agar tepat waktu.
+4. Jadwal berulang bisa diubah atau dihapus untuk satu kejadian, kejadian ini & berikutnya, atau semuanya.
+
 **Buku (katalog admin):** jadikan akunmu admin lewat SQL Editor Supabase, ganti `<uuid>` dengan id akun dari Authentication → Users:
 
 ```sql
@@ -171,14 +177,21 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: admin unggah PDF ke katalog → pembaca daftar, baca, progres tersimpan di server
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
 
-Menyusul: `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
+Android (butuh `ANDROID_HOME` = folder Android SDK, dan JDK 21 di `JAVA_HOME`):
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows).
+```bash
+pnpm android:sync
+cd apps/app/android && ./gradlew testDebugUnitTest assembleDebug   # APK di app/build/outputs/apk/debug/
+```
+
+Flavor `play`/`direct` (`testPlayDebugUnitTest`) menyusul di Fase 6.
+
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md).
 
 ---
 
