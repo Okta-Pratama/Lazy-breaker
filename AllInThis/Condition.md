@@ -4,7 +4,7 @@
 > **Terakhir diperbarui:** 2026-12-06 (Fase 2 Buku berjalan: data, Storage, pustaka, reader PDF & EPUB)
 
 ## 1. Fase Aktif
-**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (17 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
+**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (18 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
 
 Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project cloud (butuh login pemilik). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
 
@@ -127,7 +127,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya? (dibutuhkan Fase 2)
 - [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (dibutuhkan Fase 2)
 - [ ] **Batas unggah 50 MB di Supabase Free:** tetap Free (buku > 50 MB ditolak) atau naik paket?
-- [ ] **Push:** izin push branch `feat/fase-2-buku` (17 commit) dan 3 commit dokumen di `main`
+- [ ] **Push:** izin push branch `feat/fase-2-buku` (18 commit) dan 3 commit dokumen di `main`
 - [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)

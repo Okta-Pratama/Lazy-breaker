@@ -20,7 +20,7 @@ Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 - `3233081` feat(db): SyncEngine.idle menunggu sync berjalan tanpa memulai yang baru
 - `3345349` docs: catat reader EPUB, pengaturan baca, dan temuan uji di AllInThis
 
-**Catatan:** `pnpm verify` hijau (330 tes). Tes kebocoran dipastikan **gagal** di kode lama dan lulus setelah perbaikan. Di browser terhadap Supabase lokal: akun uji A menambah buku, akun A dihapus, dan token sesinya dibuang tanpa Keluar. Data A masih ada di perangkat sampai akun lain masuk (pemeriksaan terjadi saat masuk).
+**Catatan:** `pnpm verify` hijau (330 tes). Tes kebocoran dipastikan **gagal** di kode lama dan lulus setelah perbaikan. Di browser terhadap Supabase lokal: akun uji A menambah buku, akun A dihapus, dan token sesinya dibuang tanpa Keluar. Data A masih ada di perangkat sampai akun lain masuk (pemeriksaan terjadi saat masuk). Saat akun uji C masuk di browser yang sama: buku A, cache file bukunya, dan profil A terhapus. Penanda pemilik menjadi C, dan C diarahkan ke onboarding (bukan memakai profil A). Akun uji A, B, C sudah dihapus dari Supabase lokal.
 
 ---
 
