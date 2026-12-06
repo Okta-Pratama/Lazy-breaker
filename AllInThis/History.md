@@ -10,7 +10,7 @@
 - Project cloud `Lazy-breaker`: `20261207000001_spaces.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 17/17 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
 - `AllInThis/{About,Condition,Tech,History}.md`: status cloud diperbarui (About #78)
 **Commit:**
-- (commit dokumen ini) docs: migration ruang sudah di cloud (About #78)
+- `0374065` docs: migration ruang sudah di cloud (About #78)
 **Catatan:** Tidak ada file kode yang berubah.
 
 ---
