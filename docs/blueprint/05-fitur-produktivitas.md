@@ -86,9 +86,9 @@ Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit
 Windows: deteksi aplikasi produktif (VS Code, IntelliJ, Word, Figma desktop) yang dipakai lebih dari 20 menit tanpa timer, lalu menawarkan "Catat sebagai Ngoding?". Disimpan sebagai `source = 'auto'` **hanya setelah pengguna setuju**.
 
 ## 9. Definition of Done (Fase 4)
-- [ ] Fondasi ruang (11 §9 "Fase 4"): migration `spaces`/`space_members`/`space_id`, RLS keanggotaan, Ruang Pribadi otomatis, pgTAP hijau
-- [ ] Board: CRUD board/kolom/kartu, DnD (sentuh + mouse + keyboard), checklist, label, filter
-- [ ] Timer global, jeda, pomodoro, pengaman 4 jam, catat manual, satu sesi aktif (termasuk penanganan konflik dua perangkat)
-- [ ] Jenis aktivitas & target bisa diatur
-- [ ] Skor harian dengan rincian + statistik (hari, minggu, heatmap, streak)
-- [ ] Unit test `score.ts`, agregasi, dan posisi DnD; tes E2E alur kartu → timer → statistik
+- [x] Fondasi ruang (11 §9 "Fase 4"): migration `spaces`/`space_members`/`space_id`, RLS keanggotaan, Ruang Pribadi otomatis, pgTAP hijau
+- [x] Board: CRUD board/kolom/kartu, DnD (sentuh + mouse + keyboard), checklist, label, filter _(sentuh di HP fisik: uji manual `docs/manual-tests/fase-4-produktif.md`)_
+- [x] Timer global, jeda, pomodoro, pengaman 4 jam, catat manual, satu sesi aktif (termasuk penanganan konflik dua perangkat)
+- [x] Jenis aktivitas & target bisa diatur
+- [x] Skor harian dengan rincian + statistik (hari, minggu, heatmap, streak)
+- [x] Unit test `score.ts`, agregasi, dan posisi DnD; tes E2E alur kartu → timer → statistik

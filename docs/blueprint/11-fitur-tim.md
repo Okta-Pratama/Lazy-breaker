@@ -140,8 +140,8 @@
 
 ## 9. Definition of Done
 ### Fase 4 (tambahan fondasi ruang)
-- [ ] Migration `spaces` + `space_members` + `space_id` di tabel board/whiteboard/sesi, RLS berbasis keanggotaan, pgTAP hijau
-- [ ] Ruang Pribadi dibuat otomatis saat daftar; board & sesi Fase 4 memakai `space_id`
+- [x] Migration `spaces` + `space_members` + `space_id` di tabel board/whiteboard/sesi, RLS berbasis keanggotaan, pgTAP hijau
+- [x] Ruang Pribadi dibuat otomatis saat daftar; board & sesi Fase 4 memakai `space_id`
 
 ### Fase 5B — Ruang Tim
 - [ ] Buat/ubah/hapus ruang tim, pemilih ruang, daftar anggota + peran
