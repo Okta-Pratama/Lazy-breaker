@@ -62,9 +62,14 @@ export function DataProvider({
       } catch (error) {
         // Tidak bisa memastikan pemilik → hapus saja; lebih baik mengunduh ulang daripada bocor.
         console.error('Gagal memeriksa pemilik data lokal', error);
-        await clear().catch((clearError: unknown) => {
+        try {
+          await clear();
+        } catch (clearError) {
+          // Data akun lain mungkin masih ada: layar tetap menunggu dan sync tidak jalan.
+          // Memuat ulang aplikasi mencoba lagi dari awal.
           console.error('Gagal menghapus data lokal', clearError);
-        });
+          return;
+        }
       }
       if (cancelled()) return;
       run.claimed = true;

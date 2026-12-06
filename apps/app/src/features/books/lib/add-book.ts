@@ -87,9 +87,15 @@ export async function uploadCatalogBook(
     });
     return { ok: true, entry };
   } catch (error) {
-    await deps.storage
-      .remove({ files: [filePath], covers: coverPath ? [coverPath] : [] })
-      .catch(() => undefined);
+    // Jawaban hilang (koneksi putus) bukan berarti gagal: baris mungkin sudah tersimpan, dan
+    // entri katalog tanpa file jauh lebih buruk daripada file yatim. Jadi file dibiarkan.
+    // Ditolak RLS → penghapusan juga ditolak (Storage butuh konfirmasi yang sama); file yatim
+    // seperti ini menunggu pembersihan server (Condition §4).
+    if (!(error instanceof GatewayNetworkError)) {
+      await deps.storage
+        .remove({ files: [filePath], covers: coverPath ? [coverPath] : [] })
+        .catch(() => undefined);
+    }
     return { ok: false, reason: catalogFailure(error) };
   }
 }

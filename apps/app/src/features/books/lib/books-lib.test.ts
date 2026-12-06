@@ -1,8 +1,13 @@
 import { newId, type RowOf } from '@lazy-breaker/core';
-import { BookStorageError, createRepository, LazyBreakerDb } from '@lazy-breaker/db';
+import {
+  BookStorageError,
+  createRepository,
+  GatewayNetworkError,
+  LazyBreakerDb,
+} from '@lazy-breaker/db';
 import type { BookFilesPort, CachedBookFile } from '@lazy-breaker/platform';
 import { strToU8, zipSync } from 'fflate';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeBookStorage, FakeCatalog } from '@/test/fake-books';
 import { addCatalogBook, uploadCatalogBook, type CatalogUploadDeps } from './add-book';
 import { ADMIN_CONFIRM_MS, isAdminConfirmed, markAdminConfirmed } from './admin-confirm';
@@ -116,6 +121,12 @@ describe('uploadCatalogBook', () => {
     expect(await uploadCatalogBook(pdfFile(), deps)).toEqual({ ok: false, reason: 'forbidden' });
     expect(storage.files.size).toBe(0);
     expect(storage.covers.size).toBe(0);
+  });
+
+  it('jawaban server hilang saat membuat entri → file TIDAK dihapus (entri mungkin sudah tersimpan)', async () => {
+    vi.spyOn(catalog, 'create').mockRejectedValueOnce(new GatewayNetworkError());
+    expect(await uploadCatalogBook(pdfFile(), deps)).toEqual({ ok: false, reason: 'offline' });
+    expect(storage.files.size).toBe(1);
   });
 
   it('format salah ditolak sebelum mengunggah apa pun', async () => {

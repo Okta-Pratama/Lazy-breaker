@@ -17,8 +17,8 @@ export interface RepositoryDeps {
 
 export interface CreateOptions {
   /**
-   * Id yang sudah dipilih pemanggil, mis. buku yang file-nya diunggah lebih dulu ke
-   * `{user}/{id}.pdf`. Diabaikan untuk tabel ber-kunci alami (id deterministik).
+   * Id yang sudah dipilih pemanggil (mis. baris yang harus sama dengan nama file di Storage).
+   * Diabaikan untuk tabel ber-kunci alami (id deterministik).
    */
   id?: string;
 }
