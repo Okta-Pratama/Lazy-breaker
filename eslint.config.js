@@ -43,7 +43,6 @@ const featurePatterns = (escapeRegex) => [
 export default tseslint.config(
   {
     ignores: [
-      'legacy/**',
       'docs/**',
       '**/dist/**',
       '**/coverage/**',

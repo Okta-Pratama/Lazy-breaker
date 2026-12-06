@@ -22,7 +22,7 @@
 - Keputusan yang sulit dibatalkan: mengubah skema yang sudah berisi data, menghapus file atau fitur, mengganti library inti, rilis.
 - Butuh akun, kredensial, atau rahasia: Supabase project, API key, keystore, Google OAuth.
 - Spesifikasi ambigu **dan** pilihannya mengubah hasil yang dilihat pengguna.
-- Sebelum menyentuh `legacy/insbook/` selain membaca.
+- Sebelum menyentuh `legacy/insbook/` selain membaca. _(Folder sudah dihapus 2026-12-06 setelah port selesai, lihat About #60.)_
 Selain itu: ambil keputusan yang masuk akal, lalu catat di `AllInThis/About.md` (Log Keputusan).
 
 ## 3. Folder `AllInThis/` — WAJIB Diperbarui

@@ -95,7 +95,6 @@ lazy-breaker/
 │   ├── platform/         ports · adapters/{web,android,desktop}
 │   └── ui/               komponen design system
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · tests/ · seed.sql
-├── legacy/insbook/       (referensi, dihapus setelah port)
 ├── docs/blueprint/       01–10 + sql/
 └── .github/workflows/    ci.yml · db.yml · android.yml · desktop.yml
 ```

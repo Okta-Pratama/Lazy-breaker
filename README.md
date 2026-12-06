@@ -212,7 +212,6 @@ packages/ui/         # Design system (shadcn/ui + token tema)
 supabase/            # Migration, Edge Functions, tes pgTAP (Fase 1)
 AllInThis/           # Dokumentasi hidup proyek
 docs/blueprint/      # Spesifikasi lengkap
-legacy/Insbook/      # Source Insbook (referensi port Fase 2)
 ```
 
 ---
