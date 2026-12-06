@@ -1,12 +1,12 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif dimulai: bagian A fondasi ruang selesai, About #72)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif: bagian A–B selesai, About #72–#73)
 
 ## 1. Fase Aktif
 **Fase 4 (Produktif + fondasi ruang): berjalan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
 - [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal saja**
-- [ ] B. Logika murni `core/productivity` (posisi, sesi, agregat, skor)
+- [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
 - [ ] C. Board (dnd-kit, detail kartu, tenggat di Hari Ini + pengingat)
 - [ ] D. Timer & aktivitas (bar timer, pomodoro, catat manual, jenis & target)
 - [ ] E. Statistik & skor
@@ -35,7 +35,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
 | 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
-| 4 Produktif | 🔨 Berjalan: A selesai (fondasi ruang, lokal) |
+| 4 Produktif | 🔨 Berjalan: A–B selesai (fondasi ruang lokal, logika core) |
 | 5 Workspace | ⏳ |
 | 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
 | 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |

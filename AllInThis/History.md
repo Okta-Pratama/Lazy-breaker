@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Bagian B: logika murni produktivitas
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/position.ts`: posisi DnD (rata-rata tetangga, normalisasi < 1e-6, hanya mengirim baris yang berubah)
+- `packages/core/src/productivity/session.ts`: durasi, jeda berjalan, `activeSeconds`, pengaman lupa matikan, pomodoro, validasi catat manual, batas menit manual kuota
+- `packages/core/src/productivity/aggregate.ts`: hari produktif (batas 04:00), total harian berbobot, progres target, streak, heatmap, distribusi per jam, rasio aktif, CSV
+- `packages/core/src/productivity/score.ts`: skor harian 0–100 dengan normalisasi komponen tanpa data
+**Commit:**
+- `6cd44cb` feat(core): logika produktivitas (posisi DnD, sesi, agregat, skor)
+**Catatan:** TDD, 55 tes baru (core 281 total, productivity 100% baris). `pnpm verify` lulus penuh (app 128/128). Keputusan hitungan di About #73.
+
+---
+
 ## 2026-12-07 · Fase 4 · Bagian A: fondasi ruang
 Branch: `feat/fase-4-produktif` (dari `feat/fase-3-jadwal`; belum di-push).
 
