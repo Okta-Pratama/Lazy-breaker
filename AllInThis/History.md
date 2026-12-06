@@ -20,6 +20,7 @@ Branch: `feat/fase-5-workspace` (dari `feat/fase-4-produktif`; belum di-push).
 - `205ac6e` feat(supabase): isi whiteboard sebagai file .blb + pelindung scene dari upsert sync
 - `8dcdf70` feat(db): draf whiteboard (Dexie v3) dan penyimpan .blb dengan gabung per elemen
 - `18ff96d` docs: rencana Fase 5 Workspace (revisi 1, .blb)
+- `4fc0570` docs: Fase 5 bagian A (History, About #79, Condition, Tech)
 **Catatan:** Verifikasi: `pnpm db:test` 159/159 (migration diterapkan dengan `supabase migration up`, tanpa `db:reset`), core 306, db 55, app 142 (satu tes banner offline sempat gagal karena beban mesin, lulus saat diulang sendiri), typecheck, ESLint, Prettier, build. Migration **belum** dikirim ke cloud. Codec `.blb` & gabung per elemen yang asli dibuat di bagian B (penyimpan menerimanya lewat injeksi).
 
 ---
