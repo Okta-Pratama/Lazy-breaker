@@ -16,7 +16,10 @@ returns boolean language sql stable security definer set search_path = '' as $$
         then (select auth.jwt()) -> 'amr' else '[]'::jsonb end
     ) as claim
     where claim ->> 'method' = 'password'
-      and (claim ->> 'timestamp')::numeric >= extract(epoch from now()) - 15 * 60
+      -- CASE menjamin cast hanya untuk angka (urutan evaluasi AND tidak dijamin Postgres).
+      and case when jsonb_typeof(claim -> 'timestamp') = 'number'
+        then (claim ->> 'timestamp')::numeric >= extract(epoch from now()) - 15 * 60
+        else false end
   );
 $$;
 revoke all on function public.is_confirmed_app_admin() from public, anon;
@@ -33,8 +36,27 @@ alter table public.book_catalog
   add column file_size_bytes bigint not null check (file_size_bytes > 0),
   add column total_pages     integer check (total_pages > 0);
 
--- Siapa yang mengunggah: diisi server, aplikasi tidak perlu (dan tidak bisa dipercaya) mengirimnya.
+-- Siapa yang mengunggah: selalu diisi server dan tidak bisa diganti dari aplikasi.
 alter table public.book_catalog alter column created_by set default auth.uid();
+create function public.book_catalog_keep_creator()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := coalesce((select auth.uid()), new.created_by);
+  else
+    new.created_by := old.created_by;
+  end if;
+  return new;
+end;
+$$;
+create trigger book_catalog_keep_creator before insert or update on public.book_catalog
+  for each row execute function public.book_catalog_keep_creator();
+
+-- Batas yang sama dengan skema Zod (`packages/core/src/schemas/online.ts`), supaya baris dari
+-- SQL Editor tidak diam-diam hilang dari katalog karena gagal divalidasi aplikasi.
+alter table public.book_catalog
+  add constraint book_catalog_title_length check (length(title) <= 300),
+  add constraint book_catalog_author_length check (author is null or length(author) <= 200);
 alter table public.book_catalog
   add constraint book_catalog_file_path_check
     check (file_path = 'catalog/' || id::text || '.' || format),

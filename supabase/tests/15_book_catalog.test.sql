@@ -1,7 +1,7 @@
 -- Fase 2: katalog bersama hanya ditulis admin yang baru memasukkan password (About #62, #64);
 -- admin tidak bisa mengangkat dirinya sendiri; device_id di reading_progress dijaga FK komposit.
 begin;
-select plan(15);
+select plan(17);
 select tests.create_user('11111111-1111-1111-1111-111111111111', 'a@test.local');
 select tests.create_user('99999999-9999-9999-9999-999999999999', 'admin@test.local');
 select tests.create_user('22222222-2222-2222-2222-222222222222', 'b@test.local');
@@ -98,6 +98,19 @@ delete from public.devices where user_id = '11111111-1111-1111-1111-111111111111
 select is(
   (select device_id from public.reading_progress where user_id = '11111111-1111-1111-1111-111111111111'),
   null, 'menghapus perangkat mengosongkan device_id, progres tetap ada');
+
+-- ---------- Konfirmasi kedaluwarsa: UPDATE/DELETE diabaikan RLS ----------
+select tests.act_as_confirmed('99999999-9999-9999-9999-999999999999', 16 * 60);
+update public.book_catalog set title = 'Diubah diam-diam'
+  where id = 'c0c0c0c0-0000-4000-8000-000000000001';
+delete from public.book_catalog where id = 'c0c0c0c0-0000-4000-8000-000000000001';
+select tests.act_as('11111111-1111-1111-1111-111111111111');
+select is(
+  (select title from public.book_catalog where id = 'c0c0c0c0-0000-4000-8000-000000000001'),
+  'Judul Baru', 'konfirmasi kedaluwarsa: judul katalog tidak berubah');
+select is(
+  (select count(*) from public.book_catalog where id = 'c0c0c0c0-0000-4000-8000-000000000001'),
+  1::bigint, 'konfirmasi kedaluwarsa: katalog tidak terhapus');
 
 select * from finish();
 rollback;
