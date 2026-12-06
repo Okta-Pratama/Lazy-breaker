@@ -139,6 +139,7 @@ describe('repository', () => {
     const BOOK = '01938a6e-6c00-7000-8000-00000000b00c';
     const input = {
       book_id: BOOK,
+      device_id: null,
       location: 'page:1',
       percent: 0,
       last_read_at: null,

@@ -21,15 +21,18 @@ select is(
   (select updated_at from public.boards where id = 'b1b1b1b1-0000-4000-8000-000000000002'),
   now(), 'upsert baru: updated_at waktu server');
 
--- Semua 24 tabel memasang trigger untuk INSERT.
-select is(
-  (select count(*)::int from pg_trigger tg
-     join pg_class c on c.oid = tg.tgrelid
-     join pg_namespace n on n.oid = c.relnamespace
-   where n.nspname = 'public' and tg.tgname like '%_set_updated_at'
-     and (tg.tgtype & 4) = 4  -- TRIGGER_TYPE_INSERT
-     and not tg.tgisinternal),
-  24, 'trigger updated_at aktif saat INSERT di 24 tabel');
+-- Setiap tabel yang punya updated_at memasang trigger untuk INSERT (termasuk tabel baru).
+select is_empty(
+  $$ select c.relname from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+       join pg_attribute a on a.attrelid = c.oid and a.attname = 'updated_at' and not a.attisdropped
+     where n.nspname = 'public' and c.relkind = 'r'
+       and not exists (
+         select 1 from pg_trigger tg
+         where tg.tgrelid = c.oid and tg.tgname like '%_set_updated_at'
+           and (tg.tgtype & 4) = 4  -- TRIGGER_TYPE_INSERT
+           and not tg.tgisinternal) $$,
+  'trigger updated_at aktif saat INSERT di semua tabel ber-updated_at');
 
 select * from finish();
 rollback;

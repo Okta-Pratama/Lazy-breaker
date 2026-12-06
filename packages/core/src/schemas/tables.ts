@@ -200,6 +200,8 @@ export const booksRowSchema = z.object({
 export const readingProgressRowSchema = z.object({
   ...syncable,
   book_id: uuid,
+  /** Perangkat yang terakhir menulis progres (tawaran "lanjutkan dari…", 07 §3.3). */
+  device_id: nullable(uuid),
   location: nullable(z.string()),
   percent: z.number().min(0).max(100),
   last_read_at: nullable(timestamp),

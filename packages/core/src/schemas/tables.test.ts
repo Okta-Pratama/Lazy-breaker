@@ -120,6 +120,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
   reading_progress: {
     ...base,
     book_id: REF,
+    device_id: null,
     location: 'page:12',
     percent: 3.75,
     last_read_at: TS,

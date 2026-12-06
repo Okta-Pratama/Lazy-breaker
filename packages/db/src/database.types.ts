@@ -146,6 +146,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      app_admins: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       app_usage_daily: {
         Row: {
           app_id: string;
@@ -335,6 +351,49 @@ export type Database = {
             referencedColumns: ['id', 'user_id'];
           },
         ];
+      };
+      book_catalog: {
+        Row: {
+          author: string | null;
+          cover_url: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          external_url: string;
+          format: string;
+          id: string;
+          language: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author?: string | null;
+          cover_url?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          external_url: string;
+          format?: string;
+          id?: string;
+          language?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          author?: string | null;
+          cover_url?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          external_url?: string;
+          format?: string;
+          id?: string;
+          language?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
       books: {
         Row: {
@@ -1025,6 +1084,7 @@ export type Database = {
           book_id: string;
           created_at: string;
           deleted_at: string | null;
+          device_id: string | null;
           finished_at: string | null;
           id: string;
           last_read_at: string | null;
@@ -1038,6 +1098,7 @@ export type Database = {
           book_id: string;
           created_at?: string;
           deleted_at?: string | null;
+          device_id?: string | null;
           finished_at?: string | null;
           id?: string;
           last_read_at?: string | null;
@@ -1050,6 +1111,7 @@ export type Database = {
           book_id?: string;
           created_at?: string;
           deleted_at?: string | null;
+          device_id?: string | null;
           finished_at?: string | null;
           id?: string;
           last_read_at?: string | null;
@@ -1064,6 +1126,13 @@ export type Database = {
             columns: ['book_id', 'user_id'];
             isOneToOne: false;
             referencedRelation: 'books';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'reading_progress_device_fk';
+            columns: ['device_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
             referencedColumns: ['id', 'user_id'];
           },
         ];
@@ -1391,6 +1460,7 @@ export type Database = {
       };
     };
     Functions: {
+      is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_whiteboard: {
         Args: { p_base_version: number; p_id: string; p_scene: Json; p_title: string };
         Returns: number;
