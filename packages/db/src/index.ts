@@ -26,6 +26,7 @@ export {
   RepositoryNotFoundError,
   RepositoryValidationError,
   type CreateInput,
+  type CreateOptions,
   type Repository,
   type RepositoryDeps,
   type UpdatePatch,

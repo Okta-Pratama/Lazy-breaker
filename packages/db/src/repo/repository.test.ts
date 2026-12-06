@@ -39,6 +39,17 @@ describe('repository', () => {
     expect(outbox.map((e) => [e.table, e.rowId])).toEqual([['boards', row.id]]);
   });
 
+  it('create memakai id pilihan pemanggil (file buku diunggah lebih dulu ke {user}/{id})', async () => {
+    const boards = createRepository(db, 'boards', deps);
+    const id = '01938a6e-6c00-7000-8000-0000000000aa';
+    const row = await boards.create(
+      { title: 'Dengan id', description: null, color: null, position: 0, is_archived: false },
+      { id },
+    );
+    expect(row.id).toBe(id);
+    expect(await db.rows('boards').get(id)).toEqual(row);
+  });
+
   it('create atomik: jika outbox gagal, baris tidak tersimpan', async () => {
     const boards = createRepository(db, 'boards', deps);
     vi.spyOn(db.outbox, 'add').mockRejectedValue(new Error('disk penuh'));

@@ -15,8 +15,16 @@ export interface RepositoryDeps {
   userId: () => string;
 }
 
+export interface CreateOptions {
+  /**
+   * Id yang sudah dipilih pemanggil, mis. buku yang file-nya diunggah lebih dulu ke
+   * `{user}/{id}.pdf`. Diabaikan untuk tabel ber-kunci alami (id deterministik).
+   */
+  id?: string;
+}
+
 export interface Repository<T extends SyncTableName> {
-  create(input: CreateInput<T>): Promise<RowOf<T>>;
+  create(input: CreateInput<T>, options?: CreateOptions): Promise<RowOf<T>>;
   update(id: string, patch: UpdatePatch<T>): Promise<RowOf<T>>;
   softDelete(id: string): Promise<void>;
   /** Baris yang sudah dihapus (soft delete) dianggap tidak ada. */
@@ -89,7 +97,7 @@ export function createRepository<T extends SyncTableName>(
   }
 
   return {
-    async create(input) {
+    async create(input, options) {
       const nowMs = deps.now();
       const stamp = new Date(nowMs).toISOString();
       const row: AnyRow = {
@@ -100,7 +108,9 @@ export function createRepository<T extends SyncTableName>(
       };
       if (meta.pk === 'id') {
         const natural = meta.naturalKey?.(row);
-        row.id = natural ? deterministicId([table, ...natural.map(String)]) : deps.newId(nowMs);
+        row.id = natural
+          ? deterministicId([table, ...natural.map(String)])
+          : (options?.id ?? deps.newId(nowMs));
       }
       if (meta.softDelete) row.deleted_at = null;
       return write(validate(row), nowMs);
