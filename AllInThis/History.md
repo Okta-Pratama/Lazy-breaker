@@ -6,7 +6,7 @@
 ---
 
 ## 2026-12-06 · Fase 2 · Pustaka = katalog (About #66)
-Branch: `feat/fase-2-buku` (belum di-push).
+Branch: `feat/fase-2-buku` (sudah di-push, belum di-merge).
 
 **Dibuat/diubah:**
 - `apps/app/src/features/books/lib/add-book.ts`: `syncCatalogToLibrary` (baris `books` per entri katalog, id deterministik, judul ikut katalog, entri terhapus disembunyikan); `addCatalogBook` dihapus
