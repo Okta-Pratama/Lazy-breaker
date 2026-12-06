@@ -1,8 +1,10 @@
 import {
-  bookCatalogInputSchema,
+  bookCatalogCreateSchema,
   bookCatalogRowSchema,
-  type BookCatalogInput,
+  bookCatalogUpdateSchema,
+  type BookCatalogCreate,
   type BookCatalogRow,
+  type BookCatalogUpdate,
 } from '@lazy-breaker/core';
 import { GatewayNetworkError } from '../sync/gateway';
 import type { LbSupabaseClient } from './supabase-client';
@@ -17,12 +19,18 @@ export class CatalogError extends Error {
   }
 }
 
-/** Katalog buku bersama + status admin. Khusus online (tidak lewat sync engine). */
+/** Kode Postgres saat RLS menolak; untuk katalog artinya admin perlu memasukkan password lagi. */
+export const RLS_DENIED = '42501';
+
+/**
+ * Katalog buku bersama + status admin. Khusus online (tidak lewat sync engine). Tulis butuh
+ * admin yang memasukkan password dalam 15 menit terakhir (About #64).
+ */
 export interface BookCatalog {
   list(): Promise<BookCatalogRow[]>;
   isAdmin(): Promise<boolean>;
-  create(input: BookCatalogInput): Promise<BookCatalogRow>;
-  update(id: string, input: BookCatalogInput): Promise<BookCatalogRow>;
+  create(input: BookCatalogCreate): Promise<BookCatalogRow>;
+  update(id: string, input: BookCatalogUpdate): Promise<BookCatalogRow>;
   remove(id: string): Promise<void>;
 }
 
@@ -64,26 +72,41 @@ export class SupabaseBookCatalog implements BookCatalog {
     return value === true;
   }
 
-  async create(input: BookCatalogInput): Promise<BookCatalogRow> {
-    const values = bookCatalogInputSchema.parse(input);
+  async create(input: BookCatalogCreate): Promise<BookCatalogRow> {
+    const values = bookCatalogCreateSchema.parse(input);
     const row = unwrap(await this.client.from('book_catalog').insert(values).select().single());
     return bookCatalogRowSchema.parse(row);
   }
 
-  async update(id: string, input: BookCatalogInput): Promise<BookCatalogRow> {
-    const values = bookCatalogInputSchema.parse(input);
-    const row = unwrap(
-      await this.client.from('book_catalog').update(values).eq('id', id).select().single(),
+  async update(id: string, input: BookCatalogUpdate): Promise<BookCatalogRow> {
+    const values = bookCatalogUpdateSchema.parse(input);
+    const rows = unwrap(
+      await this.client.from('book_catalog').update(values).eq('id', id).select(),
     );
-    return bookCatalogRowSchema.parse(row);
+    return bookCatalogRowSchema.parse(changedRow(rows));
   }
 
   async remove(id: string): Promise<void> {
     // Soft delete: buku yang sudah ditambahkan pengguna dari katalog tetap bisa dibuka.
-    const reply = await this.client
-      .from('book_catalog')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('id', id);
-    if (reply.error) unwrap(reply);
+    const rows = unwrap(
+      await this.client
+        .from('book_catalog')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id'),
+    );
+    changedRow(rows);
   }
+}
+
+/**
+ * RLS menolak UPDATE tanpa error: barisnya hanya "tidak terlihat", jadi 0 baris berubah. Admin
+ * melihat semua baris katalog, sehingga 0 baris berarti konfirmasi password sudah kedaluwarsa.
+ */
+function changedRow<T>(rows: T[]): T {
+  const [row] = rows;
+  if (row === undefined) {
+    throw new CatalogError(RLS_DENIED, 'Perubahan katalog ditolak: konfirmasi password admin');
+  }
+  return row;
 }

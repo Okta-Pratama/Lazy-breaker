@@ -189,10 +189,12 @@ export const booksRowSchema = z.object({
   author: nullable(z.string()),
   language: z.string().min(1),
   format: z.enum(['epub', 'pdf', 'txt', 'md']),
-  source: z.enum(['upload', 'insbook', 'link']),
-  file_path: nullable(z.string()),
-  cover_path: nullable(z.string()),
-  external_url: nullable(z.string()),
+  /** Buku pengguna selalu berasal dari katalog admin (About #62). */
+  source: z.literal('catalog'),
+  catalog_id: uuid,
+  /** Disalin dari katalog supaya buku tetap bisa dibuka offline. */
+  file_path: z.string().startsWith('catalog/'),
+  cover_path: nullable(z.string().startsWith('catalog/')),
   file_size_bytes: nullable(z.number().int().min(0)),
   total_pages: nullable(z.number().int().positive()),
 });

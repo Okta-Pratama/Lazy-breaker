@@ -355,42 +355,48 @@ export type Database = {
       book_catalog: {
         Row: {
           author: string | null;
-          cover_url: string | null;
+          cover_path: string | null;
           created_at: string;
           created_by: string | null;
           deleted_at: string | null;
-          external_url: string;
+          file_path: string;
+          file_size_bytes: number;
           format: string;
           id: string;
           language: string;
           title: string;
+          total_pages: number | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           author?: string | null;
-          cover_url?: string | null;
+          cover_path?: string | null;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
-          external_url: string;
+          file_path: string;
+          file_size_bytes: number;
           format?: string;
           id?: string;
           language?: string;
           title: string;
+          total_pages?: number | null;
           updated_at?: string;
         };
         Update: {
           author?: string | null;
-          cover_url?: string | null;
+          cover_path?: string | null;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
-          external_url?: string;
+          file_path?: string;
+          file_size_bytes?: number;
           format?: string;
           id?: string;
           language?: string;
           title?: string;
+          total_pages?: number | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -398,11 +404,11 @@ export type Database = {
       books: {
         Row: {
           author: string | null;
+          catalog_id: string;
           cover_path: string | null;
           created_at: string;
           deleted_at: string | null;
-          external_url: string | null;
-          file_path: string | null;
+          file_path: string;
           file_size_bytes: number | null;
           format: string;
           id: string;
@@ -416,11 +422,11 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author?: string | null;
+          catalog_id: string;
           cover_path?: string | null;
           created_at?: string;
           deleted_at?: string | null;
-          external_url?: string | null;
-          file_path?: string | null;
+          file_path: string;
           file_size_bytes?: number | null;
           format: string;
           id?: string;
@@ -433,11 +439,11 @@ export type Database = {
         };
         Update: {
           author?: string | null;
+          catalog_id?: string;
           cover_path?: string | null;
           created_at?: string;
           deleted_at?: string | null;
-          external_url?: string | null;
-          file_path?: string | null;
+          file_path?: string;
           file_size_bytes?: number | null;
           format?: string;
           id?: string;
@@ -448,7 +454,15 @@ export type Database = {
           updated_at?: string;
           user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'books_catalog_id_fkey';
+            columns: ['catalog_id'];
+            isOneToOne: false;
+            referencedRelation: 'book_catalog';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       cards: {
         Row: {
@@ -1461,6 +1475,7 @@ export type Database = {
     };
     Functions: {
       is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_confirmed_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_whiteboard: {
         Args: { p_base_version: number; p_id: string; p_scene: Json; p_title: string };
         Returns: number;

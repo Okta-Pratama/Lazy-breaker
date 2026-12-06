@@ -1,7 +1,10 @@
 import type { BookFileFormat } from '@lazy-breaker/core';
 import type { LbSupabaseClient } from './supabase-client';
 
-/** Isi bucket bersifat privat; folder pertama = user id (dijaga policy Storage, 02 §6). */
+/**
+ * Bucket privat. Buku hanya berasal dari katalog admin (About #62): file & sampul ada di folder
+ * `catalog/`, dibaca semua pengguna login dan ditulis admin yang baru memasukkan password.
+ */
 export const BOOK_FILES_BUCKET = 'book-files';
 export const BOOK_COVERS_BUCKET = 'book-covers';
 
@@ -10,10 +13,12 @@ export const BOOK_MIME: Record<BookFileFormat, string> = {
   epub: 'application/epub+zip',
 };
 
-export const bookFilePath = (userId: string, bookId: string, format: BookFileFormat) =>
-  `${userId}/${bookId}.${format}`;
+/** Harus sama dengan constraint `book_catalog_file_path_check`. */
+export const catalogFilePath = (catalogId: string, format: BookFileFormat) =>
+  `catalog/${catalogId}.${format}`;
 
-export const bookCoverPath = (userId: string, bookId: string) => `${userId}/${bookId}.jpg`;
+/** Harus sama dengan constraint `book_catalog_cover_path_check`. */
+export const catalogCoverPath = (catalogId: string) => `catalog/${catalogId}.jpg`;
 
 export type BookStorageErrorCode =
   'offline' | 'too-large' | 'unsupported-type' | 'not-found' | 'forbidden' | 'unknown';

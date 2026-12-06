@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bookCoverPath, bookFilePath, classifyStorageError } from './book-storage';
+import { catalogCoverPath, catalogFilePath, classifyStorageError } from './book-storage';
 
-describe('path file buku', () => {
-  it('folder pertama = user id (syarat policy Storage)', () => {
-    expect(bookFilePath('u1', 'b1', 'epub')).toBe('u1/b1.epub');
-    expect(bookCoverPath('u1', 'b1')).toBe('u1/b1.jpg');
+describe('path file katalog', () => {
+  it('folder pertama = catalog (syarat policy Storage & constraint book_catalog)', () => {
+    expect(catalogFilePath('c1', 'epub')).toBe('catalog/c1.epub');
+    expect(catalogCoverPath('c1')).toBe('catalog/c1.jpg');
   });
 });
 

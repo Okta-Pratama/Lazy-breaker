@@ -52,14 +52,15 @@ export function shelfBooks(
     .sort(comparators[sort]);
 }
 
-export const MAX_BOOK_FILE_BYTES = 100 * 1024 * 1024;
+/** Batas unggah Supabase Free per file (About #63). */
+export const MAX_BOOK_FILE_BYTES = 50 * 1024 * 1024;
 
 export type BookFileFormat = 'pdf' | 'epub';
 
 export type BookFileCheck =
   { ok: true; format: BookFileFormat } | { ok: false; reason: 'format' | 'too-large' | 'empty' };
 
-/** Validasi sebelum upload (07 §3.1: EPUB/PDF, maks 100 MB), supaya tidak membuang kuota upload. */
+/** Validasi sebelum upload (07 §3.1: EPUB/PDF, maks 50 MB), supaya tidak membuang kuota upload. */
 export function checkBookFile(file: { name: string; size: number }): BookFileCheck {
   const extension = file.name.split('.').pop()?.toLowerCase();
   if (extension !== 'pdf' && extension !== 'epub') return { ok: false, reason: 'format' };

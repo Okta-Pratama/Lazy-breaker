@@ -42,13 +42,18 @@ export {
   BOOK_COVERS_BUCKET,
   BOOK_FILES_BUCKET,
   BOOK_MIME,
-  bookCoverPath,
-  bookFilePath,
   BookStorageError,
+  catalogCoverPath,
+  catalogFilePath,
   classifyStorageError,
   SupabaseBookStorage,
   type BookStorage,
   type BookStorageErrorCode,
 } from './remote/book-storage';
-export { CatalogError, SupabaseBookCatalog, type BookCatalog } from './remote/book-catalog';
+export {
+  CatalogError,
+  RLS_DENIED,
+  SupabaseBookCatalog,
+  type BookCatalog,
+} from './remote/book-catalog';
 export { discardDead, retryDead } from './sync/dead-letter';
