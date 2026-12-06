@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Skema dikirim ke Supabase cloud (About #67)
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: 16 migration diterapkan lewat `supabase db push --remote` (dry-run dulu); `migration list --remote` 16/16 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
+- `AllInThis/Condition.md`, `Tech.md`, `About.md` (#67)
+
+**Commit:**
+- `docs: skema sudah diterapkan ke Supabase cloud (About #67)` (commit dokumen ini)
+
+**Catatan:** belum ada akun/admin di cloud; Site URL & Redirect URLs Auth di dashboard belum dipastikan.
+
+---
+
 ## 2026-12-06 · Fase 2 · Pustaka = katalog (About #66)
 Branch: `feat/fase-2-buku` (sudah di-push, belum di-merge).
 

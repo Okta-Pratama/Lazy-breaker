@@ -6,7 +6,7 @@
 ## 1. Fase Aktif
 **Fase 2 (Buku): selesai di lokal, branch `feat/fase-2-buku`** (sudah di-push, belum di-merge, belum ada pull request). Jadi: data & Storage buku, **katalog khusus admin langsung di aplikasi** (unggah/ubah/hapus dengan password admin, About #62–#64), **pustaka = katalog** (buku katalog langsung tampil untuk pembaca, About #66), pustaka, detail buku, **reader PDF**, **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca, **E2E Playwright**, dan **review akhir** (2 reviewer terpisah; temuan Important diperbaiki). Data Insbook tidak diimpor (About #61). Menunggu: uji manual pemilik di HP & Windows, izin push, dan `db push --remote`. **Fase 3 belum dimulai** sampai pemilik bilang lanjut.
 
-Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project cloud (butuh login pemilik). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
+Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan ke project cloud** `Lazy-breaker` pada 2026-12-06 (About #67). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
 
 **Blueprint 1.1 (2026-12-06):** pemilik menyetujui tiga tambahan setelah melihat demo tampilan (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>): **Ruang Tim** (5B), **Tracking Tim** (5C), dan **Keuangan pribadi** (5D). Spesifikasi di `docs/blueprint/11-fitur-tim.md` dan `12-fitur-keuangan.md`. Baru dokumen, belum ada kode atau migration.
 
@@ -14,8 +14,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 |---|---|
 | 0A Audit Insbook | ✅ Selesai |
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
-| 1 Supabase, Auth, Sync | ✅ Selesai di lokal (cloud menunggu `db push` pemilik) |
-| 2 Buku | ✅ Selesai di lokal (uji manual HP/Windows, push, dan `db push --remote` menunggu pemilik) |
+| 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
+| 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
 | 3 Jadwal | ⏳ |
 | 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
@@ -57,7 +57,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 ## 3. Yang Belum Ada
 - Pengaturan baca (huruf, spasi, tema sepia/gelap) hanya untuk EPUB; PDF hanya zoom.
 - Job CI & E2E belum pernah jalan di GitHub: workflow hanya terpicu oleh pull request ke `main` atau push ke `main`, jadi push branch saja tidak menjalankannya.
-- Migration **belum dikirim ke project Supabase cloud** pemilik (sekarang termasuk migration buku 2026-12-06). Aplikasi yang memakai project cloud baru bisa dipakai setelah `supabase db push --remote`.
+- Project cloud sudah berisi skema, tetapi **belum ada akun dan admin katalog** di sana. Daftar akun lewat aplikasi (mode biasa memakai `.env.local` = cloud), lalu isi `app_admins` lewat SQL Editor cloud (§5).
+- Pengaturan Auth cloud (Site URL & Redirect URLs) belum dipastikan; tanpa itu tautan konfirmasi email bisa mengarah ke alamat salah.
 - Belum ada admin katalog di cloud: baris `app_admins` diisi manual lewat SQL (lihat §5). Database lokal di-reset saat pengujian, jadi akun lokal pemilik perlu dibuat ulang.
 - Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
 - Login Google (opsional 01 §5) belum.
@@ -119,10 +120,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
-4. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
-   `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push --remote` (tanpa `--remote`, Supabase CLI v3 mengirim ke database **lokal**).
-   Status 2026-12-06: pemilik sudah `login` dan `link` ke project cloud. Katalog admin sudah selesai, jadi `db push --remote` **sudah bisa dijalankan**; setelah itu jadikan akunmu admin di SQL Editor cloud (§5).
-   Lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
+4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu, lalu tanpa `--dry-run`.
+   Sisa langkah pemilik: daftar akun di aplikasi (mode cloud), jadikan akun itu admin di SQL Editor cloud (§5), lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
 5. **Siapkan build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` → `pnpm android:sync` → `./gradlew assemblePlayDebug` → uji di HP (inset layar, daftar/masuk, sync, reader PDF).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
