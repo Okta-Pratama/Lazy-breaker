@@ -4,6 +4,16 @@
 > **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif selesai, menunggu uji manual & persetujuan pemilik, About #72–#77)
 
 ## 1. Fase Aktif
+**Fase 5 (Workspace / Excalidraw): sedang dikerjakan, branch `feat/fase-5-workspace`** (dari `feat/fase-4-produktif`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-5-workspace.md` (revisi 1 disetujui pemilik 2026-12-07: `.blb` di Storage, gabung per elemen).
+- [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Hanya di lokal; belum dikirim ke cloud**
+- [ ] B. Logika murni `core/workspace` (template, tabel, format `.blb`, gabung per elemen, nama salinan konflik)
+- [ ] C. Daftar & editor Excalidraw
+- [ ] D. Gambar, thumbnail, ekspor/impor (`FileExportPort`)
+- [ ] E. Integrasi kartu & sesi workspace
+- [ ] F. Penutup (E2E, verifikasi penuh, README, DoD 06 §10, uji manual)
+
+> ⚠️ Migration `20261207000002_whiteboard_blb.sql` **belum di cloud**. Kirim hanya setelah pemilik setuju (`pnpm exec supabase db push --remote --dry-run` dulu). Selama belum dikirim, build Fase 5 tidak bisa menyimpan whiteboard ke cloud.
+
 **Fase 4 (Produktif + fondasi ruang): selesai dikerjakan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
 - [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal dan di cloud (2026-12-07, About #78)**
 - [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
@@ -144,7 +154,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-0. **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
+0. **Fase 5:** lanjut bagian B setelah pemilik bilang lanjut. Bagian A sudah di branch `feat/fase-5-workspace`.
+- **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.

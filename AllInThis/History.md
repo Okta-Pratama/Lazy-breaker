@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian A: Database & simpan whiteboard (.blb)
+Branch: `feat/fase-5-workspace` (dari `feat/fase-4-produktif`; belum di-push).
+
+**Dibuat/diubah:**
+- `supabase/migrations/20261207000002_whiteboard_blb.sql`: kolom `scene_path`, RPC `save_whiteboard_file` (cek base version + validasi path folder papan, `.blb`), trigger `whiteboards_protect_scene` (upsert sync tidak bisa menimpa scene/scene_path/version/thumbnail), `save_whiteboard` lama ikut memakai penanda
+- `supabase/tests/18_whiteboard_blb.test.sql`: 15 tes pgTAP
+- `packages/db/src/local/database.ts`: Dexie versi 3 (`whiteboard_drafts`, `whiteboard_scene_cache`, `whiteboard_file_cache`)
+- `packages/db/src/remote/whiteboard-remote.ts`: unggah/unduh/hapus `.blb`, RPC simpan, metadata server, klasifikasi error
+- `packages/db/src/whiteboard/saver.ts`: draf lokal → unggah → RPC; konflik → gabung per elemen → simpan ulang; bentrok elemen sama → papan salinan konflik
+- `packages/core/src/schemas/tables.ts`, `database.types.ts`: `scene_path`
+- `docs/superpowers/plans/2026-12-07-fase-5-workspace.md`: rencana Fase 5 (revisi 1)
+**Commit:**
+- `205ac6e` feat(supabase): isi whiteboard sebagai file .blb + pelindung scene dari upsert sync
+- `8dcdf70` feat(db): draf whiteboard (Dexie v3) dan penyimpan .blb dengan gabung per elemen
+- `18ff96d` docs: rencana Fase 5 Workspace (revisi 1, .blb)
+**Catatan:** Verifikasi: `pnpm db:test` 159/159 (migration diterapkan dengan `supabase migration up`, tanpa `db:reset`), core 306, db 55, app 142 (satu tes banner offline sempat gagal karena beban mesin, lulus saat diulang sendiri), typecheck, ESLint, Prettier, build. Migration **belum** dikirim ke cloud. Codec `.blb` & gabung per elemen yang asli dibuat di bagian B (penyimpan menerimanya lewat injeksi).
+
+---
+
 ## 2026-12-07 · Fase 4 · Migration ruang ke cloud
 **Dibuat/diubah:**
 - Project cloud `Lazy-breaker`: `20261207000001_spaces.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 17/17 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
