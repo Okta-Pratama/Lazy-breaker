@@ -1,8 +1,15 @@
+mod scheduler;
 mod tray;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let result = tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .manage(scheduler::Scheduler::default())
+        .invoke_handler(tauri::generate_handler![
+            scheduler::notifications_replace_plan,
+            scheduler::notifications_cancel_all
+        ])
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(
@@ -12,6 +19,7 @@ pub fn run() {
                 )?;
             }
             tray::setup_tray(app.handle())?;
+            scheduler::setup(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!());
