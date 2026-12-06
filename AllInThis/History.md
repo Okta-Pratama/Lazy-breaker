@@ -5,6 +5,34 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · E2E Playwright + review akhir (Fase 2 selesai di lokal)
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/playwright.config.ts`, `apps/app/e2e/`: E2E alur emas buku terhadap Supabase lokal (About #65); `pnpm test:e2e` diaktifkan; job E2E di `.github/workflows/db.yml`
+- `supabase/migrations/20261206000002_catalog_admin_upload.sql` (belum dikirim ke cloud): `created_by` diisi & dikunci server (trigger), batas panjang judul/penulis, cast klaim `amr` aman; pgTAP +9 kasus (118 tes)
+- Review akhir oleh 2 reviewer terpisah (database/keamanan, UI/reader). Diperbaiki:
+  - file katalog tidak dihapus saat jawaban server hilang (bisa membuat entri tanpa file)
+  - data lokal tidak diklaim jika gagal dihapus (cegah data akun lain tampil)
+  - toolbar reader: muncul saat difokus keyboard, `inert` di Mode Zen; menu HP tertutup dengan Escape/ketuk di luar
+  - slider EPUB menyimpan saat blur/batal; panah tidak membalik halaman saat dialog konfirmasi; PDF bisa digulir keyboard
+  - error tambah buku, tandai selesai, hapus buku, dan simpan progres ditangani; kunci i18n & komentar sisa alur lama dibersihkan
+  - pembersihan E2E memeriksa error dan hanya untuk localhost
+- Dokumen: 07 §7 (DoD dicentang), README (Fase 2 ✅, Testing E2E), Tech, Condition, About #65
+
+**Commit:**
+- `7f50bf2` fix(books): perbaikan review akhir reader dan pustaka
+- `e589477` test(books): pembersihan E2E memeriksa error dan hanya untuk Supabase lokal
+- `7e85f50` fix(books): jangan hapus file katalog saat jawaban server hilang; data lokal tidak diklaim bila gagal dihapus
+- `cbfc7ed` fix(supabase): kunci created_by katalog, batas panjang judul, cast amr aman
+- `dd36f55` ci: jalankan E2E Playwright di workflow Database dengan Supabase lokal
+- `53fcf67` test(books): E2E Playwright alur katalog admin sampai progres baca tersimpan
+- `fd3a1c9` fix(supabase): catat pengunggah katalog lewat default created_by = auth.uid()
+
+**Catatan:** `pnpm verify` hijau (unit 338: core 154, platform 19, db 39, ui 18, app 108), pgTAP 118/118, integrasi 7/7, E2E 2/2 (diulang 6 kali, stabil setelah 2 perbaikan locator). Temuan minor yang ditunda dicatat di Condition §4. Job E2E di CI belum teruji karena belum di-push.
+
+---
+
 ## 2026-12-06 · Fase 2 · Katalog admin langsung di aplikasi (password admin)
 Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 

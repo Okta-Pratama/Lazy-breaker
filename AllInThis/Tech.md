@@ -24,7 +24,7 @@
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
-| Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; Playwright, JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8 |
+| Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
 
 ## 2. Struktur File
@@ -32,18 +32,20 @@
 ### 2.1 Yang sudah ada (Fase 1 + Fase 2 berjalan)
 ```
 lazy-breaker/
-├── .github/workflows/ci.yml · db.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe
+├── .github/workflows/ci.yml · db.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe + E2E Playwright
 ├── eslint.config.js                aturan lapisan (01 §2) + Prettier
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
 │   ├── migrations/                 16 migration (lihat §3)
-│   ├── tests/                      pgTAP: 000_setup + 16 file (109 tes)
+│   ├── tests/                      pgTAP: 000_setup + 16 file (118 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
 │   ├── vite.config.ts · vite-plugin-pdfjs-assets.ts (aset pdf.js ke /pdfjs/) · vitest.config.ts
-│   │                               · capacitor.config.ts · vercel.json · .env.example
+│   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
+│   ├── e2e/                        Playwright: books.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
+│   │                               support/ (local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
 │   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
 │   └── src/
@@ -54,11 +56,11 @@ lazy-breaker/
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
-│       ├── features/books/         routes/ (Library, BookDetail, CatalogAdmin, Reader), components/ (BooksView,
-│       │                           AddBookSheet, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
+│       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
+│       │                           AddBookSheet (+ katalog admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
 │       │                           OutlinePanel (PDF), TocPanel (EPUB), SearchPanel, SelectionPopup),
-│       │                           lib/ (hooks, ui-settings, add-book, book-file, metadata PDF/EPUB, pdfjs,
+│       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
@@ -146,9 +148,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
 | `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
-| `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB |
+| `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 17 file, 109 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 17 file, 118 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 

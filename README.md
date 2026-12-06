@@ -42,7 +42,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
-| 🚧 | **Buku (Insbook) · Fase 2 berjalan** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku dari katalog, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Uji E2E & review akhir |
+| ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku dari katalog, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
@@ -163,12 +163,20 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 109 tes pgTAP: RLS 26 tabel, constraint, trigger, view, storage, katalog buku + password admin
+pnpm db:test         # 118 tes pgTAP: RLS 26 tabel, constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
 pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
 
-Menyusul: `pnpm test:e2e` (Playwright, akhir Fase 2) dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
+E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
+
+```bash
+pnpm test:e2e        # Playwright: admin unggah PDF ke katalog → pembaca daftar, baca, progres tersimpan di server
+```
+
+Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
+
+Menyusul: `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
 
 Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows).
 

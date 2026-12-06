@@ -58,10 +58,10 @@ Menit membaca per hari/minggu, buku selesai per bulan, rata-rata halaman per ses
 Modul Buku hanya menampilkan buku dari katalog yang diunggah admin: buku milik admin sendiri, domain publik, atau yang boleh dibagikan. Lazy Breaker **tidak** mendistribusikan buku berhak cipta. File katalog berada di bucket **privat** (`book-files/catalog/{id}.{pdf|epub}`), hanya bisa dibaca pengguna yang login.
 
 ## 7. Definition of Done (Fase 2)
-- [ ] Laporan audit Insbook disetujui pemilik
-- [ ] Paritas fitur Insbook (checklist dari audit, semua tercentang)
-- [ ] Upload EPUB/PDF + metadata + sampul ke Storage _(oleh admin ke katalog, About #62/#64)_
-- [ ] Reader EPUB & PDF dengan pengaturan baca, daftar isi, cari, bookmark, highlight, catatan
-- [ ] Progres sinkron lintas perangkat + cache offline
-- [ ] Sesi Membaca otomatis tercatat dengan aturan jeda
+- [x] Laporan audit Insbook disetujui pemilik _(Fase 0A)_
+- [x] Paritas fitur Insbook (checklist dari audit, semua tercentang) _(Condition §8.8; beberapa item masih perlu dicoba manual di HP/Windows)_
+- [x] Upload EPUB/PDF + metadata + sampul ke Storage _(oleh admin ke katalog, About #62/#64; diuji E2E)_
+- [x] Reader EPUB & PDF dengan pengaturan baca, daftar isi, cari, bookmark, highlight, catatan
+- [x] Progres sinkron lintas perangkat + cache offline _(uji integrasi + E2E sampai server)_
+- [x] Sesi Membaca otomatis tercatat dengan aturan jeda _(unit test reducer + uji browser)_
 - [x] ~~Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor~~ _(tidak diimpor, keputusan pemilik About #61)_
