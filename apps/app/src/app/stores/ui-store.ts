@@ -18,7 +18,7 @@ export const UI_STORE_KEY = 'lb-ui';
 
 // localStorage bisa melempar error (mode privat, kuota penuh). Preferensi UI tidak penting
 // sampai harus membuat aplikasi crash, jadi kegagalan diabaikan dan state tetap di memori.
-const safeLocalStorage: StateStorage = {
+export const safeLocalStorage: StateStorage = {
   getItem: (name) => {
     try {
       return localStorage.getItem(name);

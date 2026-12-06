@@ -167,6 +167,7 @@ describe('AppShell dan rute', () => {
       '/coach',
       '/settings',
       '/settings/sync',
+      '/settings/productivity',
       '/onboarding',
     ];
     for (const path of paths) {

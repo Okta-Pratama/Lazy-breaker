@@ -1,6 +1,6 @@
 import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
 import { Badge, cn } from '@lazy-breaker/ui';
-import { CalendarClock, CheckSquare, Flag, Timer } from 'lucide-react';
+import { CalendarClock, CheckSquare, Flag, Play, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDue } from '../lib/format';
@@ -19,6 +19,7 @@ export function CardTile({
   options,
   handle,
   onOpen,
+  onStart,
   dragging = false,
 }: {
   card: RowOf<'cards'>;
@@ -26,6 +27,8 @@ export function CardTile({
   options: DayOptions;
   handle?: ReactNode;
   onOpen?: () => void;
+  /** ▶ Mulai sesi dari kartu (05 §2); tidak tampil untuk kartu selesai. */
+  onStart?: () => void;
   dragging?: boolean;
 }) {
   const { t, i18n } = useTranslation();
@@ -92,7 +95,19 @@ export function CardTile({
           ) : null}
         </span>
       </button>
-      {handle}
+      <div className="flex flex-col items-center">
+        {handle}
+        {onStart && !card.completed_at ? (
+          <button
+            type="button"
+            onClick={onStart}
+            aria-label={t('focus.timer.startCard', { title: card.title })}
+            className="flex size-9 shrink-0 items-center justify-center rounded-md text-primary outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

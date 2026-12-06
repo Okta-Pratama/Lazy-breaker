@@ -301,7 +301,6 @@ function CardForm({
         <option value="">{t('focus.card.none')}</option>
         {activityTypes.map((type) => (
           <option key={type.id} value={type.id}>
-            {type.icon ? `${type.icon} ` : ''}
             {type.name}
           </option>
         ))}

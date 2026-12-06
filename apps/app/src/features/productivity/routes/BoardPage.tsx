@@ -6,6 +6,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Page } from '@/shared/Page';
+import { useTimerStore } from '../lib/timer-store';
 import { useNow } from '../lib/use-now';
 import { BoardFilters } from '../components/BoardFilters';
 import { BoardView } from '../components/BoardView';
@@ -47,6 +48,7 @@ export function Component() {
   const [columnId, setColumnId] = useState<string | null>(null);
   const [boardSheet, setBoardSheet] = useState(false);
   const [newColumn, setNewColumn] = useState('');
+  const requestStart = useTimerStore((s) => s.requestStart);
 
   const openCardId = params.get('card');
   const setOpenCard = (cardId: string | null) =>
@@ -185,6 +187,14 @@ export function Component() {
           options={options}
           cardDragDisabled={filterActive}
           onOpenCard={(card) => setOpenCard(card.id)}
+          onStartCard={(card) =>
+            requestStart({
+              cardId: card.id,
+              activityTypeId: card.activity_type_id,
+              spaceId: card.space_id,
+              immediate: card.activity_type_id !== null,
+            })
+          }
           onOpenColumn={(column) => setColumnId(column.id)}
           onAddCard={onAddCard}
           onMoveCard={onMoveCard}

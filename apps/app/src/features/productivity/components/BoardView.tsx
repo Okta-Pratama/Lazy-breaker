@@ -46,6 +46,7 @@ export interface BoardViewProps {
   /** Filter aktif: geser kartu dimatikan agar indeks tidak salah hitung. */
   cardDragDisabled: boolean;
   onOpenCard: (card: Card) => void;
+  onStartCard: (card: Card) => void;
   onOpenColumn: (column: Column) => void;
   onAddCard: (column: Column, title: string) => Promise<void>;
   onMoveCard: (card: Card, toColumn: Column, toIndex: number) => Promise<void>;
@@ -212,6 +213,7 @@ function SortableColumn({
   options,
   cardDragDisabled,
   onOpenCard,
+  onStartCard,
   onOpenColumn,
   onAddCard,
 }: BoardViewProps & { column: Column; cardIds: string[]; cardById: Map<string, Card> }) {
@@ -303,6 +305,7 @@ function SortableColumn({
                 options={options}
                 disabled={cardDragDisabled}
                 onOpen={() => onOpenCard(card)}
+                onStart={() => onStartCard(card)}
               />
             ) : null;
           })}
@@ -344,12 +347,14 @@ function SortableCard({
   options,
   disabled,
   onOpen,
+  onStart,
 }: {
   card: Card;
   now: Date;
   options: DayOptions;
   disabled: boolean;
   onOpen: () => void;
+  onStart: () => void;
 }) {
   const { t } = useTranslation();
   const {
@@ -381,6 +386,7 @@ function SortableCard({
         now={now}
         options={options}
         onOpen={onOpen}
+        onStart={onStart}
         handle={
           disabled ? null : (
             <button

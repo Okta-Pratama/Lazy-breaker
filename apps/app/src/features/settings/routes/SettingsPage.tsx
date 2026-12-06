@@ -80,6 +80,17 @@ export function Component() {
         </Card>
         <Card>
           <CardHeader>
+            <CardTitle>{t('focus.settings.title')}</CardTitle>
+            <CardDescription>{t('focus.settings.cardDescription')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link to="/settings/productivity">{t('focus.settings.link')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
             <CardTitle>{t('settings.otherTitle')}</CardTitle>
             <CardDescription>{t('settings.otherDescription')}</CardDescription>
           </CardHeader>
