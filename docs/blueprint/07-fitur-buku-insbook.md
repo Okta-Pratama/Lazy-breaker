@@ -26,7 +26,7 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 ## 3. Fitur Target Modul Buku
 ### 3.1 Perpustakaan
 - Rak "Sedang Dibaca", "Selesai", "Semua". Sampul, judul, penulis, progres %.
-- **Tambah buku:** upload EPUB/PDF (maks 100 MB), atau dari katalog Insbook (jika ada), atau tautan.
+- **Pustaka = katalog** (About #66): semua buku di katalog admin **langsung tampil** di pustaka setiap pengguna; pembaca tidak menambah atau menghapus buku. Admin mengunggah EPUB/PDF (maks **50 MB**, About #63) lewat tombol **"Kelola katalog"** (hanya terlihat oleh admin); unggah, ubah, dan hapus katalog meminta **password akun admin** sekali per 15 menit (About #64). Unggah pribadi dan tautan ditiadakan (About #62).
 - Metadata EPUB (judul, penulis, sampul) diekstrak otomatis saat upload.
 - Cari dan urutkan (terakhir dibaca, judul, progres).
 
@@ -43,6 +43,7 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 
 ### 3.4 Offline
 - File buku di-cache: Android/Windows di filesystem aplikasi (Capacitor Filesystem / Tauri fs), web di Cache Storage/IndexedDB. Ada indikator "Tersedia offline" dan tombol hapus cache.
+- File disimpan **utuh**, tidak per halaman: lewat tombol **"Unduh ke perangkat"** di detail buku, atau otomatis saat buku dibuka online. Jadi buku tidak pernah terbuka setengah saat offline (About #66). "Hapus" di perangkat pembaca hanya menghapus file offline, bukan bukunya.
 
 ## 4. Sesi Membaca Otomatis (integrasi Produktif)
 - Membuka reader memulai sesi `source = 'reader'`, `activity_type = membaca`, `book_id = …`. Jika ada sesi lain berjalan, tawarkan untuk menggantinya.
@@ -55,13 +56,13 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 Menit membaca per hari/minggu, buku selesai per bulan, rata-rata halaman per sesi, streak membaca. Ditampilkan di modul Buku dan di statistik Produktif.
 
 ## 6. Hak Cipta
-Modul Buku hanya menampilkan file milik pengguna sendiri, buku domain publik, atau katalog Insbook yang memang sudah ada. Lazy Breaker **tidak** mendistribusikan buku berhak cipta. File pengguna berada di bucket **privat** (`book-files/{user_id}/…`).
+Modul Buku hanya menampilkan buku dari katalog yang diunggah admin: buku milik admin sendiri, domain publik, atau yang boleh dibagikan. Lazy Breaker **tidak** mendistribusikan buku berhak cipta. File katalog berada di bucket **privat** (`book-files/catalog/{id}.{pdf|epub}`), hanya bisa dibaca pengguna yang login.
 
 ## 7. Definition of Done (Fase 2)
-- [ ] Laporan audit Insbook disetujui pemilik
-- [ ] Paritas fitur Insbook (checklist dari audit, semua tercentang)
-- [ ] Upload EPUB/PDF + metadata + sampul ke Storage
-- [ ] Reader EPUB & PDF dengan pengaturan baca, daftar isi, cari, bookmark, highlight, catatan
-- [ ] Progres sinkron lintas perangkat + cache offline
-- [ ] Sesi Membaca otomatis tercatat dengan aturan jeda
-- [ ] Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor
+- [x] Laporan audit Insbook disetujui pemilik _(Fase 0A)_
+- [x] Paritas fitur Insbook (checklist dari audit, semua tercentang) _(Condition §8.8; beberapa item masih perlu dicoba manual di HP/Windows)_
+- [x] Upload EPUB/PDF + metadata + sampul ke Storage _(oleh admin ke katalog, About #62/#64; diuji E2E)_
+- [x] Reader EPUB & PDF dengan pengaturan baca, daftar isi, cari, bookmark, highlight, catatan
+- [x] Progres sinkron lintas perangkat + cache offline _(uji integrasi + E2E sampai server)_
+- [x] Sesi Membaca otomatis tercatat dengan aturan jeda _(unit test reducer + uji browser)_
+- [x] ~~Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor~~ _(tidak diimpor, keputusan pemilik About #61)_

@@ -115,6 +115,7 @@ Rencana dulu, tunggu persetujuan, lalu:
 3. Jenis aktivitas & target (harian/mingguan).
 4. packages/core/src/productivity/score.ts (TDD, normalisasi komponen tanpa data) + statistik: hari, minggu, heatmap 12 minggu, streak, jam paling produktif, ekspor CSV.
 5. Windows: idle detection lewat IdlePort → auto-jeda + dialog "tetap hitung/buang".
+0. (Kerjakan PERTAMA) Fondasi ruang dari docs/blueprint/11-fitur-tim.md §7 dan 02 §9.1: migration baru spaces + space_members + space_id, RLS keanggotaan + pgTAP, Ruang Pribadi otomatis. Board & sesi Fase 4 memakai space_id.
 
 DoD sesuai 05 §9. Perbarui AllInThis/ + README. Commit.
 ```
@@ -135,6 +136,57 @@ Rencana dulu, tunggu persetujuan, lalu:
 6. Ekspor PNG/SVG/.excalidraw, impor .excalidraw. Tautan kartu ↔ whiteboard. Opsi sesi workspace.
 
 DoD sesuai 06 §10. Perbarui AllInThis/ + README. Commit.
+```
+
+---
+
+## 🟨 Prompt Fase 5B — Ruang Tim
+
+```
+Lanjut Fase 5B: Ruang Tim. Baca docs/blueprint/11-fitur-tim.md (§1–§4, §6, §7) dan 02 §9.2.
+
+Rencana dulu, tunggu persetujuan, lalu:
+1. Migration space_invites, card_comments, space_activity (trigger), cards.assignee_id, kunci sunting whiteboard, RPC accept_space_invite & acquire_whiteboard_lock, save_whiteboard cek peran + kunci. pgTAP skenario 02 §9.4.
+2. UI ruang: pemilih ruang di Produktif, /spaces, /spaces/:id (anggota, peran), undang email + tautan, /invite/:token + layar persetujuan.
+3. Assignee, komentar + sebutan, riwayat aktivitas, notifikasi lokal.
+4. Whiteboard tim: kunci sunting + heartbeat, hanya-baca saat offline, path Storage ruang.
+5. Sync: pullSpace saat masuk ruang, hapus data lokal saat keluar.
+
+Butuh keputusan pemilik: penyedia email undangan. DoD sesuai 11 §9 "Fase 5B". Perbarui AllInThis/ + README. Commit.
+```
+
+---
+
+## 🟨 Prompt Fase 5C — Tracking Tim
+
+```
+Lanjut Fase 5C: Tracking Tim. Baca docs/blueprint/11-fitur-tim.md §5–§6.
+
+Rencana dulu, tunggu persetujuan, lalu:
+1. packages/core/src/teamtrack (TDD): agregasi laporan, perhitungan idle (idle_seconds, idle_kept_seconds), CSV.
+2. Timer ruang tim wajib kartu; menit tetap masuk produktif pribadi.
+3. Realtime: Presence per ruang + postgres_changes tabel ruang tim, cadangan sync 30 detik.
+4. IdlePort + adapter web (aktivitas tab, visibilitychange, Idle Detection API bila diizinkan) + dialog kembali dari idle.
+5. /spaces/:id/tracking: Sedang apa + Laporan (per anggota, per kartu, per hari) + ekspor CSV; RLS laporan teruji pgTAP.
+
+DoD sesuai 11 §9 "Fase 5C". Perbarui AllInThis/ + README. Commit.
+```
+
+---
+
+## 🟨 Prompt Fase 5D — Keuangan
+
+```
+Lanjut Fase 5D: Keuangan. Baca docs/blueprint/12-fitur-keuangan.md.
+
+Rencana dulu, tunggu persetujuan, lalu:
+1. Migration 5 tabel finance_* + user_settings.finance + RLS + pgTAP; pnpm db:types.
+2. packages/core/src/finance (TDD): allocate (fixed → percent, sisa terbesar, total selalu sama), jatah harian, penutupan periode (UUID v5 deterministik).
+3. Layar: Keuangan, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan + CSV.
+4. Kartu Hari Ini, pengingat gajian/tagihan/malam.
+5. Navigasi bawah baru (09 §3): Keuangan menggantikan Buku, Buku pindah ke Lainnya.
+
+DoD sesuai 12 §11. Perbarui AllInThis/ + README. Commit.
 ```
 
 ---

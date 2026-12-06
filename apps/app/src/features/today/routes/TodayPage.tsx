@@ -1,18 +1,14 @@
-import { Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ComingSoon, Page } from '@/shared/Page';
+import { DueCards } from '@/features/productivity';
+import { TodaySchedule } from '@/features/schedule';
+import { Page } from '@/shared/Page';
 
 export function Component() {
   const { t } = useTranslation();
   return (
     <Page title={t('today.title')}>
-      <ComingSoon
-        icon={Sun}
-        title={t('today.emptyTitle')}
-        description={t('today.emptyDescription')}
-        actionLabel={t('today.action')}
-        phase={3}
-      />
+      <TodaySchedule />
+      <DueCards />
     </Page>
   );
 }

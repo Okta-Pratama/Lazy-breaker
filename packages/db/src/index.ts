@@ -26,6 +26,7 @@ export {
   RepositoryNotFoundError,
   RepositoryValidationError,
   type CreateInput,
+  type CreateOptions,
   type Repository,
   type RepositoryDeps,
   type UpdatePatch,
@@ -37,4 +38,23 @@ export {
   type SupabaseConfig,
 } from './remote/supabase-client';
 export { classifyFailure, SupabaseGateway } from './remote/supabase-gateway';
+export {
+  BOOK_COVERS_BUCKET,
+  BOOK_FILES_BUCKET,
+  BOOK_MIME,
+  BookStorageError,
+  catalogCoverPath,
+  catalogFilePath,
+  classifyStorageError,
+  SupabaseBookStorage,
+  type BookStorage,
+  type BookStorageErrorCode,
+} from './remote/book-storage';
+export {
+  CatalogError,
+  RLS_DENIED,
+  SupabaseBookCatalog,
+  type BookCatalog,
+} from './remote/book-catalog';
 export { discardDead, retryDead } from './sync/dead-letter';
+export type { Database } from './database.types';

@@ -40,6 +40,19 @@ run('sinkronisasi dengan Supabase lokal', () => {
   const dbs: LazyBreakerDb[] = [];
   let a: string;
   let b: string;
+  let spaceA: string;
+
+  /** Ruang Pribadi dibuat trigger pendaftaran (About #72). */
+  async function personalSpace(userId: string): Promise<string> {
+    const { data, error } = await admin
+      .from('spaces')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('kind', 'personal')
+      .single();
+    if (error) throw error;
+    return (data as { id: string }).id;
+  }
 
   async function makeUser(name: string): Promise<string> {
     const { data, error } = await admin.auth.admin.createUser({
@@ -74,6 +87,7 @@ run('sinkronisasi dengan Supabase lokal', () => {
     admin = createClient(cfg.url, cfg.serviceKey, { auth: { persistSession: false } });
     a = await makeUser('a');
     b = await makeUser('b');
+    spaceA = await personalSpace(a);
   });
 
   afterAll(async () => {
@@ -96,6 +110,7 @@ run('sinkronisasi dengan Supabase lokal', () => {
       color: null,
       position: 9,
       is_archived: false,
+      space_id: spaceA,
     });
     expect((await phone.engine.syncNow()).pushed).toBeGreaterThanOrEqual(1);
     await laptop.engine.syncNow();
@@ -123,6 +138,7 @@ run('sinkronisasi dengan Supabase lokal', () => {
         color: null,
         position: 1,
         is_archived: false,
+        space_id: spaceA,
         created_at: old,
         updated_at: old,
         deleted_at: null,
@@ -157,6 +173,7 @@ run('sinkronisasi dengan Supabase lokal', () => {
         color: null,
         position: 0,
         is_archived: false,
+        space_id: spaceA,
         created_at: t,
         updated_at: t,
         deleted_at: null,

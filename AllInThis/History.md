@@ -5,6 +5,312 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Bagian B: logika murni produktivitas
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/position.ts`: posisi DnD (rata-rata tetangga, normalisasi < 1e-6, hanya mengirim baris yang berubah)
+- `packages/core/src/productivity/session.ts`: durasi, jeda berjalan, `activeSeconds`, pengaman lupa matikan, pomodoro, validasi catat manual, batas menit manual kuota
+- `packages/core/src/productivity/aggregate.ts`: hari produktif (batas 04:00), total harian berbobot, progres target, streak, heatmap, distribusi per jam, rasio aktif, CSV
+- `packages/core/src/productivity/score.ts`: skor harian 0–100 dengan normalisasi komponen tanpa data
+**Commit:**
+- `59d4ae5` feat(core): logika produktivitas (posisi DnD, sesi, agregat, skor)
+**Catatan:** TDD, 55 tes baru (core 281 total, productivity 100% baris). `pnpm verify` lulus penuh (app 128/128). Keputusan hitungan di About #73.
+
+---
+
+## 2026-12-07 · Fase 4 · Bagian A: fondasi ruang
+Branch: `feat/fase-4-produktif` (dari `feat/fase-3-jadwal`; belum di-push).
+
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-07-fase-4-produktif.md`: rencana Fase 4 (disetujui pemilik)
+- `supabase/migrations/20261207000001_spaces.sql`: tabel `spaces` & `space_members`, fungsi `space_role`/`is_space_member`/`personal_space_id`, `space_id` + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` & `guard_space_row`, kolom 5B/5C, RLS keanggotaan, `handle_new_user` baru
+- `supabase/tests/17_spaces.test.sql` (25 tes), `04_composite_fk` disesuaikan, `15/16` katalog hanya menghitung baris uji
+- `packages/core/src/schemas/tables.ts`: skema `spaces`, `space_members`, `space_id` di tabel isi ruang (26 tabel)
+- `packages/db`: Dexie versi 2, `database.types.ts`, tes disesuaikan
+- `apps/app/src/app/data/spaces.ts`, `features/books/lib/use-reading-session.ts`: sesi baca masuk Ruang Pribadi
+**Commit:**
+- `bc4e39f` docs: rencana Fase 4 Produktif + fondasi ruang
+- `17cd8bf` test(supabase): tes katalog hanya menghitung baris uji (aman dengan data lokal)
+- `661c565` feat(supabase): fondasi ruang (spaces, space_members, space_id + backfill, RLS keanggotaan)
+- `933256d` feat(db): skema Zod, tipe, dan Dexie v2 untuk ruang
+- `bf0f6b5` feat(books): sesi baca disimpan di Ruang Pribadi
+**Catatan:** pgTAP 144/144, typecheck & lint bersih, tes unit semua paket lulus (app 128/128 dijalankan terpisah karena memori penuh saat emulator jalan), integrasi 7/7, E2E 3/3. Migration diterapkan lokal dengan `supabase migration up`; **cloud belum** (menunggu persetujuan pemilik + `--dry-run`).
+
+---
+
+## 2026-12-07 · Fase 3 · Bagian D: penutup (E2E, zona waktu, README, uji manual)
+Branch: `feat/fase-3-jadwal` (belum di-push). **Fase 3 selesai di lokal.**
+
+**Dibuat/diubah:**
+- `apps/app/e2e/schedule.spec.ts`: alur emas jadwal sampai server; `e2e/support/app.ts`: helper bersama (books.spec memakainya)
+- `packages/core/src/schedule/occurrences.ts` (`timeZone`), `OccurrenceItem.tsx`: label jam asli untuk jadwal zona lain + tes
+- `docs/blueprint/03-fitur-jadwal.md` (DoD §9 dicentang), `docs/manual-tests/fase-3-jadwal.md`, `README.md`
+
+**Commit:**
+- `d2e52be` test(schedule): E2E jadwal (buat, bentrok, Hari Ini, Agenda, check-in sampai server)
+- `417192d` feat(schedule): label zona asli untuk jadwal dari zona waktu lain
+- `45be090` docs: README Fase 3, DoD 03 §9, langkah uji manual jadwal & pengingat
+
+**Catatan:** `pnpm verify` hijau, E2E 3/3, gradle & cargo bersih. `db:test` 115/118 karena data katalog lokal pemilik (lihat Condition §4).
+
+---
+
+## 2026-12-07 · Fase 3 · Bagian C: pengingat web, Android, Windows
+Branch: `feat/fase-3-jadwal` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/platform/src/ports/notifications.ts`: kontrak notifikasi lengkap (channel, izin, alarm tepat waktu, aksi)
+- `packages/platform/src/adapters/{web,android,desktop}/notifications.ts` + `notifications.test.ts`
+- `apps/app/src-tauri/src/scheduler.rs`: rencana tersimpan + thread toast; `lib.rs` mendaftarkan plugin & perintah
+- `apps/app/capacitor.config.ts`, `android/app/src/main/res/drawable/ic_stat_lb.xml`: ikon status bar
+- `apps/app/src/features/schedule/lib/{reminders,use-reminders}.ts`, `components/{ReminderSync,ReminderCard}.tsx`, `reminders.test.tsx`; `RequireAuth` memasang `ReminderSync`; i18n `schedule.reminders.*`
+
+**Commit:**
+- `d1429f5` feat(platform): kontrak notifikasi lengkap + adapter Android (local-notifications) dan Windows
+- `28e57b5` feat(desktop): scheduler.rs menyimpan rencana pengingat dan menembakkan toast Windows
+- `ef3906d` feat(android): plugin local-notifications dan ikon status bar pengingat
+- `0db5a65` feat(schedule): sinkron pengingat, aksi Selesai/Tunda/Lewati, layar izin notifikasi
+
+**Catatan:** `pnpm verify` hijau (app 127, platform 24, core 224). `cargo clippy -D warnings` bersih, `cargo test` 6 lolos. `./gradlew testDebugUnitTest assembleDebug` berhasil (dengan `ANDROID_HOME` diset per perintah). Belum diuji di HP/PC sungguhan.
+
+---
+
+## 2026-12-07 · Fase 3 · Bagian B: tampilan Jadwal & Hari Ini
+Branch: `feat/fase-3-jadwal` (belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/src/features/schedule/lib/`: hook data (baris, konteks zona/lokasi/pengaturan, kejadian + sholat), antrean pengaturan jadwal, draf form ↔ baris event, cek bentrok draf, penerapan rencana edit/hapus, check-in
+- `features/schedule/components/`: `TodaySchedule`, `OccurrenceItem`, `CalendarViews` (Minggu/Agenda/Bulan), `ConflictList`, `EventForm` (+ pemilih pengulangan), `DraftEditor`, `ScopeSheet`, `Toggle`
+- `features/schedule/routes/`: `SchedulePage`, `ScheduleSubpages` (wizard, detail, rangkaian), `ScheduleSettingsPage` (`/settings/schedule`); `features/today` memakai `TodaySchedule`; kartu tautan di Pengaturan
+- `packages/core/src/schedule/occurrences.ts`: penanda `allDay`
+- i18n `schedule.*` & `today.*` (id + en)
+
+**Commit:**
+- `cc2b007` feat(schedule): tandai kejadian sepanjang hari (allDay)
+- `53be190` feat(schedule): lapisan data jadwal (kejadian, pengaturan, check-in, draf, rencana edit)
+- `9c6f8b5` feat(schedule): Hari Ini, tampilan Minggu/Agenda/Bulan, wizard, ubah berulang, rangkaian, pengaturan sholat & tidur
+- `1ffd0de` test(schedule): tes alur Hari Ini, wizard, bentrok, edit berulang, rangkaian
+
+**Catatan:** `pnpm verify` hijau (app 122 tes, core 224). Dicek di browser (1280 px & HP 375 px) terhadap Supabase lokal tanpa mengubah data pemilik.
+
+---
+
+## 2026-12-06 · Fase 3 · Bagian A: logika core Jadwal
+Branch: `feat/fase-3-jadwal` (dari `feat/fase-2-buku`, belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/time/zoned.ts`: jam dinding ↔ instan UTC per zona (aman DST), util hari lokal
+- `packages/core/src/schedule/`: `occurrences` (rrule + pengecualian + langkah), `prayer` (adhan, Kemenag, jendela, celah), `conflicts` (bentrok, sholat, saran slot, tidur sehat, utang tidur), `rrule-builder`, `routine-chain`, `recurrence-edit`, `notifications` (id FNV 31-bit, keepalive hari ke-12)
+- Dependensi core: `rrule` 2.8.1, `adhan` 4.4.6
+- Rencana fase: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md`
+
+**Commit:**
+- `39a7acb` docs: rencana Fase 3 Jadwal
+- `08c641b` feat(core): util jam dinding zona waktu untuk jadwal
+- `a2519cc` feat(schedule): ekspansi kejadian (rrule, pengecualian, langkah rangkaian)
+- `2f6e2a8` feat(schedule): waktu sholat Kemenag, jendela, dan celah sholat
+- `e016555` feat(schedule): deteksi bentrok, saran slot, dan tidur sehat
+- `85b032c` feat(schedule): pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana pengingat
+
+**Catatan:** `pnpm verify` hijau; core 224 tes, cakupan 96,7% statement. Acuan sholat = sumber sekunder (About #68).
+
+---
+
+## 2026-12-06 · Fase 2 · Skema dikirim ke Supabase cloud (About #67)
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: 16 migration diterapkan lewat `supabase db push --remote` (dry-run dulu); `migration list --remote` 16/16 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
+- `AllInThis/Condition.md`, `Tech.md`, `About.md` (#67)
+
+**Commit:**
+- `docs: skema sudah diterapkan ke Supabase cloud (About #67)` (commit dokumen ini)
+
+**Catatan:** belum ada akun/admin di cloud; Site URL & Redirect URLs Auth di dashboard belum dipastikan.
+
+---
+
+## 2026-12-06 · Fase 2 · Pustaka = katalog (About #66)
+Branch: `feat/fase-2-buku` (sudah di-push, belum di-merge).
+
+**Dibuat/diubah:**
+- `apps/app/src/features/books/lib/add-book.ts`: `syncCatalogToLibrary` (baris `books` per entri katalog, id deterministik, judul ikut katalog, entri terhapus disembunyikan); `addCatalogBook` dihapus
+- `lib/hooks.ts`: `useCatalogLibrary()` menyelaraskan pustaka saat online
+- `components/AddBookSheet.tsx` → `components/CatalogSheet.tsx`: khusus admin, tanpa tombol Tambah
+- `routes/LibraryPage.tsx`, `components/BooksView.tsx`: tombol "Kelola katalog" hanya untuk admin; pesan kosong untuk pembaca/offline/admin
+- `routes/BookDetailPage.tsx`: tombol "Unduh ke perangkat" (file utuh); "Hapus buku" ditiadakan
+- i18n `id.json`/`en.json`; tes `books-lib.test.ts` (+4), `books.test.tsx`, E2E `books.spec.ts`
+- Dokumen: blueprint 07 §3.1/§3.4, About #66, Condition, Tech, README
+
+**Commit:**
+- `0fdf9a1` feat(books): pustaka langsung menampilkan katalog; unduh ke perangkat; pembaca tanpa tambah/hapus
+- `5852e2d` test(books): E2E pembaca langsung melihat katalog dan mengunduh ke perangkat
+
+**Catatan:** `pnpm verify` hijau (app 111 tes), E2E 2/2. Permintaan pemilik: pembaca hanya melihat katalog; buku diunduh utuh agar tidak terlihat setengah saat offline.
+
+---
+
+## 2026-12-06 · Fase 2 · E2E Playwright + review akhir (Fase 2 selesai di lokal)
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/playwright.config.ts`, `apps/app/e2e/`: E2E alur emas buku terhadap Supabase lokal (About #65); `pnpm test:e2e` diaktifkan; job E2E di `.github/workflows/db.yml`
+- `supabase/migrations/20261206000002_catalog_admin_upload.sql` (belum dikirim ke cloud): `created_by` diisi & dikunci server (trigger), batas panjang judul/penulis, cast klaim `amr` aman; pgTAP +9 kasus (118 tes)
+- Review akhir oleh 2 reviewer terpisah (database/keamanan, UI/reader). Diperbaiki:
+  - file katalog tidak dihapus saat jawaban server hilang (bisa membuat entri tanpa file)
+  - data lokal tidak diklaim jika gagal dihapus (cegah data akun lain tampil)
+  - toolbar reader: muncul saat difokus keyboard, `inert` di Mode Zen; menu HP tertutup dengan Escape/ketuk di luar
+  - slider EPUB menyimpan saat blur/batal; panah tidak membalik halaman saat dialog konfirmasi; PDF bisa digulir keyboard
+  - error tambah buku, tandai selesai, hapus buku, dan simpan progres ditangani; kunci i18n & komentar sisa alur lama dibersihkan
+  - pembersihan E2E memeriksa error dan hanya untuk localhost
+- Dokumen: 07 §7 (DoD dicentang), README (Fase 2 ✅, Testing E2E), Tech, Condition, About #65
+
+**Commit:**
+- `e958c4d` fix(books): perbaikan review akhir reader dan pustaka
+- `9347830` test(books): pembersihan E2E memeriksa error dan hanya untuk Supabase lokal
+- `5ec5c88` fix(books): jangan hapus file katalog saat jawaban server hilang; data lokal tidak diklaim bila gagal dihapus
+- `8b1e27c` fix(supabase): kunci created_by katalog, batas panjang judul, cast amr aman
+- `62f6bef` ci: jalankan E2E Playwright di workflow Database dengan Supabase lokal
+- `42cb2f7` test(books): E2E Playwright alur katalog admin sampai progres baca tersimpan
+- `d34fb3e` fix(supabase): catat pengunggah katalog lewat default created_by = auth.uid()
+
+**Catatan:** `pnpm verify` hijau (unit 338: core 154, platform 19, db 39, ui 18, app 108), pgTAP 118/118, integrasi 7/7, E2E 2/2 (diulang 6 kali, stabil setelah 2 perbaikan locator). Temuan minor yang ditunda dicatat di Condition §4. Job E2E di CI belum teruji karena belum di-push.
+
+---
+
+## 2026-12-06 · Fase 2 · Katalog admin langsung di aplikasi (password admin)
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `supabase/migrations/20261206000002_catalog_admin_upload.sql`: `is_confirmed_app_admin()` (klaim JWT `amr` password ≤ 15 menit), `book_catalog` berbasis file (`file_path`, `cover_path`, `file_size_bytes`, `total_pages`), `books` wajib dari katalog (`catalog_id`, path `catalog/`), policy storage folder `catalog/`, `book-files` 50 MB
+- `supabase/tests/`: helper `tests.act_as_confirmed`, `15_book_catalog` ditulis ulang, `16_catalog_files` baru (total 109 tes)
+- `packages/core`: skema `books`/`book_catalog` baru, `MAX_BOOK_FILE_BYTES` 50 MB
+- `packages/db`: `catalogFilePath`/`catalogCoverPath`, `SupabaseBookCatalog.create/update/remove` (0 baris = `RLS_DENIED`), uji integrasi admin password vs magic link
+- `apps/app/src/features/books`: `AddBookSheet` (katalog + unggah/ubah/hapus admin), `AdminPasswordForm`, `lib/admin-confirm.ts`, `uploadCatalogBook`; halaman `CatalogAdminPage` & `catalog-draft` dihapus; unggah pribadi & tautan ditiadakan; label sumber "Katalog"
+- Dokumen: About #64, 07 §3.1/§6/§7, 02-database §8, Tech, README, Condition
+
+**Commit:**
+- `2257f78` fix(books): label sumber buku 'Katalog' di halaman detail
+- `c0df37d` feat(books): kelola katalog langsung di sheet Tambah buku dengan password admin
+- `3c4eb19` feat(db): skema & layanan katalog berbasis file unggahan
+- `4140e0e` feat(supabase): katalog admin dengan konfirmasi password dan file di folder catalog/
+
+**Catatan:** `pnpm verify` hijau (core 154, platform 19, db 39, ui 18, app 104), pgTAP 109/109, integrasi 7/7. Uji browser lokal: admin unggah PDF (password salah ditolak, benar diterima), ubah tanpa password ulang, hapus; pembaca hanya melihat katalog, menambah, dan membuka PDF. Akun uji dihapus setelahnya. `db:reset` menghapus akun lokal pemilik.
+
+---
+
+## 2026-12-06 · Fase 2 · Keputusan pemilik: buku hanya dari admin, legacy dihapus
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `legacy/Insbook/` dihapus (23 file di git + `.env` lokal); rujukannya di `eslint.config.js`, `.prettierignore`, README, dan Tech dibersihkan. `CLAUDE.md` §2 diberi catatan bahwa folder sudah dihapus
+- `AllInThis/About.md`: keputusan #60 (hapus legacy), #61 (data Insbook tidak diimpor), #62 (buku hanya dari admin lewat unggah file), #63 (tetap Supabase Free, batas file 50 MB)
+- `AllInThis/Condition.md`: pertanyaan §7 yang terjawab dicentang, progres Fase 2 dan langkah berikutnya diperbarui
+
+**Commit:**
+- `4b5d78b` chore: hapus legacy/Insbook setelah port selesai
+- `75eb0b3` docs: catat hasil uji browser perbaikan data lokal antarakun
+- `8b6c7d0` docs: catat perbaikan data lokal antarakun di AllInThis dan arsitektur
+
+**Catatan:** `pnpm verify` hijau (330 tes) setelah folder dihapus. Rencana teknis katalog khusus admin (#62) menunggu persetujuan pemilik sebelum dikerjakan.
+
+---
+
+## 2026-12-06 · Fase 2 · Perbaikan: data lokal akun lama tampil untuk akun lain
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `packages/db/src/sync/engine.ts`: `SyncEngine.idle()` menunggu sync yang sedang berjalan tanpa memulai yang baru
+- `apps/app/src/app/data/local-data.ts` (baru): `clearLocalData` (dipakai juga saat Keluar) + `claimLocalData` (penanda pemilik di Dexie `kv`, data lama tanpa penanda diperiksa dari isinya)
+- `apps/app/src/app/data/DataProvider.tsx`: sesi baru dibuka ke layar dan sync baru jalan setelah pemilik data lokal dipastikan
+- Tes: `local-data.test.ts` (5), `auth.test.tsx` (akun lain masuk tanpa Keluar; akun sama masuk lagi), `engine.test.ts` (2)
+- `docs/blueprint/01-arsitektur.md` §5: aturan pembersihan saat akun berganti
+
+**Commit:**
+- `65d2cbb` fix(auth): data lokal akun lama tidak tampil untuk akun lain
+- `c11f7b6` feat(db): SyncEngine.idle menunggu sync berjalan tanpa memulai yang baru
+- `2209a1c` docs: catat reader EPUB, pengaturan baca, dan temuan uji di AllInThis
+
+**Catatan:** `pnpm verify` hijau (330 tes). Tes kebocoran dipastikan **gagal** di kode lama dan lulus setelah perbaikan. Di browser terhadap Supabase lokal: akun uji A menambah buku, akun A dihapus, dan token sesinya dibuang tanpa Keluar. Data A masih ada di perangkat sampai akun lain masuk (pemeriksaan terjadi saat masuk). Saat akun uji C masuk di browser yang sama: buku A, cache file bukunya, dan profil A terhapus. Penanda pemilik menjadi C, dan C diarahkan ke onboarding (bukan memakai profil A). Akun uji A, B, C sudah dihapus dari Supabase lokal.
+
+---
+
+## 2026-12-06 · Fase 2 · Reader EPUB (foliate-js) + pengaturan baca
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/src/vendor/foliate-js/`: salinan foliate-js resmi (commit `78914ae`, MIT) tanpa diubah + SHA-256 di README; stub untuk MOBI/FB2/CBZ/PDF/zip.js; deklarasi `.d.ts` sendiri
+- `packages/core/src/schemas/settings.ts`: `readerSettingsSchema` (`ui.reader`), `READER_FONT_SIZE`, `READER_LINE_HEIGHT`; `books/progress.ts`: `fractionProgress`
+- `apps/app/src/features/books/lib/`: `epub-loader` (fflate), `epub-sanitize` (penjaga konten 3 lapis + CSP per dokumen), `epub-style` (CSS & atribut paginator), `reader-search` (mesin cari PDF & EPUB), `use-reader-progress`, `ui-settings` (antrean tulis `user_settings.ui`)
+- `apps/app/src/features/books/components/`: `EpubReader`, `TocPanel`, `ReaderSettingsPanel`, `ReaderParts`; `ReaderToolbar` (navigasi halaman atau persen), `NotesPanel` & `SearchPanel` tidak lagi khusus PDF, `PdfReader` memakai komponen bersama, `ReaderLoader` membuka EPUB (+ `?loc=<CFI>`)
+- `apps/app/src/i18n/{id,en}.json`: `books.reader.settings.*`, `errors.epub`, persen & posisi
+- `docs/blueprint/02-database.md` §5: bentuk `user_settings.ui` (termasuk `reader`)
+
+**Commit:**
+- `a23f43e` feat(books): reader EPUB dengan foliate-js
+- `57ffac3` feat(books): pemuat ZIP, penjaga konten, dan gaya baca EPUB
+- `d3b7538` fix(books): perubahan user_settings.ui beruntun tidak saling menimpa
+- `1d657d3` feat(core): pengaturan baca ui.reader dan fractionProgress
+- `2514339` build(books): vendor foliate-js untuk reader EPUB
+
+**Catatan:** `pnpm verify` hijau (321 tes Vitest: core 151, platform 19, db 37, ui 18, app 96; build web, chunk `EpubReader` 67 KB lazy). Database tidak disentuh. Diuji di browser terhadap **Supabase lokal** dengan EPUB uji 4 bab yang salah satunya berisi konten jahat (akun uji sementara, sudah dihapus beserta filenya):
+- **Keamanan:** tidak ada `<script>`/`<iframe>`/atribut `on*`, tautan `javascript:` dibuang, meta CSP ada, `eval` di iframe diblokir, dan `window.__pwned` tetap kosong.
+- **Navigasi:** mode halaman 2 kolom dan mode gulir, tautan antarbab, tautan luar dengan `noopener`, daftar isi bertingkat, cari ("mercusuar3" → Bab 3, hasil diberi garis).
+- **Pengaturan & anotasi:** pengaturan tema, huruf, spasi, margin, dan mode; highlight 3 warna; label warna; bookmark maju; catatan per posisi.
+- **Progres & sinkron:** `?loc=`, buka ulang di posisi terakhir, dan data tersinkron ke server (progres 56,75% + CFI + `device_id`, 5 anotasi, `ui.reader`).
+- **Regresi PDF:** cari, highlight, dan catatan masih jalan.
+
+Dua bug ditemukan saat uji dan sudah diperbaiki:
+1. Klik cepat di pengaturan baca kehilangan perubahan (lost update).
+2. Menyimpan highlight di mode gulir melompatkan posisi ke awal bab (gaya foliate diterapkan ulang di setiap render).
+
+Satu temuan belum diperbaiki: data lokal akun lama tampil untuk akun lain (Condition §4).
+
+---
+
+## 2026-12-06 · Fase 2 · Buku: data, Storage, pustaka, reader PDF
+Branch: `feat/fase-2-buku` (dari `main`; belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-06-fase-2-buku.md`: rencana Fase 2 (17 tugas, 6 milestone)
+- `packages/core/src/books/`: lokasi (`page:N`, CFI, `book`, JSON highlight PDF), progres & tawaran selesai, bookmark maju, `resolveResume`, reducer Sesi Membaca, rects highlight (port Insbook), `shelfBooks`, `checkBookFile`; `schemas/online.ts` (book_catalog, app_admins)
+- `supabase/migrations/20261206000001_book_catalog.sql`: `app_admins` + `is_app_admin()`, `book_catalog`, `reading_progress.device_id`, batas bucket `book-files` 100 MB / `book-covers` 5 MB; `supabase/tests/15_book_catalog.test.sql` (12 tes); tes 14 tidak lagi menghitung jumlah tabel tetap
+- `packages/db`: `remote/book-storage.ts`, `remote/book-catalog.ts`, `repository.create(…, { id })`, cek drift ikut tabel online, uji integrasi `books.int.test.ts`
+- `packages/platform`: `BookFilesPort` + adapter web IndexedDB (`lazy-breaker-files`)
+- `packages/ui`: `ConfirmDialog`
+- `apps/app/src/features/books/`: Pustaka (rak, cari, urut, tab Catatan/Highlight/Bookmark), Tambah buku (unggah/katalog/tautan), Detail buku, Kelola katalog (admin), Reader PDF (toolbar, panel catatan, daftar isi, cari, popup highlight), hook Sesi Membaca; `apps/app/vite-plugin-pdfjs-assets.ts`; kunci i18n `books.*`
+
+**Commit:**
+- `250ce03` docs: perbarui AllInThis, README, dan spesifikasi DB untuk Fase 2 Buku
+- `310290d` feat(books): pustaka, tambah buku, detail, katalog admin, dan reader PDF
+- `58900dd` feat(ui): ConfirmDialog pengganti confirm() bawaan
+- `8004ce1` feat(db): repository.create bisa memakai id dari pemanggil
+- `048626e` feat(db): file buku di Storage, katalog bersama, dan cache file offline
+- `754fb82` feat(supabase): katalog buku bersama, admin aplikasi, perangkat pada progres baca
+- `d44defa` feat(books): logika murni lokasi, progres, sesi membaca, rects highlight
+- `21127af` docs: rencana implementasi Fase 2 Buku
+
+**Catatan:** `pnpm verify` hijau (lint tanpa peringatan, typecheck, 294 tes Vitest, build web), `pnpm db:test` 95/95, `pnpm test:int` 7/7. Reader PDF diuji di browser terhadap **Supabase lokal** dengan PDF uji 30 halaman (akun uji sementara, sudah dihapus): virtualisasi (hanya 3–5 halaman di DOM), lompat halaman, zoom 120% (highlight tetap pas), highlight dari seleksi, bookmark maju otomatis 10 → 25, cari di buku, daftar isi kosong, catatan per halaman, menu HP, buka lagi di halaman terakhir; data tersinkron ke server (progres 83,33% + device_id, `total_pages` terisi, highlight, bookmark, satu sesi `reader`). Belum: reader EPUB (menunggu pilihan pustaka), skrip impor Insbook, E2E Playwright, review akhir.
+
+---
+
+## 2026-12-06 · Blueprint 1.1 · Ruang Tim, Tracking Tim, Keuangan
+Branch: `main` (belum di-push).
+
+**Dibuat/diubah:**
+- `docs/blueprint/11-fitur-tim.md` (baru): ruang pribadi & tim, peran, undangan, assignee, komentar, kunci sunting whiteboard, tracking tim (Presence, idle per platform, laporan), privasi & UU PDP, draf skema & RLS
+- `docs/blueprint/12-fitur-keuangan.md` (baru): pos & aturan alokasi, perhitungan bigint + sisa terbesar, akhir periode, layar, draf 5 tabel
+- `blueprint.md` → versi 1.1: tujuan, non-goal, anti-goal, matriks platform, modul, sinergi, keamanan, roadmap 5B/5C/5D, risiko, glosarium
+- `docs/blueprint/01, 02, 05, 06, 09, 10`: Realtime dimajukan ke 5C, ringkasan tabel tambahan + pgTAP 14–21, board/whiteboard di dalam ruang, navigasi & rute baru, checklist uji manual tim & keuangan
+- `PROMPTS.md`: langkah fondasi ruang di Fase 4 + prompt Fase 5B, 5C, 5D
+- `AllInThis/About.md` (fitur baru + Log Keputusan #37–#43), `AllInThis/Condition.md`
+
+**Commit:**
+- `df8c062` docs: blueprint 1.1 tambah Ruang Tim, Tracking Tim, dan Keuangan
+
+**Catatan:** Disetujui pemilik setelah melihat demo 7 layar (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>). Baru dokumen: belum ada kode atau migration. Rencana Fase 2 di `docs/superpowers/plans/2026-12-06-fase-2-buku.md` tidak ikut di-commit.
+
+---
+
 ## 2026-12-01 · Fase 1 · Supabase, auth, sinkronisasi
 Branch: `feat/fase-1-supabase-sync` (dari `feat/fase-0b-fondasi`; belum di-merge, belum di-push).
 

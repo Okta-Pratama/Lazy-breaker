@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { defaultUserSettings, scheduleSettingsSchema, userSettingsSchema } from './settings';
+import {
+  defaultUserSettings,
+  scheduleSettingsSchema,
+  uiSettingsSchema,
+  userSettingsSchema,
+} from './settings';
 
 describe('user_settings default (02-database §5)', () => {
   const s = defaultUserSettings();
@@ -77,5 +82,33 @@ describe('user_settings default (02-database §5)', () => {
     expect(() => scheduleSettingsSchema.parse({ sleep: { targetMinutes: -5 } })).toThrow();
     expect(() => userSettingsSchema.parse({ coach: { weeklyTime: '25:99' } })).toThrow();
     expect(() => userSettingsSchema.parse({ schedule: { prayer: { method: 'mwl' } } })).toThrow();
+  });
+});
+
+describe('ui.reader: pengaturan baca EPUB (07 §3.2)', () => {
+  const defaults = {
+    fontSize: 100,
+    fontFamily: 'publisher',
+    lineHeight: 1.5,
+    margin: 'normal',
+    theme: 'light',
+    flow: 'paginated',
+  };
+
+  it('default: ukuran 100%, font penerbit, spasi 1,5, margin normal, tema terang, mode halaman', () => {
+    expect(defaultUserSettings().ui.reader).toEqual(defaults);
+  });
+
+  it('nilai rusak di satu field kembali ke default tanpa membuang pengaturan ui lain', () => {
+    const ui = uiSettingsSchema.parse({
+      highlightLabels: { '#fde047': 'Penting' },
+      reader: { fontSize: 999, theme: 'neon', flow: 'scrolled', lineHeight: 1.8 },
+    });
+    expect(ui.highlightLabels).toEqual({ '#fde047': 'Penting' });
+    expect(ui.reader).toEqual({ ...defaults, flow: 'scrolled', lineHeight: 1.8 });
+  });
+
+  it('reader yang bukan objek diganti default', () => {
+    expect(uiSettingsSchema.parse({ reader: 'besar' }).reader).toEqual(defaults);
   });
 });

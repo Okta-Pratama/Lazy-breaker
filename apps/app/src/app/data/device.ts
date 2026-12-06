@@ -15,7 +15,11 @@ export function devicePlatform(kind: PlatformKind): RowOf<'devices'>['platform']
  * agar login ulang tidak membuat baris baru; dan berbeda per akun, karena RLS + FK komposit
  * (device_id, user_id) menolak baris perangkat milik akun lain di perangkat bersama.
  */
-async function deviceId(platform: Platform, userId: string, nowMs: number): Promise<string> {
+export async function currentDeviceId(
+  platform: Platform,
+  userId: string,
+  nowMs: number,
+): Promise<string> {
   let install = await platform.secureStorage.get(INSTALL_ID_KEY);
   if (!install) {
     install = newId(nowMs);
@@ -31,7 +35,7 @@ export async function registerDevice(
   userId: string,
   nowMs: number,
 ): Promise<void> {
-  const id = await deviceId(platform, userId, nowMs);
+  const id = await currentDeviceId(platform, userId, nowMs);
   const stamp = new Date(nowMs).toISOString();
   const store = db.rows('devices');
   await db.transaction('rw', [store, db.outbox], async () => {

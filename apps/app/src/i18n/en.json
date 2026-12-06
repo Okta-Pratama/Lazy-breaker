@@ -50,9 +50,25 @@
   },
   "today": {
     "title": "Today",
-    "emptyTitle": "Nothing planned for today yet",
-    "emptyDescription": "Your schedule, focus sessions, and Free Time will gather here.",
-    "action": "Create your first schedule"
+    "emptyTitle": "Nothing planned today",
+    "emptyDescription": "Schedules, focus sessions, and Free Time will gather here.",
+    "action": "Create your first schedule",
+    "now": "Now",
+    "nowUntil": "until {{time}}",
+    "nowLine": "now",
+    "free": "Nothing is running right now.",
+    "next": "Next",
+    "inHours": "in {{hours}} h {{minutes}} min",
+    "prayerGap": "free {{start}}–{{end}} ✓",
+    "prayerNoGap": "no free gap",
+    "noLocation": "Set your location to see prayer times",
+    "askTitle": "Confirm attendance",
+    "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
+    "sleepDraft": "Sleep times from onboarding: {{sleep}}–{{wake}}.",
+    "sleepDraftYes": "Make it a sleep schedule",
+    "timeline": "Timeline",
+    "inMinutes_one": "in {{count}} minute",
+    "inMinutes_other": "in {{count}} minutes"
   },
   "schedule": {
     "title": "Schedule",
@@ -61,7 +77,332 @@
     "action": "Create your first schedule",
     "newTitle": "New schedule",
     "detailTitle": "Schedule details",
-    "routineTitle": "Routine chain"
+    "routineTitle": "Routine chain",
+    "add": "Add schedule",
+    "backToSchedule": "Back to schedule",
+    "allDay": "All day",
+    "noEvents": "No schedules.",
+    "agendaEmpty": "Nothing scheduled in the next {{days}} days.",
+    "viewLabel": "View",
+    "views": {
+      "week": "Week",
+      "agenda": "Agenda",
+      "month": "Month"
+    },
+    "todayButton": "Today",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthCell": "{{date}}, {{count}} schedules",
+    "weekdays": {
+      "MO": "Mon",
+      "TU": "Tue",
+      "WE": "Wed",
+      "TH": "Thu",
+      "FR": "Fri",
+      "SA": "Sat",
+      "SU": "Sun"
+    },
+    "weekdaysLong": {
+      "MO": "Monday",
+      "TU": "Tuesday",
+      "WE": "Wednesday",
+      "TH": "Thursday",
+      "FR": "Friday",
+      "SA": "Saturday",
+      "SU": "Sunday"
+    },
+    "prayers": {
+      "subuh": "Fajr",
+      "dzuhur": "Dhuhr",
+      "ashar": "Asr",
+      "maghrib": "Maghrib",
+      "isya": "Isha"
+    },
+    "categories": {
+      "kuliah": "Class",
+      "kerja": "Work",
+      "pribadi": "Personal",
+      "olahraga": "Exercise",
+      "ibadah": "Worship",
+      "organisasi": "Organization",
+      "tidur": "Sleep"
+    },
+    "kinds": {
+      "routine": {
+        "title": "Routine",
+        "description": "Classes or work on certain days every week."
+      },
+      "recurring": {
+        "title": "Periodic",
+        "description": "Repeats every few weeks or months, e.g. exercise every 3 weeks."
+      },
+      "chain": {
+        "title": "Routine chain",
+        "description": "Shower → breakfast → leave, counted back from a main schedule."
+      },
+      "once": {
+        "title": "One-off",
+        "description": "A seminar, appointment, or single event."
+      },
+      "sleep": {
+        "title": "Sleep",
+        "description": "Bedtime and wake time every day."
+      },
+      "step": {
+        "title": "Chain step"
+      }
+    },
+    "wizard": {
+      "chooseTitle": "What kind of schedule?",
+      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Schedule & Prayer.",
+      "chooseAnchor": "Choose the main schedule",
+      "noAnchor": "No main schedule yet",
+      "noAnchorDescription": "A chain counts back from another schedule, e.g. a class. Create a routine first."
+    },
+    "form": {
+      "title": "Name",
+      "category": "Category",
+      "date": "Date",
+      "startDate": "Starts on",
+      "time": "Start time",
+      "duration": "Duration (minutes)",
+      "allDay": "All day",
+      "sleepTime": "Bedtime",
+      "wakeTime": "Wake time",
+      "sleepDurationHint": "Sleep {{hours}} h {{minutes}} min",
+      "repeat": "Repeat",
+      "until": "Ends on (optional)",
+      "priority": "Priority",
+      "priorities": {
+        "1": "Flexible",
+        "2": "Important",
+        "3": "Required"
+      },
+      "guard": "Guard mode during this schedule",
+      "guardModes": {
+        "none": "None",
+        "focus": "Focus",
+        "strict": "Strict"
+      },
+      "reminders": "Reminders",
+      "reminderAtStart": "At start",
+      "reminderMinutes_one": "{{count}} minute before",
+      "reminderMinutes_other": "{{count}} minutes before",
+      "reminderHours_one": "{{count}} hour before",
+      "reminderHours_other": "{{count}} hours before",
+      "location": "Location (optional)",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saveFailed": "Could not save the schedule. Try again.",
+      "errors": {
+        "title": "Enter a name (max 120 characters).",
+        "days": "Pick at least one day.",
+        "duration": "Duration must be 1–1440 minutes.",
+        "until": "End date must be after the start date."
+      }
+    },
+    "repeat": {
+      "none": "Does not repeat",
+      "every": "Every",
+      "unit": "Unit",
+      "freq": {
+        "daily": "day",
+        "weekly": "week",
+        "monthly": "month",
+        "yearly": "year"
+      },
+      "every_daily_one": "Every day",
+      "every_daily_other": "Every {{count}} days",
+      "every_weekly_one": "Every week",
+      "every_weekly_other": "Every {{count}} weeks",
+      "every_monthly_one": "Every month",
+      "every_monthly_other": "Every {{count}} months",
+      "every_yearly_one": "Every year",
+      "every_yearly_other": "Every {{count}} years",
+      "onDays": "On",
+      "monthlyMode": "Each month on",
+      "monthDay": "day {{day}}",
+      "nthWeekday": "{{nth}} {{weekday}}",
+      "nth": {
+        "1": "1st",
+        "2": "2nd",
+        "3": "3rd",
+        "4": "4th",
+        "-1": "last"
+      },
+      "custom": "Custom rule: {{rule}}",
+      "until": "{{text}}, until {{date}}",
+      "everyOne": {
+        "daily": "Every day",
+        "weekly": "Every week",
+        "monthly": "Every month",
+        "yearly": "Every year"
+      }
+    },
+    "conflicts": {
+      "title": "Conflicts",
+      "draftTitle": "Conflicts with other schedules",
+      "none": "No conflicts in the next {{days}} days.",
+      "severity": {
+        "hard": "Hard conflict",
+        "warning": "Warning",
+        "info": "Info",
+        "sleep": "Cuts into sleep",
+        "prayer": "Prayer"
+      },
+      "pair_one": "{{a}} overlaps {{b}} on {{count}} date: {{dates}}",
+      "pair_other": "{{a}} overlaps {{b}} on {{count}} dates: {{dates}}",
+      "sleepPair_one": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} date: {{dates}}",
+      "sleepPair_other": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} dates: {{dates}}",
+      "prayerNoGap": "No gap for {{prayer}} on {{date}} (blocked by {{blockers}}).",
+      "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
+      "more": "and {{count}} more",
+      "confirmHard": "Save anyway despite the hard conflict."
+    },
+    "scope": {
+      "editTitle": "Edit recurring schedule",
+      "deleteTitle": "Delete recurring schedule",
+      "description": "Which occurrences should change?",
+      "this": "This occurrence only",
+      "following": "This and following",
+      "all": "All occurrences",
+      "thisOnlyTime": "\"This occurrence only\" can only change the time and duration."
+    },
+    "detail": {
+      "notFound": "Schedule not found",
+      "editTitle": "Edit schedule",
+      "occurrenceOn": "Occurrence on {{date}}",
+      "kind": "Type",
+      "time": "Time",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete {{title}}?",
+      "deleteDescription": "The schedule and its chain steps will be removed from all devices.",
+      "routine": "Routine chain",
+      "addRoutine": "Add routine chain",
+      "partOf": "Part of the {{title}} chain"
+    },
+    "routine": {
+      "anchor": "Main schedule: {{title}} at {{time}}",
+      "stepTitle": "Step {{n}}",
+      "minutes": "Minutes",
+      "startsAt": "starts {{time}} ({{offset}} min)",
+      "arrive": "Arrive {{time}} for {{title}}",
+      "add": "Add step",
+      "moveUp": "Move {{title}} up",
+      "moveDown": "Move {{title}} down",
+      "remove": "Remove {{title}}",
+      "alarm": "Set a Wake Up alarm at the first step",
+      "alarmLater": "Wake Up alarms arrive in Phase 8.",
+      "invalid": "Each step needs a name and a duration of 1–1440 minutes.",
+      "save": "Save chain",
+      "saved": "Chain saved."
+    },
+    "checkin": {
+      "done": "Done",
+      "late": "Late",
+      "skipped": "Skip",
+      "label": {
+        "done": "Mark {{title}} done",
+        "late": "Mark {{title}} late",
+        "skipped": "Skip {{title}}"
+      },
+      "status": {
+        "done": "Done",
+        "late": "Late",
+        "skipped": "Skipped",
+        "missed": "Missed"
+      },
+      "undo": "Undo check-in",
+      "ask": "Did you attend {{title}}?",
+      "yes": "Yes",
+      "no": "No",
+      "failed": "Could not save the check-in. Try again."
+    },
+    "settings": {
+      "title": "Schedule & Prayer",
+      "link": "Schedule & prayer settings",
+      "cardDescription": "Prayer times, minute corrections, prayer check-ins, and healthy sleep.",
+      "prayer": {
+        "title": "Prayer",
+        "description": "Calculated with Indonesia's Kemenag parameters (Fajr 20°, Isha 18°, Shafi'i Asr, 2-minute ihtiyat).",
+        "enabled": "Show prayer times",
+        "adjustments": "Prayers shown & corrections (minutes)",
+        "adjustmentFor": "{{prayer}} correction",
+        "duration": "Prayer duration (minutes)",
+        "durationHint": "A prayer only conflicts when its window has no free gap this long.",
+        "guardMode": "Guard mode during prayer",
+        "checkins": "Ask for prayer check-ins",
+        "location": "Location: {{place}}",
+        "noLocation": "Location not set; prayer times can't be calculated yet.",
+        "updateLocation": "Update location",
+        "locating": "Finding location…",
+        "locationFailed": "Couldn't get your location. Allow location access and try again."
+      },
+      "sleep": {
+        "title": "Healthy sleep",
+        "description": "Adults generally need 7–9 hours.",
+        "minHealthy": "Healthy minimum (hours)",
+        "target": "Sleep target (hours)"
+      }
+    },
+    "reminders": {
+      "prayerTitle": "Time for {{prayer}} prayer",
+      "prayerNow": "Prayer time started at {{clock}}",
+      "before_one": "Starts in {{count}} minute · {{clock}}",
+      "before_other": "Starts in {{count}} minutes · {{clock}}",
+      "now_one": "Starting now ({{clock}}) · {{count}} minute",
+      "now_other": "Starting now ({{clock}}) · {{count}} minutes",
+      "stepNext_one": "{{count}} minute · next: {{next}}",
+      "stepNext_other": "{{count}} minutes · next: {{next}}",
+      "stepLast_one": "{{count}} minute · last step",
+      "stepLast_other": "{{count}} minutes · last step",
+      "keepalive": {
+        "title": "Open Lazy Breaker",
+        "body": "Open the app briefly so schedule reminders stay active."
+      },
+      "channels": {
+        "jadwal": {
+          "name": "Schedule",
+          "description": "Reminders for scheduled activities"
+        },
+        "sholat": {
+          "name": "Prayer",
+          "description": "Prayer time reminders"
+        },
+        "rangkaian": {
+          "name": "Routine chain",
+          "description": "Sequential routine steps (high priority)"
+        }
+      },
+      "actions": {
+        "done": "Done",
+        "snooze_one": "Snooze {{count}} min",
+        "snooze_other": "Snooze {{count}} min",
+        "skip": "Skip"
+      },
+      "card": {
+        "title": "Reminders",
+        "explain": "Lazy Breaker needs notification permission to remind you of schedules, prayer times, and routine steps on time. Notifications are created on this device; no data is sent.",
+        "allow": "Allow notifications",
+        "denied": "Notifications are blocked. Enable them in your device or browser settings to get reminders.",
+        "exactAlarm": "So reminders are not a few minutes late, allow \"Alarms & reminders\" for Lazy Breaker.",
+        "openSettings": "Open settings",
+        "webOnly": "In the browser, reminders only ring while this tab is open. Install the Android or Windows app for reliable reminders.",
+        "dismiss": "Got it",
+        "active": "Reminders are active for the next 14 days, even when the app is closed or the phone restarts.",
+        "activeDesktop": "Reminders ring while Lazy Breaker is running, including when hidden in the tray."
+      },
+      "cardDue": "Due {{clock}} · in 1 hour"
+    },
+    "otherZone": "{{time}} {{zone}}"
   },
   "focus": {
     "title": "Focus",
@@ -72,7 +413,130 @@
     "statsTitle": "Stats",
     "statsEmptyTitle": "No productivity data yet",
     "statsEmptyDescription": "Stats appear after your first focus session ends.",
-    "statsAction": "Start focusing"
+    "statsAction": "Start focusing",
+    "boards": "Boards",
+    "newBoard": "New board",
+    "boardName": "Board name",
+    "create": "Create",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "openStats": "Statistics",
+    "archivedBoards": "Archived",
+    "cardsCount_one": "{{count}} card",
+    "cardsCount_other": "{{count}} cards",
+    "openCount_one": "{{count}} open",
+    "openCount_other": "{{count}} open",
+    "defaultColumns": {
+      "todo": "To Do",
+      "doing": "Doing",
+      "done": "Done"
+    },
+    "board": {
+      "back": "All boards",
+      "notFoundTitle": "Board not found",
+      "notFoundDescription": "This board was deleted or has not synced to this device yet.",
+      "settings": "Board settings",
+      "archive": "Archive board",
+      "unarchive": "Unarchive",
+      "archived": "This board is archived",
+      "delete": "Delete board",
+      "deleteConfirmTitle": "Delete this board?",
+      "deleteConfirmBody": "All its columns and cards are deleted too.",
+      "addColumn": "Add column",
+      "columnName": "Column name",
+      "noColumns": "No columns yet. Add the first column."
+    },
+    "column": {
+      "settings": "Column settings {{title}}",
+      "title": "Column name",
+      "wipLimit": "WIP limit (optional)",
+      "wipHint": "The column is flagged when it holds more cards than the limit.",
+      "wipExceeded": "Over WIP limit ({{count}}/{{limit}})",
+      "isDone": "Done column",
+      "isDoneHint": "Cards moved here count as done. One done column per board.",
+      "delete": "Delete column",
+      "deleteConfirmTitle": "Delete this column?",
+      "deleteConfirmBody_one": "{{count}} card in it is deleted too.",
+      "deleteConfirmBody_other": "{{count}} cards in it are deleted too.",
+      "addCard": "Add card",
+      "cardTitle": "New card title",
+      "empty": "No cards yet",
+      "doneBadge": "Done"
+    },
+    "card": {
+      "open": "Open card {{title}}",
+      "details": "Card details",
+      "title": "Title",
+      "description": "Description",
+      "descriptionHint": "Supports Markdown: **bold**, _italic_, lists and links.",
+      "preview": "Preview",
+      "edit": "Write",
+      "noDescription": "No description yet.",
+      "checklist": "Checklist",
+      "checklistAdd": "Add",
+      "checklistItem": "New checklist item",
+      "checklistRemove": "Remove item {{text}}",
+      "checklistProgress": "Checklist {{done}} of {{total}}",
+      "labels": "Labels",
+      "labelsHint": "Separate with commas, e.g. college, work",
+      "priority": "Priority",
+      "priorities": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High"
+      },
+      "priorityShort": "Priority {{priority}}",
+      "due": "Due",
+      "estimate": "Estimate (minutes)",
+      "estimateShort": "{{count}} min",
+      "activityType": "Activity type",
+      "book": "Linked book",
+      "none": "None",
+      "column": "Column",
+      "delete": "Delete card",
+      "deleteConfirmTitle": "Delete this card?",
+      "deleteConfirmBody": "The card is removed from the board.",
+      "completedAt": "Done {{date}}",
+      "errors": {
+        "title": "Title is required (up to 200 characters).",
+        "estimate": "Estimate must be a whole number above 0.",
+        "due": "Invalid due date or time."
+      }
+    },
+    "due": {
+      "overdue": "Overdue · {{date}}",
+      "today": "Today · {{date}}",
+      "week": "{{date}}",
+      "later": "{{date}}"
+    },
+    "filter": {
+      "title": "Filter",
+      "labels": "Labels",
+      "priority": "Priority",
+      "due": "Due",
+      "all": "All",
+      "overdue": "Overdue",
+      "today": "Today",
+      "week": "This week",
+      "clear": "Clear filters",
+      "dragDisabled": "Dragging is off while filters are active.",
+      "noMatch": "No cards match the filters."
+    },
+    "dnd": {
+      "instructions": "To move, focus the handle and press Space or Enter. Use the arrow keys to move, Space or Enter to drop, Escape to cancel.",
+      "picked": "Picked up {{title}}.",
+      "over": "{{title}} is over {{target}}.",
+      "overNone": "{{title}} is not over a drop area.",
+      "dropped": "Dropped {{title}}.",
+      "cancelled": "Moving {{title}} was cancelled.",
+      "handleCard": "Move card {{title}}",
+      "handleColumn": "Move column {{title}}"
+    },
+    "dueToday": {
+      "title": "Cards due",
+      "openBoard": "Open board {{board}}"
+    }
   },
   "workspace": {
     "title": "Workspace",
@@ -83,10 +547,273 @@
   },
   "books": {
     "title": "Books",
-    "emptyTitle": "Your library is empty",
-    "emptyDescription": "Add a PDF or EPUB. Reading time is logged as a focus session automatically.",
-    "action": "Add a book",
-    "readerTitle": "Reader"
+    "emptyTitle": "No books yet",
+    "emptyDescription": "Books from the admin will appear here. Reading time is recorded as a productive session.",
+    "action": "Upload book",
+    "readerTitle": "Reader",
+    "loadingLabel": "Loading books",
+    "continue": {
+      "title": "Continue reading",
+      "percent": "{{percent}}% read",
+      "open": "Continue"
+    },
+    "views": {
+      "label": "View",
+      "books": "Books",
+      "note": "Notes",
+      "highlight": "Highlights",
+      "bookmark": "Bookmarks"
+    },
+    "shelves": {
+      "label": "Shelf",
+      "reading": "Reading",
+      "finished": "Finished",
+      "all": "All"
+    },
+    "search": {
+      "label": "Search books",
+      "placeholder": "Title or author"
+    },
+    "sort": {
+      "label": "Sort by",
+      "recent": "Last read",
+      "title": "Title",
+      "progress": "Progress"
+    },
+    "noResults": "No matching books.",
+    "shelfEmpty": {
+      "reading": "No books in progress yet.",
+      "finished": "No finished books yet.",
+      "all": "No books yet."
+    },
+    "card": {
+      "progress": "{{percent}}% read",
+      "unread": "Not started",
+      "finished": "Finished",
+      "noAuthor": "Unknown author"
+    },
+    "annotations": {
+      "empty": {
+        "note": "No notes yet. Add them from the Notes panel while reading.",
+        "highlight": "No highlights yet. Select text while reading to mark it.",
+        "bookmark": "No bookmarks yet."
+      },
+      "general": "General note",
+      "page": "P. {{page}}",
+      "position": "Position in book"
+    },
+    "add": {
+      "catalog": {
+        "emptyAdmin": "The catalog is empty. Upload the first book above.",
+        "offline": "The catalog needs an internet connection.",
+        "error": "Couldn't load the catalog. Try again later.",
+        "loading": "Loading catalog…"
+      },
+      "errors": {
+        "format": "Only PDF or EPUB files can be uploaded.",
+        "too-large": "The file is larger than 50 MB. Try compressing or splitting it.",
+        "empty": "The file is empty.",
+        "offline": "No internet. Uploading needs a connection; try again when online.",
+        "server-too-large": "The server rejected this file size (Supabase plan limit). Try a smaller file.",
+        "forbidden": "The server rejected the catalog change. Make sure this account is an admin.",
+        "upload-failed": "Upload failed. Try again."
+      }
+    },
+    "detail": {
+      "read": "Read",
+      "continue": "Continue reading",
+      "markFinished": "Mark as finished",
+      "markUnfinished": "Mark as not finished",
+      "finishedOn": "Finished on {{date}}",
+      "notFound": "Book not found or already deleted.",
+      "backToLibrary": "Back to library",
+      "offlineAvailable": "Available offline ({{size}})",
+      "offlineNotAvailable": "Not available offline yet. Download it to read the whole book without internet.",
+      "clearCache": "Remove from device",
+      "info": {
+        "title": "Info",
+        "format": "Format",
+        "pages": "Pages",
+        "source": "Source",
+        "size": "Size"
+      },
+      "source": {
+        "catalog": "Catalog"
+      },
+      "stats": {
+        "title": "Reading time",
+        "today": "Today",
+        "week": "Last 7 days",
+        "minutes": "{{count}} min"
+      },
+      "actionFailed": "Could not save the change. Try again.",
+      "download": "Download to device",
+      "downloading": "Downloading…",
+      "downloadFailed": "Download failed. Make sure you are online and try again."
+    },
+    "reader": {
+      "loading": "Opening book…",
+      "errors": {
+        "offline": "This book isn't available offline yet. Connect to the internet once to download it.",
+        "not-found": "The book file wasn't found on the server.",
+        "fetch-failed": "Couldn't download the book file. The link may no longer work.",
+        "pdf": "This PDF can't be opened.",
+        "retry": "Try again",
+        "epub": "This EPUB cannot be opened. The file may be damaged."
+      },
+      "prev": "Previous page",
+      "next": "Next page",
+      "goTo": "Go to page",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "bookmarkAdd": "Bookmark this page",
+      "bookmarkRemove": "Remove bookmark",
+      "highlightsShow": "Show highlights",
+      "highlightsHide": "Hide highlights",
+      "notes": "Notes & highlights",
+      "zen": "Zen mode (lock navigation)",
+      "unlock": "Unlock navigation",
+      "outline": "Table of contents",
+      "noOutline": "This book has no table of contents.",
+      "search": "Search in book",
+      "searchPlaceholder": "Search term",
+      "searching": "Searching…",
+      "searchNone": "No matches.",
+      "searchResults": "{{count}} results",
+      "menu": "Menu",
+      "resume": "Continue from page {{page}}? Last read on {{device}}.",
+      "resumeYes": "Continue",
+      "resumeNo": "Stay here",
+      "otherDevice": "another device",
+      "finishOffer": "Reached the end of the book?",
+      "finishYes": "Mark as finished",
+      "finishLater": "Not now",
+      "pageLabel": "Page {{page}}",
+      "session": {
+        "running": "Reading session running",
+        "paused": "Reading session paused",
+        "conflictTitle": "Another session is running",
+        "conflictDescription": "Replace it with a Reading session for this book, or keep the previous session running.",
+        "replace": "Replace with Reading session",
+        "keep": "Keep the previous session"
+      },
+      "highlight": {
+        "colors": "Choose highlight color",
+        "cancel": "Cancel",
+        "yellow": "Yellow",
+        "green": "Green",
+        "pink": "Pink",
+        "orange": "Orange"
+      },
+      "resumePercent": "Continue from {{percent}}%? Last read on {{device}}.",
+      "percent": "{{percent}}%",
+      "seek": "Position in book",
+      "settings": {
+        "title": "Reading settings",
+        "fixedLayout": "This book has a fixed layout: font size and page mode follow the publisher.",
+        "theme": "Theme",
+        "themes": {
+          "light": "Light",
+          "sepia": "Sepia",
+          "dark": "Dark"
+        },
+        "fontSize": "Font size",
+        "smaller": "Smaller text",
+        "larger": "Larger text",
+        "fontFamily": "Typeface",
+        "fonts": {
+          "publisher": "Book default",
+          "serif": "Serif",
+          "sans": "Sans"
+        },
+        "lineHeight": "Line spacing",
+        "margin": "Margins",
+        "margins": {
+          "narrow": "Narrow",
+          "normal": "Normal",
+          "wide": "Wide"
+        },
+        "flow": "Reading mode",
+        "flows": {
+          "paginated": "Pages",
+          "scrolled": "Scroll"
+        }
+      }
+    },
+    "notes": {
+      "title": "Notes & highlights",
+      "tabs": {
+        "note": "Notes",
+        "highlight": "Highlights",
+        "bookmark": "Bookmarks"
+      },
+      "newLabel": "New note",
+      "placeholder": "Write your note…",
+      "forPage": "Page {{page}}",
+      "general": "Whole book",
+      "scope": "Note for",
+      "save": "Save note",
+      "delete": "Delete",
+      "deleteTitle": "Delete this item?",
+      "deleteYes": "Yes, delete",
+      "cancel": "Cancel",
+      "jump": "Go to this page",
+      "labelsTitle": "Color labels",
+      "labelPlaceholder": "e.g. Important",
+      "labelFor": "Label for {{color}}",
+      "empty": {
+        "note": "No notes for this book yet.",
+        "highlight": "No highlights yet. Select text to mark it.",
+        "bookmark": "No bookmarks yet."
+      },
+      "forPosition": "This position ({{place}})",
+      "jumpPosition": "Go to this position"
+    },
+    "admin": {
+      "upload": {
+        "label": "Upload a book to the catalog",
+        "hint": "PDF or EPUB, up to 50 MB. Every user can read it, so upload only books you own, public domain, or ones you may share.",
+        "busy": "Uploading…",
+        "done": "“{{title}}” added to the catalog."
+      },
+      "confirm": {
+        "title": "Enter admin password",
+        "description": "Needed once every 15 minutes to change the catalog.",
+        "password": "Password",
+        "submit": "Continue",
+        "errors": {
+          "wrong": "Wrong password.",
+          "offline": "No internet.",
+          "failed": "Couldn't check the password. Try again."
+        }
+      },
+      "edit": "Edit",
+      "editLabel": "Edit “{{title}}”",
+      "delete": "Delete",
+      "deleteLabel": "Delete “{{title}}”",
+      "save": "Save",
+      "cancel": "Cancel",
+      "deleteTitle": "Delete “{{title}}” from the catalog?",
+      "deleteDescription": "The book leaves the catalog. Users who already added it can still read it.",
+      "deleteYes": "Yes, delete",
+      "fields": {
+        "title": "Title",
+        "author": "Author (optional)"
+      },
+      "errors": {
+        "title": "Title is required.",
+        "save": "Couldn't save. Try again.",
+        "notAdmin": "Rejected by the server: this account is not a catalog admin."
+      }
+    },
+    "emptyOffline": "Connect to the internet once to load the book list.",
+    "emptyAdmin": "Upload the first book to the catalog; every reader sees it right away.",
+    "catalog": {
+      "manage": "Manage catalog",
+      "description": "Upload, edit, or delete books. Every reader sees the changes right away."
+    }
   },
   "guard": {
     "title": "Lazy Guard",

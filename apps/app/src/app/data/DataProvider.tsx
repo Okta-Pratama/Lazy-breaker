@@ -1,8 +1,16 @@
 import { SyncEngine } from '@lazy-breaker/db';
-import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { usePlatform } from '../use-platform';
 import { DataContext, type DataContextValue } from './data-context';
 import { registerDevice } from './device';
+import { claimLocalData, clearLocalData } from './local-data';
 import type { Services } from './services';
 
 /**
@@ -20,21 +28,55 @@ export function DataProvider({
   syncIntervalMs?: number;
 }) {
   const platform = usePlatform();
-  const { auth, db, gateway } = services;
+  const { auth, db, gateway, books } = services;
   const engine = useMemo(() => new SyncEngine({ db, gateway, now: Date.now }), [db, gateway]);
-  const session = useSyncExternalStore(
+  const authSession = useSyncExternalStore(
     (cb) => auth.subscribe(cb),
     () => auth.current(),
   );
-  const userId = session?.userId;
+  const userId = authSession?.userId;
+  // Pengguna yang data lokalnya sudah dipastikan miliknya (lihat claimLocalData).
+  const [claimedUser, setClaimedUser] = useState<string | null>(null);
+  // Sampai pemilik data lokal dipastikan, sesi dianggap masih dibaca: layar menunggu dan tidak
+  // sempat menampilkan data akun sebelumnya.
+  const session = authSession && authSession.userId !== claimedUser ? undefined : authSession;
 
   useEffect(() => {
     if (!userId) return;
-    let cancelled = false;
+    // Objek + fungsi: analisis alur TS tidak melihat perubahan dari fungsi cleanup.
+    const run = { cancelled: false, claimed: false };
+    const cancelled = () => run.cancelled;
+    // Sync baru boleh jalan setelah data lokal dipastikan milik pengguna ini; kalau tidak, antrean
+    // akun lama terkirim dengan sesi akun baru dan data akun baru tertarik ke database lama.
     const sync = () => {
-      if (!cancelled) void engine.syncNow();
+      if (run.claimed && !run.cancelled) void engine.syncNow();
     };
-    void registerDevice(db, platform, userId, Date.now()).then(sync);
+    void (async () => {
+      const clear = async () => {
+        // Jangan menghapus database di tengah transaksi sync yang masih berjalan.
+        await engine.idle();
+        await clearLocalData(db, platform, engine);
+      };
+      try {
+        await claimLocalData(db, userId, clear);
+      } catch (error) {
+        // Tidak bisa memastikan pemilik → hapus saja; lebih baik mengunduh ulang daripada bocor.
+        console.error('Gagal memeriksa pemilik data lokal', error);
+        try {
+          await clear();
+        } catch (clearError) {
+          // Data akun lain mungkin masih ada: layar tetap menunggu dan sync tidak jalan.
+          // Memuat ulang aplikasi mencoba lagi dari awal.
+          console.error('Gagal menghapus data lokal', clearError);
+          return;
+        }
+      }
+      if (cancelled()) return;
+      run.claimed = true;
+      setClaimedUser(userId);
+      await registerDevice(db, platform, userId, Date.now());
+      sync();
+    })();
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') sync();
@@ -48,7 +90,7 @@ export function DataProvider({
           }, syncIntervalMs)
         : undefined;
     return () => {
-      cancelled = true;
+      run.cancelled = true;
       window.removeEventListener('online', sync);
       document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(timer);
@@ -63,17 +105,13 @@ export function DataProvider({
     try {
       await auth.signOut();
     } finally {
-      await db.delete();
-      await db.open();
-      await platform.notifications.cancelAll();
-      if (platform.guard.isSupported()) await platform.guard.stop();
-      await engine.refreshCounts();
+      await clearLocalData(db, platform, engine);
     }
   }, [auth, db, engine, platform]);
 
   const value = useMemo<DataContextValue>(
-    () => ({ auth, db, engine, session, signOut }),
-    [auth, db, engine, session, signOut],
+    () => ({ auth, db, engine, books, session, signOut }),
+    [auth, db, engine, books, session, signOut],
   );
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

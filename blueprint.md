@@ -1,6 +1,6 @@
 # 🧠 Lazy Breaker — Blueprint Utama
 
-> **Pemilik:** Okta Pratama · **Versi blueprint:** 1.0 · **Tanggal:** 2026-12-01
+> **Pemilik:** Okta Pratama · **Versi blueprint:** 1.1 · **Tanggal:** 2026-12-01 (1.1: 2026-12-06, tambahan Ruang Tim, Tracking Tim, Keuangan)
 > **Status:** Rancangan disetujui untuk mulai dibangun (belum ada kode)
 >
 > Dokumen ini adalah **sumber kebenaran (source of truth)** untuk membangun Lazy Breaker.
@@ -32,7 +32,7 @@
 
 ## 1. Ringkasan
 
-**Lazy Breaker** adalah aplikasi "pemecah rasa malas" yang menggabungkan **jadwal, pembatas aplikasi, pelacak produktivitas, workspace corat-coret, pembaca buku, dan alarm anti-malas** dalam satu ekosistem. Aplikasi berjalan di **Android** (dibuka dan di-build lewat Android Studio), **Windows** (file installer `.exe`), dan **Web** (fitur lebih sedikit).
+**Lazy Breaker** adalah aplikasi "pemecah rasa malas" yang menggabungkan **jadwal, pembatas aplikasi, pelacak produktivitas, workspace corat-coret, pembaca buku, alarm anti-malas, dan keuangan pribadi** dalam satu ekosistem. Board dan whiteboard juga bisa dipakai **bersama tim**, lengkap dengan pencatatan waktu kerja tiap anggota. Aplikasi berjalan di **Android** (dibuka dan di-build lewat Android Studio), **Windows** (file installer `.exe`), dan **Web** (fitur lebih sedikit).
 
 Lazy Breaker adalah **kelanjutan dari Insbook** (`insbook.vercel.app`). Insbook menjadi sub-project/modul **Buku** di dalam Lazy Breaker.
 
@@ -52,13 +52,16 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 4. **Ruang berpikir.** Workspace bebas untuk mencatat, menggambar diagram, membuat tabel, dan berdiskusi.
 5. **Bangun pagi yang benar-benar bangun.** Alarm keras yang hanya mati setelah tantangan fisik.
 6. **Offline-first.** Alarm, pengingat, dan pembatas aplikasi tetap bekerja tanpa internet.
+7. **Kerja tim yang tercatat jujur.** Board dan whiteboard bisa dibagikan ke tim. Siapa mengerjakan apa, berapa lama, dan sedang apa terlihat, dengan deteksi idle dan persetujuan anggota (Fase 5B–5C).
+8. **Uang tidak bocor diam-diam.** Gaji langsung dibagi otomatis ke pos sesuai aturan, sisa jatah selalu terlihat, dan mencatat pengeluaran cukup 2 ketukan (Fase 5D).
 
 ### Non-Goal (tidak dikerjakan di v1)
 - iOS, macOS, dan Linux. Arsitekturnya memungkinkan nanti, tetapi tidak dikerjakan sekarang.
 - Memblokir **situs web** di dalam browser (YouTube/TikTok versi web). Rencana v2 lewat ekstensi browser.
 - Kontrol orang tua (mengatur perangkat orang lain). Lazy Breaker adalah alat **disiplin diri**.
 - Fitur sosial seperti leaderboard dan teman.
-- Kolaborasi realtime di Workspace (v2).
+- Menggambar bersama secara live di satu whiteboard dengan kursor anggota (v2). *Ruang tim, undangan, assignee, komentar, dan tracking tim **masuk v1** sejak blueprint 1.1 (Fase 5B–5C, lihat 11).*
+- Koneksi ke rekening bank/e-wallet, investasi, dan keuangan bersama (lihat 12 §10).
 - Distribusi buku berhak cipta. Modul Buku hanya untuk file milik pengguna, domain publik, atau katalog Insbook yang memang sudah ada.
 
 ### Anti-Goal (dianggap GAGAL walaupun secara teknis berfungsi)
@@ -69,6 +72,7 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 - ❌ Boros baterai secara nyata. Target konsumsi Guard di bawah ±3% per hari.
 - ❌ Bahasa yang mempermalukan, atau AI yang menghukum tanpa penjelasan.
 - ❌ Frame kamera atau detail pemakaian aplikasi dikirim ke server/AI tanpa persetujuan.
+- ❌ Data pribadi (jadwal, Guard, Wake Up, Keuangan, Ruang Pribadi) **terlihat oleh anggota tim**, atau tracking tim berjalan tanpa timer dinyalakan dan tanpa persetujuan anggota.
 
 ### Kriteria Sukses (30 hari setelah rilis pribadi)
 - Pemilik memakai aplikasinya setiap hari selama 30 hari tanpa mematikan Guard.
@@ -110,6 +114,9 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 | Buku (Insbook) | ✅ + offline | ✅ + offline | ✅ |
 | Wake Up (alarm + tantangan kamera) | ✅ | ❌ | ❌ |
 | AI Coach | ✅ | ✅ | ✅ |
+| Ruang Tim (undangan, peran, assignee, komentar) | ✅ | ✅ | ✅ |
+| Tracking Tim (status langsung, laporan) | ✅ + idle dari layar mati/terkunci | ✅ + idle keyboard/mouse (akurat) | ✅ + idle aktivitas tab |
+| Keuangan pribadi | ✅ | ✅ | ✅ |
 
 Di web, fitur yang tidak tersedia tetap tampil di menu dengan label *"Tersedia di aplikasi Android/Windows"* beserta tautan unduhan, bukan disembunyikan.
 
@@ -164,7 +171,7 @@ Detail lengkap ada di **[docs/blueprint/01-arsitektur.md](docs/blueprint/01-arsi
 ```mermaid
 flowchart TB
   subgraph APP["apps/app — React + TypeScript (satu kode UI)"]
-    UI["Fitur: Hari Ini · Jadwal · Produktif · Workspace · Buku · Guard · Wake Up · Coach"]
+    UI["Fitur: Hari Ini · Jadwal · Produktif · Workspace · Ruang Tim · Keuangan · Buku · Guard · Wake Up · Coach"]
     CORE["packages/core<br/>logika murni: pengulangan, bentrok, sholat, kuota, skor"]
     DATA["packages/db<br/>Dexie offline + Sync Engine + Supabase client"]
     PORTS["packages/platform<br/>port: notifikasi · guard · alarm · penyimpanan"]
@@ -198,6 +205,8 @@ flowchart TB
 | 4 | `workspace` | **Workspace** | Kanvas Excalidraw: teks, kotak, panah, **tabel** (tool tambahan), template, ekspor | [06-fitur-workspace.md](docs/blueprint/06-fitur-workspace.md) |
 | 5 | `books` | **Buku** (Insbook) | Perpustakaan, reader EPUB/PDF, progres, highlight, sesi baca otomatis tercatat | [07-fitur-buku-insbook.md](docs/blueprint/07-fitur-buku-insbook.md) |
 | 6 | `wakeup` | **Wake Up** | Alarm keras yang dimatikan lewat tantangan: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance; fallback wajib | [08-fitur-wake-up.md](docs/blueprint/08-fitur-wake-up.md) |
+| 7 | `spaces`, `teamtrack` | **Ruang Tim** + **Tracking** | Ruang pribadi & tim, undangan, peran, assignee, komentar, riwayat aktivitas, kunci sunting whiteboard; timer per kartu, status langsung, idle, laporan jam + CSV | [11-fitur-tim.md](docs/blueprint/11-fitur-tim.md) |
+| 8 | `finance` | **Keuangan** | Gaji dibagi otomatis ke pos (nominal tetap/persen), sisa jatah per pos & per hari, catat pengeluaran cepat, akhir periode, target tabungan, laporan | [12-fitur-keuangan.md](docs/blueprint/12-fitur-keuangan.md) |
 | — | `today` | **Hari Ini** | Beranda: jadwal berikutnya, sholat berikutnya, sisa Waktu Santai, timer aktif, progres target | [09-ui-ux.md](docs/blueprint/09-ui-ux.md) |
 | — | `auth`, `settings`, `sync` | — | Login, onboarding, pengaturan, sinkronisasi | [01-arsitektur.md](docs/blueprint/01-arsitektur.md) |
 
@@ -234,14 +243,17 @@ flowchart LR
 | Workspace → Produktif | Opsional: waktu aktif menyunting whiteboard dicatat sebagai "Belajar". Kartu Board bisa ditautkan ke whiteboard atau buku. |
 | Wake Up → Guard/Skor | Alarm dimatikan dalam 5 menit tanpa snooze memberi bonus. Timeout atau fallback tidak memberi bonus. |
 | Tidur → Guard | Memakai aplikasi terbatas di jam tidur memberi penalti ×2 menit untuk besok, dan layar blokir mode tidur muncul. |
+| Tracking Tim → Produktif | Timer di ruang tim adalah sesi aktivitas biasa milik anggota itu, jadi menitnya tetap menambah Waktu Santai dan skor pribadinya. Tim tidak pernah melihat sesi Ruang Pribadi. |
+| Keuangan → Hari Ini/Jadwal | Kartu sisa jatah harian di Hari Ini; pengingat gajian, tagihan, dan catat pengeluaran malam lewat perencana notifikasi. |
 | Semua → AI Coach | Ringkasan mingguan dan saran. AI **tidak pernah** mengubah kuota langsung: saran harus disetujui pengguna dan dibatasi ±20%. |
 
 ---
 
 ## 9. Data, Database & Sinkronisasi
 
-- **Database:** PostgreSQL di **Supabase**, dengan **Row Level Security di setiap tabel** (`user_id = auth.uid()`).
+- **Database:** PostgreSQL di **Supabase**, dengan **Row Level Security di setiap tabel** (`user_id = auth.uid()`). Sejak blueprint 1.1, tabel isi ruang (board, kolom, kartu, whiteboard, sesi aktivitas) memakai RLS **berbasis keanggotaan ruang** (`space_id` + peran), lihat 11 §7.
 - **24 tabel** dalam 7 kelompok: Inti, Jadwal, Produktivitas, Buku, Workspace, Guard, Wake Up, Coach. Ditambah 2 view ringkasan.
+- **Tambahan blueprint 1.1 (draf):** 5 tabel Ruang Tim (`spaces`, `space_members`, `space_invites`, `card_comments`, `space_activity`) dan 5 tabel Keuangan (`finance_*`). Ditambahkan lewat migration baru di Fase 4, 5B, dan 5D (02 §9).
 - **Storage buckets (privat):** `book-files`, `book-covers`, `whiteboard-files`, `avatars`. Path selalu diawali `{user_id}/`.
 - **Sinkronisasi:** client membuat UUID sendiri (v7). Setiap tabel punya `updated_at` (diisi trigger server) dan `deleted_at` (soft delete). Push lewat outbox, pull per tabel berdasarkan `updated_at > cursor`. Konflik diselesaikan dengan *last-write-wins*, **kecuali whiteboard** yang memakai versi optimistik dan membuat "salinan konflik" agar tidak ada coretan yang hilang.
 - **Baris yang dibuat mesin** (mis. kuota dasar harian) memakai **UUID v5 deterministik** sehingga dua perangkat tidak membuat duplikat.
@@ -259,6 +271,8 @@ Skema SQL lengkap, ERD, RLS, trigger, dan bucket ada di **[docs/blueprint/02-dat
 4. **Data pemakaian aplikasi** hanya berupa agregat harian per aplikasi. AI Coach bersifat **opt-in** dan hanya menerima **agregat per kategori**, tanpa daftar nama aplikasi kecuali pengguna mengizinkan.
 5. **Izin Android dijelaskan dulu** dengan layar penjelasan sebelum dialog sistem, sesuai kebijakan Google Play.
 6. **Keystore Android, kunci updater Tauri, dan sertifikat code signing** tidak pernah masuk repo.
+7. **Ruang tim hanya melihat isi ruang itu.** Tracking anggota butuh persetujuan saat bergabung, hanya berjalan saat timer dinyalakan, tanpa screenshot/keylogger/lokasi (11 §6, UU PDP). Token undangan hanya disimpan sebagai hash.
+8. **Keuangan sepenuhnya pribadi** dan tidak dikirim ke AI Coach kecuali opt-in terpisah (12 §7).
 
 ---
 
@@ -272,9 +286,12 @@ Setiap fase diakhiri dengan aplikasi yang **bisa dijalankan**, tes hijau, dokume
 | **1** | Supabase, Auth, Sync | Semua migration + RLS + tes pgTAP, login/daftar, onboarding (zona waktu, lokasi sholat), Dexie + sync engine, pengaturan | Tes RLS lulus; data sinkron antara 2 browser; offline lalu online tanpa kehilangan data |
 | **2** | Buku (port Insbook) | Perpustakaan, reader, progres, anotasi, sesi baca | Fitur Insbook lama setara atau lebih baik (paritas); progres sinkron antar perangkat |
 | **3** | Jadwal | 5 jenis jadwal, sholat, tidur, rangkaian rutinitas, deteksi bentrok, tampilan Hari/Minggu/Agenda, pengingat di 3 platform | Unit test `core` ≥ 90% cakupan; pengingat Android tetap bunyi setelah reboot |
-| **4** | Produktif | Board + DnD, timer global, catatan manual, target, statistik, skor harian | Timer akurat walau aplikasi ditutup; statistik cocok dengan data mentah |
+| **4** | Produktif | **Fondasi ruang** (`spaces`, Ruang Pribadi, `space_id`), Board + DnD, timer global, catatan manual, target, statistik, skor harian | Timer akurat walau aplikasi ditutup; statistik cocok dengan data mentah; RLS ruang lulus pgTAP |
 | **5** | Workspace | Excalidraw, autosave + sync, file gambar, tool tabel, template, ekspor | Bisa dipakai offline; konflik membuat salinan, tidak menimpa |
-| **6** | Lazy Guard — Android | Plugin Kotlin, GuardService, layar blokir, mesin kuota, Lazy Lock, darurat, panduan OEM | Checklist uji manual lulus di HP fisik; baterai Guard < 3% per hari |
+| **5B** | Ruang Tim | Ruang tim, undangan email/tautan, peran, persetujuan, assignee, komentar, riwayat aktivitas, kunci sunting whiteboard | A mengundang B, B menerima dan memindah kartu, A melihatnya; pgTAP peran lulus |
+| **5C** | Tracking Tim | Timer per kartu di ruang tim, Realtime Presence, idle web + dialog, laporan + CSV | Status langsung muncul < 3 detik; laporan cocok dengan sesi mentah; editor tidak bisa membaca sesi anggota lain |
+| **5D** | Keuangan | Pos & aturan alokasi, pemasukan, pengeluaran cepat, akhir periode, target, laporan, navigasi bawah baru | Total alokasi selalu sama dengan pemasukan (tes); offline lalu online tanpa kehilangan data |
+| **6** | Lazy Guard — Android | Plugin Kotlin, GuardService, layar blokir, mesin kuota, Lazy Lock, darurat, panduan OEM, idle tracking (layar mati/terkunci) | Checklist uji manual lulus di HP fisik; baterai Guard < 3% per hari |
 | **7** | Lazy Guard — Windows | Modul Rust, tray, overlay blokir, autostart, idle detection | Game `.exe` terblokir saat kuota habis; jalan otomatis saat boot |
 | **8** | Wake Up | Plugin alarm, ring service, 5 tantangan + fallback, log, layar pagi | Alarm bunyi di layar terkunci & mode Doze; semua fallback teruji |
 | **9** | AI Coach | Edge Function mingguan, laporan, saran kuota dengan persetujuan | Output AI tervalidasi Zod dan dibatasi; opt-in berfungsi |
@@ -291,7 +308,9 @@ Prompt untuk setiap fase ada di **[PROMPTS.md](PROMPTS.md)**.
 | 1 | HP merek tertentu (Xiaomi, Oppo, Vivo, Realme, Samsung) **mematikan layanan latar** | Guard & pengingat mati | Panduan per merek di onboarding (autostart, battery saver), *health check* + heartbeat, log `service_stopped` |
 | 2 | **Kebijakan Google Play** (Accessibility, exact alarm, full-screen intent, foreground service `specialUse`, usage stats) | Ditolak Play Store | Build default memakai API yang paling sempit (UsageStats + overlay). Mode Accessibility hanya di *flavor* `sideload`. Semua izin didahului layar penjelasan. |
 | 3 | Konflik sinkronisasi | Data hilang | Soft delete, LWW per baris, versi optimistik untuk whiteboard, tes sync |
-| 4 | **Scope terlalu besar** (6 fitur besar) | Tidak pernah selesai | Fase ketat, setiap fase bisa dirilis, Non-Goal dipegang teguh |
+| 4 | **Scope terlalu besar** (8 fitur besar sejak blueprint 1.1: tambah Ruang Tim, Tracking Tim, Keuangan) | Tidak pernah selesai / rilis mundur | Fase ketat, setiap fase bisa dirilis, Non-Goal dipegang teguh; menggambar live ditunda ke v2; Keuangan bisa digeser ke v1.1 tanpa mengubah fitur lain karena berdiri sendiri |
+| 12 | Tracking tim dianggap memata-matai / melanggar UU PDP | Anggota menolak, risiko hukum | Persetujuan saat bergabung, tracking hanya saat timer jalan, anggota melihat datanya sendiri, tanpa screenshot/keylogger/lokasi (11 §6) |
+| 13 | Idle di Android tidak akurat (Android tidak mengizinkan membaca sentuhan di aplikasi lain) | Laporan tim kurang presisi dari HP | Jujur di UI dan laporan (sumber idle per sesi), layar mati/terkunci + pertanyaan berkala; jangan memakai AccessibilityService |
 | 5 | Guard bisa diakali (cabut izin, uninstall) | Disiplin bocor | Desain jujur: deteksi dan catat, beri penalti, tampilkan "kejujuran" di statistik. Ini alat disiplin diri, bukan penjara. |
 | 6 | ML lambat di HP murah | Alarm sulit dimatikan | Model *lite*, resolusi analisis 480p, batas waktu per tantangan, fallback |
 | 7 | Excalidraw berat dan butuh aset dari CDN | Lambat / tidak bisa offline | *Lazy-load* rute, aset dan font di-host sendiri (`EXCALIDRAW_ASSET_PATH`) |
@@ -329,6 +348,10 @@ Aturan lengkap ada di **[CLAUDE.md](CLAUDE.md)** (dibaca otomatis oleh Claude Co
 | **Sesi Aktivitas** | Catatan waktu produktif dari timer, input manual, reader, atau workspace |
 | **Hari Lokal** | Hari yang dimulai pada `day_start_time` (default 04:00), bukan tengah malam |
 | **Tantangan Bangun** | Syarat untuk mematikan alarm: wajah, benda, pose, dance, atau matematika (fallback) |
+| **Ruang** | Wadah board dan whiteboard. Setiap pengguna punya Ruang Pribadi; Ruang Tim bisa diisi anggota dengan peran Owner/Admin/Editor/Viewer |
+| **Kunci Sunting** | Penanda bahwa satu anggota sedang menyunting whiteboard tim; anggota lain hanya membaca sampai kunci dilepas atau habis |
+| **Pos** | Amplop anggaran di Keuangan (mis. Kebutuhan 50%), bisa punya sub-pos |
+| **Periode Keuangan** | Rentang dari tanggal gajian sampai sehari sebelum gajian berikutnya |
 | **Port / Adapter** | Antarmuka TypeScript untuk kemampuan platform, dengan implementasi berbeda untuk web, Android, dan Windows |
 
 ---
@@ -381,6 +404,8 @@ lazy-breaker/
     │   ├── 08-fitur-wake-up.md
     │   ├── 09-ui-ux.md
     │   ├── 10-testing-rilis.md
+    │   ├── 11-fitur-tim.md       ← Ruang Tim & Tracking Tim (blueprint 1.1)
+    │   ├── 12-fitur-keuangan.md  ← Keuangan pribadi (blueprint 1.1)
     │   └── sql/                  ← draf skema teruji + tiruan Supabase + uji perilaku
     └── screenshots/              ← diisi di Fase 10
 ```

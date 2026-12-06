@@ -43,13 +43,14 @@ const featurePatterns = (escapeRegex) => [
 export default tseslint.config(
   {
     ignores: [
-      'legacy/**',
       'docs/**',
       '**/dist/**',
       '**/coverage/**',
       '**/android/**',
       '**/src-tauri/**',
       '.superpowers/**',
+      // Kode pihak ketiga yang disalin apa adanya (lihat README di foldernya).
+      'apps/app/src/vendor/**',
       // Hasil `pnpm db:types` (Supabase CLI); diperiksa lewat typecheck, bukan lint.
       'packages/db/src/database.types.ts',
     ],

@@ -130,9 +130,9 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 - Tahun kabisat dan tanggal 31 untuk aturan bulanan (`BYMONTHDAY=31`).
 
 ## 9. Definition of Done (Fase 3)
-- [ ] CRUD 5 jenis jadwal + editor Rangkaian Rutinitas + pengaturan sholat & tidur
-- [ ] Tampilan Hari Ini, Minggu, Agenda, Bulan
-- [ ] Deteksi bentrok + pesan per pasangan + saran slot
-- [ ] Pengingat di Android (bertahan setelah reboot), Windows (tray), Web (tab terbuka)
-- [ ] Check-in dari notifikasi & linimasa
-- [ ] Unit test core ≥ 90% cakupan, termasuk semua kasus tepi §8 dan verifikasi sholat 3 kota
+- [x] CRUD 5 jenis jadwal + editor Rangkaian Rutinitas + pengaturan sholat & tidur
+- [x] Tampilan Hari Ini, Minggu, Agenda, Bulan
+- [x] Deteksi bentrok + pesan per pasangan + saran slot
+- [x] Pengingat di Android (bertahan setelah reboot), Windows (tray), Web (tab terbuka): kode & build selesai; uji di HP/PC sungguhan menunggu pemilik (`docs/manual-tests/fase-3-jadwal.md`)
+- [x] Check-in dari notifikasi & linimasa
+- [x] Unit test core ≥ 90% cakupan, termasuk semua kasus tepi §8 dan verifikasi sholat 3 kota (core 96,7% statement / 99,4% baris; angka sholat dari sumber sekunder, lihat About #68)

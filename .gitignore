@@ -20,6 +20,8 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+# Konfigurasi lokal Claude Code (launch.json, settings.local.json)
+.claude/
 .DS_Store
 Thumbs.db
 
@@ -42,3 +44,11 @@ playwright-report/
 test-results/
 .superpowers/
 .eslintcache
+
+# Playwright (E2E)
+**/test-results/
+**/playwright-report/
+**/e2e/.tmp/
+
+# Akun uji lokal milik pemilik (berisi password lokal)
+/akun-lokal.md

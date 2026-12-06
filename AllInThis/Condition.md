@@ -1,106 +1,172 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-01 (Fase 1)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif: bagian A–B selesai, About #72–#73)
 
 ## 1. Fase Aktif
-**Fase 1 (Supabase, Auth, Sinkronisasi): selesai dan teruji di Supabase lokal, di branch `feat/fase-1-supabase-sync` (bercabang dari `feat/fase-0b-fondasi`, keduanya belum di-merge/push).** Tersisa: migration ke project cloud (butuh login pemilik) dan merge/push. Berikutnya: **Fase 2 (Buku)**.
+**Fase 4 (Produktif + fondasi ruang): berjalan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
+- [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal saja**
+- [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
+- [ ] C. Board (dnd-kit, detail kartu, tenggat di Hari Ini + pengingat)
+- [ ] D. Timer & aktivitas (bar timer, pomodoro, catat manual, jenis & target)
+- [ ] E. Statistik & skor
+- [ ] F. E2E, verifikasi, dokumen, uji manual
+
+> ⚠️ **Cloud belum dimigrasi.** Aplikasi dari branch ini mengirim kolom `space_id`, jadi **jangan dipakai terhadap cloud** (mis. build Android dengan `.env.local`) sebelum migration ruang dikirim ke cloud (`supabase db push --dry-run` dulu, lalu push setelah pemilik setuju). Build Fase 3 untuk demo aman dipakai.
+
+**Fase 3 (Jadwal): selesai di lokal, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
+- [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
+- [x] **B. Tampilan**: Hari Ini (sedang berjalan, berikutnya + hitung mundur, sholat berikutnya + celah, linimasa + garis sekarang, check-in Selesai/Telat/Lewati, "tadi hadir?" 2 jam setelah event Wajib, peringatan tidur pendek, ajakan membuat jadwal tidur dari draf onboarding), Jadwal (Minggu: grid 7 hari di layar lebar / per hari di HP, Agenda 30 hari, Bulan dengan titik kategori, daftar bentrok + saran slot), wizard 5 jenis + cek bentrok (bentrok berat butuh konfirmasi), detail + ubah/hapus berulang (3 cakupan), editor Rangkaian Rutinitas, Pengaturan › Jadwal & Sholat. 11 tes komponen; dicek di browser (desktop & HP) dengan Supabase lokal
+- [x] **C. Pengingat**: rencana 14 hari (maks. 200 notifikasi + pengingat "buka aplikasi" hari ke-12) dipasang ulang otomatis saat app dibuka, data berubah/sync, izin berubah, dan tiap 30 menit. **Android**: `@capacitor/local-notifications`, channel jadwal/sholat/rangkaian, tombol Selesai · Tunda 5 mnt · Lewati (→ check-in), alarm bertahan setelah reboot (receiver plugin), layar penjelasan sebelum izin + ajakan izin "Alarm & pengingat". **Windows**: `scheduler.rs` + toast (termasuk saat di tray). **Web**: Notification API selama tab terbuka + banner "pasang aplikasi". Build `assembleDebug` berhasil; **belum diuji di HP/PC sungguhan**
+- [x] **D. Penutup**: E2E Playwright jadwal (buat → bentrok berat + konfirmasi → Hari Ini & Agenda → check-in → tersimpan di server), label zona asli untuk jadwal dari zona lain (03 §8), DoD 03 §9 dicentang, README, langkah uji manual di `docs/manual-tests/fase-3-jadwal.md`. Verifikasi: `pnpm verify` hijau (core 224, app 128, platform 24, db 39, ui 18), E2E 3/3, `cargo clippy`/`cargo test` bersih, `./gradlew testDebugUnitTest assembleDebug` berhasil. `pnpm db:test`: 115/118, tiga tes katalog gagal **karena buku katalog uji milik pemilik di DB lokal** (tes menghitung semua baris); tidak di-`db:reset` agar data lokal pemilik tidak hilang. Fase 3 tidak mengubah skema
+- [ ] Uji manual pemilik di HP & Windows (`docs/manual-tests/fase-3-jadwal.md`)
+- ⚠️ Waktu sholat dites terhadap angka **sekunder** (api.myquran.com, menyatakan bersumber Kemenag) untuk Jakarta, Surabaya, Kota Probolinggo, 6 Des 2026. Pemilik bisa mencocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat (formulir, tidak bisa diambil otomatis).
+
+**Fase 2 (Buku): selesai di lokal, branch `feat/fase-2-buku`** (sudah di-push, belum di-merge, belum ada pull request). Jadi: data & Storage buku, **katalog khusus admin langsung di aplikasi** (unggah/ubah/hapus dengan password admin, About #62–#64), **pustaka = katalog** (buku katalog langsung tampil untuk pembaca, About #66), pustaka, detail buku, **reader PDF**, **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca, **E2E Playwright**, dan **review akhir** (2 reviewer terpisah; temuan Important diperbaiki). Data Insbook tidak diimpor (About #61). Menunggu: uji manual pemilik di HP & Windows dan merge (pemilik push sendiri).
+
+Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan ke project cloud** `Lazy-breaker` pada 2026-12-06 (About #67). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
+
+**Blueprint 1.1 (2026-12-06):** pemilik menyetujui tiga tambahan setelah melihat demo tampilan (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>): **Ruang Tim** (5B), **Tracking Tim** (5C), dan **Keuangan pribadi** (5D). Spesifikasi di `docs/blueprint/11-fitur-tim.md` dan `12-fitur-keuangan.md`. Baru dokumen, belum ada kode atau migration.
 
 | Fase | Status |
 |---|---|
 | 0A Audit Insbook | ✅ Selesai |
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
-| 1 Supabase, Auth, Sync | ✅ Selesai di lokal (cloud menunggu `db push` pemilik) |
-| 2 Buku | ⏳ |
-| 3 Jadwal | ⏳ |
-| 4 Produktif | ⏳ |
+| 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
+| 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
+| 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
+| 4 Produktif | 🔨 Berjalan: A–B selesai (fondasi ruang lokal, logika core) |
 | 5 Workspace | ⏳ |
+| 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
+| 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
+| 5D Keuangan | ⏳ (baru, blueprint 1.1) |
 | 6 Guard Android | ⏳ |
 | 7 Guard Windows | ⏳ |
 | 8 Wake Up | ⏳ |
 | 9 AI Coach | ⏳ |
 | 10 Polish & Rilis | ⏳ |
 
-### Definition of Done Fase 1
-- [x] Tes RLS hijau: `pnpm db:test` 83 tes pgTAP (15 file, termasuk updated_at server saat INSERT) (13 skenario 02 §7), dan tes isolasi terbukti gagal saat satu policy dilonggarkan
-- [x] Tes sync hijau: 11 tes sync engine (edit offline, cursor kembar, commit terlambat, antrean gagal, sesi ganda, jaringan putus) + 2 tes antrean gagal
-- [x] Uji integrasi `pnpm test:int` 2/2 lulus ke Supabase lokal: dua perangkat, sync kedua (inkremental), baris dibuat offline, isolasi RLS
-- [x] Data dari satu perangkat muncul di perangkat lain: uji integrasi + uji manual (keluar → data lokal kosong → masuk → langsung ke Hari Ini; data ditarik dari server)
-- [x] Offline lalu online tidak kehilangan data: uji manual di browser (API Supabase lokal dimatikan → onboarding diselesaikan offline → 3 perubahan antre + banner offline → API dihidupkan → antrean 0, data tercek langsung di database)
-- [x] `pnpm verify` hijau: lint, typecheck (termasuk cek drift Zod ↔ database), 176 tes Vitest, build web
-- [x] Review akhir oleh reviewer terpisah: 2 Critical + 4 Important diperbaiki dengan TDD (lihat §4). migration 000014 dan tes pgTAP 14 sudah dijalankan dan lulus
-- [x] AllInThis + README (Instalasi, Testing, Struktur Tabel) diperbarui; commit Conventional Commits
+### Progres Fase 2 (rencana `docs/superpowers/plans/2026-12-06-fase-2-buku.md`)
+- [x] Logika murni di `packages/core/books` (TDD): lokasi, progres, bookmark maju, tawaran lanjut lintas perangkat, reducer Sesi Membaca, rects highlight, rak & cek file
+- [x] Migration `book_catalog` + `app_admins` + `reading_progress.device_id` + batas bucket, pgTAP 12 tes baru (total 95/95)
+- [x] Storage buku & sampul, katalog, cache file offline (uji integrasi 7/7 ke Supabase lokal)
+- [x] Pustaka (rak, cari, urut, lanjutkan membaca, tab Catatan/Highlight/Bookmark lintas buku)
+- [x] Pustaka = katalog: buku katalog langsung tampil, pembaca tanpa tambah/hapus (About #62 → #66)
+- [x] Detail buku: progres, tandai selesai, menit membaca hari ini/7 hari, **Unduh ke perangkat** (file utuh), tersedia offline + hapus file offline
+- [x] Reader PDF: virtualisasi, zoom, layar penuh, toolbar hilang 3 detik, Mode Zen, menu HP, lompat halaman, daftar isi, cari, highlight 4 warna + label, bookmark, catatan, tawaran lanjut & tandai selesai
+- [x] Progres tersimpan (debounce 5 detik + saat keluar) dan Sesi Membaca otomatis
+- [x] Reader EPUB (foliate-js disalin): mode halaman/gulir, daftar isi, cari, highlight, bookmark, catatan, progres CFI, penjaga konten berlapis + pengaturan baca tersinkron (`ui.reader`)
+- [x] Katalog khusus admin di sheet "Kelola katalog": unggah PDF/EPUB (metadata + sampul), ubah judul/penulis, hapus; password admin sekali per 15 menit, dicek server (About #64). Migration `…000002`, pgTAP 109/109, integrasi 7/7, uji browser lokal (admin & pembaca)
+- ~~Skrip impor Insbook~~ tidak dibuat (About #61)
+- [x] E2E Playwright (`pnpm test:e2e`): admin unggah dengan password → pembaca daftar (Mailpit), langsung melihat buku katalog, unduh ke perangkat, baca ke hal. 5, buka lagi di hal. 5, progres `page:5` di server. Job E2E di `db.yml`
+- [x] Review akhir terpisah (database/keamanan + UI/reader): tidak ada Critical; semua Important diperbaiki (lihat History)
+- [ ] Checklist paritas §8.8: item bertanda _(uji manual)_ dicoba pemilik di HP & Windows
 
 ## 2. Yang Sudah Berjalan
-- **Database (Supabase lokal):** 13 migration identik dengan 02-database §6 → 24 tabel, RLS di semua tabel (93 policy), 2 view, RPC `save_whiteboard`, 4 bucket Storage privat, trigger data awal saat mendaftar.
-- **Tes database:** `supabase/tests/` (pgTAP, 14 file, 80 tes); CI `db.yml` menjalankannya + memastikan `database.types.ts` sesuai skema.
-- **packages/core:** `newId` (UUID v7), `deterministicId` (UUID v5, namespace tetap), skema Zod 24 tabel + `user_settings` dengan semua default 02 §5.
-- **packages/db:** Dexie (24 tabel + outbox, outbox_dead, sync_cursors, kv), sync engine offline-first, repository generik, gateway Supabase, client yang **menolak** secret/service_role key.
+- **Database (Supabase lokal):** 17 migration → 26 tabel tersinkron (termasuk `spaces`, `space_members`) + 2 tabel online (`book_catalog`, `app_admins`), RLS di semua tabel (106 policy), 2 view, RPC `save_whiteboard`, 4 bucket Storage privat (buku maks 50 MB di folder `catalog/`, sampul maks 5 MB), trigger data awal saat mendaftar.
+- **Tes database:** `supabase/tests/` (pgTAP, 18 file, 144 tes, semua lulus termasuk dengan data lokal pemilik); CI `db.yml` menjalankannya + memastikan `database.types.ts` sesuai skema + E2E. Uji integrasi `pnpm test:int` 7/7 (sync dua perangkat + Storage/katalog buku). **E2E** `pnpm test:e2e` 2/2 (Playwright + Supabase lokal).
+- **packages/core:** `newId`, `deterministicId`, skema Zod 24 tabel + 2 tabel online + `user_settings`, logika Buku (`books/`).
+- **packages/db:** Dexie, sync engine offline-first, repository generik (bisa menerima id), gateway Supabase, `SupabaseBookStorage`, `SupabaseBookCatalog`, client yang **menolak** secret/service_role key.
 - **Aplikasi:**
-  - Auth: daftar (konfirmasi email), masuk, lupa sandi, reset sandi dari tautan email, keluar (hapus data perangkat, konfirmasi jika ada perubahan belum terkirim).
-  - Registrasi baris `devices` setiap masuk (id perangkat tetap walau keluar-masuk).
-  - Onboarding: selamat datang (3 poin) → akun → zona waktu & lokasi opsional → jam tidur & bangun → target harian → selesai; bisa dilanjutkan setelah aplikasi ditutup.
-  - Sync otomatis: saat masuk, kembali online, aplikasi kembali ke depan, dan tiap 30 detik saat terlihat.
-  - Pengaturan › Sinkronisasi: status, waktu terakhir, antrean, perubahan yang ditolak (Coba lagi / Buang perubahan). Banner offline di semua halaman.
-  - Layar "Server belum dikonfigurasi" jika `.env.local` kosong.
+  - Auth, registrasi perangkat, onboarding, sync otomatis, Pengaturan › Sinkronisasi, banner offline (Fase 1).
+  - **Buku (Fase 2):** pustaka yang langsung berisi katalog (About #66), "Kelola katalog" khusus admin (password admin), detail buku, reader PDF & EPUB lengkap (lihat §1), pengaturan baca EPUB tersinkron, Sesi Membaca otomatis, file buku tersedia offline (utuh) setelah dibuka sekali atau lewat "Unduh ke perangkat".
 - Semua yang sudah ada di Fase 0B tetap berjalan (layout, navigasi, tema, bahasa, Android/Windows shell).
 
 ## 3. Yang Belum Ada
-- Migration **belum dikirim ke project Supabase cloud** pemilik (`.env.local` sudah berisi URL + publishable key cloud). Aplikasi web yang memakai project cloud baru bisa daftar/masuk setelah `supabase db push`.
-- Uji integrasi `pnpm test:int` belum pernah dijalankan (Docker mati).
+- Pengaturan baca (huruf, spasi, tema sepia/gelap) hanya untuk EPUB; PDF hanya zoom.
+- Job CI & E2E belum pernah jalan di GitHub: workflow hanya terpicu oleh pull request ke `main` atau push ke `main`, jadi push branch saja tidak menjalankannya.
+- Project cloud sudah berisi skema, tetapi **belum ada akun dan admin katalog** di sana. Daftar akun lewat aplikasi (mode biasa memakai `.env.local` = cloud), lalu isi `app_admins` lewat SQL Editor cloud (§5).
+- Pengaturan Auth cloud (Site URL & Redirect URLs) belum dipastikan; tanpa itu tautan konfirmasi email bisa mengarah ke alamat salah.
+- Belum ada admin katalog di cloud: baris `app_admins` diisi manual lewat SQL (lihat §5). Database lokal di-reset saat pengujian, jadi akun lokal pemilik perlu dibuat ulang.
 - Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
 - Login Google (opsional 01 §5) belum.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` untuk email konfirmasi/reset di Android & Windows belum dipasang (Fase 6/7); di web sudah jalan.
-- `pnpm test:e2e` masih placeholder (Fase 2).
-- Build Android (`assembleDebug`) belum pernah dijalankan karena JDK 21 belum terpasang.
+- Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Buku (Fase 2):**
+  - File di Storage **tidak ikut terhapus** saat buku dihapus dari pustaka atau dari katalog (soft delete). Pembersihan file yatim menunggu tugas server (About #49).
+  - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang. Pengguna yang sudah membukanya tetap memakai file lama.
+  - Pustaka hanya diselaraskan dengan katalog saat **online**. Saat offline, pustaka menampilkan buku dari penyelarasan terakhir.
+  - Buku yang dihapus admin dari katalog ikut hilang dari pustaka pembaca (soft delete), termasuk progresnya di tampilan; progres & catatan tetap ada di database.
+  - Konfirmasi password admin disimpan di memori aplikasi; muat ulang halaman = diminta lagi.
+  - Sampul memakai URL bertanda tangan 1 jam, jadi offline sampul diganti warna + judul.
+  - Highlight hanya bisa dalam satu halaman; seleksi lintas halaman dipotong ke halaman awal.
+  - Pencarian di buku membaca teks per halaman. PDF hasil scan (tanpa teks) tidak bisa dicari atau di-highlight.
+  - Sesi Membaca berakhir jika tab/aplikasi tersembunyi lebih dari 60 detik (sesuai 07 §4); kembali membaca memulai sesi baru.
+  - Reader belum diuji di WebView Android/Windows sungguhan.
+  - **EPUB:** CSP tingkat aplikasi belum ada. Konten buku tetap dijaga 3 lapis (About #55), tetapi CSP aplikasi menunggu penanganan skrip inline Capacitor/tema.
+  - **EPUB:** di mode gulir, gulir pertama setelah foliate menata ulang bab tidak memperbarui posisi (perilaku upstream). Dampaknya kecil karena gaya kini hanya diterapkan saat nilainya berubah.
+  - **EPUB:** saat beberapa pengaturan diklik cepat, panel menyusul ±1 detik karena setiap perubahan membuat foliate menata ulang bab. Semua perubahan tetap tersimpan.
+  - **EPUB:** judul buku yang metadatanya rusak memakai nama file. Buku tata letak tetap (komik) hanya bisa ganti tema.
+  - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris katalog ditolak RLS (penghapusan juga ditolak) → tunggu pembersihan server; file katalog yang di-soft-delete masih bisa diunduh pengguna login; dua perangkat offline bisa menambah buku katalog yang sama dua kali (progres terpisah); `deleted_at` katalog memakai jam perangkat; setiap konfirmasi password admin membuat sesi login baru; membuka EPUB sudah dihitung "mulai dibaca"; satuan KB/MB, persen zoom, dan koma desimal belum lewat i18n; label highlight dari perangkat lain baru tampil setelah panel dibuka ulang; dua highlight di CFI yang sama tampil satu; sampul tetap placeholder setelah URL bertanda tangan kedaluwarsa sampai halaman dibuka ulang.
+- **Diperbaiki 2026-12-06:** data lokal akun lama tampil untuk akun lain bila sesi berakhir tanpa "Keluar" (About #59). Perubahan akun lama yang belum terkirim ikut terhapus saat akun lain masuk, sama seperti Keluar saat offline.
 - **Diperbaiki setelah review akhir:** pull inkremental ke Supabase sungguhan gagal (cursor id kosong); baris yang dibuat offline tidak terlihat perangkat lain (updated_at dari jam perangkat); akun kedua di perangkat bersama ditolak (id perangkat); kunci rahasia di env → layar putih; id deterministik untuk kunci alami belum ada; cek-antrean & tulis saat pull tidak atomik.
 - **Temuan minor dari review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong (tanpa loader) saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); skema belum di-deploy (PGRST205) dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email yang sudah terdaftar (keputusan pemilik); halaman masuk mewajibkan sandi ≥ 8; placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (jangan jalankan `supabase test db --linked`).
 - **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
 - Keluar saat offline menghapus perubahan yang belum terkirim (sudah ada konfirmasi bernama yang menyebut jumlahnya).
 - Jika profil gagal tersinkron saat pertama masuk di perangkat baru (offline), aplikasi menampilkan "Butuh internet sekali untuk memulai".
 - Notifikasi web hanya berbunyi selama tab terbuka (sesuai 01 §3).
-- Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8 — termasuk penyimpanan sesi (localStorage).
+- Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8 — termasuk penyimpanan sesi (localStorage) dan cache file buku (IndexedDB).
 - Content Security Policy Tauri masih `null`; perlu domain Supabase + hash skrip tema di `index.html` (ditunda ke Fase 7 bersama penyimpanan sesi native).
-- Chunk JS utama ±546 KB (±175 KB gzip). Pemecahan vendor chunk di Fase 10.
+- Chunk JS utama ±1 MB (312 KB gzip; isinya react-dom, Supabase, React Router, Zod, Dexie). Reader PDF ada di chunk lazy terpisah (worker pdf.js 1,27 MB, pdf.js 445 KB, reader 253 KB) dan aset `/pdfjs/` ±3 MB. Reader EPUB juga lazy (67 KB + paginator foliate 21 KB). Pemecahan vendor chunk di Fase 10.
 - **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
 - Temuan minor dari review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `gradlew` tanpa izin eksekusi; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
 
+- **Tes pgTAP katalog** (`15_book_catalog`, `16_catalog_files`) menghitung semua baris katalog, jadi gagal bila DB lokal berisi buku katalog hasil uji manual. Jalankan `pnpm db:reset && pnpm db:test` (menghapus data lokal) atau perbaiki tesnya agar menghitung relatif.
+- **Tombol ✕ di Windows menutup aplikasi** (belum "sembunyi ke tray"); pengingat Windows hanya jalan selama aplikasi terbuka/diminimalkan. Datang di Fase 7.
+- **Pengingat (Fase 3C):**
+  - Toast Windows **tanpa tombol aksi** (check-in lewat linimasa) dan hanya berbunyi selama aplikasi berjalan (termasuk di tray). Pengingat yang terlewat > 10 menit (PC tidur) dibuang. Autostart datang di Fase 7.
+  - Channel `sholat` memakai suara notifikasi bawaan; suara adzan belum ada (perlu berkas audio berlisensi jelas).
+  - Tombol aksi Android membuka aplikasi sebentar untuk menyimpan check-in (perilaku plugin Capacitor).
+  - Di web, notifikasi hanya muncul selama tab terbuka (keterbatasan browser).
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
+- **Batas file buku 50 MB** (sama dengan batas Supabase Free, About #63). Aplikasi menolak file lebih besar sebelum diunggah.
+- **Admin katalog** dibuat lewat SQL Editor (bukan dari aplikasi): `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Sengaja tanpa policy tulis agar tidak ada yang bisa menjadikan dirinya admin. Akun admin harus punya **password** (bukan hanya magic link) karena perubahan katalog meminta password.
+- **Uji reader terhadap Supabase lokal:** `apps/app/.env.localdb.local` (diabaikan git) berisi URL + publishable key Supabase **lokal**. Jalankan `pnpm --dir apps/app exec vite --mode localdb --port 5181` agar `.env.local` (project cloud) tidak terpakai.
 - **Docker Desktop** dipasang per-user di `%LOCALAPPDATA%\Programs\DockerDesktop`; harus **dijalankan manual** dan berstatus "Engine running" sebelum `pnpm db:start`/`db:test`/`test:int`. Sempat mati sendiri di tengah sesi (kemungkinan memori).
 - **Jangan pernah** mengisi `VITE_SUPABASE_ANON_KEY` dengan service_role/secret key (aplikasi akan menolak). Connection string "Direct" berisi password database — tidak dipakai aplikasi.
 - **Node 24.13** sedikit di bawah syarat jsdom 31 (24.15+); tes tetap jalan. Perbarui Node bila sempat.
 - **Lint memakai heap 6 GB** (lint bertipe atas skema Zod besar). Mesin 16 GB aman; CI GitHub juga.
 - **pnpm tidak ada di PATH terminal baru** (terpasang di `%APPDATA%\npm`).
+- **`winget` tidak ada di PATH:** App Installer sudah terpasang, tetapi folder `%LOCALAPPDATA%\Microsoft\WindowsApps` belum masuk PATH. Jalankan dengan path lengkap atau tambahkan folder itu ke PATH pengguna.
+- **`java` di PATH masih Java 8** (Oracle `java8path`). Setelah JDK 21 terpasang, `JAVA_HOME` harus menunjuk ke JDK 21 supaya Gradle tidak memakai Java 8.
 - **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur.
 - **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
-- **Nama folder legacy** `legacy/Insbook/` vs blueprint `legacy/insbook/` belum diputuskan.
-- **`legacy/Insbook/.env`** berisi kunci Supabase Insbook yang masih hidup; dikecualikan `.gitignore`.
+- **`legacy/Insbook/` sudah dihapus** (About #60). Kunci Supabase Insbook masih aktif di project Insbook; nonaktifkan atau hapus project itu dari dashboard Supabase bila Insbook tidak dipakai lagi.
+- **Hak buku katalog:** file yang kamu unggah ke katalog bisa dibaca semua pengguna. Unggah hanya buku milikmu sendiri, domain publik, atau yang kamu punya izin untuk membagikannya.
 - Kebijakan Android, Google Play, merek HP, dan parameter waktu sholat: lihat catatan Fase 0A (tetap berlaku).
 - **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
+- **Blueprint 1.1 mengubah desain tabel Fase 4–5** (board, kartu, whiteboard, sesi mendapat `space_id`, RLS berbasis keanggotaan). Perubahan dibuat lewat **migration baru** di awal Fase 4, bukan mengedit migration 000001–000014. Lebih aman bila dikerjakan sebelum ada data board sungguhan di cloud.
+- **Navigasi bawah berubah di Fase 5D:** Keuangan menggantikan Buku, Buku pindah ke Lainnya. Sampai Fase 5D navigasi tetap seperti sekarang.
+- **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-1. **Jalankan Docker Desktop**, lalu Claude menjalankan `pnpm db:start && pnpm db:test && pnpm test:int`.
-2. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
-   `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`.
-   Lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
-3. **Uji manual pemilik** (`pnpm dev`, buka http://localhost:5173):
-   - *Offline → online:* di Chrome, daftar → konfirmasi email → masuk. Setelah sampai langkah "Zona waktu", buka DevTools → Network → **Offline**. Selesaikan onboarding. Di Pengaturan → Sinkronisasi terlihat "Offline" dan "N perubahan menunggu dikirim". Kembalikan ke **No throttling** → dalam beberapa detik antrean menjadi 0 dan status "Tersinkron".
-   - *Dua browser:* buka Edge (atau jendela Incognito), masuk dengan akun yang sama → langsung ke **Hari Ini** tanpa onboarding. Itu bukti profil & pengaturan dari Chrome sudah tersinkron.
-   - *Keluar:* Pengaturan → Akun → Keluar → kembali ke halaman selamat datang. Masuk lagi → langsung ke Hari Ini (data ditarik ulang dari server).
-4. Review akhir Fase 1 oleh reviewer terpisah, lalu merge (urutan: 0B → main, lalu Fase 1).
-5. Jalankan **Prompt Fase 2** (Buku).
+0. **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
+1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
+2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
+3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
+4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu, lalu tanpa `--dry-run`.
+   Sisa langkah pemilik: daftar akun di aplikasi (mode cloud), jadikan akun itu admin di SQL Editor cloud (§5), lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
+5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assembleDebug` (flavor `play`/`direct` belum ada; datang bersama Guard di Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
+6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
 ## 7. Info yang Ditunggu dari Pemilik
-- [x] Source code Insbook → `legacy/Insbook/`
+- [x] Source code Insbook → `legacy/Insbook/` (sudah dihapus setelah port, About #60)
 - [x] Rekomendasi port vs tulis ulang (§8.7) disetujui saat memulai Fase 0B
 - [x] **Supabase:** project baru untuk Lazy Breaker (pemilik sudah membuat dan mengisi `.env.local`)
-- [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya? (dibutuhkan Fase 2)
-- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (dibutuhkan Fase 2)
-- [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
+- [x] **Pustaka reader EPUB:** foliate-js disalin dari repo resmi GitHub (dijawab 2026-12-06, About #54)
+- [x] **Data Insbook di produksi:** tidak diimpor (dijawab 2026-12-06, About #61)
+- [x] **Hak atas PDF katalog Insbook:** tidak relevan lagi karena katalog Insbook tidak diimpor; lihat catatan hak buku katalog di §5
+- [x] **Batas unggah:** tetap Supabase Free, batas file buku 50 MB (dijawab 2026-12-06, About #63)
+- [x] **Sumber buku:** hanya admin, lewat unggah file ke katalog (dijawab 2026-12-06, About #62)
+- [x] **Push:** branch `feat/fase-2-buku` sudah di-push 2026-12-06 (termasuk 3 commit dokumen `main` yang menjadi dasarnya). `main` di GitHub belum berubah; masuk lewat pull request
+- [x] **Nama folder legacy:** tidak relevan, folder dihapus (About #60)
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
+- [ ] **Keuangan:** konfirmasi client sudah tahu dan setuju fitur Keuangan masuk v1 (Fase 5D). Jika belum, Keuangan bisa digeser ke v1.1 tanpa mengubah fase lain
+- [ ] **Undangan tim (Fase 5B):** penyedia email untuk mengirim undangan (template Supabase Auth, Resend, atau lainnya)
+- [ ] **Default tracking tim** sudah ditulis di blueprint: idle 5 menit (diatur Owner), laporan semua anggota hanya untuk Owner/Admin, timer tim wajib terhubung ke kartu. Beri tahu jika ada yang ingin diubah
 
 ## 8. Audit Insbook
 
@@ -192,20 +258,21 @@ Skrip impor (`supabase/scripts/import-insbook.ts`) dibuat di Fase 2 **jika** pem
 | EPUB | **Baru** (`foliate-js` atau `epub.js`, diputuskan di Fase 2) | Insbook tidak punya EPUB |
 
 ### 8.8 Checklist Paritas Fitur Insbook (wajib tercentang di Fase 2)
-- [ ] Masuk, daftar, lupa sandi, ganti sandi dari tautan email
-- [ ] Rute terlindungi (belum login → halaman masuk)
-- [ ] Perpustakaan: grid buku dengan sampul, judul, penulis
-- [ ] Kartu "Lanjutkan Membaca" dari progres terakhir
-- [ ] Tab lintas buku: semua catatan, semua highlight, semua bookmark (dikelompokkan per buku, ketuk → lompat ke halaman)
-- [ ] Katalog bersama: admin tambah/ubah/hapus buku (judul, penulis, URL PDF)
-- [ ] Reader PDF gulir kontinu + nomor halaman otomatis + lompat ke halaman
-- [ ] Zoom masuk/keluar, layar penuh
-- [ ] Toolbar hilang saat idle, Mode Zen (kunci navigasi), menu mobile
-- [ ] Progres tersimpan otomatis dan dibuka kembali di halaman terakhir; `?page=` untuk lompat langsung
-- [ ] Bookmark satu per buku, bisa dihapus, maju otomatis ke halaman terjauh
-- [ ] Highlight dari seleksi teks dengan 4 warna, tampil/sembunyi, hapus
-- [ ] Label per warna highlight (sekarang tersinkron)
-- [ ] Catatan per halaman + catatan umum seluruh buku, hapus catatan
+> Status 2026-12-06: semua item **sudah dibuat**. Diuji = tes otomatis (unit, pgTAP, integrasi, **E2E Playwright**) dan/atau uji browser ke Supabase lokal (History entri Fase 2). Item bertanda _(uji manual)_ belum dicoba langsung.
+- [x] Masuk, daftar, lupa sandi, ganti sandi dari tautan email (Fase 1)
+- [x] Rute terlindungi (belum login → halaman masuk) (Fase 1)
+- [x] Perpustakaan: grid buku dengan sampul, judul, penulis
+- [x] Kartu "Lanjutkan Membaca" dari progres terakhir
+- [x] Tab lintas buku: semua catatan, semua highlight, semua bookmark (dikelompokkan per buku, ketuk → lompat ke halaman)
+- [x] Katalog bersama: admin unggah/ubah/hapus buku di "Kelola katalog" dengan password admin; buku langsung tampil di pustaka pembaca (mengganti URL PDF Insbook, About #62/#64/#66). Diuji E2E + uji browser (ubah & hapus)
+- [x] Reader PDF gulir kontinu + nomor halaman otomatis + lompat ke halaman
+- [x] Zoom masuk/keluar, layar penuh _(uji manual: layar penuh)_
+- [x] Toolbar hilang saat idle, Mode Zen (kunci navigasi), menu mobile _(uji manual: Mode Zen)_
+- [x] Progres tersimpan otomatis dan dibuka kembali di halaman terakhir; `?page=` untuk lompat langsung (diuji E2E sampai ke server)
+- [x] Bookmark satu per buku, bisa dihapus, maju otomatis ke halaman terjauh _(uji manual: hapus)_
+- [x] Highlight dari seleksi teks dengan 4 warna, tampil/sembunyi, hapus _(uji manual: seleksi dengan jari di HP, tampil/sembunyi, hapus)_
+- [x] Label per warna highlight (sekarang tersinkron) _(uji manual)_
+- [x] Catatan per halaman + catatan umum seluruh buku, hapus catatan _(uji manual: catatan umum, hapus)_
 
 ## 9. Tool di Komputer Pemilik (dicek ulang 2026-12-01, Fase 0B)
 | Tool | Status | Catatan |
@@ -215,7 +282,7 @@ Skrip impor (`supabase/scripts/import-insbook.ts`) dibuat di Fase 2 **jika** pem
 | Git | ✅ 2.53.0 | |
 | Docker Desktop | ❌ Belum ada | Dibutuhkan Supabase lokal (Fase 1). `winget install Docker.DockerDesktop`, aktifkan WSL 2 |
 | Supabase CLI | ❌ Belum ada | Cukup sebagai devDependency proyek (`pnpm add -D supabase`), dipasang di Fase 1 |
-| JDK | ⚠️ Hanya JDK/JRE 8 | Android Gradle Plugin terbaru butuh **JDK 21**. Pakai JDK bawaan Android Studio (JBR) atau `winget install Microsoft.OpenJDK.21` |
+| JDK | ✅ Microsoft OpenJDK 21.0.13 (dipasang 2026-12-06) | Di `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot`, `JAVA_HOME` (pengguna) menunjuk ke sana. `java` di PATH masih Java 8 (Oracle `java8path`); Gradle memakai `JAVA_HOME` |
 | Android Studio | ❌ Tidak terdeteksi | SDK ada di `%LOCALAPPDATA%\Android\Sdk` (platform android-37, build-tools 36, platform-tools, emulator, NDK), tetapi aplikasi Android Studio tidak ditemukan. `winget install Google.AndroidStudio` |
 | ANDROID_HOME | ⚠️ Belum diset | Set ke `%LOCALAPPDATA%\Android\Sdk` |
 | Rust | ✅ rustc/cargo 1.98.1, rustup 1.29.1 | Target `x86_64-pc-windows-msvc` |

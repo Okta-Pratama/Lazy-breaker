@@ -15,3 +15,4 @@ export {
 } from './components/sheet';
 export { EmptyState, type EmptyStateAction, type EmptyStateProps } from './components/empty-state';
 export { TextField, type TextFieldProps } from './components/text-field';
+export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dialog';

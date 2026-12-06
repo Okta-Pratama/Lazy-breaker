@@ -1,5 +1,8 @@
 import type { RouteObject } from 'react-router';
 
+export { ReminderSync } from './components/ReminderSync';
+export { TodaySchedule } from './components/TodaySchedule';
+
 const subpages = () => import('./routes/ScheduleSubpages');
 
 export const scheduleRoutes: RouteObject[] = [
@@ -13,4 +16,5 @@ export const scheduleRoutes: RouteObject[] = [
     path: 'schedule/:id',
     lazy: () => subpages().then((m) => ({ Component: m.ScheduleDetailPage })),
   },
+  { path: 'settings/schedule', lazy: () => import('./routes/ScheduleSettingsPage') },
 ];

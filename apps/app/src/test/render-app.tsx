@@ -10,8 +10,11 @@ import { Providers } from '@/app/Providers';
 import { createQueryClient } from '@/app/query-client';
 import { routes } from '@/app/router';
 import { FakeAuth } from './fake-auth';
+import { createFakeBookServices, type FakeBookStorage, type FakeCatalog } from './fake-books';
 
 export const TEST_USER = '11111111-1111-4111-8111-111111111111';
+/** Ruang Pribadi TEST_USER (server membuatnya saat pendaftaran, About #72). */
+export const TEST_SPACE = '33333333-3333-4333-8333-333333333333';
 const TS = '2026-12-01T00:00:00.000Z';
 
 let dbCount = 0;
@@ -22,12 +25,15 @@ export interface RenderAppOptions {
   session?: Session | null;
   onboarded?: boolean;
   platform?: Platform;
+  /** Atur Storage/katalog palsu sebelum render (mis. `catalog.admin = true`). */
+  setupBooks?: (books: { storage: FakeBookStorage; catalog: FakeCatalog }) => void;
 }
 
 export interface RenderedApp {
   auth: FakeAuth;
   db: LazyBreakerDb;
   gateway: FakeGateway;
+  books: { storage: FakeBookStorage; catalog: FakeCatalog };
   platform: Platform;
   router: ReturnType<typeof createMemoryRouter>;
 }
@@ -47,6 +53,17 @@ export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: 
     onboarding_completed: onboarded,
     created_at: TS,
     updated_at: TS,
+  });
+  await db.rows('spaces').put({
+    id: userId === TEST_USER ? TEST_SPACE : crypto.randomUUID(),
+    user_id: userId,
+    kind: 'personal',
+    name: 'Ruang Pribadi',
+    color: null,
+    settings: {},
+    created_at: TS,
+    updated_at: TS,
+    deleted_at: null,
   });
   await db.rows('user_settings').put({
     user_id: userId,
@@ -73,7 +90,9 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const auth = new FakeAuth(session);
   const gateway = new FakeGateway({ userId: session?.userId ?? TEST_USER });
   const platform = options.platform ?? createPlatform(options.kind ?? 'web');
-  const services: Services = { auth, db, gateway };
+  const books = createFakeBookServices();
+  options.setupBooks?.(books);
+  const services: Services = { auth, db, gateway, books };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -83,6 +102,6 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
       </DataProvider>
     </Providers>,
   );
-  const app: RenderedApp = { auth, db, gateway, platform, router };
+  const app: RenderedApp = { auth, db, gateway, books, platform, router };
   return { ...view, ...app };
 }

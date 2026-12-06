@@ -26,6 +26,24 @@ begin
 end;
 $$;
 
+-- Seperti act_as, ditambah klaim `amr` seolah pengguna memasukkan password p_age_seconds detik
+-- lalu. Dipakai untuk perubahan katalog yang butuh konfirmasi password admin (About #64).
+create or replace function tests.act_as_confirmed(p_id uuid, p_age_seconds integer default 0)
+returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object(
+      'sub', p_id,
+      'role', 'authenticated',
+      'amr', json_build_array(json_build_object(
+        'method', 'password',
+        'timestamp', extract(epoch from now())::bigint - p_age_seconds))
+    )::text, true);
+  perform set_config('request.jwt.claim.sub', p_id::text, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
 -- Satu baris untuk setiap tabel milik p_user (selain yang sudah dibuat trigger pendaftaran).
 create or replace function tests.seed_all(p_user uuid)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -33,6 +51,7 @@ declare
   v_device uuid := gen_random_uuid();
   v_event  uuid := gen_random_uuid();
   v_book   uuid := gen_random_uuid();
+  v_catalog uuid := gen_random_uuid();
   v_wb     uuid := gen_random_uuid();
   v_board  uuid;
   v_column uuid;
@@ -50,8 +69,11 @@ begin
   insert into public.checkins (user_id, source, event_id, occurrence_date, status)
     values (p_user, 'event', v_event, '2026-12-07', 'done');
   insert into public.goals (user_id, period, target_minutes) values (p_user, 'daily', 60);
-  insert into public.books (id, user_id, title, format, file_path)
-    values (v_book, p_user, 'Buku', 'pdf', p_user || '/buku.pdf');
+  -- Buku pengguna selalu berasal dari katalog (About #62).
+  insert into public.book_catalog (id, title, format, file_path, file_size_bytes)
+    values (v_catalog, 'Buku', 'pdf', 'catalog/' || v_catalog || '.pdf', 1000);
+  insert into public.books (id, user_id, title, format, catalog_id, file_path)
+    values (v_book, p_user, 'Buku', 'pdf', v_catalog, 'catalog/' || v_catalog || '.pdf');
   insert into public.reading_progress (user_id, book_id, location) values (p_user, v_book, 'page:1');
   insert into public.book_annotations (user_id, book_id, kind, location)
     values (p_user, v_book, 'bookmark', 'page:1');

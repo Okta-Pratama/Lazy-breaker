@@ -1,18 +1,29 @@
 import {
   createSupabaseClient,
   LazyBreakerDb,
+  SupabaseBookCatalog,
+  SupabaseBookStorage,
   SupabaseGateway,
+  type BookCatalog,
+  type BookStorage,
   type RemoteGateway,
 } from '@lazy-breaker/db';
 import type { SecureStoragePort } from '@lazy-breaker/platform';
 import { z } from 'zod';
 import { createSupabaseAuthService, type AuthService } from './auth-service';
 
+/** File buku (Storage) dan katalog bersama: khusus online, tidak lewat sync engine. */
+export interface BookServices {
+  storage: BookStorage;
+  catalog: BookCatalog;
+}
+
 /** Semua dependensi data aplikasi; ditukar dengan versi palsu di tes. */
 export interface Services {
   auth: AuthService;
   db: LazyBreakerDb;
   gateway: RemoteGateway;
+  books: BookServices;
 }
 
 const envSchema = z.object({
@@ -58,5 +69,6 @@ export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Se
     auth: createSupabaseAuthService(client),
     db: new LazyBreakerDb(),
     gateway: new SupabaseGateway(client),
+    books: { storage: new SupabaseBookStorage(client), catalog: new SupabaseBookCatalog(client) },
   };
 }

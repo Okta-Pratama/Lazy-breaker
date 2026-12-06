@@ -7,6 +7,8 @@ const REF = '01938a6e-6c00-7000-8000-000000000002';
 const TS = '2026-12-01T08:00:00.123456+00:00';
 const base = { id: ID, user_id: U, created_at: TS, updated_at: TS, deleted_at: null };
 const log = { id: ID, user_id: U, created_at: TS, updated_at: TS };
+const SPACE = '01938a6e-6c00-7000-8000-000000000003';
+const inSpace = { ...base, space_id: SPACE };
 
 /** Satu baris valid per tabel, bentuknya seperti yang dikembalikan PostgREST. */
 const samples: Record<SyncTableName, Record<string, unknown>> = {
@@ -43,6 +45,20 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     os_version: null,
     capabilities: { appGuard: true },
     last_seen_at: TS,
+  },
+  spaces: {
+    ...base,
+    kind: 'personal',
+    name: 'Ruang Pribadi',
+    color: null,
+    settings: {},
+  },
+  space_members: {
+    ...base,
+    space_id: SPACE,
+    role: 'owner',
+    consented_at: TS,
+    joined_at: TS,
   },
   events: {
     ...base,
@@ -110,16 +126,17 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     author: null,
     language: 'id',
     format: 'pdf',
-    source: 'upload',
-    file_path: `${U}/atomic.pdf`,
+    source: 'catalog',
+    catalog_id: REF,
+    file_path: 'catalog/atomic.pdf',
     cover_path: null,
-    external_url: null,
     file_size_bytes: 1024,
     total_pages: 320,
   },
   reading_progress: {
     ...base,
     book_id: REF,
+    device_id: null,
     location: 'page:12',
     percent: 3.75,
     last_read_at: TS,
@@ -135,16 +152,18 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     color: '#fde047',
   },
   whiteboards: {
-    ...base,
+    ...inSpace,
     title: 'Tanpa judul',
     scene: { elements: [], appState: {} },
     thumbnail_path: null,
     template: null,
     version: 1,
     is_pinned: false,
+    lock_user_id: null,
+    lock_expires_at: null,
   },
   whiteboard_files: {
-    ...base,
+    ...inSpace,
     whiteboard_id: REF,
     excalidraw_file_id: 'abc123',
     storage_path: `${U}/wb/abc123.png`,
@@ -152,7 +171,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     size_bytes: 2048,
   },
   boards: {
-    ...base,
+    ...inSpace,
     title: 'Papan Utama',
     description: null,
     color: null,
@@ -160,7 +179,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     is_archived: false,
   },
   board_columns: {
-    ...base,
+    ...inSpace,
     board_id: REF,
     title: 'Selesai',
     position: 3,
@@ -168,7 +187,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     is_done_column: true,
   },
   cards: {
-    ...base,
+    ...inSpace,
     board_id: REF,
     column_id: REF,
     title: 'Baca bab 1',
@@ -183,9 +202,10 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     completed_at: null,
     linked_whiteboard_id: null,
     linked_book_id: null,
+    assignee_id: null,
   },
   activity_sessions: {
-    ...base,
+    ...inSpace,
     device_id: null,
     activity_type_id: REF,
     card_id: null,
@@ -198,6 +218,8 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     active_seconds: null,
     note: null,
     focus_rating: null,
+    idle_seconds: 0,
+    idle_kept_seconds: 0,
   },
   guard_apps: {
     ...base,
@@ -284,9 +306,9 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 };
 
 describe('skema baris tabel', () => {
-  it('mencakup tepat 24 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(24);
-    expect(new Set(syncTableNames).size).toBe(24);
+  it('mencakup tepat 26 tabel yang disinkronkan', () => {
+    expect(syncTableNames).toHaveLength(26);
+    expect(new Set(syncTableNames).size).toBe(26);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 

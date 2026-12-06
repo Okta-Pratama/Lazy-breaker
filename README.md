@@ -38,11 +38,11 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 |---|---|---|
 | ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
-| 🚧 | **Jadwal** | Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), Rangkaian Rutinitas (mandi → sarapan → berangkat), event sekali, **waktu sholat otomatis**, jadwal tidur, **deteksi bentrok**, pengingat offline |
+| ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
-| 🚧 | **Buku (Insbook)** | Perpustakaan EPUB/PDF, reader, highlight & catatan, progres lintas perangkat; sesi baca tercatat otomatis |
+| ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
@@ -62,11 +62,11 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Lapisan | Teknologi |
 |---|---|
 | Frontend (satu kode) | React, TypeScript, Vite, React Router, Tailwind CSS, shadcn/ui, TanStack Query, Zustand, Zod |
-| Android | Capacitor + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit, MediaPipe) |
+| Android | Capacitor + @capacitor/local-notifications (pengingat) + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit, MediaPipe) |
 | Windows | Tauri 2 + Rust (pemantau proses, notifikasi, idle) → installer `.exe` |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
-| Fitur khusus | Excalidraw, @dnd-kit, rrule, adhan, Recharts, reader EPUB/PDF |
+| Fitur khusus | react-pdf + pdf.js (reader PDF), foliate-js (reader EPUB, disalin dari repo resmi), Excalidraw, @dnd-kit, rrule, adhan, Recharts |
 | AI | Claude API lewat Supabase Edge Function |
 | Testing | Vitest, React Testing Library, Playwright, pgTAP, JUnit/Robolectric, cargo test |
 
@@ -116,8 +116,9 @@ Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **
    ```bash
    pnpm exec supabase login
    pnpm exec supabase link --project-ref <ref-project>
-   pnpm exec supabase db push
+   pnpm exec supabase db push --remote
    ```
+   `<ref-project>` adalah 20 huruf sebelum `.supabase.co` di Project URL (juga di **Project Settings → General → Project ID**), bukan URL lengkap. Tanpa `--remote`, Supabase CLI v3 mengirim ke database **lokal**.
 4. Salin `apps/app/.env.example` menjadi `apps/app/.env.local`, lalu isi dari **Connect → Framework** di dashboard:
    - `VITE_SUPABASE_URL` = Project URL
    - `VITE_SUPABASE_ANON_KEY` = Publishable key (`sb_publishable_…`) atau anon key — **bukan** service_role / secret key (aplikasi menolaknya).
@@ -138,6 +139,20 @@ pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 
 **Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Status sinkronisasi ada di **Pengaturan → Sinkronisasi**.
 
+**Jadwal & pengingat:**
+1. **Pengaturan → Jadwal & Sholat → Perbarui lokasi** agar waktu sholat muncul (bisa juga mengatur koreksi menit, sholat aktif, durasi, mode Guard, dan jam tidur sehat).
+2. **Jadwal → Tambah** → pilih jenis (Rutin, Berkala, Rangkaian, Sekali, Tidur). Jika bertabrakan dengan jadwal lain, bentrok tampil sebelum disimpan; bentrok berat (dua jadwal Wajib) harus dikonfirmasi.
+3. **Hari Ini** menampilkan kegiatan sekarang & berikutnya, sholat berikutnya, dan tombol check-in. Kartu **Pengingat** menjelaskan lalu meminta izin notifikasi; di Android 12+ juga izin "Alarm & pengingat" agar tepat waktu.
+4. Jadwal berulang bisa diubah atau dihapus untuk satu kejadian, kejadian ini & berikutnya, atau semuanya.
+
+**Buku (katalog admin):** jadikan akunmu admin lewat SQL Editor Supabase, ganti `<uuid>` dengan id akun dari Authentication → Users:
+
+```sql
+insert into public.app_admins (user_id) values ('<uuid>');
+```
+
+Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa tidak perlu menambah apa pun: buku katalog langsung muncul di pustakanya. Tekan **Unduh ke perangkat** di detail buku agar buku bisa dibaca utuh tanpa internet.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -154,39 +169,58 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 80 tes pgTAP: RLS 24 tabel, constraint, trigger, view, storage
+pnpm db:test         # 144 tes pgTAP: RLS 28 tabel, ruang & peran, constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
-pnpm test:int        # sinkronisasi ujung-ke-ujung terhadap Supabase lokal (dilewati jika mati)
+pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
 
-Menyusul: `pnpm test:e2e` (Playwright, Fase 2) dan `./gradlew testPlayDebugUnitTest` (Android, Fase 6).
+E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows).
+```bash
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server
+```
+
+Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
+
+Android (butuh `ANDROID_HOME` = folder Android SDK, dan JDK 21 di `JAVA_HOME`):
+
+```bash
+pnpm android:sync
+cd apps/app/android && ./gradlew testDebugUnitTest assembleDebug   # APK di app/build/outputs/apk/debug/
+```
+
+Flavor `play`/`direct` (`testPlayDebugUnitTest`) menyusul di Fase 6.
+
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md).
 
 ---
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (13 file). 24 tabel, 93 policy RLS, 2 view, 4 bucket Storage privat.
+> Migration: `supabase/migrations/` (17 file). 26 tabel tersinkron + 2 tabel online, 106 policy RLS, 2 view, 4 bucket Storage privat.
 
-Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
+Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang** seperti board & whiteboard: anggota ruang membaca, editor ke atas menulis; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
 | Kelompok | Tabel | Kolom penting |
 |---|---|---|
 | Inti | `profiles` | `timezone`, `day_start_time`, `latitude`, `longitude` |
 | | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `ui` (JSON) |
 | | `devices` | `platform`, `name`, `capabilities`, `last_seen_at` |
+| Ruang | `spaces` | `kind` (personal/team), `name`, `color` — setiap akun punya 1 Ruang Pribadi |
+| | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer) |
 | Jadwal | `events` | `kind` (routine/recurring/step/once/sleep), `start_date`, `start_time`, `duration_minutes`, `rrule`, `anchor_event_id`, `priority`, `guard_mode` |
 | | `event_exceptions` | `event_id`, `occurrence_date`, `action` |
 | | `checkins` | `source`, `event_id`/`prayer`, `occurrence_date`, `status` |
 | Produktif | `activity_types` | `slug`, `name`, `weight` |
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
-| | `boards` / `board_columns` / `cards` | `position`, `is_done_column`, `due_at`, `checklist`, `labels` |
-| | `activity_sessions` | `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds` |
-| Buku | `books` | `title`, `format`, `file_path`, `source` |
-| | `reading_progress` | `book_id`, `location`, `percent` |
-| | `book_annotations` | `kind`, `location`, `excerpt`, `note` |
-| Workspace | `whiteboards` | `scene` (JSON), `version` |
+| | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id` |
+| | `activity_sessions` | `space_id`, `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds`, `idle_seconds` |
+| Buku | `books` | `title`, `format`, `catalog_id`, `file_path` (`catalog/…`), `cover_path`, `total_pages` |
+| | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
+| | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |
+| | `book_catalog` _(online)_ | `title`, `author`, `format`, `file_path`, `cover_path`, `file_size_bytes` (tulis: admin + password ≤ 15 menit) |
+| | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
+| Workspace | `whiteboards` | `space_id`, `scene` (JSON), `version` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
 | Lazy Guard | `guard_apps` | `device_id`, `app_id`, `category`, `daily_cap_minutes` |
 | | `app_usage_daily` | `usage_date`, `app_id`, `foreground_seconds` |
@@ -210,7 +244,6 @@ packages/ui/         # Design system (shadcn/ui + token tema)
 supabase/            # Migration, Edge Functions, tes pgTAP (Fase 1)
 AllInThis/           # Dokumentasi hidup proyek
 docs/blueprint/      # Spesifikasi lengkap
-legacy/Insbook/      # Source Insbook (referensi port Fase 2)
 ```
 
 ---

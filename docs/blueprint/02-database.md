@@ -41,7 +41,9 @@
 | **AI Coach** | `coach_reports` | Laporan mingguan + saran kuota |
 | **View** | `v_daily_productivity`, `v_daily_quota` | Ringkasan harian (memakai `security_invoker`, jadi RLS tetap berlaku) |
 | **RPC** | `save_whiteboard(id, title, scene, base_version)` | Simpan dengan versi optimistik |
-| **Storage** | `book-files`, `book-covers`, `whiteboard-files`, `avatars` | Privat, path `{user_id}/...` |
+| **Storage** | `book-files`, `book-covers`, `whiteboard-files`, `avatars` | Privat, path `{user_id}/...`; buku & sampul di `catalog/...` (lihat §8) |
+
+> **Blueprint 1.1 (2026-12-06):** ada 10 tabel tambahan (Ruang Tim + Keuangan) dan perubahan pada tabel board/whiteboard/sesi agar bisa dipakai bersama. Ringkasannya di §9. Tabel dan SQL di §2–§6 tetap sama dengan migration `000001`–`000014` yang sudah berjalan.
 
 ---
 
@@ -175,6 +177,21 @@ erDiagram
 
 // user_settings.coach
 { "enabled": false, "shareAppNames": false, "weeklyDay": 7, "weeklyTime": "19:00" }
+
+// user_settings.ui — ditulis lewat antrean (updateUiSettings) agar klik beruntun tidak saling menimpa
+{
+  "highlightLabels": { "#fde047": "Penting" },  // label per warna highlight (dari Insbook)
+  "reader": {                         // pengaturan baca EPUB (Fase 2); nilai rusak per field → default
+    "fontSize": 100,                  // persen dari ukuran huruf buku, 80–200, langkah 10
+    "fontFamily": "publisher",        // publisher (bawaan buku) | serif | sans
+    "lineHeight": 1.5,                // 1.2–2.2 (pilihan UI: 1,3 · 1,5 · 1,8 · 2)
+    "margin": "normal",               // narrow | normal | wide
+    "theme": "light",                 // light | sepia | dark
+    "flow": "paginated"               // paginated (halaman/kolom) | scrolled (gulir)
+  },
+  "todayCards": [],                   // urutan kartu Hari Ini; kosong = bawaan
+  "onboardingDraft": { "sleepTime": "22:30", "wakeTime": "05:00" }
+}
 
 // wake_alarms.challenges (urutan dijalankan bila challenge_mode = 'sequence')
 [
@@ -938,3 +955,52 @@ Struktur data Insbook belum diketahui. Saat audit Fase 0, Claude Code mencatat d
 - Pemetaan ke `books`, `reading_progress`, dan `book_annotations`.
 - Jika ada katalog buku publik bersama, tambahkan tabel `book_catalog` (dibaca semua pengguna yang login, ditulis hanya admin) **lewat migration baru**. Jangan memaksakan katalog ke tabel `books` yang bersifat pribadi.
 - Skrip impor sekali jalan di `supabase/scripts/import-insbook.ts` jika ada data yang perlu dipindahkan.
+
+**Sudah dibuat (Fase 2, migration `20261206000001_book_catalog.sql`):**
+- `app_admins (user_id)`: daftar admin aplikasi. Pengguna hanya bisa membaca barisnya sendiri; diisi lewat SQL Editor (tidak ada UI). Fungsi `is_app_admin()` dipakai policy katalog.
+- `book_catalog (title, author, language, format, external_url, cover_url, created_by, deleted_at)`: katalog bersama. Dibaca semua pengguna yang login, ditulis hanya admin. **Tidak tersinkron offline** (tidak punya `user_id`); aplikasi membacanya langsung saat online lalu menyalin entri yang dipilih ke `books` milik pengguna.
+- `reading_progress.device_id` (nullable, FK komposit ke `devices`, `on delete set null`): perangkat terakhir yang menulis progres, untuk tawaran "lanjutkan dari perangkat lain".
+
+**Diperbarui (Fase 2, migration `20261206000002_catalog_admin_upload.sql`, About #62–#64), menggantikan sebagian SQL `books` di atas:**
+- `is_confirmed_app_admin()`: admin **dan** klaim JWT `amr` berisi `password` yang umurnya ≤ 15 menit (seperti middleware `password.confirm` Laravel). Dipakai semua policy tulis katalog.
+- `book_catalog`: `external_url` & `cover_url` dihapus; kolom baru `file_path` (wajib, `catalog/{id}.{format}`), `cover_path` (`catalog/{id}.jpg`), `file_size_bytes` (> 0), `total_pages`.
+- `books`: `source` hanya `'catalog'`, `catalog_id` wajib (FK ke `book_catalog`, `on delete restrict`), `file_path` wajib dan diawali `catalog/`; `external_url` dan `books_has_content` dihapus. Data file disalin dari katalog supaya buku tetap bisa dibuka offline.
+- Storage: folder `catalog/` di `book-files` & `book-covers` dibaca semua pengguna login, ditulis hanya admin terkonfirmasi. Pengguna tidak lagi bisa mengunggah ke foldernya sendiri di kedua bucket itu. Batas `book-files` 50 MB.
+
+---
+
+## 9. Tambahan Blueprint 1.1: Ruang Tim & Keuangan (draf)
+
+> Status: **rancangan**, belum ada migration. SQL final ditulis di rencana fase masing-masing, lewat **migration baru** (CLAUDE.md §8), lalu diuji pgTAP.
+> Spesifikasi lengkap: [11-fitur-tim.md](11-fitur-tim.md) §7 dan [12-fitur-keuangan.md](12-fitur-keuangan.md) §8.
+
+### 9.1 Ruang (migration pertama Fase 4)
+| Perubahan | Isi |
+|---|---|
+| Tabel baru `spaces` | `kind` `personal`/`team`, `name`, `color`, `owner_id`, `settings jsonb`; satu `personal` per pengguna |
+| Tabel baru `space_members` | PK `(space_id, user_id)`, `role` `owner`/`admin`/`editor`/`viewer`, `consented_at`; ruang pribadi hanya 1 anggota, tepat satu owner |
+| `boards`, `board_columns`, `cards`, `whiteboards`, `whiteboard_files` | Tambah `space_id not null`; FK komposit anak menjadi `(…, space_id)`; `user_id` = pembuat |
+| `cards` | Tambah `assignee_id` |
+| `whiteboards` | Tambah `lock_user_id`, `lock_expires_at`; `save_whiteboard` memeriksa peran + kunci (`WHITEBOARD_LOCKED`) |
+| `activity_sessions` | Tambah `space_id not null`, `idle_seconds`, `idle_kept_seconds`; FK kartu `(card_id, space_id)`; ruang tim wajib `card_id` |
+| `handle_new_user()` | Membuat Ruang Pribadi dulu, lalu "Papan Utama" di dalamnya |
+| RLS | Fungsi `space_role()` / `is_space_member()`; isi ruang: baca = anggota, ubah = editor+; sesi: milik sendiri atau owner/admin ruang |
+
+### 9.2 Ruang Tim (Fase 5B)
+`space_invites` (token **hash**, kedaluwarsa, cabut), `card_comments`, `space_activity` (hanya ditambah, ditulis trigger), RPC `accept_space_invite(token)` dan `acquire_whiteboard_lock(id)`.
+
+### 9.3 Keuangan (Fase 5D)
+`finance_pockets`, `finance_incomes`, `finance_expenses`, `finance_transfers`, `finance_goals`. Uang = `bigint` rupiah, persen = basis poin. RLS pola lama (`user_id = auth.uid()`), tidak pernah terlihat oleh ruang tim.
+
+### 9.4 Tes pgTAP tambahan
+| # | Skenario | Harapan |
+|---|---|---|
+| 14 | Non-anggota membaca board/kartu/whiteboard/sesi ruang tim | 0 baris |
+| 15 | Viewer mengubah kartu | ditolak |
+| 16 | Editor membaca sesi anggota lain | 0 baris; owner/admin melihat semua |
+| 17 | Menambah anggota kedua ke Ruang Pribadi | ditolak |
+| 18 | Admin menaikkan peran seseorang menjadi owner | ditolak |
+| 19 | `accept_space_invite` dengan token kedaluwarsa / dicabut / email lain | ditolak |
+| 20 | `save_whiteboard` tim tanpa kunci sunting | `WHITEBOARD_LOCKED` |
+| 21 | Anggota ruang tim membaca `finance_*` atau `events` anggota lain | 0 baris |
+

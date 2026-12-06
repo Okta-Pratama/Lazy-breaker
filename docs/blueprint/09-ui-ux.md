@@ -24,13 +24,17 @@
 
 ## 3. Navigasi
 **Android (bottom nav, 5 item):**
-`Hari Ini · Jadwal · Produktif · Buku · Lainnya`
-- *Lainnya* berisi Workspace, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+`Hari Ini · Jadwal · Produktif · Buku · Lainnya` (sampai Fase 5D)
+
+**Sejak Fase 5D (blueprint 1.1):** `Hari Ini · Jadwal · Produktif · Keuangan · Lainnya`
+- **Buku pindah ke Lainnya.** Tim tidak mendapat tab sendiri: pemilih ruang ada di kanan atas layar Produktif, dengan chip *Board · Whiteboard · Tracking*.
+- *Lainnya* berisi Buku, Workspace, Ruang, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+- Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Workspace dan Reader tampil layar penuh (bottom nav disembunyikan).
 
 **Windows & Web (sidebar kiri, bisa diciutkan):**
-`Hari Ini · Jadwal · Produktif · Workspace · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
+`Hari Ini · Jadwal · Produktif · Workspace · Ruang · Keuangan · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
 - Windows punya **ikon tray**: sisa Waktu Santai, sesi berjalan, buka aplikasi, jeda Guard.
 - Di Web, menu yang tidak didukung diberi badge "Aplikasi" dan membuka halaman ajakan unduh.
 
@@ -53,6 +57,16 @@
 /wakeup              → Daftar alarm
 /wakeup/morning      → Layar pagi
 /coach               → Laporan AI Coach
+/spaces              → Daftar ruang (pribadi + tim)          [5B]
+/spaces/:id          → Anggota, peran, pengaturan ruang      [5B]
+/spaces/:id/tracking → Status langsung + laporan jam tim     [5C]
+/invite/:token       → Terima undangan (+ persetujuan)       [5B]
+/finance             → Keuangan: sisa uang & pos             [5D]
+/finance/expense/new → Catat pengeluaran                     [5D]
+/finance/rules       → Atur pos & aturan alokasi             [5D]
+/finance/income      → Pemasukan                             [5D]
+/finance/goals       → Target tabungan                       [5D]
+/finance/report      → Laporan keuangan                      [5D]
 /settings/*          → Pengaturan (akun, jadwal, guard, produktif, wakeup, coach, sinkronisasi, tentang)
 /onboarding/*        → Onboarding
 ```
@@ -102,6 +116,8 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 | Lazy Guard | Ringkasan, Kenapa kuotaku segini, Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Wake Up | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Coach | Laporan mingguan, Riwayat laporan |
+| Ruang Tim | Daftar ruang, Anggota & peran, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
+| Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
 | Pengaturan | Akun, Perangkat, Notifikasi, Sinkronisasi (status + antrean gagal), Tampilan, Bahasa, Tentang, Hapus akun |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)

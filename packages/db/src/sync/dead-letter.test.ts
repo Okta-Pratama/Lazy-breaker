@@ -17,6 +17,7 @@ beforeEach(async () => {
     color: null,
     position: 0,
     is_archived: false,
+    space_id: 's',
     created_at: TS,
     updated_at: TS,
     deleted_at: null,

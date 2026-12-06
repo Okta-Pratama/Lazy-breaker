@@ -220,8 +220,10 @@ sequenceDiagram
 | Unique constraint (mis. `event_exceptions(event_id, occurrence_date)`) | Upsert berdasarkan kunci alami (`onConflict`), tidak insert ulang |
 | Error permanen (RLS, validasi) | Pindahkan ke `outbox_dead`, tampilkan di Pengaturan → Sinkronisasi |
 
-### 4.5 Realtime (opsional, Fase 10)
+### 4.5 Realtime (Fase 5C untuk ruang tim; sisanya opsional Fase 10)
 Langganan `postgres_changes` untuk tabel yang sering dibuka di 2 perangkat (`activity_sessions`, `cards`, `reading_progress`) supaya pembaruan muncul instan. Hanya mempercepat; sync tetap jalan tanpa Realtime.
+
+**Sejak blueprint 1.1:** ruang tim memakai Realtime lebih awal (Fase 5C): **Presence** per ruang untuk status "sedang apa" anggota, dan `postgres_changes` untuk kartu, komentar, sesi, dan whiteboard di ruang tim. Cadangannya tetap sync 30 detik. Detail di [11-fitur-tim.md](11-fitur-tim.md) §5.2.
 
 ---
 
@@ -231,6 +233,7 @@ Langganan `postgres_changes` untuk tabel yang sering dibuka di 2 perangkat (`act
 - **Penyimpanan sesi:** adapter `SecureStoragePort` (Capacitor Preferences / tauri-plugin-store / localStorage).
 - **OAuth di aplikasi native:** redirect ke deep link `com.oktapratama.lazybreaker://auth-callback` (Capacitor `App.addListener('appUrlOpen')`, Tauri `deep-link` plugin).
 - **Saat logout:** hapus Dexie, batalkan semua notifikasi dan alarm, hentikan Guard (setelah konfirmasi).
+- **Saat akun lain masuk tanpa logout sebelumnya** (sesi berakhir karena akun dihapus, token dicabut, atau kedaluwarsa): pembersihan yang sama dijalankan **sebelum** layar mana pun tampil. Pemilik data lokal dicatat di Dexie `kv` (`local-data-owner`). Akun yang sama masuk lagi tetap memakai datanya, termasuk antrean yang belum terkirim.
 - **Registrasi perangkat:** setelah login, buat atau perbarui baris `devices` (platform, nama, versi app, kemampuan).
 
 ---

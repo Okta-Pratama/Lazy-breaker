@@ -1,4 +1,5 @@
 import type { PlatformAdapters } from '../../create-platform';
+import { createWebBookFiles } from './book-files';
 import { createWebIdle } from './idle';
 import { createWebNotifications } from './notifications';
 import { createWebSecureStorage } from './secure-storage';
@@ -11,5 +12,6 @@ export function createWebAdapters(): PlatformAdapters {
     wakeAlarm: createUnsupportedWakeAlarm(),
     idle: createWebIdle(),
     secureStorage: createWebSecureStorage(),
+    bookFiles: createWebBookFiles(),
   };
 }

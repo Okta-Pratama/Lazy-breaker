@@ -5,7 +5,7 @@
 ## 1. Piramida Tes
 | Level | Alat | Cakupan wajib | Target |
 |---|---|---|---|
-| Unit (logika murni) | **Vitest** | `packages/core`: pengulangan, bentrok, rangkaian, sholat, notifikasi, kuota, `decideBlock`, skor, `resolveAlarmTimes`, ID deterministik, skema Zod | Cakupan ≥ 90% |
+| Unit (logika murni) | **Vitest** | `packages/core`: pengulangan, bentrok, rangkaian, sholat, notifikasi, kuota, `decideBlock`, skor, `resolveAlarmTimes`, ID deterministik, skema Zod, agregasi tracking & idle tim, alokasi keuangan & akhir periode | Cakupan ≥ 90% |
 | Unit (data) | Vitest + `fake-indexeddb` | `packages/db`: outbox, merge LWW, cursor, konflik sesi ganda, konflik whiteboard | Semua jalur konflik |
 | Komponen | Vitest + React Testing Library | Formulir (wizard jadwal, editor alarm, catat manual), dialog Selesai Sesi, kartu Hari Ini | Alur utama |
 | Database | **pgTAP** (`supabase test db`) | RLS semua tabel, constraint, trigger, view, RPC (lihat 02 §7) | 100% tabel |
@@ -72,6 +72,21 @@ pnpm verify          # lint + typecheck + test + build web (dipakai sebelum comm
 - [ ] Game `.exe` terblokir; mode Ketat menutup proses setelah hitung mundur
 - [ ] Autostart setelah login Windows; hanya satu instance
 - [ ] Deteksi idle menjeda timer setelah 5 menit
+
+**Ruang Tim & Tracking (2 akun, 2 perangkat)**
+- [ ] A mengundang B lewat email dan tautan; B melihat layar persetujuan sebelum bergabung
+- [ ] B (Editor) memindah kartu → A melihatnya < 3 detik (Realtime) atau ≤ 30 detik (tanpa Realtime)
+- [ ] B menyalakan timer kartu → A melihat "B sedang mengerjakan X" dengan jam yang sama
+- [ ] B diam 5 menit di web → status idle; saat kembali muncul dialog; pilihan tercatat di laporan
+- [ ] Android: layar B dimatikan → idle; ditanya "Masih mengerjakan?" setelah 25 menit
+- [ ] B (Editor) tidak bisa membuka laporan A; A (Owner) melihat laporan semua anggota
+- [ ] Whiteboard tim: saat A menyunting, B melihat "Sedang disunting A" dan hanya bisa membaca
+- [ ] B keluar dari ruang → data ruang hilang dari perangkat B; jadwal/keuangan A tidak pernah terlihat oleh B
+
+**Keuangan**
+- [ ] Gaji dicatat → pembagian pos sesuai aturan dan totalnya sama persis
+- [ ] Catat pengeluaran offline → online → muncul di perangkat lain
+- [ ] Ganti periode di dua perangkat → tidak ada bawaan (rollover) ganda
 
 **Sinkronisasi**
 - [ ] Mode pesawat → ubah data di HP → online → muncul di Windows/Web

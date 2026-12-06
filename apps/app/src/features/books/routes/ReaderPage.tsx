@@ -1,7 +1,23 @@
-import { useTranslation } from 'react-i18next';
-import { FullscreenPage } from '@/shared/Page';
+import { useParams } from 'react-router';
+import {
+  BookNotFound,
+  FullscreenMessage,
+  ReaderLoader,
+  ReaderLoading,
+} from '../components/ReaderLoader';
+import { useBook } from '../lib/hooks';
 
+/** Reader layar penuh: memuat buku dari Dexie lalu file-nya (lihat ReaderLoader). */
 export function Component() {
-  const { t } = useTranslation();
-  return <FullscreenPage title={t('books.readerTitle')} backTo="/books" phase={2} />;
+  const { id } = useParams<{ id: string }>();
+  const data = useBook(id);
+  if (data === undefined) return <ReaderLoading />;
+  if (!data.book) {
+    return (
+      <FullscreenMessage>
+        <BookNotFound />
+      </FullscreenMessage>
+    );
+  }
+  return <ReaderLoader data={data} book={data.book} />;
 }

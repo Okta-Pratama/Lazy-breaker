@@ -5,5 +5,6 @@ const fullscreen: RouteHandle = { fullscreen: true };
 
 export const booksRoutes: RouteObject[] = [
   { path: 'books', lazy: () => import('./routes/LibraryPage') },
+  { path: 'books/:id', lazy: () => import('./routes/BookDetailPage') },
   { path: 'books/:id/read', handle: fullscreen, lazy: () => import('./routes/ReaderPage') },
 ];

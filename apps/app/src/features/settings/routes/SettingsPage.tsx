@@ -69,6 +69,17 @@ export function Component() {
         </Card>
         <Card>
           <CardHeader>
+            <CardTitle>{t('schedule.settings.title')}</CardTitle>
+            <CardDescription>{t('schedule.settings.cardDescription')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link to="/settings/schedule">{t('schedule.settings.link')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
             <CardTitle>{t('settings.otherTitle')}</CardTitle>
             <CardDescription>{t('settings.otherDescription')}</CardDescription>
           </CardHeader>

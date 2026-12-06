@@ -7,6 +7,7 @@ import { SyncEngine } from './engine';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
+const SPACE = '33333333-3333-4333-8333-333333333333';
 let clock = Date.UTC(2026, 11, 1, 8, 0, 0);
 const now = () => (clock += 1000);
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -21,6 +22,7 @@ function board(title: string, user = A): RowOf<'boards'> {
     color: null,
     position: 0,
     is_archived: false,
+    space_id: SPACE,
     created_at: iso(t),
     updated_at: iso(t),
     deleted_at: null,
@@ -43,6 +45,9 @@ function session(started: number): RowOf<'activity_sessions'> {
     active_seconds: null,
     note: null,
     focus_rating: null,
+    space_id: SPACE,
+    idle_seconds: 0,
+    idle_kept_seconds: 0,
     created_at: iso(started),
     updated_at: iso(started),
     deleted_at: null,
@@ -78,6 +83,25 @@ afterEach(async () => {
 });
 
 describe('SyncEngine', () => {
+  it('idle menunggu sync yang sedang berjalan tanpa memulai sync baru', async () => {
+    await expect(engine.idle()).resolves.toBeUndefined();
+    expect(engine.getStatus().state).not.toBe('syncing');
+
+    let finished = false;
+    void engine.syncNow().then(() => {
+      finished = true;
+    });
+    await engine.idle();
+    expect(finished).toBe(true);
+    expect(engine.getStatus().state).not.toBe('syncing');
+  });
+
+  it('idle tetap selesai walau sync yang ditunggu gagal', async () => {
+    gateway.setOnline(false);
+    void engine.syncNow();
+    await expect(engine.idle()).resolves.toBeUndefined();
+  });
+
   it('push lalu pull: outbox kosong dan baris lokal memakai updated_at server', async () => {
     const row = board('Papan Kuliah');
     await writeLocal(db, 'boards', row);
