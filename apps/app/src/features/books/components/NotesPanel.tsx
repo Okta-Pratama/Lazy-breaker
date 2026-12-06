@@ -11,50 +11,64 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { useLocationLabel } from '../lib/annotation-labels';
-import { useUiSettings } from '../lib/hooks';
+import { useUiSettings, useUpdateUiSettings } from '../lib/hooks';
 
 import { HIGHLIGHT_COLORS } from '../lib/highlight-colors';
 
 type Annotation = RowOf<'book_annotations'>;
 type Kind = Annotation['kind'];
 
+/** Posisi pembaca saat ini, untuk catatan baru ("Halaman 12" / "Posisi ini (34%)"). */
+export interface NotePosition {
+  location: string;
+  label: string;
+}
+
+/** Urutan bawaan: nomor halaman PDF; catatan umum (`book`) paling atas. */
+function byPage(a: string, b: string): number {
+  return (locationPage(parseLocation(a)) ?? 0) - (locationPage(parseLocation(b)) ?? 0);
+}
+
 /**
  * Panel samping catatan/highlight/bookmark (port tata letak `NotesPanel` Insbook, data ditulis
- * ulang ke `book_annotations`). Catatan bisa untuk halaman ini atau seluruh buku (`book`).
+ * ulang ke `book_annotations`). Catatan bisa untuk posisi ini atau seluruh buku (`book`).
+ * Dipakai reader PDF (lokasi `page:N`) dan EPUB (lokasi CFI).
  */
 export function NotesPanel({
   open,
   onOpenChange,
   bookId,
-  page,
+  position,
   annotations,
   onJump,
+  compare = byPage,
+  describe,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   bookId: string;
-  page: number;
+  position: NotePosition;
   annotations: Annotation[];
-  onJump: (page: number) => void;
+  onJump: (location: string) => void;
+  /** Urutan item di daftar. */
+  compare?: (a: string, b: string) => number;
+  /** Label lokasi item; bawaan: "Hal. N" / "Catatan umum" / "Posisi di buku". */
+  describe?: (location: string) => string;
 }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Kind>('note');
   const [deleting, setDeleting] = useState<Annotation | null>(null);
   const repo = useRepository('book_annotations');
-  const label = useLocationLabel();
+  const locationLabel = useLocationLabel();
+  const label = describe ?? locationLabel;
   const { ui } = useUiSettings();
 
   const items = annotations
     .filter((a) => a.kind === tab)
-    .sort(
-      (a, b) =>
-        (locationPage(parseLocation(a.location)) ?? 0) -
-        (locationPage(parseLocation(b.location)) ?? 0),
-    );
+    .sort((a, b) => compare(a.location, b.location));
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -76,7 +90,9 @@ export function NotesPanel({
           ]}
         />
 
-        {tab === 'note' && repo ? <NewNote bookId={bookId} page={page} repo={repo} /> : null}
+        {tab === 'note' && repo ? (
+          <NewNote bookId={bookId} position={position} repo={repo} />
+        ) : null}
         {tab === 'highlight' ? <HighlightLabels labels={ui.highlightLabels} /> : null}
 
         {items.length === 0 ? (
@@ -84,7 +100,7 @@ export function NotesPanel({
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {items.map((item) => {
-              const itemPage = locationPage(parseLocation(item.location));
+              const target = parseLocation(item.location);
               const colorLabel = item.color ? ui.highlightLabels[item.color] : undefined;
               return (
                 <li key={item.id} className="flex flex-col gap-1.5 rounded-md border p-3 text-sm">
@@ -102,16 +118,18 @@ export function NotesPanel({
                   {item.excerpt ? <p className="line-clamp-4 italic">“{item.excerpt}”</p> : null}
                   {item.note ? <p className="whitespace-pre-wrap">{item.note}</p> : null}
                   <div className="flex gap-1">
-                    {itemPage !== null ? (
+                    {target && target.kind !== 'book' ? (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          onJump(itemPage);
+                          onJump(item.location);
                           onOpenChange(false);
                         }}
                       >
-                        {t('books.notes.jump')}
+                        {target.kind === 'cfi'
+                          ? t('books.notes.jumpPosition')
+                          : t('books.notes.jump')}
                       </Button>
                     ) : null}
                     <Button
@@ -151,11 +169,11 @@ export function NotesPanel({
 
 function NewNote({
   bookId,
-  page,
+  position,
   repo,
 }: {
   bookId: string;
-  page: number;
+  position: NotePosition;
   repo: Repository<'book_annotations'>;
 }) {
   const { t } = useTranslation();
@@ -169,7 +187,7 @@ function NewNote({
     void repo.create({
       book_id: bookId,
       kind: 'note',
-      location: scope === 'book' ? 'book' : `page:${String(page)}`,
+      location: scope === 'book' ? 'book' : position.location,
       excerpt: null,
       note,
       color: null,
@@ -196,7 +214,7 @@ function NewNote({
         value={scope}
         onChange={setScope}
         options={[
-          { value: 'page', label: t('books.notes.forPage', { page }) },
+          { value: 'page', label: position.label },
           { value: 'book', labelKey: 'books.notes.general' },
         ]}
       />
@@ -210,18 +228,18 @@ function NewNote({
 /** Label per warna highlight; dulu di localStorage Insbook, sekarang tersinkron. */
 function HighlightLabels({ labels }: { labels: Record<string, string> }) {
   const { t } = useTranslation();
-  const { session } = useData();
-  const settings = useRepository('user_settings');
-  const { row } = useUiSettings();
+  const updateUi = useUpdateUiSettings();
 
   function save(color: string, value: string) {
-    if (!settings || !session || !row) return;
     const label = value.trim().slice(0, 40);
     // Label kosong = kembali ke nama warna bawaan, jadi kuncinya dibuang.
-    const next = Object.fromEntries(
-      Object.entries({ ...labels, [color]: label }).filter(([, text]) => text !== ''),
-    );
-    void settings.update(session.userId, { ui: { ...row.ui, highlightLabels: next } });
+    updateUi((current) => ({
+      highlightLabels: Object.fromEntries(
+        Object.entries({ ...current.highlightLabels, [color]: label }).filter(
+          ([, text]) => text !== '',
+        ),
+      ),
+    }));
   }
 
   return (

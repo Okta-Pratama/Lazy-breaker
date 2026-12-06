@@ -49,9 +49,10 @@ export async function setFinished(input: {
   });
 }
 
-/** Tawaran "lanjutkan dari halaman N" yang ditulis perangkat lain. */
+/** Tawaran "lanjutkan dari halaman N / N%" untuk posisi yang ditulis perangkat lain. */
 export interface ResumeOffer {
-  page: number;
+  location: string;
+  percent: number;
   deviceName: string | null;
 }
 

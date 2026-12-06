@@ -1,53 +1,29 @@
 import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-
-interface SearchHit {
-  page: number;
-  before: string;
-  match: string;
-  after: string;
-}
+import type { SearchEngine, SearchHit } from '../lib/reader-search';
 
 type SearchState =
   | { status: 'idle' }
-  | { status: 'searching'; done: number }
+  | { status: 'searching'; fraction: number }
   | { status: 'done'; hits: SearchHit[] };
 
-const MAX_HITS = 200;
-const CONTEXT = 40;
-
-/** Teks satu halaman, disatukan dan dirapikan spasinya agar kata yang terpotong span tetap ketemu. */
-async function pageText(pdf: PDFDocumentProxy, pageNumber: number): Promise<string> {
-  const page = await pdf.getPage(pageNumber);
-  const content = await page.getTextContent();
-  return content.items
-    .map((item) => ('str' in item ? item.str : ''))
-    .join(' ')
-    .replace(/\s+/g, ' ');
-}
-
-/**
- * Cari di dalam buku: per halaman, berurutan, bisa dibatalkan dengan pencarian baru.
- * Teks halaman disimpan di memori selama reader terbuka supaya pencarian kedua cepat.
- */
+/** Cari di dalam buku: berurutan, bisa dibatalkan dengan pencarian baru. */
 export function SearchPanel({
   open,
   onOpenChange,
-  pdf,
+  engine,
   onJump,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  pdf: PDFDocumentProxy;
-  onJump: (page: number) => void;
+  engine: SearchEngine;
+  onJump: (target: string) => void;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [state, setState] = useState<SearchState>({ status: 'idle' });
   const runRef = useRef(0);
-  const cache = useRef(new Map<number, string>());
 
   useEffect(
     () => () => {
@@ -58,34 +34,18 @@ export function SearchPanel({
 
   async function search(event: SyntheticEvent) {
     event.preventDefault();
-    const needle = query.trim().toLocaleLowerCase('id');
+    const needle = query.trim();
     if (!needle) return;
     const run = ++runRef.current;
-    const hits: SearchHit[] = [];
-    setState({ status: 'searching', done: 0 });
-    for (let n = 1; n <= pdf.numPages && hits.length < MAX_HITS; n += 1) {
-      let text = cache.current.get(n);
-      if (text === undefined) {
-        try {
-          text = await pageText(pdf, n);
-        } catch {
-          text = '';
-        }
-        cache.current.set(n, text);
-      }
-      if (runRef.current !== run) return;
-      const index = text.toLocaleLowerCase('id').indexOf(needle);
-      if (index >= 0) {
-        hits.push({
-          page: n,
-          before: text.slice(Math.max(0, index - CONTEXT), index),
-          match: text.slice(index, index + needle.length),
-          after: text.slice(index + needle.length, index + needle.length + CONTEXT * 2),
-        });
-      }
-      if (n % 10 === 0) setState({ status: 'searching', done: n });
-    }
-    setState({ status: 'done', hits });
+    setState({ status: 'searching', fraction: 0 });
+    const hits = await engine(
+      needle,
+      (fraction) => {
+        if (runRef.current === run) setState({ status: 'searching', fraction });
+      },
+      () => runRef.current !== run,
+    ).catch((): SearchHit[] => []);
+    if (runRef.current === run) setState({ status: 'done', hits });
   }
 
   return (
@@ -115,7 +75,7 @@ export function SearchPanel({
 
         <div aria-live="polite" className="text-sm text-muted-foreground">
           {state.status === 'searching'
-            ? `${t('books.reader.searching')} ${String(state.done)}/${String(pdf.numPages)}`
+            ? `${t('books.reader.searching')} ${String(Math.round(state.fraction * 100))}%`
             : null}
           {state.status === 'done'
             ? state.hits.length === 0
@@ -127,18 +87,16 @@ export function SearchPanel({
         {state.status === 'done' && state.hits.length > 0 ? (
           <ul className="flex flex-col gap-1">
             {state.hits.map((hit) => (
-              <li key={hit.page}>
+              <li key={hit.key}>
                 <button
                   type="button"
                   className="flex w-full flex-col gap-1 rounded-md p-2 text-left text-sm hover:bg-secondary"
                   onClick={() => {
-                    onJump(hit.page);
+                    onJump(hit.target);
                     onOpenChange(false);
                   }}
                 >
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {t('books.reader.pageLabel', { page: hit.page })}
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">{hit.label}</span>
                   <span className="line-clamp-3">
                     …{hit.before}
                     <mark className="rounded-sm bg-yellow-200 px-0.5 text-neutral-900">

@@ -17,8 +17,9 @@ import { BookFileError, loadBookFile, type BookFileErrorCode } from '../lib/book
 import { type BookData } from '../lib/hooks';
 import { readOwnPosition, type ResumeOffer } from '../lib/progress-store';
 
-// pdf.js berat (±1 MB): dimuat hanya saat membuka buku PDF.
+// pdf.js (±1 MB) dan foliate-js dimuat hanya saat membuka buku dengan format itu.
 const PdfReader = lazy(() => import('./PdfReader'));
+const EpubReader = lazy(() => import('./EpubReader'));
 
 type FileState =
   | { status: 'loading' }
@@ -26,11 +27,12 @@ type FileState =
   | { status: 'error'; code: BookFileErrorCode };
 
 interface StartPosition {
-  page: number;
+  /** Lokasi awal (`page:N` / CFI); null = awal buku. */
+  location: string | null;
   offer: ResumeOffer | null;
 }
 
-/** Halaman awal dari posisi perangkat ini + tawaran posisi perangkat lain yang lebih jauh. */
+/** Posisi awal dari perangkat ini + tawaran posisi perangkat lain yang lebih jauh. */
 async function resolveStart(input: {
   bookId: string;
   progress: RowOf<'reading_progress'> | null;
@@ -46,13 +48,19 @@ async function resolveStart(input: {
     own: await input.own(),
     thisDeviceId: await input.thisDevice(),
   });
-  const page = locationPage(parseLocation(decision.start)) ?? 1;
-  const offerPage = locationPage(parseLocation(decision.offer?.location ?? null));
-  if (!decision.offer || offerPage === null || offerPage === page) return { page, offer: null };
-  const deviceName = decision.offer.deviceId
-    ? await input.deviceName(decision.offer.deviceId)
-    : null;
-  return { page, offer: { page: offerPage, deviceName } };
+  const start = decision.start;
+  const offer = decision.offer;
+  if (!offer?.location || offer.location === start) return { location: start, offer: null };
+  // PDF: posisi lain di halaman yang sama bukan tawaran.
+  const startPage = locationPage(parseLocation(start));
+  if (startPage !== null && startPage === locationPage(parseLocation(offer.location))) {
+    return { location: start, offer: null };
+  }
+  const deviceName = offer.deviceId ? await input.deviceName(offer.deviceId) : null;
+  return {
+    location: start,
+    offer: { location: offer.location, percent: offer.percent, deviceName },
+  };
 }
 
 export function FullscreenMessage({ children }: { children: ReactNode }) {
@@ -126,16 +134,16 @@ export function ReaderLoader({ data, book }: { data: BookData; book: RowOf<'book
     };
   }, [loadKey, books.storage, platform.bookFiles]);
 
-  // Posisi awal: ?page= menang; jika tidak, posisi perangkat ini + tawaran dari perangkat lain.
-  const requested = Number(params.get('page'));
-  const requestedPage = Number.isInteger(requested) && requested > 0 ? requested : null;
+  // Posisi awal: ?page= (PDF) / ?loc= (CFI EPUB) menang; jika tidak, posisi perangkat ini
+  // + tawaran dari perangkat lain.
+  const requestedLocation = requestedStart(params);
   const progressRef = useRef(data.progress);
   useEffect(() => {
     progressRef.current = data.progress;
   }, [data.progress]);
 
   useEffect(() => {
-    if (requestedPage !== null || !userId) return;
+    if (requestedLocation !== null || !userId) return;
     let cancelled = false;
     void resolveStart({
       bookId: book.id,
@@ -144,17 +152,17 @@ export function ReaderLoader({ data, book }: { data: BookData; book: RowOf<'book
       thisDevice: () => currentDeviceId(platform, userId, Date.now()),
       deviceName: async (id) => (await db.rows('devices').get(id))?.name ?? null,
     })
-      .catch((): StartPosition => ({ page: 1, offer: null }))
+      .catch((): StartPosition => ({ location: null, offer: null }))
       .then((position) => {
         if (!cancelled) setResolved(position);
       });
     return () => {
       cancelled = true;
     };
-  }, [requestedPage, userId, db, platform, book.id]);
+  }, [requestedLocation, userId, db, platform, book.id]);
 
   const start: StartPosition | null =
-    requestedPage !== null ? { page: requestedPage, offer: null } : resolved;
+    requestedLocation !== null ? { location: requestedLocation, offer: null } : resolved;
 
   if (file.status === 'error') {
     return (
@@ -170,29 +178,33 @@ export function ReaderLoader({ data, book }: { data: BookData; book: RowOf<'book
       </FullscreenMessage>
     );
   }
-  if (book.format !== 'pdf') {
-    return (
-      <FullscreenMessage>
-        <EmptyState
-          icon={BookOpen}
-          title={t('books.reader.epubSoonTitle')}
-          description={t('books.reader.epubSoonDescription')}
-        />
-      </FullscreenMessage>
-    );
-  }
   if (file.status === 'loading' || !start) return <ReaderLoading />;
 
+  const props = {
+    book,
+    file: file.blob,
+    annotations: data.annotations,
+    progress: data.progress,
+    offer: start.offer,
+  };
   return (
     <Suspense fallback={<ReaderLoading />}>
-      <PdfReader
-        book={book}
-        file={file.blob}
-        annotations={data.annotations}
-        progress={data.progress}
-        startPage={start.page}
-        offer={start.offer}
-      />
+      {book.format === 'epub' ? (
+        <EpubReader {...props} startLocation={cfiOrNull(start.location)} />
+      ) : (
+        <PdfReader {...props} startPage={locationPage(parseLocation(start.location)) ?? 1} />
+      )}
     </Suspense>
   );
+}
+
+/** `?page=N` atau `?loc=epubcfi(...)` dari tautan catatan/highlight. */
+function requestedStart(params: URLSearchParams): string | null {
+  const page = Number(params.get('page'));
+  if (Number.isInteger(page) && page > 0) return `page:${String(page)}`;
+  return cfiOrNull(params.get('loc'));
+}
+
+function cfiOrNull(location: string | null): string | null {
+  return parseLocation(location)?.kind === 'cfi' ? location : null;
 }

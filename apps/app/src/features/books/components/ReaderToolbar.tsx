@@ -1,5 +1,6 @@
 import { Button, cn } from '@lazy-breaker/ui';
 import {
+  ALargeSmall,
   ArrowLeft,
   BookmarkCheck,
   BookmarkPlus,
@@ -23,18 +24,34 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { ReaderSessionStatus } from '../lib/use-reading-session';
 
+/** Navigasi PDF (nomor halaman + zoom) atau EPUB (alur teks + persen + pengaturan baca). */
+export type ReaderNav =
+  | {
+      kind: 'pages';
+      page: number;
+      total: number;
+      zoom: number;
+      onGoTo: (page: number) => void;
+      onZoom: (delta: number) => void;
+    }
+  | {
+      kind: 'flow';
+      percent: number;
+      atStart: boolean;
+      atEnd: boolean;
+      onPrev: () => void;
+      onNext: () => void;
+      onOpenSettings: () => void;
+    };
+
 export interface ReaderToolbarProps {
   title: string;
-  page: number;
-  total: number;
-  scale: number;
+  nav: ReaderNav;
   hidden: boolean;
   bookmarked: boolean;
   showHighlights: boolean;
   fullscreen: boolean;
   session: ReaderSessionStatus;
-  onGoTo: (page: number) => void;
-  onZoom: (delta: number) => void;
   onToggleBookmark: () => void;
   onToggleHighlights: () => void;
   onOpenNotes: () => void;
@@ -66,6 +83,7 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
     props.onMenuOpenChange?.(open);
   };
   const [pageInput, setPageInput] = useState('');
+  const { nav } = props;
 
   const actions: Action[] = [
     {
@@ -93,6 +111,16 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
     },
     { key: 'search', icon: Search, label: t('books.reader.search'), onClick: props.onOpenSearch },
     { key: 'zen', icon: Lock, label: t('books.reader.zen'), onClick: props.onZen },
+    ...(nav.kind === 'flow'
+      ? [
+          {
+            key: 'settings',
+            icon: ALargeSmall,
+            label: t('books.reader.settings.title'),
+            onClick: nav.onOpenSettings,
+          },
+        ]
+      : []),
     {
       key: 'fullscreen',
       icon: props.fullscreen ? Minimize : Maximize,
@@ -103,10 +131,16 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
 
   function submitPage(event: SyntheticEvent) {
     event.preventDefault();
+    if (nav.kind !== 'pages') return;
     const page = Number(pageInput);
-    if (Number.isInteger(page) && page >= 1 && page <= props.total) props.onGoTo(page);
+    if (Number.isInteger(page) && page >= 1 && page <= nav.total) nav.onGoTo(page);
     setPageInput('');
   }
+
+  const atStart = nav.kind === 'pages' ? nav.page <= 1 : nav.atStart;
+  const atEnd = nav.kind === 'pages' ? nav.page >= nav.total : nav.atEnd;
+  const goPrev = () => (nav.kind === 'pages' ? nav.onGoTo(nav.page - 1) : nav.onPrev());
+  const goNext = () => (nav.kind === 'pages' ? nav.onGoTo(nav.page + 1) : nav.onNext());
 
   return (
     <header
@@ -128,33 +162,39 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
             variant="ghost"
             size="icon"
             aria-label={t('books.reader.prev')}
-            disabled={props.page <= 1}
-            onClick={() => props.onGoTo(props.page - 1)}
+            disabled={atStart}
+            onClick={goPrev}
           >
             <ChevronLeft aria-hidden="true" strokeWidth={1.75} />
           </Button>
-          <form onSubmit={submitPage} className="flex items-center gap-1">
-            <label className="sr-only" htmlFor="reader-page">
-              {t('books.reader.goTo')}
-            </label>
-            <input
-              id="reader-page"
-              inputMode="numeric"
-              placeholder={String(props.page)}
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
-              className="h-9 w-12 rounded-md border bg-background text-center text-sm tabular-nums"
-            />
-            <span className="text-sm tabular-nums text-muted-foreground">
-              / {props.total || '–'}
+          {nav.kind === 'pages' ? (
+            <form onSubmit={submitPage} className="flex items-center gap-1">
+              <label className="sr-only" htmlFor="reader-page">
+                {t('books.reader.goTo')}
+              </label>
+              <input
+                id="reader-page"
+                inputMode="numeric"
+                placeholder={String(nav.page)}
+                value={pageInput}
+                onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
+                className="h-9 w-12 rounded-md border bg-background text-center text-sm tabular-nums"
+              />
+              <span className="text-sm tabular-nums text-muted-foreground">
+                / {nav.total || '–'}
+              </span>
+            </form>
+          ) : (
+            <span className="min-w-12 text-center text-sm tabular-nums text-muted-foreground">
+              {t('books.reader.percent', { percent: Math.floor(nav.percent) })}
             </span>
-          </form>
+          )}
           <Button
             variant="ghost"
             size="icon"
             aria-label={t('books.reader.next')}
-            disabled={props.page >= props.total}
-            onClick={() => props.onGoTo(props.page + 1)}
+            disabled={atEnd}
+            onClick={goNext}
           >
             <ChevronRight aria-hidden="true" strokeWidth={1.75} />
           </Button>
@@ -179,27 +219,29 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
           }
         />
 
-        <div className="hidden items-center gap-0.5 lg:flex">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('books.reader.zoomOut')}
-            onClick={() => props.onZoom(-0.2)}
-          >
-            <ZoomOut aria-hidden="true" strokeWidth={1.75} />
-          </Button>
-          <span className="w-12 text-center text-xs tabular-nums">
-            {Math.round(props.scale * 100)}%
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('books.reader.zoomIn')}
-            onClick={() => props.onZoom(0.2)}
-          >
-            <ZoomIn aria-hidden="true" strokeWidth={1.75} />
-          </Button>
-        </div>
+        {nav.kind === 'pages' ? (
+          <div className="hidden items-center gap-0.5 lg:flex">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('books.reader.zoomOut')}
+              onClick={() => nav.onZoom(-0.2)}
+            >
+              <ZoomOut aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+            <span className="w-12 text-center text-xs tabular-nums">
+              {Math.round(nav.zoom * 100)}%
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('books.reader.zoomIn')}
+              onClick={() => nav.onZoom(0.2)}
+            >
+              <ZoomIn aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+          </div>
+        ) : null}
 
         <div className="hidden items-center gap-0.5 sm:flex">
           {actions.map((a) => (
@@ -244,25 +286,27 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
                   {a.label}
                 </button>
               ))}
-              <div className="mt-1 flex items-center justify-between rounded-md bg-secondary px-2 py-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('books.reader.zoomOut')}
-                  onClick={() => props.onZoom(-0.2)}
-                >
-                  <ZoomOut aria-hidden="true" strokeWidth={1.75} />
-                </Button>
-                <span className="text-xs tabular-nums">{Math.round(props.scale * 100)}%</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('books.reader.zoomIn')}
-                  onClick={() => props.onZoom(0.2)}
-                >
-                  <ZoomIn aria-hidden="true" strokeWidth={1.75} />
-                </Button>
-              </div>
+              {nav.kind === 'pages' ? (
+                <div className="mt-1 flex items-center justify-between rounded-md bg-secondary px-2 py-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('books.reader.zoomOut')}
+                    onClick={() => nav.onZoom(-0.2)}
+                  >
+                    <ZoomOut aria-hidden="true" strokeWidth={1.75} />
+                  </Button>
+                  <span className="text-xs tabular-nums">{Math.round(nav.zoom * 100)}%</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('books.reader.zoomIn')}
+                    onClick={() => nav.onZoom(0.2)}
+                  >
+                    <ZoomIn aria-hidden="true" strokeWidth={1.75} />
+                  </Button>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

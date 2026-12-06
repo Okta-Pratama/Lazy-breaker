@@ -221,10 +221,9 @@
         "not-found": "The book file wasn't found on the server.",
         "fetch-failed": "Couldn't download the book file. The link may no longer work.",
         "pdf": "This PDF can't be opened.",
-        "retry": "Try again"
+        "retry": "Try again",
+        "epub": "This EPUB cannot be opened. The file may be damaged."
       },
-      "epubSoonTitle": "EPUB reader coming soon",
-      "epubSoonDescription": "Your EPUB is saved. The reader follows once the EPUB library is chosen.",
       "pageOf": "P. {{page}} / {{total}}",
       "prev": "Previous page",
       "next": "Next page",
@@ -246,7 +245,7 @@
       "searchPlaceholder": "Search term",
       "searching": "Searching…",
       "searchNone": "No matches.",
-      "searchResults": "Found on {{count}} pages",
+      "searchResults": "{{count}} results",
       "menu": "Menu",
       "resume": "Continue from page {{page}}? Last read on {{device}}.",
       "resumeYes": "Continue",
@@ -271,6 +270,40 @@
         "green": "Green",
         "pink": "Pink",
         "orange": "Orange"
+      },
+      "resumePercent": "Continue from {{percent}}%? Last read on {{device}}.",
+      "percent": "{{percent}}%",
+      "seek": "Position in book",
+      "settings": {
+        "title": "Reading settings",
+        "fixedLayout": "This book has a fixed layout: font size and page mode follow the publisher.",
+        "theme": "Theme",
+        "themes": {
+          "light": "Light",
+          "sepia": "Sepia",
+          "dark": "Dark"
+        },
+        "fontSize": "Font size",
+        "smaller": "Smaller text",
+        "larger": "Larger text",
+        "fontFamily": "Typeface",
+        "fonts": {
+          "publisher": "Book default",
+          "serif": "Serif",
+          "sans": "Sans"
+        },
+        "lineHeight": "Line spacing",
+        "margin": "Margins",
+        "margins": {
+          "narrow": "Narrow",
+          "normal": "Normal",
+          "wide": "Wide"
+        },
+        "flow": "Reading mode",
+        "flows": {
+          "paginated": "Pages",
+          "scrolled": "Scroll"
+        }
       }
     },
     "notes": {
@@ -298,7 +331,9 @@
         "note": "No notes for this book yet.",
         "highlight": "No highlights yet. Select text to mark it.",
         "bookmark": "No bookmarks yet."
-      }
+      },
+      "forPosition": "This position ({{place}})",
+      "jumpPosition": "Go to this position"
     },
     "catalog": {
       "title": "Manage catalog",

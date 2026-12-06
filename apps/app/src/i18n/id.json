@@ -221,10 +221,9 @@
         "not-found": "File buku tidak ditemukan di server.",
         "fetch-failed": "File buku gagal diunduh. Tautannya mungkin sudah tidak aktif.",
         "pdf": "PDF ini tidak bisa dibuka.",
-        "retry": "Coba lagi"
+        "retry": "Coba lagi",
+        "epub": "EPUB ini tidak bisa dibuka. Filenya mungkin rusak."
       },
-      "epubSoonTitle": "Pembaca EPUB segera hadir",
-      "epubSoonDescription": "Buku EPUB sudah tersimpan. Pembacanya menyusul setelah pustaka EPUB dipilih.",
       "pageOf": "Hal. {{page}} / {{total}}",
       "prev": "Halaman sebelumnya",
       "next": "Halaman berikutnya",
@@ -246,7 +245,7 @@
       "searchPlaceholder": "Kata yang dicari",
       "searching": "Mencari…",
       "searchNone": "Tidak ditemukan.",
-      "searchResults": "Ditemukan di {{count}} halaman",
+      "searchResults": "{{count}} hasil",
       "menu": "Menu",
       "resume": "Lanjutkan dari halaman {{page}}? Terakhir dibaca di {{device}}.",
       "resumeYes": "Lanjutkan",
@@ -271,6 +270,40 @@
         "green": "Hijau",
         "pink": "Merah muda",
         "orange": "Oranye"
+      },
+      "resumePercent": "Lanjutkan dari {{percent}}%? Terakhir dibaca di {{device}}.",
+      "percent": "{{percent}}%",
+      "seek": "Posisi di buku",
+      "settings": {
+        "title": "Pengaturan baca",
+        "fixedLayout": "Buku ini bertata letak tetap: ukuran huruf dan mode halaman mengikuti penerbit.",
+        "theme": "Tema",
+        "themes": {
+          "light": "Terang",
+          "sepia": "Sepia",
+          "dark": "Gelap"
+        },
+        "fontSize": "Ukuran huruf",
+        "smaller": "Perkecil huruf",
+        "larger": "Perbesar huruf",
+        "fontFamily": "Jenis huruf",
+        "fonts": {
+          "publisher": "Bawaan buku",
+          "serif": "Serif",
+          "sans": "Sans"
+        },
+        "lineHeight": "Spasi baris",
+        "margin": "Margin",
+        "margins": {
+          "narrow": "Sempit",
+          "normal": "Normal",
+          "wide": "Lebar"
+        },
+        "flow": "Mode baca",
+        "flows": {
+          "paginated": "Halaman",
+          "scrolled": "Gulir"
+        }
       }
     },
     "notes": {
@@ -298,7 +331,9 @@
         "note": "Belum ada catatan untuk buku ini.",
         "highlight": "Belum ada highlight. Pilih teks untuk menandainya.",
         "bookmark": "Belum ada bookmark."
-      }
+      },
+      "forPosition": "Posisi ini ({{place}})",
+      "jumpPosition": "Ke posisi ini"
     },
     "catalog": {
       "title": "Kelola katalog",

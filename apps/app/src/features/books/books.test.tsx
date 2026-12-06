@@ -1,9 +1,10 @@
-import type { RowOf } from '@lazy-breaker/core';
+import { readerSettingsSchema, type ReaderSettings, type RowOf } from '@lazy-breaker/core';
 import { BookStorageError } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
+import { ReaderSettingsPanel } from './components/ReaderSettingsPanel';
 
 // pdf.js tidak jalan di jsdom: metadata file diganti hasil tetap.
 vi.mock('./lib/metadata', async (importOriginal) => ({
@@ -16,6 +17,14 @@ vi.mock('./lib/metadata', async (importOriginal) => ({
       totalPages: 320,
       cover: null,
     }),
+  ),
+}));
+
+// foliate-js butuh layout browser sungguhan (ResizeObserver, iframe, kolom CSS); di jsdom
+// cukup dipastikan ReaderLoader memilih reader EPUB dengan posisi awal yang benar.
+vi.mock('./components/EpubReader', () => ({
+  default: ({ startLocation }: { startLocation: string | null }) => (
+    <div data-testid="epub-reader">{startLocation ?? 'awal buku'}</div>
   ),
 }));
 
@@ -210,12 +219,67 @@ describe('Buku › Reader', () => {
     );
   });
 
-  it('buku EPUB menampilkan penanda "segera hadir"', async () => {
+  it('buku EPUB dibuka di reader EPUB dari posisi ?loc= (tautan catatan)', async () => {
+    const book = bookRow({ format: 'epub', file_path: `${TEST_USER}/novel.epub` });
+    const cfi = 'epubcfi(/6/4!/4/2/1:0)';
+    const { db, books } = await renderApp(`/books/${book.id}/read?loc=${encodeURIComponent(cfi)}`);
+    books.storage.files.set(`${TEST_USER}/novel.epub`, new Blob(['PK']));
+    await db.rows('books').put(book);
+    expect(await screen.findByTestId('epub-reader')).toHaveTextContent(cfi);
+  });
+
+  it('buku EPUB tanpa progres dibuka dari awal isi buku', async () => {
     const book = bookRow({ format: 'epub', file_path: `${TEST_USER}/novel.epub` });
     const { db, books } = await renderApp(`/books/${book.id}/read`);
     books.storage.files.set(`${TEST_USER}/novel.epub`, new Blob(['PK']));
     await db.rows('books').put(book);
-    expect(await screen.findByText('Pembaca EPUB segera hadir')).toBeInTheDocument();
+    expect(await screen.findByTestId('epub-reader')).toHaveTextContent('awal buku');
+  });
+});
+
+describe('Buku › Pengaturan baca', () => {
+  /**
+   * Panel tidak dirender ulang di sini (props tetap), persis seperti klik cepat sebelum Dexie
+   * selesai menulis; `saved` meniru nilai yang tersimpan setelah setiap pengubah dijalankan.
+   */
+  function renderPanel(initial: Partial<ReaderSettings> = {}, fixedLayout = false) {
+    const settings = { ...readerSettingsSchema.parse({}), ...initial };
+    const state = { saved: settings };
+    const onChange = vi.fn((update: (current: ReaderSettings) => ReaderSettings) => {
+      state.saved = update(state.saved);
+    });
+    render(
+      <ReaderSettingsPanel
+        open
+        onOpenChange={() => undefined}
+        settings={settings}
+        onChange={onChange}
+        fixedLayout={fixedLayout}
+      />,
+    );
+    return state;
+  }
+
+  it('mengubah tema, ukuran huruf, dan mode baca tanpa saling menimpa', async () => {
+    const state = renderPanel();
+    await userEvent.click(screen.getByRole('radio', { name: 'Gelap' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbesar huruf' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbesar huruf' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Gulir' }));
+    expect(state.saved).toMatchObject({ theme: 'dark', fontSize: 120, flow: 'scrolled' });
+  });
+
+  it('ukuran huruf berhenti di batas maksimum', () => {
+    renderPanel({ fontSize: 200 });
+    expect(screen.getByRole('button', { name: 'Perbesar huruf' })).toBeDisabled();
+    expect(screen.getByText('200%')).toBeInTheDocument();
+  });
+
+  it('buku tata letak tetap hanya bisa mengganti tema', () => {
+    renderPanel({}, true);
+    expect(screen.getByRole('radio', { name: 'Sepia' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Perbesar huruf' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Gulir' })).not.toBeInTheDocument();
   });
 });
 

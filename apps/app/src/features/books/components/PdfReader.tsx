@@ -14,7 +14,7 @@ import {
 } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState } from '@lazy-breaker/ui';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowLeft, FileWarning, Loader2, Lock } from 'lucide-react';
+import { ArrowLeft, FileWarning } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
   useCallback,
@@ -29,22 +29,17 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Document, Page } from 'react-pdf';
 import { Link } from 'react-router';
-import { useData } from '@/app/data/data-context';
-import { currentDeviceId } from '@/app/data/device';
 import { useRepository } from '@/app/data/hooks';
-import { usePlatform } from '@/app/use-platform';
 import { useUiSettings } from '../lib/hooks';
 import { pdfDocumentOptions } from '../lib/pdfjs';
-import {
-  saveProgress,
-  setFinished,
-  writeOwnPosition,
-  type ResumeOffer,
-} from '../lib/progress-store';
+import { setFinished, type ResumeOffer } from '../lib/progress-store';
+import { createPdfSearch } from '../lib/reader-search';
 import { useReadingSession } from '../lib/use-reading-session';
 import { HIGHLIGHT_COLORS } from '../lib/highlight-colors';
+import { latestBookmark, useReaderProgress } from '../lib/use-reader-progress';
 import { NotesPanel } from './NotesPanel';
 import { OutlinePanel } from './OutlinePanel';
+import { ReaderBanner, ReaderSpinner, ZenUnlockButton } from './ReaderParts';
 import { ReaderToolbar } from './ReaderToolbar';
 import { SearchPanel } from './SearchPanel';
 import { SelectionPopup } from './SelectionPopup';
@@ -85,21 +80,10 @@ const SIDE_PADDING = 16;
 const MAX_FIT_WIDTH = 960;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
-const SAVE_DELAY_MS = 5000;
 const ACTIVITY_THROTTLE_MS = 5000;
 const MAX_EXCERPT = 2000;
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
-
-function CenteredLoading() {
-  const { t } = useTranslation();
-  return (
-    <div role="status" className="flex min-h-dvh flex-col items-center justify-center gap-3">
-      <Loader2 aria-hidden="true" className="size-8 animate-spin text-primary" />
-      <span className="text-sm text-muted-foreground">{t('books.reader.loading')}</span>
-    </div>
-  );
-}
 
 function PdfError() {
   const { t } = useTranslation();
@@ -135,7 +119,7 @@ export default function PdfReader(props: PdfReaderProps) {
       file={props.file}
       options={pdfDocumentOptions}
       onLoadSuccess={setPdf}
-      loading={<CenteredLoading />}
+      loading={<ReaderSpinner />}
       error={<PdfError />}
       externalLinkTarget="_blank"
       externalLinkRel="noopener noreferrer nofollow"
@@ -159,8 +143,6 @@ function ReaderView({
   goToRef: RefObject<(page: number) => void>;
 }) {
   const { t } = useTranslation();
-  const { db, session } = useData();
-  const platform = usePlatform();
   const progressRepo = useRepository('reading_progress');
   const annotationRepo = useRepository('book_annotations');
   const booksRepo = useRepository('books');
@@ -406,13 +388,7 @@ function ReaderView({
   }, [annotations]);
 
   // --- Bookmark (satu per buku, maju otomatis seperti Insbook) --------------------------------
-  const bookmark = useMemo(
-    () =>
-      annotations
-        .filter((a) => a.kind === 'bookmark')
-        .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0] ?? null,
-    [annotations],
-  );
+  const bookmark = useMemo(() => latestBookmark(annotations), [annotations]);
   const bookmarkPage = bookmark ? locationPage(parseLocation(bookmark.location)) : null;
 
   const toggleBookmark = () => {
@@ -433,18 +409,6 @@ function ReaderView({
   };
 
   // --- Progres: disimpan 5 detik setelah berhenti di satu halaman, dan saat keluar ----------
-  const deviceId = useRef<string | null>(null);
-  useEffect(() => {
-    if (!session) return;
-    let cancelled = false;
-    void currentDeviceId(platform, session.userId, Date.now()).then((id) => {
-      if (!cancelled) deviceId.current = id;
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [platform, session]);
-
   useEffect(() => {
     // Jumlah halaman sebenarnya baru diketahui setelah PDF dibuka (buku dari katalog/tautan).
     if (booksRepo && book.total_pages !== numPages) {
@@ -452,64 +416,24 @@ function ReaderView({
     }
   }, [booksRepo, book.id, book.total_pages, numPages]);
 
-  const savedPage = useRef(page);
-  const latest = useRef({ page, bookmark });
-  useEffect(() => {
-    latest.current = { page, bookmark };
-  }, [page, bookmark]);
+  const position = useMemo(
+    () => ({
+      location: formatLocation({ kind: 'page', page }),
+      percent: pdfProgress(page, numPages),
+      isLast: page === numPages,
+    }),
+    [page, numPages],
+  );
+  const [initialLocation] = useState(() => position.location);
+  const { deviceId } = useReaderProgress({
+    bookId: book.id,
+    initialLocation,
+    position,
+    bookmark,
+    advance: advancePageBookmark,
+  });
 
-  const flush = useCallback(async () => {
-    const { page: current, bookmark: mark } = latest.current;
-    if (current === savedPage.current || !progressRepo) return;
-    savedPage.current = current;
-    const location = formatLocation({ kind: 'page', page: current });
-    const percent = pdfProgress(current, numPages);
-    await writeOwnPosition(db.kv, book.id, { location, percent });
-    await saveProgress({
-      repo: progressRepo,
-      bookId: book.id,
-      location,
-      percent,
-      isLastPage: current === numPages,
-      deviceId: deviceId.current,
-      nowIso: new Date().toISOString(),
-    });
-    if (mark && annotationRepo) {
-      const markPage = locationPage(parseLocation(mark.location));
-      const next = advanceBookmark(markPage, current);
-      if (next !== null && next !== markPage) {
-        await annotationRepo.update(mark.id, {
-          location: formatLocation({ kind: 'page', page: next }),
-        });
-      }
-    }
-  }, [progressRepo, annotationRepo, db, book.id, numPages]);
-
-  useEffect(() => {
-    if (page === savedPage.current) return;
-    const timer = window.setTimeout(() => void flush(), SAVE_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [page, flush]);
-
-  const flushRef = useRef(flush);
-  useEffect(() => {
-    flushRef.current = flush;
-  }, [flush]);
-  useEffect(() => {
-    const onHidden = () => {
-      if (document.visibilityState === 'hidden') void flushRef.current();
-    };
-    const onPageHide = () => void flushRef.current();
-    document.addEventListener('visibilitychange', onHidden);
-    window.addEventListener('pagehide', onPageHide);
-    return () => {
-      document.removeEventListener('visibilitychange', onHidden);
-      window.removeEventListener('pagehide', onPageHide);
-      void flushRef.current();
-    };
-  }, []);
-
-  const percent = pdfProgress(page, numPages);
+  const percent = position.percent;
   const showFinishOffer =
     !finishDismissed &&
     !progress?.finished_at &&
@@ -555,21 +479,26 @@ function ReaderView({
 
   const maxPageWidth = Math.round((base?.width ?? 612) * scale) + SIDE_PADDING;
   const replacing = useRef(false);
+  const offerPage = offer ? locationPage(parseLocation(offer.location)) : null;
+  const jumpToLocation = (location: string) => {
+    const target = locationPage(parseLocation(location));
+    if (target !== null) goTo(target);
+  };
+  const searchEngine = useMemo(
+    () => createPdfSearch(pdf, (n) => t('books.reader.pageLabel', { page: n })),
+    [pdf, t],
+  );
 
   return (
     <div className="fixed inset-0 bg-muted">
       <ReaderToolbar
         title={book.title}
-        page={page}
-        total={numPages}
-        scale={zoom}
+        nav={{ kind: 'pages', page, total: numPages, zoom, onGoTo: goTo, onZoom: zoomBy }}
         hidden={chrome.hidden}
         bookmarked={bookmarkPage === page}
         showHighlights={showHighlights}
         fullscreen={fullscreen.active}
         session={reading.status}
-        onGoTo={goTo}
-        onZoom={zoomBy}
         onToggleBookmark={toggleBookmark}
         onToggleHighlights={() => setShowHighlights((v) => !v)}
         onOpenNotes={() => setPanel('notes')}
@@ -580,18 +509,7 @@ function ReaderView({
         onMenuOpenChange={setMenuOpen}
       />
 
-      {zen ? (
-        <Button
-          variant="secondary"
-          size="icon"
-          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-40 opacity-60 shadow hover:opacity-100"
-          aria-label={t('books.reader.unlock')}
-          title={t('books.reader.unlock')}
-          onClick={() => setZen(false)}
-        >
-          <Lock aria-hidden="true" strokeWidth={1.75} />
-        </Button>
-      ) : null}
+      {zen ? <ZenUnlockButton onUnlock={() => setZen(false)} /> : null}
 
       <div
         ref={scrollRef}
@@ -660,22 +578,22 @@ function ReaderView({
         />
       ) : null}
 
-      {offerOpen && offer ? (
-        <Banner
+      {offerOpen && offerPage !== null && offer ? (
+        <ReaderBanner
           message={t('books.reader.resume', {
-            page: offer.page,
+            page: offerPage,
             device: offer.deviceName ?? t('books.reader.otherDevice'),
           })}
           confirm={t('books.reader.resumeYes')}
           dismiss={t('books.reader.resumeNo')}
           onConfirm={() => {
-            goTo(offer.page);
+            goTo(offerPage);
             setOfferOpen(false);
           }}
           onDismiss={() => setOfferOpen(false)}
         />
       ) : showFinishOffer ? (
-        <Banner
+        <ReaderBanner
           message={t('books.reader.finishOffer')}
           confirm={t('books.reader.finishYes')}
           dismiss={t('books.reader.finishLater')}
@@ -688,9 +606,9 @@ function ReaderView({
         open={panel === 'notes'}
         onOpenChange={(open) => setPanel(open ? 'notes' : null)}
         bookId={book.id}
-        page={page}
+        position={{ location: position.location, label: t('books.notes.forPage', { page }) }}
         annotations={annotations}
-        onJump={goTo}
+        onJump={jumpToLocation}
       />
       <OutlinePanel
         open={panel === 'outline'}
@@ -700,8 +618,8 @@ function ReaderView({
       <SearchPanel
         open={panel === 'search'}
         onOpenChange={(open) => setPanel(open ? 'search' : null)}
-        pdf={pdf}
-        onJump={goTo}
+        engine={searchEngine}
+        onJump={jumpToLocation}
       />
 
       <ConfirmDialog
@@ -720,6 +638,15 @@ function ReaderView({
       />
     </div>
   );
+}
+
+/** Bookmark PDF maju ke halaman terjauh (advanceBookmark di core). */
+function advancePageBookmark(bookmarkLocation: string, current: string): string | null {
+  const markPage = locationPage(parseLocation(bookmarkLocation));
+  const page = locationPage(parseLocation(current));
+  if (page === null) return null;
+  const next = advanceBookmark(markPage, page);
+  return next === null || next === markPage ? null : formatLocation({ kind: 'page', page: next });
 }
 
 function HighlightLayer({ items, scale }: { items: PageHighlight[] | undefined; scale: number }) {
@@ -744,35 +671,6 @@ function HighlightLayer({ items, scale }: { items: PageHighlight[] | undefined; 
           />
         )),
       )}
-    </div>
-  );
-}
-
-function Banner({
-  message,
-  confirm,
-  dismiss,
-  onConfirm,
-  onDismiss,
-}: {
-  message: string;
-  confirm: string;
-  dismiss: string;
-  onConfirm: () => void;
-  onDismiss: () => void;
-}) {
-  return (
-    <div
-      role="status"
-      className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-[min(28rem,calc(100%-2rem))] flex-col gap-3 rounded-xl border bg-background p-4 shadow-lg"
-    >
-      <p className="text-sm">{message}</p>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={onDismiss}>
-          {dismiss}
-        </Button>
-        <Button onClick={onConfirm}>{confirm}</Button>
-      </div>
     </div>
   );
 }
