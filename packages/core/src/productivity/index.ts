@@ -30,6 +30,7 @@ export {
   capManualSeconds,
   checkLongSession,
   elapsedSeconds,
+  finishSessionPatch,
   pausedSecondsAt,
   pomodoroState,
   validateManualEntry,
@@ -51,3 +52,4 @@ export {
   type DueStatus,
   type FilterableCard,
 } from './cards';
+export { slugFromName } from './activity-types';

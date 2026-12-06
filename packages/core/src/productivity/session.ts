@@ -126,6 +126,27 @@ export function pomodoroState(runningSeconds: number, config: PomodoroConfig): P
   throw new Error('unreachable');
 }
 
+/**
+ * Kolom yang ditulis saat sesi diakhiri. Jeda yang masih berjalan dihitung sampai `endedAt`;
+ * untuk pomodoro, waktu istirahat ikut dicatat sebagai jeda karena tidak dihitung produktif.
+ */
+export function finishSessionPatch(
+  session: SessionCounters,
+  input: { endedAt: Date; pausedAt: Instant | null; pomodoro?: PomodoroConfig },
+): { ended_at: string; paused_seconds: number; active_seconds: number } {
+  const ended = { ...session, ended_at: input.endedAt.toISOString() };
+  let paused = pausedSecondsAt(session.paused_seconds, input.pausedAt, input.endedAt);
+  if (input.pomodoro) {
+    const running = Math.max(0, elapsedSeconds(ended, input.endedAt) - paused);
+    paused += pomodoroState(running, input.pomodoro).breakSeconds;
+  }
+  return {
+    ended_at: ended.ended_at,
+    paused_seconds: paused,
+    active_seconds: activeSeconds({ ...ended, paused_seconds: paused }, input.endedAt),
+  };
+}
+
 export type ManualEntryError = 'duration' | 'future' | 'too_old';
 
 const MAX_MANUAL_MINUTES = 12 * 60;
