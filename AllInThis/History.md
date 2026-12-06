@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Bagian C: Board ala Trello
+Branch: `feat/fase-4-produktif` (di-push pemilik).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/cards.ts`: status tenggat, filter kartu, `parseChecklist`, `completionPatch`, `planCardReminders`; `schemas/tables.ts`: `checklistItemSchema`
+- `apps/app/src/features/productivity/lib/{hooks,board-actions,format,use-now}.ts`: data board, aksi (buat/pindah/hapus board, kolom, kartu)
+- `apps/app/src/features/productivity/components/{BoardView,CardTile,CardSheet,ColumnSheet,BoardSettings,BoardFilters,DueCards}.tsx`
+- `routes/FocusPage.tsx` (daftar board), `routes/BoardPage.tsx` (board), `features/today` (kartu bertenggat), `features/schedule/lib/{use-reminders,reminders}.ts` (pengingat tenggat), i18n id/en
+- Dependensi baru: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`, `react-markdown`
+**Commit:**
+- `0ec332b` feat(productivity): board ala Trello (dnd-kit, detail kartu, filter, kartu bertenggat di Hari Ini) _(dibuat pemilik)_
+- `e3bd8cf` docs: hash commit baru setelah riwayat dibersihkan dari atribusi (About #74)
+**Catatan:** `pnpm verify` lulus (core 294, app 134). Dicek di browser lokal: tambah kartu, geser mouse ke kolom Selesai, geser keyboard, detail kartu, tampilan HP; perubahan tersinkron ke Supabase lokal. Riwayat git ditulis ulang tanpa baris atribusi AI dan branch fitur di-push ulang (About #74).
+
+---
+
 ## 2026-12-07 · Fase 4 · Bagian B: logika murni produktivitas
 Branch: `feat/fase-4-produktif` (belum di-push).
 
