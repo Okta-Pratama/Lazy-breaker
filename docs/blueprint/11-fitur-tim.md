@@ -1,0 +1,159 @@
+# 11 — Fitur Ruang Tim & Tracking Tim (`spaces`, `teamtrack`)
+
+> Bagian dari [blueprint.md](../../blueprint.md) · Fase **5B** (Ruang Tim) dan **5C** (Tracking Tim) · Fondasi "ruang" dipasang di **Fase 4**
+> Tabel baru: `spaces`, `space_members`, `space_invites`, `card_comments`, `space_activity` · Tabel yang berubah: `boards`, `board_columns`, `cards`, `whiteboards`, `whiteboard_files`, `activity_sessions`
+> Demo tampilan (disetujui pemilik 2026-12-06): <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>, layar 2–5.
+> Keputusan: `AllInThis/About.md` Log Keputusan #37–#41.
+
+## 1. Tujuan
+- Workspace (Board ala Trello + whiteboard Excalidraw) bisa dipakai **bersama tim**: orang lain diundang masuk ke ruang kita.
+- Semua pekerjaan tim **tercatat**: siapa mengerjakan apa, berapa lama, dan sedang apa sekarang. Ada deteksi idle supaya waktunya jujur.
+- Fitur pribadi Lazy Breaker tetap pribadi. Tim hanya melihat isi ruang tim.
+
+## 2. Cakupan
+| Tahap | Isi | Kapan |
+|---|---|---|
+| **0. Fondasi ruang** | Board dan whiteboard selalu berada di dalam **ruang**. Setiap pengguna otomatis punya **Ruang Pribadi**. Belum ada UI tim | Fase 4 (migration pertama Fase 4) |
+| **1. Ruang Tim** | Buat ruang tim, undang anggota (email/tautan), peran, assignee kartu, komentar kartu, riwayat aktivitas, kunci sunting whiteboard | **Fase 5B** |
+| **2. Tracking Tim** | Timer per kartu di ruang tim, status langsung (Realtime Presence), idle web, dialog idle, laporan jam, ekspor CSV | **Fase 5C** |
+| Idle Android & Windows | Layar mati/terkunci (Android); keyboard/mouse sistem (Windows) | Fase 6 & 7 (lewat `IdlePort`) |
+| **v2** | Menggambar bersama secara live di satu kanvas (kursor anggota terlihat), Yjs/CRDT | Setelah rilis |
+
+## 3. Konsep Ruang (Space)
+- **Ruang** = wadah untuk board dan whiteboard. Mirip *team/workspace* di Trello atau Slack.
+- `kind = 'personal'`: dibuat otomatis saat mendaftar (trigger `handle_new_user`), **tidak bisa** punya anggota lain, tidak bisa dihapus.
+- `kind = 'team'`: dibuat pengguna, punya nama, warna, dan inisial. Pembuatnya menjadi Owner.
+- Pengguna bisa menjadi anggota banyak ruang tim. Pemilih ruang ada di kanan atas layar **Produktif**.
+
+### 3.1 Peran
+| Kemampuan | Owner | Admin | Editor | Viewer |
+|---|:-:|:-:|:-:|:-:|
+| Melihat board, whiteboard, komentar | ✅ | ✅ | ✅ | ✅ |
+| Membuat/mengubah kartu, kolom, whiteboard | ✅ | ✅ | ✅ | ❌ |
+| Berkomentar | ✅ | ✅ | ✅ | ✅ |
+| Memakai timer ruang (tracking) | ✅ | ✅ | ✅ | ❌ |
+| Melihat status langsung anggota | ✅ | ✅ | ✅ | ✅ |
+| Melihat **laporan waktu semua anggota** | ✅ | ✅ | ❌ (hanya miliknya) | ❌ |
+| Mengundang & mengubah peran (≤ perannya sendiri) | ✅ | ✅ | ❌ | ❌ |
+| Mengubah pengaturan ruang (batas idle, nama) | ✅ | ✅ | ❌ | ❌ |
+| Menghapus ruang / memindahkan kepemilikan | ✅ | ❌ | ❌ | ❌ |
+
+- Setiap ruang tim **selalu punya tepat satu Owner**. Owner keluar = wajib memindahkan kepemilikan dulu.
+- Anggota boleh keluar sendiri kapan saja.
+
+### 3.2 Undangan
+- **Lewat email:** Owner/Admin memasukkan email + peran. Baris `space_invites` dibuat. Email dikirim Edge Function `space-invite` (template Supabase Auth atau penyedia email, diputuskan saat Fase 5B).
+- **Lewat tautan:** tautan berisi token acak; database hanya menyimpan **hash** token. Berlaku 7 hari, bisa dicabut.
+- Penerima membuka tautan → masuk/daftar → layar persetujuan (§6) → RPC `accept_space_invite(token)` (security definer) membuat baris `space_members`.
+- Undangan email hanya bisa diterima akun dengan email yang sama. Undangan tautan bisa dipakai siapa pun yang memegangnya (batas pemakaian opsional).
+
+## 4. Board & Whiteboard di Ruang Tim
+- **Assignee kartu:** `cards.assignee_id` (anggota ruang). Kartu yang ditugaskan ke saya muncul di Hari Ini ("Tenggat hari ini" diberi label ruang).
+- **Komentar kartu:** tabel `card_comments`, teks biasa + sebut anggota (`@nama`). Bisa diubah/dihapus oleh penulisnya.
+- **Riwayat aktivitas:** tabel `space_activity` (hanya ditambah): kartu dibuat/dipindah/selesai, anggota masuk/keluar, sesi dimulai/selesai, idle dibuang/dihitung. Ditulis oleh trigger database, bukan client, agar tidak bisa dipalsukan.
+- **Notifikasi:** ditugaskan ke kartu, disebut di komentar, kartu saya dipindah ke Selesai. v1: notifikasi lokal saat sync menemukan kejadian baru. Push notification ditunda ke Fase 10.
+- **Whiteboard tim, v1 = satu penyunting:**
+  - Membuka whiteboard tim untuk menyunting meminta **kunci sunting** (`whiteboards.lock_user_id`, `lock_expires_at`) lewat RPC `acquire_whiteboard_lock`. Kunci diperpanjang setiap 30 detik dan habis sendiri 2 menit setelah heartbeat terakhir.
+  - Anggota lain melihat "Sedang disunting Budi". Mereka bisa membaca (versi terakhir yang tersimpan, diperbarui lewat Realtime) dan berkomentar di kartu tertaut.
+  - Menyunting whiteboard tim butuh online. Saat offline, whiteboard tim terbuka hanya-baca dari cache. Whiteboard pribadi tetap bisa disunting offline seperti 06 §5.
+  - `save_whiteboard` menolak simpan dari pengguna yang tidak memegang kunci (`WHITEBOARD_LOCKED`). "Salinan konflik" tetap menjadi pengaman terakhir.
+
+## 5. Tracking Tim (Fase 5C)
+### 5.1 Timer per kartu
+- Memakai **sesi aktivitas yang sama** dengan 05 §3 (`activity_sessions`), ditambah `space_id`. Tidak ada timer kedua.
+- Di ruang tim, timer **wajib terhubung ke kartu** (`card_id` tidak boleh kosong bila ruangnya tim) agar laporan bisa dihitung per tugas.
+- Menit dari timer tim tetap dihitung sebagai menit produktif pribadi anggota itu (Waktu Santai, skor), sesuai sinergi blueprint §8.
+- "Satu sesi berjalan per pengguna" tetap berlaku di semua ruang.
+
+### 5.2 Status langsung ("sedang apa")
+- Memakai **Supabase Realtime Presence** per ruang (kanal `space:{space_id}`). Setiap klien mengirim `{ user_id, status: working|idle|online, card_id, started_at, platform }`.
+- Presence bersifat sementara (tidak disimpan). Saat Realtime tidak tersambung, status dihitung dari `activity_sessions` yang berjalan (sync 30 detik), sehingga tetap ada walau terlambat.
+- Jam anggota dihitung di klien dari `started_at` (bukan angka yang dikirim tiap detik), jadi semua orang melihat angka yang sama.
+- Perubahan kartu dan sesi di ruang tim memakai Realtime `postgres_changes` agar muncul instan. Ini memajukan 01 §4.5 (Realtime) dari Fase 10 ke Fase 5C, khusus tabel ruang tim.
+
+### 5.3 Deteksi idle
+| Platform | Sumber | Akurasi | Fase |
+|---|---|---|---|
+| Windows | Waktu input terakhir seluruh sistem (`GetLastInputInfo`) | Tinggi | 7 |
+| Web | Aktivitas keyboard/mouse/scroll di tab + `visibilitychange`; Idle Detection API bila diizinkan (Chrome) | Sedang | 5C |
+| Android | Layar mati/terkunci (broadcast `SCREEN_OFF`/`USER_PRESENT`) + pertanyaan berkala "Masih mengerjakan X?" (default tiap 25 menit) | Terbatas | 6 |
+
+- Android **tidak mengizinkan** membaca sentuhan di aplikasi lain. Jangan pakai AccessibilityService untuk ini (kebijakan Google Play, Log Keputusan #4).
+- Batas idle = `spaces.settings.idleMinutes` (default **5 menit**, 1–30). Ruang pribadi mengikuti `user_settings.productivity.idleAutoPauseMinutes`.
+- Saat idle terdeteksi, sesi berhenti menghitung sejak input terakhir dan status menjadi 🟡 idle.
+- Saat kembali, dialog (demo layar 5): **Buang, lanjut kerja** · **Tetap hitung** · **Buang dan hentikan timer**. Tanpa jawaban sampai sesi ditutup = dibuang.
+- Disimpan di sesi: `idle_seconds` (total idle terdeteksi) dan `idle_kept_seconds` (yang dipilih tetap dihitung). `active_seconds = durasi − jeda − idle_seconds + idle_kept_seconds`. Laporan menampilkan keduanya agar transparan.
+
+### 5.4 Laporan
+- Rentang: hari ini, minggu ini, bulan ini, kustom. Dikelompokkan per anggota, per kartu/label, per hari.
+- Kolom: waktu aktif, idle dibuang, idle dihitung, jumlah sesi.
+- Ekspor CSV (UTF-8, pemisah koma, jam dalam desimal dan `jj:mm`).
+- Owner/Admin melihat semua anggota. Editor melihat laporannya sendiri. Dijaga RLS (§7.3), bukan hanya UI.
+
+## 6. Privasi & Persetujuan (tidak bisa ditawar)
+- Tracking anggota termasuk pemrosesan data pribadi (UU 27/2022 tentang Pelindungan Data Pribadi). Karena itu:
+  1. **Layar persetujuan saat bergabung** menyebut dengan jelas: yang dicatat (waktu kerja pada kartu ruang ini, status langsung saat timer jalan, idle), siapa yang melihat (sesuai peran), dan cara berhenti. Persetujuan disimpan (`space_members.consented_at`).
+  2. Tracking **hanya berjalan saat anggota menyalakan timer**. Tidak ada pelacakan diam-diam di latar belakang.
+  3. Anggota selalu bisa melihat seluruh data dirinya, menjeda, dan keluar dari ruang. Keluar menghentikan tracking; riwayat sesi lama tetap di laporan ruang (dibutuhkan untuk penagihan), kecuali anggota meminta penghapusan ke Owner.
+  4. **Tidak ada** screenshot layar, perekaman keyboard, daftar aplikasi yang dibuka, atau lokasi.
+- **Tidak pernah dibagikan ke ruang tim:** jadwal, sholat, tidur, Lazy Guard, Wake Up, AI Coach, Keuangan, buku, sesi di Ruang Pribadi.
+- Laporan AI Coach pribadi boleh memakai menit kerja tim milik pengguna itu sendiri (agregat), tidak pernah data anggota lain.
+
+## 7. Data (draf: SQL final ditulis di rencana Fase 4 / 5B / 5C dan diuji pgTAP)
+### 7.1 Tabel baru
+| Tabel | Kolom penting | Catatan |
+|---|---|---|
+| `spaces` | `id`, `kind` (`personal`/`team`), `name`, `color`, `owner_id`, `settings jsonb` (`idleMinutes`, `requireCardForTimer`), timestamps, `deleted_at` | Satu `personal` per pengguna (index unik parsial) |
+| `space_members` | `space_id`, `user_id`, `role` (`owner`/`admin`/`editor`/`viewer`), `consented_at`, `joined_at`, timestamps, `deleted_at` | PK `(space_id, user_id)`; trigger: ruang `personal` hanya boleh 1 anggota; tepat satu owner |
+| `space_invites` | `id`, `space_id`, `email` (nullable), `role`, `token_hash`, `expires_at`, `max_uses`, `used_count`, `created_by`, `revoked_at` | Tidak pernah menyimpan token mentah |
+| `card_comments` | `id`, `space_id`, `card_id`, `user_id` (penulis), `body`, `mentions uuid[]`, timestamps, `deleted_at` | FK `(card_id, space_id)` |
+| `space_activity` | `id`, `space_id`, `actor_id`, `kind`, `ref_table`, `ref_id`, `payload jsonb`, `created_at` | Hanya ditambah, ditulis trigger; tanpa `updated_at`/`deleted_at` |
+
+### 7.2 Perubahan tabel lama
+- `boards`, `board_columns`, `cards`, `whiteboards`, `whiteboard_files`: tambah **`space_id not null`**. FK komposit anak berganti dari `(…, user_id)` menjadi **`(…, space_id)`**, dan induk punya `unique (id, space_id)`. `user_id` tetap ada sebagai **pembuat** baris.
+- `cards`: tambah `assignee_id` (FK ke `space_members(space_id, user_id)`).
+- `whiteboards`: tambah `lock_user_id`, `lock_expires_at`.
+- `activity_sessions`: tambah `space_id not null` (sesi buku/manual masuk Ruang Pribadi), `idle_seconds`, `idle_kept_seconds`; FK `card_id` berganti ke `(card_id, space_id)`; check: ruang tim → `card_id` wajib.
+- Data awal pendaftaran (`handle_new_user`) membuat Ruang Pribadi lebih dulu, lalu "Papan Utama" di dalamnya.
+- Karena tabel-tabel ini belum berisi data sungguhan (Fase 4–5 belum dibangun dan migration belum di-push ke cloud saat keputusan diambil), perubahan dilakukan lewat **migration baru** di awal Fase 4, bukan mengedit migration lama (CLAUDE.md §8).
+
+### 7.3 RLS
+- Fungsi pembantu `security definer stable`: `space_role(space_id) returns text` dan `is_space_member(space_id, min_role)`. Analogi Laravel: Gate/Policy `can('update', $board)` yang memeriksa keanggotaan tim.
+- Tabel isi ruang: SELECT = anggota; INSERT/UPDATE/DELETE = `editor` ke atas.
+- `activity_sessions`: SELECT = `user_id = auth.uid()` **atau** peran `owner`/`admin` di ruang sesi itu. INSERT/UPDATE hanya milik sendiri.
+- `space_members`: anggota melihat sesama anggota; ubah peran hanya `owner`/`admin`, tidak bisa menaikkan melebihi perannya.
+- Tabel pribadi lain (jadwal, guard, wakeup, keuangan, buku, coach) **tidak berubah**: tetap `user_id = auth.uid()`.
+- Tes pgTAP wajib: non-anggota tidak melihat apa pun; viewer tidak bisa mengubah; editor tidak melihat sesi anggota lain; ruang pribadi menolak anggota kedua; RPC undangan menolak token kedaluwarsa/dicabut/email lain.
+
+### 7.4 Sinkronisasi
+- Sync engine tetap per tabel (`updated_at > cursor`), dan RLS otomatis menyaring baris semua ruang yang diikuti.
+- **Masuk ruang baru:** baris lama ruang itu punya `updated_at` di belakang cursor, jadi harus ditarik penuh sekali: `pullSpace(space_id)` untuk tabel isi ruang, lalu kembali ke pull biasa.
+- **Dikeluarkan atau keluar dari ruang:** data lokal ruang itu dihapus dari Dexie dan antrean outbox-nya dibuang (dengan pemberitahuan).
+- Baris yang ditolak RLS karena peran berubah masuk antrean gagal yang sudah ada (Pengaturan › Sinkronisasi).
+- Konflik kartu tetap *last-write-wins* per baris. Konflik whiteboard dicegah kunci sunting (§4).
+
+## 8. Tampilan & Navigasi
+- Layar Produktif: pemilih ruang di kanan atas; chip **Board · Whiteboard · Tracking**.
+- Rute baru: `/spaces` (daftar ruang), `/spaces/:id` (anggota & pengaturan), `/spaces/:id/tracking` (status langsung + laporan), `/invite/:token` (terima undangan).
+- Hari Ini: kartu "Tim X · N online" dan label ruang di "Tenggat hari ini".
+- Detail desain di demo dan 09 §3, §6.
+
+## 9. Definition of Done
+### Fase 4 (tambahan fondasi ruang)
+- [ ] Migration `spaces` + `space_members` + `space_id` di tabel board/whiteboard/sesi, RLS berbasis keanggotaan, pgTAP hijau
+- [ ] Ruang Pribadi dibuat otomatis saat daftar; board & sesi Fase 4 memakai `space_id`
+
+### Fase 5B — Ruang Tim
+- [ ] Buat/ubah/hapus ruang tim, pemilih ruang, daftar anggota + peran
+- [ ] Undangan email + tautan (hash token, kedaluwarsa, cabut), layar persetujuan, `accept_space_invite`
+- [ ] Assignee, komentar + sebutan, riwayat aktivitas (trigger), notifikasi lokal
+- [ ] Kunci sunting whiteboard tim + hanya-baca saat offline
+- [ ] `pullSpace` saat masuk ruang, pembersihan data lokal saat keluar
+- [ ] pgTAP semua skenario §7.3; tes E2E: A mengundang B → B menerima → B memindah kartu → A melihatnya
+
+### Fase 5C — Tracking Tim
+- [ ] Timer ruang tim wajib kartu; menit tetap masuk produktif pribadi
+- [ ] Realtime Presence + `postgres_changes` untuk ruang tim, dengan cadangan sync 30 detik
+- [ ] Idle web + dialog idle + `idle_seconds`/`idle_kept_seconds`; `IdlePort` siap dipakai adapter Android (Fase 6) dan Windows (Fase 7)
+- [ ] Laporan (per anggota, per kartu, per hari) + ekspor CSV; RLS laporan teruji
+- [ ] Unit test `packages/core/teamtrack` (agregasi, idle, CSV) dengan TDD

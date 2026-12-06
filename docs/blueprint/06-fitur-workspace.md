@@ -1,6 +1,7 @@
 # 06 — Fitur Workspace (`workspace`)
 
 > Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `whiteboards`, `whiteboard_files` · RPC `save_whiteboard` · Bucket `whiteboard-files`
+> **Blueprint 1.1:** whiteboard berada di dalam **ruang** (`space_id`). Whiteboard di ruang tim memakai kunci sunting (satu penyunting), lihat [11-fitur-tim.md](11-fitur-tim.md) §4.
 
 ## 1. Tujuan
 Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks bebas, kotak, panah, garis, gambar tangan, gambar/foto, dan **tabel**.
@@ -46,7 +47,9 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar.
 
 ## 9. Bukan Cakupan v1
-Kolaborasi realtime (beberapa orang di satu kanvas), komentar, dan berbagi publik. Rencana v2: Supabase Realtime broadcast + tabel `whiteboard_members`.
+- ~~Kolaborasi realtime, komentar~~ → **diganti blueprint 1.1:** whiteboard bisa dibagikan lewat Ruang Tim (Fase 5B) dengan **satu penyunting** (kunci sunting) dan anggota lain membaca; diskusi lewat komentar kartu tertaut.
+- Tetap **bukan v1:** menggambar bersama secara live di satu kanvas dengan kursor anggota (rencana v2: Yjs/CRDT + Supabase Realtime broadcast) dan berbagi publik tanpa akun.
+- Path Storage whiteboard ruang tim (Fase 5B): `whiteboard-files/space/{space_id}/{whiteboard_id}/...`, dengan policy Storage berbasis keanggotaan ruang.
 
 ## 10. Definition of Done (Fase 5)
 - [ ] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)

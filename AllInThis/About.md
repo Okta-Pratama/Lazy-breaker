@@ -5,7 +5,7 @@
 ## 1. Visi
 > "Bikin malas jadi lebih repot daripada produktif."
 
-Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratur. Jadwal, kontrol diri terhadap game dan sosmed, pencatatan produktivitas, ruang berpikir, membaca, dan bangun pagi dirangkai dalam **satu sistem yang saling terhubung**, di Android, Windows, dan Web.
+Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratur. Sejak blueprint 1.1 (2026-12-06), board dan whiteboard juga bisa dipakai bersama tim dengan pencatatan waktu kerja, dan ada modul keuangan pribadi. Jadwal, kontrol diri terhadap game dan sosmed, pencatatan produktivitas, ruang berpikir, membaca, dan bangun pagi dirangkai dalam **satu sistem yang saling terhubung**, di Android, Windows, dan Web.
 
 ## 2. Asal-usul
 - **Insbook** (`insbook.vercel.app`) adalah aplikasi baca buku buatan Okta Pratama sebelumnya.
@@ -29,6 +29,9 @@ Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratu
 | Workspace ala Excalidraw | 2026-12-01 | Direncanakan (Fase 5) |
 | Baca buku (lanjutan Insbook) | 2026-12-01 | Direncanakan (Fase 2) |
 | Wake Up (alarm keras + tantangan wajah/benda/pose/dance) | 2026-12-01 | Direncanakan (Fase 8) |
+| Workspace untuk manajemen tim (orang lain bisa masuk ruang kita, gabungan Trello + Excalidraw) → **Ruang Tim** | 2026-12-06 (sudah disetujui client) | Direncanakan (fondasi Fase 4, fitur Fase 5B) |
+| Tracking tim: siapa mengerjakan apa, waktu pengerjaan, sedang apa, deteksi idle, realtime → **Tracking Tim** | 2026-12-06 | Direncanakan (Fase 5C; idle Android Fase 6, Windows Fase 7) |
+| Keuangan pribadi: gaji dibagi otomatis per persen ke pos, sisa uang, pengurangan per pos → **Keuangan** | 2026-12-06 | Direncanakan (Fase 5D) |
 
 ## 4. Log Keputusan
 | # | Tanggal | Keputusan | Alasan | Alternatif yang ditolak |
@@ -68,6 +71,13 @@ Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratu
 | 34 | 2026-12-01 | `updated_at` diisi **server** juga saat INSERT (migration 000014) | Tanpa ini baris yang dibuat offline menyimpan jam perangkat dan tidak pernah ditarik perangkat lain (cursor sudah lewat) | Mengandalkan jam perangkat |
 | 35 | 2026-12-01 | Pull mulai 30 detik sebelum cursor (jendela tumpang-tindih), dengan id UUID nol | Transaksi yang commit terlambat bisa muncul dengan updated_at di belakang cursor; id kosong ditolak kolom uuid | Cursor tanpa tumpang-tindih |
 | 36 | 2026-12-01 | Tabel ber-kunci alami (reading_progress, event_exceptions, whiteboard_files, guard_apps, app_usage_daily, checkins, quota_ledger harian/ber-ref) mendapat id UUID v5 dari kuncinya, dihitung di repository | Dua perangkat offline membuat baris yang sama → id sama → upsert menggabungkan, bukan ditolak 23505 | Upsert `onConflict` kunci alami (butuh tahu id server) |
+| 37 | 2026-12-06 | **Ruang Tim masuk v1** (Fase 5B, fondasi ruang di Fase 4). Menggambar live di satu kanvas tetap **v2**. Membatalkan sebagian Non-Goal "Kolaborasi realtime di Workspace (v2)" | Client sudah setuju fitur tim; Board + Excalidraw sudah direncanakan, tinggal ditambah ruang bersama; menggambar live butuh CRDT yang bertabrakan dengan offline-first | Semua fitur tim di v2; menggambar live di v1 |
+| 38 | 2026-12-06 | Board, kolom, kartu, whiteboard, dan sesi aktivitas berada di dalam **ruang** (`space_id`); setiap pengguna punya **Ruang Pribadi** otomatis; FK komposit isi ruang berganti ke `(…, space_id)`; RLS berbasis keanggotaan (`space_role()`) | Satu jalur kode untuk pribadi dan tim; dipasang sebelum Fase 4 dibangun dan sebelum ada data board di cloud, jadi murah | Tabel terpisah untuk tim (duplikasi); `space_id` nullable (FK komposit tidak diperiksa saat NULL) |
+| 39 | 2026-12-06 | Whiteboard tim v1 memakai **kunci sunting** (satu penyunting, lainnya membaca); menyunting whiteboard tim butuh online | Mencegah konflik tanpa CRDT; salinan konflik tetap jadi pengaman | Banyak penyunting dengan salinan konflik saja (membingungkan); CRDT di v1 |
+| 40 | 2026-12-06 | **Tracking Tim** memakai `activity_sessions` yang sama (+ `space_id`, `idle_seconds`, `idle_kept_seconds`), status langsung lewat **Realtime Presence**; Realtime dimajukan dari Fase 10 ke 5C khusus ruang tim | Tidak ada timer kedua; menit kerja tim tetap jadi menit produktif pribadi; Presence tidak perlu disimpan | Tabel tracking terpisah; status disimpan sebagai baris yang diperbarui tiap detik |
+| 41 | 2026-12-06 | Default tracking: idle **5 menit** (diatur Owner), laporan semua anggota hanya **Owner/Admin**, timer tim **wajib kartu**, persetujuan anggota saat bergabung, tanpa screenshot/keylogger/lokasi; idle Android dari layar mati/terkunci (bukan AccessibilityService) | Transparan dan sesuai UU PDP; Android tidak mengizinkan membaca sentuhan di aplikasi lain; kebijakan Google Play (#4) | Laporan terlihat semua anggota; pelacakan latar tanpa timer; screenshot berkala |
+| 42 | 2026-12-06 | **Keuangan pribadi masuk v1** sebagai Fase 5D, modul berdiri sendiri; navigasi bawah menjadi Hari Ini · Jadwal · Produktif · **Keuangan** · Lainnya (Buku pindah ke Lainnya) | Disetujui pemilik lewat demo; tidak butuh kode native; bisa digeser ke v1.1 tanpa mengubah fase lain bila client belum setuju | Keuangan di v1.1; Keuangan di menu Lainnya |
+| 43 | 2026-12-06 | Uang disimpan sebagai **bigint rupiah**, persen sebagai **basis poin**; alokasi = `fixed` dulu lalu `percent` dari sisa, pembulatan **sisa terbesar**; hasil alokasi disimpan di `finance_incomes.allocation`; tanpa koneksi bank di v1 | Tidak ada selisih pembulatan, total selalu sama dengan pemasukan; mengubah aturan tidak mengubah sejarah; koneksi bank berisiko keamanan | Desimal/float; menghitung ulang alokasi lama dari aturan terbaru |
 | 11 | 2026-12-01 | **Usulan, menunggu persetujuan:** katalog Insbook dipindah ke tabel baru `book_catalog`, bukan ke `books` pribadi; reader PDF di-port (`react-pdf`), auth/perpustakaan/lapisan data ditulis ulang | Hasil audit Fase 0A (Condition.md §8.7); sesuai 02-database §8 | Memaksakan katalog ke `books`; menulis ulang reader dari nol |
 
 ## 5. Pelajaran yang Didapat

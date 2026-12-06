@@ -1,6 +1,7 @@
 # 05 — Fitur Produktif: Board, Timer, Statistik (`productivity`)
 
 > Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `boards`, `board_columns`, `cards`, `activity_types`, `activity_sessions`, `goals`, view `v_daily_productivity` · Logika: `packages/core/src/productivity/`
+> **Blueprint 1.1:** board dan sesi berada di dalam **ruang** (`space_id`). Fase 4 memasang fondasinya (Ruang Pribadi); fitur tim ada di [11-fitur-tim.md](11-fitur-tim.md).
 
 ## 1. Tujuan
 - Mengelola pekerjaan ala **Trello** (board → kolom → kartu).
@@ -8,7 +9,8 @@
 - Menjadi "mata uang" untuk Lazy Guard: menit produktif menghasilkan Waktu Santai.
 
 ## 2. Board (ala Trello)
-- Banyak board. Board default "Papan Utama" dengan kolom *Akan Dikerjakan · Sedang Dikerjakan · Selesai* dibuat saat daftar.
+- Banyak board. Board default "Papan Utama" dengan kolom *Akan Dikerjakan · Sedang Dikerjakan · Selesai* dibuat saat daftar, di dalam **Ruang Pribadi**.
+- **Ruang:** setiap board milik satu ruang (`space_id`). Fase 4 hanya memakai Ruang Pribadi, tetapi kode dan query sudah menyertakan `space_id` agar Fase 5B tinggal menambah ruang tim. Pemilih ruang di kanan atas layar Produktif muncul mulai Fase 5B.
 - **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
   - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
 - **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, tautan ke whiteboard atau buku.
@@ -34,7 +36,7 @@
 - **Hanya satu sesi berjalan** (dijaga index unik di database). Memulai sesi baru menawarkan "Akhiri sesi sebelumnya?".
 - **Durasi tidak bergantung pada timer yang terus jalan.** Yang disimpan hanya `started_at`, jeda, dan `ended_at`, sehingga sesi tetap akurat walaupun aplikasi ditutup, HP restart, atau sesi dilanjutkan di perangkat lain.
 - **Jeda/lanjut:** `paused_at` disimpan lokal, lalu akumulasi masuk ke `paused_seconds`.
-- **Idle (Windows):** tidak ada input selama `idleAutoPauseMinutes` (default 5 menit) memicu jeda otomatis yang dihitung mundur sejak input terakhir. Saat kembali muncul pilihan: *"Kamu idle 12 menit. Tetap hitung atau buang?"*
+- **Idle (Windows):** tidak ada input selama `idleAutoPauseMinutes` (default 5 menit) memicu jeda otomatis yang dihitung mundur sejak input terakhir. Saat kembali muncul pilihan: *"Kamu idle 12 menit. Tetap hitung atau buang?"*. Sejak blueprint 1.1, idle juga dideteksi di web (aktivitas tab) dan Android (layar mati/terkunci), dan hasilnya disimpan di `idle_seconds`/`idle_kept_seconds` (11 §5.3).
 - **Pengaman lupa matikan:** sesi lebih dari `maxSessionHours` (default 4 jam) memunculkan konfirmasi "Masih jalan?". Tanpa jawaban sampai 1 jam berikutnya, sesi dihentikan pada waktu interaksi terakhir yang diketahui.
 - **Selesai:** konfirmasi jenis aktivitas, catatan, dan rating fokus 1–5 (opsional). `active_seconds = durasi − jeda − idle`.
 - **Pomodoro** (opsional): 25/5, istirahat panjang 15 menit setiap 4 siklus. Istirahat **tidak** dihitung produktif.
@@ -84,6 +86,7 @@ Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit
 Windows: deteksi aplikasi produktif (VS Code, IntelliJ, Word, Figma desktop) yang dipakai lebih dari 20 menit tanpa timer, lalu menawarkan "Catat sebagai Ngoding?". Disimpan sebagai `source = 'auto'` **hanya setelah pengguna setuju**.
 
 ## 9. Definition of Done (Fase 4)
+- [ ] Fondasi ruang (11 §9 "Fase 4"): migration `spaces`/`space_members`/`space_id`, RLS keanggotaan, Ruang Pribadi otomatis, pgTAP hijau
 - [ ] Board: CRUD board/kolom/kartu, DnD (sentuh + mouse + keyboard), checklist, label, filter
 - [ ] Timer global, jeda, pomodoro, pengaman 4 jam, catat manual, satu sesi aktif (termasuk penanganan konflik dua perangkat)
 - [ ] Jenis aktivitas & target bisa diatur

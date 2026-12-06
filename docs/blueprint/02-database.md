@@ -43,6 +43,8 @@
 | **RPC** | `save_whiteboard(id, title, scene, base_version)` | Simpan dengan versi optimistik |
 | **Storage** | `book-files`, `book-covers`, `whiteboard-files`, `avatars` | Privat, path `{user_id}/...` |
 
+> **Blueprint 1.1 (2026-12-06):** ada 10 tabel tambahan (Ruang Tim + Keuangan) dan perubahan pada tabel board/whiteboard/sesi agar bisa dipakai bersama. Ringkasannya di §9. Tabel dan SQL di §2–§6 tetap sama dengan migration `000001`–`000014` yang sudah berjalan.
+
 ---
 
 ## 3. ERD
@@ -938,3 +940,41 @@ Struktur data Insbook belum diketahui. Saat audit Fase 0, Claude Code mencatat d
 - Pemetaan ke `books`, `reading_progress`, dan `book_annotations`.
 - Jika ada katalog buku publik bersama, tambahkan tabel `book_catalog` (dibaca semua pengguna yang login, ditulis hanya admin) **lewat migration baru**. Jangan memaksakan katalog ke tabel `books` yang bersifat pribadi.
 - Skrip impor sekali jalan di `supabase/scripts/import-insbook.ts` jika ada data yang perlu dipindahkan.
+
+---
+
+## 9. Tambahan Blueprint 1.1: Ruang Tim & Keuangan (draf)
+
+> Status: **rancangan**, belum ada migration. SQL final ditulis di rencana fase masing-masing, lewat **migration baru** (CLAUDE.md §8), lalu diuji pgTAP.
+> Spesifikasi lengkap: [11-fitur-tim.md](11-fitur-tim.md) §7 dan [12-fitur-keuangan.md](12-fitur-keuangan.md) §8.
+
+### 9.1 Ruang (migration pertama Fase 4)
+| Perubahan | Isi |
+|---|---|
+| Tabel baru `spaces` | `kind` `personal`/`team`, `name`, `color`, `owner_id`, `settings jsonb`; satu `personal` per pengguna |
+| Tabel baru `space_members` | PK `(space_id, user_id)`, `role` `owner`/`admin`/`editor`/`viewer`, `consented_at`; ruang pribadi hanya 1 anggota, tepat satu owner |
+| `boards`, `board_columns`, `cards`, `whiteboards`, `whiteboard_files` | Tambah `space_id not null`; FK komposit anak menjadi `(…, space_id)`; `user_id` = pembuat |
+| `cards` | Tambah `assignee_id` |
+| `whiteboards` | Tambah `lock_user_id`, `lock_expires_at`; `save_whiteboard` memeriksa peran + kunci (`WHITEBOARD_LOCKED`) |
+| `activity_sessions` | Tambah `space_id not null`, `idle_seconds`, `idle_kept_seconds`; FK kartu `(card_id, space_id)`; ruang tim wajib `card_id` |
+| `handle_new_user()` | Membuat Ruang Pribadi dulu, lalu "Papan Utama" di dalamnya |
+| RLS | Fungsi `space_role()` / `is_space_member()`; isi ruang: baca = anggota, ubah = editor+; sesi: milik sendiri atau owner/admin ruang |
+
+### 9.2 Ruang Tim (Fase 5B)
+`space_invites` (token **hash**, kedaluwarsa, cabut), `card_comments`, `space_activity` (hanya ditambah, ditulis trigger), RPC `accept_space_invite(token)` dan `acquire_whiteboard_lock(id)`.
+
+### 9.3 Keuangan (Fase 5D)
+`finance_pockets`, `finance_incomes`, `finance_expenses`, `finance_transfers`, `finance_goals`. Uang = `bigint` rupiah, persen = basis poin. RLS pola lama (`user_id = auth.uid()`), tidak pernah terlihat oleh ruang tim.
+
+### 9.4 Tes pgTAP tambahan
+| # | Skenario | Harapan |
+|---|---|---|
+| 14 | Non-anggota membaca board/kartu/whiteboard/sesi ruang tim | 0 baris |
+| 15 | Viewer mengubah kartu | ditolak |
+| 16 | Editor membaca sesi anggota lain | 0 baris; owner/admin melihat semua |
+| 17 | Menambah anggota kedua ke Ruang Pribadi | ditolak |
+| 18 | Admin menaikkan peran seseorang menjadi owner | ditolak |
+| 19 | `accept_space_invite` dengan token kedaluwarsa / dicabut / email lain | ditolak |
+| 20 | `save_whiteboard` tim tanpa kunci sunting | `WHITEBOARD_LOCKED` |
+| 21 | Anggota ruang tim membaca `finance_*` atau `events` anggota lain | 0 baris |
+

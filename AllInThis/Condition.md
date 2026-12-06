@@ -1,10 +1,12 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-01 (Fase 1)
+> **Terakhir diperbarui:** 2026-12-06 (blueprint 1.1: tambahan Ruang Tim, Tracking Tim, Keuangan)
 
 ## 1. Fase Aktif
-**Fase 1 (Supabase, Auth, Sinkronisasi): selesai dan teruji di Supabase lokal, di branch `feat/fase-1-supabase-sync` (bercabang dari `feat/fase-0b-fondasi`, keduanya belum di-merge/push).** Tersisa: migration ke project cloud (butuh login pemilik) dan merge/push. Berikutnya: **Fase 2 (Buku)**.
+**Fase 1 (Supabase, Auth, Sinkronisasi): selesai dan teruji di Supabase lokal. Branch Fase 0B dan Fase 1 sudah masuk `main` dan sama dengan `origin/main`.** Tersisa: migration ke project cloud (butuh login pemilik). Berikutnya: **Fase 2 (Buku)**.
+
+**Blueprint 1.1 (2026-12-06):** pemilik menyetujui tiga tambahan setelah melihat demo tampilan (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>): **Ruang Tim** (5B), **Tracking Tim** (5C), dan **Keuangan pribadi** (5D). Spesifikasi di `docs/blueprint/11-fitur-tim.md` dan `12-fitur-keuangan.md`. Baru dokumen, belum ada kode atau migration.
 
 | Fase | Status |
 |---|---|
@@ -13,8 +15,11 @@
 | 1 Supabase, Auth, Sync | ✅ Selesai di lokal (cloud menunggu `db push` pemilik) |
 | 2 Buku | ⏳ |
 | 3 Jadwal | ⏳ |
-| 4 Produktif | ⏳ |
+| 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
+| 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
+| 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
+| 5D Keuangan | ⏳ (baru, blueprint 1.1) |
 | 6 Guard Android | ⏳ |
 | 7 Guard Windows | ⏳ |
 | 8 Wake Up | ⏳ |
@@ -79,18 +84,18 @@
 - **`legacy/Insbook/.env`** berisi kunci Supabase Insbook yang masih hidup; dikecualikan `.gitignore`.
 - Kebijakan Android, Google Play, merek HP, dan parameter waktu sholat: lihat catatan Fase 0A (tetap berlaku).
 - **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
+- **Blueprint 1.1 mengubah desain tabel Fase 4–5** (board, kartu, whiteboard, sesi mendapat `space_id`, RLS berbasis keanggotaan). Perubahan dibuat lewat **migration baru** di awal Fase 4, bukan mengedit migration 000001–000014. Lebih aman bila dikerjakan sebelum ada data board sungguhan di cloud.
+- **Navigasi bawah berubah di Fase 5D:** Keuangan menggantikan Buku, Buku pindah ke Lainnya. Sampai Fase 5D navigasi tetap seperti sekarang.
+- **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-1. **Jalankan Docker Desktop**, lalu Claude menjalankan `pnpm db:start && pnpm db:test && pnpm test:int`.
-2. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
+1. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
    `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`.
    Lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
-3. **Uji manual pemilik** (`pnpm dev`, buka http://localhost:5173):
-   - *Offline → online:* di Chrome, daftar → konfirmasi email → masuk. Setelah sampai langkah "Zona waktu", buka DevTools → Network → **Offline**. Selesaikan onboarding. Di Pengaturan → Sinkronisasi terlihat "Offline" dan "N perubahan menunggu dikirim". Kembalikan ke **No throttling** → dalam beberapa detik antrean menjadi 0 dan status "Tersinkron".
-   - *Dua browser:* buka Edge (atau jendela Incognito), masuk dengan akun yang sama → langsung ke **Hari Ini** tanpa onboarding. Itu bukti profil & pengaturan dari Chrome sudah tersinkron.
-   - *Keluar:* Pengaturan → Akun → Keluar → kembali ke halaman selamat datang. Masuk lagi → langsung ke Hari Ini (data ditarik ulang dari server).
-4. Review akhir Fase 1 oleh reviewer terpisah, lalu merge (urutan: 0B → main, lalu Fase 1).
-5. Jalankan **Prompt Fase 2** (Buku).
+2. **Siapkan build Android pertama:** pasang JDK 21 → `pnpm android:sync` → `./gradlew assemblePlayDebug` → uji di HP (inset layar, daftar/masuk, sync).
+3. **Fase 2 (Buku):** rencana sudah ada di `docs/superpowers/plans/2026-12-06-fase-2-buku.md` (belum di-commit, menunggu persetujuan pemilik).
+4. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
+5. Uji manual alur Fase 1 (offline → online, dua browser, keluar) tetap dianjurkan setelah `db push` ke cloud; langkahnya ada di History.md entri Fase 1.
 
 ## 7. Info yang Ditunggu dari Pemilik
 - [x] Source code Insbook → `legacy/Insbook/`
@@ -101,6 +106,9 @@
 - [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
+- [ ] **Keuangan:** konfirmasi client sudah tahu dan setuju fitur Keuangan masuk v1 (Fase 5D). Jika belum, Keuangan bisa digeser ke v1.1 tanpa mengubah fase lain
+- [ ] **Undangan tim (Fase 5B):** penyedia email untuk mengirim undangan (template Supabase Auth, Resend, atau lainnya)
+- [ ] **Default tracking tim** sudah ditulis di blueprint: idle 5 menit (diatur Owner), laporan semua anggota hanya untuk Owner/Admin, timer tim wajib terhubung ke kartu. Beri tahu jika ada yang ingin diubah
 
 ## 8. Audit Insbook
 
