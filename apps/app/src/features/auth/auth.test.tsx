@@ -112,3 +112,54 @@ describe('keluar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
   });
 });
+
+describe('akun lain masuk tanpa Keluar', () => {
+  const OTHER_USER = '22222222-2222-4222-8222-222222222222';
+
+  it('data akun lama dihapus sebelum tampil untuk akun berikutnya', async () => {
+    const { db, auth, gateway, platform } = await renderApp('/books');
+    // Offline agar sync akun berikutnya tidak menarik apa pun dari server palsu.
+    gateway.setOnline(false);
+    await db.rows('books').put({
+      id: crypto.randomUUID(),
+      user_id: TEST_USER,
+      title: 'Buku Rahasia A',
+      author: null,
+      language: 'id',
+      format: 'pdf',
+      source: 'upload',
+      file_path: null,
+      cover_path: null,
+      external_url: null,
+      file_size_bytes: 2048,
+      total_pages: 10,
+      created_at: '2026-12-01T00:00:00.000Z',
+      updated_at: '2026-12-01T00:00:00.000Z',
+      deleted_at: null,
+    });
+    // Judul tampil di sampul dan di kartu.
+    expect(await screen.findAllByText('Buku Rahasia A')).not.toHaveLength(0);
+    const clearFiles = vi.spyOn(platform.bookFiles, 'clear');
+
+    // Sesi A berakhir tanpa "Keluar" (mis. akun dihapus atau token dicabut), lalu B masuk.
+    auth.setSession(null);
+    auth.setSession({ userId: OTHER_USER, email: 'b@test.local' });
+
+    await waitFor(async () => expect(await db.rows('books').count()).toBe(0));
+    expect(await db.rows('profiles').get(TEST_USER)).toBeUndefined();
+    expect(clearFiles).toHaveBeenCalled();
+    expect(screen.queryByText('Buku Rahasia A')).not.toBeInTheDocument();
+  });
+
+  it('akun yang sama masuk lagi: data lokalnya tetap', async () => {
+    const { db, auth, gateway } = await renderApp('/');
+    gateway.setOnline(false);
+    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+
+    auth.setSession(null);
+    auth.setSession({ userId: TEST_USER, email: 'okta@test.local' });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await db.rows('profiles').get(TEST_USER)).toBeDefined();
+  });
+});
