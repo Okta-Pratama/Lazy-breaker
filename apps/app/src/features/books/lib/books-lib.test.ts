@@ -1,15 +1,16 @@
-import { newId, type RowOf } from '@lazy-breaker/core';
+import { deterministicId, newId, type BookCatalogRow, type RowOf } from '@lazy-breaker/core';
 import {
   BookStorageError,
   createRepository,
   GatewayNetworkError,
   LazyBreakerDb,
+  type Repository,
 } from '@lazy-breaker/db';
 import type { BookFilesPort, CachedBookFile } from '@lazy-breaker/platform';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeBookStorage, FakeCatalog } from '@/test/fake-books';
-import { addCatalogBook, uploadCatalogBook, type CatalogUploadDeps } from './add-book';
+import { syncCatalogToLibrary, uploadCatalogBook, type CatalogUploadDeps } from './add-book';
 import { ADMIN_CONFIRM_MS, isAdminConfirmed, markAdminConfirmed } from './admin-confirm';
 import { BookFileError, loadBookFile } from './book-file';
 import { readEpubMetadata } from './epub-metadata';
@@ -163,40 +164,81 @@ describe('admin-confirm', () => {
   });
 });
 
-describe('addCatalogBook', () => {
-  const entry = {
-    id: CATALOG_ID,
-    title: 'Filsafat Teras',
-    author: 'Henry Manampiring',
-    language: 'id',
-    format: 'pdf' as const,
-    file_path: `catalog/${CATALOG_ID}.pdf`,
-    cover_path: `catalog/${CATALOG_ID}.jpg`,
-    file_size_bytes: 2048,
-    total_pages: 320,
-    created_by: null,
-    created_at: '2026-12-06T00:00:00Z',
-    updated_at: '2026-12-06T00:00:00Z',
-    deleted_at: null,
+describe('syncCatalogToLibrary', () => {
+  const entry = (over: Partial<BookCatalogRow> = {}): BookCatalogRow => {
+    const id = over.id ?? CATALOG_ID;
+    return {
+      id,
+      title: 'Filsafat Teras',
+      author: 'Henry Manampiring',
+      language: 'id',
+      format: 'pdf',
+      file_path: `catalog/${id}.pdf`,
+      cover_path: `catalog/${id}.jpg`,
+      file_size_bytes: 2048,
+      total_pages: 320,
+      created_by: null,
+      created_at: '2026-12-06T00:00:00Z',
+      updated_at: '2026-12-06T00:00:00Z',
+      deleted_at: null,
+      ...over,
+    };
   };
-
-  it('membuat buku milik sendiri dari katalog (data file disalin), tidak ganda', async () => {
+  const SECOND_ID = '0193a3b0-0000-7000-8000-000000000002';
+  let books: Repository<'books'>;
+  beforeEach(() => {
     let clock = Date.UTC(2026, 11, 6);
-    const books = createRepository(db, 'books', {
+    books = createRepository(db, 'books', {
       now: () => (clock += 1000),
       newId,
       userId: () => USER,
     });
-    const first = await addCatalogBook(entry, books);
-    const second = await addCatalogBook(entry, books);
-    expect(first).toMatchObject({
+  });
+  const active = () => books.list((b) => b.deleted_at === null);
+
+  it('setiap buku katalog masuk pustaka (data file disalin), tanpa ganda saat diulang', async () => {
+    await syncCatalogToLibrary([entry(), entry({ id: SECOND_ID, title: 'Kedua' })], books, USER);
+    await syncCatalogToLibrary([entry(), entry({ id: SECOND_ID, title: 'Kedua' })], books, USER);
+    const rows = await active();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((b) => b.catalog_id === CATALOG_ID)).toMatchObject({
       source: 'catalog',
-      catalog_id: CATALOG_ID,
-      file_path: entry.file_path,
-      cover_path: entry.cover_path,
+      file_path: `catalog/${CATALOG_ID}.pdf`,
+      cover_path: `catalog/${CATALOG_ID}.jpg`,
       total_pages: 320,
     });
-    expect(second.id).toBe(first.id);
+  });
+
+  it('id baris sama di setiap perangkat (deterministik per pengguna + katalog)', async () => {
+    await syncCatalogToLibrary([entry()], books, USER);
+    const [row] = await active();
+    expect(row?.id).toBe(deterministicId(['book', USER, CATALOG_ID]));
+  });
+
+  it('judul/penulis mengikuti katalog; buku yang dihapus admin hilang dari pustaka', async () => {
+    await syncCatalogToLibrary([entry(), entry({ id: SECOND_ID })], books, USER);
+    await syncCatalogToLibrary([entry({ title: 'Filosofi Teras' })], books, USER);
+    const rows = await active();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ catalog_id: CATALOG_ID, title: 'Filosofi Teras' });
+  });
+
+  it('baris lama (id acak dari versi sebelumnya) dipakai, tidak dibuat ganda', async () => {
+    const old = await books.create({
+      title: 'Filsafat Teras',
+      author: 'Henry Manampiring',
+      language: 'id',
+      format: 'pdf',
+      source: 'catalog',
+      catalog_id: CATALOG_ID,
+      file_path: `catalog/${CATALOG_ID}.pdf`,
+      cover_path: null,
+      file_size_bytes: 2048,
+      total_pages: 320,
+    });
+    await syncCatalogToLibrary([entry()], books, USER);
+    const rows = await active();
+    expect(rows.map((b) => b.id)).toEqual([old.id]);
   });
 });
 

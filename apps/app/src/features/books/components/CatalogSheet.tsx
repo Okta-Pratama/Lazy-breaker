@@ -1,4 +1,4 @@
-import { newId, type BookCatalogRow, type BookCatalogUpdate, type RowOf } from '@lazy-breaker/core';
+import { newId, type BookCatalogRow, type BookCatalogUpdate } from '@lazy-breaker/core';
 import {
   Button,
   ConfirmDialog,
@@ -12,20 +12,14 @@ import { Loader2, Upload } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
-import { useRepository } from '@/app/data/hooks';
 import { useOnline } from '@/shared/use-online';
-import {
-  addCatalogBook,
-  catalogFailure,
-  uploadCatalogBook,
-  type CatalogUploadFailure,
-} from '../lib/add-book';
+import { catalogFailure, uploadCatalogBook, type CatalogUploadFailure } from '../lib/add-book';
 import {
   forgetAdminConfirmation,
   isAdminConfirmed,
   markAdminConfirmed,
 } from '../lib/admin-confirm';
-import { useCatalog, useIsCatalogAdmin } from '../lib/hooks';
+import { useCatalog } from '../lib/hooks';
 import { extractMetadata } from '../lib/metadata';
 import { AdminPasswordForm } from './AdminPasswordForm';
 import { CatalogForm } from './CatalogForm';
@@ -34,31 +28,27 @@ import { CatalogForm } from './CatalogForm';
 type AdminTask = () => Promise<'done' | 'denied'>;
 
 /**
- * Tambah buku = pilih dari katalog (About #62). Admin melihat juga unggah, ubah, dan hapus di
- * layar yang sama; setiap perubahan katalog butuh password admin dalam 15 menit (About #64).
+ * Kelola katalog (khusus admin): unggah, ubah, dan hapus di satu layar. Pembaca tidak membuka
+ * layar ini; katalog langsung tampil di pustaka mereka (About #66). Setiap perubahan butuh
+ * password admin dalam 15 menit (About #64).
  */
-export function AddBookSheet({
+export function CatalogSheet({
   open,
   onOpenChange,
-  onAdded,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdded: (book: RowOf<'books'>) => void;
 }) {
   const { t } = useTranslation();
   const online = useOnline();
-  const isAdmin = useIsCatalogAdmin();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-lg overflow-y-auto">
-        <SheetTitle>{t('books.add.title')}</SheetTitle>
-        <SheetDescription>
-          {t(isAdmin ? 'books.add.descriptionAdmin' : 'books.add.description')}
-        </SheetDescription>
+        <SheetTitle>{t('books.catalog.manage')}</SheetTitle>
+        <SheetDescription>{t('books.catalog.description')}</SheetDescription>
         <div className="mt-3">
           {online ? (
-            <CatalogPanel isAdmin={isAdmin} onAdded={onAdded} />
+            <CatalogPanel />
           ) : (
             <p className="text-sm text-muted-foreground">{t('books.add.catalog.offline')}</p>
           )}
@@ -68,19 +58,11 @@ export function AddBookSheet({
   );
 }
 
-function CatalogPanel({
-  isAdmin,
-  onAdded,
-}: {
-  isAdmin: boolean;
-  onAdded: (book: RowOf<'books'>) => void;
-}) {
+function CatalogPanel() {
   const { t } = useTranslation();
   const { books, session } = useData();
-  const repo = useRepository('books');
   const catalog = useCatalog(true);
   const queryClient = useQueryClient();
-  const [adding, setAdding] = useState<string | null>(null);
   const [waiting, setWaiting] = useState<AdminTask | null>(null);
   const [adminError, setAdminError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -153,11 +135,7 @@ function CatalogPanel({
       </p>
     );
   } else if (catalog.data.length === 0) {
-    list = (
-      <p className="text-sm text-muted-foreground">
-        {t(isAdmin ? 'books.add.catalog.emptyAdmin' : 'books.add.catalog.empty')}
-      </p>
-    );
+    list = <p className="text-sm text-muted-foreground">{t('books.add.catalog.emptyAdmin')}</p>;
   } else {
     list = (
       <ul className="flex flex-col divide-y">
@@ -178,46 +156,22 @@ function CatalogPanel({
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  {isAdmin ? (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('books.admin.editLabel', { title: entry.title })}
-                        onClick={() => setEditing(entry.id)}
-                      >
-                        {t('books.admin.edit')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-destructive"
-                        aria-label={t('books.admin.deleteLabel', { title: entry.title })}
-                        onClick={() => setDeleting(entry)}
-                      >
-                        {t('books.admin.delete')}
-                      </Button>
-                    </>
-                  ) : null}
                   <Button
                     size="sm"
-                    variant="outline"
-                    aria-label={t('books.add.catalog.addLabel', { title: entry.title })}
-                    disabled={adding !== null || !repo}
-                    onClick={() => {
-                      if (!repo) return;
-                      setAdding(entry.id);
-                      setAdminError(null);
-                      void addCatalogBook(entry, repo)
-                        .then(onAdded)
-                        .catch((error: unknown) => {
-                          console.error('Gagal menambah buku ke pustaka', error);
-                          setAdminError(t('books.add.catalog.addFailed'));
-                        })
-                        .finally(() => setAdding(null));
-                    }}
+                    variant="ghost"
+                    aria-label={t('books.admin.editLabel', { title: entry.title })}
+                    onClick={() => setEditing(entry.id)}
                   >
-                    {t('books.add.catalog.add')}
+                    {t('books.admin.edit')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive"
+                    aria-label={t('books.admin.deleteLabel', { title: entry.title })}
+                    onClick={() => setDeleting(entry)}
+                  >
+                    {t('books.admin.delete')}
                   </Button>
                 </div>
               </div>
@@ -230,7 +184,7 @@ function CatalogPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {isAdmin ? <AdminUpload run={runAdmin} onUploaded={refresh} /> : null}
+      <AdminUpload run={runAdmin} onUploaded={refresh} />
       {waiting ? (
         <AdminPasswordForm
           onConfirmed={() => void passwordConfirmed()}

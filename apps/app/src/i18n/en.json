@@ -83,9 +83,9 @@
   },
   "books": {
     "title": "Books",
-    "emptyTitle": "Your library is empty",
-    "emptyDescription": "Add a PDF or EPUB. Reading time is tracked automatically as a productive session.",
-    "action": "Add a book",
+    "emptyTitle": "No books yet",
+    "emptyDescription": "Books from the admin will appear here. Reading time is recorded as a productive session.",
+    "action": "Upload book",
     "readerTitle": "Reader",
     "loadingLabel": "Loading books",
     "continue": {
@@ -139,18 +139,11 @@
       "position": "Position in book"
     },
     "add": {
-      "title": "Add book",
-      "description": "Pick a book from the catalog to add to your library.",
-      "descriptionAdmin": "Pick a book from the catalog, or upload a new book to the catalog (admin only).",
       "catalog": {
-        "empty": "The catalog is empty.",
         "emptyAdmin": "The catalog is empty. Upload the first book above.",
         "offline": "The catalog needs an internet connection.",
         "error": "Couldn't load the catalog. Try again later.",
-        "add": "Add",
-        "addLabel": "Add “{{title}}” to library",
-        "loading": "Loading catalog…",
-        "addFailed": "Could not add the book. Try again."
+        "loading": "Loading catalog…"
       },
       "errors": {
         "format": "Only PDF or EPUB files can be uploaded.",
@@ -168,15 +161,10 @@
       "markFinished": "Mark as finished",
       "markUnfinished": "Mark as not finished",
       "finishedOn": "Finished on {{date}}",
-      "delete": "Delete book",
-      "deleteTitle": "Delete “{{title}}”?",
-      "deleteDescription": "Its notes, highlights, and bookmarks are hidden too. The file on this device is removed as well.",
-      "deleteYes": "Yes, delete",
-      "cancel": "Cancel",
       "notFound": "Book not found or already deleted.",
       "backToLibrary": "Back to library",
       "offlineAvailable": "Available offline ({{size}})",
-      "offlineNotAvailable": "Not available offline yet. Open it once while online to save it.",
+      "offlineNotAvailable": "Not available offline yet. Download it to read the whole book without internet.",
       "clearCache": "Remove from device",
       "info": {
         "title": "Info",
@@ -194,7 +182,10 @@
         "week": "Last 7 days",
         "minutes": "{{count}} min"
       },
-      "actionFailed": "Could not save the change. Try again."
+      "actionFailed": "Could not save the change. Try again.",
+      "download": "Download to device",
+      "downloading": "Downloading…",
+      "downloadFailed": "Download failed. Make sure you are online and try again."
     },
     "reader": {
       "loading": "Opening book…",
@@ -352,6 +343,12 @@
         "save": "Couldn't save. Try again.",
         "notAdmin": "Rejected by the server: this account is not a catalog admin."
       }
+    },
+    "emptyOffline": "Connect to the internet once to load the book list.",
+    "emptyAdmin": "Upload the first book to the catalog; every reader sees it right away.",
+    "catalog": {
+      "manage": "Manage catalog",
+      "description": "Upload, edit, or delete books. Every reader sees the changes right away."
     }
   },
   "guard": {

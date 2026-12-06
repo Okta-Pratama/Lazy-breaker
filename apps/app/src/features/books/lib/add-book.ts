@@ -1,4 +1,4 @@
-import { checkBookFile, type BookCatalogRow, type RowOf } from '@lazy-breaker/core';
+import { checkBookFile, deterministicId, type BookCatalogRow } from '@lazy-breaker/core';
 import {
   BookStorageError,
   CatalogError,
@@ -101,25 +101,44 @@ export async function uploadCatalogBook(
 }
 
 /**
- * Pengguna memasukkan buku katalog ke pustakanya: baris `books` milik sendiri (progres & anotasi
- * tetap pribadi). Data file disalin supaya buku bisa dibuka offline tanpa membaca katalog.
+ * Katalog = pustaka pembaca (About #66): setiap buku katalog punya baris `books` milik pengguna,
+ * jadi progres & anotasi tetap pribadi dan daftar bukunya tetap tampil saat offline. Id baris
+ * deterministik (pengguna + katalog) supaya dua perangkat yang menyinkronkan bersamaan membuat
+ * baris yang SAMA, bukan ganda. Judul/penulis mengikuti katalog; buku yang dihapus admin hilang
+ * dari pustaka (progres di server tetap ada).
  */
-export async function addCatalogBook(
-  entry: BookCatalogRow,
+export async function syncCatalogToLibrary(
+  entries: readonly BookCatalogRow[],
   books: Repository<'books'>,
-): Promise<RowOf<'books'>> {
-  const existing = await books.list((b) => b.deleted_at === null && b.catalog_id === entry.id);
-  if (existing[0]) return existing[0];
-  return books.create({
-    title: entry.title,
-    author: entry.author,
-    language: entry.language,
-    format: entry.format,
-    source: 'catalog',
-    catalog_id: entry.id,
-    file_path: entry.file_path,
-    cover_path: entry.cover_path,
-    file_size_bytes: entry.file_size_bytes,
-    total_pages: entry.total_pages,
-  });
+  userId: string,
+): Promise<void> {
+  const rows = await books.list((b) => b.deleted_at === null);
+  const byCatalog = new Map(rows.map((b) => [b.catalog_id, b]));
+  const active = new Set(entries.map((e) => e.id));
+
+  for (const entry of entries) {
+    const row = byCatalog.get(entry.id);
+    if (!row) {
+      await books.create(
+        {
+          title: entry.title,
+          author: entry.author,
+          language: entry.language,
+          format: entry.format,
+          source: 'catalog',
+          catalog_id: entry.id,
+          file_path: entry.file_path,
+          cover_path: entry.cover_path,
+          file_size_bytes: entry.file_size_bytes,
+          total_pages: entry.total_pages,
+        },
+        { id: deterministicId(['book', userId, entry.id]) },
+      );
+    } else if (row.title !== entry.title || row.author !== entry.author) {
+      await books.update(row.id, { title: entry.title, author: entry.author });
+    }
+  }
+  for (const row of rows) {
+    if (!active.has(row.catalog_id)) await books.softDelete(row.id);
+  }
 }

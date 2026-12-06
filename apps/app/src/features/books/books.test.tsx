@@ -39,6 +39,7 @@ configure({ asyncUtilTimeout: 4000 });
 
 const TS = '2026-12-01T00:00:00.000Z';
 const CATALOG_ID = '0193a3b0-0000-7000-8000-0000000000c1';
+const SECOND_CATALOG_ID = '0193a3b0-0000-7000-8000-0000000000c2';
 const ADMIN_EMAIL = 'okta@test.local';
 const ADMIN_PASSWORD = 'rahasia-admin';
 
@@ -107,11 +108,16 @@ function bookRow(overrides: Partial<RowOf<'books'>> = {}): RowOf<'books'> {
   };
 }
 
-/** Header dan EmptyState sama-sama punya tombol "Tambah buku"; yang pertama = header. */
-async function openAddSheet() {
-  const [button] = await screen.findAllByRole('button', { name: 'Tambah buku' });
-  if (!button) throw new Error('Tombol "Tambah buku" tidak ada');
-  await userEvent.click(button);
+/** Kelola katalog hanya muncul untuk admin (About #66). */
+async function openCatalogSheet() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Kelola katalog' }));
+}
+
+/** Pustaka = katalog: buku yang ditaruh langsung di Dexie juga harus ada di katalog. */
+function catalogFor(rows: RowOf<'books'>[]): BookCatalogRow[] {
+  return rows.map((b) =>
+    catalogRow({ id: b.catalog_id, title: b.title, author: b.author, file_path: b.file_path }),
+  );
 }
 
 function progressRow(bookId: string, percent: number): RowOf<'reading_progress'> {
@@ -131,15 +137,28 @@ function progressRow(bookId: string, percent: number): RowOf<'reading_progress'>
 }
 
 describe('Buku › Perpustakaan', () => {
-  it('pustaka kosong mengajak menambah buku', async () => {
+  it('katalog kosong: pembaca tidak punya tombol tambah atau kelola', async () => {
     await renderApp('/books');
-    expect(await screen.findByText('Perpustakaanmu masih kosong')).toBeInTheDocument();
+    expect(await screen.findByText('Belum ada buku')).toBeInTheDocument();
+    expect(screen.getByText(/Buku dari admin akan muncul di sini/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Tambah buku|Kelola katalog|Unggah buku/ }),
+    ).toBeNull();
   });
 
   it('menampilkan buku, kartu "Lanjutkan membaca", dan pencarian', async () => {
-    const { db } = await renderApp('/books');
     const reading = bookRow();
-    const other = bookRow({ title: 'Sapiens', author: 'Yuval Noah Harari' });
+    const other = bookRow({
+      title: 'Sapiens',
+      author: 'Yuval Noah Harari',
+      catalog_id: SECOND_CATALOG_ID,
+      file_path: `catalog/${SECOND_CATALOG_ID}.pdf`,
+    });
+    const { db } = await renderApp('/books', {
+      setupBooks: ({ catalog }) => {
+        catalog.rows = catalogFor([reading, other]);
+      },
+    });
     await db.rows('books').bulkPut([reading, other]);
     await db.rows('reading_progress').put(progressRow(reading.id, 40));
 
@@ -161,17 +180,13 @@ describe('Buku › Perpustakaan', () => {
     expect(screen.getByRole('link', { name: /Sapiens/ })).toBeInTheDocument();
   });
 
-  it('pengguna biasa hanya memilih dari katalog: buku masuk pustaka lalu detailnya terbuka', async () => {
+  it('pembaca langsung melihat buku katalog; detail terbuka tanpa menambah apa pun', async () => {
     const { db, router } = await renderApp('/books', {
       setupBooks: ({ catalog }) => {
         catalog.rows = [catalogRow()];
       },
     });
-    await openAddSheet();
-    expect(screen.queryByText('Unggah buku ke katalog')).not.toBeInTheDocument();
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Tambah “Filosofi Teras” ke pustaka' }),
-    );
+    await userEvent.click(await screen.findByRole('link', { name: /Filosofi Teras/ }));
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/books\/[0-9a-f-]+$/));
     const id = router.state.location.pathname.split('/').at(-1) ?? '';
@@ -181,11 +196,12 @@ describe('Buku › Perpustakaan', () => {
       file_path: `catalog/${CATALOG_ID}.pdf`,
       total_pages: 100,
     });
+    expect(screen.queryByRole('button', { name: 'Hapus buku' })).toBeNull();
   });
 
   it('admin mengunggah buku: password diminta dulu, lalu buku masuk katalog', async () => {
     const { books } = await renderAsAdmin();
-    await openAddSheet();
+    await openCatalogSheet();
     await userEvent.upload(
       await screen.findByLabelText('Unggah buku ke katalog'),
       new File(['%PDF-1.4 isi'], 'atomic.pdf', { type: 'application/pdf' }),
@@ -206,10 +222,6 @@ describe('Buku › Perpustakaan', () => {
     const [entry] = books.catalog.rows;
     expect(entry).toMatchObject({ title: 'Atomic Habits', format: 'pdf', total_pages: 320 });
     expect(books.storage.files.has(`catalog/${entry?.id ?? ''}.pdf`)).toBe(true);
-    expect(
-      await screen.findByRole('button', { name: 'Tambah “Atomic Habits” ke pustaka' }),
-    ).toBeInTheDocument();
-
     // Dalam 15 menit tidak ditanya lagi.
     await userEvent.upload(
       screen.getByLabelText('Unggah buku ke katalog'),
@@ -217,12 +229,16 @@ describe('Buku › Perpustakaan', () => {
     );
     await waitFor(() => expect(books.catalog.rows).toHaveLength(2));
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+
+    // Buku baru langsung muncul di pustaka setelah sheet ditutup (pustaka = katalog).
+    await userEvent.keyboard('{Escape}');
+    expect(await screen.findAllByRole('link', { name: /Atomic Habits/ })).not.toHaveLength(0);
   });
 
   it('admin mengubah judul dan menghapus buku katalog', async () => {
     const { books } = await renderAsAdmin();
     books.catalog.rows = [catalogRow()];
-    await openAddSheet();
+    await openCatalogSheet();
     await userEvent.click(await screen.findByRole('button', { name: 'Ubah “Filosofi Teras”' }));
     const title = screen.getByLabelText('Judul');
     await userEvent.clear(title);
@@ -244,7 +260,7 @@ describe('Buku › Perpustakaan', () => {
     const { books } = await renderAsAdmin();
     books.catalog.confirmed = true;
     books.storage.failNext = new BookStorageError('offline', 'Failed to fetch');
-    await openAddSheet();
+    await openCatalogSheet();
     await userEvent.upload(
       await screen.findByLabelText('Unggah buku ke katalog'),
       new File(['%PDF-1.4'], 'buku.pdf', { type: 'application/pdf' }),
@@ -256,8 +272,12 @@ describe('Buku › Perpustakaan', () => {
   });
 
   it('tab Catatan mengelompokkan catatan per buku dengan tautan ke halamannya', async () => {
-    const { db } = await renderApp('/books?view=note');
     const book = bookRow();
+    const { db } = await renderApp('/books?view=note', {
+      setupBooks: ({ catalog }) => {
+        catalog.rows = catalogFor([book]);
+      },
+    });
     await db.rows('books').put(book);
     await db.rows('book_annotations').put({
       id: crypto.randomUUID(),
@@ -299,18 +319,20 @@ describe('Buku › Detail', () => {
     });
   });
 
-  it('menghapus buku setelah konfirmasi dan kembali ke perpustakaan', async () => {
+  it('unduh ke perangkat: file utuh tersimpan dan buku tersedia offline', async () => {
     const book = bookRow();
-    const { db, router } = await renderApp(`/books/${book.id}`);
+    const { db, books } = await renderApp(`/books/${book.id}`);
+    books.storage.files.set(
+      book.file_path,
+      new Blob(['%PDF-1.4 isi'], { type: 'application/pdf' }),
+    );
     await db.rows('books').put(book);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Hapus buku' }));
-    const dialog = await screen.findByRole('alertdialog');
-    expect(within(dialog).getByText('Hapus “Filosofi Teras”?')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Ya, hapus' }));
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/books'));
-    expect((await db.rows('books').get(book.id))?.deleted_at).not.toBeNull();
+    expect(await screen.findByText(/Belum tersedia offline/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hapus buku' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Unduh ke perangkat' }));
+    expect(await screen.findByText(/Tersedia offline/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hapus dari perangkat' })).toBeInTheDocument();
   });
 });
 

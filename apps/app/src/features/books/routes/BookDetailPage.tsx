@@ -1,13 +1,13 @@
 import { FINISH_OFFER_PERCENT, toLocalDay } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
-import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
+import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
   CloudOff,
+  Download,
   HardDriveDownload,
-  Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,8 +16,10 @@ import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
+import { useOnline } from '@/shared/use-online';
 import { BookCover, ProgressBar } from '../components/BookCover';
 import { Stat } from '../components/Stat';
+import { loadBookFile } from '../lib/book-file';
 import { useBook, useOfflineAvailable } from '../lib/hooks';
 import { setFinished } from '../lib/progress-store';
 
@@ -54,14 +56,15 @@ export function Component() {
   const navigate = useNavigate();
   const data = useBook(id);
   const profile = useProfile();
-  const { session } = useData();
+  const { session, books } = useData();
   const platform = usePlatform();
-  const booksRepo = useRepository('books');
+  const online = useOnline();
   const progressRepo = useRepository('reading_progress');
   const offline = useOfflineAvailable(id);
   const minutes = useReadingMinutes(id, profile?.timezone ?? 'Asia/Jakarta');
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadFailed, setDownloadFailed] = useState(false);
 
   if (data === undefined) {
     return (
@@ -107,18 +110,26 @@ export function Component() {
     }
   }
 
-  async function remove() {
-    if (!booksRepo || !book) return;
-    setActionFailed(false);
+  /** File UTUH disimpan ke perangkat, jadi buku terbuka penuh walau offline (About #66). */
+  async function download() {
+    if (!book) return;
+    setDownloading(true);
+    setDownloadFailed(false);
     try {
-      await booksRepo.softDelete(book.id);
+      await loadBookFile(book, {
+        storage: books.storage,
+        cache: platform.bookFiles,
+        now: () => Date.now(),
+      });
+      const saved = await platform.bookFiles.get(book.id).catch(() => null);
+      if (!saved) setDownloadFailed(true);
     } catch (error) {
-      console.error('Gagal menghapus buku', error);
-      setActionFailed(true);
-      return;
+      console.error('Gagal mengunduh buku', error);
+      setDownloadFailed(true);
+    } finally {
+      setDownloading(false);
+      offline.refresh();
     }
-    await platform.bookFiles.remove(book.id).catch(() => undefined);
-    void navigate('/books', { replace: true });
   }
 
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' });
@@ -241,31 +252,28 @@ export function Component() {
             </Button>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CloudOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            {t('books.detail.offlineNotAvailable')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <CloudOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              {t('books.detail.offlineNotAvailable')}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!online || downloading}
+              onClick={() => void download()}
+            >
+              <Download aria-hidden="true" strokeWidth={1.75} />
+              {downloading ? t('books.detail.downloading') : t('books.detail.download')}
+            </Button>
+          </div>
         )}
+        {downloadFailed ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {t('books.detail.downloadFailed')}
+          </p>
+        ) : null}
       </section>
-
-      <Button
-        variant="ghost"
-        className="mt-6 text-destructive hover:text-destructive"
-        onClick={() => setConfirmDelete(true)}
-      >
-        <Trash2 aria-hidden="true" strokeWidth={1.75} />
-        {t('books.detail.delete')}
-      </Button>
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title={t('books.detail.deleteTitle', { title: book.title })}
-        description={t('books.detail.deleteDescription')}
-        confirmLabel={t('books.detail.deleteYes')}
-        cancelLabel={t('books.detail.cancel')}
-        destructive
-        onConfirm={() => void remove()}
-      />
     </div>
   );
 }

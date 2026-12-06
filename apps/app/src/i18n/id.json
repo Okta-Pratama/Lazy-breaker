@@ -83,9 +83,9 @@
   },
   "books": {
     "title": "Buku",
-    "emptyTitle": "Perpustakaanmu masih kosong",
-    "emptyDescription": "Tambahkan PDF atau EPUB. Waktu membaca otomatis tercatat sebagai sesi produktif.",
-    "action": "Tambah buku",
+    "emptyTitle": "Belum ada buku",
+    "emptyDescription": "Buku dari admin akan muncul di sini. Waktu membaca otomatis tercatat sebagai sesi produktif.",
+    "action": "Unggah buku",
     "readerTitle": "Pembaca",
     "loadingLabel": "Memuat buku",
     "continue": {
@@ -139,18 +139,11 @@
       "position": "Posisi di buku"
     },
     "add": {
-      "title": "Tambah buku",
-      "description": "Pilih buku dari katalog untuk dimasukkan ke pustakamu.",
-      "descriptionAdmin": "Pilih buku dari katalog, atau unggah buku baru ke katalog (khusus admin).",
       "catalog": {
-        "empty": "Katalog masih kosong.",
         "emptyAdmin": "Katalog masih kosong. Unggah buku pertama di atas.",
         "offline": "Katalog butuh internet.",
         "error": "Katalog gagal dimuat. Coba lagi nanti.",
-        "add": "Tambah",
-        "addLabel": "Tambah “{{title}}” ke pustaka",
-        "loading": "Memuat katalog…",
-        "addFailed": "Buku gagal ditambahkan. Coba lagi."
+        "loading": "Memuat katalog…"
       },
       "errors": {
         "format": "Hanya file PDF atau EPUB yang bisa diunggah.",
@@ -168,15 +161,10 @@
       "markFinished": "Tandai selesai",
       "markUnfinished": "Tandai belum selesai",
       "finishedOn": "Selesai dibaca {{date}}",
-      "delete": "Hapus buku",
-      "deleteTitle": "Hapus “{{title}}”?",
-      "deleteDescription": "Catatan, highlight, dan bookmark buku ini ikut tersembunyi. File di perangkat ini juga dihapus.",
-      "deleteYes": "Ya, hapus",
-      "cancel": "Batal",
       "notFound": "Buku tidak ditemukan atau sudah dihapus.",
       "backToLibrary": "Kembali ke perpustakaan",
       "offlineAvailable": "Tersedia offline ({{size}})",
-      "offlineNotAvailable": "Belum tersedia offline. Buka sekali saat online untuk menyimpannya.",
+      "offlineNotAvailable": "Belum tersedia offline. Unduh dulu agar bisa dibaca penuh tanpa internet.",
       "clearCache": "Hapus dari perangkat",
       "info": {
         "title": "Info",
@@ -194,7 +182,10 @@
         "week": "7 hari terakhir",
         "minutes": "{{count}} menit"
       },
-      "actionFailed": "Gagal menyimpan perubahan. Coba lagi."
+      "actionFailed": "Gagal menyimpan perubahan. Coba lagi.",
+      "download": "Unduh ke perangkat",
+      "downloading": "Mengunduh…",
+      "downloadFailed": "Unduhan gagal. Pastikan online lalu coba lagi."
     },
     "reader": {
       "loading": "Membuka buku…",
@@ -352,6 +343,12 @@
         "save": "Gagal menyimpan. Coba lagi.",
         "notAdmin": "Server menolak: akun ini bukan admin katalog."
       }
+    },
+    "emptyOffline": "Sambungkan ke internet sekali untuk memuat daftar buku.",
+    "emptyAdmin": "Unggah buku pertama ke katalog; semua pembaca langsung melihatnya.",
+    "catalog": {
+      "manage": "Kelola katalog",
+      "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
     }
   },
   "guard": {

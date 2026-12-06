@@ -12,10 +12,13 @@ import type { LibraryData } from '../lib/hooks';
 /** Tab "Buku" di Pustaka: lanjutkan membaca, rak, cari, urutkan, dan grid buku. */
 export function BooksView({
   library,
-  onAdd,
+  online,
+  onManage,
 }: {
   library: LibraryData | undefined;
-  onAdd: () => void;
+  online: boolean;
+  /** Hanya untuk admin: membuka Kelola katalog. */
+  onManage?: () => void;
 }) {
   const { t } = useTranslation();
   const [shelf, setShelf] = useState<Shelf>('all');
@@ -53,8 +56,10 @@ export function BooksView({
       <EmptyState
         icon={BookOpen}
         title={t('books.emptyTitle')}
-        description={t('books.emptyDescription')}
-        action={{ label: t('books.action'), onClick: onAdd }}
+        description={t(
+          onManage ? 'books.emptyAdmin' : online ? 'books.emptyDescription' : 'books.emptyOffline',
+        )}
+        action={onManage ? { label: t('books.action'), onClick: onManage } : undefined}
       />
     );
   }

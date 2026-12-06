@@ -1,33 +1,37 @@
 import { Button } from '@lazy-breaker/ui';
-import { Plus } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
-import { AddBookSheet } from '../components/AddBookSheet';
 import { AnnotationList } from '../components/AnnotationList';
 import { BooksView } from '../components/BooksView';
-import { useLibrary } from '../lib/hooks';
+import { CatalogSheet } from '../components/CatalogSheet';
+import { useCatalogLibrary, useIsCatalogAdmin, useLibrary } from '../lib/hooks';
 
 type View = 'books' | 'note' | 'highlight' | 'bookmark';
 const views: View[] = ['books', 'note', 'highlight', 'bookmark'];
 
 export function Component() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const library = useLibrary();
+  const catalog = useCatalogLibrary();
+  const isAdmin = useIsCatalogAdmin();
   const [params, setParams] = useSearchParams();
   const view = views.find((v) => v === params.get('view')) ?? 'books';
-  const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState(false);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">{t('books.title')}</h1>
-        <Button onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" strokeWidth={1.75} />
-          {t('books.add.title')}
-        </Button>
+        {/* Pembaca tidak menambah buku sendiri: katalog langsung tampil di sini (About #66). */}
+        {isAdmin ? (
+          <Button onClick={() => setManaging(true)}>
+            <Upload aria-hidden="true" strokeWidth={1.75} />
+            {t('books.catalog.manage')}
+          </Button>
+        ) : null}
       </div>
 
       <div className="mt-4">
@@ -42,20 +46,17 @@ export function Component() {
 
       <div className="mt-6">
         {view === 'books' ? (
-          <BooksView library={library} onAdd={() => setAdding(true)} />
+          <BooksView
+            library={library}
+            online={catalog.online}
+            onManage={isAdmin ? () => setManaging(true) : undefined}
+          />
         ) : (
           <AnnotationList kind={view} />
         )}
       </div>
 
-      <AddBookSheet
-        open={adding}
-        onOpenChange={setAdding}
-        onAdded={(book) => {
-          setAdding(false);
-          void navigate(`/books/${book.id}`);
-        }}
-      />
+      {isAdmin ? <CatalogSheet open={managing} onOpenChange={setManaging} /> : null}
     </div>
   );
 }

@@ -7,11 +7,12 @@ import {
 } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useOnline } from '@/shared/use-online';
+import { syncCatalogToLibrary } from './add-book';
 import { updateUiSettings, type UiSettingsUpdate } from './ui-settings';
 
 type BookRow = RowOf<'books'>;
@@ -191,6 +192,30 @@ export function useCatalog(enabled: boolean) {
     enabled,
     retry: false,
   });
+}
+
+/**
+ * Pustaka = katalog (About #66): saat online, katalog terbaru disalin ke pustaka pengguna.
+ * Offline, pustaka tetap tampil dari Dexie (buku dari sinkron terakhir).
+ */
+export function useCatalogLibrary() {
+  const { session } = useData();
+  const online = useOnline();
+  const repo = useRepository('books');
+  const catalog = useCatalog(online && Boolean(session));
+  // Antre: refetch katalog bisa datang saat sinkron sebelumnya belum selesai.
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const userId = session?.userId;
+  useEffect(() => {
+    const entries = catalog.data;
+    if (!entries || !repo || !userId) return;
+    queue.current = queue.current
+      .then(() => syncCatalogToLibrary(entries, repo, userId))
+      .catch((error: unknown) => {
+        console.error('Gagal menyamakan pustaka dengan katalog', error);
+      });
+  }, [catalog.data, repo, userId]);
+  return { online, failed: online && catalog.isError };
 }
 
 /** Apakah file buku tersedia offline di perangkat ini; `refresh` setelah cache berubah. */
