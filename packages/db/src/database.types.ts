@@ -15,9 +15,12 @@ export type Database = {
           ended_at: string | null;
           focus_rating: number | null;
           id: string;
+          idle_kept_seconds: number;
+          idle_seconds: number;
           note: string | null;
           paused_seconds: number;
           source: string;
+          space_id: string;
           started_at: string;
           updated_at: string;
           user_id: string;
@@ -35,9 +38,12 @@ export type Database = {
           ended_at?: string | null;
           focus_rating?: number | null;
           id?: string;
+          idle_kept_seconds?: number;
+          idle_seconds?: number;
           note?: string | null;
           paused_seconds?: number;
           source?: string;
+          space_id: string;
           started_at: string;
           updated_at?: string;
           user_id: string;
@@ -54,9 +60,12 @@ export type Database = {
           ended_at?: string | null;
           focus_rating?: number | null;
           id?: string;
+          idle_kept_seconds?: number;
+          idle_seconds?: number;
           note?: string | null;
           paused_seconds?: number;
           source?: string;
+          space_id?: string;
           started_at?: string;
           updated_at?: string;
           user_id?: string;
@@ -78,11 +87,11 @@ export type Database = {
             referencedColumns: ['id', 'user_id'];
           },
           {
-            foreignKeyName: 'activity_sessions_card_id_user_id_fkey';
-            columns: ['card_id', 'user_id'];
+            foreignKeyName: 'activity_sessions_card_space_fkey';
+            columns: ['card_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'cards';
-            referencedColumns: ['id', 'user_id'];
+            referencedColumns: ['id', 'space_id'];
           },
           {
             foreignKeyName: 'activity_sessions_device_id_user_id_fkey';
@@ -92,11 +101,18 @@ export type Database = {
             referencedColumns: ['id', 'user_id'];
           },
           {
-            foreignKeyName: 'activity_sessions_whiteboard_id_user_id_fkey';
-            columns: ['whiteboard_id', 'user_id'];
+            foreignKeyName: 'activity_sessions_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activity_sessions_whiteboard_space_fkey';
+            columns: ['whiteboard_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'whiteboards';
-            referencedColumns: ['id', 'user_id'];
+            referencedColumns: ['id', 'space_id'];
           },
         ];
       };
@@ -221,6 +237,7 @@ export type Database = {
           id: string;
           is_done_column: boolean;
           position: number;
+          space_id: string;
           title: string;
           updated_at: string;
           user_id: string;
@@ -234,6 +251,7 @@ export type Database = {
           id?: string;
           is_done_column?: boolean;
           position?: number;
+          space_id: string;
           title: string;
           updated_at?: string;
           user_id: string;
@@ -246,6 +264,7 @@ export type Database = {
           id?: string;
           is_done_column?: boolean;
           position?: number;
+          space_id?: string;
           title?: string;
           updated_at?: string;
           user_id?: string;
@@ -253,11 +272,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'board_columns_board_id_user_id_fkey';
-            columns: ['board_id', 'user_id'];
+            foreignKeyName: 'board_columns_board_space_fkey';
+            columns: ['board_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'boards';
-            referencedColumns: ['id', 'user_id'];
+            referencedColumns: ['id', 'space_id'];
           },
         ];
       };
@@ -270,6 +289,7 @@ export type Database = {
           id: string;
           is_archived: boolean;
           position: number;
+          space_id: string;
           title: string;
           updated_at: string;
           user_id: string;
@@ -283,6 +303,7 @@ export type Database = {
           id?: string;
           is_archived?: boolean;
           position?: number;
+          space_id: string;
           title: string;
           updated_at?: string;
           user_id: string;
@@ -295,11 +316,20 @@ export type Database = {
           id?: string;
           is_archived?: boolean;
           position?: number;
+          space_id?: string;
           title?: string;
           updated_at?: string;
           user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'boards_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       book_annotations: {
         Row: {
@@ -467,6 +497,7 @@ export type Database = {
       cards: {
         Row: {
           activity_type_id: string | null;
+          assignee_id: string | null;
           board_id: string;
           checklist: NonNullable<Json>;
           column_id: string;
@@ -482,6 +513,7 @@ export type Database = {
           linked_whiteboard_id: string | null;
           position: number;
           priority: number;
+          space_id: string;
           title: string;
           updated_at: string;
           user_id: string;
@@ -489,6 +521,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           activity_type_id?: string | null;
+          assignee_id?: string | null;
           board_id: string;
           checklist?: NonNullable<Json>;
           column_id: string;
@@ -504,12 +537,14 @@ export type Database = {
           linked_whiteboard_id?: string | null;
           position?: number;
           priority?: number;
+          space_id: string;
           title: string;
           updated_at?: string;
           user_id: string;
         };
         Update: {
           activity_type_id?: string | null;
+          assignee_id?: string | null;
           board_id?: string;
           checklist?: NonNullable<Json>;
           column_id?: string;
@@ -525,6 +560,7 @@ export type Database = {
           linked_whiteboard_id?: string | null;
           position?: number;
           priority?: number;
+          space_id?: string;
           title?: string;
           updated_at?: string;
           user_id?: string;
@@ -538,18 +574,25 @@ export type Database = {
             referencedColumns: ['id', 'user_id'];
           },
           {
-            foreignKeyName: 'cards_board_id_user_id_fkey';
-            columns: ['board_id', 'user_id'];
+            foreignKeyName: 'cards_assignee_member_fkey';
+            columns: ['space_id', 'assignee_id'];
             isOneToOne: false;
-            referencedRelation: 'boards';
-            referencedColumns: ['id', 'user_id'];
+            referencedRelation: 'space_members';
+            referencedColumns: ['space_id', 'user_id'];
           },
           {
-            foreignKeyName: 'cards_column_id_user_id_fkey';
-            columns: ['column_id', 'user_id'];
+            foreignKeyName: 'cards_board_space_fkey';
+            columns: ['board_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'boards';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'cards_column_space_fkey';
+            columns: ['column_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'board_columns';
-            referencedColumns: ['id', 'user_id'];
+            referencedColumns: ['id', 'space_id'];
           },
           {
             foreignKeyName: 'cards_linked_book_id_user_id_fkey';
@@ -559,11 +602,11 @@ export type Database = {
             referencedColumns: ['id', 'user_id'];
           },
           {
-            foreignKeyName: 'cards_linked_whiteboard_id_user_id_fkey';
-            columns: ['linked_whiteboard_id', 'user_id'];
+            foreignKeyName: 'cards_linked_whiteboard_space_fkey';
+            columns: ['linked_whiteboard_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'whiteboards';
-            referencedColumns: ['id', 'user_id'];
+            referencedColumns: ['id', 'space_id'];
           },
         ];
       };
@@ -1151,6 +1194,88 @@ export type Database = {
           },
         ];
       };
+      space_members: {
+        Row: {
+          consented_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          joined_at: string;
+          role: string;
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consented_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          joined_at?: string;
+          role: string;
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          consented_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          joined_at?: string;
+          role?: string;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_members_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      spaces: {
+        Row: {
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          settings: NonNullable<Json>;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          kind: string;
+          name: string;
+          settings?: NonNullable<Json>;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          kind?: string;
+          name?: string;
+          settings?: NonNullable<Json>;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       user_settings: {
         Row: {
           coach: NonNullable<Json>;
@@ -1357,6 +1482,7 @@ export type Database = {
           id: string;
           mime_type: string;
           size_bytes: number | null;
+          space_id: string;
           storage_path: string;
           updated_at: string;
           user_id: string;
@@ -1370,6 +1496,7 @@ export type Database = {
           id?: string;
           mime_type: string;
           size_bytes?: number | null;
+          space_id: string;
           storage_path: string;
           updated_at?: string;
           user_id: string;
@@ -1382,6 +1509,7 @@ export type Database = {
           id?: string;
           mime_type?: string;
           size_bytes?: number | null;
+          space_id?: string;
           storage_path?: string;
           updated_at?: string;
           user_id?: string;
@@ -1389,11 +1517,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'whiteboard_files_whiteboard_id_user_id_fkey';
-            columns: ['whiteboard_id', 'user_id'];
+            foreignKeyName: 'whiteboard_files_whiteboard_space_fkey';
+            columns: ['whiteboard_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'whiteboards';
-            referencedColumns: ['id', 'user_id'];
+            referencedColumns: ['id', 'space_id'];
           },
         ];
       };
@@ -1403,7 +1531,10 @@ export type Database = {
           deleted_at: string | null;
           id: string;
           is_pinned: boolean;
+          lock_expires_at: string | null;
+          lock_user_id: string | null;
           scene: NonNullable<Json>;
+          space_id: string;
           template: string | null;
           thumbnail_path: string | null;
           title: string;
@@ -1417,7 +1548,10 @@ export type Database = {
           deleted_at?: string | null;
           id?: string;
           is_pinned?: boolean;
+          lock_expires_at?: string | null;
+          lock_user_id?: string | null;
           scene?: NonNullable<Json>;
+          space_id: string;
           template?: string | null;
           thumbnail_path?: string | null;
           title?: string;
@@ -1430,7 +1564,10 @@ export type Database = {
           deleted_at?: string | null;
           id?: string;
           is_pinned?: boolean;
+          lock_expires_at?: string | null;
+          lock_user_id?: string | null;
           scene?: NonNullable<Json>;
+          space_id?: string;
           template?: string | null;
           thumbnail_path?: string | null;
           title?: string;
@@ -1438,7 +1575,15 @@ export type Database = {
           user_id?: string;
           version?: number;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'whiteboards_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Views: {
@@ -1476,10 +1621,14 @@ export type Database = {
     Functions: {
       is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_confirmed_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_space_member: { Args: { p_min_role?: string; p_space: string }; Returns: boolean };
+      personal_space_id: { Args: { p_user: string }; Returns: string };
       save_whiteboard: {
         Args: { p_base_version: number; p_id: string; p_scene: Json; p_title: string };
         Returns: number;
       };
+      space_role: { Args: { p_space: string }; Returns: string };
+      space_role_rank: { Args: { p_role: string }; Returns: number };
     };
     Enums: {
       [_ in never]: never;

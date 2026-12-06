@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { challengeTypeSchema, guardModeSchema, prayerNameSchema } from './settings';
 
 /**
- * Skema baris untuk 24 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
+ * Skema baris untuk 26 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
  * Dipakai untuk memvalidasi data dari Supabase dan Dexie sebelum masuk ke aplikasi.
  * Enum mengikuti `check (... in (...))` di SQL persis.
  */
@@ -130,8 +130,30 @@ export const goalsRowSchema = z.object({
   is_active: z.boolean(),
 });
 
-export const boardsRowSchema = z.object({
+// ---------- Ruang (Fase 4, 11-fitur-tim §7) ----------
+export const spaceRoleSchema = z.enum(['owner', 'admin', 'editor', 'viewer']);
+
+export const spacesRowSchema = z.object({
   ...syncable,
+  kind: z.enum(['personal', 'team']),
+  name: z.string().min(1).max(60),
+  color: nullable(z.string()),
+  settings: json,
+});
+
+export const spaceMembersRowSchema = z.object({
+  ...syncable,
+  space_id: uuid,
+  role: spaceRoleSchema,
+  consented_at: nullable(timestamp),
+  joined_at: timestamp,
+});
+
+/** Kolom isi ruang: `user_id` = pembuat baris, `space_id` = ruangnya (About #72). */
+const inSpace = { ...syncable, space_id: uuid };
+
+export const boardsRowSchema = z.object({
+  ...inSpace,
   title: z.string().min(1).max(80),
   description: nullable(z.string()),
   color: nullable(z.string()),
@@ -140,7 +162,7 @@ export const boardsRowSchema = z.object({
 });
 
 export const boardColumnsRowSchema = z.object({
-  ...syncable,
+  ...inSpace,
   board_id: uuid,
   title: z.string().min(1).max(60),
   position: z.number(),
@@ -149,7 +171,7 @@ export const boardColumnsRowSchema = z.object({
 });
 
 export const cardsRowSchema = z.object({
-  ...syncable,
+  ...inSpace,
   board_id: uuid,
   column_id: uuid,
   title: z.string().min(1).max(200),
@@ -164,10 +186,11 @@ export const cardsRowSchema = z.object({
   completed_at: nullable(timestamp),
   linked_whiteboard_id: nullable(uuid),
   linked_book_id: nullable(uuid),
+  assignee_id: nullable(uuid),
 });
 
 export const activitySessionsRowSchema = z.object({
-  ...syncable,
+  ...inSpace,
   device_id: nullable(uuid),
   activity_type_id: uuid,
   card_id: nullable(uuid),
@@ -180,6 +203,8 @@ export const activitySessionsRowSchema = z.object({
   active_seconds: nullable(z.number().int().min(0)),
   note: nullable(z.string()),
   focus_rating: nullable(z.number().int().min(1).max(5)),
+  idle_seconds: z.number().int().min(0),
+  idle_kept_seconds: z.number().int().min(0),
 });
 
 // ---------- Buku ----------
@@ -222,17 +247,19 @@ export const bookAnnotationsRowSchema = z.object({
 
 // ---------- Workspace ----------
 export const whiteboardsRowSchema = z.object({
-  ...syncable,
+  ...inSpace,
   title: z.string(),
   scene: json,
   thumbnail_path: nullable(z.string()),
   template: nullable(z.string()),
   version: z.number().int().min(1),
   is_pinned: z.boolean(),
+  lock_user_id: nullable(uuid),
+  lock_expires_at: nullable(timestamp),
 });
 
 export const whiteboardFilesRowSchema = z.object({
-  ...syncable,
+  ...inSpace,
   whiteboard_id: uuid,
   excalidraw_file_id: z.string().min(1),
   storage_path: z.string().min(1),
@@ -396,6 +423,8 @@ export const rowSchemas = {
   profiles: profilesRowSchema,
   user_settings: userSettingsRowSchema,
   devices: devicesRowSchema,
+  spaces: spacesRowSchema,
+  space_members: spaceMembersRowSchema,
   events: eventsRowSchema,
   event_exceptions: eventExceptionsRowSchema,
   checkins: checkinsRowSchema,
@@ -428,3 +457,5 @@ export type UserSettingsRow = RowOf<'user_settings'>;
 export type DeviceRow = RowOf<'devices'>;
 export type EventRow = RowOf<'events'>;
 export type ActivitySessionRow = RowOf<'activity_sessions'>;
+export type SpaceRow = RowOf<'spaces'>;
+export type SpaceMemberRow = RowOf<'space_members'>;

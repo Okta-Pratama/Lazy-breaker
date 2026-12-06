@@ -4,6 +4,7 @@ import { LazyBreakerDb } from '../local/database';
 import { createRepository, RepositoryValidationError } from './repository';
 
 const A = '11111111-1111-4111-8111-111111111111';
+const SPACE = '33333333-3333-4333-8333-333333333333';
 let clock = Date.UTC(2026, 11, 1, 8, 0, 0);
 const deps = { now: () => (clock += 1000), newId, userId: () => A };
 
@@ -29,6 +30,7 @@ describe('repository', () => {
       color: null,
       position: 0,
       is_archived: false,
+      space_id: SPACE,
     });
 
     expect(row.user_id).toBe(A);
@@ -43,7 +45,14 @@ describe('repository', () => {
     const boards = createRepository(db, 'boards', deps);
     const id = '01938a6e-6c00-7000-8000-0000000000aa';
     const row = await boards.create(
-      { title: 'Dengan id', description: null, color: null, position: 0, is_archived: false },
+      {
+        title: 'Dengan id',
+        description: null,
+        color: null,
+        position: 0,
+        is_archived: false,
+        space_id: SPACE,
+      },
       { id },
     );
     expect(row.id).toBe(id);
@@ -61,6 +70,7 @@ describe('repository', () => {
         color: null,
         position: 0,
         is_archived: false,
+        space_id: SPACE,
       }),
     ).rejects.toThrow('disk penuh');
     expect(await db.rows('boards').count()).toBe(0);
@@ -74,6 +84,7 @@ describe('repository', () => {
       color: null,
       position: 0,
       is_archived: false,
+      space_id: SPACE,
     });
 
     const updated = await boards.update(row.id, { title: 'Baru' });
@@ -91,6 +102,7 @@ describe('repository', () => {
       color: null,
       position: 0,
       is_archived: false,
+      space_id: SPACE,
     });
     const gone = await boards.create({
       title: 'Hapus',
@@ -98,6 +110,7 @@ describe('repository', () => {
       color: null,
       position: 1,
       is_archived: false,
+      space_id: SPACE,
     });
 
     await boards.softDelete(gone.id);
@@ -116,6 +129,7 @@ describe('repository', () => {
       color: null,
       position: 0,
       is_archived: false,
+      space_id: SPACE,
     });
 
     await expect(attempt).rejects.toBeInstanceOf(RepositoryValidationError);
