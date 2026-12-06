@@ -41,7 +41,7 @@
 | **AI Coach** | `coach_reports` | Laporan mingguan + saran kuota |
 | **View** | `v_daily_productivity`, `v_daily_quota` | Ringkasan harian (memakai `security_invoker`, jadi RLS tetap berlaku) |
 | **RPC** | `save_whiteboard(id, title, scene, base_version)` | Simpan dengan versi optimistik |
-| **Storage** | `book-files`, `book-covers`, `whiteboard-files`, `avatars` | Privat, path `{user_id}/...` |
+| **Storage** | `book-files`, `book-covers`, `whiteboard-files`, `avatars` | Privat, path `{user_id}/...`; buku & sampul di `catalog/...` (lihat §8) |
 
 > **Blueprint 1.1 (2026-12-06):** ada 10 tabel tambahan (Ruang Tim + Keuangan) dan perubahan pada tabel board/whiteboard/sesi agar bisa dipakai bersama. Ringkasannya di §9. Tabel dan SQL di §2–§6 tetap sama dengan migration `000001`–`000014` yang sudah berjalan.
 
@@ -960,6 +960,12 @@ Struktur data Insbook belum diketahui. Saat audit Fase 0, Claude Code mencatat d
 - `app_admins (user_id)`: daftar admin aplikasi. Pengguna hanya bisa membaca barisnya sendiri; diisi lewat SQL Editor (tidak ada UI). Fungsi `is_app_admin()` dipakai policy katalog.
 - `book_catalog (title, author, language, format, external_url, cover_url, created_by, deleted_at)`: katalog bersama. Dibaca semua pengguna yang login, ditulis hanya admin. **Tidak tersinkron offline** (tidak punya `user_id`); aplikasi membacanya langsung saat online lalu menyalin entri yang dipilih ke `books` milik pengguna.
 - `reading_progress.device_id` (nullable, FK komposit ke `devices`, `on delete set null`): perangkat terakhir yang menulis progres, untuk tawaran "lanjutkan dari perangkat lain".
+
+**Diperbarui (Fase 2, migration `20261206000002_catalog_admin_upload.sql`, About #62–#64), menggantikan sebagian SQL `books` di atas:**
+- `is_confirmed_app_admin()`: admin **dan** klaim JWT `amr` berisi `password` yang umurnya ≤ 15 menit (seperti middleware `password.confirm` Laravel). Dipakai semua policy tulis katalog.
+- `book_catalog`: `external_url` & `cover_url` dihapus; kolom baru `file_path` (wajib, `catalog/{id}.{format}`), `cover_path` (`catalog/{id}.jpg`), `file_size_bytes` (> 0), `total_pages`.
+- `books`: `source` hanya `'catalog'`, `catalog_id` wajib (FK ke `book_catalog`, `on delete restrict`), `file_path` wajib dan diawali `catalog/`; `external_url` dan `books_has_content` dihapus. Data file disalin dari katalog supaya buku tetap bisa dibuka offline.
+- Storage: folder `catalog/` di `book-files` & `book-covers` dibaca semua pengguna login, ditulis hanya admin terkonfirmasi. Pengguna tidak lagi bisa mengunggah ke foldernya sendiri di kedua bucket itu. Batas `book-files` 50 MB.
 
 ---
 

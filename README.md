@@ -42,7 +42,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
-| 🚧 | **Buku (Insbook) · Fase 2 berjalan** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku (unggah PDF/EPUB, katalog bersama, tautan), detail buku, katalog admin, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Impor data Insbook & uji E2E |
+| 🚧 | **Buku (Insbook) · Fase 2 berjalan** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku dari katalog, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Uji E2E & review akhir |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
@@ -139,6 +139,14 @@ pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 
 **Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Status sinkronisasi ada di **Pengaturan → Sinkronisasi**.
 
+**Buku (katalog admin):** jadikan akunmu admin lewat SQL Editor Supabase, ganti `<uuid>` dengan id akun dari Authentication → Users:
+
+```sql
+insert into public.app_admins (user_id) values ('<uuid>');
+```
+
+Lalu buka **Buku → Tambah buku → Unggah buku ke katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa hanya melihat daftar katalog dan tombol **Tambah**.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -155,7 +163,7 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 95 tes pgTAP: RLS 26 tabel, constraint, trigger, view, storage, katalog buku
+pnpm db:test         # 109 tes pgTAP: RLS 26 tabel, constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
 pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
@@ -184,10 +192,10 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; katalog buku
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
 | | `boards` / `board_columns` / `cards` | `position`, `is_done_column`, `due_at`, `checklist`, `labels` |
 | | `activity_sessions` | `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds` |
-| Buku | `books` | `title`, `format`, `source`, `file_path`, `cover_path`, `total_pages` |
+| Buku | `books` | `title`, `format`, `catalog_id`, `file_path` (`catalog/…`), `cover_path`, `total_pages` |
 | | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
 | | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |
-| | `book_catalog` _(online)_ | `title`, `author`, `format`, `external_url`, `cover_url` |
+| | `book_catalog` _(online)_ | `title`, `author`, `format`, `file_path`, `cover_path`, `file_size_bytes` (tulis: admin + password ≤ 15 menit) |
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
 | Workspace | `whiteboards` | `scene` (JSON), `version` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |

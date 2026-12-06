@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Katalog admin langsung di aplikasi (password admin)
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `supabase/migrations/20261206000002_catalog_admin_upload.sql`: `is_confirmed_app_admin()` (klaim JWT `amr` password ≤ 15 menit), `book_catalog` berbasis file (`file_path`, `cover_path`, `file_size_bytes`, `total_pages`), `books` wajib dari katalog (`catalog_id`, path `catalog/`), policy storage folder `catalog/`, `book-files` 50 MB
+- `supabase/tests/`: helper `tests.act_as_confirmed`, `15_book_catalog` ditulis ulang, `16_catalog_files` baru (total 109 tes)
+- `packages/core`: skema `books`/`book_catalog` baru, `MAX_BOOK_FILE_BYTES` 50 MB
+- `packages/db`: `catalogFilePath`/`catalogCoverPath`, `SupabaseBookCatalog.create/update/remove` (0 baris = `RLS_DENIED`), uji integrasi admin password vs magic link
+- `apps/app/src/features/books`: `AddBookSheet` (katalog + unggah/ubah/hapus admin), `AdminPasswordForm`, `lib/admin-confirm.ts`, `uploadCatalogBook`; halaman `CatalogAdminPage` & `catalog-draft` dihapus; unggah pribadi & tautan ditiadakan; label sumber "Katalog"
+- Dokumen: About #64, 07 §3.1/§6/§7, 02-database §8, Tech, README, Condition
+
+**Commit:**
+- `b6a24ac` fix(books): label sumber buku 'Katalog' di halaman detail
+- `db5f269` feat(books): kelola katalog langsung di sheet Tambah buku dengan password admin
+- `daf5033` feat(db): skema & layanan katalog berbasis file unggahan
+- `cfc83e9` feat(supabase): katalog admin dengan konfirmasi password dan file di folder catalog/
+
+**Catatan:** `pnpm verify` hijau (core 154, platform 19, db 39, ui 18, app 104), pgTAP 109/109, integrasi 7/7. Uji browser lokal: admin unggah PDF (password salah ditolak, benar diterima), ubah tanpa password ulang, hapus; pembaca hanya melihat katalog, menambah, dan membuka PDF. Akun uji dihapus setelahnya. `db:reset` menghapus akun lokal pemilik.
+
+---
+
 ## 2026-12-06 · Fase 2 · Keputusan pemilik: buku hanya dari admin, legacy dihapus
 Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 

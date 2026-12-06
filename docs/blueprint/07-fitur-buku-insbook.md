@@ -26,7 +26,7 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 ## 3. Fitur Target Modul Buku
 ### 3.1 Perpustakaan
 - Rak "Sedang Dibaca", "Selesai", "Semua". Sampul, judul, penulis, progres %.
-- **Tambah buku:** upload EPUB/PDF (maks 100 MB), atau dari katalog Insbook (jika ada), atau tautan.
+- **Tambah buku:** pilih dari **katalog** yang diisi admin (About #62). Admin mengunggah EPUB/PDF (maks **50 MB**, About #63) langsung dari sheet "Tambah buku"; unggah, ubah, dan hapus katalog meminta **password akun admin** sekali per 15 menit (About #64). Unggah pribadi dan tautan ditiadakan.
 - Metadata EPUB (judul, penulis, sampul) diekstrak otomatis saat upload.
 - Cari dan urutkan (terakhir dibaca, judul, progres).
 
@@ -55,13 +55,13 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 Menit membaca per hari/minggu, buku selesai per bulan, rata-rata halaman per sesi, streak membaca. Ditampilkan di modul Buku dan di statistik Produktif.
 
 ## 6. Hak Cipta
-Modul Buku hanya menampilkan file milik pengguna sendiri, buku domain publik, atau katalog Insbook yang memang sudah ada. Lazy Breaker **tidak** mendistribusikan buku berhak cipta. File pengguna berada di bucket **privat** (`book-files/{user_id}/…`).
+Modul Buku hanya menampilkan buku dari katalog yang diunggah admin: buku milik admin sendiri, domain publik, atau yang boleh dibagikan. Lazy Breaker **tidak** mendistribusikan buku berhak cipta. File katalog berada di bucket **privat** (`book-files/catalog/{id}.{pdf|epub}`), hanya bisa dibaca pengguna yang login.
 
 ## 7. Definition of Done (Fase 2)
 - [ ] Laporan audit Insbook disetujui pemilik
 - [ ] Paritas fitur Insbook (checklist dari audit, semua tercentang)
-- [ ] Upload EPUB/PDF + metadata + sampul ke Storage
+- [ ] Upload EPUB/PDF + metadata + sampul ke Storage _(oleh admin ke katalog, About #62/#64)_
 - [ ] Reader EPUB & PDF dengan pengaturan baca, daftar isi, cari, bookmark, highlight, catatan
 - [ ] Progres sinkron lintas perangkat + cache offline
 - [ ] Sesi Membaca otomatis tercatat dengan aturan jeda
-- [ ] Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor
+- [x] ~~Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor~~ _(tidak diimpor, keputusan pemilik About #61)_

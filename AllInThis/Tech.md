@@ -37,8 +37,8 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 15 migration (lihat §3)
-│   ├── tests/                      pgTAP: 000_setup + 15 file (95 tes)
+│   ├── migrations/                 16 migration (lihat §3)
+│   ├── tests/                      pgTAP: 000_setup + 16 file (109 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
@@ -114,8 +114,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `goals` | activity_type_id, period, target_minutes | → activity_types |
 | `boards` · `board_columns` · `cards` | position, is_done_column, wip_limit, due_at, checklist, labels, linked_* | board → kolom → kartu |
 | `activity_sessions` | activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds | 1 sesi berjalan per pengguna |
-| `books` · `reading_progress` · `book_annotations` | format, source, file_path, cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → progres/anotasi; progres → devices (set null) |
-| `book_catalog` _(online saja)_ | title, author, format, external_url, cover_url, created_by, deleted_at | tabel bersama: semua pengguna login membaca, hanya admin menulis |
+| `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
+| `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
 | `whiteboards` · `whiteboard_files` | scene, version, storage_path | RPC `save_whiteboard` |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
@@ -126,7 +126,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `coach_reports` | period_start, metrics, summary, suggestions, status | insert hanya oleh service role |
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
-**Storage:** `book-files` (maks 100 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP), `whiteboard-files`, `avatars` (privat, path `{user_id}/…`). ⚠️ Paket Supabase Free membatasi unggahan 50 MB.
+**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`.
 **Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6):
 
 | File | Isi |
@@ -146,8 +146,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
 | `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
+| `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB |
 
-**Tes database:** `supabase/tests/` (pgTAP, 16 file, 95 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 17 file, 109 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
