@@ -81,7 +81,7 @@ lazy-breaker/
     │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
-    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat)
+    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas)
     ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
@@ -175,6 +175,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian` (importance 4/4/5), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
+- Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
 
 **Rencana** (detail di 01-arsitektur.md §7):
 - Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.

@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Bagian D: Timer & aktivitas
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/session.ts`: `finishSessionPatch` (ended_at, paused_seconds termasuk jeda berjalan/istirahat pomodoro, active_seconds); `activity-types.ts`: `slugFromName`
+- `apps/app/src/features/productivity/lib/{timer-store,timer-actions,use-timer,settings,duration,activity-icons}.ts`: state lokal timer (jeda, konfirmasi "masih jalan", interaksi terakhir), aksi mulai/jeda/lanjut/selesai/buang, sesi berjalan, pengaturan produktif
+- `components/{TimerHost,StartSheet,FinishSheet,ManualSheet,ActivityIcon,ProductivitySettingsSections}.tsx`: bar timer global, lembar mulai/selesai, catat manual, pengaturan jenis & target
+- `routes/ProductivitySettingsPage.tsx` (`/settings/productivity`), `FocusPage` (Mulai fokus, Catat manual, ikon pengaturan), tombol ▶ di kartu, `AppShell` memasang `TimerHost`, i18n id/en
+- Tes: `timer.test.tsx` (4 tes: alur jeda/lanjut/selesai, akhiri sesi sebelumnya, catat manual, pengaturan)
+**Commit:**
+- `c27541d` feat(core): finishSessionPatch dan slug jenis aktivitas
+- `08d5696` feat(productivity): timer global, pomodoro, catat manual, pengaturan jenis & target
+**Catatan:** Tes menemukan bug: menutup dialog "Akhiri sesi sebelumnya?" ikut menghapus permintaan mulai, jadi lembar pilih jenis tidak muncul; diperbaiki sebelum commit. Verifikasi: core 301, platform 24, db 39, ui 18, app 138, typecheck & build OK. `pnpm lint` satu repo kehabisan memori (RAM sistem tinggal ~2 GB), jadi ESLint dijalankan per paket (semua bersih) + `prettier --check` bersih. Dicek di browser lokal: mulai → jeda → lanjut → selesai dengan catatan, tersinkron ke Supabase lokal (sesi uji lalu di-soft delete).
+
+---
+
 ## 2026-12-07 · Fase 4 · Bagian C: Board ala Trello
 Branch: `feat/fase-4-produktif` (di-push pemilik).
 
