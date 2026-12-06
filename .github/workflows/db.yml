@@ -3,9 +3,9 @@ name: Database
 on:
   push:
     branches: [main]
-    paths: ['supabase/**', '.github/workflows/db.yml']
+    paths: ['supabase/**', 'apps/app/**', 'packages/**', '.github/workflows/db.yml']
   pull_request:
-    paths: ['supabase/**', '.github/workflows/db.yml']
+    paths: ['supabase/**', 'apps/app/**', 'packages/**', '.github/workflows/db.yml']
 
 concurrency:
   group: db-${{ github.ref }}
@@ -35,3 +35,34 @@ jobs:
 
       # Tipe di repo harus sesuai skema; jika gagal, jalankan `pnpm db:types` lalu commit.
       - run: pnpm db:types && git diff --exit-code packages/db/src/database.types.ts
+
+  e2e:
+    name: E2E Playwright (Supabase lokal)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Mailpit dibutuhkan: tes mendaftar akun baru dan membuka tautan konfirmasi email.
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor
+
+      - run: pnpm --filter @lazy-breaker/app exec playwright install --with-deps chromium
+
+      - run: pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            apps/app/playwright-report/
+            apps/app/test-results/
+          retention-days: 7
