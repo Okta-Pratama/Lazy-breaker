@@ -400,7 +400,8 @@
         "active": "Reminders are active for the next 14 days, even when the app is closed or the phone restarts.",
         "activeDesktop": "Reminders ring while Lazy Breaker is running, including when hidden in the tray."
       }
-    }
+    },
+    "otherZone": "{{time}} {{zone}}"
   },
   "focus": {
     "title": "Focus",

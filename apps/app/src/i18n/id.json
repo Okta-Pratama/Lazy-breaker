@@ -400,7 +400,8 @@
         "active": "Pengingat aktif untuk 14 hari ke depan, tetap berbunyi walau aplikasi ditutup atau HP dinyalakan ulang.",
         "activeDesktop": "Pengingat berbunyi selama Lazy Breaker berjalan, termasuk saat tersembunyi di tray."
       }
-    }
+    },
+    "otherZone": "{{time}} {{zone}}"
   },
   "focus": {
     "title": "Produktif",

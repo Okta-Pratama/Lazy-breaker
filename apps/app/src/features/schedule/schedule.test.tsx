@@ -117,6 +117,14 @@ describe('Hari Ini', () => {
     );
   });
 
+  it('jadwal dari zona lain (WITA) diberi label jam aslinya', async () => {
+    const { db } = await renderApp('/');
+    await db.rows('events').put(eventRow({ title: 'Rapat Makassar', timezone: 'Asia/Makassar' }));
+    // 07:00 WITA = 06:00 WIB: tampil di zona pengguna, label menunjukkan jam asli.
+    expect(await screen.findByText(/07[.:]00 WITA/)).toBeInTheDocument();
+    expect(screen.getByText(/06[.:]00–08[.:]00/)).toBeInTheDocument();
+  });
+
   it('tanpa lokasi: mengarahkan ke pengaturan sholat', async () => {
     await renderApp('/');
     expect(

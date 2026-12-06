@@ -41,6 +41,8 @@ export interface Occurrence {
   rescheduled?: boolean;
   /** Event sepanjang hari (tanpa jam). */
   allDay?: boolean;
+  /** Zona waktu milik event (`events.timezone`); UI memberi label bila beda dari zona pengguna. */
+  timeZone?: string;
 }
 
 const MINUTE = 60_000;
@@ -93,6 +95,7 @@ function baseOccurrence(ev: EventRow, date: LocalDay, start: Date, minutes: numb
     guardMode: ev.guard_mode,
     category: ev.category,
     reminderOffsets: ev.reminder_offsets,
+    timeZone: ev.timezone,
   };
 }
 

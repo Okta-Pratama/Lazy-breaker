@@ -28,6 +28,14 @@ function KindIcon({ kind }: { kind: Occurrence['kind'] }) {
  * Satu kejadian di linimasa/agenda: jam, judul, mode Guard, dan check-in.
  * Tombol check-in muncul setelah kejadian dimulai (03 §3.5); sholat bisa dimatikan di pengaturan.
  */
+function zoneName(timeZone: string, locale: string): string {
+  return (
+    new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' })
+      .formatToParts(new Date())
+      .find((part) => part.type === 'timeZoneName')?.value ?? timeZone
+  );
+}
+
 export function OccurrenceItem({
   occurrence,
   checkin,
@@ -51,6 +59,15 @@ export function OccurrenceItem({
     ? t('schedule.allDay')
     : `${formatClock(occurrence.start, timeZone, i18n.language)}–${formatClock(occurrence.end, timeZone, i18n.language)}`;
   const started = occurrence.start <= now;
+  // Jadwal dibuat di zona lain (mis. WITA saat pengguna di WIB): tampil di zona pengguna,
+  // ditambah label jam aslinya (03 §8).
+  const otherZone =
+    !occurrence.allDay && occurrence.timeZone && occurrence.timeZone !== timeZone
+      ? t('schedule.otherZone', {
+          time: formatClock(occurrence.start, occurrence.timeZone, i18n.language),
+          zone: zoneName(occurrence.timeZone, i18n.language),
+        })
+      : null;
 
   function run(action: Promise<void>) {
     setFailed(false);
@@ -77,7 +94,10 @@ export function OccurrenceItem({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs tabular-nums text-muted-foreground">{time}</p>
+          <p className="text-xs tabular-nums text-muted-foreground">
+            {time}
+            {otherZone ? <span className="ml-1.5 rounded bg-muted px-1">{otherZone}</span> : null}
+          </p>
           {href ? (
             <Link to={href} className="hover:underline">
               {title}

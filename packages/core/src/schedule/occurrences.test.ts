@@ -151,6 +151,7 @@ describe('expandOccurrences', () => {
     });
     const [o] = expandOccurrences([ev], [], { start: wib('2026-12-01'), end: wib('2026-12-31') });
     expect(iso(defined(o).start)).toBe('2026-12-10T00:00:00.000Z');
+    expect(defined(o).timeZone).toBe('Asia/Makassar');
   });
 
   describe('langkah Rangkaian Rutinitas', () => {
