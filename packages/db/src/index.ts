@@ -57,3 +57,4 @@ export {
   type BookCatalog,
 } from './remote/book-catalog';
 export { discardDead, retryDead } from './sync/dead-letter';
+export type { Database } from './database.types';

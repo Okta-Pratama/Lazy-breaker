@@ -11,6 +11,8 @@
     "vite.config.ts",
     "vite-plugin-pdfjs-assets.ts",
     "vitest.config.ts",
-    "capacitor.config.ts"
+    "capacitor.config.ts",
+    "playwright.config.ts",
+    "e2e"
   ]
 }
