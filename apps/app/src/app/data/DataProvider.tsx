@@ -20,7 +20,7 @@ export function DataProvider({
   syncIntervalMs?: number;
 }) {
   const platform = usePlatform();
-  const { auth, db, gateway } = services;
+  const { auth, db, gateway, books } = services;
   const engine = useMemo(() => new SyncEngine({ db, gateway, now: Date.now }), [db, gateway]);
   const session = useSyncExternalStore(
     (cb) => auth.subscribe(cb),
@@ -65,6 +65,8 @@ export function DataProvider({
     } finally {
       await db.delete();
       await db.open();
+      // File buku yang di-cache juga data pribadi.
+      await platform.bookFiles.clear();
       await platform.notifications.cancelAll();
       if (platform.guard.isSupported()) await platform.guard.stop();
       await engine.refreshCounts();
@@ -72,8 +74,8 @@ export function DataProvider({
   }, [auth, db, engine, platform]);
 
   const value = useMemo<DataContextValue>(
-    () => ({ auth, db, engine, session, signOut }),
-    [auth, db, engine, session, signOut],
+    () => ({ auth, db, engine, books, session, signOut }),
+    [auth, db, engine, books, session, signOut],
   );
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

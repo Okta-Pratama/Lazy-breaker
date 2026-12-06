@@ -86,7 +86,246 @@
     "emptyTitle": "Perpustakaanmu masih kosong",
     "emptyDescription": "Tambahkan PDF atau EPUB. Waktu membaca otomatis tercatat sebagai sesi produktif.",
     "action": "Tambah buku",
-    "readerTitle": "Pembaca"
+    "readerTitle": "Pembaca",
+    "loadingLabel": "Memuat buku",
+    "manageCatalog": "Kelola katalog",
+    "continue": {
+      "title": "Lanjutkan membaca",
+      "percent": "{{percent}}% dibaca",
+      "open": "Lanjutkan"
+    },
+    "views": {
+      "label": "Tampilan",
+      "books": "Buku",
+      "note": "Catatan",
+      "highlight": "Highlight",
+      "bookmark": "Bookmark"
+    },
+    "shelves": {
+      "label": "Rak",
+      "reading": "Sedang Dibaca",
+      "finished": "Selesai",
+      "all": "Semua"
+    },
+    "search": {
+      "label": "Cari buku",
+      "placeholder": "Judul atau penulis"
+    },
+    "sort": {
+      "label": "Urutkan",
+      "recent": "Terakhir dibaca",
+      "title": "Judul",
+      "progress": "Progres"
+    },
+    "noResults": "Tidak ada buku yang cocok.",
+    "shelfEmpty": {
+      "reading": "Belum ada buku yang sedang dibaca.",
+      "finished": "Belum ada buku yang selesai dibaca.",
+      "all": "Belum ada buku."
+    },
+    "card": {
+      "progress": "{{percent}}% dibaca",
+      "unread": "Belum dibaca",
+      "finished": "Selesai",
+      "noAuthor": "Penulis tidak diketahui"
+    },
+    "annotations": {
+      "empty": {
+        "note": "Belum ada catatan. Tambahkan dari panel Catatan saat membaca.",
+        "highlight": "Belum ada highlight. Pilih teks saat membaca untuk menandainya.",
+        "bookmark": "Belum ada bookmark."
+      },
+      "general": "Catatan umum",
+      "page": "Hal. {{page}}",
+      "position": "Posisi di buku",
+      "open": "Buka di halaman ini"
+    },
+    "add": {
+      "title": "Tambah buku",
+      "description": "Unggah file sendiri, pilih dari katalog, atau tempel tautan.",
+      "tabs": {
+        "upload": "Unggah",
+        "catalog": "Katalog",
+        "link": "Tautan"
+      },
+      "upload": {
+        "label": "File PDF atau EPUB",
+        "hint": "Maksimal 100 MB. File disimpan privat di akunmu.",
+        "busy": "Mengunggah…"
+      },
+      "catalog": {
+        "empty": "Katalog masih kosong.",
+        "offline": "Katalog butuh internet.",
+        "error": "Katalog gagal dimuat. Coba lagi nanti.",
+        "add": "Tambah",
+        "loading": "Memuat katalog…"
+      },
+      "link": {
+        "url": "Tautan PDF atau EPUB",
+        "urlHint": "Hanya buku domain publik atau milikmu sendiri.",
+        "title": "Judul",
+        "author": "Penulis (opsional)",
+        "submit": "Tambahkan"
+      },
+      "errors": {
+        "format": "Hanya file PDF atau EPUB yang bisa ditambahkan.",
+        "too-large": "File lebih dari 100 MB. Coba kompres atau pecah file-nya.",
+        "empty": "File kosong.",
+        "offline": "Tidak ada internet. Unggah butuh koneksi; coba lagi saat online.",
+        "server-too-large": "Server menolak ukuran file ini (batas paket Supabase). Coba file yang lebih kecil.",
+        "upload-failed": "Unggah gagal. Coba lagi.",
+        "url": "Tautan harus diawali http:// atau https://",
+        "title": "Judul wajib diisi."
+      },
+      "success": "“{{title}}” ditambahkan."
+    },
+    "detail": {
+      "read": "Baca",
+      "continue": "Lanjutkan membaca",
+      "markFinished": "Tandai selesai",
+      "markUnfinished": "Tandai belum selesai",
+      "finishedOn": "Selesai dibaca {{date}}",
+      "delete": "Hapus buku",
+      "deleteTitle": "Hapus “{{title}}”?",
+      "deleteDescription": "Catatan, highlight, dan bookmark buku ini ikut tersembunyi. File di perangkat ini juga dihapus.",
+      "deleteYes": "Ya, hapus",
+      "cancel": "Batal",
+      "notFound": "Buku tidak ditemukan atau sudah dihapus.",
+      "backToLibrary": "Kembali ke perpustakaan",
+      "offlineAvailable": "Tersedia offline ({{size}})",
+      "offlineNotAvailable": "Belum tersedia offline. Buka sekali saat online untuk menyimpannya.",
+      "clearCache": "Hapus dari perangkat",
+      "info": {
+        "title": "Info",
+        "format": "Format",
+        "pages": "Halaman",
+        "source": "Sumber",
+        "size": "Ukuran"
+      },
+      "source": {
+        "upload": "Diunggah",
+        "insbook": "Katalog Insbook",
+        "link": "Tautan"
+      },
+      "stats": {
+        "title": "Waktu membaca",
+        "today": "Hari ini",
+        "week": "7 hari terakhir",
+        "minutes": "{{count}} menit"
+      }
+    },
+    "reader": {
+      "loading": "Membuka buku…",
+      "errors": {
+        "offline": "Buku ini belum tersedia offline. Sambungkan internet sekali untuk mengunduhnya.",
+        "not-found": "File buku tidak ditemukan di server.",
+        "fetch-failed": "File buku gagal diunduh. Tautannya mungkin sudah tidak aktif.",
+        "pdf": "PDF ini tidak bisa dibuka.",
+        "retry": "Coba lagi"
+      },
+      "epubSoonTitle": "Pembaca EPUB segera hadir",
+      "epubSoonDescription": "Buku EPUB sudah tersimpan. Pembacanya menyusul setelah pustaka EPUB dipilih.",
+      "pageOf": "Hal. {{page}} / {{total}}",
+      "prev": "Halaman sebelumnya",
+      "next": "Halaman berikutnya",
+      "goTo": "Ke halaman",
+      "zoomIn": "Perbesar",
+      "zoomOut": "Perkecil",
+      "fullscreen": "Layar penuh",
+      "exitFullscreen": "Keluar layar penuh",
+      "bookmarkAdd": "Bookmark halaman ini",
+      "bookmarkRemove": "Hapus bookmark",
+      "highlightsShow": "Tampilkan highlight",
+      "highlightsHide": "Sembunyikan highlight",
+      "notes": "Catatan & highlight",
+      "zen": "Mode Zen (kunci navigasi)",
+      "unlock": "Buka kunci navigasi",
+      "outline": "Daftar isi",
+      "noOutline": "Buku ini tidak punya daftar isi.",
+      "search": "Cari di buku",
+      "searchPlaceholder": "Kata yang dicari",
+      "searching": "Mencari…",
+      "searchNone": "Tidak ditemukan.",
+      "searchResults": "Ditemukan di {{count}} halaman",
+      "menu": "Menu",
+      "resume": "Lanjutkan dari halaman {{page}}? Terakhir dibaca di {{device}}.",
+      "resumeYes": "Lanjutkan",
+      "resumeNo": "Tetap di sini",
+      "otherDevice": "perangkat lain",
+      "finishOffer": "Sudah sampai akhir buku?",
+      "finishYes": "Tandai selesai",
+      "finishLater": "Nanti saja",
+      "pageLabel": "Halaman {{page}}",
+      "session": {
+        "running": "Sesi membaca berjalan",
+        "paused": "Sesi membaca dijeda",
+        "conflictTitle": "Ada sesi lain yang sedang berjalan",
+        "conflictDescription": "Ganti dengan sesi Membaca untuk buku ini, atau biarkan sesi sebelumnya tetap berjalan.",
+        "replace": "Ganti dengan sesi Membaca",
+        "keep": "Tetap lanjutkan sesi sebelumnya"
+      },
+      "highlight": {
+        "colors": "Pilih warna highlight",
+        "cancel": "Batal",
+        "yellow": "Kuning",
+        "green": "Hijau",
+        "pink": "Merah muda",
+        "orange": "Oranye"
+      }
+    },
+    "notes": {
+      "title": "Catatan & highlight",
+      "tabs": {
+        "note": "Catatan",
+        "highlight": "Highlight",
+        "bookmark": "Bookmark"
+      },
+      "newLabel": "Catatan baru",
+      "placeholder": "Tulis catatanmu…",
+      "forPage": "Halaman {{page}}",
+      "general": "Seluruh buku",
+      "scope": "Catatan untuk",
+      "save": "Simpan catatan",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus item ini?",
+      "deleteYes": "Ya, hapus",
+      "cancel": "Batal",
+      "jump": "Ke halaman ini",
+      "labelsTitle": "Label warna",
+      "labelPlaceholder": "mis. Penting",
+      "labelFor": "Label untuk warna {{color}}",
+      "empty": {
+        "note": "Belum ada catatan untuk buku ini.",
+        "highlight": "Belum ada highlight. Pilih teks untuk menandainya.",
+        "bookmark": "Belum ada bookmark."
+      }
+    },
+    "catalog": {
+      "title": "Kelola katalog",
+      "description": "Katalog bersama dibaca semua pengguna. Hanya admin yang bisa mengubahnya.",
+      "forbidden": "Halaman ini hanya untuk admin katalog.",
+      "offline": "Mengelola katalog butuh internet.",
+      "empty": "Katalog masih kosong.",
+      "add": "Tambah ke katalog",
+      "edit": "Ubah",
+      "delete": "Hapus",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "deleteTitle": "Hapus “{{title}}” dari katalog?",
+      "deleteDescription": "Buku yang sudah ditambahkan pengguna tetap bisa mereka buka.",
+      "deleteYes": "Ya, hapus",
+      "fields": {
+        "title": "Judul",
+        "author": "Penulis (opsional)",
+        "url": "Tautan PDF atau EPUB",
+        "format": "Format"
+      },
+      "errors": {
+        "title": "Judul wajib diisi.",
+        "url": "Tautan harus diawali http:// atau https://",
+        "save": "Gagal menyimpan. Coba lagi."
+      }
+    }
   },
   "guard": {
     "title": "Lazy Guard",

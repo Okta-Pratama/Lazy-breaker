@@ -1,0 +1,194 @@
+import {
+  parseLocation,
+  uiSettingsSchema,
+  type LibraryItem,
+  type RowOf,
+  type UiSettings,
+} from '@lazy-breaker/core';
+import { useLiveRows } from '@lazy-breaker/db';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useData } from '@/app/data/data-context';
+import { usePlatform } from '@/app/use-platform';
+import { useOnline } from '@/shared/use-online';
+
+type BookRow = RowOf<'books'>;
+type ProgressRow = RowOf<'reading_progress'>;
+type AnnotationRow = RowOf<'book_annotations'>;
+
+export interface LibraryData {
+  items: LibraryItem[];
+  books: Map<string, BookRow>;
+  progress: Map<string, ProgressRow>;
+}
+
+/** Buku + progres milik pengguna, langsung dari Dexie (ikut berubah setelah sync). */
+export function useLibrary(): LibraryData | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    const books = (await db.rows('books').toArray()).filter((b) => b.deleted_at === null);
+    const progressRows = (await db.rows('reading_progress').toArray()).filter(
+      (p) => p.deleted_at === null,
+    );
+    const progress = new Map(progressRows.map((p) => [p.book_id, p]));
+    const items: LibraryItem[] = books.map((b) => {
+      const p = progress.get(b.id);
+      return {
+        id: b.id,
+        title: b.title,
+        author: b.author,
+        percent: p?.percent ?? 0,
+        lastReadAt: p?.last_read_at ?? null,
+        finishedAt: p?.finished_at ?? null,
+        createdAt: b.created_at,
+      };
+    });
+    return { items, books: new Map(books.map((b) => [b.id, b])), progress };
+  }, [db]);
+}
+
+export interface BookData {
+  book: BookRow | null;
+  progress: ProgressRow | null;
+  annotations: AnnotationRow[];
+}
+
+/** Satu buku + progres + anotasinya. `book: null` = tidak ada / sudah dihapus. */
+export function useBook(id: string | undefined): BookData | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    if (!id) return { book: null, progress: null, annotations: [] };
+    const book = await db.rows('books').get(id);
+    if (!book || book.deleted_at !== null) return { book: null, progress: null, annotations: [] };
+    const progress =
+      (await db.rows('reading_progress').toArray()).find(
+        (p) => p.book_id === id && p.deleted_at === null,
+      ) ?? null;
+    const annotations = (await db.rows('book_annotations').toArray()).filter(
+      (a) => a.book_id === id && a.deleted_at === null,
+    );
+    return { book, progress, annotations };
+  }, [db, id]);
+}
+
+export interface AnnotationGroup {
+  book: BookRow;
+  items: AnnotationRow[];
+}
+
+/** Anotasi lintas buku, dikelompokkan per buku (paritas Insbook: tab Notes/Highlights/Bookmarks). */
+export function useAllAnnotations(kind: AnnotationRow['kind']): AnnotationGroup[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    const books = new Map(
+      (await db.rows('books').toArray()).filter((b) => b.deleted_at === null).map((b) => [b.id, b]),
+    );
+    const groups = new Map<string, AnnotationGroup>();
+    const rows = (await db.rows('book_annotations').toArray())
+      .filter((a) => a.kind === kind && a.deleted_at === null)
+      .sort((a, b) => sortKey(a) - sortKey(b) || a.created_at.localeCompare(b.created_at));
+    for (const row of rows) {
+      const book = books.get(row.book_id);
+      if (!book) continue;
+      const group = groups.get(book.id) ?? { book, items: [] };
+      group.items.push(row);
+      groups.set(book.id, group);
+    }
+    return [...groups.values()].sort((a, b) => a.book.title.localeCompare(b.book.title, 'id'));
+  }, [db, kind]);
+}
+
+/** Urutan anotasi: catatan umum dulu, lalu menurut halaman. */
+function sortKey(row: AnnotationRow): number {
+  const location = parseLocation(row.location);
+  if (location?.kind === 'book') return 0;
+  if (location?.kind === 'page' || location?.kind === 'pdf-highlight') return location.page;
+  return Number.MAX_SAFE_INTEGER;
+}
+
+/** Pengaturan UI tersinkron (label highlight, dsb.) dengan default lengkap. */
+export function useUiSettings(): { ui: UiSettings; row: RowOf<'user_settings'> | null } {
+  const { db, session } = useData();
+  const userId = session?.userId;
+  const row = useLiveRows(
+    async () => (userId ? ((await db.rows('user_settings').get(userId)) ?? null) : null),
+    [db, userId],
+  );
+  const parsed = uiSettingsSchema.safeParse(row?.ui ?? {});
+  return { ui: parsed.success ? parsed.data : uiSettingsSchema.parse({}), row: row ?? null };
+}
+
+/** Menit Membaca dari productivity settings (`readerIdlePauseMinutes`). */
+export function useReaderIdleMinutes(): number {
+  const { db, session } = useData();
+  const userId = session?.userId;
+  const value = useLiveRows(async () => {
+    if (!userId) return 3;
+    const row = await db.rows('user_settings').get(userId);
+    const raw = (row?.productivity as { readerIdlePauseMinutes?: unknown } | undefined)
+      ?.readerIdlePauseMinutes;
+    return typeof raw === 'number' && raw > 0 ? raw : 3;
+  }, [db, userId]);
+  return value ?? 3;
+}
+
+/** URL sampul dari bucket privat (bertanda tangan 1 jam, disimpan di cache react-query). */
+export function useCoverUrl(coverPath: string | null): string | null {
+  const { books } = useData();
+  const online = useOnline();
+  const query = useQuery({
+    queryKey: ['book-cover', coverPath],
+    queryFn: () => books.storage.coverUrl(coverPath ?? ''),
+    enabled: coverPath !== null && online,
+    staleTime: 50 * 60 * 1000,
+    gcTime: 55 * 60 * 1000,
+    retry: false,
+  });
+  return query.data ?? null;
+}
+
+export function useIsCatalogAdmin(): boolean {
+  const { books, session } = useData();
+  const online = useOnline();
+  const query = useQuery({
+    queryKey: ['catalog-admin', session?.userId],
+    queryFn: () => books.catalog.isAdmin(),
+    enabled: online && Boolean(session?.userId),
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+  });
+  return query.data === true;
+}
+
+export function useCatalog(enabled: boolean) {
+  const { books } = useData();
+  return useQuery({
+    queryKey: ['book-catalog'],
+    queryFn: () => books.catalog.list(),
+    enabled,
+    retry: false,
+  });
+}
+
+/** Apakah file buku tersedia offline di perangkat ini; `refresh` setelah cache berubah. */
+export function useOfflineAvailable(bookId: string | undefined) {
+  const platform = usePlatform();
+  const [state, setState] = useState<{ available: boolean; size: number } | null>(null);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (!bookId) return;
+    let cancelled = false;
+    platform.bookFiles
+      .get(bookId)
+      .then((file) => {
+        if (!cancelled) setState({ available: file !== null, size: file?.size ?? 0 });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ available: false, size: 0 });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [platform, bookId, version]);
+  return { state, refresh: () => setVersion((v) => v + 1) };
+}

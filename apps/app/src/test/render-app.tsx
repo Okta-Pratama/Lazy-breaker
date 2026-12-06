@@ -10,6 +10,7 @@ import { Providers } from '@/app/Providers';
 import { createQueryClient } from '@/app/query-client';
 import { routes } from '@/app/router';
 import { FakeAuth } from './fake-auth';
+import { createFakeBookServices, type FakeBookStorage, type FakeCatalog } from './fake-books';
 
 export const TEST_USER = '11111111-1111-4111-8111-111111111111';
 const TS = '2026-12-01T00:00:00.000Z';
@@ -22,12 +23,15 @@ export interface RenderAppOptions {
   session?: Session | null;
   onboarded?: boolean;
   platform?: Platform;
+  /** Atur Storage/katalog palsu sebelum render (mis. `catalog.admin = true`). */
+  setupBooks?: (books: { storage: FakeBookStorage; catalog: FakeCatalog }) => void;
 }
 
 export interface RenderedApp {
   auth: FakeAuth;
   db: LazyBreakerDb;
   gateway: FakeGateway;
+  books: { storage: FakeBookStorage; catalog: FakeCatalog };
   platform: Platform;
   router: ReturnType<typeof createMemoryRouter>;
 }
@@ -73,7 +77,9 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const auth = new FakeAuth(session);
   const gateway = new FakeGateway({ userId: session?.userId ?? TEST_USER });
   const platform = options.platform ?? createPlatform(options.kind ?? 'web');
-  const services: Services = { auth, db, gateway };
+  const books = createFakeBookServices();
+  options.setupBooks?.(books);
+  const services: Services = { auth, db, gateway, books };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -83,6 +89,6 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
       </DataProvider>
     </Providers>,
   );
-  const app: RenderedApp = { auth, db, gateway, platform, router };
+  const app: RenderedApp = { auth, db, gateway, books, platform, router };
   return { ...view, ...app };
 }

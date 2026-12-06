@@ -84,9 +84,248 @@
   "books": {
     "title": "Books",
     "emptyTitle": "Your library is empty",
-    "emptyDescription": "Add a PDF or EPUB. Reading time is logged as a focus session automatically.",
+    "emptyDescription": "Add a PDF or EPUB. Reading time is tracked automatically as a productive session.",
     "action": "Add a book",
-    "readerTitle": "Reader"
+    "readerTitle": "Reader",
+    "loadingLabel": "Loading books",
+    "manageCatalog": "Manage catalog",
+    "continue": {
+      "title": "Continue reading",
+      "percent": "{{percent}}% read",
+      "open": "Continue"
+    },
+    "views": {
+      "label": "View",
+      "books": "Books",
+      "note": "Notes",
+      "highlight": "Highlights",
+      "bookmark": "Bookmarks"
+    },
+    "shelves": {
+      "label": "Shelf",
+      "reading": "Reading",
+      "finished": "Finished",
+      "all": "All"
+    },
+    "search": {
+      "label": "Search books",
+      "placeholder": "Title or author"
+    },
+    "sort": {
+      "label": "Sort by",
+      "recent": "Last read",
+      "title": "Title",
+      "progress": "Progress"
+    },
+    "noResults": "No matching books.",
+    "shelfEmpty": {
+      "reading": "No books in progress yet.",
+      "finished": "No finished books yet.",
+      "all": "No books yet."
+    },
+    "card": {
+      "progress": "{{percent}}% read",
+      "unread": "Not started",
+      "finished": "Finished",
+      "noAuthor": "Unknown author"
+    },
+    "annotations": {
+      "empty": {
+        "note": "No notes yet. Add them from the Notes panel while reading.",
+        "highlight": "No highlights yet. Select text while reading to mark it.",
+        "bookmark": "No bookmarks yet."
+      },
+      "general": "General note",
+      "page": "P. {{page}}",
+      "position": "Position in book",
+      "open": "Open at this page"
+    },
+    "add": {
+      "title": "Add a book",
+      "description": "Upload your own file, pick from the catalog, or paste a link.",
+      "tabs": {
+        "upload": "Upload",
+        "catalog": "Catalog",
+        "link": "Link"
+      },
+      "upload": {
+        "label": "PDF or EPUB file",
+        "hint": "Up to 100 MB. Files are stored privately in your account.",
+        "busy": "Uploading…"
+      },
+      "catalog": {
+        "empty": "The catalog is empty.",
+        "offline": "The catalog needs an internet connection.",
+        "error": "Couldn't load the catalog. Try again later.",
+        "add": "Add",
+        "loading": "Loading catalog…"
+      },
+      "link": {
+        "url": "PDF or EPUB link",
+        "urlHint": "Only public-domain books or books you own.",
+        "title": "Title",
+        "author": "Author (optional)",
+        "submit": "Add"
+      },
+      "errors": {
+        "format": "Only PDF or EPUB files can be added.",
+        "too-large": "The file is larger than 100 MB. Try compressing or splitting it.",
+        "empty": "The file is empty.",
+        "offline": "No internet. Uploading needs a connection; try again when online.",
+        "server-too-large": "The server rejected this file size (Supabase plan limit). Try a smaller file.",
+        "upload-failed": "Upload failed. Try again.",
+        "url": "The link must start with http:// or https://",
+        "title": "Title is required."
+      },
+      "success": "“{{title}}” added."
+    },
+    "detail": {
+      "read": "Read",
+      "continue": "Continue reading",
+      "markFinished": "Mark as finished",
+      "markUnfinished": "Mark as not finished",
+      "finishedOn": "Finished on {{date}}",
+      "delete": "Delete book",
+      "deleteTitle": "Delete “{{title}}”?",
+      "deleteDescription": "Its notes, highlights, and bookmarks are hidden too. The file on this device is removed as well.",
+      "deleteYes": "Yes, delete",
+      "cancel": "Cancel",
+      "notFound": "Book not found or already deleted.",
+      "backToLibrary": "Back to library",
+      "offlineAvailable": "Available offline ({{size}})",
+      "offlineNotAvailable": "Not available offline yet. Open it once while online to save it.",
+      "clearCache": "Remove from device",
+      "info": {
+        "title": "Info",
+        "format": "Format",
+        "pages": "Pages",
+        "source": "Source",
+        "size": "Size"
+      },
+      "source": {
+        "upload": "Uploaded",
+        "insbook": "Insbook catalog",
+        "link": "Link"
+      },
+      "stats": {
+        "title": "Reading time",
+        "today": "Today",
+        "week": "Last 7 days",
+        "minutes": "{{count}} min"
+      }
+    },
+    "reader": {
+      "loading": "Opening book…",
+      "errors": {
+        "offline": "This book isn't available offline yet. Connect to the internet once to download it.",
+        "not-found": "The book file wasn't found on the server.",
+        "fetch-failed": "Couldn't download the book file. The link may no longer work.",
+        "pdf": "This PDF can't be opened.",
+        "retry": "Try again"
+      },
+      "epubSoonTitle": "EPUB reader coming soon",
+      "epubSoonDescription": "Your EPUB is saved. The reader follows once the EPUB library is chosen.",
+      "pageOf": "P. {{page}} / {{total}}",
+      "prev": "Previous page",
+      "next": "Next page",
+      "goTo": "Go to page",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "bookmarkAdd": "Bookmark this page",
+      "bookmarkRemove": "Remove bookmark",
+      "highlightsShow": "Show highlights",
+      "highlightsHide": "Hide highlights",
+      "notes": "Notes & highlights",
+      "zen": "Zen mode (lock navigation)",
+      "unlock": "Unlock navigation",
+      "outline": "Table of contents",
+      "noOutline": "This book has no table of contents.",
+      "search": "Search in book",
+      "searchPlaceholder": "Search term",
+      "searching": "Searching…",
+      "searchNone": "No matches.",
+      "searchResults": "Found on {{count}} pages",
+      "menu": "Menu",
+      "resume": "Continue from page {{page}}? Last read on {{device}}.",
+      "resumeYes": "Continue",
+      "resumeNo": "Stay here",
+      "otherDevice": "another device",
+      "finishOffer": "Reached the end of the book?",
+      "finishYes": "Mark as finished",
+      "finishLater": "Not now",
+      "pageLabel": "Page {{page}}",
+      "session": {
+        "running": "Reading session running",
+        "paused": "Reading session paused",
+        "conflictTitle": "Another session is running",
+        "conflictDescription": "Replace it with a Reading session for this book, or keep the previous session running.",
+        "replace": "Replace with Reading session",
+        "keep": "Keep the previous session"
+      },
+      "highlight": {
+        "colors": "Choose highlight color",
+        "cancel": "Cancel",
+        "yellow": "Yellow",
+        "green": "Green",
+        "pink": "Pink",
+        "orange": "Orange"
+      }
+    },
+    "notes": {
+      "title": "Notes & highlights",
+      "tabs": {
+        "note": "Notes",
+        "highlight": "Highlights",
+        "bookmark": "Bookmarks"
+      },
+      "newLabel": "New note",
+      "placeholder": "Write your note…",
+      "forPage": "Page {{page}}",
+      "general": "Whole book",
+      "scope": "Note for",
+      "save": "Save note",
+      "delete": "Delete",
+      "deleteTitle": "Delete this item?",
+      "deleteYes": "Yes, delete",
+      "cancel": "Cancel",
+      "jump": "Go to this page",
+      "labelsTitle": "Color labels",
+      "labelPlaceholder": "e.g. Important",
+      "labelFor": "Label for {{color}}",
+      "empty": {
+        "note": "No notes for this book yet.",
+        "highlight": "No highlights yet. Select text to mark it.",
+        "bookmark": "No bookmarks yet."
+      }
+    },
+    "catalog": {
+      "title": "Manage catalog",
+      "description": "The shared catalog is visible to every user. Only admins can change it.",
+      "forbidden": "This page is for catalog admins only.",
+      "offline": "Managing the catalog needs an internet connection.",
+      "empty": "The catalog is empty.",
+      "add": "Add to catalog",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "deleteTitle": "Remove “{{title}}” from the catalog?",
+      "deleteDescription": "Users who already added this book can still open it.",
+      "deleteYes": "Yes, remove",
+      "fields": {
+        "title": "Title",
+        "author": "Author (optional)",
+        "url": "PDF or EPUB link",
+        "format": "Format"
+      },
+      "errors": {
+        "title": "Title is required.",
+        "url": "The link must start with http:// or https://",
+        "save": "Couldn't save. Try again."
+      }
+    }
   },
   "guard": {
     "title": "Lazy Guard",
