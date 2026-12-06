@@ -63,7 +63,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
 - Login Google (opsional 01 §5) belum.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` untuk email konfirmasi/reset di Android & Windows belum dipasang (Fase 6/7); di web sudah jalan.
-- Build Android (`assembleDebug`) belum pernah dijalankan karena JDK 21 belum terpasang.
+- Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
 
 ## 4. Bug & Keterbatasan yang Diketahui
 - **Buku (Fase 2):**
@@ -120,7 +120,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
    `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push --remote` (tanpa `--remote`, Supabase CLI v3 mengirim ke database **lokal**).
    Status 2026-12-06: pemilik sudah `login` dan `link` ke project cloud. `db push --remote` sengaja ditunda sampai katalog khusus admin selesai, supaya tidak ada data buku cara lama di cloud.
    Lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
-5. **Siapkan build Android pertama:** pasang JDK 21 → `pnpm android:sync` → `./gradlew assemblePlayDebug` → uji di HP (inset layar, daftar/masuk, sync, reader PDF).
+5. **Siapkan build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` → `pnpm android:sync` → `./gradlew assemblePlayDebug` → uji di HP (inset layar, daftar/masuk, sync, reader PDF).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
 ## 7. Info yang Ditunggu dari Pemilik
@@ -254,7 +254,7 @@ Skrip impor (`supabase/scripts/import-insbook.ts`) dibuat di Fase 2 **jika** pem
 | Git | ✅ 2.53.0 | |
 | Docker Desktop | ❌ Belum ada | Dibutuhkan Supabase lokal (Fase 1). `winget install Docker.DockerDesktop`, aktifkan WSL 2 |
 | Supabase CLI | ❌ Belum ada | Cukup sebagai devDependency proyek (`pnpm add -D supabase`), dipasang di Fase 1 |
-| JDK | ⚠️ Hanya JDK/JRE 8 | Android Gradle Plugin terbaru butuh **JDK 21**. Pakai JDK bawaan Android Studio (JBR) atau `winget install Microsoft.OpenJDK.21` |
+| JDK | ✅ Microsoft OpenJDK 21.0.13 (dipasang 2026-12-06) | Di `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot`, `JAVA_HOME` (pengguna) menunjuk ke sana. `java` di PATH masih Java 8 (Oracle `java8path`); Gradle memakai `JAVA_HOME` |
 | Android Studio | ❌ Tidak terdeteksi | SDK ada di `%LOCALAPPDATA%\Android\Sdk` (platform android-37, build-tools 36, platform-tools, emulator, NDK), tetapi aplikasi Android Studio tidak ditemukan. `winget install Google.AndroidStudio` |
 | ANDROID_HOME | ⚠️ Belum diset | Set ke `%LOCALAPPDATA%\Android\Sdk` |
 | Rust | ✅ rustc/cargo 1.98.1, rustup 1.29.1 | Target `x86_64-pc-windows-msvc` |
