@@ -58,7 +58,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - Pengaturan baca (huruf, spasi, tema sepia/gelap) hanya untuk EPUB; PDF hanya zoom.
 - Pengguna biasa masih bisa mengunggah buku sendiri dan menambah dari tautan; akan ditiadakan (About #62). Katalog admin masih berupa tautan URL.
 - `pnpm test:e2e` masih placeholder.
-- Migration **belum dikirim ke project Supabase cloud** pemilik (sekarang termasuk migration buku 2026-12-06). Aplikasi yang memakai project cloud baru bisa dipakai setelah `supabase db push`.
+- Migration **belum dikirim ke project Supabase cloud** pemilik (sekarang termasuk migration buku 2026-12-06). Aplikasi yang memakai project cloud baru bisa dipakai setelah `supabase db push --remote`.
 - Belum ada admin katalog: baris `app_admins` diisi manual lewat SQL (lihat §5).
 - Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
 - Login Google (opsional 01 §5) belum.
@@ -100,6 +100,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - **Node 24.13** sedikit di bawah syarat jsdom 31 (24.15+); tes tetap jalan. Perbarui Node bila sempat.
 - **Lint memakai heap 6 GB** (lint bertipe atas skema Zod besar). Mesin 16 GB aman; CI GitHub juga.
 - **pnpm tidak ada di PATH terminal baru** (terpasang di `%APPDATA%\npm`).
+- **`winget` tidak ada di PATH:** App Installer sudah terpasang, tetapi folder `%LOCALAPPDATA%\Microsoft\WindowsApps` belum masuk PATH. Jalankan dengan path lengkap atau tambahkan folder itu ke PATH pengguna.
+- **`java` di PATH masih Java 8** (Oracle `java8path`). Setelah JDK 21 terpasang, `JAVA_HOME` harus menunjuk ke JDK 21 supaya Gradle tidak memakai Java 8.
 - **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur.
 - **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
 - **`legacy/Insbook/` sudah dihapus** (About #60). Kunci Supabase Insbook masih aktif di project Insbook; nonaktifkan atau hapus project itu dari dashboard Supabase bila Insbook tidak dipakai lagi.
@@ -115,7 +117,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 2. **Katalog khusus admin** (About #62): pemilik menyetujui rencana, lalu dikerjakan (migration, unggah admin, pustaka pengguna dari katalog).
 3. E2E Playwright Fase 2, uji manual checklist §8.8 di HP & Windows, review akhir, lalu ringkasan akhir Fase 2.
 4. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
-   `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`.
+   `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push --remote` (tanpa `--remote`, Supabase CLI v3 mengirim ke database **lokal**).
+   Status 2026-12-06: pemilik sudah `login` dan `link` ke project cloud. `db push --remote` sengaja ditunda sampai katalog khusus admin selesai, supaya tidak ada data buku cara lama di cloud.
    Lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
 5. **Siapkan build Android pertama:** pasang JDK 21 → `pnpm android:sync` → `./gradlew assemblePlayDebug` → uji di HP (inset layar, daftar/masuk, sync, reader PDF).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.

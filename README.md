@@ -116,8 +116,9 @@ Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **
    ```bash
    pnpm exec supabase login
    pnpm exec supabase link --project-ref <ref-project>
-   pnpm exec supabase db push
+   pnpm exec supabase db push --remote
    ```
+   `<ref-project>` adalah 20 huruf sebelum `.supabase.co` di Project URL (juga di **Project Settings → General → Project ID**), bukan URL lengkap. Tanpa `--remote`, Supabase CLI v3 mengirim ke database **lokal**.
 4. Salin `apps/app/.env.example` menjadi `apps/app/.env.local`, lalu isi dari **Connect → Framework** di dashboard:
    - `VITE_SUPABASE_URL` = Project URL
    - `VITE_SUPABASE_ANON_KEY` = Publishable key (`sb_publishable_…`) atau anon key — **bukan** service_role / secret key (aplikasi menolaknya).
