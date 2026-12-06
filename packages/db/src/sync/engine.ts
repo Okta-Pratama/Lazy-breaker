@@ -83,6 +83,14 @@ export class SyncEngine {
     return this.running;
   }
 
+  /**
+   * Menunggu sync yang sedang berjalan (jika ada) tanpa memulai yang baru, mis. sebelum database
+   * lokal dihapus karena akun berganti. Hasil atau error sync itu tidak diteruskan.
+   */
+  async idle(): Promise<void> {
+    await this.running?.catch(() => undefined);
+  }
+
   /** Muat ulang jumlah antrean & gagal (mis. setelah pengguna mengubah data). */
   async refreshCounts(): Promise<void> {
     this.setStatus({

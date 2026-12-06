@@ -78,6 +78,25 @@ afterEach(async () => {
 });
 
 describe('SyncEngine', () => {
+  it('idle menunggu sync yang sedang berjalan tanpa memulai sync baru', async () => {
+    await expect(engine.idle()).resolves.toBeUndefined();
+    expect(engine.getStatus().state).not.toBe('syncing');
+
+    let finished = false;
+    void engine.syncNow().then(() => {
+      finished = true;
+    });
+    await engine.idle();
+    expect(finished).toBe(true);
+    expect(engine.getStatus().state).not.toBe('syncing');
+  });
+
+  it('idle tetap selesai walau sync yang ditunggu gagal', async () => {
+    gateway.setOnline(false);
+    void engine.syncNow();
+    await expect(engine.idle()).resolves.toBeUndefined();
+  });
+
   it('push lalu pull: outbox kosong dan baris lokal memakai updated_at server', async () => {
     const row = board('Papan Kuliah');
     await writeLocal(db, 'boards', row);
