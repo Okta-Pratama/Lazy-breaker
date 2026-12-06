@@ -42,6 +42,10 @@ export function localSupabase(): LocalSupabase {
   if (!url || !anonKey || !serviceKey) {
     throw new Error('`supabase status` tidak memberi URL/kunci lokal.');
   }
+  // Service key bisa menghapus akun: jangan pernah jalan selain ke database di komputer ini.
+  if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) {
+    throw new Error(`E2E hanya untuk Supabase lokal, bukan ${new URL(url).hostname}.`);
+  }
   const local: LocalSupabase = { url, anonKey, serviceKey, mailpitUrl };
   process.env.E2E_SUPABASE = JSON.stringify(local);
   return local;

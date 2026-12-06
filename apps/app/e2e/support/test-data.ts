@@ -54,23 +54,25 @@ export async function cleanupE2eData(): Promise<void> {
   if (users.length === 0) return;
   const ids = users.map((u) => u.id);
 
-  await service.from('books').delete().in('user_id', ids);
-  const { data: catalog } = await service
+  const check = (step: string, result: { error: { message: string } | null }) => {
+    if (result.error) throw new Error(`Pembersihan E2E gagal (${step}): ${result.error.message}`);
+  };
+
+  check('books', await service.from('books').delete().in('user_id', ids));
+  const catalog = await service
     .from('book_catalog')
     .select('id, file_path, cover_path')
     .in('created_by', ids);
-  const rows = catalog ?? [];
+  check('baca katalog', catalog);
+  const rows = catalog.data ?? [];
   if (rows.length > 0) {
-    await service.storage.from('book-files').remove(rows.map((r) => r.file_path));
+    check('file', await service.storage.from('book-files').remove(rows.map((r) => r.file_path)));
     const covers = rows.flatMap((r) => (r.cover_path ? [r.cover_path] : []));
-    if (covers.length > 0) await service.storage.from('book-covers').remove(covers);
-    await service
-      .from('book_catalog')
-      .delete()
-      .in(
-        'id',
-        rows.map((r) => r.id),
-      );
+    if (covers.length > 0) {
+      check('sampul', await service.storage.from('book-covers').remove(covers));
+    }
+    const catalogIds = rows.map((r) => r.id);
+    check('katalog', await service.from('book_catalog').delete().in('id', catalogIds));
   }
-  for (const id of ids) await service.auth.admin.deleteUser(id);
+  for (const id of ids) check('akun', await service.auth.admin.deleteUser(id));
 }
