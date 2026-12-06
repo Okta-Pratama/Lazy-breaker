@@ -1,9 +1,19 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 3 Jadwal selesai di lokal: A–D, About #68–#71)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif dimulai: bagian A fondasi ruang selesai, About #72)
 
 ## 1. Fase Aktif
+**Fase 4 (Produktif + fondasi ruang): berjalan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
+- [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal saja**
+- [ ] B. Logika murni `core/productivity` (posisi, sesi, agregat, skor)
+- [ ] C. Board (dnd-kit, detail kartu, tenggat di Hari Ini + pengingat)
+- [ ] D. Timer & aktivitas (bar timer, pomodoro, catat manual, jenis & target)
+- [ ] E. Statistik & skor
+- [ ] F. E2E, verifikasi, dokumen, uji manual
+
+> ⚠️ **Cloud belum dimigrasi.** Aplikasi dari branch ini mengirim kolom `space_id`, jadi **jangan dipakai terhadap cloud** (mis. build Android dengan `.env.local`) sebelum migration ruang dikirim ke cloud (`supabase db push --dry-run` dulu, lalu push setelah pemilik setuju). Build Fase 3 untuk demo aman dipakai.
+
 **Fase 3 (Jadwal): selesai di lokal, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
 - [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
 - [x] **B. Tampilan**: Hari Ini (sedang berjalan, berikutnya + hitung mundur, sholat berikutnya + celah, linimasa + garis sekarang, check-in Selesai/Telat/Lewati, "tadi hadir?" 2 jam setelah event Wajib, peringatan tidur pendek, ajakan membuat jadwal tidur dari draf onboarding), Jadwal (Minggu: grid 7 hari di layar lebar / per hari di HP, Agenda 30 hari, Bulan dengan titik kategori, daftar bentrok + saran slot), wizard 5 jenis + cek bentrok (bentrok berat butuh konfirmasi), detail + ubah/hapus berulang (3 cakupan), editor Rangkaian Rutinitas, Pengaturan › Jadwal & Sholat. 11 tes komponen; dicek di browser (desktop & HP) dengan Supabase lokal
@@ -25,7 +35,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
 | 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
-| 4 Produktif | ⏳ (+ fondasi ruang) |
+| 4 Produktif | 🔨 Berjalan: A selesai (fondasi ruang, lokal) |
 | 5 Workspace | ⏳ |
 | 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
 | 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
@@ -53,8 +63,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - [ ] Checklist paritas §8.8: item bertanda _(uji manual)_ dicoba pemilik di HP & Windows
 
 ## 2. Yang Sudah Berjalan
-- **Database (Supabase lokal):** 16 migration → 24 tabel tersinkron + 2 tabel online (`book_catalog`, `app_admins`), RLS di semua tabel (98 policy), 2 view, RPC `save_whiteboard`, 4 bucket Storage privat (buku maks 50 MB di folder `catalog/`, sampul maks 5 MB), trigger data awal saat mendaftar.
-- **Tes database:** `supabase/tests/` (pgTAP, 17 file, 118 tes); CI `db.yml` menjalankannya + memastikan `database.types.ts` sesuai skema + E2E. Uji integrasi `pnpm test:int` 7/7 (sync dua perangkat + Storage/katalog buku). **E2E** `pnpm test:e2e` 2/2 (Playwright + Supabase lokal).
+- **Database (Supabase lokal):** 17 migration → 26 tabel tersinkron (termasuk `spaces`, `space_members`) + 2 tabel online (`book_catalog`, `app_admins`), RLS di semua tabel (106 policy), 2 view, RPC `save_whiteboard`, 4 bucket Storage privat (buku maks 50 MB di folder `catalog/`, sampul maks 5 MB), trigger data awal saat mendaftar.
+- **Tes database:** `supabase/tests/` (pgTAP, 18 file, 144 tes, semua lulus termasuk dengan data lokal pemilik); CI `db.yml` menjalankannya + memastikan `database.types.ts` sesuai skema + E2E. Uji integrasi `pnpm test:int` 7/7 (sync dua perangkat + Storage/katalog buku). **E2E** `pnpm test:e2e` 2/2 (Playwright + Supabase lokal).
 - **packages/core:** `newId`, `deterministicId`, skema Zod 24 tabel + 2 tabel online + `user_settings`, logika Buku (`books/`).
 - **packages/db:** Dexie, sync engine offline-first, repository generik (bisa menerima id), gateway Supabase, `SupabaseBookStorage`, `SupabaseBookCatalog`, client yang **menolak** secret/service_role key.
 - **Aplikasi:**

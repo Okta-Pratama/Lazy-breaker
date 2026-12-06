@@ -169,7 +169,7 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 118 tes pgTAP: RLS 26 tabel, constraint, trigger, view, storage, katalog buku + password admin
+pnpm db:test         # 144 tes pgTAP: RLS 28 tabel, ruang & peran, constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
 pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
@@ -197,28 +197,30 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (15 file). 24 tabel tersinkron + 2 tabel online, 98 policy RLS, 2 view, 4 bucket Storage privat.
+> Migration: `supabase/migrations/` (17 file). 26 tabel tersinkron + 2 tabel online, 106 policy RLS, 2 view, 4 bucket Storage privat.
 
-Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
+Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang** seperti board & whiteboard: anggota ruang membaca, editor ke atas menulis; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
 | Kelompok | Tabel | Kolom penting |
 |---|---|---|
 | Inti | `profiles` | `timezone`, `day_start_time`, `latitude`, `longitude` |
 | | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `ui` (JSON) |
 | | `devices` | `platform`, `name`, `capabilities`, `last_seen_at` |
+| Ruang | `spaces` | `kind` (personal/team), `name`, `color` — setiap akun punya 1 Ruang Pribadi |
+| | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer) |
 | Jadwal | `events` | `kind` (routine/recurring/step/once/sleep), `start_date`, `start_time`, `duration_minutes`, `rrule`, `anchor_event_id`, `priority`, `guard_mode` |
 | | `event_exceptions` | `event_id`, `occurrence_date`, `action` |
 | | `checkins` | `source`, `event_id`/`prayer`, `occurrence_date`, `status` |
 | Produktif | `activity_types` | `slug`, `name`, `weight` |
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
-| | `boards` / `board_columns` / `cards` | `position`, `is_done_column`, `due_at`, `checklist`, `labels` |
-| | `activity_sessions` | `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds` |
+| | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id` |
+| | `activity_sessions` | `space_id`, `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds`, `idle_seconds` |
 | Buku | `books` | `title`, `format`, `catalog_id`, `file_path` (`catalog/…`), `cover_path`, `total_pages` |
 | | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
 | | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |
 | | `book_catalog` _(online)_ | `title`, `author`, `format`, `file_path`, `cover_path`, `file_size_bytes` (tulis: admin + password ≤ 15 menit) |
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
-| Workspace | `whiteboards` | `scene` (JSON), `version` |
+| Workspace | `whiteboards` | `space_id`, `scene` (JSON), `version` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
 | Lazy Guard | `guard_apps` | `device_id`, `app_id`, `category`, `daily_cap_minutes` |
 | | `app_usage_daily` | `usage_date`, `app_id`, `foreground_seconds` |

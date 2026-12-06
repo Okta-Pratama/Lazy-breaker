@@ -5,6 +5,26 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Bagian A: fondasi ruang
+Branch: `feat/fase-4-produktif` (dari `feat/fase-3-jadwal`; belum di-push).
+
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-07-fase-4-produktif.md`: rencana Fase 4 (disetujui pemilik)
+- `supabase/migrations/20261207000001_spaces.sql`: tabel `spaces` & `space_members`, fungsi `space_role`/`is_space_member`/`personal_space_id`, `space_id` + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` & `guard_space_row`, kolom 5B/5C, RLS keanggotaan, `handle_new_user` baru
+- `supabase/tests/17_spaces.test.sql` (25 tes), `04_composite_fk` disesuaikan, `15/16` katalog hanya menghitung baris uji
+- `packages/core/src/schemas/tables.ts`: skema `spaces`, `space_members`, `space_id` di tabel isi ruang (26 tabel)
+- `packages/db`: Dexie versi 2, `database.types.ts`, tes disesuaikan
+- `apps/app/src/app/data/spaces.ts`, `features/books/lib/use-reading-session.ts`: sesi baca masuk Ruang Pribadi
+**Commit:**
+- `57b3db7` docs: rencana Fase 4 Produktif + fondasi ruang
+- `3583b84` test(supabase): tes katalog hanya menghitung baris uji (aman dengan data lokal)
+- `47d0999` feat(supabase): fondasi ruang (spaces, space_members, space_id + backfill, RLS keanggotaan)
+- `92d6968` feat(db): skema Zod, tipe, dan Dexie v2 untuk ruang
+- `71c90d9` feat(books): sesi baca disimpan di Ruang Pribadi
+**Catatan:** pgTAP 144/144, typecheck & lint bersih, tes unit semua paket lulus (app 128/128 dijalankan terpisah karena memori penuh saat emulator jalan), integrasi 7/7, E2E 3/3. Migration diterapkan lokal dengan `supabase migration up`; **cloud belum** (menunggu persetujuan pemilik + `--dry-run`).
+
+---
+
 ## 2026-12-07 · Fase 3 · Bagian D: penutup (E2E, zona waktu, README, uji manual)
 Branch: `feat/fase-3-jadwal` (belum di-push). **Fase 3 selesai di lokal.**
 

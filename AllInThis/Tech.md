@@ -116,17 +116,19 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `profiles` | timezone, day_start_time, latitude, longitude | 1:1 auth.users |
 | `user_settings` | schedule, guard, productivity, wakeup, coach, ui (jsonb; `ui.reader` = pengaturan baca EPUB, `ui.highlightLabels`; bentuk di 02-database §5) | 1:1 auth.users |
 | `devices` | platform, name, capabilities, last_seen_at | → guard_apps, app_usage_daily, guard_events, wake_alarms |
+| `spaces` | kind (`personal`/`team`), name, color, settings; `user_id` = pembuat | 1 Ruang Pribadi per akun (dibuat trigger pendaftaran); → space_members, boards, whiteboards, activity_sessions |
+| `space_members` | space_id, user_id, role (owner/admin/editor/viewer), consented_at, joined_at | unik (space_id, user_id); Ruang Pribadi hanya 1 anggota; RLS isi ruang memakai `is_space_member(space_id, min_role)` |
 | `events` | kind, start_date, start_time, duration_minutes, rrule, until_date, anchor_event_id, anchor_offset_minutes, priority, guard_mode, reminder_offsets | self (step → anchor), → event_exceptions, checkins, wake_alarms |
 | `event_exceptions` | event_id, occurrence_date, action, new_start_time | → events |
 | `checkins` | source, event_id, prayer, occurrence_date, status | → events (set null) |
 | `activity_types` | slug, name, weight, is_productive | → goals, cards, activity_sessions |
 | `goals` | activity_type_id, period, target_minutes | → activity_types |
-| `boards` · `board_columns` · `cards` | position, is_done_column, wip_limit, due_at, checklist, labels, linked_* | board → kolom → kartu |
-| `activity_sessions` | activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds | 1 sesi berjalan per pengguna |
+| `boards` · `board_columns` · `cards` | **space_id**, position, is_done_column, wip_limit, due_at, checklist, labels, linked_*, assignee_id | board → kolom → kartu, FK komposit `(…, space_id)`; anggota membaca, editor ke atas menulis |
+| `activity_sessions` | **space_id**, activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds, idle_seconds, idle_kept_seconds | 1 sesi berjalan per pengguna; dibaca pemilik atau owner/admin ruang |
 | `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
-| `whiteboards` · `whiteboard_files` | scene, version, storage_path | RPC `save_whiteboard` |
+| `whiteboards` · `whiteboard_files` | **space_id**, scene, version, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard` |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
 | `app_usage_daily` | device_id, usage_date, app_id, foreground_seconds | unik per perangkat+hari+app |
 | `quota_ledger` | ledger_date, delta_minutes, reason, ref_id | 1 base/hari |
@@ -136,7 +138,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`.
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Semua 16 migration **sudah diterapkan ke project cloud** (2026-12-06); jangan diedit lagi, ubah skema lewat migration baru:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06); jangan diedit lagi, ubah skema lewat migration baru. Migration 17 (ruang) baru diterapkan di lokal:
 
 | File | Isi |
 |---|---|
@@ -155,9 +157,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
 | `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
+| `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 17 file, 118 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 18 file, 144 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
