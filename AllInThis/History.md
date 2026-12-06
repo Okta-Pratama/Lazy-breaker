@@ -14,7 +14,7 @@ Branch: `feat/fase-4-produktif` (belum di-push).
 - `packages/core/src/productivity/aggregate.ts`: hari produktif (batas 04:00), total harian berbobot, progres target, streak, heatmap, distribusi per jam, rasio aktif, CSV
 - `packages/core/src/productivity/score.ts`: skor harian 0–100 dengan normalisasi komponen tanpa data
 **Commit:**
-- `6cd44cb` feat(core): logika produktivitas (posisi DnD, sesi, agregat, skor)
+- `59d4ae5` feat(core): logika produktivitas (posisi DnD, sesi, agregat, skor)
 **Catatan:** TDD, 55 tes baru (core 281 total, productivity 100% baris). `pnpm verify` lulus penuh (app 128/128). Keputusan hitungan di About #73.
 
 ---
@@ -30,11 +30,11 @@ Branch: `feat/fase-4-produktif` (dari `feat/fase-3-jadwal`; belum di-push).
 - `packages/db`: Dexie versi 2, `database.types.ts`, tes disesuaikan
 - `apps/app/src/app/data/spaces.ts`, `features/books/lib/use-reading-session.ts`: sesi baca masuk Ruang Pribadi
 **Commit:**
-- `57b3db7` docs: rencana Fase 4 Produktif + fondasi ruang
-- `3583b84` test(supabase): tes katalog hanya menghitung baris uji (aman dengan data lokal)
-- `47d0999` feat(supabase): fondasi ruang (spaces, space_members, space_id + backfill, RLS keanggotaan)
-- `92d6968` feat(db): skema Zod, tipe, dan Dexie v2 untuk ruang
-- `71c90d9` feat(books): sesi baca disimpan di Ruang Pribadi
+- `bc4e39f` docs: rencana Fase 4 Produktif + fondasi ruang
+- `17cd8bf` test(supabase): tes katalog hanya menghitung baris uji (aman dengan data lokal)
+- `661c565` feat(supabase): fondasi ruang (spaces, space_members, space_id + backfill, RLS keanggotaan)
+- `933256d` feat(db): skema Zod, tipe, dan Dexie v2 untuk ruang
+- `bf0f6b5` feat(books): sesi baca disimpan di Ruang Pribadi
 **Catatan:** pgTAP 144/144, typecheck & lint bersih, tes unit semua paket lulus (app 128/128 dijalankan terpisah karena memori penuh saat emulator jalan), integrasi 7/7, E2E 3/3. Migration diterapkan lokal dengan `supabase migration up`; **cloud belum** (menunggu persetujuan pemilik + `--dry-run`).
 
 ---
@@ -48,9 +48,9 @@ Branch: `feat/fase-3-jadwal` (belum di-push). **Fase 3 selesai di lokal.**
 - `docs/blueprint/03-fitur-jadwal.md` (DoD §9 dicentang), `docs/manual-tests/fase-3-jadwal.md`, `README.md`
 
 **Commit:**
-- `5a3ce66` test(schedule): E2E jadwal (buat, bentrok, Hari Ini, Agenda, check-in sampai server)
-- `8dcc70e` feat(schedule): label zona asli untuk jadwal dari zona waktu lain
-- `b360366` docs: README Fase 3, DoD 03 §9, langkah uji manual jadwal & pengingat
+- `d2e52be` test(schedule): E2E jadwal (buat, bentrok, Hari Ini, Agenda, check-in sampai server)
+- `417192d` feat(schedule): label zona asli untuk jadwal dari zona waktu lain
+- `45be090` docs: README Fase 3, DoD 03 §9, langkah uji manual jadwal & pengingat
 
 **Catatan:** `pnpm verify` hijau, E2E 3/3, gradle & cargo bersih. `db:test` 115/118 karena data katalog lokal pemilik (lihat Condition §4).
 
@@ -67,10 +67,10 @@ Branch: `feat/fase-3-jadwal` (belum di-push).
 - `apps/app/src/features/schedule/lib/{reminders,use-reminders}.ts`, `components/{ReminderSync,ReminderCard}.tsx`, `reminders.test.tsx`; `RequireAuth` memasang `ReminderSync`; i18n `schedule.reminders.*`
 
 **Commit:**
-- `f1f31bd` feat(platform): kontrak notifikasi lengkap + adapter Android (local-notifications) dan Windows
-- `e42f54d` feat(desktop): scheduler.rs menyimpan rencana pengingat dan menembakkan toast Windows
-- `671b8e7` feat(android): plugin local-notifications dan ikon status bar pengingat
-- `a87dec1` feat(schedule): sinkron pengingat, aksi Selesai/Tunda/Lewati, layar izin notifikasi
+- `d1429f5` feat(platform): kontrak notifikasi lengkap + adapter Android (local-notifications) dan Windows
+- `28e57b5` feat(desktop): scheduler.rs menyimpan rencana pengingat dan menembakkan toast Windows
+- `ef3906d` feat(android): plugin local-notifications dan ikon status bar pengingat
+- `0db5a65` feat(schedule): sinkron pengingat, aksi Selesai/Tunda/Lewati, layar izin notifikasi
 
 **Catatan:** `pnpm verify` hijau (app 127, platform 24, core 224). `cargo clippy -D warnings` bersih, `cargo test` 6 lolos. `./gradlew testDebugUnitTest assembleDebug` berhasil (dengan `ANDROID_HOME` diset per perintah). Belum diuji di HP/PC sungguhan.
 
@@ -87,10 +87,10 @@ Branch: `feat/fase-3-jadwal` (belum di-push).
 - i18n `schedule.*` & `today.*` (id + en)
 
 **Commit:**
-- `f0b4355` feat(schedule): tandai kejadian sepanjang hari (allDay)
-- `3f78a12` feat(schedule): lapisan data jadwal (kejadian, pengaturan, check-in, draf, rencana edit)
-- `c24902d` feat(schedule): Hari Ini, tampilan Minggu/Agenda/Bulan, wizard, ubah berulang, rangkaian, pengaturan sholat & tidur
-- `500bb0e` test(schedule): tes alur Hari Ini, wizard, bentrok, edit berulang, rangkaian
+- `cc2b007` feat(schedule): tandai kejadian sepanjang hari (allDay)
+- `53be190` feat(schedule): lapisan data jadwal (kejadian, pengaturan, check-in, draf, rencana edit)
+- `9c6f8b5` feat(schedule): Hari Ini, tampilan Minggu/Agenda/Bulan, wizard, ubah berulang, rangkaian, pengaturan sholat & tidur
+- `1ffd0de` test(schedule): tes alur Hari Ini, wizard, bentrok, edit berulang, rangkaian
 
 **Catatan:** `pnpm verify` hijau (app 122 tes, core 224). Dicek di browser (1280 px & HP 375 px) terhadap Supabase lokal tanpa mengubah data pemilik.
 
@@ -106,12 +106,12 @@ Branch: `feat/fase-3-jadwal` (dari `feat/fase-2-buku`, belum di-push).
 - Rencana fase: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md`
 
 **Commit:**
-- `a947c71` docs: rencana Fase 3 Jadwal
-- `5c46a90` feat(core): util jam dinding zona waktu untuk jadwal
-- `4f14980` feat(schedule): ekspansi kejadian (rrule, pengecualian, langkah rangkaian)
-- `d1d64f3` feat(schedule): waktu sholat Kemenag, jendela, dan celah sholat
-- `8d284ba` feat(schedule): deteksi bentrok, saran slot, dan tidur sehat
-- `7ca7483` feat(schedule): pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana pengingat
+- `39a7acb` docs: rencana Fase 3 Jadwal
+- `08c641b` feat(core): util jam dinding zona waktu untuk jadwal
+- `a2519cc` feat(schedule): ekspansi kejadian (rrule, pengecualian, langkah rangkaian)
+- `2f6e2a8` feat(schedule): waktu sholat Kemenag, jendela, dan celah sholat
+- `e016555` feat(schedule): deteksi bentrok, saran slot, dan tidur sehat
+- `85b032c` feat(schedule): pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana pengingat
 
 **Catatan:** `pnpm verify` hijau; core 224 tes, cakupan 96,7% statement. Acuan sholat = sumber sekunder (About #68).
 
@@ -142,8 +142,8 @@ Branch: `feat/fase-2-buku` (sudah di-push, belum di-merge).
 - Dokumen: blueprint 07 §3.1/§3.4, About #66, Condition, Tech, README
 
 **Commit:**
-- `1acfd2c` feat(books): pustaka langsung menampilkan katalog; unduh ke perangkat; pembaca tanpa tambah/hapus
-- `6454ba8` test(books): E2E pembaca langsung melihat katalog dan mengunduh ke perangkat
+- `0fdf9a1` feat(books): pustaka langsung menampilkan katalog; unduh ke perangkat; pembaca tanpa tambah/hapus
+- `5852e2d` test(books): E2E pembaca langsung melihat katalog dan mengunduh ke perangkat
 
 **Catatan:** `pnpm verify` hijau (app 111 tes), E2E 2/2. Permintaan pemilik: pembaca hanya melihat katalog; buku diunduh utuh agar tidak terlihat setengah saat offline.
 
@@ -165,13 +165,13 @@ Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 - Dokumen: 07 §7 (DoD dicentang), README (Fase 2 ✅, Testing E2E), Tech, Condition, About #65
 
 **Commit:**
-- `7f50bf2` fix(books): perbaikan review akhir reader dan pustaka
-- `e589477` test(books): pembersihan E2E memeriksa error dan hanya untuk Supabase lokal
-- `7e85f50` fix(books): jangan hapus file katalog saat jawaban server hilang; data lokal tidak diklaim bila gagal dihapus
-- `cbfc7ed` fix(supabase): kunci created_by katalog, batas panjang judul, cast amr aman
-- `dd36f55` ci: jalankan E2E Playwright di workflow Database dengan Supabase lokal
-- `53fcf67` test(books): E2E Playwright alur katalog admin sampai progres baca tersimpan
-- `fd3a1c9` fix(supabase): catat pengunggah katalog lewat default created_by = auth.uid()
+- `e958c4d` fix(books): perbaikan review akhir reader dan pustaka
+- `9347830` test(books): pembersihan E2E memeriksa error dan hanya untuk Supabase lokal
+- `5ec5c88` fix(books): jangan hapus file katalog saat jawaban server hilang; data lokal tidak diklaim bila gagal dihapus
+- `8b1e27c` fix(supabase): kunci created_by katalog, batas panjang judul, cast amr aman
+- `62f6bef` ci: jalankan E2E Playwright di workflow Database dengan Supabase lokal
+- `42cb2f7` test(books): E2E Playwright alur katalog admin sampai progres baca tersimpan
+- `d34fb3e` fix(supabase): catat pengunggah katalog lewat default created_by = auth.uid()
 
 **Catatan:** `pnpm verify` hijau (unit 338: core 154, platform 19, db 39, ui 18, app 108), pgTAP 118/118, integrasi 7/7, E2E 2/2 (diulang 6 kali, stabil setelah 2 perbaikan locator). Temuan minor yang ditunda dicatat di Condition §4. Job E2E di CI belum teruji karena belum di-push.
 
@@ -189,10 +189,10 @@ Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 - Dokumen: About #64, 07 §3.1/§6/§7, 02-database §8, Tech, README, Condition
 
 **Commit:**
-- `b6a24ac` fix(books): label sumber buku 'Katalog' di halaman detail
-- `db5f269` feat(books): kelola katalog langsung di sheet Tambah buku dengan password admin
-- `daf5033` feat(db): skema & layanan katalog berbasis file unggahan
-- `cfc83e9` feat(supabase): katalog admin dengan konfirmasi password dan file di folder catalog/
+- `2257f78` fix(books): label sumber buku 'Katalog' di halaman detail
+- `c0df37d` feat(books): kelola katalog langsung di sheet Tambah buku dengan password admin
+- `3c4eb19` feat(db): skema & layanan katalog berbasis file unggahan
+- `4140e0e` feat(supabase): katalog admin dengan konfirmasi password dan file di folder catalog/
 
 **Catatan:** `pnpm verify` hijau (core 154, platform 19, db 39, ui 18, app 104), pgTAP 109/109, integrasi 7/7. Uji browser lokal: admin unggah PDF (password salah ditolak, benar diterima), ubah tanpa password ulang, hapus; pembaca hanya melihat katalog, menambah, dan membuka PDF. Akun uji dihapus setelahnya. `db:reset` menghapus akun lokal pemilik.
 
@@ -207,9 +207,9 @@ Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 - `AllInThis/Condition.md`: pertanyaan §7 yang terjawab dicentang, progres Fase 2 dan langkah berikutnya diperbarui
 
 **Commit:**
-- `5254384` chore: hapus legacy/Insbook setelah port selesai
-- `07c9263` docs: catat hasil uji browser perbaikan data lokal antarakun
-- `d9ffbfc` docs: catat perbaikan data lokal antarakun di AllInThis dan arsitektur
+- `4b5d78b` chore: hapus legacy/Insbook setelah port selesai
+- `75eb0b3` docs: catat hasil uji browser perbaikan data lokal antarakun
+- `8b6c7d0` docs: catat perbaikan data lokal antarakun di AllInThis dan arsitektur
 
 **Catatan:** `pnpm verify` hijau (330 tes) setelah folder dihapus. Rencana teknis katalog khusus admin (#62) menunggu persetujuan pemilik sebelum dikerjakan.
 
@@ -226,9 +226,9 @@ Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 - `docs/blueprint/01-arsitektur.md` §5: aturan pembersihan saat akun berganti
 
 **Commit:**
-- `61f6256` fix(auth): data lokal akun lama tidak tampil untuk akun lain
-- `3233081` feat(db): SyncEngine.idle menunggu sync berjalan tanpa memulai yang baru
-- `3345349` docs: catat reader EPUB, pengaturan baca, dan temuan uji di AllInThis
+- `65d2cbb` fix(auth): data lokal akun lama tidak tampil untuk akun lain
+- `c11f7b6` feat(db): SyncEngine.idle menunggu sync berjalan tanpa memulai yang baru
+- `2209a1c` docs: catat reader EPUB, pengaturan baca, dan temuan uji di AllInThis
 
 **Catatan:** `pnpm verify` hijau (330 tes). Tes kebocoran dipastikan **gagal** di kode lama dan lulus setelah perbaikan. Di browser terhadap Supabase lokal: akun uji A menambah buku, akun A dihapus, dan token sesinya dibuang tanpa Keluar. Data A masih ada di perangkat sampai akun lain masuk (pemeriksaan terjadi saat masuk). Saat akun uji C masuk di browser yang sama: buku A, cache file bukunya, dan profil A terhapus. Penanda pemilik menjadi C, dan C diarahkan ke onboarding (bukan memakai profil A). Akun uji A, B, C sudah dihapus dari Supabase lokal.
 
@@ -246,11 +246,11 @@ Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 - `docs/blueprint/02-database.md` §5: bentuk `user_settings.ui` (termasuk `reader`)
 
 **Commit:**
-- `c5efcd5` feat(books): reader EPUB dengan foliate-js
-- `ebf6ea6` feat(books): pemuat ZIP, penjaga konten, dan gaya baca EPUB
-- `a68684f` fix(books): perubahan user_settings.ui beruntun tidak saling menimpa
-- `245fac7` feat(core): pengaturan baca ui.reader dan fractionProgress
-- `4c2e5c2` build(books): vendor foliate-js untuk reader EPUB
+- `a23f43e` feat(books): reader EPUB dengan foliate-js
+- `57ffac3` feat(books): pemuat ZIP, penjaga konten, dan gaya baca EPUB
+- `d3b7538` fix(books): perubahan user_settings.ui beruntun tidak saling menimpa
+- `1d657d3` feat(core): pengaturan baca ui.reader dan fractionProgress
+- `2514339` build(books): vendor foliate-js untuk reader EPUB
 
 **Catatan:** `pnpm verify` hijau (321 tes Vitest: core 151, platform 19, db 37, ui 18, app 96; build web, chunk `EpubReader` 67 KB lazy). Database tidak disentuh. Diuji di browser terhadap **Supabase lokal** dengan EPUB uji 4 bab yang salah satunya berisi konten jahat (akun uji sementara, sudah dihapus beserta filenya):
 - **Keamanan:** tidak ada `<script>`/`<iframe>`/atribut `on*`, tautan `javascript:` dibuang, meta CSP ada, `eval` di iframe diblokir, dan `window.__pwned` tetap kosong.
@@ -280,14 +280,14 @@ Branch: `feat/fase-2-buku` (dari `main`; belum di-merge, belum di-push).
 - `apps/app/src/features/books/`: Pustaka (rak, cari, urut, tab Catatan/Highlight/Bookmark), Tambah buku (unggah/katalog/tautan), Detail buku, Kelola katalog (admin), Reader PDF (toolbar, panel catatan, daftar isi, cari, popup highlight), hook Sesi Membaca; `apps/app/vite-plugin-pdfjs-assets.ts`; kunci i18n `books.*`
 
 **Commit:**
-- `c48d7da` docs: perbarui AllInThis, README, dan spesifikasi DB untuk Fase 2 Buku
-- `c569606` feat(books): pustaka, tambah buku, detail, katalog admin, dan reader PDF
-- `cff26e0` feat(ui): ConfirmDialog pengganti confirm() bawaan
-- `ed87fb8` feat(db): repository.create bisa memakai id dari pemanggil
-- `2acca67` feat(db): file buku di Storage, katalog bersama, dan cache file offline
-- `e898fc0` feat(supabase): katalog buku bersama, admin aplikasi, perangkat pada progres baca
-- `b531f92` feat(books): logika murni lokasi, progres, sesi membaca, rects highlight
-- `ba426d8` docs: rencana implementasi Fase 2 Buku
+- `250ce03` docs: perbarui AllInThis, README, dan spesifikasi DB untuk Fase 2 Buku
+- `310290d` feat(books): pustaka, tambah buku, detail, katalog admin, dan reader PDF
+- `58900dd` feat(ui): ConfirmDialog pengganti confirm() bawaan
+- `8004ce1` feat(db): repository.create bisa memakai id dari pemanggil
+- `048626e` feat(db): file buku di Storage, katalog bersama, dan cache file offline
+- `754fb82` feat(supabase): katalog buku bersama, admin aplikasi, perangkat pada progres baca
+- `d44defa` feat(books): logika murni lokasi, progres, sesi membaca, rects highlight
+- `21127af` docs: rencana implementasi Fase 2 Buku
 
 **Catatan:** `pnpm verify` hijau (lint tanpa peringatan, typecheck, 294 tes Vitest, build web), `pnpm db:test` 95/95, `pnpm test:int` 7/7. Reader PDF diuji di browser terhadap **Supabase lokal** dengan PDF uji 30 halaman (akun uji sementara, sudah dihapus): virtualisasi (hanya 3–5 halaman di DOM), lompat halaman, zoom 120% (highlight tetap pas), highlight dari seleksi, bookmark maju otomatis 10 → 25, cari di buku, daftar isi kosong, catatan per halaman, menu HP, buka lagi di halaman terakhir; data tersinkron ke server (progres 83,33% + device_id, `total_pages` terisi, highlight, bookmark, satu sesi `reader`). Belum: reader EPUB (menunggu pilihan pustaka), skrip impor Insbook, E2E Playwright, review akhir.
 
@@ -305,7 +305,7 @@ Branch: `main` (belum di-push).
 - `AllInThis/About.md` (fitur baru + Log Keputusan #37–#43), `AllInThis/Condition.md`
 
 **Commit:**
-- `f57741e` docs: blueprint 1.1 tambah Ruang Tim, Tracking Tim, dan Keuangan
+- `df8c062` docs: blueprint 1.1 tambah Ruang Tim, Tracking Tim, dan Keuangan
 
 **Catatan:** Disetujui pemilik setelah melihat demo 7 layar (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>). Baru dokumen: belum ada kode atau migration. Rencana Fase 2 di `docs/superpowers/plans/2026-12-06-fase-2-buku.md` tidak ikut di-commit.
 
