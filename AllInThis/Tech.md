@@ -45,8 +45,8 @@ lazy-breaker/
 │   ├── index.html                  skrip anti-kilatan tema gelap
 │   ├── vite.config.ts · vite-plugin-pdfjs-assets.ts (aset pdf.js ke /pdfjs/) · vitest.config.ts
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
-│   ├── e2e/                        Playwright: books.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
-│   │                               support/ (local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
+│   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
+│   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
 │   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
 │   └── src/
@@ -103,7 +103,8 @@ lazy-breaker/
 │   ├── platform/         ports · adapters/{web,android,desktop}
 │   └── ui/               komponen design system
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · tests/ · seed.sql
-├── docs/blueprint/       01–10 + sql/
+├── docs/blueprint/       01–12 + sql/
+├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)
 └── .github/workflows/    ci.yml · db.yml · android.yml · desktop.yml
 ```
 

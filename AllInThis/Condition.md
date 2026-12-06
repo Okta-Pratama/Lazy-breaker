@@ -1,14 +1,15 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 3 Jadwal: bagian A core, B tampilan, C pengingat selesai, About #68–#70)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 3 Jadwal selesai di lokal: A–D, About #68–#71)
 
 ## 1. Fase Aktif
-**Fase 3 (Jadwal): berjalan, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
+**Fase 3 (Jadwal): selesai di lokal, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
 - [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
 - [x] **B. Tampilan**: Hari Ini (sedang berjalan, berikutnya + hitung mundur, sholat berikutnya + celah, linimasa + garis sekarang, check-in Selesai/Telat/Lewati, "tadi hadir?" 2 jam setelah event Wajib, peringatan tidur pendek, ajakan membuat jadwal tidur dari draf onboarding), Jadwal (Minggu: grid 7 hari di layar lebar / per hari di HP, Agenda 30 hari, Bulan dengan titik kategori, daftar bentrok + saran slot), wizard 5 jenis + cek bentrok (bentrok berat butuh konfirmasi), detail + ubah/hapus berulang (3 cakupan), editor Rangkaian Rutinitas, Pengaturan › Jadwal & Sholat. 11 tes komponen; dicek di browser (desktop & HP) dengan Supabase lokal
 - [x] **C. Pengingat**: rencana 14 hari (maks. 200 notifikasi + pengingat "buka aplikasi" hari ke-12) dipasang ulang otomatis saat app dibuka, data berubah/sync, izin berubah, dan tiap 30 menit. **Android**: `@capacitor/local-notifications`, channel jadwal/sholat/rangkaian, tombol Selesai · Tunda 5 mnt · Lewati (→ check-in), alarm bertahan setelah reboot (receiver plugin), layar penjelasan sebelum izin + ajakan izin "Alarm & pengingat". **Windows**: `scheduler.rs` + toast (termasuk saat di tray). **Web**: Notification API selama tab terbuka + banner "pasang aplikasi". Build `assembleDebug` berhasil; **belum diuji di HP/PC sungguhan**
-- [ ] D. E2E, verifikasi, dokumen, langkah uji manual
+- [x] **D. Penutup**: E2E Playwright jadwal (buat → bentrok berat + konfirmasi → Hari Ini & Agenda → check-in → tersimpan di server), label zona asli untuk jadwal dari zona lain (03 §8), DoD 03 §9 dicentang, README, langkah uji manual di `docs/manual-tests/fase-3-jadwal.md`. Verifikasi: `pnpm verify` hijau (core 224, app 128, platform 24, db 39, ui 18), E2E 3/3, `cargo clippy`/`cargo test` bersih, `./gradlew testDebugUnitTest assembleDebug` berhasil. `pnpm db:test`: 115/118, tiga tes katalog gagal **karena buku katalog uji milik pemilik di DB lokal** (tes menghitung semua baris); tidak di-`db:reset` agar data lokal pemilik tidak hilang. Fase 3 tidak mengubah skema
+- [ ] Uji manual pemilik di HP & Windows (`docs/manual-tests/fase-3-jadwal.md`)
 - ⚠️ Waktu sholat dites terhadap angka **sekunder** (api.myquran.com, menyatakan bersumber Kemenag) untuk Jakarta, Surabaya, Kota Probolinggo, 6 Des 2026. Pemilik bisa mencocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat (formulir, tidak bisa diambil otomatis).
 
 **Fase 2 (Buku): selesai di lokal, branch `feat/fase-2-buku`** (sudah di-push, belum di-merge, belum ada pull request). Jadi: data & Storage buku, **katalog khusus admin langsung di aplikasi** (unggah/ubah/hapus dengan password admin, About #62–#64), **pustaka = katalog** (buku katalog langsung tampil untuk pembaca, About #66), pustaka, detail buku, **reader PDF**, **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca, **E2E Playwright**, dan **review akhir** (2 reviewer terpisah; temuan Important diperbaiki). Data Insbook tidak diimpor (About #61). Menunggu: uji manual pemilik di HP & Windows dan merge (pemilik push sendiri).
@@ -23,7 +24,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
-| 3 Jadwal | 🚧 Berjalan (A core, B tampilan, C pengingat selesai) |
+| 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
 | 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
 | 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
@@ -102,6 +103,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
 - Temuan minor dari review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `gradlew` tanpa izin eksekusi; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
 
+- **Tes pgTAP katalog** (`15_book_catalog`, `16_catalog_files`) menghitung semua baris katalog, jadi gagal bila DB lokal berisi buku katalog hasil uji manual. Jalankan `pnpm db:reset && pnpm db:test` (menghapus data lokal) atau perbaiki tesnya agar menghitung relatif.
+- **Tombol ✕ di Windows menutup aplikasi** (belum "sembunyi ke tray"); pengingat Windows hanya jalan selama aplikasi terbuka/diminimalkan. Datang di Fase 7.
 - **Pengingat (Fase 3C):**
   - Toast Windows **tanpa tombol aksi** (check-in lewat linimasa) dan hanya berbunyi selama aplikasi berjalan (termasuk di tray). Pengingat yang terlewat > 10 menit (PC tidur) dibuang. Autostart datang di Fase 7.
   - Channel `sholat` memakai suara notifikasi bawaan; suara adzan belum ada (perlu berkas audio berlisensi jelas).
@@ -129,6 +132,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
+0. **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.

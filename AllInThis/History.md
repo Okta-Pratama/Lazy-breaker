@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-07 · Fase 3 · Bagian D: penutup (E2E, zona waktu, README, uji manual)
+Branch: `feat/fase-3-jadwal` (belum di-push). **Fase 3 selesai di lokal.**
+
+**Dibuat/diubah:**
+- `apps/app/e2e/schedule.spec.ts`: alur emas jadwal sampai server; `e2e/support/app.ts`: helper bersama (books.spec memakainya)
+- `packages/core/src/schedule/occurrences.ts` (`timeZone`), `OccurrenceItem.tsx`: label jam asli untuk jadwal zona lain + tes
+- `docs/blueprint/03-fitur-jadwal.md` (DoD §9 dicentang), `docs/manual-tests/fase-3-jadwal.md`, `README.md`
+
+**Commit:**
+- `5a3ce66` test(schedule): E2E jadwal (buat, bentrok, Hari Ini, Agenda, check-in sampai server)
+- `8dcc70e` feat(schedule): label zona asli untuk jadwal dari zona waktu lain
+- `b360366` docs: README Fase 3, DoD 03 §9, langkah uji manual jadwal & pengingat
+
+**Catatan:** `pnpm verify` hijau, E2E 3/3, gradle & cargo bersih. `db:test` 115/118 karena data katalog lokal pemilik (lihat Condition §4).
+
+---
+
 ## 2026-12-07 · Fase 3 · Bagian C: pengingat web, Android, Windows
 Branch: `feat/fase-3-jadwal` (belum di-push).
 
