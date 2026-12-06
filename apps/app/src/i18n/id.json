@@ -399,7 +399,8 @@
         "dismiss": "Mengerti",
         "active": "Pengingat aktif untuk 14 hari ke depan, tetap berbunyi walau aplikasi ditutup atau HP dinyalakan ulang.",
         "activeDesktop": "Pengingat berbunyi selama Lazy Breaker berjalan, termasuk saat tersembunyi di tray."
-      }
+      },
+      "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
     "otherZone": "{{time}} {{zone}}"
   },
@@ -412,7 +413,130 @@
     "statsTitle": "Statistik",
     "statsEmptyTitle": "Belum ada data produktif",
     "statsEmptyDescription": "Statistik muncul setelah sesi fokus pertamamu selesai.",
-    "statsAction": "Mulai fokus"
+    "statsAction": "Mulai fokus",
+    "boards": "Board",
+    "newBoard": "Board baru",
+    "boardName": "Nama board",
+    "create": "Buat",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "openStats": "Statistik",
+    "archivedBoards": "Diarsipkan",
+    "cardsCount_one": "{{count}} kartu",
+    "cardsCount_other": "{{count}} kartu",
+    "openCount_one": "{{count}} belum selesai",
+    "openCount_other": "{{count}} belum selesai",
+    "defaultColumns": {
+      "todo": "Akan Dikerjakan",
+      "doing": "Sedang Dikerjakan",
+      "done": "Selesai"
+    },
+    "board": {
+      "back": "Semua board",
+      "notFoundTitle": "Board tidak ditemukan",
+      "notFoundDescription": "Board ini sudah dihapus atau belum tersinkron ke perangkat ini.",
+      "settings": "Atur board",
+      "archive": "Arsipkan board",
+      "unarchive": "Keluarkan dari arsip",
+      "archived": "Board ini diarsipkan",
+      "delete": "Hapus board",
+      "deleteConfirmTitle": "Hapus board ini?",
+      "deleteConfirmBody": "Semua kolom dan kartunya ikut terhapus.",
+      "addColumn": "Tambah kolom",
+      "columnName": "Nama kolom",
+      "noColumns": "Belum ada kolom. Tambahkan kolom pertama."
+    },
+    "column": {
+      "settings": "Atur kolom {{title}}",
+      "title": "Nama kolom",
+      "wipLimit": "Batas WIP (opsional)",
+      "wipHint": "Kolom diberi tanda bila jumlah kartu melebihi batas.",
+      "wipExceeded": "Melebihi batas WIP ({{count}}/{{limit}})",
+      "isDone": "Kolom selesai",
+      "isDoneHint": "Kartu yang masuk kolom ini dianggap selesai. Hanya satu kolom selesai per board.",
+      "delete": "Hapus kolom",
+      "deleteConfirmTitle": "Hapus kolom ini?",
+      "deleteConfirmBody_one": "{{count}} kartu di dalamnya ikut terhapus.",
+      "deleteConfirmBody_other": "{{count}} kartu di dalamnya ikut terhapus.",
+      "addCard": "Tambah kartu",
+      "cardTitle": "Judul kartu baru",
+      "empty": "Belum ada kartu",
+      "doneBadge": "Selesai"
+    },
+    "card": {
+      "open": "Buka kartu {{title}}",
+      "details": "Detail kartu",
+      "title": "Judul",
+      "description": "Deskripsi",
+      "descriptionHint": "Mendukung Markdown: **tebal**, _miring_, daftar, dan tautan.",
+      "preview": "Pratinjau",
+      "edit": "Tulis",
+      "noDescription": "Belum ada deskripsi.",
+      "checklist": "Checklist",
+      "checklistAdd": "Tambah",
+      "checklistItem": "Butir checklist baru",
+      "checklistRemove": "Hapus butir {{text}}",
+      "checklistProgress": "Checklist {{done}} dari {{total}}",
+      "labels": "Label",
+      "labelsHint": "Pisahkan dengan koma, mis. kuliah, kerja",
+      "priority": "Prioritas",
+      "priorities": {
+        "1": "Rendah",
+        "2": "Sedang",
+        "3": "Tinggi"
+      },
+      "priorityShort": "Prioritas {{priority}}",
+      "due": "Tenggat",
+      "estimate": "Estimasi (menit)",
+      "estimateShort": "{{count}} mnt",
+      "activityType": "Jenis aktivitas",
+      "book": "Tautan buku",
+      "none": "Tidak ada",
+      "column": "Kolom",
+      "delete": "Hapus kartu",
+      "deleteConfirmTitle": "Hapus kartu ini?",
+      "deleteConfirmBody": "Kartu dihapus dari board.",
+      "completedAt": "Selesai {{date}}",
+      "errors": {
+        "title": "Judul wajib diisi (maksimal 200 karakter).",
+        "estimate": "Estimasi harus bilangan bulat lebih dari 0.",
+        "due": "Tanggal dan jam tenggat tidak valid."
+      }
+    },
+    "due": {
+      "overdue": "Terlambat · {{date}}",
+      "today": "Hari ini · {{date}}",
+      "week": "{{date}}",
+      "later": "{{date}}"
+    },
+    "filter": {
+      "title": "Filter",
+      "labels": "Label",
+      "priority": "Prioritas",
+      "due": "Tenggat",
+      "all": "Semua",
+      "overdue": "Terlambat",
+      "today": "Hari ini",
+      "week": "Minggu ini",
+      "clear": "Hapus filter",
+      "dragDisabled": "Geser kartu dimatikan selama filter aktif.",
+      "noMatch": "Tidak ada kartu yang cocok dengan filter."
+    },
+    "dnd": {
+      "instructions": "Untuk memindah, fokus ke tombol pegangan lalu tekan Spasi atau Enter. Pakai tombol panah untuk memindah, Spasi atau Enter untuk meletakkan, Escape untuk batal.",
+      "picked": "{{title}} diangkat.",
+      "over": "{{title}} berada di atas {{target}}.",
+      "overNone": "{{title}} tidak berada di atas area mana pun.",
+      "dropped": "{{title}} diletakkan.",
+      "cancelled": "Pemindahan {{title}} dibatalkan.",
+      "handleCard": "Pindahkan kartu {{title}}",
+      "handleColumn": "Pindahkan kolom {{title}}"
+    },
+    "dueToday": {
+      "title": "Kartu bertenggat",
+      "openBoard": "Buka board {{board}}"
+    }
   },
   "workspace": {
     "title": "Workspace",

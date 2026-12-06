@@ -170,6 +170,14 @@ export const boardColumnsRowSchema = z.object({
   is_done_column: z.boolean(),
 });
 
+/** Isi `cards.checklist` (jsonb). Butir yang rusak dibuang saat dibaca (`parseChecklist`). */
+export const checklistItemSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1).max(200),
+  done: z.boolean(),
+});
+export type ChecklistItem = z.infer<typeof checklistItemSchema>;
+
 export const cardsRowSchema = z.object({
   ...inSpace,
   board_id: uuid,

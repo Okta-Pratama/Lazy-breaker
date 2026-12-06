@@ -1,8 +1,10 @@
-import { addDays, planNotifications, type Occurrence } from '@lazy-breaker/core';
+import { addDays, planCardReminders, planNotifications, type Occurrence } from '@lazy-breaker/core';
+import { useLiveRows } from '@lazy-breaker/db';
 import type { NotificationActionEvent, PlannedNotification } from '@lazy-breaker/platform';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { useData } from '@/app/data/data-context';
 import { usePlatform } from '@/app/use-platform';
 import {
   checkinIndex,
@@ -52,8 +54,11 @@ export function useReminderSync(): void {
   const { t, i18n } = useTranslation();
   const platform = usePlatform();
   const navigate = useNavigate();
+  const { db } = useData();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
+  // Kartu bertenggat ikut diingatkan 1 jam sebelumnya (05 §2).
+  const cards = useLiveRows(async () => db.rows('cards').toArray(), [db]);
   const tick = useNow(REFRESH_MS);
   const { save } = useCheckin();
   const [bump, setBump] = useState(0);
@@ -67,7 +72,7 @@ export function useReminderSync(): void {
   }, []);
 
   const sync = useCallback(async () => {
-    if (!rows || !ctx) return;
+    if (!rows || !ctx || !cards) return;
     const notifications = platform.notifications;
     if ((await notifications.checkPermission()) !== 'granted') return;
     if (!setupDone.current) {
@@ -78,17 +83,20 @@ export function useReminderSync(): void {
     const today = currentLocalDay(now, ctx.timeZone, ctx.dayStart);
     const range = daysRange(today, HORIZON_DAYS + 1, ctx.timeZone, ctx.dayStart);
     const doneKeys = new Set(checkinIndex(rows.checkins).keys());
-    const items = planNotifications(computeAll(rows, ctx, range), {
-      now,
-      horizonDays: HORIZON_DAYS,
-      doneKeys,
-    }).map((item) => toPlannedNotification(item, t, i18n.language, ctx.timeZone));
+    const items = [
+      ...planNotifications(computeAll(rows, ctx, range), {
+        now,
+        horizonDays: HORIZON_DAYS,
+        doneKeys,
+      }),
+      ...planCardReminders(cards, { now, horizonDays: HORIZON_DAYS }),
+    ].map((item) => toPlannedNotification(item, t, i18n.language, ctx.timeZone));
     const snoozes = readSnoozes(now).filter((s) => !doneKeys.has(s.data.key ?? ''));
     writeSnoozes(snoozes);
     const plan = finalPlan(items, snoozes);
     lastPlan.current = plan;
     await notifications.replacePlan(plan);
-  }, [rows, ctx, platform, t, i18n.language]);
+  }, [rows, ctx, cards, platform, t, i18n.language]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

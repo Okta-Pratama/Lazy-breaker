@@ -399,7 +399,8 @@
         "dismiss": "Got it",
         "active": "Reminders are active for the next 14 days, even when the app is closed or the phone restarts.",
         "activeDesktop": "Reminders ring while Lazy Breaker is running, including when hidden in the tray."
-      }
+      },
+      "cardDue": "Due {{clock}} · in 1 hour"
     },
     "otherZone": "{{time}} {{zone}}"
   },
@@ -412,7 +413,130 @@
     "statsTitle": "Stats",
     "statsEmptyTitle": "No productivity data yet",
     "statsEmptyDescription": "Stats appear after your first focus session ends.",
-    "statsAction": "Start focusing"
+    "statsAction": "Start focusing",
+    "boards": "Boards",
+    "newBoard": "New board",
+    "boardName": "Board name",
+    "create": "Create",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "openStats": "Statistics",
+    "archivedBoards": "Archived",
+    "cardsCount_one": "{{count}} card",
+    "cardsCount_other": "{{count}} cards",
+    "openCount_one": "{{count}} open",
+    "openCount_other": "{{count}} open",
+    "defaultColumns": {
+      "todo": "To Do",
+      "doing": "Doing",
+      "done": "Done"
+    },
+    "board": {
+      "back": "All boards",
+      "notFoundTitle": "Board not found",
+      "notFoundDescription": "This board was deleted or has not synced to this device yet.",
+      "settings": "Board settings",
+      "archive": "Archive board",
+      "unarchive": "Unarchive",
+      "archived": "This board is archived",
+      "delete": "Delete board",
+      "deleteConfirmTitle": "Delete this board?",
+      "deleteConfirmBody": "All its columns and cards are deleted too.",
+      "addColumn": "Add column",
+      "columnName": "Column name",
+      "noColumns": "No columns yet. Add the first column."
+    },
+    "column": {
+      "settings": "Column settings {{title}}",
+      "title": "Column name",
+      "wipLimit": "WIP limit (optional)",
+      "wipHint": "The column is flagged when it holds more cards than the limit.",
+      "wipExceeded": "Over WIP limit ({{count}}/{{limit}})",
+      "isDone": "Done column",
+      "isDoneHint": "Cards moved here count as done. One done column per board.",
+      "delete": "Delete column",
+      "deleteConfirmTitle": "Delete this column?",
+      "deleteConfirmBody_one": "{{count}} card in it is deleted too.",
+      "deleteConfirmBody_other": "{{count}} cards in it are deleted too.",
+      "addCard": "Add card",
+      "cardTitle": "New card title",
+      "empty": "No cards yet",
+      "doneBadge": "Done"
+    },
+    "card": {
+      "open": "Open card {{title}}",
+      "details": "Card details",
+      "title": "Title",
+      "description": "Description",
+      "descriptionHint": "Supports Markdown: **bold**, _italic_, lists and links.",
+      "preview": "Preview",
+      "edit": "Write",
+      "noDescription": "No description yet.",
+      "checklist": "Checklist",
+      "checklistAdd": "Add",
+      "checklistItem": "New checklist item",
+      "checklistRemove": "Remove item {{text}}",
+      "checklistProgress": "Checklist {{done}} of {{total}}",
+      "labels": "Labels",
+      "labelsHint": "Separate with commas, e.g. college, work",
+      "priority": "Priority",
+      "priorities": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High"
+      },
+      "priorityShort": "Priority {{priority}}",
+      "due": "Due",
+      "estimate": "Estimate (minutes)",
+      "estimateShort": "{{count}} min",
+      "activityType": "Activity type",
+      "book": "Linked book",
+      "none": "None",
+      "column": "Column",
+      "delete": "Delete card",
+      "deleteConfirmTitle": "Delete this card?",
+      "deleteConfirmBody": "The card is removed from the board.",
+      "completedAt": "Done {{date}}",
+      "errors": {
+        "title": "Title is required (up to 200 characters).",
+        "estimate": "Estimate must be a whole number above 0.",
+        "due": "Invalid due date or time."
+      }
+    },
+    "due": {
+      "overdue": "Overdue · {{date}}",
+      "today": "Today · {{date}}",
+      "week": "{{date}}",
+      "later": "{{date}}"
+    },
+    "filter": {
+      "title": "Filter",
+      "labels": "Labels",
+      "priority": "Priority",
+      "due": "Due",
+      "all": "All",
+      "overdue": "Overdue",
+      "today": "Today",
+      "week": "This week",
+      "clear": "Clear filters",
+      "dragDisabled": "Dragging is off while filters are active.",
+      "noMatch": "No cards match the filters."
+    },
+    "dnd": {
+      "instructions": "To move, focus the handle and press Space or Enter. Use the arrow keys to move, Space or Enter to drop, Escape to cancel.",
+      "picked": "Picked up {{title}}.",
+      "over": "{{title}} is over {{target}}.",
+      "overNone": "{{title}} is not over a drop area.",
+      "dropped": "Dropped {{title}}.",
+      "cancelled": "Moving {{title}} was cancelled.",
+      "handleCard": "Move card {{title}}",
+      "handleColumn": "Move column {{title}}"
+    },
+    "dueToday": {
+      "title": "Cards due",
+      "openBoard": "Open board {{board}}"
+    }
   },
   "workspace": {
     "title": "Workspace",

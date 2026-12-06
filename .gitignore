@@ -20,6 +20,8 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+# Konfigurasi lokal Claude Code (launch.json, settings.local.json)
+.claude/
 .DS_Store
 Thumbs.db
 

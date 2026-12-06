@@ -1,0 +1,91 @@
+import { type DayOptions, type RowOf } from '@lazy-breaker/core';
+import { useLiveRows } from '@lazy-breaker/db';
+import { useMemo } from 'react';
+import { useData } from '@/app/data/data-context';
+import { useProfile, useRepository } from '@/app/data/hooks';
+import type { BoardRepos } from './board-actions';
+
+const alive = <T extends { deleted_at: string | null }>(rows: T[]) =>
+  rows.filter((r) => r.deleted_at === null);
+const byPosition = <T extends { position: number }>(a: T, b: T) => a.position - b.position;
+
+/** Semua board yang masih hidup (termasuk yang diarsipkan), urut posisi. */
+export function useBoards(): RowOf<'boards'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => alive(await db.rows('boards').toArray()).sort(byPosition), [db]);
+}
+
+export interface BoardData {
+  board: RowOf<'boards'>;
+  columns: RowOf<'board_columns'>[];
+  cards: RowOf<'cards'>[];
+}
+
+/** Board + kolom + kartu. `null` = tidak ada (atau terhapus), `undefined` = memuat. */
+export function useBoardData(boardId: string | undefined): BoardData | null | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    if (!boardId) return null;
+    const board = await db.rows('boards').get(boardId);
+    if (!board || board.deleted_at !== null) return null;
+    const [columns, cards] = await Promise.all([
+      db.rows('board_columns').where('space_id').equals(board.space_id).toArray(),
+      db.rows('cards').where('space_id').equals(board.space_id).toArray(),
+    ]);
+    return {
+      board,
+      columns: alive(columns.filter((c) => c.board_id === boardId)).sort(byPosition),
+      cards: alive(cards.filter((c) => c.board_id === boardId)).sort(byPosition),
+    };
+  }, [db, boardId]);
+}
+
+/** Semua kartu hidup (untuk kartu bertenggat di Hari Ini dan hitungan di daftar board). */
+export function useAllCards(): RowOf<'cards'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => alive(await db.rows('cards').toArray()), [db]);
+}
+
+export function useActivityTypes(): RowOf<'activity_types'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(
+    async () => alive(await db.rows('activity_types').toArray()).sort(byPosition),
+    [db],
+  );
+}
+
+export function useBooks(): Pick<RowOf<'books'>, 'id' | 'title'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(
+    async () =>
+      alive(await db.rows('books').toArray())
+        .map(({ id, title }) => ({ id, title }))
+        .sort((a, b) => a.title.localeCompare(b.title)),
+    [db],
+  );
+}
+
+/** Zona waktu + batas hari pengguna (default WIB, 04:00). */
+export function useDayOptions(): DayOptions | undefined {
+  const profile = useProfile();
+  return useMemo(
+    () =>
+      profile === undefined
+        ? undefined
+        : {
+            timeZone: profile?.timezone ?? 'Asia/Jakarta',
+            dayStart: profile?.day_start_time ?? '04:00',
+          },
+    [profile],
+  );
+}
+
+export function useBoardRepos(): BoardRepos | null {
+  const boards = useRepository('boards');
+  const columns = useRepository('board_columns');
+  const cards = useRepository('cards');
+  return useMemo(
+    () => (boards && columns && cards ? { boards, columns, cards } : null),
+    [boards, columns, cards],
+  );
+}

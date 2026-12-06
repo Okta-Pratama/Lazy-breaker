@@ -64,7 +64,9 @@ export function toPlannedNotification(
     ? t('schedule.reminders.prayerTitle', { prayer: t(`schedule.prayers.${prayer}`) })
     : item.title;
   let body: string;
-  if (item.kind === 'step') {
+  if (item.kind === 'card') {
+    body = t('schedule.reminders.cardDue', { clock });
+  } else if (item.kind === 'step') {
     body = item.nextTitle
       ? t('schedule.reminders.stepNext', { count: item.durationMinutes, next: item.nextTitle })
       : t('schedule.reminders.stepLast', { count: item.durationMinutes });
