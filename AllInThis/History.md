@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-06 · Fase 3 · Bagian A: logika core Jadwal
+Branch: `feat/fase-3-jadwal` (dari `feat/fase-2-buku`, belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/time/zoned.ts`: jam dinding ↔ instan UTC per zona (aman DST), util hari lokal
+- `packages/core/src/schedule/`: `occurrences` (rrule + pengecualian + langkah), `prayer` (adhan, Kemenag, jendela, celah), `conflicts` (bentrok, sholat, saran slot, tidur sehat, utang tidur), `rrule-builder`, `routine-chain`, `recurrence-edit`, `notifications` (id FNV 31-bit, keepalive hari ke-12)
+- Dependensi core: `rrule` 2.8.1, `adhan` 4.4.6
+- Rencana fase: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md`
+
+**Commit:**
+- `a947c71` docs: rencana Fase 3 Jadwal
+- `5c46a90` feat(core): util jam dinding zona waktu untuk jadwal
+- `4f14980` feat(schedule): ekspansi kejadian (rrule, pengecualian, langkah rangkaian)
+- `d1d64f3` feat(schedule): waktu sholat Kemenag, jendela, dan celah sholat
+- `8d284ba` feat(schedule): deteksi bentrok, saran slot, dan tidur sehat
+- `7ca7483` feat(schedule): pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana pengingat
+
+**Catatan:** `pnpm verify` hijau; core 224 tes, cakupan 96,7% statement. Acuan sholat = sumber sekunder (About #68).
+
+---
+
 ## 2026-12-06 · Fase 2 · Skema dikirim ke Supabase cloud (About #67)
 **Dibuat/diubah:**
 - Project cloud `Lazy-breaker`: 16 migration diterapkan lewat `supabase db push --remote` (dry-run dulu); `migration list --remote` 16/16 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
