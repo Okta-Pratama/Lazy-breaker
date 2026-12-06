@@ -50,9 +50,25 @@
   },
   "today": {
     "title": "Today",
-    "emptyTitle": "Nothing planned for today yet",
-    "emptyDescription": "Your schedule, focus sessions, and Free Time will gather here.",
-    "action": "Create your first schedule"
+    "emptyTitle": "Nothing planned today",
+    "emptyDescription": "Schedules, focus sessions, and Free Time will gather here.",
+    "action": "Create your first schedule",
+    "now": "Now",
+    "nowUntil": "until {{time}}",
+    "nowLine": "now",
+    "free": "Nothing is running right now.",
+    "next": "Next",
+    "inHours": "in {{hours}} h {{minutes}} min",
+    "prayerGap": "free {{start}}–{{end}} ✓",
+    "prayerNoGap": "no free gap",
+    "noLocation": "Set your location to see prayer times",
+    "askTitle": "Confirm attendance",
+    "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
+    "sleepDraft": "Sleep times from onboarding: {{sleep}}–{{wake}}.",
+    "sleepDraftYes": "Make it a sleep schedule",
+    "timeline": "Timeline",
+    "inMinutes_one": "in {{count}} minute",
+    "inMinutes_other": "in {{count}} minutes"
   },
   "schedule": {
     "title": "Schedule",
@@ -61,7 +77,282 @@
     "action": "Create your first schedule",
     "newTitle": "New schedule",
     "detailTitle": "Schedule details",
-    "routineTitle": "Routine chain"
+    "routineTitle": "Routine chain",
+    "add": "Add schedule",
+    "backToSchedule": "Back to schedule",
+    "allDay": "All day",
+    "noEvents": "No schedules.",
+    "agendaEmpty": "Nothing scheduled in the next {{days}} days.",
+    "viewLabel": "View",
+    "views": {
+      "week": "Week",
+      "agenda": "Agenda",
+      "month": "Month"
+    },
+    "todayButton": "Today",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthCell": "{{date}}, {{count}} schedules",
+    "weekdays": {
+      "MO": "Mon",
+      "TU": "Tue",
+      "WE": "Wed",
+      "TH": "Thu",
+      "FR": "Fri",
+      "SA": "Sat",
+      "SU": "Sun"
+    },
+    "weekdaysLong": {
+      "MO": "Monday",
+      "TU": "Tuesday",
+      "WE": "Wednesday",
+      "TH": "Thursday",
+      "FR": "Friday",
+      "SA": "Saturday",
+      "SU": "Sunday"
+    },
+    "prayers": {
+      "subuh": "Fajr",
+      "dzuhur": "Dhuhr",
+      "ashar": "Asr",
+      "maghrib": "Maghrib",
+      "isya": "Isha"
+    },
+    "categories": {
+      "kuliah": "Class",
+      "kerja": "Work",
+      "pribadi": "Personal",
+      "olahraga": "Exercise",
+      "ibadah": "Worship",
+      "organisasi": "Organization",
+      "tidur": "Sleep"
+    },
+    "kinds": {
+      "routine": {
+        "title": "Routine",
+        "description": "Classes or work on certain days every week."
+      },
+      "recurring": {
+        "title": "Periodic",
+        "description": "Repeats every few weeks or months, e.g. exercise every 3 weeks."
+      },
+      "chain": {
+        "title": "Routine chain",
+        "description": "Shower → breakfast → leave, counted back from a main schedule."
+      },
+      "once": {
+        "title": "One-off",
+        "description": "A seminar, appointment, or single event."
+      },
+      "sleep": {
+        "title": "Sleep",
+        "description": "Bedtime and wake time every day."
+      },
+      "step": {
+        "title": "Chain step"
+      }
+    },
+    "wizard": {
+      "chooseTitle": "What kind of schedule?",
+      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Schedule & Prayer.",
+      "chooseAnchor": "Choose the main schedule",
+      "noAnchor": "No main schedule yet",
+      "noAnchorDescription": "A chain counts back from another schedule, e.g. a class. Create a routine first."
+    },
+    "form": {
+      "title": "Name",
+      "category": "Category",
+      "date": "Date",
+      "startDate": "Starts on",
+      "time": "Start time",
+      "duration": "Duration (minutes)",
+      "allDay": "All day",
+      "sleepTime": "Bedtime",
+      "wakeTime": "Wake time",
+      "sleepDurationHint": "Sleep {{hours}} h {{minutes}} min",
+      "repeat": "Repeat",
+      "until": "Ends on (optional)",
+      "priority": "Priority",
+      "priorities": {
+        "1": "Flexible",
+        "2": "Important",
+        "3": "Required"
+      },
+      "guard": "Guard mode during this schedule",
+      "guardModes": {
+        "none": "None",
+        "focus": "Focus",
+        "strict": "Strict"
+      },
+      "reminders": "Reminders",
+      "reminderAtStart": "At start",
+      "reminderMinutes_one": "{{count}} minute before",
+      "reminderMinutes_other": "{{count}} minutes before",
+      "reminderHours_one": "{{count}} hour before",
+      "reminderHours_other": "{{count}} hours before",
+      "location": "Location (optional)",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saveFailed": "Could not save the schedule. Try again.",
+      "errors": {
+        "title": "Enter a name (max 120 characters).",
+        "days": "Pick at least one day.",
+        "duration": "Duration must be 1–1440 minutes.",
+        "until": "End date must be after the start date."
+      }
+    },
+    "repeat": {
+      "none": "Does not repeat",
+      "every": "Every",
+      "unit": "Unit",
+      "freq": {
+        "daily": "day",
+        "weekly": "week",
+        "monthly": "month",
+        "yearly": "year"
+      },
+      "every_daily_one": "Every day",
+      "every_daily_other": "Every {{count}} days",
+      "every_weekly_one": "Every week",
+      "every_weekly_other": "Every {{count}} weeks",
+      "every_monthly_one": "Every month",
+      "every_monthly_other": "Every {{count}} months",
+      "every_yearly_one": "Every year",
+      "every_yearly_other": "Every {{count}} years",
+      "onDays": "On",
+      "monthlyMode": "Each month on",
+      "monthDay": "day {{day}}",
+      "nthWeekday": "{{nth}} {{weekday}}",
+      "nth": {
+        "1": "1st",
+        "2": "2nd",
+        "3": "3rd",
+        "4": "4th",
+        "-1": "last"
+      },
+      "custom": "Custom rule: {{rule}}",
+      "until": "{{text}}, until {{date}}",
+      "everyOne": {
+        "daily": "Every day",
+        "weekly": "Every week",
+        "monthly": "Every month",
+        "yearly": "Every year"
+      }
+    },
+    "conflicts": {
+      "title": "Conflicts",
+      "draftTitle": "Conflicts with other schedules",
+      "none": "No conflicts in the next {{days}} days.",
+      "severity": {
+        "hard": "Hard conflict",
+        "warning": "Warning",
+        "info": "Info",
+        "sleep": "Cuts into sleep",
+        "prayer": "Prayer"
+      },
+      "pair_one": "{{a}} overlaps {{b}} on {{count}} date: {{dates}}",
+      "pair_other": "{{a}} overlaps {{b}} on {{count}} dates: {{dates}}",
+      "sleepPair_one": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} date: {{dates}}",
+      "sleepPair_other": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} dates: {{dates}}",
+      "prayerNoGap": "No gap for {{prayer}} on {{date}} (blocked by {{blockers}}).",
+      "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
+      "more": "and {{count}} more",
+      "confirmHard": "Save anyway despite the hard conflict."
+    },
+    "scope": {
+      "editTitle": "Edit recurring schedule",
+      "deleteTitle": "Delete recurring schedule",
+      "description": "Which occurrences should change?",
+      "this": "This occurrence only",
+      "following": "This and following",
+      "all": "All occurrences",
+      "thisOnlyTime": "\"This occurrence only\" can only change the time and duration."
+    },
+    "detail": {
+      "notFound": "Schedule not found",
+      "editTitle": "Edit schedule",
+      "occurrenceOn": "Occurrence on {{date}}",
+      "kind": "Type",
+      "time": "Time",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete {{title}}?",
+      "deleteDescription": "The schedule and its chain steps will be removed from all devices.",
+      "routine": "Routine chain",
+      "addRoutine": "Add routine chain",
+      "partOf": "Part of the {{title}} chain"
+    },
+    "routine": {
+      "anchor": "Main schedule: {{title}} at {{time}}",
+      "stepTitle": "Step {{n}}",
+      "minutes": "Minutes",
+      "startsAt": "starts {{time}} ({{offset}} min)",
+      "arrive": "Arrive {{time}} for {{title}}",
+      "add": "Add step",
+      "moveUp": "Move {{title}} up",
+      "moveDown": "Move {{title}} down",
+      "remove": "Remove {{title}}",
+      "alarm": "Set a Wake Up alarm at the first step",
+      "alarmLater": "Wake Up alarms arrive in Phase 8.",
+      "invalid": "Each step needs a name and a duration of 1–1440 minutes.",
+      "save": "Save chain",
+      "saved": "Chain saved."
+    },
+    "checkin": {
+      "done": "Done",
+      "late": "Late",
+      "skipped": "Skip",
+      "label": {
+        "done": "Mark {{title}} done",
+        "late": "Mark {{title}} late",
+        "skipped": "Skip {{title}}"
+      },
+      "status": {
+        "done": "Done",
+        "late": "Late",
+        "skipped": "Skipped",
+        "missed": "Missed"
+      },
+      "undo": "Undo check-in",
+      "ask": "Did you attend {{title}}?",
+      "yes": "Yes",
+      "no": "No",
+      "failed": "Could not save the check-in. Try again."
+    },
+    "settings": {
+      "title": "Schedule & Prayer",
+      "link": "Schedule & prayer settings",
+      "cardDescription": "Prayer times, minute corrections, prayer check-ins, and healthy sleep.",
+      "prayer": {
+        "title": "Prayer",
+        "description": "Calculated with Indonesia's Kemenag parameters (Fajr 20°, Isha 18°, Shafi'i Asr, 2-minute ihtiyat).",
+        "enabled": "Show prayer times",
+        "adjustments": "Prayers shown & corrections (minutes)",
+        "adjustmentFor": "{{prayer}} correction",
+        "duration": "Prayer duration (minutes)",
+        "durationHint": "A prayer only conflicts when its window has no free gap this long.",
+        "guardMode": "Guard mode during prayer",
+        "checkins": "Ask for prayer check-ins",
+        "location": "Location: {{place}}",
+        "noLocation": "Location not set; prayer times can't be calculated yet.",
+        "updateLocation": "Update location",
+        "locating": "Finding location…",
+        "locationFailed": "Couldn't get your location. Allow location access and try again."
+      },
+      "sleep": {
+        "title": "Healthy sleep",
+        "description": "Adults generally need 7–9 hours.",
+        "minHealthy": "Healthy minimum (hours)",
+        "target": "Sleep target (hours)"
+      }
+    }
   },
   "focus": {
     "title": "Focus",
