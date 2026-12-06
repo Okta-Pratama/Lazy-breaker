@@ -19,7 +19,8 @@ insert into public.book_catalog (id, title, format, file_path, file_size_bytes, 
 select tests.act_as_confirmed('11111111-1111-1111-1111-111111111111');
 
 select is(public.is_app_admin(), false, 'pengguna biasa bukan admin');
-select is(tests.count_visible('book_catalog'), 1::bigint,
+-- Hanya baris uji (c0c0c0c0-…) yang dihitung: DB lokal bisa berisi katalog hasil uji manual.
+select is((select count(*) from public.book_catalog where id::text like 'c0c0c0c0-%'), 1::bigint,
   'pengguna biasa melihat katalog yang belum dihapus');
 
 select throws_ok(
@@ -69,7 +70,7 @@ select is(
 select lives_ok(
   $$ update public.book_catalog set title = 'Judul Baru' where id = 'c0c0c0c0-0000-4000-8000-000000000001' $$,
   'admin bisa mengubah katalog');
-select is(tests.count_visible('book_catalog'), 3::bigint,
+select is((select count(*) from public.book_catalog where id::text like 'c0c0c0c0-%'), 3::bigint,
   'admin juga melihat katalog yang sudah dihapus (untuk dipulihkan)');
 select throws_ok(
   $$ insert into public.book_catalog (id, title, format, file_path, file_size_bytes)

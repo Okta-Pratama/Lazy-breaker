@@ -43,7 +43,9 @@ select lives_ok(
 
 select tests.act_as('11111111-1111-1111-1111-111111111111');
 select is(
-  (select count(*) from storage.objects where (storage.foldername(name))[1] = 'catalog'),
+  -- Hanya objek uji yang dihitung: DB lokal bisa berisi file katalog hasil uji manual.
+  (select count(*) from storage.objects
+    where (storage.foldername(name))[1] = 'catalog' and name like 'catalog/c0c0c0c0-%'),
   2::bigint, 'pengguna biasa bisa membaca file & sampul katalog');
 -- RLS tidak melempar error untuk UPDATE; barisnya saja yang tidak tersentuh.
 update storage.objects set name = 'catalog/diganti.pdf'
