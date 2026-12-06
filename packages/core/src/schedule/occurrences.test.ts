@@ -138,6 +138,7 @@ describe('expandOccurrences', () => {
   it('event sepanjang hari: dari tengah malam lokal sampai tengah malam berikutnya', () => {
     const ev = makeEvent({ all_day: true, start_time: null, start_date: '2026-12-10' });
     const [o] = expandOccurrences([ev], [], { start: wib('2026-12-10'), end: wib('2026-12-11') });
+    expect(o).toMatchObject({ allDay: true });
     expect(iso(defined(o).start)).toBe(iso(wib('2026-12-10')));
     expect(iso(defined(o).end)).toBe(iso(wib('2026-12-11')));
   });

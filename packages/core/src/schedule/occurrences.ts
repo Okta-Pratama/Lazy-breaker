@@ -39,6 +39,8 @@ export interface Occurrence {
   window?: Range;
   anchorEventId?: string;
   rescheduled?: boolean;
+  /** Event sepanjang hari (tanpa jam). */
+  allDay?: boolean;
 }
 
 const MINUTE = 60_000;
@@ -107,7 +109,7 @@ function expandEvent(
     if (ev.all_day) {
       const start = zonedDateTimeToInstant(date, '00:00', ev.timezone);
       const end = zonedDateTimeToInstant(addDays(date, 1), '00:00', ev.timezone);
-      result.push({ ...baseOccurrence(ev, date, start, 0), end });
+      result.push({ ...baseOccurrence(ev, date, start, 0), end, allDay: true });
       continue;
     }
     const clock = ex?.new_start_time ?? ev.start_time ?? '00:00';
