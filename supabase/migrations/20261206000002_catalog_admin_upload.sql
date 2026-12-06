@@ -32,6 +32,9 @@ alter table public.book_catalog
   add column cover_path      text,
   add column file_size_bytes bigint not null check (file_size_bytes > 0),
   add column total_pages     integer check (total_pages > 0);
+
+-- Siapa yang mengunggah: diisi server, aplikasi tidak perlu (dan tidak bisa dipercaya) mengirimnya.
+alter table public.book_catalog alter column created_by set default auth.uid();
 alter table public.book_catalog
   add constraint book_catalog_file_path_check
     check (file_path = 'catalog/' || id::text || '.' || format),

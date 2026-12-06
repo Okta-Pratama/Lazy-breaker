@@ -1,7 +1,7 @@
 -- Fase 2: katalog bersama hanya ditulis admin yang baru memasukkan password (About #62, #64);
 -- admin tidak bisa mengangkat dirinya sendiri; device_id di reading_progress dijaga FK komposit.
 begin;
-select plan(14);
+select plan(15);
 select tests.create_user('11111111-1111-1111-1111-111111111111', 'a@test.local');
 select tests.create_user('99999999-9999-9999-9999-999999999999', 'admin@test.local');
 select tests.create_user('22222222-2222-2222-2222-222222222222', 'b@test.local');
@@ -62,6 +62,10 @@ select lives_ok(
      values ('c0c0c0c0-0000-4000-8000-000000000003', 'Baru', 'pdf',
              'catalog/c0c0c0c0-0000-4000-8000-000000000003.pdf', 10) $$,
   'admin yang baru memasukkan password bisa menambah katalog');
+select is(
+  (select created_by from public.book_catalog where id = 'c0c0c0c0-0000-4000-8000-000000000003'),
+  '99999999-9999-9999-9999-999999999999'::uuid,
+  'pengunggah katalog dicatat otomatis oleh server');
 select lives_ok(
   $$ update public.book_catalog set title = 'Judul Baru' where id = 'c0c0c0c0-0000-4000-8000-000000000001' $$,
   'admin bisa mengubah katalog');
