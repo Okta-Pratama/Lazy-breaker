@@ -233,6 +233,7 @@ Langganan `postgres_changes` untuk tabel yang sering dibuka di 2 perangkat (`act
 - **Penyimpanan sesi:** adapter `SecureStoragePort` (Capacitor Preferences / tauri-plugin-store / localStorage).
 - **OAuth di aplikasi native:** redirect ke deep link `com.oktapratama.lazybreaker://auth-callback` (Capacitor `App.addListener('appUrlOpen')`, Tauri `deep-link` plugin).
 - **Saat logout:** hapus Dexie, batalkan semua notifikasi dan alarm, hentikan Guard (setelah konfirmasi).
+- **Saat akun lain masuk tanpa logout sebelumnya** (sesi berakhir karena akun dihapus, token dicabut, atau kedaluwarsa): pembersihan yang sama dijalankan **sebelum** layar mana pun tampil. Pemilik data lokal dicatat di Dexie `kv` (`local-data-owner`). Akun yang sama masuk lagi tetap memakai datanya, termasuk antrean yang belum terkirim.
 - **Registrasi perangkat:** setelah login, buat atau perbarui baris `devices` (platform, nama, versi app, kemampuan).
 
 ---

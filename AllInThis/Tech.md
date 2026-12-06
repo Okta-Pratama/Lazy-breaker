@@ -14,7 +14,7 @@
 | State & validasi | TanStack Query, Zustand, Zod (skema 24 tabel + user_settings di packages/core) | 5.108.4, 5.1.0, Zod 4.6.7 |
 | ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
-| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv) | 4.4.7, 4.4.0 |
+| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal) | 4.4.7, 4.4.0 |
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime & Edge Functions _(Fase 9/10)_ | supabase-js 2.119.2, CLI 3.4.0 |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit | _(Fase 4)_ |

@@ -4,7 +4,7 @@
 > **Terakhir diperbarui:** 2026-12-06 (Fase 2 Buku berjalan: data, Storage, pustaka, reader PDF & EPUB)
 
 ## 1. Fase Aktif
-**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (14 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
+**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (17 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
 
 Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project cloud (butuh login pemilik). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
 
@@ -77,7 +77,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
   - **EPUB:** saat beberapa pengaturan diklik cepat, panel menyusul ±1 detik karena setiap perubahan membuat foliate menata ulang bab. Semua perubahan tetap tersimpan.
   - **EPUB:** judul buku yang metadatanya rusak memakai nama file. Buku tata letak tetap (komik) hanya bisa ganti tema.
   - Tombol toolbar reader yang tersembunyi masih bisa dicapai dengan Tab (belum `inert`).
-- **⚠️ Data lokal akun lama bisa tampil untuk akun lain (ditemukan 2026-12-06, belum diperbaiki).** Data Dexie dan cache file buku hanya dihapus saat tombol "Keluar" ditekan. Jika sesi berakhir tanpa "Keluar" (akun dihapus, token dicabut, sesi kedaluwarsa) lalu akun lain masuk di perangkat yang sama, buku akun lama masih terlihat. Perbaikan: catat pemilik data lokal, lalu bersihkan bila pengguna yang masuk berbeda (`DataProvider`).
+- **Diperbaiki 2026-12-06:** data lokal akun lama tampil untuk akun lain bila sesi berakhir tanpa "Keluar" (About #59). Perubahan akun lama yang belum terkirim ikut terhapus saat akun lain masuk, sama seperti Keluar saat offline.
 - **Diperbaiki setelah review akhir:** pull inkremental ke Supabase sungguhan gagal (cursor id kosong); baris yang dibuat offline tidak terlihat perangkat lain (updated_at dari jam perangkat); akun kedua di perangkat bersama ditolak (id perangkat); kunci rahasia di env → layar putih; id deterministik untuk kunci alami belum ada; cek-antrean & tulis saat pull tidak atomik.
 - **Temuan minor dari review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong (tanpa loader) saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); skema belum di-deploy (PGRST205) dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email yang sudah terdaftar (keputusan pemilik); halaman masuk mewajibkan sandi ≥ 8; placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (jangan jalankan `supabase test db --linked`).
 - **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
@@ -110,7 +110,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-1. **Perbaiki kebocoran data lokal antarakun** (§4), menunggu persetujuan pemilik.
+1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik menjawab soal data Insbook** (§7), lalu skrip impor dibuat (dijalankan pemilik di terminalnya sendiri; kunci tidak masuk chat/repo).
 3. E2E Playwright Fase 2, uji manual checklist §8.8 di HP & Windows, review akhir, lalu ringkasan akhir Fase 2.
 4. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
@@ -127,7 +127,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya? (dibutuhkan Fase 2)
 - [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (dibutuhkan Fase 2)
 - [ ] **Batas unggah 50 MB di Supabase Free:** tetap Free (buku > 50 MB ditolak) atau naik paket?
-- [ ] **Push:** izin push branch `feat/fase-2-buku` (14 commit) dan 3 commit dokumen di `main`
+- [ ] **Push:** izin push branch `feat/fase-2-buku` (17 commit) dan 3 commit dokumen di `main`
 - [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)

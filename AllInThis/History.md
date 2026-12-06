@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Perbaikan: data lokal akun lama tampil untuk akun lain
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `packages/db/src/sync/engine.ts`: `SyncEngine.idle()` menunggu sync yang sedang berjalan tanpa memulai yang baru
+- `apps/app/src/app/data/local-data.ts` (baru): `clearLocalData` (dipakai juga saat Keluar) + `claimLocalData` (penanda pemilik di Dexie `kv`, data lama tanpa penanda diperiksa dari isinya)
+- `apps/app/src/app/data/DataProvider.tsx`: sesi baru dibuka ke layar dan sync baru jalan setelah pemilik data lokal dipastikan
+- Tes: `local-data.test.ts` (5), `auth.test.tsx` (akun lain masuk tanpa Keluar; akun sama masuk lagi), `engine.test.ts` (2)
+- `docs/blueprint/01-arsitektur.md` §5: aturan pembersihan saat akun berganti
+
+**Commit:**
+- `61f6256` fix(auth): data lokal akun lama tidak tampil untuk akun lain
+- `3233081` feat(db): SyncEngine.idle menunggu sync berjalan tanpa memulai yang baru
+- `3345349` docs: catat reader EPUB, pengaturan baca, dan temuan uji di AllInThis
+
+**Catatan:** `pnpm verify` hijau (330 tes). Tes kebocoran dipastikan **gagal** di kode lama dan lulus setelah perbaikan. Di browser terhadap Supabase lokal: akun uji A menambah buku, akun A dihapus, dan token sesinya dibuang tanpa Keluar. Data A masih ada di perangkat sampai akun lain masuk (pemeriksaan terjadi saat masuk).
+
+---
+
 ## 2026-12-06 · Fase 2 · Reader EPUB (foliate-js) + pengaturan baca
 Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 
