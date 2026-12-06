@@ -5,6 +5,26 @@
 
 ---
 
+## 2026-12-07 · Fase 3 · Bagian B: tampilan Jadwal & Hari Ini
+Branch: `feat/fase-3-jadwal` (belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/src/features/schedule/lib/`: hook data (baris, konteks zona/lokasi/pengaturan, kejadian + sholat), antrean pengaturan jadwal, draf form ↔ baris event, cek bentrok draf, penerapan rencana edit/hapus, check-in
+- `features/schedule/components/`: `TodaySchedule`, `OccurrenceItem`, `CalendarViews` (Minggu/Agenda/Bulan), `ConflictList`, `EventForm` (+ pemilih pengulangan), `DraftEditor`, `ScopeSheet`, `Toggle`
+- `features/schedule/routes/`: `SchedulePage`, `ScheduleSubpages` (wizard, detail, rangkaian), `ScheduleSettingsPage` (`/settings/schedule`); `features/today` memakai `TodaySchedule`; kartu tautan di Pengaturan
+- `packages/core/src/schedule/occurrences.ts`: penanda `allDay`
+- i18n `schedule.*` & `today.*` (id + en)
+
+**Commit:**
+- `f0b4355` feat(schedule): tandai kejadian sepanjang hari (allDay)
+- `3f78a12` feat(schedule): lapisan data jadwal (kejadian, pengaturan, check-in, draf, rencana edit)
+- `c24902d` feat(schedule): Hari Ini, tampilan Minggu/Agenda/Bulan, wizard, ubah berulang, rangkaian, pengaturan sholat & tidur
+- `500bb0e` test(schedule): tes alur Hari Ini, wizard, bentrok, edit berulang, rangkaian
+
+**Catatan:** `pnpm verify` hijau (app 122 tes, core 224). Dicek di browser (1280 px & HP 375 px) terhadap Supabase lokal tanpa mengubah data pemilik.
+
+---
+
 ## 2026-12-06 · Fase 3 · Bagian A: logika core Jadwal
 Branch: `feat/fase-3-jadwal` (dari `feat/fase-2-buku`, belum di-push).
 

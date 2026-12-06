@@ -1,12 +1,12 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-06 (Fase 3 Jadwal dimulai: bagian A logika core selesai, About #68)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 3 Jadwal: bagian A core & B tampilan selesai, About #68–#69)
 
 ## 1. Fase Aktif
 **Fase 3 (Jadwal): berjalan, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
 - [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
-- [ ] B. UI Jadwal & Hari Ini (linimasa, Minggu, Agenda, Bulan, wizard, editor rangkaian, bentrok, pengaturan sholat & tidur, check-in)
+- [x] **B. Tampilan**: Hari Ini (sedang berjalan, berikutnya + hitung mundur, sholat berikutnya + celah, linimasa + garis sekarang, check-in Selesai/Telat/Lewati, "tadi hadir?" 2 jam setelah event Wajib, peringatan tidur pendek, ajakan membuat jadwal tidur dari draf onboarding), Jadwal (Minggu: grid 7 hari di layar lebar / per hari di HP, Agenda 30 hari, Bulan dengan titik kategori, daftar bentrok + saran slot), wizard 5 jenis + cek bentrok (bentrok berat butuh konfirmasi), detail + ubah/hapus berulang (3 cakupan), editor Rangkaian Rutinitas, Pengaturan › Jadwal & Sholat. 11 tes komponen; dicek di browser (desktop & HP) dengan Supabase lokal
 - [ ] C. Pengingat web, Android, Windows
 - [ ] D. E2E, verifikasi, dokumen, langkah uji manual
 - ⚠️ Waktu sholat dites terhadap angka **sekunder** (api.myquran.com, menyatakan bersumber Kemenag) untuk Jakarta, Surabaya, Kota Probolinggo, 6 Des 2026. Pemilik bisa mencocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat (formulir, tidak bisa diambil otomatis).
@@ -23,7 +23,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
-| 3 Jadwal | 🚧 Berjalan (A core selesai) |
+| 3 Jadwal | 🚧 Berjalan (A core & B tampilan selesai) |
 | 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
 | 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |

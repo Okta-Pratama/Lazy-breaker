@@ -57,6 +57,10 @@ lazy-breaker/
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
+│       ├── features/schedule/      routes/ (SchedulePage: Minggu/Agenda/Bulan + bentrok; Subpages: wizard, detail, rangkaian;
+│       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodaySchedule, OccurrenceItem,
+│       │                           CalendarViews, ConflictList, EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks,
+│       │                           settings, draft, actions, describe, links, time, use-checkin); `today` memakai TodaySchedule
 │       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
