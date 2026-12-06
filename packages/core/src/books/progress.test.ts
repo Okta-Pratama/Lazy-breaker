@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advanceBookmark, finishState, pdfProgress, resolveResume } from './progress';
+import {
+  advanceBookmark,
+  finishState,
+  fractionProgress,
+  pdfProgress,
+  resolveResume,
+} from './progress';
 
 describe('pdfProgress', () => {
   it('menghitung persen halaman yang sedang dibaca, 2 desimal', () => {
@@ -111,5 +117,19 @@ describe('resolveResume', () => {
       start: 'page:30',
       offer: null,
     });
+  });
+});
+
+describe('fractionProgress (EPUB)', () => {
+  it('pecahan 0–1 dari reader menjadi persen 2 desimal', () => {
+    expect(fractionProgress(0.3333333)).toBe(33.33);
+    expect(fractionProgress(0)).toBe(0);
+    expect(fractionProgress(1)).toBe(100);
+  });
+
+  it('nilai di luar rentang atau bukan angka dijepit', () => {
+    expect(fractionProgress(1.0000001)).toBe(100);
+    expect(fractionProgress(-0.2)).toBe(0);
+    expect(fractionProgress(Number.NaN)).toBe(0);
   });
 });

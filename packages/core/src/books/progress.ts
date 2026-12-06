@@ -5,6 +5,13 @@ export function pdfProgress(page: number, totalPages: number): number {
   return Math.round(Math.min(100, Math.max(0, percent)) * 100) / 100;
 }
 
+/** Persen dibaca untuk EPUB dari pecahan posisi reader (0–1), 2 desimal. */
+export function fractionProgress(fraction: number): number {
+  if (!Number.isFinite(fraction)) return 0;
+  const percent = Math.min(100, Math.max(0, fraction * 100));
+  return Math.round(percent * 100) / 100;
+}
+
 export const FINISH_OFFER_PERCENT = 98;
 
 /**

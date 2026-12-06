@@ -9,6 +9,7 @@ export {
   advanceBookmark,
   FINISH_OFFER_PERCENT,
   finishState,
+  fractionProgress,
   pdfProgress,
   resolveResume,
   type OwnPosition,

@@ -158,10 +158,69 @@ export const coachSettingsSchema = z
   })
   .prefault({});
 
+export const READER_FONT_SIZE = { min: 80, max: 200, step: 10 } as const;
+export const READER_LINE_HEIGHT = { min: 1.2, max: 2.2 } as const;
+
+/** Nilai bawaan pengaturan baca; juga dipakai saat nilai tersimpan rusak. */
+const READER_DEFAULTS = {
+  fontSize: 100,
+  fontFamily: 'publisher',
+  lineHeight: 1.5,
+  margin: 'normal',
+  theme: 'light',
+  flow: 'paginated',
+} as const;
+
+/**
+ * Pengaturan baca EPUB (07 §3.2). Ikut tersinkron antarperangkat, jadi setiap field memakai
+ * `.catch`: nilai rusak/asing kembali ke default tanpa membatalkan seluruh `ui` (yang juga
+ * membawa label highlight).
+ */
+export const readerSettingsSchema = z
+  .object({
+    /** Persen dari ukuran huruf buku. */
+    fontSize: z
+      .number()
+      .int()
+      .min(READER_FONT_SIZE.min)
+      .max(READER_FONT_SIZE.max)
+      .default(READER_DEFAULTS.fontSize)
+      .catch(READER_DEFAULTS.fontSize),
+    /** `publisher` = font bawaan buku. */
+    fontFamily: z
+      .enum(['publisher', 'serif', 'sans'])
+      .default(READER_DEFAULTS.fontFamily)
+      .catch(READER_DEFAULTS.fontFamily),
+    lineHeight: z
+      .number()
+      .min(READER_LINE_HEIGHT.min)
+      .max(READER_LINE_HEIGHT.max)
+      .default(READER_DEFAULTS.lineHeight)
+      .catch(READER_DEFAULTS.lineHeight),
+    margin: z
+      .enum(['narrow', 'normal', 'wide'])
+      .default(READER_DEFAULTS.margin)
+      .catch(READER_DEFAULTS.margin),
+    theme: z
+      .enum(['light', 'sepia', 'dark'])
+      .default(READER_DEFAULTS.theme)
+      .catch(READER_DEFAULTS.theme),
+    /** Mode halaman (kolom) atau gulir. */
+    flow: z
+      .enum(['paginated', 'scrolled'])
+      .default(READER_DEFAULTS.flow)
+      .catch(READER_DEFAULTS.flow),
+  })
+  .prefault({})
+  .catch(() => ({ ...READER_DEFAULTS }));
+
+export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
+
 export const uiSettingsSchema = z
   .object({
     /** Label per warna highlight (dibawa dari Insbook, dulu di localStorage). */
     highlightLabels: z.record(z.string(), z.string().max(40)).default({}),
+    reader: readerSettingsSchema,
     /** Urutan & visibilitas kartu Hari Ini (09 §4); kosong = urutan bawaan. */
     todayCards: z.array(z.string()).default([]),
     /** Draf onboarding: jam tidur/bangun sebelum event `sleep` dibuat di Fase 3. */
