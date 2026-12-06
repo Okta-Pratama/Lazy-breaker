@@ -352,6 +352,54 @@
         "minHealthy": "Batas tidur sehat (jam)",
         "target": "Target tidur (jam)"
       }
+    },
+    "reminders": {
+      "prayerTitle": "Waktunya sholat {{prayer}}",
+      "prayerNow": "Sudah masuk waktu, {{clock}}",
+      "before_one": "Mulai {{count}} menit lagi · {{clock}}",
+      "before_other": "Mulai {{count}} menit lagi · {{clock}}",
+      "now_one": "Mulai sekarang ({{clock}}) · {{count}} menit",
+      "now_other": "Mulai sekarang ({{clock}}) · {{count}} menit",
+      "stepNext_one": "{{count}} menit · berikutnya {{next}}",
+      "stepNext_other": "{{count}} menit · berikutnya {{next}}",
+      "stepLast_one": "{{count}} menit · langkah terakhir",
+      "stepLast_other": "{{count}} menit · langkah terakhir",
+      "keepalive": {
+        "title": "Buka Lazy Breaker",
+        "body": "Buka aplikasi sebentar agar pengingat jadwal tetap aktif."
+      },
+      "channels": {
+        "jadwal": {
+          "name": "Jadwal",
+          "description": "Pengingat kegiatan terjadwal"
+        },
+        "sholat": {
+          "name": "Sholat",
+          "description": "Pengingat waktu sholat"
+        },
+        "rangkaian": {
+          "name": "Rangkaian Rutinitas",
+          "description": "Langkah rutinitas berurutan (prioritas tinggi)"
+        }
+      },
+      "actions": {
+        "done": "Selesai",
+        "snooze_one": "Tunda {{count}} mnt",
+        "snooze_other": "Tunda {{count}} mnt",
+        "skip": "Lewati"
+      },
+      "card": {
+        "title": "Pengingat",
+        "explain": "Lazy Breaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah rutinitas tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
+        "allow": "Izinkan notifikasi",
+        "denied": "Notifikasi diblokir. Aktifkan lewat pengaturan perangkat atau browser untuk menerima pengingat.",
+        "exactAlarm": "Agar pengingat tidak telat beberapa menit, izinkan \"Alarm & pengingat\" untuk Lazy Breaker.",
+        "openSettings": "Buka pengaturan",
+        "webOnly": "Di browser, pengingat hanya berbunyi selama tab ini terbuka. Pasang aplikasi Android atau Windows untuk pengingat yang andal.",
+        "dismiss": "Mengerti",
+        "active": "Pengingat aktif untuk 14 hari ke depan, tetap berbunyi walau aplikasi ditutup atau HP dinyalakan ulang.",
+        "activeDesktop": "Pengingat berbunyi selama Lazy Breaker berjalan, termasuk saat tersembunyi di tray."
+      }
     }
   },
   "focus": {

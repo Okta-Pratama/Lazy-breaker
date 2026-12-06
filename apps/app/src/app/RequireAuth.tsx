@@ -2,6 +2,7 @@ import { Button, EmptyState } from '@lazy-breaker/ui';
 import { CloudOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
+import { ReminderSync } from '@/features/schedule';
 import { useData } from './data/data-context';
 import { useProfile, useSyncStatus } from './data/hooks';
 
@@ -17,7 +18,12 @@ export function RequireAuth() {
   if (profile === undefined) return null;
   if (profile === null) return <FirstSync />;
   if (!profile.onboarding_completed) return <Navigate to="/onboarding/continue" replace />;
-  return <Outlet />;
+  return (
+    <>
+      <ReminderSync />
+      <Outlet />
+    </>
+  );
 }
 
 /** Baru masuk di perangkat ini dan profil belum tersinkron. */

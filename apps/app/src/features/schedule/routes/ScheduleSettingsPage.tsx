@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { ReminderCard } from '../components/ReminderCard';
 import { Toggle } from '../components/Toggle';
 import {
   useScheduleContext,
@@ -88,6 +89,8 @@ export function Component() {
       <h1 className="text-2xl font-bold tracking-tight">{t('schedule.settings.title')}</h1>
 
       <div className="mt-6 flex flex-col gap-4">
+        <ReminderCard />
+
         <Card>
           <CardHeader>
             <CardTitle>{t('schedule.settings.prayer.title')}</CardTitle>

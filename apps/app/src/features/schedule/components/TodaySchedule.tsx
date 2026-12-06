@@ -14,6 +14,7 @@ import {
 import { currentLocalDay, dayRange, formatClock, formatDay, minutesUntil } from '../lib/time';
 import { useCheckin } from '../lib/use-checkin';
 import { OccurrenceItem } from './OccurrenceItem';
+import { ReminderCard } from './ReminderCard';
 
 const ASK_AFTER_MS = 2 * 60 * 60 * 1000;
 const ASK_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -122,6 +123,8 @@ export function TodaySchedule() {
       <p className="text-sm text-muted-foreground">
         {formatDay(data.day, locale)} · {formatClock(now, ctx.timeZone, locale)}
       </p>
+
+      {rows.events.some((e) => e.is_active) ? <ReminderCard compact /> : null}
 
       <Card>
         <CardContent className="flex flex-col gap-3 pt-6 text-sm">
