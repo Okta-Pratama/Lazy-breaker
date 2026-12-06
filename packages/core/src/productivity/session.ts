@@ -1,0 +1,160 @@
+/**
+ * Hitungan sesi aktivitas (05 §3). Durasi selalu dihitung dari stempel waktu tersimpan, bukan dari
+ * timer yang terus berdetak, supaya sesi tetap akurat walau aplikasi ditutup atau pindah perangkat.
+ */
+type Instant = Date | string;
+
+const ms = (value: Instant): number =>
+  typeof value === 'string' ? Date.parse(value) : value.getTime();
+const seconds = (fromMs: number, toMs: number): number =>
+  Math.max(0, Math.floor((toMs - fromMs) / 1000));
+
+export interface SessionTimes {
+  started_at: Instant;
+  ended_at: Instant | null;
+}
+
+export interface SessionCounters extends SessionTimes {
+  paused_seconds: number;
+  idle_seconds: number;
+  idle_kept_seconds: number;
+}
+
+/** Durasi kotor (detik) sampai `ended_at`, atau sampai `now` bila masih berjalan. */
+export function elapsedSeconds(session: SessionTimes, now: Instant): number {
+  return seconds(ms(session.started_at), ms(session.ended_at ?? now));
+}
+
+/** Jeda tersimpan + jeda yang sedang berjalan (`pausedAt` hanya disimpan lokal). */
+export function pausedSecondsAt(stored: number, pausedAt: Instant | null, now: Instant): number {
+  return stored + (pausedAt === null ? 0 : seconds(ms(pausedAt), ms(now)));
+}
+
+/** `active = durasi − jeda − idle yang dibuang` (idle yang dipilih "tetap hitung" tidak dikurangi). */
+export function activeSeconds(session: SessionCounters, now: Instant): number {
+  const discardedIdle = Math.max(0, session.idle_seconds - session.idle_kept_seconds);
+  return Math.max(0, elapsedSeconds(session, now) - session.paused_seconds - discardedIdle);
+}
+
+export type LongSessionCheck =
+  { state: 'ok' } | { state: 'ask'; stopAt: Date } | { state: 'stop'; endedAt: Date };
+
+const HOUR = 3_600_000;
+
+/**
+ * Pengaman lupa matikan: setelah `maxSessionHours` (dihitung dari mulai atau dari jawaban
+ * "masih jalan" terakhir) tanya pengguna; tanpa jawaban 1 jam, akhiri di interaksi terakhir.
+ */
+export function checkLongSession(input: {
+  started_at: Instant;
+  lastInteractionAt: Instant;
+  maxSessionHours: number;
+  now: Instant;
+  confirmedAt?: Instant | null;
+}): LongSessionCheck {
+  const start = ms(input.started_at);
+  const now = ms(input.now);
+  const anchor = input.confirmedAt ? ms(input.confirmedAt) : start;
+  const askAt = anchor + input.maxSessionHours * HOUR;
+  if (now < askAt) return { state: 'ok' };
+  const stopAt = askAt + HOUR;
+  if (now < stopAt) return { state: 'ask', stopAt: new Date(stopAt) };
+  const last = Math.min(Math.max(ms(input.lastInteractionAt), start), now);
+  return { state: 'stop', endedAt: new Date(last) };
+}
+
+export interface PomodoroConfig {
+  focus: number;
+  shortBreak: number;
+  longBreak: number;
+  every: number;
+}
+
+export interface PomodoroState {
+  phase: 'focus' | 'shortBreak' | 'longBreak';
+  /** Siklus fokus ke-n (mulai 1). */
+  cycle: number;
+  remainingSeconds: number;
+  /** Total detik fokus sejauh ini (dihitung produktif). */
+  focusSeconds: number;
+  /** Total detik istirahat sejauh ini (tidak dihitung produktif; disimpan sebagai jeda). */
+  breakSeconds: number;
+}
+
+/** Fase pomodoro dari detik berjalan (tanpa jeda manual). */
+export function pomodoroState(runningSeconds: number, config: PomodoroConfig): PomodoroState {
+  const focus = config.focus * 60;
+  const short = config.shortBreak * 60;
+  const long = config.longBreak * 60;
+  const roundSeconds = config.every * focus + (config.every - 1) * short + long;
+
+  let rest = Math.max(0, Math.floor(runningSeconds));
+  const rounds = Math.floor(rest / roundSeconds);
+  rest -= rounds * roundSeconds;
+  let focusSeconds = rounds * config.every * focus;
+  let breakSeconds = rounds * ((config.every - 1) * short + long);
+
+  for (let i = 1; i <= config.every; i += 1) {
+    const cycle = rounds * config.every + i;
+    if (rest < focus) {
+      return {
+        phase: 'focus',
+        cycle,
+        remainingSeconds: focus - rest,
+        focusSeconds: focusSeconds + rest,
+        breakSeconds,
+      };
+    }
+    rest -= focus;
+    focusSeconds += focus;
+    const isLong = i === config.every;
+    const breakLength = isLong ? long : short;
+    if (rest < breakLength) {
+      return {
+        phase: isLong ? 'longBreak' : 'shortBreak',
+        cycle,
+        remainingSeconds: breakLength - rest,
+        focusSeconds,
+        breakSeconds: breakSeconds + rest,
+      };
+    }
+    rest -= breakLength;
+    breakSeconds += breakLength;
+  }
+  // Tidak tercapai: sisa selalu < roundSeconds.
+  /* v8 ignore next */
+  throw new Error('unreachable');
+}
+
+export type ManualEntryError = 'duration' | 'future' | 'too_old';
+
+const MAX_MANUAL_MINUTES = 12 * 60;
+const MAX_MANUAL_AGE_DAYS = 30;
+
+export function validateManualEntry(input: {
+  startedAt: Instant;
+  durationMinutes: number;
+  now: Instant;
+}): { ok: true } | { ok: false; error: ManualEntryError } {
+  const { durationMinutes } = input;
+  if (
+    !Number.isInteger(durationMinutes) ||
+    durationMinutes < 1 ||
+    durationMinutes > MAX_MANUAL_MINUTES
+  ) {
+    return { ok: false, error: 'duration' };
+  }
+  const start = ms(input.startedAt);
+  const now = ms(input.now);
+  if (start + durationMinutes * 60_000 > now) return { ok: false, error: 'future' };
+  if (now - start > MAX_MANUAL_AGE_DAYS * 24 * HOUR) return { ok: false, error: 'too_old' };
+  return { ok: true };
+}
+
+/** Detik yang dihitung untuk kuota: menit manual per hari dibatasi `manualCountCapMinutes`. */
+export function capManualSeconds(
+  day: { manualSeconds: number; otherSeconds: number },
+  capMinutes: number,
+): number {
+  return day.otherSeconds + Math.min(day.manualSeconds, capMinutes * 60);
+}
