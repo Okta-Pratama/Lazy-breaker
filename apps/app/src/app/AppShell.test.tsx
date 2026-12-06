@@ -172,9 +172,12 @@ describe('AppShell dan rute', () => {
     ];
     for (const path of paths) {
       const { unmount } = await renderAt(path);
-      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+      // Rute lazy pertama kali ditransform vitest (recharts di Statistik besar): beri waktu.
+      expect(
+        await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 }),
+      ).toBeInTheDocument();
       expect(screen.queryByText('Halaman tidak ditemukan')).not.toBeInTheDocument();
       unmount();
     }
-  });
+  }, 60_000);
 });

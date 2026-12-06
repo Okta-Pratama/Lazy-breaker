@@ -18,3 +18,7 @@ export const scheduleRoutes: RouteObject[] = [
   },
   { path: 'settings/schedule', lazy: () => import('./routes/ScheduleSettingsPage') },
 ];
+
+// Dipakai skor harian di Produktif (05 §5): kejadian & check-in per hari.
+export { checkinIndex, computeAll, useScheduleContext, useScheduleRows } from './lib/hooks';
+export { dayRange } from './lib/time';

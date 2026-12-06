@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 
 export { DueCards } from './components/DueCards';
 export { TimerHost } from './components/TimerHost';
+export { TodayProgress } from './components/TodayProgress';
 
 export const productivityRoutes: RouteObject[] = [
   { path: 'focus', lazy: () => import('./routes/FocusPage') },
