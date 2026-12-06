@@ -19,7 +19,7 @@
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime & Edge Functions _(Fase 9/10)_ | supabase-js 2.119.2, CLI 3.4.0 |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
-| Grafik | Recharts | _(Fase 4)_ |
+| Grafik | Recharts | 3.11.3 |
 | Workspace | @excalidraw/excalidraw | _(Fase 5)_ |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0; plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
@@ -81,7 +81,7 @@ lazy-breaker/
     │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
-    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas)
+    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan)
     ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)

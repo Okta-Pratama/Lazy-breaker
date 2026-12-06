@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif: bagian A–D selesai, About #72–#76)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif: bagian A–E selesai, About #72–#77)
 
 ## 1. Fase Aktif
 **Fase 4 (Produktif + fondasi ruang): berjalan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
@@ -9,7 +9,7 @@
 - [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
 - [x] **C. Board** (About #75): daftar board + arsip, board ala Trello dengan DnD kolom & kartu (mouse, sentuh, keyboard), WIP limit, satu kolom selesai (`completed_at` otomatis), detail kartu (Markdown, checklist, label, prioritas, tenggat, estimasi, jenis aktivitas, tautan buku, pindah kolom, hapus), filter label/prioritas/tenggat, kartu bertenggat di Hari Ini, pengingat tenggat 1 jam sebelum. Dicek di browser (desktop & HP) dengan Supabase lokal; tombol ▶ Mulai di kartu menyusul di bagian D
 - [x] **D. Timer & aktivitas** (About #76): bar timer global di semua layar (jeda/lanjut/selesai, fase pomodoro, peringatan "Masih jalan?"), mulai bebas atau dari ▶ di kartu, dialog selesai (jenis, catatan, rating fokus 1–5, buang sesi), "Akhiri sesi sebelumnya?", catat manual (maks. 30 hari ke belakang, 1–720 menit), Pengaturan › Produktif (target harian, jenis aktivitas: tambah/ikon/warna/bobot 0–2, target per jenis harian/mingguan). Dicek di browser lokal; bentrok dua perangkat hanya dites lewat sync engine
-- [ ] E. Statistik & skor
+- [x] **E. Statistik & skor** (About #77): layar Statistik (cincin target, per jenis, sesi hari ini, skor + rincian, minggu bertumpuk + hari target tercapai + rata-rata skor, target per jenis, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) dan kartu "Progres produktif" di Hari Ini. Skor memakai produktif + event wajib + sholat; Guard/tidur/bangun menyusul. Ekspor CSV di Android perlu uji manual
 - [ ] F. E2E, verifikasi, dokumen, uji manual
 
 > ⚠️ **Cloud belum dimigrasi.** Aplikasi dari branch ini mengirim kolom `space_id`, jadi **jangan dipakai terhadap cloud** (mis. build Android dengan `.env.local`) sebelum migration ruang dikirim ke cloud (`supabase db push --dry-run` dulu, lalu push setelah pemilik setuju). Build Fase 3 untuk demo aman dipakai.

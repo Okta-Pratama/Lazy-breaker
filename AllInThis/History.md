@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Bagian E: Statistik & skor
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/day-score.ts`: `scheduleScoreParts` (event wajib & sholat yang sudah lewat/di-check-in), `weekSeries` (Senin–Minggu per jenis); `score.ts`: sholat dibagi jumlah yang sudah lewat
+- `apps/app/src/features/productivity/lib/{use-stats,stats-format}.ts`: semua angka statistik dari data lokal, label hari, urutan tumpukan, unduh CSV
+- `components/{TargetRing,ScoreBreakdown,StatsCharts,StatsSection,TodayProgress}.tsx`, `routes/StatsPage.tsx`: layar Statistik + kartu "Progres produktif" di Hari Ini
+- `features/schedule/index.ts`: ekspor kejadian & check-in untuk skor; i18n id/en `focus.stats.*`
+- Dependensi baru: `recharts` 3.11.3
+- Tes: `day-score.test.ts` (4), `score.test.ts` (+1), `stats.test.tsx` (4); batas tunggu tes rute AppShell dinaikkan (rute Statistik memuat recharts)
+**Commit:**
+- `1bd790b` feat(core): bahan skor dari jadwal dan deret mingguan statistik
+- `fd2aa6e` feat(productivity): layar Statistik (cincin target, skor, minggu, heatmap, jam produktif, CSV) dan kartu progres di Hari Ini
+**Catatan:** Verifikasi: core 306, platform 24, db 39, ui 18, app 142, typecheck, ESLint per paket, Prettier, build OK. Tes app dijalankan dengan `--maxWorkers=2` karena RAM sistem hampir habis (worker sempat crash `Zone Allocation failed`). Dicek di browser lokal dengan satu catatan manual uji (heatmap, jam produktif, rasio aktif, kartu Hari Ini); catatan uji lalu di-soft delete.
+
+---
+
 ## 2026-12-07 · Fase 4 · Bagian D: Timer & aktivitas
 Branch: `feat/fase-4-produktif` (belum di-push).
 
