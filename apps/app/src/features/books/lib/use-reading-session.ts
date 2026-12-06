@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { useRepository } from '@/app/data/hooks';
+import { personalSpaceId } from '@/app/data/spaces';
 import { usePlatform } from '@/app/use-platform';
 import { useReaderIdleMinutes } from './hooks';
 
@@ -54,8 +55,11 @@ export function useReadingSession({ bookId, enabled }: { bookId: string; enabled
       const type = (await db.rows('activity_types').toArray()).find(
         (t) => t.slug === 'membaca' && t.deleted_at === null,
       );
-      if (!type) return;
+      // Sesi baca selalu masuk Ruang Pribadi (About #72).
+      const spaceId = await personalSpaceId(db, userId);
+      if (!type || !spaceId) return;
       await sessions.create({
+        space_id: spaceId,
         device_id: await currentDeviceId(platform, userId, Date.now()),
         activity_type_id: type.id,
         card_id: null,
@@ -68,6 +72,8 @@ export function useReadingSession({ bookId, enabled }: { bookId: string; enabled
         active_seconds: result.activeSeconds,
         note: null,
         focus_rating: null,
+        idle_seconds: 0,
+        idle_kept_seconds: 0,
       });
     },
     [db, sessions, userId, platform, bookId],

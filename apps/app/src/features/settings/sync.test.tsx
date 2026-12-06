@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { enqueue } from '@lazy-breaker/db';
-import { renderApp, TEST_USER } from '@/test/render-app';
+import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
 
 const TS = '2026-12-01T00:00:00.000Z';
 
@@ -23,6 +23,7 @@ describe('Pengaturan › Sinkronisasi', () => {
       color: null,
       position: 0,
       is_archived: false,
+      space_id: TEST_SPACE,
       created_at: TS,
       updated_at: TS,
       deleted_at: null,

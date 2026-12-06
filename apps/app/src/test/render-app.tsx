@@ -13,6 +13,8 @@ import { FakeAuth } from './fake-auth';
 import { createFakeBookServices, type FakeBookStorage, type FakeCatalog } from './fake-books';
 
 export const TEST_USER = '11111111-1111-4111-8111-111111111111';
+/** Ruang Pribadi TEST_USER (server membuatnya saat pendaftaran, About #72). */
+export const TEST_SPACE = '33333333-3333-4333-8333-333333333333';
 const TS = '2026-12-01T00:00:00.000Z';
 
 let dbCount = 0;
@@ -51,6 +53,17 @@ export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: 
     onboarding_completed: onboarded,
     created_at: TS,
     updated_at: TS,
+  });
+  await db.rows('spaces').put({
+    id: userId === TEST_USER ? TEST_SPACE : crypto.randomUUID(),
+    user_id: userId,
+    kind: 'personal',
+    name: 'Ruang Pribadi',
+    color: null,
+    settings: {},
+    created_at: TS,
+    updated_at: TS,
+    deleted_at: null,
   });
   await db.rows('user_settings').put({
     user_id: userId,
