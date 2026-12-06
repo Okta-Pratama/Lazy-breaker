@@ -17,6 +17,7 @@ Branch: `feat/fase-4-produktif` (belum di-push).
 **Commit:**
 - `c27541d` feat(core): finishSessionPatch dan slug jenis aktivitas
 - `08d5696` feat(productivity): timer global, pomodoro, catat manual, pengaturan jenis & target
+- `e9d03cb` docs: README Produktif bagian A–D (fitur, cara pakai, struktur tabel)
 **Catatan:** Tes menemukan bug: menutup dialog "Akhiri sesi sebelumnya?" ikut menghapus permintaan mulai, jadi lembar pilih jenis tidak muncul; diperbaiki sebelum commit. Verifikasi: core 301, platform 24, db 39, ui 18, app 138, typecheck & build OK. `pnpm lint` satu repo kehabisan memori (RAM sistem tinggal ~2 GB), jadi ESLint dijalankan per paket (semua bersih) + `prettier --check` bersih. Dicek di browser lokal: mulai → jeda → lanjut → selesai dengan catatan, tersinkron ke Supabase lokal (sesi uji lalu di-soft delete).
 
 ---
