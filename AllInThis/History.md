@@ -21,6 +21,8 @@ Branch: `main` (belum di-push).
 
 **Catatan:** Disetujui pemilik setelah melihat demo 7 layar (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>). Baru dokumen: belum ada kode atau migration. Rencana Fase 2 di `docs/superpowers/plans/2026-12-06-fase-2-buku.md` tidak ikut di-commit.
 
+---
+
 ## 2026-12-01 · Fase 1 · Supabase, auth, sinkronisasi
 Branch: `feat/fase-1-supabase-sync` (dari `feat/fase-0b-fondasi`; belum di-merge, belum di-push).
 
