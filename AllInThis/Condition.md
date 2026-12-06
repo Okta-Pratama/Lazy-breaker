@@ -4,7 +4,7 @@
 > **Terakhir diperbarui:** 2026-12-06 (Fase 2 Buku selesai di lokal: E2E + review akhir; menunggu uji manual & izin push)
 
 ## 1. Fase Aktif
-**Fase 2 (Buku): selesai di lokal, branch `feat/fase-2-buku`** (belum di-merge, belum di-push). Jadi: data & Storage buku, **katalog khusus admin langsung di aplikasi** (unggah/ubah/hapus dengan password admin, About #62–#64), pustaka, detail buku, **reader PDF**, **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca, **E2E Playwright**, dan **review akhir** (2 reviewer terpisah; temuan Important diperbaiki). Data Insbook tidak diimpor (About #61). Menunggu: uji manual pemilik di HP & Windows, izin push, dan `db push --remote`. **Fase 3 belum dimulai** sampai pemilik bilang lanjut.
+**Fase 2 (Buku): selesai di lokal, branch `feat/fase-2-buku`** (sudah di-push, belum di-merge, belum ada pull request). Jadi: data & Storage buku, **katalog khusus admin langsung di aplikasi** (unggah/ubah/hapus dengan password admin, About #62–#64), pustaka, detail buku, **reader PDF**, **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca, **E2E Playwright**, dan **review akhir** (2 reviewer terpisah; temuan Important diperbaiki). Data Insbook tidak diimpor (About #61). Menunggu: uji manual pemilik di HP & Windows, izin push, dan `db push --remote`. **Fase 3 belum dimulai** sampai pemilik bilang lanjut.
 
 Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project cloud (butuh login pemilik). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
 
@@ -56,7 +56,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 
 ## 3. Yang Belum Ada
 - Pengaturan baca (huruf, spasi, tema sepia/gelap) hanya untuk EPUB; PDF hanya zoom.
-- Job E2E di CI belum pernah jalan di GitHub (branch belum di-push).
+- Job CI & E2E belum pernah jalan di GitHub: workflow hanya terpicu oleh pull request ke `main` atau push ke `main`, jadi push branch saja tidak menjalankannya.
 - Migration **belum dikirim ke project Supabase cloud** pemilik (sekarang termasuk migration buku 2026-12-06). Aplikasi yang memakai project cloud baru bisa dipakai setelah `supabase db push --remote`.
 - Belum ada admin katalog di cloud: baris `app_admins` diisi manual lewat SQL (lihat §5). Database lokal di-reset saat pengujian, jadi akun lokal pemilik perlu dibuat ulang.
 - Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
@@ -133,7 +133,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - [x] **Hak atas PDF katalog Insbook:** tidak relevan lagi karena katalog Insbook tidak diimpor; lihat catatan hak buku katalog di §5
 - [x] **Batas unggah:** tetap Supabase Free, batas file buku 50 MB (dijawab 2026-12-06, About #63)
 - [x] **Sumber buku:** hanya admin, lewat unggah file ke katalog (dijawab 2026-12-06, About #62)
-- [ ] **Push:** izin push branch `feat/fase-2-buku` dan 3 commit dokumen di `main`
+- [x] **Push:** branch `feat/fase-2-buku` sudah di-push 2026-12-06 (termasuk 3 commit dokumen `main` yang menjadi dasarnya). `main` di GitHub belum berubah; masuk lewat pull request
 - [x] **Nama folder legacy:** tidak relevan, folder dihapus (About #60)
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
