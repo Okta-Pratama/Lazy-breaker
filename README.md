@@ -42,7 +42,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
-| 🚧 | **Buku (Insbook) · Fase 2 berjalan** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku (unggah PDF/EPUB, katalog bersama, tautan), detail buku, katalog admin, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Reader EPUB & impor data Insbook |
+| 🚧 | **Buku (Insbook) · Fase 2 berjalan** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku (unggah PDF/EPUB, katalog bersama, tautan), detail buku, katalog admin, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Impor data Insbook & uji E2E |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
@@ -66,7 +66,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Windows | Tauri 2 + Rust (pemantau proses, notifikasi, idle) → installer `.exe` |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
-| Fitur khusus | react-pdf + pdf.js (reader PDF), Excalidraw, @dnd-kit, rrule, adhan, Recharts, reader EPUB |
+| Fitur khusus | react-pdf + pdf.js (reader PDF), foliate-js (reader EPUB, disalin dari repo resmi), Excalidraw, @dnd-kit, rrule, adhan, Recharts |
 | AI | Claude API lewat Supabase Edge Function |
 | Testing | Vitest, React Testing Library, Playwright, pgTAP, JUnit/Robolectric, cargo test |
 

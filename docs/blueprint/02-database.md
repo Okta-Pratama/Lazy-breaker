@@ -178,6 +178,21 @@ erDiagram
 // user_settings.coach
 { "enabled": false, "shareAppNames": false, "weeklyDay": 7, "weeklyTime": "19:00" }
 
+// user_settings.ui — ditulis lewat antrean (updateUiSettings) agar klik beruntun tidak saling menimpa
+{
+  "highlightLabels": { "#fde047": "Penting" },  // label per warna highlight (dari Insbook)
+  "reader": {                         // pengaturan baca EPUB (Fase 2); nilai rusak per field → default
+    "fontSize": 100,                  // persen dari ukuran huruf buku, 80–200, langkah 10
+    "fontFamily": "publisher",        // publisher (bawaan buku) | serif | sans
+    "lineHeight": 1.5,                // 1.2–2.2 (pilihan UI: 1,3 · 1,5 · 1,8 · 2)
+    "margin": "normal",               // narrow | normal | wide
+    "theme": "light",                 // light | sepia | dark
+    "flow": "paginated"               // paginated (halaman/kolom) | scrolled (gulir)
+  },
+  "todayCards": [],                   // urutan kartu Hari Ini; kosong = bawaan
+  "onboardingDraft": { "sleepTime": "22:30", "wakeTime": "05:00" }
+}
+
 // wake_alarms.challenges (urutan dijalankan bila challenge_mode = 'sequence')
 [
   { "type": "face",   "holdSeconds": 3, "requireEyesOpen": true },

@@ -1,10 +1,10 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-06 (Fase 2 Buku berjalan: data, Storage, pustaka, reader PDF)
+> **Terakhir diperbarui:** 2026-12-06 (Fase 2 Buku berjalan: data, Storage, pustaka, reader PDF & EPUB)
 
 ## 1. Fase Aktif
-**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (7 commit, belum di-merge, belum di-push). Bagian yang tidak butuh keputusan pemilik sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, dan **reader PDF**. Tersisa: reader EPUB (menunggu pilihan pustaka), skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
+**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (14 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
 
 Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project cloud (butuh login pemilik). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
 
@@ -15,7 +15,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 | 0A Audit Insbook | ✅ Selesai |
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
 | 1 Supabase, Auth, Sync | ✅ Selesai di lokal (cloud menunggu `db push` pemilik) |
-| 2 Buku | 🔄 Berjalan (PDF ✅, EPUB & impor menunggu pemilik) |
+| 2 Buku | 🔄 Berjalan (PDF ✅, EPUB ✅, impor menunggu pemilik) |
 | 3 Jadwal | ⏳ |
 | 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
@@ -38,7 +38,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - [x] Kelola katalog (khusus admin)
 - [x] Reader PDF: virtualisasi, zoom, layar penuh, toolbar hilang 3 detik, Mode Zen, menu HP, lompat halaman, daftar isi, cari, highlight 4 warna + label, bookmark, catatan, tawaran lanjut & tandai selesai
 - [x] Progres tersimpan (debounce 5 detik + saat keluar) dan Sesi Membaca otomatis
-- [ ] Reader EPUB + pengaturan baca (menunggu pilihan pustaka, §7)
+- [x] Reader EPUB (foliate-js disalin): mode halaman/gulir, daftar isi, cari, highlight, bookmark, catatan, progres CFI, penjaga konten berlapis + pengaturan baca tersinkron (`ui.reader`)
 - [ ] Skrip impor Insbook (menunggu jawaban §7)
 - [ ] E2E Playwright (`pnpm test:e2e`)
 - [ ] Checklist paritas §8.8 diuji manual semua + review akhir terpisah
@@ -50,12 +50,11 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - **packages/db:** Dexie, sync engine offline-first, repository generik (bisa menerima id), gateway Supabase, `SupabaseBookStorage`, `SupabaseBookCatalog`, client yang **menolak** secret/service_role key.
 - **Aplikasi:**
   - Auth, registrasi perangkat, onboarding, sync otomatis, Pengaturan › Sinkronisasi, banner offline (Fase 1).
-  - **Buku (Fase 2):** pustaka, tambah buku (unggah/katalog/tautan), detail buku, kelola katalog admin, reader PDF lengkap (lihat §1), Sesi Membaca otomatis, file buku tersedia offline setelah dibuka sekali.
+  - **Buku (Fase 2):** pustaka, tambah buku (unggah/katalog/tautan), detail buku, kelola katalog admin, reader PDF & EPUB lengkap (lihat §1), pengaturan baca EPUB tersinkron, Sesi Membaca otomatis, file buku tersedia offline setelah dibuka sekali.
 - Semua yang sudah ada di Fase 0B tetap berjalan (layout, navigasi, tema, bahasa, Android/Windows shell).
 
 ## 3. Yang Belum Ada
-- **Reader EPUB**: buku EPUB bisa ditambahkan (metadata & sampul terbaca), tetapi saat dibuka muncul "Pembaca EPUB segera hadir".
-- Pengaturan baca (font, spasi, tema sepia) belum ada; untuk PDF hanya zoom.
+- Pengaturan baca (huruf, spasi, tema sepia/gelap) hanya untuk EPUB; PDF hanya zoom.
 - Skrip impor data Insbook belum dibuat.
 - `pnpm test:e2e` masih placeholder.
 - Migration **belum dikirim ke project Supabase cloud** pemilik (sekarang termasuk migration buku 2026-12-06). Aplikasi yang memakai project cloud baru bisa dipakai setelah `supabase db push`.
@@ -73,6 +72,12 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
   - Pencarian di buku membaca teks per halaman. PDF hasil scan (tanpa teks) tidak bisa dicari atau di-highlight.
   - Sesi Membaca berakhir jika tab/aplikasi tersembunyi lebih dari 60 detik (sesuai 07 §4); kembali membaca memulai sesi baru.
   - Reader belum diuji di WebView Android/Windows sungguhan.
+  - **EPUB:** CSP tingkat aplikasi belum ada. Konten buku tetap dijaga 3 lapis (About #55), tetapi CSP aplikasi menunggu penanganan skrip inline Capacitor/tema.
+  - **EPUB:** di mode gulir, gulir pertama setelah foliate menata ulang bab tidak memperbarui posisi (perilaku upstream). Dampaknya kecil karena gaya kini hanya diterapkan saat nilainya berubah.
+  - **EPUB:** saat beberapa pengaturan diklik cepat, panel menyusul ±1 detik karena setiap perubahan membuat foliate menata ulang bab. Semua perubahan tetap tersimpan.
+  - **EPUB:** judul buku yang metadatanya rusak memakai nama file. Buku tata letak tetap (komik) hanya bisa ganti tema.
+  - Tombol toolbar reader yang tersembunyi masih bisa dicapai dengan Tab (belum `inert`).
+- **⚠️ Data lokal akun lama bisa tampil untuk akun lain (ditemukan 2026-12-06, belum diperbaiki).** Data Dexie dan cache file buku hanya dihapus saat tombol "Keluar" ditekan. Jika sesi berakhir tanpa "Keluar" (akun dihapus, token dicabut, sesi kedaluwarsa) lalu akun lain masuk di perangkat yang sama, buku akun lama masih terlihat. Perbaikan: catat pemilik data lokal, lalu bersihkan bila pengguna yang masuk berbeda (`DataProvider`).
 - **Diperbaiki setelah review akhir:** pull inkremental ke Supabase sungguhan gagal (cursor id kosong); baris yang dibuat offline tidak terlihat perangkat lain (updated_at dari jam perangkat); akun kedua di perangkat bersama ditolak (id perangkat); kunci rahasia di env → layar putih; id deterministik untuk kunci alami belum ada; cek-antrean & tulis saat pull tidak atomik.
 - **Temuan minor dari review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong (tanpa loader) saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); skema belum di-deploy (PGRST205) dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email yang sudah terdaftar (keputusan pemilik); halaman masuk mewajibkan sandi ≥ 8; placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (jangan jalankan `supabase test db --linked`).
 - **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
@@ -81,7 +86,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - Notifikasi web hanya berbunyi selama tab terbuka (sesuai 01 §3).
 - Adapter Android dan Windows masih memakai adapter web (stub) sampai Fase 3/6/7/8 — termasuk penyimpanan sesi (localStorage) dan cache file buku (IndexedDB).
 - Content Security Policy Tauri masih `null`; perlu domain Supabase + hash skrip tema di `index.html` (ditunda ke Fase 7 bersama penyimpanan sesi native).
-- Chunk JS utama ±1 MB (311 KB gzip; isinya react-dom, Supabase, React Router, Zod, Dexie). Reader PDF ada di chunk lazy terpisah (worker pdf.js 1,27 MB, pdf.js 445 KB, reader 276 KB) dan aset `/pdfjs/` ±3 MB. Pemecahan vendor chunk di Fase 10.
+- Chunk JS utama ±1 MB (312 KB gzip; isinya react-dom, Supabase, React Router, Zod, Dexie). Reader PDF ada di chunk lazy terpisah (worker pdf.js 1,27 MB, pdf.js 445 KB, reader 253 KB) dan aset `/pdfjs/` ±3 MB. Reader EPUB juga lazy (67 KB + paginator foliate 21 KB). Pemecahan vendor chunk di Fase 10.
 - **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
 - Temuan minor dari review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `gradlew` tanpa izin eksekusi; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
 
@@ -105,7 +110,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-1. **Pemilik memilih pustaka reader EPUB** (§7), lalu reader EPUB + pengaturan baca dikerjakan.
+1. **Perbaiki kebocoran data lokal antarakun** (§4), menunggu persetujuan pemilik.
 2. **Pemilik menjawab soal data Insbook** (§7), lalu skrip impor dibuat (dijalankan pemilik di terminalnya sendiri; kunci tidak masuk chat/repo).
 3. E2E Playwright Fase 2, uji manual checklist §8.8 di HP & Windows, review akhir, lalu ringkasan akhir Fase 2.
 4. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
@@ -118,11 +123,11 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - [x] Source code Insbook → `legacy/Insbook/`
 - [x] Rekomendasi port vs tulis ulang (§8.7) disetujui saat memulai Fase 0B
 - [x] **Supabase:** project baru untuk Lazy Breaker (pemilik sudah membuat dan mengisi `.env.local`)
-- [ ] **Pustaka reader EPUB:** (a) salin sumber resmi foliate-js dari GitHub pada commit tertentu ke repo (direkomendasikan; ringan, modern, dipakai aplikasi Foliate), atau (b) epub.js dari npm (lebih tua, lebih berat, tapi paket resmi). Paket npm `foliate-js` **tidak** dipakai karena diterbitkan pihak ketiga
+- [x] **Pustaka reader EPUB:** foliate-js disalin dari repo resmi GitHub (dijawab 2026-12-06, About #54)
 - [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya? (dibutuhkan Fase 2)
 - [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (dibutuhkan Fase 2)
 - [ ] **Batas unggah 50 MB di Supabase Free:** tetap Free (buku > 50 MB ditolak) atau naik paket?
-- [ ] **Push:** izin push branch `feat/fase-2-buku` dan 3 commit dokumen di `main`
+- [ ] **Push:** izin push branch `feat/fase-2-buku` (14 commit) dan 3 commit dokumen di `main`
 - [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)

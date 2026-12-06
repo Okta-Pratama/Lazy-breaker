@@ -5,6 +5,39 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Reader EPUB (foliate-js) + pengaturan baca
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/src/vendor/foliate-js/`: salinan foliate-js resmi (commit `78914ae`, MIT) tanpa diubah + SHA-256 di README; stub untuk MOBI/FB2/CBZ/PDF/zip.js; deklarasi `.d.ts` sendiri
+- `packages/core/src/schemas/settings.ts`: `readerSettingsSchema` (`ui.reader`), `READER_FONT_SIZE`, `READER_LINE_HEIGHT`; `books/progress.ts`: `fractionProgress`
+- `apps/app/src/features/books/lib/`: `epub-loader` (fflate), `epub-sanitize` (penjaga konten 3 lapis + CSP per dokumen), `epub-style` (CSS & atribut paginator), `reader-search` (mesin cari PDF & EPUB), `use-reader-progress`, `ui-settings` (antrean tulis `user_settings.ui`)
+- `apps/app/src/features/books/components/`: `EpubReader`, `TocPanel`, `ReaderSettingsPanel`, `ReaderParts`; `ReaderToolbar` (navigasi halaman atau persen), `NotesPanel` & `SearchPanel` tidak lagi khusus PDF, `PdfReader` memakai komponen bersama, `ReaderLoader` membuka EPUB (+ `?loc=<CFI>`)
+- `apps/app/src/i18n/{id,en}.json`: `books.reader.settings.*`, `errors.epub`, persen & posisi
+- `docs/blueprint/02-database.md` §5: bentuk `user_settings.ui` (termasuk `reader`)
+
+**Commit:**
+- `c5efcd5` feat(books): reader EPUB dengan foliate-js
+- `ebf6ea6` feat(books): pemuat ZIP, penjaga konten, dan gaya baca EPUB
+- `a68684f` fix(books): perubahan user_settings.ui beruntun tidak saling menimpa
+- `245fac7` feat(core): pengaturan baca ui.reader dan fractionProgress
+- `4c2e5c2` build(books): vendor foliate-js untuk reader EPUB
+
+**Catatan:** `pnpm verify` hijau (321 tes Vitest: core 151, platform 19, db 37, ui 18, app 96; build web, chunk `EpubReader` 67 KB lazy). Database tidak disentuh. Diuji di browser terhadap **Supabase lokal** dengan EPUB uji 4 bab yang salah satunya berisi konten jahat (akun uji sementara, sudah dihapus beserta filenya):
+- **Keamanan:** tidak ada `<script>`/`<iframe>`/atribut `on*`, tautan `javascript:` dibuang, meta CSP ada, `eval` di iframe diblokir, dan `window.__pwned` tetap kosong.
+- **Navigasi:** mode halaman 2 kolom dan mode gulir, tautan antarbab, tautan luar dengan `noopener`, daftar isi bertingkat, cari ("mercusuar3" → Bab 3, hasil diberi garis).
+- **Pengaturan & anotasi:** pengaturan tema, huruf, spasi, margin, dan mode; highlight 3 warna; label warna; bookmark maju; catatan per posisi.
+- **Progres & sinkron:** `?loc=`, buka ulang di posisi terakhir, dan data tersinkron ke server (progres 56,75% + CFI + `device_id`, 5 anotasi, `ui.reader`).
+- **Regresi PDF:** cari, highlight, dan catatan masih jalan.
+
+Dua bug ditemukan saat uji dan sudah diperbaiki:
+1. Klik cepat di pengaturan baca kehilangan perubahan (lost update).
+2. Menyimpan highlight di mode gulir melompatkan posisi ke awal bab (gaya foliate diterapkan ulang di setiap render).
+
+Satu temuan belum diperbaiki: data lokal akun lama tampil untuk akun lain (Condition §4).
+
+---
+
 ## 2026-12-06 · Fase 2 · Buku: data, Storage, pustaka, reader PDF
 Branch: `feat/fase-2-buku` (dari `main`; belum di-merge, belum di-push).
 
@@ -18,6 +51,7 @@ Branch: `feat/fase-2-buku` (dari `main`; belum di-merge, belum di-push).
 - `apps/app/src/features/books/`: Pustaka (rak, cari, urut, tab Catatan/Highlight/Bookmark), Tambah buku (unggah/katalog/tautan), Detail buku, Kelola katalog (admin), Reader PDF (toolbar, panel catatan, daftar isi, cari, popup highlight), hook Sesi Membaca; `apps/app/vite-plugin-pdfjs-assets.ts`; kunci i18n `books.*`
 
 **Commit:**
+- `c48d7da` docs: perbarui AllInThis, README, dan spesifikasi DB untuk Fase 2 Buku
 - `c569606` feat(books): pustaka, tambah buku, detail, katalog admin, dan reader PDF
 - `cff26e0` feat(ui): ConfirmDialog pengganti confirm() bawaan
 - `ed87fb8` feat(db): repository.create bisa memakai id dari pemanggil

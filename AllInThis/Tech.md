@@ -20,7 +20,7 @@
 | Board | @dnd-kit | _(Fase 4)_ |
 | Grafik | Recharts | _(Fase 4)_ |
 | Workspace | @excalidraw/excalidraw | _(Fase 5)_ |
-| Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman); metadata EPUB: fflate. Reader EPUB: foliate-js / epub.js _(menunggu keputusan, About #48)_ | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3 |
+| Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
@@ -56,9 +56,12 @@ lazy-breaker/
 │       │   └── theme/use-theme.ts
 │       ├── features/books/         routes/ (Library, BookDetail, CatalogAdmin, Reader), components/ (BooksView,
 │       │                           AddBookSheet, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
-│       │                           PdfReader, ReaderToolbar, NotesPanel, OutlinePanel, SearchPanel, SelectionPopup),
-│       │                           lib/ (hooks, add-book, book-file, metadata PDF/EPUB, pdfjs, progress-store,
-│       │                           use-reading-session, use-reader-chrome), books.test.tsx
+│       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
+│       │                           OutlinePanel (PDF), TocPanel (EPUB), SearchPanel, SelectionPopup),
+│       │                           lib/ (hooks, ui-settings, add-book, book-file, metadata PDF/EPUB, pdfjs,
+│       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
+│       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
+│       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
@@ -103,7 +106,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | Tabel | Kolom penting | Relasi |
 |---|---|---|
 | `profiles` | timezone, day_start_time, latitude, longitude | 1:1 auth.users |
-| `user_settings` | schedule, guard, productivity, wakeup, coach, ui (jsonb) | 1:1 auth.users |
+| `user_settings` | schedule, guard, productivity, wakeup, coach, ui (jsonb; `ui.reader` = pengaturan baca EPUB, `ui.highlightLabels`; bentuk di 02-database §5) | 1:1 auth.users |
 | `devices` | platform, name, capabilities, last_seen_at | → guard_apps, app_usage_daily, guard_events, wake_alarms |
 | `events` | kind, start_date, start_time, duration_minutes, rrule, until_date, anchor_event_id, anchor_offset_minutes, priority, guard_mode, reminder_offsets | self (step → anchor), → event_exceptions, checkins, wake_alarms |
 | `event_exceptions` | event_id, occurrence_date, action, new_start_time | → events |
