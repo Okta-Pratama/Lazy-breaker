@@ -187,9 +187,7 @@
         "size": "Ukuran"
       },
       "source": {
-        "upload": "Diunggah",
-        "insbook": "Katalog Insbook",
-        "link": "Tautan"
+        "catalog": "Katalog"
       },
       "stats": {
         "title": "Waktu membaca",

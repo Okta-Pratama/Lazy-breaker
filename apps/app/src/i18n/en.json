@@ -187,9 +187,7 @@
         "size": "Size"
       },
       "source": {
-        "upload": "Uploaded",
-        "insbook": "Insbook catalog",
-        "link": "Link"
+        "catalog": "Catalog"
       },
       "stats": {
         "title": "Reading time",
