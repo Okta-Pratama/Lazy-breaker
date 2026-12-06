@@ -1,7 +1,8 @@
 import type { PlatformAdapters } from '../../create-platform';
 import { createWebAdapters } from '../web';
+import { createAndroidNotifications } from './notifications';
 
-// TODO Fase 3/6/8: local-notifications, GuardPlugin, WakeAlarmPlugin, @capacitor/preferences.
+// TODO Fase 6/8: GuardPlugin, WakeAlarmPlugin, @capacitor/preferences.
 export function createAndroidAdapters(): PlatformAdapters {
-  return createWebAdapters();
+  return { ...createWebAdapters(), notifications: createAndroidNotifications() };
 }

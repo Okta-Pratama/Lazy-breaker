@@ -1,7 +1,8 @@
 import type { PlatformAdapters } from '../../create-platform';
 import { createWebAdapters } from '../web';
+import { createDesktopNotifications } from './notifications';
 
-// TODO Fase 3/7: perintah Tauri (scheduler.rs, guard.rs, idle.rs) dan tauri-plugin-store.
+// TODO Fase 7: perintah Tauri (guard.rs, idle.rs) dan tauri-plugin-store.
 export function createDesktopAdapters(): PlatformAdapters {
-  return createWebAdapters();
+  return { ...createWebAdapters(), notifications: createDesktopNotifications() };
 }
