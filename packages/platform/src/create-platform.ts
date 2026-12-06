@@ -4,6 +4,7 @@ import { createWebAdapters } from './adapters/web';
 import { capabilitiesFor } from './capabilities';
 import { detectPlatform } from './detect';
 import type {
+  BookFilesPort,
   GuardPort,
   IdlePort,
   NotificationsPort,
@@ -18,6 +19,7 @@ export interface PlatformAdapters {
   wakeAlarm: WakeAlarmPort;
   idle: IdlePort;
   secureStorage: SecureStoragePort;
+  bookFiles: BookFilesPort;
 }
 
 export interface Platform extends PlatformAdapters {

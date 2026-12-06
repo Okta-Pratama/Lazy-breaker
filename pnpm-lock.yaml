@@ -372,6 +372,9 @@ importers:
         specifier: ^2.13.0
         version: 2.13.0
     devDependencies:
+      fake-indexeddb:
+        specifier: ^6.2.8
+        version: 6.2.8
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@1.8.0)
