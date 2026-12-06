@@ -1,13 +1,13 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 3 Jadwal: bagian A core & B tampilan selesai, About #68–#69)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 3 Jadwal: bagian A core, B tampilan, C pengingat selesai, About #68–#70)
 
 ## 1. Fase Aktif
 **Fase 3 (Jadwal): berjalan, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
 - [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
 - [x] **B. Tampilan**: Hari Ini (sedang berjalan, berikutnya + hitung mundur, sholat berikutnya + celah, linimasa + garis sekarang, check-in Selesai/Telat/Lewati, "tadi hadir?" 2 jam setelah event Wajib, peringatan tidur pendek, ajakan membuat jadwal tidur dari draf onboarding), Jadwal (Minggu: grid 7 hari di layar lebar / per hari di HP, Agenda 30 hari, Bulan dengan titik kategori, daftar bentrok + saran slot), wizard 5 jenis + cek bentrok (bentrok berat butuh konfirmasi), detail + ubah/hapus berulang (3 cakupan), editor Rangkaian Rutinitas, Pengaturan › Jadwal & Sholat. 11 tes komponen; dicek di browser (desktop & HP) dengan Supabase lokal
-- [ ] C. Pengingat web, Android, Windows
+- [x] **C. Pengingat**: rencana 14 hari (maks. 200 notifikasi + pengingat "buka aplikasi" hari ke-12) dipasang ulang otomatis saat app dibuka, data berubah/sync, izin berubah, dan tiap 30 menit. **Android**: `@capacitor/local-notifications`, channel jadwal/sholat/rangkaian, tombol Selesai · Tunda 5 mnt · Lewati (→ check-in), alarm bertahan setelah reboot (receiver plugin), layar penjelasan sebelum izin + ajakan izin "Alarm & pengingat". **Windows**: `scheduler.rs` + toast (termasuk saat di tray). **Web**: Notification API selama tab terbuka + banner "pasang aplikasi". Build `assembleDebug` berhasil; **belum diuji di HP/PC sungguhan**
 - [ ] D. E2E, verifikasi, dokumen, langkah uji manual
 - ⚠️ Waktu sholat dites terhadap angka **sekunder** (api.myquran.com, menyatakan bersumber Kemenag) untuk Jakarta, Surabaya, Kota Probolinggo, 6 Des 2026. Pemilik bisa mencocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat (formulir, tidak bisa diambil otomatis).
 
@@ -23,7 +23,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
-| 3 Jadwal | 🚧 Berjalan (A core & B tampilan selesai) |
+| 3 Jadwal | 🚧 Berjalan (A core, B tampilan, C pengingat selesai) |
 | 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
 | 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
@@ -102,6 +102,11 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
 - Temuan minor dari review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `gradlew` tanpa izin eksekusi; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
 
+- **Pengingat (Fase 3C):**
+  - Toast Windows **tanpa tombol aksi** (check-in lewat linimasa) dan hanya berbunyi selama aplikasi berjalan (termasuk di tray). Pengingat yang terlewat > 10 menit (PC tidur) dibuang. Autostart datang di Fase 7.
+  - Channel `sholat` memakai suara notifikasi bawaan; suara adzan belum ada (perlu berkas audio berlisensi jelas).
+  - Tombol aksi Android membuka aplikasi sebentar untuk menyimpan check-in (perilaku plugin Capacitor).
+  - Di web, notifikasi hanya muncul selama tab terbuka (keterbatasan browser).
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
 - **Batas file buku 50 MB** (sama dengan batas Supabase Free, About #63). Aplikasi menolak file lebih besar sebelum diunggah.
 - **Admin katalog** dibuat lewat SQL Editor (bukan dari aplikasi): `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Sengaja tanpa policy tulis agar tidak ada yang bisa menjadikan dirinya admin. Akun admin harus punya **password** (bukan hanya magic link) karena perubahan katalog meminta password.
@@ -129,7 +134,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
 4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu, lalu tanpa `--dry-run`.
    Sisa langkah pemilik: daftar akun di aplikasi (mode cloud), jadikan akun itu admin di SQL Editor cloud (§5), lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
-5. **Siapkan build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` → `pnpm android:sync` → `./gradlew assemblePlayDebug` → uji di HP (inset layar, daftar/masuk, sync, reader PDF).
+5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assembleDebug` (flavor `play`/`direct` belum ada; datang bersama Guard di Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
 ## 7. Info yang Ditunggu dari Pemilik

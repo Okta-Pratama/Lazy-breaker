@@ -22,8 +22,8 @@
 | Grafik | Recharts | _(Fase 4)_ |
 | Workspace | @excalidraw/excalidraw | _(Fase 5)_ |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
-| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
-| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
+| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0; plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
+| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
@@ -94,7 +94,7 @@ lazy-breaker/
 ├── AllInThis/            History.md · About.md · Tech.md · Condition.md
 ├── apps/app/             React app
 │   ├── android/          Capacitor Android (Kotlin: guard/, wakeup/)
-│   ├── src-tauri/        Tauri (Rust: guard.rs, scheduler.rs, idle.rs, commands.rs)
+│   ├── src-tauri/        Tauri (Rust: tray.rs, scheduler.rs ✅; guard.rs, idle.rs, commands.rs nanti)
 │   ├── public/excalidraw-assets/
 │   └── src/{app, features/{today,schedule,productivity,workspace,books,guard,wakeup,coach,auth,settings}, i18n}
 ├── packages/
@@ -165,10 +165,15 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 
 **Fase 2:** `BookFilesPort` (`get`, `put`, `remove`, `keys`, `size`, `clear`) untuk file buku yang tersedia offline. Adapter web memakai IndexedDB `lazy-breaker-files` (store `book_blobs`); Android & Windows sementara memakai adapter web yang sama. Dikosongkan saat keluar akun.
 
+**Fase 3 (pengingat):** `NotificationsPort` = `setup(texts)` (channel & label tombol dari i18n), `checkPermission`, `requestPermission`, `checkExactAlarm`, `openExactAlarmSettings`, `replacePlan(items)` (ganti seluruh rencana, idempoten), `cancelAll`, `onAction` (`tap`/`done`/`snooze`/`skip` + `data.key` = kunci kejadian).
+- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian` (importance 4/4/5), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+- Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
+- Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
+
 **Rencana** (detail di 01-arsitektur.md §7):
 - Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.
 - Android `WakeAlarmPlugin`: getPermissionStatus, openPermissionSettings, replaceSchedule, testRing, pullLogs.
-- Tauri: `guard_apply_config`, `guard_start`, `guard_stop`, `guard_pull_usage`, `guard_list_apps`, `scheduler_replace_plan`, `idle_seconds`, `app_set_autostart`.
+- Tauri: `guard_apply_config`, `guard_start`, `guard_stop`, `guard_pull_usage`, `guard_list_apps`, `idle_seconds`, `app_set_autostart`.
 
 ## 5. Variabel Lingkungan
 | Nama | Lokasi | Rahasia? |

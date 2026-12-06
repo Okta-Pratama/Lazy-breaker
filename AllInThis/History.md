@@ -5,6 +5,26 @@
 
 ---
 
+## 2026-12-07 · Fase 3 · Bagian C: pengingat web, Android, Windows
+Branch: `feat/fase-3-jadwal` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/platform/src/ports/notifications.ts`: kontrak notifikasi lengkap (channel, izin, alarm tepat waktu, aksi)
+- `packages/platform/src/adapters/{web,android,desktop}/notifications.ts` + `notifications.test.ts`
+- `apps/app/src-tauri/src/scheduler.rs`: rencana tersimpan + thread toast; `lib.rs` mendaftarkan plugin & perintah
+- `apps/app/capacitor.config.ts`, `android/app/src/main/res/drawable/ic_stat_lb.xml`: ikon status bar
+- `apps/app/src/features/schedule/lib/{reminders,use-reminders}.ts`, `components/{ReminderSync,ReminderCard}.tsx`, `reminders.test.tsx`; `RequireAuth` memasang `ReminderSync`; i18n `schedule.reminders.*`
+
+**Commit:**
+- `f1f31bd` feat(platform): kontrak notifikasi lengkap + adapter Android (local-notifications) dan Windows
+- `e42f54d` feat(desktop): scheduler.rs menyimpan rencana pengingat dan menembakkan toast Windows
+- `671b8e7` feat(android): plugin local-notifications dan ikon status bar pengingat
+- `a87dec1` feat(schedule): sinkron pengingat, aksi Selesai/Tunda/Lewati, layar izin notifikasi
+
+**Catatan:** `pnpm verify` hijau (app 127, platform 24, core 224). `cargo clippy -D warnings` bersih, `cargo test` 6 lolos. `./gradlew testDebugUnitTest assembleDebug` berhasil (dengan `ANDROID_HOME` diset per perintah). Belum diuji di HP/PC sungguhan.
+
+---
+
 ## 2026-12-07 · Fase 3 · Bagian B: tampilan Jadwal & Hari Ini
 Branch: `feat/fase-3-jadwal` (belum di-push).
 
