@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-06 · Blueprint 1.1 · Ruang Tim, Tracking Tim, Keuangan
+Branch: `main` (belum di-push).
+
+**Dibuat/diubah:**
+- `docs/blueprint/11-fitur-tim.md` (baru): ruang pribadi & tim, peran, undangan, assignee, komentar, kunci sunting whiteboard, tracking tim (Presence, idle per platform, laporan), privasi & UU PDP, draf skema & RLS
+- `docs/blueprint/12-fitur-keuangan.md` (baru): pos & aturan alokasi, perhitungan bigint + sisa terbesar, akhir periode, layar, draf 5 tabel
+- `blueprint.md` → versi 1.1: tujuan, non-goal, anti-goal, matriks platform, modul, sinergi, keamanan, roadmap 5B/5C/5D, risiko, glosarium
+- `docs/blueprint/01, 02, 05, 06, 09, 10`: Realtime dimajukan ke 5C, ringkasan tabel tambahan + pgTAP 14–21, board/whiteboard di dalam ruang, navigasi & rute baru, checklist uji manual tim & keuangan
+- `PROMPTS.md`: langkah fondasi ruang di Fase 4 + prompt Fase 5B, 5C, 5D
+- `AllInThis/About.md` (fitur baru + Log Keputusan #37–#43), `AllInThis/Condition.md`
+
+**Commit:**
+- `f57741e` docs: blueprint 1.1 tambah Ruang Tim, Tracking Tim, dan Keuangan
+
+**Catatan:** Disetujui pemilik setelah melihat demo 7 layar (<https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>). Baru dokumen: belum ada kode atau migration. Rencana Fase 2 di `docs/superpowers/plans/2026-12-06-fase-2-buku.md` tidak ikut di-commit.
+
 ## 2026-12-01 · Fase 1 · Supabase, auth, sinkronisasi
 Branch: `feat/fase-1-supabase-sync` (dari `feat/fase-0b-fondasi`; belum di-merge, belum di-push).
 
