@@ -42,7 +42,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
-| ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), tambah buku dari katalog, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, tersedia offline, sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
+| ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
@@ -145,7 +145,7 @@ pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 insert into public.app_admins (user_id) values ('<uuid>');
 ```
 
-Lalu buka **Buku → Tambah buku → Unggah buku ke katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa hanya melihat daftar katalog dan tombol **Tambah**.
+Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa tidak perlu menambah apa pun: buku katalog langsung muncul di pustakanya. Tekan **Unduh ke perangkat** di detail buku agar buku bisa dibaca utuh tanpa internet.
 
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 

@@ -26,7 +26,7 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 ## 3. Fitur Target Modul Buku
 ### 3.1 Perpustakaan
 - Rak "Sedang Dibaca", "Selesai", "Semua". Sampul, judul, penulis, progres %.
-- **Tambah buku:** pilih dari **katalog** yang diisi admin (About #62). Admin mengunggah EPUB/PDF (maks **50 MB**, About #63) langsung dari sheet "Tambah buku"; unggah, ubah, dan hapus katalog meminta **password akun admin** sekali per 15 menit (About #64). Unggah pribadi dan tautan ditiadakan.
+- **Pustaka = katalog** (About #66): semua buku di katalog admin **langsung tampil** di pustaka setiap pengguna; pembaca tidak menambah atau menghapus buku. Admin mengunggah EPUB/PDF (maks **50 MB**, About #63) lewat tombol **"Kelola katalog"** (hanya terlihat oleh admin); unggah, ubah, dan hapus katalog meminta **password akun admin** sekali per 15 menit (About #64). Unggah pribadi dan tautan ditiadakan (About #62).
 - Metadata EPUB (judul, penulis, sampul) diekstrak otomatis saat upload.
 - Cari dan urutkan (terakhir dibaca, judul, progres).
 
@@ -43,6 +43,7 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 
 ### 3.4 Offline
 - File buku di-cache: Android/Windows di filesystem aplikasi (Capacitor Filesystem / Tauri fs), web di Cache Storage/IndexedDB. Ada indikator "Tersedia offline" dan tombol hapus cache.
+- File disimpan **utuh**, tidak per halaman: lewat tombol **"Unduh ke perangkat"** di detail buku, atau otomatis saat buku dibuka online. Jadi buku tidak pernah terbuka setengah saat offline (About #66). "Hapus" di perangkat pembaca hanya menghapus file offline, bukan bukunya.
 
 ## 4. Sesi Membaca Otomatis (integrasi Produktif)
 - Membuka reader memulai sesi `source = 'reader'`, `activity_type = membaca`, `book_id = …`. Jika ada sesi lain berjalan, tawarkan untuk menggantinya.

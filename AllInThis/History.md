@@ -5,6 +5,26 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Pustaka = katalog (About #66)
+Branch: `feat/fase-2-buku` (belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/src/features/books/lib/add-book.ts`: `syncCatalogToLibrary` (baris `books` per entri katalog, id deterministik, judul ikut katalog, entri terhapus disembunyikan); `addCatalogBook` dihapus
+- `lib/hooks.ts`: `useCatalogLibrary()` menyelaraskan pustaka saat online
+- `components/AddBookSheet.tsx` → `components/CatalogSheet.tsx`: khusus admin, tanpa tombol Tambah
+- `routes/LibraryPage.tsx`, `components/BooksView.tsx`: tombol "Kelola katalog" hanya untuk admin; pesan kosong untuk pembaca/offline/admin
+- `routes/BookDetailPage.tsx`: tombol "Unduh ke perangkat" (file utuh); "Hapus buku" ditiadakan
+- i18n `id.json`/`en.json`; tes `books-lib.test.ts` (+4), `books.test.tsx`, E2E `books.spec.ts`
+- Dokumen: blueprint 07 §3.1/§3.4, About #66, Condition, Tech, README
+
+**Commit:**
+- `1acfd2c` feat(books): pustaka langsung menampilkan katalog; unduh ke perangkat; pembaca tanpa tambah/hapus
+- `6454ba8` test(books): E2E pembaca langsung melihat katalog dan mengunduh ke perangkat
+
+**Catatan:** `pnpm verify` hijau (app 111 tes), E2E 2/2. Permintaan pemilik: pembaca hanya melihat katalog; buku diunduh utuh agar tidak terlihat setengah saat offline.
+
+---
+
 ## 2026-12-06 · Fase 2 · E2E Playwright + review akhir (Fase 2 selesai di lokal)
 Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 

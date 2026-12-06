@@ -57,7 +57,7 @@ lazy-breaker/
 │       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
 │       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
-│       │                           AddBookSheet (+ katalog admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
+│       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
 │       │                           OutlinePanel (PDF), TocPanel (EPUB), SearchPanel, SelectionPopup),
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
