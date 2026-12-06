@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-07 · Fase 4 · Migration ruang ke cloud
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: `20261207000001_spaces.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 17/17 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
+- `AllInThis/{About,Condition,Tech,History}.md`: status cloud diperbarui (About #78)
+**Commit:**
+- (commit dokumen ini) docs: migration ruang sudah di cloud (About #78)
+**Catatan:** Tidak ada file kode yang berubah.
+
+---
+
 ## 2026-12-07 · Fase 4 · Bagian F: Penutup
 Branch: `feat/fase-4-produktif` (belum di-push).
 

@@ -140,7 +140,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`.
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06); jangan diedit lagi, ubah skema lewat migration baru. Migration 17 (ruang) baru diterapkan di lokal:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06), migration 17 (ruang) menyusul 2026-12-07 (About #78); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|

@@ -5,7 +5,7 @@
 
 ## 1. Fase Aktif
 **Fase 4 (Produktif + fondasi ruang): selesai dikerjakan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
-- [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal saja**
+- [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal dan di cloud (2026-12-07, About #78)**
 - [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
 - [x] **C. Board** (About #75): daftar board + arsip, board ala Trello dengan DnD kolom & kartu (mouse, sentuh, keyboard), WIP limit, satu kolom selesai (`completed_at` otomatis), detail kartu (Markdown, checklist, label, prioritas, tenggat, estimasi, jenis aktivitas, tautan buku, pindah kolom, hapus), filter label/prioritas/tenggat, kartu bertenggat di Hari Ini, pengingat tenggat 1 jam sebelum. Dicek di browser (desktop & HP) dengan Supabase lokal; tombol ▶ Mulai di kartu menyusul di bagian D
 - [x] **D. Timer & aktivitas** (About #76): bar timer global di semua layar (jeda/lanjut/selesai, fase pomodoro, peringatan "Masih jalan?"), mulai bebas atau dari ▶ di kartu, dialog selesai (jenis, catatan, rating fokus 1–5, buang sesi), "Akhiri sesi sebelumnya?", catat manual (maks. 30 hari ke belakang, 1–720 menit), Pengaturan › Produktif (target harian, jenis aktivitas: tambah/ikon/warna/bobot 0–2, target per jenis harian/mingguan). Dicek di browser lokal; bentrok dua perangkat hanya dites lewat sync engine
@@ -13,7 +13,7 @@
 - [x] **F. Penutup**: E2E Playwright Produktif (kartu → ▶ timer → selesai + rating → Statistik & skor → Hari Ini → sesi di server, di Ruang Pribadi, tertaut ke kartu), DoD 05 §9 & 11 §9 (Fase 4) dicentang, README, langkah uji manual di `docs/manual-tests/fase-4-produktif.md`. Verifikasi: core 306, platform 24, db 39, ui 18, app 142, typecheck, ESLint per paket, Prettier, build; E2E 4/4; `pnpm db:test` 144/144; `cargo clippy`/`cargo test` bersih; Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil (dengan JDK 21 eksplisit, lihat §4)
 - [ ] Uji manual pemilik (`docs/manual-tests/fase-4-produktif.md`)
 
-> ⚠️ **Cloud belum dimigrasi.** Aplikasi dari branch ini mengirim kolom `space_id`, jadi **jangan dipakai terhadap cloud** (mis. build Android dengan `.env.local`) sebelum migration ruang dikirim ke cloud (`supabase db push --dry-run` dulu, lalu push setelah pemilik setuju). Build Fase 3 untuk demo aman dipakai.
+> ✅ **Cloud sudah dimigrasi** (17/17 migration, 2026-12-07, About #78). Build dari branch ini (termasuk APK dengan `.env.local`) boleh dipakai terhadap cloud. Build lama (Fase 3) tetap bisa menyimpan karena `space_id` diisi otomatis oleh trigger.
 
 **Fase 3 (Jadwal): selesai di lokal, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
 - [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
@@ -144,7 +144,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-0. **Fase 4:** pemilik push `feat/fase-4-produktif`, kroscek `docs/manual-tests/fase-4-produktif.md` (di Supabase **lokal**), lalu setujui pengiriman migration `spaces` ke cloud (`pnpm exec supabase db push --remote --dry-run`, lalu tanpa `--dry-run`). Setelah itu bilang lanjut ke Fase 5 (Workspace).
+0. **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
