@@ -1534,6 +1534,7 @@ export type Database = {
           lock_expires_at: string | null;
           lock_user_id: string | null;
           scene: NonNullable<Json>;
+          scene_path: string | null;
           space_id: string;
           template: string | null;
           thumbnail_path: string | null;
@@ -1551,6 +1552,7 @@ export type Database = {
           lock_expires_at?: string | null;
           lock_user_id?: string | null;
           scene?: NonNullable<Json>;
+          scene_path?: string | null;
           space_id: string;
           template?: string | null;
           thumbnail_path?: string | null;
@@ -1567,6 +1569,7 @@ export type Database = {
           lock_expires_at?: string | null;
           lock_user_id?: string | null;
           scene?: NonNullable<Json>;
+          scene_path?: string | null;
           space_id?: string;
           template?: string | null;
           thumbnail_path?: string | null;
@@ -1625,6 +1628,16 @@ export type Database = {
       personal_space_id: { Args: { p_user: string }; Returns: string };
       save_whiteboard: {
         Args: { p_base_version: number; p_id: string; p_scene: Json; p_title: string };
+        Returns: number;
+      };
+      save_whiteboard_file: {
+        Args: {
+          p_base_version: number;
+          p_id: string;
+          p_scene_path: string;
+          p_thumbnail_path?: string;
+          p_title: string;
+        };
         Returns: number;
       };
       space_role: { Args: { p_space: string }; Returns: string };
