@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-06 · Fase 2 · Keputusan pemilik: buku hanya dari admin, legacy dihapus
+Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
+
+**Dibuat/diubah:**
+- `legacy/Insbook/` dihapus (23 file di git + `.env` lokal); rujukannya di `eslint.config.js`, `.prettierignore`, README, dan Tech dibersihkan. `CLAUDE.md` §2 diberi catatan bahwa folder sudah dihapus
+- `AllInThis/About.md`: keputusan #60 (hapus legacy), #61 (data Insbook tidak diimpor), #62 (buku hanya dari admin lewat unggah file), #63 (tetap Supabase Free, batas file 50 MB)
+- `AllInThis/Condition.md`: pertanyaan §7 yang terjawab dicentang, progres Fase 2 dan langkah berikutnya diperbarui
+
+**Commit:**
+- `5254384` chore: hapus legacy/Insbook setelah port selesai
+- `07c9263` docs: catat hasil uji browser perbaikan data lokal antarakun
+- `d9ffbfc` docs: catat perbaikan data lokal antarakun di AllInThis dan arsitektur
+
+**Catatan:** `pnpm verify` hijau (330 tes) setelah folder dihapus. Rencana teknis katalog khusus admin (#62) menunggu persetujuan pemilik sebelum dikerjakan.
+
+---
+
 ## 2026-12-06 · Fase 2 · Perbaikan: data lokal akun lama tampil untuk akun lain
 Branch: `feat/fase-2-buku` (belum di-merge, belum di-push).
 

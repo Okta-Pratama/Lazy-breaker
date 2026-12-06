@@ -4,7 +4,7 @@
 > **Terakhir diperbarui:** 2026-12-06 (Fase 2 Buku berjalan: data, Storage, pustaka, reader PDF & EPUB)
 
 ## 1. Fase Aktif
-**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (18 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: skrip impor Insbook (menunggu jawaban soal data lama), E2E Playwright, dan review akhir.
+**Fase 2 (Buku): sedang dikerjakan di branch `feat/fase-2-buku`** (20 commit, belum di-merge, belum di-push). Sudah jadi: data & Storage buku, katalog bersama, pustaka, tambah buku, detail buku, **reader PDF**, dan **reader EPUB** (foliate-js disalin dari repo resmi) dengan pengaturan baca. Tersisa: **katalog khusus admin dengan unggah file** (keputusan pemilik 2026-12-06, About #62; rencana menunggu persetujuan), E2E Playwright, dan review akhir. Data Insbook tidak diimpor (About #61).
 
 Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project cloud (butuh login pemilik). `main` lebih maju 3 commit dokumen (blueprint 1.1) dari `origin/main` dan belum di-push.
 
@@ -15,7 +15,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 | 0A Audit Insbook | ✅ Selesai |
 | 0B Fondasi | ✅ Selesai (Android menunggu uji pemilik) |
 | 1 Supabase, Auth, Sync | ✅ Selesai di lokal (cloud menunggu `db push` pemilik) |
-| 2 Buku | 🔄 Berjalan (PDF ✅, EPUB ✅, impor menunggu pemilik) |
+| 2 Buku | 🔄 Berjalan (PDF ✅, EPUB ✅, katalog khusus admin menunggu persetujuan rencana) |
 | 3 Jadwal | ⏳ |
 | 4 Produktif | ⏳ (+ fondasi ruang) |
 | 5 Workspace | ⏳ |
@@ -39,7 +39,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - [x] Reader PDF: virtualisasi, zoom, layar penuh, toolbar hilang 3 detik, Mode Zen, menu HP, lompat halaman, daftar isi, cari, highlight 4 warna + label, bookmark, catatan, tawaran lanjut & tandai selesai
 - [x] Progres tersimpan (debounce 5 detik + saat keluar) dan Sesi Membaca otomatis
 - [x] Reader EPUB (foliate-js disalin): mode halaman/gulir, daftar isi, cari, highlight, bookmark, catatan, progres CFI, penjaga konten berlapis + pengaturan baca tersinkron (`ui.reader`)
-- [ ] Skrip impor Insbook (menunggu jawaban §7)
+- [ ] Katalog khusus admin: unggah file PDF/EPUB ke katalog, pengguna hanya memilih dari katalog (About #62)
+- ~~Skrip impor Insbook~~ tidak dibuat (About #61)
 - [ ] E2E Playwright (`pnpm test:e2e`)
 - [ ] Checklist paritas §8.8 diuji manual semua + review akhir terpisah
 
@@ -55,7 +56,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 
 ## 3. Yang Belum Ada
 - Pengaturan baca (huruf, spasi, tema sepia/gelap) hanya untuk EPUB; PDF hanya zoom.
-- Skrip impor data Insbook belum dibuat.
+- Pengguna biasa masih bisa mengunggah buku sendiri dan menambah dari tautan; akan ditiadakan (About #62). Katalog admin masih berupa tautan URL.
 - `pnpm test:e2e` masih placeholder.
 - Migration **belum dikirim ke project Supabase cloud** pemilik (sekarang termasuk migration buku 2026-12-06). Aplikasi yang memakai project cloud baru bisa dipakai setelah `supabase db push`.
 - Belum ada admin katalog: baris `app_admins` diisi manual lewat SQL (lihat §5).
@@ -101,8 +102,8 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 - **pnpm tidak ada di PATH terminal baru** (terpasang di `%APPDATA%\npm`).
 - **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur.
 - **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
-- **Nama folder legacy** `legacy/Insbook/` vs blueprint `legacy/insbook/` belum diputuskan.
-- **`legacy/Insbook/.env`** berisi kunci Supabase Insbook yang masih hidup; dikecualikan `.gitignore`.
+- **`legacy/Insbook/` sudah dihapus** (About #60). Kunci Supabase Insbook masih aktif di project Insbook; nonaktifkan atau hapus project itu dari dashboard Supabase bila Insbook tidak dipakai lagi.
+- **Hak buku katalog:** file yang kamu unggah ke katalog bisa dibaca semua pengguna. Unggah hanya buku milikmu sendiri, domain publik, atau yang kamu punya izin untuk membagikannya.
 - Kebijakan Android, Google Play, merek HP, dan parameter waktu sholat: lihat catatan Fase 0A (tetap berlaku).
 - **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
 - **Blueprint 1.1 mengubah desain tabel Fase 4–5** (board, kartu, whiteboard, sesi mendapat `space_id`, RLS berbasis keanggotaan). Perubahan dibuat lewat **migration baru** di awal Fase 4, bukan mengedit migration 000001–000014. Lebih aman bila dikerjakan sebelum ada data board sungguhan di cloud.
@@ -111,7 +112,7 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 
 ## 6. Langkah Berikutnya
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
-2. **Pemilik menjawab soal data Insbook** (§7), lalu skrip impor dibuat (dijalankan pemilik di terminalnya sendiri; kunci tidak masuk chat/repo).
+2. **Katalog khusus admin** (About #62): pemilik menyetujui rencana, lalu dikerjakan (migration, unggah admin, pustaka pengguna dari katalog).
 3. E2E Playwright Fase 2, uji manual checklist §8.8 di HP & Windows, review akhir, lalu ringkasan akhir Fase 2.
 4. **Kirim skema ke project cloud** (pemilik, di terminal sendiri — password database diketik di sana):
    `pnpm exec supabase login` → `pnpm exec supabase link --project-ref <ref>` → `pnpm exec supabase db push`.
@@ -120,15 +121,16 @@ Fase 1 selesai dan teruji di Supabase lokal; migration belum dikirim ke project 
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
 ## 7. Info yang Ditunggu dari Pemilik
-- [x] Source code Insbook → `legacy/Insbook/`
+- [x] Source code Insbook → `legacy/Insbook/` (sudah dihapus setelah port, About #60)
 - [x] Rekomendasi port vs tulis ulang (§8.7) disetujui saat memulai Fase 0B
 - [x] **Supabase:** project baru untuk Lazy Breaker (pemilik sudah membuat dan mengisi `.env.local`)
 - [x] **Pustaka reader EPUB:** foliate-js disalin dari repo resmi GitHub (dijawab 2026-12-06, About #54)
-- [ ] **Data Insbook di produksi:** perlu dimigrasi (catatan, highlight, bookmark, progres) atau cukup katalog bukunya? (dibutuhkan Fase 2)
-- [ ] **Hak atas PDF katalog Insbook:** milik sendiri/domain publik, atau tautan ke file pihak lain? (dibutuhkan Fase 2)
-- [ ] **Batas unggah 50 MB di Supabase Free:** tetap Free (buku > 50 MB ditolak) atau naik paket?
-- [ ] **Push:** izin push branch `feat/fase-2-buku` (18 commit) dan 3 commit dokumen di `main`
-- [ ] **Nama folder:** ganti `legacy/Insbook/` → `legacy/insbook/` (direkomendasikan), atau blueprint yang disesuaikan?
+- [x] **Data Insbook di produksi:** tidak diimpor (dijawab 2026-12-06, About #61)
+- [x] **Hak atas PDF katalog Insbook:** tidak relevan lagi karena katalog Insbook tidak diimpor; lihat catatan hak buku katalog di §5
+- [x] **Batas unggah:** tetap Supabase Free, batas file buku 50 MB (dijawab 2026-12-06, About #63)
+- [x] **Sumber buku:** hanya admin, lewat unggah file ke katalog (dijawab 2026-12-06, About #62)
+- [ ] **Push:** izin push branch `feat/fase-2-buku` (20 commit) dan 3 commit dokumen di `main`
+- [x] **Nama folder legacy:** tidak relevan, folder dihapus (About #60)
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 - [ ] **Keuangan:** konfirmasi client sudah tahu dan setuju fitur Keuangan masuk v1 (Fase 5D). Jika belum, Keuangan bisa digeser ke v1.1 tanpa mengubah fase lain
