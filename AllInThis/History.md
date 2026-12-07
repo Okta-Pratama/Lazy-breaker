@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-07 · Perapian UI/UX · Tema minimalis & animasi landing
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: token terang & gelap dari palet pemilik (Charcoal #343434, Warm Gray #8E8B82, Sand #E9DCBE, Off-white #F3F3F3); radius 10 px; token `decor`
+- `packages/ui/src/styles/contrast.test.ts`: pasangan kontras tambahan (keterangan di kartu & jalur tab)
+- Oranye dihapus: `favicon.svg`, `index.html` (theme-color terang/gelap), `capacitor.config.ts` (warna ikon notifikasi), sampul cadangan buku, tautan & tanda cari reader; warna peringatan/tidur memakai token
+- `apps/app/src/app/layout/NavIcon.tsx`: pil Sand di menu aktif bottom nav
+- `apps/app/src/features/landing/lib/use-landing-motion.ts`: Lenis (gulir halus + tautan jangkar dengan offset header) + GSAP (judul per baris dengan SplitText, elemen hero berurutan, parallax cuplikan HP, kartu muncul saat digulir)
+- `apps/app/src/app/AppShell.test.tsx`: tes muat rute dipecah per rute
+**Commit:**
+- `552773c` feat(ui): tema minimalis dengan palet Charcoal, Warm Gray, Sand, dan Off-white
+- `d2e2b86` test(ui): pecah tes muat rute menjadi satu tes per rute agar tidak kena batas waktu
+- `c77d103` build(app): pasang gsap, @gsap/react, lenis, dan motion
+- `02bcbd2` feat(ui): animasi landing page dengan GSAP (judul per baris, muncul saat digulir, parallax) dan gulir halus Lenis
+**Catatan:** ui 30 tes (kontras), app 173, typecheck, ESLint, Prettier, build (chunk landing ±58 KB gzip). Dicek di browser terang & gelap. Animasi Motion di dalam aplikasi menyusul.
+
+---
+
 ## 2026-12-07 · Perapian UI/UX · Bagian 2: Pola tampilan umum
 **Dibuat/diubah:**
 - `apps/app/src/shared/Page.tsx`: `PageHeader` (tombol kembali, judul, kalimat penjelas, aksi) + `PAGE_CLASS`; `Page` memakainya
