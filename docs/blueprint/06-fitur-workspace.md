@@ -53,9 +53,9 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Path Storage whiteboard ruang tim (Fase 5B): `whiteboard-files/space/{space_id}/{whiteboard_id}/...`, dengan policy Storage berbasis keanggotaan ruang.
 
 ## 10. Definition of Done (Fase 5)
-- [ ] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
-- [ ] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
-- [ ] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji)
-- [ ] Gambar ke Storage + cache offline + thumbnail
-- [ ] Ekspor PNG/SVG/.excalidraw, impor .excalidraw
-- [ ] Bisa dipakai offline di Android & Windows (diuji dengan mode pesawat)
+- [x] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
+- [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
+- [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
+- [x] Gambar ke Storage + cache offline + thumbnail
+- [x] Ekspor PNG/SVG/.excalidraw (+ `.blb`), impor .excalidraw (+ `.blb`)
+- [ ] Bisa dipakai offline di Android & Windows (diuji dengan mode pesawat) — _offline di web teruji (E2E: coretan saat offline tersimpan lalu tergabung); mode pesawat di HP & PC menunggu uji manual pemilik_

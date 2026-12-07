@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian F: penutup
+**Dibuat/diubah:**
+- `apps/app/e2e/workspace.spec.ts` (baru): template Catatan Kuliah → tabel 3×3 & teks → `.blb` di Storage → perangkat lain menambah elemen saat peramban offline → tergabung otomatis → perangkat lain mengubah teks yang dihapus di peramban → salinan konflik
+- `apps/app/e2e/support/test-data.ts`: pembersihan file `whiteboard-files` akun uji
+- `docs/blueprint/06-fitur-workspace.md` (DoD §10), rencana Fase 5 (status), `AllInThis/*`, README
+**Commit:**
+- `1d966e0` test(workspace): E2E whiteboard (template, tabel, .blb di Storage, gabung per elemen, salinan konflik)
+**Catatan:** Verifikasi: E2E 5/5 (buku ×2, produktif, jadwal, workspace); `pnpm db:test` 159/159 (tanpa reset); `cargo clippy --all-targets -D warnings` bersih + `cargo test` 7/7 (pertama kali lulus untuk `save_file_as`); `pnpm verify`: lint + typecheck lulus, core 379, platform 28, db 64, ui 24; app 184/186 di run penuh (2 tes timeout karena Docker memakai RAM), diulang dengan `--maxWorkers=2` → 186/186; build web berhasil.
+
 ## 2026-12-07 · Fase 5 · Bagian E: integrasi kartu & sesi workspace
 **Dibuat/diubah:**
 - `apps/app/src/features/productivity/components/CardSheet.tsx` + `lib/hooks.ts` (`useSpaceWhiteboards`) + `routes/BoardPage.tsx`: pilih "Tautan whiteboard" di detail kartu (whiteboard satu ruang) dan tautan "Buka whiteboard"

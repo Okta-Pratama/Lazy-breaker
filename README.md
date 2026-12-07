@@ -41,7 +41,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
-| 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
+| ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
@@ -173,7 +173,7 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 6. **Pengaturan → Produktif**: target harian, jenis aktivitas (tambah, ikon, warna, bobot 0–2), dan target per jenis harian/mingguan.
 7. **Produktif → Statistik**: progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
 
-**Workspace (sedang dikerjakan, Fase 5):**
+**Workspace:**
 1. **Workspace → Whiteboard baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
 2. Sisipkan gambar lewat toolbar Excalidraw atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
 3. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazy Breaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
@@ -204,7 +204,7 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
@@ -247,7 +247,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |
 | | `book_catalog` _(online)_ | `title`, `author`, `format`, `file_path`, `cover_path`, `file_size_bytes` (tulis: admin + password ≤ 15 menit) |
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
-| Workspace | `whiteboards` | `space_id`, `scene` (JSON), `version` |
+| Workspace | `whiteboards` | `space_id`, `scene_path` (`.blb` di Storage), `version`, `thumbnail_path` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
 | Lazy Guard | `guard_apps` | `device_id`, `app_id`, `category`, `daily_cap_minutes` |
 | | `app_usage_daily` | `usage_date`, `app_id`, `foreground_seconds` |

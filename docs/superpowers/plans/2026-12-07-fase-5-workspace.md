@@ -2,7 +2,7 @@
 
 > Spesifikasi: [`docs/blueprint/06-fitur-workspace.md`](../../blueprint/06-fitur-workspace.md) · Roadmap: blueprint §11 baris 5
 > DoD: kanvas bisa dipakai offline; **konflik membuat salinan, tidak menimpa**.
-> Status: **disetujui pemilik 2026-12-07**; bagian A selesai. Revisi 1 (diskusi 2026-12-07): papan disimpan sebagai **file `.blb`** di Supabase Storage, ekspor `.blb` ke Google Drive dll. lewat menu bagikan, dan **gabung per elemen** (tanpa real-time) sebagai dasar kolaborasi tim di 5B.
+> Status: **disetujui pemilik 2026-12-07**; **bagian A–F selesai 2026-12-07** (uji manual HP & Windows menunggu pemilik). Revisi 1 (diskusi 2026-12-07): papan disimpan sebagai **file `.blb`** di Supabase Storage, ekspor `.blb` ke Google Drive dll. lewat menu bagikan, dan **gabung per elemen** (tanpa real-time) sebagai dasar kolaborasi tim di 5B.
 
 ## Keputusan dari diskusi dengan pemilik
 - **Format `.blb` (board lazy breaker):** JSON kompatibel `.excalidraw` (elemen, `appState` terpilih, gambar) + metadata Lazy Breaker (judul, template, info tabel). Diganti ekstensi → bisa dibuka di excalidraw.com.
