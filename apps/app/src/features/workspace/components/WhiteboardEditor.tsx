@@ -40,6 +40,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
+import { useTeamContext } from '@/features/spaces';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
 import '../lib/excalidraw-assets';
@@ -123,6 +124,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     }),
     [],
   );
+  // Pembaca di ruang tim: kanvas mode lihat, tidak ada yang disimpan (penjaga sebenarnya RLS).
+  const readOnly = Boolean(useTeamContext(row.space_id)?.readOnly);
   const editing = useEditingSession(row);
   const session = useWhiteboardSession(row, handle, editing.edit);
   const linkedCards = useLinkedCards(row);
@@ -150,6 +153,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     appState: AppState,
     files: BinaryFiles,
   ) => {
+    if (readOnly) return;
     const scene = {
       elements: asSceneElements(elements),
       appState: appState as unknown as Record<string, unknown>,
@@ -255,6 +259,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </Button>
         <input
           aria-label={t('workspace.editor.titleLabel')}
+          readOnly={readOnly}
           value={title}
           maxLength={TITLE_MAX}
           onChange={(e) => setTitle(e.target.value)}
@@ -415,6 +420,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               }
             }}
             onChange={onChange}
+            viewModeEnabled={readOnly}
             theme={dark ? 'dark' : 'light'}
             langCode={i18n.language.startsWith('id') ? 'id-ID' : 'en'}
             // Fitur AI Excalidraw mengirim isi papan ke server pihak lain; tidak dipakai.
