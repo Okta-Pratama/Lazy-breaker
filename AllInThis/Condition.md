@@ -1,16 +1,16 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Perapian UI bagian 3: Produktif ala Trello + Clockify, About #86)
+> **Terakhir diperbarui:** 2026-12-07 (Perapian UI selesai: bagian 4 + animasi Motion, About #87)
 
 ## 1. Fase Aktif
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
 - [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
 - [x] **2. Pola tampilan umum**: `PageHeader` seragam (kembali, judul, penjelas, aksi), cari + urut satu baris, tab tampilan, ikon pengaturan bertuliskan "Pengaturan", Statistik menyorot Produktif, Jadwal kosong tanpa kalender kosong
-- [x] **2b. Tema minimalis** (palet Charcoal/Warm Gray/Sand/Off-white, About #84) + **animasi landing** (GSAP + Lenis). [ ] Animasi mikro aplikasi (Motion)
+- [x] **2b. Tema minimalis** (palet Charcoal/Warm Gray/Sand/Off-white, About #84) + **animasi landing** (GSAP + Lenis) + **transisi halaman aplikasi** (Motion, mati bila "kurangi animasi", About #87)
 - [x] **3. Produktif ala Trello + Clockify** (About #86): tab **Catatan waktu** (bawaan) & **Papan**; bar timer "Sedang mengerjakan apa?" + jenis + ▶ Mulai (tombol pomodoro membuka lembar lengkap); sesi per hari dengan total, ▶ lanjutkan, ubah jenis/catatan/tanggal/jam & hapus sesi; waktu kerja di kartu, kolom, daftar board, dan riwayat waktu kartu. Dicek di browser (HP & desktop) dengan Supabase lokal
-- [ ] 4. Rapikan Hari Ini, Jadwal, Buku, Workspace, Pengaturan
-- [ ] 5. Penutup (tes, verifikasi, README, uji manual)
+- [x] **4. Rapikan layar lain** (About #87): Hari Ini dua kolom di desktop (jadwal kiri; progres & kartu bertenggat kanan), tombol "Tambah jadwal" ganda disembunyikan saat hari kosong, tombol Pengaturan di header Jadwal cukup ikon di HP, Pengaturan berupa daftar menu (Tampilan → Pengaturan fitur → Akun). Buku & Workspace sudah rapi sejak bagian 2
+- [x] **5. Penutup**: `pnpm verify`, README (catatan waktu), langkah uji manual di `docs/manual-tests/perapian-ui.md`
 
 **Fase 5 (Workspace / Excalidraw): sedang dikerjakan, branch `feat/fase-5-workspace`** (dari `feat/fase-4-produktif`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-5-workspace.md` (revisi 1 disetujui pemilik 2026-12-07: `.blb` di Storage, gabung per elemen).
 - [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Hanya di lokal; belum dikirim ke cloud**
@@ -164,7 +164,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-0. **Perapian UI/UX:** bagian 4 (rapikan Hari Ini, Jadwal, Buku, Workspace, Pengaturan) dan animasi mikro aplikasi (Motion), lalu bagian 5 (penutup). Setelah perapian selesai: **Fase 5 bagian D** (gambar, thumbnail, ekspor/impor). Bagian A–C Fase 5 sudah di branch `feat/fase-5-workspace`.
+0. **Perapian UI/UX selesai.** Pemilik mencoba `docs/manual-tests/perapian-ui.md`. Lanjut **Fase 5 bagian D** (gambar, thumbnail, ekspor/impor). Bagian A–C Fase 5 sudah di branch `feat/fase-5-workspace`.
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).

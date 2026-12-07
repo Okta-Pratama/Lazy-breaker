@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-07 · Perapian UI/UX · Bagian 4, animasi Motion, penutup
+**Dibuat/diubah:**
+- `apps/app/src/features/today/routes/TodayPage.tsx`: `PageHeader`, dua kolom di layar lebar (jadwal | progres & kartu bertenggat)
+- `apps/app/src/features/schedule/components/TodaySchedule.tsx`: tombol "Tambah jadwal" ganda disembunyikan saat kosong
+- `apps/app/src/features/schedule/routes/SchedulePage.tsx`: tombol Pengaturan cukup ikon di HP
+- `apps/app/src/features/settings/routes/SettingsPage.tsx` + i18n `settings.subtitle`/`featuresTitle`: Pengaturan berupa daftar menu
+- `apps/app/src/shared/motion.tsx` (baru) + `app/layout/AppShell.tsx`: `MotionProvider` (LazyMotion + `reducedMotion="user"`) dan transisi masuk halaman
+- `README.md` (catatan waktu di Fitur & Cara Pakai), `docs/manual-tests/perapian-ui.md` (baru)
+**Commit:**
+- `899e7fa` feat(ui): rapikan Hari Ini (dua kolom di desktop), Pengaturan berupa daftar menu, tombol header Jadwal ringkas di HP
+- `7f67abc` feat(ui): transisi halaman halus dengan Motion (menghormati kurangi animasi)
+**Catatan:** `pnpm verify` hijau (core 372, platform 24, db 55, ui 24, app 179, build). Dicek di Edge (390×844 & 1440×900) dengan Supabase lokal; akun demo sementara sudah dihapus. Perapian UI/UX selesai (About #87); berikutnya Fase 5 bagian D.
+
 ## 2026-12-07 · Perapian UI/UX · Bagian 3: Produktif ala Trello + Clockify
 **Dibuat/diubah:**
 - `packages/core/src/productivity/time-log.ts` (+ 9 tes): sesi per hari produktif, total per kartu, patch ubah jam sesi
