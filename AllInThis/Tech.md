@@ -77,7 +77,8 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Page, ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup,
+│       ├── shared/                 Page + PageHeader + PAGE_CLASS, ListControls (ListToolbar, SearchField, SortSelect),
+│       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
 │       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)

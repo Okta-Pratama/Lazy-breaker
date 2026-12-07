@@ -6,7 +6,7 @@
 ## 1. Fase Aktif
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
 - [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
-- [ ] 2. Pola tampilan umum (header, cari/urut ringkas, ikon berlabel, sorotan nav, pesan kosong tidak dobel)
+- [x] **2. Pola tampilan umum**: `PageHeader` seragam (kembali, judul, penjelas, aksi), cari + urut satu baris, tab tampilan, ikon pengaturan bertuliskan "Pengaturan", Statistik menyorot Produktif, Jadwal kosong tanpa kalender kosong
 - [ ] 3. Produktif ala Trello + Clockify (beranda + timer siap pakai, Catatan waktu, board & kartu)
 - [ ] 4. Rapikan Hari Ini, Jadwal, Buku, Workspace, Pengaturan
 - [ ] 5. Penutup (tes, verifikasi, README, uji manual)
@@ -102,6 +102,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- Tes `AppShell` "memuat setiap rute dari blueprint" (16 rute dalam satu tes, ±19 detik) kadang melewati batas waktu saat seluruh tes berjalan dan mesin sibuk; lulus bila diulang. Bila makin sering, pecah per rute.
 - **Buku (Fase 2):**
   - File di Storage **tidak ikut terhapus** saat buku dihapus dari pustaka atau dari katalog (soft delete). Pembersihan file yatim menunggu tugas server (About #49).
   - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang. Pengguna yang sudah membukanya tetap memakai file lama.
@@ -161,7 +162,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-0. **Perapian UI/UX:** bagian 2 (pola tampilan umum) setelah pemilik mengecek landing page. Setelah perapian selesai: **Fase 5 bagian D** (gambar, thumbnail, ekspor/impor). Bagian A–C Fase 5 sudah di branch `feat/fase-5-workspace`.
+0. **Perapian UI/UX:** bagian 3 (Produktif ala Trello + Clockify) setelah pemilik mengecek bagian 2. Setelah perapian selesai: **Fase 5 bagian D** (gambar, thumbnail, ekspor/impor). Bagian A–C Fase 5 sudah di branch `feat/fase-5-workspace`.
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).

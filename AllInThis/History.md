@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-07 · Perapian UI/UX · Bagian 2: Pola tampilan umum
+**Dibuat/diubah:**
+- `apps/app/src/shared/Page.tsx`: `PageHeader` (tombol kembali, judul, kalimat penjelas, aksi) + `PAGE_CLASS`; `Page` memakainya
+- `apps/app/src/shared/ListControls.tsx`: `ListToolbar`, `SearchField` (ikon, tombol hapus), `SortSelect` (hanya ikon di HP)
+- `apps/app/src/shared/ChoiceGroup.tsx`: varian `tabs` (segmented control satu baris, judul hanya untuk pembaca layar)
+- Jadwal, Produktif, Statistik, Buku, Workspace, Pengaturan Produktif & Sinkronisasi: header seragam + penjelas; ikon pengaturan diberi teks "Pengaturan"; Statistik & sub-pengaturan punya tombol kembali
+- Buku: tab tampilan & rak jadi tab, cari + urut satu baris (sampul langsung terlihat di layar pertama HP). Workspace: cari + urut satu baris; tombol "Buat whiteboard" di header hanya bila sudah ada papan
+- Jadwal kosong (tanpa jadwal & tanpa waktu sholat): kalender kosong tidak lagi tampil di bawah pesan kosong
+- `apps/app/src/app/layout/nav-items.ts`: `mobileParent`, `findMobileActiveKey` (Statistik menyorot Produktif di bottom nav) + tes
+**Commit:**
+- `e36a259` feat(ui): header halaman seragam, cari/urut ringkas, tab tampilan, dan sorotan nav yang tepat
+**Catatan:** app 158 tes, typecheck, ESLint, Prettier, build. Dicek di browser ukuran HP. Tes rute "memuat setiap rute" sekali kena batas waktu saat mesin sibuk (lulus saat diulang, lihat Condition §4).
+
+---
+
 ## 2026-12-07 · Perapian UI/UX · Bagian 1: Landing page web
 **Dibuat/diubah:**
 - `apps/app/src/features/landing/`: `LandingPage` (`/welcome`: hero + cuplikan layar Hari Ini dari HTML, 6 fitur dengan lencana "Segera" untuk Guard/Wake Up, cara kerja 3 langkah, privasi, unduh Android/Windows/Web, footer), `LandingSections`, `PhonePreview`, `lib/downloads.ts` (tautan unduhan dari env, divalidasi Zod), `lib/web-trial.ts` (penanda "Coba via web")
