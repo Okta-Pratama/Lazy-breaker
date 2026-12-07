@@ -14,6 +14,7 @@
 - `packages/core/src/workspace/table.ts`: buat tabel, baca isi, ubah ukuran dengan isi sel dipertahankan, kenali tabel dari pilihan
 **Commit:**
 - `99ffe4a` feat(core): logika workspace (format .blb, gabung per elemen, template, tabel, waktu menyunting)
+- `41cbeed` docs: Fase 5 bagian B (History, About #80, Condition, Tech)
 **Catatan:** TDD; 56 tes baru, cakupan `core/workspace` 98,8% statement / 99% baris. Core 362 tes, typecheck, ESLint, Prettier, build bersih.
 
 ---
