@@ -14,12 +14,14 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { DownloadCard, SectionHeading } from '../components/LandingSections';
 import { PhonePreview } from '../components/PhonePreview';
 import { downloadLinks } from '../lib/downloads';
+import { useLandingMotion } from '../lib/use-landing-motion';
 import { startWebTrial } from '../lib/web-trial';
 
 /** `badge`: fitur yang belum tersedia / hanya di platform tertentu (teks dari i18n). */
@@ -37,8 +39,10 @@ const PRIVACY = ['camera', 'coach', 'essential'] as const;
 
 /** Landing page web (promosi + unduhan + "Coba via web"), sebelum aplikasi web dibuka. */
 export function Component() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const root = useRef<HTMLDivElement>(null);
+  useLandingMotion(root, i18n.language);
   const { session } = useData();
   const links = downloadLinks();
   const signedIn = Boolean(session);
@@ -51,7 +55,7 @@ export function Component() {
   const tryLabel = signedIn ? t('landing.openApp') : t('landing.tryWeb');
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div ref={root} className="min-h-dvh bg-background text-foreground">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -93,23 +97,32 @@ export function Component() {
 
       <main id="main">
         {/* Hero */}
-        <section className="relative overflow-hidden">
+        <section data-hero className="relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-accent/60 blur-3xl dark:bg-accent/40"
           />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
             <div>
-              <p className="inline-flex rounded-full border bg-card px-3 py-1 text-xs font-semibold text-primary">
+              <p
+                data-hero-item
+                className="inline-flex rounded-full border bg-card px-3 py-1 text-xs font-semibold text-primary"
+              >
                 {t('landing.hero.eyebrow')}
               </p>
-              <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              <h1
+                data-hero-title
+                className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl"
+              >
                 {t('app.tagline')}
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              <p
+                data-hero-item
+                className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground"
+              >
                 {t('landing.hero.body')}
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div data-hero-item className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button size="lg" onClick={tryWeb}>
                   {tryLabel}
                   <ArrowRight aria-hidden="true" strokeWidth={2} />
@@ -121,9 +134,13 @@ export function Component() {
                   </a>
                 </Button>
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">{t('landing.hero.note')}</p>
+              <p data-hero-item className="mt-4 text-sm text-muted-foreground">
+                {t('landing.hero.note')}
+              </p>
             </div>
-            <PhonePreview />
+            <div data-hero-phone>
+              <PhonePreview />
+            </div>
           </div>
         </section>
 
@@ -133,7 +150,7 @@ export function Component() {
             <SectionHeading title={t('landing.features.title')} body={t('landing.features.body')} />
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(({ key, icon: Icon, badge }) => (
-                <li key={key} className="rounded-xl border bg-card p-5 shadow-sm">
+                <li data-reveal key={key} className="rounded-xl border bg-card p-5 shadow-sm">
                   <div className="flex items-center gap-3">
                     <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
@@ -159,7 +176,7 @@ export function Component() {
           <SectionHeading title={t('landing.steps.title')} body={t('landing.steps.body')} />
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {STEPS.map((key, i) => (
-              <li key={key} className="relative rounded-xl border bg-card p-5">
+              <li data-reveal key={key} className="relative rounded-xl border bg-card p-5">
                 <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                   {i + 1}
                 </span>
@@ -175,7 +192,7 @@ export function Component() {
         {/* Privasi */}
         <section className="border-y bg-card/40">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_2fr] lg:items-center">
-            <div className="flex items-start gap-3">
+            <div data-reveal className="flex items-start gap-3">
               <Lock aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
               <h2 className="text-2xl font-bold tracking-tight">{t('landing.privacy.title')}</h2>
             </div>
@@ -211,7 +228,10 @@ export function Component() {
                 href={links.windows}
                 action={t('landing.download.windows.action')}
               />
-              <li className="flex flex-col rounded-xl border-2 border-primary/60 bg-card p-5">
+              <li
+                data-reveal
+                className="flex flex-col rounded-xl border-2 border-primary/60 bg-card p-5"
+              >
                 <Globe aria-hidden="true" className="size-7 text-primary" strokeWidth={1.75} />
                 <h3 className="mt-4 text-lg font-semibold">{t('landing.download.web.title')}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
