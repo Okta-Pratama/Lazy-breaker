@@ -162,6 +162,12 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 6. **Pengaturan → Produktif**: target harian, jenis aktivitas (tambah, ikon, warna, bobot 0–2), dan target per jenis harian/mingguan.
 7. **Produktif → Statistik**: progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
 
+**Workspace (sedang dikerjakan, Fase 5):**
+1. **Workspace → Whiteboard baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+2. Sisipkan gambar lewat toolbar Excalidraw atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
+3. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazy Breaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
+4. Tombol **Impor** di daftar whiteboard membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---

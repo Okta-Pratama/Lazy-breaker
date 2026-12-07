@@ -23,8 +23,8 @@
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
-| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0; plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
-| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
+| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
+| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
@@ -72,8 +72,9 @@ lazy-breaker/
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/workspace/     routes/ (WorkspacePage daftar, EditorPage), components/ (WhiteboardEditor, NewWhiteboardSheet,
-│       │                           RenameSheet, TableSheet, SaveIndicator), lib/ (saver, hooks, actions, use-whiteboard-session,
-│       │                           use-pending-flush, scene-signature, use-is-dark, template-icons), workspace.test.tsx
+│       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
+│       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
+│       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
@@ -90,7 +91,7 @@ lazy-breaker/
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
     │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel)
-    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote), whiteboard/ (penyimpan .blb),
+    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files), adapters/{web,android,desktop}
@@ -147,7 +148,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `coach_reports` | period_start, metrics, summary, suggestions, status | insert hanya oleh service role |
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
-**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`.
+**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{owner}/{board}/scene-v{n}-{acak}.blb`, `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88).
 **Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06), migration 17 (ruang) menyusul 2026-12-07 (About #78); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
@@ -185,6 +186,11 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
 - Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
+
+**Fase 5 (ekspor file):** `FileExportPort.save({name, mimeType, data: Blob})` → `'saved' | 'shared' | 'cancelled'`.
+- Web: unduhan lewat `<a download>`.
+- Android: `Filesystem.writeFile` ke `Cache/exports/{waktu}/{nama}` lalu `Share.share({files})`; folder `exports` dibersihkan sebelum ekspor berikutnya. Batal di lembar bagikan = `cancelled`.
+- Tauri: `save_file_as(name, data: number[]) -> bool` (`src-tauri/src/export.rs`): dialog "Simpan sebagai" dengan filter ekstensi, lalu tulis file pilihan pengguna; `false` = dibatalkan.
 
 **Rencana** (detail di 01-arsitektur.md §7):
 - Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.

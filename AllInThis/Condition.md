@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Perapian UI selesai: bagian 4 + animasi Motion, About #87)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 5 bagian D selesai: gambar, thumbnail, ekspor/impor, About #88)
 
 ## 1. Fase Aktif
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
@@ -16,7 +16,7 @@
 - [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Hanya di lokal; belum dikirim ke cloud**
 - [x] **B. Logika murni** `core/workspace` (About #80, TDD, 56 tes, cakupan 98,8%): format `.blb` + pembersih scene, gabung per elemen + nama salinan konflik, waktu aktif menyunting, 6 template (teks dari i18n), tabel (buat, baca, ubah ukuran dengan isi dipertahankan)
 - [x] **C. Daftar & editor Excalidraw** (About #81): daftar (cari, urut, pin, ganti nama, hapus, 6 template), editor layar penuh (tema ikut aplikasi, `id-ID`, font offline), autosave draf 1,5 detik + server 10 detik / latar belakang / keluar, indikator simpan, salinan konflik + tautan, catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran). 10 tes komponen; dicek di browser terhadap Supabase lokal. Thumbnail masih ikon template (bagian D)
-- [ ] D. Gambar, thumbnail, ekspor/impor (`FileExportPort`)
+- [x] **D. Gambar, thumbnail, ekspor/impor** (About #88): gambar ke Storage + cache offline (perangkat lain ikut melihat), thumbnail di daftar tiap simpan, ekspor PNG/SVG/`.blb`/`.excalidraw` lewat `FileExportPort` (web unduhan, Android lembar bagikan, Windows dialog simpan), impor `.blb`/`.excalidraw` jadi papan baru, ekspor CSV Statistik ikut berfungsi di Android. Dicek di Edge dengan Supabase lokal. **Rust (`save_file_as`) belum lulus `cargo clippy`/`test`** karena RAM kurang; Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil; lembar bagikan Android & dialog Windows perlu uji manual (`docs/manual-tests/fase-5-workspace-d.md`)
 - [ ] E. Integrasi kartu & sesi workspace
 - [ ] F. Penutup (E2E, verifikasi penuh, README, DoD 06 §10, uji manual)
 
@@ -153,6 +153,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **pnpm tidak ada di PATH terminal baru** (terpasang di `%APPDATA%\npm`).
 - **`winget` tidak ada di PATH:** App Installer sudah terpasang, tetapi folder `%LOCALAPPDATA%\Microsoft\WindowsApps` belum masuk PATH. Jalankan dengan path lengkap atau tambahkan folder itu ke PATH pengguna.
 - **`java` di PATH masih Java 8** (Oracle `java8path`). Setelah JDK 21 terpasang, `JAVA_HOME` harus menunjuk ke JDK 21 supaya Gradle tidak memakai Java 8.
+- **Kompilasi Rust butuh RAM lega.** `cargo clean` sudah dijalankan (2026-12-07), jadi build berikutnya mengompilasi ulang semua crate; crate `windows` butuh ±3 GB dan gagal (`STATUS_STACK_BUFFER_OVERRUN`/os error 1450) saat RAM bebas ±2 GB (WSL/Docker memakai ±2,7 GB).
+- **Kong Supabase lokal (port 54321) kadang memutus koneksi** (Storage/REST gagal "fetch failed"). Pulihkan dengan `docker restart supabase_kong_lazy-breaker`.
 - **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur.
 - **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
 - **`legacy/Insbook/` sudah dihapus** (About #60). Kunci Supabase Insbook masih aktif di project Insbook; nonaktifkan atau hapus project itu dari dashboard Supabase bila Insbook tidak dipakai lagi.
@@ -164,7 +166,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-0. **Perapian UI/UX selesai.** Pemilik mencoba `docs/manual-tests/perapian-ui.md`. Lanjut **Fase 5 bagian D** (gambar, thumbnail, ekspor/impor). Bagian A–C Fase 5 sudah di branch `feat/fase-5-workspace`.
+0. **Fase 5 bagian D selesai.** Ulangi `cargo clippy --all-targets -- -D warnings` + `cargo test` di `apps/app/src-tauri` saat RAM lega (tutup Chrome/VS Code, matikan Docker). Pemilik mencoba `docs/manual-tests/fase-5-workspace-d.md`, lalu bilang lanjut ke **bagian E** (integrasi kartu & sesi workspace).
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).

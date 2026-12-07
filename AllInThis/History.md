@@ -5,6 +5,28 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian D: gambar, thumbnail, ekspor/impor
+**Dibuat/diubah:**
+- `packages/core/src/workspace/files.ts` (+ 7 tes): gambar yang perlu diunggah / terlalu besar (10 MB), gambar tanpa data, nama file Storage aman, nama file ekspor aman untuk Windows
+- `packages/db/src/whiteboard/images.ts` (baru, + tes): unggah gambar ke `whiteboard-files/{owner}/{board}/img-{fileId}.{ext}`, catat di `whiteboard_files`, cache Dexie `whiteboard_file_cache`, isi ulang dataURL saat memuat (cache → unduh)
+- `packages/db/src/whiteboard/saver.ts` + `remote/whiteboard-remote.ts`: gambar diunggah sebelum `.blb`, thumbnail `thumb-v{n}-{acak}.png` tiap simpan (yang lama dihapus), `uploadFile`/`downloadFile`/`signedUrl`
+- `packages/platform`: `FileExportPort` (web unduhan; Android `@capacitor/filesystem` + `@capacitor/share`; Windows perintah Tauri `save_file_as`)
+- `apps/app/src-tauri/src/export.rs` (baru) + `lib.rs`, `Cargo.toml`: dialog simpan lewat `tauri-plugin-dialog`
+- `apps/app/src/features/workspace`: `lib/render.ts` (PNG/SVG/thumbnail), `lib/export.ts` (ekspor 4 format, impor `.blb`/`.excalidraw`), `ExportSheet.tsx`, `WhiteboardThumbnail.tsx`, tombol Ekspor di editor, tombol Impor di daftar; hapus papan ikut membuang gambar
+- `apps/app/src/features/productivity`: ekspor CSV Statistik lewat `FileExportPort`
+- `apps/app/android`: plugin filesystem & share tersinkron
+**Commit:**
+- `518cf94` feat(core): util file whiteboard (gambar, nama file ekspor)
+- `e9d6c41` feat(db): gambar whiteboard ke Storage + cache offline, thumbnail tiap simpan
+- `cb688ec` feat(workspace): gambar tersinkron antarperangkat dan thumbnail di daftar whiteboard
+- `6f29c75` feat(platform): FileExportPort (web unduhan, Android lembar bagikan, Windows dialog simpan)
+- `8f877da` fix(productivity): ekspor CSV Statistik lewat FileExportPort (berfungsi di Android)
+- `fb71e4c` feat(workspace): ekspor PNG/SVG/.blb/.excalidraw dan impor .blb/.excalidraw
+- `cc9db9f` feat(desktop): perintah save_file_as (dialog simpan) untuk FileExportPort
+- `f5b71b3` fix(workspace): hapus whiteboard ikut membuang gambar di Storage dan cache lokal
+- `d16cf05` build(android): sinkron plugin Capacitor filesystem dan share
+**Catatan:** Dicek di Edge terhadap Supabase lokal: gambar + `.blb` + thumbnail masuk Storage, perangkat kedua (cache kosong) menampilkan gambar, thumbnail di daftar, ekspor PNG/SVG/`.blb` terunduh, impor `.blb` membuat papan baru. **`cargo clippy`/`cargo test` belum lulus diverifikasi**: kompilasi crate `windows` gagal karena RAM bebas ±2 GB (bukan error kode). Tanpa migration baru (About #88).
+
 ## 2026-12-07 · Perapian UI/UX · Bagian 4, animasi Motion, penutup
 **Dibuat/diubah:**
 - `apps/app/src/features/today/routes/TodayPage.tsx`: `PageHeader`, dua kolom di layar lebar (jadwal | progres & kartu bertenggat)
