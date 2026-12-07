@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian E: integrasi kartu & sesi workspace
+**Dibuat/diubah:**
+- `apps/app/src/features/productivity/components/CardSheet.tsx` + `lib/hooks.ts` (`useSpaceWhiteboards`) + `routes/BoardPage.tsx`: pilih "Tautan whiteboard" di detail kartu (whiteboard satu ruang) dan tautan "Buka whiteboard"
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx` + `lib/hooks.ts` (`useLinkedCards`): baris "Ditautkan ke kartu X" yang membuka kartunya di board
+- `apps/app/src/features/workspace/lib/use-editing-session.ts` (baru) + `use-whiteboard-session.ts` (`onEdit`): waktu aktif menyunting → sesi `workspace` saat keluar editor / aplikasi ke latar
+- `ProductivitySettingsSections.tsx` (`WorkspaceCountsAs`) + `ProductivitySettingsPage.tsx`: Pengaturan › Produktif › "Waktu menyunting whiteboard"
+- i18n `focus.card.whiteboard/openWhiteboard`, `focus.settings.workspace*`, `workspace.editor.linkedTo` (id/en); tes: 1 di productivity, 3 di workspace
+**Commit:**
+- `349229b` feat(workspace): tautan kartu ↔ whiteboard dan waktu menyunting dicatat sebagai sesi workspace
+**Catatan:** Tanpa migration (kolom `cards.linked_whiteboard_id`, `activity_sessions.whiteboard_id`, sumber `workspace`, dan pengaturan `workspaceCountsAs` sudah ada). Tes komponen lulus (workspace 13, productivity 8); belum dicek di browser karena Supabase lokal mati dan RAM mepet (langkah uji manual ditambahkan).
+
 ## 2026-12-07 · Hosting · Web demo di Vercel
 **Dibuat/diubah:**
 - `apps/app/vercel.json`: install pnpm `--frozen-lockfile`, `pnpm build`, keluaran `dist`, semua rute → `index.html`, cache 1 tahun untuk `/assets`

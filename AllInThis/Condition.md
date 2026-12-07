@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 5 bagian D selesai: gambar, thumbnail, ekspor/impor, About #88)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 5 bagian E selesai: tautan kartu ↔ whiteboard, sesi workspace, About #90)
 
 ## 1. Fase Aktif
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
@@ -17,7 +17,7 @@
 - [x] **B. Logika murni** `core/workspace` (About #80, TDD, 56 tes, cakupan 98,8%): format `.blb` + pembersih scene, gabung per elemen + nama salinan konflik, waktu aktif menyunting, 6 template (teks dari i18n), tabel (buat, baca, ubah ukuran dengan isi dipertahankan)
 - [x] **C. Daftar & editor Excalidraw** (About #81): daftar (cari, urut, pin, ganti nama, hapus, 6 template), editor layar penuh (tema ikut aplikasi, `id-ID`, font offline), autosave draf 1,5 detik + server 10 detik / latar belakang / keluar, indikator simpan, salinan konflik + tautan, catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran). 10 tes komponen; dicek di browser terhadap Supabase lokal. Thumbnail masih ikon template (bagian D)
 - [x] **D. Gambar, thumbnail, ekspor/impor** (About #88): gambar ke Storage + cache offline (perangkat lain ikut melihat), thumbnail di daftar tiap simpan, ekspor PNG/SVG/`.blb`/`.excalidraw` lewat `FileExportPort` (web unduhan, Android lembar bagikan, Windows dialog simpan), impor `.blb`/`.excalidraw` jadi papan baru, ekspor CSV Statistik ikut berfungsi di Android. Dicek di Edge dengan Supabase lokal. **Rust (`save_file_as`) belum lulus `cargo clippy`/`test`** karena RAM kurang; Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil; lembar bagikan Android & dialog Windows perlu uji manual (`docs/manual-tests/fase-5-workspace-d.md`)
-- [ ] E. Integrasi kartu & sesi workspace
+- [x] **E. Integrasi** (About #90): tautan whiteboard di detail kartu + "Ditautkan ke kartu X" di editor; waktu menyunting dicatat sebagai sesi `workspace` bila diaktifkan di Pengaturan › Produktif (default mati, dilewati saat timer berjalan). Tes komponen lulus; belum dicek di browser
 - [ ] F. Penutup (E2E, verifikasi penuh, README, DoD 06 §10, uji manual)
 
 > ⚠️ Migration `20261207000002_whiteboard_blb.sql` **belum di cloud**. Kirim hanya setelah pemilik setuju (`pnpm exec supabase db push --remote --dry-run` dulu). Selama belum dikirim, build Fase 5 tidak bisa menyimpan whiteboard ke cloud.
@@ -167,7 +167,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 
 ## 6. Langkah Berikutnya
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase. ⚠️ Selama migration `20261207000002` belum di cloud, whiteboard di web demo tidak bisa disimpan ke server (hanya draf lokal).
-0. **Fase 5 bagian D selesai.** Ulangi `cargo clippy --all-targets -- -D warnings` + `cargo test` di `apps/app/src-tauri` saat RAM lega (tutup Chrome/VS Code, matikan Docker). Pemilik mencoba `docs/manual-tests/fase-5-workspace-d.md`, lalu bilang lanjut ke **bagian E** (integrasi kartu & sesi workspace).
+0. **Fase 5 bagian E selesai** (uji manual: `docs/manual-tests/fase-5-workspace-d.md` §5). Berikutnya **bagian F** (E2E, verifikasi penuh, DoD 06 §10). **Bagian D:** Ulangi `cargo clippy --all-targets -- -D warnings` + `cargo test` di `apps/app/src-tauri` saat RAM lega (tutup Chrome/VS Code, matikan Docker). Pemilik mencoba `docs/manual-tests/fase-5-workspace-d.md`, lalu bilang lanjut ke **bagian E** (integrasi kartu & sesi workspace).
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).

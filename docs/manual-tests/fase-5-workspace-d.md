@@ -1,4 +1,4 @@
-# Uji Manual · Fase 5 bagian D (gambar, thumbnail, ekspor/impor)
+# Uji Manual · Fase 5 bagian D & E (gambar, thumbnail, ekspor/impor, integrasi)
 
 > Prasyarat: Supabase lokal berjalan (`pnpm db:start`) dan aplikasi dengan mode lokal
 > (`pnpm --dir apps/app exec vite --mode localdb --port 5181`), atau build yang memakai Supabase
@@ -32,3 +32,11 @@
 2. Buka whiteboard → **Ekspor → SVG** → dialog **Simpan sebagai** Windows muncul dengan nama file terisi dan filter `SVG`.
 3. Simpan ke Desktop → file ada dan terbuka di browser. Pesan "tersimpan" muncul di editor.
 4. Ulangi, tapi tekan **Batal** → tidak ada file, tidak ada pesan error.
+
+## 5. Integrasi kartu & sesi workspace (bagian E)
+1. **Produktif → Papan** → buka sebuah kartu → **Tautan whiteboard** → pilih whiteboard → tautan **Buka whiteboard** muncul → **Simpan**.
+2. Buka whiteboard itu: di bawah judul tampil "Ditautkan ke kartu …"; klik nama kartu → board terbuka dengan detail kartu itu.
+3. **Pengaturan → Produktif → Waktu menyunting whiteboard** → pilih "Belajar".
+4. Pastikan tidak ada timer berjalan. Buka whiteboard, coret terus selama ±2 menit (jeda antar coretan < 2 menit), lalu kembali ke daftar.
+5. **Produktif → Catatan waktu**: ada sesi Belajar ±2 menit hari ini. Ulangi dengan timer berjalan → tidak ada sesi tambahan.
+6. Kembalikan pengaturan ke "Tidak dicatat" → menyunting tidak menambah sesi.

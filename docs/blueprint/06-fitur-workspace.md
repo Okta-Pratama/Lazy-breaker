@@ -44,7 +44,8 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 
 ## 8. Integrasi
 - Kartu Board bisa menautkan whiteboard, dan whiteboard menampilkan "Ditautkan ke kartu X".
-- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar.
+- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Produktif (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
+- Pilihan whiteboard di kartu hanya dari ruang yang sama dengan board-nya.
 
 ## 9. Bukan Cakupan v1
 - ~~Kolaborasi realtime, komentar~~ → **diganti blueprint 1.1:** whiteboard bisa dibagikan lewat Ruang Tim (Fase 5B) dengan **satu penyunting** (kunci sunting) dan anggota lain membaca; diskusi lewat komentar kartu tertaut.
