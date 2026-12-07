@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-07 · Fase 5B · Bagian E: penugasan, komentar, riwayat, notifikasi
+**Dibuat/diubah:**
+- `packages/platform/src/ports/notifications.ts` + adapter web/Android/Windows: `showNow`, channel `ruang`; `src-tauri/src/scheduler.rs`: perintah `notifications_show_now`
+- `packages/core/src/spaces/meta.ts`: `notificationIdFor` (id notifikasi stabil dari id riwayat)
+- `apps/app/src/features/spaces/components/`: `SpaceNotifier`, `CardComments` (saran `@nama`), `SpaceActivityList`
+- `apps/app/src/features/productivity/`: pilihan "Ditugaskan ke" & komentar di detail kartu, avatar penanggung jawab di kartu, mode Pembaca di board, `AssignedCards` di Hari Ini; tes `team-cards.test.tsx`
+**Commit:**
+- `4d27037` feat(spaces): notifikasi lokal saat ditugaskan, disebut, atau kartu tugasku selesai (web, Android, Windows)
+- `2efb62c` feat(spaces): penanggung jawab kartu, komentar dengan @nama, riwayat ruang, dan 'Ditugaskan ke saya' di Hari Ini
+**Catatan:** app 199 tes lulus sebelum pemindahan tes kartu tim (kini spaces 9 + team-cards 2), platform 8/8 notifikasi, core spaces 51; `cargo clippy -D warnings` bersih, `cargo test` 7/7. Belum dicek di browser/HP (About #97).
+
 ## 2026-12-07 · Fase 5B · Bagian D: tampilan ruang & undangan
 **Dibuat/diubah:**
 - `packages/db/src/sync/engine.ts`: baris ruang buatan anggota lain dikirim sebagai update (PATCH), bukan upsert

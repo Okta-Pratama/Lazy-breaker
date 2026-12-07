@@ -191,6 +191,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Fase 3 (pengingat):** `NotificationsPort` = `setup(texts)` (channel & label tombol dari i18n), `checkPermission`, `requestPermission`, `checkExactAlarm`, `openExactAlarmSettings`, `replacePlan(items)` (ganti seluruh rencana, idempoten), `cancelAll`, `onAction` (`tap`/`done`/`snooze`/`skip` + `data.key` = kunci kejadian).
 - Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian` (importance 4/4/5), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
+
+**Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
 - Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
 
