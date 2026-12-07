@@ -12,9 +12,9 @@ import { formatClock, formatDay } from '../lib/time';
 
 const SEVERITY_STYLE: Record<ConflictSeverity, string> = {
   hard: 'border-destructive/60 bg-destructive/5',
-  warning: 'border-amber-500/60 bg-amber-500/5',
+  warning: 'border-warning/60 bg-warning/5',
   info: 'border-border',
-  sleep: 'border-violet-500/60 bg-violet-500/5',
+  sleep: 'border-sleep/60 bg-sleep/5',
 };
 
 /** Ringkas daftar tanggal: tiga pertama + "dan N lainnya". */

@@ -12,10 +12,17 @@ import { Ellipsis } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { usePlatform } from '../use-platform';
+import { NavIcon } from './NavIcon';
 import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 
 /** Sheet "Lainnya" di HP: Workspace, Lazy Guard, Wake Up, Statistik, Coach, Pengaturan. */
-export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
+export function MoreSheet({
+  triggerClassName,
+  active,
+}: {
+  triggerClassName: string;
+  active: boolean;
+}) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { capabilities } = usePlatform();
@@ -25,7 +32,7 @@ export function MoreSheet({ triggerClassName }: { triggerClassName: string }) {
   return (
     <Sheet>
       <SheetTrigger className={triggerClassName}>
-        <Ellipsis aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <NavIcon icon={Ellipsis} active={active} />
         <span>{t('nav.more')}</span>
       </SheetTrigger>
       <SheetContent side="bottom">

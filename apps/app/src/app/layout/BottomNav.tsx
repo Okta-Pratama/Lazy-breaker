@@ -2,6 +2,7 @@ import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { MoreSheet } from './MoreSheet';
+import { NavIcon } from './NavIcon';
 import { findMobileActiveKey, navItems } from './nav-items';
 
 const itemClass =
@@ -22,23 +23,25 @@ export function BottomNav() {
     >
       <ul className="flex px-1">
         {primary.map((item) => {
-          const Icon = item.icon;
           const active = item.key === activeKey;
           return (
             <li key={item.key} className="flex flex-1">
               <Link
                 to={item.path}
                 aria-current={active ? 'page' : undefined}
-                className={cn(itemClass, active && 'text-primary')}
+                className={cn(itemClass, active && 'font-semibold text-foreground')}
               >
-                <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                <NavIcon icon={item.icon} active={active} />
                 <span className="max-w-full truncate px-1">{t(item.labelKey)}</span>
               </Link>
             </li>
           );
         })}
         <li className="flex flex-1">
-          <MoreSheet triggerClassName={cn(itemClass, moreActive && 'text-primary')} />
+          <MoreSheet
+            active={moreActive}
+            triggerClassName={cn(itemClass, moreActive && 'font-semibold text-foreground')}
+          />
         </li>
       </ul>
     </nav>

@@ -2,12 +2,13 @@ import { cn } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useCoverUrl } from '../lib/hooks';
 
-const palette = ['#f97316', '#2563eb', '#16a34a', '#db2777', '#7c3aed', '#0891b2'];
+// Nada tanah yang kalem (tema minimalis, About #84); teks putih tetap ≥ 4,5:1 di semuanya.
+const palette = ['#343434', '#5c5a55', '#6b5e4a', '#4a5a56', '#5a4b4b', '#4b5262'];
 
 function colorFor(title: string): string {
   let hash = 0;
   for (const char of title) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
-  return palette[hash % palette.length] ?? '#f97316';
+  return palette[hash % palette.length] ?? '#343434';
 }
 
 /**

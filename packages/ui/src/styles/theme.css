@@ -1,7 +1,9 @@
 /*
- * Token visual Lazy Breaker (09-ui-ux §2).
+ * Token visual Lazy Breaker (09-ui-ux §2, tema minimalis About #84).
  * Diimpor setelah `@import "tailwindcss"` di apps/app/src/index.css.
- * Warna dasar slate (±60%), permukaan kartu/border (±30%), aksen Breaker Orange (±10%).
+ * Palet pemilik: Charcoal #343434 · Warm Gray #8E8B82 · Sand #E9DCBE · Off-white #F3F3F3.
+ * Warm Gray asli hanya 3,1:1 di atas Off-white, jadi teks keterangan memakai turunan yang
+ * lebih gelap (#63605A); #8E8B82 dipakai untuk garis, ikon, dan dekorasi.
  */
 @import '@fontsource-variable/plus-jakarta-sans';
 @import 'tw-animate-css';
@@ -9,58 +11,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --radius: 12px;
-  --background: #ffffff;
-  --foreground: #0f172a; /* slate-900 */
+  --radius: 10px;
+  --background: #f3f3f3; /* Off-white */
+  --foreground: #343434; /* Charcoal */
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #343434;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  /* Breaker Orange versi gelap (orange-700): putih di atas #F97316 hanya 2,8:1, gagal AA (09 §9). */
-  --primary: #c2410c;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9; /* slate-100 */
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569; /* slate-600, kontras AA di atas putih */
-  --accent: #fff7ed; /* orange-50 */
-  --accent-foreground: #9a3412; /* orange-800 */
-  --destructive: #dc2626;
+  --popover-foreground: #343434;
+  --primary: #343434; /* tombol utama charcoal */
+  --primary-foreground: #f3f3f3;
+  --secondary: #e8e6e1; /* abu hangat sangat muda: hover, jalur tab */
+  --secondary-foreground: #343434;
+  --muted: #eae8e3;
+  --muted-foreground: #63605a; /* turunan Warm Gray, kontras AA */
+  --accent: #e9dcbe; /* Sand: menu aktif, lencana, sorotan */
+  --accent-foreground: #343434;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #16a34a;
-  --warning: #ca8a04;
-  --sleep: #7c3aed;
-  --border: #e2e8f0; /* slate-200 */
-  --input: #e2e8f0;
-  --ring: #f97316;
-  --sidebar: #f8fafc; /* slate-50 */
+  --success: #3f7d4e;
+  --warning: #a16207;
+  --sleep: #6b5b95;
+  --border: #dedbd4;
+  --input: #d3cfc6;
+  --ring: #343434;
+  --sidebar: #fafaf8;
+  --decor: #8e8b82; /* Warm Gray asli: garis & ikon, bukan teks */
 }
 
 .dark {
-  --background: #020617; /* slate-950 */
-  --foreground: #f1f5f9;
-  --card: #0f172a;
-  --card-foreground: #f1f5f9;
-  --popover: #0f172a;
-  --popover-foreground: #f1f5f9;
-  /* Breaker Orange asli di tema gelap, dengan teks gelap agar kontras ≥ 4,5:1. */
-  --primary: #f97316;
-  --primary-foreground: #0f172a;
-  --secondary: #1e293b; /* slate-800 */
-  --secondary-foreground: #f1f5f9;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8; /* slate-400 */
-  --accent: #431407; /* orange-950 */
-  --accent-foreground: #fed7aa;
-  --destructive: #dc2626;
+  --background: #1f1f1f; /* turunan Charcoal */
+  --foreground: #f3f3f3;
+  --card: #2a2a2a;
+  --card-foreground: #f3f3f3;
+  --popover: #2a2a2a;
+  --popover-foreground: #f3f3f3;
+  /* Di tema gelap tombol utama berwarna Sand dengan teks Charcoal. */
+  --primary: #e9dcbe;
+  --primary-foreground: #343434;
+  --secondary: #343434;
+  --secondary-foreground: #f3f3f3;
+  --muted: #2f2f2f;
+  --muted-foreground: #b5b1a7;
+  --accent: #3b362c; /* Sand gelap */
+  --accent-foreground: #e9dcbe;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #22c55e;
-  --warning: #eab308;
-  --sleep: #a78bfa;
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #fb923c;
-  --sidebar: #0b1120;
+  --success: #6fae7f;
+  --warning: #d4a237;
+  --sleep: #a99bd1;
+  --border: #383838;
+  --input: #4a4a4a;
+  --ring: #e9dcbe;
+  --sidebar: #242424;
+  --decor: #8e8b82;
 }
 
 @theme inline {
@@ -88,6 +91,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
+  --color-decor: var(--decor);
   --radius-sm: 6px;
   --radius-md: 8px; /* input */
   --radius-lg: var(--radius); /* kartu */

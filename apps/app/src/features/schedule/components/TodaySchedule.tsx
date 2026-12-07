@@ -179,10 +179,7 @@ export function TodaySchedule() {
       ) : null}
 
       {data.shortSleep ? (
-        <p
-          role="note"
-          className="rounded-lg border border-violet-500/50 bg-violet-500/5 p-3 text-sm"
-        >
+        <p role="note" className="rounded-lg border border-sleep/50 bg-sleep/5 p-3 text-sm">
           {t('today.sleepShort', {
             hours:
               Math.round(
