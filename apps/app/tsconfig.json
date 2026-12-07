@@ -9,7 +9,7 @@
   "include": [
     "src",
     "vite.config.ts",
-    "vite-plugin-pdfjs-assets.ts",
+    "vite-plugin-package-assets.ts",
     "vitest.config.ts",
     "capacitor.config.ts",
     "playwright.config.ts",
