@@ -4,6 +4,9 @@ export {
   type KvEntry,
   type OutboxEntry,
   type SyncCursor,
+  type WhiteboardDraft,
+  type WhiteboardFileCache,
+  type WhiteboardSceneCache,
 } from './local/database';
 export { enqueue, hasPending } from './local/outbox';
 export { pushOrder, tableMeta, type TableMeta } from './local/table-meta';
@@ -56,5 +59,31 @@ export {
   SupabaseBookCatalog,
   type BookCatalog,
 } from './remote/book-catalog';
+export {
+  BLB_MIME,
+  classifyRpcError,
+  scenePath,
+  SupabaseWhiteboardRemote,
+  WHITEBOARD_FILES_BUCKET,
+  WhiteboardRemoteError,
+  type SaveWhiteboardInput,
+  type WhiteboardRemote,
+  type WhiteboardRemoteErrorCode,
+  type WhiteboardServerMeta,
+} from './remote/whiteboard-remote';
+export {
+  createWhiteboardSaver,
+  type FlushResult,
+  type SceneMergeResult,
+  type WhiteboardSaver,
+  type WhiteboardSaverDeps,
+  thumbnailPath,
+} from './whiteboard/saver';
+export {
+  blobToDataUrl,
+  createWhiteboardImages,
+  imagePath,
+  type WhiteboardImages,
+} from './whiteboard/images';
 export { discardDead, retryDead } from './sync/dead-letter';
 export type { Database } from './database.types';

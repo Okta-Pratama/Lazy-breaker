@@ -65,6 +65,12 @@ export function useBooks(): Pick<RowOf<'books'>, 'id' | 'title'>[] | undefined {
   );
 }
 
+/** Target per jenis yang masih hidup. */
+export function useGoals(): RowOf<'goals'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => alive(await db.rows('goals').toArray()), [db]);
+}
+
 /** Zona waktu + batas hari pengguna (default WIB, 04:00). */
 export function useDayOptions(): DayOptions | undefined {
   const profile = useProfile();

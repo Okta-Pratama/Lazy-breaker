@@ -2,13 +2,13 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { pdfjsAssets } from './vite-plugin-pdfjs-assets.ts';
+import { excalidrawAssets, pdfjsAssets } from './vite-plugin-package-assets.ts';
 
 // Tauri dev membuka devUrl ini, jadi port harus tetap (strictPort).
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pdfjsAssets()],
+  plugins: [react(), tailwindcss(), pdfjsAssets(), excalidrawAssets()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

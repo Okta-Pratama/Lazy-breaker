@@ -3,6 +3,124 @@
     "name": "Lazy Breaker",
     "tagline": "Make laziness more work than being productive."
   },
+  "landing": {
+    "skip": "Skip to content",
+    "navLabel": "Landing navigation",
+    "nav": {
+      "features": "Features",
+      "download": "Download"
+    },
+    "signIn": "Sign in",
+    "tryWeb": "Try on the web",
+    "openApp": "Open the app",
+    "hero": {
+      "eyebrow": "For students & workers who get distracted easily",
+      "body": "Lazy Breaker brings your schedule, prayer times, task board, focus timer, and reading into one app. The more productive you are, the more Free Time you earn.",
+      "download": "Download the app",
+      "note": "Free. Your data syncs across phone, PC, and web."
+    },
+    "preview": {
+      "label": "Sample Today screen: a Coding timer running for 23 minutes, 90 of 120 target minutes, and the next three agenda items.",
+      "date": "Monday, 7 December",
+      "title": "Today",
+      "activity": "Coding",
+      "target": "Today's target",
+      "minutes": "minutes",
+      "relax": "+30 minutes of Free Time earned",
+      "items": {
+        "prayer": "Asr prayer",
+        "reading": "Read 20 pages",
+        "focus": "Work on the report"
+      }
+    },
+    "features": {
+      "title": "Everything you need to beat procrastination",
+      "body": "Every feature is connected: focus and reading time are tracked automatically and turn into Free Time.",
+      "items": {
+        "schedule": {
+          "title": "Schedule & Prayer",
+          "body": "Class or work schedules, routines, and automatic prayer times. Conflicts show up instantly and reminders arrive on time."
+        },
+        "focus": {
+          "title": "Productivity",
+          "body": "A Trello-style task board and a Clockify-style focus timer. See how long you actually work every day."
+        },
+        "books": {
+          "title": "Books",
+          "body": "Read PDF and EPUB with highlights, notes, and bookmarks. Progress is saved so you can continue on any device."
+        },
+        "workspace": {
+          "title": "Workspace",
+          "body": "A whiteboard for mind maps, Cornell notes, kanban, and tables. Saved automatically and usable offline."
+        },
+        "guard": {
+          "title": "Lazy Guard",
+          "body": "Limit games and social media with a Free Time quota. Calls, SMS, maps, and banking apps are never blocked.",
+          "badge": "Soon · Android & Windows"
+        },
+        "wakeup": {
+          "title": "Wake Up",
+          "body": "An alarm that only stops once you are truly awake and finish a challenge. There is always a fallback.",
+          "badge": "Soon · Android"
+        }
+      }
+    },
+    "steps": {
+      "title": "How it works",
+      "body": "Three simple steps, every day.",
+      "items": {
+        "plan": {
+          "title": "Plan",
+          "body": "Fill in your schedule and daily target. Lazy Breaker shows the free gaps you still have."
+        },
+        "work": {
+          "title": "Work & track",
+          "body": "Start a timer from a task card or open a book. Productive minutes are tracked automatically."
+        },
+        "relax": {
+          "title": "Enjoy Free Time",
+          "body": "Productive minutes become Free Time for entertainment, guilt-free."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy built in from day one",
+      "items": {
+        "camera": {
+          "title": "Camera frames are never stored",
+          "body": "Wake Up challenge images are processed on the device and never sent anywhere."
+        },
+        "coach": {
+          "title": "AI only if you want it",
+          "body": "AI Coach only receives summary numbers, and only when you turn it on."
+        },
+        "essential": {
+          "title": "Essential apps stay open",
+          "body": "Calls, SMS, maps, and the banking apps you choose are never locked."
+        }
+      }
+    },
+    "download": {
+      "title": "Use it anywhere",
+      "body": "One account for every device. Your data syncs automatically.",
+      "soon": "Coming soon",
+      "android": {
+        "title": "Android",
+        "body": "The most complete version: reminders, Lazy Guard, and the Wake Up alarm.",
+        "action": "Download APK"
+      },
+      "windows": {
+        "title": "Windows",
+        "body": "Runs in the tray, reminds you with notifications, and brings Lazy Guard to your PC.",
+        "action": "Download for Windows"
+      },
+      "web": {
+        "title": "Web",
+        "body": "Try it right away without installing anything. Schedule, Productivity, Books, and Workspace work in the browser."
+      }
+    },
+    "footer": "© {{year}} Lazy Breaker. Made to beat procrastination."
+  },
   "nav": {
     "main": "Main navigation",
     "today": "Today",
@@ -25,7 +143,9 @@
   },
   "common": {
     "back": "Back",
-    "comingInPhase": "Coming in Phase {{phase}}"
+    "comingInPhase": "Coming in Phase {{phase}}",
+    "clearSearch": "Clear search",
+    "settings": "Settings"
   },
   "placeholder": {
     "title": "This page is under construction",
@@ -402,7 +522,8 @@
       },
       "cardDue": "Due {{clock}} · in 1 hour"
     },
-    "otherZone": "{{time}} {{zone}}"
+    "otherZone": "{{time}} {{zone}}",
+    "subtitle": "Classes, work, routines, and prayer times in one calendar."
   },
   "focus": {
     "title": "Focus",
@@ -536,14 +657,404 @@
     "dueToday": {
       "title": "Cards due",
       "openBoard": "Open board {{board}}"
-    }
+    },
+    "timer": {
+      "region": "Running session",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "stop": "Finish session",
+      "phase": {
+        "focus": "Focus {{cycle}}",
+        "shortBreak": "Short break",
+        "longBreak": "Long break"
+      },
+      "stillRunning": "This session has run for more than {{hours}} hours. Still going? Without an answer by {{clock}}, it stops at your last interaction.",
+      "stillYes": "Still going",
+      "startFree": "Start focus",
+      "startCard": "Start a session for {{title}}",
+      "startTitle": "Start session",
+      "free": "Free session, no card.",
+      "forCard": "For card: {{title}}",
+      "type": "Activity type",
+      "pomodoro": "Pomodoro {{focus}}/{{short}} min",
+      "pomodoroHint": "Long break of {{long}} minutes every {{every}} cycles. Breaks do not count as productive.",
+      "go": "Start",
+      "endPreviousTitle": "End the previous session?",
+      "endPreviousBody": "A {{type}} session is still running. It is ended and saved before the new one starts.",
+      "endPreviousConfirm": "End & start",
+      "finishTitle": "Finish session",
+      "activeSummary": "Active time: {{time}}",
+      "note": "Note (optional)",
+      "rating": "How focused were you? (optional)",
+      "ratingNone": "Skip",
+      "ratingHint": "1 = very distracted, 5 = very focused.",
+      "save": "Save session",
+      "keepGoing": "Keep going",
+      "discard": "Discard session",
+      "discardTitle": "Discard this session?",
+      "discardBody": "This session's time is not recorded at all."
+    },
+    "manual": {
+      "title": "Log manually",
+      "capHint": "For Free Time, manual minutes count up to {{cap}} minutes per day. Statistics still show everything.",
+      "date": "Date",
+      "start": "Start time",
+      "duration": "Duration (minutes)",
+      "saved": "Manual activity saved.",
+      "errors": {
+        "duration": "Duration must be 1–720 minutes.",
+        "future": "The end time cannot be in the future.",
+        "too_old": "You can only log up to 30 days back.",
+        "invalid": "Invalid date or time."
+      }
+    },
+    "views": {
+      "label": "Productive view",
+      "log": "Time log",
+      "boards": "Boards"
+    },
+    "log": {
+      "quickStart": "Start tracking time",
+      "whatLabel": "What are you working on?",
+      "whatPlaceholder": "What are you working on?",
+      "moreOptions": "More options (pomodoro)",
+      "runningLabel": "Working on",
+      "stop": "Stop",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "dayTotal": "Total {{time}}",
+      "hm": "{{h}}h {{m}}m",
+      "m": "{{m}}m",
+      "more": "Show earlier days",
+      "emptyTitle": "No time entries yet",
+      "emptyDescription": "Type what you are working on and press Start, or start from a card on a board. Finished sessions appear here by day.",
+      "untitled": "Untitled",
+      "edit": "Edit session {{title}}",
+      "resume": "Continue {{title}}",
+      "source": {
+        "manual": "Manual",
+        "reader": "Reading"
+      },
+      "editTitle": "Edit session",
+      "editHint": "Change the type, note or times. Stats and score update accordingly.",
+      "end": "End time",
+      "runningHint": "This session is still running; its times can be changed once it ends.",
+      "delete": "Delete session",
+      "deleteTitle": "Delete this session?",
+      "deleteBody": "Its time is removed from the time log, stats and score.",
+      "saved": "Session updated.",
+      "deleted": "Session deleted.",
+      "boardTime": "⏱ {{time}}",
+      "cardTime": "Time spent {{time}}",
+      "runningCard": "Timer running",
+      "columnTime": "Column time spent {{time}}",
+      "cardHistory": "Time history",
+      "cardHistoryEmpty": "No sessions for this card yet.",
+      "errors": {
+        "order": "End time must be after start time.",
+        "future": "End time cannot be in the future.",
+        "too_long": "A session can be at most 24 hours.",
+        "invalid": "Invalid date or time."
+      }
+    },
+    "settings": {
+      "title": "Productivity",
+      "cardDescription": "Daily target, activity types and per-type targets.",
+      "link": "Manage types & targets",
+      "dailyTarget": "Daily target (minutes)",
+      "dailyTargetHint": "Weighted minutes per day for the target ring, streak and score.",
+      "typesTitle": "Activity types",
+      "typesHint": "A weight of 0–2 sets how much that type's minutes count toward targets and the score.",
+      "name": "Name",
+      "icon": "Icon",
+      "color": "Color",
+      "weight": "Weight",
+      "productive": "Productive",
+      "deleteType": "Delete type {{name}}",
+      "deleteTypeTitle": "Delete type {{name}}?",
+      "deleteTypeBody": "Past sessions are kept, but this type can no longer be chosen.",
+      "deleteTypeConfirm": "Delete type",
+      "newType": "New type",
+      "addType": "Add type",
+      "goalsTitle": "Per-type targets",
+      "noGoals": "No per-type targets yet.",
+      "allTypes": "All types",
+      "goalLine": {
+        "daily_one": "{{type}}: {{count}} minute/day",
+        "daily_other": "{{type}}: {{count}} minutes/day",
+        "weekly_one": "{{type}}: {{count}} minute/week",
+        "weekly_other": "{{type}}: {{count}} minutes/week"
+      },
+      "deleteGoal": "Delete target {{type}}",
+      "period": "Period",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "minutes": "Minutes",
+      "addGoal": "Add target",
+      "errors": {
+        "minutes": "Enter {{min}}–{{max}} minutes."
+      }
+    },
+    "icons": {
+      "book-open": "Book",
+      "code": "Code",
+      "graduation-cap": "Graduation cap",
+      "briefcase": "Briefcase",
+      "dumbbell": "Dumbbell",
+      "pen-line": "Pen",
+      "sparkles": "Sparkles",
+      "moon-star": "Moon and star",
+      "languages": "Languages",
+      "palette": "Palette",
+      "music": "Music",
+      "brain": "Brain",
+      "calculator": "Calculator",
+      "camera": "Camera",
+      "heart": "Heart",
+      "leaf": "Leaf"
+    },
+    "stats": {
+      "export": "Export CSV",
+      "todayTitle": "Today",
+      "ringLabel": "{{done}} of {{target}} weighted minutes today",
+      "ringUnit": "of {{target}} min",
+      "byType": "By type",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "total_one": "Total {{count}} min",
+      "total_other": "Total {{count}} min",
+      "sessionsTitle": "Today's sessions",
+      "noSessionsToday": "No sessions yet today.",
+      "running": "running",
+      "rating": "focus {{rating}}/5",
+      "scoreTitle": "Daily score",
+      "scoreNone": "No score yet",
+      "scoreDetails": "Score breakdown",
+      "scoreHint": "Components without data today (e.g. Lazy Guard, Wake Up, mandatory events) are left out; the score is normalized over the components that apply.",
+      "components": {
+        "productive": "Productive vs target",
+        "mandatoryEvents": "Attended mandatory events",
+        "prayers": "Prayers on time",
+        "sleepOnTime": "Slept on time",
+        "wakeOnTime": "Woke up on time",
+        "leisure": "Leisure time under control"
+      },
+      "points": "{{points}}/{{max}} pts",
+      "weekTitle": "This week",
+      "metDays_one": "Target met on {{count}} of 7 days",
+      "metDays_other": "Target met on {{count}} of 7 days",
+      "avgScore": "average score {{score}}",
+      "legend": "Activity types",
+      "dayTable": "Productive minutes per day this week",
+      "met": "target met",
+      "goalsTitle": "Per-type targets",
+      "noGoals": "No per-type targets yet. Set them in Settings › Productive.",
+      "goalProgress": "{{done}}/{{target}} min",
+      "heatmapTitle": "Last 12 weeks",
+      "heatLess": "Less",
+      "heatMore": "More",
+      "heatCell_one": "{{date}}: {{count}} weighted minute",
+      "heatCell_other": "{{date}}: {{count}} weighted minutes",
+      "streakCurrent_one": "{{count}}-day streak",
+      "streakCurrent_other": "{{count}}-day streak",
+      "streakBest_one": "best {{count}} day",
+      "streakBest_other": "best {{count}} days",
+      "hourlyTitle": "Most productive hours",
+      "hourlyHint": "Productive minutes per hour, last 4 weeks.",
+      "hourTip_one": "{{hour}}:00 · {{count}} minute",
+      "hourTip_other": "{{hour}}:00 · {{count}} minutes",
+      "peakHour": "Most productive around {{hour}}:00.",
+      "noHourly": "No finished sessions in the last 4 weeks.",
+      "ratioTitle": "Active ratio",
+      "ratioHint": "Active time versus total productive session time, last 7 days.",
+      "csv": {
+        "date": "Date",
+        "start": "Start",
+        "end": "End",
+        "type": "Type",
+        "source": "Source",
+        "active": "Active minutes",
+        "paused": "Paused minutes",
+        "note": "Note",
+        "rating": "Focus rating"
+      },
+      "todayCard": {
+        "title": "Productive progress",
+        "score": "Today's score {{score}}",
+        "open": "View statistics"
+      }
+    },
+    "subtitle": "Manage tasks on boards and track your focus time."
   },
   "workspace": {
     "title": "Workspace",
     "emptyTitle": "No whiteboards yet",
     "emptyDescription": "A place to sketch ideas, diagrams, and tables.",
-    "action": "Create a whiteboard",
-    "editorTitle": "Whiteboard editor"
+    "action": "Create whiteboard",
+    "editorTitle": "Whiteboard editor",
+    "untitled": "Untitled",
+    "conflictLabel": "conflict copy, {{time}}",
+    "search": "Search whiteboards",
+    "sortLabel": "Sort",
+    "sort": {
+      "updated": "Last modified",
+      "title": "Title (A–Z)",
+      "created": "Last created"
+    },
+    "noResults": "No matching whiteboards.",
+    "listLabel": "Whiteboard list",
+    "newTitle": "New whiteboard",
+    "nameLabel": "Title",
+    "create": "Create",
+    "cancel": "Cancel",
+    "chooseTemplate": "Choose a template",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "rename": "Rename",
+    "renameTitle": "Rename whiteboard",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteTitle": "Delete whiteboard?",
+    "deleteDescription": "\"{{title}}\" will be removed from all devices.",
+    "options": "Options for {{title}}",
+    "updated": "Modified {{when}}",
+    "unsynced": "Not saved to the server yet",
+    "templates": {
+      "blank": {
+        "name": "Blank",
+        "description": "Free canvas"
+      },
+      "cornell": {
+        "name": "Lecture Notes",
+        "description": "Cornell method: cues, notes, summary",
+        "labels": {
+          "title": "Topic",
+          "cues": "Keywords & questions",
+          "notes": "Notes",
+          "summary": "Summary"
+        }
+      },
+      "mindmap": {
+        "name": "Mind Map",
+        "description": "Central topic with four branches",
+        "labels": {
+          "center": "Main topic",
+          "branch1": "Idea 1",
+          "branch2": "Idea 2",
+          "branch3": "Idea 3",
+          "branch4": "Idea 4"
+        }
+      },
+      "weekly": {
+        "name": "Weekly Plan",
+        "description": "Seven columns, Monday to Sunday",
+        "labels": {
+          "title": "This week's plan",
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
+      },
+      "brainstorm": {
+        "name": "Discussion / Brainstorm",
+        "description": "A topic and sticky notes",
+        "labels": {
+          "topic": "Discussion topic",
+          "hint": "Write one idea on each sticky note"
+        }
+      },
+      "kanban": {
+        "name": "Kanban Sketch",
+        "description": "Three task columns",
+        "labels": {
+          "todo": "To do",
+          "doing": "In progress",
+          "done": "Done",
+          "card": "First task"
+        }
+      }
+    },
+    "editor": {
+      "back": "Back to whiteboards",
+      "titleLabel": "Whiteboard title",
+      "status": {
+        "saved": "Saved",
+        "saving": "Saving…",
+        "local": "Saved on this device",
+        "offline": "Offline: saved on this device",
+        "pending": "Waiting to sync",
+        "error": "Could not save to the server"
+      },
+      "conflict": "The same part was changed on another device. Your version was saved as \"{{title}}\"; you are now seeing the server version.",
+      "openCopy": "Open copy",
+      "dismiss": "Dismiss",
+      "narrow": "Narrow screen: rotate your phone to landscape for more room.",
+      "notFound": "Whiteboard not found",
+      "notFoundDescription": "It may have been deleted.",
+      "loading": "Loading whiteboard…",
+      "loadError": "The whiteboard could not be loaded. Check your connection and try again.",
+      "retry": "Try again",
+      "reloaded": "Updated with changes from another device."
+    },
+    "table": {
+      "button": "Table",
+      "resize": "Resize table",
+      "title": "Insert table",
+      "resizeTitle": "Resize table",
+      "rows": "Rows",
+      "cols": "Columns",
+      "cellWidth": "Cell width (px)",
+      "cellHeight": "Cell height (px)",
+      "header": "Header row",
+      "insert": "Insert",
+      "apply": "Apply",
+      "note": "Adding rows or columns rebuilds the table; cell contents are kept.",
+      "dropped": "{{count}} filled cells will be removed because they fall outside the new size.",
+      "invalid": "Rows 1–30, columns 1–12, width 40–600, height 24–400 (whole numbers)."
+    },
+    "exportSheet": {
+      "button": "Export",
+      "title": "Export whiteboard",
+      "description": "Save to this device or share to another app, e.g. Google Drive.",
+      "formats": {
+        "png": {
+          "name": "PNG image",
+          "description": "For sharing or printing"
+        },
+        "svg": {
+          "name": "SVG image",
+          "description": "Stays sharp when zoomed"
+        },
+        "blb": {
+          "name": "Lazy Breaker file (.blb)",
+          "description": "Full backup; can be imported again"
+        },
+        "excalidraw": {
+          "name": "Excalidraw file (.excalidraw)",
+          "description": "Opens on excalidraw.com"
+        }
+      },
+      "working": "Preparing file…",
+      "saved": "Saved: {{name}}",
+      "shared": "Ready to share: {{name}}",
+      "error": "Export failed. Try again.",
+      "empty": "The board is empty, nothing to export yet."
+    },
+    "importFile": {
+      "button": "Import",
+      "label": "Import a whiteboard file (.blb or .excalidraw)",
+      "working": "Importing…",
+      "invalid": "This file is not a Lazy Breaker (.blb) or Excalidraw (.excalidraw) whiteboard.",
+      "newerVersion": "This file was made by a newer Lazy Breaker. Update the app first.",
+      "tooLarge": "File is too large (max 50 MB)."
+    },
+    "subtitle": "Whiteboards for notes, mind maps, and plans."
   },
   "books": {
     "title": "Books",
@@ -813,7 +1324,8 @@
     "catalog": {
       "manage": "Manage catalog",
       "description": "Upload, edit, or delete books. Every reader sees the changes right away."
-    }
+    },
+    "subtitle": "Continue your reading, notes, and highlights."
   },
   "guard": {
     "title": "Lazy Guard",
@@ -891,6 +1403,8 @@
   },
   "settings": {
     "title": "Settings",
+    "subtitle": "Appearance, account, and settings for each feature.",
+    "featuresTitle": "Feature settings",
     "appearance": "Appearance",
     "theme": "Theme",
     "themeSystem": "Match system",

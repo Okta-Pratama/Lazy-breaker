@@ -52,7 +52,7 @@ const liveCards = async (db: LazyBreakerDb) =>
 
 describe('aksi board', () => {
   it('kolom default: tiga kolom, terakhir = kolom selesai, semua di ruang board', async () => {
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     const { board, columns } = await seedBoard(db);
     expect(columns.map((c) => [c.title, c.is_done_column, c.space_id])).toEqual([
       ['Akan Dikerjakan', false, TEST_SPACE],
@@ -63,7 +63,7 @@ describe('aksi board', () => {
   });
 
   it('pindah ke kolom selesai mengisi completed_at, keluar mengosongkan; posisi rata-rata tetangga', async () => {
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     const { r, columns } = await seedBoard(db);
     const [todo, , done] = columns as [
       RowOf<'board_columns'>,
@@ -90,7 +90,7 @@ describe('aksi board', () => {
   });
 
   it('menandai kolom lain sebagai selesai mencabut tanda lama dan menyesuaikan kartu', async () => {
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     const { r, columns } = await seedBoard(db);
     const [, doing, done] = columns as [
       RowOf<'board_columns'>,
@@ -109,7 +109,7 @@ describe('aksi board', () => {
 describe('layar Produktif', () => {
   it('membuat board pertama, menambah kartu, lalu mengisi detail kartu', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     await user.click(await screen.findByRole('button', { name: 'Buat board pertama' }));
     await user.type(screen.getByLabelText('Nama board'), 'Kuliah');
     await user.click(screen.getByRole('button', { name: 'Buat' }));
@@ -148,7 +148,7 @@ describe('layar Produktif', () => {
 
   it('filter prioritas menyembunyikan kartu dan mematikan geser', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus');
+    const { db, router } = await renderApp('/focus?view=boards');
     const { r, board, columns } = await seedBoard(db);
     await createCard(r, columns[0] as RowOf<'board_columns'>, 'Penting', [], NOW).then((c) =>
       r.cards.update(c.id, { priority: 3 }),
@@ -167,6 +167,72 @@ describe('layar Produktif', () => {
     expect(screen.getByRole('button', { name: 'Buka kartu Penting' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pindahkan kartu Penting' })).toBeNull();
     expect(screen.getByText('Geser kartu dimatikan selama filter aktif.')).toBeInTheDocument();
+  });
+
+  it('waktu kerja tampil di kartu, kolom, dan riwayat kartu', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/focus?view=boards');
+    const { r, board, columns } = await seedBoard(db);
+    const card = await createCard(r, columns[0] as RowOf<'board_columns'>, 'Laporan', [], NOW);
+    const sessions = createRepository(db, 'activity_sessions', {
+      now: Date.now,
+      newId,
+      userId: () => TEST_USER,
+    });
+    const type = await createRepository(db, 'activity_types', {
+      now: Date.now,
+      newId,
+      userId: () => TEST_USER,
+    }).create({
+      slug: 'ngoding',
+      name: 'Ngoding',
+      icon: 'code',
+      color: '#2563eb',
+      is_productive: true,
+      weight: 1,
+      position: 0,
+    });
+    const base = {
+      space_id: TEST_SPACE,
+      device_id: null,
+      activity_type_id: type.id,
+      card_id: card.id,
+      book_id: null,
+      whiteboard_id: null,
+      source: 'timer',
+      paused_seconds: 0,
+      note: null,
+      focus_rating: null,
+      idle_seconds: 0,
+      idle_kept_seconds: 0,
+    } as const;
+    await sessions.create({
+      ...base,
+      started_at: '2026-12-09T00:00:00.000Z',
+      ended_at: '2026-12-09T01:00:00.000Z',
+      active_seconds: 3600,
+    });
+    await sessions.create({
+      ...base,
+      started_at: '2026-12-09T02:40:00.000Z',
+      ended_at: null,
+      active_seconds: null,
+    });
+
+    // Board list: total waktu board ikut sesi berjalan (60 + 20 menit).
+    expect(await screen.findByText('⏱ 1 j 20 m')).toBeInTheDocument();
+    await router.navigate(`/focus/boards/${board.id}`);
+    const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
+    expect(await within(todo).findByLabelText('Waktu kerja 1 j 20 m')).toBeInTheDocument();
+    expect(within(todo).getByText('Waktu kerja kolom 1 j 20 m')).toBeInTheDocument();
+    expect(within(todo).getByText('Timer sedang berjalan')).toBeInTheDocument();
+    // Kartu yang sedang berjalan tidak menawarkan ▶ lagi.
+    expect(within(todo).queryByRole('button', { name: 'Mulai sesi untuk Laporan' })).toBeNull();
+
+    await user.click(within(todo).getByRole('button', { name: 'Buka kartu Laporan' }));
+    const history = await screen.findByRole('region', { name: 'Riwayat waktu' });
+    expect(history).toHaveTextContent('Total 1 j 20 m');
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('kartu bertenggat hari ini/terlambat tampil di Hari Ini dan membuka kartunya', async () => {

@@ -67,7 +67,7 @@ type Panel = 'notes' | 'outline' | 'search' | 'settings' | null;
 const MAX_EXCERPT = 2000;
 const ACTIVITY_THROTTLE_MS = 5000;
 const WHEEL_THROTTLE_MS = 400;
-const SEARCH_MARK = { draw: Overlayer.outline, drawOptions: { color: '#f97316' } };
+const SEARCH_MARK = { draw: Overlayer.outline, drawOptions: { color: '#b8955a' } };
 
 const isCfi = (value: string) => parseLocation(value)?.kind === 'cfi';
 

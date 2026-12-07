@@ -43,6 +43,38 @@ export interface SyncCursor {
   id: string;
 }
 
+/**
+ * Coretan whiteboard yang belum tersimpan di server (About #79). Terpisah dari baris
+ * `whiteboards` supaya tarikan sync tidak pernah menimpa isi yang sedang disunting.
+ */
+export interface WhiteboardDraft {
+  id: string;
+  scene: unknown;
+  /** Versi server tempat draf ini berangkat; dikirim sebagai base version ke RPC. */
+  baseVersion: number;
+  /** Naik setiap autosave; dipakai untuk tahu apakah draf berubah selama simpan ke server. */
+  revision: number;
+  updatedAt: string;
+}
+
+/** Isi .blb terakhir yang diketahui dari server: dasar (base) gabung per elemen & buka offline. */
+export interface WhiteboardSceneCache {
+  id: string;
+  version: number;
+  scenePath: string | null;
+  scene: unknown;
+}
+
+/** Gambar whiteboard (dataURL) untuk dibuka offline; diisi di Fase 5D. */
+export interface WhiteboardFileCache {
+  key: string;
+  whiteboardId: string;
+  fileId: string;
+  mimeType: string;
+  dataURL: string;
+  cachedAt: string;
+}
+
 export interface KvEntry {
   key: string;
   value: unknown;
@@ -57,6 +89,9 @@ export class LazyBreakerDb extends Dexie {
   outbox_dead!: Table<DeadEntry, number>;
   sync_cursors!: Table<SyncCursor, SyncTableName>;
   kv!: Table<KvEntry, string>;
+  whiteboard_drafts!: Table<WhiteboardDraft, string>;
+  whiteboard_scene_cache!: Table<WhiteboardSceneCache, string>;
+  whiteboard_file_cache!: Table<WhiteboardFileCache, string>;
 
   constructor(name = 'lazy-breaker') {
     super(name);
@@ -80,6 +115,12 @@ export class LazyBreakerDb extends Dexie {
       ...Object.fromEntries(
         [...inSpaceTables].map((t) => [t, 'id, updated_at, user_id, space_id']),
       ),
+    });
+    // Versi 3 (Fase 5, About #79): draf & cache isi whiteboard. Hanya lokal, tidak disinkronkan.
+    this.version(3).stores({
+      whiteboard_drafts: 'id',
+      whiteboard_scene_cache: 'id',
+      whiteboard_file_cache: 'key, whiteboardId',
     });
   }
 

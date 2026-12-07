@@ -179,10 +179,7 @@ export function TodaySchedule() {
       ) : null}
 
       {data.shortSleep ? (
-        <p
-          role="note"
-          className="rounded-lg border border-violet-500/50 bg-violet-500/5 p-3 text-sm"
-        >
+        <p role="note" className="rounded-lg border border-sleep/50 bg-sleep/5 p-3 text-sm">
           {t('today.sleepShort', {
             hours:
               Math.round(
@@ -213,12 +210,15 @@ export function TodaySchedule() {
           <h2 id="timeline-title" className="text-lg font-semibold">
             {t('today.timeline')}
           </h2>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/schedule/new">
-              <Plus aria-hidden="true" />
-              {t('schedule.add')}
-            </Link>
-          </Button>
+          {/* Linimasa kosong sudah punya tombol "Buat jadwal pertama"; jangan dobel. */}
+          {data.todays.length > 0 ? (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/schedule/new">
+                <Plus aria-hidden="true" />
+                {t('schedule.add')}
+              </Link>
+            </Button>
+          ) : null}
         </div>
         {data.todays.length === 0 ? (
           <EmptyState

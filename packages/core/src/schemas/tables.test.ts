@@ -155,6 +155,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     ...inSpace,
     title: 'Tanpa judul',
     scene: { elements: [], appState: {} },
+    scene_path: null,
     thumbnail_path: null,
     template: null,
     version: 1,

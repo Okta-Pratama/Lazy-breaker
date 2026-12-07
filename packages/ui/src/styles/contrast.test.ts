@@ -32,6 +32,9 @@ function contrast(a: string, b: string): number {
 const pairs: Array<[string, string]> = [
   ['foreground', 'background'],
   ['muted-foreground', 'background'],
+  ['muted-foreground', 'card'], // keterangan di kartu
+  ['muted-foreground', 'secondary'], // tab tidak aktif di jalur tab
+  ['foreground', 'card'],
   ['primary-foreground', 'primary'], // label tombol utama
   ['primary', 'background'], // label nav aktif (text-primary)
   ['accent-foreground', 'accent'], // item sidebar aktif, badge

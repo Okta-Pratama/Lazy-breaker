@@ -3,6 +3,124 @@
     "name": "Lazy Breaker",
     "tagline": "Bikin malas jadi lebih repot daripada produktif."
   },
+  "landing": {
+    "skip": "Lewati ke isi",
+    "navLabel": "Navigasi landing",
+    "nav": {
+      "features": "Fitur",
+      "download": "Unduh"
+    },
+    "signIn": "Masuk",
+    "tryWeb": "Coba via web",
+    "openApp": "Buka aplikasi",
+    "hero": {
+      "eyebrow": "Untuk pelajar & pekerja yang gampang terdistraksi",
+      "body": "Lazy Breaker menyatukan jadwal, waktu sholat, board tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
+      "download": "Unduh aplikasi",
+      "note": "Gratis. Data tersinkron di HP, PC, dan web."
+    },
+    "preview": {
+      "label": "Contoh layar Hari Ini: timer Ngoding berjalan 23 menit, target 90 dari 120 menit, dan tiga agenda berikutnya.",
+      "date": "Senin, 7 Desember",
+      "title": "Hari Ini",
+      "activity": "Ngoding",
+      "target": "Target hari ini",
+      "minutes": "menit",
+      "relax": "+30 menit Waktu Santai sudah terkumpul",
+      "items": {
+        "prayer": "Sholat Ashar",
+        "reading": "Baca 20 halaman",
+        "focus": "Kerjakan laporan"
+      }
+    },
+    "features": {
+      "title": "Semua yang kamu perlukan untuk melawan malas",
+      "body": "Setiap fitur saling terhubung: waktu fokus dan membaca otomatis tercatat, lalu menjadi Waktu Santai.",
+      "items": {
+        "schedule": {
+          "title": "Jadwal & Sholat",
+          "body": "Jadwal kuliah atau kerja, rutinitas, dan waktu sholat otomatis. Bentrok langsung ketahuan, pengingat datang tepat waktu."
+        },
+        "focus": {
+          "title": "Produktif",
+          "body": "Board tugas ala Trello dan timer fokus ala Clockify. Lihat berapa lama kamu benar-benar bekerja setiap hari."
+        },
+        "books": {
+          "title": "Buku",
+          "body": "Baca PDF dan EPUB dengan highlight, catatan, dan bookmark. Progres tersimpan, lanjut di perangkat mana pun."
+        },
+        "workspace": {
+          "title": "Workspace",
+          "body": "Whiteboard untuk mind map, catatan Cornell, kanban, dan tabel. Tersimpan otomatis, tetap bisa dipakai offline."
+        },
+        "guard": {
+          "title": "Lazy Guard",
+          "body": "Batasi game dan media sosial dengan kuota Waktu Santai. Telepon, SMS, maps, dan aplikasi bank tidak pernah diblokir.",
+          "badge": "Segera · Android & Windows"
+        },
+        "wakeup": {
+          "title": "Wake Up",
+          "body": "Alarm yang baru mati setelah kamu benar-benar bangun dan menyelesaikan tantangan. Selalu ada cara cadangan.",
+          "badge": "Segera · Android"
+        }
+      }
+    },
+    "steps": {
+      "title": "Cara kerjanya",
+      "body": "Tiga langkah sederhana, setiap hari.",
+      "items": {
+        "plan": {
+          "title": "Rencanakan",
+          "body": "Isi jadwal dan target harian. Lazy Breaker menunjukkan celah waktu yang masih kosong."
+        },
+        "work": {
+          "title": "Kerjakan & catat",
+          "body": "Mulai timer dari kartu tugas atau buka buku. Menit produktif tercatat otomatis."
+        },
+        "relax": {
+          "title": "Nikmati Waktu Santai",
+          "body": "Menit produktif berubah jadi Waktu Santai untuk hiburan, tanpa rasa bersalah."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privasi dijaga sejak awal",
+      "items": {
+        "camera": {
+          "title": "Kamera tidak disimpan",
+          "body": "Gambar tantangan Wake Up hanya diproses di perangkat dan tidak dikirim ke mana pun."
+        },
+        "coach": {
+          "title": "AI hanya jika kamu mau",
+          "body": "AI Coach hanya menerima ringkasan angka, dan hanya bila kamu mengaktifkannya."
+        },
+        "essential": {
+          "title": "Aplikasi penting aman",
+          "body": "Telepon, SMS, maps, dan aplikasi bank pilihanmu tidak pernah dikunci."
+        }
+      }
+    },
+    "download": {
+      "title": "Pakai di mana saja",
+      "body": "Satu akun untuk semua perangkat. Datamu tersinkron otomatis.",
+      "soon": "Segera hadir",
+      "android": {
+        "title": "Android",
+        "body": "Versi terlengkap: pengingat, Lazy Guard, dan alarm Wake Up.",
+        "action": "Unduh APK"
+      },
+      "windows": {
+        "title": "Windows",
+        "body": "Jalan di tray, pengingat lewat notifikasi, dan Lazy Guard untuk PC.",
+        "action": "Unduh untuk Windows"
+      },
+      "web": {
+        "title": "Web",
+        "body": "Langsung coba tanpa memasang apa pun. Jadwal, Produktif, Buku, dan Workspace bisa dipakai di browser."
+      }
+    },
+    "footer": "© {{year}} Lazy Breaker. Dibuat untuk melawan malas."
+  },
   "nav": {
     "main": "Navigasi utama",
     "today": "Hari Ini",
@@ -25,7 +143,9 @@
   },
   "common": {
     "back": "Kembali",
-    "comingInPhase": "Hadir di Fase {{phase}}"
+    "comingInPhase": "Hadir di Fase {{phase}}",
+    "clearSearch": "Hapus pencarian",
+    "settings": "Pengaturan"
   },
   "placeholder": {
     "title": "Halaman ini sedang dibangun",
@@ -402,7 +522,8 @@
       },
       "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
-    "otherZone": "{{time}} {{zone}}"
+    "otherZone": "{{time}} {{zone}}",
+    "subtitle": "Kuliah, kerja, rutinitas, dan waktu sholat dalam satu kalender."
   },
   "focus": {
     "title": "Produktif",
@@ -536,14 +657,404 @@
     "dueToday": {
       "title": "Kartu bertenggat",
       "openBoard": "Buka board {{board}}"
-    }
+    },
+    "timer": {
+      "region": "Sesi berjalan",
+      "paused": "Dijeda",
+      "pause": "Jeda",
+      "resume": "Lanjut",
+      "stop": "Selesaikan sesi",
+      "phase": {
+        "focus": "Fokus {{cycle}}",
+        "shortBreak": "Istirahat pendek",
+        "longBreak": "Istirahat panjang"
+      },
+      "stillRunning": "Sesi sudah berjalan lebih dari {{hours}} jam. Masih jalan? Tanpa jawaban sampai {{clock}}, sesi berhenti di interaksi terakhirmu.",
+      "stillYes": "Masih jalan",
+      "startFree": "Mulai fokus",
+      "startCard": "Mulai sesi untuk {{title}}",
+      "startTitle": "Mulai sesi",
+      "free": "Sesi bebas, tanpa kartu.",
+      "forCard": "Untuk kartu: {{title}}",
+      "type": "Jenis aktivitas",
+      "pomodoro": "Pomodoro {{focus}}/{{short}} menit",
+      "pomodoroHint": "Istirahat panjang {{long}} menit setiap {{every}} siklus. Waktu istirahat tidak dihitung produktif.",
+      "go": "Mulai",
+      "endPreviousTitle": "Akhiri sesi sebelumnya?",
+      "endPreviousBody": "Sesi {{type}} masih berjalan. Sesi itu diakhiri dan disimpan dulu sebelum sesi baru dimulai.",
+      "endPreviousConfirm": "Akhiri & mulai",
+      "finishTitle": "Selesaikan sesi",
+      "activeSummary": "Waktu aktif: {{time}}",
+      "note": "Catatan (opsional)",
+      "rating": "Seberapa fokus? (opsional)",
+      "ratingNone": "Lewati",
+      "ratingHint": "1 = sangat buyar, 5 = sangat fokus.",
+      "save": "Simpan sesi",
+      "keepGoing": "Lanjutkan sesi",
+      "discard": "Buang sesi",
+      "discardTitle": "Buang sesi ini?",
+      "discardBody": "Waktu sesi ini tidak dicatat sama sekali."
+    },
+    "manual": {
+      "title": "Catat manual",
+      "capHint": "Untuk Waktu Santai, menit manual dihitung maksimal {{cap}} menit per hari. Statistik tetap menampilkan semuanya.",
+      "date": "Tanggal",
+      "start": "Jam mulai",
+      "duration": "Durasi (menit)",
+      "saved": "Aktivitas manual tersimpan.",
+      "errors": {
+        "duration": "Durasi harus 1–720 menit.",
+        "future": "Waktu selesai tidak boleh di masa depan.",
+        "too_old": "Hanya bisa mencatat sampai 30 hari ke belakang.",
+        "invalid": "Tanggal atau jam tidak valid."
+      }
+    },
+    "views": {
+      "label": "Tampilan Produktif",
+      "log": "Catatan waktu",
+      "boards": "Papan"
+    },
+    "log": {
+      "quickStart": "Mulai catat waktu",
+      "whatLabel": "Sedang mengerjakan apa?",
+      "whatPlaceholder": "Sedang mengerjakan apa?",
+      "moreOptions": "Pilihan lain (pomodoro)",
+      "runningLabel": "Sedang dikerjakan",
+      "stop": "Selesai",
+      "today": "Hari ini",
+      "yesterday": "Kemarin",
+      "dayTotal": "Total {{time}}",
+      "hm": "{{h}} j {{m}} m",
+      "m": "{{m}} m",
+      "more": "Tampilkan hari sebelumnya",
+      "emptyTitle": "Belum ada catatan waktu",
+      "emptyDescription": "Tulis yang sedang dikerjakan lalu tekan Mulai, atau mulai dari kartu di Papan. Sesi yang selesai muncul di sini per hari.",
+      "untitled": "Tanpa judul",
+      "edit": "Ubah sesi {{title}}",
+      "resume": "Lanjutkan {{title}}",
+      "source": {
+        "manual": "Manual",
+        "reader": "Membaca buku"
+      },
+      "editTitle": "Ubah sesi",
+      "editHint": "Ubah jenis, catatan, atau jamnya. Statistik dan skor ikut menyesuaikan.",
+      "end": "Jam selesai",
+      "runningHint": "Sesi ini masih berjalan; jamnya bisa diubah setelah sesi selesai.",
+      "delete": "Hapus sesi",
+      "deleteTitle": "Hapus sesi ini?",
+      "deleteBody": "Waktu sesi ini dihapus dari catatan waktu, statistik, dan skor.",
+      "saved": "Sesi diperbarui.",
+      "deleted": "Sesi dihapus.",
+      "boardTime": "⏱ {{time}}",
+      "cardTime": "Waktu kerja {{time}}",
+      "runningCard": "Timer sedang berjalan",
+      "columnTime": "Waktu kerja kolom {{time}}",
+      "cardHistory": "Riwayat waktu",
+      "cardHistoryEmpty": "Belum ada sesi untuk kartu ini.",
+      "errors": {
+        "order": "Jam selesai harus setelah jam mulai.",
+        "future": "Jam selesai tidak boleh di masa depan.",
+        "too_long": "Satu sesi paling lama 24 jam.",
+        "invalid": "Tanggal atau jam tidak valid."
+      }
+    },
+    "settings": {
+      "title": "Produktif",
+      "cardDescription": "Target harian, jenis aktivitas, dan target per jenis.",
+      "link": "Atur jenis & target",
+      "dailyTarget": "Target harian (menit)",
+      "dailyTargetHint": "Menit berbobot per hari untuk cincin target, streak, dan skor.",
+      "typesTitle": "Jenis aktivitas",
+      "typesHint": "Bobot 0–2 menentukan seberapa besar menit jenis itu dihitung untuk target dan skor.",
+      "name": "Nama",
+      "icon": "Ikon",
+      "color": "Warna",
+      "weight": "Bobot",
+      "productive": "Produktif",
+      "deleteType": "Hapus jenis {{name}}",
+      "deleteTypeTitle": "Hapus jenis {{name}}?",
+      "deleteTypeBody": "Sesi lama tetap tersimpan, tetapi jenis ini tidak bisa dipilih lagi.",
+      "deleteTypeConfirm": "Hapus jenis",
+      "newType": "Jenis baru",
+      "addType": "Tambah jenis",
+      "goalsTitle": "Target per jenis",
+      "noGoals": "Belum ada target per jenis.",
+      "allTypes": "Semua jenis",
+      "goalLine": {
+        "daily_one": "{{type}}: {{count}} menit/hari",
+        "daily_other": "{{type}}: {{count}} menit/hari",
+        "weekly_one": "{{type}}: {{count}} menit/minggu",
+        "weekly_other": "{{type}}: {{count}} menit/minggu"
+      },
+      "deleteGoal": "Hapus target {{type}}",
+      "period": "Periode",
+      "daily": "Harian",
+      "weekly": "Mingguan",
+      "minutes": "Menit",
+      "addGoal": "Tambah target",
+      "errors": {
+        "minutes": "Isi {{min}}–{{max}} menit."
+      }
+    },
+    "icons": {
+      "book-open": "Buku",
+      "code": "Kode",
+      "graduation-cap": "Toga",
+      "briefcase": "Tas kerja",
+      "dumbbell": "Barbel",
+      "pen-line": "Pena",
+      "sparkles": "Kilau",
+      "moon-star": "Bulan bintang",
+      "languages": "Bahasa",
+      "palette": "Palet",
+      "music": "Musik",
+      "brain": "Otak",
+      "calculator": "Kalkulator",
+      "camera": "Kamera",
+      "heart": "Hati",
+      "leaf": "Daun"
+    },
+    "stats": {
+      "export": "Ekspor CSV",
+      "todayTitle": "Hari ini",
+      "ringLabel": "{{done}} dari {{target}} menit berbobot hari ini",
+      "ringUnit": "dari {{target}} mnt",
+      "byType": "Per jenis",
+      "minutes_one": "{{count}} mnt",
+      "minutes_other": "{{count}} mnt",
+      "total_one": "Total {{count}} mnt",
+      "total_other": "Total {{count}} mnt",
+      "sessionsTitle": "Sesi hari ini",
+      "noSessionsToday": "Belum ada sesi hari ini.",
+      "running": "berjalan",
+      "rating": "fokus {{rating}}/5",
+      "scoreTitle": "Skor harian",
+      "scoreNone": "Belum ada skor",
+      "scoreDetails": "Rincian skor",
+      "scoreHint": "Komponen tanpa data hari ini (mis. Lazy Guard, Wake Up, event wajib) tidak dihitung; skor dinormalisasi dari komponen yang berlaku.",
+      "components": {
+        "productive": "Produktif vs target",
+        "mandatoryEvents": "Hadir di event wajib",
+        "prayers": "Sholat tepat waktu",
+        "sleepOnTime": "Tidur tepat waktu",
+        "wakeOnTime": "Bangun tepat waktu",
+        "leisure": "Waktu Santai terkendali"
+      },
+      "points": "{{points}}/{{max}} poin",
+      "weekTitle": "Minggu ini",
+      "metDays_one": "Target tercapai {{count}} dari 7 hari",
+      "metDays_other": "Target tercapai {{count}} dari 7 hari",
+      "avgScore": "rata-rata skor {{score}}",
+      "legend": "Jenis aktivitas",
+      "dayTable": "Menit produktif per hari minggu ini",
+      "met": "target tercapai",
+      "goalsTitle": "Target per jenis",
+      "noGoals": "Belum ada target per jenis. Atur di Pengaturan › Produktif.",
+      "goalProgress": "{{done}}/{{target}} mnt",
+      "heatmapTitle": "12 minggu terakhir",
+      "heatLess": "Sedikit",
+      "heatMore": "Banyak",
+      "heatCell_one": "{{date}}: {{count}} menit berbobot",
+      "heatCell_other": "{{date}}: {{count}} menit berbobot",
+      "streakCurrent_one": "Streak {{count}} hari",
+      "streakCurrent_other": "Streak {{count}} hari",
+      "streakBest_one": "terbaik {{count}} hari",
+      "streakBest_other": "terbaik {{count}} hari",
+      "hourlyTitle": "Jam paling produktif",
+      "hourlyHint": "Menit produktif per jam, 4 minggu terakhir.",
+      "hourTip_one": "{{hour}}.00 · {{count}} menit",
+      "hourTip_other": "{{hour}}.00 · {{count}} menit",
+      "peakHour": "Paling produktif sekitar pukul {{hour}}.00.",
+      "noHourly": "Belum ada sesi selesai dalam 4 minggu terakhir.",
+      "ratioTitle": "Rasio aktif",
+      "ratioHint": "Waktu aktif dibanding durasi total sesi produktif, 7 hari terakhir.",
+      "csv": {
+        "date": "Tanggal",
+        "start": "Mulai",
+        "end": "Selesai",
+        "type": "Jenis",
+        "source": "Sumber",
+        "active": "Menit aktif",
+        "paused": "Menit jeda",
+        "note": "Catatan",
+        "rating": "Rating fokus"
+      },
+      "todayCard": {
+        "title": "Progres produktif",
+        "score": "Skor hari ini {{score}}",
+        "open": "Lihat statistik"
+      }
+    },
+    "subtitle": "Kelola tugas di board dan catat waktu fokusmu."
   },
   "workspace": {
     "title": "Workspace",
     "emptyTitle": "Belum ada whiteboard",
     "emptyDescription": "Tempat corat-coret ide, diagram, dan tabel.",
     "action": "Buat whiteboard",
-    "editorTitle": "Editor whiteboard"
+    "editorTitle": "Editor whiteboard",
+    "untitled": "Tanpa judul",
+    "conflictLabel": "salinan konflik, {{time}}",
+    "search": "Cari whiteboard",
+    "sortLabel": "Urutkan",
+    "sort": {
+      "updated": "Terakhir diubah",
+      "title": "Judul (A–Z)",
+      "created": "Terakhir dibuat"
+    },
+    "noResults": "Tidak ada whiteboard yang cocok.",
+    "listLabel": "Daftar whiteboard",
+    "newTitle": "Whiteboard baru",
+    "nameLabel": "Judul",
+    "create": "Buat",
+    "cancel": "Batal",
+    "chooseTemplate": "Pilih template",
+    "pin": "Sematkan",
+    "unpin": "Lepas sematan",
+    "pinned": "Disematkan",
+    "rename": "Ganti nama",
+    "renameTitle": "Ganti nama whiteboard",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus whiteboard?",
+    "deleteDescription": "\"{{title}}\" akan dihapus dari semua perangkat.",
+    "options": "Opsi untuk {{title}}",
+    "updated": "Diubah {{when}}",
+    "unsynced": "Belum tersimpan di server",
+    "templates": {
+      "blank": {
+        "name": "Kosong",
+        "description": "Kanvas bebas"
+      },
+      "cornell": {
+        "name": "Catatan Kuliah",
+        "description": "Metode Cornell: kata kunci, catatan, ringkasan",
+        "labels": {
+          "title": "Judul materi",
+          "cues": "Kata kunci & pertanyaan",
+          "notes": "Catatan",
+          "summary": "Ringkasan"
+        }
+      },
+      "mindmap": {
+        "name": "Mind Map",
+        "description": "Topik di tengah dengan empat cabang",
+        "labels": {
+          "center": "Topik utama",
+          "branch1": "Ide 1",
+          "branch2": "Ide 2",
+          "branch3": "Ide 3",
+          "branch4": "Ide 4"
+        }
+      },
+      "weekly": {
+        "name": "Rencana Mingguan",
+        "description": "Tujuh kolom Senin sampai Minggu",
+        "labels": {
+          "title": "Rencana minggu ini",
+          "mon": "Senin",
+          "tue": "Selasa",
+          "wed": "Rabu",
+          "thu": "Kamis",
+          "fri": "Jumat",
+          "sat": "Sabtu",
+          "sun": "Minggu"
+        }
+      },
+      "brainstorm": {
+        "name": "Diskusi / Brainstorm",
+        "description": "Topik dan catatan tempel",
+        "labels": {
+          "topic": "Topik diskusi",
+          "hint": "Tulis satu ide di setiap catatan tempel"
+        }
+      },
+      "kanban": {
+        "name": "Sketsa Kanban",
+        "description": "Tiga kolom tugas",
+        "labels": {
+          "todo": "Akan dikerjakan",
+          "doing": "Sedang dikerjakan",
+          "done": "Selesai",
+          "card": "Tugas pertama"
+        }
+      }
+    },
+    "editor": {
+      "back": "Kembali ke daftar whiteboard",
+      "titleLabel": "Judul whiteboard",
+      "status": {
+        "saved": "Tersimpan",
+        "saving": "Menyimpan…",
+        "local": "Tersimpan di perangkat",
+        "offline": "Offline: tersimpan di perangkat",
+        "pending": "Menunggu sinkronisasi",
+        "error": "Gagal menyimpan ke server"
+      },
+      "conflict": "Bagian yang sama juga diubah di perangkat lain. Versimu disimpan sebagai \"{{title}}\"; yang tampil sekarang versi server.",
+      "openCopy": "Buka salinan",
+      "dismiss": "Tutup",
+      "narrow": "Layar sempit: putar HP ke lanskap agar lebih leluasa.",
+      "notFound": "Whiteboard tidak ditemukan",
+      "notFoundDescription": "Mungkin sudah dihapus.",
+      "loading": "Memuat whiteboard…",
+      "loadError": "Isi whiteboard belum bisa dimuat. Periksa koneksi lalu coba lagi.",
+      "retry": "Coba lagi",
+      "reloaded": "Isi diperbarui dari perangkat lain."
+    },
+    "table": {
+      "button": "Tabel",
+      "resize": "Ubah ukuran tabel",
+      "title": "Sisipkan tabel",
+      "resizeTitle": "Ubah ukuran tabel",
+      "rows": "Baris",
+      "cols": "Kolom",
+      "cellWidth": "Lebar sel (px)",
+      "cellHeight": "Tinggi sel (px)",
+      "header": "Baris judul",
+      "insert": "Sisipkan",
+      "apply": "Terapkan",
+      "note": "Menambah baris atau kolom membuat ulang tabel; isi sel tetap dipertahankan.",
+      "dropped": "{{count}} sel berisi akan terhapus karena berada di luar ukuran baru.",
+      "invalid": "Baris 1–30, kolom 1–12, lebar 40–600, tinggi 24–400 (bilangan bulat)."
+    },
+    "exportSheet": {
+      "button": "Ekspor",
+      "title": "Ekspor whiteboard",
+      "description": "Simpan ke perangkat atau bagikan ke aplikasi lain, mis. Google Drive.",
+      "formats": {
+        "png": {
+          "name": "Gambar PNG",
+          "description": "Untuk dibagikan atau dicetak"
+        },
+        "svg": {
+          "name": "Gambar SVG",
+          "description": "Tetap tajam saat diperbesar"
+        },
+        "blb": {
+          "name": "File Lazy Breaker (.blb)",
+          "description": "Cadangan lengkap; bisa diimpor lagi"
+        },
+        "excalidraw": {
+          "name": "File Excalidraw (.excalidraw)",
+          "description": "Dibuka di excalidraw.com"
+        }
+      },
+      "working": "Menyiapkan file…",
+      "saved": "Tersimpan: {{name}}",
+      "shared": "Siap dibagikan: {{name}}",
+      "error": "Ekspor gagal. Coba lagi.",
+      "empty": "Papan masih kosong, belum ada yang bisa diekspor."
+    },
+    "importFile": {
+      "button": "Impor",
+      "label": "Impor file whiteboard (.blb atau .excalidraw)",
+      "working": "Mengimpor…",
+      "invalid": "File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).",
+      "newerVersion": "File ini dibuat versi Lazy Breaker yang lebih baru. Perbarui aplikasi dulu.",
+      "tooLarge": "File terlalu besar (maks. 50 MB)."
+    },
+    "subtitle": "Whiteboard untuk catatan, mind map, dan rencana."
   },
   "books": {
     "title": "Buku",
@@ -813,7 +1324,8 @@
     "catalog": {
       "manage": "Kelola katalog",
       "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
-    }
+    },
+    "subtitle": "Lanjutkan bacaan, catatan, dan highlight-mu."
   },
   "guard": {
     "title": "Lazy Guard",
@@ -891,6 +1403,8 @@
   },
   "settings": {
     "title": "Pengaturan",
+    "subtitle": "Tampilan, akun, dan pengaturan tiap fitur.",
+    "featuresTitle": "Pengaturan fitur",
     "appearance": "Tampilan",
     "theme": "Tema",
     "themeSystem": "Ikuti sistem",

@@ -6,6 +6,8 @@ import { renderApp, TEST_USER } from '@/test/render-app';
 
 describe('gerbang auth', () => {
   it('tanpa sesi, membuka / diarahkan ke halaman selamat datang', async () => {
+    // Pengunjung web yang sudah menekan "Coba via web" (landing dites di features/landing).
+    localStorage.setItem('lb-web-trial', '1');
     const { router } = await renderApp('/', { session: null });
     await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
     expect(await screen.findByRole('link', { name: 'Masuk' })).toHaveAttribute(

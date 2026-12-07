@@ -3,6 +3,7 @@ import { authRoutes } from '@/features/auth';
 import { booksRoutes } from '@/features/books';
 import { coachRoutes } from '@/features/coach';
 import { guardRoutes } from '@/features/guard';
+import { landingRoutes } from '@/features/landing';
 import { onboardingRoutes } from '@/features/onboarding';
 import { productivityRoutes } from '@/features/productivity';
 import { scheduleRoutes } from '@/features/schedule';
@@ -45,6 +46,8 @@ export const routes: RouteObject[] = [
       { path: '*', lazy: () => import('./routes/NotFoundPage') },
     ],
   },
+  // Landing page web: di luar kerangka aplikasi (tanpa sidebar/bottom nav).
+  ...landingRoutes.map((route) => ({ ...route, errorElement: <RouteErrorFallback /> })),
 ];
 
 export function createAppRouter() {

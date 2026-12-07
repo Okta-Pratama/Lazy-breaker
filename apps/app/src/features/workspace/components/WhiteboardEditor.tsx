@@ -1,0 +1,424 @@
+import {
+  CaptureUpdateAction,
+  convertToExcalidrawElements,
+  Excalidraw,
+  restoreElements,
+} from '@excalidraw/excalidraw';
+import '@excalidraw/excalidraw/index.css';
+import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import type {
+  AppState,
+  BinaryFiles,
+  ExcalidrawImperativeAPI,
+  ExcalidrawInitialDataState,
+} from '@excalidraw/excalidraw/types';
+import {
+  buildTemplate,
+  cleanScene,
+  createTable,
+  isTemplateId,
+  newId,
+  readTable,
+  resizeTable,
+  TEMPLATE_LABEL_KEYS,
+  tableIdOfSelection,
+  type ElementSkeleton,
+  type Scene,
+  type SceneElement,
+  type SceneInput,
+  type TableOptions,
+  type TemplateId,
+  type TemplateLabels,
+} from '@lazy-breaker/core';
+import { Button } from '@lazy-breaker/ui';
+import { ArrowLeft, Download, Table2, TableProperties } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { useRepository } from '@/app/data/hooks';
+import { usePlatform } from '@/app/use-platform';
+import { useMediaQuery } from '@/shared/use-media-query';
+import { TITLE_MAX } from '../lib/actions';
+import '../lib/excalidraw-assets';
+import { buildExport, type ExportFormat } from '../lib/export';
+import { renderPng, renderSvg } from '../lib/render';
+import { fitTextToFont } from '../lib/fit-text-to-font';
+import type { WhiteboardRow } from '../lib/hooks';
+import { sceneSignature } from '../lib/scene-signature';
+import { useIsDark } from '../lib/use-is-dark';
+import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
+import { ExportSheet } from './ExportSheet';
+import { SaveIndicator } from './SaveIndicator';
+import { TableSheet, type TableSheetMode } from './TableSheet';
+
+/** Kerangka core sudah berbentuk `ExcalidrawElementSkeleton` (id dibuat core, tidak diganti). */
+const toElements = (skeletons: ElementSkeleton[]) =>
+  convertToExcalidrawElements(skeletons, { regenerateIds: false });
+
+/** Id elemen baru (uuid v7 dari core; Excalidraw menerima string apa pun). */
+const elementId = () => newId(Date.now());
+
+/** Elemen Excalidraw adalah objek JSON biasa; core hanya membaca kolom umumnya. */
+const asSceneElements = (elements: readonly ExcalidrawElement[]) =>
+  elements as unknown as SceneElement[];
+
+function useTemplateLabels() {
+  const { t } = useTranslation();
+  return useCallback(
+    <T extends TemplateId>(id: T): TemplateLabels<T> =>
+      Object.fromEntries(
+        TEMPLATE_LABEL_KEYS[id].map((key: string) => {
+          const i18nKey: string = `workspace.templates.${id}.labels.${key}`;
+          return [key, t(i18nKey)];
+        }),
+      ) as TemplateLabels<T>,
+    [t],
+  );
+}
+
+export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
+  const { t, i18n } = useTranslation();
+  const dark = useIsDark();
+  const narrow = useMediaQuery('(max-width: 359px)');
+  const repo = useRepository('whiteboards');
+  const templateLabels = useTemplateLabels();
+  const api = useRef<ExcalidrawImperativeAPI | null>(null);
+  const [title, setTitle] = useState(row.title);
+  const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [tableMode, setTableMode] = useState<TableSheetMode | null>(null);
+  const platform = usePlatform();
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const latest = useRef<SceneInput | null>(null);
+
+  // Objek stabil; fungsi di dalamnya membaca API Excalidraw saat dipanggil, bukan saat render.
+  const handle = useMemo<SceneHandle>(
+    () => ({
+      replace(scene: Scene) {
+        const excalidraw = api.current;
+        if (!excalidraw) return;
+        // Gambar dulu, supaya elemen gambar langsung tampil (bukan kotak kosong).
+        const images = Object.values(scene.files).filter((f) => f.dataURL);
+        if (images.length > 0) {
+          excalidraw.addFiles(images as unknown as Parameters<typeof excalidraw.addFiles>[0]);
+        }
+        excalidraw.updateScene({
+          elements: scene.elements as unknown as ExcalidrawElement[],
+          captureUpdate: CaptureUpdateAction.NEVER,
+        });
+        // Riwayat undo lama tidak berlaku untuk isi yang diganti dari server.
+        // Tipe `history.clear` dari Excalidraw terbaca sebagai any oleh ESLint (tsc membacanya
+        // benar); asersi ini memberi tipe eksplisit.
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+        (excalidraw.history as { clear: () => void }).clear();
+      },
+      signature() {
+        const elements = api.current?.getSceneElements();
+        return elements ? sceneSignature({ elements: asSceneElements(elements) }) : null;
+      },
+    }),
+    [],
+  );
+  const session = useWhiteboardSession(row, handle);
+
+  const initialData = useMemo<ExcalidrawInitialDataState | null>(() => {
+    if (session.load.kind !== 'ready') return null;
+    const { initial, fresh } = session.load;
+    const template = row.template;
+    const elements =
+      fresh && isTemplateId(template) && template !== 'blank'
+        ? toElements(buildTemplate(template, templateLabels(template), elementId))
+        : (initial.elements as unknown as ExcalidrawElement[]);
+    return {
+      elements,
+      appState: { ...initial.appState } as ExcalidrawInitialDataState['appState'],
+      files: initial.files as unknown as BinaryFiles,
+      scrollToContent: true,
+    };
+    // Data awal hanya dipakai saat Excalidraw dipasang.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.load.kind]);
+
+  const onChange = (
+    elements: readonly ExcalidrawElement[],
+    appState: AppState,
+    files: BinaryFiles,
+  ) => {
+    const scene = {
+      elements: asSceneElements(elements),
+      appState: appState as unknown as Record<string, unknown>,
+      files: files as unknown as Scene['files'],
+    };
+    latest.current = scene;
+    session.onSceneChange(scene);
+    const selected = scene.elements.filter((e) => appState.selectedElementIds[e.id]);
+    const table = tableIdOfSelection(selected, scene.elements);
+    if (table !== selectedTable) setSelectedTable(table);
+  };
+
+  const saveTitle = () => {
+    const next = title.trim();
+    if (!next) setTitle(row.title);
+    else if (next !== row.title) void repo?.update(row.id, { title: next });
+  };
+
+  const insertTable = (options: TableOptions) => {
+    const excalidraw = api.current;
+    if (!excalidraw) return;
+    const state = excalidraw.getAppState();
+    const zoom = state.zoom.value;
+    // Tengah layar dalam koordinat kanvas.
+    const origin = {
+      x: Math.round(
+        state.width / 2 / zoom - state.scrollX - (options.cols * options.cellWidth) / 2,
+      ),
+      y: Math.round(
+        state.height / 2 / zoom - state.scrollY - (options.rows * options.cellHeight) / 2,
+      ),
+    };
+    const added = toElements(createTable(options, origin, elementId));
+    excalidraw.updateScene({
+      elements: [...excalidraw.getSceneElementsIncludingDeleted(), ...added],
+      appState: { selectedElementIds: Object.fromEntries(added.map((e) => [e.id, true])) },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  const applyResize = (options: TableOptions) => {
+    const excalidraw = api.current;
+    if (!excalidraw || !selectedTable) return;
+    const all = excalidraw.getSceneElementsIncludingDeleted();
+    const result = resizeTable(asSceneElements(all), selectedTable, options, elementId);
+    if (!result) return;
+    const removed = new Set(result.remove);
+    const added = toElements(result.add);
+    excalidraw.updateScene({
+      elements: [...all.filter((e) => !removed.has(e.id)), ...added],
+      appState: { selectedElementIds: Object.fromEntries(added.map((e) => [e.id, true])) },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  const openResize = () => {
+    const excalidraw = api.current;
+    if (!excalidraw || !selectedTable) return;
+    const elements = asSceneElements(excalidraw.getSceneElements());
+    const table = readTable(elements, selectedTable);
+    if (!table) return;
+    setTableMode({
+      kind: 'resize',
+      options: table.options,
+      dropped: (next) => resizeTable(elements, selectedTable, next, () => '')?.droppedCells ?? 0,
+    });
+  };
+
+  const exportAs = async (format: ExportFormat) => {
+    setExporting(false);
+    // Isi terakhir dari onChange (elemen, pengaturan kanvas, gambar beserta dataURL).
+    const scene = cleanScene(latest.current ?? { elements: [] });
+    if (scene.elements.length === 0) {
+      setExportNotice(t('workspace.exportSheet.empty'));
+      return;
+    }
+    setExportNotice(t('workspace.exportSheet.working'));
+    try {
+      const file = await buildExport(
+        format,
+        scene,
+        { title: title.trim() || row.title, template: row.template },
+        { png: () => renderPng(scene), svg: () => renderSvg(scene) },
+        t('workspace.untitled'),
+      );
+      const result = await platform.fileExport.save(file);
+      setExportNotice(
+        result === 'cancelled' ? null : t(`workspace.exportSheet.${result}`, { name: file.name }),
+      );
+    } catch (error) {
+      console.error('Ekspor whiteboard gagal', error);
+      setExportNotice(t('workspace.exportSheet.error'));
+    }
+  };
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/workspace" aria-label={t('workspace.editor.back')}>
+            <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
+          </Link>
+        </Button>
+        <input
+          aria-label={t('workspace.editor.titleLabel')}
+          value={title}
+          maxLength={TITLE_MAX}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={saveTitle}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+          className="h-10 min-w-0 flex-1 rounded-md bg-transparent px-2 font-semibold outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <SaveIndicator status={session.status} />
+        {selectedTable ? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={t('workspace.table.resize')}
+            onClick={openResize}
+          >
+            <TableProperties aria-hidden="true" strokeWidth={1.75} />
+            <span aria-hidden="true" className="hidden sm:inline">
+              {t('workspace.table.resize')}
+            </span>
+          </Button>
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('workspace.exportSheet.button')}
+          disabled={session.load.kind !== 'ready'}
+          onClick={() => setExporting(true)}
+        >
+          <Download aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden sm:inline">
+            {t('workspace.exportSheet.button')}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('workspace.table.button')}
+          disabled={session.load.kind !== 'ready'}
+          onClick={() => setTableMode({ kind: 'insert' })}
+        >
+          <Table2 aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden sm:inline">
+            {t('workspace.table.button')}
+          </span>
+        </Button>
+      </header>
+
+      {narrow ? (
+        <p role="note" className="bg-secondary px-3 py-1.5 text-xs">
+          {t('workspace.editor.narrow')}
+        </p>
+      ) : null}
+      {session.conflict ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 bg-warning/15 px-3 py-2 text-sm"
+        >
+          <span className="flex-1">
+            {t('workspace.editor.conflict', { title: session.conflict.title })}
+          </span>
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/workspace/${session.conflict.copyId}`}>
+              {t('workspace.editor.openCopy')}
+            </Link>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={session.dismissConflict}>
+            {t('workspace.editor.dismiss')}
+          </Button>
+        </div>
+      ) : null}
+      {exportNotice ? (
+        <p role="status" className="flex items-center gap-2 bg-secondary px-3 py-1.5 text-xs">
+          <span className="flex-1">{exportNotice}</span>
+          <button
+            type="button"
+            className="rounded px-1 underline-offset-2 hover:underline"
+            onClick={() => setExportNotice(null)}
+          >
+            {t('workspace.editor.dismiss')}
+          </button>
+        </p>
+      ) : null}
+      {session.reloaded ? (
+        <p role="status" className="bg-secondary px-3 py-1.5 text-xs">
+          {t('workspace.editor.reloaded')}
+        </p>
+      ) : null}
+
+      <div className="relative min-h-0 flex-1">
+        {session.load.kind === 'loading' ? (
+          <p className="p-4 text-sm text-muted-foreground" aria-busy="true">
+            {t('workspace.editor.loading')}
+          </p>
+        ) : null}
+        {session.load.kind === 'error' ? (
+          <div className="flex flex-col items-start gap-2 p-4 text-sm">
+            <p role="alert">{t('workspace.editor.loadError')}</p>
+            <Button size="sm" onClick={session.retry}>
+              {t('workspace.editor.retry')}
+            </Button>
+          </div>
+        ) : null}
+        {initialData ? (
+          <Excalidraw
+            initialData={initialData}
+            excalidrawAPI={(instance) => {
+              api.current = instance;
+              // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
+              if (initialData.elements?.length) {
+                const fit = () =>
+                  instance.scrollToContent(undefined, {
+                    fitToContent: true,
+                    viewportZoomFactor: 0.9,
+                    animate: false,
+                  });
+                window.setTimeout(fit);
+                // Teks diukur ulang setelah Excalifont termuat agar tidak terpotong.
+                void fitTextToFont(
+                  () => instance.getSceneElementsIncludingDeleted(),
+                  (els) =>
+                    restoreElements(els, null, { refreshDimensions: true, repairBindings: true }),
+                  (els, changedIds) => {
+                    if (api.current !== instance) return;
+                    instance.updateScene({
+                      // Versi dinaikkan agar ukuran baru ikut tersimpan & tersinkron (papan lama ikut pulih).
+                      elements: els.map((e) =>
+                        changedIds.has(e.id)
+                          ? {
+                              ...e,
+                              version: e.version + 1,
+                              versionNonce: Math.floor(Math.random() * 2 ** 31),
+                              updated: Date.now(),
+                            }
+                          : e,
+                      ),
+                      captureUpdate: CaptureUpdateAction.NEVER,
+                    });
+                    fit();
+                  },
+                );
+              }
+            }}
+            onChange={onChange}
+            theme={dark ? 'dark' : 'light'}
+            langCode={i18n.language.startsWith('id') ? 'id-ID' : 'en'}
+            UIOptions={{
+              // Buka/simpan file lewat Lazy Breaker (ekspor & impor .blb di Fase 5D),
+              // bukan lewat menu file Excalidraw yang melewati penyimpanan kita.
+              canvasActions: { loadScene: false, saveToActiveFile: false, export: false },
+            }}
+          />
+        ) : null}
+      </div>
+
+      <ExportSheet
+        open={exporting}
+        onClose={() => setExporting(false)}
+        onExport={(format) => void exportAs(format)}
+      />
+      <TableSheet
+        mode={tableMode}
+        onClose={() => setTableMode(null)}
+        onSubmit={(options) => {
+          if (tableMode?.kind === 'resize') applyResize(options);
+          else insertTable(options);
+          setTableMode(null);
+        }}
+      />
+    </div>
+  );
+}

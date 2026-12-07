@@ -1,9 +1,10 @@
 import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
 import { Badge, cn } from '@lazy-breaker/ui';
-import { CalendarClock, CheckSquare, Flag, Timer } from 'lucide-react';
+import { CalendarClock, CheckSquare, Clock, Flag, Play, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDue } from '../lib/format';
+import { formatSpent } from '../lib/spent';
 
 const dueTone = {
   overdue: 'text-destructive',
@@ -19,14 +20,23 @@ export function CardTile({
   options,
   handle,
   onOpen,
+  onStart,
   dragging = false,
+  spentSeconds = 0,
+  running = false,
 }: {
   card: RowOf<'cards'>;
   now: Date;
   options: DayOptions;
   handle?: ReactNode;
   onOpen?: () => void;
+  /** ▶ Mulai sesi dari kartu (05 §2); tidak tampil untuk kartu selesai. */
+  onStart?: () => void;
   dragging?: boolean;
+  /** Total waktu kerja kartu dari catatan waktu (About #86). */
+  spentSeconds?: number;
+  /** Timer sedang berjalan untuk kartu ini. */
+  running?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const checklist = parseChecklist(card.checklist);
@@ -37,6 +47,7 @@ export function CardTile({
       className={cn(
         'group flex items-start gap-1 rounded-lg border bg-card p-2 text-card-foreground shadow-sm',
         dragging && 'shadow-lg ring-2 ring-ring',
+        running && 'border-primary',
         card.completed_at && 'opacity-75',
       )}
     >
@@ -90,9 +101,36 @@ export function CardTile({
               {t('focus.card.estimateShort', { count: card.estimate_minutes })}
             </span>
           ) : null}
+          {running ? (
+            <span className="flex items-center gap-1 font-medium text-foreground">
+              <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-primary" />
+              {t('focus.log.runningCard')}
+            </span>
+          ) : null}
+          {spentSeconds >= 60 ? (
+            <span
+              className="flex items-center gap-1 tabular-nums"
+              aria-label={t('focus.log.cardTime', { time: formatSpent(spentSeconds, t) })}
+            >
+              <Clock aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              {formatSpent(spentSeconds, t)}
+            </span>
+          ) : null}
         </span>
       </button>
-      {handle}
+      <div className="flex flex-col items-center">
+        {handle}
+        {onStart && !card.completed_at && !running ? (
+          <button
+            type="button"
+            onClick={onStart}
+            aria-label={t('focus.timer.startCard', { title: card.title })}
+            className="flex size-9 shrink-0 items-center justify-center rounded-md text-primary outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

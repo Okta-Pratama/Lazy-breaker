@@ -4,6 +4,7 @@ import {
   capManualSeconds,
   checkLongSession,
   elapsedSeconds,
+  finishSessionPatch,
   pausedSecondsAt,
   pomodoroState,
   validateManualEntry,
@@ -205,5 +206,43 @@ describe('batas menit manual untuk kuota', () => {
       180 * 60,
     );
     expect(capManualSeconds({ manualSeconds: 30 * 60, otherSeconds: 0 }, 120)).toBe(30 * 60);
+  });
+});
+
+describe('finishSessionPatch', () => {
+  const base = {
+    started_at: '2026-12-07T08:00:00.000Z',
+    ended_at: null,
+    paused_seconds: 300,
+    idle_seconds: 0,
+    idle_kept_seconds: 0,
+  };
+  const end = new Date('2026-12-07T09:00:00.000Z');
+
+  it('timer: jeda tersimpan + jeda berjalan, aktif = durasi − jeda', () => {
+    expect(
+      finishSessionPatch(base, { endedAt: end, pausedAt: new Date('2026-12-07T08:50:00.000Z') }),
+    ).toEqual({
+      ended_at: end.toISOString(),
+      paused_seconds: 300 + 600,
+      active_seconds: 3600 - 900,
+    });
+  });
+
+  it('pomodoro: istirahat masuk jeda', () => {
+    // 60 menit − 5 menit jeda = 55 menit berjalan = 25 fokus + 5 istirahat + 25 fokus.
+    expect(
+      finishSessionPatch(base, {
+        endedAt: end,
+        pausedAt: null,
+        pomodoro: { focus: 25, shortBreak: 5, longBreak: 15, every: 4 },
+      }),
+    ).toEqual({ ended_at: end.toISOString(), paused_seconds: 300 + 300, active_seconds: 3000 });
+  });
+
+  it('berhenti sebelum mulai (jam mundur) → 0 detik', () => {
+    expect(
+      finishSessionPatch(base, { endedAt: new Date('2026-12-07T07:00:00.000Z'), pausedAt: null }),
+    ).toMatchObject({ active_seconds: 0 });
   });
 });

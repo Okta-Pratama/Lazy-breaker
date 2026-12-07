@@ -234,9 +234,9 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
           className={cn(
             'hidden size-2.5 shrink-0 rounded-full sm:block',
             props.session === 'running'
-              ? 'bg-green-500'
+              ? 'bg-success'
               : props.session === 'paused'
-                ? 'bg-amber-500'
+                ? 'bg-warning'
                 : 'bg-transparent',
           )}
           aria-label={

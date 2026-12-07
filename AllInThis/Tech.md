@@ -15,15 +15,16 @@
 | ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
-| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal) | 4.4.7, 4.4.0 |
+| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache) | 4.4.7, 4.4.0 |
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime & Edge Functions _(Fase 9/10)_ | supabase-js 2.119.2, CLI 3.4.0 |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
-| Board | @dnd-kit | _(Fase 4)_ |
-| Grafik | Recharts | _(Fase 4)_ |
-| Workspace | @excalidraw/excalidraw | _(Fase 5)_ |
+| Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
+| Grafik | Recharts | 3.11.3 |
+| Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
+| Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
-| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0; plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
-| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
+| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
+| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
@@ -38,12 +39,12 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 16 migration (lihat §3)
+│   ├── migrations/                 18 migration (lihat §3)
 │   ├── tests/                      pgTAP: 000_setup + 16 file (118 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
-│   ├── vite.config.ts · vite-plugin-pdfjs-assets.ts (aset pdf.js ke /pdfjs/) · vitest.config.ts
+│   ├── vite.config.ts · vite-plugin-package-assets.ts (aset pdf.js ke /pdfjs/, font Excalidraw ke /excalidraw-assets/) · vitest.config.ts
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
 │   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
 │   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
@@ -68,11 +69,18 @@ lazy-breaker/
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
+│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
+│       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
+│       ├── features/workspace/     routes/ (WorkspacePage daftar, EditorPage), components/ (WhiteboardEditor, NewWhiteboardSheet,
+│       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
+│       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
+│       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Page, ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup,
+│       ├── shared/                 Page + PageHeader + PAGE_CLASS, ListControls (ListToolbar, SearchField, SortSelect),
+│       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
 │       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)
@@ -80,8 +88,10 @@ lazy-breaker/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian,
     │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
-    │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian)
-    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/
+    │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
+    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
+    │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel)
+    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files), adapters/{web,android,desktop}
@@ -129,7 +139,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
-| `whiteboards` · `whiteboard_files` | **space_id**, scene, version, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard` |
+| `whiteboards` · `whiteboard_files` | **space_id**, scene_path (`.blb` di Storage), scene (lama), version, thumbnail_path, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard_file` (+ `save_whiteboard` lama); trigger pelindung isi |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
 | `app_usage_daily` | device_id, usage_date, app_id, foreground_seconds | unik per perangkat+hari+app |
 | `quota_ledger` | ledger_date, delta_minutes, reason, ref_id | 1 base/hari |
@@ -138,8 +148,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `coach_reports` | period_start, metrics, summary, suggestions, status | insert hanya oleh service role |
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
-**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`.
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06); jangan diedit lagi, ubah skema lewat migration baru. Migration 17 (ruang) baru diterapkan di lokal:
+**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{owner}/{board}/scene-v{n}-{acak}.blb`, `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88).
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06), migration 17 (ruang) menyusul 2026-12-07 (About #78); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|
@@ -158,10 +168,11 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
 | `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
+| `20261207000002_whiteboard_blb.sql` | **Fase 5 (belum di cloud):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
 | `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 18 file, 144 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 19 file, 159 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
@@ -174,6 +185,12 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian` (importance 4/4/5), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
+- Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
+
+**Fase 5 (ekspor file):** `FileExportPort.save({name, mimeType, data: Blob})` → `'saved' | 'shared' | 'cancelled'`.
+- Web: unduhan lewat `<a download>`.
+- Android: `Filesystem.writeFile` ke `Cache/exports/{waktu}/{nama}` lalu `Share.share({files})`; folder `exports` dibersihkan sebelum ekspor berikutnya. Batal di lembar bagikan = `cancelled`.
+- Tauri: `save_file_as(name, data: number[]) -> bool` (`src-tauri/src/export.rs`): dialog "Simpan sebagai" dengan filter ekstensi, lalu tulis file pilihan pengguna; `false` = dibatalkan.
 
 **Rencana** (detail di 01-arsitektur.md §7):
 - Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.
@@ -185,6 +202,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 |---|---|---|
 | `VITE_SUPABASE_URL` | apps/app/.env.local | Tidak |
 | `VITE_SUPABASE_ANON_KEY` | apps/app/.env.local | Tidak (dilindungi RLS) |
+| `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL` | apps/app/.env.local / env build web (opsional) | Tidak (tautan publik; kosong = "Segera hadir") |
 | `ANTHROPIC_API_KEY` | Supabase secrets | **Ya** |
 | `AI_MODEL` | Supabase secrets | Tidak |
 | `TAURI_SIGNING_PRIVATE_KEY` | Secret CI | **Ya** |

@@ -1,50 +1,88 @@
-import { Button, EmptyState, Skeleton, TextField } from '@lazy-breaker/ui';
-import { ChartColumn, Kanban, Plus } from 'lucide-react';
-import { useMemo, useState, type SyntheticEvent } from 'react';
+import { type RowOf } from '@lazy-breaker/core';
+import { Button, Skeleton } from '@lazy-breaker/ui';
+import { ChartColumn, ClipboardPen, Settings2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { useRepository } from '@/app/data/hooks';
 import { personalSpaceId } from '@/app/data/spaces';
-import { createBoard } from '../lib/board-actions';
-import { useAllCards, useBoardRepos, useBoards } from '../lib/hooks';
+import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { PAGE_CLASS, PageHeader } from '@/shared/Page';
+import { BoardList } from '../components/BoardList';
+import { ManualSheet, type ManualInput } from '../components/ManualSheet';
+import { SessionSheet, type SessionPatch } from '../components/SessionSheet';
+import { QuickStartBar, TimeLogList } from '../components/TimeLog';
+import { useActivityTypes, useAllCards, useBoards, useDayOptions } from '../lib/hooks';
+import { useManualCapMinutes } from '../lib/settings';
+import { useCardSeconds } from '../lib/use-card-seconds';
+import { useMySessions } from '../lib/use-stats';
 
+type View = 'log' | 'boards';
+const views: View[] = ['log', 'boards'];
+
+/**
+ * Produktif ala Clockify + Trello (About #86): tab "Catatan waktu" (bar timer + sesi per hari,
+ * bisa diubah) dan tab "Papan" (board tugas).
+ */
 export function Component() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { db, session } = useData();
+  const [params, setParams] = useSearchParams();
+  const view = views.find((v) => v === params.get('view')) ?? 'log';
   const boards = useBoards();
   const cards = useAllCards();
-  const repos = useBoardRepos();
-  const [creating, setCreating] = useState(false);
-  const [name, setName] = useState('');
-  const [showArchived, setShowArchived] = useState(false);
+  const sessions = useMySessions();
+  const cardSeconds = useCardSeconds();
+  const [manualOpen, setManualOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState<RowOf<'activity_sessions'> | null>(null);
+  const types = useActivityTypes();
+  const options = useDayOptions();
+  const capMinutes = useManualCapMinutes();
+  const sessionsRepo = useRepository('activity_sessions');
 
-  const openCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const card of cards ?? []) {
-      if (card.completed_at === null)
-        counts.set(card.board_id, (counts.get(card.board_id) ?? 0) + 1);
-    }
-    return counts;
-  }, [cards]);
-
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault();
-    const title = name.trim().slice(0, 80);
-    if (!title || !repos || !session || !boards) return;
+  const saveManual = async (input: ManualInput) => {
+    if (!sessionsRepo || !session) return;
     const spaceId = await personalSpaceId(db, session.userId);
     if (!spaceId) return;
-    const board = await createBoard(repos, { title, spaceId, existing: boards }, [
-      t('focus.defaultColumns.todo'),
-      t('focus.defaultColumns.doing'),
-      t('focus.defaultColumns.done'),
-    ]);
-    setName('');
-    setCreating(false);
-    void navigate(`/focus/boards/${board.id}`);
+    const seconds = input.durationMinutes * 60;
+    await sessionsRepo.create({
+      space_id: spaceId,
+      device_id: null,
+      activity_type_id: input.activityTypeId,
+      card_id: null,
+      book_id: null,
+      whiteboard_id: null,
+      source: 'manual',
+      started_at: input.startedAt.toISOString(),
+      ended_at: new Date(input.startedAt.getTime() + seconds * 1000).toISOString(),
+      paused_seconds: 0,
+      active_seconds: seconds,
+      note: input.note,
+      focus_rating: null,
+      idle_seconds: 0,
+      idle_kept_seconds: 0,
+    });
+    setManualOpen(false);
+    setNotice(t('focus.manual.saved'));
   };
 
-  if (!boards) {
+  const saveEdit = async (row: RowOf<'activity_sessions'>, patch: SessionPatch) => {
+    if (!sessionsRepo) return;
+    await sessionsRepo.update(row.id, patch);
+    setEditing(null);
+    setNotice(t('focus.log.saved'));
+  };
+
+  const deleteSession = async (row: RowOf<'activity_sessions'>) => {
+    if (!sessionsRepo) return;
+    await sessionsRepo.softDelete(row.id);
+    setEditing(null);
+    setNotice(t('focus.log.deleted'));
+  };
+
+  if (!boards || !cards || !sessions || !types || !options) {
     return (
       <div className="mx-auto w-full max-w-5xl px-4 py-6" aria-busy="true">
         <Skeleton className="h-8 w-40" />
@@ -53,86 +91,91 @@ export function Component() {
     );
   }
 
-  const visible = boards.filter((b) => b.is_archived === showArchived);
-  const archivedCount = boards.filter((b) => b.is_archived).length;
-
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t('focus.title')}</h1>
-        <div className="flex gap-2">
-          <Button asChild variant="outline">
-            <Link to="/focus/stats">
-              <ChartColumn aria-hidden="true" strokeWidth={1.75} />
-              {t('focus.openStats')}
-            </Link>
-          </Button>
-          <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden="true" strokeWidth={1.75} />
-            {t('focus.newBoard')}
-          </Button>
-        </div>
+    <div className={PAGE_CLASS}>
+      <PageHeader
+        title={t('focus.title')}
+        description={t('focus.subtitle')}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setNotice(null);
+                setManualOpen(true);
+              }}
+            >
+              <ClipboardPen aria-hidden="true" strokeWidth={1.75} />
+              {t('focus.manual.title')}
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/focus/stats" aria-label={t('focus.openStats')}>
+                <ChartColumn aria-hidden="true" strokeWidth={1.75} />
+                {/* Di HP cukup ikon supaya tombol header muat satu baris. */}
+                <span className="hidden sm:inline">{t('focus.openStats')}</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/settings/productivity" aria-label={t('focus.settings.link')}>
+                <Settings2 aria-hidden="true" strokeWidth={1.75} />
+                <span className="hidden sm:inline">{t('common.settings')}</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
+      {notice ? (
+        <p role="status" className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm">
+          {notice}
+        </p>
+      ) : null}
+
+      <div className="mt-5">
+        <QuickStartBar types={types} cards={cards} />
       </div>
 
-      {creating ? (
-        <form
-          onSubmit={(e) => void submit(e)}
-          className="mt-4 flex flex-wrap items-end gap-2 rounded-xl border p-4"
-        >
-          <TextField
-            className="min-w-56 flex-1"
-            label={t('focus.boardName')}
-            value={name}
-            maxLength={80}
-            autoFocus
-            onChange={(e) => setName(e.target.value)}
-          />
-          <Button type="submit" disabled={!name.trim()}>
-            {t('focus.create')}
-          </Button>
-          <Button type="button" variant="ghost" onClick={() => setCreating(false)}>
-            {t('focus.cancel')}
-          </Button>
-        </form>
-      ) : null}
-
-      <h2 className="mt-6 text-sm font-semibold text-muted-foreground">
-        {showArchived ? t('focus.archivedBoards') : t('focus.boards')}
-      </h2>
-      {visible.length === 0 && !showArchived ? (
-        <EmptyState
-          icon={Kanban}
-          title={t('focus.emptyTitle')}
-          description={t('focus.emptyDescription')}
-          action={{ label: t('focus.action'), onClick: () => setCreating(true) }}
+      <div className="mt-5">
+        <ChoiceGroup<View>
+          name="focus-view"
+          legend={t('focus.views.label')}
+          variant="tabs"
+          value={view}
+          onChange={(next) => setParams(next === 'log' ? {} : { view: next }, { replace: true })}
+          options={views.map((v) => ({ value: v, labelKey: `focus.views.${v}` }))}
         />
-      ) : (
-        <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((board) => (
-            <li key={board.id}>
-              <Link
-                to={`/focus/boards/${board.id}`}
-                className="flex min-h-20 flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm transition-colors duration-150 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="font-semibold">{board.title}</span>
-                <span className="text-xs text-muted-foreground">
-                  {t('focus.openCount', { count: openCounts.get(board.id) ?? 0 })}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {archivedCount > 0 ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mt-4"
-          onClick={() => setShowArchived((v) => !v)}
-        >
-          {showArchived ? t('focus.boards') : `${t('focus.archivedBoards')} (${archivedCount})`}
-        </Button>
-      ) : null}
+      </div>
+
+      <div className="mt-5">
+        {view === 'log' ? (
+          <TimeLogList
+            sessions={sessions}
+            types={types}
+            cards={cards}
+            options={options}
+            onEdit={setEditing}
+          />
+        ) : (
+          <BoardList boards={boards} cards={cards} cardSeconds={cardSeconds} />
+        )}
+      </div>
+
+      <ManualSheet
+        open={manualOpen}
+        types={types}
+        options={options}
+        capMinutes={capMinutes}
+        onClose={() => setManualOpen(false)}
+        onSave={saveManual}
+      />
+      <SessionSheet
+        session={editing}
+        types={types}
+        options={options}
+        cardTitle={cards.find((c) => c.id === editing?.card_id)?.title ?? null}
+        onClose={() => setEditing(null)}
+        onSave={saveEdit}
+        onDelete={deleteSession}
+      />
     </div>
   );
 }

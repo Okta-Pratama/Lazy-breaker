@@ -5,6 +5,7 @@ import { capabilitiesFor } from './capabilities';
 import { detectPlatform } from './detect';
 import type {
   BookFilesPort,
+  FileExportPort,
   GuardPort,
   IdlePort,
   NotificationsPort,
@@ -20,6 +21,7 @@ export interface PlatformAdapters {
   idle: IdlePort;
   secureStorage: SecureStoragePort;
   bookFiles: BookFilesPort;
+  fileExport: FileExportPort;
 }
 
 export interface Platform extends PlatformAdapters {

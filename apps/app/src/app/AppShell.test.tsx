@@ -9,6 +9,10 @@ import { Providers } from './Providers';
 import { RouteErrorFallback } from './RouteErrorFallback';
 import { useUiStore } from './stores/ui-store';
 
+// Excalidraw asli tidak bisa dimuat di jsdom; tes ini hanya memeriksa kerangka rute.
+vi.mock('@excalidraw/excalidraw/index.css', () => ({}));
+vi.mock('@excalidraw/excalidraw', () => ({}));
+
 function renderAt(path: string, kind: PlatformKind = 'web') {
   return renderApp(path, { kind });
 }
@@ -120,7 +124,7 @@ describe('AppShell dan rute', () => {
 
   it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {
     await renderAt('/workspace/xyz');
-    await screen.findByRole('heading', { level: 1, name: 'Editor whiteboard' });
+    await screen.findByRole('heading', { name: 'Whiteboard tidak ditemukan' });
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
   });
 
@@ -151,29 +155,34 @@ describe('AppShell dan rute', () => {
     ).toBeInTheDocument();
   });
 
-  it('memuat setiap rute dari blueprint tanpa jatuh ke 404', async () => {
-    const paths = [
-      '/schedule/new',
-      '/schedule/123',
-      '/schedule/routine/a1',
-      '/focus',
-      '/focus/boards/b1',
-      '/focus/stats',
-      '/workspace',
-      '/books',
-      '/guard/apps',
-      '/wakeup',
-      '/wakeup/morning',
-      '/coach',
-      '/settings',
-      '/settings/sync',
-      '/onboarding',
-    ];
-    for (const path of paths) {
-      const { unmount } = await renderAt(path);
-      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+  // Satu tes per rute: saat seluruh tes berjalan dan mesin sibuk, rute lazy pertama kali
+  // ditransform vitest (recharts di Statistik besar) bisa lama; per rute diberi waktu sendiri.
+  it.each([
+    '/schedule/new',
+    '/schedule/123',
+    '/schedule/routine/a1',
+    '/focus',
+    '/focus/boards/b1',
+    '/focus/stats',
+    '/workspace',
+    '/books',
+    '/guard/apps',
+    '/wakeup',
+    '/wakeup/morning',
+    '/coach',
+    '/settings',
+    '/settings/sync',
+    '/settings/productivity',
+    '/onboarding',
+  ])(
+    'memuat rute %s dari blueprint tanpa jatuh ke 404',
+    async (path) => {
+      await renderAt(path);
+      expect(
+        await screen.findByRole('heading', { level: 1 }, { timeout: 25_000 }),
+      ).toBeInTheDocument();
       expect(screen.queryByText('Halaman tidak ditemukan')).not.toBeInTheDocument();
-      unmount();
-    }
-  });
+    },
+    30_000,
+  );
 });

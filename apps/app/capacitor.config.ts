@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     // Ikon status bar harus siluet putih; ikon aplikasi berwarna akan tampil sebagai kotak.
-    LocalNotifications: { smallIcon: 'ic_stat_lb', iconColor: '#C2410C' },
+    LocalNotifications: { smallIcon: 'ic_stat_lb', iconColor: '#343434' },
   },
 };
 

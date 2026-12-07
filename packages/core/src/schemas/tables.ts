@@ -258,6 +258,7 @@ export const whiteboardsRowSchema = z.object({
   ...inSpace,
   title: z.string(),
   scene: json,
+  scene_path: nullable(z.string()),
   thumbnail_path: nullable(z.string()),
   template: nullable(z.string()),
   version: z.number().int().min(1),

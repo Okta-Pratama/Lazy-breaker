@@ -1,18 +1,37 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif: bagian A–B selesai, About #72–#73)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 5 bagian D selesai: gambar, thumbnail, ekspor/impor, About #88)
 
 ## 1. Fase Aktif
-**Fase 4 (Produktif + fondasi ruang): berjalan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
-- [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal saja**
-- [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
-- [ ] C. Board (dnd-kit, detail kartu, tenggat di Hari Ini + pengingat)
-- [ ] D. Timer & aktivitas (bar timer, pomodoro, catat manual, jenis & target)
-- [ ] E. Statistik & skor
-- [ ] F. E2E, verifikasi, dokumen, uji manual
+**Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
+- [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
+- [x] **2. Pola tampilan umum**: `PageHeader` seragam (kembali, judul, penjelas, aksi), cari + urut satu baris, tab tampilan, ikon pengaturan bertuliskan "Pengaturan", Statistik menyorot Produktif, Jadwal kosong tanpa kalender kosong
+- [x] **2b. Tema minimalis** (palet Charcoal/Warm Gray/Sand/Off-white, About #84) + **animasi landing** (GSAP + Lenis) + **transisi halaman aplikasi** (Motion, mati bila "kurangi animasi", About #87)
+- [x] **3. Produktif ala Trello + Clockify** (About #86): tab **Catatan waktu** (bawaan) & **Papan**; bar timer "Sedang mengerjakan apa?" + jenis + ▶ Mulai (tombol pomodoro membuka lembar lengkap); sesi per hari dengan total, ▶ lanjutkan, ubah jenis/catatan/tanggal/jam & hapus sesi; waktu kerja di kartu, kolom, daftar board, dan riwayat waktu kartu. Dicek di browser (HP & desktop) dengan Supabase lokal
+- [x] **4. Rapikan layar lain** (About #87): Hari Ini dua kolom di desktop (jadwal kiri; progres & kartu bertenggat kanan), tombol "Tambah jadwal" ganda disembunyikan saat hari kosong, tombol Pengaturan di header Jadwal cukup ikon di HP, Pengaturan berupa daftar menu (Tampilan → Pengaturan fitur → Akun). Buku & Workspace sudah rapi sejak bagian 2
+- [x] **5. Penutup**: `pnpm verify`, README (catatan waktu), langkah uji manual di `docs/manual-tests/perapian-ui.md`
 
-> ⚠️ **Cloud belum dimigrasi.** Aplikasi dari branch ini mengirim kolom `space_id`, jadi **jangan dipakai terhadap cloud** (mis. build Android dengan `.env.local`) sebelum migration ruang dikirim ke cloud (`supabase db push --dry-run` dulu, lalu push setelah pemilik setuju). Build Fase 3 untuk demo aman dipakai.
+**Fase 5 (Workspace / Excalidraw): sedang dikerjakan, branch `feat/fase-5-workspace`** (dari `feat/fase-4-produktif`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-5-workspace.md` (revisi 1 disetujui pemilik 2026-12-07: `.blb` di Storage, gabung per elemen).
+- [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Hanya di lokal; belum dikirim ke cloud**
+- [x] **B. Logika murni** `core/workspace` (About #80, TDD, 56 tes, cakupan 98,8%): format `.blb` + pembersih scene, gabung per elemen + nama salinan konflik, waktu aktif menyunting, 6 template (teks dari i18n), tabel (buat, baca, ubah ukuran dengan isi dipertahankan)
+- [x] **C. Daftar & editor Excalidraw** (About #81): daftar (cari, urut, pin, ganti nama, hapus, 6 template), editor layar penuh (tema ikut aplikasi, `id-ID`, font offline), autosave draf 1,5 detik + server 10 detik / latar belakang / keluar, indikator simpan, salinan konflik + tautan, catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran). 10 tes komponen; dicek di browser terhadap Supabase lokal. Thumbnail masih ikon template (bagian D)
+- [x] **D. Gambar, thumbnail, ekspor/impor** (About #88): gambar ke Storage + cache offline (perangkat lain ikut melihat), thumbnail di daftar tiap simpan, ekspor PNG/SVG/`.blb`/`.excalidraw` lewat `FileExportPort` (web unduhan, Android lembar bagikan, Windows dialog simpan), impor `.blb`/`.excalidraw` jadi papan baru, ekspor CSV Statistik ikut berfungsi di Android. Dicek di Edge dengan Supabase lokal. **Rust (`save_file_as`) belum lulus `cargo clippy`/`test`** karena RAM kurang; Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil; lembar bagikan Android & dialog Windows perlu uji manual (`docs/manual-tests/fase-5-workspace-d.md`)
+- [ ] E. Integrasi kartu & sesi workspace
+- [ ] F. Penutup (E2E, verifikasi penuh, README, DoD 06 §10, uji manual)
+
+> ⚠️ Migration `20261207000002_whiteboard_blb.sql` **belum di cloud**. Kirim hanya setelah pemilik setuju (`pnpm exec supabase db push --remote --dry-run` dulu). Selama belum dikirim, build Fase 5 tidak bisa menyimpan whiteboard ke cloud.
+
+**Fase 4 (Produktif + fondasi ruang): selesai dikerjakan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
+- [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal dan di cloud (2026-12-07, About #78)**
+- [x] **B. Logika murni** `core/productivity` (TDD, 55 tes, cakupan 100% baris): posisi DnD + normalisasi, durasi/jeda/idle, pengaman 4 jam, pomodoro, validasi catat manual + batas kuota, agregat harian berbobot, target harian/mingguan, streak, heatmap 12 minggu, distribusi per jam, rasio aktif, ekspor CSV, skor harian dengan normalisasi (About #73)
+- [x] **C. Board** (About #75): daftar board + arsip, board ala Trello dengan DnD kolom & kartu (mouse, sentuh, keyboard), WIP limit, satu kolom selesai (`completed_at` otomatis), detail kartu (Markdown, checklist, label, prioritas, tenggat, estimasi, jenis aktivitas, tautan buku, pindah kolom, hapus), filter label/prioritas/tenggat, kartu bertenggat di Hari Ini, pengingat tenggat 1 jam sebelum. Dicek di browser (desktop & HP) dengan Supabase lokal; tombol ▶ Mulai di kartu menyusul di bagian D
+- [x] **D. Timer & aktivitas** (About #76): bar timer global di semua layar (jeda/lanjut/selesai, fase pomodoro, peringatan "Masih jalan?"), mulai bebas atau dari ▶ di kartu, dialog selesai (jenis, catatan, rating fokus 1–5, buang sesi), "Akhiri sesi sebelumnya?", catat manual (maks. 30 hari ke belakang, 1–720 menit), Pengaturan › Produktif (target harian, jenis aktivitas: tambah/ikon/warna/bobot 0–2, target per jenis harian/mingguan). Dicek di browser lokal; bentrok dua perangkat hanya dites lewat sync engine
+- [x] **E. Statistik & skor** (About #77): layar Statistik (cincin target, per jenis, sesi hari ini, skor + rincian, minggu bertumpuk + hari target tercapai + rata-rata skor, target per jenis, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) dan kartu "Progres produktif" di Hari Ini. Skor memakai produktif + event wajib + sholat; Guard/tidur/bangun menyusul. Ekspor CSV di Android perlu uji manual
+- [x] **F. Penutup**: E2E Playwright Produktif (kartu → ▶ timer → selesai + rating → Statistik & skor → Hari Ini → sesi di server, di Ruang Pribadi, tertaut ke kartu), DoD 05 §9 & 11 §9 (Fase 4) dicentang, README, langkah uji manual di `docs/manual-tests/fase-4-produktif.md`. Verifikasi: core 306, platform 24, db 39, ui 18, app 142, typecheck, ESLint per paket, Prettier, build; E2E 4/4; `pnpm db:test` 144/144; `cargo clippy`/`cargo test` bersih; Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil (dengan JDK 21 eksplisit, lihat §4)
+- [ ] Uji manual pemilik (`docs/manual-tests/fase-4-produktif.md`)
+
+> ✅ **Cloud sudah dimigrasi** (17/17 migration, 2026-12-07, About #78). Build dari branch ini (termasuk APK dengan `.env.local`) boleh dipakai terhadap cloud. Build lama (Fase 3) tetap bisa menyimpan karena `space_id` diisi otomatis oleh trigger.
 
 **Fase 3 (Jadwal): selesai di lokal, branch `feat/fase-3-jadwal`** (dibuat dari `feat/fase-2-buku`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-06-fase-3-jadwal.md` (disetujui pemilik 2026-12-06).
 - [x] **A. Logika core** `packages/core/src/schedule` (TDD, cakupan core 96,7% statement / 99,4% baris): ekspansi kejadian, sholat Kemenag + jendela + celah, bentrok + saran slot + tidur sehat, pemilih RRULE, Rangkaian Rutinitas, edit berulang, rencana notifikasi. Semua kasus tepi 03 §8 dites
@@ -35,7 +54,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
 | 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
-| 4 Produktif | 🔨 Berjalan: A–B selesai (fondasi ruang lokal, logika core) |
+| 4 Produktif | 🔨 Berjalan: A–C selesai (fondasi ruang lokal, logika core, Board) |
 | 5 Workspace | ⏳ |
 | 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
 | 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
@@ -84,6 +103,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- Tes `AppShell` muat rute sudah dipecah per rute. Tes `auth` "sudah masuk tetapi belum onboarding" sekali gagal di `pnpm verify` saat mesin sibuk (dapat `/onboarding/continue`), lulus saat diulang sendiri maupun bersama semua tes app; pantau bila berulang.
+- Teks template whiteboard yang terpotong sudah diperbaiki (About #85).
 - **Buku (Fase 2):**
   - File di Storage **tidak ikut terhapus** saat buku dihapus dari pustaka atau dari katalog (soft delete). Pembersihan file yatim menunggu tugas server (About #49).
   - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang. Pengguna yang sudah membukanya tetap memakai file lama.
@@ -127,10 +148,13 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Docker Desktop** dipasang per-user di `%LOCALAPPDATA%\Programs\DockerDesktop`; harus **dijalankan manual** dan berstatus "Engine running" sebelum `pnpm db:start`/`db:test`/`test:int`. Sempat mati sendiri di tengah sesi (kemungkinan memori).
 - **Jangan pernah** mengisi `VITE_SUPABASE_ANON_KEY` dengan service_role/secret key (aplikasi akan menolak). Connection string "Direct" berisi password database — tidak dipakai aplikasi.
 - **Node 24.13** sedikit di bawah syarat jsdom 31 (24.15+); tes tetap jalan. Perbarui Node bila sempat.
-- **Lint memakai heap 6 GB** (lint bertipe atas skema Zod besar). Mesin 16 GB aman; CI GitHub juga.
+- **Lint memakai heap 6 GB** (lint bertipe atas skema Zod besar). Mesin 16 GB aman; CI GitHub juga. **Tapi** bila RAM bebas tinggal ±2 GB (banyak aplikasi terbuka), `pnpm lint` satu repo dan worker Vitest bisa crash (`Zone Allocation failed`). Sementara: lint per paket (`node node_modules/eslint/bin/eslint.js packages/core --cache`, dst.) dan `pnpm exec vitest run --maxWorkers=2` di `apps/app`; tutup aplikasi berat lalu ulangi `pnpm verify`.
+- **Gradle bisa memakai JRE ekstensi Java VS Code** (tanpa `jlink`) sehingga `compileDebugJavaWithJavac` gagal. Jalankan dengan `./gradlew --no-daemon "-Dorg.gradle.java.home=$JAVA_HOME" …` atau set `org.gradle.java.home` di `~/.gradle/gradle.properties` ke JDK 21.
 - **pnpm tidak ada di PATH terminal baru** (terpasang di `%APPDATA%\npm`).
 - **`winget` tidak ada di PATH:** App Installer sudah terpasang, tetapi folder `%LOCALAPPDATA%\Microsoft\WindowsApps` belum masuk PATH. Jalankan dengan path lengkap atau tambahkan folder itu ke PATH pengguna.
 - **`java` di PATH masih Java 8** (Oracle `java8path`). Setelah JDK 21 terpasang, `JAVA_HOME` harus menunjuk ke JDK 21 supaya Gradle tidak memakai Java 8.
+- **Kompilasi Rust butuh RAM lega.** `cargo clean` sudah dijalankan (2026-12-07), jadi build berikutnya mengompilasi ulang semua crate; crate `windows` butuh ±3 GB dan gagal (`STATUS_STACK_BUFFER_OVERRUN`/os error 1450) saat RAM bebas ±2 GB (WSL/Docker memakai ±2,7 GB).
+- **Kong Supabase lokal (port 54321) kadang memutus koneksi** (Storage/REST gagal "fetch failed"). Pulihkan dengan `docker restart supabase_kong_lazy-breaker`.
 - **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur.
 - **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
 - **`legacy/Insbook/` sudah dihapus** (About #60). Kunci Supabase Insbook masih aktif di project Insbook; nonaktifkan atau hapus project itu dari dashboard Supabase bila Insbook tidak dipakai lagi.
@@ -142,7 +166,10 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
-0. **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
+- **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase. ⚠️ Selama migration `20261207000002` belum di cloud, whiteboard di web demo tidak bisa disimpan ke server (hanya draf lokal).
+0. **Fase 5 bagian D selesai.** Ulangi `cargo clippy --all-targets -- -D warnings` + `cargo test` di `apps/app/src-tauri` saat RAM lega (tutup Chrome/VS Code, matikan Docker). Pemilik mencoba `docs/manual-tests/fase-5-workspace-d.md`, lalu bilang lanjut ke **bagian E** (integrasi kartu & sesi workspace).
+- **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
+- **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
@@ -162,6 +189,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - [x] **Sumber buku:** hanya admin, lewat unggah file ke katalog (dijawab 2026-12-06, About #62)
 - [x] **Push:** branch `feat/fase-2-buku` sudah di-push 2026-12-06 (termasuk 3 commit dokumen `main` yang menjadi dasarnya). `main` di GitHub belum berubah; masuk lewat pull request
 - [x] **Nama folder legacy:** tidak relevan, folder dihapus (About #60)
+- [ ] **Tautan unduhan landing page:** alamat APK Android dan installer Windows (mis. GitHub Releases), diisi di `VITE_DOWNLOAD_ANDROID_URL` / `VITE_DOWNLOAD_WINDOWS_URL`
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 - [ ] **Keuangan:** konfirmasi client sudah tahu dan setuju fitur Keuangan masuk v1 (Fase 5D). Jika belum, Keuangan bisa digeser ke v1.1 tanpa mengubah fase lain

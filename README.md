@@ -40,7 +40,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
-| 🚧 | **Produktif** | Board ala Trello, timer aktivitas (membaca, ngoding, belajar, bekerja, olahraga, …), catat manual, target, statistik, heatmap, skor harian |
+| ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, template catatan; offline & tersinkron |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
@@ -125,6 +125,17 @@ Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **
 
 Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi" berisi langkah di atas.
 
+### Hosting web (Vercel)
+
+Pengaturan build ada di `apps/app/vercel.json` (pnpm, `vite build`, keluaran `dist`, semua rute → `index.html`).
+1. vercel.com → **Add New → Project** → impor repo GitHub `Lazy-breaker`.
+2. **Root Directory:** `apps/app` (centang "Include files outside of the Root Directory" agar paket `packages/*` ikut).
+3. **Environment Variables:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key, sama dengan `.env.local`), dan `ENABLE_EXPERIMENTAL_COREPACK` = `1` (agar Vercel memakai pnpm versi `packageManager`). Opsional: `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL`.
+4. **Settings → Environments → Production → Branch Tracking:** isi branch yang ingin tampil di domain utama (mis. branch fase yang sedang didemokan). Branch lain menjadi Preview yang dilindungi login Vercel.
+5. Supabase dashboard → **Authentication → URL Configuration:** tambahkan `https://<nama-project>.vercel.app/**` ke Redirect URLs (dan jadikan Site URL bila web ini yang utama), agar tautan konfirmasi email & reset sandi kembali ke web.
+
+Setelah itu setiap `git push` ke branch produksi otomatis membangun dan menerbitkan ulang web.
+
 ---
 
 ## ▶️ Cara Pakai
@@ -153,6 +164,21 @@ insert into public.app_admins (user_id) values ('<uuid>');
 
 Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa tidak perlu menambah apa pun: buku katalog langsung muncul di pustakanya. Tekan **Unduh ke perangkat** di detail buku agar buku bisa dibaca utuh tanpa internet.
 
+**Produktif:**
+1. **Produktif → Catatan waktu** (tab bawaan): tulis yang sedang dikerjakan, pilih jenis, tekan **Mulai**. Sesi selesai tampil per hari dengan total; ketuk sesi untuk mengubah jenis, catatan, tanggal, jam, atau menghapusnya; ▶ melanjutkan pekerjaan yang sama.
+2. **Produktif → Papan → Board baru**: board langsung punya kolom Akan Dikerjakan · Sedang Dikerjakan · Selesai. Tambah kartu di bawah kolom, geser kartu antarkolom; kartu di kolom Selesai otomatis ditandai selesai.
+3. Ketuk kartu untuk detail (deskripsi Markdown, checklist, label, prioritas, tenggat, jenis aktivitas). Kartu bertenggat hari ini/terlambat muncul di **Hari Ini**.
+4. **Mulai** di bar catatan waktu (atau ▶ di kartu; tombol jam untuk pilihan lain) → pilih jenis aktivitas, centang Pomodoro bila perlu → **Mulai**. Bar timer tampil di atas semua layar: **Jeda**, **Lanjut**, ⏹ **Selesaikan sesi** (ubah jenis, catatan, rating fokus 1–5, atau buang sesi).
+5. Lupa mencatat? **Catat manual**: tanggal, jam mulai, durasi (sampai 30 hari ke belakang).
+6. **Pengaturan → Produktif**: target harian, jenis aktivitas (tambah, ikon, warna, bobot 0–2), dan target per jenis harian/mingguan.
+7. **Produktif → Statistik**: progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
+
+**Workspace (sedang dikerjakan, Fase 5):**
+1. **Workspace → Whiteboard baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+2. Sisipkan gambar lewat toolbar Excalidraw atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
+3. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazy Breaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
+4. Tombol **Impor** di daftar whiteboard membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -177,7 +203,7 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
@@ -191,7 +217,7 @@ cd apps/app/android && ./gradlew testDebugUnitTest assembleDebug   # APK di app/
 
 Flavor `play`/`direct` (`testPlayDebugUnitTest`) menyusul di Fase 6.
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md).
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md).
 
 ---
 
@@ -211,10 +237,10 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | Jadwal | `events` | `kind` (routine/recurring/step/once/sleep), `start_date`, `start_time`, `duration_minutes`, `rrule`, `anchor_event_id`, `priority`, `guard_mode` |
 | | `event_exceptions` | `event_id`, `occurrence_date`, `action` |
 | | `checkins` | `source`, `event_id`/`prayer`, `occurrence_date`, `status` |
-| Produktif | `activity_types` | `slug`, `name`, `weight` |
+| Produktif | `activity_types` | `slug`, `name`, `icon`, `color`, `is_productive`, `weight` (0–2) |
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
 | | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id` |
-| | `activity_sessions` | `space_id`, `activity_type_id`, `source`, `started_at`, `ended_at`, `active_seconds`, `idle_seconds` |
+| | `activity_sessions` | `space_id`, `activity_type_id`, `card_id`, `source` (timer/pomodoro/manual/…), `started_at`, `ended_at` (null = berjalan, maks. 1 per akun), `paused_seconds`, `active_seconds`, `note`, `focus_rating` |
 | Buku | `books` | `title`, `format`, `catalog_id`, `file_path` (`catalog/…`), `cover_path`, `total_pages` |
 | | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
 | | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |

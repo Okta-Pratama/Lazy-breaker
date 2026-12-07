@@ -5,6 +5,245 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian D: gambar, thumbnail, ekspor/impor
+**Dibuat/diubah:**
+- `packages/core/src/workspace/files.ts` (+ 7 tes): gambar yang perlu diunggah / terlalu besar (10 MB), gambar tanpa data, nama file Storage aman, nama file ekspor aman untuk Windows
+- `packages/db/src/whiteboard/images.ts` (baru, + tes): unggah gambar ke `whiteboard-files/{owner}/{board}/img-{fileId}.{ext}`, catat di `whiteboard_files`, cache Dexie `whiteboard_file_cache`, isi ulang dataURL saat memuat (cache → unduh)
+- `packages/db/src/whiteboard/saver.ts` + `remote/whiteboard-remote.ts`: gambar diunggah sebelum `.blb`, thumbnail `thumb-v{n}-{acak}.png` tiap simpan (yang lama dihapus), `uploadFile`/`downloadFile`/`signedUrl`
+- `packages/platform`: `FileExportPort` (web unduhan; Android `@capacitor/filesystem` + `@capacitor/share`; Windows perintah Tauri `save_file_as`)
+- `apps/app/src-tauri/src/export.rs` (baru) + `lib.rs`, `Cargo.toml`: dialog simpan lewat `tauri-plugin-dialog`
+- `apps/app/src/features/workspace`: `lib/render.ts` (PNG/SVG/thumbnail), `lib/export.ts` (ekspor 4 format, impor `.blb`/`.excalidraw`), `ExportSheet.tsx`, `WhiteboardThumbnail.tsx`, tombol Ekspor di editor, tombol Impor di daftar; hapus papan ikut membuang gambar
+- `apps/app/src/features/productivity`: ekspor CSV Statistik lewat `FileExportPort`
+- `apps/app/android`: plugin filesystem & share tersinkron
+**Commit:**
+- `518cf94` feat(core): util file whiteboard (gambar, nama file ekspor)
+- `e9d6c41` feat(db): gambar whiteboard ke Storage + cache offline, thumbnail tiap simpan
+- `cb688ec` feat(workspace): gambar tersinkron antarperangkat dan thumbnail di daftar whiteboard
+- `6f29c75` feat(platform): FileExportPort (web unduhan, Android lembar bagikan, Windows dialog simpan)
+- `8f877da` fix(productivity): ekspor CSV Statistik lewat FileExportPort (berfungsi di Android)
+- `fb71e4c` feat(workspace): ekspor PNG/SVG/.blb/.excalidraw dan impor .blb/.excalidraw
+- `cc9db9f` feat(desktop): perintah save_file_as (dialog simpan) untuk FileExportPort
+- `f5b71b3` fix(workspace): hapus whiteboard ikut membuang gambar di Storage dan cache lokal
+- `d16cf05` build(android): sinkron plugin Capacitor filesystem dan share
+**Catatan:** Dicek di Edge terhadap Supabase lokal: gambar + `.blb` + thumbnail masuk Storage, perangkat kedua (cache kosong) menampilkan gambar, thumbnail di daftar, ekspor PNG/SVG/`.blb` terunduh, impor `.blb` membuat papan baru. **`cargo clippy`/`cargo test` belum lulus diverifikasi**: kompilasi crate `windows` gagal karena RAM bebas ±2 GB (bukan error kode). Tanpa migration baru (About #88).
+
+## 2026-12-07 · Perapian UI/UX · Bagian 4, animasi Motion, penutup
+**Dibuat/diubah:**
+- `apps/app/src/features/today/routes/TodayPage.tsx`: `PageHeader`, dua kolom di layar lebar (jadwal | progres & kartu bertenggat)
+- `apps/app/src/features/schedule/components/TodaySchedule.tsx`: tombol "Tambah jadwal" ganda disembunyikan saat kosong
+- `apps/app/src/features/schedule/routes/SchedulePage.tsx`: tombol Pengaturan cukup ikon di HP
+- `apps/app/src/features/settings/routes/SettingsPage.tsx` + i18n `settings.subtitle`/`featuresTitle`: Pengaturan berupa daftar menu
+- `apps/app/src/shared/motion.tsx` (baru) + `app/layout/AppShell.tsx`: `MotionProvider` (LazyMotion + `reducedMotion="user"`) dan transisi masuk halaman
+- `README.md` (catatan waktu di Fitur & Cara Pakai), `docs/manual-tests/perapian-ui.md` (baru)
+**Commit:**
+- `899e7fa` feat(ui): rapikan Hari Ini (dua kolom di desktop), Pengaturan berupa daftar menu, tombol header Jadwal ringkas di HP
+- `7f67abc` feat(ui): transisi halaman halus dengan Motion (menghormati kurangi animasi)
+**Catatan:** `pnpm verify` hijau (core 372, platform 24, db 55, ui 24, app 179, build). Dicek di Edge (390×844 & 1440×900) dengan Supabase lokal; akun demo sementara sudah dihapus. Perapian UI/UX selesai (About #87); berikutnya Fase 5 bagian D.
+
+## 2026-12-07 · Perapian UI/UX · Bagian 3: Produktif ala Trello + Clockify
+**Dibuat/diubah:**
+- `packages/core/src/productivity/time-log.ts` (+ 9 tes): sesi per hari produktif, total per kartu, patch ubah jam sesi
+- `apps/app/src/features/productivity/routes/FocusPage.tsx`: tab Catatan waktu / Papan, catat manual, ubah & hapus sesi
+- `components/TimeLog.tsx` (bar timer + daftar per hari), `SessionSheet.tsx` (ubah/hapus sesi), `BoardList.tsx` (daftar board + total waktu)
+- `CardTile.tsx`, `BoardView.tsx`, `CardSheet.tsx`, `BoardPage.tsx`: waktu kerja kartu & kolom, penanda timer berjalan, riwayat waktu kartu; kembali ke tab Papan
+- `StartSheet.tsx`, `timer-store.ts`, `timer-actions.ts`, `use-timer.ts`: catatan "Sedang mengerjakan apa?" saat mulai
+- `lib/spent.ts`, `lib/use-card-seconds.ts`, i18n `focus.views` & `focus.log` (id/en)
+- `docs/blueprint/05-fitur-produktivitas.md`: bagian Catatan Waktu
+**Commit:**
+- `f09cca5` feat(core): catatan waktu per hari, total per kartu, dan ubah jam sesi
+- `ae34304` feat(productivity): tab Catatan waktu ala Clockify (bar timer, sesi per hari, lanjutkan, ubah & hapus sesi)
+- `a54db3c` feat(productivity): waktu kerja di kartu, kolom, dan daftar board + riwayat waktu kartu
+- `3fd63b7` fix(productivity): rapikan bar catatan waktu, tombol header, dan isian jam di HP
+**Catatan:** Tanpa migration (memakai kolom `note` & `deleted_at` yang sudah ada). `pnpm verify` hijau (core 372, app 179 tes). Dicek di Edge (390×844 & 1440×900) terhadap Supabase lokal dengan akun demo sementara (sudah dihapus). E2E Playwright diarahkan ke `/focus?view=boards`, belum dijalankan ulang.
+
+## 2026-12-07 · Perapian UI/UX · Teks template whiteboard tidak terpotong
+**Dibuat/diubah:**
+- `apps/app/src/features/workspace/lib/fit-text-to-font.ts` (+ tes): tunggu Excalifont termuat, ukur ulang teks, terapkan hanya bila ukuran berubah
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: dipanggil saat editor dipasang; versi elemen yang berubah dinaikkan lalu papan dipaskan ulang ke layar
+- `apps/app/src/features/workspace/workspace.test.tsx`: mock `restoreElements`
+**Commit:**
+- `62b09aa` fix(workspace): ukur ulang teks whiteboard setelah Excalifont termuat agar template tidak terpotong
+**Catatan:** Dicek di browser (Edge, 390×844) pada template Catatan Kuliah & Rencana Mingguan. Papan lama yang terlanjur terpotong pulih saat dibuka (About #85).
+
+## 2026-12-07 · Perapian UI/UX · Tema minimalis & animasi landing
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: token terang & gelap dari palet pemilik (Charcoal #343434, Warm Gray #8E8B82, Sand #E9DCBE, Off-white #F3F3F3); radius 10 px; token `decor`
+- `packages/ui/src/styles/contrast.test.ts`: pasangan kontras tambahan (keterangan di kartu & jalur tab)
+- Oranye dihapus: `favicon.svg`, `index.html` (theme-color terang/gelap), `capacitor.config.ts` (warna ikon notifikasi), sampul cadangan buku, tautan & tanda cari reader; warna peringatan/tidur memakai token
+- `apps/app/src/app/layout/NavIcon.tsx`: pil Sand di menu aktif bottom nav
+- `apps/app/src/features/landing/lib/use-landing-motion.ts`: Lenis (gulir halus + tautan jangkar dengan offset header) + GSAP (judul per baris dengan SplitText, elemen hero berurutan, parallax cuplikan HP, kartu muncul saat digulir)
+- `apps/app/src/app/AppShell.test.tsx`: tes muat rute dipecah per rute
+**Commit:**
+- `552773c` feat(ui): tema minimalis dengan palet Charcoal, Warm Gray, Sand, dan Off-white
+- `d2e2b86` test(ui): pecah tes muat rute menjadi satu tes per rute agar tidak kena batas waktu
+- `c77d103` build(app): pasang gsap, @gsap/react, lenis, dan motion
+- `02bcbd2` feat(ui): animasi landing page dengan GSAP (judul per baris, muncul saat digulir, parallax) dan gulir halus Lenis
+- `8adb973` docs: tema minimalis & animasi landing (History, About #84, Condition, Tech)
+**Catatan:** ui 30 tes (kontras), app 173, typecheck, ESLint, Prettier, build (chunk landing ±58 KB gzip). Dicek di browser terang & gelap. Animasi Motion di dalam aplikasi menyusul.
+
+---
+
+## 2026-12-07 · Perapian UI/UX · Bagian 2: Pola tampilan umum
+**Dibuat/diubah:**
+- `apps/app/src/shared/Page.tsx`: `PageHeader` (tombol kembali, judul, kalimat penjelas, aksi) + `PAGE_CLASS`; `Page` memakainya
+- `apps/app/src/shared/ListControls.tsx`: `ListToolbar`, `SearchField` (ikon, tombol hapus), `SortSelect` (hanya ikon di HP)
+- `apps/app/src/shared/ChoiceGroup.tsx`: varian `tabs` (segmented control satu baris, judul hanya untuk pembaca layar)
+- Jadwal, Produktif, Statistik, Buku, Workspace, Pengaturan Produktif & Sinkronisasi: header seragam + penjelas; ikon pengaturan diberi teks "Pengaturan"; Statistik & sub-pengaturan punya tombol kembali
+- Buku: tab tampilan & rak jadi tab, cari + urut satu baris (sampul langsung terlihat di layar pertama HP). Workspace: cari + urut satu baris; tombol "Buat whiteboard" di header hanya bila sudah ada papan
+- Jadwal kosong (tanpa jadwal & tanpa waktu sholat): kalender kosong tidak lagi tampil di bawah pesan kosong
+- `apps/app/src/app/layout/nav-items.ts`: `mobileParent`, `findMobileActiveKey` (Statistik menyorot Produktif di bottom nav) + tes
+**Commit:**
+- `e36a259` feat(ui): header halaman seragam, cari/urut ringkas, tab tampilan, dan sorotan nav yang tepat
+- `46f61bb` docs: perapian UI bagian 2 (History, About #83, Condition, Tech)
+**Catatan:** app 158 tes, typecheck, ESLint, Prettier, build. Dicek di browser ukuran HP. Tes rute "memuat setiap rute" sekali kena batas waktu saat mesin sibuk (lulus saat diulang, lihat Condition §4).
+
+---
+
+## 2026-12-07 · Perapian UI/UX · Bagian 1: Landing page web
+**Dibuat/diubah:**
+- `apps/app/src/features/landing/`: `LandingPage` (`/welcome`: hero + cuplikan layar Hari Ini dari HTML, 6 fitur dengan lencana "Segera" untuk Guard/Wake Up, cara kerja 3 langkah, privasi, unduh Android/Windows/Web, footer), `LandingSections`, `PhonePreview`, `lib/downloads.ts` (tautan unduhan dari env, divalidasi Zod), `lib/web-trial.ts` (penanda "Coba via web")
+- `apps/app/src/app/RequireAuth.tsx`: pengunjung web belum masuk → `/welcome` sampai menekan "Coba via web"; Android/Windows tetap ke onboarding
+- `apps/app/src/app/router.tsx`: rute `/welcome` di luar kerangka aplikasi
+- `apps/app/.env.example`, `src/vite-env.d.ts`: `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL`
+- `apps/app/src/i18n/{id,en}.json`: bagian `landing`
+**Commit:**
+- `ed402bf` feat(ui): landing page web dengan promosi, unduhan, dan tombol Coba via web
+- `6a613b1` docs: perapian UI bagian 1 landing page (History, About #82, Condition, Tech)
+**Catatan:** 4 tes baru (landing pertama kali, diingat setelah "Coba via web", Android tanpa landing, sudah masuk → "Buka aplikasi", validasi tautan). Verifikasi: app 156 tes, typecheck, ESLint, Prettier, build. Dicek di browser (HP 375 px & desktop 1280 px).
+
+---
+
+## 2026-12-07 · Fase 5 · Bagian C: Daftar & editor Excalidraw
+**Dibuat/diubah:**
+- `apps/app/package.json`: `@excalidraw/excalidraw` 0.18.1
+- `apps/app/vite-plugin-package-assets.ts` (dulu `vite-plugin-pdfjs-assets.ts`): plugin salin aset paket yang umum; pdf.js ke `/pdfjs/`, font Excalidraw ke `/excalidraw-assets/` (tanpa Xiaolai CJK 13 MB)
+- `apps/app/src/features/workspace/routes/WorkspacePage.tsx`: daftar whiteboard (cari, urut, pin, ganti nama, hapus, buat dari 6 template)
+- `apps/app/src/features/workspace/routes/EditorPage.tsx` + `components/WhiteboardEditor.tsx`: editor layar penuh, tema ikut aplikasi, bahasa `id-ID`, indikator simpan, banner salinan konflik & "dimuat ulang", catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran)
+- `components/{NewWhiteboardSheet,RenameSheet,TableSheet,SaveIndicator}.tsx`
+- `lib/use-whiteboard-session.ts`: muat (draf → cache → server), draf tiap 1,5 detik, server tiap 10 detik / ke latar belakang / online / keluar editor, konflik, muat versi perangkat lain
+- `lib/{saver,hooks,actions,use-pending-flush,scene-signature,use-is-dark,template-icons}.ts`
+- `apps/app/src/app/data/*`: layanan `whiteboards` (`SupabaseWhiteboardRemote`)
+- `packages/db/src/testing.ts`: `FakeWhiteboardRemote` dipakai bersama
+- `apps/app/src/i18n/{id,en}.json`: teks workspace
+- `docs/blueprint/06-fitur-workspace.md` §4–5: tombol ubah ukuran tabel di header, simpan `.blb`, tema tidak disimpan
+**Commit:**
+- `9131bee` build(app): pasang Excalidraw 0.18.1 dan salin font-nya ke excalidraw-assets
+- `690c251` test(db): pindahkan FakeWhiteboardRemote ke testing agar dipakai tes aplikasi
+- `0c49bf2` feat(workspace): daftar whiteboard dan editor Excalidraw dengan autosave, konflik, dan tool Tabel
+- `3a65bac` docs: Fase 5 bagian C (History, About #81, Condition, Tech, blueprint 06)
+**Catatan:** 10 tes komponen baru (Excalidraw dipalsukan di jsdom). Verifikasi: app 152, db 55, typecheck, ESLint, Prettier, build (Excalidraw di chunk `EditorPage` terpisah, ±334 KB gzip). Dicek di browser terhadap Supabase lokal: buat papan Cornell → template tampil, tema gelap, font dari `/excalidraw-assets/`; simpan → versi 2, sisip tabel → 3, ubah ukuran → 4, file `.blb` lama terhapus.
+
+---
+
+## 2026-12-07 · Fase 5 · Bagian B: Logika murni workspace
+**Dibuat/diubah:**
+- `packages/core/src/workspace/blb.ts`: format `.blb` (encode/decode, validasi Zod, kompatibel `.excalidraw`), `cleanScene` (tanpa elemen terhapus, appState terpilih, file yang dipakai saja, opsi lepas dataURL)
+- `packages/core/src/workspace/merge.ts`: `mergeScenes` gabung tiga arah per elemen + daftar bentrok; `conflictCopyTitle`
+- `packages/core/src/workspace/editing-time.ts`: waktu aktif menyunting (jeda ≤ 2 menit), ringkasan sesi
+- `packages/core/src/workspace/skeleton.ts`, `templates.ts`: 6 template (Kosong, Cornell, Mind Map, Rencana Mingguan, Brainstorm, Kanban), teks dari i18n
+- `packages/core/src/workspace/table.ts`: buat tabel, baca isi, ubah ukuran dengan isi sel dipertahankan, kenali tabel dari pilihan
+**Commit:**
+- `99ffe4a` feat(core): logika workspace (format .blb, gabung per elemen, template, tabel, waktu menyunting)
+- `41cbeed` docs: Fase 5 bagian B (History, About #80, Condition, Tech)
+**Catatan:** TDD; 56 tes baru, cakupan `core/workspace` 98,8% statement / 99% baris. Core 362 tes, typecheck, ESLint, Prettier, build bersih.
+
+---
+
+## 2026-12-07 · Fase 5 · Bagian A: Database & simpan whiteboard (.blb)
+Branch: `feat/fase-5-workspace` (dari `feat/fase-4-produktif`; belum di-push).
+
+**Dibuat/diubah:**
+- `supabase/migrations/20261207000002_whiteboard_blb.sql`: kolom `scene_path`, RPC `save_whiteboard_file` (cek base version + validasi path folder papan, `.blb`), trigger `whiteboards_protect_scene` (upsert sync tidak bisa menimpa scene/scene_path/version/thumbnail), `save_whiteboard` lama ikut memakai penanda
+- `supabase/tests/18_whiteboard_blb.test.sql`: 15 tes pgTAP
+- `packages/db/src/local/database.ts`: Dexie versi 3 (`whiteboard_drafts`, `whiteboard_scene_cache`, `whiteboard_file_cache`)
+- `packages/db/src/remote/whiteboard-remote.ts`: unggah/unduh/hapus `.blb`, RPC simpan, metadata server, klasifikasi error
+- `packages/db/src/whiteboard/saver.ts`: draf lokal → unggah → RPC; konflik → gabung per elemen → simpan ulang; bentrok elemen sama → papan salinan konflik
+- `packages/core/src/schemas/tables.ts`, `database.types.ts`: `scene_path`
+- `docs/superpowers/plans/2026-12-07-fase-5-workspace.md`: rencana Fase 5 (revisi 1)
+**Commit:**
+- `205ac6e` feat(supabase): isi whiteboard sebagai file .blb + pelindung scene dari upsert sync
+- `8dcdf70` feat(db): draf whiteboard (Dexie v3) dan penyimpan .blb dengan gabung per elemen
+- `18ff96d` docs: rencana Fase 5 Workspace (revisi 1, .blb)
+- `4fc0570` docs: Fase 5 bagian A (History, About #79, Condition, Tech)
+**Catatan:** Verifikasi: `pnpm db:test` 159/159 (migration diterapkan dengan `supabase migration up`, tanpa `db:reset`), core 306, db 55, app 142 (satu tes banner offline sempat gagal karena beban mesin, lulus saat diulang sendiri), typecheck, ESLint, Prettier, build. Migration **belum** dikirim ke cloud. Codec `.blb` & gabung per elemen yang asli dibuat di bagian B (penyimpan menerimanya lewat injeksi).
+
+---
+
+## 2026-12-07 · Fase 4 · Migration ruang ke cloud
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: `20261207000001_spaces.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 17/17 cocok; tipe cloud sama dengan `packages/db/src/database.types.ts`
+- `AllInThis/{About,Condition,Tech,History}.md`: status cloud diperbarui (About #78)
+**Commit:**
+- `0374065` docs: migration ruang sudah di cloud (About #78)
+**Catatan:** Tidak ada file kode yang berubah.
+
+---
+
+## 2026-12-07 · Fase 4 · Bagian F: Penutup
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `apps/app/e2e/productivity.spec.ts`: alur emas kartu → ▶ timer → selesai + rating → Statistik & skor → Hari Ini → sesi di server (Ruang Pribadi, tertaut ke kartu)
+- `docs/blueprint/05-fitur-produktivitas.md` §9 & `11-fitur-tim.md` §9 (Fase 4): DoD dicentang
+- `docs/manual-tests/fase-4-produktif.md`: langkah uji manual (sentuh, dua perangkat, pomodoro, CSV Android, dll.)
+- `README.md` (Produktif ✅, E2E, tautan uji manual), `AllInThis/Condition.md` (Fase 4 selesai, catatan RAM & Gradle)
+**Commit:**
+- `67746ef` test(productivity): E2E kartu → timer → statistik & skor → server
+- `fa279e2` docs: DoD Fase 4 dan langkah uji manual produktif
+**Catatan:** Verifikasi akhir: core 306, platform 24, db 39, ui 18, app 142, typecheck, ESLint per paket, Prettier, build; `pnpm test:e2e` 4/4; `pnpm db:test` 144/144 (tanpa `db:reset`); `cargo clippy -D warnings` & `cargo test` bersih; `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil setelah Gradle dipaksa memakai JDK 21 (daemon sempat memakai JRE ekstensi VS Code tanpa `jlink`). E2E sempat gagal karena jam peramban dimajukan dari awal tes, bukan dari saat sesi mulai; tesnya yang diperbaiki, bukan aplikasinya.
+
+---
+
+## 2026-12-07 · Fase 4 · Bagian E: Statistik & skor
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/day-score.ts`: `scheduleScoreParts` (event wajib & sholat yang sudah lewat/di-check-in), `weekSeries` (Senin–Minggu per jenis); `score.ts`: sholat dibagi jumlah yang sudah lewat
+- `apps/app/src/features/productivity/lib/{use-stats,stats-format}.ts`: semua angka statistik dari data lokal, label hari, urutan tumpukan, unduh CSV
+- `components/{TargetRing,ScoreBreakdown,StatsCharts,StatsSection,TodayProgress}.tsx`, `routes/StatsPage.tsx`: layar Statistik + kartu "Progres produktif" di Hari Ini
+- `features/schedule/index.ts`: ekspor kejadian & check-in untuk skor; i18n id/en `focus.stats.*`
+- Dependensi baru: `recharts` 3.11.3
+- Tes: `day-score.test.ts` (4), `score.test.ts` (+1), `stats.test.tsx` (4); batas tunggu tes rute AppShell dinaikkan (rute Statistik memuat recharts)
+**Commit:**
+- `1bd790b` feat(core): bahan skor dari jadwal dan deret mingguan statistik
+- `fd2aa6e` feat(productivity): layar Statistik (cincin target, skor, minggu, heatmap, jam produktif, CSV) dan kartu progres di Hari Ini
+**Catatan:** Verifikasi: core 306, platform 24, db 39, ui 18, app 142, typecheck, ESLint per paket, Prettier, build OK. Tes app dijalankan dengan `--maxWorkers=2` karena RAM sistem hampir habis (worker sempat crash `Zone Allocation failed`). Dicek di browser lokal dengan satu catatan manual uji (heatmap, jam produktif, rasio aktif, kartu Hari Ini); catatan uji lalu di-soft delete.
+
+---
+
+## 2026-12-07 · Fase 4 · Bagian D: Timer & aktivitas
+Branch: `feat/fase-4-produktif` (belum di-push).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/session.ts`: `finishSessionPatch` (ended_at, paused_seconds termasuk jeda berjalan/istirahat pomodoro, active_seconds); `activity-types.ts`: `slugFromName`
+- `apps/app/src/features/productivity/lib/{timer-store,timer-actions,use-timer,settings,duration,activity-icons}.ts`: state lokal timer (jeda, konfirmasi "masih jalan", interaksi terakhir), aksi mulai/jeda/lanjut/selesai/buang, sesi berjalan, pengaturan produktif
+- `components/{TimerHost,StartSheet,FinishSheet,ManualSheet,ActivityIcon,ProductivitySettingsSections}.tsx`: bar timer global, lembar mulai/selesai, catat manual, pengaturan jenis & target
+- `routes/ProductivitySettingsPage.tsx` (`/settings/productivity`), `FocusPage` (Mulai fokus, Catat manual, ikon pengaturan), tombol ▶ di kartu, `AppShell` memasang `TimerHost`, i18n id/en
+- Tes: `timer.test.tsx` (4 tes: alur jeda/lanjut/selesai, akhiri sesi sebelumnya, catat manual, pengaturan)
+**Commit:**
+- `c27541d` feat(core): finishSessionPatch dan slug jenis aktivitas
+- `08d5696` feat(productivity): timer global, pomodoro, catat manual, pengaturan jenis & target
+- `e9d03cb` docs: README Produktif bagian A–D (fitur, cara pakai, struktur tabel)
+**Catatan:** Tes menemukan bug: menutup dialog "Akhiri sesi sebelumnya?" ikut menghapus permintaan mulai, jadi lembar pilih jenis tidak muncul; diperbaiki sebelum commit. Verifikasi: core 301, platform 24, db 39, ui 18, app 138, typecheck & build OK. `pnpm lint` satu repo kehabisan memori (RAM sistem tinggal ~2 GB), jadi ESLint dijalankan per paket (semua bersih) + `prettier --check` bersih. Dicek di browser lokal: mulai → jeda → lanjut → selesai dengan catatan, tersinkron ke Supabase lokal (sesi uji lalu di-soft delete).
+
+---
+
+## 2026-12-07 · Fase 4 · Bagian C: Board ala Trello
+Branch: `feat/fase-4-produktif` (di-push pemilik).
+
+**Dibuat/diubah:**
+- `packages/core/src/productivity/cards.ts`: status tenggat, filter kartu, `parseChecklist`, `completionPatch`, `planCardReminders`; `schemas/tables.ts`: `checklistItemSchema`
+- `apps/app/src/features/productivity/lib/{hooks,board-actions,format,use-now}.ts`: data board, aksi (buat/pindah/hapus board, kolom, kartu)
+- `apps/app/src/features/productivity/components/{BoardView,CardTile,CardSheet,ColumnSheet,BoardSettings,BoardFilters,DueCards}.tsx`
+- `routes/FocusPage.tsx` (daftar board), `routes/BoardPage.tsx` (board), `features/today` (kartu bertenggat), `features/schedule/lib/{use-reminders,reminders}.ts` (pengingat tenggat), i18n id/en
+- Dependensi baru: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`, `react-markdown`
+**Commit:**
+- `0ec332b` feat(productivity): board ala Trello (dnd-kit, detail kartu, filter, kartu bertenggat di Hari Ini) _(dibuat pemilik)_
+- `e3bd8cf` docs: hash commit baru setelah riwayat dibersihkan dari atribusi (About #74)
+**Catatan:** `pnpm verify` lulus (core 294, app 134). Dicek di browser lokal: tambah kartu, geser mouse ke kolom Selesai, geser keyboard, detail kartu, tampilan HP; perubahan tersinkron ke Supabase lokal. Riwayat git ditulis ulang tanpa baris atribusi AI dan branch fitur di-push ulang (About #74).
+
+---
+
 ## 2026-12-07 · Fase 4 · Bagian B: logika murni produktivitas
 Branch: `feat/fase-4-produktif` (belum di-push).
 

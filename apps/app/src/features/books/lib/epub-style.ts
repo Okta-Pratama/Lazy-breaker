@@ -1,7 +1,7 @@
 import type { ReaderSettings } from '@lazy-breaker/core';
 
 export const READER_THEMES = {
-  light: { background: '#ffffff', color: '#1f2328', link: '#c2410c' },
+  light: { background: '#ffffff', color: '#1f2328', link: '#5c4a2a' },
   sepia: { background: '#f4ecd8', color: '#433422', link: '#9a3412' },
   dark: { background: '#18181b', color: '#e4e4e7', link: '#fdba74' },
 } as const satisfies Record<ReaderSettings['theme'], Record<string, string>>;

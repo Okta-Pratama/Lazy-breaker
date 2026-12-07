@@ -1,16 +1,10 @@
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@lazy-breaker/ui';
+import { Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
+import { CalendarClock, ChevronRight, RefreshCw, Target, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useUiStore, type LanguagePreference, type ThemePreference } from '@/app/stores/ui-store';
-import { Page } from '@/shared/Page';
 import { ChoiceGroup, type ChoiceOption } from '@/shared/ChoiceGroup';
+import { Page } from '@/shared/Page';
 import { AccountCard } from '../components/AccountCard';
 
 const themeOptions: ChoiceOption<ThemePreference>[] = [
@@ -24,6 +18,28 @@ const languageOptions: ChoiceOption<LanguagePreference>[] = [
   { value: 'en', labelKey: 'settings.languageEn' },
 ];
 
+/** Pengaturan per fitur: satu baris per halaman, seperti daftar pengaturan di HP. */
+const SECTIONS: { to: string; icon: LucideIcon; title: string; description: string }[] = [
+  {
+    to: '/settings/schedule',
+    icon: CalendarClock,
+    title: 'schedule.settings.title',
+    description: 'schedule.settings.cardDescription',
+  },
+  {
+    to: '/settings/productivity',
+    icon: Target,
+    title: 'focus.settings.title',
+    description: 'focus.settings.cardDescription',
+  },
+  {
+    to: '/settings/sync',
+    icon: RefreshCw,
+    title: 'sync.title',
+    description: 'sync.settingsDescription',
+  },
+];
+
 export function Component() {
   const { t } = useTranslation();
   const theme = useUiStore((s) => s.theme);
@@ -32,7 +48,7 @@ export function Component() {
   const setLanguage = useUiStore((s) => s.setLanguage);
 
   return (
-    <Page title={t('settings.title')}>
+    <Page title={t('settings.title')} description={t('settings.subtitle')}>
       <div className="flex max-w-2xl flex-col gap-4">
         <Card>
           <CardHeader>
@@ -55,35 +71,37 @@ export function Component() {
             />
           </CardContent>
         </Card>
+
+        <nav aria-label={t('settings.featuresTitle')}>
+          <h2 className="mb-2 px-1 text-sm font-semibold text-muted-foreground">
+            {t('settings.featuresTitle')}
+          </h2>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+            {SECTIONS.map(({ to, icon: Icon, title, description }) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  className="flex min-h-16 items-center gap-3 px-4 py-3 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                    <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{t(title)}</span>
+                    <span className="block text-xs text-muted-foreground">{t(description)}</span>
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground"
+                    strokeWidth={1.75}
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <AccountCard />
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('sync.title')}</CardTitle>
-            <CardDescription>{t('sync.settingsDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link to="/settings/sync">{t('sync.settingsLink')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('schedule.settings.title')}</CardTitle>
-            <CardDescription>{t('schedule.settings.cardDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link to="/settings/schedule">{t('schedule.settings.link')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('settings.otherTitle')}</CardTitle>
-            <CardDescription>{t('settings.otherDescription')}</CardDescription>
-          </CardHeader>
-        </Card>
       </div>
     </Page>
   );

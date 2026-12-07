@@ -1,5 +1,6 @@
 import type { PlatformAdapters } from '../../create-platform';
 import { createWebBookFiles } from './book-files';
+import { createWebFileExport } from './file-export';
 import { createWebIdle } from './idle';
 import { createWebNotifications } from './notifications';
 import { createWebSecureStorage } from './secure-storage';
@@ -13,5 +14,6 @@ export function createWebAdapters(): PlatformAdapters {
     idle: createWebIdle(),
     secureStorage: createWebSecureStorage(),
     bookFiles: createWebBookFiles(),
+    fileExport: createWebFileExport(),
   };
 }

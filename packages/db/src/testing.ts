@@ -1,6 +1,12 @@
 import type { SyncTableName } from '@lazy-breaker/core';
 import type { TableMeta } from './local/table-meta';
 import {
+  WhiteboardRemoteError,
+  type SaveWhiteboardInput,
+  type WhiteboardRemote,
+  type WhiteboardServerMeta,
+} from './remote/whiteboard-remote';
+import {
   GatewayNetworkError,
   type PullCursor,
   type PushResult,
@@ -145,5 +151,94 @@ export class FakeGateway implements RemoteGateway {
   private tick(): string {
     if (!this.frozen) this.clockMs += 1;
     return new Date(this.clockMs).toISOString();
+  }
+}
+
+/** Server palsu: baris metadata + file .blb, perilakunya meniru RPC save_whiteboard_file. */
+export class FakeWhiteboardRemote implements WhiteboardRemote {
+  rows = new Map<
+    string,
+    { version: number; scenePath: string | null; thumbnailPath?: string | null }
+  >();
+  files = new Map<string, string>();
+  online = true;
+  /** Dijalankan tepat sebelum RPC (mensimulasikan perubahan di antara unggah & simpan). */
+  beforeSave: (() => Promise<void>) | undefined;
+  private readonly userId: string;
+
+  constructor(options: { userId: string }) {
+    this.userId = options.userId;
+  }
+
+  private check() {
+    if (!this.online) throw new WhiteboardRemoteError('offline', 'Failed to fetch');
+  }
+  uploadScene(path: string, body: string) {
+    this.check();
+    this.files.set(path, body);
+    return Promise.resolve();
+  }
+  downloadScene(path: string) {
+    this.check();
+    const body = this.files.get(path);
+    if (body === undefined) throw new WhiteboardRemoteError('not-found', path);
+    return Promise.resolve(body);
+  }
+  removeScenes(paths: string[]) {
+    this.check();
+    for (const p of paths) {
+      this.files.delete(p);
+      this.blobs.delete(p);
+    }
+    return Promise.resolve();
+  }
+  /** Gambar & thumbnail (Blob). */
+  blobs = new Map<string, Blob>();
+  uploadFile(path: string, body: Blob) {
+    this.check();
+    this.blobs.set(path, body);
+    return Promise.resolve();
+  }
+  downloadFile(path: string) {
+    this.check();
+    const blob = this.blobs.get(path);
+    if (!blob) throw new WhiteboardRemoteError('not-found', path);
+    return Promise.resolve(blob);
+  }
+  signedUrl(path: string) {
+    this.check();
+    return Promise.resolve(`https://storage.test/${path}?token=t`);
+  }
+  async save(input: SaveWhiteboardInput) {
+    await this.beforeSave?.();
+    this.check();
+    const row = this.rows.get(input.id);
+    if (!row) throw new WhiteboardRemoteError('not-found', 'WHITEBOARD_NOT_FOUND');
+    if (row.version !== input.baseVersion) {
+      throw new WhiteboardRemoteError('conflict', 'WHITEBOARD_VERSION_CONFLICT');
+    }
+    row.version += 1;
+    row.scenePath = input.scenePath;
+    if (input.thumbnailPath) row.thumbnailPath = input.thumbnailPath;
+    return row.version;
+  }
+  fetchMeta(id: string): Promise<WhiteboardServerMeta | null> {
+    this.check();
+    const row = this.rows.get(id);
+    return Promise.resolve(
+      row
+        ? { version: row.version, scenePath: row.scenePath, legacyScene: { elements: [] } }
+        : null,
+    );
+  }
+  /** "Perangkat lain" menyimpan isi baru langsung ke server. */
+  otherDeviceSaves(id: string, content: unknown) {
+    const row = this.rows.get(id);
+    if (!row) throw new Error('tidak ada');
+    // Seperti penyimpan asli: file lama yang ditunjuk server dibersihkan.
+    if (row.scenePath) this.files.delete(row.scenePath);
+    row.version += 1;
+    row.scenePath = `${this.userId}/${id}/scene-v${String(row.version)}-other.blb`;
+    this.files.set(row.scenePath, JSON.stringify(content));
   }
 }

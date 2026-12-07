@@ -46,6 +46,12 @@
 ### Catat Manual
 Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit tadi pagi". Untuk penghitungan kuota, menit manual dibatasi `manualCountCapMinutes` (default 120 per hari) agar tetap jujur. Statistik tetap menampilkan semuanya.
 
+### Catatan Waktu (ala Clockify, About #86)
+- Layar Produktif punya dua tab: **Catatan waktu** (bawaan) dan **Papan**. Di atasnya ada bar timer: *"Sedang mengerjakan apa?"* (disimpan di `note`) + jenis + ▶ Mulai; tombol pilihan lain membuka lembar mulai lengkap (pomodoro). Saat sesi berjalan, bar menampilkan sesi itu.
+- Daftar sesi selesai dikelompokkan per **hari produktif** (batas hari pengguna) dengan total harian; tiap entri punya ▶ **lanjutkan** (mulai lagi dengan jenis, kartu, dan catatan yang sama).
+- **Ubah sesi:** jenis, catatan, tanggal, jam mulai & selesai (`packages/core/src/productivity/time-log.ts`). Waktu aktif dihitung ulang = durasi − jeda − idle yang dibuang (jeda dipangkas bila lebih panjang dari durasi baru). Ditolak: selesai ≤ mulai, selesai di masa depan, lebih dari 24 jam. Sesi berjalan hanya bisa diubah jenis & catatannya. **Hapus** = soft delete dengan konfirmasi. Statistik & skor ikut menyesuaikan.
+- **Waktu di kartu:** total waktu kerja per kartu (termasuk sesi berjalan), penanda "Timer sedang berjalan", total per kolom dan per board, serta riwayat waktu di detail kartu.
+
 ## 4. Jenis Aktivitas & Target
 - Default: Membaca, Ngoding, Belajar, Bekerja, Olahraga, Menulis, Lainnya (bobot 0,8). Pengguna bisa menambah jenis sendiri (mis. Mengaji, Desain, Bahasa Inggris), ikon, warna, dan **bobot 0–2**.
 - **Target harian total** (`dailyTargetMinutes`, default 180 menit, diatur saat onboarding).
@@ -86,9 +92,9 @@ Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit
 Windows: deteksi aplikasi produktif (VS Code, IntelliJ, Word, Figma desktop) yang dipakai lebih dari 20 menit tanpa timer, lalu menawarkan "Catat sebagai Ngoding?". Disimpan sebagai `source = 'auto'` **hanya setelah pengguna setuju**.
 
 ## 9. Definition of Done (Fase 4)
-- [ ] Fondasi ruang (11 §9 "Fase 4"): migration `spaces`/`space_members`/`space_id`, RLS keanggotaan, Ruang Pribadi otomatis, pgTAP hijau
-- [ ] Board: CRUD board/kolom/kartu, DnD (sentuh + mouse + keyboard), checklist, label, filter
-- [ ] Timer global, jeda, pomodoro, pengaman 4 jam, catat manual, satu sesi aktif (termasuk penanganan konflik dua perangkat)
-- [ ] Jenis aktivitas & target bisa diatur
-- [ ] Skor harian dengan rincian + statistik (hari, minggu, heatmap, streak)
-- [ ] Unit test `score.ts`, agregasi, dan posisi DnD; tes E2E alur kartu → timer → statistik
+- [x] Fondasi ruang (11 §9 "Fase 4"): migration `spaces`/`space_members`/`space_id`, RLS keanggotaan, Ruang Pribadi otomatis, pgTAP hijau
+- [x] Board: CRUD board/kolom/kartu, DnD (sentuh + mouse + keyboard), checklist, label, filter _(sentuh di HP fisik: uji manual `docs/manual-tests/fase-4-produktif.md`)_
+- [x] Timer global, jeda, pomodoro, pengaman 4 jam, catat manual, satu sesi aktif (termasuk penanganan konflik dua perangkat)
+- [x] Jenis aktivitas & target bisa diatur
+- [x] Skor harian dengan rincian + statistik (hari, minggu, heatmap, streak)
+- [x] Unit test `score.ts`, agregasi, dan posisi DnD; tes E2E alur kartu → timer → statistik

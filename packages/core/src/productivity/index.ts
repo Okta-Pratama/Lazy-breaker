@@ -30,6 +30,7 @@ export {
   capManualSeconds,
   checkLongSession,
   elapsedSeconds,
+  finishSessionPatch,
   pausedSecondsAt,
   pomodoroState,
   validateManualEntry,
@@ -51,3 +52,22 @@ export {
   type DueStatus,
   type FilterableCard,
 } from './cards';
+export { slugFromName } from './activity-types';
+export {
+  editSessionPatch,
+  groupTimeLog,
+  secondsByCard,
+  sessionSeconds,
+  type LogDay,
+  type LogSession,
+  type SessionEditError,
+} from './time-log';
+export {
+  scheduleScoreParts,
+  weekSeries,
+  type CheckinStatus,
+  type ScheduleScoreInput,
+  type ScheduleScoreParts,
+  type Tally,
+  type WeekDay,
+} from './day-score';
