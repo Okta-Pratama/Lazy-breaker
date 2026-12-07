@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-07 · Perapian UI/UX · Bagian 3: Produktif ala Trello + Clockify
+**Dibuat/diubah:**
+- `packages/core/src/productivity/time-log.ts` (+ 9 tes): sesi per hari produktif, total per kartu, patch ubah jam sesi
+- `apps/app/src/features/productivity/routes/FocusPage.tsx`: tab Catatan waktu / Papan, catat manual, ubah & hapus sesi
+- `components/TimeLog.tsx` (bar timer + daftar per hari), `SessionSheet.tsx` (ubah/hapus sesi), `BoardList.tsx` (daftar board + total waktu)
+- `CardTile.tsx`, `BoardView.tsx`, `CardSheet.tsx`, `BoardPage.tsx`: waktu kerja kartu & kolom, penanda timer berjalan, riwayat waktu kartu; kembali ke tab Papan
+- `StartSheet.tsx`, `timer-store.ts`, `timer-actions.ts`, `use-timer.ts`: catatan "Sedang mengerjakan apa?" saat mulai
+- `lib/spent.ts`, `lib/use-card-seconds.ts`, i18n `focus.views` & `focus.log` (id/en)
+- `docs/blueprint/05-fitur-produktivitas.md`: bagian Catatan Waktu
+**Commit:**
+- `f09cca5` feat(core): catatan waktu per hari, total per kartu, dan ubah jam sesi
+- `ae34304` feat(productivity): tab Catatan waktu ala Clockify (bar timer, sesi per hari, lanjutkan, ubah & hapus sesi)
+- `a54db3c` feat(productivity): waktu kerja di kartu, kolom, dan daftar board + riwayat waktu kartu
+- `3fd63b7` fix(productivity): rapikan bar catatan waktu, tombol header, dan isian jam di HP
+**Catatan:** Tanpa migration (memakai kolom `note` & `deleted_at` yang sudah ada). `pnpm verify` hijau (core 372, app 179 tes). Dicek di Edge (390×844 & 1440×900) terhadap Supabase lokal dengan akun demo sementara (sudah dihapus). E2E Playwright diarahkan ke `/focus?view=boards`, belum dijalankan ulang.
+
 ## 2026-12-07 · Perapian UI/UX · Teks template whiteboard tidak terpotong
 **Dibuat/diubah:**
 - `apps/app/src/features/workspace/lib/fit-text-to-font.ts` (+ tes): tunggu Excalifont termuat, ukur ulang teks, terapkan hanya bila ukuran berubah
