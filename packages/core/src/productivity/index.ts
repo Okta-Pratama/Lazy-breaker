@@ -54,6 +54,15 @@ export {
 } from './cards';
 export { slugFromName } from './activity-types';
 export {
+  editSessionPatch,
+  groupTimeLog,
+  secondsByCard,
+  sessionSeconds,
+  type LogDay,
+  type LogSession,
+  type SessionEditError,
+} from './time-log';
+export {
   scheduleScoreParts,
   weekSeries,
   type CheckinStatus,
