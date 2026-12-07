@@ -65,6 +65,20 @@ export function useBooks(): Pick<RowOf<'books'>, 'id' | 'title'>[] | undefined {
   );
 }
 
+/** Whiteboard satu ruang (pilihan tautan di detail kartu, 06 §8), urut judul. */
+export function useSpaceWhiteboards(
+  spaceId: string | undefined,
+): Pick<RowOf<'whiteboards'>, 'id' | 'title'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    if (!spaceId) return [];
+    const rows = await db.rows('whiteboards').where('space_id').equals(spaceId).toArray();
+    return alive(rows)
+      .map(({ id, title }) => ({ id, title }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, [db, spaceId]);
+}
+
 /** Target per jenis yang masih hidup. */
 export function useGoals(): RowOf<'goals'>[] | undefined {
   const { db } = useData();

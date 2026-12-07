@@ -104,6 +104,8 @@ vi.mock('@excalidraw/excalidraw', () => {
 const repo = (db: LazyBreakerDb) =>
   createRepository(db, 'whiteboards', { now: Date.now, newId, userId: () => TEST_USER });
 
+const deps = { now: Date.now, newId, userId: () => TEST_USER };
+
 const canvasIds = () => (screen.getByTestId('canvas').dataset.ids ?? '').split(',').filter(Boolean);
 
 describe('daftar whiteboard', () => {
@@ -284,6 +286,93 @@ describe('editor whiteboard', () => {
     expect(saved.lazyBreaker.title).toBe('Kosong');
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Tersimpan$/));
     expect(await db.whiteboard_drafts.get(row.id)).toBeUndefined();
+  });
+
+  it('menampilkan kartu yang menautkan papan, dengan tautan ke kartunya', async () => {
+    const boardId = newId(Date.now());
+    let cardId = '';
+    const { router } = await openEditor('Peta Konsep', async ({ db }, row) => {
+      const card = await createRepository(db, 'cards', deps).create({
+        space_id: TEST_SPACE,
+        board_id: boardId,
+        column_id: newId(Date.now()),
+        title: 'Rangkum Bab 2',
+        description: null,
+        activity_type_id: null,
+        priority: 2,
+        labels: [],
+        checklist: [],
+        due_at: null,
+        estimate_minutes: null,
+        position: 1,
+        completed_at: null,
+        linked_whiteboard_id: row.id,
+        linked_book_id: null,
+        assignee_id: null,
+      });
+      cardId = card.id;
+    });
+    expect(await screen.findByText('Ditautkan ke kartu')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Rangkum Bab 2' });
+    expect(link).toHaveAttribute('href', `/focus/boards/${boardId}?card=${cardId}`);
+    expect(router.state.location.pathname).toMatch(/^\/workspace\//);
+  });
+
+  it('waktu aktif menyunting dicatat sebagai sesi workspace bila diaktifkan', async () => {
+    const user = userEvent.setup();
+    const start = Date.parse('2026-12-09T03:00:00.000Z');
+    const { db, row } = await openEditor('Kosong', async ({ db }) => {
+      await createRepository(db, 'activity_types', deps).create({
+        slug: 'belajar',
+        name: 'Belajar',
+        icon: 'book-open',
+        color: '#16a34a',
+        is_productive: true,
+        weight: 1,
+        position: 0,
+      });
+      const settings = await db.rows('user_settings').get(TEST_USER);
+      if (settings) {
+        await db.rows('user_settings').put({
+          ...settings,
+          productivity: { workspaceCountsAs: 'belajar' },
+        });
+      }
+    });
+    vi.useFakeTimers({ toFake: ['Date'], now: start });
+    try {
+      // Coretan pada menit 0, 1, dan 1,5 → aktif 90 detik.
+      await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+      vi.setSystemTime(start + 60_000);
+      await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+      vi.setSystemTime(start + 90_000);
+      await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+      await hideApp();
+      await waitFor(async () =>
+        expect(
+          (await db.rows('activity_sessions').toArray()).filter((s) => s.source === 'workspace'),
+        ).toHaveLength(1),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+    const [session] = await db.rows('activity_sessions').toArray();
+    expect(session).toMatchObject({
+      whiteboard_id: row.id,
+      space_id: TEST_SPACE,
+      started_at: '2026-12-09T03:00:00.000Z',
+      ended_at: '2026-12-09T03:01:30.000Z',
+      active_seconds: 90,
+      paused_seconds: 0,
+    });
+  });
+
+  it('tanpa pengaturan, menyunting tidak membuat sesi', async () => {
+    const user = userEvent.setup();
+    const { db } = await openEditor();
+    await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    await hideApp();
+    expect(await db.rows('activity_sessions').count()).toBe(0);
   });
 
   it('bentrok di elemen yang sama → salinan konflik, editor memuat versi server', async () => {

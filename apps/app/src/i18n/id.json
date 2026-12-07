@@ -623,7 +623,9 @@
         "title": "Judul wajib diisi (maksimal 200 karakter).",
         "estimate": "Estimasi harus bilangan bulat lebih dari 0.",
         "due": "Tanggal dan jam tenggat tidak valid."
-      }
+      },
+      "whiteboard": "Tautan whiteboard",
+      "openWhiteboard": "Buka whiteboard"
     },
     "due": {
       "overdue": "Terlambat · {{date}}",
@@ -794,7 +796,11 @@
       "addGoal": "Tambah target",
       "errors": {
         "minutes": "Isi {{min}}–{{max}} menit."
-      }
+      },
+      "workspaceTitle": "Waktu menyunting whiteboard",
+      "workspaceLabel": "Catat sebagai",
+      "workspaceOff": "Tidak dicatat",
+      "workspaceHint": "Waktu aktif menyunting whiteboard (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan."
     },
     "icons": {
       "book-open": "Buku",
@@ -1000,7 +1006,8 @@
       "loading": "Memuat whiteboard…",
       "loadError": "Isi whiteboard belum bisa dimuat. Periksa koneksi lalu coba lagi.",
       "retry": "Coba lagi",
-      "reloaded": "Isi diperbarui dari perangkat lain."
+      "reloaded": "Isi diperbarui dari perangkat lain.",
+      "linkedTo": "Ditautkan ke kartu"
     },
     "table": {
       "button": "Tabel",

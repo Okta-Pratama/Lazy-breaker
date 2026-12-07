@@ -31,7 +31,7 @@ import {
   type TemplateLabels,
 } from '@lazy-breaker/core';
 import { Button } from '@lazy-breaker/ui';
-import { ArrowLeft, Download, Table2, TableProperties } from 'lucide-react';
+import { ArrowLeft, Download, Link2, Table2, TableProperties } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -43,9 +43,10 @@ import '../lib/excalidraw-assets';
 import { buildExport, type ExportFormat } from '../lib/export';
 import { renderPng, renderSvg } from '../lib/render';
 import { fitTextToFont } from '../lib/fit-text-to-font';
-import type { WhiteboardRow } from '../lib/hooks';
+import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
+import { useEditingSession } from '../lib/use-editing-session';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
 import { ExportSheet } from './ExportSheet';
 import { SaveIndicator } from './SaveIndicator';
@@ -119,7 +120,9 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     }),
     [],
   );
-  const session = useWhiteboardSession(row, handle);
+  const editing = useEditingSession(row);
+  const session = useWhiteboardSession(row, handle, editing.edit);
+  const linkedCards = useLinkedCards(row);
 
   const initialData = useMemo<ExcalidrawInitialDataState | null>(() => {
     if (session.load.kind !== 'ready') return null;
@@ -298,6 +301,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </Button>
       </header>
 
+      {linkedCards && linkedCards.length > 0 ? (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 py-1.5 text-xs">
+          <Link2 aria-hidden="true" strokeWidth={1.75} className="size-3.5 shrink-0" />
+          <span>{t('workspace.editor.linkedTo')}</span>
+          {linkedCards.map((card) => (
+            <Link
+              key={card.id}
+              to={`/focus/boards/${card.board_id}?card=${card.id}`}
+              className="rounded font-medium underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {card.title}
+            </Link>
+          ))}
+        </p>
+      ) : null}
       {narrow ? (
         <p role="note" className="bg-secondary px-3 py-1.5 text-xs">
           {t('workspace.editor.narrow')}

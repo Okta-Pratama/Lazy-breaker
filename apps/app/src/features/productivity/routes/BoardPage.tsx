@@ -30,6 +30,7 @@ import {
   useBoardData,
   useBoardRepos,
   useBooks,
+  useSpaceWhiteboards,
   useDayOptions,
 } from '../lib/hooks';
 
@@ -49,6 +50,7 @@ export function Component() {
   const options = useDayOptions();
   const activityTypes = useActivityTypes();
   const books = useBooks();
+  const whiteboards = useSpaceWhiteboards(data?.board.space_id);
   const now = useNow();
   const [filter, setFilter] = useState<CardFilter>({});
   const [columnId, setColumnId] = useState<string | null>(null);
@@ -231,6 +233,7 @@ export function Component() {
         columns={columns}
         activityTypes={activityTypes ?? []}
         books={books ?? []}
+        whiteboards={whiteboards ?? []}
         options={options}
         sessions={openCard ? (sessions ?? []).filter((s) => s.card_id === openCard.id) : []}
         onClose={() => setOpenCard(null)}

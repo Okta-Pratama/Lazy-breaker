@@ -35,6 +35,19 @@ export function useWhiteboard(id: string | undefined): WhiteboardRow | null | un
   }, [db, id]);
 }
 
+/** Kartu yang menautkan whiteboard ini (06 §8: "Ditautkan ke kartu X"). */
+export function useLinkedCards(
+  whiteboard: Pick<WhiteboardRow, 'id' | 'space_id'>,
+): Pick<RowOf<'cards'>, 'id' | 'title' | 'board_id'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    const cards = await db.rows('cards').where('space_id').equals(whiteboard.space_id).toArray();
+    return cards
+      .filter((c) => c.linked_whiteboard_id === whiteboard.id && c.deleted_at === null)
+      .map(({ id, title, board_id }) => ({ id, title, board_id }));
+  }, [db, whiteboard.id, whiteboard.space_id]);
+}
+
 export function useConflictLabel(): (nowMs: number) => string {
   const { t, i18n } = useTranslation();
   return useMemo(() => {

@@ -623,7 +623,9 @@
         "title": "Title is required (up to 200 characters).",
         "estimate": "Estimate must be a whole number above 0.",
         "due": "Invalid due date or time."
-      }
+      },
+      "whiteboard": "Linked whiteboard",
+      "openWhiteboard": "Open whiteboard"
     },
     "due": {
       "overdue": "Overdue · {{date}}",
@@ -794,7 +796,11 @@
       "addGoal": "Add target",
       "errors": {
         "minutes": "Enter {{min}}–{{max}} minutes."
-      }
+      },
+      "workspaceTitle": "Whiteboard editing time",
+      "workspaceLabel": "Record as",
+      "workspaceOff": "Not recorded",
+      "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running."
     },
     "icons": {
       "book-open": "Book",
@@ -1000,7 +1006,8 @@
       "loading": "Loading whiteboard…",
       "loadError": "The whiteboard could not be loaded. Check your connection and try again.",
       "retry": "Try again",
-      "reloaded": "Updated with changes from another device."
+      "reloaded": "Updated with changes from another device.",
+      "linkedTo": "Linked to card"
     },
     "table": {
       "button": "Table",

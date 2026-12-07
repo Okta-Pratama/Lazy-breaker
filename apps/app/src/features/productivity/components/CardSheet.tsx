@@ -16,9 +16,10 @@ import {
   SheetTitle,
   TextField,
 } from '@lazy-breaker/ui';
-import { Trash2, X } from 'lucide-react';
+import { PenLine, Trash2, X } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import Markdown from 'react-markdown';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { formatDate, fromDateTimeInput, parseLabels, toDateTimeInput } from '../lib/format';
@@ -31,6 +32,8 @@ export interface CardSheetProps {
   columns: RowOf<'board_columns'>[];
   activityTypes: RowOf<'activity_types'>[];
   books: Pick<RowOf<'books'>, 'id' | 'title'>[];
+  /** Whiteboard di ruang yang sama, untuk tautan kartu ↔ whiteboard (06 §8). */
+  whiteboards: Pick<RowOf<'whiteboards'>, 'id' | 'title'>[];
   options: DayOptions;
   /** Sesi kartu ini (riwayat waktu). */
   sessions: RowOf<'activity_sessions'>[];
@@ -70,6 +73,7 @@ function CardForm({
   columns,
   activityTypes,
   books,
+  whiteboards,
   options,
   sessions,
   onClose,
@@ -90,6 +94,7 @@ function CardForm({
   );
   const [activityTypeId, setActivityTypeId] = useState(card.activity_type_id ?? '');
   const [bookId, setBookId] = useState(card.linked_book_id ?? '');
+  const [whiteboardId, setWhiteboardId] = useState(card.linked_whiteboard_id ?? '');
   const [columnId, setColumnId] = useState(card.column_id);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -129,6 +134,7 @@ function CardForm({
           estimate_minutes: estimateValue,
           activity_type_id: activityTypeId || null,
           linked_book_id: bookId || null,
+          linked_whiteboard_id: whiteboardId || null,
         },
         columnId,
       );
@@ -318,6 +324,28 @@ function CardForm({
           </option>
         ))}
       </SelectField>
+
+      <SelectField
+        label={t('focus.card.whiteboard')}
+        value={whiteboardId}
+        onChange={setWhiteboardId}
+      >
+        <option value="">{t('focus.card.none')}</option>
+        {whiteboards.map((board) => (
+          <option key={board.id} value={board.id}>
+            {board.title}
+          </option>
+        ))}
+      </SelectField>
+      {whiteboardId && whiteboards.some((b) => b.id === whiteboardId) ? (
+        <Link
+          to={`/workspace/${whiteboardId}`}
+          className="inline-flex items-center gap-2 self-start rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <PenLine aria-hidden="true" strokeWidth={1.75} className="size-4" />
+          {t('focus.card.openWhiteboard')}
+        </Link>
+      ) : null}
 
       <CardTimeHistory sessions={sessions} types={activityTypes} timeZone={options.timeZone} />
 

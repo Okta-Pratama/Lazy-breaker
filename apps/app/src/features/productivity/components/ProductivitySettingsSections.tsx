@@ -322,3 +322,46 @@ export function Goals({
     </section>
   );
 }
+
+/** Waktu menyunting whiteboard dicatat sebagai sesi jenis ini (06 §8); kosong = tidak dicatat. */
+export function WorkspaceCountsAs({
+  value,
+  types,
+}: {
+  value: string | null;
+  types: RowOf<'activity_types'>[];
+}) {
+  const { t } = useTranslation();
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  // Jenis yang sudah dihapus tetap tampil sebagai "tidak dicatat" (sesi tidak akan dibuat).
+  const known = types.some((type) => type.slug === value);
+  return (
+    <section aria-labelledby="workspace-title" className="flex flex-col gap-2">
+      <h2 id="workspace-title" className="text-lg font-semibold">
+        {t('focus.settings.workspaceTitle')}
+      </h2>
+      <label className="flex max-w-sm flex-col gap-1.5 text-sm font-medium">
+        {t('focus.settings.workspaceLabel')}
+        <select
+          className={inputClass}
+          value={known && value ? value : ''}
+          onChange={(e) => {
+            if (!repo || !session) return;
+            void updateProductivitySettings(db, repo, session.userId, {
+              workspaceCountsAs: e.target.value || null,
+            });
+          }}
+        >
+          <option value="">{t('focus.settings.workspaceOff')}</option>
+          {types.map((type) => (
+            <option key={type.id} value={type.slug}>
+              {type.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-sm text-muted-foreground">{t('focus.settings.workspaceHint')}</p>
+    </section>
+  );
+}

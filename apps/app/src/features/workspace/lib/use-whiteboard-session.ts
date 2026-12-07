@@ -31,7 +31,12 @@ export interface SceneHandle {
  * simpan ke server berkala / saat ke latar belakang / saat keluar, tangani konflik dan
  * perubahan dari perangkat lain. Logika simpannya sendiri ada di penyimpan `packages/db`.
  */
-export function useWhiteboardSession(row: WhiteboardRow, handle: SceneHandle) {
+export function useWhiteboardSession(
+  row: WhiteboardRow,
+  handle: SceneHandle,
+  /** Dipanggil tiap perubahan isi sungguhan (untuk waktu aktif menyunting, 06 §8). */
+  onEdit?: () => void,
+) {
   const { db } = useData();
   const saver = useWhiteboardSaver();
   const id = row.id;
@@ -49,6 +54,10 @@ export function useWhiteboardSession(row: WhiteboardRow, handle: SceneHandle) {
   // Versi server yang sedang ditampilkan editor.
   const shownVersion = useRef(row.version);
   const lastSignature = useRef<number | null>(null);
+  const onEditRef = useRef(onEdit);
+  useEffect(() => {
+    onEditRef.current = onEdit;
+  }, [onEdit]);
 
   useEffect(() => {
     if (!saver) return;
@@ -156,6 +165,7 @@ export function useWhiteboardSession(row: WhiteboardRow, handle: SceneHandle) {
       // Gulir, zoom, dan memilih juga memicu onChange; hanya perubahan isi yang disimpan.
       if (signature === lastSignature.current) return;
       lastSignature.current = signature;
+      onEditRef.current?.();
       pending.current = scene;
       setReloaded(false);
       window.clearTimeout(debounce.current);
