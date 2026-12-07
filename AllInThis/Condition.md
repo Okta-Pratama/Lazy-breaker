@@ -166,6 +166,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
+- **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase. ⚠️ Selama migration `20261207000002` belum di cloud, whiteboard di web demo tidak bisa disimpan ke server (hanya draf lokal).
 0. **Fase 5 bagian D selesai.** Ulangi `cargo clippy --all-targets -- -D warnings` + `cargo test` di `apps/app/src-tauri` saat RAM lega (tutup Chrome/VS Code, matikan Docker). Pemilik mencoba `docs/manual-tests/fase-5-workspace-d.md`, lalu bilang lanjut ke **bagian E** (integrasi kartu & sesi workspace).
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).

@@ -125,6 +125,17 @@ Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **
 
 Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi" berisi langkah di atas.
 
+### Hosting web (Vercel)
+
+Pengaturan build ada di `apps/app/vercel.json` (pnpm, `vite build`, keluaran `dist`, semua rute → `index.html`).
+1. vercel.com → **Add New → Project** → impor repo GitHub `Lazy-breaker`.
+2. **Root Directory:** `apps/app` (centang "Include files outside of the Root Directory" agar paket `packages/*` ikut).
+3. **Environment Variables:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key, sama dengan `.env.local`), dan `ENABLE_EXPERIMENTAL_COREPACK` = `1` (agar Vercel memakai pnpm versi `packageManager`). Opsional: `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL`.
+4. **Settings → Environments → Production → Branch Tracking:** isi branch yang ingin tampil di domain utama (mis. branch fase yang sedang didemokan). Branch lain menjadi Preview yang dilindungi login Vercel.
+5. Supabase dashboard → **Authentication → URL Configuration:** tambahkan `https://<nama-project>.vercel.app/**` ke Redirect URLs (dan jadikan Site URL bila web ini yang utama), agar tautan konfirmasi email & reset sandi kembali ke web.
+
+Setelah itu setiap `git push` ke branch produksi otomatis membangun dan menerbitkan ulang web.
+
 ---
 
 ## ▶️ Cara Pakai
