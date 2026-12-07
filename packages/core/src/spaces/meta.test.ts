@@ -3,6 +3,7 @@ import {
   SPACE_COLORS,
   defaultSpaceColor,
   inviteLink,
+  notificationIdFor,
   normalizeSpaceName,
   parseInviteToken,
   spaceErrorCode,
@@ -82,5 +83,16 @@ describe('spaceErrorCode', () => {
   it('pesan lain = unknown', () => {
     expect(spaceErrorCode('Failed to fetch')).toBe('unknown');
     expect(spaceErrorCode(undefined)).toBe('unknown');
+  });
+});
+
+describe('notificationIdFor', () => {
+  it('bilangan bulat positif 31-bit yang stabil per baris riwayat', () => {
+    const id = notificationIdFor('0193a000-0000-7000-8000-000000000001');
+    expect(Number.isInteger(id)).toBe(true);
+    expect(id).toBeGreaterThan(0);
+    expect(id).toBeLessThanOrEqual(0x7fffffff);
+    expect(notificationIdFor('0193a000-0000-7000-8000-000000000001')).toBe(id);
+    expect(notificationIdFor('0193a000-0000-7000-8000-000000000002')).not.toBe(id);
   });
 });

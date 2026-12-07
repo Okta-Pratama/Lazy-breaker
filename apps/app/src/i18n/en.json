@@ -1736,7 +1736,8 @@
       "assigned": "{{actor}} assigned \"{{title}}\" to you",
       "mentioned": "{{actor}} mentioned you on \"{{title}}\"",
       "my_card_done": "{{actor}} completed \"{{title}}\"",
-      "channelName": "Team spaces"
+      "channelName": "Team spaces",
+      "channelDescription": "When you are assigned, mentioned, or your assigned card is done"
     }
   }
 }

@@ -2,8 +2,10 @@ import type { RowOf, SpaceRole } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
 import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { createPlatform } from '@lazy-breaker/platform';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
+import { NOTIFIED_KEY } from './components/SpaceNotifier';
 import { useActiveSpaceStore } from './lib/active-space-store';
 
 // Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
@@ -232,5 +234,48 @@ describe('pemilih ruang', () => {
     expect(screen.queryByText('Papan Pribadi')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Board baru' })).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
+  });
+});
+
+describe('notifikasi ruang tim', () => {
+  it('kartu yang ditugaskan kepadaku memunculkan notifikasi, aksiku sendiri tidak', async () => {
+    const platform = createPlatform('web');
+    const showNow = vi.fn().mockResolvedValue(undefined);
+    Object.assign(platform.notifications, {
+      checkPermission: vi.fn().mockResolvedValue('granted'),
+      showNow,
+    });
+    const app = await renderApp('/', { platform });
+    await seedTeam(app.db, 'editor');
+    await app.db.kv.put({
+      key: 'spaces.profiles.' + TEAM,
+      value: [{ userId: OTHER, displayName: 'Rina', avatarPath: null }],
+    });
+    await app.db.kv.put({ key: NOTIFIED_KEY, value: '2026-12-01T00:00:00.000Z' });
+    const activity = (n: number, actor: string): RowOf<'space_activity'> => ({
+      id: `0193a000-0000-7000-8000-0000000000c${String(n)}`,
+      space_id: TEAM,
+      user_id: actor,
+      kind: 'card_assigned',
+      ref_table: 'cards',
+      ref_id: '0193a000-0000-7000-8000-0000000000d1',
+      payload: { title: 'Bab 2', board_id: 'b1', assignee_id: TEST_USER },
+      created_at: '2026-12-02T00:00:00.000Z',
+      updated_at: '2026-12-02T00:00:00.000Z',
+    });
+    app.gateway.serverWrite('space_activity', activity(1, OTHER));
+    app.gateway.serverWrite('space_activity', activity(2, TEST_USER));
+    app.gateway.serverWrite('spaces', spaceRow());
+    app.gateway.serverWrite('space_members', memberRow(TEST_USER, 'editor', 2));
+
+    await waitFor(() => {
+      expect(showNow).toHaveBeenCalledTimes(1);
+    });
+    expect(showNow.mock.calls[0]?.[0]).toMatchObject({
+      channel: 'ruang',
+      title: 'Tim Skripsi',
+      body: 'Rina menugaskan "Bab 2" kepadamu',
+      data: { kind: 'space', spaceId: TEAM, boardId: 'b1' },
+    });
   });
 });

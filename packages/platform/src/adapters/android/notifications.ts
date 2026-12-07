@@ -54,6 +54,7 @@ export function createAndroidNotifications(plugin: Plugin = LocalNotifications):
       await Promise.all([
         plugin.createChannel({ id: 'jadwal', ...texts.channels.jadwal, importance: 4 }),
         plugin.createChannel({ id: 'sholat', ...texts.channels.sholat, importance: 4 }),
+        plugin.createChannel({ id: 'ruang', ...texts.channels.ruang, importance: 3 }),
         plugin.createChannel({
           id: 'rangkaian',
           ...texts.channels.rangkaian,
@@ -92,6 +93,21 @@ export function createAndroidNotifications(plugin: Plugin = LocalNotifications):
       if (items.length > 0) {
         await plugin.schedule({ notifications: items.map(toLocalNotification) });
       }
+    },
+    async showNow(item) {
+      // Tanpa `schedule`: plugin menampilkannya seketika.
+      await plugin.schedule({
+        notifications: [
+          {
+            id: item.id,
+            title: item.title,
+            body: item.body,
+            channelId: item.channel,
+            extra: item.data,
+            autoCancel: true,
+          },
+        ],
+      });
     },
     async cancelAll() {
       const pending = await plugin.getPending();

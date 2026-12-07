@@ -35,6 +35,9 @@ export function createDesktopNotifications(call: Invoke = invoke): Notifications
     async cancelAll() {
       await call('notifications_cancel_all');
     },
+    async showNow(item) {
+      await call('notifications_show_now', { title: item.title, body: item.body });
+    },
     onAction: () => () => undefined,
   };
 }

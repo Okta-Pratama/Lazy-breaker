@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
 import { hasStartedWebTrial } from '@/features/landing';
 import { ReminderSync } from '@/features/schedule';
-import { PendingInviteRedirect, SpaceEventsHost } from '@/features/spaces';
+import { PendingInviteRedirect, SpaceEventsHost, SpaceNotifier } from '@/features/spaces';
 import { useData } from './data/data-context';
 import { useProfile, useSyncStatus } from './data/hooks';
 import { usePlatform } from './use-platform';
@@ -31,6 +31,7 @@ export function RequireAuth() {
     <>
       <ReminderSync />
       <SpaceEventsHost />
+      <SpaceNotifier />
       <PendingInviteRedirect />
       <Outlet />
     </>

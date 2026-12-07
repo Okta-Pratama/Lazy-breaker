@@ -103,3 +103,57 @@ describe('adapter web', () => {
     vi.useRealTimers();
   });
 });
+
+describe('showNow (notifikasi ruang tim, 11 §4)', () => {
+  const instant = {
+    id: 7,
+    channel: 'ruang' as const,
+    title: 'Ruang tim',
+    body: 'Rina menugaskan "Bab 2" kepadamu',
+    data: { spaceId: 's1' },
+  };
+
+  it('Android: langsung tampil di channel ruang tanpa jadwal', async () => {
+    const plugin = { schedule: vi.fn().mockResolvedValue({ notifications: [] }) };
+    await createAndroidNotifications(plugin as never).showNow(instant);
+    expect(plugin.schedule).toHaveBeenCalledWith({
+      notifications: [
+        {
+          id: 7,
+          title: 'Ruang tim',
+          body: instant.body,
+          channelId: 'ruang',
+          extra: { spaceId: 's1' },
+          autoCancel: true,
+        },
+      ],
+    });
+  });
+
+  it('Windows: toast lewat perintah notifications_show_now', async () => {
+    const call = vi.fn().mockResolvedValue(undefined);
+    await createDesktopNotifications(call).showNow(instant);
+    expect(call).toHaveBeenCalledWith('notifications_show_now', {
+      title: 'Ruang tim',
+      body: instant.body,
+    });
+  });
+
+  it('web: tampil bila izin sudah diberikan, diam bila belum', async () => {
+    const shown: string[] = [];
+    class FakeNotification {
+      static permission = 'granted';
+      onclick: (() => void) | null = null;
+      constructor(title: string) {
+        shown.push(title);
+      }
+    }
+    vi.stubGlobal('Notification', FakeNotification);
+    const port = createWebNotifications();
+    await port.showNow(instant);
+    FakeNotification.permission = 'default';
+    await port.showNow({ ...instant, id: 8 });
+    expect(shown).toEqual(['Ruang tim']);
+    vi.unstubAllGlobals();
+  });
+});

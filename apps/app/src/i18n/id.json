@@ -1736,7 +1736,8 @@
       "assigned": "{{actor}} menugaskan \"{{title}}\" kepadamu",
       "mentioned": "{{actor}} menyebutmu di \"{{title}}\"",
       "my_card_done": "{{actor}} menyelesaikan \"{{title}}\"",
-      "channelName": "Ruang tim"
+      "channelName": "Ruang tim",
+      "channelDescription": "Saat kamu ditugaskan, disebut, atau kartu tugasmu selesai"
     }
   }
 }

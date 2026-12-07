@@ -108,6 +108,8 @@ export function useReminderSync(): void {
   // Ref agar listener aksi tidak dipasang ulang setiap data berubah.
   const handlerRef = useRef<(e: NotificationActionEvent) => void>(() => undefined);
   const handleAction = (event: NotificationActionEvent) => {
+    // Notifikasi ruang tim ditangani SpaceNotifier.
+    if (event.data.kind === 'space') return;
     const key = event.data.key;
     if (event.action === 'tap' || !key) {
       void navigate('/');

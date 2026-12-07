@@ -80,3 +80,16 @@ export function spaceErrorCode(message: string | null | undefined): SpaceErrorCo
   const sorted = [...SPACE_ERROR_CODES].sort((a, b) => b.length - a.length);
   return sorted.find((code) => message.includes(code)) ?? 'unknown';
 }
+
+/**
+ * Id notifikasi sistem (bilangan bulat positif 31-bit, syarat Android) dari id baris riwayat.
+ * FNV-1a: stabil antarperangkat, sehingga notifikasi yang sama menimpa, bukan menumpuk.
+ */
+export function notificationIdFor(rowId: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < rowId.length; i += 1) {
+    hash ^= rowId.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash & 0x7fffffff) || 1;
+}

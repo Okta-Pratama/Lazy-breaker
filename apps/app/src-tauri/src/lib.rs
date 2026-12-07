@@ -11,6 +11,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             scheduler::notifications_replace_plan,
             scheduler::notifications_cancel_all,
+            scheduler::notifications_show_now,
             export::save_file_as
         ])
         .setup(|app| {

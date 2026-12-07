@@ -1,6 +1,6 @@
 import type { Unsubscribe } from '../types';
 
-export type NotificationChannelId = 'jadwal' | 'sholat' | 'rangkaian';
+export type NotificationChannelId = 'jadwal' | 'sholat' | 'rangkaian' | 'ruang';
 export type NotificationActionId = 'done' | 'snooze' | 'skip';
 
 /** Satu notifikasi terjadwal. Teks sudah jadi (i18n dirakit di aplikasi). */
@@ -16,6 +16,9 @@ export interface PlannedNotification {
   /** Data kembali saat aksi ditekan (mis. kunci kejadian). */
   data: Record<string, string>;
 }
+
+/** Notifikasi yang tampil sekarang juga (kejadian ruang tim dari sync, 11 §4). */
+export type InstantNotification = Omit<PlannedNotification, 'at' | 'actions'>;
 
 export interface NotificationActionEvent {
   id: number;
@@ -41,5 +44,7 @@ export interface NotificationsPort {
   /** Mengganti SELURUH rencana notifikasi (idempoten). */
   replacePlan(items: PlannedNotification[]): Promise<void>;
   cancelAll(): Promise<void>;
+  /** Tampilkan sekarang tanpa mengubah rencana. Diam saja bila izin belum diberikan. */
+  showNow(item: InstantNotification): Promise<void>;
   onAction(cb: (e: NotificationActionEvent) => void): Unsubscribe; // Selesai / Tunda / Lewati
 }

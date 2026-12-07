@@ -15,6 +15,7 @@ export const inviteRoutes: RouteObject[] = [
 export { SpaceBadge } from './components/SpaceBadge';
 export { SpaceSwitcher } from './components/SpaceSwitcher';
 export { SpaceEventsHost } from './components/SpaceEventsHost';
+export { SpaceNotifier } from './components/SpaceNotifier';
 export { PendingInviteRedirect } from './components/PendingInviteRedirect';
 export { useActiveSpaceStore } from './lib/active-space-store';
 export {
