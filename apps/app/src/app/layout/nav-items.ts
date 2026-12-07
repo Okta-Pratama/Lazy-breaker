@@ -24,6 +24,11 @@ export interface NavItem {
   mobile: 'primary' | 'more';
   /** Kemampuan perangkat yang dibutuhkan; jika tidak ada, item diberi badge "Aplikasi". */
   requires?: keyof Capabilities;
+  /**
+   * Item utama bottom nav yang disorot saat item ini terbuka di HP, bila halaman ini
+   * bagian dari menu itu (Statistik dibuka dari Produktif).
+   */
+  mobileParent?: string;
 }
 
 /** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
@@ -55,7 +60,14 @@ export const navItems: readonly NavItem[] = [
     mobile: 'more',
     requires: 'wakeUp',
   },
-  { key: 'stats', path: '/focus/stats', icon: ChartColumn, labelKey: 'nav.stats', mobile: 'more' },
+  {
+    key: 'stats',
+    path: '/focus/stats',
+    icon: ChartColumn,
+    labelKey: 'nav.stats',
+    mobile: 'more',
+    mobileParent: 'focus',
+  },
   { key: 'coach', path: '/coach', icon: Sparkles, labelKey: 'nav.coach', mobile: 'more' },
   { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
 ];
@@ -86,4 +98,10 @@ export function findActiveNavKey(pathname: string): string | undefined {
     }
   }
   return best?.key;
+}
+
+/** Item bottom nav yang disorot di HP: induknya bila halaman ini bagian dari menu utama. */
+export function findMobileActiveKey(pathname: string): string | undefined {
+  const key = findActiveNavKey(pathname);
+  return navItems.find((i) => i.key === key)?.mobileParent ?? key;
 }

@@ -2,7 +2,7 @@ import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { MoreSheet } from './MoreSheet';
-import { findActiveNavKey, navItems } from './nav-items';
+import { findMobileActiveKey, navItems } from './nav-items';
 
 const itemClass =
   'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -11,7 +11,7 @@ const itemClass =
 export function BottomNav() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const activeKey = findActiveNavKey(pathname);
+  const activeKey = findMobileActiveKey(pathname);
   const primary = navItems.filter((i) => i.mobile === 'primary');
   const moreActive = navItems.some((i) => i.mobile === 'more' && i.key === activeKey);
 

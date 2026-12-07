@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { personalSpaceId } from '@/app/data/spaces';
+import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { ManualSheet, type ManualInput } from '../components/ManualSheet';
 import { createBoard } from '../lib/board-actions';
 import {
@@ -100,41 +101,50 @@ export function Component() {
   const archivedCount = boards.filter((b) => b.is_archived).length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t('focus.title')}</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={() =>
-              requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false })
-            }
-          >
-            <Play aria-hidden="true" strokeWidth={1.75} />
-            {t('focus.timer.startFree')}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setManualSaved(false);
-              setManualOpen(true);
-            }}
-          >
-            <ClipboardPen aria-hidden="true" strokeWidth={1.75} />
-            {t('focus.manual.title')}
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/focus/stats">
-              <ChartColumn aria-hidden="true" strokeWidth={1.75} />
-              {t('focus.openStats')}
-            </Link>
-          </Button>
-          <Button asChild variant="ghost" size="icon" aria-label={t('focus.settings.title')}>
-            <Link to="/settings/productivity">
-              <Settings2 aria-hidden="true" strokeWidth={1.75} />
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <div className={PAGE_CLASS}>
+      <PageHeader
+        title={t('focus.title')}
+        description={t('focus.subtitle')}
+        actions={
+          <>
+            <Button
+              onClick={() =>
+                requestStart({
+                  cardId: null,
+                  activityTypeId: null,
+                  spaceId: null,
+                  immediate: false,
+                })
+              }
+            >
+              <Play aria-hidden="true" strokeWidth={1.75} />
+              {t('focus.timer.startFree')}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setManualSaved(false);
+                setManualOpen(true);
+              }}
+            >
+              <ClipboardPen aria-hidden="true" strokeWidth={1.75} />
+              {t('focus.manual.title')}
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/focus/stats">
+                <ChartColumn aria-hidden="true" strokeWidth={1.75} />
+                {t('focus.openStats')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/settings/productivity" aria-label={t('focus.settings.link')}>
+                <Settings2 aria-hidden="true" strokeWidth={1.75} />
+                {t('common.settings')}
+              </Link>
+            </Button>
+          </>
+        }
+      />
       {manualSaved ? (
         <p role="status" className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm">
           {t('focus.manual.saved')}

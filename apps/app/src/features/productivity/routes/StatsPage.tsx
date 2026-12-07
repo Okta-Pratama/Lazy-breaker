@@ -34,7 +34,7 @@ export function Component() {
 
   if (!stats) {
     return (
-      <Page title={t('focus.statsTitle')}>
+      <Page title={t('focus.statsTitle')} backTo="/focus">
         <div className="grid gap-4 md:grid-cols-2" aria-busy="true">
           <Skeleton className="h-56" />
           <Skeleton className="h-56" />
@@ -45,7 +45,7 @@ export function Component() {
 
   if (stats.sessions.length === 0) {
     return (
-      <Page title={t('focus.statsTitle')}>
+      <Page title={t('focus.statsTitle')} backTo="/focus">
         <EmptyState
           icon={ChartColumn}
           title={t('focus.statsEmptyTitle')}
@@ -79,7 +79,7 @@ export function Component() {
   };
 
   return (
-    <Page title={t('focus.statsTitle')}>
+    <Page title={t('focus.statsTitle')} backTo="/focus">
       <div className="mb-4 flex justify-end">
         <Button variant="secondary" onClick={exportCsv}>
           <Download aria-hidden="true" strokeWidth={1.75} />

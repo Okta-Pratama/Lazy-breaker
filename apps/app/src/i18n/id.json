@@ -143,7 +143,9 @@
   },
   "common": {
     "back": "Kembali",
-    "comingInPhase": "Hadir di Fase {{phase}}"
+    "comingInPhase": "Hadir di Fase {{phase}}",
+    "clearSearch": "Hapus pencarian",
+    "settings": "Pengaturan"
   },
   "placeholder": {
     "title": "Halaman ini sedang dibangun",
@@ -520,7 +522,8 @@
       },
       "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
-    "otherZone": "{{time}} {{zone}}"
+    "otherZone": "{{time}} {{zone}}",
+    "subtitle": "Kuliah, kerja, rutinitas, dan waktu sholat dalam satu kalender."
   },
   "focus": {
     "title": "Produktif",
@@ -832,7 +835,8 @@
         "score": "Skor hari ini {{score}}",
         "open": "Lihat statistik"
       }
-    }
+    },
+    "subtitle": "Kelola tugas di board dan catat waktu fokusmu."
   },
   "workspace": {
     "title": "Workspace",
@@ -964,7 +968,8 @@
       "note": "Menambah baris atau kolom membuat ulang tabel; isi sel tetap dipertahankan.",
       "dropped": "{{count}} sel berisi akan terhapus karena berada di luar ukuran baru.",
       "invalid": "Baris 1–30, kolom 1–12, lebar 40–600, tinggi 24–400 (bilangan bulat)."
-    }
+    },
+    "subtitle": "Whiteboard untuk catatan, mind map, dan rencana."
   },
   "books": {
     "title": "Buku",
@@ -1234,7 +1239,8 @@
     "catalog": {
       "manage": "Kelola katalog",
       "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
-    }
+    },
+    "subtitle": "Lanjutkan bacaan, catatan, dan highlight-mu."
   },
   "guard": {
     "title": "Lazy Guard",

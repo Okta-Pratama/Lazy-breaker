@@ -1,10 +1,11 @@
 import { shelfBooks, type LibrarySort, type Shelf } from '@lazy-breaker/core';
-import { Button, EmptyState, Skeleton, TextField } from '@lazy-breaker/ui';
+import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { BookOpen, Library } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { ListToolbar, SearchField, SortSelect } from '@/shared/ListControls';
 import { BookCard } from './BookCard';
 import { BookCover, ProgressBar } from './BookCover';
 import type { LibraryData } from '../lib/hooks';
@@ -100,10 +101,11 @@ export function BooksView({
         </section>
       ) : null}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <ChoiceGroup<Shelf>
           name="books-shelf"
           legend={t('books.shelves.label')}
+          variant="tabs"
           value={shelf}
           onChange={setShelf}
           options={[
@@ -112,28 +114,23 @@ export function BooksView({
             { value: 'all', labelKey: 'books.shelves.all' },
           ]}
         />
-        <div className="flex flex-wrap items-end gap-3">
-          <TextField
+        <ListToolbar className="md:w-[26rem]">
+          <SearchField
             label={t('books.search.label')}
             placeholder={t('books.search.placeholder')}
-            type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full sm:w-56"
+            onChange={setQuery}
           />
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {t('books.sort.label')}
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as LibrarySort)}
-              className="h-11 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="recent">{t('books.sort.recent')}</option>
-              <option value="title">{t('books.sort.title')}</option>
-              <option value="progress">{t('books.sort.progress')}</option>
-            </select>
-          </label>
-        </div>
+          <SortSelect<LibrarySort>
+            label={t('books.sort.label')}
+            value={sort}
+            onChange={setSort}
+            options={(['recent', 'title', 'progress'] as const).map((v) => ({
+              value: v,
+              label: t(`books.sort.${v}`),
+            }))}
+          />
+        </ListToolbar>
       </div>
 
       {visible.length === 0 ? (

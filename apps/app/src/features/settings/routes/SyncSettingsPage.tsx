@@ -20,7 +20,7 @@ export function Component() {
     state === 'idle' && !status.lastSyncedAt ? t('sync.state.never') : t(`sync.state.${state}`);
 
   return (
-    <Page title={t('sync.title')}>
+    <Page title={t('sync.title')} backTo="/settings">
       <div className="flex max-w-2xl flex-col gap-4">
         <Card>
           <CardHeader>

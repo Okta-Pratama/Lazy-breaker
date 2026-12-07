@@ -1,5 +1,5 @@
 import { isTemplateId, type TemplateId } from '@lazy-breaker/core';
-import { Button, ConfirmDialog, EmptyState, Skeleton, TextField } from '@lazy-breaker/ui';
+import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,8 @@ import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { personalSpaceId } from '@/app/data/spaces';
+import { ListToolbar, SearchField, SortSelect } from '@/shared/ListControls';
+import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { NewWhiteboardSheet } from '../components/NewWhiteboardSheet';
 import { RenameSheet } from '../components/RenameSheet';
 import {
@@ -62,14 +64,19 @@ export function Component() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t('workspace.title')}</h1>
-        <Button onClick={() => setCreating(true)}>
-          <Plus aria-hidden="true" strokeWidth={1.75} />
-          {t('workspace.action')}
-        </Button>
-      </div>
+    <div className={PAGE_CLASS}>
+      <PageHeader
+        title={t('workspace.title')}
+        description={t('workspace.subtitle')}
+        actions={
+          rows.length > 0 ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.action')}
+            </Button>
+          ) : null
+        }
+      />
 
       {rows.length === 0 ? (
         <EmptyState
@@ -80,27 +87,18 @@ export function Component() {
         />
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-end gap-3">
-            <TextField
-              label={t('workspace.search')}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full sm:w-64"
+          <ListToolbar className="mt-5 sm:max-w-md">
+            <SearchField label={t('workspace.search')} value={query} onChange={setQuery} />
+            <SortSelect<WhiteboardSort>
+              label={t('workspace.sortLabel')}
+              value={sort}
+              onChange={setSort}
+              options={(['updated', 'title', 'created'] as const).map((v) => ({
+                value: v,
+                label: t(`workspace.sort.${v}`),
+              }))}
             />
-            <label className="flex flex-col gap-1.5 text-sm font-medium">
-              {t('workspace.sortLabel')}
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as WhiteboardSort)}
-                className="h-11 rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="updated">{t('workspace.sort.updated')}</option>
-                <option value="title">{t('workspace.sort.title')}</option>
-                <option value="created">{t('workspace.sort.created')}</option>
-              </select>
-            </label>
-          </div>
+          </ListToolbar>
           {visible.length === 0 ? (
             <p className="mt-6 text-sm text-muted-foreground">{t('workspace.noResults')}</p>
           ) : (

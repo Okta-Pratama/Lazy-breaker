@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { AgendaView, MonthView, WeekView, type ViewProps } from '../components/CalendarViews';
 import { ConflictList } from '../components/ConflictList';
 import {
@@ -99,23 +100,27 @@ export function Component() {
   const hasEvents = rows.events.some((e) => e.is_active);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t('schedule.title')}</h1>
-        <div className="flex gap-2">
-          <Button asChild variant="ghost" size="icon" aria-label={t('schedule.settings.link')}>
-            <Link to="/settings/schedule">
-              <Settings2 aria-hidden="true" strokeWidth={1.75} />
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link to="/schedule/new">
-              <Plus aria-hidden="true" strokeWidth={1.75} />
-              {t('schedule.add')}
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <div className={PAGE_CLASS}>
+      <PageHeader
+        title={t('schedule.title')}
+        description={t('schedule.subtitle')}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link to="/settings/schedule" aria-label={t('schedule.settings.link')}>
+                <Settings2 aria-hidden="true" strokeWidth={1.75} />
+                {t('common.settings')}
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/schedule/new">
+                <Plus aria-hidden="true" strokeWidth={1.75} />
+                {t('schedule.add')}
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {!hasEvents ? (
         <div className="mt-6">
@@ -128,43 +133,49 @@ export function Component() {
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <ChoiceGroup
-          name="schedule-view"
-          legend={t('schedule.viewLabel')}
-          value={view}
-          onChange={(v) =>
-            setParams((p) => ({ ...Object.fromEntries(p), view: v }), { replace: true })
-          }
-          options={VIEWS.map((v) => ({ value: v, labelKey: `schedule.views.${v}` }))}
-        />
-        {focusDay !== today ? (
-          <Button variant="outline" size="sm" onClick={() => setFocus(null)}>
-            {t('schedule.todayButton')}
-          </Button>
-        ) : null}
-      </div>
+      {/* Tanpa jadwal dan tanpa waktu sholat, kalender kosong hanya mengulang pesan di atas. */}
+      {!hasEvents && occurrences.length === 0 ? null : (
+        <>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <ChoiceGroup
+              name="schedule-view"
+              legend={t('schedule.viewLabel')}
+              variant="tabs"
+              value={view}
+              onChange={(v) =>
+                setParams((p) => ({ ...Object.fromEntries(p), view: v }), { replace: true })
+              }
+              options={VIEWS.map((v) => ({ value: v, labelKey: `schedule.views.${v}` }))}
+            />
+            {focusDay !== today ? (
+              <Button variant="outline" size="sm" onClick={() => setFocus(null)}>
+                {t('schedule.todayButton')}
+              </Button>
+            ) : null}
+          </div>
 
-      <div className="mt-4">
-        {view === 'agenda' ? (
-          <AgendaView {...viewProps} firstDay={focusDay} days={AGENDA_DAYS} />
-        ) : view === 'week' ? (
-          <WeekView
-            {...viewProps}
-            weekStart={mondayOf(focusDay)}
-            focusDay={focusDay}
-            onNavigate={setFocus}
-          />
-        ) : (
-          <MonthView
-            {...viewProps}
-            month={`${focusDay.slice(0, 8)}01`}
-            selected={focusDay}
-            onSelect={setFocus}
-            onNavigate={setFocus}
-          />
-        )}
-      </div>
+          <div className="mt-4">
+            {view === 'agenda' ? (
+              <AgendaView {...viewProps} firstDay={focusDay} days={AGENDA_DAYS} />
+            ) : view === 'week' ? (
+              <WeekView
+                {...viewProps}
+                weekStart={mondayOf(focusDay)}
+                focusDay={focusDay}
+                onNavigate={setFocus}
+              />
+            ) : (
+              <MonthView
+                {...viewProps}
+                month={`${focusDay.slice(0, 8)}01`}
+                selected={focusDay}
+                onSelect={setFocus}
+                onNavigate={setFocus}
+              />
+            )}
+          </div>
+        </>
+      )}
 
       {conflicts && hasEvents ? (
         <section aria-labelledby="conflicts-title" className="mt-10">

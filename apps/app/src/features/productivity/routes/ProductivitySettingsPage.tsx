@@ -22,7 +22,7 @@ export function Component() {
   }
 
   return (
-    <Page title={t('focus.settings.title')}>
+    <Page title={t('focus.settings.title')} backTo="/focus">
       <div className="flex max-w-3xl flex-col gap-8">
         <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
         <section aria-labelledby="types-title" className="flex flex-col gap-3">

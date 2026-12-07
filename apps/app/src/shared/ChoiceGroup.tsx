@@ -8,33 +8,57 @@ export interface ChoiceOption<T extends string> {
   label?: string;
 }
 
-/** Grup pilihan berbentuk segmented control; tetap radio asli supaya bisa dipakai keyboard. */
+/**
+ * Grup pilihan; tetap radio asli supaya bisa dipakai keyboard.
+ * - `default`: tombol-tombol dengan judul grup (formulir & pengaturan).
+ * - `tabs`: satu baris segmented control tanpa judul terlihat (pengganti tab tampilan di
+ *   atas daftar), bisa digeser bila tidak muat. Judul tetap dibacakan pembaca layar.
+ */
 export function ChoiceGroup<T extends string>({
   name,
   legend,
   options,
   value,
   onChange,
+  variant = 'default',
 }: {
   name: string;
   legend: string;
   options: ChoiceOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  variant?: 'default' | 'tabs';
 }) {
   const { t } = useTranslation();
+  const tabs = variant === 'tabs';
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+    <fieldset className={cn('flex min-w-0 flex-col', !tabs && 'gap-2')}>
+      <legend className={tabs ? 'sr-only' : 'mb-2 text-sm font-medium'}>{legend}</legend>
+      <div
+        className={
+          tabs
+            ? 'flex w-full gap-1 overflow-x-auto rounded-lg bg-secondary p-1 [scrollbar-width:none] sm:w-auto sm:self-start [&::-webkit-scrollbar]:hidden'
+            : 'flex flex-wrap gap-2'
+        }
+      >
         {options.map((option) => (
           <label
             key={option.value}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center rounded-md border px-4 text-sm font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-              value === option.value
-                ? 'border-primary bg-accent text-accent-foreground'
-                : 'hover:bg-secondary',
+              'flex cursor-pointer items-center text-sm font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+              tabs
+                ? cn(
+                    'min-h-10 flex-1 justify-center whitespace-nowrap rounded-md px-3 sm:flex-none sm:px-3.5',
+                    value === option.value
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )
+                : cn(
+                    'min-h-11 rounded-md border px-4',
+                    value === option.value
+                      ? 'border-primary bg-accent text-accent-foreground'
+                      : 'hover:bg-secondary',
+                  ),
             )}
           >
             <input

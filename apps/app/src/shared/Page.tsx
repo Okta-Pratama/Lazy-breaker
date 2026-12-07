@@ -6,12 +6,50 @@ import type { Capabilities } from '@lazy-breaker/platform';
 import { Link } from 'react-router';
 import { isAndroidOnly } from './is-android-only';
 
-/** Kerangka halaman biasa: satu judul (h1) + isi. */
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+/** Lebar & jarak halaman yang sama di semua layar utama. */
+export const PAGE_CLASS = 'mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8';
+
+export interface PageHeaderProps {
+  title: string;
+  /** Satu kalimat penjelas di bawah judul. */
+  description?: ReactNode;
+  /** Sub-halaman: tombol kembali ke halaman induk. */
+  backTo?: string;
+  /** Tombol aksi di kanan judul (turun ke baris baru di layar sempit). */
+  actions?: ReactNode;
+}
+
+/** Header halaman yang seragam: (kembali) + judul + penjelas, aksi di kanan. */
+export function PageHeader({ title, description, backTo, actions }: PageHeaderProps) {
+  const { t } = useTranslation();
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      <div className="mt-4">{children}</div>
+    <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+      <div className="flex min-w-0 items-center gap-1">
+        {backTo ? (
+          <Button asChild variant="ghost" size="icon" className="-ml-3 shrink-0">
+            <Link to={backTo} aria-label={t('common.back')}>
+              <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
+            </Link>
+          </Button>
+        ) : null}
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-balance">{title}</h1>
+          {description ? (
+            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </header>
+  );
+}
+
+/** Kerangka halaman biasa: header seragam + isi. */
+export function Page({ children, ...header }: PageHeaderProps & { children: ReactNode }) {
+  return (
+    <div className={PAGE_CLASS}>
+      <PageHeader {...header} />
+      <div className="mt-5">{children}</div>
     </div>
   );
 }
