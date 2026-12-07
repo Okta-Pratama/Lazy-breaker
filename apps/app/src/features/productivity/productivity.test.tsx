@@ -169,6 +169,72 @@ describe('layar Produktif', () => {
     expect(screen.getByText('Geser kartu dimatikan selama filter aktif.')).toBeInTheDocument();
   });
 
+  it('waktu kerja tampil di kartu, kolom, dan riwayat kartu', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/focus?view=boards');
+    const { r, board, columns } = await seedBoard(db);
+    const card = await createCard(r, columns[0] as RowOf<'board_columns'>, 'Laporan', [], NOW);
+    const sessions = createRepository(db, 'activity_sessions', {
+      now: Date.now,
+      newId,
+      userId: () => TEST_USER,
+    });
+    const type = await createRepository(db, 'activity_types', {
+      now: Date.now,
+      newId,
+      userId: () => TEST_USER,
+    }).create({
+      slug: 'ngoding',
+      name: 'Ngoding',
+      icon: 'code',
+      color: '#2563eb',
+      is_productive: true,
+      weight: 1,
+      position: 0,
+    });
+    const base = {
+      space_id: TEST_SPACE,
+      device_id: null,
+      activity_type_id: type.id,
+      card_id: card.id,
+      book_id: null,
+      whiteboard_id: null,
+      source: 'timer',
+      paused_seconds: 0,
+      note: null,
+      focus_rating: null,
+      idle_seconds: 0,
+      idle_kept_seconds: 0,
+    } as const;
+    await sessions.create({
+      ...base,
+      started_at: '2026-12-09T00:00:00.000Z',
+      ended_at: '2026-12-09T01:00:00.000Z',
+      active_seconds: 3600,
+    });
+    await sessions.create({
+      ...base,
+      started_at: '2026-12-09T02:40:00.000Z',
+      ended_at: null,
+      active_seconds: null,
+    });
+
+    // Board list: total waktu board ikut sesi berjalan (60 + 20 menit).
+    expect(await screen.findByText('⏱ 1 j 20 m')).toBeInTheDocument();
+    await router.navigate(`/focus/boards/${board.id}`);
+    const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
+    expect(await within(todo).findByLabelText('Waktu kerja 1 j 20 m')).toBeInTheDocument();
+    expect(within(todo).getByText('Waktu kerja kolom 1 j 20 m')).toBeInTheDocument();
+    expect(within(todo).getByText('Timer sedang berjalan')).toBeInTheDocument();
+    // Kartu yang sedang berjalan tidak menawarkan ▶ lagi.
+    expect(within(todo).queryByRole('button', { name: 'Mulai sesi untuk Laporan' })).toBeNull();
+
+    await user.click(within(todo).getByRole('button', { name: 'Buka kartu Laporan' }));
+    const history = await screen.findByRole('region', { name: 'Riwayat waktu' });
+    expect(history).toHaveTextContent('Total 1 j 20 m');
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
+  });
+
   it('kartu bertenggat hari ini/terlambat tampil di Hari Ini dan membuka kartunya', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');

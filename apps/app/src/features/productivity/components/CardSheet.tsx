@@ -1,6 +1,7 @@
 import {
   newId,
   parseChecklist,
+  sessionSeconds,
   type ChecklistItem,
   type DayOptions,
   type RowOf,
@@ -21,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import Markdown from 'react-markdown';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { formatDate, fromDateTimeInput, parseLabels, toDateTimeInput } from '../lib/format';
+import { formatSpent } from '../lib/spent';
 
 type Card = RowOf<'cards'>;
 
@@ -30,6 +32,8 @@ export interface CardSheetProps {
   activityTypes: RowOf<'activity_types'>[];
   books: Pick<RowOf<'books'>, 'id' | 'title'>[];
   options: DayOptions;
+  /** Sesi kartu ini (riwayat waktu). */
+  sessions: RowOf<'activity_sessions'>[];
   onClose: () => void;
   onSave: (card: Card, patch: UpdatePatch<'cards'>, toColumnId: string) => Promise<void>;
   onDelete: (card: Card) => Promise<void>;
@@ -67,6 +71,7 @@ function CardForm({
   activityTypes,
   books,
   options,
+  sessions,
   onClose,
   onSave,
   onDelete,
@@ -314,6 +319,8 @@ function CardForm({
         ))}
       </SelectField>
 
+      <CardTimeHistory sessions={sessions} types={activityTypes} timeZone={options.timeZone} />
+
       <div className="flex flex-wrap justify-between gap-2 pt-2">
         <Button
           type="button"
@@ -342,6 +349,68 @@ function CardForm({
         }}
       />
     </form>
+  );
+}
+
+/** Riwayat waktu kartu (baca saja; diubah lewat Catatan waktu). */
+function CardTimeHistory({
+  sessions,
+  types,
+  timeZone,
+}: {
+  sessions: RowOf<'activity_sessions'>[];
+  types: RowOf<'activity_types'>[];
+  timeZone: string;
+}) {
+  const { t, i18n } = useTranslation();
+  const now = new Date();
+  const sorted = [...sessions].sort((a, b) => b.started_at.localeCompare(a.started_at));
+  const total = sorted.reduce((sum, s) => sum + sessionSeconds(s, now), 0);
+  const when = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language, {
+      timeZone,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date(iso));
+  return (
+    <section aria-labelledby="card-time-history" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 id="card-time-history" className="text-sm font-medium">
+          {t('focus.log.cardHistory')}
+        </h3>
+        {total >= 60 ? (
+          <span className="text-sm tabular-nums text-muted-foreground">
+            {t('focus.log.dayTotal', { time: formatSpent(total, t) })}
+          </span>
+        ) : null}
+      </div>
+      {sorted.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('focus.log.cardHistoryEmpty')}</p>
+      ) : (
+        <ul className="divide-y rounded-md border text-sm">
+          {sorted.slice(0, 20).map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-2 px-3 py-2">
+              <span className="min-w-0 truncate">
+                {when(s.started_at)}
+                <span className="text-muted-foreground">
+                  {' · '}
+                  {types.find((x) => x.id === s.activity_type_id)?.name}
+                </span>
+              </span>
+              <span className="shrink-0 tabular-nums">
+                {s.ended_at === null
+                  ? t('focus.log.runningCard')
+                  : formatSpent(sessionSeconds(s, now), t)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

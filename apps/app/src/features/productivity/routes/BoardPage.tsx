@@ -7,7 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Page } from '@/shared/Page';
 import { useTimerStore } from '../lib/timer-store';
+import { useCardSeconds } from '../lib/use-card-seconds';
 import { useNow } from '../lib/use-now';
+import { useMySessions } from '../lib/use-stats';
+import { useRunningSession } from '../lib/use-timer';
 import { BoardFilters } from '../components/BoardFilters';
 import { BoardView } from '../components/BoardView';
 import { CardSheet } from '../components/CardSheet';
@@ -52,6 +55,9 @@ export function Component() {
   const [boardSheet, setBoardSheet] = useState(false);
   const [newColumn, setNewColumn] = useState('');
   const requestStart = useTimerStore((s) => s.requestStart);
+  const cardSeconds = useCardSeconds();
+  const sessions = useMySessions();
+  const running = useRunningSession();
 
   const openCardId = params.get('card');
   const setOpenCard = (cardId: string | null) =>
@@ -202,6 +208,8 @@ export function Component() {
           onAddCard={onAddCard}
           onMoveCard={onMoveCard}
           onMoveColumn={onMoveColumn}
+          cardSeconds={cardSeconds}
+          runningCardId={running?.card_id ?? null}
         />
       </div>
       <form onSubmit={onAddColumn} className="flex max-w-sm items-end gap-2">
@@ -224,6 +232,7 @@ export function Component() {
         activityTypes={activityTypes ?? []}
         books={books ?? []}
         options={options}
+        sessions={openCard ? (sessions ?? []).filter((s) => s.card_id === openCard.id) : []}
         onClose={() => setOpenCard(null)}
         onSave={onSaveCard}
         onDelete={async (card) => {

@@ -29,6 +29,7 @@ import { Badge, Button, cn } from '@lazy-breaker/ui';
 import { GripVertical, Plus, Settings2 } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatSpent } from '../lib/spent';
 import { CardTile } from './CardTile';
 
 type Card = RowOf<'cards'>;
@@ -51,6 +52,10 @@ export interface BoardViewProps {
   onAddCard: (column: Column, title: string) => Promise<void>;
   onMoveCard: (card: Card, toColumn: Column, toIndex: number) => Promise<void>;
   onMoveColumn: (column: Column, toIndex: number) => Promise<void>;
+  /** Total waktu kerja per kartu (catatan waktu). */
+  cardSeconds: Map<string, number>;
+  /** Kartu yang timernya sedang berjalan. */
+  runningCardId: string | null;
 }
 
 function groupCards(columns: Column[], cards: Card[]): Containers {
@@ -216,8 +221,11 @@ function SortableColumn({
   onStartCard,
   onOpenColumn,
   onAddCard,
+  cardSeconds,
+  runningCardId,
 }: BoardViewProps & { column: Column; cardIds: string[]; cardById: Map<string, Card> }) {
   const { t } = useTranslation();
+  const columnSeconds = cardIds.reduce((sum, id) => sum + (cardSeconds.get(id) ?? 0), 0);
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -293,6 +301,11 @@ function SortableColumn({
           <Settings2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
         </Button>
       </header>
+      {columnSeconds >= 60 ? (
+        <p className="px-4 text-xs tabular-nums text-muted-foreground">
+          {t('focus.log.columnTime', { time: formatSpent(columnSeconds, t) })}
+        </p>
+      ) : null}
       <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
         <ul className="flex min-h-12 flex-col gap-2 overflow-y-auto px-2 py-2">
           {cardIds.map((id) => {
@@ -304,6 +317,8 @@ function SortableColumn({
                 now={now}
                 options={options}
                 disabled={cardDragDisabled}
+                spentSeconds={cardSeconds.get(card.id) ?? 0}
+                running={runningCardId === card.id}
                 onOpen={() => onOpenCard(card)}
                 onStart={() => onStartCard(card)}
               />
@@ -346,6 +361,8 @@ function SortableCard({
   now,
   options,
   disabled,
+  spentSeconds,
+  running,
   onOpen,
   onStart,
 }: {
@@ -353,6 +370,8 @@ function SortableCard({
   now: Date;
   options: DayOptions;
   disabled: boolean;
+  spentSeconds: number;
+  running: boolean;
   onOpen: () => void;
   onStart: () => void;
 }) {
@@ -385,6 +404,8 @@ function SortableCard({
         card={card}
         now={now}
         options={options}
+        spentSeconds={spentSeconds}
+        running={running}
         onOpen={onOpen}
         onStart={onStart}
         handle={
