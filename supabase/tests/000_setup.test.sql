@@ -137,6 +137,18 @@ $$;
 
 grant execute on all functions in schema tests to authenticated;
 
+-- Tambah anggota ruang tanpa undangan (data uji). Sejak 5B anggota baru hanya lewat undangan;
+-- helper ini memakai penanda RPC yang sama, jadi aturan peran lain tetap diuji terpisah.
+create or replace function tests.add_member(p_space uuid, p_user uuid, p_role text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform set_config('lb.space_rpc', 'on', true);
+  insert into public.space_members (space_id, user_id, role, consented_at)
+    values (p_space, p_user, p_role, now());
+  perform set_config('lb.space_rpc', 'off', true);
+end;
+$$;
+
 select plan(1);
 select has_function('tests', 'seed_all', array['uuid'], 'helper tes tersedia');
 select * from finish();

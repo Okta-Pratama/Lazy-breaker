@@ -52,10 +52,9 @@ select lives_ok(
 select is(public.space_role('5ace0000-0000-4000-8000-000000000001'), 'owner',
   'pembuat ruang tim otomatis owner');
 select lives_ok(
-  $$ insert into public.space_members (space_id, user_id, role, consented_at) values
-       ('5ace0000-0000-4000-8000-000000000001', '22222222-2222-2222-2222-222222222222', 'viewer', now()),
-       ('5ace0000-0000-4000-8000-000000000001', '33333333-3333-3333-3333-333333333333', 'editor', now()) $$,
-  'owner menambah viewer (B) dan editor (C)');
+  $$ select tests.add_member('5ace0000-0000-4000-8000-000000000001', '22222222-2222-2222-2222-222222222222', 'viewer'),
+            tests.add_member('5ace0000-0000-4000-8000-000000000001', '33333333-3333-3333-3333-333333333333', 'editor') $$,
+  'B (viewer) dan C (editor) bergabung (lewat helper; jalur undangan diuji di 19)');
 select lives_ok(
   $$ insert into public.boards (id, user_id, space_id, title)
      values ('b0a40000-0000-4000-8000-000000000001', '11111111-1111-1111-1111-111111111111',
