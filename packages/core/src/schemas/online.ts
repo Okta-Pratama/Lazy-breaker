@@ -119,3 +119,14 @@ export type BookCatalogCreate = z.infer<typeof bookCatalogCreateSchema>;
 /** Yang boleh diubah admin setelah unggah: judul & penulis. */
 export const bookCatalogUpdateSchema = bookCatalogRowSchema.pick({ title: true, author: true });
 export type BookCatalogUpdate = z.infer<typeof bookCatalogUpdateSchema>;
+
+// Bentuk balasan RPC/PostgREST ruang tim (selalu array baris), divalidasi sebelum dipakai.
+export const createdInviteListSchema = z.array(createdInviteSchema);
+export const invitePreviewListSchema = z.array(invitePreviewSchema);
+export const myInviteListSchema = z.array(myInviteSchema);
+export const spaceInviteListSchema = z.array(spaceInvitesRowSchema);
+export const memberProfileListSchema = z.array(
+  z.object({ user_id: z.uuid(), display_name: z.string(), avatar_path: z.string().nullable() }),
+);
+/** Id ruang yang dikembalikan RPC terima undangan. */
+export const spaceIdResultSchema = z.uuid();

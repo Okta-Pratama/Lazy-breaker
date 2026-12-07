@@ -89,5 +89,14 @@ export {
   imagePath,
   type WhiteboardImages,
 } from './whiteboard/images';
+export {
+  classifySpacesError,
+  SpacesRemoteError,
+  SupabaseSpacesRemote,
+  type CreateInviteInput,
+  type MemberProfile,
+  type SpacesRemote,
+  type SpacesRemoteErrorCode,
+} from './remote/spaces-remote';
 export { discardDead, retryDead } from './sync/dead-letter';
 export type { Database } from './database.types';

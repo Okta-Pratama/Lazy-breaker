@@ -482,6 +482,22 @@ begin
 end;
 $$;
 
+-- Nama anggota (termasuk mantan anggota, agar riwayat tetap bernama). `profiles` hanya bisa
+-- dibaca pemiliknya, jadi sesama anggota membaca nama lewat fungsi ini. Email tidak dibuka.
+create or replace function public.space_member_profiles(p_space uuid)
+returns table (user_id uuid, display_name text, avatar_path text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select m.user_id, coalesce(p.display_name, ''), p.avatar_path
+  from public.space_members m
+  left join public.profiles p on p.id = m.user_id
+  where m.space_id = p_space
+    and public.is_space_member(p_space);
+$$;
+
 -- ---------- 3. Komentar kartu ----------
 create table public.card_comments (
   id          uuid primary key default gen_random_uuid(),
@@ -729,6 +745,7 @@ revoke execute on function public.accept_space_invite_by_id(uuid) from public, a
 revoke execute on function public.decline_space_invite(uuid) from public, anon;
 revoke execute on function public.leave_space(uuid) from public, anon;
 revoke execute on function public.transfer_space_ownership(uuid, uuid) from public, anon;
+revoke execute on function public.space_member_profiles(uuid) from public, anon;
 grant execute on function public.create_space_invite(uuid, text, text, integer, integer) to authenticated;
 grant execute on function public.preview_space_invite(text) to authenticated;
 grant execute on function public.my_space_invites() to authenticated;
@@ -737,3 +754,4 @@ grant execute on function public.accept_space_invite_by_id(uuid) to authenticate
 grant execute on function public.decline_space_invite(uuid) to authenticated;
 grant execute on function public.leave_space(uuid) to authenticated;
 grant execute on function public.transfer_space_ownership(uuid, uuid) to authenticated;
+grant execute on function public.space_member_profiles(uuid) to authenticated;

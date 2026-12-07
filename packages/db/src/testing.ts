@@ -1,6 +1,18 @@
-import type { SyncTableName } from '@lazy-breaker/core';
+import type {
+  CreatedInvite,
+  InvitePreview,
+  MyInvite,
+  SpaceInviteRow,
+  SyncTableName,
+} from '@lazy-breaker/core';
 import { inSpaceTables } from './local/database';
 import type { TableMeta } from './local/table-meta';
+import {
+  SpacesRemoteError,
+  type CreateInviteInput,
+  type MemberProfile,
+  type SpacesRemote,
+} from './remote/spaces-remote';
 import {
   WhiteboardRemoteError,
   type SaveWhiteboardInput,
@@ -252,5 +264,91 @@ export class FakeWhiteboardRemote implements WhiteboardRemote {
     row.version += 1;
     row.scenePath = `${this.userId}/${id}/scene-v${String(row.version)}-other.blb`;
     this.files.set(row.scenePath, JSON.stringify(content));
+  }
+}
+
+/**
+ * Server palsu untuk aksi ruang tim yang online (undangan, keluar, nama anggota). Isi peta di
+ * bawah sesuai skenario tes; `calls` mencatat urutan panggilan.
+ */
+export class FakeSpacesRemote implements SpacesRemote {
+  online = true;
+  readonly calls: Array<{ method: keyof SpacesRemote; args: unknown[] }> = [];
+  readonly previews = new Map<string, InvitePreview>();
+  mine: MyInvite[] = [];
+  readonly invites = new Map<string, SpaceInviteRow[]>();
+  readonly profiles = new Map<string, MemberProfile[]>();
+  /** Dipanggil saat undangan diterima (mis. menulis baris anggota di FakeGateway). */
+  onJoin: ((spaceId: string) => void) | undefined;
+  private seq = 0;
+
+  private record(method: keyof SpacesRemote, args: unknown[]): void {
+    this.calls.push({ method, args });
+    if (!this.online) throw new SpacesRemoteError('offline', 'Failed to fetch');
+  }
+
+  createInvite(input: CreateInviteInput): Promise<CreatedInvite> {
+    this.record('createInvite', [input]);
+    this.seq += 1;
+    const token = this.seq.toString(16).padStart(48, '0');
+    return Promise.resolve({
+      id: `0193b000-0000-7000-8000-${this.seq.toString().padStart(12, '0')}`,
+      token,
+      expires_at: '2030-01-08T00:00:00.000Z',
+    });
+  }
+  previewInvite(token: string): Promise<InvitePreview | null> {
+    this.record('previewInvite', [token]);
+    return Promise.resolve(this.previews.get(token) ?? null);
+  }
+  myInvites(): Promise<MyInvite[]> {
+    this.record('myInvites', []);
+    return Promise.resolve(this.mine);
+  }
+  acceptInvite(token: string): Promise<string> {
+    this.record('acceptInvite', [token]);
+    const preview = this.previews.get(token);
+    if (!preview) return Promise.reject(new SpacesRemoteError('SPACE_INVITE_NOT_FOUND', token));
+    this.onJoin?.(preview.space_id);
+    return Promise.resolve(preview.space_id);
+  }
+  acceptInviteById(inviteId: string): Promise<string> {
+    this.record('acceptInviteById', [inviteId]);
+    const invite = this.mine.find((i) => i.invite_id === inviteId);
+    if (!invite) return Promise.reject(new SpacesRemoteError('SPACE_INVITE_NOT_FOUND', inviteId));
+    this.mine = this.mine.filter((i) => i !== invite);
+    this.onJoin?.(invite.space_id);
+    return Promise.resolve(invite.space_id);
+  }
+  declineInvite(inviteId: string): Promise<void> {
+    this.record('declineInvite', [inviteId]);
+    this.mine = this.mine.filter((i) => i.invite_id !== inviteId);
+    return Promise.resolve();
+  }
+  listInvites(spaceId: string): Promise<SpaceInviteRow[]> {
+    this.record('listInvites', [spaceId]);
+    return Promise.resolve(this.invites.get(spaceId) ?? []);
+  }
+  revokeInvite(inviteId: string): Promise<void> {
+    this.record('revokeInvite', [inviteId]);
+    for (const [space, rows] of this.invites) {
+      this.invites.set(
+        space,
+        rows.filter((r) => r.id !== inviteId),
+      );
+    }
+    return Promise.resolve();
+  }
+  leaveSpace(spaceId: string): Promise<void> {
+    this.record('leaveSpace', [spaceId]);
+    return Promise.resolve();
+  }
+  transferOwnership(spaceId: string, newOwnerId: string): Promise<void> {
+    this.record('transferOwnership', [spaceId, newOwnerId]);
+    return Promise.resolve();
+  }
+  memberProfiles(spaceId: string): Promise<MemberProfile[]> {
+    this.record('memberProfiles', [spaceId]);
+    return Promise.resolve(this.profiles.get(spaceId) ?? []);
   }
 }

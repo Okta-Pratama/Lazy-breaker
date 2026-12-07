@@ -1,6 +1,6 @@
 -- Fase 5B: ruang tim, undangan, peran, komentar, riwayat (11-fitur-tim §3–§4, §7.3, About #94).
 begin;
-select plan(49);
+select plan(51);
 
 -- A owner · B editor (tautan) · C viewer (email) · D bukan anggota · E admin.
 select tests.create_user('a1111111-1111-4111-8111-111111111111', 'a@test.local');
@@ -222,8 +222,17 @@ select isnt(
       and space_id = '5a5a0000-0000-4000-8000-000000000001'),
   null, 'B masih melihat baris keanggotaannya yang ditandai keluar (untuk membersihkan data lokal)');
 
+-- ---------- Nama anggota ----------
+select tests.act_as('c3333333-3333-4333-8333-333333333333');
+select is(
+  (select count(*) from public.space_member_profiles('5a5a0000-0000-4000-8000-000000000001')),
+  4::bigint, 'anggota membaca nama semua anggota, termasuk yang sudah keluar');
+
 -- ---------- Non-anggota ----------
 select tests.act_as('d4444444-4444-4444-8444-444444444444');
+select is(
+  (select count(*) from public.space_member_profiles('5a5a0000-0000-4000-8000-000000000001')),
+  0::bigint, 'non-anggota tidak membaca nama anggota');
 select is(
   (select count(*) from public.space_activity where space_id = '5a5a0000-0000-4000-8000-000000000001')
   + (select count(*) from public.card_comments where space_id = '5a5a0000-0000-4000-8000-000000000001')

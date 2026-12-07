@@ -1840,6 +1840,14 @@ export type Database = {
         };
         Returns: number;
       };
+      space_member_profiles: {
+        Args: { p_space: string };
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          user_id: string;
+        }[];
+      };
       space_role: { Args: { p_space: string }; Returns: string };
       space_role_rank: { Args: { p_role: string }; Returns: number };
       space_rpc_active: { Args: Record<PropertyKey, never>; Returns: boolean };
