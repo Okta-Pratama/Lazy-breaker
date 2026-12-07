@@ -1018,6 +1018,42 @@
       "dropped": "{{count}} sel berisi akan terhapus karena berada di luar ukuran baru.",
       "invalid": "Baris 1–30, kolom 1–12, lebar 40–600, tinggi 24–400 (bilangan bulat)."
     },
+    "exportSheet": {
+      "button": "Ekspor",
+      "title": "Ekspor whiteboard",
+      "description": "Simpan ke perangkat atau bagikan ke aplikasi lain, mis. Google Drive.",
+      "formats": {
+        "png": {
+          "name": "Gambar PNG",
+          "description": "Untuk dibagikan atau dicetak"
+        },
+        "svg": {
+          "name": "Gambar SVG",
+          "description": "Tetap tajam saat diperbesar"
+        },
+        "blb": {
+          "name": "File Lazy Breaker (.blb)",
+          "description": "Cadangan lengkap; bisa diimpor lagi"
+        },
+        "excalidraw": {
+          "name": "File Excalidraw (.excalidraw)",
+          "description": "Dibuka di excalidraw.com"
+        }
+      },
+      "working": "Menyiapkan file…",
+      "saved": "Tersimpan: {{name}}",
+      "shared": "Siap dibagikan: {{name}}",
+      "error": "Ekspor gagal. Coba lagi.",
+      "empty": "Papan masih kosong, belum ada yang bisa diekspor."
+    },
+    "importFile": {
+      "button": "Impor",
+      "label": "Impor file whiteboard (.blb atau .excalidraw)",
+      "working": "Mengimpor…",
+      "invalid": "File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).",
+      "newerVersion": "File ini dibuat versi Lazy Breaker yang lebih baru. Perbarui aplikasi dulu.",
+      "tooLarge": "File terlalu besar (maks. 50 MB)."
+    },
     "subtitle": "Whiteboard untuk catatan, mind map, dan rencana."
   },
   "books": {

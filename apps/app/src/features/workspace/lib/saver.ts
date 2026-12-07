@@ -14,7 +14,7 @@ import {
   type WhiteboardRemote,
   type WhiteboardSaver,
 } from '@lazy-breaker/db';
-import { renderThumbnail } from './thumbnail';
+import { renderThumbnail } from './render';
 
 export interface SaverContext {
   db: LazyBreakerDb;

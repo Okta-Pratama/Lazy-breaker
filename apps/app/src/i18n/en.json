@@ -1018,6 +1018,42 @@
       "dropped": "{{count}} filled cells will be removed because they fall outside the new size.",
       "invalid": "Rows 1–30, columns 1–12, width 40–600, height 24–400 (whole numbers)."
     },
+    "exportSheet": {
+      "button": "Export",
+      "title": "Export whiteboard",
+      "description": "Save to this device or share to another app, e.g. Google Drive.",
+      "formats": {
+        "png": {
+          "name": "PNG image",
+          "description": "For sharing or printing"
+        },
+        "svg": {
+          "name": "SVG image",
+          "description": "Stays sharp when zoomed"
+        },
+        "blb": {
+          "name": "Lazy Breaker file (.blb)",
+          "description": "Full backup; can be imported again"
+        },
+        "excalidraw": {
+          "name": "Excalidraw file (.excalidraw)",
+          "description": "Opens on excalidraw.com"
+        }
+      },
+      "working": "Preparing file…",
+      "saved": "Saved: {{name}}",
+      "shared": "Ready to share: {{name}}",
+      "error": "Export failed. Try again.",
+      "empty": "The board is empty, nothing to export yet."
+    },
+    "importFile": {
+      "button": "Import",
+      "label": "Import a whiteboard file (.blb or .excalidraw)",
+      "working": "Importing…",
+      "invalid": "This file is not a Lazy Breaker (.blb) or Excalidraw (.excalidraw) whiteboard.",
+      "newerVersion": "This file was made by a newer Lazy Breaker. Update the app first.",
+      "tooLarge": "File is too large (max 50 MB)."
+    },
     "subtitle": "Whiteboards for notes, mind maps, and plans."
   },
   "books": {

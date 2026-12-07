@@ -14,6 +14,7 @@ import type {
 } from '@excalidraw/excalidraw/types';
 import {
   buildTemplate,
+  cleanScene,
   createTable,
   isTemplateId,
   newId,
@@ -24,24 +25,29 @@ import {
   type ElementSkeleton,
   type Scene,
   type SceneElement,
+  type SceneInput,
   type TableOptions,
   type TemplateId,
   type TemplateLabels,
 } from '@lazy-breaker/core';
 import { Button } from '@lazy-breaker/ui';
-import { ArrowLeft, Table2, TableProperties } from 'lucide-react';
+import { ArrowLeft, Download, Table2, TableProperties } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
+import { usePlatform } from '@/app/use-platform';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
 import '../lib/excalidraw-assets';
+import { buildExport, type ExportFormat } from '../lib/export';
+import { renderPng, renderSvg } from '../lib/render';
 import { fitTextToFont } from '../lib/fit-text-to-font';
 import type { WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
+import { ExportSheet } from './ExportSheet';
 import { SaveIndicator } from './SaveIndicator';
 import { TableSheet, type TableSheetMode } from './TableSheet';
 
@@ -80,6 +86,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const [title, setTitle] = useState(row.title);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [tableMode, setTableMode] = useState<TableSheetMode | null>(null);
+  const platform = usePlatform();
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const latest = useRef<SceneInput | null>(null);
 
   // Objek stabil; fungsi di dalamnya membaca API Excalidraw saat dipanggil, bukan saat render.
   const handle = useMemo<SceneHandle>(
@@ -139,6 +149,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       appState: appState as unknown as Record<string, unknown>,
       files: files as unknown as Scene['files'],
     };
+    latest.current = scene;
     session.onSceneChange(scene);
     const selected = scene.elements.filter((e) => appState.selectedElementIds[e.id]);
     const table = tableIdOfSelection(selected, scene.elements);
@@ -201,6 +212,33 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     });
   };
 
+  const exportAs = async (format: ExportFormat) => {
+    setExporting(false);
+    // Isi terakhir dari onChange (elemen, pengaturan kanvas, gambar beserta dataURL).
+    const scene = cleanScene(latest.current ?? { elements: [] });
+    if (scene.elements.length === 0) {
+      setExportNotice(t('workspace.exportSheet.empty'));
+      return;
+    }
+    setExportNotice(t('workspace.exportSheet.working'));
+    try {
+      const file = await buildExport(
+        format,
+        scene,
+        { title: title.trim() || row.title, template: row.template },
+        { png: () => renderPng(scene), svg: () => renderSvg(scene) },
+        t('workspace.untitled'),
+      );
+      const result = await platform.fileExport.save(file);
+      setExportNotice(
+        result === 'cancelled' ? null : t(`workspace.exportSheet.${result}`, { name: file.name }),
+      );
+    } catch (error) {
+      console.error('Ekspor whiteboard gagal', error);
+      setExportNotice(t('workspace.exportSheet.error'));
+    }
+  };
+
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
@@ -237,6 +275,18 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         <Button
           variant="outline"
           size="sm"
+          aria-label={t('workspace.exportSheet.button')}
+          disabled={session.load.kind !== 'ready'}
+          onClick={() => setExporting(true)}
+        >
+          <Download aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden sm:inline">
+            {t('workspace.exportSheet.button')}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           aria-label={t('workspace.table.button')}
           disabled={session.load.kind !== 'ready'}
           onClick={() => setTableMode({ kind: 'insert' })}
@@ -270,6 +320,18 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             {t('workspace.editor.dismiss')}
           </Button>
         </div>
+      ) : null}
+      {exportNotice ? (
+        <p role="status" className="flex items-center gap-2 bg-secondary px-3 py-1.5 text-xs">
+          <span className="flex-1">{exportNotice}</span>
+          <button
+            type="button"
+            className="rounded px-1 underline-offset-2 hover:underline"
+            onClick={() => setExportNotice(null)}
+          >
+            {t('workspace.editor.dismiss')}
+          </button>
+        </p>
       ) : null}
       {session.reloaded ? (
         <p role="status" className="bg-secondary px-3 py-1.5 text-xs">
@@ -343,6 +405,11 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         ) : null}
       </div>
 
+      <ExportSheet
+        open={exporting}
+        onClose={() => setExporting(false)}
+        onExport={(format) => void exportAs(format)}
+      />
       <TableSheet
         mode={tableMode}
         onClose={() => setTableMode(null)}

@@ -1,7 +1,7 @@
 import { type TemplateId } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
-import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2, Upload } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
@@ -19,7 +19,8 @@ import {
   sortWhiteboards,
   type WhiteboardSort,
 } from '../lib/actions';
-import { useDraftIds, useWhiteboards, type WhiteboardRow } from '../lib/hooks';
+import { importWhiteboard, WhiteboardImportError } from '../lib/export';
+import { useDraftIds, useWhiteboardSaver, useWhiteboards, type WhiteboardRow } from '../lib/hooks';
 import { usePendingDraftFlush } from '../lib/use-pending-flush';
 
 export function Component() {
@@ -34,6 +35,10 @@ export function Component() {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<WhiteboardRow | null>(null);
   const [deleting, setDeleting] = useState<WhiteboardRow | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const saver = useWhiteboardSaver();
   usePendingDraftFlush();
 
   const visible = useMemo(
@@ -54,6 +59,27 @@ export function Component() {
     void navigate(`/workspace/${row.id}`);
   };
 
+  const importFile = async (file: File | undefined) => {
+    if (!file || !repo || !session || !saver) return;
+    setImportError(null);
+    setImporting(true);
+    try {
+      const spaceId = await personalSpaceId(db, session.userId);
+      if (!spaceId) return;
+      const row = await importWhiteboard(repo, saver, {
+        file,
+        spaceId,
+        untitled: t('workspace.untitled'),
+      });
+      void navigate(`/workspace/${row.id}`);
+    } catch (error) {
+      if (!(error instanceof WhiteboardImportError)) throw error;
+      setImportError(t(`workspace.importFile.${error.reason}`));
+    } finally {
+      setImporting(false);
+    }
+  };
+
   if (!rows) {
     return (
       <div className="mx-auto w-full max-w-5xl px-4 py-6" aria-busy="true">
@@ -69,14 +95,47 @@ export function Component() {
         title={t('workspace.title')}
         description={t('workspace.subtitle')}
         actions={
-          rows.length > 0 ? (
-            <Button onClick={() => setCreating(true)}>
-              <Plus aria-hidden="true" strokeWidth={1.75} />
-              {t('workspace.action')}
+          <>
+            {/* Cadangan .blb (mis. dari Google Drive) atau file excalidraw.com. */}
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".blb,.excalidraw,.json,application/json"
+              // Dipicu tombol Impor di sebelahnya; tombol itulah yang dipakai pembaca layar.
+              aria-hidden="true"
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                void importFile(file);
+              }}
+            />
+            <Button
+              variant="outline"
+              disabled={importing}
+              aria-label={t('workspace.importFile.label')}
+              onClick={() => fileInput.current?.click()}
+            >
+              <Upload aria-hidden="true" strokeWidth={1.75} />
+              <span aria-hidden="true" className="hidden sm:inline">
+                {importing ? t('workspace.importFile.working') : t('workspace.importFile.button')}
+              </span>
             </Button>
-          ) : null
+            {rows.length > 0 ? (
+              <Button onClick={() => setCreating(true)}>
+                <Plus aria-hidden="true" strokeWidth={1.75} />
+                {t('workspace.action')}
+              </Button>
+            ) : null}
+          </>
         }
       />
+      {importError ? (
+        <p role="alert" className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">
+          {importError}
+        </p>
+      ) : null}
 
       {rows.length === 0 ? (
         <EmptyState

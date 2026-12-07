@@ -194,7 +194,7 @@ describe('daftar whiteboard', () => {
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
     const fisika = within(list)
       .getAllByRole('listitem')
-      .find((li) => li.textContent?.includes('Fisika'));
+      .find((li) => li.textContent.includes('Fisika'));
     await waitFor(() =>
       expect(fisika?.querySelector('img')).toHaveAttribute(
         'src',
@@ -203,7 +203,7 @@ describe('daftar whiteboard', () => {
     );
     const kimia = within(list)
       .getAllByRole('listitem')
-      .find((li) => li.textContent?.includes('Kimia'));
+      .find((li) => li.textContent.includes('Kimia'));
     expect(kimia?.querySelector('img')).toBeNull();
   });
 });
@@ -346,5 +346,72 @@ describe('editor whiteboard', () => {
   it('papan yang tidak ada', async () => {
     await renderApp('/workspace/tidak-ada');
     expect(await screen.findByText('Whiteboard tidak ditemukan')).toBeInTheDocument();
+  });
+});
+
+/** Input file tersembunyi di balik tombol Impor. */
+async function importInput(): Promise<HTMLInputElement> {
+  await screen.findByRole('button', { name: 'Impor file whiteboard (.blb atau .excalidraw)' });
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error('input impor tidak ada');
+  return input;
+}
+
+describe('ekspor & impor', () => {
+  it('ekspor .blb lewat port platform, lalu impor kembali sebagai papan baru', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await openEditor('Rencana / Mingguan');
+    await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+
+    let exported: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      exported = b as Blob;
+      return 'blob:wb';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    let downloadName = '';
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadName = this.download;
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Ekspor' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Ekspor whiteboard' });
+    await user.click(within(sheet).getByRole('button', { name: /File Lazy Breaker \(\.blb\)/ }));
+    expect(await screen.findByText('Tersimpan: Rencana - Mingguan.blb')).toBeInTheDocument();
+    expect(downloadName).toBe('Rencana - Mingguan.blb');
+    const body = await (exported as Blob).text();
+    expect(JSON.parse(body)).toMatchObject({
+      type: 'excalidraw',
+      lazyBreaker: { title: 'Rencana / Mingguan' },
+    });
+
+    // Impor file yang sama dari daftar → papan baru berisi coretan yang sama.
+    const ids = canvasIds();
+    await act(async () => {
+      await router.navigate('/workspace');
+    });
+    await user.upload(
+      await importInput(),
+      new File([body], 'cadangan.blb', { type: 'application/octet-stream' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/workspace\/.+/));
+    const id = router.state.location.pathname.split('/').pop() ?? '';
+    expect(await db.rows('whiteboards').get(id)).toMatchObject({ title: 'Rencana / Mingguan' });
+    await waitFor(() => expect(canvasIds()).toEqual(ids));
+  });
+
+  it('file bukan whiteboard ditolak dengan pesan jelas', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const { db } = await renderApp('/workspace');
+    await user.upload(
+      await importInput(),
+      new File(['bukan json'], 'catatan.txt', { type: 'text/plain' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).',
+    );
+    expect(await db.rows('whiteboards').count()).toBe(0);
   });
 });
