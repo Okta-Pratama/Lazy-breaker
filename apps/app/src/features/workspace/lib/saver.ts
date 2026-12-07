@@ -8,11 +8,13 @@ import {
   type Scene,
 } from '@lazy-breaker/core';
 import {
+  createWhiteboardImages,
   createWhiteboardSaver,
   type LazyBreakerDb,
   type WhiteboardRemote,
   type WhiteboardSaver,
 } from '@lazy-breaker/db';
+import { renderThumbnail } from './thumbnail';
 
 export interface SaverContext {
   db: LazyBreakerDb;
@@ -58,7 +60,7 @@ export function whiteboardSaver(ctx: SaverContext): WhiteboardSaver {
     newId,
     nonce: randomNonce,
     codec: {
-      // Salinan di server tanpa dataURL gambar; gambar disimpan sendiri di Storage (5D).
+      // Salinan di server tanpa dataURL gambar; gambar disimpan sendiri di Storage (06 §5).
       encode: (scene, meta) => encodeBlb(asScene(scene), meta, { stripDataUrls: true }),
       decode: (body) => decodeBlb(body).scene,
     },
@@ -67,6 +69,14 @@ export function whiteboardSaver(ctx: SaverContext): WhiteboardSaver {
     conflictTitle: (title, nowMs) =>
       conflictCopyTitle(title, entry.ctx.conflictLabel(nowMs), { fallback: entry.ctx.untitled }),
     emptyScene,
+    images: createWhiteboardImages({
+      db: ctx.db,
+      remote: ctx.remote,
+      now: Date.now,
+      newId,
+      userId: () => ctx.userId,
+    }),
+    thumbnail: renderThumbnail,
   });
   byUser.set(ctx.userId, entry);
   return entry.saver;

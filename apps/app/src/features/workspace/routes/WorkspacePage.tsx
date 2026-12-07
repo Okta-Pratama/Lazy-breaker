@@ -1,4 +1,4 @@
-import { isTemplateId, type TemplateId } from '@lazy-breaker/core';
+import { type TemplateId } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -11,6 +11,7 @@ import { ListToolbar, SearchField, SortSelect } from '@/shared/ListControls';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { NewWhiteboardSheet } from '../components/NewWhiteboardSheet';
 import { RenameSheet } from '../components/RenameSheet';
+import { WhiteboardThumbnail } from '../components/WhiteboardThumbnail';
 import {
   createWhiteboard,
   deleteWhiteboard,
@@ -19,7 +20,6 @@ import {
   type WhiteboardSort,
 } from '../lib/actions';
 import { useDraftIds, useWhiteboards, type WhiteboardRow } from '../lib/hooks';
-import { TEMPLATE_ICONS } from '../lib/template-icons';
 import { usePendingDraftFlush } from '../lib/use-pending-flush';
 
 export function Component() {
@@ -107,16 +107,13 @@ export function Component() {
               className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
             >
               {visible.map((row) => {
-                const Icon = isTemplateId(row.template) ? TEMPLATE_ICONS[row.template] : Shapes;
                 return (
                   <li key={row.id} className="flex flex-col rounded-xl border bg-card shadow-sm">
                     <Link
                       to={`/workspace/${row.id}`}
                       className="flex flex-1 flex-col gap-2 rounded-t-xl p-4 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <span className="flex aspect-video items-center justify-center rounded-md bg-muted text-muted-foreground">
-                        <Icon aria-hidden="true" strokeWidth={1.5} className="size-8" />
-                      </span>
+                      <WhiteboardThumbnail row={row} />
                       <span className="flex items-center gap-1.5 font-semibold">
                         {row.is_pinned ? (
                           <Pin

@@ -54,6 +54,7 @@ vi.mock('@excalidraw/excalidraw', () => {
         getSceneElements: () => ref.current.filter((e) => !e.isDeleted),
         getSceneElementsIncludingDeleted: () => ref.current,
         getAppState: () => appState,
+        addFiles: () => undefined,
         history: { clear: () => undefined },
         scrollToContent: () => undefined,
       });
@@ -175,6 +176,35 @@ describe('daftar whiteboard', () => {
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1));
     const rows = await db.rows('whiteboards').toArray();
     expect(rows.find((r) => r.title === 'Kimia')?.deleted_at).not.toBeNull();
+  });
+
+  it('thumbnail dari Storage; papan tanpa thumbnail memakai ikon template', async () => {
+    const { db } = await renderApp('/workspace');
+    const row = await createWhiteboard(repo(db), {
+      title: 'Fisika',
+      template: 'blank',
+      spaceId: TEST_SPACE,
+    });
+    await createWhiteboard(repo(db), { title: 'Kimia', template: 'mindmap', spaceId: TEST_SPACE });
+    // Seperti setelah simpan ke server: path ditulis langsung ke Dexie (bukan lewat outbox).
+    const path = `${TEST_USER}/${row.id}/thumb-v2-x.png`;
+    await db.rows('whiteboards').update(row.id, { thumbnail_path: path });
+
+    const list = await screen.findByRole('list', { name: 'Daftar whiteboard' });
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
+    const fisika = within(list)
+      .getAllByRole('listitem')
+      .find((li) => li.textContent?.includes('Fisika'));
+    await waitFor(() =>
+      expect(fisika?.querySelector('img')).toHaveAttribute(
+        'src',
+        `https://storage.test/${path}?token=t`,
+      ),
+    );
+    const kimia = within(list)
+      .getAllByRole('listitem')
+      .find((li) => li.textContent?.includes('Kimia'));
+    expect(kimia?.querySelector('img')).toBeNull();
   });
 });
 

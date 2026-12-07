@@ -36,6 +36,7 @@ import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
+import '../lib/excalidraw-assets';
 import { fitTextToFont } from '../lib/fit-text-to-font';
 import type { WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
@@ -43,19 +44,6 @@ import { useIsDark } from '../lib/use-is-dark';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
 import { SaveIndicator } from './SaveIndicator';
 import { TableSheet, type TableSheetMode } from './TableSheet';
-
-declare global {
-  interface Window {
-    EXCALIDRAW_ASSET_PATH?: string | string[];
-  }
-}
-
-// Font Excalidraw disajikan dari aplikasi sendiri (vite-plugin-package-assets), bukan CDN,
-// supaya tetap tampil saat offline (06 §2).
-window.EXCALIDRAW_ASSET_PATH = new URL(
-  `${import.meta.env.BASE_URL}excalidraw-assets/`,
-  window.location.origin,
-).href;
 
 /** Kerangka core sudah berbentuk `ExcalidrawElementSkeleton` (id dibuat core, tidak diganti). */
 const toElements = (skeletons: ElementSkeleton[]) =>
@@ -99,6 +87,11 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       replace(scene: Scene) {
         const excalidraw = api.current;
         if (!excalidraw) return;
+        // Gambar dulu, supaya elemen gambar langsung tampil (bukan kotak kosong).
+        const images = Object.values(scene.files).filter((f) => f.dataURL);
+        if (images.length > 0) {
+          excalidraw.addFiles(images as unknown as Parameters<typeof excalidraw.addFiles>[0]);
+        }
         excalidraw.updateScene({
           elements: scene.elements as unknown as ExcalidrawElement[],
           captureUpdate: CaptureUpdateAction.NEVER,
