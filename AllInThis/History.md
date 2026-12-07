@@ -11,7 +11,7 @@
 - `AllInThis/About.md` (#99), `Condition.md`, `Tech.md`: status cloud
 **Commit:**
 - `e30aba3` docs: migration ruang tim sudah di cloud (About #99)
-**Catatan:** dry-run `--remote` dulu, lalu push; `migration list --remote` cocok semua. Branch belum di-push.
+**Catatan:** dry-run `--remote` dulu, lalu push; `migration list --remote` cocok semua. Branch di-push ke `origin/feat/fase-5b-ruang-tim` (2026-12-07).
 
 ## 2026-12-07 · Fase 5B · Bagian F: E2E, perbaikan, penutup
 **Dibuat/diubah:**

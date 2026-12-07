@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B selesai**, About #94–#99; skema sudah di cloud, menunggu push & uji manual)
+> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B selesai**, About #94–#99; skema di cloud, branch sudah di-push; menunggu uji manual & PR/merge)
 
 ## 1. Fase Aktif
 **Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
@@ -179,7 +179,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 
 ## 6. Langkah Berikutnya
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
-0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, belum di-push). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) putuskan push; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
+0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, sudah di-push 2026-12-07). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) ~~push~~ selesai, putuskan PR/merge ke `main`; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
 0. **Fase 5 selesai di lokal.** Pemilik: (a) uji manual `docs/manual-tests/fase-5-workspace-d.md`; (b) ~~kirim migration whiteboard ke cloud~~ selesai (About #92); (c) push commit bagian E–F; (d) bilang lanjut ke **Fase 5B (Ruang Tim)**.
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
