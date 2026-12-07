@@ -14,6 +14,7 @@
 - `apps/app/src/i18n/{id,en}.json`: bagian `landing`
 **Commit:**
 - `ed402bf` feat(ui): landing page web dengan promosi, unduhan, dan tombol Coba via web
+- `6a613b1` docs: perapian UI bagian 1 landing page (History, About #82, Condition, Tech)
 **Catatan:** 4 tes baru (landing pertama kali, diingat setelah "Coba via web", Android tanpa landing, sudah masuk → "Buka aplikasi", validasi tautan). Verifikasi: app 156 tes, typecheck, ESLint, Prettier, build. Dicek di browser (HP 375 px & desktop 1280 px).
 
 ---
