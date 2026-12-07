@@ -1,9 +1,17 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (**Fase 5 selesai di lokal**: A–F, E2E 5/5, About #91)
+> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B dimulai**: bagian A database selesai, About #94)
 
 ## 1. Fase Aktif
+**Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
+- [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Belum di cloud**
+- [ ] B. Logika `core/spaces` (izin peran, sebutan, riwayat → teks, notifikasi)
+- [ ] C. Sync ruang (`pullSpace`, bersihkan data saat keluar)
+- [ ] D. Tampilan ruang & undangan + layar persetujuan
+- [ ] E. Assignee, komentar, riwayat, notifikasi lokal
+- [ ] F. E2E, dokumen, verifikasi
+
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
 - [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
 - [x] **2. Pola tampilan umum**: `PageHeader` seragam (kembali, judul, penjelas, aksi), cari + urut satu baris, tab tampilan, ikon pengaturan bertuliskan "Pengaturan", Statistik menyorot Produktif, Jadwal kosong tanpa kalender kosong
@@ -57,7 +65,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
 | 4 Produktif | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
 | 5 Workspace | ✅ Selesai di lokal (skema di cloud; uji manual menunggu pemilik) |
-| 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
+| 5B Ruang Tim | 🚧 Sedang dikerjakan (A selesai) |
 | 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
 | 5D Keuangan | ⏳ (baru, blueprint 1.1) |
 | 6 Guard Android | ⏳ |

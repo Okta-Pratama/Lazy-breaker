@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-07 · Fase 5B · Bagian A: database Ruang Tim
+**Dibuat/diubah:**
+- `supabase/migrations/20261207000003_team_spaces.sql`: undangan, penjaga peran, komentar kartu, riwayat aktivitas, assignee wajib anggota
+- `supabase/tests/19_team_spaces.test.sql` (49 tes), helper `tests.add_member`, tes 17 memakai helper itu
+- `packages/core/src/schemas/{tables,online}.ts`: skema `card_comments`, `space_activity`, `space_invites` + hasil RPC undangan
+- `packages/db`: tipe database, Dexie versi 4, meta tabel (riwayat tanpa soft delete)
+- `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md`: rencana (disetujui pemilik)
+**Commit:**
+- `53e9dce` feat(supabase): ruang tim — undangan (hash token), peran ketat, komentar kartu, riwayat aktivitas
+- `8e53a11` feat(db): skema Zod, tipe, & Dexie v4 untuk komentar kartu, riwayat ruang, undangan
+**Catatan:** Migration diterapkan ke lokal dengan `supabase migration up` (tanpa reset); pemindahan fungsi ke skema `private` diterapkan ke lokal dengan skrip delta. `pnpm db:test` 208/208, core 384, db 64, typecheck db bersih. Belum di cloud (About #94).
+
 ## 2026-12-07 · Fase 5 · Koreksi merek pihak lain
 **Dibuat/diubah:**
 - `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: menu utama & layar sambutan kustom, `aiEnabled={false}`, tanpa ekspor/tema bawaan
