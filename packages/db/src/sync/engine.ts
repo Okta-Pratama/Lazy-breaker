@@ -64,6 +64,7 @@ export class SyncEngine {
   private readonly now: () => number;
   private readonly pullBatchSize: number;
   private running: Promise<SyncReport> | null = null;
+  private followUp: Promise<SyncReport> | null = null;
   private status: SyncStatus = {
     state: 'idle',
     lastSyncedAt: null,
@@ -98,7 +99,18 @@ export class SyncEngine {
   }
 
   syncNow(): Promise<SyncReport> {
-    this.running ??= this.runOnce().finally(() => {
+    if (this.running) {
+      // Perubahan yang dibuat saat sync berjalan bisa sudah melewati fase push-nya: jalankan
+      // sekali lagi sesudahnya. Permintaan beruntun digabung menjadi satu sync tambahan.
+      this.followUp ??= this.running
+        .catch(() => undefined)
+        .then(() => {
+          this.followUp = null;
+          return this.syncNow();
+        });
+      return this.followUp;
+    }
+    this.running = this.runOnce().finally(() => {
       this.running = null;
     });
     return this.running;
