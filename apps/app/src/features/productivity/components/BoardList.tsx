@@ -4,8 +4,6 @@ import { Kanban, Plus } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
-import { useData } from '@/app/data/data-context';
-import { personalSpaceId } from '@/app/data/spaces';
 import { createBoard } from '../lib/board-actions';
 import { useBoardRepos } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';
@@ -15,14 +13,19 @@ export function BoardList({
   boards,
   cards,
   cardSeconds,
+  spaceId,
+  readOnly = false,
 }: {
   boards: RowOf<'boards'>[];
   cards: RowOf<'cards'>[];
   cardSeconds: Map<string, number>;
+  /** Ruang aktif: board baru dibuat di sini. */
+  spaceId: string | undefined;
+  /** Pembaca di ruang tim: tidak bisa membuat board. */
+  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { db, session } = useData();
   const repos = useBoardRepos();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -42,9 +45,7 @@ export function BoardList({
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault();
     const title = name.trim().slice(0, 80);
-    if (!title || !repos || !session) return;
-    const spaceId = await personalSpaceId(db, session.userId);
-    if (!spaceId) return;
+    if (!title || !repos || !spaceId || readOnly) return;
     const board = await createBoard(repos, { title, spaceId, existing: boards }, [
       t('focus.defaultColumns.todo'),
       t('focus.defaultColumns.doing'),
@@ -60,7 +61,12 @@ export function BoardList({
 
   return (
     <>
-      {creating ? (
+      {readOnly ? (
+        <p role="note" className="mb-4 rounded-md bg-secondary px-3 py-2 text-sm">
+          {t('spaces.readOnly')}
+        </p>
+      ) : null}
+      {creating && !readOnly ? (
         <form
           onSubmit={(e) => void submit(e)}
           className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border p-4"
@@ -86,17 +92,21 @@ export function BoardList({
         <h2 className="text-sm font-semibold text-muted-foreground">
           {showArchived ? t('focus.archivedBoards') : t('focus.boards')}
         </h2>
-        <Button variant="ghost" size="sm" onClick={() => setCreating(true)}>
-          <Plus aria-hidden="true" strokeWidth={1.75} />
-          {t('focus.newBoard')}
-        </Button>
+        {readOnly ? null : (
+          <Button variant="ghost" size="sm" onClick={() => setCreating(true)}>
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            {t('focus.newBoard')}
+          </Button>
+        )}
       </div>
       {visible.length === 0 && !showArchived ? (
         <EmptyState
           icon={Kanban}
           title={t('focus.emptyTitle')}
           description={t('focus.emptyDescription')}
-          action={{ label: t('focus.action'), onClick: () => setCreating(true) }}
+          action={
+            readOnly ? undefined : { label: t('focus.action'), onClick: () => setCreating(true) }
+          }
         />
       ) : (
         <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -3,7 +3,7 @@ import type { LazyBreakerDb } from '@lazy-breaker/db';
 import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
+import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { useActiveSpaceStore } from './lib/active-space-store';
 
 // Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
@@ -189,5 +189,48 @@ describe('menerima undangan', () => {
       expect(app.router.state.location.pathname).toBe(`/invite/${TOKEN}`);
     });
     expect(localStorage.getItem('lb-pending-invite')).toBeNull();
+  });
+});
+
+describe('pemilih ruang', () => {
+  function board(id: string, spaceId: string, title: string): RowOf<'boards'> {
+    return {
+      id,
+      user_id: TEST_USER,
+      space_id: spaceId,
+      title,
+      description: null,
+      color: null,
+      position: 0,
+      is_archived: false,
+      created_at: TS,
+      updated_at: TS,
+      deleted_at: null,
+    };
+  }
+
+  it('board mengikuti ruang aktif; Pembaca tidak bisa membuat board', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp('/spaces');
+    await seedTeam(app.db, 'viewer');
+    await app.db
+      .rows('boards')
+      .bulkPut([
+        board('0193a000-0000-7000-8000-0000000000b1', TEST_SPACE, 'Papan Pribadi'),
+        board('0193a000-0000-7000-8000-0000000000b2', TEAM, 'Papan Tim'),
+      ]);
+    await app.router.navigate('/focus?view=boards');
+
+    expect(await screen.findByText('Papan Pribadi')).toBeVisible();
+    expect(screen.queryByText('Papan Tim')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Board baru' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /^Ruang aktif:/ }));
+    await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
+
+    expect(await screen.findByText('Papan Tim')).toBeVisible();
+    expect(screen.queryByText('Papan Pribadi')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Board baru' })).toBeNull();
+    expect(screen.getByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
   });
 });

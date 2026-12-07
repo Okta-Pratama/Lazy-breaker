@@ -1,4 +1,4 @@
-import { type RowOf } from '@lazy-breaker/core';
+import { can, type RowOf } from '@lazy-breaker/core';
 import { Button, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, ClipboardPen, Settings2 } from 'lucide-react';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { personalSpaceId } from '@/app/data/spaces';
+import { SpaceSwitcher, useActiveSpace } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { BoardList } from '../components/BoardList';
@@ -30,7 +31,11 @@ export function Component() {
   const { db, session } = useData();
   const [params, setParams] = useSearchParams();
   const view = views.find((v) => v === params.get('view')) ?? 'log';
-  const boards = useBoards();
+  const active = useActiveSpace();
+  const spaceBoards = useBoards(active?.space.id);
+  // Hasil kueri lama (ruang sebelumnya) masih terpakai sesaat setelah berganti ruang; saring lagi
+  // supaya board ruang lain tidak sempat tampil.
+  const boards = active ? spaceBoards?.filter((b) => b.space_id === active.space.id) : undefined;
   const cards = useAllCards();
   const sessions = useMySessions();
   const cardSeconds = useCardSeconds();
@@ -98,6 +103,7 @@ export function Component() {
         description={t('focus.subtitle')}
         actions={
           <>
+            <SpaceSwitcher />
             <Button
               variant="outline"
               onClick={() => {
@@ -155,7 +161,13 @@ export function Component() {
             onEdit={setEditing}
           />
         ) : (
-          <BoardList boards={boards} cards={cards} cardSeconds={cardSeconds} />
+          <BoardList
+            boards={boards}
+            cards={cards}
+            cardSeconds={cardSeconds}
+            spaceId={active?.space.id}
+            readOnly={!can(active?.role, 'edit_content', active?.kind)}
+          />
         )}
       </div>
 

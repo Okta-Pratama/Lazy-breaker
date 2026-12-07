@@ -8,12 +8,14 @@ import { whiteboardSaver } from './saver';
 export type WhiteboardRow = RowOf<'whiteboards'>;
 
 /** Semua whiteboard yang belum dihapus. `undefined` = memuat. */
-export function useWhiteboards(): WhiteboardRow[] | undefined {
+export function useWhiteboards(spaceId?: string): WhiteboardRow[] | undefined {
   const { db } = useData();
-  return useLiveRows(
-    async () => (await db.rows('whiteboards').toArray()).filter((w) => w.deleted_at === null),
-    [db],
-  );
+  return useLiveRows(async () => {
+    const rows = spaceId
+      ? await db.rows('whiteboards').where('space_id').equals(spaceId).toArray()
+      : await db.rows('whiteboards').toArray();
+    return rows.filter((w) => w.deleted_at === null);
+  }, [db, spaceId]);
 }
 
 /** Id papan yang punya draf belum tersimpan di server. */

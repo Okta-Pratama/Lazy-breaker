@@ -9,10 +9,18 @@ const alive = <T extends { deleted_at: string | null }>(rows: T[]) =>
   rows.filter((r) => r.deleted_at === null);
 const byPosition = <T extends { position: number }>(a: T, b: T) => a.position - b.position;
 
-/** Semua board yang masih hidup (termasuk yang diarsipkan), urut posisi. */
-export function useBoards(): RowOf<'boards'>[] | undefined {
+/**
+ * Board yang masih hidup (termasuk yang diarsipkan), urut posisi. Dengan `spaceId` hanya board
+ * ruang itu (pemilih ruang); tanpa itu semua ruang.
+ */
+export function useBoards(spaceId?: string): RowOf<'boards'>[] | undefined {
   const { db } = useData();
-  return useLiveRows(async () => alive(await db.rows('boards').toArray()).sort(byPosition), [db]);
+  return useLiveRows(async () => {
+    const rows = spaceId
+      ? await db.rows('boards').where('space_id').equals(spaceId).toArray()
+      : await db.rows('boards').toArray();
+    return alive(rows).sort(byPosition);
+  }, [db, spaceId]);
 }
 
 export interface BoardData {
