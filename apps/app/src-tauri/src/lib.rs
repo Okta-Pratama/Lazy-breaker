@@ -1,3 +1,4 @@
+mod export;
 mod scheduler;
 mod tray;
 
@@ -5,10 +6,12 @@ mod tray;
 pub fn run() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(scheduler::Scheduler::default())
         .invoke_handler(tauri::generate_handler![
             scheduler::notifications_replace_plan,
-            scheduler::notifications_cancel_all
+            scheduler::notifications_cancel_all,
+            export::save_file_as
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {
