@@ -101,7 +101,7 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
-        className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-11 w-full min-w-0 shrink-0 rounded-md border sm:w-auto sm:flex-1 border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="flex gap-2">
         <select

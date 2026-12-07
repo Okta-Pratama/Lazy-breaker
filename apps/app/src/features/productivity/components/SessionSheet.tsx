@@ -177,8 +177,10 @@ function SessionForm({
       {running ? (
         <p className="text-sm text-muted-foreground">{t('focus.log.runningHint')}</p>
       ) : (
-        <div className="grid grid-cols-3 gap-3">
+        // Tanggal satu baris penuh: di HP tiga kolom memotong "12/07/2026" dan "02:16 PM".
+        <div className="grid grid-cols-2 gap-3">
           <TextField
+            className="col-span-2"
             label={t('focus.manual.date')}
             type="date"
             value={day}

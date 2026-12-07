@@ -109,15 +109,16 @@ export function Component() {
               {t('focus.manual.title')}
             </Button>
             <Button asChild variant="outline">
-              <Link to="/focus/stats">
+              <Link to="/focus/stats" aria-label={t('focus.openStats')}>
                 <ChartColumn aria-hidden="true" strokeWidth={1.75} />
-                {t('focus.openStats')}
+                {/* Di HP cukup ikon supaya tombol header muat satu baris. */}
+                <span className="hidden sm:inline">{t('focus.openStats')}</span>
               </Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/settings/productivity" aria-label={t('focus.settings.link')}>
                 <Settings2 aria-hidden="true" strokeWidth={1.75} />
-                {t('common.settings')}
+                <span className="hidden sm:inline">{t('common.settings')}</span>
               </Link>
             </Button>
           </>
