@@ -155,33 +155,34 @@ describe('AppShell dan rute', () => {
     ).toBeInTheDocument();
   });
 
-  it('memuat setiap rute dari blueprint tanpa jatuh ke 404', async () => {
-    const paths = [
-      '/schedule/new',
-      '/schedule/123',
-      '/schedule/routine/a1',
-      '/focus',
-      '/focus/boards/b1',
-      '/focus/stats',
-      '/workspace',
-      '/books',
-      '/guard/apps',
-      '/wakeup',
-      '/wakeup/morning',
-      '/coach',
-      '/settings',
-      '/settings/sync',
-      '/settings/productivity',
-      '/onboarding',
-    ];
-    for (const path of paths) {
-      const { unmount } = await renderAt(path);
-      // Rute lazy pertama kali ditransform vitest (recharts di Statistik besar): beri waktu.
+  // Satu tes per rute: saat seluruh tes berjalan dan mesin sibuk, rute lazy pertama kali
+  // ditransform vitest (recharts di Statistik besar) bisa lama; per rute diberi waktu sendiri.
+  it.each([
+    '/schedule/new',
+    '/schedule/123',
+    '/schedule/routine/a1',
+    '/focus',
+    '/focus/boards/b1',
+    '/focus/stats',
+    '/workspace',
+    '/books',
+    '/guard/apps',
+    '/wakeup',
+    '/wakeup/morning',
+    '/coach',
+    '/settings',
+    '/settings/sync',
+    '/settings/productivity',
+    '/onboarding',
+  ])(
+    'memuat rute %s dari blueprint tanpa jatuh ke 404',
+    async (path) => {
+      await renderAt(path);
       expect(
-        await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 }),
+        await screen.findByRole('heading', { level: 1 }, { timeout: 25_000 }),
       ).toBeInTheDocument();
       expect(screen.queryByText('Halaman tidak ditemukan')).not.toBeInTheDocument();
-      unmount();
-    }
-  }, 60_000);
+    },
+    30_000,
+  );
 });
