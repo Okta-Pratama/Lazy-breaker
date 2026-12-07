@@ -19,6 +19,7 @@ import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { SpaceFields } from './CreateSpaceSheet';
 import { InviteSection } from './InviteSection';
 import { SelectField } from './SelectField';
+import { SpaceActivityList } from './SpaceActivityList';
 import { SpaceBadge } from './SpaceBadge';
 import { useActiveSpaceStore } from '../lib/active-space-store';
 import { spaceErrorMessage } from '../lib/errors';
@@ -230,6 +231,8 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
             </ul>
           )}
         </section>
+
+        <SpaceActivityList spaceId={space.id} />
 
         {can(myRole, 'invite') ? (
           <InviteSection spaceId={space.id} spaceName={space.name} myRole={myRole} />

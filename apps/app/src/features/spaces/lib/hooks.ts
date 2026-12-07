@@ -1,4 +1,10 @@
-import type { SpaceKind, SpaceMemberRow, SpaceRole, SpaceRow } from '@lazy-breaker/core';
+import {
+  can,
+  type SpaceKind,
+  type SpaceMemberRow,
+  type SpaceRole,
+  type SpaceRow,
+} from '@lazy-breaker/core';
 import { useLiveRows, type MemberProfile } from '@lazy-breaker/db';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
@@ -132,4 +138,35 @@ export function useMemberNames(spaceId: string | undefined): (userId: string | n
 export function useSpaceName(): (s: MySpace) => string {
   const { t } = useTranslation();
   return (s) => (s.kind === 'personal' ? t('spaces.personal') : s.space.name);
+}
+
+export interface TeamContext {
+  spaceId: string;
+  role: SpaceRole;
+  /** Anggota aktif, diri sendiri bernama "Saya" (pilihan penugasan). */
+  members: { userId: string; name: string }[];
+  readOnly: boolean;
+  nameOf: (userId: string | null) => string;
+}
+
+/** Konteks ruang tim untuk board/kartu; `null` di Ruang Pribadi atau saat memuat. */
+export function useTeamContext(spaceId: string | undefined): TeamContext | null {
+  const { t } = useTranslation();
+  const { session } = useData();
+  const mine = useMySpace(spaceId);
+  const members = useSpaceMembers(mine?.kind === 'team' ? spaceId : undefined);
+  const nameOf = useMemberNames(mine?.kind === 'team' ? spaceId : undefined);
+  return useMemo(() => {
+    if (!mine || mine.kind !== 'team') return null;
+    return {
+      spaceId: mine.space.id,
+      role: mine.role,
+      members: (members ?? []).map((m) => ({
+        userId: m.user_id,
+        name: m.user_id === session?.userId ? t('spaces.assignee.me') : nameOf(m.user_id),
+      })),
+      readOnly: !can(mine.role, 'edit_content', 'team'),
+      nameOf,
+    };
+  }, [mine, members, nameOf, session?.userId, t]);
 }

@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 
+export { AssignedCards } from './components/AssignedCards';
 export { DueCards } from './components/DueCards';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';

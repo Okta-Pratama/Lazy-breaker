@@ -227,7 +227,7 @@ describe('pemilih ruang', () => {
     expect(screen.queryByText('Papan Tim')).toBeNull();
     expect(screen.getByRole('button', { name: 'Board baru' })).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: /^Ruang aktif:/ }));
+    await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
     await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
 
     expect(await screen.findByText('Papan Tim')).toBeVisible();
@@ -277,5 +277,29 @@ describe('notifikasi ruang tim', () => {
       body: 'Rina menugaskan "Bab 2" kepadamu',
       data: { kind: 'space', spaceId: TEAM, boardId: 'b1' },
     });
+  });
+});
+
+describe('riwayat ruang', () => {
+  it('riwayat ruang tampil sebagai kalimat', async () => {
+    const app = await renderApp('/spaces');
+    profiles(app);
+    await seedTeam(app.db, 'owner');
+    await app.db.rows('space_activity').put({
+      id: '0193a000-0000-7000-8000-0000000000e1',
+      space_id: TEAM,
+      user_id: OTHER,
+      kind: 'member_role_changed',
+      ref_table: 'space_members',
+      ref_id: TEST_USER,
+      payload: { from: 'editor', to: 'admin' },
+      created_at: TS,
+      updated_at: TS,
+    });
+    await app.router.navigate(`/spaces/${TEAM}`);
+    const history = await screen.findByRole('region', { name: 'Riwayat' });
+    expect(
+      await within(history).findByText('Rina mengubah peran Kamu dari Editor menjadi Admin'),
+    ).toBeVisible();
   });
 });

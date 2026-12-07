@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { DueCards, TodayProgress } from '@/features/productivity';
+import { AssignedCards, DueCards, TodayProgress } from '@/features/productivity';
 import { TodaySchedule } from '@/features/schedule';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 
@@ -18,6 +18,7 @@ export function Component() {
         <aside className="lg:sticky lg:top-6 lg:pt-11 lg:[&>section:first-child]:mt-0">
           <TodayProgress />
           <DueCards />
+          <AssignedCards />
         </aside>
       </div>
     </div>

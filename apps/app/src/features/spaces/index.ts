@@ -12,6 +12,7 @@ export const inviteRoutes: RouteObject[] = [
   { path: 'invite/:token', lazy: () => import('./routes/InvitePage') },
 ];
 
+export { CardComments } from './components/CardComments';
 export { SpaceBadge } from './components/SpaceBadge';
 export { SpaceSwitcher } from './components/SpaceSwitcher';
 export { SpaceEventsHost } from './components/SpaceEventsHost';
@@ -24,6 +25,8 @@ export {
   useMySpace,
   useMySpaces,
   useSpaceMembers,
+  useTeamContext,
+  type TeamContext,
   type ActiveSpace,
   type MySpace,
 } from './lib/hooks';

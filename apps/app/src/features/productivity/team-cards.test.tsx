@@ -1,0 +1,119 @@
+import { newId, type RowOf, type SpaceRole } from '@lazy-breaker/core';
+import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
+import { configure, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
+import { createBoard, createCard } from './lib/board-actions';
+
+// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
+configure({ asyncUtilTimeout: 4000 });
+
+const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
+const OTHER = '22222222-2222-4222-8222-222222222222';
+const TS = '2026-12-01T00:00:00.000Z';
+
+/** Ruang tim tempat TEST_USER menjadi anggota dengan `role`, pemiliknya Rina (OTHER). */
+async function seedTeam(db: LazyBreakerDb, role: SpaceRole) {
+  await db.rows('spaces').put({
+    id: TEAM,
+    user_id: OTHER,
+    kind: 'team',
+    name: 'Tim Skripsi',
+    color: null,
+    settings: {},
+    created_at: TS,
+    updated_at: TS,
+    deleted_at: null,
+  });
+  const member = (userId: string, r: SpaceRole, n: number): RowOf<'space_members'> => ({
+    id: `0193a000-0000-7000-8000-00000000000${String(n)}`,
+    user_id: userId,
+    space_id: TEAM,
+    role: r,
+    consented_at: TS,
+    joined_at: TS,
+    created_at: TS,
+    updated_at: TS,
+    deleted_at: null,
+  });
+  await db.rows('space_members').bulkPut([member(OTHER, 'owner', 1), member(TEST_USER, role, 2)]);
+}
+
+const profiles = (app: Pick<RenderedApp, 'spaces'>) =>
+  app.spaces.profiles.set(TEAM, [
+    { userId: TEST_USER, displayName: 'Okta', avatarPath: null },
+    { userId: OTHER, displayName: 'Rina', avatarPath: null },
+  ]);
+
+async function seedTeamBoard(db: LazyBreakerDb) {
+  const deps = { now: Date.now, newId, userId: () => TEST_USER };
+  const repos = {
+    boards: createRepository(db, 'boards', deps),
+    columns: createRepository(db, 'board_columns', deps),
+    cards: createRepository(db, 'cards', deps),
+  };
+  const board = await createBoard(repos, { title: 'Papan Tim', spaceId: TEAM, existing: [] }, [
+    'Akan',
+    'Jalan',
+    'Selesai',
+  ]);
+  const column = (await db.rows('board_columns').toArray())
+    .filter((c) => c.board_id === board.id)
+    .sort((a, b) => a.position - b.position)[0];
+  if (!column) throw new Error('kolom tidak ada');
+  const card = await createCard(repos, column, 'Bab 2', [], new Date());
+  return { board, card };
+}
+
+describe('kartu ruang tim', () => {
+  it('menugaskan kartu, avatar tampil, dan komentar menyebut anggota', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp('/spaces');
+    profiles(app);
+    await seedTeam(app.db, 'editor');
+    const { board, card } = await seedTeamBoard(app.db);
+    await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
+
+    await screen.findByRole('option', { name: 'Rina' });
+    await user.selectOptions(screen.getByLabelText('Ditugaskan ke'), OTHER);
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () => {
+      expect((await app.db.rows('cards').get(card.id))?.assignee_id).toBe(OTHER);
+    });
+    expect(await screen.findByLabelText('Ditugaskan ke Rina')).toBeVisible();
+
+    await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
+    const box = await screen.findByLabelText('Komentar baru');
+    await user.type(box, 'Tolong cek @Ri');
+    await user.click(screen.getByRole('button', { name: '@Rina' }));
+    expect(box).toHaveValue('Tolong cek @Rina ');
+    await user.click(screen.getByRole('button', { name: 'Kirim' }));
+    await waitFor(async () => {
+      const comments = await app.db
+        .rows('card_comments')
+        .where('card_id')
+        .equals(card.id)
+        .toArray();
+      expect(comments).toHaveLength(1);
+      expect(comments[0]?.mentions).toEqual([OTHER]);
+    });
+    expect(await screen.findByText('Tolong cek @Rina')).toBeVisible();
+  });
+
+  it('Pembaca melihat kartu tanpa tombol simpan; Hari Ini menampilkan tugas untukku', async () => {
+    const app = await renderApp('/spaces');
+    profiles(app);
+    await seedTeam(app.db, 'viewer');
+    const { board, card } = await seedTeamBoard(app.db);
+    await app.db.rows('cards').update(card.id, { assignee_id: TEST_USER });
+
+    await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
+    expect(await screen.findByLabelText('Komentar baru')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Simpan' })).toBeNull();
+
+    await app.router.navigate('/');
+    const section = await screen.findByRole('region', { name: 'Ditugaskan ke saya' });
+    expect(within(section).getByText('Bab 2')).toBeVisible();
+  });
+});

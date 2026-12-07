@@ -5,7 +5,9 @@ import { ArrowLeft, Kanban, Plus, Settings2 } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useTeamContext } from '@/features/spaces';
 import { Page } from '@/shared/Page';
+import { CardPeopleContext } from '../lib/card-people';
 import { useTimerStore } from '../lib/timer-store';
 import { useCardSeconds } from '../lib/use-card-seconds';
 import { useNow } from '../lib/use-now';
@@ -51,6 +53,7 @@ export function Component() {
   const activityTypes = useActivityTypes();
   const books = useBooks();
   const whiteboards = useSpaceWhiteboards(data?.board.space_id);
+  const team = useTeamContext(data?.board.space_id);
   const now = useNow();
   const [filter, setFilter] = useState<CardFilter>({});
   const [columnId, setColumnId] = useState<string | null>(null);
@@ -189,30 +192,37 @@ export function Component() {
       {columns.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">{t('focus.board.noColumns')}</p>
       ) : null}
+      {team?.readOnly ? (
+        <p role="note" className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm">
+          {t('spaces.readOnly')}
+        </p>
+      ) : null}
       <div className="mt-4 min-w-0">
-        <BoardView
-          columns={columns}
-          cards={filtered}
-          totals={totals}
-          now={now}
-          options={options}
-          cardDragDisabled={filterActive}
-          onOpenCard={(card) => setOpenCard(card.id)}
-          onStartCard={(card) =>
-            requestStart({
-              cardId: card.id,
-              activityTypeId: card.activity_type_id,
-              spaceId: card.space_id,
-              immediate: card.activity_type_id !== null,
-            })
-          }
-          onOpenColumn={(column) => setColumnId(column.id)}
-          onAddCard={onAddCard}
-          onMoveCard={onMoveCard}
-          onMoveColumn={onMoveColumn}
-          cardSeconds={cardSeconds}
-          runningCardId={running?.card_id ?? null}
-        />
+        <CardPeopleContext.Provider value={team?.nameOf ?? null}>
+          <BoardView
+            columns={columns}
+            cards={filtered}
+            totals={totals}
+            now={now}
+            options={options}
+            cardDragDisabled={filterActive || Boolean(team?.readOnly)}
+            onOpenCard={(card) => setOpenCard(card.id)}
+            onStartCard={(card) =>
+              requestStart({
+                cardId: card.id,
+                activityTypeId: card.activity_type_id,
+                spaceId: card.space_id,
+                immediate: card.activity_type_id !== null,
+              })
+            }
+            onOpenColumn={(column) => setColumnId(column.id)}
+            onAddCard={onAddCard}
+            onMoveCard={onMoveCard}
+            onMoveColumn={onMoveColumn}
+            cardSeconds={cardSeconds}
+            runningCardId={running?.card_id ?? null}
+          />
+        </CardPeopleContext.Provider>
       </div>
       <form onSubmit={onAddColumn} className="flex max-w-sm items-end gap-2">
         <TextField
@@ -241,6 +251,7 @@ export function Component() {
         onDelete={async (card) => {
           if (repos) await repos.cards.softDelete(card.id);
         }}
+        team={team ?? undefined}
       />
       <ColumnSheet
         column={openColumn}
