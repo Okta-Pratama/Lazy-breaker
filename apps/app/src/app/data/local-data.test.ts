@@ -67,6 +67,36 @@ describe('claimLocalData', () => {
     expect((await db.kv.get(LOCAL_OWNER_KEY))?.value).toBe(A);
   });
 
+  it('baris ruang tim buatan anggota lain bukan tanda akun lain: data tetap', async () => {
+    await seedProfile(db, A, true);
+    const team = newId(Date.now());
+    const ts = '2026-12-01T00:00:00.000Z';
+    const base = { created_at: ts, updated_at: ts, deleted_at: null };
+    await db.rows('spaces').put({
+      ...base,
+      id: team,
+      user_id: B,
+      kind: 'team',
+      name: 'Tim',
+      color: null,
+      settings: {},
+    });
+    await db.rows('space_members').put({
+      ...base,
+      id: newId(Date.now()),
+      user_id: B,
+      space_id: team,
+      role: 'owner',
+      consented_at: ts,
+      joined_at: ts,
+    });
+    const clear = fakeClear();
+
+    await expect(claimLocalData(db, A, clear)).resolves.toBe(false);
+    expect(clear).not.toHaveBeenCalled();
+    expect(await db.rows('spaces').count()).toBe(2);
+  });
+
   it('database kosong (setelah Keluar): tidak ada yang dihapus, pemilik dicatat', async () => {
     const clear = fakeClear();
     await expect(claimLocalData(db, B, clear)).resolves.toBe(false);
