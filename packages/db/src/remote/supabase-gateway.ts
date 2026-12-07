@@ -4,7 +4,9 @@ import type { TableMeta } from '../local/table-meta';
 import type { LbSupabaseClient } from './supabase-client';
 import {
   GatewayNetworkError,
+  spaceColumn,
   type PullCursor,
+  type PullFilter,
   type PushResult,
   type RemoteGateway,
   type Row,
@@ -75,8 +77,10 @@ export class SupabaseGateway implements RemoteGateway {
     cursor: PullCursor | null,
     limit: number,
     meta: TableMeta,
+    filter?: PullFilter,
   ): Promise<Row[]> {
     let query = this.client.from(table).select('*');
+    if (filter) query = query.eq(spaceColumn(table), filter.spaceId);
     if (cursor) {
       const at = quote(cursor.updatedAt);
       query = query.or(

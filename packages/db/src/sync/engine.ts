@@ -1,5 +1,5 @@
 import { rowSchemas, type RowOf, type SyncTableName } from '@lazy-breaker/core';
-import type { LazyBreakerDb, OutboxEntry } from '../local/database';
+import { inSpaceTables, type LazyBreakerDb, type OutboxEntry } from '../local/database';
 import { enqueue, hasPending } from '../local/outbox';
 import { pushOrder, tableMeta } from '../local/table-meta';
 import { GatewayNetworkError, type PushResult, type RemoteGateway, type Row } from './gateway';
@@ -34,7 +34,20 @@ export interface SyncEngineOptions {
   /** Waktu disuntikkan agar tes deterministik. */
   now: () => number;
   pullBatchSize?: number;
+  /**
+   * Pengguna yang sedang masuk. Bila diisi, engine mengurus masuk/keluar ruang tim
+   * (11-fitur-tim §7.4): tarik penuh ruang baru, bersihkan data ruang yang ditinggalkan.
+   */
+  userId?: () => string | null;
 }
+
+/** Kejadian ruang tim untuk UI (mis. toast "Kamu dikeluarkan dari Tim X"). */
+export type SpaceEvent =
+  | { type: 'joined'; spaceId: string }
+  | { type: 'removed'; spaceId: string; droppedChanges: number };
+
+/** Ruang yang isinya sudah ada di perangkat ini (kv). Tidak ada = belum pernah dicatat. */
+const KNOWN_SPACES_KEY = 'spaces.known';
 
 const UNIQUE_VIOLATION = '23505';
 /** Jendela tumpang-tindih pull untuk transaksi yang commit terlambat. */
@@ -59,12 +72,20 @@ export class SyncEngine {
     lastError: null,
   };
   private readonly listeners = new Set<(s: SyncStatus) => void>();
+  private readonly spaceListeners = new Set<(e: SpaceEvent) => void>();
+  private readonly userId: (() => string | null) | undefined;
 
   constructor(options: SyncEngineOptions) {
     this.db = options.db;
     this.gateway = options.gateway;
     this.now = options.now;
     this.pullBatchSize = options.pullBatchSize ?? 500;
+    this.userId = options.userId;
+  }
+
+  subscribeSpaceEvents(listener: (e: SpaceEvent) => void): () => void {
+    this.spaceListeners.add(listener);
+    return () => this.spaceListeners.delete(listener);
   }
 
   getStatus(): SyncStatus {
@@ -107,6 +128,7 @@ export class SyncEngine {
       report.pushed = pushed.pushed;
       report.dead = pushed.dead;
       report.pulled = await this.pull();
+      report.pulled += await this.reconcileSpaces();
       this.setStatus({
         state: pushed.transient > 0 ? 'error' : 'idle',
         lastSyncedAt: new Date(this.now()).toISOString(),
@@ -230,11 +252,15 @@ export class SyncEngine {
     return applied;
   }
 
-  private async pullTable(table: SyncTableName): Promise<number> {
+  /**
+   * `spaceId` diisi = tarik penuh satu ruang (sejak awal, tanpa menggeser cursor tabel), dipakai
+   * saat baru bergabung ke ruang yang barisnya lebih tua dari cursor.
+   */
+  private async pullTable(table: SyncTableName, spaceId?: string): Promise<number> {
     const meta = tableMeta[table];
     const schema = rowSchemas[table];
     const store = this.db.rows(table);
-    let cursorRow = await this.db.sync_cursors.get(table);
+    let cursorRow = spaceId ? undefined : await this.db.sync_cursors.get(table);
     // updated_at diisi now() saat transaksi MULAI, tetapi baris baru terlihat saat COMMIT. Transaksi
     // lambat bisa muncul dengan updated_at di belakang cursor. Mulai sedikit lebih awal (jendela
     // tumpang-tindih); baris yang sudah ada hanya ditimpa versi yang sama, jadi aman.
@@ -248,7 +274,13 @@ export class SyncEngine {
     let applied = 0;
 
     for (;;) {
-      const rows = await this.gateway.pullSince(table, cursor, this.pullBatchSize, meta);
+      const rows = await this.gateway.pullSince(
+        table,
+        cursor,
+        this.pullBatchSize,
+        meta,
+        spaceId ? { spaceId } : undefined,
+      );
       for (const raw of rows) {
         const parsed = schema.safeParse(raw);
         if (!parsed.success) continue; // baris rusak dari server tidak boleh merusak data lokal
@@ -266,12 +298,104 @@ export class SyncEngine {
       const last = rows.at(-1);
       if (last) {
         cursor = { updatedAt: String(last.updated_at), id: String(last[meta.pk]) };
-        cursorRow = { table, ...cursor };
-        await this.db.sync_cursors.put(cursorRow);
+        if (!spaceId) {
+          cursorRow = { table, ...cursor };
+          await this.db.sync_cursors.put(cursorRow);
+        }
       }
       if (rows.length < this.pullBatchSize) break;
     }
     return applied;
+  }
+
+  /**
+   * Bandingkan keanggotaan aktif saya dengan ruang yang isinya sudah ada di perangkat:
+   * - ruang baru → tarik penuh isi ruang itu (baris lamanya ada di belakang cursor);
+   * - keluar/dikeluarkan/ruang dihapus → buang data lokal ruang itu beserta antreannya.
+   * Mengembalikan jumlah baris yang ditarik.
+   */
+  async reconcileSpaces(): Promise<number> {
+    const me = this.userId?.();
+    if (!me) return 0;
+    const spaces = new Map((await this.db.rows('spaces').toArray()).map((s) => [s.id, s]));
+    const active = new Set(
+      (await this.db.rows('space_members').where('user_id').equals(me).toArray())
+        // Baris ruang yang belum ada di lokal (lebih tua dari cursor) dianggap masih hidup.
+        .filter(
+          (m) => m.deleted_at === null && (spaces.get(m.space_id)?.deleted_at ?? null) === null,
+        )
+        .map((m) => m.space_id),
+    );
+    const stored = (await this.db.kv.get(KNOWN_SPACES_KEY))?.value;
+    if (!Array.isArray(stored)) {
+      // Pertama kali dicatat: semua ruang aktif sudah ikut tertarik oleh pull biasa.
+      await this.db.kv.put({ key: KNOWN_SPACES_KEY, value: [...active] });
+      return 0;
+    }
+    const known = new Set(stored.filter((v): v is string => typeof v === 'string'));
+    let pulled = 0;
+
+    for (const spaceId of active) {
+      if (known.has(spaceId)) continue;
+      for (const table of ['spaces', 'space_members', ...inSpaceTables] as const) {
+        pulled += await this.pullTable(table, spaceId);
+      }
+      known.add(spaceId);
+      await this.db.kv.put({ key: KNOWN_SPACES_KEY, value: [...known] });
+      this.emitSpace({ type: 'joined', spaceId });
+    }
+    for (const spaceId of [...known]) {
+      if (active.has(spaceId)) continue;
+      const droppedChanges = await this.purgeSpace(spaceId, me);
+      known.delete(spaceId);
+      await this.db.kv.put({ key: KNOWN_SPACES_KEY, value: [...known] });
+      this.emitSpace({ type: 'removed', spaceId, droppedChanges });
+    }
+    return pulled;
+  }
+
+  /** Hapus isi satu ruang dari perangkat ini. Mengembalikan jumlah perubahan antre yang dibuang. */
+  private async purgeSpace(spaceId: string, me: string): Promise<number> {
+    const tables = [...inSpaceTables].map((t) => this.db.rows(t));
+    const local = [
+      this.db.outbox,
+      this.db.rows('space_members'),
+      this.db.whiteboard_drafts,
+      this.db.whiteboard_scene_cache,
+      this.db.whiteboard_file_cache,
+    ];
+    return this.db.transaction('rw', [...tables, ...local], async () => {
+      let dropped = 0;
+      for (const table of inSpaceTables) {
+        const store = this.db.rows(table);
+        const ids = (await store.where('space_id').equals(spaceId).primaryKeys()).map(String);
+        if (ids.length === 0) continue;
+        const queued = await this.db.outbox
+          .where('[table+rowId]')
+          .anyOf(ids.map((id) => [table, id]))
+          .primaryKeys();
+        dropped += queued.length;
+        await this.db.outbox.bulkDelete(queued);
+        await store.bulkDelete(ids);
+        if (table === 'whiteboards') {
+          await this.db.whiteboard_drafts.bulkDelete(ids);
+          await this.db.whiteboard_scene_cache.bulkDelete(ids);
+          await this.db.whiteboard_file_cache.where('whiteboardId').anyOf(ids).delete();
+        }
+      }
+      // Anggota lain tidak relevan lagi; baris keanggotaan saya tetap sebagai penanda keluar.
+      const others = (
+        await this.db.rows('space_members').where('space_id').equals(spaceId).toArray()
+      )
+        .filter((m) => m.user_id !== me)
+        .map((m) => m.id);
+      await this.db.rows('space_members').bulkDelete(others);
+      return dropped;
+    });
+  }
+
+  private emitSpace(event: SpaceEvent): void {
+    for (const listener of this.spaceListeners) listener(event);
   }
 
   private async removeEntry(entry: OutboxEntry, revision: number): Promise<void> {

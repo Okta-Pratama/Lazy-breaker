@@ -29,7 +29,11 @@ export function DataProvider({
 }) {
   const platform = usePlatform();
   const { auth, db, gateway, books, whiteboards } = services;
-  const engine = useMemo(() => new SyncEngine({ db, gateway, now: Date.now }), [db, gateway]);
+  const engine = useMemo(
+    () =>
+      new SyncEngine({ db, gateway, now: Date.now, userId: () => auth.current()?.userId ?? null }),
+    [db, gateway, auth],
+  );
   const authSession = useSyncExternalStore(
     (cb) => auth.subscribe(cb),
     () => auth.current(),

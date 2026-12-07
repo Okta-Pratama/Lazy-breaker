@@ -1,4 +1,5 @@
 export {
+  inSpaceTables,
   LazyBreakerDb,
   type DeadEntry,
   type KvEntry,
@@ -12,13 +13,16 @@ export { enqueue, hasPending } from './local/outbox';
 export { pushOrder, tableMeta, type TableMeta } from './local/table-meta';
 export {
   GatewayNetworkError,
+  spaceColumn,
   type PullCursor,
+  type PullFilter,
   type PushResult,
   type RemoteGateway,
   type Row,
 } from './sync/gateway';
 export {
   SyncEngine,
+  type SpaceEvent,
   type SyncEngineOptions,
   type SyncReport,
   type SyncState,

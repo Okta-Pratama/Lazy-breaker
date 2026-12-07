@@ -8,7 +8,9 @@ import {
 } from './remote/whiteboard-remote';
 import {
   GatewayNetworkError,
+  spaceColumn,
   type PullCursor,
+  type PullFilter,
   type PushResult,
   type RemoteGateway,
   type Row,
@@ -121,8 +123,11 @@ export class FakeGateway implements RemoteGateway {
     cursor: PullCursor | null,
     limit: number,
     meta: TableMeta,
+    filter?: PullFilter,
   ): Promise<Row[]> {
     if (!this.online) return Promise.reject(new GatewayNetworkError());
+    const column = spaceColumn(table);
+    const inScope = (r: Row) => !filter || r[column] === filter.spaceId;
     const key = (r: Row) => [String(r.updated_at), String(r[meta.pk])] as const;
     const after = (r: Row) => {
       if (!cursor) return true;
@@ -130,7 +135,7 @@ export class FakeGateway implements RemoteGateway {
       return u > cursor.updatedAt || (u === cursor.updatedAt && id > cursor.id);
     };
     const sorted = this.rows(table)
-      .filter(after)
+      .filter((r) => inScope(r) && after(r))
       .sort((a, b) => {
         const [ua, ia] = key(a);
         const [ub, ib] = key(b);
