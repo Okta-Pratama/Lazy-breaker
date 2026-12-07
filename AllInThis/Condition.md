@@ -9,7 +9,7 @@
 - [x] **B. Logika `core/spaces`** (About #95): izin per peran, sebutan `@nama`, riwayat → teks i18n, notifikasi lokal, inisial/warna/tautan undangan (50 tes)
 - [x] **C. Sync ruang** (About #95): tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan/ruang dihapus (7 tes)
 - [x] **D. Tampilan ruang** (About #96): `/spaces` (daftar, undangan untukmu, buat ruang, buka tautan), `/spaces/:id` (anggota & peran, undang lewat tautan/email, cabut undangan, pengaturan, keluar, pindah kepemilikan, hapus), `/invite/:token` + layar persetujuan, pemilih ruang di Produktif & Workspace, mode Pembaca. 7 tes komponen; **belum dicek di browser**
-- [x] **E. Penugasan, komentar, riwayat, notifikasi** (About #97): "Ditugaskan ke" + avatar di kartu, "Ditugaskan ke saya" di Hari Ini, komentar dengan saran `@nama`, riwayat ruang di halaman ruang, notifikasi lokal (web/Android/Windows) saat ditugaskan/disebut/kartu tugasku selesai. **Belum dicek di browser/HP.** Keterbatasan: Pembaca masih melihat isian tambah kartu/kolom di board (ditolak server)
+- [x] **E. Penugasan, komentar, riwayat, notifikasi** (About #97): "Ditugaskan ke" + avatar di kartu, "Ditugaskan ke saya" di Hari Ini, komentar dengan saran `@nama`, riwayat ruang di halaman ruang, notifikasi lokal (web/Android/Windows) saat ditugaskan/disebut/kartu tugasku selesai. **Belum dicek di browser/HP.** Pembaca: tanpa tambah kartu/kolom, pengaturan kolom, geser, atau simpan kartu
 - [ ] F. E2E, dokumen, verifikasi
 
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.

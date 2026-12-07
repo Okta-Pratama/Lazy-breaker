@@ -111,6 +111,8 @@ describe('kartu ruang tim', () => {
     await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
     expect(await screen.findByLabelText('Komentar baru')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Simpan' })).toBeNull();
+    expect(screen.queryByPlaceholderText('Tambah kartu')).toBeNull();
+    expect(screen.queryByLabelText('Nama kolom')).toBeNull();
 
     await app.router.navigate('/');
     const section = await screen.findByRole('region', { name: 'Ditugaskan ke saya' });

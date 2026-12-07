@@ -56,6 +56,8 @@ export interface BoardViewProps {
   cardSeconds: Map<string, number>;
   /** Kartu yang timernya sedang berjalan. */
   runningCardId: string | null;
+  /** Pembaca di ruang tim: tanpa tambah kartu & pengaturan kolom. */
+  readOnly?: boolean;
 }
 
 function groupCards(columns: Column[], cards: Card[]): Containers {
@@ -223,6 +225,7 @@ function SortableColumn({
   onAddCard,
   cardSeconds,
   runningCardId,
+  readOnly = false,
 }: BoardViewProps & { column: Column; cardIds: string[]; cardById: Map<string, Card> }) {
   const { t } = useTranslation();
   const columnSeconds = cardIds.reduce((sum, id) => sum + (cardSeconds.get(id) ?? 0), 0);
@@ -234,7 +237,7 @@ function SortableColumn({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: column.id, data: { type: 'column' } });
+  } = useSortable({ id: column.id, data: { type: 'column' }, disabled: readOnly });
   const [draft, setDraft] = useState('');
   const count = totals[column.id] ?? 0;
   const overLimit = column.wip_limit !== null && count > column.wip_limit;
@@ -291,15 +294,17 @@ function SortableColumn({
             </span>
           ) : null}
         </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-9"
-          aria-label={t('focus.column.settings', { title: column.title })}
-          onClick={() => onOpenColumn(column)}
-        >
-          <Settings2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        </Button>
+        {readOnly ? null : (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9"
+            aria-label={t('focus.column.settings', { title: column.title })}
+            onClick={() => onOpenColumn(column)}
+          >
+            <Settings2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </Button>
+        )}
       </header>
       {columnSeconds >= 60 ? (
         <p className="px-4 text-xs tabular-nums text-muted-foreground">
@@ -331,27 +336,29 @@ function SortableColumn({
           ) : null}
         </ul>
       </SortableContext>
-      <form onSubmit={(e) => void submit(e)} className="flex gap-1 border-t p-2">
-        <label className="sr-only" htmlFor={`add-${column.id}`}>
-          {t('focus.column.cardTitle')}
-        </label>
-        <input
-          id={`add-${column.id}`}
-          value={draft}
-          maxLength={200}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={t('focus.column.addCard')}
-          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
-        />
-        <Button
-          type="submit"
-          size="icon"
-          variant="secondary"
-          aria-label={t('focus.column.addCard')}
-        >
-          <Plus aria-hidden="true" strokeWidth={1.75} />
-        </Button>
-      </form>
+      {readOnly ? null : (
+        <form onSubmit={(e) => void submit(e)} className="flex gap-1 border-t p-2">
+          <label className="sr-only" htmlFor={`add-${column.id}`}>
+            {t('focus.column.cardTitle')}
+          </label>
+          <input
+            id={`add-${column.id}`}
+            value={draft}
+            maxLength={200}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={t('focus.column.addCard')}
+            className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          />
+          <Button
+            type="submit"
+            size="icon"
+            variant="secondary"
+            aria-label={t('focus.column.addCard')}
+          >
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+          </Button>
+        </form>
+      )}
     </section>
   );
 }

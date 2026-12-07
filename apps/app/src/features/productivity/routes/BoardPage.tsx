@@ -221,22 +221,25 @@ export function Component() {
             onMoveColumn={onMoveColumn}
             cardSeconds={cardSeconds}
             runningCardId={running?.card_id ?? null}
+            readOnly={Boolean(team?.readOnly)}
           />
         </CardPeopleContext.Provider>
       </div>
-      <form onSubmit={onAddColumn} className="flex max-w-sm items-end gap-2">
-        <TextField
-          className="flex-1"
-          label={t('focus.board.columnName')}
-          value={newColumn}
-          maxLength={60}
-          onChange={(e) => setNewColumn(e.target.value)}
-        />
-        <Button type="submit" variant="secondary" disabled={!newColumn.trim()}>
-          <Plus aria-hidden="true" strokeWidth={1.75} />
-          {t('focus.board.addColumn')}
-        </Button>
-      </form>
+      {team?.readOnly ? null : (
+        <form onSubmit={onAddColumn} className="flex max-w-sm items-end gap-2">
+          <TextField
+            className="flex-1"
+            label={t('focus.board.columnName')}
+            value={newColumn}
+            maxLength={60}
+            onChange={(e) => setNewColumn(e.target.value)}
+          />
+          <Button type="submit" variant="secondary" disabled={!newColumn.trim()}>
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            {t('focus.board.addColumn')}
+          </Button>
+        </form>
+      )}
 
       <CardSheet
         card={openCard}
