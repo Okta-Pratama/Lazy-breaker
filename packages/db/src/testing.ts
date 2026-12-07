@@ -1,4 +1,5 @@
 import type { SyncTableName } from '@lazy-breaker/core';
+import { inSpaceTables } from './local/database';
 import type { TableMeta } from './local/table-meta';
 import {
   WhiteboardRemoteError,
@@ -23,6 +24,8 @@ import {
  */
 export class FakeGateway implements RemoteGateway {
   pushCalls = 0;
+  /** Cara terakhir tiap baris dikirim (upsert/update), untuk memeriksa pilihan engine. */
+  readonly pushModes = new Map<string, TableMeta['pushMode']>();
   private readonly tables = new Map<SyncTableName, Map<string, Row>>();
   private readonly userId: string;
   private clockMs = Date.UTC(2030, 0, 1);
@@ -87,8 +90,12 @@ export class FakeGateway implements RemoteGateway {
     const store = this.store(table);
     const results = rows.map((row): PushResult => {
       const id = String(row[meta.pk]);
+      this.pushModes.set(id, meta.pushMode);
       const owner = table === 'profiles' ? row.id : row.user_id;
-      if (owner !== this.userId) {
+      // Ruang tim: anggota boleh MENGUBAH baris buatan anggota lain (RLS update = keanggotaan),
+      // tetapi upsert tetap diperiksa policy insert (pembuat = diri sendiri), seperti Postgres.
+      const sharedUpdate = meta.pushMode === 'update' && inSpaceTables.has(table) && store.has(id);
+      if (owner !== this.userId && !sharedUpdate) {
         return { id, ok: false, permanent: true, code: '42501', message: 'row-level security' };
       }
       if (meta.pushMode === 'update' && !store.has(id)) {

@@ -181,11 +181,23 @@ export class SyncEngine {
       batch.sort((a, b) => Number(a.row.ended_at === null) - Number(b.row.ended_at === null));
     }
 
-    const results = await this.gateway.push(
-      table,
-      batch.map((b) => b.row),
-      meta,
-    );
+    // Baris buatan anggota lain (ruang tim) pasti sudah ada di server: kirim sebagai UPDATE.
+    // Upsert ditolak karena Postgres tetap memeriksa policy INSERT (pembuat = diri sendiri)
+    // walau barisnya sudah ada.
+    const me = this.userId?.();
+    const isShared = (row: Row) =>
+      me !== undefined &&
+      me !== null &&
+      (inSpaceTables.has(table) || table === 'spaces') &&
+      row.user_id !== me;
+    const own = batch.filter((b) => !isShared(b.row)).map((b) => b.row);
+    const shared = batch.filter((b) => isShared(b.row)).map((b) => b.row);
+    const results = [
+      ...(own.length > 0 ? await this.gateway.push(table, own, meta) : []),
+      ...(shared.length > 0
+        ? await this.gateway.push(table, shared, { ...meta, pushMode: 'update' })
+        : []),
+    ];
     const byId = new Map(results.map((r) => [r.id, r]));
     let runningConflict = false;
 

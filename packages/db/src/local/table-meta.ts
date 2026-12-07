@@ -60,7 +60,9 @@ const naturalKeys: Partial<Record<SyncTableName, NonNullable<TableMeta['naturalK
   },
 };
 
-const updateOnly = new Set<SyncTableName>(['profiles', 'coach_reports']);
+// space_members: anggota hanya masuk lewat RPC undangan (tanpa policy INSERT, About #94); klien
+// hanya mengubah peran / mengeluarkan anggota.
+const updateOnly = new Set<SyncTableName>(['profiles', 'coach_reports', 'space_members']);
 
 export const tableMeta = Object.fromEntries(
   syncTableNames.map((table) => [

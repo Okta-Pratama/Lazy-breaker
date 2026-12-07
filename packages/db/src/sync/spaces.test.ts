@@ -203,6 +203,24 @@ describe('ruang tim di sync engine', () => {
     expect((await db.rows('boards').get(teamBoard.id))?.title).toBe('Board tim');
   });
 
+  it('baris buatan anggota lain dikirim sebagai update, bukan upsert (RLS insert = pembuat)', async () => {
+    gateway.serverWrite('spaces', space(TEAM, 'team', OTHER));
+    gateway.serverWrite('space_members', member(TEAM, ME, 'editor'));
+    const theirs = board(TEAM, 'Board milik OTHER');
+    gateway.serverWrite('boards', theirs);
+    await engine.syncNow();
+
+    await db.transaction('rw', [db.rows('boards'), db.outbox], async () => {
+      await db.rows('boards').put({ ...theirs, title: 'Diubah saya' });
+      await enqueue(db, 'boards', theirs.id, now());
+    });
+    const report = await engine.syncNow();
+
+    expect(report.dead).toBe(0);
+    expect(gateway.get('boards', theirs.id)?.title).toBe('Diubah saya');
+    expect(gateway.pushModes.get(theirs.id)).toBe('update');
+  });
+
   it('tanpa userId engine tidak menyentuh ruang (kompatibel dengan pemakaian lama)', async () => {
     const plain = new SyncEngine({ db, gateway, now });
     gateway.serverWrite('space_members', member(TEAM, ME, 'editor'));
