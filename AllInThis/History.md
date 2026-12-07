@@ -22,6 +22,7 @@
 - `9131bee` build(app): pasang Excalidraw 0.18.1 dan salin font-nya ke excalidraw-assets
 - `690c251` test(db): pindahkan FakeWhiteboardRemote ke testing agar dipakai tes aplikasi
 - `0c49bf2` feat(workspace): daftar whiteboard dan editor Excalidraw dengan autosave, konflik, dan tool Tabel
+- `3a65bac` docs: Fase 5 bagian C (History, About #81, Condition, Tech, blueprint 06)
 **Catatan:** 10 tes komponen baru (Excalidraw dipalsukan di jsdom). Verifikasi: app 152, db 55, typecheck, ESLint, Prettier, build (Excalidraw di chunk `EditorPage` terpisah, ±334 KB gzip). Dicek di browser terhadap Supabase lokal: buat papan Cornell → template tampil, tema gelap, font dari `/excalidraw-assets/`; simpan → versi 2, sisip tabel → 3, ubah ukuran → 4, file `.blb` lama terhapus.
 
 ---
