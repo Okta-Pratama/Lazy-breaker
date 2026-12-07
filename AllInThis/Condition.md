@@ -1,18 +1,18 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B selesai di lokal**, About #94–#98; menunggu persetujuan migration cloud & push)
+> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B selesai**, About #94–#99; skema sudah di cloud, menunggu push & uji manual)
 
 ## 1. Fase Aktif
 **Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
-- [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Belum di cloud**
+- [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Sudah di cloud (2026-12-07, About #99)**
 - [x] **B. Logika `core/spaces`** (About #95): izin per peran, sebutan `@nama`, riwayat → teks i18n, notifikasi lokal, inisial/warna/tautan undangan (50 tes)
 - [x] **C. Sync ruang** (About #95): tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan/ruang dihapus (7 tes)
 - [x] **D. Tampilan ruang** (About #96): `/spaces` (daftar, undangan untukmu, buat ruang, buka tautan), `/spaces/:id` (anggota & peran, undang lewat tautan/email, cabut undangan, pengaturan, keluar, pindah kepemilikan, hapus), `/invite/:token` + layar persetujuan, pemilih ruang di Produktif & Workspace, mode Pembaca. 7 tes komponen; **belum dicek di browser**
 - [x] **E. Penugasan, komentar, riwayat, notifikasi** (About #97): "Ditugaskan ke" + avatar di kartu, "Ditugaskan ke saya" di Hari Ini, komentar dengan saran `@nama`, riwayat ruang di halaman ruang, notifikasi lokal (web/Android/Windows) saat ditugaskan/disebut/kartu tugasku selesai. **Belum dicek di browser/HP.** Pembaca: tanpa tambah kartu/kolom, pengaturan kolom, geser, atau simpan kartu
 - [x] **F. Penutup** (About #98): E2E Playwright A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; blueprint 11 & DoD §9 dicentang; README; langkah uji manual `docs/manual-tests/fase-5b-ruang-tim.md`. Dua bug ditemukan & diperbaiki (policy SELECT pembuat ruang, sync tambahan)
 - [ ] Uji manual pemilik (`docs/manual-tests/fase-5b-ruang-tim.md`, dua akun/perangkat)
-- [ ] Migration `20261207000003_team_spaces.sql` ke cloud (menunggu persetujuan pemilik, dry-run dulu)
+- [x] Migration `20261207000003_team_spaces.sql` ke cloud (2026-12-07, 19/19, About #99)
 
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
 - [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
@@ -179,14 +179,14 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 
 ## 6. Langkah Berikutnya
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
-0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, belum di-push). Pemilik: (a) setujui pengiriman migration `20261207000003_team_spaces.sql` ke cloud (dry-run dulu); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) putuskan push; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
+0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, belum di-push). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) putuskan push; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
 0. **Fase 5 selesai di lokal.** Pemilik: (a) uji manual `docs/manual-tests/fase-5-workspace-d.md`; (b) ~~kirim migration whiteboard ke cloud~~ selesai (About #92); (c) push commit bagian E–F; (d) bilang lanjut ke **Fase 5B (Ruang Tim)**.
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
-4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu, lalu tanpa `--dry-run`.
+4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`.
    Sisa langkah pemilik: daftar akun di aplikasi (mode cloud), jadikan akun itu admin di SQL Editor cloud (§5), lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
 5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assembleDebug` (flavor `play`/`direct` belum ada; datang bersama Guard di Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
