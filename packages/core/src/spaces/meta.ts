@@ -91,5 +91,5 @@ export function notificationIdFor(rowId: string): number {
     hash ^= rowId.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193);
   }
-  return (hash & 0x7fffffff) || 1;
+  return hash & 0x7fffffff || 1;
 }

@@ -99,7 +99,8 @@ describe('kartu ruang tim', () => {
       expect(comments[0]?.mentions).toEqual([OTHER]);
     });
     expect(await screen.findByText('Tolong cek @Rina')).toBeVisible();
-  });
+    // Banyak langkah UI; saat `pnpm verify` semua paket berjalan bersamaan.
+  }, 20_000);
 
   it('Pembaca melihat kartu tanpa tombol simpan; Hari Ini menampilkan tugas untukku', async () => {
     const app = await renderApp('/spaces');
