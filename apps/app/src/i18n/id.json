@@ -709,6 +709,55 @@
         "invalid": "Tanggal atau jam tidak valid."
       }
     },
+    "views": {
+      "label": "Tampilan Produktif",
+      "log": "Catatan waktu",
+      "boards": "Papan"
+    },
+    "log": {
+      "quickStart": "Mulai catat waktu",
+      "whatLabel": "Sedang mengerjakan apa?",
+      "whatPlaceholder": "Sedang mengerjakan apa?",
+      "moreOptions": "Pilihan lain (pomodoro)",
+      "runningLabel": "Sedang dikerjakan",
+      "stop": "Selesai",
+      "today": "Hari ini",
+      "yesterday": "Kemarin",
+      "dayTotal": "Total {{time}}",
+      "hm": "{{h}} j {{m}} m",
+      "m": "{{m}} m",
+      "more": "Tampilkan hari sebelumnya",
+      "emptyTitle": "Belum ada catatan waktu",
+      "emptyDescription": "Tulis yang sedang dikerjakan lalu tekan Mulai, atau mulai dari kartu di Papan. Sesi yang selesai muncul di sini per hari.",
+      "untitled": "Tanpa judul",
+      "edit": "Ubah sesi {{title}}",
+      "resume": "Lanjutkan {{title}}",
+      "source": {
+        "manual": "Manual",
+        "reader": "Membaca buku"
+      },
+      "editTitle": "Ubah sesi",
+      "editHint": "Ubah jenis, catatan, atau jamnya. Statistik dan skor ikut menyesuaikan.",
+      "end": "Jam selesai",
+      "runningHint": "Sesi ini masih berjalan; jamnya bisa diubah setelah sesi selesai.",
+      "delete": "Hapus sesi",
+      "deleteTitle": "Hapus sesi ini?",
+      "deleteBody": "Waktu sesi ini dihapus dari catatan waktu, statistik, dan skor.",
+      "saved": "Sesi diperbarui.",
+      "deleted": "Sesi dihapus.",
+      "boardTime": "⏱ {{time}}",
+      "cardTime": "Waktu kerja {{time}}",
+      "runningCard": "Timer sedang berjalan",
+      "columnTime": "Waktu kerja kolom {{time}}",
+      "cardHistory": "Riwayat waktu",
+      "cardHistoryEmpty": "Belum ada sesi untuk kartu ini.",
+      "errors": {
+        "order": "Jam selesai harus setelah jam mulai.",
+        "future": "Jam selesai tidak boleh di masa depan.",
+        "too_long": "Satu sesi paling lama 24 jam.",
+        "invalid": "Tanggal atau jam tidak valid."
+      }
+    },
     "settings": {
       "title": "Produktif",
       "cardDescription": "Target harian, jenis aktivitas, dan target per jenis.",

@@ -709,6 +709,55 @@
         "invalid": "Invalid date or time."
       }
     },
+    "views": {
+      "label": "Productive view",
+      "log": "Time log",
+      "boards": "Boards"
+    },
+    "log": {
+      "quickStart": "Start tracking time",
+      "whatLabel": "What are you working on?",
+      "whatPlaceholder": "What are you working on?",
+      "moreOptions": "More options (pomodoro)",
+      "runningLabel": "Working on",
+      "stop": "Stop",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "dayTotal": "Total {{time}}",
+      "hm": "{{h}}h {{m}}m",
+      "m": "{{m}}m",
+      "more": "Show earlier days",
+      "emptyTitle": "No time entries yet",
+      "emptyDescription": "Type what you are working on and press Start, or start from a card on a board. Finished sessions appear here by day.",
+      "untitled": "Untitled",
+      "edit": "Edit session {{title}}",
+      "resume": "Continue {{title}}",
+      "source": {
+        "manual": "Manual",
+        "reader": "Reading"
+      },
+      "editTitle": "Edit session",
+      "editHint": "Change the type, note or times. Stats and score update accordingly.",
+      "end": "End time",
+      "runningHint": "This session is still running; its times can be changed once it ends.",
+      "delete": "Delete session",
+      "deleteTitle": "Delete this session?",
+      "deleteBody": "Its time is removed from the time log, stats and score.",
+      "saved": "Session updated.",
+      "deleted": "Session deleted.",
+      "boardTime": "⏱ {{time}}",
+      "cardTime": "Time spent {{time}}",
+      "runningCard": "Timer running",
+      "columnTime": "Column time spent {{time}}",
+      "cardHistory": "Time history",
+      "cardHistoryEmpty": "No sessions for this card yet.",
+      "errors": {
+        "order": "End time must be after start time.",
+        "future": "End time cannot be in the future.",
+        "too_long": "A session can be at most 24 hours.",
+        "invalid": "Invalid date or time."
+      }
+    },
     "settings": {
       "title": "Productivity",
       "cardDescription": "Daily target, activity types and per-type targets.",

@@ -18,6 +18,8 @@ export interface StartRequest {
   spaceId: string | null;
   /** Dari tombol ▶ kartu yang sudah punya jenis: langsung mulai tanpa lembar pilihan. */
   immediate: boolean;
+  /** "Sedang mengerjakan apa?" (bar catatan waktu / ▶ lanjutkan entri). */
+  note?: string | null;
 }
 
 interface TimerState {

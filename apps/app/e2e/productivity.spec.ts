@@ -33,7 +33,7 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   await finishOnboarding(page);
 
   // 1. Papan Utama (dibuat saat pendaftaran) → kartu baru di kolom pertama.
-  await page.goto('/focus');
+  await page.goto('/focus?view=boards');
   await page.getByRole('link', { name: /Papan Utama/ }).click();
   const todo = page.getByRole('region', { name: 'Akan Dikerjakan' });
   await todo.getByLabel('Judul kartu baru').fill('Tugas E2E');

@@ -52,7 +52,7 @@ const liveCards = async (db: LazyBreakerDb) =>
 
 describe('aksi board', () => {
   it('kolom default: tiga kolom, terakhir = kolom selesai, semua di ruang board', async () => {
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     const { board, columns } = await seedBoard(db);
     expect(columns.map((c) => [c.title, c.is_done_column, c.space_id])).toEqual([
       ['Akan Dikerjakan', false, TEST_SPACE],
@@ -63,7 +63,7 @@ describe('aksi board', () => {
   });
 
   it('pindah ke kolom selesai mengisi completed_at, keluar mengosongkan; posisi rata-rata tetangga', async () => {
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     const { r, columns } = await seedBoard(db);
     const [todo, , done] = columns as [
       RowOf<'board_columns'>,
@@ -90,7 +90,7 @@ describe('aksi board', () => {
   });
 
   it('menandai kolom lain sebagai selesai mencabut tanda lama dan menyesuaikan kartu', async () => {
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     const { r, columns } = await seedBoard(db);
     const [, doing, done] = columns as [
       RowOf<'board_columns'>,
@@ -109,7 +109,7 @@ describe('aksi board', () => {
 describe('layar Produktif', () => {
   it('membuat board pertama, menambah kartu, lalu mengisi detail kartu', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=boards');
     await user.click(await screen.findByRole('button', { name: 'Buat board pertama' }));
     await user.type(screen.getByLabelText('Nama board'), 'Kuliah');
     await user.click(screen.getByRole('button', { name: 'Buat' }));
@@ -148,7 +148,7 @@ describe('layar Produktif', () => {
 
   it('filter prioritas menyembunyikan kartu dan mematikan geser', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus');
+    const { db, router } = await renderApp('/focus?view=boards');
     const { r, board, columns } = await seedBoard(db);
     await createCard(r, columns[0] as RowOf<'board_columns'>, 'Penting', [], NOW).then((c) =>
       r.cards.update(c.id, { priority: 3 }),

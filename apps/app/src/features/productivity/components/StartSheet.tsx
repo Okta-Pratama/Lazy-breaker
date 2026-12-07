@@ -1,5 +1,13 @@
 import type { RowOf } from '@lazy-breaker/core';
-import { Button, cn, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
+import {
+  Button,
+  cn,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  TextField,
+} from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { StartOptions } from '../lib/use-timer';
@@ -39,6 +47,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
     request?.activityTypeId ?? card?.activity_type_id ?? productive[0]?.id ?? types[0]?.id ?? '';
   const [typeId, setTypeId] = useState(initial);
   const [usePomodoro, setUsePomodoro] = useState(false);
+  const [note, setNote] = useState(request?.note ?? '');
   const [busy, setBusy] = useState(false);
 
   return (
@@ -53,9 +62,19 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
           cardId: request?.cardId ?? null,
           spaceId: request?.spaceId ?? card?.space_id ?? null,
           pomodoro: usePomodoro,
+          note,
         }).finally(() => setBusy(false));
       }}
     >
+      {card ? null : (
+        <TextField
+          label={t('focus.log.whatLabel')}
+          placeholder={t('focus.log.whatPlaceholder')}
+          value={note}
+          maxLength={500}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      )}
       <fieldset>
         <legend className="mb-2 text-sm font-medium">{t('focus.timer.type')}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

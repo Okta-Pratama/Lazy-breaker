@@ -33,6 +33,9 @@ import {
 type Card = RowOf<'cards'>;
 type Column = RowOf<'board_columns'>;
 
+/** Kembali ke tab "Papan" di layar Produktif, bukan ke catatan waktu. */
+const BOARDS_PATH = '/focus?view=boards';
+
 export function Component() {
   const { t } = useTranslation();
   const { id } = useParams();
@@ -96,7 +99,7 @@ export function Component() {
           icon={Kanban}
           title={t('focus.board.notFoundTitle')}
           description={t('focus.board.notFoundDescription')}
-          action={{ label: t('focus.board.back'), onClick: () => void navigate('/focus') }}
+          action={{ label: t('focus.board.back'), onClick: () => void navigate(BOARDS_PATH) }}
         />
       </Page>
     );
@@ -143,7 +146,7 @@ export function Component() {
     <div className="flex w-full flex-col px-4 py-4 sm:px-6">
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/focus" aria-label={t('focus.board.back')}>
+          <Link to={BOARDS_PATH} aria-label={t('focus.board.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>
@@ -250,7 +253,7 @@ export function Component() {
         }
         onDelete={() => {
           if (!repos) return;
-          run(deleteBoard(repos, board, columns, cards).then(() => navigate('/focus')));
+          run(deleteBoard(repos, board, columns, cards).then(() => navigate(BOARDS_PATH)));
         }}
       />
     </div>

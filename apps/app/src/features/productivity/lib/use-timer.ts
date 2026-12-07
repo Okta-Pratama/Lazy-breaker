@@ -31,6 +31,7 @@ export interface StartOptions {
   cardId: string | null;
   spaceId: string | null;
   pomodoro: boolean;
+  note?: string | null;
 }
 
 /** Aksi timer: mulai, jeda, lanjut, akhiri, buang. Semua menulis lewat repository (outbox → sync). */

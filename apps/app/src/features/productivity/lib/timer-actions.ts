@@ -9,6 +9,7 @@ export interface StartInput {
   activityTypeId: string;
   cardId: string | null;
   pomodoro: boolean;
+  note?: string | null;
 }
 
 /**
@@ -28,7 +29,7 @@ export function startSession(repo: Repository<'activity_sessions'>, input: Start
     ended_at: null,
     paused_seconds: 0,
     active_seconds: null,
-    note: null,
+    note: input.note?.trim() ? input.note.trim().slice(0, 500) : null,
     focus_rating: null,
     idle_seconds: 0,
     idle_kept_seconds: 0,

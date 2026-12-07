@@ -104,6 +104,7 @@ export function TimerHost() {
       cardId: request.cardId,
       spaceId: request.spaceId,
       pomodoro: false,
+      note: request.note ?? null,
     });
   }, [startRequest, running, immediate, actions, clearStartRequest]);
   // Selain itu, lembar pilihan jenis dibuka (bila tidak ada sesi lain yang berjalan).

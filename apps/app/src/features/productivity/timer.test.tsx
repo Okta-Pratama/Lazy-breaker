@@ -47,19 +47,46 @@ async function seedTypes(db: LazyBreakerDb) {
 const sessions = async (db: LazyBreakerDb) =>
   (await db.rows('activity_sessions').toArray()).filter((s) => s.deleted_at === null);
 
-async function startFree(user: ReturnType<typeof userEvent.setup>, typeName: string) {
-  await user.click(await screen.findByRole('button', { name: 'Mulai fokus' }));
-  await user.click(await screen.findByRole('radio', { name: typeName }));
-  await user.click(screen.getByRole('button', { name: 'Mulai' }));
+/** Bar catatan waktu: tulis yang dikerjakan, pilih jenis, ▶ Mulai (langsung tanpa lembar). */
+async function quickStart(user: ReturnType<typeof userEvent.setup>, typeId: string, note: string) {
+  const bar = await screen.findByRole('form', { name: 'Mulai catat waktu' });
+  await user.type(within(bar).getByLabelText('Sedang mengerjakan apa?'), note);
+  await user.selectOptions(within(bar).getByLabelText('Jenis aktivitas'), typeId);
+  await user.click(within(bar).getByRole('button', { name: 'Mulai' }));
+}
+
+async function seedFinished(
+  db: LazyBreakerDb,
+  input: { typeId: string; start: string; end: string; note: string },
+) {
+  const repo = createRepository(db, 'activity_sessions', deps());
+  const seconds = (Date.parse(input.end) - Date.parse(input.start)) / 1000;
+  return repo.create({
+    space_id: TEST_SPACE,
+    device_id: null,
+    activity_type_id: input.typeId,
+    card_id: null,
+    book_id: null,
+    whiteboard_id: null,
+    source: 'timer',
+    started_at: new Date(input.start).toISOString(),
+    ended_at: new Date(input.end).toISOString(),
+    paused_seconds: 0,
+    active_seconds: seconds,
+    note: input.note,
+    focus_rating: null,
+    idle_seconds: 0,
+    idle_kept_seconds: 0,
+  });
 }
 
 describe('timer global', () => {
-  it('mulai bebas, jeda, lanjut, lalu selesai dengan catatan dan rating', async () => {
+  it('mulai dari bar catatan waktu, jeda, lanjut, lalu selesai dengan catatan dan rating', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus');
     const { coding, study } = await seedTypes(db);
 
-    await startFree(user, 'Ngoding');
+    await quickStart(user, coding.id, 'Bab 3');
     const bar = await screen.findByRole('region', { name: 'Sesi berjalan' });
     await waitFor(async () => expect(await sessions(db)).toHaveLength(1));
     const [started] = await sessions(db);
@@ -71,7 +98,12 @@ describe('timer global', () => {
       started_at: NOW.toISOString(),
       ended_at: null,
       paused_seconds: 0,
+      note: 'Bab 3',
     });
+    // Bar catatan waktu ikut menampilkan sesi berjalan.
+    expect(await screen.findByRole('region', { name: 'Sedang dikerjakan' })).toHaveTextContent(
+      'Bab 3',
+    );
 
     // 10 menit kerja, jeda 5 menit, lanjut, 15 menit kerja lagi.
     vi.setSystemTime(new Date(NOW.getTime() + 10 * 60_000));
@@ -85,7 +117,10 @@ describe('timer global', () => {
     await user.click(within(bar).getByRole('button', { name: 'Selesaikan sesi' }));
     expect(await screen.findByText('Waktu aktif: 25:00')).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Jenis aktivitas'), study.id);
-    await user.type(screen.getByLabelText('Catatan (opsional)'), 'Bab 3 beres');
+    const note = screen.getByLabelText('Catatan (opsional)');
+    expect(note).toHaveValue('Bab 3');
+    await user.clear(note);
+    await user.type(note, 'Bab 3 beres');
     await user.click(screen.getByRole('radio', { name: '4' }));
     await user.click(screen.getByRole('button', { name: 'Simpan sesi' }));
 
@@ -102,27 +137,86 @@ describe('timer global', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Sesi berjalan' })).toBeNull());
   }, 20_000);
 
-  it('memulai sesi baru saat ada sesi berjalan meminta mengakhiri sesi sebelumnya', async () => {
+  it('▶ lanjutkan entri saat ada sesi berjalan meminta mengakhiri sesi sebelumnya', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus');
     const { coding, study } = await seedTypes(db);
+    const earlier = await seedFinished(db, {
+      typeId: study.id,
+      start: '2026-12-09T07:00:00+07:00',
+      end: '2026-12-09T08:00:00+07:00',
+      note: 'Latihan soal',
+    });
 
-    await startFree(user, 'Ngoding');
+    await quickStart(user, coding.id, 'Fitur login');
     await screen.findByRole('region', { name: 'Sesi berjalan' });
     vi.setSystemTime(new Date(NOW.getTime() + 20 * 60_000));
 
-    await user.click(screen.getByRole('button', { name: 'Mulai fokus' }));
+    await user.click(await screen.findByRole('button', { name: 'Lanjutkan Latihan soal' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Akhiri sesi sebelumnya?' });
     await user.click(within(dialog).getByRole('button', { name: 'Akhiri & mulai' }));
-    await user.click(await screen.findByRole('radio', { name: 'Belajar' }));
-    await user.click(screen.getByRole('button', { name: 'Mulai' }));
 
-    await waitFor(async () => expect(await sessions(db)).toHaveLength(2));
+    await waitFor(async () => expect(await sessions(db)).toHaveLength(3));
     const all = await sessions(db);
     const first = all.find((s) => s.activity_type_id === coding.id) as RowOf<'activity_sessions'>;
-    const second = all.find((s) => s.activity_type_id === study.id) as RowOf<'activity_sessions'>;
-    expect(first).toMatchObject({ ended_at: second.started_at, active_seconds: 1200 });
-    expect(second.ended_at).toBeNull();
+    const resumed = all.find(
+      (s) => s.id !== earlier.id && s.activity_type_id === study.id,
+    ) as RowOf<'activity_sessions'>;
+    expect(first).toMatchObject({ ended_at: resumed.started_at, active_seconds: 1200 });
+    expect(resumed).toMatchObject({ ended_at: null, note: 'Latihan soal' });
+  }, 20_000);
+
+  it('catatan waktu per hari: ubah jam sesi dan hapus sesi', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/focus');
+    const { coding, study } = await seedTypes(db);
+    const morning = await seedFinished(db, {
+      typeId: coding.id,
+      start: '2026-12-09T07:00:00+07:00',
+      end: '2026-12-09T08:00:00+07:00',
+      note: 'Refactor API',
+    });
+    const yesterday = await seedFinished(db, {
+      typeId: study.id,
+      start: '2026-12-08T19:00:00+07:00',
+      end: '2026-12-08T19:30:00+07:00',
+      note: 'Baca jurnal',
+    });
+
+    const today = await screen.findByRole('region', { name: /Hari ini/ });
+    expect(today).toHaveTextContent('Total 1 j 00 m');
+    expect(today).toHaveTextContent('07.00–08.00');
+    expect(await screen.findByRole('region', { name: /Kemarin/ })).toHaveTextContent('Total 30 m');
+
+    // Jam selesai digeser ke 08:45 → waktu aktif 1 j 45 m.
+    await user.click(screen.getByRole('button', { name: 'Ubah sesi Refactor API' }));
+    const end = await screen.findByLabelText('Jam selesai');
+    await user.clear(end);
+    await user.type(end, '11:00');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Jam selesai tidak boleh di masa depan.')).toBeInTheDocument();
+    await user.clear(end);
+    await user.type(end, '08:45');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect(await db.rows('activity_sessions').get(morning.id)).toMatchObject({
+        ended_at: '2026-12-09T01:45:00.000Z',
+        active_seconds: 6300,
+      }),
+    );
+    expect(await screen.findByText('Sesi diperbarui.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: /Hari ini/ })).toHaveTextContent('Total 1 j 45 m'),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Ubah sesi Baca jurnal' }));
+    await user.click(await screen.findByRole('button', { name: 'Hapus sesi' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Hapus sesi ini?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Hapus sesi' }));
+    await waitFor(async () =>
+      expect((await db.rows('activity_sessions').get(yesterday.id))?.deleted_at).not.toBeNull(),
+    );
+    await waitFor(() => expect(screen.queryByRole('region', { name: /Kemarin/ })).toBeNull());
   }, 20_000);
 
   it('menolak catatan manual di masa depan lalu menyimpan yang valid', async () => {
@@ -131,10 +225,11 @@ describe('timer global', () => {
     const { coding } = await seedTypes(db);
 
     await user.click(await screen.findByRole('button', { name: 'Catat manual' }));
-    await user.selectOptions(await screen.findByLabelText('Jenis aktivitas'), coding.id);
-    const date = screen.getByLabelText('Tanggal');
-    const start = screen.getByLabelText('Jam mulai');
-    const duration = screen.getByLabelText('Durasi (menit)');
+    const sheet = await screen.findByRole('dialog', { name: 'Catat manual' });
+    await user.selectOptions(within(sheet).getByLabelText('Jenis aktivitas'), coding.id);
+    const date = within(sheet).getByLabelText('Tanggal');
+    const start = within(sheet).getByLabelText('Jam mulai');
+    const duration = within(sheet).getByLabelText('Durasi (menit)');
     await user.clear(date);
     await user.type(date, '2026-12-09');
     await user.clear(start);

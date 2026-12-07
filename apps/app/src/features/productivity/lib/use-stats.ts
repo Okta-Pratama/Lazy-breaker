@@ -59,7 +59,8 @@ export interface Stats {
   activeRatio: number | null;
 }
 
-function useMySessions(): Session[] | undefined {
+/** Sesi milik pengguna yang belum dihapus (statistik, catatan waktu, waktu kartu). */
+export function useMySessions(): Session[] | undefined {
   const { db, session } = useData();
   const userId = session?.userId;
   return useLiveRows(async () => {
