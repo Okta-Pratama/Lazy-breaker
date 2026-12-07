@@ -74,5 +74,18 @@ export async function cleanupE2eData(): Promise<void> {
     const catalogIds = rows.map((r) => r.id);
     check('katalog', await service.from('book_catalog').delete().in('id', catalogIds));
   }
+  // File whiteboard (.blb, gambar, thumbnail) di folder `{user}/{board}/`.
+  for (const id of ids) {
+    const boards = await service.storage.from('whiteboard-files').list(id);
+    check('daftar whiteboard', boards);
+    for (const board of boards.data ?? []) {
+      const files = await service.storage.from('whiteboard-files').list(`${id}/${board.name}`);
+      check('file whiteboard', files);
+      const paths = (files.data ?? []).map((f) => `${id}/${board.name}/${f.name}`);
+      if (paths.length > 0) {
+        check('hapus whiteboard', await service.storage.from('whiteboard-files').remove(paths));
+      }
+    }
+  }
   for (const id of ids) check('akun', await service.auth.admin.deleteUser(id));
 }
