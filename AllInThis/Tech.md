@@ -71,6 +71,9 @@ lazy-breaker/
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
+│       ├── features/spaces/        routes/ (SpacesPage, SpacePage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, SpaceBadge,
+│       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
+│       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (WorkspacePage daftar, EditorPage), components/ (WhiteboardEditor, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
@@ -91,7 +94,7 @@ lazy-breaker/
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
     │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel)
-    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
+    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files), adapters/{web,android,desktop}
@@ -171,7 +174,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
 | `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
-| `20261207000003_team_spaces.sql` | **Fase 5B (lokal, belum di cloud):** skema `private` (fungsi internal), penjaga anggota baru (tepat satu owner, anggota hanya lewat undangan, admin tak bisa menyentuh owner, hapus ruang hanya owner), `space_invites` + RPC `create_space_invite`/`preview_space_invite`/`my_space_invites`/`accept_space_invite`/`accept_space_invite_by_id`/`decline_space_invite`/`leave_space`/`transfer_space_ownership`, `card_comments`, `space_activity` + trigger riwayat, assignee wajib anggota aktif, mantan anggota tetap melihat baris keanggotaannya |
+| `20261207000003_team_spaces.sql` | **Fase 5B (lokal, belum di cloud):** skema `private` (fungsi internal), penjaga anggota baru (tepat satu owner, anggota hanya lewat undangan, admin tak bisa menyentuh owner, hapus ruang hanya owner), `space_invites` + RPC `create_space_invite`/`preview_space_invite`/`my_space_invites`/`accept_space_invite`/`accept_space_invite_by_id`/`decline_space_invite`/`leave_space`/`transfer_space_ownership`/`space_member_profiles`, `card_comments`, `space_activity` + trigger riwayat, assignee wajib anggota aktif, mantan anggota tetap melihat baris keanggotaannya |
 | `20261207000002_whiteboard_blb.sql` | **Fase 5 (di cloud sejak 2026-12-07):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
 | `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |

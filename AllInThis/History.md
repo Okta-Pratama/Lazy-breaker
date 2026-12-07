@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-07 · Fase 5B · Bagian D: tampilan ruang & undangan
+**Dibuat/diubah:**
+- `packages/db/src/sync/engine.ts`: baris ruang buatan anggota lain dikirim sebagai update (PATCH), bukan upsert
+- `packages/db/src/remote/spaces-remote.ts` (baru) + RPC `space_member_profiles` di migration 000003: undangan, keluar, pindah kepemilikan, nama anggota
+- `apps/app/src/features/spaces/` (baru): `/spaces`, `/spaces/:spaceId`, `/invite/:token`, `/invite/by-id/:inviteId`, layar persetujuan, pemilih ruang, pemberitahuan gabung/dikeluarkan, lanjut ke undangan setelah login; 7 tes komponen
+- `apps/app/src/features/{productivity,workspace}`: board & whiteboard mengikuti ruang aktif, mode Pembaca
+- `apps/app/src/app/data/local-data.ts`: baris ruang tim buatan orang lain tidak lagi memicu penghapusan data lokal
+**Commit:**
+- `f1e89b3` fix(db): ubahan anggota tim pada baris buatan orang lain dikirim sebagai update (upsert ditolak policy insert)
+- `35c9d2f` feat(db): layanan online ruang tim (undangan, keluar, pindah kepemilikan, nama anggota)
+- `61b3790` fix(db): baris ruang tim buatan anggota lain tidak lagi dianggap data akun lain
+- `956e6a4` feat(spaces): halaman ruang, undangan (tautan/email), layar persetujuan, pemberitahuan gabung/keluar
+- `8b65fb7` feat(spaces): pemilih ruang di Produktif & Workspace, board/whiteboard mengikuti ruang aktif, mode Pembaca
+**Catatan:** app 195/195 tes, typecheck & ESLint bersih; belum dicek di browser (About #96).
+
 ## 2026-12-07 · Fase 5B · Bagian B & C: logika ruang & sync
 **Dibuat/diubah:**
 - `packages/core/src/spaces/` (baru): `permissions`, `mentions`, `activity` (teks riwayat & notifikasi), `meta` (inisial, warna, nama, tautan undangan, kode error); 50 tes, cakupan ±98%

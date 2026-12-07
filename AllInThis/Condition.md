@@ -1,14 +1,14 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B dimulai**: bagian A–C selesai, About #94–#95)
+> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B**: bagian A–D selesai, About #94–#96)
 
 ## 1. Fase Aktif
 **Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
 - [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Belum di cloud**
 - [x] **B. Logika `core/spaces`** (About #95): izin per peran, sebutan `@nama`, riwayat → teks i18n, notifikasi lokal, inisial/warna/tautan undangan (50 tes)
 - [x] **C. Sync ruang** (About #95): tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan/ruang dihapus (7 tes)
-- [ ] D. Tampilan ruang & undangan + layar persetujuan
+- [x] **D. Tampilan ruang** (About #96): `/spaces` (daftar, undangan untukmu, buat ruang, buka tautan), `/spaces/:id` (anggota & peran, undang lewat tautan/email, cabut undangan, pengaturan, keluar, pindah kepemilikan, hapus), `/invite/:token` + layar persetujuan, pemilih ruang di Produktif & Workspace, mode Pembaca. 7 tes komponen; **belum dicek di browser**
 - [ ] E. Assignee, komentar, riwayat, notifikasi lokal
 - [ ] F. E2E, dokumen, verifikasi
 
