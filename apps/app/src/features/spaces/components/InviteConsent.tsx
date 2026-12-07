@@ -1,0 +1,90 @@
+import type { SpaceRole } from '@lazy-breaker/core';
+import { Button } from '@lazy-breaker/ui';
+import { Eye, LogOut, ShieldCheck, Timer } from 'lucide-react';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+/**
+ * Layar persetujuan sebelum bergabung (11-fitur-tim §6, UU PDP): apa yang dicatat, siapa yang
+ * melihat, apa yang tidak pernah dibagikan, dan cara berhenti. Tombol Bergabung baru aktif
+ * setelah kotak persetujuan dicentang.
+ */
+export function InviteConsent({
+  spaceName,
+  inviterName,
+  role,
+  busy,
+  error,
+  onJoin,
+  onLater,
+}: {
+  spaceName: string;
+  inviterName: string;
+  role: SpaceRole;
+  busy: boolean;
+  error: string | null;
+  onJoin: () => void;
+  onLater: () => void;
+}) {
+  const { t } = useTranslation();
+  const [agreed, setAgreed] = useState(false);
+  const checkboxId = useId();
+  const roleName = t(`spaces.roles.${role}`);
+  const points = [
+    { icon: Timer, text: t('spaces.accept.consentWhat') },
+    { icon: Eye, text: t('spaces.accept.consentWho') },
+    { icon: ShieldCheck, text: t('spaces.accept.consentNever') },
+    { icon: LogOut, text: t('spaces.accept.consentStop') },
+  ];
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-base">
+        {inviterName
+          ? t('spaces.accept.summary', { inviter: inviterName, space: spaceName, role: roleName })
+          : t('spaces.accept.summaryNoInviter', { space: spaceName, role: roleName })}
+      </p>
+      <section aria-labelledby={`${checkboxId}-title`} className="rounded-xl border p-4">
+        <h2 id={`${checkboxId}-title`} className="text-base font-semibold">
+          {t('spaces.accept.consentTitle')}
+        </h2>
+        <ul className="mt-3 flex flex-col gap-3">
+          {points.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex gap-3 text-sm">
+              <Icon
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                strokeWidth={1.75}
+              />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex items-start gap-2">
+          <input
+            id={checkboxId}
+            type="checkbox"
+            className="mt-0.5 size-4"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+          />
+          <label htmlFor={checkboxId} className="text-sm font-medium">
+            {t('spaces.accept.agree')}
+          </label>
+        </div>
+      </section>
+      {error ? (
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="ghost" onClick={onLater}>
+          {t('spaces.accept.later')}
+        </Button>
+        <Button disabled={!agreed || busy} onClick={onJoin}>
+          {busy ? t('spaces.accept.joining') : t('spaces.accept.join')}
+        </Button>
+      </div>
+    </div>
+  );
+}

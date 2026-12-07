@@ -1,6 +1,6 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb } from '@lazy-breaker/db';
-import { FakeGateway, FakeWhiteboardRemote } from '@lazy-breaker/db/testing';
+import { FakeGateway, FakeSpacesRemote, FakeWhiteboardRemote } from '@lazy-breaker/db/testing';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import type { Session } from '@/app/data/auth-service';
@@ -27,6 +27,8 @@ export interface RenderAppOptions {
   platform?: Platform;
   /** Atur Storage/katalog palsu sebelum render (mis. `catalog.admin = true`). */
   setupBooks?: (books: { storage: FakeBookStorage; catalog: FakeCatalog }) => void;
+  /** Atur layanan ruang tim palsu sebelum render (undangan, nama anggota). */
+  setupSpaces?: (spaces: FakeSpacesRemote) => void;
 }
 
 export interface RenderedApp {
@@ -35,6 +37,7 @@ export interface RenderedApp {
   gateway: FakeGateway;
   books: { storage: FakeBookStorage; catalog: FakeCatalog };
   whiteboards: FakeWhiteboardRemote;
+  spaces: FakeSpacesRemote;
   platform: Platform;
   router: ReturnType<typeof createMemoryRouter>;
 }
@@ -94,7 +97,9 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const books = createFakeBookServices();
   options.setupBooks?.(books);
   const whiteboards = new FakeWhiteboardRemote({ userId: session?.userId ?? TEST_USER });
-  const services: Services = { auth, db, gateway, books, whiteboards };
+  const spaces = new FakeSpacesRemote();
+  options.setupSpaces?.(spaces);
+  const services: Services = { auth, db, gateway, books, whiteboards, spaces };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -104,6 +109,6 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
       </DataProvider>
     </Providers>,
   );
-  const app: RenderedApp = { auth, db, gateway, books, whiteboards, platform, router };
+  const app: RenderedApp = { auth, db, gateway, books, whiteboards, spaces, platform, router };
   return { ...view, ...app };
 }
