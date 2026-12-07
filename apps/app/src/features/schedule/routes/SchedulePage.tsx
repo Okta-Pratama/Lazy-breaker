@@ -109,7 +109,8 @@ export function Component() {
             <Button asChild variant="outline">
               <Link to="/settings/schedule" aria-label={t('schedule.settings.link')}>
                 <Settings2 aria-hidden="true" strokeWidth={1.75} />
-                {t('common.settings')}
+                {/* Di HP cukup ikon supaya tombol header muat satu baris. */}
+                <span className="hidden sm:inline">{t('common.settings')}</span>
               </Link>
             </Button>
             <Button asChild>

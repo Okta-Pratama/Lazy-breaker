@@ -210,12 +210,15 @@ export function TodaySchedule() {
           <h2 id="timeline-title" className="text-lg font-semibold">
             {t('today.timeline')}
           </h2>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/schedule/new">
-              <Plus aria-hidden="true" />
-              {t('schedule.add')}
-            </Link>
-          </Button>
+          {/* Linimasa kosong sudah punya tombol "Buat jadwal pertama"; jangan dobel. */}
+          {data.todays.length > 0 ? (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/schedule/new">
+                <Plus aria-hidden="true" />
+                {t('schedule.add')}
+              </Link>
+            </Button>
+          ) : null}
         </div>
         {data.todays.length === 0 ? (
           <EmptyState

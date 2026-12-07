@@ -1367,6 +1367,8 @@
   },
   "settings": {
     "title": "Pengaturan",
+    "subtitle": "Tampilan, akun, dan pengaturan tiap fitur.",
+    "featuresTitle": "Pengaturan fitur",
     "appearance": "Tampilan",
     "theme": "Tema",
     "themeSystem": "Ikuti sistem",

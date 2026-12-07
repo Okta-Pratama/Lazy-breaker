@@ -1367,6 +1367,8 @@
   },
   "settings": {
     "title": "Settings",
+    "subtitle": "Appearance, account, and settings for each feature.",
+    "featuresTitle": "Feature settings",
     "appearance": "Appearance",
     "theme": "Theme",
     "themeSystem": "Match system",
