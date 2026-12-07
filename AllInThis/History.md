@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Koreksi merek pihak lain
+**Dibuat/diubah:**
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: menu utama & layar sambutan kustom, `aiEnabled={false}`, tanpa ekspor/tema bawaan
+- `apps/app/src/features/workspace/components/editor-chrome.css` (baru): sembunyikan tautan Bantuan, pustaka, "Terbitkan", bagian "Generate"
+- `apps/app/src/i18n/id.json`, `en.json`: teks sambutan; tanpa Trello/Clockify/Google Drive; label format `.excalidraw` netral
+- `apps/app/src/features/workspace/workspace.test.tsx`: tes menu & layar sambutan tanpa merek
+**Commit:**
+- `8dbafdc` fix(workspace): hapus merek, tautan & layanan Excalidraw dari editor dan teks UI
+**Catatan:** Audit visual (Edge headless, akun demo dihapus lagi): kata "excalidraw" di layar = 0; menu alat lainnya hanya Alat bingkai, Web Embed, Laser pointer; dialog Bantuan hanya pintasan keyboard. Tes workspace + landing 25/25, typecheck & lint lulus (About #93).
+
 ## 2026-12-07 · Supabase cloud · Migration whiteboard
 **Dibuat/diubah:**
 - Project cloud Lazy-breaker: migration `20261207000002_whiteboard_blb.sql` diterapkan (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung)

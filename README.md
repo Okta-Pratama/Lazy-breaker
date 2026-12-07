@@ -175,7 +175,7 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 
 **Workspace:**
 1. **Workspace → Whiteboard baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
-2. Sisipkan gambar lewat toolbar Excalidraw atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
+2. Sisipkan gambar lewat toolbar editor atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
 3. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazy Breaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
 4. Tombol **Impor** di daftar whiteboard membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
 5. Di detail kartu board, pilih **Tautan whiteboard**; editor whiteboard lalu menampilkan "Ditautkan ke kartu …". **Pengaturan → Produktif → Waktu menyunting whiteboard**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.

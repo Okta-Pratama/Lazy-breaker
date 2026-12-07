@@ -164,6 +164,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
 - **Blueprint 1.1 mengubah desain tabel Fase 4–5** (board, kartu, whiteboard, sesi mendapat `space_id`, RLS berbasis keanggotaan). Perubahan dibuat lewat **migration baru** di awal Fase 4, bukan mengedit migration 000001–000014. Lebih aman bila dikerjakan sebelum ada data board sungguhan di cloud.
 - **Navigasi bawah berubah di Fase 5D:** Keuangan menggantikan Buku, Buku pindah ke Lainnya. Sampai Fase 5D navigasi tetap seperti sekarang.
+- **Tanpa merek pihak lain di UI (About #93):** saat menambah pustaka/fitur, cek menu, dialog, dan teks bawaan pustaka; sembunyikan merek/tautan pihak lain. Saat memperbarui `@excalidraw/excalidraw`, ulangi audit editor (selektor di `editor-chrome.css` bisa berubah).
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
 
 ## 6. Langkah Berikutnya
