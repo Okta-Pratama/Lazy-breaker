@@ -2,9 +2,12 @@ import {
   CaptureUpdateAction,
   convertToExcalidrawElements,
   Excalidraw,
+  MainMenu,
   restoreElements,
+  WelcomeScreen,
 } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
+import './editor-chrome.css';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type {
   AppState,
@@ -243,7 +246,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   };
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="lb-whiteboard flex h-dvh flex-col">
       <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
           <Link to="/workspace" aria-label={t('workspace.editor.back')}>
@@ -414,12 +417,36 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             onChange={onChange}
             theme={dark ? 'dark' : 'light'}
             langCode={i18n.language.startsWith('id') ? 'id-ID' : 'en'}
+            // Fitur AI Excalidraw mengirim isi papan ke server pihak lain; tidak dipakai.
+            aiEnabled={false}
             UIOptions={{
               // Buka/simpan file lewat Lazy Breaker (ekspor & impor .blb di Fase 5D),
               // bukan lewat menu file Excalidraw yang melewati penyimpanan kita.
-              canvasActions: { loadScene: false, saveToActiveFile: false, export: false },
+              canvasActions: {
+                loadScene: false,
+                saveToActiveFile: false,
+                export: false,
+                // Ekspor gambar lewat tombol Ekspor Lazy Breaker; tema mengikuti aplikasi.
+                saveAsImage: false,
+                toggleTheme: null,
+              },
             }}
-          />
+          >
+            {/* Menu & layar sambutan sendiri: tanpa logo, tautan sosial, atau layanan Excalidraw. */}
+            <MainMenu>
+              <MainMenu.DefaultItems.SearchMenu />
+              <MainMenu.DefaultItems.ClearCanvas />
+              <MainMenu.DefaultItems.ChangeCanvasBackground />
+            </MainMenu>
+            <WelcomeScreen>
+              <WelcomeScreen.Hints.ToolbarHint />
+              <WelcomeScreen.Center>
+                <WelcomeScreen.Center.Heading>
+                  {t('workspace.editor.welcome')}
+                </WelcomeScreen.Center.Heading>
+              </WelcomeScreen.Center>
+            </WelcomeScreen>
+          </Excalidraw>
         ) : null}
       </div>
 

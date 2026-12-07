@@ -2,7 +2,7 @@ import { encodeBlb, newId, type SceneElement } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
 import { createWhiteboard } from './lib/actions';
@@ -22,6 +22,7 @@ vi.mock('@excalidraw/excalidraw', () => {
     initialData?: { elements?: SceneElement[] };
     onChange: (elements: SceneElement[], appState: object, files: object) => void;
     excalidrawAPI?: (api: object) => void;
+    children?: ReactNode;
   }
   let appState = {
     selectedElementIds: {} as Record<string, boolean>,
@@ -83,11 +84,45 @@ vi.mock('@excalidraw/excalidraw', () => {
         <button type="button" onClick={draw}>
           gambar kotak
         </button>
+        {props.children}
       </div>
     );
   }
+  // Bagian UI Excalidraw yang bisa disusun ulang: dirender sebagai penanda supaya tes bisa
+  // memastikan menu bawaan berisi tautan merek pihak lain (Socials, Help…) tidak dipakai.
+  const item = (name: string) => () => <span data-testid="menu-item">{name}</span>;
+  const DefaultItems = Object.fromEntries(
+    [
+      'LoadScene',
+      'SaveToActiveFile',
+      'SaveAsImage',
+      'CommandPalette',
+      'SearchMenu',
+      'Help',
+      'ClearCanvas',
+      'ToggleTheme',
+      'ChangeCanvasBackground',
+      'Export',
+      'Socials',
+      'LiveCollaborationTrigger',
+    ].map((name) => [name, item(name)]),
+  );
+  const MainMenu = Object.assign(
+    ({ children }: { children?: ReactNode }) => <div data-testid="main-menu">{children}</div>,
+    { DefaultItems },
+  );
+  const passthrough = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
+  const WelcomeScreen = Object.assign(passthrough, {
+    Hints: { MenuHint: () => null, ToolbarHint: () => null, HelpHint: () => null },
+    Center: Object.assign(passthrough, {
+      Heading: ({ children }: { children?: ReactNode }) => <p>{children}</p>,
+      Logo: () => <span>Excalidraw</span>,
+    }),
+  });
   return {
     Excalidraw,
+    MainMenu,
+    WelcomeScreen,
     CaptureUpdateAction: { IMMEDIATELY: 'IMMEDIATELY', NEVER: 'NEVER' },
     convertToExcalidrawElements: (skeletons: { id: string; groupIds?: string[] }[]) =>
       skeletons.map((s) => ({
@@ -286,6 +321,18 @@ describe('editor whiteboard', () => {
     expect(saved.lazyBreaker.title).toBe('Kosong');
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Tersimpan$/));
     expect(await db.whiteboard_drafts.get(row.id)).toBeUndefined();
+  });
+
+  it('menu & layar sambutan editor tanpa merek, tautan sosial, atau bantuan pihak lain', async () => {
+    await openEditor();
+    const items = within(screen.getByTestId('main-menu'))
+      .getAllByTestId('menu-item')
+      .map((e) => e.textContent);
+    expect(items).toEqual(['SearchMenu', 'ClearCanvas', 'ChangeCanvasBackground']);
+    expect(
+      screen.getByText('Mulai menggambar: pilih alat di atas, atau sisipkan Tabel.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/excalidraw/i)).toBeNull();
   });
 
   it('menampilkan kartu yang menautkan papan, dengan tautan ke kartunya', async () => {
@@ -513,7 +560,7 @@ describe('ekspor & impor', () => {
       new File(['bukan json'], 'catatan.txt', { type: 'text/plain' }),
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).',
+      'File ini bukan file whiteboard (.blb atau .excalidraw).',
     );
     expect(await db.rows('whiteboards').count()).toBe(0);
   });

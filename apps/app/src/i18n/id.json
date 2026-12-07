@@ -43,7 +43,7 @@
         },
         "focus": {
           "title": "Produktif",
-          "body": "Board tugas ala Trello dan timer fokus ala Clockify. Lihat berapa lama kamu benar-benar bekerja setiap hari."
+          "body": "Papan tugas dan timer fokus dalam satu tempat. Lihat berapa lama kamu benar-benar bekerja setiap hari."
         },
         "books": {
           "title": "Buku",
@@ -1007,7 +1007,8 @@
       "loadError": "Isi whiteboard belum bisa dimuat. Periksa koneksi lalu coba lagi.",
       "retry": "Coba lagi",
       "reloaded": "Isi diperbarui dari perangkat lain.",
-      "linkedTo": "Ditautkan ke kartu"
+      "linkedTo": "Ditautkan ke kartu",
+      "welcome": "Mulai menggambar: pilih alat di atas, atau sisipkan Tabel."
     },
     "table": {
       "button": "Tabel",
@@ -1028,7 +1029,7 @@
     "exportSheet": {
       "button": "Ekspor",
       "title": "Ekspor whiteboard",
-      "description": "Simpan ke perangkat atau bagikan ke aplikasi lain, mis. Google Drive.",
+      "description": "Simpan ke perangkat atau bagikan ke aplikasi lain.",
       "formats": {
         "png": {
           "name": "Gambar PNG",
@@ -1043,8 +1044,8 @@
           "description": "Cadangan lengkap; bisa diimpor lagi"
         },
         "excalidraw": {
-          "name": "File Excalidraw (.excalidraw)",
-          "description": "Dibuka di excalidraw.com"
+          "name": "Format terbuka (.excalidraw)",
+          "description": "Untuk dibuka di editor whiteboard lain yang mendukung format ini"
         }
       },
       "working": "Menyiapkan file…",
@@ -1057,7 +1058,7 @@
       "button": "Impor",
       "label": "Impor file whiteboard (.blb atau .excalidraw)",
       "working": "Mengimpor…",
-      "invalid": "File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).",
+      "invalid": "File ini bukan file whiteboard (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazy Breaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },

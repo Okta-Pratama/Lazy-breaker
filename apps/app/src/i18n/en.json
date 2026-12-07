@@ -43,7 +43,7 @@
         },
         "focus": {
           "title": "Productivity",
-          "body": "A Trello-style task board and a Clockify-style focus timer. See how long you actually work every day."
+          "body": "A task board and a focus timer in one place. See how long you actually work every day."
         },
         "books": {
           "title": "Books",
@@ -1007,7 +1007,8 @@
       "loadError": "The whiteboard could not be loaded. Check your connection and try again.",
       "retry": "Try again",
       "reloaded": "Updated with changes from another device.",
-      "linkedTo": "Linked to card"
+      "linkedTo": "Linked to card",
+      "welcome": "Start drawing: pick a tool above, or insert a Table."
     },
     "table": {
       "button": "Table",
@@ -1028,7 +1029,7 @@
     "exportSheet": {
       "button": "Export",
       "title": "Export whiteboard",
-      "description": "Save to this device or share to another app, e.g. Google Drive.",
+      "description": "Save to this device or share to another app.",
       "formats": {
         "png": {
           "name": "PNG image",
@@ -1043,8 +1044,8 @@
           "description": "Full backup; can be imported again"
         },
         "excalidraw": {
-          "name": "Excalidraw file (.excalidraw)",
-          "description": "Opens on excalidraw.com"
+          "name": "Open format (.excalidraw)",
+          "description": "For other whiteboard editors that support this format"
         }
       },
       "working": "Preparing file…",
@@ -1057,7 +1058,7 @@
       "button": "Import",
       "label": "Import a whiteboard file (.blb or .excalidraw)",
       "working": "Importing…",
-      "invalid": "This file is not a Lazy Breaker (.blb) or Excalidraw (.excalidraw) whiteboard.",
+      "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
       "newerVersion": "This file was made by a newer Lazy Breaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
