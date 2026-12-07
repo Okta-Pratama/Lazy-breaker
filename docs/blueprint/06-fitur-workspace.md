@@ -21,14 +21,14 @@ Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks be
 Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solusinya:
 - Tombol "Tabel" di toolbar kustom → dialog: jumlah baris, kolom, lebar/tinggi sel, baris judul (ya/tidak).
 - Generator membuat **persegi panjang per sel + teks terikat (bound text)**, lalu dikelompokkan (`groupIds`) agar bisa dipindah sebagai satu kesatuan. Baris judul diberi latar.
-- **Batasan yang perlu dijelaskan di UI:** setelah dimasukkan, menambah baris atau kolom = buat ulang tabel (tombol "Ubah ukuran tabel" di menu konteks grup yang dikenali lewat `customData.lbTable`). Isi sel tetap bisa diedit langsung.
+- **Batasan yang perlu dijelaskan di UI:** setelah dimasukkan, menambah baris atau kolom = buat ulang tabel (tombol "Ubah ukuran tabel" di header editor, muncul saat grup yang dikenali lewat `customData.lbTable` dipilih; menu konteks Excalidraw tidak bisa ditambah item, About #81). Isi sel tetap bisa diedit langsung.
 - Simpan metadata di `customData` elemen: `{ lbTable: { id, rows, cols, row, col } }`.
 
 ## 5. Penyimpanan & Sinkronisasi
-- **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboards.scene` + `baseVersion`).
-- **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → RPC `save_whiteboard(id, title, scene, baseVersion)`.
+- **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
+- **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
 - **Konflik** (`WHITEBOARD_VERSION_CONFLICT`): jangan menimpa. Simpan versi lokal sebagai whiteboard **baru** "Judul (salinan konflik, 7 Des 14:20)", muat versi server di editor, lalu tampilkan toast yang menjelaskan apa yang terjadi.
-- **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `theme`). Jangan simpan seluruh `appState`.
+- **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `gridStep`, `gridModeEnabled`). `theme` **tidak** disimpan karena tema editor mengikuti tema aplikasi di tiap perangkat (About #80). Jangan simpan seluruh `appState`.
 - **File/gambar:** Excalidraw menyimpan gambar sebagai dataURL di `files`. Saat menyimpan: unggah ke bucket `whiteboard-files/{user_id}/{whiteboard_id}/{fileId}`, catat di `whiteboard_files`, dan **hapus dataURL dari payload server**. Saat memuat: unduh lewat signed URL, ubah ke dataURL, lalu cache di Dexie/Filesystem untuk offline. Batas 10 MB per gambar; kompres gambar > 2 MB (sisi terpanjang 2048 px).
 - **Thumbnail:** `exportToBlob` ukuran kecil (maks 480 px) setiap kali menyimpan ke server, diunggah ke `whiteboard-files/{user_id}/{whiteboard_id}/thumb.png`.
 

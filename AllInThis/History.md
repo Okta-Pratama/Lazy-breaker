@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian C: Daftar & editor Excalidraw
+**Dibuat/diubah:**
+- `apps/app/package.json`: `@excalidraw/excalidraw` 0.18.1
+- `apps/app/vite-plugin-package-assets.ts` (dulu `vite-plugin-pdfjs-assets.ts`): plugin salin aset paket yang umum; pdf.js ke `/pdfjs/`, font Excalidraw ke `/excalidraw-assets/` (tanpa Xiaolai CJK 13 MB)
+- `apps/app/src/features/workspace/routes/WorkspacePage.tsx`: daftar whiteboard (cari, urut, pin, ganti nama, hapus, buat dari 6 template)
+- `apps/app/src/features/workspace/routes/EditorPage.tsx` + `components/WhiteboardEditor.tsx`: editor layar penuh, tema ikut aplikasi, bahasa `id-ID`, indikator simpan, banner salinan konflik & "dimuat ulang", catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran)
+- `components/{NewWhiteboardSheet,RenameSheet,TableSheet,SaveIndicator}.tsx`
+- `lib/use-whiteboard-session.ts`: muat (draf → cache → server), draf tiap 1,5 detik, server tiap 10 detik / ke latar belakang / online / keluar editor, konflik, muat versi perangkat lain
+- `lib/{saver,hooks,actions,use-pending-flush,scene-signature,use-is-dark,template-icons}.ts`
+- `apps/app/src/app/data/*`: layanan `whiteboards` (`SupabaseWhiteboardRemote`)
+- `packages/db/src/testing.ts`: `FakeWhiteboardRemote` dipakai bersama
+- `apps/app/src/i18n/{id,en}.json`: teks workspace
+- `docs/blueprint/06-fitur-workspace.md` §4–5: tombol ubah ukuran tabel di header, simpan `.blb`, tema tidak disimpan
+**Commit:**
+- `9131bee` build(app): pasang Excalidraw 0.18.1 dan salin font-nya ke excalidraw-assets
+- `690c251` test(db): pindahkan FakeWhiteboardRemote ke testing agar dipakai tes aplikasi
+- `0c49bf2` feat(workspace): daftar whiteboard dan editor Excalidraw dengan autosave, konflik, dan tool Tabel
+**Catatan:** 10 tes komponen baru (Excalidraw dipalsukan di jsdom). Verifikasi: app 152, db 55, typecheck, ESLint, Prettier, build (Excalidraw di chunk `EditorPage` terpisah, ±334 KB gzip). Dicek di browser terhadap Supabase lokal: buat papan Cornell → template tampil, tema gelap, font dari `/excalidraw-assets/`; simpan → versi 2, sisip tabel → 3, ubah ukuran → 4, file `.blb` lama terhapus.
+
+---
+
 ## 2026-12-07 · Fase 5 · Bagian B: Logika murni workspace
 **Dibuat/diubah:**
 - `packages/core/src/workspace/blb.ts`: format `.blb` (encode/decode, validasi Zod, kompatibel `.excalidraw`), `cleanScene` (tanpa elemen terhapus, appState terpilih, file yang dipakai saja, opsi lepas dataURL)

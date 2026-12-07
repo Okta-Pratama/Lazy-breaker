@@ -1,13 +1,13 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 4 Produktif selesai, menunggu uji manual & persetujuan pemilik, About #72–#77)
+> **Terakhir diperbarui:** 2026-12-07 (Fase 5 bagian C selesai, About #81)
 
 ## 1. Fase Aktif
 **Fase 5 (Workspace / Excalidraw): sedang dikerjakan, branch `feat/fase-5-workspace`** (dari `feat/fase-4-produktif`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-5-workspace.md` (revisi 1 disetujui pemilik 2026-12-07: `.blb` di Storage, gabung per elemen).
 - [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Hanya di lokal; belum dikirim ke cloud**
 - [x] **B. Logika murni** `core/workspace` (About #80, TDD, 56 tes, cakupan 98,8%): format `.blb` + pembersih scene, gabung per elemen + nama salinan konflik, waktu aktif menyunting, 6 template (teks dari i18n), tabel (buat, baca, ubah ukuran dengan isi dipertahankan)
-- [ ] C. Daftar & editor Excalidraw
+- [x] **C. Daftar & editor Excalidraw** (About #81): daftar (cari, urut, pin, ganti nama, hapus, 6 template), editor layar penuh (tema ikut aplikasi, `id-ID`, font offline), autosave draf 1,5 detik + server 10 detik / latar belakang / keluar, indikator simpan, salinan konflik + tautan, catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran). 10 tes komponen; dicek di browser terhadap Supabase lokal. Thumbnail masih ikon template (bagian D)
 - [ ] D. Gambar, thumbnail, ekspor/impor (`FileExportPort`)
 - [ ] E. Integrasi kartu & sesi workspace
 - [ ] F. Penutup (E2E, verifikasi penuh, README, DoD 06 §10, uji manual)
