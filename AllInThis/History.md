@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-07 · Fase 5B · Migration ruang tim ke cloud
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: migration `20261207000003_team_spaces.sql` diterapkan (19/19)
+- `AllInThis/About.md` (#99), `Condition.md`, `Tech.md`: status cloud
+**Commit:**
+- `e30aba3` docs: migration ruang tim sudah di cloud (About #99)
+**Catatan:** dry-run `--remote` dulu, lalu push; `migration list --remote` cocok semua. Branch belum di-push.
+
 ## 2026-12-07 · Fase 5B · Bagian F: E2E, perbaikan, penutup
 **Dibuat/diubah:**
 - `apps/app/e2e/spaces.spec.ts` (baru): dua konteks peramban, A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya
