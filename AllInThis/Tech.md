@@ -68,6 +68,8 @@ lazy-breaker/
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
+│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
+│       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/workspace/     routes/ (WorkspacePage daftar, EditorPage), components/ (WhiteboardEditor, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, SaveIndicator), lib/ (saver, hooks, actions, use-whiteboard-session,
 │       │                           use-pending-flush, scene-signature, use-is-dark, template-icons), workspace.test.tsx
@@ -192,6 +194,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 |---|---|---|
 | `VITE_SUPABASE_URL` | apps/app/.env.local | Tidak |
 | `VITE_SUPABASE_ANON_KEY` | apps/app/.env.local | Tidak (dilindungi RLS) |
+| `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL` | apps/app/.env.local / env build web (opsional) | Tidak (tautan publik; kosong = "Segera hadir") |
 | `ANTHROPIC_API_KEY` | Supabase secrets | **Ya** |
 | `AI_MODEL` | Supabase secrets | Tidak |
 | `TAURI_SIGNING_PRIVATE_KEY` | Secret CI | **Ya** |

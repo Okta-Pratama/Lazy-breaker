@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-07 · Perapian UI/UX · Bagian 1: Landing page web
+**Dibuat/diubah:**
+- `apps/app/src/features/landing/`: `LandingPage` (`/welcome`: hero + cuplikan layar Hari Ini dari HTML, 6 fitur dengan lencana "Segera" untuk Guard/Wake Up, cara kerja 3 langkah, privasi, unduh Android/Windows/Web, footer), `LandingSections`, `PhonePreview`, `lib/downloads.ts` (tautan unduhan dari env, divalidasi Zod), `lib/web-trial.ts` (penanda "Coba via web")
+- `apps/app/src/app/RequireAuth.tsx`: pengunjung web belum masuk → `/welcome` sampai menekan "Coba via web"; Android/Windows tetap ke onboarding
+- `apps/app/src/app/router.tsx`: rute `/welcome` di luar kerangka aplikasi
+- `apps/app/.env.example`, `src/vite-env.d.ts`: `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL`
+- `apps/app/src/i18n/{id,en}.json`: bagian `landing`
+**Commit:**
+- `ed402bf` feat(ui): landing page web dengan promosi, unduhan, dan tombol Coba via web
+**Catatan:** 4 tes baru (landing pertama kali, diingat setelah "Coba via web", Android tanpa landing, sudah masuk → "Buka aplikasi", validasi tautan). Verifikasi: app 156 tes, typecheck, ESLint, Prettier, build. Dicek di browser (HP 375 px & desktop 1280 px).
+
+---
+
 ## 2026-12-07 · Fase 5 · Bagian C: Daftar & editor Excalidraw
 **Dibuat/diubah:**
 - `apps/app/package.json`: `@excalidraw/excalidraw` 0.18.1
