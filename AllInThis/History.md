@@ -16,6 +16,7 @@
 - `apps/app/src/app/layout/nav-items.ts`: `mobileParent`, `findMobileActiveKey` (Statistik menyorot Produktif di bottom nav) + tes
 **Commit:**
 - `e36a259` feat(ui): header halaman seragam, cari/urut ringkas, tab tampilan, dan sorotan nav yang tepat
+- `46f61bb` docs: perapian UI bagian 2 (History, About #83, Condition, Tech)
 **Catatan:** app 158 tes, typecheck, ESLint, Prettier, build. Dicek di browser ukuran HP. Tes rute "memuat setiap rute" sekali kena batas waktu saat mesin sibuk (lulus saat diulang, lihat Condition §4).
 
 ---
