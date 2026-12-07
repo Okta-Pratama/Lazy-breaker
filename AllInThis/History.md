@@ -18,6 +18,7 @@
 - `d2e2b86` test(ui): pecah tes muat rute menjadi satu tes per rute agar tidak kena batas waktu
 - `c77d103` build(app): pasang gsap, @gsap/react, lenis, dan motion
 - `02bcbd2` feat(ui): animasi landing page dengan GSAP (judul per baris, muncul saat digulir, parallax) dan gulir halus Lenis
+- `8adb973` docs: tema minimalis & animasi landing (History, About #84, Condition, Tech)
 **Catatan:** ui 30 tes (kontras), app 173, typecheck, ESLint, Prettier, build (chunk landing ±58 KB gzip). Dicek di browser terang & gelap. Animasi Motion di dalam aplikasi menyusul.
 
 ---
