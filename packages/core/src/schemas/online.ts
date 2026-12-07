@@ -6,6 +6,8 @@ import { z } from 'zod';
  *   password (About #62, #64). Memilih buku dari katalog butuh internet; setelah dipilih, data
  *   filenya disalin ke baris `books` pengguna sehingga buku bisa dibuka offline.
  * - `app_admins`: status admin, hanya bisa diisi lewat SQL.
+ * - `space_invites`: undangan ruang tim (5B). Dibuat lewat RPC (token di server), dibaca &
+ *   dicabut owner/admin saat online. Tidak perlu offline: mengundang memang butuh internet.
  */
 
 const timestamp = z.iso.datetime({ offset: true });
@@ -33,9 +35,64 @@ export const appAdminsRowSchema = z.object({
   created_at: timestamp,
 });
 
+const invitableRoleSchema = z.enum(['admin', 'editor', 'viewer']);
+
+export const spaceInvitesRowSchema = z.object({
+  id: z.uuid(),
+  space_id: z.uuid(),
+  user_id: z.uuid(),
+  email: z.string().nullable(),
+  role: invitableRoleSchema,
+  token_hash: z.string(),
+  expires_at: timestamp,
+  max_uses: z.number().int().positive().nullable(),
+  used_count: z.number().int().min(0),
+  revoked_at: timestamp.nullable(),
+  created_at: timestamp,
+  updated_at: timestamp,
+  deleted_at: timestamp.nullable(),
+});
+export type SpaceInviteRow = z.infer<typeof spaceInvitesRowSchema>;
+
+/** Hasil RPC `create_space_invite`: token mentah hanya ada di sini (sekali). */
+export const createdInviteSchema = z.object({
+  id: z.uuid(),
+  token: z.string().regex(/^[0-9a-f]{48}$/),
+  expires_at: timestamp,
+});
+export type CreatedInvite = z.infer<typeof createdInviteSchema>;
+
+export const inviteStatusSchema = z.enum([
+  'valid',
+  'expired',
+  'revoked',
+  'used_up',
+  'wrong_email',
+  'member',
+]);
+export type InviteStatus = z.infer<typeof inviteStatusSchema>;
+
+/** Hasil RPC `preview_space_invite` (ringkasan sebelum layar persetujuan). */
+export const invitePreviewSchema = z.object({
+  invite_id: z.uuid(),
+  space_id: z.uuid(),
+  space_name: z.string(),
+  space_color: z.string().nullable(),
+  role: invitableRoleSchema,
+  inviter_name: z.string(),
+  status: inviteStatusSchema,
+  expires_at: timestamp,
+});
+export type InvitePreview = z.infer<typeof invitePreviewSchema>;
+
+/** Hasil RPC `my_space_invites` (undangan email untuk akun ini). */
+export const myInviteSchema = invitePreviewSchema.omit({ status: true });
+export type MyInvite = z.infer<typeof myInviteSchema>;
+
 export const onlineRowSchemas = {
   book_catalog: bookCatalogRowSchema,
   app_admins: appAdminsRowSchema,
+  space_invites: spaceInvitesRowSchema,
 } as const;
 
 export type OnlineTableName = keyof typeof onlineRowSchemas;

@@ -10,6 +10,11 @@
 -- Analogi Laravel: RPC security definer di sini mirip action/controller yang memeriksa Policy
 -- sendiri lalu menulis tanpa batasan mass-assignment.
 
+-- Fungsi internal yang menerima baris tabel ditaruh di skema `private`: skema ini tidak diekspos
+-- PostgREST, jadi fungsi itu tidak muncul sebagai kolom hitung atau RPC di API.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
 -- ---------- 1. Penjaga anggota & ruang ----------
 -- Penanda transaksi: perubahan anggota dari RPC di file ini (terima undangan, keluar, pindah
 -- kepemilikan) sudah memeriksa izinnya sendiri, jadi aturan peran untuk API dilewati.
@@ -279,7 +284,7 @@ end;
 $$;
 
 -- Status undangan untuk pemanggil: valid | expired | revoked | used_up | wrong_email | member.
-create or replace function public.invite_status(p_invite public.space_invites)
+create or replace function private.invite_status(p_invite public.space_invites)
 returns text
 language plpgsql
 stable
@@ -312,7 +317,7 @@ security definer
 set search_path = ''
 as $$
   select i.id, i.space_id, s.name, s.color, i.role,
-         coalesce(p.display_name, ''), public.invite_status(i), i.expires_at
+         coalesce(p.display_name, ''), private.invite_status(i), i.expires_at
   from public.space_invites i
   join public.spaces s on s.id = i.space_id
   left join public.profiles p on p.id = i.user_id
@@ -335,20 +340,20 @@ as $$
   join public.spaces s on s.id = i.space_id
   left join public.profiles p on p.id = i.user_id
   where i.email = public.my_email()
-    and public.invite_status(i) = 'valid'
+    and private.invite_status(i) = 'valid'
   order by i.created_at desc;
 $$;
 
 -- Inti terima undangan: memeriksa status, lalu menambah/menghidupkan lagi keanggotaan dengan
 -- persetujuan tercatat. Masuk lagi setelah keluar memakai baris lama (unik per ruang+pengguna).
-create or replace function public.join_space_from_invite(p_invite public.space_invites)
+create or replace function private.join_space_from_invite(p_invite public.space_invites)
 returns uuid
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_status text := public.invite_status(p_invite);
+  v_status text := private.invite_status(p_invite);
   v_user uuid := (select auth.uid());
 begin
   if v_user is null then
@@ -388,7 +393,7 @@ begin
   if not found then
     raise exception 'SPACE_INVITE_NOT_FOUND' using errcode = '42501';
   end if;
-  return public.join_space_from_invite(v_invite);
+  return private.join_space_from_invite(v_invite);
 end;
 $$;
 
@@ -406,7 +411,7 @@ begin
   if not found or v_invite.email is null then
     raise exception 'SPACE_INVITE_NOT_FOUND' using errcode = '42501';
   end if;
-  return public.join_space_from_invite(v_invite);
+  return private.join_space_from_invite(v_invite);
 end;
 $$;
 
@@ -724,7 +729,6 @@ revoke execute on function public.accept_space_invite_by_id(uuid) from public, a
 revoke execute on function public.decline_space_invite(uuid) from public, anon;
 revoke execute on function public.leave_space(uuid) from public, anon;
 revoke execute on function public.transfer_space_ownership(uuid, uuid) from public, anon;
-revoke execute on function public.join_space_from_invite(public.space_invites) from public, anon, authenticated;
 grant execute on function public.create_space_invite(uuid, text, text, integer, integer) to authenticated;
 grant execute on function public.preview_space_invite(text) to authenticated;
 grant execute on function public.my_space_invites() to authenticated;

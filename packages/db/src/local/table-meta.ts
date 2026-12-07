@@ -26,6 +26,8 @@ const noSoftDelete = new Set<SyncTableName>([
   'app_usage_daily',
   'guard_events',
   'wake_logs',
+  // Riwayat ruang tim: hanya ditambah oleh trigger server, tidak pernah dihapus/di-push klien.
+  'space_activity',
 ]);
 /** quota_ledger: alasan harian (satu baris per hari per alasan, 02-database §4). */
 const dailyLedgerReasons = new Set([

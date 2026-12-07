@@ -494,6 +494,58 @@ export type Database = {
           },
         ];
       };
+      card_comments: {
+        Row: {
+          body: string;
+          card_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          mentions: string[];
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          card_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          mentions?: string[];
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          card_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          mentions?: string[];
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_comments_card_id_space_id_fkey';
+            columns: ['card_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'card_comments_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       cards: {
         Row: {
           activity_type_id: string | null;
@@ -1194,6 +1246,108 @@ export type Database = {
           },
         ];
       };
+      space_activity: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: string;
+          payload: NonNullable<Json>;
+          ref_id: string | null;
+          ref_table: string;
+          space_id: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: string;
+          payload?: NonNullable<Json>;
+          ref_id?: string | null;
+          ref_table: string;
+          space_id: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          payload?: NonNullable<Json>;
+          ref_id?: string | null;
+          ref_table?: string;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_activity_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      space_invites: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          email: string | null;
+          expires_at: string;
+          id: string;
+          max_uses: number | null;
+          revoked_at: string | null;
+          role: string;
+          space_id: string;
+          token_hash: string;
+          updated_at: string;
+          used_count: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          email?: string | null;
+          expires_at: string;
+          id?: string;
+          max_uses?: number | null;
+          revoked_at?: string | null;
+          role: string;
+          space_id: string;
+          token_hash: string;
+          updated_at?: string;
+          used_count?: number;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          email?: string | null;
+          expires_at?: string;
+          id?: string;
+          max_uses?: number | null;
+          revoked_at?: string | null;
+          role?: string;
+          space_id?: string;
+          token_hash?: string;
+          updated_at?: string;
+          used_count?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_invites_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       space_members: {
         Row: {
           consented_at: string | null;
@@ -1622,10 +1776,56 @@ export type Database = {
       };
     };
     Functions: {
+      accept_space_invite: { Args: { p_token: string }; Returns: string };
+      accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
+      create_space_invite: {
+        Args: {
+          p_days?: number;
+          p_email?: string;
+          p_max_uses?: number;
+          p_role: string;
+          p_space: string;
+        };
+        Returns: {
+          expires_at: string;
+          id: string;
+          token: string;
+        }[];
+      };
+      decline_space_invite: { Args: { p_invite: string }; Returns: undefined };
+      hash_invite_token: { Args: { p_token: string }; Returns: string };
       is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_confirmed_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_space_member: { Args: { p_min_role?: string; p_space: string }; Returns: boolean };
+      is_team_space: { Args: { p_space: string }; Returns: boolean };
+      leave_space: { Args: { p_space: string }; Returns: undefined };
+      my_email: { Args: Record<PropertyKey, never>; Returns: string };
+      my_space_invites: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          expires_at: string;
+          invite_id: string;
+          inviter_name: string;
+          role: string;
+          space_color: string;
+          space_id: string;
+          space_name: string;
+        }[];
+      };
       personal_space_id: { Args: { p_user: string }; Returns: string };
+      preview_space_invite: {
+        Args: { p_token: string };
+        Returns: {
+          expires_at: string;
+          invite_id: string;
+          inviter_name: string;
+          role: string;
+          space_color: string;
+          space_id: string;
+          space_name: string;
+          status: string;
+        }[];
+      };
       save_whiteboard: {
         Args: { p_base_version: number; p_id: string; p_scene: Json; p_title: string };
         Returns: number;
@@ -1642,6 +1842,12 @@ export type Database = {
       };
       space_role: { Args: { p_space: string }; Returns: string };
       space_role_rank: { Args: { p_role: string }; Returns: number };
+      space_rpc_active: { Args: Record<PropertyKey, never>; Returns: boolean };
+      transfer_space_ownership: {
+        Args: { p_new_owner: string; p_space: string };
+        Returns: undefined;
+      };
+      was_space_member: { Args: { p_space: string }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;

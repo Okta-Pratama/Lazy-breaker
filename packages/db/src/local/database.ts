@@ -2,16 +2,27 @@ import { syncTableNames, type RowOf, type SyncTableName } from '@lazy-breaker/co
 import Dexie, { type Table } from 'dexie';
 import { tableMeta } from './table-meta';
 
-/** Tabel yang baru ada sejak Dexie versi 2. */
-const spaceTables = new Set<SyncTableName>(['spaces', 'space_members']);
-/** Tabel isi ruang (punya kolom space_id). */
-export const inSpaceTables = new Set<SyncTableName>([
+/** Tabel yang ditambahkan setelah versi 1 (didefinisikan di versi Dexie masing-masing). */
+const laterTables = new Set<SyncTableName>([
+  'spaces',
+  'space_members',
+  'card_comments',
+  'space_activity',
+]);
+/** Tabel isi ruang yang sudah ada di versi 1 dan mendapat index space_id di versi 2. */
+const v2InSpaceTables: readonly SyncTableName[] = [
   'boards',
   'board_columns',
   'cards',
   'whiteboards',
   'whiteboard_files',
   'activity_sessions',
+];
+/** Tabel isi ruang (punya kolom space_id). */
+export const inSpaceTables = new Set<SyncTableName>([
+  ...v2InSpaceTables,
+  'card_comments',
+  'space_activity',
 ]);
 
 /** Satu perubahan lokal yang menunggu dikirim ke server. */
@@ -102,7 +113,7 @@ export class LazyBreakerDb extends Dexie {
       kv: 'key',
     };
     for (const table of syncTableNames) {
-      if (spaceTables.has(table)) continue;
+      if (laterTables.has(table)) continue;
       const pk = tableMeta[table].pk;
       stores[table] = pk === 'id' ? 'id, updated_at, user_id' : `${pk}, updated_at`;
     }
@@ -112,15 +123,18 @@ export class LazyBreakerDb extends Dexie {
     this.version(2).stores({
       spaces: 'id, updated_at, user_id, kind',
       space_members: 'id, updated_at, user_id, space_id',
-      ...Object.fromEntries(
-        [...inSpaceTables].map((t) => [t, 'id, updated_at, user_id, space_id']),
-      ),
+      ...Object.fromEntries(v2InSpaceTables.map((t) => [t, 'id, updated_at, user_id, space_id'])),
     });
     // Versi 3 (Fase 5, About #79): draf & cache isi whiteboard. Hanya lokal, tidak disinkronkan.
     this.version(3).stores({
       whiteboard_drafts: 'id',
       whiteboard_scene_cache: 'id',
       whiteboard_file_cache: 'key, whiteboardId',
+    });
+    // Versi 4 (Fase 5B, About #94): komentar kartu & riwayat ruang tim.
+    this.version(4).stores({
+      card_comments: 'id, updated_at, user_id, space_id, card_id',
+      space_activity: 'id, updated_at, user_id, space_id, ref_id',
     });
   }
 

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { challengeTypeSchema, guardModeSchema, prayerNameSchema } from './settings';
 
 /**
- * Skema baris untuk 26 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
+ * Skema baris untuk 28 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
  * Dipakai untuk memvalidasi data dari Supabase dan Dexie sebelum masuk ke aplikasi.
  * Enum mengikuti `check (... in (...))` di SQL persis.
  */
@@ -130,7 +130,7 @@ export const goalsRowSchema = z.object({
   is_active: z.boolean(),
 });
 
-// ---------- Ruang (Fase 4, 11-fitur-tim §7) ----------
+// ---------- Ruang (Fase 4 & 5B, 11-fitur-tim §7) ----------
 export const spaceRoleSchema = z.enum(['owner', 'admin', 'editor', 'viewer']);
 
 export const spacesRowSchema = z.object({
@@ -151,6 +151,40 @@ export const spaceMembersRowSchema = z.object({
 
 /** Kolom isi ruang: `user_id` = pembuat baris, `space_id` = ruangnya (About #72). */
 const inSpace = { ...syncable, space_id: uuid };
+
+/** Komentar kartu (5B). `user_id` = penulis; `mentions` = anggota yang disebut. */
+export const cardCommentsRowSchema = z.object({
+  ...syncable,
+  space_id: uuid,
+  card_id: uuid,
+  body: z.string().min(1).max(4000),
+  mentions: z.array(uuid),
+});
+
+export const spaceActivityKindSchema = z.enum([
+  'card_created',
+  'card_moved',
+  'card_completed',
+  'card_assigned',
+  'comment_added',
+  'member_joined',
+  'member_left',
+  'member_removed',
+  'member_role_changed',
+]);
+
+/** Riwayat ruang tim (5B): hanya ditambah, ditulis trigger server. `user_id` = pelaku. */
+export const spaceActivityRowSchema = z.object({
+  id: uuid,
+  space_id: uuid,
+  user_id: nullable(uuid),
+  kind: spaceActivityKindSchema,
+  ref_table: z.string(),
+  ref_id: nullable(uuid),
+  payload: json,
+  created_at: timestamp,
+  updated_at: timestamp,
+});
 
 export const boardsRowSchema = z.object({
   ...inSpace,
@@ -447,6 +481,8 @@ export const rowSchemas = {
   boards: boardsRowSchema,
   board_columns: boardColumnsRowSchema,
   cards: cardsRowSchema,
+  card_comments: cardCommentsRowSchema,
+  space_activity: spaceActivityRowSchema,
   activity_sessions: activitySessionsRowSchema,
   guard_apps: guardAppsRowSchema,
   app_usage_daily: appUsageDailyRowSchema,
@@ -468,3 +504,6 @@ export type EventRow = RowOf<'events'>;
 export type ActivitySessionRow = RowOf<'activity_sessions'>;
 export type SpaceRow = RowOf<'spaces'>;
 export type SpaceMemberRow = RowOf<'space_members'>;
+export type CardCommentRow = RowOf<'card_comments'>;
+export type SpaceActivityRow = RowOf<'space_activity'>;
+export type SpaceActivityKind = z.infer<typeof spaceActivityKindSchema>;
