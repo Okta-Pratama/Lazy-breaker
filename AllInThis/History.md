@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-07 · Supabase cloud · Migration whiteboard
+**Dibuat/diubah:**
+- Project cloud Lazy-breaker: migration `20261207000002_whiteboard_blb.sql` diterapkan (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung)
+- `AllInThis/*`, `docs/manual-tests/fase-5-workspace-d.md`: catatan "belum di cloud" diperbarui
+**Commit:**
+- (commit dokumen ini)
+**Catatan:** Dry-run hanya menampilkan migration ini; setelah dikirim, dry-run ulang menyatakan "Remote database is up to date" (About #92).
+
 ## 2026-12-07 · Fase 5 · Bagian F: penutup
 **Dibuat/diubah:**
 - `apps/app/e2e/workspace.spec.ts` (baru): template Catatan Kuliah → tabel 3×3 & teks → `.blb` di Storage → perangkat lain menambah elemen saat peramban offline → tergabung otomatis → perangkat lain mengubah teks yang dihapus di peramban → salinan konflik

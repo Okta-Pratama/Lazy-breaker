@@ -2,7 +2,7 @@
 
 > Prasyarat: Supabase lokal berjalan (`pnpm db:start`) dan aplikasi dengan mode lokal
 > (`pnpm --dir apps/app exec vite --mode localdb --port 5181`), atau build yang memakai Supabase
-> lokal. Migration `20261207000002_whiteboard_blb.sql` **belum di cloud**, jadi jangan uji di cloud.
+> lokal. Skema whiteboard juga sudah di cloud (About #92), jadi bisa diuji di web demo Vercel setelah commit terbaru di-push.
 
 ## 1. Gambar tersinkron & offline (web)
 1. Masuk, buka **Workspace → Whiteboard baru → Kosong**.
