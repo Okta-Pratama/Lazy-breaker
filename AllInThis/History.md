@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-07 · Fase 5 · Bagian B: Logika murni workspace
+**Dibuat/diubah:**
+- `packages/core/src/workspace/blb.ts`: format `.blb` (encode/decode, validasi Zod, kompatibel `.excalidraw`), `cleanScene` (tanpa elemen terhapus, appState terpilih, file yang dipakai saja, opsi lepas dataURL)
+- `packages/core/src/workspace/merge.ts`: `mergeScenes` gabung tiga arah per elemen + daftar bentrok; `conflictCopyTitle`
+- `packages/core/src/workspace/editing-time.ts`: waktu aktif menyunting (jeda ≤ 2 menit), ringkasan sesi
+- `packages/core/src/workspace/skeleton.ts`, `templates.ts`: 6 template (Kosong, Cornell, Mind Map, Rencana Mingguan, Brainstorm, Kanban), teks dari i18n
+- `packages/core/src/workspace/table.ts`: buat tabel, baca isi, ubah ukuran dengan isi sel dipertahankan, kenali tabel dari pilihan
+**Commit:**
+- `99ffe4a` feat(core): logika workspace (format .blb, gabung per elemen, template, tabel, waktu menyunting)
+**Catatan:** TDD; 56 tes baru, cakupan `core/workspace` 98,8% statement / 99% baris. Core 362 tes, typecheck, ESLint, Prettier, build bersih.
+
+---
+
 ## 2026-12-07 · Fase 5 · Bagian A: Database & simpan whiteboard (.blb)
 Branch: `feat/fase-5-workspace` (dari `feat/fase-4-produktif`; belum di-push).
 
