@@ -28,7 +28,7 @@ export function DataProvider({
   syncIntervalMs?: number;
 }) {
   const platform = usePlatform();
-  const { auth, db, gateway, books } = services;
+  const { auth, db, gateway, books, whiteboards } = services;
   const engine = useMemo(() => new SyncEngine({ db, gateway, now: Date.now }), [db, gateway]);
   const authSession = useSyncExternalStore(
     (cb) => auth.subscribe(cb),
@@ -110,8 +110,8 @@ export function DataProvider({
   }, [auth, db, engine, platform]);
 
   const value = useMemo<DataContextValue>(
-    () => ({ auth, db, engine, books, session, signOut }),
-    [auth, db, engine, books, session, signOut],
+    () => ({ auth, db, engine, books, whiteboards, session, signOut }),
+    [auth, db, engine, books, whiteboards, session, signOut],
   );
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

@@ -1,6 +1,6 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb } from '@lazy-breaker/db';
-import { FakeGateway } from '@lazy-breaker/db/testing';
+import { FakeGateway, FakeWhiteboardRemote } from '@lazy-breaker/db/testing';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import type { Session } from '@/app/data/auth-service';
@@ -34,6 +34,7 @@ export interface RenderedApp {
   db: LazyBreakerDb;
   gateway: FakeGateway;
   books: { storage: FakeBookStorage; catalog: FakeCatalog };
+  whiteboards: FakeWhiteboardRemote;
   platform: Platform;
   router: ReturnType<typeof createMemoryRouter>;
 }
@@ -92,7 +93,8 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const platform = options.platform ?? createPlatform(options.kind ?? 'web');
   const books = createFakeBookServices();
   options.setupBooks?.(books);
-  const services: Services = { auth, db, gateway, books };
+  const whiteboards = new FakeWhiteboardRemote({ userId: session?.userId ?? TEST_USER });
+  const services: Services = { auth, db, gateway, books, whiteboards };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -102,6 +104,6 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
       </DataProvider>
     </Providers>,
   );
-  const app: RenderedApp = { auth, db, gateway, books, platform, router };
+  const app: RenderedApp = { auth, db, gateway, books, whiteboards, platform, router };
   return { ...view, ...app };
 }

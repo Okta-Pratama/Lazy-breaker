@@ -9,6 +9,10 @@ import { Providers } from './Providers';
 import { RouteErrorFallback } from './RouteErrorFallback';
 import { useUiStore } from './stores/ui-store';
 
+// Excalidraw asli tidak bisa dimuat di jsdom; tes ini hanya memeriksa kerangka rute.
+vi.mock('@excalidraw/excalidraw/index.css', () => ({}));
+vi.mock('@excalidraw/excalidraw', () => ({}));
+
 function renderAt(path: string, kind: PlatformKind = 'web') {
   return renderApp(path, { kind });
 }
@@ -120,7 +124,7 @@ describe('AppShell dan rute', () => {
 
   it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {
     await renderAt('/workspace/xyz');
-    await screen.findByRole('heading', { level: 1, name: 'Editor whiteboard' });
+    await screen.findByRole('heading', { name: 'Whiteboard tidak ditemukan' });
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
   });
 

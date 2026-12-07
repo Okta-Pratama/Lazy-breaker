@@ -1,0 +1,319 @@
+import { encodeBlb, newId, type SceneElement } from '@lazy-breaker/core';
+import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
+import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useEffect, useRef, useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
+import { createWhiteboard } from './lib/actions';
+
+// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
+configure({ asyncUtilTimeout: 5000 });
+vi.setConfig({ testTimeout: 30_000 });
+
+/**
+ * Excalidraw butuh canvas (tidak ada di jsdom); perilakunya di peramban dicek lewat E2E.
+ * Di sini diganti komponen kecil yang meniru kontrak yang dipakai editor: initialData,
+ * onChange, excalidrawAPI (updateScene, getSceneElements…), dan convertToExcalidrawElements.
+ */
+vi.mock('@excalidraw/excalidraw/index.css', () => ({}));
+vi.mock('@excalidraw/excalidraw', () => {
+  interface Props {
+    initialData?: { elements?: SceneElement[] };
+    onChange: (elements: SceneElement[], appState: object, files: object) => void;
+    excalidrawAPI?: (api: object) => void;
+  }
+  let appState = {
+    selectedElementIds: {} as Record<string, boolean>,
+    zoom: { value: 1 },
+    scrollX: 0,
+    scrollY: 0,
+    width: 800,
+    height: 600,
+  };
+  let nonce = 100;
+  function Excalidraw(props: Props) {
+    const [elements, setElements] = useState<SceneElement[]>(props.initialData?.elements ?? []);
+    const ref = useRef(elements);
+    const { onChange, excalidrawAPI } = props;
+    useEffect(() => {
+      excalidrawAPI?.({
+        updateScene: ({
+          elements: next,
+          appState: patch,
+        }: {
+          elements?: SceneElement[];
+          appState?: Partial<typeof appState>;
+        }) => {
+          if (patch) appState = { ...appState, ...patch };
+          if (!next) return;
+          ref.current = next;
+          setElements(next);
+          onChange(next, appState, {});
+        },
+        getSceneElements: () => ref.current.filter((e) => !e.isDeleted),
+        getSceneElementsIncludingDeleted: () => ref.current,
+        getAppState: () => appState,
+        history: { clear: () => undefined },
+        scrollToContent: () => undefined,
+      });
+      // Seperti Excalidraw: onChange pertama setelah dipasang.
+      onChange(ref.current, appState, {});
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    const draw = () => {
+      nonce += 1;
+      const next = [
+        ...ref.current,
+        {
+          id: `drawn-${String(nonce)}`,
+          type: 'rectangle',
+          version: 1,
+          versionNonce: nonce,
+          isDeleted: false,
+        },
+      ];
+      ref.current = next;
+      setElements(next);
+      onChange(next, appState, {});
+    };
+    return (
+      <div data-testid="canvas" data-ids={elements.map((e) => e.id).join(',')}>
+        <button type="button" onClick={draw}>
+          gambar kotak
+        </button>
+      </div>
+    );
+  }
+  return {
+    Excalidraw,
+    CaptureUpdateAction: { IMMEDIATELY: 'IMMEDIATELY', NEVER: 'NEVER' },
+    convertToExcalidrawElements: (skeletons: { id: string; groupIds?: string[] }[]) =>
+      skeletons.map((s) => ({
+        ...s,
+        groupIds: s.groupIds ?? [],
+        version: 1,
+        versionNonce: 1,
+        isDeleted: false,
+      })),
+  };
+});
+
+const repo = (db: LazyBreakerDb) =>
+  createRepository(db, 'whiteboards', { now: Date.now, newId, userId: () => TEST_USER });
+
+const canvasIds = () => (screen.getByTestId('canvas').dataset.ids ?? '').split(',').filter(Boolean);
+
+describe('daftar whiteboard', () => {
+  it('buat dari template → editor terbuka berisi template, tersimpan di Ruang Pribadi', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/workspace');
+    const [create] = await screen.findAllByRole('button', { name: 'Buat whiteboard' });
+    if (!create) throw new Error('tombol buat tidak ada');
+    await user.click(create);
+    const sheet = await screen.findByRole('dialog', { name: 'Whiteboard baru' });
+    await user.click(within(sheet).getByText('Sketsa Kanban'));
+    await user.click(within(sheet).getByRole('button', { name: 'Buat' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/workspace\/.+/));
+    const [row] = await db.rows('whiteboards').toArray();
+    expect(row).toMatchObject({
+      title: 'Sketsa Kanban',
+      template: 'kanban',
+      space_id: TEST_SPACE,
+      version: 1,
+    });
+    // 3 kolom + 1 kartu contoh.
+    await waitFor(() => expect(canvasIds()).toHaveLength(4));
+    expect(await screen.findByRole('textbox', { name: 'Judul whiteboard' })).toHaveValue(
+      'Sketsa Kanban',
+    );
+  });
+
+  it('cari, sematkan, ganti nama, dan hapus', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/workspace');
+    await createWhiteboard(repo(db), { title: 'Fisika', template: 'blank', spaceId: TEST_SPACE });
+    await createWhiteboard(repo(db), { title: 'Kimia', template: 'mindmap', spaceId: TEST_SPACE });
+
+    const list = await screen.findByRole('list', { name: 'Daftar whiteboard' });
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
+
+    await user.type(screen.getByRole('searchbox', { name: 'Cari whiteboard' }), 'fis');
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    await user.clear(screen.getByRole('searchbox', { name: 'Cari whiteboard' }));
+
+    // Sematkan Kimia → pindah ke atas.
+    const kimia = screen.getByRole('group', { name: 'Opsi untuk Kimia' });
+    await user.click(within(kimia).getByRole('button', { name: 'Sematkan' }));
+    await waitFor(() =>
+      expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Kimia'),
+    );
+
+    // Ganti nama Fisika.
+    await user.click(
+      within(screen.getByRole('group', { name: 'Opsi untuk Fisika' })).getByRole('button', {
+        name: 'Ganti nama',
+      }),
+    );
+    const rename = await screen.findByRole('dialog', { name: 'Ganti nama whiteboard' });
+    await user.clear(within(rename).getByLabelText('Judul'));
+    await user.type(within(rename).getByLabelText('Judul'), 'Fisika Dasar');
+    await user.click(within(rename).getByRole('button', { name: 'Simpan' }));
+    expect(await within(list).findByText('Fisika Dasar')).toBeInTheDocument();
+
+    // Hapus Kimia (dengan konfirmasi).
+    await user.click(
+      within(screen.getByRole('group', { name: 'Opsi untuk Kimia' })).getByRole('button', {
+        name: 'Hapus',
+      }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus' }),
+    );
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1));
+    const rows = await db.rows('whiteboards').toArray();
+    expect(rows.find((r) => r.title === 'Kimia')?.deleted_at).not.toBeNull();
+  });
+});
+
+async function hideApp() {
+  // Aplikasi ke latar belakang (pindah aplikasi di HP / tab disembunyikan) memicu simpan ke server.
+  Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+  fireEvent(document, new Event('visibilitychange'));
+  Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+type App = Awaited<ReturnType<typeof renderApp>>;
+type Row = Awaited<ReturnType<typeof createWhiteboard>>;
+
+async function openEditor(title = 'Kosong', seed?: (app: App, row: Row) => Promise<void>) {
+  const app = await renderApp('/workspace');
+  const row = await createWhiteboard(repo(app.db), {
+    title,
+    template: 'blank',
+    spaceId: TEST_SPACE,
+  });
+  // Baris sudah terkirim sync ke server.
+  app.whiteboards.rows.set(row.id, { version: 1, scenePath: null });
+  // Keadaan awal disiapkan sebelum editor pertama kali dibuka.
+  await seed?.(app, row);
+  await act(async () => {
+    await app.router.navigate(`/workspace/${row.id}`);
+  });
+  await screen.findByTestId('canvas');
+  return { ...app, row };
+}
+
+const el = (id: string, version: number, text?: string): SceneElement => ({
+  id,
+  type: 'rectangle',
+  version,
+  versionNonce: version * 10,
+  isDeleted: false,
+  ...(text ? { text } : {}),
+});
+
+describe('editor whiteboard', () => {
+  it('coretan → draf lokal → tersimpan ke server saat aplikasi ke latar belakang', async () => {
+    const user = userEvent.setup();
+    const { db, whiteboards, row } = await openEditor();
+    expect(screen.getByRole('status')).toHaveTextContent('Tersimpan');
+
+    await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    await waitFor(async () => expect(await db.whiteboard_drafts.get(row.id)).toBeDefined());
+    expect(screen.getByRole('status')).toHaveTextContent('Tersimpan di perangkat');
+
+    await hideApp();
+    await waitFor(() => expect(whiteboards.rows.get(row.id)?.version).toBe(2));
+    const path = whiteboards.rows.get(row.id)?.scenePath ?? '';
+    expect(path).toMatch(new RegExp(`^${TEST_USER}/${row.id}/scene-v2-.+\\.blb$`));
+    const saved = JSON.parse(whiteboards.files.get(path) ?? '{}') as {
+      elements: SceneElement[];
+      lazyBreaker: { title: string };
+    };
+    expect(saved.elements.map((e) => e.id)).toEqual(canvasIds());
+    expect(saved.lazyBreaker.title).toBe('Kosong');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Tersimpan$/));
+    expect(await db.whiteboard_drafts.get(row.id)).toBeUndefined();
+  });
+
+  it('bentrok di elemen yang sama → salinan konflik, editor memuat versi server', async () => {
+    const user = userEvent.setup();
+    const { db, row, router } = await openEditor('Diskusi', async ({ db, whiteboards }, row) => {
+      // Perangkat ini dan perangkat lain sama-sama mengubah elemen "a" dari versi 1.
+      await db.whiteboard_scene_cache.put({
+        id: row.id,
+        version: 1,
+        scenePath: null,
+        scene: { elements: [el('a', 1)], appState: {}, files: {} },
+      });
+      await db.whiteboard_drafts.put({
+        id: row.id,
+        scene: { elements: [el('a', 2, 'lokal')], appState: {}, files: {} },
+        baseVersion: 1,
+        revision: 1,
+        updatedAt: new Date().toISOString(),
+      });
+      const serverPath = `${TEST_USER}/${row.id}/scene-v2-other.blb`;
+      whiteboards.files.set(
+        serverPath,
+        encodeBlb(
+          { elements: [el('a', 3, 'server')], appState: {}, files: {} },
+          { title: 'Diskusi', template: null },
+        ),
+      );
+      whiteboards.rows.set(row.id, { version: 2, scenePath: serverPath });
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Tersimpan di perangkat'),
+    );
+
+    await hideApp();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Diskusi (salinan konflik,');
+    const copies = (await db.rows('whiteboards').toArray()).filter((r) => r.id !== row.id);
+    expect(copies).toHaveLength(1);
+    expect(await db.whiteboard_drafts.get(copies[0]?.id ?? '')).toMatchObject({
+      scene: { elements: [expect.objectContaining({ id: 'a', text: 'lokal' })] },
+    });
+    // Versi server tampil di papan asli.
+    expect(await db.whiteboard_drafts.get(row.id)).toBeUndefined();
+    await user.click(within(alert).getByRole('link', { name: 'Buka salinan' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/workspace/${copies[0]?.id}`));
+  });
+
+  it('tool Tabel: sisipkan 3×3 lalu ubah ukuran menjadi 3×4', async () => {
+    const user = userEvent.setup();
+    await openEditor();
+    await user.click(screen.getByRole('button', { name: 'Tabel' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sisipkan tabel' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sisipkan' }));
+    await waitFor(() => expect(canvasIds()).toHaveLength(9));
+
+    await user.click(await screen.findByRole('button', { name: 'Ubah ukuran tabel' }));
+    const resize = await screen.findByRole('dialog', { name: 'Ubah ukuran tabel' });
+    await user.clear(within(resize).getByLabelText('Kolom'));
+    await user.type(within(resize).getByLabelText('Kolom'), '4');
+    await user.click(within(resize).getByRole('button', { name: 'Terapkan' }));
+    await waitFor(() => expect(canvasIds()).toHaveLength(12));
+  });
+
+  it('nilai tabel di luar batas ditolak', async () => {
+    const user = userEvent.setup();
+    await openEditor();
+    await user.click(screen.getByRole('button', { name: 'Tabel' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sisipkan tabel' });
+    await user.clear(within(dialog).getByLabelText('Baris'));
+    await user.type(within(dialog).getByLabelText('Baris'), '99');
+    expect(within(dialog).getByRole('button', { name: 'Sisipkan' })).toBeDisabled();
+  });
+
+  it('papan yang tidak ada', async () => {
+    await renderApp('/workspace/tidak-ada');
+    expect(await screen.findByText('Whiteboard tidak ditemukan')).toBeInTheDocument();
+  });
+});

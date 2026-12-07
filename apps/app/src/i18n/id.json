@@ -721,7 +721,132 @@
     "emptyTitle": "Belum ada whiteboard",
     "emptyDescription": "Tempat corat-coret ide, diagram, dan tabel.",
     "action": "Buat whiteboard",
-    "editorTitle": "Editor whiteboard"
+    "editorTitle": "Editor whiteboard",
+    "untitled": "Tanpa judul",
+    "conflictLabel": "salinan konflik, {{time}}",
+    "search": "Cari whiteboard",
+    "sortLabel": "Urutkan",
+    "sort": {
+      "updated": "Terakhir diubah",
+      "title": "Judul (A–Z)",
+      "created": "Terakhir dibuat"
+    },
+    "noResults": "Tidak ada whiteboard yang cocok.",
+    "listLabel": "Daftar whiteboard",
+    "newTitle": "Whiteboard baru",
+    "nameLabel": "Judul",
+    "create": "Buat",
+    "cancel": "Batal",
+    "chooseTemplate": "Pilih template",
+    "pin": "Sematkan",
+    "unpin": "Lepas sematan",
+    "pinned": "Disematkan",
+    "rename": "Ganti nama",
+    "renameTitle": "Ganti nama whiteboard",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus whiteboard?",
+    "deleteDescription": "\"{{title}}\" akan dihapus dari semua perangkat.",
+    "options": "Opsi untuk {{title}}",
+    "updated": "Diubah {{when}}",
+    "unsynced": "Belum tersimpan di server",
+    "templates": {
+      "blank": {
+        "name": "Kosong",
+        "description": "Kanvas bebas"
+      },
+      "cornell": {
+        "name": "Catatan Kuliah",
+        "description": "Metode Cornell: kata kunci, catatan, ringkasan",
+        "labels": {
+          "title": "Judul materi",
+          "cues": "Kata kunci & pertanyaan",
+          "notes": "Catatan",
+          "summary": "Ringkasan"
+        }
+      },
+      "mindmap": {
+        "name": "Mind Map",
+        "description": "Topik di tengah dengan empat cabang",
+        "labels": {
+          "center": "Topik utama",
+          "branch1": "Ide 1",
+          "branch2": "Ide 2",
+          "branch3": "Ide 3",
+          "branch4": "Ide 4"
+        }
+      },
+      "weekly": {
+        "name": "Rencana Mingguan",
+        "description": "Tujuh kolom Senin sampai Minggu",
+        "labels": {
+          "title": "Rencana minggu ini",
+          "mon": "Senin",
+          "tue": "Selasa",
+          "wed": "Rabu",
+          "thu": "Kamis",
+          "fri": "Jumat",
+          "sat": "Sabtu",
+          "sun": "Minggu"
+        }
+      },
+      "brainstorm": {
+        "name": "Diskusi / Brainstorm",
+        "description": "Topik dan catatan tempel",
+        "labels": {
+          "topic": "Topik diskusi",
+          "hint": "Tulis satu ide di setiap catatan tempel"
+        }
+      },
+      "kanban": {
+        "name": "Sketsa Kanban",
+        "description": "Tiga kolom tugas",
+        "labels": {
+          "todo": "Akan dikerjakan",
+          "doing": "Sedang dikerjakan",
+          "done": "Selesai",
+          "card": "Tugas pertama"
+        }
+      }
+    },
+    "editor": {
+      "back": "Kembali ke daftar whiteboard",
+      "titleLabel": "Judul whiteboard",
+      "status": {
+        "saved": "Tersimpan",
+        "saving": "Menyimpan…",
+        "local": "Tersimpan di perangkat",
+        "offline": "Offline: tersimpan di perangkat",
+        "pending": "Menunggu sinkronisasi",
+        "error": "Gagal menyimpan ke server"
+      },
+      "conflict": "Bagian yang sama juga diubah di perangkat lain. Versimu disimpan sebagai \"{{title}}\"; yang tampil sekarang versi server.",
+      "openCopy": "Buka salinan",
+      "dismiss": "Tutup",
+      "narrow": "Layar sempit: putar HP ke lanskap agar lebih leluasa.",
+      "notFound": "Whiteboard tidak ditemukan",
+      "notFoundDescription": "Mungkin sudah dihapus.",
+      "loading": "Memuat whiteboard…",
+      "loadError": "Isi whiteboard belum bisa dimuat. Periksa koneksi lalu coba lagi.",
+      "retry": "Coba lagi",
+      "reloaded": "Isi diperbarui dari perangkat lain."
+    },
+    "table": {
+      "button": "Tabel",
+      "resize": "Ubah ukuran tabel",
+      "title": "Sisipkan tabel",
+      "resizeTitle": "Ubah ukuran tabel",
+      "rows": "Baris",
+      "cols": "Kolom",
+      "cellWidth": "Lebar sel (px)",
+      "cellHeight": "Tinggi sel (px)",
+      "header": "Baris judul",
+      "insert": "Sisipkan",
+      "apply": "Terapkan",
+      "note": "Menambah baris atau kolom membuat ulang tabel; isi sel tetap dipertahankan.",
+      "dropped": "{{count}} sel berisi akan terhapus karena berada di luar ukuran baru.",
+      "invalid": "Baris 1–30, kolom 1–12, lebar 40–600, tinggi 24–400 (bilangan bulat)."
+    }
   },
   "books": {
     "title": "Buku",
