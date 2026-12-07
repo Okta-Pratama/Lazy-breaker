@@ -1,6 +1,6 @@
 -- Fase 5B: ruang tim, undangan, peran, komentar, riwayat (11-fitur-tim §3–§4, §7.3, About #94).
 begin;
-select plan(51);
+select plan(52);
 
 -- A owner · B editor (tautan) · C viewer (email) · D bukan anggota · E admin.
 select tests.create_user('a1111111-1111-4111-8111-111111111111', 'a@test.local');
@@ -12,6 +12,14 @@ select tests.create_user('e5555555-5555-4555-8555-555555555555', 'e@test.local')
 select tests.act_as('a1111111-1111-4111-8111-111111111111');
 insert into public.spaces (id, user_id, kind, name)
   values ('5a5a0000-0000-4000-8000-000000000001', 'a1111111-1111-4111-8111-111111111111', 'team', 'Tim 5B');
+
+-- Sync aplikasi membuat ruang lewat upsert + RETURNING: baris baru harus terlihat pembuatnya
+-- sebelum trigger menambahkan baris owner.
+select lives_ok(
+  $$ insert into public.spaces (id, user_id, kind, name)
+     values ('5a5a0000-0000-4000-8000-0000000000ff', 'a1111111-1111-4111-8111-111111111111', 'team', 'Tim Upsert')
+     on conflict (id) do update set name = excluded.name returning id $$,
+  'membuat ruang tim lewat upsert + returning diizinkan RLS');
 
 -- ---------- Undangan tautan ----------
 select throws_ok(

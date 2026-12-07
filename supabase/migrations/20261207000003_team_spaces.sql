@@ -163,7 +163,7 @@ as $$
 $$;
 drop policy spaces_select_member on public.spaces;
 create policy spaces_select_member on public.spaces for select to authenticated
-  using (public.is_space_member(id) or public.was_space_member(id));
+  using (user_id = (select auth.uid()) or public.is_space_member(id) or public.was_space_member(id));
 
 -- ---------- 2. Undangan ----------
 create table public.space_invites (
