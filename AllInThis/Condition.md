@@ -103,7 +103,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
 
 ## 4. Bug & Keterbatasan yang Diketahui
-- Tes `AppShell` "memuat setiap rute dari blueprint" (16 rute dalam satu tes, ±19 detik) kadang melewati batas waktu saat seluruh tes berjalan dan mesin sibuk; lulus bila diulang. Bila makin sering, pecah per rute.
+- Tes `AppShell` muat rute sudah dipecah per rute. Tes `auth` "sudah masuk tetapi belum onboarding" sekali gagal di `pnpm verify` saat mesin sibuk (dapat `/onboarding/continue`), lulus saat diulang sendiri maupun bersama semua tes app; pantau bila berulang.
+- Teks template whiteboard yang terpotong sudah diperbaiki (About #85).
 - **Buku (Fase 2):**
   - File di Storage **tidak ikut terhapus** saat buku dihapus dari pustaka atau dari katalog (soft delete). Pembersihan file yatim menunggu tugas server (About #49).
   - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang. Pengguna yang sudah membukanya tetap memakai file lama.

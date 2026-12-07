@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-07 · Perapian UI/UX · Teks template whiteboard tidak terpotong
+**Dibuat/diubah:**
+- `apps/app/src/features/workspace/lib/fit-text-to-font.ts` (+ tes): tunggu Excalifont termuat, ukur ulang teks, terapkan hanya bila ukuran berubah
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: dipanggil saat editor dipasang; versi elemen yang berubah dinaikkan lalu papan dipaskan ulang ke layar
+- `apps/app/src/features/workspace/workspace.test.tsx`: mock `restoreElements`
+**Commit:**
+- `62b09aa` fix(workspace): ukur ulang teks whiteboard setelah Excalifont termuat agar template tidak terpotong
+**Catatan:** Dicek di browser (Edge, 390×844) pada template Catatan Kuliah & Rencana Mingguan. Papan lama yang terlanjur terpotong pulih saat dibuka (About #85).
+
 ## 2026-12-07 · Perapian UI/UX · Tema minimalis & animasi landing
 **Dibuat/diubah:**
 - `packages/ui/src/styles/theme.css`: token terang & gelap dari palet pemilik (Charcoal #343434, Warm Gray #8E8B82, Sand #E9DCBE, Off-white #F3F3F3); radius 10 px; token `decor`
