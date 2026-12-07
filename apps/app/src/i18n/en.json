@@ -3,6 +3,124 @@
     "name": "Lazy Breaker",
     "tagline": "Make laziness more work than being productive."
   },
+  "landing": {
+    "skip": "Skip to content",
+    "navLabel": "Landing navigation",
+    "nav": {
+      "features": "Features",
+      "download": "Download"
+    },
+    "signIn": "Sign in",
+    "tryWeb": "Try on the web",
+    "openApp": "Open the app",
+    "hero": {
+      "eyebrow": "For students & workers who get distracted easily",
+      "body": "Lazy Breaker brings your schedule, prayer times, task board, focus timer, and reading into one app. The more productive you are, the more Free Time you earn.",
+      "download": "Download the app",
+      "note": "Free. Your data syncs across phone, PC, and web."
+    },
+    "preview": {
+      "label": "Sample Today screen: a Coding timer running for 23 minutes, 90 of 120 target minutes, and the next three agenda items.",
+      "date": "Monday, 7 December",
+      "title": "Today",
+      "activity": "Coding",
+      "target": "Today's target",
+      "minutes": "minutes",
+      "relax": "+30 minutes of Free Time earned",
+      "items": {
+        "prayer": "Asr prayer",
+        "reading": "Read 20 pages",
+        "focus": "Work on the report"
+      }
+    },
+    "features": {
+      "title": "Everything you need to beat procrastination",
+      "body": "Every feature is connected: focus and reading time are tracked automatically and turn into Free Time.",
+      "items": {
+        "schedule": {
+          "title": "Schedule & Prayer",
+          "body": "Class or work schedules, routines, and automatic prayer times. Conflicts show up instantly and reminders arrive on time."
+        },
+        "focus": {
+          "title": "Productivity",
+          "body": "A Trello-style task board and a Clockify-style focus timer. See how long you actually work every day."
+        },
+        "books": {
+          "title": "Books",
+          "body": "Read PDF and EPUB with highlights, notes, and bookmarks. Progress is saved so you can continue on any device."
+        },
+        "workspace": {
+          "title": "Workspace",
+          "body": "A whiteboard for mind maps, Cornell notes, kanban, and tables. Saved automatically and usable offline."
+        },
+        "guard": {
+          "title": "Lazy Guard",
+          "body": "Limit games and social media with a Free Time quota. Calls, SMS, maps, and banking apps are never blocked.",
+          "badge": "Soon · Android & Windows"
+        },
+        "wakeup": {
+          "title": "Wake Up",
+          "body": "An alarm that only stops once you are truly awake and finish a challenge. There is always a fallback.",
+          "badge": "Soon · Android"
+        }
+      }
+    },
+    "steps": {
+      "title": "How it works",
+      "body": "Three simple steps, every day.",
+      "items": {
+        "plan": {
+          "title": "Plan",
+          "body": "Fill in your schedule and daily target. Lazy Breaker shows the free gaps you still have."
+        },
+        "work": {
+          "title": "Work & track",
+          "body": "Start a timer from a task card or open a book. Productive minutes are tracked automatically."
+        },
+        "relax": {
+          "title": "Enjoy Free Time",
+          "body": "Productive minutes become Free Time for entertainment, guilt-free."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy built in from day one",
+      "items": {
+        "camera": {
+          "title": "Camera frames are never stored",
+          "body": "Wake Up challenge images are processed on the device and never sent anywhere."
+        },
+        "coach": {
+          "title": "AI only if you want it",
+          "body": "AI Coach only receives summary numbers, and only when you turn it on."
+        },
+        "essential": {
+          "title": "Essential apps stay open",
+          "body": "Calls, SMS, maps, and the banking apps you choose are never locked."
+        }
+      }
+    },
+    "download": {
+      "title": "Use it anywhere",
+      "body": "One account for every device. Your data syncs automatically.",
+      "soon": "Coming soon",
+      "android": {
+        "title": "Android",
+        "body": "The most complete version: reminders, Lazy Guard, and the Wake Up alarm.",
+        "action": "Download APK"
+      },
+      "windows": {
+        "title": "Windows",
+        "body": "Runs in the tray, reminds you with notifications, and brings Lazy Guard to your PC.",
+        "action": "Download for Windows"
+      },
+      "web": {
+        "title": "Web",
+        "body": "Try it right away without installing anything. Schedule, Productivity, Books, and Workspace work in the browser."
+      }
+    },
+    "footer": "© {{year}} Lazy Breaker. Made to beat procrastination."
+  },
   "nav": {
     "main": "Main navigation",
     "today": "Today",

@@ -3,6 +3,124 @@
     "name": "Lazy Breaker",
     "tagline": "Bikin malas jadi lebih repot daripada produktif."
   },
+  "landing": {
+    "skip": "Lewati ke isi",
+    "navLabel": "Navigasi landing",
+    "nav": {
+      "features": "Fitur",
+      "download": "Unduh"
+    },
+    "signIn": "Masuk",
+    "tryWeb": "Coba via web",
+    "openApp": "Buka aplikasi",
+    "hero": {
+      "eyebrow": "Untuk pelajar & pekerja yang gampang terdistraksi",
+      "body": "Lazy Breaker menyatukan jadwal, waktu sholat, board tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
+      "download": "Unduh aplikasi",
+      "note": "Gratis. Data tersinkron di HP, PC, dan web."
+    },
+    "preview": {
+      "label": "Contoh layar Hari Ini: timer Ngoding berjalan 23 menit, target 90 dari 120 menit, dan tiga agenda berikutnya.",
+      "date": "Senin, 7 Desember",
+      "title": "Hari Ini",
+      "activity": "Ngoding",
+      "target": "Target hari ini",
+      "minutes": "menit",
+      "relax": "+30 menit Waktu Santai sudah terkumpul",
+      "items": {
+        "prayer": "Sholat Ashar",
+        "reading": "Baca 20 halaman",
+        "focus": "Kerjakan laporan"
+      }
+    },
+    "features": {
+      "title": "Semua yang kamu perlukan untuk melawan malas",
+      "body": "Setiap fitur saling terhubung: waktu fokus dan membaca otomatis tercatat, lalu menjadi Waktu Santai.",
+      "items": {
+        "schedule": {
+          "title": "Jadwal & Sholat",
+          "body": "Jadwal kuliah atau kerja, rutinitas, dan waktu sholat otomatis. Bentrok langsung ketahuan, pengingat datang tepat waktu."
+        },
+        "focus": {
+          "title": "Produktif",
+          "body": "Board tugas ala Trello dan timer fokus ala Clockify. Lihat berapa lama kamu benar-benar bekerja setiap hari."
+        },
+        "books": {
+          "title": "Buku",
+          "body": "Baca PDF dan EPUB dengan highlight, catatan, dan bookmark. Progres tersimpan, lanjut di perangkat mana pun."
+        },
+        "workspace": {
+          "title": "Workspace",
+          "body": "Whiteboard untuk mind map, catatan Cornell, kanban, dan tabel. Tersimpan otomatis, tetap bisa dipakai offline."
+        },
+        "guard": {
+          "title": "Lazy Guard",
+          "body": "Batasi game dan media sosial dengan kuota Waktu Santai. Telepon, SMS, maps, dan aplikasi bank tidak pernah diblokir.",
+          "badge": "Segera · Android & Windows"
+        },
+        "wakeup": {
+          "title": "Wake Up",
+          "body": "Alarm yang baru mati setelah kamu benar-benar bangun dan menyelesaikan tantangan. Selalu ada cara cadangan.",
+          "badge": "Segera · Android"
+        }
+      }
+    },
+    "steps": {
+      "title": "Cara kerjanya",
+      "body": "Tiga langkah sederhana, setiap hari.",
+      "items": {
+        "plan": {
+          "title": "Rencanakan",
+          "body": "Isi jadwal dan target harian. Lazy Breaker menunjukkan celah waktu yang masih kosong."
+        },
+        "work": {
+          "title": "Kerjakan & catat",
+          "body": "Mulai timer dari kartu tugas atau buka buku. Menit produktif tercatat otomatis."
+        },
+        "relax": {
+          "title": "Nikmati Waktu Santai",
+          "body": "Menit produktif berubah jadi Waktu Santai untuk hiburan, tanpa rasa bersalah."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privasi dijaga sejak awal",
+      "items": {
+        "camera": {
+          "title": "Kamera tidak disimpan",
+          "body": "Gambar tantangan Wake Up hanya diproses di perangkat dan tidak dikirim ke mana pun."
+        },
+        "coach": {
+          "title": "AI hanya jika kamu mau",
+          "body": "AI Coach hanya menerima ringkasan angka, dan hanya bila kamu mengaktifkannya."
+        },
+        "essential": {
+          "title": "Aplikasi penting aman",
+          "body": "Telepon, SMS, maps, dan aplikasi bank pilihanmu tidak pernah dikunci."
+        }
+      }
+    },
+    "download": {
+      "title": "Pakai di mana saja",
+      "body": "Satu akun untuk semua perangkat. Datamu tersinkron otomatis.",
+      "soon": "Segera hadir",
+      "android": {
+        "title": "Android",
+        "body": "Versi terlengkap: pengingat, Lazy Guard, dan alarm Wake Up.",
+        "action": "Unduh APK"
+      },
+      "windows": {
+        "title": "Windows",
+        "body": "Jalan di tray, pengingat lewat notifikasi, dan Lazy Guard untuk PC.",
+        "action": "Unduh untuk Windows"
+      },
+      "web": {
+        "title": "Web",
+        "body": "Langsung coba tanpa memasang apa pun. Jadwal, Produktif, Buku, dan Workspace bisa dipakai di browser."
+      }
+    },
+    "footer": "© {{year}} Lazy Breaker. Dibuat untuk melawan malas."
+  },
   "nav": {
     "main": "Navigasi utama",
     "today": "Hari Ini",
