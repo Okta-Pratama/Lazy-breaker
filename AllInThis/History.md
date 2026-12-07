@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-07 · Fase 5B · Bagian B & C: logika ruang & sync
+**Dibuat/diubah:**
+- `packages/core/src/spaces/` (baru): `permissions`, `mentions`, `activity` (teks riwayat & notifikasi), `meta` (inisial, warna, nama, tautan undangan, kode error); 50 tes, cakupan ±98%
+- `packages/db/src/sync/engine.ts`: `reconcileSpaces`, `subscribeSpaceEvents`, tarik penuh per ruang; `gateway.ts`/`testing.ts`/`supabase-gateway.ts`: filter ruang; `sync/spaces.test.ts` (7 tes)
+- `apps/app/src/app/data/DataProvider.tsx`: engine tahu pengguna yang masuk
+**Commit:**
+- `279edbc` feat(core): logika ruang tim — izin per peran, sebutan @nama, riwayat & notifikasi, inisial/warna/tautan undangan
+- `97cbb07` feat(db): sync ruang tim — tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan
+**Catatan:** core 434, db 71, app (data & pengaturan) 46 lulus; typecheck & ESLint bersih (About #95).
+
 ## 2026-12-07 · Fase 5B · Bagian A: database Ruang Tim
 **Dibuat/diubah:**
 - `supabase/migrations/20261207000003_team_spaces.sql`: undangan, penjaga peran, komentar kartu, riwayat aktivitas, assignee wajib anggota
