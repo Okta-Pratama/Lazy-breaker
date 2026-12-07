@@ -96,6 +96,7 @@ vi.mock('@excalidraw/excalidraw', () => {
         versionNonce: 1,
         isDeleted: false,
       })),
+    restoreElements: (elements: unknown[]) => elements,
   };
 });
 

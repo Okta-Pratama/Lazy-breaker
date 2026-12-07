@@ -2,6 +2,7 @@ import {
   CaptureUpdateAction,
   convertToExcalidrawElements,
   Excalidraw,
+  restoreElements,
 } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
@@ -35,6 +36,7 @@ import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
+import { fitTextToFont } from '../lib/fit-text-to-font';
 import type { WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
@@ -303,13 +305,37 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               api.current = instance;
               // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
               if (initialData.elements?.length) {
-                window.setTimeout(() => {
+                const fit = () =>
                   instance.scrollToContent(undefined, {
                     fitToContent: true,
                     viewportZoomFactor: 0.9,
                     animate: false,
                   });
-                });
+                window.setTimeout(fit);
+                // Teks diukur ulang setelah Excalifont termuat agar tidak terpotong.
+                void fitTextToFont(
+                  () => instance.getSceneElementsIncludingDeleted(),
+                  (els) =>
+                    restoreElements(els, null, { refreshDimensions: true, repairBindings: true }),
+                  (els, changedIds) => {
+                    if (api.current !== instance) return;
+                    instance.updateScene({
+                      // Versi dinaikkan agar ukuran baru ikut tersimpan & tersinkron (papan lama ikut pulih).
+                      elements: els.map((e) =>
+                        changedIds.has(e.id)
+                          ? {
+                              ...e,
+                              version: e.version + 1,
+                              versionNonce: Math.floor(Math.random() * 2 ** 31),
+                              updated: Date.now(),
+                            }
+                          : e,
+                      ),
+                      captureUpdate: CaptureUpdateAction.NEVER,
+                    });
+                    fit();
+                  },
+                );
               }
             }}
             onChange={onChange}
