@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-07 · Fase 5B · Bagian F: E2E, perbaikan, penutup
+**Dibuat/diubah:**
+- `apps/app/e2e/spaces.spec.ts` (baru): dua konteks peramban, A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya
+- `supabase/migrations/20261207000003_team_spaces.sql` + `19_team_spaces.test.sql`: pembuat ruang bisa membaca barisnya sendiri (upsert + returning)
+- `packages/db/src/sync/engine.ts`: `syncNow` di tengah sync menjalankan satu putaran tambahan
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: mode lihat untuk Pembaca
+- `docs/blueprint/11-fitur-tim.md` (keputusan 5B, DoD), `README.md`, `docs/manual-tests/fase-5b-ruang-tim.md`
+**Commit:**
+- `39f5bbc` fix(supabase): pembuat ruang tim bisa membaca barisnya sendiri (upsert + returning ditolak RLS)
+- `eeb82a9` feat(workspace): whiteboard ruang tim terbuka dalam mode lihat untuk Pembaca
+- `1e8698d` fix(db): syncNow saat sync berjalan menjalankan satu putaran tambahan agar perubahan di tengah ikut terkirim
+- `083e3ac` test(spaces): E2E A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya
+- `e3ff5d8` test(app): batas tunggu tes UI panjang agar stabil saat pnpm verify berjalan paralel
+- `6288bbe` docs: Fase 5B selesai di lokal — blueprint 11, DoD, README, uji manual, About #98
+**Catatan:** `pnpm verify` lulus (core 435, platform 31, db 76, ui 24, app 199, build); `pnpm db:test` 211/211; E2E 6/6; `cargo clippy -D warnings` bersih, `cargo test` 7/7. Migration 000003 **belum di cloud**; branch belum di-push (About #98).
+
 ## 2026-12-07 · Fase 5B · Bagian E: penugasan, komentar, riwayat, notifikasi
 **Dibuat/diubah:**
 - `packages/platform/src/ports/notifications.ts` + adapter web/Android/Windows: `showNow`, channel `ruang`; `src-tauri/src/scheduler.rs`: perintah `notifications_show_now`

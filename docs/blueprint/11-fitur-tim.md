@@ -147,7 +147,7 @@
 - [x] Assignee, komentar + sebutan, riwayat aktivitas (trigger), notifikasi lokal
 - [x] ~~Kunci sunting whiteboard tim~~ diganti gabung per elemen (About #94); Pembaca hanya-baca
 - [x] `pullSpace` saat masuk ruang, pembersihan data lokal saat keluar
-- [ ] pgTAP semua skenario §7.3; tes E2E: A mengundang B → B menerima → B memindah kartu → A melihatnya
+- [x] pgTAP semua skenario §7.3 (211/211); tes E2E: A mengundang B → B menerima → B memindah kartu → A melihatnya
 
 ### Fase 5C — Tracking Tim
 - [ ] Timer ruang tim wajib kartu; menit tetap masuk produktif pribadi
