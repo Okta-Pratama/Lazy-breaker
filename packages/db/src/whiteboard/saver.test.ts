@@ -1,13 +1,8 @@
 import { newId } from '@lazy-breaker/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LazyBreakerDb } from '../local/database';
-import {
-  WhiteboardRemoteError,
-  type SaveWhiteboardInput,
-  type WhiteboardRemote,
-  type WhiteboardServerMeta,
-} from '../remote/whiteboard-remote';
 import { createRepository } from '../repo/repository';
+import { FakeWhiteboardRemote } from '../testing';
 import { createWhiteboardSaver, type WhiteboardSaver, type WhiteboardSaverDeps } from './saver';
 
 const A = '11111111-1111-4111-8111-111111111111';
@@ -22,64 +17,6 @@ interface Scene {
   elements: El[];
 }
 const scene = (...elements: El[]): Scene => ({ elements });
-
-/** Server palsu: baris metadata + file .blb, perilakunya meniru RPC save_whiteboard_file. */
-class FakeWhiteboardRemote implements WhiteboardRemote {
-  rows = new Map<string, { version: number; scenePath: string | null }>();
-  files = new Map<string, string>();
-  online = true;
-  /** Dijalankan tepat sebelum RPC (mensimulasikan perubahan di antara unggah & simpan). */
-  beforeSave: (() => Promise<void>) | undefined;
-
-  private check() {
-    if (!this.online) throw new WhiteboardRemoteError('offline', 'Failed to fetch');
-  }
-  uploadScene(path: string, body: string) {
-    this.check();
-    this.files.set(path, body);
-    return Promise.resolve();
-  }
-  downloadScene(path: string) {
-    this.check();
-    const body = this.files.get(path);
-    if (body === undefined) throw new WhiteboardRemoteError('not-found', path);
-    return Promise.resolve(body);
-  }
-  removeScenes(paths: string[]) {
-    this.check();
-    for (const p of paths) this.files.delete(p);
-    return Promise.resolve();
-  }
-  async save(input: SaveWhiteboardInput) {
-    await this.beforeSave?.();
-    this.check();
-    const row = this.rows.get(input.id);
-    if (!row) throw new WhiteboardRemoteError('not-found', 'WHITEBOARD_NOT_FOUND');
-    if (row.version !== input.baseVersion) {
-      throw new WhiteboardRemoteError('conflict', 'WHITEBOARD_VERSION_CONFLICT');
-    }
-    row.version += 1;
-    row.scenePath = input.scenePath;
-    return row.version;
-  }
-  fetchMeta(id: string): Promise<WhiteboardServerMeta | null> {
-    this.check();
-    const row = this.rows.get(id);
-    return Promise.resolve(
-      row ? { version: row.version, scenePath: row.scenePath, legacyScene: scene() } : null,
-    );
-  }
-  /** "Perangkat lain" menyimpan isi baru langsung ke server. */
-  otherDeviceSaves(id: string, content: Scene) {
-    const row = this.rows.get(id);
-    if (!row) throw new Error('tidak ada');
-    // Seperti penyimpan asli: file lama yang ditunjuk server dibersihkan.
-    if (row.scenePath) this.files.delete(row.scenePath);
-    row.version += 1;
-    row.scenePath = `${A}/${id}/scene-v${String(row.version)}-other.blb`;
-    this.files.set(row.scenePath, JSON.stringify(content));
-  }
-}
 
 /** Gabung per elemen sederhana: cukup untuk menguji alur penyimpan (logika asli di core, 5B). */
 function mergeScenes(base: unknown, local: unknown, server: unknown) {
@@ -152,7 +89,7 @@ beforeEach(async () => {
   db = new LazyBreakerDb(`lb-wb-${String(++n)}`);
   await db.open();
   nonceCount = 0;
-  remote = new FakeWhiteboardRemote();
+  remote = new FakeWhiteboardRemote({ userId: A });
   saver = createWhiteboardSaver(deps());
 });
 
