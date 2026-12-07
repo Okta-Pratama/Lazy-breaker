@@ -41,6 +41,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
 | ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
+| ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat; tracking tim di Fase 5C |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
@@ -180,6 +181,13 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 4. Tombol **Impor** di daftar whiteboard membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
 5. Di detail kartu board, pilih **Tautan whiteboard**; editor whiteboard lalu menampilkan "Ditautkan ke kartu …". **Pengaturan → Produktif → Waktu menyunting whiteboard**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.
 
+**Ruang Tim:**
+1. **Produktif** → tombol ruang di kanan atas → **Kelola ruang** → **Buat ruang tim** (nama + warna).
+2. Di halaman ruang: **Undang anggota** → pilih peran → **Buat undangan** → salin/bagikan tautan (tampil sekali). Isi email bila undangan hanya untuk satu akun; penerima melihatnya di **Undangan untukmu**.
+3. Penerima membuka tautan → masuk → baca layar persetujuan → centang → **Bergabung**.
+4. Pilih ruang tim di pemilih ruang: board & whiteboard yang tampil dan yang dibuat mengikuti ruang aktif. Di detail kartu: **Ditugaskan ke** dan **Komentar** (ketik `@` untuk menyebut anggota).
+5. Halaman ruang: atur peran, cabut undangan, riwayat ruang, pengaturan, pindah kepemilikan, keluar, atau hapus ruang.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -196,7 +204,7 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 144 tes pgTAP: RLS 28 tabel, ruang & peran, constraint, trigger, view, storage, katalog buku + password admin
+pnpm db:test         # 211 tes pgTAP: RLS semua tabel, ruang & peran, ruang tim (undangan, persetujuan, satu owner, komentar, riwayat), constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
 pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
@@ -204,7 +212,7 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
@@ -234,7 +242,10 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `ui` (JSON) |
 | | `devices` | `platform`, `name`, `capabilities`, `last_seen_at` |
 | Ruang | `spaces` | `kind` (personal/team), `name`, `color` — setiap akun punya 1 Ruang Pribadi |
-| | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer) |
+| | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer), `consented_at` — anggota baru hanya lewat undangan, tepat 1 owner |
+| | `space_invites` | `space_id`, `email` (null = tautan), `role`, `token_hash` (SHA-256), `expires_at`, `max_uses`, `revoked_at` — online saja, tidak disinkronkan |
+| | `card_comments` | `space_id`, `card_id`, `body`, `mentions` (anggota yang disebut) |
+| | `space_activity` | `space_id`, `user_id` (pelaku), `kind`, `ref_table`, `ref_id`, `payload` — ditulis trigger, hanya ditambah |
 | Jadwal | `events` | `kind` (routine/recurring/step/once/sleep), `start_date`, `start_time`, `duration_minutes`, `rrule`, `anchor_event_id`, `priority`, `guard_mode` |
 | | `event_exceptions` | `event_id`, `occurrence_date`, `action` |
 | | `checkins` | `source`, `event_id`/`prayer`, `occurrence_date`, `status` |

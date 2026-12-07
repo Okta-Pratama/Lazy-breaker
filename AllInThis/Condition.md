@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B**: bagian A–E selesai, About #94–#97)
+> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B selesai di lokal**, About #94–#98; menunggu persetujuan migration cloud & push)
 
 ## 1. Fase Aktif
 **Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
@@ -10,7 +10,9 @@
 - [x] **C. Sync ruang** (About #95): tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan/ruang dihapus (7 tes)
 - [x] **D. Tampilan ruang** (About #96): `/spaces` (daftar, undangan untukmu, buat ruang, buka tautan), `/spaces/:id` (anggota & peran, undang lewat tautan/email, cabut undangan, pengaturan, keluar, pindah kepemilikan, hapus), `/invite/:token` + layar persetujuan, pemilih ruang di Produktif & Workspace, mode Pembaca. 7 tes komponen; **belum dicek di browser**
 - [x] **E. Penugasan, komentar, riwayat, notifikasi** (About #97): "Ditugaskan ke" + avatar di kartu, "Ditugaskan ke saya" di Hari Ini, komentar dengan saran `@nama`, riwayat ruang di halaman ruang, notifikasi lokal (web/Android/Windows) saat ditugaskan/disebut/kartu tugasku selesai. **Belum dicek di browser/HP.** Pembaca: tanpa tambah kartu/kolom, pengaturan kolom, geser, atau simpan kartu
-- [ ] F. E2E, dokumen, verifikasi
+- [x] **F. Penutup** (About #98): E2E Playwright A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; blueprint 11 & DoD §9 dicentang; README; langkah uji manual `docs/manual-tests/fase-5b-ruang-tim.md`. Dua bug ditemukan & diperbaiki (policy SELECT pembuat ruang, sync tambahan)
+- [ ] Uji manual pemilik (`docs/manual-tests/fase-5b-ruang-tim.md`, dua akun/perangkat)
+- [ ] Migration `20261207000003_team_spaces.sql` ke cloud (menunggu persetujuan pemilik, dry-run dulu)
 
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
 - [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
@@ -177,6 +179,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 
 ## 6. Langkah Berikutnya
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
+0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, belum di-push). Pemilik: (a) setujui pengiriman migration `20261207000003_team_spaces.sql` ke cloud (dry-run dulu); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) putuskan push; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
 0. **Fase 5 selesai di lokal.** Pemilik: (a) uji manual `docs/manual-tests/fase-5-workspace-d.md`; (b) ~~kirim migration whiteboard ke cloud~~ selesai (About #92); (c) push commit bagian E–F; (d) bilang lanjut ke **Fase 5B (Ruang Tim)**.
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
@@ -203,7 +206,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 - [ ] **Keuangan:** konfirmasi client sudah tahu dan setuju fitur Keuangan masuk v1 (Fase 5D). Jika belum, Keuangan bisa digeser ke v1.1 tanpa mengubah fase lain
-- [ ] **Undangan tim (Fase 5B):** penyedia email untuk mengirim undangan (template Supabase Auth, Resend, atau lainnya)
+- [x] **Undangan tim (Fase 5B):** tanpa kirim email; undangan tampil di aplikasi atau tautan dibagikan sendiri (disetujui 2026-12-07, About #94). Penyedia email bisa ditambah nanti
 - [ ] **Default tracking tim** sudah ditulis di blueprint: idle 5 menit (diatur Owner), laporan semua anggota hanya untuk Owner/Admin, timer tim wajib terhubung ke kartu. Beri tahu jika ada yang ingin diubah
 
 ## 8. Audit Insbook
