@@ -28,14 +28,7 @@ export function stackOrder(types: readonly ActivityType[]): ActivityType[] {
   return [...sorted.filter((_, i) => i % 2 === 0), ...sorted.filter((_, i) => i % 2 === 1)];
 }
 
-/** Unduh teks sebagai file (web & WebView desktop). */
-export function downloadText(filename: string, text: string, mime: string) {
-  // BOM supaya Excel membaca UTF-8 (nama jenis/catatan berhuruf non-ASCII).
-  const blob = new Blob(['\uFEFF', text], { type: `${mime};charset=utf-8` });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+/** CSV siap ekspor. BOM supaya Excel membaca UTF-8 (nama jenis/catatan berhuruf non-ASCII). */
+export function csvBlob(text: string): Blob {
+  return new Blob(['\uFEFF', text], { type: 'text/csv;charset=utf-8' });
 }

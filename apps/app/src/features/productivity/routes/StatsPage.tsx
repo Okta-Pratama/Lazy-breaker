@@ -3,6 +3,7 @@ import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, Download, Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
 import { ActivityIcon } from '../components/ActivityIcon';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
@@ -10,7 +11,7 @@ import { StatsSection as Section } from '../components/StatsSection';
 import { Heatmap, HourChart, WeekChart } from '../components/StatsCharts';
 import { TargetRing } from '../components/TargetRing';
 import { formatClockDuration } from '../lib/duration';
-import { downloadText } from '../lib/stats-format';
+import { csvBlob } from '../lib/stats-format';
 import { useTimerStore } from '../lib/timer-store';
 import { useStats } from '../lib/use-stats';
 
@@ -29,6 +30,7 @@ const CSV_COLUMNS = [
 export function Component() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const platform = usePlatform();
   const stats = useStats();
   const requestStart = useTimerStore((s) => s.requestStart);
 
@@ -75,7 +77,12 @@ export function Component() {
       stats.options,
       CSV_COLUMNS.map((c) => t(`focus.stats.csv.${c}`)),
     );
-    downloadText(`lazy-breaker-sesi-${stats.today}.csv`, csv, 'text/csv');
+    // Android: lembar bagikan (WebView tidak bisa mengunduh blob); Windows: dialog simpan.
+    void platform.fileExport.save({
+      name: `lazy-breaker-sesi-${stats.today}.csv`,
+      mimeType: 'text/csv',
+      data: csvBlob(csv),
+    });
   };
 
   return (
