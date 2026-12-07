@@ -48,6 +48,11 @@ export interface WhiteboardRemote {
   uploadScene(path: string, body: string): Promise<void>;
   downloadScene(path: string): Promise<string>;
   removeScenes(paths: string[]): Promise<void>;
+  /** Gambar & thumbnail. Nama gambar = id isi file, jadi unggah ulang aman (upsert). */
+  uploadFile(path: string, body: Blob, contentType: string): Promise<void>;
+  downloadFile(path: string): Promise<Blob>;
+  /** URL sementara untuk menampilkan thumbnail di daftar. */
+  signedUrl(path: string, expiresInSeconds: number): Promise<string>;
   /** RPC `save_whiteboard_file`; mengembalikan versi baru. */
   save(input: SaveWhiteboardInput): Promise<number>;
   /** null bila papan belum ada di server (belum terkirim sync) atau tidak terlihat. */
@@ -146,6 +151,21 @@ export class SupabaseWhiteboardRemote implements WhiteboardRemote {
   async removeScenes(paths: string[]): Promise<void> {
     if (paths.length === 0) return;
     await this.storage(() => this.bucket().remove(paths));
+  }
+
+  async uploadFile(path: string, body: Blob, contentType: string): Promise<void> {
+    await this.storage(() => this.bucket().upload(path, body, { contentType, upsert: true }));
+  }
+
+  async downloadFile(path: string): Promise<Blob> {
+    return this.storage<Blob>(() => this.bucket().download(path));
+  }
+
+  async signedUrl(path: string, expiresInSeconds: number): Promise<string> {
+    const data = await this.storage<{ signedUrl: string }>(() =>
+      this.bucket().createSignedUrl(path, expiresInSeconds),
+    );
+    return data.signedUrl;
   }
 
   async save(input: SaveWhiteboardInput): Promise<number> {

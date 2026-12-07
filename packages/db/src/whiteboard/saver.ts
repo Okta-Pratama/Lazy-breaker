@@ -6,6 +6,13 @@ import {
   type WhiteboardRemoteErrorCode,
 } from '../remote/whiteboard-remote';
 import { createRepository } from '../repo/repository';
+import type { RowOf } from '@lazy-breaker/core';
+
+type BoardRow = RowOf<'whiteboards'>;
+
+/** Path thumbnail baru per simpan (nama unik, sama seperti .blb). */
+export const thumbnailPath = (userId: string, boardId: string, version: number, nonce: string) =>
+  `${userId}/${boardId}/thumb-v${String(version)}-${nonce}.png`;
 
 /** Hasil gabung per elemen: `conflicts` = id elemen yang berubah berbeda di dua tempat. */
 export interface SceneMergeResult {
@@ -31,6 +38,13 @@ export interface WhiteboardSaverDeps {
   /** "Judul (salinan konflik, 7 Des 14.20)". */
   conflictTitle(title: string, nowMs: number): string;
   emptyScene(): unknown;
+  /** Gambar di Storage (Fase 5D): diunggah sebelum .blb, dataURL diisi ulang saat memuat. */
+  images?: {
+    upload(board: BoardRow, scene: unknown): Promise<void>;
+    hydrate(board: BoardRow, scene: unknown): Promise<unknown>;
+  };
+  /** PNG kecil untuk daftar whiteboard; null/error = simpan tanpa thumbnail baru. */
+  thumbnail?: (scene: unknown) => Promise<Blob | null>;
 }
 
 export type FlushResult =
@@ -91,17 +105,20 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
     draft: WhiteboardDraft,
     version: number,
     path: string,
-  ): Promise<string | null> {
+    thumb: string | null,
+  ): Promise<string[]> {
     const previous = await db.transaction(
       'rw',
       [db.rows('whiteboards'), db.whiteboard_scene_cache, db.whiteboard_drafts],
       async () => {
+        const row = await db.rows('whiteboards').get(id);
         const before =
-          (await db.whiteboard_scene_cache.get(id))?.scenePath ??
-          (await db.rows('whiteboards').get(id))?.scene_path ??
-          null;
+          (await db.whiteboard_scene_cache.get(id))?.scenePath ?? row?.scene_path ?? null;
+        const oldThumb = thumb ? (row?.thumbnail_path ?? null) : null;
         // Langsung ke Dexie, bukan lewat outbox: server sudah memegang nilai ini.
-        await db.rows('whiteboards').update(id, { version, scene_path: path });
+        await db
+          .rows('whiteboards')
+          .update(id, { version, scene_path: path, ...(thumb ? { thumbnail_path: thumb } : {}) });
         await db.whiteboard_scene_cache.put({ id, version, scenePath: path, scene: draft.scene });
         const current = await db.whiteboard_drafts.get(id);
         if (current?.revision === draft.revision) {
@@ -110,10 +127,10 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
           // Disunting lagi selama menyimpan: sisa perubahan berangkat dari versi baru.
           await db.whiteboard_drafts.put({ ...current, baseVersion: version });
         }
-        return before;
+        return [before, oldThumb];
       },
     );
-    return previous === path ? null : previous;
+    return previous.filter((p): p is string => p !== null && p !== path && p !== thumb);
   }
 
   /** Versi server sudah maju. 'retry' = draf sudah digabung & siap disimpan ulang. */
@@ -182,6 +199,21 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
     return { status: 'conflict-copy', copyId: copy.id, version: meta.version };
   }
 
+  /** Thumbnail gagal dibuat tidak menghalangi simpan; gagal unggah (offline) tetap dilempar. */
+  async function uploadThumbnail(id: string, draft: WhiteboardDraft): Promise<string | null> {
+    if (!deps.thumbnail) return null;
+    let blob: Blob | null;
+    try {
+      blob = await deps.thumbnail(draft.scene);
+    } catch {
+      blob = null;
+    }
+    if (!blob) return null;
+    const path = thumbnailPath(deps.userId(), id, draft.baseVersion + 1, deps.nonce());
+    await remote.uploadFile(path, blob, 'image/png');
+    return path;
+  }
+
   async function flushNow(id: string): Promise<FlushResult> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       const draft = await db.whiteboard_drafts.get(id);
@@ -191,18 +223,26 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
 
       const path = scenePath(deps.userId(), id, draft.baseVersion + 1, deps.nonce());
       let uploaded = false;
+      let thumb: string | null = null;
       try {
+        await deps.images?.upload(row, draft.scene);
+        thumb = await uploadThumbnail(id, draft);
         await remote.uploadScene(
           path,
           deps.codec.encode(draft.scene, { title: row.title, template: row.template }),
         );
         uploaded = true;
-        const version = await remote.save({ id, scenePath: path, baseVersion: draft.baseVersion });
-        const previous = await markSaved(id, draft, version, path);
-        if (previous) await removeQuietly([previous]);
+        const version = await remote.save({
+          id,
+          scenePath: path,
+          baseVersion: draft.baseVersion,
+          thumbnailPath: thumb,
+        });
+        const previous = await markSaved(id, draft, version, path, thumb);
+        if (previous.length > 0) await removeQuietly(previous);
         return { status: 'saved', version };
       } catch (error) {
-        if (uploaded) await removeQuietly([path]);
+        if (uploaded || thumb) await removeQuietly([uploaded ? path : null, thumb]);
         if (!(error instanceof WhiteboardRemoteError)) throw error;
         if (error.code === 'offline') return { status: 'offline' };
         if (error.code === 'not-found') return { status: 'pending' };
@@ -256,29 +296,35 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
     },
 
     async load(id) {
-      const draft = await db.whiteboard_drafts.get(id);
-      if (draft) return draft.scene;
+      const scene = await loadRaw(id);
       const row = await db.rows('whiteboards').get(id);
-      const cache = await db.whiteboard_scene_cache.get(id);
-      if (!row) return cache?.scene ?? deps.emptyScene();
-      if (cache && cache.version === row.version) return cache.scene;
-      if (!row.scene_path) {
-        return hasElements(row.scene) ? row.scene : (cache?.scene ?? deps.emptyScene());
-      }
-      try {
-        const scene = deps.codec.decode(await remote.downloadScene(row.scene_path));
-        await db.whiteboard_scene_cache.put({
-          id,
-          version: row.version,
-          scenePath: row.scene_path,
-          scene,
-        });
-        return scene;
-      } catch (error) {
-        // Offline: isi terakhir yang diketahui lebih baik daripada papan kosong.
-        if (cache && error instanceof WhiteboardRemoteError) return cache.scene;
-        throw error;
-      }
+      return row && deps.images ? deps.images.hydrate(row, scene) : scene;
     },
   };
+
+  async function loadRaw(id: string): Promise<unknown> {
+    const draft = await db.whiteboard_drafts.get(id);
+    if (draft) return draft.scene;
+    const row = await db.rows('whiteboards').get(id);
+    const cache = await db.whiteboard_scene_cache.get(id);
+    if (!row) return cache?.scene ?? deps.emptyScene();
+    if (cache && cache.version === row.version) return cache.scene;
+    if (!row.scene_path) {
+      return hasElements(row.scene) ? row.scene : (cache?.scene ?? deps.emptyScene());
+    }
+    try {
+      const scene = deps.codec.decode(await remote.downloadScene(row.scene_path));
+      await db.whiteboard_scene_cache.put({
+        id,
+        version: row.version,
+        scenePath: row.scene_path,
+        scene,
+      });
+      return scene;
+    } catch (error) {
+      // Offline: isi terakhir yang diketahui lebih baik daripada papan kosong.
+      if (cache && error instanceof WhiteboardRemoteError) return cache.scene;
+      throw error;
+    }
+  }
 }

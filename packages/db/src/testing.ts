@@ -156,7 +156,10 @@ export class FakeGateway implements RemoteGateway {
 
 /** Server palsu: baris metadata + file .blb, perilakunya meniru RPC save_whiteboard_file. */
 export class FakeWhiteboardRemote implements WhiteboardRemote {
-  rows = new Map<string, { version: number; scenePath: string | null }>();
+  rows = new Map<
+    string,
+    { version: number; scenePath: string | null; thumbnailPath?: string | null }
+  >();
   files = new Map<string, string>();
   online = true;
   /** Dijalankan tepat sebelum RPC (mensimulasikan perubahan di antara unggah & simpan). */
@@ -183,8 +186,28 @@ export class FakeWhiteboardRemote implements WhiteboardRemote {
   }
   removeScenes(paths: string[]) {
     this.check();
-    for (const p of paths) this.files.delete(p);
+    for (const p of paths) {
+      this.files.delete(p);
+      this.blobs.delete(p);
+    }
     return Promise.resolve();
+  }
+  /** Gambar & thumbnail (Blob). */
+  blobs = new Map<string, Blob>();
+  uploadFile(path: string, body: Blob) {
+    this.check();
+    this.blobs.set(path, body);
+    return Promise.resolve();
+  }
+  downloadFile(path: string) {
+    this.check();
+    const blob = this.blobs.get(path);
+    if (!blob) throw new WhiteboardRemoteError('not-found', path);
+    return Promise.resolve(blob);
+  }
+  signedUrl(path: string) {
+    this.check();
+    return Promise.resolve(`https://storage.test/${path}?token=t`);
   }
   async save(input: SaveWhiteboardInput) {
     await this.beforeSave?.();
@@ -196,6 +219,7 @@ export class FakeWhiteboardRemote implements WhiteboardRemote {
     }
     row.version += 1;
     row.scenePath = input.scenePath;
+    if (input.thumbnailPath) row.thumbnailPath = input.thumbnailPath;
     return row.version;
   }
   fetchMeta(id: string): Promise<WhiteboardServerMeta | null> {

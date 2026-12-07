@@ -271,3 +271,50 @@ describe('load', () => {
     expect(await saver.load(id)).toEqual(scene({ id: 'a', version: 1 }));
   });
 });
+
+describe('thumbnail', () => {
+  it('diunggah bersama simpan; thumbnail lama dibersihkan setelah simpan berikutnya', async () => {
+    saver = createWhiteboardSaver({
+      ...deps(),
+      thumbnail: () => Promise.resolve(new Blob(['png'], { type: 'image/png' })),
+    });
+    const id = await createBoard();
+    await saver.saveDraft(id, scene({ id: 'a', version: 1 }));
+    await saver.flush(id);
+    const first = `${A}/${id}/thumb-v2-n2.png`;
+    expect(remote.rows.get(id)?.thumbnailPath).toBe(first);
+    expect(remote.blobs.has(first)).toBe(true);
+    expect(await db.rows('whiteboards').get(id)).toMatchObject({ thumbnail_path: first });
+
+    await saver.saveDraft(id, scene({ id: 'a', version: 2 }));
+    await saver.flush(id);
+    const second = `${A}/${id}/thumb-v3-n4.png`;
+    expect(remote.rows.get(id)?.thumbnailPath).toBe(second);
+    expect(remote.blobs.has(first)).toBe(false);
+    expect(remote.blobs.has(second)).toBe(true);
+  });
+
+  it('gagal membuat thumbnail tidak menghalangi simpan', async () => {
+    saver = createWhiteboardSaver({
+      ...deps(),
+      thumbnail: () => Promise.reject(new Error('canvas tidak tersedia')),
+    });
+    const id = await createBoard();
+    await saver.saveDraft(id, scene({ id: 'a', version: 1 }));
+    expect(await saver.flush(id)).toEqual({ status: 'saved', version: 2 });
+    expect(remote.rows.get(id)?.thumbnailPath).toBeUndefined();
+  });
+
+  it('konflik: thumbnail yang terlanjur diunggah dihapus lagi', async () => {
+    saver = createWhiteboardSaver({
+      ...deps(),
+      thumbnail: () => Promise.resolve(new Blob(['png'], { type: 'image/png' })),
+    });
+    const id = await createBoard();
+    remote.otherDeviceSaves(id, scene({ id: 'b', version: 1 }));
+    await saver.saveDraft(id, scene({ id: 'a', version: 1 }));
+    expect(await saver.flush(id)).toMatchObject({ status: 'saved', version: 3 });
+    // Satu thumbnail dari percobaan pertama (gagal, dibersihkan) + satu yang dipakai.
+    expect([...remote.blobs.keys()]).toEqual([remote.rows.get(id)?.thumbnailPath]);
+  });
+});

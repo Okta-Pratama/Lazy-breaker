@@ -77,6 +77,13 @@ export {
   type SceneMergeResult,
   type WhiteboardSaver,
   type WhiteboardSaverDeps,
+  thumbnailPath,
 } from './whiteboard/saver';
+export {
+  blobToDataUrl,
+  createWhiteboardImages,
+  imagePath,
+  type WhiteboardImages,
+} from './whiteboard/images';
 export { discardDead, retryDead } from './sync/dead-letter';
 export type { Database } from './database.types';
