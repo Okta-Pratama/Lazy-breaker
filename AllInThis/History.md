@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-07 · Hosting · Web demo di Vercel
+**Dibuat/diubah:**
+- `apps/app/vercel.json`: install pnpm `--frozen-lockfile`, `pnpm build`, keluaran `dist`, semua rute → `index.html`, cache 1 tahun untuk `/assets`
+- `README.md`: bagian "Hosting web (Vercel)"; `AllInThis/About.md` #89; `AllInThis/Condition.md` langkah pemilik
+**Commit:**
+- `9b42aa9` build(app): konfigurasi Vercel (pnpm, vite build, SPA) dan panduan hosting web (About #89)
+**Catatan:** Project Vercel `lazy-breaker` dibuat pemilik (Root Directory `apps/app`); deploy pertama memakai `main` (Fase 1, tanpa landing page). Production Branch perlu diganti ke `feat/fase-5-workspace`. Build lokal `pnpm build` berhasil; tes app diulang dengan 2 worker 182/182 lulus (6 tes sempat gagal di `pnpm verify` karena timeout saat RAM penuh).
+
 ## 2026-12-07 · Fase 5 · Bagian D: gambar, thumbnail, ekspor/impor
 **Dibuat/diubah:**
 - `packages/core/src/workspace/files.ts` (+ 7 tes): gambar yang perlu diunggah / terlalu besar (10 MB), gambar tanpa data, nama file Storage aman, nama file ekspor aman untuk Windows
