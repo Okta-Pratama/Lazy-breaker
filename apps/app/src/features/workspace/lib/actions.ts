@@ -45,8 +45,9 @@ export function createWhiteboard(
 }
 
 /**
- * Hapus (soft delete) + buang draf & cache lokal. File .blb di server dihapus bila online;
- * gagal hapus hanya menyisakan file yatim, tidak memengaruhi data lain.
+ * Hapus (soft delete) + buang draf & cache lokal (termasuk gambar). File .blb, thumbnail, dan
+ * gambar di server dihapus bila online; gagal hapus hanya menyisakan file yatim, tidak
+ * memengaruhi data lain.
  */
 export async function deleteWhiteboard(
   repo: Repository<'whiteboards'>,
@@ -55,11 +56,27 @@ export async function deleteWhiteboard(
   row: WhiteboardRow,
 ): Promise<void> {
   await repo.softDelete(row.id);
-  await db.transaction('rw', [db.whiteboard_drafts, db.whiteboard_scene_cache], async () => {
-    await db.whiteboard_drafts.delete(row.id);
-    await db.whiteboard_scene_cache.delete(row.id);
-  });
-  const paths = [row.scene_path, row.thumbnail_path].filter((p): p is string => p !== null);
+  // Path gambar dibuat per papan, jadi aman dihapus bersama papannya.
+  const images = await db
+    .rows('whiteboard_files')
+    .where('space_id')
+    .equals(row.space_id)
+    .filter((file) => file.whiteboard_id === row.id)
+    .toArray();
+  await db.transaction(
+    'rw',
+    [db.whiteboard_drafts, db.whiteboard_scene_cache, db.whiteboard_file_cache],
+    async () => {
+      await db.whiteboard_drafts.delete(row.id);
+      await db.whiteboard_scene_cache.delete(row.id);
+      await db.whiteboard_file_cache.where('whiteboardId').equals(row.id).delete();
+    },
+  );
+  const paths = [
+    row.scene_path,
+    row.thumbnail_path,
+    ...images.map((file) => file.storage_path),
+  ].filter((p): p is string => p !== null);
   try {
     await remote.removeScenes(paths);
   } catch {

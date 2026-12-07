@@ -136,7 +136,19 @@ describe('daftar whiteboard', () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/workspace');
     await createWhiteboard(repo(db), { title: 'Fisika', template: 'blank', spaceId: TEST_SPACE });
-    await createWhiteboard(repo(db), { title: 'Kimia', template: 'mindmap', spaceId: TEST_SPACE });
+    const kimiaRow = await createWhiteboard(repo(db), {
+      title: 'Kimia',
+      template: 'mindmap',
+      spaceId: TEST_SPACE,
+    });
+    await db.whiteboard_file_cache.put({
+      key: `${kimiaRow.id}:img1`,
+      whiteboardId: kimiaRow.id,
+      fileId: 'img1',
+      mimeType: 'image/png',
+      dataURL: 'data:image/png;base64,AA==',
+      cachedAt: new Date().toISOString(),
+    });
 
     const list = await screen.findByRole('list', { name: 'Daftar whiteboard' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
@@ -176,6 +188,8 @@ describe('daftar whiteboard', () => {
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1));
     const rows = await db.rows('whiteboards').toArray();
     expect(rows.find((r) => r.title === 'Kimia')?.deleted_at).not.toBeNull();
+    // Cache gambar papan yang dihapus ikut dibuang.
+    await waitFor(async () => expect(await db.whiteboard_file_cache.count()).toBe(0));
   });
 
   it('thumbnail dari Storage; papan tanpa thumbnail memakai ikon template', async () => {
