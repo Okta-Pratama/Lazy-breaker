@@ -14,6 +14,7 @@
 **Commit:**
 - `4d27037` feat(spaces): notifikasi lokal saat ditugaskan, disebut, atau kartu tugasku selesai (web, Android, Windows)
 - `2efb62c` feat(spaces): penanggung jawab kartu, komentar dengan @nama, riwayat ruang, dan 'Ditugaskan ke saya' di Hari Ini
+- `0d573d9` feat(productivity): board ruang tim untuk Pembaca tanpa tambah kartu/kolom, pengaturan kolom, dan geser
 **Catatan:** app 199 tes lulus sebelum pemindahan tes kartu tim (kini spaces 9 + team-cards 2), platform 8/8 notifikasi, core spaces 51; `cargo clippy -D warnings` bersih, `cargo test` 7/7. Belum dicek di browser/HP (About #97).
 
 ## 2026-12-07 · Fase 5B · Bagian D: tampilan ruang & undangan
