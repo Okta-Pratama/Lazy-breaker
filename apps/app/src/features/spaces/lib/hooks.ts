@@ -1,5 +1,7 @@
 import {
   can,
+  memberStatuses,
+  type MemberLiveStatus,
   type SpaceKind,
   type SpaceMemberRow,
   type SpaceRole,
@@ -11,6 +13,7 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { useActiveSpaceStore } from './active-space-store';
+import { liveOf, useSpaceLiveStore } from './live-store';
 
 export interface MySpace {
   space: SpaceRow;
@@ -169,4 +172,29 @@ export function useTeamContext(spaceId: string | undefined): TeamContext | null 
       nameOf,
     };
   }, [mine, members, nameOf, session?.userId, t]);
+}
+
+/** Status langsung semua anggota ruang (Presence, dengan cadangan sesi berjalan hasil sync). */
+export function useSpaceLive(spaceId: string | undefined): {
+  statuses: MemberLiveStatus[] | undefined;
+  connected: boolean;
+} {
+  const { db } = useData();
+  const members = useSpaceMembers(spaceId);
+  const live = useSpaceLiveStore((s) => (spaceId ? liveOf(s.bySpace, spaceId) : undefined));
+  const running = useLiveRows(async () => {
+    if (!spaceId) return [];
+    const rows = await db.rows('activity_sessions').where('space_id').equals(spaceId).toArray();
+    return rows.filter((s) => s.ended_at === null && s.deleted_at === null);
+  }, [db, spaceId]);
+  const statuses = useMemo(() => {
+    if (!spaceId || !members || !running) return undefined;
+    return memberStatuses({
+      spaceId,
+      members: members.map((m) => m.user_id),
+      presence: live?.list ?? [],
+      runningSessions: running,
+    });
+  }, [spaceId, members, running, live]);
+  return { statuses, connected: live?.connected ?? false };
 }

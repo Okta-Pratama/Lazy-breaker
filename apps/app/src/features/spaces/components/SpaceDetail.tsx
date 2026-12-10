@@ -3,16 +3,19 @@ import {
   can,
   canLeave,
   canManageMember,
+  clampIdleMinutes,
+  MAX_IDLE_MINUTES,
+  MIN_IDLE_MINUTES,
   normalizeSpaceName,
   type SpaceMemberRow,
   type SpaceRole,
 } from '@lazy-breaker/core';
-import { Button, ConfirmDialog, Skeleton } from '@lazy-breaker/ui';
+import { Button, ConfirmDialog, Skeleton, TextField } from '@lazy-breaker/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut, Trash2, UserMinus } from 'lucide-react';
+import { Activity, LogOut, Trash2, UserMinus } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
@@ -49,6 +52,13 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(space.name);
   const [color, setColor] = useState(space.color ?? '');
+  const currentSettings = space.settings;
+  const [idleMinutes, setIdleMinutes] = useState(
+    String(clampIdleMinutes(currentSettings.idleMinutes)),
+  );
+  const idleValue = Number(idleMinutes);
+  const idleValid =
+    Number.isInteger(idleValue) && idleValue >= MIN_IDLE_MINUTES && idleValue <= MAX_IDLE_MINUTES;
   const [transferTo, setTransferTo] = useState('');
   const dateFormat = useMemo(
     () => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }),
@@ -79,9 +89,13 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
   const saveSettings = async (e: SyntheticEvent) => {
     e.preventDefault();
     const valid = normalizeSpaceName(name);
-    if (!spaceRepo || !valid) return;
+    if (!spaceRepo || !valid || !idleValid) return;
     try {
-      await spaceRepo.update(space.id, { name: valid, color: color || null });
+      await spaceRepo.update(space.id, {
+        name: valid,
+        color: color || null,
+        settings: { ...currentSettings, idleMinutes: idleValue },
+      });
       void engine.syncNow();
       report(t('spaces.detail.saved'));
     } catch (err) {
@@ -176,6 +190,13 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
           </p>
         ) : null}
 
+        <Button asChild variant="secondary" className="self-start">
+          <Link to={`/spaces/${space.id}/tracking`}>
+            <Activity aria-hidden="true" strokeWidth={1.75} />
+            {t('spaces.tracking.open')}
+          </Link>
+        </Button>
+
         <section aria-labelledby="members-title" className="rounded-xl border p-4">
           <h2 id="members-title" className="text-base font-semibold">
             {t('spaces.detail.members')}
@@ -245,8 +266,22 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
             </h2>
             <form onSubmit={(e) => void saveSettings(e)} className="mt-3 flex flex-col gap-4">
               <SpaceFields name={name} color={color} onName={setName} onColor={setColor} />
+              <TextField
+                type="number"
+                inputMode="numeric"
+                label={t('spaces.detail.idleMinutes')}
+                hint={t('spaces.detail.idleMinutesHint', {
+                  min: MIN_IDLE_MINUTES,
+                  max: MAX_IDLE_MINUTES,
+                })}
+                min={MIN_IDLE_MINUTES}
+                max={MAX_IDLE_MINUTES}
+                value={idleMinutes}
+                onChange={(e) => setIdleMinutes(e.target.value)}
+                {...(idleValid ? {} : { error: t('spaces.detail.idleMinutesInvalid') })}
+              />
               <div>
-                <Button type="submit" disabled={!normalizeSpaceName(name)}>
+                <Button type="submit" disabled={!normalizeSpaceName(name) || !idleValid}>
                   {t('spaces.detail.save')}
                 </Button>
               </div>

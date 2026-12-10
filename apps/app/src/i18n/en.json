@@ -695,7 +695,15 @@
       "keepGoing": "Keep going",
       "discard": "Discard session",
       "discardTitle": "Discard this session?",
-      "discardBody": "This session's time is not recorded at all."
+      "discardBody": "This session's time is not recorded at all.",
+      "idle": {
+        "title": "You were away",
+        "body": "No activity since {{clock}} (about {{minutes}} min). What should happen to that time?",
+        "discardContinue": "Discard, keep working",
+        "keep": "Count it anyway",
+        "discardStop": "Discard and stop timer",
+        "badge": "idle since {{clock}}"
+      }
     },
     "manual": {
       "title": "Log manually",
@@ -891,7 +899,13 @@
         "open": "View statistics"
       }
     },
-    "subtitle": "Manage tasks on boards and track your focus time."
+    "subtitle": "Manage tasks on boards and track your focus time.",
+    "teamNav": {
+      "label": "Team space sections",
+      "board": "Board",
+      "whiteboard": "Whiteboard",
+      "tracking": "Tracking"
+    }
   },
   "workspace": {
     "title": "Workspace",
@@ -1618,7 +1632,10 @@
       "dangerZone": "Danger zone",
       "offline": "This action needs internet.",
       "confirm": "Yes, continue",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "idleMinutes": "Idle limit (minutes)",
+      "idleMinutesHint": "A member's timer counts as idle after this long without activity ({{min}}–{{max}} minutes).",
+      "idleMinutesInvalid": "Enter a whole number from 1 to 30."
     },
     "invite": {
       "title": "Invite members",
@@ -1742,6 +1759,54 @@
       "my_card_done": "{{actor}} completed \"{{title}}\"",
       "channelName": "Team spaces",
       "channelDescription": "When you are assigned, mentioned, or your assigned card is done"
+    },
+    "tracking": {
+      "open": "Team tracking",
+      "title": "Tracking",
+      "titleOf": "Tracking · {{name}}",
+      "privacy": "Recorded only while a member runs a timer on a card in this space. No screenshots, keylogging, or location.",
+      "liveTitle": "Right now",
+      "live": "Live status",
+      "delayed": "Not connected live yet; status updates on each sync (about 30 seconds).",
+      "status": {
+        "working": "Working",
+        "idle": "Idle",
+        "online": "Online, timer off",
+        "offline": "Offline"
+      },
+      "reportTitle": "Time report",
+      "range": "Range",
+      "ranges": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month",
+        "custom": "Custom"
+      },
+      "from": "From",
+      "to": "To",
+      "groupBy": "Group by",
+      "group": {
+        "member": "Member",
+        "card": "Card",
+        "day": "Day"
+      },
+      "col": {
+        "active": "Active",
+        "idleDiscarded": "Idle discarded",
+        "idleKept": "Idle counted",
+        "sessions": "Sessions"
+      },
+      "csv": {
+        "hours": "Active hours (decimal)"
+      },
+      "total": "Total",
+      "export": "Export CSV",
+      "empty": "No sessions in this range yet.",
+      "ownOnly": "You are seeing your own report. Reports for all members are for Owners and Admins only.",
+      "viewerNoReport": "Viewers see live status only, not time reports.",
+      "noCard": "(no card)",
+      "onlineCount": "{{count}} online",
+      "todayTitle": "{{name}} · {{count}} online"
     }
   }
 }

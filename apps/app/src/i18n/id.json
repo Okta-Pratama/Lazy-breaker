@@ -695,7 +695,15 @@
       "keepGoing": "Lanjutkan sesi",
       "discard": "Buang sesi",
       "discardTitle": "Buang sesi ini?",
-      "discardBody": "Waktu sesi ini tidak dicatat sama sekali."
+      "discardBody": "Waktu sesi ini tidak dicatat sama sekali.",
+      "idle": {
+        "title": "Kamu sempat tidak aktif",
+        "body": "Tidak ada aktivitas sejak {{clock}} (± {{minutes}} menit). Waktu itu mau diapakan?",
+        "discardContinue": "Buang, lanjut kerja",
+        "keep": "Tetap hitung",
+        "discardStop": "Buang dan hentikan timer",
+        "badge": "idle sejak {{clock}}"
+      }
     },
     "manual": {
       "title": "Catat manual",
@@ -891,7 +899,13 @@
         "open": "Lihat statistik"
       }
     },
-    "subtitle": "Kelola tugas di board dan catat waktu fokusmu."
+    "subtitle": "Kelola tugas di board dan catat waktu fokusmu.",
+    "teamNav": {
+      "label": "Bagian ruang tim",
+      "board": "Board",
+      "whiteboard": "Whiteboard",
+      "tracking": "Tracking"
+    }
   },
   "workspace": {
     "title": "Workspace",
@@ -1618,7 +1632,10 @@
       "dangerZone": "Zona berbahaya",
       "offline": "Butuh internet untuk aksi ini.",
       "confirm": "Ya, lanjutkan",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "idleMinutes": "Batas idle (menit)",
+      "idleMinutesHint": "Timer anggota dianggap idle setelah tidak ada aktivitas selama ini ({{min}}–{{max}} menit).",
+      "idleMinutesInvalid": "Isi angka bulat 1–30."
     },
     "invite": {
       "title": "Undang anggota",
@@ -1742,6 +1759,54 @@
       "my_card_done": "{{actor}} menyelesaikan \"{{title}}\"",
       "channelName": "Ruang tim",
       "channelDescription": "Saat kamu ditugaskan, disebut, atau kartu tugasmu selesai"
+    },
+    "tracking": {
+      "open": "Tracking tim",
+      "title": "Tracking",
+      "titleOf": "Tracking · {{name}}",
+      "privacy": "Dicatat hanya saat anggota menyalakan timer pada kartu ruang ini. Tanpa screenshot, keylogger, atau lokasi.",
+      "liveTitle": "Sedang apa sekarang",
+      "live": "Status langsung",
+      "delayed": "Belum tersambung langsung; status diperbarui tiap sinkronisasi (±30 detik).",
+      "status": {
+        "working": "Sedang mengerjakan",
+        "idle": "Idle",
+        "online": "Online, timer mati",
+        "offline": "Offline"
+      },
+      "reportTitle": "Laporan jam",
+      "range": "Rentang",
+      "ranges": {
+        "today": "Hari ini",
+        "week": "Minggu ini",
+        "month": "Bulan ini",
+        "custom": "Kustom"
+      },
+      "from": "Dari",
+      "to": "Sampai",
+      "groupBy": "Kelompokkan",
+      "group": {
+        "member": "Anggota",
+        "card": "Kartu",
+        "day": "Hari"
+      },
+      "col": {
+        "active": "Aktif",
+        "idleDiscarded": "Idle dibuang",
+        "idleKept": "Idle dihitung",
+        "sessions": "Sesi"
+      },
+      "csv": {
+        "hours": "Jam aktif (desimal)"
+      },
+      "total": "Total",
+      "export": "Ekspor CSV",
+      "empty": "Belum ada sesi pada rentang ini.",
+      "ownOnly": "Kamu melihat laporanmu sendiri. Laporan semua anggota hanya untuk Owner dan Admin.",
+      "viewerNoReport": "Pembaca hanya melihat status langsung, tidak melihat laporan jam.",
+      "noCard": "(tanpa kartu)",
+      "onlineCount": "{{count}} online",
+      "todayTitle": "{{name}} · {{count}} online"
     }
   }
 }

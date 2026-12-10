@@ -1,4 +1,10 @@
-import type { LazyBreakerDb, SpacesRemote, SyncEngine, WhiteboardRemote } from '@lazy-breaker/db';
+import type {
+  LazyBreakerDb,
+  SpaceRealtime,
+  SpacesRemote,
+  SyncEngine,
+  WhiteboardRemote,
+} from '@lazy-breaker/db';
 import { createContext, useContext } from 'react';
 import type { AuthService, Session } from './auth-service';
 import type { BookServices } from './services';
@@ -10,6 +16,7 @@ export interface DataContextValue {
   books: BookServices;
   whiteboards: WhiteboardRemote;
   spaces: SpacesRemote;
+  realtime: SpaceRealtime;
   /** `undefined` = masih membaca sesi tersimpan. */
   session: Session | null | undefined;
   /** Hapus data lokal + keluar (01-arsitektur §5). */

@@ -4,6 +4,7 @@ import type { RouteObject } from 'react-router';
 export const spacesRoutes: RouteObject[] = [
   { path: 'spaces', lazy: () => import('./routes/SpacesPage') },
   { path: 'spaces/:spaceId', lazy: () => import('./routes/SpacePage') },
+  { path: 'spaces/:spaceId/tracking', lazy: () => import('./routes/TrackingPage') },
   { path: 'invite/by-id/:inviteId', lazy: () => import('./routes/InviteByIdPage') },
 ];
 
@@ -17,10 +18,13 @@ export { SpaceBadge } from './components/SpaceBadge';
 export { SpaceSwitcher } from './components/SpaceSwitcher';
 export { SpaceEventsHost } from './components/SpaceEventsHost';
 export { SpaceNotifier } from './components/SpaceNotifier';
+export { SpaceLiveHost } from './components/SpaceLiveHost';
+export { TeamPresenceCards } from './components/TeamPresenceCards';
 export { PendingInviteRedirect } from './components/PendingInviteRedirect';
 export { useActiveSpaceStore } from './lib/active-space-store';
 export {
   useActiveSpace,
+  useSpaceLive,
   useMemberNames,
   useMySpace,
   useMySpaces,

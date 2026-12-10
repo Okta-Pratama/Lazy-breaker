@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { AssignedCards, DueCards, TodayProgress } from '@/features/productivity';
 import { TodaySchedule } from '@/features/schedule';
+import { TeamPresenceCards } from '@/features/spaces';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 
 /**
@@ -19,6 +20,7 @@ export function Component() {
           <TodayProgress />
           <DueCards />
           <AssignedCards />
+          <TeamPresenceCards />
         </aside>
       </div>
     </div>
