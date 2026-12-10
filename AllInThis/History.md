@@ -5,6 +5,36 @@
 
 ---
 
+## 2026-12-10 · Fase 5C · Tracking Tim (A–E)
+**Dibuat/diubah:**
+- `supabase/migrations/20261210000001_team_tracking.sql` + `supabase/tests/20_team_tracking.test.sql`: sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle ruang 1–30, tabel ruang tim di publication Realtime, kanal status privat (`realtime.messages`)
+- `packages/core/src/teamtrack/` (baru): idle, status anggota, laporan, CSV (TDD)
+- `packages/platform/src/adapters/web/idle.ts`: `IdlePort` mencatat input terakhir + `onActivity`
+- `packages/db/src/remote/space-realtime.ts` (baru): Presence + `postgres_changes` sebagai pemicu sync
+- `packages/ui/src/components/choice-dialog.tsx` (baru)
+- `apps/app/src/features/productivity/`: deteksi idle + dialog, pengaturan batas idle Ruang Pribadi
+- `apps/app/src/features/spaces/`: halaman Tracking (status langsung, laporan, CSV), `SpaceLiveHost`, batas idle di pengaturan ruang, "Tim X · N online" di Hari Ini
+- `apps/app/e2e/teamtrack.spec.ts` (baru), `productivity.spec.ts` (menjawab dialog idle)
+- `docs/blueprint/11-fitur-tim.md` (DoD 5C, keputusan), `README.md`, `docs/manual-tests/fase-5c-tracking-tim.md`
+**Commit:**
+- `4101147` docs: rencana Fase 5C
+- `83f80ef` feat(core): teamtrack
+- `f82a2fd` feat(supabase): sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle, Realtime tabel ruang tim
+- `6cb3024` feat(core): jenis riwayat sesi & idle di skema dan teks riwayat ruang
+- `d777f51` feat(platform): IdlePort mencatat input terakhir dan berlangganan aktivitas
+- `b8d5b81` feat(supabase): kanal status ruang privat
+- `710b8c2` feat(db): Realtime per ruang
+- `e032ede` feat(ui): ChoiceDialog
+- `50fd268` feat(productivity): deteksi idle timer + dialog; Pembaca tanpa tombol timer
+- `e3898b2` feat(spaces): halaman Tracking, Realtime per ruang, batas idle ruang, Tim online di Hari Ini
+- `fa13b3f` test(spaces): E2E B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah
+- `f399102` chore: abaikan folder runtime alat lain (.github/modernize) di ESLint & Prettier
+- `6d9bc97` test(spaces): E2E tracking mengisi space_id eksplisit
+- `7d8645f` test(productivity): E2E menjawab dialog idle setelah jam dimajukan 30 menit
+- `077d191` feat(productivity): pengaturan batas idle Ruang Pribadi
+- `f89e604` docs: Fase 5C — DoD blueprint 11, README, uji manual
+**Catatan:** `pnpm verify` lulus (core 458, platform 35, ui 24, db 77, app 203 + 1 tes baru, build); `pnpm db:test` 232/232; E2E 7/7. Migration `20261210000001` **belum di cloud**, branch belum di-push (About #100–#102).
+
 ## 2026-12-07 · Fase 5B · Migration ruang tim ke cloud
 **Dibuat/diubah:**
 - Project cloud `Lazy-breaker`: migration `20261207000003_team_spaces.sql` diterapkan (19/19)

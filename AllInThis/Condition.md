@@ -1,9 +1,19 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (**Fase 5B selesai**, About #94–#99; skema di cloud, branch sudah di-push; menunggu uji manual & PR/merge)
+> **Terakhir diperbarui:** 2026-12-10 (**Fase 5C selesai di lokal**, About #100–#102; migration 5C belum di cloud, branch belum di-push; menunggu uji manual)
 
 ## 1. Fase Aktif
+**Fase 5C (Tracking Tim): selesai di lokal, branch `feat/fase-5c-tracking-tim`** (dari `feat/fase-5b-ruang-tim`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-10-fase-5c-tracking-tim.md` (disetujui pemilik 2026-12-10).
+- [x] **A. Database** (About #100): migration `20261210000001_team_tracking.sql` (sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle 1–30, publication Realtime, kanal status privat), pgTAP 232/232
+- [x] **B. Logika `core/teamtrack`** (TDD): idle, status anggota, laporan per anggota/kartu/hari, CSV
+- [x] **C. IdlePort web + Realtime** (About #101): input terakhir + `onActivity`; Presence + `postgres_changes` sebagai pemicu sync
+- [x] **D. Tampilan** (About #102): dialog idle, halaman Tracking (status langsung, laporan, ekspor CSV), batas idle ruang & pribadi, "Tim X · N online" di Hari Ini, Pembaca tanpa tombol timer
+- [x] **E. Penutup**: E2E B menyalakan timer → A melihat status < 3 detik → laporan = sesi mentah; DoD 11 §9; README; `docs/manual-tests/fase-5c-tracking-tim.md`
+- [ ] Uji manual pemilik (dua akun/perangkat)
+- [ ] Migration `20261210000001_team_tracking.sql` ke cloud (tunggu persetujuan; dry-run `--remote` dulu)
+- [ ] Push branch (tunggu persetujuan)
+
 **Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
 - [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Sudah di cloud (2026-12-07, About #99)**
 - [x] **B. Logika `core/spaces`** (About #95): izin per peran, sebutan `@nama`, riwayat → teks i18n, notifikasi lokal, inisial/warna/tautan undangan (50 tes)
@@ -67,8 +77,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
 | 4 Produktif | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
 | 5 Workspace | ✅ Selesai di lokal (skema di cloud; uji manual menunggu pemilik) |
-| 5B Ruang Tim | 🚧 Sedang dikerjakan (A–C selesai) |
-| 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
+| 5B Ruang Tim | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
+| 5C Tracking Tim | ✅ Selesai di lokal (skema belum di cloud; uji manual menunggu pemilik) |
 | 5D Keuangan | ⏳ (baru, blueprint 1.1) |
 | 6 Guard Android | ⏳ |
 | 7 Guard Windows | ⏳ |
@@ -135,7 +145,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Diperbaiki 2026-12-06:** data lokal akun lama tampil untuk akun lain bila sesi berakhir tanpa "Keluar" (About #59). Perubahan akun lama yang belum terkirim ikut terhapus saat akun lain masuk, sama seperti Keluar saat offline.
 - **Diperbaiki setelah review akhir:** pull inkremental ke Supabase sungguhan gagal (cursor id kosong); baris yang dibuat offline tidak terlihat perangkat lain (updated_at dari jam perangkat); akun kedua di perangkat bersama ditolak (id perangkat); kunci rahasia di env → layar putih; id deterministik untuk kunci alami belum ada; cek-antrean & tulis saat pull tidak atomik.
 - **Temuan minor dari review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong (tanpa loader) saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); skema belum di-deploy (PGRST205) dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email yang sudah terdaftar (keputusan pemilik); halaman masuk mewajibkan sandi ≥ 8; placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (jangan jalankan `supabase test db --linked`).
-- **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
+- **Realtime hanya untuk ruang tim (Fase 5C):** perubahan di ruang tim muncul seketika; data Ruang Pribadi tetap lewat sync ±30 detik / "Sinkronkan sekarang" / aplikasi kembali ke depan (Realtime penuh di Fase 10).
+- **Idle (Fase 5C):** di web dan Windows hanya terdeteksi dari input di jendela aplikasi; idle seluruh sistem Windows datang di Fase 7, idle Android (layar mati) di Fase 6. Status langsung belum pernah diuji terhadap Realtime **cloud** (E2E memakai Supabase lokal).
 - Keluar saat offline menghapus perubahan yang belum terkirim (sudah ada konfirmasi bernama yang menyebut jumlahnya).
 - Jika profil gagal tersinkron saat pertama masuk di perangkat baru (offline), aplikasi menampilkan "Butuh internet sekali untuk memulai".
 - Notifikasi web hanya berbunyi selama tab terbuka (sesuai 01 §3).
@@ -176,8 +187,12 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Navigasi bawah berubah di Fase 5D:** Keuangan menggantikan Buku, Buku pindah ke Lainnya. Sampai Fase 5D navigasi tetap seperti sekarang.
 - **Tanpa merek pihak lain di UI (About #93):** saat menambah pustaka/fitur, cek menu, dialog, dan teks bawaan pustaka; sembunyikan merek/tautan pihak lain. Saat memperbarui `@excalidraw/excalidraw`, ulangi audit editor (selektor di `editor-chrome.css` bisa berubah).
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
+- **Migration 5C belum di cloud:** build dari branch `feat/fase-5c-tracking-tim` terhadap cloud akan gagal menulis batas idle dan tidak mendapat status langsung sampai `20261210000001_team_tracking.sql` dikirim.
+- **Docker: `postgresql.conf` kontainer DB lokal sempat rusak** (byte null di baris 803, 2026-12-10) sehingga DB gagal start. Dipulihkan dengan menyalin file keluar, membuang byte null, menyalin balik, lalu restart kontainer. Jika terulang, ulangi langkah itu (jangan `db:reset`, data lokal pemilik hilang).
+- **Jangan menjalankan `prettier --write src` dari `apps/app`**: ignore root (`apps/app/src/vendor/`) tidak berlaku di sana sehingga file vendor ikut diformat. Jalankan dari root atau sasar folder tertentu.
 
 ## 6. Langkah Berikutnya
+0. **Fase 5C selesai di lokal** (branch `feat/fase-5c-tracking-tim`, belum di-push). Pemilik: (a) setujui kirim migration `20261210000001_team_tracking.sql` ke cloud (dry-run `--remote` dulu); (b) setujui push branch; (c) uji manual `docs/manual-tests/fase-5c-tracking-tim.md`; (d) bilang lanjut ke **Fase 5D (Keuangan)**.
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
 0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, sudah di-push 2026-12-07). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) ~~push~~ selesai, putuskan PR/merge ke `main`; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
 0. **Fase 5 selesai di lokal.** Pemilik: (a) uji manual `docs/manual-tests/fase-5-workspace-d.md`; (b) ~~kirim migration whiteboard ke cloud~~ selesai (About #92); (c) push commit bagian E–F; (d) bilang lanjut ke **Fase 5B (Ruang Tim)**.
