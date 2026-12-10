@@ -99,4 +99,12 @@ export {
   type SpacesRemoteErrorCode,
 } from './remote/spaces-remote';
 export { discardDead, retryDead } from './sync/dead-letter';
+export {
+  parsePresenceState,
+  SPACE_REALTIME_TABLES,
+  SupabaseSpaceRealtime,
+  type SpaceLive,
+  type SpaceLiveHandlers,
+  type SpaceRealtime,
+} from './remote/space-realtime';
 export type { Database } from './database.types';

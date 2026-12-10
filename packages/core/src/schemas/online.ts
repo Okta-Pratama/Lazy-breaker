@@ -130,3 +130,15 @@ export const memberProfileListSchema = z.array(
 );
 /** Id ruang yang dikembalikan RPC terima undangan. */
 export const spaceIdResultSchema = z.uuid();
+
+/**
+ * Status langsung anggota di kanal Realtime `space:{id}` (11-fitur-tim §5.2). Dikirim klien lain,
+ * jadi divalidasi sebelum ditampilkan. Tidak disimpan di database.
+ */
+export const presencePayloadSchema = z.object({
+  user_id: z.uuid(),
+  status: z.enum(['working', 'idle', 'online']),
+  card_id: z.uuid().nullable(),
+  started_at: timestamp.nullable(),
+  platform: z.string().max(20),
+});

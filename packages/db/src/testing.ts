@@ -2,6 +2,7 @@ import type {
   CreatedInvite,
   InvitePreview,
   MyInvite,
+  PresencePayload,
   SpaceInviteRow,
   SyncTableName,
 } from '@lazy-breaker/core';
@@ -13,6 +14,7 @@ import {
   type MemberProfile,
   type SpacesRemote,
 } from './remote/spaces-remote';
+import type { SpaceLive, SpaceLiveHandlers, SpaceRealtime } from './remote/space-realtime';
 import {
   WhiteboardRemoteError,
   type SaveWhiteboardInput,
@@ -350,5 +352,54 @@ export class FakeSpacesRemote implements SpacesRemote {
   memberProfiles(spaceId: string): Promise<MemberProfile[]> {
     this.record('memberProfiles', [spaceId]);
     return Promise.resolve(this.profiles.get(spaceId) ?? []);
+  }
+}
+
+/**
+ * Realtime palsu: tes mengirim status anggota lain (`emitPresence`) dan perubahan tabel
+ * (`emitChange`), lalu membaca status yang saya kirim (`myStatus`).
+ */
+export class FakeSpaceRealtime implements SpaceRealtime {
+  private readonly rooms = new Map<string, Set<SpaceLiveHandlers>>();
+  private readonly others = new Map<string, PresencePayload[]>();
+  readonly myStatus = new Map<string, PresencePayload | null>();
+
+  join(spaceId: string, handlers: SpaceLiveHandlers): SpaceLive {
+    const room = this.rooms.get(spaceId) ?? new Set();
+    room.add(handlers);
+    this.rooms.set(spaceId, room);
+    queueMicrotask(() => {
+      handlers.onConnection?.(true);
+      this.broadcast(spaceId);
+    });
+    return {
+      setStatus: (payload) => {
+        this.myStatus.set(spaceId, payload);
+        this.broadcast(spaceId);
+      },
+      close: () => {
+        room.delete(handlers);
+        this.myStatus.delete(spaceId);
+      },
+    };
+  }
+
+  joined(spaceId: string): boolean {
+    return (this.rooms.get(spaceId)?.size ?? 0) > 0;
+  }
+
+  emitPresence(spaceId: string, list: PresencePayload[]): void {
+    this.others.set(spaceId, list);
+    this.broadcast(spaceId);
+  }
+
+  emitChange(spaceId: string): void {
+    for (const h of this.rooms.get(spaceId) ?? []) h.onChange();
+  }
+
+  private broadcast(spaceId: string): void {
+    const mine = this.myStatus.get(spaceId);
+    const list = [...(this.others.get(spaceId) ?? []), ...(mine ? [mine] : [])];
+    for (const h of this.rooms.get(spaceId) ?? []) h.onPresence(list);
   }
 }
