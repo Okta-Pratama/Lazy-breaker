@@ -1,6 +1,6 @@
 -- Fase 5C: tracking tim (11-fitur-tim §5, §7.3).
 begin;
-select plan(18);
+select plan(21);
 
 -- A owner · B editor · C viewer · D admin · E bukan anggota.
 select tests.create_user('a1111111-1111-4111-8111-111111111111', 'a@test.local');
@@ -125,6 +125,15 @@ select is(
   array['activity_sessions', 'board_columns', 'boards', 'card_comments', 'cards',
         'space_activity', 'space_members'],
   'tabel ruang tim terdaftar di publication Realtime');
+
+-- ---------- Kanal Presence privat ----------
+select tests.act_as('c3333333-3333-4333-8333-333333333333');
+select ok(public.is_space_topic_member('space:5c5c0000-0000-4000-8000-000000000001'),
+  'anggota (viewer) boleh bergabung ke kanal status ruang');
+select tests.act_as('e5555555-5555-4555-8555-555555555555');
+select ok(not public.is_space_topic_member('space:5c5c0000-0000-4000-8000-000000000001'),
+  'bukan anggota ditolak dari kanal status ruang');
+select ok(not public.is_space_topic_member('space:bukan-uuid'), 'topik rusak ditolak tanpa error');
 
 select * from finish();
 rollback;

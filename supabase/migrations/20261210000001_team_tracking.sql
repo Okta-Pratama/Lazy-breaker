@@ -118,3 +118,29 @@ alter publication supabase_realtime add table
   public.activity_sessions,
   public.space_activity,
   public.space_members;
+
+-- ---------- 5. Kanal Presence privat ----------
+-- Status langsung memakai kanal privat `space:{id}`: hanya anggota ruang yang boleh mendengar
+-- dan mengirim status. Tanpa ini, siapa pun yang memegang anon key dan id ruang bisa mengintip
+-- siapa sedang mengerjakan apa. Event `postgres_changes` tetap disaring RLS tabelnya.
+create or replace function public.is_space_topic_member(p_topic text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if p_topic !~ '^space:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    return false;
+  end if;
+  return public.is_space_member(substring(p_topic from 7)::uuid);
+end;
+$$;
+revoke execute on function public.is_space_topic_member(text) from public, anon;
+grant execute on function public.is_space_topic_member(text) to authenticated;
+
+create policy space_channel_select_member on realtime.messages for select to authenticated
+  using (public.is_space_topic_member((select realtime.topic())));
+create policy space_channel_insert_member on realtime.messages for insert to authenticated
+  with check (public.is_space_topic_member((select realtime.topic())));
