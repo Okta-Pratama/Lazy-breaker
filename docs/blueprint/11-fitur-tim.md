@@ -67,12 +67,13 @@
 - Presence bersifat sementara (tidak disimpan). Saat Realtime tidak tersambung, status dihitung dari `activity_sessions` yang berjalan (sync 30 detik), sehingga tetap ada walau terlambat.
 - Jam anggota dihitung di klien dari `started_at` (bukan angka yang dikirim tiap detik), jadi semua orang melihat angka yang sama.
 - Perubahan kartu dan sesi di ruang tim memakai Realtime `postgres_changes` agar muncul instan. Ini memajukan 01 §4.5 (Realtime) dari Fase 10 ke Fase 5C, khusus tabel ruang tim.
+- **Diputuskan Fase 5C (About #101):** event `postgres_changes` hanya menjadi "bel pintu" yang menjalankan sync saat itu juga; datanya tetap masuk lewat sync engine, sehingga tidak ada jalur tulis kedua ke database lokal. Kanal `space:{id}` bersifat **privat**: policy `realtime.messages` hanya mengizinkan anggota ruang mendengar dan mengirim status (`is_space_topic_member`).
 
 ### 5.3 Deteksi idle
 | Platform | Sumber | Akurasi | Fase |
 |---|---|---|---|
 | Windows | Waktu input terakhir seluruh sistem (`GetLastInputInfo`) | Tinggi | 7 |
-| Web | Aktivitas keyboard/mouse/scroll di tab + `visibilitychange`; Idle Detection API bila diizinkan (Chrome) | Sedang | 5C |
+| Web | Aktivitas keyboard/mouse/scroll/sentuh di tab + `visibilitychange`. Idle Detection API Chrome **tidak dipakai** (izin peramban tambahan, hanya Chrome; About #100) | Sedang | 5C |
 | Android | Layar mati/terkunci (broadcast `SCREEN_OFF`/`USER_PRESENT`) + pertanyaan berkala "Masih mengerjakan X?" (default tiap 25 menit) | Terbatas | 6 |
 
 - Android **tidak mengizinkan** membaca sentuhan di aplikasi lain. Jangan pakai AccessibilityService untuk ini (kebijakan Google Play, Log Keputusan #4).
@@ -150,8 +151,8 @@
 - [x] pgTAP semua skenario §7.3 (211/211); tes E2E: A mengundang B → B menerima → B memindah kartu → A melihatnya
 
 ### Fase 5C — Tracking Tim
-- [ ] Timer ruang tim wajib kartu; menit tetap masuk produktif pribadi
-- [ ] Realtime Presence + `postgres_changes` untuk ruang tim, dengan cadangan sync 30 detik
-- [ ] Idle web + dialog idle + `idle_seconds`/`idle_kept_seconds`; `IdlePort` siap dipakai adapter Android (Fase 6) dan Windows (Fase 7)
-- [ ] Laporan (per anggota, per kartu, per hari) + ekspor CSV; RLS laporan teruji
-- [ ] Unit test `packages/core/teamtrack` (agregasi, idle, CSV) dengan TDD
+- [x] Timer ruang tim wajib kartu (trigger `TEAM_SESSION_CARD_REQUIRED`); menit tetap masuk produktif pribadi (statistik membaca semua sesi milik pengguna)
+- [x] Realtime Presence + `postgres_changes` untuk ruang tim (kanal privat, About #101), dengan cadangan sync 30 detik; E2E: status muncul < 3 detik
+- [x] Idle web + dialog idle + `idle_seconds`/`idle_kept_seconds`; `IdlePort` (`lastInputAt`, `onActivity`) siap dipakai adapter Android (Fase 6) dan Windows (Fase 7)
+- [x] Laporan (per anggota, per kartu, per hari) + ekspor CSV; RLS laporan teruji (pgTAP 232/232, E2E laporan = sesi mentah)
+- [x] Unit test `packages/core/teamtrack` (agregasi, idle, status, CSV) dengan TDD
