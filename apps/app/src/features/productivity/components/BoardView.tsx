@@ -325,7 +325,8 @@ function SortableColumn({
                 spentSeconds={cardSeconds.get(card.id) ?? 0}
                 running={runningCardId === card.id}
                 onOpen={() => onOpenCard(card)}
-                onStart={() => onStartCard(card)}
+                // Pembaca tidak memakai timer ruang (11 §3.1).
+                onStart={readOnly ? undefined : () => onStartCard(card)}
               />
             ) : null;
           })}
@@ -380,7 +381,7 @@ function SortableCard({
   spentSeconds: number;
   running: boolean;
   onOpen: () => void;
-  onStart: () => void;
+  onStart?: () => void;
 }) {
   const { t } = useTranslation();
   const {

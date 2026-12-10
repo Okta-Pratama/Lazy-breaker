@@ -2,10 +2,15 @@
  * Deteksi idle untuk timer (11-fitur-tim §5.3). Waktu tidak pernah diambil langsung: input terakhir
  * dan "sekarang" disuntikkan, sehingga logika yang sama dipakai web, Android, dan Windows.
  */
-type Instant = Date | string;
+/** ISO string, Date, atau ms epoch (dari IdlePort). */
+type Instant = Date | string | number;
 
 const ms = (value: Instant): number =>
-  typeof value === 'string' ? Date.parse(value) : value.getTime();
+  typeof value === 'number'
+    ? value
+    : typeof value === 'string'
+      ? Date.parse(value)
+      : value.getTime();
 
 export const DEFAULT_IDLE_MINUTES = 5;
 export const MIN_IDLE_MINUTES = 1;

@@ -5,14 +5,16 @@ import {
   pomodoroState,
   type RowOf,
 } from '@lazy-breaker/core';
-import { Button, ConfirmDialog, cn } from '@lazy-breaker/ui';
+import { Button, ChoiceDialog, ConfirmDialog, cn } from '@lazy-breaker/ui';
 import { Pause, Play, Square } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMyPresenceStore } from '@/app/stores/my-presence-store';
 import { formatClockDuration } from '../lib/duration';
 import { useActivityTypes, useAllCards } from '../lib/hooks';
 import { useProductivitySettings } from '../lib/settings';
 import { localOf, useTimerStore } from '../lib/timer-store';
+import { useIdleMinutes, useIdleWatch } from '../lib/use-idle-watch';
 import { useRunningSession, useTimerActions } from '../lib/use-timer';
 import { ActivityIcon } from './ActivityIcon';
 import { FinishSheet } from './FinishSheet';
@@ -37,7 +39,7 @@ function useTick(active: boolean): Date {
  * "akhiri sesi sebelumnya", dan pengaman lupa matikan. Dipasang sekali di AppShell.
  */
 export function TimerHost() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const running = useRunningSession();
   const types = useActivityTypes();
   const cards = useAllCards();
@@ -52,6 +54,27 @@ export function TimerHost() {
   const now = useTick(Boolean(running));
 
   const mine = localOf(local, running?.id);
+  const idleMinutes = useIdleMinutes(running);
+  const idle = useIdleWatch(running, idleMinutes);
+  const setMyPresence = useMyPresenceStore((s) => s.setTimer);
+  const idleNow = Boolean(mine.pausedAt) || Boolean(idle.idleFrom && !idle.idleReturnedAt);
+  // Status langsung ruang tim: hanya saat timer jalan (11 §6: tanpa pelacakan diam-diam).
+  useEffect(() => {
+    setMyPresence(
+      running
+        ? {
+            spaceId: running.space_id,
+            cardId: running.card_id,
+            startedAt: running.started_at,
+            idle: idleNow,
+          }
+        : null,
+    );
+  }, [running, idleNow, setMyPresence]);
+  const clockOf = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(
+      new Date(iso),
+    );
 
   // Interaksi terakhir: dipakai untuk menghentikan sesi yang lupa dimatikan.
   useEffect(() => {
@@ -138,6 +161,7 @@ export function TimerHost() {
           typeColor={typeOf(running.activity_type_id)?.color ?? null}
           cardTitle={cardOf(running.card_id)?.title ?? null}
           longCheck={longCheck}
+          idleSince={idle.idleFrom && !idle.idleReturnedAt ? clockOf(idle.idleFrom) : null}
           maxHours={settings?.maxSessionHours ?? 4}
           pomodoro={settings?.pomodoro ?? null}
           onPause={() => actions.pause(running)}
@@ -146,6 +170,40 @@ export function TimerHost() {
           onStillRunning={() => patchLocal(running.id, { confirmedAt: new Date().toISOString() })}
         />
       ) : null}
+
+      <ChoiceDialog
+        open={Boolean(running && idle.idleFrom && idle.idleReturnedAt)}
+        title={t('focus.timer.idle.title')}
+        description={
+          idle.idleFrom && idle.idleReturnedAt
+            ? t('focus.timer.idle.body', {
+                clock: clockOf(idle.idleFrom),
+                minutes: Math.max(
+                  1,
+                  Math.round(
+                    (Date.parse(idle.idleReturnedAt) - Date.parse(idle.idleFrom)) / 60_000,
+                  ),
+                ),
+              })
+            : undefined
+        }
+        options={[
+          {
+            label: t('focus.timer.idle.discardContinue'),
+            onSelect: () => running && void actions.answerIdle(running, 'discard_continue'),
+          },
+          {
+            label: t('focus.timer.idle.keep'),
+            variant: 'outline',
+            onSelect: () => running && void actions.answerIdle(running, 'keep'),
+          },
+          {
+            label: t('focus.timer.idle.discardStop'),
+            variant: 'ghost',
+            onSelect: () => running && void actions.answerIdle(running, 'discard_stop'),
+          },
+        ]}
+      />
 
       <ConfirmDialog
         open={Boolean(startRequest && running)}
@@ -204,6 +262,7 @@ function TimerBar({
   typeColor,
   cardTitle,
   longCheck,
+  idleSince,
   maxHours,
   pomodoro,
   onPause,
@@ -219,6 +278,8 @@ function TimerBar({
   typeColor: string | null;
   cardTitle: string | null;
   longCheck: ReturnType<typeof checkLongSession>;
+  /** Jam mulai idle yang belum dijawab (status 🟡 idle). */
+  idleSince: string | null;
   maxHours: number;
   pomodoro: { focus: number; shortBreak: number; longBreak: number; every: number } | null;
   onPause: () => void;
@@ -261,6 +322,11 @@ function TimerBar({
           ) : null}
           {pausedAt ? (
             <span className="ml-2 text-xs text-muted-foreground">{t('focus.timer.paused')}</span>
+          ) : null}
+          {idleSince ? (
+            <span className="ml-2 text-xs text-muted-foreground">
+              {t('focus.timer.idle.badge', { clock: idleSince })}
+            </span>
           ) : null}
         </span>
         <span className="font-mono text-base tabular-nums" aria-live="off">
