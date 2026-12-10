@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-10 · Fase 5C · Migration tracking tim ke cloud
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: migration `20261210000001_team_tracking.sql` diterapkan (20/20)
+- `AllInThis/About.md` (#103), `Condition.md`, `Tech.md`: status cloud
+**Commit:**
+- (lihat commit docs berikut) docs: migration tracking tim sudah di cloud (About #103)
+**Catatan:** dry-run `--remote` dulu, lalu push dengan `--yes`; `migration list --remote` cocok semua, dry-run berikutnya `upToDate`.
+
 ## 2026-12-10 · Fase 5C · Tracking Tim (A–E)
 **Dibuat/diubah:**
 - `supabase/migrations/20261210000001_team_tracking.sql` + `supabase/tests/20_team_tracking.test.sql`: sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle ruang 1–30, tabel ruang tim di publication Realtime, kanal status privat (`realtime.messages`)
