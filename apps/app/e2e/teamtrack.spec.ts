@@ -29,8 +29,10 @@ async function newUser(role: string) {
   return { email, password, id: created.data.user.id, client };
 }
 
-const must = <T>(result: { data: T | null; error: { message: string } | null }): T => {
-  if (result.error || result.data === null) throw new Error(result.error?.message ?? 'kosong');
+const must = <T>(result: { data: T; error: { message: string } | null }): NonNullable<T> => {
+  if (result.error || result.data === null || result.data === undefined) {
+    throw new Error(result.error?.message ?? 'kosong');
+  }
   return result.data;
 };
 
@@ -58,14 +60,20 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
   const column = must(
     await a.client
       .from('board_columns')
-      .insert({ user_id: a.id, board_id: board.id, title: 'Akan', position: 1 })
+      .insert({ user_id: a.id, space_id: space.id, board_id: board.id, title: 'Akan', position: 1 })
       .select('id')
       .single(),
   );
   must(
     await a.client
       .from('cards')
-      .insert({ user_id: a.id, board_id: board.id, column_id: column.id, title: 'Logo' })
+      .insert({
+        user_id: a.id,
+        space_id: space.id,
+        board_id: board.id,
+        column_id: column.id,
+        title: 'Logo',
+      })
       .select('id')
       .single(),
   );
