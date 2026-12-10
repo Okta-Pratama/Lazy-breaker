@@ -171,6 +171,11 @@ export const spaceActivityKindSchema = z.enum([
   'member_left',
   'member_removed',
   'member_role_changed',
+  // 5C: tracking tim.
+  'session_started',
+  'session_finished',
+  'idle_discarded',
+  'idle_kept',
 ]);
 
 /** Riwayat ruang tim (5B): hanya ditambah, ditulis trigger server. `user_id` = pelaku. */

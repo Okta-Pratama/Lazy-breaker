@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SpaceActivityRow } from '../schemas';
+import { formatHhMm } from '../teamtrack/csv';
 
 /**
  * Riwayat ruang tim → teks yang bisa diterjemahkan, dan kejadian yang perlu notifikasi lokal
@@ -16,6 +17,9 @@ const payloadSchema = z
     excerpt: z.string(),
     mentions: z.array(z.string()),
     role: z.string(),
+    active_seconds: z.number(),
+    idle_seconds: z.number(),
+    kept_seconds: z.number(),
   })
   .partial();
 type Payload = z.infer<typeof payloadSchema>;
@@ -76,6 +80,14 @@ export function describeActivity(
         fromRole: p.from ?? '',
         toRole: p.to ?? '',
       });
+    case 'session_started':
+      return view({ actor, title });
+    case 'session_finished':
+      return view({ actor, title, duration: formatHhMm(p.active_seconds ?? 0) });
+    case 'idle_discarded':
+      return view({ actor, title, minutes: String(Math.round((p.idle_seconds ?? 0) / 60)) });
+    case 'idle_kept':
+      return view({ actor, title, minutes: String(Math.round((p.kept_seconds ?? 0) / 60)) });
   }
 }
 

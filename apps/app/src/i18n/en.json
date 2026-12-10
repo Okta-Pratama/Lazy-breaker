@@ -1710,6 +1710,10 @@
       "member_left": "{{member}} left the space",
       "member_removed": "{{actor}} removed {{member}}",
       "member_role_changed": "{{actor}} changed {{member}}'s role from {{fromRole}} to {{toRole}}",
+      "session_started": "{{actor}} started working on \"{{title}}\"",
+      "session_finished": "{{actor}} finished working on \"{{title}}\" ({{duration}})",
+      "idle_discarded": "{{actor}} discarded {{minutes}} idle minutes on \"{{title}}\"",
+      "idle_kept": "{{actor}} kept {{minutes}} idle minutes on \"{{title}}\"",
       "system": "System"
     },
     "comments": {

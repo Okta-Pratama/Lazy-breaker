@@ -95,6 +95,32 @@ describe('describeActivity', () => {
     expect(view.params).toEqual({ actor: 'Sari', member: 'Sari', role: 'viewer' });
   });
 
+  it('sesi tim: mulai, selesai (durasi), idle dibuang/dihitung (menit)', () => {
+    expect(
+      describeActivity(row('session_started', BUDI, { title: 'Desain', board_id: BOARD }), nameOf),
+    ).toMatchObject({
+      key: 'spaces.activity.session_started',
+      params: { actor: 'Budi', title: 'Desain' },
+      cardId: CARD,
+    });
+    expect(
+      describeActivity(
+        row('session_finished', BUDI, { title: 'Desain', active_seconds: 5400 }),
+        nameOf,
+      ).params,
+    ).toEqual({ actor: 'Budi', title: 'Desain', duration: '01:30' });
+    expect(
+      describeActivity(row('idle_discarded', BUDI, { title: 'Desain', idle_seconds: 600 }), nameOf)
+        .params,
+    ).toEqual({ actor: 'Budi', title: 'Desain', minutes: '10' });
+    expect(
+      describeActivity(
+        row('idle_kept', BUDI, { title: 'Desain', idle_seconds: 600, kept_seconds: 300 }),
+        nameOf,
+      ).params,
+    ).toEqual({ actor: 'Budi', title: 'Desain', minutes: '5' });
+  });
+
   it('payload rusak tidak membuat error (teks kosong)', () => {
     const view = describeActivity(row('card_created', null, { title: 42 }), nameOf);
     expect(view.params).toEqual({ actor: 'Sistem', title: '' });

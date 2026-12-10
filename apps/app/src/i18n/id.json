@@ -1710,6 +1710,10 @@
       "member_left": "{{member}} keluar dari ruang",
       "member_removed": "{{actor}} mengeluarkan {{member}}",
       "member_role_changed": "{{actor}} mengubah peran {{member}} dari {{fromRole}} menjadi {{toRole}}",
+      "session_started": "{{actor}} mulai mengerjakan \"{{title}}\"",
+      "session_finished": "{{actor}} selesai mengerjakan \"{{title}}\" ({{duration}})",
+      "idle_discarded": "{{actor}} membuang {{minutes}} menit idle di \"{{title}}\"",
+      "idle_kept": "{{actor}} tetap menghitung {{minutes}} menit idle di \"{{title}}\"",
       "system": "Sistem"
     },
     "comments": {
