@@ -58,6 +58,44 @@ export function DailyTarget({ value }: { value: number }) {
   );
 }
 
+/** Batas idle timer di Ruang Pribadi (0 = mati). Ruang tim memakai batas ruangnya (11 §5.3). */
+export function IdleLimit({ value }: { value: number }) {
+  const { t } = useTranslation();
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  const [text, setText] = useState(String(value));
+  const parsed = Number(text);
+  const valid = Number.isInteger(parsed) && parsed >= 0 && parsed <= 120;
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!valid || !repo || !session) return;
+        void updateProductivitySettings(db, repo, session.userId, {
+          idleAutoPauseMinutes: parsed,
+        });
+      }}
+    >
+      <TextField
+        className="w-56"
+        label={t('focus.settings.idleLimit')}
+        hint={t('focus.settings.idleLimitHint')}
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={120}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        error={valid ? null : t('focus.settings.errors.minutes', { min: 0, max: 120 })}
+      />
+      <Button type="submit" disabled={!valid || parsed === value}>
+        {t('focus.save')}
+      </Button>
+    </form>
+  );
+}
+
 export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
   const { t } = useTranslation();
   const repo = useRepository('activity_types');

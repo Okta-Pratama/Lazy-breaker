@@ -808,7 +808,9 @@
       "workspaceTitle": "Whiteboard editing time",
       "workspaceLabel": "Record as",
       "workspaceOff": "Not recorded",
-      "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running."
+      "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running.",
+      "idleLimit": "Ask when idle (minutes)",
+      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit."
     },
     "icons": {
       "book-open": "Book",

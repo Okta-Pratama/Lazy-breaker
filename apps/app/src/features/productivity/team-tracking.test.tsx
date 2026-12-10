@@ -3,7 +3,7 @@ import { createRepository } from '@lazy-breaker/db';
 import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
+import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { createBoard, createCard } from './lib/board-actions';
 import { useTimerStore } from './lib/timer-store';
 
@@ -175,6 +175,40 @@ describe('idle timer ruang tim', () => {
       }),
     );
     await waitFor(() => expect(app.realtime.myStatus.get(TEAM)?.status).toBe('online'));
+  }, 20_000);
+
+  it('Ruang Pribadi: batas idle 0 di Pengaturan Produktif mematikan dialog idle', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp('/settings/productivity');
+    const { typeId } = await seedTeam(app, 'editor');
+    const field = await screen.findByLabelText('Tanya saat idle (menit)');
+    expect(field).toHaveValue(5);
+    await user.clear(field);
+    await user.type(field, '0');
+    await user.click(
+      within(field.closest('form') as HTMLElement).getByRole('button', { name: 'Simpan' }),
+    );
+    await waitFor(async () => {
+      const row = await app.db.rows('user_settings').get(TEST_USER);
+      expect((row?.productivity as { idleAutoPauseMinutes?: number }).idleAutoPauseMinutes).toBe(0);
+    });
+
+    await app.db.rows('activity_sessions').put(
+      session({
+        user_id: TEST_USER,
+        card_id: null as unknown as string,
+        space_id: TEST_SPACE,
+        activity_type_id: typeId,
+        started_at: minutesAgo(60),
+        ended_at: null,
+        active_seconds: null,
+      }),
+    );
+    await screen.findByRole('region', { name: 'Sesi berjalan' });
+    app.idle.setLastInput(NOW.getTime() - 30 * 60_000);
+    app.idle.activity();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByRole('alertdialog', { name: 'Kamu sempat tidak aktif' })).toBeNull();
   }, 20_000);
 });
 

@@ -808,7 +808,9 @@
       "workspaceTitle": "Waktu menyunting whiteboard",
       "workspaceLabel": "Catat sebagai",
       "workspaceOff": "Tidak dicatat",
-      "workspaceHint": "Waktu aktif menyunting whiteboard (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan."
+      "workspaceHint": "Waktu aktif menyunting whiteboard (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan.",
+      "idleLimit": "Tanya saat idle (menit)",
+      "idleLimitHint": "Timer di Ruang Pribadi menanyakan waktu idle setelah tidak ada aktivitas selama ini. 0 = mati. Ruang tim memakai batas ruangnya."
     },
     "icons": {
       "book-open": "Buku",

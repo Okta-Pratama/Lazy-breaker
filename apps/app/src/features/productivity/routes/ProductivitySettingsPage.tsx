@@ -4,6 +4,7 @@ import { Page } from '@/shared/Page';
 import {
   AddType,
   DailyTarget,
+  IdleLimit,
   Goals,
   TypeRow,
   WorkspaceCountsAs,
@@ -31,6 +32,7 @@ export function Component() {
     <Page title={t('focus.settings.title')} backTo="/focus">
       <div className="flex max-w-3xl flex-col gap-8">
         <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
+        <IdleLimit key={settings.idleAutoPauseMinutes} value={settings.idleAutoPauseMinutes} />
         <section aria-labelledby="types-title" className="flex flex-col gap-3">
           <h2 id="types-title" className="text-lg font-semibold">
             {t('focus.settings.typesTitle')}
