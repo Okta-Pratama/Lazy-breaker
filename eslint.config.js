@@ -53,6 +53,8 @@ export default tseslint.config(
       'apps/app/src/vendor/**',
       // Hasil `pnpm db:types` (Supabase CLI); diperiksa lewat typecheck, bukan lint.
       'packages/db/src/database.types.ts',
+      // Berkas runtime alat lain (diabaikan git), bukan kode proyek.
+      '.github/modernize/**',
     ],
   },
 
