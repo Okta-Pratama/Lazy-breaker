@@ -1356,7 +1356,13 @@
     "emptyTitle": "Lazy Guard is not active yet",
     "emptyDescription": "Choose the apps to limit. Free Time grows every time you're productive.",
     "action": "Set up Lazy Guard",
-    "appsTitle": "Limited apps"
+    "appsTitle": "Limited apps",
+    "interrupted": {
+      "title": "Session stopped",
+      "description": "Your {{activity}} session ended at {{time}} because {{app}} was opened. Play time never counts as productive.",
+      "resume": "Resume session",
+      "dismiss": "Close"
+    }
   },
   "wakeup": {
     "title": "Wake Up",

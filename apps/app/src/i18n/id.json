@@ -1356,7 +1356,13 @@
     "emptyTitle": "Lazy Guard belum aktif",
     "emptyDescription": "Pilih aplikasi yang ingin dibatasi. Waktu Santai bertambah setiap kamu produktif.",
     "action": "Atur Lazy Guard",
-    "appsTitle": "Aplikasi dibatasi"
+    "appsTitle": "Aplikasi dibatasi",
+    "interrupted": {
+      "title": "Sesi dihentikan",
+      "description": "Sesi {{activity}} berakhir pukul {{time}} karena {{app}} dibuka. Waktu main tidak dihitung produktif.",
+      "resume": "Lanjutkan sesi",
+      "dismiss": "Tutup"
+    }
   },
   "wakeup": {
     "title": "Wake Up",

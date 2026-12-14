@@ -57,16 +57,15 @@ beforeEach(async () => {
   await db.rows('activity_types').put({
     ...syncable,
     id: TYPE,
-    space_id: SPACE,
+    slug: 'ngoding',
     name: 'Ngoding',
     icon: 'code',
-    color: '#000000',
+    color: '#7C3AED',
     is_productive: true,
     weight: 1,
-    is_default: false,
-    sort_order: 0,
+    position: 1,
     deleted_at: null,
-  } as never);
+  });
   await db.rows('guard_apps').bulkPut([
     {
       ...syncable,

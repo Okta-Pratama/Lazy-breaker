@@ -1,7 +1,7 @@
 import { can, type RowOf } from '@lazy-breaker/core';
 import { Button, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, ClipboardPen, Settings2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
@@ -17,6 +17,7 @@ import { QuickStartBar, TimeLogList } from '../components/TimeLog';
 import { useActivityTypes, useAllCards, useBoards, useDayOptions } from '../lib/hooks';
 import { useManualCapMinutes } from '../lib/settings';
 import { useCardSeconds } from '../lib/use-card-seconds';
+import { useTimerStore } from '../lib/timer-store';
 import { useMySessions } from '../lib/use-stats';
 
 type View = 'log' | 'boards';
@@ -79,6 +80,22 @@ export function Component() {
     setEditing(null);
     setNotice(t('focus.log.saved'));
   };
+
+  // `/focus?start=25` dari layar blokir Lazy Guard: buka lembar mulai sesi, lalu hapus parameter.
+  const requestStart = useTimerStore((s) => s.requestStart);
+  const startParam = params.get('start');
+  useEffect(() => {
+    if (startParam === null) return;
+    requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false });
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('start');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [startParam, requestStart, setParams]);
 
   const deleteSession = async (row: RowOf<'activity_sessions'>) => {
     if (!sessionsRepo) return;
