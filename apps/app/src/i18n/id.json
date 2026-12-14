@@ -1572,7 +1572,14 @@
       "stop": "Matikan Guard",
       "stopTitle": "Matikan Lazy Guard?",
       "stopDescription": "Selama mati, aplikasi tidak diblokir dan Waktu Santai besok dikurangi.",
-      "stopConfirm": "Matikan"
+      "stopConfirm": "Matikan",
+      "allowedTitle": "Selalu diizinkan",
+      "allowedHint": "Aplikasi di sini tidak pernah diblokir, misalnya aplikasi bank. Telepon, SMS, peta, dan Lazy Breaker sudah aman otomatis.",
+      "allowedRemove": "Hapus {{app}} dari daftar",
+      "remove": "Hapus",
+      "allowedAdd": "Tambah aplikasi",
+      "allowedPick": "Pilih aplikasi…",
+      "allowedAddButton": "Tambah"
     }
   },
   "wakeup": {

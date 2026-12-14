@@ -10,7 +10,14 @@ import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
-import { NumberRow, ServiceCard, TimeRow, Toggle, WarnRow } from '../components/SettingsFields';
+import {
+  AlwaysAllowedCard,
+  NumberRow,
+  ServiceCard,
+  TimeRow,
+  Toggle,
+  WarnRow,
+} from '../components/SettingsFields';
 import { updateGuardSettings, useGuardSettings, type GuardSettingsPatch } from '../lib/settings';
 import { GUARD_CHANGED } from '../lib/use-guard-sync';
 
@@ -166,6 +173,11 @@ export function Component() {
             />
           </CardContent>
         </Card>
+        <AlwaysAllowedCard
+          key={k(settings.alwaysAllowed)}
+          value={settings.alwaysAllowed}
+          onSave={(v) => save({ alwaysAllowed: v })}
+        />
       </div>
     </Page>
   );

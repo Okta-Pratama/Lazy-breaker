@@ -8,7 +8,8 @@ import {
   CardTitle,
   ConfirmDialog,
 } from '@lazy-breaker/ui';
-import { useState, type ReactNode } from 'react';
+import type { InstalledApp } from '@lazy-breaker/platform';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
 import { useNativeGuard } from '../lib/use-guard-data';
@@ -223,5 +224,91 @@ export function WarnRow({
         }}
       />
     </Field>
+  );
+}
+
+/**
+ * Aplikasi yang tidak pernah diblokir (04 §1), mis. aplikasi bank pilihan pengguna.
+ * Telepon, SMS, peta, dan Lazy Breaker sudah dilindungi di native tanpa perlu ditambah.
+ */
+export function AlwaysAllowedCard({
+  value,
+  onSave,
+}: {
+  value: readonly string[];
+  onSave: (value: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const { guard } = usePlatform();
+  const native = guard.isSupported();
+  const [apps, setApps] = useState<InstalledApp[] | null>(null);
+  const [choice, setChoice] = useState('');
+  useEffect(() => {
+    if (!native) return;
+    let alive = true;
+    void guard.listInstalledApps().then((list) => {
+      if (alive) setApps([...list].sort((a, b) => a.label.localeCompare(b.label)));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [guard, native]);
+  const label = (id: string) => apps?.find((a) => a.id === id)?.label ?? id;
+  const candidates = apps?.filter((a) => !value.includes(a.id)) ?? [];
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('guard.settings.allowedTitle')}</CardTitle>
+        <CardDescription>{t('guard.settings.allowedHint')}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y">
+          {value.map((id) => (
+            <li key={id} className="flex items-center justify-between gap-2 py-2 text-sm">
+              <span className="min-w-0 truncate">{label(id)}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t('guard.settings.allowedRemove', { app: label(id) })}
+                onClick={() => onSave(value.filter((v) => v !== id))}
+              >
+                {t('guard.settings.remove')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {native ? (
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="guard-allowed-add" className="text-sm font-medium">
+                {t('guard.settings.allowedAdd')}
+              </label>
+              <select
+                id="guard-allowed-add"
+                className="h-11 max-w-64 rounded-md border border-input bg-background px-3 text-base sm:text-sm"
+                value={choice}
+                onChange={(e) => setChoice(e.target.value)}
+              >
+                <option value="">{t('guard.settings.allowedPick')}</option>
+                {candidates.map((app) => (
+                  <option key={app.id} value={app.id}>
+                    {app.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button
+              disabled={choice === ''}
+              onClick={() => {
+                onSave([...value, choice]);
+                setChoice('');
+              }}
+            >
+              {t('guard.settings.allowedAddButton')}
+            </Button>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

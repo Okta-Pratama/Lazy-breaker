@@ -1572,7 +1572,14 @@
       "stop": "Turn off Guard",
       "stopTitle": "Turn off Lazy Guard?",
       "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
-      "stopConfirm": "Turn off"
+      "stopConfirm": "Turn off",
+      "allowedTitle": "Always allowed",
+      "allowedHint": "Apps here are never blocked, such as banking apps. Phone, SMS, maps and Lazy Breaker are already safe.",
+      "allowedRemove": "Remove {{app}} from the list",
+      "remove": "Remove",
+      "allowedAdd": "Add an app",
+      "allowedPick": "Choose an app…",
+      "allowedAddButton": "Add"
     }
   },
   "wakeup": {

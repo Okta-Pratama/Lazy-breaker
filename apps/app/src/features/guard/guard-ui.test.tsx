@@ -151,3 +151,21 @@ describe('Onboarding Lazy Guard di Android', () => {
     expect(guard.status.enabled).toBe(true);
   });
 });
+
+describe('Selalu diizinkan', () => {
+  it('menambah aplikasi bank ke daftar yang tidak pernah diblokir', async () => {
+    const guard = new FakeGuard();
+    const { db } = await renderApp('/settings/guard', { platform: androidPlatformWith(guard) });
+    const select = await screen.findByLabelText('Tambah aplikasi');
+    await screen.findByRole('option', { name: 'BSI Mobile' });
+    await userEvent.selectOptions(select, 'id.co.bankbsi');
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah' }));
+    await waitFor(async () => {
+      const row = await db.rows('user_settings').get(TEST_USER);
+      expect((row?.guard as { alwaysAllowed?: string[] }).alwaysAllowed).toContain('id.co.bankbsi');
+    });
+    expect(
+      await screen.findByRole('button', { name: 'Hapus BSI Mobile dari daftar' }),
+    ).toBeInTheDocument();
+  });
+});
