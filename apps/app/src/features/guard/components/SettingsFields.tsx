@@ -24,17 +24,25 @@ export function ServiceCard() {
   const { state, refresh } = useNativeGuard();
   const [confirm, setConfirm] = useState(false);
   if (!guard.isSupported() || !state) return null;
-  const running = state.status.enabled;
+  const enabled = state.status.enabled;
+  // Aktif tapi tidak berjalan = dibunuh sistem/OEM; aplikasi mencoba menyalakannya lagi saat dibuka.
+  const stalled = enabled && !state.status.running;
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t('guard.settings.serviceTitle')}</CardTitle>
         <CardDescription>
-          {running ? t('guard.settings.serviceOn') : t('guard.settings.serviceOff')}
+          {t(
+            stalled
+              ? 'guard.settings.serviceStalled'
+              : enabled
+                ? 'guard.settings.serviceOn'
+                : 'guard.settings.serviceOff',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {running ? (
+        {enabled && !stalled ? (
           <Button variant="outline" onClick={() => setConfirm(true)}>
             {t('guard.settings.stop')}
           </Button>

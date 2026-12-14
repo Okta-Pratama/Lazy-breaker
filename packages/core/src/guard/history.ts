@@ -7,7 +7,7 @@ import {
 } from '../productivity/aggregate';
 import type { UserSettings } from '../schemas';
 import { addDays, zonedDateTimeToInstant, type LocalDay } from '../time';
-import type { QuotaInput } from './quota';
+import { computeBase, type QuotaInput } from './quota';
 
 type Json = Record<string, unknown>;
 
@@ -178,13 +178,23 @@ export function buildQuotaInput(args: {
       ),
       streakDays: streakUntil(totals, yesterday, target),
     },
-    yesterday: yesterdayFacts(args, yesterday),
+    yesterday: yesterdayFacts(
+      args,
+      yesterday,
+      () =>
+        // Hari tanpa ledger (aplikasi tidak dibuka): native memakai perkiraan dasar yang sama.
+        computeBase(
+          settings.guard.adaptiveWeekly ? lastWeekProgress(totals, yesterday, target) : null,
+          settings.guard,
+        ).minutes,
+    ),
   };
 }
 
 function yesterdayFacts(
   args: { timeZone: string; dayStart: string; settings: UserSettings; history: GuardHistory },
   day: LocalDay,
+  estimatedBase: () => number,
 ): NonNullable<QuotaInput['yesterday']> {
   const { history } = args;
   const range = productiveDayRange(day, args.timeZone, args.dayStart);
@@ -192,7 +202,8 @@ function yesterdayFacts(
     const t = Date.parse(iso);
     return t >= range.start.getTime() && t < range.end.getTime();
   };
-  const granted = grantedMinutesOn(history.ledger, day);
+  const hasLedger = history.ledger.some((r) => r.ledger_date === day && r.deleted_at === null);
+  const granted = hasLedger ? grantedMinutesOn(history.ledger, day) : estimatedBase();
   const used = usedMinutesOn(history.usage, day);
   const emergencyMinutes = history.guardEvents
     .filter((e) => e.kind === 'emergency_unlock' && inRange(e.occurred_at))

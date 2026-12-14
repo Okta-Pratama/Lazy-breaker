@@ -137,6 +137,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
   - **Idle Android (layar mati) untuk Tracking Tim** belum dibuat; tidak ada di rencana Fase 6. `IdlePort` Android masih memakai adapter web.
   - Penalti pelanggaran tidur kemarin selalu 0 sampai ada data tidur aktual (Wake Up, Fase 8).
   - Pemblokiran Windows datang di Fase 7; di web dan Windows halaman Guard hanya menampilkan kuota & statistik.
+  - Sisa minor dari review akhir (About #111), belum dikerjakan: (M4) aplikasi telepon/SMS bawaan yang **diganti setelah** konfigurasi dikirim baru terlindungi di pengiriman konfigurasi berikutnya (≤ 15 menit / saat aplikasi dibuka); (M6) `onDestroy` & shutdown memakai `runBlocking` di main thread (risiko ANR kecil di penyimpanan lambat).
   - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
 - **Tes yang kadang gagal saat mesin sibuk:** `productivity.test.tsx` (board pertama) dan `auth.test.tsx` (tombol Keluar) pernah gagal sekali saat `pnpm verify` berjalan bersamaan dengan proses berat lain, lalu lulus saat diulang (sendiri dan seluruh suite). Bila muncul lagi, naikkan batas waktu `findBy` di tes itu.
 - Tes `AppShell` muat rute sudah dipecah per rute. Tes `auth` "sudah masuk tetapi belum onboarding" sekali gagal di `pnpm verify` saat mesin sibuk (dapat `/onboarding/continue`), lulus saat diulang sendiri maupun bersama semua tes app; pantau bila berulang.

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 import java.time.Instant
+import java.time.LocalDate
 
 private val Context.guardDataStore by preferencesDataStore(name = "lazy_guard")
 
@@ -40,8 +41,10 @@ class GuardStore(context: Context) {
         /** Interupsi sesi produktif yang belum diambil JS (04 §2.7). */
         val interruption: Interruption?,
     ) {
+        // Tick membaca snapshot tiap 1–3 detik; JSON konfigurasi (jendela kunci 48 jam) hanya
+        // di-parse ulang bila isinya berubah (hemat baterai, Review M2).
         val config: GuardConfig? by lazy {
-            configJson?.let { runCatching { GuardJson.parseConfig(JSONObject(it)) }.getOrNull() }
+            configJson?.let { ParsedConfigCache.get(it) }
         }
 
         fun emergencyUsedOn(day: String): Int = if (emergencyDay == day) emergencyUsed else 0
@@ -80,8 +83,7 @@ class GuardStore(context: Context) {
         store.edit {
             val current = it[WARNED] ?: emptySet()
             if (key !in current) {
-                // Simpan hanya penanda 3 hari terakhir supaya tidak menumpuk.
-                it[WARNED] = (current + key).sortedDescending().take(30).toSet()
+                it[WARNED] = WarnedKeys.prune(current + key, LocalDate.now(), Instant.now())
                 fresh = true
             }
         }
@@ -166,4 +168,38 @@ data class Interruption(val at: Instant, val appId: String, val sessionStartedAt
         .put("at", at.toString())
         .put("appId", appId)
         .put("sessionStartedAt", sessionStartedAt)
+}
+
+/**
+ * Penanda "sudah diberi tahu": `"<hari>:…"` (peringatan, kuota habis, Lazy Lock) dan
+ * `"stopped:<epochMs>"` (service mati). Disimpan hanya 3 hari terakhir menurut **umurnya**, bukan
+ * urutan string (dulu `stopped:` selalu di atas `2026-…` dan menggeser penanda hari ini).
+ */
+object WarnedKeys {
+    private const val KEEP_DAYS = 3L
+
+    fun prune(keys: Set<String>, today: LocalDate, now: Instant): Set<String> {
+        val oldestDay = today.minusDays(KEEP_DAYS - 1)
+        val oldestMs = now.minusSeconds(KEEP_DAYS * 86400).toEpochMilli()
+        return keys.filterTo(mutableSetOf()) { key ->
+            if (key.startsWith("stopped:")) {
+                key.removePrefix("stopped:").toLongOrNull()?.let { it >= oldestMs } ?: false
+            } else {
+                runCatching { LocalDate.parse(key.substringBefore(':')) }.getOrNull()
+                    ?.let { !it.isBefore(oldestDay) } ?: false
+            }
+        }
+    }
+}
+
+/** Konfigurasi terakhir yang sudah di-parse, dikunci oleh teks JSON-nya. */
+private object ParsedConfigCache {
+    @Volatile private var entry: Pair<String, GuardConfig?>? = null
+
+    fun get(json: String): GuardConfig? {
+        entry?.let { (key, value) -> if (key == json) return value }
+        val parsed = runCatching { GuardJson.parseConfig(JSONObject(json)) }.getOrNull()
+        entry = json to parsed
+        return parsed
+    }
 }

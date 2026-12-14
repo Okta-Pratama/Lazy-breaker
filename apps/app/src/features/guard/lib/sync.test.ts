@@ -2,7 +2,13 @@ import { defaultUserSettings, deterministicId, newId, type Occurrence } from '@l
 import { createRepository, LazyBreakerDb } from '@lazy-breaker/db';
 import type { GuardPort, GuardPullResult } from '@lazy-breaker/platform';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GUARD_CURSOR_KEY, runGuardSync, type GuardSyncContext } from './sync';
+import {
+  GUARD_CURSOR_KEY,
+  lazyLockClearedAt,
+  pullFromNative,
+  runGuardSync,
+  type GuardSyncContext,
+} from './sync';
 
 const USER = '11111111-1111-4111-8111-111111111111';
 const DEVICE = '44444444-4444-4444-8444-444444444444';
@@ -198,5 +204,101 @@ describe('runGuardSync', () => {
     };
     const { interruption: got } = await runGuardSync(context(fakeGuard({ interruption }).guard));
     expect(got).toEqual(interruption);
+  });
+
+  it('rollover: sinkron berulang tetap satu baris (id inti = id repository)', async () => {
+    await db.rows('quota_ledger').put({
+      ...syncable,
+      id: deterministicId(['quota_ledger', USER, 'base', '2026-12-13']),
+      ledger_date: '2026-12-13',
+      delta_minutes: 60,
+      reason: 'base',
+      ref_table: null,
+      ref_id: null,
+      note: null,
+      created_by: 'engine',
+      deleted_at: null,
+    } as never);
+    const { guard } = fakeGuard();
+    const ctx = context(guard);
+    const base = ctx.settings;
+    ctx.settings = {
+      ...base,
+      guard: { ...base.guard, rollover: { enabled: true, maxMinutes: 30 } },
+    };
+    await runGuardSync(ctx);
+    await runGuardSync(ctx);
+    await runGuardSync(ctx);
+    const rollover = (await db.rows('quota_ledger').toArray()).filter(
+      (r) => r.reason === 'rollover' && r.ledger_date === '2026-12-14',
+    );
+    expect(rollover).toHaveLength(1);
+    expect(rollover[0]).toMatchObject({
+      id: deterministicId(['quota_ledger', USER, 'rollover', '2026-12-14']),
+      delta_minutes: 30,
+    });
+  });
+
+  it('tarikan ulang data yang sama (jendela tumpang tindih native) tidak menulis apa pun', async () => {
+    const pull = {
+      usage: [
+        { day: '2026-12-14', appId: 'com.mobile.legends', seconds: 600, launches: 2, blocked: 1 },
+      ],
+      events: [
+        {
+          id: '88888888-8888-4888-8888-888888888888',
+          kind: 'warning' as const,
+          appId: 'com.mobile.legends',
+          at: '2026-12-14T06:00:00.000Z',
+          details: {},
+        },
+      ],
+    };
+    const { guard } = fakeGuard(pull);
+    const ctx = context(guard);
+    await pullFromNative(ctx);
+    const before = [
+      ...(await db.rows('app_usage_daily').toArray()),
+      ...(await db.rows('guard_events').toArray()),
+    ].map((r) => r.updated_at);
+    const later = { ...ctx, repos: { ...ctx.repos } };
+    const deps = { now: () => NOW.getTime() + 60_000, newId, userId: () => USER };
+    later.repos.usage = createRepository(db, 'app_usage_daily', deps);
+    later.repos.events = createRepository(db, 'guard_events', deps);
+    await pullFromNative(later);
+    const after = [
+      ...(await db.rows('app_usage_daily').toArray()),
+      ...(await db.rows('guard_events').toArray()),
+    ].map((r) => r.updated_at);
+    expect(after).toEqual(before);
+  });
+});
+
+describe('lazyLockClearedAt', () => {
+  const lock = {
+    enabled: true,
+    checkTime: '02:00',
+    minProgressPercent: 30,
+    unlockSessionMinutes: 25,
+  };
+  const type = { id: TYPE, is_productive: true } as never;
+  const sessionEnding = (endedAt: string) =>
+    ({
+      activity_type_id: TYPE,
+      ended_at: endedAt,
+      active_seconds: 30 * 60,
+      deleted_at: null,
+    }) as never;
+
+  it('jam cek sebelum awal hari (02:00, hari mulai 04:00) = dini hari berikutnya; sesi pagi tidak membuka', () => {
+    const ctx = { timeZone: 'Asia/Jakarta', dayStart: '04:00', lock };
+    // Sesi selesai 10:00 WIB tanggal 14 → sebelum jam cek (02:00 WIB tanggal 15).
+    expect(
+      lazyLockClearedAt([sessionEnding('2026-12-14T03:00:00.000Z')], [type], ctx, '2026-12-14'),
+    ).toBeNull();
+    // Sesi selesai 02:30 WIB tanggal 15 → setelah jam cek, masih hari produktif 14.
+    expect(
+      lazyLockClearedAt([sessionEnding('2026-12-14T19:30:00.000Z')], [type], ctx, '2026-12-14'),
+    ).toBe('2026-12-14T19:30:00.000Z');
   });
 });

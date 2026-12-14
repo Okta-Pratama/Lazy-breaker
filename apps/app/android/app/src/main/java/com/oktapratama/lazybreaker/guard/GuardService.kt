@@ -53,6 +53,8 @@ class GuardService : Service() {
 
     @Volatile private var screenOn = true
     private var lastEventMs = 0L
+    /** Aplikasi yang diblokir di putaran terakhir (untuk tidak menghitung waktu di balik overlay). */
+    private var lastBlocked: String? = null
     private var lastForeground: String? = null
     private var lastLimitedSeen = Instant.EPOCH
     private var lastFlush = Instant.now()
@@ -167,10 +169,13 @@ class GuardService : Service() {
 
         val limited = foreground != null && foreground != packageName &&
             foreground !in config.alwaysAllowed && config.limitedApps.any { it.appId == foreground }
-        val seconds = clock.elapsed(now, tracking = limited)
+        // Masih di depan setelah diblokir = tertutup overlay cadangan (BlockActivity tidak bisa tampil):
+        // waktunya bukan pemakaian game, jadi tidak dihitung (Review I5).
+        val counting = limited && foreground != lastBlocked
+        val seconds = clock.elapsed(now, tracking = counting)
         if (limited) {
             lastLimitedSeen = now
-            if (seconds > 0) {
+            if (counting && seconds > 0) {
                 usage.add(day, foreground!!, seconds)
                 addPending(day, foreground, 0, seconds.toInt())
             }
@@ -194,6 +199,7 @@ class GuardService : Service() {
                 store.clearTest()
             }
             if (limited && !decision.blocked) reportInterruption(foreground, state, now)
+            lastBlocked = if (decision.action == "block") foreground else null
             when (decision.action) {
                 "block" -> onBlocked(foreground, decision, state, config, day, now)
                 "warn" -> onWarn(foreground, decision, day)

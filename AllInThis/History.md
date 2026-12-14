@@ -18,6 +18,7 @@
 - `e6520e5` Kotlin + flavor + JUnit · `6c65f29` komponen native · `92fdcf8` fix kunci map pemakaian
 - `989f41b` GuardPort + adapter · `b16dfc7` sinkron Guard + interupsi sesi · `0df4c0b` GuardSync + Lanjutkan sesi + `/focus?start`
 - `ca8cb68` tampilan Lazy Guard · `619ccf4` Selalu diizinkan + checklist manual · `baf1563` fix unhandled rejection plugin · `1333e2c` onboarding + README
+- Perbaikan review akhir (About #111): lihat commit `fix(guard): perbaikan review akhir Fase 6`
 **Catatan:** `pnpm verify` hijau (core 552, platform 39, db 77, ui 24, app 225); Gradle: JUnit 10/10 (fixture 48 kasus), `assemblePlayDebug` + `assembleSideloadDebug` sukses, `lintPlayDebug` 0 error (16 peringatan lama dari template). Belum diuji di HP fisik; checklist di `docs/manual-tests/fase-6-guard-android.md`.
 
 ## 2026-12-10 · Fase 5C · Migration tracking tim ke cloud

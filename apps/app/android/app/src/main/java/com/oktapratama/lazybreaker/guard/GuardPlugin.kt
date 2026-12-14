@@ -1,6 +1,7 @@
 package com.oktapratama.lazybreaker.guard
 
 import android.content.Intent
+import android.util.Log
 import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
@@ -33,6 +34,23 @@ class GuardPlugin : Plugin() {
             GuardEvents.flow.collect { notifyListeners("guardEvent", JSObject.fromJSONObject(it)) }
         }
         activity?.intent?.let(::emitRoute)
+    }
+
+    /**
+     * Aplikasi kembali ke depan: nyalakan lagi service yang dibunuh OEM (aktif, izin ada, tapi tidak
+     * berjalan). Saat ini aplikasi terlihat, jadi foreground service boleh dimulai.
+     */
+    override fun handleOnResume() {
+        super.handleOnResume()
+        scope.launch {
+            if (store.snapshot().enabled && !GuardService.running && GuardPermissions.canBlock(context)) {
+                try {
+                    GuardService.start(context)
+                } catch (e: IllegalStateException) {
+                    Log.w(GuardService.TAG, "Guard gagal dinyalakan ulang saat aplikasi dibuka", e)
+                }
+            }
+        }
     }
 
     override fun handleOnNewIntent(intent: Intent) {
@@ -139,7 +157,12 @@ class GuardPlugin : Plugin() {
         scope.launch {
             store.setEnabled(true)
             // Dipanggil saat aplikasi di depan → boleh menyalakan foreground service (Temuan #2).
-            GuardService.start(context)
+            // Bila aplikasi sudah ke latar sebelum sampai sini, OS menolak: tolak panggilan, jangan crash.
+            try {
+                GuardService.start(context)
+            } catch (e: IllegalStateException) {
+                return@launch call.reject("Guard tidak bisa dinyalakan dari latar", "start_not_allowed", e)
+            }
             GuardHealth.schedule(context)
             call.resolve()
         }
@@ -176,9 +199,12 @@ class GuardPlugin : Plugin() {
         val since = call.getString("since")?.let { runCatching { parseInstant(it) }.getOrNull() } ?: Instant.EPOCH
         scope.launch {
             val cursor = Instant.now()
+            // Tumpang tindih 2 menit: tulisan yang stempelnya sebelum kursor tetapi selesai setelah
+            // query (flush berjalan bersamaan) tetap ikut di tarikan berikutnya. Upsert TS idempoten.
+            val from = since.minus(PULL_OVERLAP).toEpochMilli().coerceAtLeast(0)
             val dao = UsageDatabase.get(context).usage()
             val usage = JSArray()
-            dao.usageSince(since.toEpochMilli()).forEach {
+            dao.usageSince(from).forEach {
                 usage.put(
                     JSObject()
                         .put("day", it.day)
@@ -189,8 +215,10 @@ class GuardPlugin : Plugin() {
                 )
             }
             val events = JSArray()
-            dao.eventsSince(since.toEpochMilli()).forEach { events.put(GuardEvents.toJson(it)) }
+            dao.eventsSince(from).forEach { events.put(GuardEvents.toJson(it)) }
             dao.pruneEvents(cursor.minusSeconds(35L * 86400).toEpochMilli())
+            // Pemakaian > 35 hari sudah tersinkron dan tidak dibutuhkan native lagi (Review M7).
+            dao.pruneUsage(java.time.LocalDate.now().minusDays(35).toString())
             val interruption = store.takeInterruption()?.toJson() ?: JSONObject.NULL
             call.resolve(
                 JSObject()
@@ -213,5 +241,6 @@ class GuardPlugin : Plugin() {
 
     companion object {
         const val EXTRA_ROUTE = "lazy_guard_route"
+        private val PULL_OVERLAP: java.time.Duration = java.time.Duration.ofMinutes(2)
     }
 }

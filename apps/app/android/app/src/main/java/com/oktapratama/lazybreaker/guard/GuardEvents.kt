@@ -24,7 +24,10 @@ object GuardEvents {
         details: JSONObject = JSONObject(),
         at: Instant = Instant.now(),
     ) {
-        val entity = GuardEventEntity(UUID.randomUUID().toString(), kind, appId, at.toEpochMilli(), details.toString())
+        val entity = GuardEventEntity(
+            UUID.randomUUID().toString(), kind, appId, at.toEpochMilli(), details.toString(),
+            recordedAt = System.currentTimeMillis(),
+        )
         UsageDatabase.get(context).usage().insertEvent(entity)
         live.tryEmit(toJson(entity))
     }

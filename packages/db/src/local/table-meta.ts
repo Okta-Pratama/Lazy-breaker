@@ -36,6 +36,7 @@ const dailyLedgerReasons = new Set([
   'bonus_wake',
   'bonus_sleep',
   'bonus_streak',
+  'rollover',
   'penalty_overuse',
   'penalty_sleep_violation',
   'penalty_missed_event',

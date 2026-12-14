@@ -257,4 +257,14 @@ describe('buildQuotaInput', () => {
       guardOffMinutes: 40,
     });
   });
+
+  it('kemarin tanpa baris ledger (aplikasi tidak dibuka): jatah = perkiraan dasar yang dipakai native', () => {
+    // Native memakai nextDayBaseEstimate (= computeBase) untuk hari yang belum dihitung.
+    const h = history({
+      usage: [{ device_id: 'a', usage_date: '2026-12-13', foreground_seconds: 45 * 60 }],
+    });
+    const y = buildQuotaInput(args(h)).yesterday;
+    expect(y?.overuseMinutes).toBe(0);
+    expect(y?.remainingMinutes).toBe(15);
+  });
 });

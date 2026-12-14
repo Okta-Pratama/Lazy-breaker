@@ -20,7 +20,8 @@ object GuardJson {
         return GuardConfig(
             generatedAt = parseInstant(json.getString("generatedAt")),
             deviceId = json.getString("deviceId"),
-            timezone = json.getString("timezone"),
+            // Zona tidak valid ditolak di sini (applyConfig → invalid_config), bukan gagal tiap tick.
+            timezone = json.getString("timezone").also { java.time.ZoneId.of(it) },
             dayStartTime = json.getString("dayStartTime"),
             limitedApps = json.getJSONArray("limitedApps").objects().map(::limitedApp),
             alwaysAllowed = json.getJSONArray("alwaysAllowed").strings().toSet(),

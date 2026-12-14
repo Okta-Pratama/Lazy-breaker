@@ -3,8 +3,10 @@ import {
   buildGuardNativeConfig,
   buildQuotaInput,
   computeBase,
+  deterministicId,
   computeDailyLedger,
   grantedMinutesOn,
+  parseClock,
   guardSettingsSchema,
   productiveDay,
   productivitySettingsSchema,
@@ -63,8 +65,10 @@ export async function pullFromNative(
 ): Promise<GuardInterruption | null> {
   const cursor = (await ctx.db.kv.get(GUARD_CURSOR_KEY))?.value;
   const result = await ctx.guard.pullUsage(typeof cursor === 'string' ? cursor : null);
+  // Native menarik ulang jendela 2 menit terakhir; baris yang sama tidak ditulis lagi supaya
+  // tidak memicu sinkron ulang (GuardSync mengamati tabel ini) dan antrean server.
   for (const u of result.usage) {
-    await ctx.repos.usage.create({
+    const row = {
       device_id: ctx.deviceId,
       usage_date: u.day,
       app_id: u.appId,
@@ -72,10 +76,25 @@ export async function pullFromNative(
       launches: Math.max(0, u.launches),
       blocked_count: Math.max(0, u.blocked),
       is_limited: true,
-    });
+    };
+    const existing = await ctx.db
+      .rows('app_usage_daily')
+      .get(deterministicId(['app_usage_daily', ctx.deviceId, u.day, u.appId]));
+    if (
+      existing &&
+      existing.foreground_seconds === row.foreground_seconds &&
+      existing.launches === row.launches &&
+      existing.blocked_count === row.blocked_count &&
+      existing.is_limited === row.is_limited
+    ) {
+      continue;
+    }
+    await ctx.repos.usage.create(row);
   }
   for (const e of result.events) {
     if (e.kind === 'session_interrupted') continue;
+    // Event tidak pernah berubah: yang sudah tersimpan dilewati.
+    if (await ctx.db.rows('guard_events').get(e.id)) continue;
     await ctx.repos.events.create(
       {
         device_id: ctx.deviceId,
@@ -156,7 +175,9 @@ export function lazyLockClearedAt(
 ): string | null {
   const productive = new Set(types.filter((t) => t.is_productive).map((t) => t.id));
   const { lock } = ctx;
-  const checkAt = zonedDateTimeToInstant(day, lock.checkTime, ctx.timeZone).getTime();
+  // Jam cek sebelum awal hari (mis. 02:00, hari mulai 04:00) jatuh di tanggal kalender berikutnya.
+  const checkDay = parseClock(lock.checkTime) < parseClock(ctx.dayStart) ? addDays(day, 1) : day;
+  const checkAt = zonedDateTimeToInstant(checkDay, lock.checkTime, ctx.timeZone).getTime();
   const ends = sessions
     .filter(
       (s) =>

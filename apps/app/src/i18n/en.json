@@ -1579,7 +1579,8 @@
       "remove": "Remove",
       "allowedAdd": "Add an app",
       "allowedPick": "Choose an app…",
-      "allowedAddButton": "Add"
+      "allowedAddButton": "Add",
+      "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings."
     }
   },
   "wakeup": {

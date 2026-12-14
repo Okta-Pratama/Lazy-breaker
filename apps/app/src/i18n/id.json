@@ -1579,7 +1579,8 @@
       "remove": "Hapus",
       "allowedAdd": "Tambah aplikasi",
       "allowedPick": "Pilih aplikasi…",
-      "allowedAddButton": "Tambah"
+      "allowedAddButton": "Tambah",
+      "serviceStalled": "Guard aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan Guard, lalu periksa pengaturan baterai."
     }
   },
   "wakeup": {
