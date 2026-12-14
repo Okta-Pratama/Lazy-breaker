@@ -157,6 +157,16 @@ describe('buildQuotaInput', () => {
     });
   });
 
+  it('pengguna baru (belum ada sesi sebelum minggu ini) memakai minggu pertama ×1,00', () => {
+    const h = history({ sessions: [session('2026-12-14T02:00:00Z', 30)] });
+    expect(buildQuotaInput(args(h)).lastWeek).toBeNull();
+  });
+
+  it('sudah punya riwayat tapi minggu lalu kosong → rasio 0 (×0,50)', () => {
+    const h = history({ sessions: [session('2026-11-25T02:00:00Z', 30)] });
+    expect(buildQuotaInput(args(h)).lastWeek).toEqual({ weightedMinutes: 0, targetMinutes: 1260 });
+  });
+
   it('minggu lalu: Σ menit berbobot vs target harian × 7; null bila adaptif mati', () => {
     const h = history({ sessions: [session('2026-12-08T01:00:00Z', 630)] }); // Selasa minggu lalu
     expect(buildQuotaInput(args(h)).lastWeek).toEqual({

@@ -65,7 +65,9 @@ export type GuardEventKind =
   | 'lazy_lock'
   | 'permission_revoked'
   | 'service_stopped'
-  | 'service_started';
+  | 'service_started'
+  /** Hanya event langsung (tidak disimpan ke `guard_events`, 04 §2.7). */
+  | 'session_interrupted';
 
 export interface GuardEventRecord {
   /** UUID buatan native; dipakai sebagai id `guard_events` sehingga tarik ulang tidak menggandakan. */
@@ -76,9 +78,19 @@ export interface GuardEventRecord {
   details: Record<string, unknown>;
 }
 
+/** Aplikasi terbatas terbuka saat sesi produktif berjalan (04 §2.7). */
+export interface GuardInterruption {
+  at: string;
+  appId: string;
+  /** `started_at` sesi yang terputus (bandingkan sebagai waktu, bukan string). */
+  sessionStartedAt: string;
+}
+
 export interface GuardPullResult {
   usage: UsageRecord[];
   events: GuardEventRecord[];
+  /** Interupsi yang belum diambil (bila event langsung terlewat karena WebView mati). */
+  interruption: GuardInterruption | null;
   /** Simpan dan kirim sebagai `since` berikutnya. */
   cursor: string;
 }

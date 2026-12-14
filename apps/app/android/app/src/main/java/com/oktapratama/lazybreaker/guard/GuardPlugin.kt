@@ -191,7 +191,14 @@ class GuardPlugin : Plugin() {
             val events = JSArray()
             dao.eventsSince(since.toEpochMilli()).forEach { events.put(GuardEvents.toJson(it)) }
             dao.pruneEvents(cursor.minusSeconds(35L * 86400).toEpochMilli())
-            call.resolve(JSObject().put("usage", usage).put("events", events).put("cursor", cursor.toString()))
+            val interruption = store.takeInterruption()?.toJson() ?: JSONObject.NULL
+            call.resolve(
+                JSObject()
+                    .put("usage", usage)
+                    .put("events", events)
+                    .put("interruption", interruption)
+                    .put("cursor", cursor.toString()),
+            )
         }
     }
 

@@ -193,6 +193,7 @@ class GuardService : Service() {
                 decision = Decision.block(REASON_TEST, false, decision.remainingSeconds ?: 0)
                 store.clearTest()
             }
+            if (limited && !decision.blocked) reportInterruption(foreground, state, now)
             when (decision.action) {
                 "block" -> onBlocked(foreground, decision, state, config, day, now)
                 "warn" -> onWarn(foreground, decision, day)
@@ -275,6 +276,15 @@ class GuardService : Service() {
             if (BlockActivity.visibleApp != appId && tracker.current == appId) {
                 withContext(Dispatchers.Main) { overlay.show(app?.name ?: appId, decision.reason) }
             }
+        }
+    }
+
+    /** Anti-curang 04 §2.7: aplikasi terbatas terbuka saat sesi berjalan → JS mengakhiri sesi. */
+    private suspend fun reportInterruption(appId: String, state: GuardState, now: Instant) {
+        val session = state.activeSession ?: return
+        val interruption = Interruption(now, appId, session.startedAt.toString())
+        if (store.recordInterruption(interruption)) {
+            GuardEvents.emitLive("session_interrupted", appId, interruption.toJson(), now)
         }
     }
 

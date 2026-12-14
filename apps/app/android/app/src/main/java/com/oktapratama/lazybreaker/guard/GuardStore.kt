@@ -37,6 +37,8 @@ class GuardStore(context: Context) {
         val heartbeatAt: Instant?,
         val heartbeatRunning: Boolean,
         val permissionRevokedReported: Boolean,
+        /** Interupsi sesi produktif yang belum diambil JS (04 §2.7). */
+        val interruption: Interruption?,
     ) {
         val config: GuardConfig? by lazy {
             configJson?.let { runCatching { GuardJson.parseConfig(JSONObject(it)) }.getOrNull() }
@@ -97,6 +99,31 @@ class GuardStore(context: Context) {
 
     suspend fun setPermissionRevokedReported(value: Boolean) = store.edit { it[PERMISSION_REPORTED] = value }
 
+    /** Simpan interupsi; false bila sesi ini sudah pernah dilaporkan. */
+    suspend fun recordInterruption(value: Interruption): Boolean {
+        var fresh = false
+        store.edit {
+            if (it[INTERRUPTED_SESSION] != value.sessionStartedAt) {
+                it[INTERRUPTED_SESSION] = value.sessionStartedAt
+                it[INTERRUPT_AT] = value.at.toEpochMilli()
+                it[INTERRUPT_APP] = value.appId
+                fresh = true
+            }
+        }
+        return fresh
+    }
+
+    /** Ambil sekali: dibaca `pullUsage`, lalu dihapus (penanda sesi tetap, supaya tidak dobel). */
+    suspend fun takeInterruption(): Interruption? {
+        var taken: Interruption? = null
+        store.edit {
+            taken = interruptionOf(it)
+            it.remove(INTERRUPT_AT)
+            it.remove(INTERRUPT_APP)
+        }
+        return taken
+    }
+
     private fun toSnapshot(p: Preferences) = Snapshot(
         enabled = p[ENABLED] ?: false,
         configJson = p[CONFIG],
@@ -108,7 +135,13 @@ class GuardStore(context: Context) {
         heartbeatAt = p[HEARTBEAT_AT]?.let(Instant::ofEpochMilli),
         heartbeatRunning = p[HEARTBEAT_RUNNING] ?: false,
         permissionRevokedReported = p[PERMISSION_REPORTED] ?: false,
+        interruption = interruptionOf(p),
     )
+
+    private fun interruptionOf(p: Preferences): Interruption? {
+        val at = p[INTERRUPT_AT] ?: return null
+        return Interruption(Instant.ofEpochMilli(at), p[INTERRUPT_APP] ?: "", p[INTERRUPTED_SESSION] ?: "")
+    }
 
     private companion object {
         val ENABLED = booleanPreferencesKey("enabled")
@@ -121,5 +154,16 @@ class GuardStore(context: Context) {
         val HEARTBEAT_AT = longPreferencesKey("heartbeat_at")
         val HEARTBEAT_RUNNING = booleanPreferencesKey("heartbeat_running")
         val PERMISSION_REPORTED = booleanPreferencesKey("permission_revoked_reported")
+        val INTERRUPT_AT = longPreferencesKey("interrupt_at")
+        val INTERRUPT_APP = stringPreferencesKey("interrupt_app")
+        val INTERRUPTED_SESSION = stringPreferencesKey("interrupted_session")
     }
+}
+
+/** Aplikasi terbatas terbuka saat sesi produktif berjalan (kunci fokus mati / Akses Darurat). */
+data class Interruption(val at: Instant, val appId: String, val sessionStartedAt: String) {
+    fun toJson(): JSONObject = JSONObject()
+        .put("at", at.toString())
+        .put("appId", appId)
+        .put("sessionStartedAt", sessionStartedAt)
 }

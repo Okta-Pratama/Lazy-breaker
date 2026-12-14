@@ -17,7 +17,7 @@ function fakePlugin() {
     start: vi.fn(),
     stop: vi.fn(),
     getStatus: vi.fn(),
-    pullUsage: vi.fn(() => Promise.resolve({ usage: [], events: [], cursor: 'c' })),
+    pullUsage: vi.fn(() => Promise.resolve({ usage: [], events: [], interruption: null, cursor: 'c' })),
     testBlock: vi.fn(),
     addListener: vi.fn((event: string, cb: (data: unknown) => void) => {
       listeners.set(event, cb);

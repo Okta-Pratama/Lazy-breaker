@@ -29,6 +29,18 @@ object GuardEvents {
         live.tryEmit(toJson(entity))
     }
 
+    /** Event langsung tanpa disimpan ke `guard_events` (mis. `session_interrupted`). */
+    fun emitLive(kind: String, appId: String?, details: JSONObject, at: Instant = Instant.now()) {
+        live.tryEmit(
+            JSONObject()
+                .put("id", UUID.randomUUID().toString())
+                .put("kind", kind)
+                .put("appId", appId ?: JSONObject.NULL)
+                .put("at", at.toString())
+                .put("details", details),
+        )
+    }
+
     fun toJson(e: GuardEventEntity): JSONObject = JSONObject()
         .put("id", e.id)
         .put("kind", e.kind)

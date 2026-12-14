@@ -223,6 +223,8 @@ function lastWeekProgress(
   dailyTarget: number,
 ): QuotaInput['lastWeek'] {
   const monday = weekStart(day);
+  // Belum ada riwayat sebelum minggu ini = minggu pertama pemakaian → ×1,00 (04 §2.1).
+  if (![...totals.keys()].some((d) => d < monday)) return null;
   let weighted = 0;
   for (let i = 7; i >= 1; i--) weighted += totals.get(addDays(monday, -i))?.weightedSeconds ?? 0;
   return { weightedMinutes: weighted / 60, targetMinutes: dailyTarget * 7 };
