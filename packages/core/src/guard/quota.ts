@@ -72,7 +72,6 @@ const MULTIPLIERS: ReadonlyArray<readonly [minRatio: number, multiplier: number]
 ];
 
 const STREAK_MIN_DAYS = 3;
-const MANUAL_CAP_MINUTES_DEFAULT = 120;
 const GUARD_OFF_GRACE_MINUTES = 30;
 const MAX_DELTA = 1440;
 
@@ -124,7 +123,7 @@ export function computeDailyLedger(input: QuotaInput): LedgerEntry[] {
   );
 
   // Menit manual dibatasi agar "catat manual" tidak jadi jalan pintas menambah kuota (04 §2.2).
-  const manualCap = settings.earn.manualCountCapMinutes ?? MANUAL_CAP_MINUTES_DEFAULT;
+  const manualCap = settings.earn.manualCountCapMinutes;
   const manual = Math.max(0, today.manualWeightedMinutes);
   const countable =
     Math.max(0, today.weightedProductiveMinutes - manual) + Math.min(manual, manualCap);
