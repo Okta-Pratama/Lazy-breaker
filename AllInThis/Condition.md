@@ -10,7 +10,7 @@
 - [x] **D. Aplikasi** (About #108, #109): adapter `GuardPort`, `GuardSync`, sesi terputus + Lanjutkan sesi, onboarding izin, ringkasan, aplikasi dibatasi, statistik, pengaturan, Selalu diizinkan, langkah onboarding utama (About #110)
 - [x] **E. Penutup**: `pnpm verify`, Gradle test/assemble/lint, `docs/manual-tests/fase-6-guard-android.md`, README (cara pakai + penjelasan Kotlin)
 - [ ] Uji manual pemilik di HP fisik (`docs/manual-tests/fase-6-guard-android.md`), termasuk baterai < 3%/hari
-- [ ] Push branch (menunggu persetujuan pemilik)
+- [x] Merge ke `main` + push (2026-12-14, `975298a`, atas permintaan pemilik; ikut membawa Fase 5B & 5C)
 
 **Fase 5C (Tracking Tim): selesai, branch `feat/fase-5c-tracking-tim`** (dari `feat/fase-5b-ruang-tim`; sudah di-push 2026-12-14, belum di-merge). Rencana: `docs/superpowers/plans/2026-12-10-fase-5c-tracking-tim.md` (disetujui pemilik 2026-12-10).
 - [x] **A. Database** (About #100): migration `20261210000001_team_tracking.sql` (sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle 1–30, publication Realtime, kanal status privat), pgTAP 232/232
@@ -139,7 +139,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
   - Pemblokiran Windows datang di Fase 7; di web dan Windows halaman Guard hanya menampilkan kuota & statistik.
   - Sisa minor dari review akhir (About #111), belum dikerjakan: (M4) aplikasi telepon/SMS bawaan yang **diganti setelah** konfigurasi dikirim baru terlindungi di pengiriman konfigurasi berikutnya (≤ 15 menit / saat aplikasi dibuka); (M6) `onDestroy` & shutdown memakai `runBlocking` di main thread (risiko ANR kecil di penyimpanan lambat).
   - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
-- **Tes yang kadang gagal saat mesin sibuk:** `productivity.test.tsx` (board pertama) dan `auth.test.tsx` (tombol Keluar) pernah gagal sekali saat `pnpm verify` berjalan bersamaan dengan proses berat lain, lalu lulus saat diulang (sendiri dan seluruh suite). Bila muncul lagi, naikkan batas waktu `findBy` di tes itu.
+- **Tes yang kadang gagal saat mesin sibuk:** `productivity.test.tsx` (board pertama) **sudah diperbaiki**: diukur 1,0–1,4 detik di suite penuh (rute lazy BoardPage dimuat setelah 4 tulisan Dexie) melawan batas `findBy` 1 detik; kini diberi batas 10 detik. `auth.test.tsx` (tombol Keluar) pernah gagal sekali dan belum muncul lagi; bila muncul, ukur dulu dengan cara yang sama sebelum menaikkan batas.
 - Tes `AppShell` muat rute sudah dipecah per rute. Tes `auth` "sudah masuk tetapi belum onboarding" sekali gagal di `pnpm verify` saat mesin sibuk (dapat `/onboarding/continue`), lulus saat diulang sendiri maupun bersama semua tes app; pantau bila berulang.
 - Teks template whiteboard yang terpotong sudah diperbaiki (About #85).
 - **Buku (Fase 2):**
@@ -215,7 +215,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Jangan menjalankan `prettier --write src` dari `apps/app`**: ignore root (`apps/app/src/vendor/`) tidak berlaku di sana sehingga file vendor ikut diformat. Jalankan dari root atau sasar folder tertentu.
 
 ## 6. Langkah Berikutnya
-0. **Fase 6 selesai di lokal** (branch `feat/fase-6-guard-android`, belum di-push). Pemilik: (a) merge PR 5C dulu; (b) setujui push branch Fase 6; (c) pasang APK `play` di HP dan jalankan `docs/manual-tests/fase-6-guard-android.md` (log: `adb logcat -s LazyGuard:*`); (d) catat konsumsi baterai 24 jam; (e) bilang lanjut ke fase berikutnya.
+0. **Fase 6 sudah di `main`** (bersama 5B & 5C, 2026-12-14). Pemilik: (c) pasang APK `play` di HP dan jalankan `docs/manual-tests/fase-6-guard-android.md` (log: `adb logcat -s LazyGuard:*`); (d) catat konsumsi baterai 24 jam; (e) bilang lanjut ke fase berikutnya.
 0. **Fase 5C selesai di lokal** (branch `feat/fase-5c-tracking-tim`, belum di-push). Pemilik: (a) ~~kirim migration ke cloud~~ selesai (About #103); (b) setujui push branch; (c) uji manual `docs/manual-tests/fase-5c-tracking-tim.md`; (d) bilang lanjut ke **Fase 5D (Keuangan)**.
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
 0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, sudah di-push 2026-12-07). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) ~~push~~ selesai, putuskan PR/merge ke `main`; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.

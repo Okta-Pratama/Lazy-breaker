@@ -114,7 +114,13 @@ describe('layar Produktif', () => {
     await user.type(screen.getByLabelText('Nama board'), 'Kuliah');
     await user.click(screen.getByRole('button', { name: 'Buat' }));
 
-    const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
+    // Buat board = 4 tulisan Dexie lalu pindah ke rute lazy BoardPage (dnd-kit). Di suite penuh
+    // yang paralel, langkah ini terukur 1,0–1,4 detik, melewati batas bawaan findBy (1 detik).
+    const todo = await screen.findByRole(
+      'region',
+      { name: 'Akan Dikerjakan' },
+      { timeout: 10_000 },
+    );
     expect(screen.getByRole('region', { name: 'Selesai' })).toBeInTheDocument();
     await user.type(within(todo).getByLabelText('Judul kartu baru'), 'Tugas Basis Data{Enter}');
     await waitFor(async () => expect(await liveCards(db)).toHaveLength(1));
