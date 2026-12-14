@@ -158,6 +158,28 @@ export const coachSettingsSchema = z
   })
   .prefault({});
 
+/** Keuangan pribadi (12 §8). `enabled` = wizard awal sudah selesai. */
+export const FINANCE_ROUND_OPTIONS = [100, 500, 1000] as const;
+
+export const financeSettingsSchema = z
+  .object({
+    enabled: z.boolean().catch(false).default(false),
+    currency: z.literal('IDR').catch('IDR').default('IDR'),
+    payday: z.number().int().min(1).max(31).catch(25).default(25),
+    salaryAmount: z.number().int().positive().nullable().catch(null).default(null),
+    eveningReminder: z
+      .object({ enabled: z.boolean().default(false), time: clock.default('21:00') })
+      .catch({ enabled: false, time: '21:00' })
+      .prefault({}),
+    paydayReminder: z.boolean().catch(true).default(true),
+    billReminders: z.boolean().catch(true).default(true),
+    dailyRoundTo: z
+      .union(FINANCE_ROUND_OPTIONS.map((n) => z.literal(n)))
+      .catch(500)
+      .default(500),
+  })
+  .prefault({});
+
 export const READER_FONT_SIZE = { min: 80, max: 200, step: 10 } as const;
 export const READER_LINE_HEIGHT = { min: 1.2, max: 2.2 } as const;
 
@@ -237,6 +259,7 @@ export const userSettingsSchema = z.object({
   wakeup: wakeupSettingsSchema,
   coach: coachSettingsSchema,
   ui: uiSettingsSchema,
+  finance: financeSettingsSchema,
 });
 
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -245,6 +268,7 @@ export type GuardSettings = z.infer<typeof guardSettingsSchema>;
 export type ProductivitySettings = z.infer<typeof productivitySettingsSchema>;
 export type WakeupSettings = z.infer<typeof wakeupSettingsSchema>;
 export type CoachSettings = z.infer<typeof coachSettingsSchema>;
+export type FinanceSettings = z.infer<typeof financeSettingsSchema>;
 export type UiSettings = z.infer<typeof uiSettingsSchema>;
 
 export function defaultUserSettings(): UserSettings {

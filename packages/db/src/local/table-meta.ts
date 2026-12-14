@@ -53,6 +53,10 @@ const naturalKeys: Partial<Record<SyncTableName, NonNullable<TableMeta['naturalK
     r.source === 'prayer' || r.source === 'wake'
       ? [r.user_id, r.source, r.prayer ?? '', r.occurrence_date]
       : [r.event_id, r.occurrence_date],
+  // Keuangan (12 §3–§4): satu gaji per periode; satu penutupan per (pos, periode).
+  finance_incomes: (r) => (r.kind === 'salary' ? [r.user_id, 'salary', r.period_start] : null),
+  finance_transfers: (r) =>
+    r.kind === 'rollover' ? [r.user_id, 'rollover', r.from_pocket_id, r.period_start] : null,
   quota_ledger: (r) => {
     if (typeof r.reason === 'string' && dailyLedgerReasons.has(r.reason)) {
       return [r.user_id, r.reason, r.ledger_date];

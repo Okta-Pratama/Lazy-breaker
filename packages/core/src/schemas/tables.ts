@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { challengeTypeSchema, guardModeSchema, prayerNameSchema } from './settings';
 
 /**
- * Skema baris untuk 28 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
+ * Skema baris untuk 33 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
  * Dipakai untuk memvalidasi data dari Supabase dan Dexie sebelum masuk ke aplikasi.
  * Enum mengikuti `check (... in (...))` di SQL persis.
  */
@@ -47,6 +47,8 @@ export const userSettingsRowSchema = z.object({
   wakeup: json,
   coach: json,
   ui: json,
+  // Fase 5D. Baris lokal dari sebelum migration belum punya kolom ini.
+  finance: json.default({}),
   created_at: timestamp,
   updated_at: timestamp,
 });
@@ -383,6 +385,66 @@ export const guardEventsRowSchema = z.object({
   details: json,
 });
 
+// ---------- Keuangan (Fase 5D, 12-fitur-keuangan §8) ----------
+/** Rupiah bulat. */
+const rupiah = z.number().int().refine(Number.isSafeInteger);
+const note = nullable(z.string().max(200));
+
+export const financeGoalsRowSchema = z.object({
+  ...syncable,
+  name: z.string().min(1).max(60),
+  target_amount: rupiah.positive(),
+  due_date: nullable(date),
+  is_done: z.boolean(),
+});
+
+export const financePocketRuleSchema = z.enum(['fixed', 'percent', 'remainder']);
+export const financeRolloverSchema = z.enum(['carry', 'to_goal', 'reset']);
+
+export const financePocketsRowSchema = z.object({
+  ...syncable,
+  parent_id: nullable(uuid),
+  name: z.string().min(1).max(40),
+  color: nullable(z.string()),
+  rule: financePocketRuleSchema,
+  rule_value: rupiah.min(0),
+  priority: z.number().int(),
+  is_daily: z.boolean(),
+  due_day: nullable(z.number().int().min(1).max(31)),
+  rollover: financeRolloverSchema,
+  rollover_goal_id: nullable(uuid),
+  is_archived: z.boolean(),
+});
+
+export const financeIncomesRowSchema = z.object({
+  ...syncable,
+  amount: rupiah.positive(),
+  received_on: date,
+  period_start: date,
+  kind: z.enum(['salary', 'other']),
+  note,
+  allocation: z.record(z.string(), rupiah),
+});
+
+export const financeExpensesRowSchema = z.object({
+  ...syncable,
+  pocket_id: uuid,
+  amount: rupiah.positive(),
+  spent_at: timestamp,
+  note,
+});
+
+export const financeTransfersRowSchema = z.object({
+  ...syncable,
+  from_pocket_id: nullable(uuid),
+  to_pocket_id: nullable(uuid),
+  to_goal_id: nullable(uuid),
+  amount: rupiah.refine((n) => n !== 0),
+  kind: z.enum(['manual', 'rollover']),
+  period_start: date,
+  note,
+});
+
 // ---------- Wake Up ----------
 /** Tantangan alarm (02-database §5, `wake_alarms.challenges`). */
 export const challengeSchema = z.discriminatedUnion('type', [
@@ -496,6 +558,11 @@ export const rowSchemas = {
   wake_alarms: wakeAlarmsRowSchema,
   wake_logs: wakeLogsRowSchema,
   coach_reports: coachReportsRowSchema,
+  finance_goals: financeGoalsRowSchema,
+  finance_pockets: financePocketsRowSchema,
+  finance_incomes: financeIncomesRowSchema,
+  finance_expenses: financeExpensesRowSchema,
+  finance_transfers: financeTransfersRowSchema,
 } as const;
 
 export type SyncTableName = keyof typeof rowSchemas;
@@ -512,3 +579,8 @@ export type SpaceMemberRow = RowOf<'space_members'>;
 export type CardCommentRow = RowOf<'card_comments'>;
 export type SpaceActivityRow = RowOf<'space_activity'>;
 export type SpaceActivityKind = z.infer<typeof spaceActivityKindSchema>;
+export type FinanceGoalRow = RowOf<'finance_goals'>;
+export type FinancePocketRow = RowOf<'finance_pockets'>;
+export type FinanceIncomeRow = RowOf<'finance_incomes'>;
+export type FinanceExpenseRow = RowOf<'finance_expenses'>;
+export type FinanceTransferRow = RowOf<'finance_transfers'>;

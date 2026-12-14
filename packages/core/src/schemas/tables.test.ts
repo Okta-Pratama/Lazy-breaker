@@ -34,6 +34,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     wakeup: {},
     coach: {},
     ui: {},
+    finance: {},
     created_at: TS,
     updated_at: TS,
   },
@@ -316,12 +317,59 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     status: 'new',
     model: 'claude-haiku-5-5',
   },
+  finance_goals: {
+    ...base,
+    name: 'Laptop',
+    target_amount: 12_000_000,
+    due_date: null,
+    is_done: false,
+  },
+  finance_pockets: {
+    ...base,
+    parent_id: null,
+    name: 'Kebutuhan',
+    color: null,
+    rule: 'percent',
+    rule_value: 5000,
+    priority: 1,
+    is_daily: false,
+    due_day: null,
+    rollover: 'carry',
+    rollover_goal_id: null,
+    is_archived: false,
+  },
+  finance_incomes: {
+    ...base,
+    amount: 8_000_000,
+    received_on: '2026-11-25',
+    period_start: '2026-11-25',
+    kind: 'salary',
+    note: null,
+    allocation: { [REF]: 8_000_000 },
+  },
+  finance_expenses: {
+    ...base,
+    pocket_id: REF,
+    amount: 25_000,
+    spent_at: TS,
+    note: 'Makan siang',
+  },
+  finance_transfers: {
+    ...base,
+    from_pocket_id: REF,
+    to_pocket_id: REF,
+    to_goal_id: null,
+    amount: -120_000,
+    kind: 'rollover',
+    period_start: '2026-12-25',
+    note: null,
+  },
 };
 
 describe('skema baris tabel', () => {
-  it('mencakup tepat 26 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(28);
-    expect(new Set(syncTableNames).size).toBe(28);
+  it('mencakup tepat 33 tabel yang disinkronkan', () => {
+    expect(syncTableNames).toHaveLength(33);
+    expect(new Set(syncTableNames).size).toBe(33);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 
@@ -354,6 +402,12 @@ describe('skema baris tabel', () => {
     ['profiles', 'locale', 'jv'],
     ['reading_progress', 'percent', 101],
     ['events', 'title', ''],
+    ['finance_pockets', 'rule', 'flat'],
+    ['finance_pockets', 'due_day', 32],
+    ['finance_expenses', 'amount', 0],
+    ['finance_expenses', 'amount', 10.5],
+    ['finance_incomes', 'kind', 'gift'],
+    ['finance_transfers', 'amount', 0],
   ];
 
   it.each(invalid)('%s.%s menolak nilai %j', (table, column, value) => {

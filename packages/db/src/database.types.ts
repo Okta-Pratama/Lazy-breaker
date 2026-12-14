@@ -955,6 +955,272 @@ export type Database = {
           },
         ];
       };
+      finance_expenses: {
+        Row: {
+          amount: number;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          note: string | null;
+          pocket_id: string;
+          spent_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          note?: string | null;
+          pocket_id: string;
+          spent_at: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          note?: string | null;
+          pocket_id?: string;
+          spent_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'finance_expenses_pocket_id_user_id_fkey';
+            columns: ['pocket_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_pockets';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      finance_goals: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          due_date: string | null;
+          id: string;
+          is_done: boolean;
+          name: string;
+          target_amount: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          due_date?: string | null;
+          id?: string;
+          is_done?: boolean;
+          name: string;
+          target_amount: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          due_date?: string | null;
+          id?: string;
+          is_done?: boolean;
+          name?: string;
+          target_amount?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      finance_incomes: {
+        Row: {
+          allocation: NonNullable<Json>;
+          amount: number;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          kind: string;
+          note: string | null;
+          period_start: string;
+          received_on: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allocation?: NonNullable<Json>;
+          amount: number;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          kind: string;
+          note?: string | null;
+          period_start: string;
+          received_on: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          allocation?: NonNullable<Json>;
+          amount?: number;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          kind?: string;
+          note?: string | null;
+          period_start?: string;
+          received_on?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      finance_pockets: {
+        Row: {
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          due_day: number | null;
+          id: string;
+          is_archived: boolean;
+          is_daily: boolean;
+          name: string;
+          parent_id: string | null;
+          priority: number;
+          rollover: string;
+          rollover_goal_id: string | null;
+          rule: string;
+          rule_value: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          due_day?: number | null;
+          id?: string;
+          is_archived?: boolean;
+          is_daily?: boolean;
+          name: string;
+          parent_id?: string | null;
+          priority?: number;
+          rollover?: string;
+          rollover_goal_id?: string | null;
+          rule: string;
+          rule_value?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          due_day?: number | null;
+          id?: string;
+          is_archived?: boolean;
+          is_daily?: boolean;
+          name?: string;
+          parent_id?: string | null;
+          priority?: number;
+          rollover?: string;
+          rollover_goal_id?: string | null;
+          rule?: string;
+          rule_value?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'finance_pockets_parent_id_user_id_fkey';
+            columns: ['parent_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_pockets';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'finance_pockets_rollover_goal_id_user_id_fkey';
+            columns: ['rollover_goal_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_goals';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      finance_transfers: {
+        Row: {
+          amount: number;
+          created_at: string;
+          deleted_at: string | null;
+          from_pocket_id: string | null;
+          id: string;
+          kind: string;
+          note: string | null;
+          period_start: string;
+          to_goal_id: string | null;
+          to_pocket_id: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          deleted_at?: string | null;
+          from_pocket_id?: string | null;
+          id?: string;
+          kind: string;
+          note?: string | null;
+          period_start: string;
+          to_goal_id?: string | null;
+          to_pocket_id?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          deleted_at?: string | null;
+          from_pocket_id?: string | null;
+          id?: string;
+          kind?: string;
+          note?: string | null;
+          period_start?: string;
+          to_goal_id?: string | null;
+          to_pocket_id?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'finance_transfers_from_pocket_id_user_id_fkey';
+            columns: ['from_pocket_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_pockets';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'finance_transfers_to_goal_id_user_id_fkey';
+            columns: ['to_goal_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_goals';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'finance_transfers_to_pocket_id_user_id_fkey';
+            columns: ['to_pocket_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_pockets';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
       goals: {
         Row: {
           activity_type_id: string | null;
@@ -1434,6 +1700,7 @@ export type Database = {
         Row: {
           coach: NonNullable<Json>;
           created_at: string;
+          finance: NonNullable<Json>;
           guard: NonNullable<Json>;
           productivity: NonNullable<Json>;
           schedule: NonNullable<Json>;
@@ -1446,6 +1713,7 @@ export type Database = {
         Insert: {
           coach?: NonNullable<Json>;
           created_at?: string;
+          finance?: NonNullable<Json>;
           guard?: NonNullable<Json>;
           productivity?: NonNullable<Json>;
           schedule?: NonNullable<Json>;
@@ -1457,6 +1725,7 @@ export type Database = {
         Update: {
           coach?: NonNullable<Json>;
           created_at?: string;
+          finance?: NonNullable<Json>;
           guard?: NonNullable<Json>;
           productivity?: NonNullable<Json>;
           schedule?: NonNullable<Json>;
@@ -1797,6 +2066,7 @@ export type Database = {
       is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_confirmed_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_space_member: { Args: { p_min_role?: string; p_space: string }; Returns: boolean };
+      is_space_topic_member: { Args: { p_topic: string }; Returns: boolean };
       is_team_space: { Args: { p_space: string }; Returns: boolean };
       leave_space: { Args: { p_space: string }; Returns: undefined };
       my_email: { Args: Record<PropertyKey, never>; Returns: string };

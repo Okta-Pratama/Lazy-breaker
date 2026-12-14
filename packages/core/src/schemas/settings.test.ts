@@ -111,4 +111,34 @@ describe('ui.reader: pengaturan baca EPUB (07 §3.2)', () => {
   it('reader yang bukan objek diganti default', () => {
     expect(uiSettingsSchema.parse({ reader: 'besar' }).reader).toEqual(defaults);
   });
+
+  it('keuangan: default 12 §8, nilai rusak kembali ke default', () => {
+    const s = userSettingsSchema.parse({});
+    expect(s.finance).toEqual({
+      enabled: false,
+      currency: 'IDR',
+      payday: 25,
+      salaryAmount: null,
+      eveningReminder: { enabled: false, time: '21:00' },
+      paydayReminder: true,
+      billReminders: true,
+      dailyRoundTo: 500,
+    });
+    const broken = userSettingsSchema.parse({
+      finance: {
+        payday: 40,
+        dailyRoundTo: 7,
+        salaryAmount: -5,
+        eveningReminder: 'x',
+        enabled: true,
+      },
+    });
+    expect(broken.finance).toMatchObject({
+      enabled: true,
+      payday: 25,
+      dailyRoundTo: 500,
+      salaryAmount: null,
+      eveningReminder: { enabled: false, time: '21:00' },
+    });
+  });
 });

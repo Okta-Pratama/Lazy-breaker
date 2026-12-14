@@ -10,7 +10,8 @@ export function formatHhMm(seconds: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-function cell(value: string | number): string {
+/** Satu sel CSV: escaping + pencegah injeksi formula. Dipakai juga ekspor Keuangan. */
+export function csvCell(value: string | number): string {
   let text = String(value);
   // Cegah injeksi formula saat CSV dibuka di Excel/Sheets.
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
@@ -38,5 +39,5 @@ export function teamReportToCsv(
     ...report.groups.map((g) => line(options.labelOf(g.key), g)),
     line(options.totalLabel, report.total),
   ];
-  return `\uFEFF${rows.map((r) => r.map(cell).join(',')).join('\r\n')}`;
+  return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}`;
 }
