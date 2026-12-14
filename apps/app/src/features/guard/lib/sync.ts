@@ -11,6 +11,7 @@ import {
   usedMinutesOn,
   zonedDateTimeToInstant,
   type GuardHistory,
+  type GuardSettings,
   type GuardNativeConfig,
   type LedgerEntry,
   type LocalDay,
@@ -146,14 +147,15 @@ async function loadHistory(db: LazyBreakerDb, userId: string) {
 }
 
 /** Sesi ≥ syarat yang selesai setelah jam cek hari ini membuka Lazy Lock (04 §2.5). */
-function lazyLockClearedAt(
+/** Kapan Lazy Lock dibuka hari ini: sesi produktif ≥ syarat yang selesai setelah jam cek (04 §2.5). */
+export function lazyLockClearedAt(
   sessions: readonly RowOf<'activity_sessions'>[],
   types: readonly RowOf<'activity_types'>[],
-  ctx: GuardSyncContext,
+  ctx: { timeZone: string; dayStart: string; lock: GuardSettings['lazyLock'] },
   day: LocalDay,
 ): string | null {
   const productive = new Set(types.filter((t) => t.is_productive).map((t) => t.id));
-  const lock = ctx.settings.guard.lazyLock;
+  const { lock } = ctx;
   const checkAt = zonedDateTimeToInstant(day, lock.checkTime, ctx.timeZone).getTime();
   const ends = sessions
     .filter(
@@ -223,7 +225,12 @@ export async function runGuardSync(ctx: GuardSyncContext): Promise<GuardSyncResu
       end: new Date(ctx.now.getTime() + 48 * 3_600_000),
     }),
     productiveMinutesSoFar: todayInput.today.weightedProductiveMinutes,
-    lazyLockClearedAt: lazyLockClearedAt(mine, types, ctx, today),
+    lazyLockClearedAt: lazyLockClearedAt(
+      mine,
+      types,
+      { timeZone: ctx.timeZone, dayStart: ctx.dayStart, lock: ctx.settings.guard.lazyLock },
+      today,
+    ),
     emergencyUsedToday: emergencyToday,
     activeSession: running
       ? {

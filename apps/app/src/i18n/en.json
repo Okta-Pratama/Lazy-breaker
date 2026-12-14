@@ -1362,6 +1362,217 @@
       "description": "Your {{activity}} session ended at {{time}} because {{app}} was opened. Play time never counts as productive.",
       "resume": "Resume session",
       "dismiss": "Close"
+    },
+    "subtitle": "Free Time grows when you are productive.",
+    "webNote": "Blocking runs in the Android app. Here you can still see your Free Time and stats.",
+    "desktopTitle": "Blocking on computers is not available yet",
+    "appsLink_one": "{{count}} app limited on this phone",
+    "appsLink_other": "{{count}} apps limited on this phone",
+    "category": {
+      "game": "Games",
+      "social": "Social media",
+      "video": "Video",
+      "chat": "Chat",
+      "browser": "Browser",
+      "other": "Other"
+    },
+    "errors": {
+      "minutes": "Enter a number from {{min}} to {{max}}."
+    },
+    "summary": {
+      "quotaTitle": "Free Time today",
+      "quotaHint": "Counted across all your devices.",
+      "ringLabel": "{{remaining}} of {{granted}} minutes left",
+      "ringUnit": "min of {{granted}}",
+      "used": "Used {{used}} of {{granted}} minutes."
+    },
+    "why": {
+      "title": "Why is my quota this size?",
+      "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
+      "minutes": "{{value}} min",
+      "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
+      "baseFirstWeek": "First week: base allowance with no multiplier.",
+      "reasons": {
+        "base": "Base allowance",
+        "earned_productive": "Earned from productive time today",
+        "bonus_wake": "Woke up on time",
+        "bonus_sleep": "Slept on time",
+        "bonus_streak": "Streak bonus",
+        "rollover": "Left over from yesterday",
+        "manual_adjust": "Manual adjustment",
+        "coach_adjust": "Coach adjustment",
+        "penalty_sleep_violation": "Played past bedtime",
+        "penalty_overuse": "Emergency unlock used",
+        "penalty_missed_event": "Missed an important event",
+        "penalty_guard_off": "Guard was turned off"
+      }
+    },
+    "lazyLock": {
+      "title": "Lazy Lock",
+      "rule": "From {{time}}, limited apps lock if you have less than {{required}} productive minutes.",
+      "off": "Lazy Lock is off.",
+      "active": "Locked",
+      "safe": "Safe",
+      "progress": "Productive today: {{progress}} of {{required}} minutes."
+    },
+    "nextLock": {
+      "title": "Next lock",
+      "focus": "Focus mode {{start}}–{{end}}",
+      "strict": "Strict mode {{start}}–{{end}}",
+      "none": "No event locks apps in the next 48 hours."
+    },
+    "permissionLost": {
+      "title": "Lazy Guard permissions were revoked",
+      "description": "Without Usage Access and Display over other apps, Guard cannot block.",
+      "action": "Fix permissions"
+    },
+    "apps": {
+      "edit": "Edit list",
+      "description": "Optional daily cap per app; empty means it only uses Free Time.",
+      "emptyTitle": "No limited apps yet",
+      "emptyNative": "Choose apps to limit with Set up Lazy Guard.",
+      "emptyOther": "Choose apps from the Lazy Breaker app on an Android phone.",
+      "unknownDevice": "Other device",
+      "thisDevice": "(this phone)",
+      "capLabel": "Daily cap (minutes)",
+      "capNone": "None"
+    },
+    "stats": {
+      "title": "Stats",
+      "description": "Last {{days}} days, all devices.",
+      "total": "Total play",
+      "blocked": "Blocked",
+      "emergencies": "Emergencies",
+      "uptime": "Guard on",
+      "perDay": "Minutes per day",
+      "dayTooltip": "{{day}}: {{minutes}} minutes",
+      "byCategory": "By category",
+      "byApp": "By app",
+      "empty": "No usage data yet.",
+      "appDetail_one": "{{minutes}} min · {{count}} block",
+      "appDetail_other": "{{minutes}} min · {{count}} blocks"
+    },
+    "setup": {
+      "title": "Set up Lazy Guard",
+      "progress": "Step {{current}} of {{total}}",
+      "start": "Start",
+      "next": "Continue",
+      "skip": "Skip",
+      "finish": "Finish",
+      "granted": "Permission granted.",
+      "returnHint": "After granting it, come back here.",
+      "intro": {
+        "title": "How Lazy Guard works",
+        "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
+        "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
+        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazy Breaker are never blocked."
+      },
+      "usageAccess": {
+        "title": "Usage Access permission",
+        "why": "So Guard knows which app is open and for how long.",
+        "points": {
+          "1": "Used to count the Free Time you use.",
+          "2": "The data stays on your phone and syncs only as minutes per app.",
+          "3": "On the next screen, find Lazy Breaker and turn it on."
+        },
+        "open": "Open Usage Access settings"
+      },
+      "overlay": {
+        "title": "Display over other apps",
+        "why": "So the block screen can appear over an app whose Free Time has run out.",
+        "points": {
+          "1": "Only used for the block screen and warnings.",
+          "2": "On the next screen, turn it on for Lazy Breaker."
+        },
+        "open": "Open Display over other apps"
+      },
+      "notifications": {
+        "title": "Notifications permission",
+        "why": "To show remaining Free Time and warn you before it runs out.",
+        "points": {
+          "1": "Android requires an ongoing notification while Guard runs.",
+          "2": "You can skip this, but you will not see warnings."
+        },
+        "open": "Allow notifications"
+      },
+      "battery": {
+        "title": "Keep Guard running",
+        "why": "Some phones stop background apps to save battery. If Guard is stopped, blocking stops and a Guard-off penalty applies.",
+        "open": "Turn off battery optimization",
+        "appDetails": "Open app info",
+        "oemTitle": "Guide for {{brand}}",
+        "guideLink": "Full guide on dontkillmyapp.com",
+        "oem": {
+          "xiaomi": "Open Security › Permissions › Autostart and enable Lazy Breaker. Then in App info › Battery saver choose \"No restrictions\".",
+          "samsung": "Open Settings › Battery › Background usage limits and add Lazy Breaker to \"Never sleeping apps\".",
+          "oppo": "In App info, enable \"Allow background activity\" and \"Auto launch\".",
+          "realme": "In App info › Battery usage, enable \"Allow background activity\" and \"Allow auto launch\".",
+          "vivo": "Open i Manager › App manager › Autostart and enable Lazy Breaker; then Battery › High background power consumption.",
+          "huawei": "Open Battery › App launch, turn off \"Manage automatically\" for Lazy Breaker and enable all three switches.",
+          "honor": "Open Battery › App launch, turn off \"Manage automatically\" for Lazy Breaker and enable all three switches.",
+          "oneplus": "In App info › Battery, choose \"Don't optimize\" and allow background activity.",
+          "infinix": "Open Phone Master › Auto-start, enable Lazy Breaker, then turn off power saving for it.",
+          "asus": "Open Mobile Manager › Boot manager and allow Lazy Breaker to auto-start.",
+          "generic": "Look for an \"Autostart\" or \"Background activity\" setting for Lazy Breaker and allow it."
+        }
+      },
+      "apps": {
+        "title": "Choose apps to limit",
+        "why": "Games, social media and video are pre-selected as suggestions. Essential apps are not listed.",
+        "save_one": "Save {{count}} app",
+        "save_other": "Save {{count}} apps",
+        "loading": "Loading app list"
+      },
+      "quota": {
+        "title": "Daily base allowance",
+        "why": "This is your starting Free Time each day, before bonuses and time earned from productive work. From the second week it adapts to how well you hit last week’s target.",
+        "hint": "You can change it anytime in Settings.",
+        "save": "Save & continue"
+      },
+      "test": {
+        "title": "Try the block screen",
+        "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
+        "run": "Try blocking",
+        "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
+        "failed": "Guard could not start. Check the permissions and try again."
+      }
+    },
+    "settings": {
+      "title": "Lazy Guard",
+      "description": "Set Free Time, Lazy Lock and emergency unlock.",
+      "cardDescription": "Free Time, Lazy Lock and emergency unlock.",
+      "cancel": "Cancel",
+      "quotaTitle": "Free Time",
+      "quotaHint": "The base adapts to last week’s target when adaptive is on.",
+      "base": "Base allowance",
+      "min": "Minimum per day",
+      "max": "Maximum per day",
+      "minutesUnit": "min",
+      "seconds": "sec",
+      "adaptive": "Adapt every week",
+      "adaptiveHint": "Hit your target → more; far below → less.",
+      "rollover": "Carry leftovers to tomorrow",
+      "rolloverHint": "Up to {{max}} minutes.",
+      "warn": "Warn before it runs out (minutes)",
+      "warnError": "Enter up to 5 numbers 1–60, separated by commas.",
+      "lazyLockHint": "Locks limited apps in the evening if you have not been productive enough.",
+      "lazyLockEnabled": "Turn on Lazy Lock",
+      "checkTime": "Check time",
+      "minProgress": "Minimum target progress",
+      "unlockSession": "Session to unlock",
+      "emergencyTitle": "Emergency unlock",
+      "emergencyHint": "Emergency time reduces tomorrow’s Free Time (×{{multiplier}}).",
+      "emergencyEnabled": "Allow emergency unlock",
+      "emergencyMax": "Maximum per day",
+      "emergencyWait": "Waiting time",
+      "serviceTitle": "Guard on this phone",
+      "serviceOn": "Guard is running.",
+      "serviceOff": "Guard is off.",
+      "start": "Turn on Guard",
+      "stop": "Turn off Guard",
+      "stopTitle": "Turn off Lazy Guard?",
+      "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
+      "stopConfirm": "Turn off"
     }
   },
   "wakeup": {

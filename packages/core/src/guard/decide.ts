@@ -170,7 +170,10 @@ export function decideBlock(
  * Lazy Lock (04 §2.5): aktif sejak `checkTime` lokal sampai akhir hari produktif (`dayStartTime`
  * berikutnya) bila menit produktif masih di bawah syarat dan belum dibuka hari ini.
  */
-export function lazyLockActive(nowIso: string, state: GuardDecisionState): boolean {
+export function lazyLockActive(
+  nowIso: string,
+  state: Pick<GuardDecisionState, 'lazyLock' | 'timezone' | 'dayStartTime'>,
+): boolean {
   const lock = state.lazyLock;
   if (!lock.enabled || lock.productiveMinutesSoFar >= lock.requiredMinutes) return false;
   const now = sinceDayStart(nowIso, state);
@@ -183,7 +186,10 @@ export function lazyLockActive(nowIso: string, state: GuardDecisionState): boole
 }
 
 /** Hari produktif + menit sejak `dayStartTime` untuk satu instan. */
-function sinceDayStart(iso: string, state: GuardDecisionState): { day: string; minutes: number } {
+function sinceDayStart(
+  iso: string,
+  state: Pick<GuardDecisionState, 'timezone' | 'dayStartTime'>,
+): { day: string; minutes: number } {
   const local = localTimeOf(new Date(iso), state.timezone);
   const start = parseClock(state.dayStartTime);
   const shifted = local.minutes - start;
