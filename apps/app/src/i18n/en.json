@@ -1646,7 +1646,9 @@
     "done": {
       "title": "All set!",
       "description": "The foundation is in place. Start from Today.",
-      "submit": "Start using Lazy Breaker"
+      "submit": "Start using Lazy Breaker",
+      "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
+      "guard": "Set up Lazy Guard now"
     }
   },
   "settings": {

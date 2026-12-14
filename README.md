@@ -39,7 +39,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
-| 🚧 | **Lazy Guard** | Batasi game & sosmed dengan **Waktu Santai adaptif**: produktif = kuota naik, malas = kuota turun sampai terkunci. Kunci otomatis saat kuliah/kerja/sholat/tidur, **Lazy Lock**, Akses Darurat |
+| ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazy Breaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik; Windows di Fase 7 |
 | ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
 | ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). 🚧 Idle Android (layar mati) Fase 6, idle Windows (seluruh sistem) Fase 7 |
@@ -195,6 +195,30 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 3. **Produktif** (ruang tim aktif) → chip **Tracking**, atau halaman ruang → **Tracking tim**: daftar "Sedang apa sekarang" dan **Laporan jam** (rentang + kelompok) → **Ekspor CSV**.
 4. **Hari Ini** menampilkan "Tim X · N online"; ketuk untuk membuka Tracking.
 
+**Lazy Guard (Android):**
+1. **Lazy Guard → Atur Lazy Guard.** Setiap izin didahului layar penjelasan: Akses Penggunaan → Tampil di Atas Aplikasi Lain → Notifikasi → baterai (dengan panduan sesuai merek HP).
+2. Pilih aplikasi yang dibatasi (game/sosmed/video sudah dicentang sebagai saran; telepon, SMS, peta, dan Lazy Breaker tidak tampil karena tidak pernah diblokir) → isi jatah dasar per hari → **Coba blokir** lalu buka salah satu aplikasi itu dalam 1 menit.
+3. **Lazy Guard** menampilkan sisa Waktu Santai (semua perangkat), **Kenapa kuotaku segini?**, status Lazy Lock, dan kunci berikutnya dari jadwal. **Aplikasi dibatasi** mengatur batas harian per aplikasi; **Statistik** menampilkan 7 hari terakhir.
+4. **Pengaturan → Lazy Guard**: jatah dasar/min/maks, adaptif mingguan, sisa ke besok, peringatan, Lazy Lock, Akses Darurat, **Selalu diizinkan** (mis. aplikasi bank), dan nyala/mati Guard.
+5. Mode Guard per jadwal diatur di jadwalnya: **Fokus** (boleh Akses Darurat) atau **Ketat** (tanpa darurat, mis. tidur).
+
+### Cara kerja Kotlin Lazy Guard (analogi Laravel)
+
+Kode native ada di `apps/app/android/app/src/main/java/com/oktapratama/lazybreaker/guard/`. Kalau terbiasa Laravel, padanannya kira-kira begini:
+
+| File Kotlin | Tugas | Mirip di Laravel |
+|---|---|---|
+| `GuardPlugin.kt` | Jembatan dari JavaScript (`platform.guard.*`) ke native | Controller: menerima request, memanggil service, mengembalikan JSON |
+| `GuardService.kt` | Berjalan terus di latar (foreground service), tiap 1–3 detik melihat aplikasi yang sedang dibuka lalu memutuskan blokir/peringatan | Queue worker (`php artisan queue:work`) yang tidak pernah berhenti |
+| `DecisionEngine.kt` | Aturan blokir murni (tanpa Android), salinan 1:1 `decideBlock` di TypeScript | Class service/policy biasa yang mudah di-unit-test |
+| `GuardStore.kt` (DataStore) | Simpan konfigurasi & status kecil (aktif, darurat terpakai) | `cache()` / `config()` yang tersimpan di file |
+| `UsageDatabase.kt` (Room) | Tabel lokal pemakaian per aplikasi & event | Eloquent model + migration, tapi SQLite di HP |
+| `BlockActivity.kt` | Layar blokir penuh di atas aplikasi lain | View Blade yang dirender ke layar, plus tombol aksi |
+| `BootReceiver.kt` | Menyalakan Guard lagi setelah HP restart/ganti zona waktu | Event listener (`Event::listen`) untuk event sistem |
+| `GuardHealth.kt` (WorkManager) | Tiap 15 menit memeriksa izin & service masih hidup | Task Scheduler (`$schedule->everyFifteenMinutes()`) |
+
+Alurnya: aplikasi web menghitung kuota & jadwal → `applyConfig` (seperti mengirim job dengan payload JSON) → `GuardService` memakai konfigurasi itu tanpa perlu internet → pemakaian & event ditarik balik lewat `pullUsage` lalu tersinkron ke Supabase.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -228,12 +252,14 @@ Android (butuh `ANDROID_HOME` = folder Android SDK, dan JDK 21 di `JAVA_HOME`):
 
 ```bash
 pnpm android:sync
-cd apps/app/android && ./gradlew testDebugUnitTest assembleDebug   # APK di app/build/outputs/apk/debug/
+cd apps/app/android && ./gradlew testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug
 ```
 
-Flavor `play`/`direct` (`testPlayDebugUnitTest`) menyusul di Fase 6.
+APK di `app/build/outputs/apk/{play,sideload}/debug/`. `testPlayDebugUnitTest` menjalankan JUnit atas **fixture yang sama** dengan Vitest (`packages/core/fixtures/guard-decisions.json`, 48 kasus), jadi keputusan blokir Kotlin dan TypeScript dijamin sama. Flavor: `play` (Google Play) dan `sideload` (APK langsung); bedanya hanya `BuildConfig.STORE`.
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md).
+Melihat log Lazy Guard di HP: `adb logcat -s LazyGuard:*`.
+
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md).
 
 ---
 

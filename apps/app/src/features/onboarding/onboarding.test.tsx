@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
+import { androidPlatformWith, FakeGuard } from '@/test/fake-guard';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 async function fill(label: string, value: string) {
@@ -87,5 +88,25 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
     await second.db.kv.put(step ?? { key: 'onboarding.step', value: null });
     await second.router.navigate('/');
     await waitFor(() => expect(second.router.state.location.pathname).toBe('/onboarding/schedule'));
+  });
+
+  it('Android: dari langkah Selesai bisa langsung mengatur Lazy Guard (boleh dilewati)', async () => {
+    const guard = new FakeGuard();
+    const { router, db } = await renderApp('/onboarding/done', {
+      onboarded: false,
+      platform: androidPlatformWith(guard),
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Atur Lazy Guard sekarang' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/guard/setup'));
+    const profile = await db.rows('profiles').get(TEST_USER);
+    expect(profile?.onboarding_completed).toBe(true);
+  });
+
+  it('web: tidak menawarkan Lazy Guard di langkah Selesai', async () => {
+    await renderApp('/onboarding/done', { onboarded: false });
+    await screen.findByRole('button', { name: 'Mulai pakai Lazy Breaker' });
+    expect(
+      screen.queryByRole('button', { name: 'Atur Lazy Guard sekarang' }),
+    ).not.toBeInTheDocument();
   });
 });
