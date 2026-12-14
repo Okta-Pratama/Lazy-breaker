@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="guard_bg">#0F1115</color>
+    <color name="guard_fg">#F4F4F5</color>
+    <color name="guard_muted">#A1A1AA</color>
+    <color name="guard_accent">#F59E0B</color>
+    <color name="guard_on_accent">#111111</color>
+    <color name="guard_surface">#1C1F26</color>
+</resources>

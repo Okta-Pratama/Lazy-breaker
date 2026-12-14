@@ -64,9 +64,12 @@ object DecisionEngine {
     }
 
     /** Hari produktif (yyyy-MM-dd) + menit sejak `dayStartTime` untuk satu instan. */
-    fun sinceDayStart(instant: Instant, state: GuardState): Pair<String, Int> {
-        val local = instant.atZone(ZoneId.of(state.timezone))
-        val shifted = local.hour * 60 + local.minute - clockMinutes(state.dayStartTime)
+    fun sinceDayStart(instant: Instant, state: GuardState): Pair<String, Int> =
+        sinceDayStart(instant, state.timezone, state.dayStartTime)
+
+    fun sinceDayStart(instant: Instant, timezone: String, dayStartTime: String): Pair<String, Int> {
+        val local = instant.atZone(ZoneId.of(timezone))
+        val shifted = local.hour * 60 + local.minute - clockMinutes(dayStartTime)
         return if (shifted >= 0) local.toLocalDate().toString() to shifted
         else local.toLocalDate().minusDays(1).toString() to shifted + 1440
     }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="guard_channel_status">Lazy Guard status</string>
+    <string name="guard_channel_alerts">Lazy Guard alerts</string>
+    <string name="guard_status_title">Lazy Guard is on</string>
+    <string name="guard_status_starting">Starting Guard…</string>
+    <string name="guard_status_exhausted">Free Time is used up for today</string>
+    <string name="guard_status_lazy_lock">Lazy Lock is on: focus first to unlock</string>
+    <plurals name="guard_status_remaining">
+        <item quantity="one">%d minute of Free Time left</item>
+        <item quantity="other">%d minutes of Free Time left</item>
+    </plurals>
+    <string name="guard_warn_title">Free Time is almost over</string>
+    <plurals name="guard_warn_text">
+        <item quantity="one">%d minute left. Get ready to stop.</item>
+        <item quantity="other">%d minutes left. Get ready to stop.</item>
+    </plurals>
+    <string name="guard_permission_title">Guard permission removed</string>
+    <string name="guard_permission_text">Guard can\'t block apps until Usage Access and Display over other apps are allowed again. Tap to fix.</string>
+    <string name="guard_stopped_title">Lazy Guard stopped</string>
+    <string name="guard_stopped_text">Your phone stopped Guard. Open Lazy Breaker to turn it back on.</string>
+    <string name="guard_overlay_message">Go back to the home screen, then open Lazy Breaker for other options.</string>
+
+    <string name="block_title_quota">Free Time is used up for today</string>
+    <string name="block_title_schedule">It\'s time to focus</string>
+    <string name="block_title_lazy_lock">Lazy Lock is on</string>
+    <string name="block_title_session">A focus session is running</string>
+    <string name="block_title_app_cap">Today\'s limit for %1$s is reached</string>
+    <string name="block_title_test">Test block works</string>
+    <string name="block_msg_quota">Earn more Free Time with productive sessions: every 30 focused minutes = +10 minutes.</string>
+    <string name="block_msg_strict">%1$s is in progress. Strict lock: it can\'t be opened until the schedule ends.</string>
+    <string name="block_msg_focus">%1$s is in progress. This app opens again when the schedule ends.</string>
+    <string name="block_msg_lazy_lock" tools:ignore="PluralsCandidate">You\'ve done %1$d of %2$d productive minutes today. Finish a %3$d-minute focus session to unlock.</string>
+    <string name="block_msg_session">You\'re in a %1$s session. Finish or end it first.</string>
+    <string name="block_msg_app_cap">Today\'s limit for %1$s is used up. Other limited apps still work while Free Time lasts.</string>
+    <string name="block_msg_test">This is what a blocked app looks like. This screen closes by itself in 10 seconds.</string>
+    <string name="block_cta_focus" tools:ignore="PluralsCandidate">Start %1$d-minute focus</string>
+    <string name="block_cta_session">Open session</string>
+    <string name="block_cta_done">Done</string>
+    <string name="block_cta_home">Go to home screen</string>
+    <string name="block_cta_emergency">Emergency access</string>
+    <plurals name="block_emergency_wait">
+        <item quantity="one">Take a breath. The button unlocks in %1$d second.</item>
+        <item quantity="other">Take a breath. The button unlocks in %1$d seconds.</item>
+    </plurals>
+    <string name="block_emergency_ready">If it really is an emergency, tick the box and open.</string>
+    <plurals name="block_emergency_commit">
+        <item quantity="one">I understand this %1$d minute will reduce tomorrow\'s Free Time.</item>
+        <item quantity="other">I understand these %1$d minutes will reduce tomorrow\'s Free Time.</item>
+    </plurals>
+    <string name="block_emergency_confirm">Open with emergency access</string>
+    <string name="block_emergency_exhausted">You\'ve used all emergency access for today.</string>
+</resources>
