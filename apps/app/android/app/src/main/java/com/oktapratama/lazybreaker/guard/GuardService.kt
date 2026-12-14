@@ -172,9 +172,9 @@ class GuardService : Service() {
             lastLimitedSeen = now
             if (seconds > 0) {
                 usage.add(day, foreground!!, seconds)
-                pendingFor(day, foreground)[0] += seconds.toInt()
+                addPending(day, foreground, 0, seconds.toInt())
             }
-            if (foreground != lastForeground) pendingFor(day, foreground!!)[1] += 1
+            if (foreground != lastForeground) addPending(day, foreground!!, 1, 1)
         }
         if (foreground != lastForeground) blockedEntry = null
         lastForeground = foreground
@@ -222,7 +222,7 @@ class GuardService : Service() {
     ) {
         if (blockedEntry != appId) {
             blockedEntry = appId
-            pendingFor(day, appId)[2] += 1
+            addPending(day, appId, 2, 1)
             GuardEvents.record(this, "blocked", appId, JSONObject().put("reason", decision.reason))
             when (decision.reason) {
                 "quota_exhausted" -> if (store.markWarned("$day:quota")) {
@@ -365,15 +365,18 @@ class GuardService : Service() {
         store.heartbeat(Instant.now(), running = true)
     }
 
-    private fun pendingFor(day: String, appId: String): IntArray =
-        pending.getOrPut(day to appId) { IntArray(3) }
+    /** [pending] disentuh loop, receiver SHUTDOWN (main thread), dan onDestroy → selalu lewat lock. */
+    private fun addPending(day: String, appId: String, index: Int, amount: Int) = synchronized(pending) {
+        pending.getOrPut(day to appId) { IntArray(3) }[index] += amount
+    }
 
     private suspend fun flush() {
-        if (pending.isEmpty()) return
+        val rows = synchronized(pending) {
+            if (pending.isEmpty()) return
+            pending.toMap().also { pending.clear() }
+        }
         val dao = UsageDatabase.get(this).usage()
         val now = System.currentTimeMillis()
-        val rows = pending.toMap()
-        pending.clear()
         for ((key, values) in rows) {
             dao.add(key.first, key.second, values[0].toLong(), values[1], values[2], now)
         }
