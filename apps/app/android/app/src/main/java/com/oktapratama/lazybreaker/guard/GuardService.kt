@@ -23,7 +23,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.time.Duration
@@ -42,6 +41,9 @@ import kotlin.math.max
  */
 class GuardService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Untuk simpan terakhir saat service berhenti: hidup selama proses, tidak dibatalkan onDestroy. */
+    private val persistScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var store: GuardStore
     private lateinit var usageStats: UsageStatsManager
     private lateinit var overlay: BlockOverlay
@@ -63,6 +65,21 @@ class GuardService : Service() {
     private var blockedEntry: String? = null
     private var lastBlockLaunch = Instant.EPOCH
 
+    /**
+     * Telepon/SMS/peta/perpesanan bawaan dibaca langsung dari sistem (cache 10 menit), bukan hanya
+     * dari konfigurasi TS: aplikasi bawaan yang diganti tetap tidak pernah diblokir (Review M4).
+     */
+    private var protectedCache: Set<String> = emptySet()
+    private var protectedCheckedAt = Instant.EPOCH
+
+    private fun protectedApps(now: Instant): Set<String> {
+        if (Duration.between(protectedCheckedAt, now).toMinutes() >= 10) {
+            protectedCache = runCatching { AppCatalog.protectedApps(this).toSet() }.getOrDefault(protectedCache)
+            protectedCheckedAt = now
+        }
+        return protectedCache
+    }
+
     /** Detik/launch/blokir yang belum ditulis ke Room, per (hari, aplikasi). */
     private val pending = mutableMapOf<Pair<String, String>, IntArray>()
 
@@ -74,9 +91,17 @@ class GuardService : Service() {
                     screenOn = true
                     screenOnSignal.trySend(Unit)
                 }
-                Intent.ACTION_SHUTDOWN -> runBlocking {
-                    flush()
-                    store.heartbeat(Instant.now(), running = false)
+                Intent.ACTION_SHUTDOWN -> {
+                    // goAsync: simpan di background tanpa menahan main thread (Review M6).
+                    val result = goAsync()
+                    persistScope.launch {
+                        try {
+                            flush()
+                            store.heartbeat(Instant.now(), running = false)
+                        } finally {
+                            result.finish()
+                        }
+                    }
                 }
             }
         }
@@ -122,7 +147,8 @@ class GuardService : Service() {
     override fun onDestroy() {
         running = false
         unregisterReceiver(screenReceiver)
-        runBlocking {
+        // Disimpan di scope proses (tidak ikut dibatalkan), bukan runBlocking di main thread (Review M6).
+        persistScope.launch {
             flush()
             store.heartbeat(Instant.now(), running = false)
         }
@@ -167,8 +193,10 @@ class GuardService : Service() {
             usage.load(day, UsageDatabase.get(this).usage().totals(day).associate { it.appId to it.seconds })
         }
 
+        val protectedNow = protectedApps(now)
         val limited = foreground != null && foreground != packageName &&
-            foreground !in config.alwaysAllowed && config.limitedApps.any { it.appId == foreground }
+            foreground !in config.alwaysAllowed && foreground !in protectedNow &&
+            config.limitedApps.any { it.appId == foreground }
         // Masih di depan setelah diblokir = tertutup overlay cadangan (BlockActivity tidak bisa tampil):
         // waktunya bukan pemakaian game, jadi tidak dihitung (Review I5).
         val counting = limited && foreground != lastBlocked
@@ -191,6 +219,7 @@ class GuardService : Service() {
             emergencyActiveUntil = snapshot.emergencyUntil,
         )
         val state = config.toState(runtime, day, packageName)
+            .let { it.copy(alwaysAllowed = it.alwaysAllowed + protectedNow) }
 
         if (foreground != null && foreground != packageName) {
             var decision = DecisionEngine.decide(foreground, now, state)
