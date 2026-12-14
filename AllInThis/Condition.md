@@ -1,10 +1,10 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-10 (**Fase 5C selesai**, About #100–#103; skema di cloud, branch belum di-push; menunggu uji manual)
+> **Terakhir diperbarui:** 2026-12-10 (**Fase 5C selesai**, About #100–#103; skema di cloud, branch sudah di-push 2026-12-14; menunggu uji manual + pull request)
 
 ## 1. Fase Aktif
-**Fase 5C (Tracking Tim): selesai di lokal, branch `feat/fase-5c-tracking-tim`** (dari `feat/fase-5b-ruang-tim`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-10-fase-5c-tracking-tim.md` (disetujui pemilik 2026-12-10).
+**Fase 5C (Tracking Tim): selesai, branch `feat/fase-5c-tracking-tim`** (dari `feat/fase-5b-ruang-tim`; sudah di-push 2026-12-14, belum di-merge). Rencana: `docs/superpowers/plans/2026-12-10-fase-5c-tracking-tim.md` (disetujui pemilik 2026-12-10).
 - [x] **A. Database** (About #100): migration `20261210000001_team_tracking.sql` (sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle 1–30, publication Realtime, kanal status privat), pgTAP 232/232
 - [x] **B. Logika `core/teamtrack`** (TDD): idle, status anggota, laporan per anggota/kartu/hari, CSV
 - [x] **C. IdlePort web + Realtime** (About #101): input terakhir + `onActivity`; Presence + `postgres_changes` sebagai pemicu sync
@@ -12,7 +12,7 @@
 - [x] **E. Penutup**: E2E B menyalakan timer → A melihat status < 3 detik → laporan = sesi mentah; DoD 11 §9; README; `docs/manual-tests/fase-5c-tracking-tim.md`
 - [ ] Uji manual pemilik (dua akun/perangkat)
 - [x] Migration `20261210000001_team_tracking.sql` ke cloud (2026-12-10, 20/20, About #103)
-- [ ] Push branch (tunggu persetujuan)
+- [x] Push branch (2026-12-14, pemilik setuju; buat pull request ke `main` dari GitHub)
 
 **Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
 - [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Sudah di cloud (2026-12-07, About #99)**
