@@ -1,0 +1,2996 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "1 aplikasi tidak dibatasi → allow",
+      "appId": "com.whatsapp",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "not_limited",
+        "emergencyAllowed": false,
+        "remainingSeconds": null
+      }
+    },
+    {
+      "name": "1 telepon selalu diizinkan walau strict",
+      "appId": "com.google.android.dialer",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "always_allowed",
+        "emergencyAllowed": false,
+        "remainingSeconds": null
+      }
+    },
+    {
+      "name": "1 Lazy Breaker selalu diizinkan walau kuota habis",
+      "appId": "com.oktapratama.lazybreaker",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 99999,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "always_allowed",
+        "emergencyAllowed": false,
+        "remainingSeconds": null
+      }
+    },
+    {
+      "name": "1 aplikasi bank pilihan selalu diizinkan walau lazy lock",
+      "appId": "id.co.bankbsi",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "always_allowed",
+        "emergencyAllowed": false,
+        "remainingSeconds": null
+      }
+    },
+    {
+      "name": "1 alwaysAllowed menang walau juga ada di limitedApps",
+      "appId": "com.google.android.apps.messaging",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.google.android.apps.messaging",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "always_allowed",
+        "emergencyAllowed": false,
+        "remainingSeconds": null
+      }
+    },
+    {
+      "name": "2 strict → block tanpa darurat",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_strict",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "2 strict mengalahkan focus yang tumpang tindih",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          },
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_strict",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "2 strict mengalahkan darurat yang masih berlaku",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 1,
+          "activeUntil": "2026-12-14T07:05:00.000Z"
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_strict",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "2 strict: tepat di awal jendela terkunci (start inklusif)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T07:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_strict",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "2 strict: tepat di akhir jendela sudah bebas (end eksklusif)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T07:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "2 strict melewati tengah malam (lokal) tetap berlaku",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-13T15:30:00.000Z",
+            "end": "2026-12-14T22:00:00.000Z",
+            "mode": "strict",
+            "title": "Tidur",
+            "reason": "sleep"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_strict",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus → block, darurat ya",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_focus",
+        "emergencyAllowed": true,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus, jendela sudah lewat → allow",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T04:00:00.000Z",
+            "end": "2026-12-14T05:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus, jendela belum mulai → allow",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T08:00:00.000Z",
+            "end": "2026-12-14T09:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus + darurat aktif → allow(emergency)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 1,
+          "activeUntil": "2026-12-14T07:05:00.000Z"
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "emergency",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus + darurat sudah kedaluwarsa → block",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 1,
+          "activeUntil": "2026-12-14T06:59:59.000Z"
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_focus",
+        "emergencyAllowed": true,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus, jatah darurat habis → darurat tidak",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 2,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_focus",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "3 focus, darurat dimatikan di pengaturan → darurat tidak",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": false,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_focus",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock aktif setelah checkTime, progres rendah",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 20,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "lazy_lock",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock: tepat di checkTime sudah aktif",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "14:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 20,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "lazy_lock",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock: semenit sebelum checkTime belum aktif",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "14:01",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 20,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock: progres sudah cukup → tidak aktif",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 54,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock sudah dibuka dengan sesi 25 menit",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 20,
+          "clearedAt": "2026-12-14T06:30:00.000Z"
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock dimatikan",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": false,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock tidak bisa dibuka dengan darurat",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 1,
+          "activeUntil": "2026-12-14T07:05:00.000Z"
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "lazy_lock",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock setelah tengah malam (sebelum awal hari 04:00) masih hari yang sama",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T18:30:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "lazy_lock",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock: lewat awal hari 04:00 = hari baru, belum checkTime",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T21:30:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "4 lazy lock kalah oleh focus (focus didahulukan)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [
+          {
+            "start": "2026-12-14T06:00:00.000Z",
+            "end": "2026-12-14T08:00:00.000Z",
+            "mode": "focus",
+            "title": "Kuliah Algoritma",
+            "reason": "event"
+          }
+        ],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "13:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "schedule_focus",
+        "emergencyAllowed": true,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "5 sesi berjalan + kunci fokus → block, darurat ya",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": {
+          "activityName": "Ngoding",
+          "startedAt": "2026-12-14T06:30:00.000Z",
+          "focusLock": true
+        },
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "session_focus",
+        "emergencyAllowed": true,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "5 sesi berjalan tanpa kunci fokus → allow",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": {
+          "activityName": "Ngoding",
+          "startedAt": "2026-12-14T06:30:00.000Z",
+          "focusLock": false
+        },
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "5 sesi + darurat aktif → allow(emergency)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": {
+          "activityName": "Ngoding",
+          "startedAt": "2026-12-14T06:30:00.000Z",
+          "focusLock": true
+        },
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 1,
+          "activeUntil": "2026-12-14T07:05:00.000Z"
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "emergency",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "7 kuota habis di perangkat ini → block, darurat ya",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3600,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "quota_exhausted",
+        "emergencyAllowed": true,
+        "remainingSeconds": 0
+      }
+    },
+    {
+      "name": "7 kuota habis karena perangkat lain",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 60
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "quota_exhausted",
+        "emergencyAllowed": true,
+        "remainingSeconds": 0
+      }
+    },
+    {
+      "name": "7 kuota gabungan dua perangkat habis",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 30
+        },
+        "usage": {
+          "usedSecondsThisDevice": 1800,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "quota_exhausted",
+        "emergencyAllowed": true,
+        "remainingSeconds": 0
+      }
+    },
+    {
+      "name": "7 kuota terpakai lebih dari jatah → sisa negatif tetap block",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 4000,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "quota_exhausted",
+        "emergencyAllowed": true,
+        "remainingSeconds": -400
+      }
+    },
+    {
+      "name": "7 kuota nol sejak pagi (granted 0)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 0,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "quota_exhausted",
+        "emergencyAllowed": true,
+        "remainingSeconds": 0
+      }
+    },
+    {
+      "name": "6 kuota habis + darurat aktif → allow(emergency)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 1,
+          "activeUntil": "2026-12-14T07:05:00.000Z"
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3600,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "emergency",
+        "emergencyAllowed": false,
+        "remainingSeconds": 0
+      }
+    },
+    {
+      "name": "7 sisa 1 detik masih boleh (dengan peringatan)",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3599,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "warn",
+        "reason": "warn_threshold",
+        "emergencyAllowed": false,
+        "remainingSeconds": 1
+      }
+    },
+    {
+      "name": "8 batas per aplikasi tercapai → block app_cap",
+      "appId": "com.instagram.android",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 1200,
+          "appSeconds": {
+            "com.instagram.android": 1200
+          }
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "app_cap",
+        "emergencyAllowed": true,
+        "remainingSeconds": 2400
+      }
+    },
+    {
+      "name": "8 batas per aplikasi belum tercapai",
+      "appId": "com.instagram.android",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 1199,
+          "appSeconds": {
+            "com.instagram.android": 1199
+          }
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 2401
+      }
+    },
+    {
+      "name": "8 batas aplikasi lain tidak memengaruhi",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 1200,
+          "appSeconds": {
+            "com.instagram.android": 1200
+          }
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 2400
+      }
+    },
+    {
+      "name": "8 kuota habis didahulukan dari batas aplikasi",
+      "appId": "com.instagram.android",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3600,
+          "appSeconds": {
+            "com.instagram.android": 1200
+          }
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "quota_exhausted",
+        "emergencyAllowed": true,
+        "remainingSeconds": 0
+      }
+    },
+    {
+      "name": "9 sisa tepat 5 menit → warn",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3300,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "warn",
+        "reason": "warn_threshold",
+        "emergencyAllowed": false,
+        "remainingSeconds": 300
+      }
+    },
+    {
+      "name": "9 sisa 5 menit 1 detik → belum warn",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3299,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 301
+      }
+    },
+    {
+      "name": "9 sisa 1 menit → warn",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3540,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "warn",
+        "reason": "warn_threshold",
+        "emergencyAllowed": false,
+        "remainingSeconds": 60
+      }
+    },
+    {
+      "name": "9 tanpa ambang peringatan → allow",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 3540,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": []
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 60
+      }
+    },
+    {
+      "name": "10 tidak ada kunci & kuota masih banyak → allow",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jakarta",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "20:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "allow",
+        "reason": "ok",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    },
+    {
+      "name": "10 zona waktu non-WIB (WIT): lazy lock memakai jam lokal Jayapura",
+      "appId": "com.mobile.legends",
+      "now": "2026-12-14T07:00:00.000Z",
+      "state": {
+        "timezone": "Asia/Jayapura",
+        "dayStartTime": "04:00",
+        "limitedApps": [
+          {
+            "appId": "com.mobile.legends",
+            "dailyCapMinutes": null
+          },
+          {
+            "appId": "com.instagram.android",
+            "dailyCapMinutes": 20
+          },
+          {
+            "appId": "com.zhiliaoapp.musically",
+            "dailyCapMinutes": null
+          }
+        ],
+        "alwaysAllowed": [
+          "com.google.android.dialer",
+          "com.google.android.apps.messaging",
+          "com.oktapratama.lazybreaker",
+          "id.co.bankbsi"
+        ],
+        "lockWindows": [],
+        "lazyLock": {
+          "enabled": true,
+          "checkTime": "16:00",
+          "requiredMinutes": 54,
+          "productiveMinutesSoFar": 0,
+          "clearedAt": null
+        },
+        "activeSession": null,
+        "emergency": {
+          "enabled": true,
+          "maxPerDay": 2,
+          "usedToday": 0,
+          "activeUntil": null
+        },
+        "quota": {
+          "grantedMinutes": 60,
+          "usedMinutesOtherDevices": 0
+        },
+        "usage": {
+          "usedSecondsThisDevice": 0,
+          "appSeconds": {}
+        },
+        "warnBeforeMinutes": [5, 1]
+      },
+      "expected": {
+        "action": "block",
+        "reason": "lazy_lock",
+        "emergencyAllowed": false,
+        "remainingSeconds": 3600
+      }
+    }
+  ]
+}
