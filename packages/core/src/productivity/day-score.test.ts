@@ -142,6 +142,7 @@ describe('weekSeries', () => {
     seconds: weighted,
     weightedSeconds: weighted,
     manualSeconds: 0,
+    manualWeightedSeconds: 0,
     elapsedSeconds: weighted,
     sessions: 1,
     byType,

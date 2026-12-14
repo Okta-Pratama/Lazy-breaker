@@ -54,6 +54,8 @@ export interface DayTotal {
   weightedSeconds: number;
   /** Bagian `seconds` yang dicatat manual (untuk batas kuota). */
   manualSeconds: number;
+  /** Bagian `weightedSeconds` yang dicatat manual (batas 120 menit di mesin kuota, 04 §2.2). */
+  manualWeightedSeconds: number;
   /** Durasi kotor sesi produktif (untuk rasio aktif). */
   elapsedSeconds: number;
   sessions: number;
@@ -78,6 +80,7 @@ function emptyDay(day: LocalDay): DayTotal {
     seconds: 0,
     weightedSeconds: 0,
     manualSeconds: 0,
+    manualWeightedSeconds: 0,
     elapsedSeconds: 0,
     sessions: 0,
     byType: {},
@@ -117,7 +120,10 @@ export function dailyTotals(
     total.seconds += active;
     total.weightedSeconds += active * type.weight;
     total.elapsedSeconds += elapsedSeconds(session, now);
-    if (session.source === 'manual') total.manualSeconds += active;
+    if (session.source === 'manual') {
+      total.manualSeconds += active;
+      total.manualWeightedSeconds += active * type.weight;
+    }
   }
   return totals;
 }
