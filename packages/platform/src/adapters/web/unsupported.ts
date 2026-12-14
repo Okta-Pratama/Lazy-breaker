@@ -10,12 +10,17 @@ export function createUnsupportedGuard(): GuardPort {
     isSupported: () => false,
     getPermissionStatus: () => reject('Lazy Guard'),
     openPermissionSettings: () => reject('Lazy Guard'),
+    getDeviceInfo: () => reject('Lazy Guard'),
     listInstalledApps: () => reject('Lazy Guard'),
+    getProtectedApps: () => reject('Lazy Guard'),
     applyConfig: () => reject('Lazy Guard'),
     start: () => reject('Lazy Guard'),
     stop: () => reject('Lazy Guard'),
+    getStatus: () => reject('Lazy Guard'),
     pullUsage: () => reject('Lazy Guard'),
+    testBlock: () => reject('Lazy Guard'),
     onEvent: () => () => undefined,
+    onNavigate: () => () => undefined,
   };
 }
 

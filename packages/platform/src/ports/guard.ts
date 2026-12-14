@@ -1,56 +1,108 @@
 import type { Unsubscribe } from '../types';
 
-// Tipe di file ini diperjelas di Fase 6 (Android) dan Fase 7 (Windows).
+// Kontrak GuardPlugin (01-arsitektur §7), difinalkan di Fase 6. Windows (Fase 7) memakai port yang sama.
 export interface GuardPermissions {
   usageAccess: boolean;
   overlay: boolean;
   notifications: boolean;
-  battery: boolean;
+  ignoringBatteryOptimizations: boolean;
 }
+
+/** `battery` = daftar optimasi baterai; `appDetails` = info aplikasi (cadangan untuk OEM). */
+export type GuardPermissionType =
+  keyof Omit<GuardPermissions, 'ignoringBatteryOptimizations'> | 'battery' | 'appDetails';
+
+export type GuardAppCategory = 'game' | 'social' | 'video' | 'chat' | 'browser' | 'other';
 
 export interface InstalledApp {
   /** Android: package name; Windows: nama proses (mis. `steam.exe`). */
   id: string;
   label: string;
-  iconDataUrl?: string;
+  category: GuardAppCategory;
+  iconDataUrl?: string | null;
 }
 
-export interface GuardNativeConfig {
+export interface GuardDeviceInfo {
+  /** Huruf kecil, mis. `xiaomi`, `samsung` (untuk panduan merek HP). */
+  manufacturer: string;
+  brand: string;
+  model: string;
+  sdkInt: number;
+  /** Flavor build Android. */
+  store: 'play' | 'sideload';
+}
+
+export interface GuardStatus {
+  /** Pengguna menyalakan Guard di perangkat ini. */
+  enabled: boolean;
+  /** Service native sedang berjalan sekarang. */
+  running: boolean;
+  /** Izin wajib (Usage Access + Overlay) lengkap. */
+  canBlock: boolean;
+  configGeneratedAt: string | null;
+}
+
+/** Konfigurasi dari `buildGuardNativeConfig` (core). Native menolak versi yang tidak dikenal. */
+export interface GuardNativeConfigPayload {
   version: number;
-  /** Bentuk pasti konfigurasi ditetapkan di Fase 6. */
-  payload: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface UsageRecord {
-  appId: string;
+  /** Hari produktif lokal `YYYY-MM-DD`. */
   day: string;
+  appId: string;
   seconds: number;
+  launches: number;
+  blocked: number;
 }
+
+export type GuardEventKind =
+  | 'blocked'
+  | 'warning'
+  | 'emergency_unlock'
+  | 'quota_exhausted'
+  | 'lazy_lock'
+  | 'permission_revoked'
+  | 'service_stopped'
+  | 'service_started';
 
 export interface GuardEventRecord {
+  /** UUID buatan native; dipakai sebagai id `guard_events` sehingga tarik ulang tidak menggandakan. */
   id: string;
-  appId: string;
-  kind: string;
+  kind: GuardEventKind;
+  appId: string | null;
   at: string;
+  details: Record<string, unknown>;
 }
 
-export interface GuardLiveEvent {
-  kind: 'blocked' | 'warning' | 'emergency' | 'quota-updated';
-  appId?: string;
-  at: string;
+export interface GuardPullResult {
+  usage: UsageRecord[];
+  events: GuardEventRecord[];
+  /** Simpan dan kirim sebagai `since` berikutnya. */
+  cursor: string;
 }
 
 // Lazy Guard
 export interface GuardPort {
   isSupported(): boolean;
-  getPermissionStatus(): Promise<GuardPermissions>; // usageAccess, overlay, notifications, battery
-  openPermissionSettings(p: keyof GuardPermissions): Promise<void>;
-  listInstalledApps(): Promise<InstalledApp[]>; // Android: aplikasi launcher; Windows: proses/shortcut
+  getPermissionStatus(): Promise<GuardPermissions>;
+  openPermissionSettings(type: GuardPermissionType): Promise<void>;
+  getDeviceInfo(): Promise<GuardDeviceInfo>;
+  /** Android: aplikasi launcher (tanpa QUERY_ALL_PACKAGES); Windows: proses/shortcut. */
+  listInstalledApps(): Promise<InstalledApp[]>;
+  /** Telepon, SMS, peta, beranda, pengaturan, Lazy Breaker: tidak pernah diblokir. */
+  getProtectedApps(): Promise<string[]>;
   /** Kirim konfigurasi lengkap ke native (aturan, kuota, jadwal kunci). Idempoten. */
-  applyConfig(config: GuardNativeConfig): Promise<void>;
+  applyConfig(config: GuardNativeConfigPayload): Promise<void>;
   start(): Promise<void>;
   stop(): Promise<void>;
-  /** Tarik log pemakaian & event dari native sejak cursor. */
-  pullUsage(sinceIso: string): Promise<{ usage: UsageRecord[]; events: GuardEventRecord[] }>;
-  onEvent(cb: (e: GuardLiveEvent) => void): Unsubscribe; // blocked, warning, emergency, dll.
+  getStatus(): Promise<GuardStatus>;
+  /** Tarik log pemakaian & event dari native sejak cursor (`null` = semua). */
+  pullUsage(sinceIso: string | null): Promise<GuardPullResult>;
+  /** Uji coba onboarding: aplikasi terbatas pertama yang dibuka dalam 1 menit diblokir 10 detik. */
+  testBlock(): Promise<void>;
+  onEvent(cb: (e: GuardEventRecord) => void): Unsubscribe;
+  /** Rute dari layar blokir/notifikasi native (mis. `/focus?start=25`). */
+  onNavigate(cb: (route: string) => void): Unsubscribe;
 }
