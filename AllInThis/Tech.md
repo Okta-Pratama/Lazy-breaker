@@ -39,7 +39,7 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 18 migration (lihat §3)
+│   ├── migrations/                 21 migration (lihat §3)
 │   ├── tests/                      pgTAP: 000_setup + 16 file (118 tes)
 │   └── seed.sql
 ├── apps/app/
@@ -80,6 +80,9 @@ lazy-breaker/
 │       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
+│       ├── features/finance/       **5D:** routes/ (FinancePage, ExpenseNewPage, IncomePage, RulesPage, GoalsPage, ReportPage,
+│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinanceCard, Keypad,
+│       │                           AllocationBar, PocketList, RulesEditor, …), lib/ (format rupiah, use-finance, actions, rules-draft)
 │       ├── features/guard/         routes/ (GuardPage ringkasan, GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
 │       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
 │       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields), lib/ (sync, use-guard-sync,
@@ -94,7 +97,7 @@ lazy-breaker/
 │       ├── i18n/                   id.json (utama), en.json, index.ts
 │       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)
 └── packages/
-    ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV)
+    ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
     │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
@@ -158,6 +161,11 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `guard_events` | device_id, occurred_at, kind, app_id | log |
 | `wake_alarms` · `wake_logs` | time_mode, alarm_time, repeat_days, linked_*, challenges · scheduled_for, dismissed_by | alarm → log |
 | `coach_reports` | period_start, metrics, summary, suggestions, status | insert hanya oleh service role |
+| `finance_goals` | name, target_amount, due_date, is_done | target tabungan |
+| `finance_pockets` | parent_id (maks. 2 tingkat), rule (fixed/percent/remainder), rule_value (rupiah / basis poin), priority, is_daily, due_day, rollover (carry/to_goal/reset), rollover_goal_id, is_archived | pos & sub-pos |
+| `finance_incomes` | amount, received_on, period_start, kind (salary/other), allocation (JSON hasil pembagian) | 1 gaji per periode |
+| `finance_expenses` | pocket_id, amount, spent_at, note | → pos |
+| `finance_transfers` | from/to_pocket_id, to_goal_id, amount, kind (manual/rollover), period_start | 1 penutupan per pos+periode |
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{owner}/{board}/scene-v{n}-{acak}.blb`, `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88).
@@ -182,11 +190,12 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
 | `20261207000003_team_spaces.sql` | **Fase 5B (di cloud sejak 2026-12-07, About #99):** skema `private` (fungsi internal), penjaga anggota baru (tepat satu owner, anggota hanya lewat undangan, admin tak bisa menyentuh owner, hapus ruang hanya owner), `space_invites` + RPC `create_space_invite`/`preview_space_invite`/`my_space_invites`/`accept_space_invite`/`accept_space_invite_by_id`/`decline_space_invite`/`leave_space`/`transfer_space_ownership`/`space_member_profiles`, `card_comments`, `space_activity` + trigger riwayat, assignee wajib anggota aktif, mantan anggota tetap melihat baris keanggotaannya |
 | `20261210000001_team_tracking.sql` | **Fase 5C (di cloud sejak 2026-12-10, About #103):** trigger sesi ruang tim wajib kartu (`TEAM_SESSION_CARD_REQUIRED`), `log_session_activity` (jenis riwayat `session_started/finished`, `idle_discarded/kept`), `guard_space_settings` (`idleMinutes` bulat 1–30, `SPACE_IDLE_MINUTES_INVALID`), tabel ruang tim (boards, board_columns, cards, card_comments, activity_sessions, space_activity, space_members) masuk publication `supabase_realtime`, `is_space_topic_member(topic)` + 2 policy `realtime.messages` (kanal privat `space:{id}`) |
+| `20261214000001_finance.sql` | **Fase 5D (belum di cloud):** `user_settings.finance`; finance_goals, finance_pockets (trigger `finance_pockets_one_level`, FK induk komposit), finance_incomes (index unik 1 gaji/periode), finance_expenses, finance_transfers (index unik 1 rollover per pos+periode); RLS 4 policy per tabel |
 | `20261207000002_whiteboard_blb.sql` | **Fase 5 (di cloud sejak 2026-12-07):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
 | `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 19 file, 159 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 22 file, 252 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 

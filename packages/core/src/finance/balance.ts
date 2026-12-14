@@ -13,7 +13,7 @@ import type {
   FinanceTransferRow,
 } from '../schemas';
 import { toLocalDay } from '../time';
-import type { FinancePeriod } from './period';
+import { periodOf, type FinancePeriod } from './period';
 
 export interface FinanceData {
   pockets: readonly Pick<FinancePocketRow, 'id' | 'parent_id' | 'is_archived' | 'deleted_at'>[];
@@ -32,6 +32,23 @@ export interface FinanceData {
     | 'period_start'
     | 'deleted_at'
   >[];
+}
+
+/**
+ * `period_start` disimpan memakai tanggal gajian saat dicatat. Setelah tanggal gajian diubah,
+ * baris lama dipetakan ke periode (gajian baru) yang memuat tanggal itu, supaya tidak hilang dari
+ * saldo. Baris penutupan (`rollover`) tidak disentuh: selalu dihitung ulang dari data.
+ */
+export function alignToPayday<T extends FinanceData>(data: T, payday: number): T {
+  const align = <R extends { period_start: string }>(row: R): R => {
+    const start = periodOf(row.period_start, payday).start;
+    return start === row.period_start ? row : { ...row, period_start: start };
+  };
+  return {
+    ...data,
+    incomes: data.incomes.map(align),
+    transfers: data.transfers.map((t) => (t.kind === 'rollover' ? t : align(t))),
+  };
 }
 
 export interface PocketBalance {

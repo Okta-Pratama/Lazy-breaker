@@ -12,8 +12,8 @@
  */
 import type { FinancePocketRow, FinanceTransferRow } from '../schemas';
 import { toLocalDay } from '../time';
-import { periodBalances, type FinanceData } from './balance';
-import { periodOf, type FinancePeriod } from './period';
+import { alignToPayday, periodBalances, type FinanceData } from './balance';
+import { periodOf, previousPeriodStart, type FinancePeriod } from './period';
 
 export type ClosingPocket = Pick<
   FinancePocketRow,
@@ -33,7 +33,7 @@ export interface FinanceTimeline {
   generalCarried: number;
 }
 
-/** Batas pengaman: paling jauh 5 tahun ke belakang. */
+/** Batas pengaman: paling jauh 5 tahun sebelum periode berjalan. */
 const MAX_PERIODS = 60;
 
 function firstPeriodStart(data: FinanceData, payday: number, timeZone: string): string | null {
@@ -84,6 +84,7 @@ export function financeTimeline(
   opts: { payday: number; today: string; timeZone: string; activeGoalIds: ReadonlySet<string> },
 ): FinanceTimeline {
   const current = periodOf(opts.today, opts.payday);
+  data = alignToPayday(data, opts.payday);
   const first = firstPeriodStart(data, opts.payday, opts.timeZone);
   // Baris penutupan lama diganti hasil hitungan ulang; transfer manual tetap.
   const manual = data.transfers.filter((t) => t.kind !== 'rollover');
@@ -91,8 +92,12 @@ export function financeTimeline(
   let generalCarried = 0;
   if (first === null || first >= current.start) return { current, rollovers, generalCarried };
 
-  let period = periodOf(first, opts.payday);
-  for (let i = 0; i < MAX_PERIODS && period.start < current.start; i += 1) {
+  // Batas dihitung mundur dari periode berjalan: data yang lebih tua (mis. salah ketik tahun)
+  // tidak boleh menghentikan hitungan sebelum sampai ke hari ini.
+  let floor = current.start;
+  for (let i = 0; i < MAX_PERIODS; i += 1) floor = previousPeriodStart(floor, opts.payday);
+  let period = periodOf(first > floor ? first : floor, opts.payday);
+  while (period.start < current.start) {
     const transfers = [...manual, ...rollovers.map((r) => ({ ...r, deleted_at: null }))];
     const balances = periodBalances({ ...data, transfers }, period, opts.timeZone, {
       generalCarried,

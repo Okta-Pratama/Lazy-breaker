@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  alignToPayday,
   dailyAllowance,
   goalSaved,
   periodAllocated,
@@ -240,5 +241,42 @@ describe('target', () => {
         transfer({ from_pocket_id: 'tabung', to_goal_id: 'motor', amount: 7 }),
       ]),
     ).toBe(350_000);
+  });
+});
+
+describe('alignToPayday', () => {
+  it('memetakan period_start pemasukan & transfer manual ke periode gajian sekarang', () => {
+    const aligned = alignToPayday(
+      {
+        pockets: [],
+        incomes: [{ amount: 1, allocation: {}, period_start: '2026-11-25', deleted_at: null }],
+        expenses: [],
+        transfers: [
+          {
+            from_pocket_id: 'a',
+            to_pocket_id: null,
+            to_goal_id: 'g',
+            amount: 1,
+            kind: 'manual',
+            period_start: '2026-11-25',
+            deleted_at: null,
+          },
+          {
+            from_pocket_id: 'a',
+            to_pocket_id: 'a',
+            to_goal_id: null,
+            amount: 1,
+            kind: 'rollover',
+            period_start: '2026-11-25',
+            deleted_at: null,
+          },
+        ],
+      },
+      1,
+    );
+    expect(aligned.incomes[0]?.period_start).toBe('2026-11-01');
+    expect(aligned.transfers[0]?.period_start).toBe('2026-11-01');
+    // Baris penutupan tidak disentuh: dihitung ulang dan dibandingkan apa adanya.
+    expect(aligned.transfers[1]?.period_start).toBe('2026-11-25');
   });
 });

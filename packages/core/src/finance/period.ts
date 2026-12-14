@@ -52,3 +52,12 @@ export function previousPeriodStart(start: string, payday: number): string {
 export function daysLeftInPeriod(today: string, payday: number): number {
   return daysBetween(today, periodOf(today, payday).next);
 }
+
+/** Gaji yang masuk sampai 7 hari sebelum gajian dianggap gaji periode berikutnya (cair lebih awal). */
+export const EARLY_SALARY_DAYS = 7;
+
+/** Periode tempat gaji yang diterima pada `receivedOn` dihitung. */
+export function salaryPeriodStart(receivedOn: string, payday: number): string {
+  const period = periodOf(receivedOn, payday);
+  return daysBetween(receivedOn, period.next) <= EARLY_SALARY_DAYS ? period.next : period.start;
+}

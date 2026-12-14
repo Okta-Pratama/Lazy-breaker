@@ -43,6 +43,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
 | ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). 🚧 Idle Android (layar mati) Fase 6, idle Windows (seluruh sistem) Fase 7 |
+| ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), sisa uang & jatah harian sampai gajian, **catat pengeluaran 3 ketukan** dengan keypad, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
@@ -195,12 +196,23 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 3. **Produktif** (ruang tim aktif) → chip **Tracking**, atau halaman ruang → **Tracking tim**: daftar "Sedang apa sekarang" dan **Laporan jam** (rentang + kelompok) → **Ekspor CSV**.
 4. **Hari Ini** menampilkan "Tim X · N online"; ketuk untuk membuka Tracking.
 
+**Keuangan:**
+1. **Keuangan** (navigasi bawah) → isi tanggal gajian dan gaji biasanya → **Mulai pakai Keuangan**. Pos awal: Kebutuhan 50% (Makan, Transport, Tagihan), Tabungan 20%, Keinginan 20%, Sedekah 10%.
+2. Saat gajian, tekan **Catat Rp…** pada pertanyaan "Gaji periode ini sudah masuk?", atau **Pemasukan** untuk nominal lain. Pemasukan langsung terbagi ke pos.
+3. **Catat pengeluaran** → ketik nominal di keypad → pilih pos → **Simpan**. Pratinjau menampilkan sisa pos dan jatah per hari.
+4. **Atur aturan**: tambah/ubah pos, persen atau nominal tetap, tanggal tagihan, perilaku akhir periode. **Target** untuk tabungan, **Laporan** untuk rencana vs realisasi dan ekspor CSV. Pengingat diatur di **Pengaturan → Keuangan**.
+
 **Lazy Guard (Android):**
 1. **Lazy Guard → Atur Lazy Guard.** Setiap izin didahului layar penjelasan: Akses Penggunaan → Tampil di Atas Aplikasi Lain → Notifikasi → baterai (dengan panduan sesuai merek HP).
 2. Pilih aplikasi yang dibatasi (game/sosmed/video sudah dicentang sebagai saran; telepon, SMS, peta, dan Lazy Breaker tidak tampil karena tidak pernah diblokir) → isi jatah dasar per hari → **Coba blokir** lalu buka salah satu aplikasi itu dalam 1 menit.
 3. **Lazy Guard** menampilkan sisa Waktu Santai (semua perangkat), **Kenapa kuotaku segini?**, status Lazy Lock, dan kunci berikutnya dari jadwal. **Aplikasi dibatasi** mengatur batas harian per aplikasi; **Statistik** menampilkan 7 hari terakhir.
 4. **Pengaturan → Lazy Guard**: jatah dasar/min/maks, adaptif mingguan, sisa ke besok, peringatan, Lazy Lock, Akses Darurat, **Selalu diizinkan** (mis. aplikasi bank), dan nyala/mati Guard.
 5. Mode Guard per jadwal diatur di jadwalnya: **Fokus** (boleh Akses Darurat) atau **Ketat** (tanpa darurat, mis. tidur).
+
+### Cara kerja Keuangan (analogi Laravel)
+- **`allocate()`** di `packages/core/src/finance` mirip *service class* murni: menerima nominal + aturan pos, mengembalikan pembagian. Tidak menyentuh database, jadi dites seperti unit test service di Laravel.
+- **Hasil pembagian disimpan di kolom JSON** `finance_incomes.allocation`, seperti menyimpan snapshot harga di `order_items` agar perubahan aturan tidak mengubah transaksi lama.
+- **Penutupan periode** seperti *scheduled command* yang idempoten: `FinanceSync` menghitung ulang semua penutupan dari data, lalu hanya menulis yang berubah (mirip `updateOrCreate` dengan kunci unik). Index unik di database menjaga agar dua perangkat tidak menggandakan.
 
 ### Cara kerja Kotlin Lazy Guard (analogi Laravel)
 
@@ -265,14 +277,14 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (20 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 115 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 4 bucket Storage privat. Tabel ruang tim terdaftar di publication Realtime.
+> Migration: `supabase/migrations/` (21 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 135 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 4 bucket Storage privat. Tabel ruang tim terdaftar di publication Realtime.
 
 Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang** seperti board & whiteboard: anggota ruang membaca, editor ke atas menulis; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
 | Kelompok | Tabel | Kolom penting |
 |---|---|---|
 | Inti | `profiles` | `timezone`, `day_start_time`, `latitude`, `longitude` |
-| | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `ui` (JSON) |
+| | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `finance`, `ui` (JSON) |
 | | `devices` | `platform`, `name`, `capabilities`, `last_seen_at` |
 | Ruang | `spaces` | `kind` (personal/team), `name`, `color` — setiap akun punya 1 Ruang Pribadi |
 | | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer), `consented_at` — anggota baru hanya lewat undangan, tepat 1 owner |
@@ -297,6 +309,11 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `app_usage_daily` | `usage_date`, `app_id`, `foreground_seconds` |
 | | `quota_ledger` | `ledger_date`, `delta_minutes`, `reason` |
 | | `guard_events` | `kind`, `app_id`, `occurred_at` |
+| Keuangan | `finance_pockets` | `parent_id` (maks. 2 tingkat), `rule` (fixed/percent/remainder), `rule_value` (rupiah / basis poin), `priority`, `is_daily`, `due_day`, `rollover` |
+| | `finance_incomes` | `amount`, `period_start`, `kind` (salary/other), `allocation` (hasil pembagian) |
+| | `finance_expenses` | `pocket_id`, `amount`, `spent_at`, `note` |
+| | `finance_transfers` | `from_pocket_id`, `to_pocket_id`/`to_goal_id`, `amount`, `kind` (manual/rollover), `period_start` |
+| | `finance_goals` | `name`, `target_amount`, `due_date`, `is_done` |
 | Wake Up | `wake_alarms` | `time_mode`, `alarm_time`, `repeat_days`, `challenges` |
 | | `wake_logs` | `scheduled_for`, `dismissed_by`, `challenge_results` |
 | Coach | `coach_reports` | `period_start`, `summary`, `suggestions`, `status` |

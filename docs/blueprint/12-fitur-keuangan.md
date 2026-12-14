@@ -96,9 +96,9 @@ Sama di Android, Windows, dan Web (murni UI + data, tanpa kode native). Bisa dip
 Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/aset, keuangan bersama pasangan atau tim, utang-piutang.
 
 ## 11. Definition of Done (Fase 5D)
-- [ ] Migration 5 tabel + `user_settings.finance` + RLS + pgTAP hijau; `pnpm db:types`
-- [ ] `allocate.ts`, jatah harian, dan penutupan periode dengan TDD (semua kasus §3.5, §4)
-- [ ] Layar Keuangan, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan + CSV
-- [ ] Kartu Hari Ini + pengingat gajian/tagihan/malam
-- [ ] Navigasi bawah baru (09 §3): Keuangan menggantikan Buku, Buku pindah ke Lainnya
-- [ ] Offline lalu online tanpa kehilangan data (uji manual); dua perangkat menutup periode tanpa duplikat (tes)
+- [x] Migration 5 tabel + `user_settings.finance` + RLS + pgTAP hijau; `pnpm db:types`
+- [x] `allocate.ts`, jatah harian, dan penutupan periode dengan TDD (semua kasus §3.5, §4)
+- [x] Layar Keuangan, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan + CSV
+- [x] Kartu Hari Ini + pengingat gajian/tagihan/malam
+- [x] Navigasi bawah baru (09 §3): Keuangan menggantikan Buku, Buku pindah ke Lainnya
+- [ ] Offline lalu online tanpa kehilangan data (uji manual, `docs/manual-tests/fase-5d-keuangan.md`, menunggu pemilik); [x] dua perangkat menutup periode tanpa duplikat (tes: id deterministik + index unik pgTAP)

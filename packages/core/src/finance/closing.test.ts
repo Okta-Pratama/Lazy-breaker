@@ -136,3 +136,31 @@ describe('penutupan periode (12 §4)', () => {
     expect(diff.remove.map((r) => r.from_pocket_id)).toEqual(['jajan']);
   });
 });
+
+describe('ketahanan timeline (review Fase 5D)', () => {
+  it('mengganti tanggal gajian tidak menghilangkan pemasukan lama', () => {
+    // Gaji dicatat saat gajian tgl 25 (period_start 2026-11-25), lalu gajian diganti ke tgl 1.
+    const t = financeTimeline(
+      { ...data, expenses: [] },
+      { ...opts, payday: 1, today: '2026-12-10' },
+    );
+    expect(t.current.start).toBe('2026-12-01');
+    const makan = t.rollovers.find((r) => r.from_pocket_id === 'makan');
+    expect(makan).toMatchObject({ amount: 1_000_000, period_start: '2026-12-01' });
+  });
+
+  it('batas 60 periode dihitung mundur dari hari ini, bukan dari data tertua', () => {
+    const t = financeTimeline(
+      {
+        ...data,
+        incomes: [...data.incomes, income('2016-01-25', { makan: 1 })],
+        expenses: [],
+      },
+      opts,
+    );
+    // Penutupan periode terakhir (2026-11-25 → 2026-12-25) tetap ada.
+    expect(
+      t.rollovers.find((r) => r.from_pocket_id === 'makan' && r.period_start === '2026-12-25'),
+    ).toBeDefined();
+  });
+});

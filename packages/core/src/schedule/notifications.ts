@@ -10,7 +10,13 @@ export type NotificationAction = 'done' | 'snooze' | 'skip';
 export interface NotificationPlanItem {
   id: number;
   occurrenceKey: string;
-  kind: Occurrence['kind'] | 'keepalive' | 'card' | 'finance_payday' | 'finance_bill' | 'finance_evening';
+  kind:
+    | Occurrence['kind']
+    | 'keepalive'
+    | 'card'
+    | 'finance_payday'
+    | 'finance_bill'
+    | 'finance_evening';
   channel: NotificationChannel;
   title: string;
   /** Menit sebelum mulai (0 = tepat saat mulai). */

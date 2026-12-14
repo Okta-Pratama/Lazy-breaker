@@ -62,6 +62,31 @@ export function toPlannedNotification(
       data,
     };
   }
+  if (item.kind === 'finance_payday' || item.kind === 'finance_evening') {
+    const payday = item.kind === 'finance_payday';
+    return {
+      id: item.id,
+      channel: item.channel,
+      title: t(payday ? 'finance.reminders.paydayTitle' : 'finance.reminders.eveningTitle'),
+      body: t(payday ? 'finance.reminders.paydayBody' : 'finance.reminders.eveningBody'),
+      at: item.at,
+      actions: [],
+      data,
+    };
+  }
+  if (item.kind === 'finance_bill') {
+    return {
+      id: item.id,
+      channel: item.channel,
+      title: item.title,
+      body: t(
+        item.offsetMinutes > 0 ? 'finance.reminders.billSoon' : 'finance.reminders.billToday',
+      ),
+      at: item.at,
+      actions: [],
+      data,
+    };
+  }
   const clock = formatClock(new Date(item.startsAt), timeZone, locale);
   const prayer = prayerOf(item.occurrenceKey);
   const title = prayer
@@ -147,4 +172,10 @@ export function finalPlan(
     a.at.localeCompare(b.at),
   );
   return [...rest.slice(0, MAX_PLANNED - keepalive.length), ...keepalive];
+}
+
+/** Notifikasi Keuangan membuka layarnya sendiri; pengingat malam langsung ke catat pengeluaran. */
+export function financeRoute(key: string | undefined): string | null {
+  if (!key?.startsWith('finance:')) return null;
+  return key.startsWith('finance:evening:') ? '/finance/expense/new' : '/finance';
 }
