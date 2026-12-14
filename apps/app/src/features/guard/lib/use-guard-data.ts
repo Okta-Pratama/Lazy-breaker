@@ -117,7 +117,8 @@ export function useNativeGuard(): { state: NativeGuardState | null; refresh: () 
       ]);
       if (alive) setState({ status, permissions });
     };
-    void load();
+    // Plugin gagal (mis. APK lama tanpa Guard): status tetap null, layar menampilkan memuat.
+    load().catch(() => undefined);
     return () => {
       alive = false;
     };

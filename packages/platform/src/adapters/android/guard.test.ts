@@ -67,4 +67,21 @@ describe('createAndroidGuard', () => {
     await Promise.resolve();
     expect(remove).toHaveBeenCalledTimes(1);
   });
+
+  it('plugin native tidak ada (APK lama / web): listener gagal tanpa unhandled rejection', async () => {
+    const { plugin } = fakePlugin();
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    plugin.addListener.mockImplementation(() =>
+      Promise.reject(new Error('"Guard" plugin is not implemented on web')),
+    );
+    const guard = createAndroidGuard(plugin);
+    const stopEvent = guard.onEvent(() => undefined);
+    const stopNavigate = guard.onNavigate(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+    stopEvent();
+    stopNavigate();
+  });
 });

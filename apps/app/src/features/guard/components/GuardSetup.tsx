@@ -58,16 +58,17 @@ export function Setup() {
   const [testing, setTesting] = useState(false);
 
   useEffect(() => {
-    void guard.getDeviceInfo().then(setDevice);
+    guard.getDeviceInfo().then(setDevice, () => undefined);
   }, [guard]);
 
   // Daftar aplikasi dimuat sekali saat masuk langkah pilih aplikasi (ikon base64 cukup berat).
   useEffect(() => {
     if (step !== 'apps' || apps !== null || !settings) return;
-    void Promise.all([guard.listInstalledApps(), guard.getProtectedApps()]).then(
+    Promise.all([guard.listInstalledApps(), guard.getProtectedApps()]).then(
       ([installed, protectedIds]) => {
         setApps(selectableApps(installed, protectedIds, settings.alwaysAllowed));
       },
+      () => setApps([]),
     );
   }, [step, apps, guard, settings]);
 

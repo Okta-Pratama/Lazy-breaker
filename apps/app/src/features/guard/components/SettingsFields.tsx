@@ -246,9 +246,12 @@ export function AlwaysAllowedCard({
   useEffect(() => {
     if (!native) return;
     let alive = true;
-    void guard.listInstalledApps().then((list) => {
-      if (alive) setApps([...list].sort((a, b) => a.label.localeCompare(b.label)));
-    });
+    guard.listInstalledApps().then(
+      (list) => {
+        if (alive) setApps([...list].sort((a, b) => a.label.localeCompare(b.label)));
+      },
+      () => undefined,
+    );
     return () => {
       alive = false;
     };
