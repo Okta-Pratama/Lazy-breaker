@@ -22,6 +22,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures {
+        buildConfig = true
+    }
+    // Fase 6: `play` = Google Play (tanpa AccessibilityService); `sideload` = APK langsung.
+    flavorDimensions += "store"
+    productFlavors {
+        play {
+            dimension "store"
+            buildConfigField "String", "STORE", '"play"'
+        }
+        sideload {
+            dimension "store"
+            buildConfigField "String", "STORE", '"sideload"'
+        }
+    }
+    sourceSets {
+        // Fixture keputusan Guard yang sama dengan Vitest (04 §2.6).
+        test.resources.srcDirs += ["$rootDir/../../../packages/core/fixtures"]
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
     buildTypes {
         release {
             minifyEnabled true
@@ -37,6 +59,8 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    // org.json di android.jar hanya stub saat JUnit lokal; pakai implementasi asli untuk tes.
+    testImplementation "org.json:json:20250517"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }
