@@ -8,12 +8,14 @@ import { whiteboardSaver } from './saver';
 export type WhiteboardRow = RowOf<'whiteboards'>;
 
 /** Semua whiteboard yang belum dihapus. `undefined` = memuat. */
-export function useWhiteboards(): WhiteboardRow[] | undefined {
+export function useWhiteboards(spaceId?: string): WhiteboardRow[] | undefined {
   const { db } = useData();
-  return useLiveRows(
-    async () => (await db.rows('whiteboards').toArray()).filter((w) => w.deleted_at === null),
-    [db],
-  );
+  return useLiveRows(async () => {
+    const rows = spaceId
+      ? await db.rows('whiteboards').where('space_id').equals(spaceId).toArray()
+      : await db.rows('whiteboards').toArray();
+    return rows.filter((w) => w.deleted_at === null);
+  }, [db, spaceId]);
 }
 
 /** Id papan yang punya draf belum tersimpan di server. */
@@ -33,6 +35,19 @@ export function useWhiteboard(id: string | undefined): WhiteboardRow | null | un
     const row = await db.rows('whiteboards').get(id);
     return row && row.deleted_at === null ? row : null;
   }, [db, id]);
+}
+
+/** Kartu yang menautkan whiteboard ini (06 §8: "Ditautkan ke kartu X"). */
+export function useLinkedCards(
+  whiteboard: Pick<WhiteboardRow, 'id' | 'space_id'>,
+): Pick<RowOf<'cards'>, 'id' | 'title' | 'board_id'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    const cards = await db.rows('cards').where('space_id').equals(whiteboard.space_id).toArray();
+    return cards
+      .filter((c) => c.linked_whiteboard_id === whiteboard.id && c.deleted_at === null)
+      .map(({ id, title, board_id }) => ({ id, title, board_id }));
+  }, [db, whiteboard.id, whiteboard.space_id]);
 }
 
 export function useConflictLabel(): (nowMs: number) => string {

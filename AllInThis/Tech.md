@@ -48,7 +48,9 @@ lazy-breaker/
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
 │   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
 │   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
-│   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
+│   ├── android/                    proyek Android (Capacitor): MainActivity.kt, flavor play/sideload, KSP + Room,
+│   │                               app/src/main/java/.../guard/ (Lazy Guard, lihat §4 Fase 6), res/ (layout blokir,
+│   │                               guard_strings id/en), app/src/test/.../guard/ (JUnit atas fixture bersama)
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
 │   └── src/
 │       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth,
@@ -71,10 +73,17 @@ lazy-breaker/
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
+│       ├── features/spaces/        routes/ (SpacesPage, SpacePage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
+│       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
+│       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (WorkspacePage daftar, EditorPage), components/ (WhiteboardEditor, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
+│       ├── features/guard/         routes/ (GuardPage ringkasan, GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
+│       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
+│       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields), lib/ (sync, use-guard-sync,
+│       │                           use-guard-data, summary, apps, settings, ui-store)
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
@@ -85,13 +94,13 @@ lazy-breaker/
 │       ├── i18n/                   id.json (utama), en.json, index.ts
 │       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)
 └── packages/
-    ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian,
+    ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV)
     │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
     │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel)
-    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
+    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files), adapters/{web,android,desktop}
@@ -129,13 +138,16 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `devices` | platform, name, capabilities, last_seen_at | → guard_apps, app_usage_daily, guard_events, wake_alarms |
 | `spaces` | kind (`personal`/`team`), name, color, settings; `user_id` = pembuat | 1 Ruang Pribadi per akun (dibuat trigger pendaftaran); → space_members, boards, whiteboards, activity_sessions |
 | `space_members` | space_id, user_id, role (owner/admin/editor/viewer), consented_at, joined_at | unik (space_id, user_id); Ruang Pribadi hanya 1 anggota; RLS isi ruang memakai `is_space_member(space_id, min_role)` |
+| `space_invites` | space_id, user_id (pengundang), email (null = tautan), role (admin/editor/viewer), token_hash (SHA-256), expires_at, max_uses, used_count, revoked_at | **5B, tidak disinkronkan** (online saja). Dibuat lewat RPC `create_space_invite`; dibaca & dicabut owner/admin |
+| `card_comments` | space_id, card_id, user_id (penulis), body, mentions uuid[] | **5B.** FK (card_id, space_id); semua anggota (termasuk viewer) boleh berkomentar; ubah/hapus hanya penulis |
+| `space_activity` | space_id, user_id (pelaku), kind, ref_table, ref_id, payload | **5B.** Hanya ditambah, ditulis trigger (kartu dibuat/dipindah/selesai/ditugaskan, komentar, anggota masuk/keluar/dikeluarkan/ganti peran); dibaca anggota |
 | `events` | kind, start_date, start_time, duration_minutes, rrule, until_date, anchor_event_id, anchor_offset_minutes, priority, guard_mode, reminder_offsets | self (step → anchor), → event_exceptions, checkins, wake_alarms |
 | `event_exceptions` | event_id, occurrence_date, action, new_start_time | → events |
 | `checkins` | source, event_id, prayer, occurrence_date, status | → events (set null) |
 | `activity_types` | slug, name, weight, is_productive | → goals, cards, activity_sessions |
 | `goals` | activity_type_id, period, target_minutes | → activity_types |
 | `boards` · `board_columns` · `cards` | **space_id**, position, is_done_column, wip_limit, due_at, checklist, labels, linked_*, assignee_id | board → kolom → kartu, FK komposit `(…, space_id)`; anggota membaca, editor ke atas menulis |
-| `activity_sessions` | **space_id**, activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds, idle_seconds, idle_kept_seconds | 1 sesi berjalan per pengguna; dibaca pemilik atau owner/admin ruang |
+| `activity_sessions` | **space_id**, activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds, idle_seconds, idle_kept_seconds | 1 sesi berjalan per pengguna; dibaca pemilik atau owner/admin ruang; **5C:** di ruang tim wajib `card_id` (trigger `activity_sessions_z_require_team_card`), mulai/selesai/idle dicatat ke `space_activity` |
 | `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
@@ -168,7 +180,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `…13_storage.sql` | 4 bucket privat + policy folder `{user_id}/…` |
 | `…14_updated_at_on_insert.sql` | `updated_at` diisi server juga saat INSERT |
 | `20261206000001_book_catalog.sql` | app_admins + `is_app_admin()`, book_catalog (RLS 4 policy admin), `reading_progress.device_id` + FK komposit, batas ukuran & MIME bucket buku/sampul |
-| `20261207000002_whiteboard_blb.sql` | **Fase 5 (belum di cloud):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
+| `20261207000003_team_spaces.sql` | **Fase 5B (di cloud sejak 2026-12-07, About #99):** skema `private` (fungsi internal), penjaga anggota baru (tepat satu owner, anggota hanya lewat undangan, admin tak bisa menyentuh owner, hapus ruang hanya owner), `space_invites` + RPC `create_space_invite`/`preview_space_invite`/`my_space_invites`/`accept_space_invite`/`accept_space_invite_by_id`/`decline_space_invite`/`leave_space`/`transfer_space_ownership`/`space_member_profiles`, `card_comments`, `space_activity` + trigger riwayat, assignee wajib anggota aktif, mantan anggota tetap melihat baris keanggotaannya |
+| `20261210000001_team_tracking.sql` | **Fase 5C (di cloud sejak 2026-12-10, About #103):** trigger sesi ruang tim wajib kartu (`TEAM_SESSION_CARD_REQUIRED`), `log_session_activity` (jenis riwayat `session_started/finished`, `idle_discarded/kept`), `guard_space_settings` (`idleMinutes` bulat 1–30, `SPACE_IDLE_MINUTES_INVALID`), tabel ruang tim (boards, board_columns, cards, card_comments, activity_sessions, space_activity, space_members) masuk publication `supabase_realtime`, `is_space_topic_member(topic)` + 2 policy `realtime.messages` (kanal privat `space:{id}`) |
+| `20261207000002_whiteboard_blb.sql` | **Fase 5 (di cloud sejak 2026-12-07):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
 | `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
@@ -184,16 +198,27 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Fase 3 (pengingat):** `NotificationsPort` = `setup(texts)` (channel & label tombol dari i18n), `checkPermission`, `requestPermission`, `checkExactAlarm`, `openExactAlarmSettings`, `replacePlan(items)` (ganti seluruh rencana, idempoten), `cancelAll`, `onAction` (`tap`/`done`/`snooze`/`skip` + `data.key` = kunci kejadian).
 - Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian` (importance 4/4/5), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
+
+**Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
 - Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
+
+**Fase 5C (idle & Realtime):**
+- `IdlePort` = `getIdleSeconds()`, `lastInputAt()`, `onActivity(cb({at, previous}))`. Web: keydown/pointerdown/pointermove/wheel/touchstart/scroll + `visibilitychange` (saat terlihat), notifikasi maks. 1×/detik. Android (Fase 6) & Windows (`idle_seconds`, Fase 7) mengikuti kontrak yang sama.
+- `SpaceRealtime.join(spaceId, handlers)` → `SpaceLive` (`track(status)`, `leave()`): kanal privat `space:{id}`, Presence (`PresencePayload`: kartu, jam mulai, idle/jeda) + `postgres_changes` tabel ruang tim yang hanya memicu `engine.syncNow()`. Tes memakai `FakeSpaceRealtime` (`packages/db/src/testing.ts`).
 
 **Fase 5 (ekspor file):** `FileExportPort.save({name, mimeType, data: Blob})` → `'saved' | 'shared' | 'cancelled'`.
 - Web: unduhan lewat `<a download>`.
 - Android: `Filesystem.writeFile` ke `Cache/exports/{waktu}/{nama}` lalu `Share.share({files})`; folder `exports` dibersihkan sebelum ekspor berikutnya. Batal di lembar bagikan = `cancelled`.
 - Tauri: `save_file_as(name, data: number[]) -> bool` (`src-tauri/src/export.rs`): dialog "Simpan sebagai" dengan filter ekstensi, lalu tulis file pilihan pengguna; `false` = dibatalkan.
 
+**Fase 6 (Lazy Guard Android):**
+- `GuardPort` (`packages/platform/src/ports/guard.ts`): `isSupported`, `getPermissionStatus` (`usageAccess`, `overlay`, `notifications`, `ignoringBatteryOptimizations`), `openPermissionSettings(usageAccess|overlay|notifications|battery|appDetails)`, `getDeviceInfo`, `listInstalledApps` (kategori + ikon base64 48 px), `getProtectedApps`, `applyConfig(GuardNativeConfig v1)`, `start`, `stop`, `getStatus`, `pullUsage(since)` → `{usage, events, interruption, cursor}`, `testBlock` (60 detik), `onEvent` (`guardEvent`), `onNavigate` (`guardNavigate`, rute dari layar blokir). Web/desktop: `isSupported() = false`.
+- Kontrak konfigurasi: `guardNativeConfigSchema` (`packages/core/src/guard/native-config.ts`), versi 1: aplikasi dilindungi + selalu diizinkan, aplikasi terbatas + batas harian, jendela kunci 48 jam (focus/strict, alasan event/prayer/sleep), Lazy Lock, darurat, peringatan, jatah hari ini & perkiraan besok. Kotlin membacanya di `GuardJson.kt`.
+- Native (`.../lazybreaker/guard/`): `GuardPlugin` (jembatan JS), `GuardService` (FGS `specialUse`, tick 1/3 detik), `DecisionEngine` (salinan `decideBlock`), `GuardConfig`/`GuardState`, `UsageTracking` (`ForegroundTracker`, `TickClock`), `UsageDatabase` (Room: `usage_daily`, `guard_event`), `GuardStore` (DataStore), `GuardEvents`, `BlockActivity` + `BlockOverlay` + `BlockTexts`, `GuardNotifications` (channel `guard_status`, `guard_alerts`), `GuardPermissions`, `BootReceiver`, `GuardHealth` (WorkManager 15 menit), `AppCatalog`. Log tag `LazyGuard`.
+- Penjelasan tiap file dengan analogi Laravel: README → *Cara kerja Kotlin Lazy Guard*.
+
 **Rencana** (detail di 01-arsitektur.md §7):
-- Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.
 - Android `WakeAlarmPlugin`: getPermissionStatus, openPermissionSettings, replaceSchedule, testRing, pullLogs.
 - Tauri: `guard_apply_config`, `guard_start`, `guard_stop`, `guard_pull_usage`, `guard_list_apps`, `idle_seconds`, `app_set_autostart`.
 

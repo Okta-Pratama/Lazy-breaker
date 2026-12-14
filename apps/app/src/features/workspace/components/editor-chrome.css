@@ -1,0 +1,37 @@
+/*
+ * Lazy Breaker memakai pustaka editor Excalidraw (MIT), tetapi tampilan aplikasi tidak memuat
+ * merek, tautan, atau layanan daring milik pihak lain (About #93). Bagian bawaan yang tidak bisa
+ * dimatikan lewat props disembunyikan di sini.
+ */
+
+/* Tombol bantuan (?): dialognya berisi tautan dokumentasi/blog/GitHub/YouTube Excalidraw. */
+.lb-whiteboard .excalidraw .help-icon {
+  display: none;
+}
+
+/* Dialog dirender di luar editor (portal `.excalidraw-modal-container` di <body>). Pintasan "?"
+   masih membuka daftar pintasan keyboard; hanya deretan tautan pihak lain yang disembunyikan. */
+.excalidraw-modal-container .HelpDialog__header {
+  display: none;
+}
+
+/* Pustaka bentuk: tombolnya membuka situs pustaka milik Excalidraw. */
+.lb-whiteboard .excalidraw .default-sidebar-trigger,
+.lb-whiteboard .excalidraw .library-menu-browse-button {
+  display: none;
+}
+
+/* Menu "alat lainnya": bagian "Generate" (judul + "Mermaid to Excalidraw") tidak punya kelas atau
+   props sendiri; judulnya ditandai gaya inline, lalu judul & semua butir sesudahnya disembunyikan. */
+.lb-whiteboard .App-toolbar__extra-tools-dropdown div[style*='font-weight: 600'],
+.lb-whiteboard .App-toolbar__extra-tools-dropdown div[style*='font-weight: 600'] ~ * {
+  display: none;
+}
+
+/* Panel pustaka masih bisa dibuka dari palet perintah (Ctrl+/): judul "Excalidraw Library" dan
+   butir "Terbitkan" (dialognya menautkan ke GitHub Excalidraw; test-id bawaannya memang `lib-dropdown--remove`
+   ) disembunyikan. */
+.lb-whiteboard .excalidraw .library-menu-items-container__header--excal,
+.excalidraw [data-testid='lib-dropdown--remove'] {
+  display: none;
+}

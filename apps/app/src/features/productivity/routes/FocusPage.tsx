@@ -1,12 +1,13 @@
-import { type RowOf } from '@lazy-breaker/core';
+import { can, type RowOf } from '@lazy-breaker/core';
 import { Button, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, ClipboardPen, Settings2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { personalSpaceId } from '@/app/data/spaces';
+import { SpaceSwitcher, useActiveSpace } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { BoardList } from '../components/BoardList';
@@ -16,6 +17,7 @@ import { QuickStartBar, TimeLogList } from '../components/TimeLog';
 import { useActivityTypes, useAllCards, useBoards, useDayOptions } from '../lib/hooks';
 import { useManualCapMinutes } from '../lib/settings';
 import { useCardSeconds } from '../lib/use-card-seconds';
+import { useTimerStore } from '../lib/timer-store';
 import { useMySessions } from '../lib/use-stats';
 
 type View = 'log' | 'boards';
@@ -30,7 +32,11 @@ export function Component() {
   const { db, session } = useData();
   const [params, setParams] = useSearchParams();
   const view = views.find((v) => v === params.get('view')) ?? 'log';
-  const boards = useBoards();
+  const active = useActiveSpace();
+  const spaceBoards = useBoards(active?.space.id);
+  // Hasil kueri lama (ruang sebelumnya) masih terpakai sesaat setelah berganti ruang; saring lagi
+  // supaya board ruang lain tidak sempat tampil.
+  const boards = active ? spaceBoards?.filter((b) => b.space_id === active.space.id) : undefined;
   const cards = useAllCards();
   const sessions = useMySessions();
   const cardSeconds = useCardSeconds();
@@ -75,6 +81,22 @@ export function Component() {
     setNotice(t('focus.log.saved'));
   };
 
+  // `/focus?start=25` dari layar blokir Lazy Guard: buka lembar mulai sesi, lalu hapus parameter.
+  const requestStart = useTimerStore((s) => s.requestStart);
+  const startParam = params.get('start');
+  useEffect(() => {
+    if (startParam === null) return;
+    requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false });
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('start');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [startParam, requestStart, setParams]);
+
   const deleteSession = async (row: RowOf<'activity_sessions'>) => {
     if (!sessionsRepo) return;
     await sessionsRepo.softDelete(row.id);
@@ -98,6 +120,7 @@ export function Component() {
         description={t('focus.subtitle')}
         actions={
           <>
+            <SpaceSwitcher />
             <Button
               variant="outline"
               onClick={() => {
@@ -130,6 +153,29 @@ export function Component() {
         </p>
       ) : null}
 
+      {active?.kind === 'team' ? (
+        <nav aria-label={t('focus.teamNav.label')} className="mt-4 flex flex-wrap gap-2">
+          <span
+            aria-current="page"
+            className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+          >
+            {t('focus.teamNav.board')}
+          </span>
+          <Link
+            to="/workspace"
+            className="rounded-full border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {t('focus.teamNav.whiteboard')}
+          </Link>
+          <Link
+            to={`/spaces/${active.space.id}/tracking`}
+            className="rounded-full border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {t('focus.teamNav.tracking')}
+          </Link>
+        </nav>
+      ) : null}
+
       <div className="mt-5">
         <QuickStartBar types={types} cards={cards} />
       </div>
@@ -155,7 +201,13 @@ export function Component() {
             onEdit={setEditing}
           />
         ) : (
-          <BoardList boards={boards} cards={cards} cardSeconds={cardSeconds} />
+          <BoardList
+            boards={boards}
+            cards={cards}
+            cardSeconds={cardSeconds}
+            spaceId={active?.space.id}
+            readOnly={!can(active?.role, 'edit_content', active?.kind)}
+          />
         )}
       </div>
 

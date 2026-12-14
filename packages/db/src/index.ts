@@ -1,4 +1,5 @@
 export {
+  inSpaceTables,
   LazyBreakerDb,
   type DeadEntry,
   type KvEntry,
@@ -12,13 +13,16 @@ export { enqueue, hasPending } from './local/outbox';
 export { pushOrder, tableMeta, type TableMeta } from './local/table-meta';
 export {
   GatewayNetworkError,
+  spaceColumn,
   type PullCursor,
+  type PullFilter,
   type PushResult,
   type RemoteGateway,
   type Row,
 } from './sync/gateway';
 export {
   SyncEngine,
+  type SpaceEvent,
   type SyncEngineOptions,
   type SyncReport,
   type SyncState,
@@ -85,5 +89,22 @@ export {
   imagePath,
   type WhiteboardImages,
 } from './whiteboard/images';
+export {
+  classifySpacesError,
+  SpacesRemoteError,
+  SupabaseSpacesRemote,
+  type CreateInviteInput,
+  type MemberProfile,
+  type SpacesRemote,
+  type SpacesRemoteErrorCode,
+} from './remote/spaces-remote';
 export { discardDead, retryDead } from './sync/dead-letter';
+export {
+  parsePresenceState,
+  SPACE_REALTIME_TABLES,
+  SupabaseSpaceRealtime,
+  type SpaceLive,
+  type SpaceLiveHandlers,
+  type SpaceRealtime,
+} from './remote/space-realtime';
 export type { Database } from './database.types';

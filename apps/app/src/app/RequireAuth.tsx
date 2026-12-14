@@ -3,7 +3,14 @@ import { CloudOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
 import { hasStartedWebTrial } from '@/features/landing';
+import { GuardSync } from '@/features/guard';
 import { ReminderSync } from '@/features/schedule';
+import {
+  PendingInviteRedirect,
+  SpaceEventsHost,
+  SpaceLiveHost,
+  SpaceNotifier,
+} from '@/features/spaces';
 import { useData } from './data/data-context';
 import { useProfile, useSyncStatus } from './data/hooks';
 import { usePlatform } from './use-platform';
@@ -29,6 +36,11 @@ export function RequireAuth() {
   return (
     <>
       <ReminderSync />
+      <GuardSync />
+      <SpaceEventsHost />
+      <SpaceNotifier />
+      <SpaceLiveHost />
+      <PendingInviteRedirect />
       <Outlet />
     </>
   );

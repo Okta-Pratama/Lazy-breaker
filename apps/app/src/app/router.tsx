@@ -8,6 +8,7 @@ import { onboardingRoutes } from '@/features/onboarding';
 import { productivityRoutes } from '@/features/productivity';
 import { scheduleRoutes } from '@/features/schedule';
 import { settingsRoutes } from '@/features/settings';
+import { inviteRoutes, spacesRoutes } from '@/features/spaces';
 import { todayRoutes } from '@/features/today';
 import { wakeupRoutes } from '@/features/wakeup';
 import { workspaceRoutes } from '@/features/workspace';
@@ -28,6 +29,7 @@ const protectedRoutes = withErrorBoundary([
   scheduleRoutes,
   productivityRoutes,
   workspaceRoutes,
+  spacesRoutes,
   booksRoutes,
   guardRoutes,
   wakeupRoutes,
@@ -42,7 +44,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorFallback />,
     children: [
       { element: <RequireAuth />, children: protectedRoutes },
-      ...withErrorBoundary([authRoutes, onboardingRoutes]),
+      ...withErrorBoundary([authRoutes, onboardingRoutes, inviteRoutes]),
       { path: '*', lazy: () => import('./routes/NotFoundPage') },
     ],
   },

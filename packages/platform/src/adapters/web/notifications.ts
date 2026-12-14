@@ -18,6 +18,15 @@ export function createWebNotifications(now: () => number = () => Date.now()): No
     return Promise.resolve();
   };
 
+  const show = (id: number, title: string, body: string, data: Record<string, string>) => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const shown = new Notification(title, { body, tag: String(id) });
+    shown.onclick = () => {
+      window.focus();
+      for (const cb of listeners) cb({ id, action: 'tap', data });
+    };
+  };
+
   return {
     setup: () => Promise.resolve(),
     checkPermission() {
@@ -42,17 +51,16 @@ export function createWebNotifications(now: () => number = () => Date.now()): No
           item.id,
           setTimeout(() => {
             timers.delete(item.id);
-            if (Notification.permission !== 'granted') return;
-            const shown = new Notification(item.title, { body: item.body, tag: String(item.id) });
-            shown.onclick = () => {
-              window.focus();
-              for (const cb of listeners) cb({ id: item.id, action: 'tap', data: item.data });
-            };
+            show(item.id, item.title, item.body, item.data);
           }, delay),
         );
       }
     },
     cancelAll,
+    showNow(item) {
+      show(item.id, item.title, item.body, item.data);
+      return Promise.resolve();
+    },
     // Notifikasi web tidak punya tombol aksi yang andal; hanya "tap" yang dilaporkan.
     onAction(cb) {
       listeners.add(cb);

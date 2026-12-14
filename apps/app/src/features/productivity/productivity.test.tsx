@@ -146,6 +146,44 @@ describe('layar Produktif', () => {
     expect(await screen.findByText('Hari ini · Rab, 9 Des, 15.00')).toBeInTheDocument();
   }, 20_000);
 
+  it('kartu menautkan whiteboard di ruang yang sama dan membukanya', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/focus?view=boards');
+    const { r, board, columns } = await seedBoard(db);
+    await createCard(r, columns[0] as RowOf<'board_columns'>, 'Rangkum Bab 2', [], NOW);
+    const whiteboard = await createRepository(db, 'whiteboards', {
+      now: Date.now,
+      newId,
+      userId: () => TEST_USER,
+    }).create({
+      space_id: TEST_SPACE,
+      title: 'Peta Konsep',
+      scene: { elements: [], appState: {} },
+      scene_path: null,
+      thumbnail_path: null,
+      template: 'mindmap',
+      version: 1,
+      is_pinned: false,
+      lock_user_id: null,
+      lock_expires_at: null,
+    });
+
+    await router.navigate(`/focus/boards/${board.id}`);
+    const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
+    await user.click(await within(todo).findByRole('button', { name: 'Buka kartu Rangkum Bab 2' }));
+    const select = await screen.findByLabelText('Tautan whiteboard');
+    await waitFor(() => expect(within(select).getByText('Peta Konsep')).toBeInTheDocument());
+    await user.selectOptions(select, 'Peta Konsep');
+    expect(screen.getByRole('link', { name: 'Buka whiteboard' })).toHaveAttribute(
+      'href',
+      `/workspace/${whiteboard.id}`,
+    );
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect((await liveCards(db))[0]?.linked_whiteboard_id).toBe(whiteboard.id),
+    );
+  }, 20_000);
+
   it('filter prioritas menyembunyikan kartu dan mematikan geser', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/focus?view=boards');

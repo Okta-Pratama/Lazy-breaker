@@ -25,6 +25,10 @@ export function notificationTexts(t: TFunction): NotificationTexts {
       jadwal: channel('jadwal'),
       sholat: channel('sholat'),
       rangkaian: channel('rangkaian'),
+      ruang: {
+        name: t('spaces.notify.channelName'),
+        description: t('spaces.notify.channelDescription'),
+      },
     },
     actions: {
       done: t('schedule.reminders.actions.done'),

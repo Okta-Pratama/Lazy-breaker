@@ -44,7 +44,8 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 
 ## 8. Integrasi
 - Kartu Board bisa menautkan whiteboard, dan whiteboard menampilkan "Ditautkan ke kartu X".
-- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar.
+- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Produktif (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
+- Pilihan whiteboard di kartu hanya dari ruang yang sama dengan board-nya.
 
 ## 9. Bukan Cakupan v1
 - ~~Kolaborasi realtime, komentar~~ → **diganti blueprint 1.1:** whiteboard bisa dibagikan lewat Ruang Tim (Fase 5B) dengan **satu penyunting** (kunci sunting) dan anggota lain membaca; diskusi lewat komentar kartu tertaut.
@@ -52,9 +53,9 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Path Storage whiteboard ruang tim (Fase 5B): `whiteboard-files/space/{space_id}/{whiteboard_id}/...`, dengan policy Storage berbasis keanggotaan ruang.
 
 ## 10. Definition of Done (Fase 5)
-- [ ] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
-- [ ] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
-- [ ] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji)
-- [ ] Gambar ke Storage + cache offline + thumbnail
-- [ ] Ekspor PNG/SVG/.excalidraw, impor .excalidraw
-- [ ] Bisa dipakai offline di Android & Windows (diuji dengan mode pesawat)
+- [x] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
+- [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
+- [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
+- [x] Gambar ke Storage + cache offline + thumbnail
+- [x] Ekspor PNG/SVG/.excalidraw (+ `.blb`), impor .excalidraw (+ `.blb`)
+- [ ] Bisa dipakai offline di Android & Windows (diuji dengan mode pesawat) — _offline di web teruji (E2E: coretan saat offline tersimpan lalu tergabung); mode pesawat di HP & PC menunggu uji manual pemilik_

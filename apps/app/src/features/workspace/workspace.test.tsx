@@ -2,7 +2,7 @@ import { encodeBlb, newId, type SceneElement } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
 import { createWhiteboard } from './lib/actions';
@@ -22,6 +22,7 @@ vi.mock('@excalidraw/excalidraw', () => {
     initialData?: { elements?: SceneElement[] };
     onChange: (elements: SceneElement[], appState: object, files: object) => void;
     excalidrawAPI?: (api: object) => void;
+    children?: ReactNode;
   }
   let appState = {
     selectedElementIds: {} as Record<string, boolean>,
@@ -83,11 +84,45 @@ vi.mock('@excalidraw/excalidraw', () => {
         <button type="button" onClick={draw}>
           gambar kotak
         </button>
+        {props.children}
       </div>
     );
   }
+  // Bagian UI Excalidraw yang bisa disusun ulang: dirender sebagai penanda supaya tes bisa
+  // memastikan menu bawaan berisi tautan merek pihak lain (Socials, Help…) tidak dipakai.
+  const item = (name: string) => () => <span data-testid="menu-item">{name}</span>;
+  const DefaultItems = Object.fromEntries(
+    [
+      'LoadScene',
+      'SaveToActiveFile',
+      'SaveAsImage',
+      'CommandPalette',
+      'SearchMenu',
+      'Help',
+      'ClearCanvas',
+      'ToggleTheme',
+      'ChangeCanvasBackground',
+      'Export',
+      'Socials',
+      'LiveCollaborationTrigger',
+    ].map((name) => [name, item(name)]),
+  );
+  const MainMenu = Object.assign(
+    ({ children }: { children?: ReactNode }) => <div data-testid="main-menu">{children}</div>,
+    { DefaultItems },
+  );
+  const passthrough = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
+  const WelcomeScreen = Object.assign(passthrough, {
+    Hints: { MenuHint: () => null, ToolbarHint: () => null, HelpHint: () => null },
+    Center: Object.assign(passthrough, {
+      Heading: ({ children }: { children?: ReactNode }) => <p>{children}</p>,
+      Logo: () => <span>Excalidraw</span>,
+    }),
+  });
   return {
     Excalidraw,
+    MainMenu,
+    WelcomeScreen,
     CaptureUpdateAction: { IMMEDIATELY: 'IMMEDIATELY', NEVER: 'NEVER' },
     convertToExcalidrawElements: (skeletons: { id: string; groupIds?: string[] }[]) =>
       skeletons.map((s) => ({
@@ -103,6 +138,8 @@ vi.mock('@excalidraw/excalidraw', () => {
 
 const repo = (db: LazyBreakerDb) =>
   createRepository(db, 'whiteboards', { now: Date.now, newId, userId: () => TEST_USER });
+
+const deps = { now: Date.now, newId, userId: () => TEST_USER };
 
 const canvasIds = () => (screen.getByTestId('canvas').dataset.ids ?? '').split(',').filter(Boolean);
 
@@ -286,6 +323,105 @@ describe('editor whiteboard', () => {
     expect(await db.whiteboard_drafts.get(row.id)).toBeUndefined();
   });
 
+  it('menu & layar sambutan editor tanpa merek, tautan sosial, atau bantuan pihak lain', async () => {
+    await openEditor();
+    const items = within(screen.getByTestId('main-menu'))
+      .getAllByTestId('menu-item')
+      .map((e) => e.textContent);
+    expect(items).toEqual(['SearchMenu', 'ClearCanvas', 'ChangeCanvasBackground']);
+    expect(
+      screen.getByText('Mulai menggambar: pilih alat di atas, atau sisipkan Tabel.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/excalidraw/i)).toBeNull();
+  });
+
+  it('menampilkan kartu yang menautkan papan, dengan tautan ke kartunya', async () => {
+    const boardId = newId(Date.now());
+    let cardId = '';
+    const { router } = await openEditor('Peta Konsep', async ({ db }, row) => {
+      const card = await createRepository(db, 'cards', deps).create({
+        space_id: TEST_SPACE,
+        board_id: boardId,
+        column_id: newId(Date.now()),
+        title: 'Rangkum Bab 2',
+        description: null,
+        activity_type_id: null,
+        priority: 2,
+        labels: [],
+        checklist: [],
+        due_at: null,
+        estimate_minutes: null,
+        position: 1,
+        completed_at: null,
+        linked_whiteboard_id: row.id,
+        linked_book_id: null,
+        assignee_id: null,
+      });
+      cardId = card.id;
+    });
+    expect(await screen.findByText('Ditautkan ke kartu')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Rangkum Bab 2' });
+    expect(link).toHaveAttribute('href', `/focus/boards/${boardId}?card=${cardId}`);
+    expect(router.state.location.pathname).toMatch(/^\/workspace\//);
+  });
+
+  it('waktu aktif menyunting dicatat sebagai sesi workspace bila diaktifkan', async () => {
+    const user = userEvent.setup();
+    const start = Date.parse('2026-12-09T03:00:00.000Z');
+    const { db, row } = await openEditor('Kosong', async ({ db }) => {
+      await createRepository(db, 'activity_types', deps).create({
+        slug: 'belajar',
+        name: 'Belajar',
+        icon: 'book-open',
+        color: '#16a34a',
+        is_productive: true,
+        weight: 1,
+        position: 0,
+      });
+      const settings = await db.rows('user_settings').get(TEST_USER);
+      if (settings) {
+        await db.rows('user_settings').put({
+          ...settings,
+          productivity: { workspaceCountsAs: 'belajar' },
+        });
+      }
+    });
+    vi.useFakeTimers({ toFake: ['Date'], now: start });
+    try {
+      // Coretan pada menit 0, 1, dan 1,5 → aktif 90 detik.
+      await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+      vi.setSystemTime(start + 60_000);
+      await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+      vi.setSystemTime(start + 90_000);
+      await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+      await hideApp();
+      await waitFor(async () =>
+        expect(
+          (await db.rows('activity_sessions').toArray()).filter((s) => s.source === 'workspace'),
+        ).toHaveLength(1),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+    const [session] = await db.rows('activity_sessions').toArray();
+    expect(session).toMatchObject({
+      whiteboard_id: row.id,
+      space_id: TEST_SPACE,
+      started_at: '2026-12-09T03:00:00.000Z',
+      ended_at: '2026-12-09T03:01:30.000Z',
+      active_seconds: 90,
+      paused_seconds: 0,
+    });
+  });
+
+  it('tanpa pengaturan, menyunting tidak membuat sesi', async () => {
+    const user = userEvent.setup();
+    const { db } = await openEditor();
+    await user.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    await hideApp();
+    expect(await db.rows('activity_sessions').count()).toBe(0);
+  });
+
   it('bentrok di elemen yang sama → salinan konflik, editor memuat versi server', async () => {
     const user = userEvent.setup();
     const { db, row, router } = await openEditor('Diskusi', async ({ db, whiteboards }, row) => {
@@ -424,7 +560,7 @@ describe('ekspor & impor', () => {
       new File(['bukan json'], 'catatan.txt', { type: 'text/plain' }),
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).',
+      'File ini bukan file whiteboard (.blb atau .excalidraw).',
     );
     expect(await db.rows('whiteboards').count()).toBe(0);
   });

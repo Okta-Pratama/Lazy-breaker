@@ -4,10 +4,14 @@ import {
   SupabaseBookCatalog,
   SupabaseBookStorage,
   SupabaseGateway,
+  SupabaseSpaceRealtime,
+  SupabaseSpacesRemote,
   SupabaseWhiteboardRemote,
   type BookCatalog,
   type BookStorage,
   type RemoteGateway,
+  type SpaceRealtime,
+  type SpacesRemote,
   type WhiteboardRemote,
 } from '@lazy-breaker/db';
 import type { SecureStoragePort } from '@lazy-breaker/platform';
@@ -28,6 +32,10 @@ export interface Services {
   books: BookServices;
   /** Isi whiteboard (.blb di Storage + RPC simpan); tidak lewat sync engine (About #79). */
   whiteboards: WhiteboardRemote;
+  /** Aksi ruang tim yang harus online: undangan, keluar, nama anggota (About #94). */
+  spaces: SpacesRemote;
+  /** Status langsung & pemicu sync ruang tim (Realtime, 5C). */
+  realtime: SpaceRealtime;
 }
 
 const envSchema = z.object({
@@ -75,5 +83,7 @@ export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Se
     gateway: new SupabaseGateway(client),
     books: { storage: new SupabaseBookStorage(client), catalog: new SupabaseBookCatalog(client) },
     whiteboards: new SupabaseWhiteboardRemote(client),
+    spaces: new SupabaseSpacesRemote(client),
+    realtime: new SupabaseSpaceRealtime(client),
   };
 }

@@ -1,5 +1,20 @@
-import type { SyncTableName } from '@lazy-breaker/core';
+import type {
+  CreatedInvite,
+  InvitePreview,
+  MyInvite,
+  PresencePayload,
+  SpaceInviteRow,
+  SyncTableName,
+} from '@lazy-breaker/core';
+import { inSpaceTables } from './local/database';
 import type { TableMeta } from './local/table-meta';
+import {
+  SpacesRemoteError,
+  type CreateInviteInput,
+  type MemberProfile,
+  type SpacesRemote,
+} from './remote/spaces-remote';
+import type { SpaceLive, SpaceLiveHandlers, SpaceRealtime } from './remote/space-realtime';
 import {
   WhiteboardRemoteError,
   type SaveWhiteboardInput,
@@ -8,7 +23,9 @@ import {
 } from './remote/whiteboard-remote';
 import {
   GatewayNetworkError,
+  spaceColumn,
   type PullCursor,
+  type PullFilter,
   type PushResult,
   type RemoteGateway,
   type Row,
@@ -21,6 +38,8 @@ import {
  */
 export class FakeGateway implements RemoteGateway {
   pushCalls = 0;
+  /** Cara terakhir tiap baris dikirim (upsert/update), untuk memeriksa pilihan engine. */
+  readonly pushModes = new Map<string, TableMeta['pushMode']>();
   private readonly tables = new Map<SyncTableName, Map<string, Row>>();
   private readonly userId: string;
   private clockMs = Date.UTC(2030, 0, 1);
@@ -85,8 +104,12 @@ export class FakeGateway implements RemoteGateway {
     const store = this.store(table);
     const results = rows.map((row): PushResult => {
       const id = String(row[meta.pk]);
+      this.pushModes.set(id, meta.pushMode);
       const owner = table === 'profiles' ? row.id : row.user_id;
-      if (owner !== this.userId) {
+      // Ruang tim: anggota boleh MENGUBAH baris buatan anggota lain (RLS update = keanggotaan),
+      // tetapi upsert tetap diperiksa policy insert (pembuat = diri sendiri), seperti Postgres.
+      const sharedUpdate = meta.pushMode === 'update' && inSpaceTables.has(table) && store.has(id);
+      if (owner !== this.userId && !sharedUpdate) {
         return { id, ok: false, permanent: true, code: '42501', message: 'row-level security' };
       }
       if (meta.pushMode === 'update' && !store.has(id)) {
@@ -121,8 +144,11 @@ export class FakeGateway implements RemoteGateway {
     cursor: PullCursor | null,
     limit: number,
     meta: TableMeta,
+    filter?: PullFilter,
   ): Promise<Row[]> {
     if (!this.online) return Promise.reject(new GatewayNetworkError());
+    const column = spaceColumn(table);
+    const inScope = (r: Row) => !filter || r[column] === filter.spaceId;
     const key = (r: Row) => [String(r.updated_at), String(r[meta.pk])] as const;
     const after = (r: Row) => {
       if (!cursor) return true;
@@ -130,7 +156,7 @@ export class FakeGateway implements RemoteGateway {
       return u > cursor.updatedAt || (u === cursor.updatedAt && id > cursor.id);
     };
     const sorted = this.rows(table)
-      .filter(after)
+      .filter((r) => inScope(r) && after(r))
       .sort((a, b) => {
         const [ua, ia] = key(a);
         const [ub, ib] = key(b);
@@ -240,5 +266,140 @@ export class FakeWhiteboardRemote implements WhiteboardRemote {
     row.version += 1;
     row.scenePath = `${this.userId}/${id}/scene-v${String(row.version)}-other.blb`;
     this.files.set(row.scenePath, JSON.stringify(content));
+  }
+}
+
+/**
+ * Server palsu untuk aksi ruang tim yang online (undangan, keluar, nama anggota). Isi peta di
+ * bawah sesuai skenario tes; `calls` mencatat urutan panggilan.
+ */
+export class FakeSpacesRemote implements SpacesRemote {
+  online = true;
+  readonly calls: Array<{ method: keyof SpacesRemote; args: unknown[] }> = [];
+  readonly previews = new Map<string, InvitePreview>();
+  mine: MyInvite[] = [];
+  readonly invites = new Map<string, SpaceInviteRow[]>();
+  readonly profiles = new Map<string, MemberProfile[]>();
+  /** Dipanggil saat undangan diterima (mis. menulis baris anggota di FakeGateway). */
+  onJoin: ((spaceId: string) => void) | undefined;
+  private seq = 0;
+
+  private record(method: keyof SpacesRemote, args: unknown[]): void {
+    this.calls.push({ method, args });
+    if (!this.online) throw new SpacesRemoteError('offline', 'Failed to fetch');
+  }
+
+  createInvite(input: CreateInviteInput): Promise<CreatedInvite> {
+    this.record('createInvite', [input]);
+    this.seq += 1;
+    const token = this.seq.toString(16).padStart(48, '0');
+    return Promise.resolve({
+      id: `0193b000-0000-7000-8000-${this.seq.toString().padStart(12, '0')}`,
+      token,
+      expires_at: '2030-01-08T00:00:00.000Z',
+    });
+  }
+  previewInvite(token: string): Promise<InvitePreview | null> {
+    this.record('previewInvite', [token]);
+    return Promise.resolve(this.previews.get(token) ?? null);
+  }
+  myInvites(): Promise<MyInvite[]> {
+    this.record('myInvites', []);
+    return Promise.resolve(this.mine);
+  }
+  acceptInvite(token: string): Promise<string> {
+    this.record('acceptInvite', [token]);
+    const preview = this.previews.get(token);
+    if (!preview) return Promise.reject(new SpacesRemoteError('SPACE_INVITE_NOT_FOUND', token));
+    this.onJoin?.(preview.space_id);
+    return Promise.resolve(preview.space_id);
+  }
+  acceptInviteById(inviteId: string): Promise<string> {
+    this.record('acceptInviteById', [inviteId]);
+    const invite = this.mine.find((i) => i.invite_id === inviteId);
+    if (!invite) return Promise.reject(new SpacesRemoteError('SPACE_INVITE_NOT_FOUND', inviteId));
+    this.mine = this.mine.filter((i) => i !== invite);
+    this.onJoin?.(invite.space_id);
+    return Promise.resolve(invite.space_id);
+  }
+  declineInvite(inviteId: string): Promise<void> {
+    this.record('declineInvite', [inviteId]);
+    this.mine = this.mine.filter((i) => i.invite_id !== inviteId);
+    return Promise.resolve();
+  }
+  listInvites(spaceId: string): Promise<SpaceInviteRow[]> {
+    this.record('listInvites', [spaceId]);
+    return Promise.resolve(this.invites.get(spaceId) ?? []);
+  }
+  revokeInvite(inviteId: string): Promise<void> {
+    this.record('revokeInvite', [inviteId]);
+    for (const [space, rows] of this.invites) {
+      this.invites.set(
+        space,
+        rows.filter((r) => r.id !== inviteId),
+      );
+    }
+    return Promise.resolve();
+  }
+  leaveSpace(spaceId: string): Promise<void> {
+    this.record('leaveSpace', [spaceId]);
+    return Promise.resolve();
+  }
+  transferOwnership(spaceId: string, newOwnerId: string): Promise<void> {
+    this.record('transferOwnership', [spaceId, newOwnerId]);
+    return Promise.resolve();
+  }
+  memberProfiles(spaceId: string): Promise<MemberProfile[]> {
+    this.record('memberProfiles', [spaceId]);
+    return Promise.resolve(this.profiles.get(spaceId) ?? []);
+  }
+}
+
+/**
+ * Realtime palsu: tes mengirim status anggota lain (`emitPresence`) dan perubahan tabel
+ * (`emitChange`), lalu membaca status yang saya kirim (`myStatus`).
+ */
+export class FakeSpaceRealtime implements SpaceRealtime {
+  private readonly rooms = new Map<string, Set<SpaceLiveHandlers>>();
+  private readonly others = new Map<string, PresencePayload[]>();
+  readonly myStatus = new Map<string, PresencePayload | null>();
+
+  join(spaceId: string, handlers: SpaceLiveHandlers): SpaceLive {
+    const room = this.rooms.get(spaceId) ?? new Set();
+    room.add(handlers);
+    this.rooms.set(spaceId, room);
+    queueMicrotask(() => {
+      handlers.onConnection?.(true);
+      this.broadcast(spaceId);
+    });
+    return {
+      setStatus: (payload) => {
+        this.myStatus.set(spaceId, payload);
+        this.broadcast(spaceId);
+      },
+      close: () => {
+        room.delete(handlers);
+        this.myStatus.delete(spaceId);
+      },
+    };
+  }
+
+  joined(spaceId: string): boolean {
+    return (this.rooms.get(spaceId)?.size ?? 0) > 0;
+  }
+
+  emitPresence(spaceId: string, list: PresencePayload[]): void {
+    this.others.set(spaceId, list);
+    this.broadcast(spaceId);
+  }
+
+  emitChange(spaceId: string): void {
+    for (const h of this.rooms.get(spaceId) ?? []) h.onChange();
+  }
+
+  private broadcast(spaceId: string): void {
+    const mine = this.myStatus.get(spaceId);
+    const list = [...(this.others.get(spaceId) ?? []), ...(mine ? [mine] : [])];
+    for (const h of this.rooms.get(spaceId) ?? []) h.onPresence(list);
   }
 }

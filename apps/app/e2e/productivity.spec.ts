@@ -51,6 +51,13 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   //    selesaikan dengan rating 5. Waktu selesai dibekukan saat dialog dibuka.
   const startedAt = await page.evaluate(() => Date.now());
   await page.clock.setSystemTime(new Date(startedAt + 30 * 60_000 + 1_000));
+  // 30 menit tanpa input melewati batas idle (5 menit): input pertama memunculkan dialog idle
+  // (11 §5.3). Dalam skenario ini pengguna memang bekerja (mis. membaca), jadi waktunya dihitung.
+  await page.mouse.move(10, 10);
+  await page
+    .getByRole('alertdialog', { name: 'Kamu sempat tidak aktif' })
+    .getByRole('button', { name: 'Tetap hitung' })
+    .click();
   await bar.getByRole('button', { name: 'Selesaikan sesi' }).click();
   await expect(page.getByText(/Waktu aktif: 30:/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();

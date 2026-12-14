@@ -2,9 +2,12 @@ import {
   CaptureUpdateAction,
   convertToExcalidrawElements,
   Excalidraw,
+  MainMenu,
   restoreElements,
+  WelcomeScreen,
 } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
+import './editor-chrome.css';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type {
   AppState,
@@ -31,21 +34,23 @@ import {
   type TemplateLabels,
 } from '@lazy-breaker/core';
 import { Button } from '@lazy-breaker/ui';
-import { ArrowLeft, Download, Table2, TableProperties } from 'lucide-react';
+import { ArrowLeft, Download, Link2, Table2, TableProperties } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
+import { useTeamContext } from '@/features/spaces';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
 import '../lib/excalidraw-assets';
 import { buildExport, type ExportFormat } from '../lib/export';
 import { renderPng, renderSvg } from '../lib/render';
 import { fitTextToFont } from '../lib/fit-text-to-font';
-import type { WhiteboardRow } from '../lib/hooks';
+import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
+import { useEditingSession } from '../lib/use-editing-session';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
 import { ExportSheet } from './ExportSheet';
 import { SaveIndicator } from './SaveIndicator';
@@ -119,7 +124,11 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     }),
     [],
   );
-  const session = useWhiteboardSession(row, handle);
+  // Pembaca di ruang tim: kanvas mode lihat, tidak ada yang disimpan (penjaga sebenarnya RLS).
+  const readOnly = Boolean(useTeamContext(row.space_id)?.readOnly);
+  const editing = useEditingSession(row);
+  const session = useWhiteboardSession(row, handle, editing.edit);
+  const linkedCards = useLinkedCards(row);
 
   const initialData = useMemo<ExcalidrawInitialDataState | null>(() => {
     if (session.load.kind !== 'ready') return null;
@@ -144,6 +153,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     appState: AppState,
     files: BinaryFiles,
   ) => {
+    if (readOnly) return;
     const scene = {
       elements: asSceneElements(elements),
       appState: appState as unknown as Record<string, unknown>,
@@ -240,7 +250,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   };
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="lb-whiteboard flex h-dvh flex-col">
       <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
           <Link to="/workspace" aria-label={t('workspace.editor.back')}>
@@ -249,6 +259,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </Button>
         <input
           aria-label={t('workspace.editor.titleLabel')}
+          readOnly={readOnly}
           value={title}
           maxLength={TITLE_MAX}
           onChange={(e) => setTitle(e.target.value)}
@@ -298,6 +309,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </Button>
       </header>
 
+      {linkedCards && linkedCards.length > 0 ? (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 py-1.5 text-xs">
+          <Link2 aria-hidden="true" strokeWidth={1.75} className="size-3.5 shrink-0" />
+          <span>{t('workspace.editor.linkedTo')}</span>
+          {linkedCards.map((card) => (
+            <Link
+              key={card.id}
+              to={`/focus/boards/${card.board_id}?card=${card.id}`}
+              className="rounded font-medium underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {card.title}
+            </Link>
+          ))}
+        </p>
+      ) : null}
       {narrow ? (
         <p role="note" className="bg-secondary px-3 py-1.5 text-xs">
           {t('workspace.editor.narrow')}
@@ -394,14 +420,39 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               }
             }}
             onChange={onChange}
+            viewModeEnabled={readOnly}
             theme={dark ? 'dark' : 'light'}
             langCode={i18n.language.startsWith('id') ? 'id-ID' : 'en'}
+            // Fitur AI Excalidraw mengirim isi papan ke server pihak lain; tidak dipakai.
+            aiEnabled={false}
             UIOptions={{
               // Buka/simpan file lewat Lazy Breaker (ekspor & impor .blb di Fase 5D),
               // bukan lewat menu file Excalidraw yang melewati penyimpanan kita.
-              canvasActions: { loadScene: false, saveToActiveFile: false, export: false },
+              canvasActions: {
+                loadScene: false,
+                saveToActiveFile: false,
+                export: false,
+                // Ekspor gambar lewat tombol Ekspor Lazy Breaker; tema mengikuti aplikasi.
+                saveAsImage: false,
+                toggleTheme: null,
+              },
             }}
-          />
+          >
+            {/* Menu & layar sambutan sendiri: tanpa logo, tautan sosial, atau layanan Excalidraw. */}
+            <MainMenu>
+              <MainMenu.DefaultItems.SearchMenu />
+              <MainMenu.DefaultItems.ClearCanvas />
+              <MainMenu.DefaultItems.ChangeCanvasBackground />
+            </MainMenu>
+            <WelcomeScreen>
+              <WelcomeScreen.Hints.ToolbarHint />
+              <WelcomeScreen.Center>
+                <WelcomeScreen.Center.Heading>
+                  {t('workspace.editor.welcome')}
+                </WelcomeScreen.Center.Heading>
+              </WelcomeScreen.Center>
+            </WelcomeScreen>
+          </Excalidraw>
         ) : null}
       </div>
 

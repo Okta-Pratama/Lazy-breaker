@@ -1,8 +1,14 @@
 import type { RouteObject } from 'react-router';
 
+export { AssignedCards } from './components/AssignedCards';
 export { DueCards } from './components/DueCards';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';
+
+// Dipakai Lazy Guard (04 §2.7): sesi diakhiri saat aplikasi terbatas dibuka di tengah sesi.
+export { finishSession } from './lib/timer-actions';
+export { useTimerStore } from './lib/timer-store';
+export { useNow } from './lib/use-now';
 
 export const productivityRoutes: RouteObject[] = [
   { path: 'focus', lazy: () => import('./routes/FocusPage') },

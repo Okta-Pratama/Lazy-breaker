@@ -6,6 +6,8 @@ import { z } from 'zod';
  *   password (About #62, #64). Memilih buku dari katalog butuh internet; setelah dipilih, data
  *   filenya disalin ke baris `books` pengguna sehingga buku bisa dibuka offline.
  * - `app_admins`: status admin, hanya bisa diisi lewat SQL.
+ * - `space_invites`: undangan ruang tim (5B). Dibuat lewat RPC (token di server), dibaca &
+ *   dicabut owner/admin saat online. Tidak perlu offline: mengundang memang butuh internet.
  */
 
 const timestamp = z.iso.datetime({ offset: true });
@@ -33,9 +35,64 @@ export const appAdminsRowSchema = z.object({
   created_at: timestamp,
 });
 
+const invitableRoleSchema = z.enum(['admin', 'editor', 'viewer']);
+
+export const spaceInvitesRowSchema = z.object({
+  id: z.uuid(),
+  space_id: z.uuid(),
+  user_id: z.uuid(),
+  email: z.string().nullable(),
+  role: invitableRoleSchema,
+  token_hash: z.string(),
+  expires_at: timestamp,
+  max_uses: z.number().int().positive().nullable(),
+  used_count: z.number().int().min(0),
+  revoked_at: timestamp.nullable(),
+  created_at: timestamp,
+  updated_at: timestamp,
+  deleted_at: timestamp.nullable(),
+});
+export type SpaceInviteRow = z.infer<typeof spaceInvitesRowSchema>;
+
+/** Hasil RPC `create_space_invite`: token mentah hanya ada di sini (sekali). */
+export const createdInviteSchema = z.object({
+  id: z.uuid(),
+  token: z.string().regex(/^[0-9a-f]{48}$/),
+  expires_at: timestamp,
+});
+export type CreatedInvite = z.infer<typeof createdInviteSchema>;
+
+export const inviteStatusSchema = z.enum([
+  'valid',
+  'expired',
+  'revoked',
+  'used_up',
+  'wrong_email',
+  'member',
+]);
+export type InviteStatus = z.infer<typeof inviteStatusSchema>;
+
+/** Hasil RPC `preview_space_invite` (ringkasan sebelum layar persetujuan). */
+export const invitePreviewSchema = z.object({
+  invite_id: z.uuid(),
+  space_id: z.uuid(),
+  space_name: z.string(),
+  space_color: z.string().nullable(),
+  role: invitableRoleSchema,
+  inviter_name: z.string(),
+  status: inviteStatusSchema,
+  expires_at: timestamp,
+});
+export type InvitePreview = z.infer<typeof invitePreviewSchema>;
+
+/** Hasil RPC `my_space_invites` (undangan email untuk akun ini). */
+export const myInviteSchema = invitePreviewSchema.omit({ status: true });
+export type MyInvite = z.infer<typeof myInviteSchema>;
+
 export const onlineRowSchemas = {
   book_catalog: bookCatalogRowSchema,
   app_admins: appAdminsRowSchema,
+  space_invites: spaceInvitesRowSchema,
 } as const;
 
 export type OnlineTableName = keyof typeof onlineRowSchemas;
@@ -62,3 +119,26 @@ export type BookCatalogCreate = z.infer<typeof bookCatalogCreateSchema>;
 /** Yang boleh diubah admin setelah unggah: judul & penulis. */
 export const bookCatalogUpdateSchema = bookCatalogRowSchema.pick({ title: true, author: true });
 export type BookCatalogUpdate = z.infer<typeof bookCatalogUpdateSchema>;
+
+// Bentuk balasan RPC/PostgREST ruang tim (selalu array baris), divalidasi sebelum dipakai.
+export const createdInviteListSchema = z.array(createdInviteSchema);
+export const invitePreviewListSchema = z.array(invitePreviewSchema);
+export const myInviteListSchema = z.array(myInviteSchema);
+export const spaceInviteListSchema = z.array(spaceInvitesRowSchema);
+export const memberProfileListSchema = z.array(
+  z.object({ user_id: z.uuid(), display_name: z.string(), avatar_path: z.string().nullable() }),
+);
+/** Id ruang yang dikembalikan RPC terima undangan. */
+export const spaceIdResultSchema = z.uuid();
+
+/**
+ * Status langsung anggota di kanal Realtime `space:{id}` (11-fitur-tim §5.2). Dikirim klien lain,
+ * jadi divalidasi sebelum ditampilkan. Tidak disimpan di database.
+ */
+export const presencePayloadSchema = z.object({
+  user_id: z.uuid(),
+  status: z.enum(['working', 'idle', 'online']),
+  card_id: z.uuid().nullable(),
+  started_at: timestamp.nullable(),
+  platform: z.string().max(20),
+});

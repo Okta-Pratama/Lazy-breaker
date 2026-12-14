@@ -1,4 +1,4 @@
-import type { RowOf } from '@lazy-breaker/core';
+import { resolveIdle, type IdleChoice, type RowOf } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback, useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
@@ -80,7 +80,18 @@ export function useTimerActions() {
       details: Omit<FinishDetails, 'pausedAt' | 'pomodoro'> = { endedAt: new Date() },
     ) => {
       if (!repo || !settings) return;
-      await finishSession(repo, running, {
+      const { idleFrom } = localOf(local, running.id);
+      // Idle yang belum dijawab saat sesi ditutup = dibuang (11 §5.3).
+      const idle =
+        idleFrom && Date.parse(idleFrom) < details.endedAt.getTime()
+          ? resolveIdle(running, {
+              idleFrom,
+              returnedAt: details.endedAt,
+              choice: 'discard_continue',
+            })
+          : null;
+      const session = idle && 'idle_seconds' in idle ? { ...running, ...idle } : running;
+      await finishSession(repo, session, {
         ...details,
         pausedAt: localOf(local, running.id).pausedAt,
         pomodoro: settings.pomodoro,
@@ -88,6 +99,31 @@ export function useTimerActions() {
       clearLocal(running.id);
     },
     [repo, settings, local, clearLocal],
+  );
+
+  /** Jawaban dialog idle (11 §5.3). */
+  const answerIdle = useCallback(
+    async (running: Session, choice: IdleChoice) => {
+      const { idleFrom, idleReturnedAt } = localOf(local, running.id);
+      if (!repo || !idleFrom) return;
+      if (choice === 'discard_stop') {
+        // Sesi berakhir di input terakhir; waktu idle tidak pernah masuk durasi.
+        await finish(running, { endedAt: new Date(idleFrom) });
+        return;
+      }
+      const patch = resolveIdle(running, {
+        idleFrom,
+        returnedAt: idleReturnedAt ?? new Date().toISOString(),
+        choice,
+      });
+      await repo.update(running.id, patch);
+      patchLocal(running.id, {
+        idleFrom: null,
+        idleReturnedAt: null,
+        lastInteractionAt: new Date().toISOString(),
+      });
+    },
+    [repo, local, finish, patchLocal],
   );
 
   const discard = useCallback(
@@ -100,7 +136,15 @@ export function useTimerActions() {
   );
 
   return useMemo(
-    () => ({ ready: Boolean(repo && settings), start, pause, resume, finish, discard }),
-    [repo, settings, start, pause, resume, finish, discard],
+    () => ({
+      ready: Boolean(repo && settings),
+      start,
+      pause,
+      resume,
+      finish,
+      discard,
+      answerIdle,
+    }),
+    [repo, settings, start, pause, resume, finish, discard, answerIdle],
   );
 }

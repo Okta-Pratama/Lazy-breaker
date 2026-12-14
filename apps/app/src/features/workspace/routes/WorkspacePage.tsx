@@ -1,4 +1,4 @@
-import { type TemplateId } from '@lazy-breaker/core';
+import { can, type TemplateId } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
-import { personalSpaceId } from '@/app/data/spaces';
+import { SpaceSwitcher, useActiveSpace } from '@/features/spaces';
 import { ListToolbar, SearchField, SortSelect } from '@/shared/ListControls';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { NewWhiteboardSheet } from '../components/NewWhiteboardSheet';
@@ -26,8 +26,16 @@ import { usePendingDraftFlush } from '../lib/use-pending-flush';
 export function Component() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { db, session, whiteboards: remote } = useData();
-  const rows = useWhiteboards();
+  const { db, whiteboards: remote } = useData();
+  const active = useActiveSpace();
+  const spaceId = active?.space.id;
+  const spaceRows = useWhiteboards(spaceId);
+  // Hasil kueri ruang sebelumnya masih terpakai sesaat setelah berganti ruang: saring lagi.
+  const rows = useMemo(
+    () => (active ? spaceRows?.filter((w) => w.space_id === active.space.id) : undefined),
+    [active, spaceRows],
+  );
+  const readOnly = !can(active?.role, 'edit_content', active?.kind);
   const drafts = useDraftIds();
   const repo = useRepository('whiteboards');
   const [query, setQuery] = useState('');
@@ -51,21 +59,17 @@ export function Component() {
   );
 
   const create = async (input: { title: string; template: TemplateId }) => {
-    if (!repo || !session) return;
-    const spaceId = await personalSpaceId(db, session.userId);
-    if (!spaceId) return;
+    if (!repo || !spaceId || readOnly) return;
     const row = await createWhiteboard(repo, { ...input, spaceId });
     setCreating(false);
     void navigate(`/workspace/${row.id}`);
   };
 
   const importFile = async (file: File | undefined) => {
-    if (!file || !repo || !session || !saver) return;
+    if (!file || !repo || !spaceId || !saver || readOnly) return;
     setImportError(null);
     setImporting(true);
     try {
-      const spaceId = await personalSpaceId(db, session.userId);
-      if (!spaceId) return;
       const row = await importWhiteboard(repo, saver, {
         file,
         spaceId,
@@ -96,41 +100,53 @@ export function Component() {
         description={t('workspace.subtitle')}
         actions={
           <>
-            {/* Cadangan .blb (mis. dari Google Drive) atau file excalidraw.com. */}
-            <input
-              ref={fileInput}
-              type="file"
-              accept=".blb,.excalidraw,.json,application/json"
-              // Dipicu tombol Impor di sebelahnya; tombol itulah yang dipakai pembaca layar.
-              aria-hidden="true"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                void importFile(file);
-              }}
-            />
-            <Button
-              variant="outline"
-              disabled={importing}
-              aria-label={t('workspace.importFile.label')}
-              onClick={() => fileInput.current?.click()}
-            >
-              <Upload aria-hidden="true" strokeWidth={1.75} />
-              <span aria-hidden="true" className="hidden sm:inline">
-                {importing ? t('workspace.importFile.working') : t('workspace.importFile.button')}
-              </span>
-            </Button>
-            {rows.length > 0 ? (
-              <Button onClick={() => setCreating(true)}>
-                <Plus aria-hidden="true" strokeWidth={1.75} />
-                {t('workspace.action')}
-              </Button>
-            ) : null}
+            <SpaceSwitcher />
+            {readOnly ? null : (
+              <>
+                {/* Cadangan .blb (mis. dari Google Drive) atau file excalidraw.com. */}
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".blb,.excalidraw,.json,application/json"
+                  // Dipicu tombol Impor di sebelahnya; tombol itulah yang dipakai pembaca layar.
+                  aria-hidden="true"
+                  className="sr-only"
+                  tabIndex={-1}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    void importFile(file);
+                  }}
+                />
+                <Button
+                  variant="outline"
+                  disabled={importing}
+                  aria-label={t('workspace.importFile.label')}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <Upload aria-hidden="true" strokeWidth={1.75} />
+                  <span aria-hidden="true" className="hidden sm:inline">
+                    {importing
+                      ? t('workspace.importFile.working')
+                      : t('workspace.importFile.button')}
+                  </span>
+                </Button>
+                {rows.length > 0 ? (
+                  <Button onClick={() => setCreating(true)}>
+                    <Plus aria-hidden="true" strokeWidth={1.75} />
+                    {t('workspace.action')}
+                  </Button>
+                ) : null}
+              </>
+            )}
           </>
         }
       />
+      {readOnly ? (
+        <p role="note" className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm">
+          {t('spaces.readOnly')}
+        </p>
+      ) : null}
       {importError ? (
         <p role="alert" className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">
           {importError}
@@ -142,7 +158,11 @@ export function Component() {
           icon={Shapes}
           title={t('workspace.emptyTitle')}
           description={t('workspace.emptyDescription')}
-          action={{ label: t('workspace.action'), onClick: () => setCreating(true) }}
+          action={
+            readOnly
+              ? undefined
+              : { label: t('workspace.action'), onClick: () => setCreating(true) }
+          }
         />
       ) : (
         <>
@@ -196,40 +216,42 @@ export function Component() {
                         ) : null}
                       </span>
                     </Link>
-                    <div
-                      className="flex justify-end gap-1 border-t px-2 py-1"
-                      role="group"
-                      aria-label={t('workspace.options', { title: row.title })}
-                    >
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={row.is_pinned ? t('workspace.unpin') : t('workspace.pin')}
-                        onClick={() => void repo?.update(row.id, { is_pinned: !row.is_pinned })}
+                    {readOnly ? null : (
+                      <div
+                        className="flex justify-end gap-1 border-t px-2 py-1"
+                        role="group"
+                        aria-label={t('workspace.options', { title: row.title })}
                       >
-                        {row.is_pinned ? (
-                          <PinOff aria-hidden="true" strokeWidth={1.75} />
-                        ) : (
-                          <Pin aria-hidden="true" strokeWidth={1.75} />
-                        )}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t('workspace.rename')}
-                        onClick={() => setRenaming(row)}
-                      >
-                        <Pencil aria-hidden="true" strokeWidth={1.75} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t('workspace.delete')}
-                        onClick={() => setDeleting(row)}
-                      >
-                        <Trash2 aria-hidden="true" strokeWidth={1.75} />
-                      </Button>
-                    </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={row.is_pinned ? t('workspace.unpin') : t('workspace.pin')}
+                          onClick={() => void repo?.update(row.id, { is_pinned: !row.is_pinned })}
+                        >
+                          {row.is_pinned ? (
+                            <PinOff aria-hidden="true" strokeWidth={1.75} />
+                          ) : (
+                            <Pin aria-hidden="true" strokeWidth={1.75} />
+                          )}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t('workspace.rename')}
+                          onClick={() => setRenaming(row)}
+                        >
+                          <Pencil aria-hidden="true" strokeWidth={1.75} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t('workspace.delete')}
+                          onClick={() => setDeleting(row)}
+                        >
+                          <Trash2 aria-hidden="true" strokeWidth={1.75} />
+                        </Button>
+                      </div>
+                    )}
                   </li>
                 );
               })}

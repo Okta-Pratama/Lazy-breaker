@@ -205,6 +205,18 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     linked_book_id: null,
     assignee_id: null,
   },
+  card_comments: { ...inSpace, card_id: REF, body: 'Siap?', mentions: [U] },
+  space_activity: {
+    id: ID,
+    space_id: SPACE,
+    user_id: null,
+    kind: 'card_moved',
+    ref_table: 'cards',
+    ref_id: REF,
+    payload: { title: 'Kartu' },
+    created_at: TS,
+    updated_at: TS,
+  },
   activity_sessions: {
     ...inSpace,
     device_id: null,
@@ -308,8 +320,8 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 
 describe('skema baris tabel', () => {
   it('mencakup tepat 26 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(26);
-    expect(new Set(syncTableNames).size).toBe(26);
+    expect(syncTableNames).toHaveLength(28);
+    expect(new Set(syncTableNames).size).toBe(28);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 
@@ -319,6 +331,9 @@ describe('skema baris tabel', () => {
   });
 
   const invalid: Array<[SyncTableName, string, unknown]> = [
+    ['space_activity', 'kind', 'card_deleted'],
+    ['card_comments', 'body', ''],
+    ['space_members', 'role', 'guest'],
     ['devices', 'platform', 'desktop'],
     ['events', 'kind', 'weekly'],
     ['events', 'guard_mode', 'hard'],

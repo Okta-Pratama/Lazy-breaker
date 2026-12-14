@@ -5,6 +5,179 @@
 
 ---
 
+## 2026-12-14 · Fase 6 · Lazy Guard Android
+**Dibuat/diubah:**
+- `packages/core/src/guard/` (baru): `quota.ts` (mesin kuota), `decide.ts` (`decideBlock` + Lazy Lock), `native-config.ts` (kontrak TS/Kotlin), `history.ts` (input kuota dari riwayat); `packages/core/fixtures/guard-decisions.json` (48 kasus); `productivity/aggregate.ts` (`manualWeightedSeconds`)
+- `packages/platform`: `GuardPort` final + adapter Android (`createAndroidGuard`)
+- `apps/app/android`: `MainActivity.kt`, flavor `play`/`sideload`, KSP/Room/DataStore/WorkManager, paket `guard/` (service, layar blokir, receiver, plugin), resource id/en, JUnit `GuardDecisionTest` + `UsageTrackingTest`
+- `apps/app/src/features/guard/`: sinkron, layar ringkasan/onboarding/aplikasi/statistik/pengaturan; `features/productivity` (`/focus?start`), `features/onboarding` (langkah Selesai + `StepsGate` exitTo), `features/settings` (entri Lazy Guard), `test/fake-guard.ts`
+- `docs/superpowers/plans/2026-12-14-fase-6-guard-android.md`, `docs/manual-tests/fase-6-guard-android.md`, `README.md`, `AllInThis/*` (About #104–#110)
+**Commit:**
+- `de2c46e` docs: rencana Fase 6 · `1020f58` docs: temuan dokumentasi Android
+- `3f058f5` · `ccb0919` mesin kuota · `5adfdb1` decideBlock + fixture · `24e8d91` buildGuardNativeConfig · `fd6759d` input kuota dari riwayat
+- `e6520e5` Kotlin + flavor + JUnit · `6c65f29` komponen native · `92fdcf8` fix kunci map pemakaian
+- `989f41b` GuardPort + adapter · `b16dfc7` sinkron Guard + interupsi sesi · `0df4c0b` GuardSync + Lanjutkan sesi + `/focus?start`
+- `ca8cb68` tampilan Lazy Guard · `619ccf4` Selalu diizinkan + checklist manual · `baf1563` fix unhandled rejection plugin · `1333e2c` onboarding + README
+- Perbaikan review akhir (About #111): lihat commit `fix(guard): perbaikan review akhir Fase 6`
+**Catatan:** `pnpm verify` hijau (core 552, platform 39, db 77, ui 24, app 225); Gradle: JUnit 10/10 (fixture 48 kasus), `assemblePlayDebug` + `assembleSideloadDebug` sukses, `lintPlayDebug` 0 error (16 peringatan lama dari template). Belum diuji di HP fisik; checklist di `docs/manual-tests/fase-6-guard-android.md`.
+
+## 2026-12-10 · Fase 5C · Migration tracking tim ke cloud
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: migration `20261210000001_team_tracking.sql` diterapkan (20/20)
+- `AllInThis/About.md` (#103), `Condition.md`, `Tech.md`: status cloud
+**Commit:**
+- `6ebf399` docs: migration tracking tim sudah di cloud (About #103)
+**Catatan:** dry-run `--remote` dulu, lalu push dengan `--yes`; `migration list --remote` cocok semua, dry-run berikutnya `upToDate`.
+
+## 2026-12-10 · Fase 5C · Tracking Tim (A–E)
+**Dibuat/diubah:**
+- `supabase/migrations/20261210000001_team_tracking.sql` + `supabase/tests/20_team_tracking.test.sql`: sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle ruang 1–30, tabel ruang tim di publication Realtime, kanal status privat (`realtime.messages`)
+- `packages/core/src/teamtrack/` (baru): idle, status anggota, laporan, CSV (TDD)
+- `packages/platform/src/adapters/web/idle.ts`: `IdlePort` mencatat input terakhir + `onActivity`
+- `packages/db/src/remote/space-realtime.ts` (baru): Presence + `postgres_changes` sebagai pemicu sync
+- `packages/ui/src/components/choice-dialog.tsx` (baru)
+- `apps/app/src/features/productivity/`: deteksi idle + dialog, pengaturan batas idle Ruang Pribadi
+- `apps/app/src/features/spaces/`: halaman Tracking (status langsung, laporan, CSV), `SpaceLiveHost`, batas idle di pengaturan ruang, "Tim X · N online" di Hari Ini
+- `apps/app/e2e/teamtrack.spec.ts` (baru), `productivity.spec.ts` (menjawab dialog idle)
+- `docs/blueprint/11-fitur-tim.md` (DoD 5C, keputusan), `README.md`, `docs/manual-tests/fase-5c-tracking-tim.md`
+**Commit:**
+- `4101147` docs: rencana Fase 5C
+- `83f80ef` feat(core): teamtrack
+- `f82a2fd` feat(supabase): sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle, Realtime tabel ruang tim
+- `6cb3024` feat(core): jenis riwayat sesi & idle di skema dan teks riwayat ruang
+- `d777f51` feat(platform): IdlePort mencatat input terakhir dan berlangganan aktivitas
+- `b8d5b81` feat(supabase): kanal status ruang privat
+- `710b8c2` feat(db): Realtime per ruang
+- `e032ede` feat(ui): ChoiceDialog
+- `50fd268` feat(productivity): deteksi idle timer + dialog; Pembaca tanpa tombol timer
+- `e3898b2` feat(spaces): halaman Tracking, Realtime per ruang, batas idle ruang, Tim online di Hari Ini
+- `fa13b3f` test(spaces): E2E B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah
+- `f399102` chore: abaikan folder runtime alat lain (.github/modernize) di ESLint & Prettier
+- `6d9bc97` test(spaces): E2E tracking mengisi space_id eksplisit
+- `7d8645f` test(productivity): E2E menjawab dialog idle setelah jam dimajukan 30 menit
+- `077d191` feat(productivity): pengaturan batas idle Ruang Pribadi
+- `f89e604` docs: Fase 5C — DoD blueprint 11, README, uji manual
+**Catatan:** `pnpm verify` lulus (core 458, platform 35, ui 24, db 77, app 203 + 1 tes baru, build); `pnpm db:test` 232/232; E2E 7/7. Migration `20261210000001` **belum di cloud**, branch belum di-push (About #100–#102).
+
+## 2026-12-07 · Fase 5B · Migration ruang tim ke cloud
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: migration `20261207000003_team_spaces.sql` diterapkan (19/19)
+- `AllInThis/About.md` (#99), `Condition.md`, `Tech.md`: status cloud
+**Commit:**
+- `e30aba3` docs: migration ruang tim sudah di cloud (About #99)
+**Catatan:** dry-run `--remote` dulu, lalu push; `migration list --remote` cocok semua. Branch di-push ke `origin/feat/fase-5b-ruang-tim` (2026-12-07).
+
+## 2026-12-07 · Fase 5B · Bagian F: E2E, perbaikan, penutup
+**Dibuat/diubah:**
+- `apps/app/e2e/spaces.spec.ts` (baru): dua konteks peramban, A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya
+- `supabase/migrations/20261207000003_team_spaces.sql` + `19_team_spaces.test.sql`: pembuat ruang bisa membaca barisnya sendiri (upsert + returning)
+- `packages/db/src/sync/engine.ts`: `syncNow` di tengah sync menjalankan satu putaran tambahan
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: mode lihat untuk Pembaca
+- `docs/blueprint/11-fitur-tim.md` (keputusan 5B, DoD), `README.md`, `docs/manual-tests/fase-5b-ruang-tim.md`
+**Commit:**
+- `39f5bbc` fix(supabase): pembuat ruang tim bisa membaca barisnya sendiri (upsert + returning ditolak RLS)
+- `eeb82a9` feat(workspace): whiteboard ruang tim terbuka dalam mode lihat untuk Pembaca
+- `1e8698d` fix(db): syncNow saat sync berjalan menjalankan satu putaran tambahan agar perubahan di tengah ikut terkirim
+- `083e3ac` test(spaces): E2E A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya
+- `e3ff5d8` test(app): batas tunggu tes UI panjang agar stabil saat pnpm verify berjalan paralel
+- `6288bbe` docs: Fase 5B selesai di lokal — blueprint 11, DoD, README, uji manual, About #98
+**Catatan:** `pnpm verify` lulus (core 435, platform 31, db 76, ui 24, app 199, build); `pnpm db:test` 211/211; E2E 6/6; `cargo clippy -D warnings` bersih, `cargo test` 7/7. Migration 000003 **belum di cloud**; branch belum di-push (About #98).
+
+## 2026-12-07 · Fase 5B · Bagian E: penugasan, komentar, riwayat, notifikasi
+**Dibuat/diubah:**
+- `packages/platform/src/ports/notifications.ts` + adapter web/Android/Windows: `showNow`, channel `ruang`; `src-tauri/src/scheduler.rs`: perintah `notifications_show_now`
+- `packages/core/src/spaces/meta.ts`: `notificationIdFor` (id notifikasi stabil dari id riwayat)
+- `apps/app/src/features/spaces/components/`: `SpaceNotifier`, `CardComments` (saran `@nama`), `SpaceActivityList`
+- `apps/app/src/features/productivity/`: pilihan "Ditugaskan ke" & komentar di detail kartu, avatar penanggung jawab di kartu, mode Pembaca di board, `AssignedCards` di Hari Ini; tes `team-cards.test.tsx`
+**Commit:**
+- `4d27037` feat(spaces): notifikasi lokal saat ditugaskan, disebut, atau kartu tugasku selesai (web, Android, Windows)
+- `2efb62c` feat(spaces): penanggung jawab kartu, komentar dengan @nama, riwayat ruang, dan 'Ditugaskan ke saya' di Hari Ini
+- `0d573d9` feat(productivity): board ruang tim untuk Pembaca tanpa tambah kartu/kolom, pengaturan kolom, dan geser
+**Catatan:** app 199 tes lulus sebelum pemindahan tes kartu tim (kini spaces 9 + team-cards 2), platform 8/8 notifikasi, core spaces 51; `cargo clippy -D warnings` bersih, `cargo test` 7/7. Belum dicek di browser/HP (About #97).
+
+## 2026-12-07 · Fase 5B · Bagian D: tampilan ruang & undangan
+**Dibuat/diubah:**
+- `packages/db/src/sync/engine.ts`: baris ruang buatan anggota lain dikirim sebagai update (PATCH), bukan upsert
+- `packages/db/src/remote/spaces-remote.ts` (baru) + RPC `space_member_profiles` di migration 000003: undangan, keluar, pindah kepemilikan, nama anggota
+- `apps/app/src/features/spaces/` (baru): `/spaces`, `/spaces/:spaceId`, `/invite/:token`, `/invite/by-id/:inviteId`, layar persetujuan, pemilih ruang, pemberitahuan gabung/dikeluarkan, lanjut ke undangan setelah login; 7 tes komponen
+- `apps/app/src/features/{productivity,workspace}`: board & whiteboard mengikuti ruang aktif, mode Pembaca
+- `apps/app/src/app/data/local-data.ts`: baris ruang tim buatan orang lain tidak lagi memicu penghapusan data lokal
+**Commit:**
+- `f1e89b3` fix(db): ubahan anggota tim pada baris buatan orang lain dikirim sebagai update (upsert ditolak policy insert)
+- `35c9d2f` feat(db): layanan online ruang tim (undangan, keluar, pindah kepemilikan, nama anggota)
+- `61b3790` fix(db): baris ruang tim buatan anggota lain tidak lagi dianggap data akun lain
+- `956e6a4` feat(spaces): halaman ruang, undangan (tautan/email), layar persetujuan, pemberitahuan gabung/keluar
+- `8b65fb7` feat(spaces): pemilih ruang di Produktif & Workspace, board/whiteboard mengikuti ruang aktif, mode Pembaca
+**Catatan:** app 195/195 tes, typecheck & ESLint bersih; belum dicek di browser (About #96).
+
+## 2026-12-07 · Fase 5B · Bagian B & C: logika ruang & sync
+**Dibuat/diubah:**
+- `packages/core/src/spaces/` (baru): `permissions`, `mentions`, `activity` (teks riwayat & notifikasi), `meta` (inisial, warna, nama, tautan undangan, kode error); 50 tes, cakupan ±98%
+- `packages/db/src/sync/engine.ts`: `reconcileSpaces`, `subscribeSpaceEvents`, tarik penuh per ruang; `gateway.ts`/`testing.ts`/`supabase-gateway.ts`: filter ruang; `sync/spaces.test.ts` (7 tes)
+- `apps/app/src/app/data/DataProvider.tsx`: engine tahu pengguna yang masuk
+**Commit:**
+- `279edbc` feat(core): logika ruang tim — izin per peran, sebutan @nama, riwayat & notifikasi, inisial/warna/tautan undangan
+- `97cbb07` feat(db): sync ruang tim — tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan
+**Catatan:** core 434, db 71, app (data & pengaturan) 46 lulus; typecheck & ESLint bersih (About #95).
+
+## 2026-12-07 · Fase 5B · Bagian A: database Ruang Tim
+**Dibuat/diubah:**
+- `supabase/migrations/20261207000003_team_spaces.sql`: undangan, penjaga peran, komentar kartu, riwayat aktivitas, assignee wajib anggota
+- `supabase/tests/19_team_spaces.test.sql` (49 tes), helper `tests.add_member`, tes 17 memakai helper itu
+- `packages/core/src/schemas/{tables,online}.ts`: skema `card_comments`, `space_activity`, `space_invites` + hasil RPC undangan
+- `packages/db`: tipe database, Dexie versi 4, meta tabel (riwayat tanpa soft delete)
+- `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md`: rencana (disetujui pemilik)
+**Commit:**
+- `53e9dce` feat(supabase): ruang tim — undangan (hash token), peran ketat, komentar kartu, riwayat aktivitas
+- `8e53a11` feat(db): skema Zod, tipe, & Dexie v4 untuk komentar kartu, riwayat ruang, undangan
+**Catatan:** Migration diterapkan ke lokal dengan `supabase migration up` (tanpa reset); pemindahan fungsi ke skema `private` diterapkan ke lokal dengan skrip delta. `pnpm db:test` 208/208, core 384, db 64, typecheck db bersih. Belum di cloud (About #94).
+
+## 2026-12-07 · Fase 5 · Koreksi merek pihak lain
+**Dibuat/diubah:**
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx`: menu utama & layar sambutan kustom, `aiEnabled={false}`, tanpa ekspor/tema bawaan
+- `apps/app/src/features/workspace/components/editor-chrome.css` (baru): sembunyikan tautan Bantuan, pustaka, "Terbitkan", bagian "Generate"
+- `apps/app/src/i18n/id.json`, `en.json`: teks sambutan; tanpa Trello/Clockify/Google Drive; label format `.excalidraw` netral
+- `apps/app/src/features/workspace/workspace.test.tsx`: tes menu & layar sambutan tanpa merek
+**Commit:**
+- `8dbafdc` fix(workspace): hapus merek, tautan & layanan Excalidraw dari editor dan teks UI
+**Catatan:** Audit visual (Edge headless, akun demo dihapus lagi): kata "excalidraw" di layar = 0; menu alat lainnya hanya Alat bingkai, Web Embed, Laser pointer; dialog Bantuan hanya pintasan keyboard. Tes workspace + landing 25/25, typecheck & lint lulus (About #93).
+
+## 2026-12-07 · Supabase cloud · Migration whiteboard
+**Dibuat/diubah:**
+- Project cloud Lazy-breaker: migration `20261207000002_whiteboard_blb.sql` diterapkan (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung)
+- `AllInThis/*`, `docs/manual-tests/fase-5-workspace-d.md`: catatan "belum di cloud" diperbarui
+**Commit:**
+- (commit dokumen ini)
+**Catatan:** Dry-run hanya menampilkan migration ini; setelah dikirim, dry-run ulang menyatakan "Remote database is up to date" (About #92).
+
+## 2026-12-07 · Fase 5 · Bagian F: penutup
+**Dibuat/diubah:**
+- `apps/app/e2e/workspace.spec.ts` (baru): template Catatan Kuliah → tabel 3×3 & teks → `.blb` di Storage → perangkat lain menambah elemen saat peramban offline → tergabung otomatis → perangkat lain mengubah teks yang dihapus di peramban → salinan konflik
+- `apps/app/e2e/support/test-data.ts`: pembersihan file `whiteboard-files` akun uji
+- `docs/blueprint/06-fitur-workspace.md` (DoD §10), rencana Fase 5 (status), `AllInThis/*`, README
+**Commit:**
+- `1d966e0` test(workspace): E2E whiteboard (template, tabel, .blb di Storage, gabung per elemen, salinan konflik)
+**Catatan:** Verifikasi: E2E 5/5 (buku ×2, produktif, jadwal, workspace); `pnpm db:test` 159/159 (tanpa reset); `cargo clippy --all-targets -D warnings` bersih + `cargo test` 7/7 (pertama kali lulus untuk `save_file_as`); `pnpm verify`: lint + typecheck lulus, core 379, platform 28, db 64, ui 24; app 184/186 di run penuh (2 tes timeout karena Docker memakai RAM), diulang dengan `--maxWorkers=2` → 186/186; build web berhasil.
+
+## 2026-12-07 · Fase 5 · Bagian E: integrasi kartu & sesi workspace
+**Dibuat/diubah:**
+- `apps/app/src/features/productivity/components/CardSheet.tsx` + `lib/hooks.ts` (`useSpaceWhiteboards`) + `routes/BoardPage.tsx`: pilih "Tautan whiteboard" di detail kartu (whiteboard satu ruang) dan tautan "Buka whiteboard"
+- `apps/app/src/features/workspace/components/WhiteboardEditor.tsx` + `lib/hooks.ts` (`useLinkedCards`): baris "Ditautkan ke kartu X" yang membuka kartunya di board
+- `apps/app/src/features/workspace/lib/use-editing-session.ts` (baru) + `use-whiteboard-session.ts` (`onEdit`): waktu aktif menyunting → sesi `workspace` saat keluar editor / aplikasi ke latar
+- `ProductivitySettingsSections.tsx` (`WorkspaceCountsAs`) + `ProductivitySettingsPage.tsx`: Pengaturan › Produktif › "Waktu menyunting whiteboard"
+- i18n `focus.card.whiteboard/openWhiteboard`, `focus.settings.workspace*`, `workspace.editor.linkedTo` (id/en); tes: 1 di productivity, 3 di workspace
+**Commit:**
+- `349229b` feat(workspace): tautan kartu ↔ whiteboard dan waktu menyunting dicatat sebagai sesi workspace
+**Catatan:** Tanpa migration (kolom `cards.linked_whiteboard_id`, `activity_sessions.whiteboard_id`, sumber `workspace`, dan pengaturan `workspaceCountsAs` sudah ada). Tes komponen lulus (workspace 13, productivity 8); belum dicek di browser karena Supabase lokal mati dan RAM mepet (langkah uji manual ditambahkan).
+
+## 2026-12-07 · Hosting · Web demo di Vercel
+**Dibuat/diubah:**
+- `apps/app/vercel.json`: install pnpm `--frozen-lockfile`, `pnpm build`, keluaran `dist`, semua rute → `index.html`, cache 1 tahun untuk `/assets`
+- `README.md`: bagian "Hosting web (Vercel)"; `AllInThis/About.md` #89; `AllInThis/Condition.md` langkah pemilik
+**Commit:**
+- `9b42aa9` build(app): konfigurasi Vercel (pnpm, vite build, SPA) dan panduan hosting web (About #89)
+**Catatan:** Project Vercel `lazy-breaker` dibuat pemilik (Root Directory `apps/app`); deploy pertama memakai `main` (Fase 1, tanpa landing page). Production Branch perlu diganti ke `feat/fase-5-workspace`. Build lokal `pnpm build` berhasil; tes app diulang dengan 2 worker 182/182 lulus (6 tes sempat gagal di `pnpm verify` karena timeout saat RAM penuh).
+
 ## 2026-12-07 · Fase 5 · Bagian D: gambar, thumbnail, ekspor/impor
 **Dibuat/diubah:**
 - `packages/core/src/workspace/files.ts` (+ 7 tes): gambar yang perlu diunggah / terlalu besar (10 MB), gambar tanpa data, nama file Storage aman, nama file ekspor aman untuk Windows

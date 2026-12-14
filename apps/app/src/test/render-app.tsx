@@ -1,6 +1,11 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb } from '@lazy-breaker/db';
-import { FakeGateway, FakeWhiteboardRemote } from '@lazy-breaker/db/testing';
+import {
+  FakeGateway,
+  FakeSpaceRealtime,
+  FakeSpacesRemote,
+  FakeWhiteboardRemote,
+} from '@lazy-breaker/db/testing';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import type { Session } from '@/app/data/auth-service';
@@ -10,6 +15,7 @@ import { Providers } from '@/app/Providers';
 import { createQueryClient } from '@/app/query-client';
 import { routes } from '@/app/router';
 import { FakeAuth } from './fake-auth';
+import { FakeIdle } from './fake-idle';
 import { createFakeBookServices, type FakeBookStorage, type FakeCatalog } from './fake-books';
 
 export const TEST_USER = '11111111-1111-4111-8111-111111111111';
@@ -27,6 +33,8 @@ export interface RenderAppOptions {
   platform?: Platform;
   /** Atur Storage/katalog palsu sebelum render (mis. `catalog.admin = true`). */
   setupBooks?: (books: { storage: FakeBookStorage; catalog: FakeCatalog }) => void;
+  /** Atur layanan ruang tim palsu sebelum render (undangan, nama anggota). */
+  setupSpaces?: (spaces: FakeSpacesRemote) => void;
 }
 
 export interface RenderedApp {
@@ -35,7 +43,11 @@ export interface RenderedApp {
   gateway: FakeGateway;
   books: { storage: FakeBookStorage; catalog: FakeCatalog };
   whiteboards: FakeWhiteboardRemote;
+  spaces: FakeSpacesRemote;
+  realtime: FakeSpaceRealtime;
   platform: Platform;
+  /** Idle palsu (hanya bila `platform` tidak diberikan). */
+  idle: FakeIdle;
   router: ReturnType<typeof createMemoryRouter>;
 }
 
@@ -90,11 +102,15 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
 
   const auth = new FakeAuth(session);
   const gateway = new FakeGateway({ userId: session?.userId ?? TEST_USER });
-  const platform = options.platform ?? createPlatform(options.kind ?? 'web');
+  const idle = new FakeIdle();
+  const platform = options.platform ?? { ...createPlatform(options.kind ?? 'web'), idle };
   const books = createFakeBookServices();
   options.setupBooks?.(books);
   const whiteboards = new FakeWhiteboardRemote({ userId: session?.userId ?? TEST_USER });
-  const services: Services = { auth, db, gateway, books, whiteboards };
+  const spaces = new FakeSpacesRemote();
+  options.setupSpaces?.(spaces);
+  const realtime = new FakeSpaceRealtime();
+  const services: Services = { auth, db, gateway, books, whiteboards, spaces, realtime };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -104,6 +120,17 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
       </DataProvider>
     </Providers>,
   );
-  const app: RenderedApp = { auth, db, gateway, books, whiteboards, platform, router };
+  const app: RenderedApp = {
+    auth,
+    db,
+    gateway,
+    books,
+    whiteboards,
+    spaces,
+    realtime,
+    platform,
+    idle,
+    router,
+  };
   return { ...view, ...app };
 }

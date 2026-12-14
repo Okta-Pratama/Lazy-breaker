@@ -5,3 +5,6 @@ export * from './books';
 export * from './schedule';
 export * from './productivity';
 export * from './workspace';
+export * from './spaces';
+export * from './teamtrack';
+export * from './guard';

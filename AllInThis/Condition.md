@@ -1,9 +1,37 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-07 (Fase 5 bagian D selesai: gambar, thumbnail, ekspor/impor, About #88)
+> **Terakhir diperbarui:** 2026-12-10 (**Fase 5C selesai**, About #100–#103; skema di cloud, branch sudah di-push 2026-12-14; menunggu uji manual + pull request)
 
 ## 1. Fase Aktif
+**Fase 6 (Lazy Guard Android): selesai di lokal, branch `feat/fase-6-guard-android`** (dari `feat/fase-5c-tracking-tim`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-14-fase-6-guard-android.md` (disetujui pemilik 2026-12-14).
+- [x] **A. Logika core** (About #104, #107): mesin kuota, `decideBlock` + Lazy Lock, fixture bersama 48 kasus, `buildGuardNativeConfig`, susun input kuota dari riwayat
+- [x] **B–C. Android** (About #105, #106): flavor `play`/`sideload`, `DecisionEngine` + JUnit atas fixture yang sama, `GuardService` (FGS specialUse), `BlockActivity` + cadangan overlay, Room/DataStore, `BootReceiver`, `GuardHealth`, `GuardPlugin`
+- [x] **D. Aplikasi** (About #108, #109): adapter `GuardPort`, `GuardSync`, sesi terputus + Lanjutkan sesi, onboarding izin, ringkasan, aplikasi dibatasi, statistik, pengaturan, Selalu diizinkan, langkah onboarding utama (About #110)
+- [x] **E. Penutup**: `pnpm verify`, Gradle test/assemble/lint, `docs/manual-tests/fase-6-guard-android.md`, README (cara pakai + penjelasan Kotlin)
+- [ ] Uji manual pemilik di HP fisik (`docs/manual-tests/fase-6-guard-android.md`), termasuk baterai < 3%/hari
+- [ ] Push branch (menunggu persetujuan pemilik)
+
+**Fase 5C (Tracking Tim): selesai, branch `feat/fase-5c-tracking-tim`** (dari `feat/fase-5b-ruang-tim`; sudah di-push 2026-12-14, belum di-merge). Rencana: `docs/superpowers/plans/2026-12-10-fase-5c-tracking-tim.md` (disetujui pemilik 2026-12-10).
+- [x] **A. Database** (About #100): migration `20261210000001_team_tracking.sql` (sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle 1–30, publication Realtime, kanal status privat), pgTAP 232/232
+- [x] **B. Logika `core/teamtrack`** (TDD): idle, status anggota, laporan per anggota/kartu/hari, CSV
+- [x] **C. IdlePort web + Realtime** (About #101): input terakhir + `onActivity`; Presence + `postgres_changes` sebagai pemicu sync
+- [x] **D. Tampilan** (About #102): dialog idle, halaman Tracking (status langsung, laporan, ekspor CSV), batas idle ruang & pribadi, "Tim X · N online" di Hari Ini, Pembaca tanpa tombol timer
+- [x] **E. Penutup**: E2E B menyalakan timer → A melihat status < 3 detik → laporan = sesi mentah; DoD 11 §9; README; `docs/manual-tests/fase-5c-tracking-tim.md`
+- [ ] Uji manual pemilik (dua akun/perangkat)
+- [x] Migration `20261210000001_team_tracking.sql` ke cloud (2026-12-10, 20/20, About #103)
+- [x] Push branch (2026-12-14, pemilik setuju; buat pull request ke `main` dari GitHub)
+
+**Fase 5B (Ruang Tim): sedang dikerjakan, branch `feat/fase-5b-ruang-tim`** (dari `feat/fase-5-workspace`). Rencana: `docs/superpowers/plans/2026-12-07-fase-5b-ruang-tim.md` (disetujui pemilik 2026-12-07).
+- [x] **A. Database** (About #94): migration `20261207000003_team_spaces.sql` (undangan ber-hash, anggota hanya lewat undangan, tepat satu owner, komentar, riwayat via trigger, assignee wajib anggota), pgTAP 208/208, Zod + Dexie v4. **Sudah di cloud (2026-12-07, About #99)**
+- [x] **B. Logika `core/spaces`** (About #95): izin per peran, sebutan `@nama`, riwayat → teks i18n, notifikasi lokal, inisial/warna/tautan undangan (50 tes)
+- [x] **C. Sync ruang** (About #95): tarik penuh saat bergabung, bersihkan data & antrean saat keluar/dikeluarkan/ruang dihapus (7 tes)
+- [x] **D. Tampilan ruang** (About #96): `/spaces` (daftar, undangan untukmu, buat ruang, buka tautan), `/spaces/:id` (anggota & peran, undang lewat tautan/email, cabut undangan, pengaturan, keluar, pindah kepemilikan, hapus), `/invite/:token` + layar persetujuan, pemilih ruang di Produktif & Workspace, mode Pembaca. 7 tes komponen; **belum dicek di browser**
+- [x] **E. Penugasan, komentar, riwayat, notifikasi** (About #97): "Ditugaskan ke" + avatar di kartu, "Ditugaskan ke saya" di Hari Ini, komentar dengan saran `@nama`, riwayat ruang di halaman ruang, notifikasi lokal (web/Android/Windows) saat ditugaskan/disebut/kartu tugasku selesai. **Belum dicek di browser/HP.** Pembaca: tanpa tambah kartu/kolom, pengaturan kolom, geser, atau simpan kartu
+- [x] **F. Penutup** (About #98): E2E Playwright A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; blueprint 11 & DoD §9 dicentang; README; langkah uji manual `docs/manual-tests/fase-5b-ruang-tim.md`. Dua bug ditemukan & diperbaiki (policy SELECT pembuat ruang, sync tambahan)
+- [ ] Uji manual pemilik (`docs/manual-tests/fase-5b-ruang-tim.md`, dua akun/perangkat)
+- [x] Migration `20261207000003_team_spaces.sql` ke cloud (2026-12-07, 19/19, About #99)
+
 **Perapian UI/UX (menyela Fase 5 sebelum bagian D, About #82)**, branch `feat/fase-5-workspace`.
 - [x] **1. Landing page web** `/welcome`: promosi, fitur, cara kerja, privasi, unduh (Android/Windows "Segera hadir" sampai tautan diisi), tombol **Coba via web**
 - [x] **2. Pola tampilan umum**: `PageHeader` seragam (kembali, judul, penjelas, aksi), cari + urut satu baris, tab tampilan, ikon pengaturan bertuliskan "Pengaturan", Statistik menyorot Produktif, Jadwal kosong tanpa kalender kosong
@@ -12,15 +40,16 @@
 - [x] **4. Rapikan layar lain** (About #87): Hari Ini dua kolom di desktop (jadwal kiri; progres & kartu bertenggat kanan), tombol "Tambah jadwal" ganda disembunyikan saat hari kosong, tombol Pengaturan di header Jadwal cukup ikon di HP, Pengaturan berupa daftar menu (Tampilan → Pengaturan fitur → Akun). Buku & Workspace sudah rapi sejak bagian 2
 - [x] **5. Penutup**: `pnpm verify`, README (catatan waktu), langkah uji manual di `docs/manual-tests/perapian-ui.md`
 
-**Fase 5 (Workspace / Excalidraw): sedang dikerjakan, branch `feat/fase-5-workspace`** (dari `feat/fase-4-produktif`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-5-workspace.md` (revisi 1 disetujui pemilik 2026-12-07: `.blb` di Storage, gabung per elemen).
-- [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Hanya di lokal; belum dikirim ke cloud**
+**Fase 5 (Workspace / Excalidraw): selesai di lokal, branch `feat/fase-5-workspace`** (dari `feat/fase-4-produktif`; sudah di-push sampai `68b4462`, commit bagian E–F belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-5-workspace.md` (revisi 1 disetujui pemilik 2026-12-07: `.blb` di Storage, gabung per elemen).
+- [x] **A. Database & simpan whiteboard** (About #79): migration `20261207000002_whiteboard_blb.sql` (`scene_path`, RPC `save_whiteboard_file`, trigger pelindung), pgTAP 159/159; Dexie v3 (draf, cache isi, cache gambar); penyimpan `.blb` dengan gabung per elemen & salinan konflik (12 tes unit). **Sudah di cloud (2026-12-07, About #92)**
 - [x] **B. Logika murni** `core/workspace` (About #80, TDD, 56 tes, cakupan 98,8%): format `.blb` + pembersih scene, gabung per elemen + nama salinan konflik, waktu aktif menyunting, 6 template (teks dari i18n), tabel (buat, baca, ubah ukuran dengan isi dipertahankan)
 - [x] **C. Daftar & editor Excalidraw** (About #81): daftar (cari, urut, pin, ganti nama, hapus, 6 template), editor layar penuh (tema ikut aplikasi, `id-ID`, font offline), autosave draf 1,5 detik + server 10 detik / latar belakang / keluar, indikator simpan, salinan konflik + tautan, catatan layar < 360 dp, tool Tabel (sisipkan & ubah ukuran). 10 tes komponen; dicek di browser terhadap Supabase lokal. Thumbnail masih ikon template (bagian D)
-- [x] **D. Gambar, thumbnail, ekspor/impor** (About #88): gambar ke Storage + cache offline (perangkat lain ikut melihat), thumbnail di daftar tiap simpan, ekspor PNG/SVG/`.blb`/`.excalidraw` lewat `FileExportPort` (web unduhan, Android lembar bagikan, Windows dialog simpan), impor `.blb`/`.excalidraw` jadi papan baru, ekspor CSV Statistik ikut berfungsi di Android. Dicek di Edge dengan Supabase lokal. **Rust (`save_file_as`) belum lulus `cargo clippy`/`test`** karena RAM kurang; Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil; lembar bagikan Android & dialog Windows perlu uji manual (`docs/manual-tests/fase-5-workspace-d.md`)
-- [ ] E. Integrasi kartu & sesi workspace
-- [ ] F. Penutup (E2E, verifikasi penuh, README, DoD 06 §10, uji manual)
+- [x] **D. Gambar, thumbnail, ekspor/impor** (About #88): gambar ke Storage + cache offline (perangkat lain ikut melihat), thumbnail di daftar tiap simpan, ekspor PNG/SVG/`.blb`/`.excalidraw` lewat `FileExportPort` (web unduhan, Android lembar bagikan, Windows dialog simpan), impor `.blb`/`.excalidraw` jadi papan baru, ekspor CSV Statistik ikut berfungsi di Android. Dicek di Edge dengan Supabase lokal. Rust (`save_file_as`) lulus `cargo clippy`/`test` saat RAM lega (bagian F); Android: `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil; lembar bagikan Android & dialog Windows perlu uji manual (`docs/manual-tests/fase-5-workspace-d.md`)
+- [x] **E. Integrasi** (About #90): tautan whiteboard di detail kartu + "Ditautkan ke kartu X" di editor; waktu menyunting dicatat sebagai sesi `workspace` bila diaktifkan di Pengaturan › Produktif (default mati, dilewati saat timer berjalan). Tes komponen lulus; belum dicek di browser
+- [x] **F. Penutup** (About #91): E2E Playwright whiteboard (template → tabel & teks → `.blb` di Storage → gabung per elemen saat offline → salinan konflik), E2E total 5/5; `pnpm db:test` 159/159; `cargo clippy -D warnings` bersih + `cargo test` 7/7; Android `pnpm android:sync` + `./gradlew testDebugUnitTest assembleDebug` berhasil; DoD 06 §10 dicentang kecuali mode pesawat HP/PC (uji manual)
+- [ ] Uji manual pemilik (`docs/manual-tests/fase-5-workspace-d.md`: gambar, ekspor/impor, lembar bagikan Android, dialog simpan Windows, integrasi kartu, mode pesawat)
 
-> ⚠️ Migration `20261207000002_whiteboard_blb.sql` **belum di cloud**. Kirim hanya setelah pemilik setuju (`pnpm exec supabase db push --remote --dry-run` dulu). Selama belum dikirim, build Fase 5 tidak bisa menyimpan whiteboard ke cloud.
+> ✅ **Cloud sudah dimigrasi** (18/18 migration, termasuk `20261207000002_whiteboard_blb.sql`, 2026-12-07, About #92). Web demo Vercel bisa menyimpan whiteboard setelah commit terbaru di-push.
 
 **Fase 4 (Produktif + fondasi ruang): selesai dikerjakan, branch `feat/fase-4-produktif`** (dari `feat/fase-3-jadwal`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-07-fase-4-produktif.md` (disetujui pemilik 2026-12-07).
 - [x] **A. Fondasi ruang**: migration `20261207000001_spaces.sql` (spaces, space_members, `space_id` + backfill, RLS keanggotaan, kolom 5B/5C), pgTAP 144/144, Zod + Dexie v2, sesi baca di Ruang Pribadi. **Diterapkan di lokal dan di cloud (2026-12-07, About #78)**
@@ -54,10 +83,10 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 1 Supabase, Auth, Sync | ✅ Selesai (skema sudah di cloud) |
 | 2 Buku | ✅ Selesai (skema sudah di cloud; uji manual HP/Windows dan merge menunggu pemilik) |
 | 3 Jadwal | ✅ Selesai di lokal (uji manual HP/Windows menunggu pemilik; belum di-push) |
-| 4 Produktif | 🔨 Berjalan: A–C selesai (fondasi ruang lokal, logika core, Board) |
-| 5 Workspace | ⏳ |
-| 5B Ruang Tim | ⏳ (baru, blueprint 1.1) |
-| 5C Tracking Tim | ⏳ (baru, blueprint 1.1) |
+| 4 Produktif | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
+| 5 Workspace | ✅ Selesai di lokal (skema di cloud; uji manual menunggu pemilik) |
+| 5B Ruang Tim | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
+| 5C Tracking Tim | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
 | 5D Keuangan | ⏳ (baru, blueprint 1.1) |
 | 6 Guard Android | ⏳ |
 | 7 Guard Windows | ⏳ |
@@ -97,12 +126,20 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - Project cloud sudah berisi skema, tetapi **belum ada akun dan admin katalog** di sana. Daftar akun lewat aplikasi (mode biasa memakai `.env.local` = cloud), lalu isi `app_admins` lewat SQL Editor cloud (§5).
 - Pengaturan Auth cloud (Site URL & Redirect URLs) belum dipastikan; tanpa itu tautan konfirmasi email bisa mengarah ke alamat salah.
 - Belum ada admin katalog di cloud: baris `app_admins` diisi manual lewat SQL (lihat §5). Database lokal di-reset saat pengujian, jadi akun lokal pemilik perlu dibuat ulang.
-- Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
+- Langkah onboarding 7 (Wake Up) menunggu Fase 8. Langkah 6 (Lazy Guard) ada sebagai tombol di langkah Selesai (Android, About #110).
 - Login Google (opsional 01 §5) belum.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` untuk email konfirmasi/reset di Android & Windows belum dipasang (Fase 6/7); di web sudah jalan.
-- Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
+- APK Android sudah terbangun (`assemblePlayDebug`/`assembleSideloadDebug`, Fase 6) tetapi **belum pernah dipasang di HP fisik**.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Lazy Guard (Fase 6):**
+  - Belum diuji di HP fisik: izin sistem, layar blokir di atas aplikasi lain, reboot, Doze, OEM agresif, dan baterai hanya bisa dibuktikan di HP (checklist `docs/manual-tests/fase-6-guard-android.md`). Tampilan juga belum dilihat di browser karena Docker/Supabase lokal mati saat penutup; layar diuji lewat tes komponen.
+  - **Idle Android (layar mati) untuk Tracking Tim** belum dibuat; tidak ada di rencana Fase 6. `IdlePort` Android masih memakai adapter web.
+  - Penalti pelanggaran tidur kemarin selalu 0 sampai ada data tidur aktual (Wake Up, Fase 8).
+  - Pemblokiran Windows datang di Fase 7; di web dan Windows halaman Guard hanya menampilkan kuota & statistik.
+  - Sisa minor dari review akhir (About #111), belum dikerjakan: (M4) aplikasi telepon/SMS bawaan yang **diganti setelah** konfigurasi dikirim baru terlindungi di pengiriman konfigurasi berikutnya (≤ 15 menit / saat aplikasi dibuka); (M6) `onDestroy` & shutdown memakai `runBlocking` di main thread (risiko ANR kecil di penyimpanan lambat).
+  - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
+- **Tes yang kadang gagal saat mesin sibuk:** `productivity.test.tsx` (board pertama) dan `auth.test.tsx` (tombol Keluar) pernah gagal sekali saat `pnpm verify` berjalan bersamaan dengan proses berat lain, lalu lulus saat diulang (sendiri dan seluruh suite). Bila muncul lagi, naikkan batas waktu `findBy` di tes itu.
 - Tes `AppShell` muat rute sudah dipecah per rute. Tes `auth` "sudah masuk tetapi belum onboarding" sekali gagal di `pnpm verify` saat mesin sibuk (dapat `/onboarding/continue`), lulus saat diulang sendiri maupun bersama semua tes app; pantau bila berulang.
 - Teks template whiteboard yang terpotong sudah diperbaiki (About #85).
 - **Buku (Fase 2):**
@@ -124,7 +161,8 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Diperbaiki 2026-12-06:** data lokal akun lama tampil untuk akun lain bila sesi berakhir tanpa "Keluar" (About #59). Perubahan akun lama yang belum terkirim ikut terhapus saat akun lain masuk, sama seperti Keluar saat offline.
 - **Diperbaiki setelah review akhir:** pull inkremental ke Supabase sungguhan gagal (cursor id kosong); baris yang dibuat offline tidak terlihat perangkat lain (updated_at dari jam perangkat); akun kedua di perangkat bersama ditolak (id perangkat); kunci rahasia di env → layar putih; id deterministik untuk kunci alami belum ada; cek-antrean & tulis saat pull tidak atomik.
 - **Temuan minor dari review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong (tanpa loader) saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); skema belum di-deploy (PGRST205) dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email yang sudah terdaftar (keputusan pemilik); halaman masuk mewajibkan sandi ≥ 8; placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (jangan jalankan `supabase test db --linked`).
-- **Sync belum memakai Realtime**: perubahan dari perangkat lain muncul paling lambat ±30 detik, atau saat tombol "Sinkronkan sekarang"/aplikasi kembali ke depan (Realtime opsional di Fase 10).
+- **Realtime hanya untuk ruang tim (Fase 5C):** perubahan di ruang tim muncul seketika; data Ruang Pribadi tetap lewat sync ±30 detik / "Sinkronkan sekarang" / aplikasi kembali ke depan (Realtime penuh di Fase 10).
+- **Idle (Fase 5C):** di web dan Windows hanya terdeteksi dari input di jendela aplikasi; idle seluruh sistem Windows datang di Fase 7, idle Android (layar mati) di Fase 6. Status langsung belum pernah diuji terhadap Realtime **cloud** (E2E memakai Supabase lokal).
 - Keluar saat offline menghapus perubahan yang belum terkirim (sudah ada konfirmasi bernama yang menyebut jumlahnya).
 - Jika profil gagal tersinkron saat pertama masuk di perangkat baru (offline), aplikasi menampilkan "Butuh internet sekali untuk memulai".
 - Notifikasi web hanya berbunyi selama tab terbuka (sesuai 01 §3).
@@ -142,6 +180,13 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
   - Tombol aksi Android membuka aplikasi sebentar untuk menyimpan check-in (perilaku plugin Capacitor).
   - Di web, notifikasi hanya muncul selama tab terbuka (keterbatasan browser).
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
+- **Aturan Android untuk Lazy Guard (targetSdk 37), dicek di developer.android.com 2026-12-14 (Fase 6):**
+  1. **FGS `specialUse`:** butuh `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` dan `<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE">` berisi penjelasan yang **direview Google Play**. Tidak ada batas waktu (batas 6 jam hanya `dataSync`/`mediaProcessing`). Sumber: *Foreground service types*, *FGS timeout*.
+  2. **Menyalakan FGS dari latar belakang (Android 15+):** izin overlay hanya berlaku jika **jendela overlay sedang terlihat**. Pengecualian lain: transisi dari activity yang terlihat, `BOOT_COMPLETED`, ganti zona waktu/jam/locale, aksi pengguna pada notifikasi, optimasi baterai dimatikan. Maka GuardService hanya dinyalakan saat app di depan, saat boot, dan saat ganti zona/jam. Sumber: *Restrictions on starting a foreground service from the background*, *Behavior changes: Android 15*.
+  3. **`BOOT_COMPLETED` (Android 15+):** dilarang untuk tipe `dataSync`, `camera`, `mediaPlayback`, `phoneCall`, `mediaProjection`, `microphone`. `specialUse` tidak termasuk, jadi boleh, tetapi wajib diuji di HP (`adb shell am broadcast -a android.intent.action.BOOT_COMPLETED`). Sumber: *Behavior changes: Android 15*.
+  4. **Membuka layar blokir dari latar belakang:** pemegang izin overlay masih dikecualikan (Android 15/16/17). Android 17 meminta mode `ALLOW_IF_VISIBLE` untuk jalur `PendingIntent`/`IntentSender`, jadi BlockActivity dibuka langsung dengan `startActivity`, dengan cadangan jendela overlay. Sumber: *Restrictions on starting activities from the background*, *Behavior changes: Android 17*.
+  5. **Predictive back (targetSdk 36+):** `onBackPressed` tidak dipanggil lagi, jadi pakai `OnBackPressedCallback`. Sumber: *Behavior changes: Android 16*.
+  6. **UsageStatsManager:** pakai `ACTIVITY_RESUMED`/`ACTIVITY_PAUSED` (`MOVE_TO_*` sudah usang sejak API 29). Hasil `null` saat perangkat terkunci. Izin `PACKAGE_USAGE_STATS` diberikan pengguna lewat `Settings.ACTION_USAGE_ACCESS_SETTINGS`. Event hanya disimpan sistem beberapa hari. Sumber: *UsageStatsManager*, *UsageEvents.Event*.
 - **Batas file buku 50 MB** (sama dengan batas Supabase Free, About #63). Aplikasi menolak file lebih besar sebelum diunggah.
 - **Admin katalog** dibuat lewat SQL Editor (bukan dari aplikasi): `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Sengaja tanpa policy tulis agar tidak ada yang bisa menjadikan dirinya admin. Akun admin harus punya **password** (bukan hanya magic link) karena perubahan katalog meminta password.
 - **Uji reader terhadap Supabase lokal:** `apps/app/.env.localdb.local` (diabaikan git) berisi URL + publishable key Supabase **lokal**. Jalankan `pnpm --dir apps/app exec vite --mode localdb --port 5181` agar `.env.local` (project cloud) tidak terpakai.
@@ -163,19 +208,26 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
 - **Blueprint 1.1 mengubah desain tabel Fase 4–5** (board, kartu, whiteboard, sesi mendapat `space_id`, RLS berbasis keanggotaan). Perubahan dibuat lewat **migration baru** di awal Fase 4, bukan mengedit migration 000001–000014. Lebih aman bila dikerjakan sebelum ada data board sungguhan di cloud.
 - **Navigasi bawah berubah di Fase 5D:** Keuangan menggantikan Buku, Buku pindah ke Lainnya. Sampai Fase 5D navigasi tetap seperti sekarang.
+- **Tanpa merek pihak lain di UI (About #93):** saat menambah pustaka/fitur, cek menu, dialog, dan teks bawaan pustaka; sembunyikan merek/tautan pihak lain. Saat memperbarui `@excalidraw/excalidraw`, ulangi audit editor (selektor di `editor-chrome.css` bisa berubah).
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
+- **Migration 5C sudah di cloud** (2026-12-10, About #103). Build lama (sebelum 5C) tetap jalan, tetapi tidak bisa memulai timer ruang tim tanpa kartu.
+- **Docker: `postgresql.conf` kontainer DB lokal sempat rusak** (byte null di baris 803, 2026-12-10) sehingga DB gagal start. Dipulihkan dengan menyalin file keluar, membuang byte null, menyalin balik, lalu restart kontainer. Jika terulang, ulangi langkah itu (jangan `db:reset`, data lokal pemilik hilang).
+- **Jangan menjalankan `prettier --write src` dari `apps/app`**: ignore root (`apps/app/src/vendor/`) tidak berlaku di sana sehingga file vendor ikut diformat. Jalankan dari root atau sasar folder tertentu.
 
 ## 6. Langkah Berikutnya
-- **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase. ⚠️ Selama migration `20261207000002` belum di cloud, whiteboard di web demo tidak bisa disimpan ke server (hanya draf lokal).
-0. **Fase 5 bagian D selesai.** Ulangi `cargo clippy --all-targets -- -D warnings` + `cargo test` di `apps/app/src-tauri` saat RAM lega (tutup Chrome/VS Code, matikan Docker). Pemilik mencoba `docs/manual-tests/fase-5-workspace-d.md`, lalu bilang lanjut ke **bagian E** (integrasi kartu & sesi workspace).
+0. **Fase 6 selesai di lokal** (branch `feat/fase-6-guard-android`, belum di-push). Pemilik: (a) merge PR 5C dulu; (b) setujui push branch Fase 6; (c) pasang APK `play` di HP dan jalankan `docs/manual-tests/fase-6-guard-android.md` (log: `adb logcat -s LazyGuard:*`); (d) catat konsumsi baterai 24 jam; (e) bilang lanjut ke fase berikutnya.
+0. **Fase 5C selesai di lokal** (branch `feat/fase-5c-tracking-tim`, belum di-push). Pemilik: (a) ~~kirim migration ke cloud~~ selesai (About #103); (b) setujui push branch; (c) uji manual `docs/manual-tests/fase-5c-tracking-tim.md`; (d) bilang lanjut ke **Fase 5D (Keuangan)**.
+- **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
+0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, sudah di-push 2026-12-07). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) ~~push~~ selesai, putuskan PR/merge ke `main`; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
+0. **Fase 5 selesai di lokal.** Pemilik: (a) uji manual `docs/manual-tests/fase-5-workspace-d.md`; (b) ~~kirim migration whiteboard ke cloud~~ selesai (About #92); (c) push commit bagian E–F; (d) bilang lanjut ke **Fase 5B (Ruang Tim)**.
 - **Fase 4:** pemilik push `feat/fase-4-produktif` dan kroscek `docs/manual-tests/fase-4-produktif.md` (lokal atau cloud; migration `spaces` sudah di cloud sejak 2026-12-07). Setelah itu bilang lanjut ke Fase 5 (Workspace).
 - **Fase 3:** pemilik kroscek (`docs/manual-tests/fase-3-jadwal.md`), push `feat/fase-3-jadwal`, lalu bilang lanjut ke Fase 4 (Produktif + fondasi ruang, termasuk migration `space_id` dari Blueprint 1.1).
 1. **Pemilik mencoba reader EPUB** di Supabase lokal (akun lokal dibuat lewat "Buat akun", konfirmasi email di Mailpit http://127.0.0.1:54324).
 2. **Pemilik mencoba katalog admin** di lokal dengan akun di `akun-lokal.md`: admin unggah lewat **Buku → Kelola katalog**, lalu masuk sebagai pembaca: buku langsung tampil, coba **Unduh ke perangkat**.
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
-4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu, lalu tanpa `--dry-run`.
+4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`.
    Sisa langkah pemilik: daftar akun di aplikasi (mode cloud), jadikan akun itu admin di SQL Editor cloud (§5), lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
-5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assembleDebug` (flavor `play`/`direct` belum ada; datang bersama Guard di Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
+5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assemblePlayDebug` (flavor `play`/`sideload` sudah ada sejak Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
 ## 7. Info yang Ditunggu dari Pemilik
@@ -193,7 +245,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - [ ] Merek & versi Android HP yang dipakai untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 - [ ] **Keuangan:** konfirmasi client sudah tahu dan setuju fitur Keuangan masuk v1 (Fase 5D). Jika belum, Keuangan bisa digeser ke v1.1 tanpa mengubah fase lain
-- [ ] **Undangan tim (Fase 5B):** penyedia email untuk mengirim undangan (template Supabase Auth, Resend, atau lainnya)
+- [x] **Undangan tim (Fase 5B):** tanpa kirim email; undangan tampil di aplikasi atau tautan dibagikan sendiri (disetujui 2026-12-07, About #94). Penyedia email bisa ditambah nanti
 - [ ] **Default tracking tim** sudah ditulis di blueprint: idle 5 menit (diatur Owner), laporan semua anggota hanya untuk Owner/Admin, timer tim wajib terhubung ke kartu. Beri tahu jika ada yang ingin diubah
 
 ## 8. Audit Insbook

@@ -26,6 +26,8 @@ const noSoftDelete = new Set<SyncTableName>([
   'app_usage_daily',
   'guard_events',
   'wake_logs',
+  // Riwayat ruang tim: hanya ditambah oleh trigger server, tidak pernah dihapus/di-push klien.
+  'space_activity',
 ]);
 /** quota_ledger: alasan harian (satu baris per hari per alasan, 02-database §4). */
 const dailyLedgerReasons = new Set([
@@ -34,6 +36,7 @@ const dailyLedgerReasons = new Set([
   'bonus_wake',
   'bonus_sleep',
   'bonus_streak',
+  'rollover',
   'penalty_overuse',
   'penalty_sleep_violation',
   'penalty_missed_event',
@@ -58,7 +61,9 @@ const naturalKeys: Partial<Record<SyncTableName, NonNullable<TableMeta['naturalK
   },
 };
 
-const updateOnly = new Set<SyncTableName>(['profiles', 'coach_reports']);
+// space_members: anggota hanya masuk lewat RPC undangan (tanpa policy INSERT, About #94); klien
+// hanya mengubah peran / mengeluarkan anggota.
+const updateOnly = new Set<SyncTableName>(['profiles', 'coach_reports', 'space_members']);
 
 export const tableMeta = Object.fromEntries(
   syncTableNames.map((table) => [

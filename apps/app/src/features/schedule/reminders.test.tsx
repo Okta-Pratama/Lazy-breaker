@@ -138,7 +138,14 @@ describe('sinkron pengingat', () => {
         return Promise.resolve();
       }),
       onAction: (cb: (e: NotificationActionEvent) => void) => {
-        listener = cb;
+        // Beberapa komponen mendengarkan (pengingat & ruang tim): teruskan ke semuanya.
+        const previous = listener;
+        listener = previous
+          ? (e) => {
+              previous(e);
+              cb(e);
+            }
+          : cb;
         return () => undefined;
       },
     });
@@ -175,7 +182,14 @@ describe('sinkron pengingat', () => {
         return Promise.resolve();
       }),
       onAction: (cb: (e: NotificationActionEvent) => void) => {
-        listener = cb;
+        // Beberapa komponen mendengarkan (pengingat & ruang tim): teruskan ke semuanya.
+        const previous = listener;
+        listener = previous
+          ? (e) => {
+              previous(e);
+              cb(e);
+            }
+          : cb;
         return () => undefined;
       },
     });

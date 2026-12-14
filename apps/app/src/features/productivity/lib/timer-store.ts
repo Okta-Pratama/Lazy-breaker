@@ -10,6 +10,10 @@ export interface TimerLocal {
   pausedAt: string | null;
   confirmedAt: string | null;
   lastInteractionAt: string | null;
+  /** Idle terdeteksi sejak (input terakhir); belum dijawab lewat dialog (11 §5.3). */
+  idleFrom?: string | null;
+  /** Kapan pengguna kembali dari idle; dialog tampil saat ini terisi. */
+  idleReturnedAt?: string | null;
 }
 
 export interface StartRequest {

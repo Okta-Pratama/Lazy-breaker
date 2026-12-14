@@ -108,6 +108,21 @@ pub fn notifications_cancel_all<R: Runtime>(
     replace(&app, &state, Vec::new())
 }
 
+/// Toast seketika untuk kejadian ruang tim (ditugaskan, disebut). Tidak menyentuh rencana.
+#[tauri::command]
+pub fn notifications_show_now<R: Runtime>(
+    app: AppHandle<R>,
+    title: String,
+    body: String,
+) -> Result<(), String> {
+    app.notification()
+        .builder()
+        .title(&title)
+        .body(&body)
+        .show()
+        .map_err(|err| format!("Toast gagal ditampilkan: {err}"))
+}
+
 fn tick<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<Scheduler>();
     let due = {

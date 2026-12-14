@@ -1,5 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
-import { CalendarClock, ChevronRight, RefreshCw, Target, type LucideIcon } from 'lucide-react';
+import {
+  CalendarClock,
+  ChevronRight,
+  RefreshCw,
+  ShieldCheck,
+  Target,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useUiStore, type LanguagePreference, type ThemePreference } from '@/app/stores/ui-store';
@@ -31,6 +38,12 @@ const SECTIONS: { to: string; icon: LucideIcon; title: string; description: stri
     icon: Target,
     title: 'focus.settings.title',
     description: 'focus.settings.cardDescription',
+  },
+  {
+    to: '/settings/guard',
+    icon: ShieldCheck,
+    title: 'guard.settings.title',
+    description: 'guard.settings.cardDescription',
   },
   {
     to: '/settings/sync',

@@ -1,8 +1,15 @@
-import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
+import {
+  dueStatus,
+  parseChecklist,
+  spaceInitials,
+  type DayOptions,
+  type RowOf,
+} from '@lazy-breaker/core';
 import { Badge, cn } from '@lazy-breaker/ui';
 import { CalendarClock, CheckSquare, Clock, Flag, Play, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCardPeople } from '../lib/card-people';
 import { formatDue } from '../lib/format';
 import { formatSpent } from '../lib/spent';
 
@@ -42,6 +49,8 @@ export function CardTile({
   const checklist = parseChecklist(card.checklist);
   const done = checklist.filter((i) => i.done).length;
   const status = card.completed_at ? null : dueStatus(card.due_at, now, options);
+  const people = useCardPeople();
+  const assignee = people && card.assignee_id ? people(card.assignee_id) : null;
   return (
     <div
       className={cn(
@@ -99,6 +108,19 @@ export function CardTile({
             <span className="flex items-center gap-1">
               <Timer aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
               {t('focus.card.estimateShort', { count: card.estimate_minutes })}
+            </span>
+          ) : null}
+          {assignee ? (
+            <span
+              className="flex items-center gap-1"
+              aria-label={`${t('spaces.assignee.label')} ${assignee}`}
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
+              >
+                {spaceInitials(assignee)}
+              </span>
             </span>
           ) : null}
           {running ? (

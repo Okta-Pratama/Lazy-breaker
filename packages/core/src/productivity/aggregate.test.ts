@@ -89,6 +89,7 @@ describe('dailyTotals', () => {
       weightedSeconds: (60 + 40 * 1.5 + 20) * 60,
       sessions: 4,
       manualSeconds: 0,
+      manualWeightedSeconds: 0,
     });
     expect(day?.byType).toEqual({ [NGODING]: 80 * 60, [MEMBACA]: 40 * 60, [MAIN]: 30 * 60 });
     expect(totals.size).toBe(1);
@@ -125,7 +126,11 @@ describe('dailyTotals', () => {
       types,
       WIB,
     );
-    expect(totals.get('2026-12-07')).toMatchObject({ seconds: 1800, manualSeconds: 1800 });
+    expect(totals.get('2026-12-07')).toMatchObject({
+      seconds: 1800,
+      manualSeconds: 1800,
+      manualWeightedSeconds: 1800,
+    });
   });
 });
 

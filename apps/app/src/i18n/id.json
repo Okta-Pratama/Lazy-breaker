@@ -43,7 +43,7 @@
         },
         "focus": {
           "title": "Produktif",
-          "body": "Board tugas ala Trello dan timer fokus ala Clockify. Lihat berapa lama kamu benar-benar bekerja setiap hari."
+          "body": "Papan tugas dan timer fokus dalam satu tempat. Lihat berapa lama kamu benar-benar bekerja setiap hari."
         },
         "books": {
           "title": "Buku",
@@ -623,7 +623,9 @@
         "title": "Judul wajib diisi (maksimal 200 karakter).",
         "estimate": "Estimasi harus bilangan bulat lebih dari 0.",
         "due": "Tanggal dan jam tenggat tidak valid."
-      }
+      },
+      "whiteboard": "Tautan whiteboard",
+      "openWhiteboard": "Buka whiteboard"
     },
     "due": {
       "overdue": "Terlambat · {{date}}",
@@ -693,7 +695,15 @@
       "keepGoing": "Lanjutkan sesi",
       "discard": "Buang sesi",
       "discardTitle": "Buang sesi ini?",
-      "discardBody": "Waktu sesi ini tidak dicatat sama sekali."
+      "discardBody": "Waktu sesi ini tidak dicatat sama sekali.",
+      "idle": {
+        "title": "Kamu sempat tidak aktif",
+        "body": "Tidak ada aktivitas sejak {{clock}} (± {{minutes}} menit). Waktu itu mau diapakan?",
+        "discardContinue": "Buang, lanjut kerja",
+        "keep": "Tetap hitung",
+        "discardStop": "Buang dan hentikan timer",
+        "badge": "idle sejak {{clock}}"
+      }
     },
     "manual": {
       "title": "Catat manual",
@@ -794,7 +804,13 @@
       "addGoal": "Tambah target",
       "errors": {
         "minutes": "Isi {{min}}–{{max}} menit."
-      }
+      },
+      "workspaceTitle": "Waktu menyunting whiteboard",
+      "workspaceLabel": "Catat sebagai",
+      "workspaceOff": "Tidak dicatat",
+      "workspaceHint": "Waktu aktif menyunting whiteboard (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan.",
+      "idleLimit": "Tanya saat idle (menit)",
+      "idleLimitHint": "Timer di Ruang Pribadi menanyakan waktu idle setelah tidak ada aktivitas selama ini. 0 = mati. Ruang tim memakai batas ruangnya."
     },
     "icons": {
       "book-open": "Buku",
@@ -885,7 +901,13 @@
         "open": "Lihat statistik"
       }
     },
-    "subtitle": "Kelola tugas di board dan catat waktu fokusmu."
+    "subtitle": "Kelola tugas di board dan catat waktu fokusmu.",
+    "teamNav": {
+      "label": "Bagian ruang tim",
+      "board": "Board",
+      "whiteboard": "Whiteboard",
+      "tracking": "Tracking"
+    }
   },
   "workspace": {
     "title": "Workspace",
@@ -1000,7 +1022,9 @@
       "loading": "Memuat whiteboard…",
       "loadError": "Isi whiteboard belum bisa dimuat. Periksa koneksi lalu coba lagi.",
       "retry": "Coba lagi",
-      "reloaded": "Isi diperbarui dari perangkat lain."
+      "reloaded": "Isi diperbarui dari perangkat lain.",
+      "linkedTo": "Ditautkan ke kartu",
+      "welcome": "Mulai menggambar: pilih alat di atas, atau sisipkan Tabel."
     },
     "table": {
       "button": "Tabel",
@@ -1021,7 +1045,7 @@
     "exportSheet": {
       "button": "Ekspor",
       "title": "Ekspor whiteboard",
-      "description": "Simpan ke perangkat atau bagikan ke aplikasi lain, mis. Google Drive.",
+      "description": "Simpan ke perangkat atau bagikan ke aplikasi lain.",
       "formats": {
         "png": {
           "name": "Gambar PNG",
@@ -1036,8 +1060,8 @@
           "description": "Cadangan lengkap; bisa diimpor lagi"
         },
         "excalidraw": {
-          "name": "File Excalidraw (.excalidraw)",
-          "description": "Dibuka di excalidraw.com"
+          "name": "Format terbuka (.excalidraw)",
+          "description": "Untuk dibuka di editor whiteboard lain yang mendukung format ini"
         }
       },
       "working": "Menyiapkan file…",
@@ -1050,7 +1074,7 @@
       "button": "Impor",
       "label": "Impor file whiteboard (.blb atau .excalidraw)",
       "working": "Mengimpor…",
-      "invalid": "File ini bukan whiteboard Lazy Breaker (.blb) atau Excalidraw (.excalidraw).",
+      "invalid": "File ini bukan file whiteboard (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazy Breaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
@@ -1332,7 +1356,232 @@
     "emptyTitle": "Lazy Guard belum aktif",
     "emptyDescription": "Pilih aplikasi yang ingin dibatasi. Waktu Santai bertambah setiap kamu produktif.",
     "action": "Atur Lazy Guard",
-    "appsTitle": "Aplikasi dibatasi"
+    "appsTitle": "Aplikasi dibatasi",
+    "interrupted": {
+      "title": "Sesi dihentikan",
+      "description": "Sesi {{activity}} berakhir pukul {{time}} karena {{app}} dibuka. Waktu main tidak dihitung produktif.",
+      "resume": "Lanjutkan sesi",
+      "dismiss": "Tutup"
+    },
+    "subtitle": "Waktu Santai bertambah saat kamu produktif.",
+    "webNote": "Pemblokiran berjalan di aplikasi Android. Di sini kamu tetap bisa melihat Waktu Santai dan statistiknya.",
+    "desktopTitle": "Pemblokiran di komputer belum tersedia",
+    "appsLink_one": "{{count}} aplikasi dibatasi di HP ini",
+    "appsLink_other": "{{count}} aplikasi dibatasi di HP ini",
+    "category": {
+      "game": "Game",
+      "social": "Media sosial",
+      "video": "Video",
+      "chat": "Chat",
+      "browser": "Browser",
+      "other": "Lainnya"
+    },
+    "errors": {
+      "minutes": "Isi angka {{min}}–{{max}}."
+    },
+    "summary": {
+      "quotaTitle": "Waktu Santai hari ini",
+      "quotaHint": "Dihitung dari semua perangkatmu.",
+      "ringLabel": "Sisa {{remaining}} dari {{granted}} menit",
+      "ringUnit": "menit dari {{granted}}",
+      "used": "Terpakai {{used}} dari {{granted}} menit."
+    },
+    "why": {
+      "title": "Kenapa kuotaku segini?",
+      "empty": "Belum ada perhitungan hari ini. Buka aplikasi di HP sebentar untuk menghitungnya.",
+      "minutes": "{{value}} mnt",
+      "baseNote": "Minggu lalu kamu mencapai {{percent}}% target, jadi jatah dasar ×{{multiplier}}.",
+      "baseFirstWeek": "Minggu pertama: jatah dasar tanpa pengali.",
+      "reasons": {
+        "base": "Jatah dasar",
+        "earned_productive": "Dari waktu produktif hari ini",
+        "bonus_wake": "Bonus bangun tepat waktu",
+        "bonus_sleep": "Bonus tidur tepat waktu",
+        "bonus_streak": "Bonus streak",
+        "rollover": "Sisa kemarin",
+        "manual_adjust": "Penyesuaian manual",
+        "coach_adjust": "Penyesuaian Coach",
+        "penalty_sleep_violation": "Penalti main lewat jam tidur",
+        "penalty_overuse": "Penalti pemakaian darurat",
+        "penalty_missed_event": "Penalti jadwal penting terlewat",
+        "penalty_guard_off": "Penalti Guard dimatikan"
+      }
+    },
+    "lazyLock": {
+      "title": "Lazy Lock",
+      "rule": "Mulai {{time}}, aplikasi dibatasi terkunci bila produktifmu belum {{required}} menit.",
+      "off": "Lazy Lock dimatikan.",
+      "active": "Terkunci",
+      "safe": "Aman",
+      "progress": "Produktif hari ini {{progress}} dari {{required}} menit."
+    },
+    "nextLock": {
+      "title": "Kunci berikutnya",
+      "focus": "Mode fokus {{start}}–{{end}}",
+      "strict": "Mode ketat {{start}}–{{end}}",
+      "none": "Tidak ada jadwal yang mengunci dalam 48 jam ke depan."
+    },
+    "permissionLost": {
+      "title": "Izin Lazy Guard dicabut",
+      "description": "Tanpa izin Akses Penggunaan dan Tampil di Atas, Guard tidak bisa memblokir.",
+      "action": "Perbaiki izin"
+    },
+    "apps": {
+      "edit": "Ubah daftar",
+      "description": "Batas harian opsional per aplikasi; kosong berarti hanya ikut Waktu Santai.",
+      "emptyTitle": "Belum ada aplikasi dibatasi",
+      "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur Lazy Guard.",
+      "emptyOther": "Pilih aplikasi dari aplikasi Lazy Breaker di HP Android.",
+      "unknownDevice": "Perangkat lain",
+      "thisDevice": "(HP ini)",
+      "capLabel": "Batas harian (menit)",
+      "capNone": "Tanpa"
+    },
+    "stats": {
+      "title": "Statistik",
+      "description": "{{days}} hari terakhir, semua perangkat.",
+      "total": "Total main",
+      "blocked": "Diblokir",
+      "emergencies": "Darurat",
+      "uptime": "Guard menyala",
+      "perDay": "Menit per hari",
+      "dayTooltip": "{{day}}: {{minutes}} menit",
+      "byCategory": "Per kategori",
+      "byApp": "Per aplikasi",
+      "empty": "Belum ada data pemakaian.",
+      "appDetail_one": "{{minutes}} mnt · {{count}} blokir",
+      "appDetail_other": "{{minutes}} mnt · {{count}} blokir"
+    },
+    "setup": {
+      "title": "Atur Lazy Guard",
+      "progress": "Langkah {{current}} dari {{total}}",
+      "start": "Mulai",
+      "next": "Lanjut",
+      "skip": "Lewati",
+      "finish": "Selesai",
+      "granted": "Izin sudah diberikan.",
+      "returnHint": "Setelah memberi izin, kembali ke sini.",
+      "intro": {
+        "title": "Cara kerja Lazy Guard",
+        "body": "Kamu memilih aplikasi yang ingin dibatasi. Setiap hari ada Waktu Santai untuk aplikasi itu, dan bertambah saat kamu produktif. Kalau habis, aplikasinya diblokir sampai besok.",
+        "privacy": "Guard hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
+        "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazy Breaker tidak pernah diblokir."
+      },
+      "usageAccess": {
+        "title": "Izin Akses Penggunaan",
+        "why": "Supaya Guard tahu aplikasi mana yang sedang terbuka dan berapa lama.",
+        "points": {
+          "1": "Dipakai untuk menghitung Waktu Santai yang terpakai.",
+          "2": "Data tetap di HP-mu dan disinkronkan hanya sebagai total menit per aplikasi.",
+          "3": "Di layar berikutnya, cari Lazy Breaker lalu aktifkan."
+        },
+        "open": "Buka pengaturan Akses Penggunaan"
+      },
+      "overlay": {
+        "title": "Izin Tampil di Atas Aplikasi Lain",
+        "why": "Supaya layar blokir bisa muncul di atas aplikasi yang Waktu Santainya habis.",
+        "points": {
+          "1": "Hanya dipakai untuk layar blokir dan peringatan.",
+          "2": "Di layar berikutnya, aktifkan untuk Lazy Breaker."
+        },
+        "open": "Buka pengaturan Tampil di Atas"
+      },
+      "notifications": {
+        "title": "Izin Notifikasi",
+        "why": "Untuk menampilkan sisa Waktu Santai dan peringatan sebelum habis.",
+        "points": {
+          "1": "Android mewajibkan notifikasi tetap selama Guard berjalan.",
+          "2": "Boleh dilewati, tapi kamu tidak akan melihat peringatan."
+        },
+        "open": "Izinkan notifikasi"
+      },
+      "battery": {
+        "title": "Jaga Guard tetap menyala",
+        "why": "Beberapa HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kalau Guard dihentikan, pemblokiran berhenti dan ada penalti Guard mati.",
+        "open": "Matikan optimasi baterai",
+        "appDetails": "Buka info aplikasi",
+        "oemTitle": "Panduan untuk {{brand}}",
+        "guideLink": "Panduan lengkap di dontkillmyapp.com",
+        "oem": {
+          "xiaomi": "Buka Keamanan › Izin › Mulai otomatis dan aktifkan Lazy Breaker. Lalu di info aplikasi › Penghemat baterai pilih \"Tanpa batasan\".",
+          "samsung": "Buka Pengaturan › Baterai › Batas penggunaan latar belakang, lalu tambahkan Lazy Breaker ke \"Aplikasi yang tidak pernah tidur\".",
+          "oppo": "Di info aplikasi, aktifkan \"Izinkan aktivitas latar belakang\" dan \"Mulai otomatis\".",
+          "realme": "Di info aplikasi › Penggunaan baterai, aktifkan \"Izinkan aktivitas latar belakang\" dan \"Izinkan mulai otomatis\".",
+          "vivo": "Buka i Manager › Manajer aplikasi › Mulai otomatis, aktifkan Lazy Breaker; lalu Baterai › Konsumsi daya latar belakang tinggi.",
+          "huawei": "Buka Baterai › Peluncuran aplikasi, matikan \"Kelola otomatis\" untuk Lazy Breaker lalu aktifkan ketiga sakelar.",
+          "honor": "Buka Baterai › Peluncuran aplikasi, matikan \"Kelola otomatis\" untuk Lazy Breaker lalu aktifkan ketiga sakelar.",
+          "oneplus": "Di info aplikasi › Baterai, pilih \"Jangan optimalkan\" dan izinkan aktivitas latar belakang.",
+          "infinix": "Buka Phone Master › Mulai otomatis, aktifkan Lazy Breaker, lalu matikan penghemat daya untuknya.",
+          "asus": "Buka Mobile Manager › Manajer boot, izinkan Lazy Breaker mulai otomatis.",
+          "generic": "Cari pengaturan \"Mulai otomatis\" atau \"Aktivitas latar belakang\" untuk Lazy Breaker dan izinkan."
+        }
+      },
+      "apps": {
+        "title": "Pilih aplikasi yang dibatasi",
+        "why": "Game, media sosial, dan video sudah dicentang sebagai saran. Aplikasi penting tidak ditampilkan.",
+        "save_one": "Simpan {{count}} aplikasi",
+        "save_other": "Simpan {{count}} aplikasi",
+        "loading": "Memuat daftar aplikasi"
+      },
+      "quota": {
+        "title": "Jatah dasar per hari",
+        "why": "Ini Waktu Santai awal setiap hari sebelum bonus dan tambahan dari waktu produktif. Mulai minggu kedua, jatah ini menyesuaikan pencapaian targetmu minggu lalu.",
+        "hint": "Bisa diubah kapan saja di Pengaturan.",
+        "save": "Simpan & lanjut"
+      },
+      "test": {
+        "title": "Coba layar blokir",
+        "why": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul dan tertutup sendiri.",
+        "run": "Coba blokir",
+        "missing": "Izin Akses Penggunaan dan Tampil di Atas belum diberikan. Kembali ke langkah izin.",
+        "failed": "Guard belum bisa dinyalakan. Periksa izin, lalu coba lagi."
+      }
+    },
+    "settings": {
+      "title": "Lazy Guard",
+      "description": "Atur Waktu Santai, Lazy Lock, dan buka darurat.",
+      "cardDescription": "Waktu Santai, Lazy Lock, dan buka darurat.",
+      "cancel": "Batal",
+      "quotaTitle": "Waktu Santai",
+      "quotaHint": "Jatah dasar menyesuaikan pencapaian target minggu lalu bila adaptif aktif.",
+      "base": "Jatah dasar",
+      "min": "Minimum per hari",
+      "max": "Maksimum per hari",
+      "minutesUnit": "menit",
+      "seconds": "detik",
+      "adaptive": "Sesuaikan tiap minggu",
+      "adaptiveHint": "Mencapai target → jatah naik; jauh di bawah target → jatah turun.",
+      "rollover": "Bawa sisa ke besok",
+      "rolloverHint": "Maksimal {{max}} menit.",
+      "warn": "Peringatan sebelum habis (menit)",
+      "warnError": "Isi hingga 5 angka 1–60, pisahkan dengan koma.",
+      "lazyLockHint": "Mengunci aplikasi dibatasi di malam hari bila kamu belum cukup produktif.",
+      "lazyLockEnabled": "Aktifkan Lazy Lock",
+      "checkTime": "Jam cek",
+      "minProgress": "Minimal progres target",
+      "unlockSession": "Sesi untuk membuka",
+      "emergencyTitle": "Buka darurat",
+      "emergencyHint": "Waktu darurat mengurangi Waktu Santai besok (×{{multiplier}}).",
+      "emergencyEnabled": "Izinkan buka darurat",
+      "emergencyMax": "Maksimal per hari",
+      "emergencyWait": "Waktu tunggu",
+      "serviceTitle": "Guard di HP ini",
+      "serviceOn": "Guard sedang berjalan.",
+      "serviceOff": "Guard sedang mati.",
+      "start": "Nyalakan Guard",
+      "stop": "Matikan Guard",
+      "stopTitle": "Matikan Lazy Guard?",
+      "stopDescription": "Selama mati, aplikasi tidak diblokir dan Waktu Santai besok dikurangi.",
+      "stopConfirm": "Matikan",
+      "allowedTitle": "Selalu diizinkan",
+      "allowedHint": "Aplikasi di sini tidak pernah diblokir, misalnya aplikasi bank. Telepon, SMS, peta, dan Lazy Breaker sudah aman otomatis.",
+      "allowedRemove": "Hapus {{app}} dari daftar",
+      "remove": "Hapus",
+      "allowedAdd": "Tambah aplikasi",
+      "allowedPick": "Pilih aplikasi…",
+      "allowedAddButton": "Tambah",
+      "serviceStalled": "Guard aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan Guard, lalu periksa pengaturan baterai."
+    }
   },
   "wakeup": {
     "title": "Wake Up",
@@ -1398,7 +1647,9 @@
     "done": {
       "title": "Siap!",
       "description": "Fondasinya sudah terpasang. Mulai dari Hari Ini.",
-      "submit": "Mulai pakai Lazy Breaker"
+      "submit": "Mulai pakai Lazy Breaker",
+      "guardHint": "Mau membatasi game & media sosial? Lazy Guard bisa diatur sekarang atau nanti dari menu Lazy Guard.",
+      "guard": "Atur Lazy Guard sekarang"
     }
   },
   "settings": {
@@ -1524,5 +1775,267 @@
     },
     "settingsLink": "Lihat status sinkronisasi",
     "settingsDescription": "Status kirim-terima data antar perangkat dan perubahan yang tertahan."
+  },
+  "spaces": {
+    "title": "Ruang",
+    "subtitle": "Ruang Pribadi dan ruang tim tempat board & whiteboard berada.",
+    "personal": "Ruang Pribadi",
+    "switcher": {
+      "label": "Ruang aktif: {{name}}",
+      "title": "Pilih ruang",
+      "description": "Board dan whiteboard yang tampil mengikuti ruang aktif.",
+      "manage": "Kelola ruang",
+      "current": "Aktif"
+    },
+    "roles": {
+      "owner": "Pemilik",
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Pembaca"
+    },
+    "roleHints": {
+      "owner": "Semua akses, termasuk menghapus ruang",
+      "admin": "Mengundang & mengatur anggota",
+      "editor": "Membuat & mengubah kartu dan whiteboard",
+      "viewer": "Melihat & berkomentar"
+    },
+    "readOnly": "Kamu Pembaca di ruang ini: bisa melihat dan berkomentar, tidak bisa mengubah.",
+    "list": {
+      "mine": "Ruangmu",
+      "memberCount_one": "{{count}} anggota",
+      "memberCount_other": "{{count}} anggota",
+      "yourRole": "Peranmu: {{role}}",
+      "invitesTitle": "Undangan untukmu",
+      "invitedBy": "{{inviter}} mengundangmu sebagai {{role}}",
+      "review": "Lihat undangan",
+      "decline": "Tolak",
+      "declined": "Undangan ditolak.",
+      "invitesOffline": "Undangan untukmu akan tampil saat online."
+    },
+    "create": {
+      "action": "Buat ruang tim",
+      "title": "Ruang tim baru",
+      "description": "Kamu menjadi pemilik ruang ini dan bisa mengundang anggota.",
+      "name": "Nama ruang",
+      "color": "Warna",
+      "colorOption": "Warna {{index}}",
+      "submit": "Buat",
+      "cancel": "Batal"
+    },
+    "join": {
+      "title": "Punya tautan undangan?",
+      "label": "Tempel tautan undangan",
+      "submit": "Buka",
+      "invalid": "Tautan undangan tidak dikenali."
+    },
+    "detail": {
+      "notFound": "Ruang tidak ditemukan atau kamu bukan anggotanya lagi.",
+      "back": "Kembali ke daftar ruang",
+      "members": "Anggota",
+      "you": "Kamu",
+      "unknownMember": "Anggota",
+      "joined": "bergabung {{date}}",
+      "roleOf": "Peran {{name}}",
+      "remove": "Keluarkan",
+      "removeTitle": "Keluarkan {{name}}?",
+      "removeDescription": "{{name}} tidak bisa lagi membuka ruang ini. Riwayat sesi dan komentarnya tetap tersimpan.",
+      "removed": "{{name}} dikeluarkan.",
+      "roleSaved": "Peran diperbarui.",
+      "settings": "Pengaturan ruang",
+      "save": "Simpan",
+      "saved": "Pengaturan disimpan.",
+      "leave": "Keluar dari ruang",
+      "leaveTitle": "Keluar dari {{name}}?",
+      "leaveDescription": "Data ruang ini dihapus dari perangkatmu. Riwayat sesimu tetap tercatat di laporan ruang.",
+      "ownerCannotLeave": "Pemilik harus memindahkan kepemilikan sebelum keluar.",
+      "transfer": "Pindahkan kepemilikan",
+      "transferDescription": "Pemilik baru mendapat semua akses. Kamu menjadi Admin.",
+      "transferTo": "Pemilik baru",
+      "transferChoose": "Pilih anggota",
+      "transferConfirmTitle": "Jadikan {{name}} pemilik?",
+      "transferred": "Kepemilikan dipindahkan ke {{name}}.",
+      "noOtherMembers": "Belum ada anggota lain.",
+      "delete": "Hapus ruang",
+      "deleteTitle": "Hapus {{name}}?",
+      "deleteDescription": "Semua anggota kehilangan akses ke board, whiteboard, dan komentar di ruang ini.",
+      "dangerZone": "Zona berbahaya",
+      "offline": "Butuh internet untuk aksi ini.",
+      "confirm": "Ya, lanjutkan",
+      "cancel": "Batal",
+      "idleMinutes": "Batas idle (menit)",
+      "idleMinutesHint": "Timer anggota dianggap idle setelah tidak ada aktivitas selama ini ({{min}}–{{max}} menit).",
+      "idleMinutesInvalid": "Isi angka bulat 1–30."
+    },
+    "invite": {
+      "title": "Undang anggota",
+      "role": "Peran",
+      "email": "Email (opsional)",
+      "emailHint": "Kosongkan untuk membuat tautan yang bisa dibagikan ke siapa saja.",
+      "create": "Buat undangan",
+      "creating": "Membuat…",
+      "link": "Tautan undangan",
+      "once": "Tautan ini hanya ditampilkan sekali. Salin atau bagikan sekarang.",
+      "emailCreated": "Undangan untuk {{email}} dibuat. Ia akan melihatnya di aplikasi setelah masuk dengan email itu, atau kirimkan tautan ini.",
+      "copy": "Salin tautan",
+      "copied": "Tautan disalin.",
+      "share": "Bagikan",
+      "shareText": "Gabung ke ruang {{name}} di Lazy Breaker",
+      "active": "Undangan aktif",
+      "none": "Belum ada undangan aktif.",
+      "linkInvite": "Tautan",
+      "expires": "berlaku sampai {{date}}",
+      "uses": "{{used}}/{{max}} dipakai",
+      "revoke": "Cabut",
+      "revoked": "Undangan dicabut."
+    },
+    "accept": {
+      "title": "Undangan ruang tim",
+      "loading": "Membuka undangan…",
+      "summary": "{{inviter}} mengundangmu ke {{space}} sebagai {{role}}.",
+      "summaryNoInviter": "Kamu diundang ke {{space}} sebagai {{role}}.",
+      "consentTitle": "Sebelum bergabung",
+      "consentWhat": "Yang dicatat: waktu kerja pada kartu ruang ini saat kamu menyalakan timer, status langsung saat timer berjalan, dan waktu idle.",
+      "consentWho": "Yang melihat: Pemilik & Admin melihat laporan semua anggota; Editor & Pembaca hanya laporannya sendiri.",
+      "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, Lazy Guard, Wake Up, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
+      "consentStop": "Cara berhenti: jeda timer kapan saja, atau keluar dari ruang di halaman ruang.",
+      "agree": "Saya mengerti dan setuju",
+      "join": "Bergabung",
+      "joining": "Bergabung…",
+      "later": "Tidak sekarang",
+      "open": "Buka ruang",
+      "signIn": "Masuk atau daftar dulu untuk menerima undangan ini. Undangan akan dibuka lagi setelahnya.",
+      "signInAction": "Masuk / daftar",
+      "offline": "Butuh internet untuk membuka undangan.",
+      "retry": "Coba lagi",
+      "status": {
+        "expired": "Undangan ini sudah kedaluwarsa. Minta undangan baru ke pengundang.",
+        "revoked": "Undangan ini sudah dicabut.",
+        "used_up": "Undangan ini sudah dipakai sampai batasnya.",
+        "wrong_email": "Undangan ini untuk email lain. Masuk dengan email yang diundang.",
+        "member": "Kamu sudah menjadi anggota ruang ini.",
+        "notFound": "Undangan tidak ditemukan. Periksa lagi tautannya."
+      }
+    },
+    "errors": {
+      "offline": "Butuh internet untuk aksi ini.",
+      "forbidden": "Kamu tidak punya izin untuk aksi ini.",
+      "unknown": "Terjadi kesalahan. Coba lagi.",
+      "SPACE_INVITE_NOT_FOUND": "Undangan tidak ditemukan.",
+      "SPACE_INVITE_EXPIRED": "Undangan sudah kedaluwarsa.",
+      "SPACE_INVITE_REVOKED": "Undangan sudah dicabut.",
+      "SPACE_INVITE_USED_UP": "Undangan sudah dipakai sampai batasnya.",
+      "SPACE_INVITE_WRONG_EMAIL": "Undangan ini untuk email lain.",
+      "SPACE_ADMIN_ONLY": "Hanya Pemilik atau Admin yang bisa melakukan ini.",
+      "SPACE_OWNER_ONLY": "Hanya Pemilik yang bisa melakukan ini.",
+      "SPACE_ROLE_TOO_HIGH": "Kamu tidak bisa memberi peran lebih tinggi dari peranmu.",
+      "SPACE_MEMBER_PROTECTED": "Kamu tidak bisa mengubah anggota dengan peran lebih tinggi.",
+      "SPACE_OWNER_VIA_TRANSFER": "Pemilik hanya bisa diganti lewat \"Pindahkan kepemilikan\".",
+      "SPACE_DELETE_OWNER_ONLY": "Hanya Pemilik yang bisa menghapus ruang.",
+      "SPACE_NEW_OWNER_INVALID": "Pemilik baru harus anggota aktif ruang ini.",
+      "OWNER_MUST_TRANSFER": "Pindahkan kepemilikan dulu sebelum keluar.",
+      "CARD_ASSIGNEE_NOT_MEMBER": "Kartu hanya bisa ditugaskan ke anggota ruang."
+    },
+    "events": {
+      "joined": "Kamu bergabung ke {{name}}.",
+      "removed": "Kamu tidak lagi menjadi anggota {{name}}. Data ruang itu dihapus dari perangkat ini.",
+      "removedDropped_one": "Kamu tidak lagi menjadi anggota {{name}}. {{count}} perubahan yang belum terkirim ikut dibuang.",
+      "removedDropped_other": "Kamu tidak lagi menjadi anggota {{name}}. {{count}} perubahan yang belum terkirim ikut dibuang.",
+      "unknownSpace": "sebuah ruang",
+      "dismiss": "Tutup"
+    },
+    "activity": {
+      "title": "Riwayat",
+      "empty": "Belum ada aktivitas.",
+      "more": "Tampilkan lebih banyak",
+      "card_created": "{{actor}} membuat kartu \"{{title}}\"",
+      "card_moved": "{{actor}} memindah \"{{title}}\" dari {{from}} ke {{to}}",
+      "card_completed": "{{actor}} menyelesaikan \"{{title}}\"",
+      "card_assigned": "{{actor}} menugaskan \"{{title}}\" ke {{assignee}}",
+      "comment_added": "{{actor}} berkomentar di \"{{title}}\": {{excerpt}}",
+      "member_joined": "{{member}} bergabung sebagai {{role}}",
+      "member_left": "{{member}} keluar dari ruang",
+      "member_removed": "{{actor}} mengeluarkan {{member}}",
+      "member_role_changed": "{{actor}} mengubah peran {{member}} dari {{fromRole}} menjadi {{toRole}}",
+      "session_started": "{{actor}} mulai mengerjakan \"{{title}}\"",
+      "session_finished": "{{actor}} selesai mengerjakan \"{{title}}\" ({{duration}})",
+      "idle_discarded": "{{actor}} membuang {{minutes}} menit idle di \"{{title}}\"",
+      "idle_kept": "{{actor}} tetap menghitung {{minutes}} menit idle di \"{{title}}\"",
+      "system": "Sistem"
+    },
+    "comments": {
+      "title": "Komentar",
+      "empty": "Belum ada komentar.",
+      "placeholder": "Tulis komentar… ketik @ untuk menyebut anggota",
+      "label": "Komentar baru",
+      "send": "Kirim",
+      "edit": "Ubah",
+      "delete": "Hapus",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "edited": "diubah",
+      "deleteTitle": "Hapus komentar ini?",
+      "mentionSuggestions": "Saran anggota"
+    },
+    "assignee": {
+      "label": "Ditugaskan ke",
+      "none": "Belum ditugaskan",
+      "me": "Saya",
+      "mine": "Ditugaskan ke saya"
+    },
+    "notify": {
+      "assigned": "{{actor}} menugaskan \"{{title}}\" kepadamu",
+      "mentioned": "{{actor}} menyebutmu di \"{{title}}\"",
+      "my_card_done": "{{actor}} menyelesaikan \"{{title}}\"",
+      "channelName": "Ruang tim",
+      "channelDescription": "Saat kamu ditugaskan, disebut, atau kartu tugasmu selesai"
+    },
+    "tracking": {
+      "open": "Tracking tim",
+      "title": "Tracking",
+      "titleOf": "Tracking · {{name}}",
+      "privacy": "Dicatat hanya saat anggota menyalakan timer pada kartu ruang ini. Tanpa screenshot, keylogger, atau lokasi.",
+      "liveTitle": "Sedang apa sekarang",
+      "live": "Status langsung",
+      "delayed": "Belum tersambung langsung; status diperbarui tiap sinkronisasi (±30 detik).",
+      "status": {
+        "working": "Sedang mengerjakan",
+        "idle": "Idle",
+        "online": "Online, timer mati",
+        "offline": "Offline"
+      },
+      "reportTitle": "Laporan jam",
+      "range": "Rentang",
+      "ranges": {
+        "today": "Hari ini",
+        "week": "Minggu ini",
+        "month": "Bulan ini",
+        "custom": "Kustom"
+      },
+      "from": "Dari",
+      "to": "Sampai",
+      "groupBy": "Kelompokkan",
+      "group": {
+        "member": "Anggota",
+        "card": "Kartu",
+        "day": "Hari"
+      },
+      "col": {
+        "active": "Aktif",
+        "idleDiscarded": "Idle dibuang",
+        "idleKept": "Idle dihitung",
+        "sessions": "Sesi"
+      },
+      "csv": {
+        "hours": "Jam aktif (desimal)"
+      },
+      "total": "Total",
+      "export": "Ekspor CSV",
+      "empty": "Belum ada sesi pada rentang ini.",
+      "ownOnly": "Kamu melihat laporanmu sendiri. Laporan semua anggota hanya untuk Owner dan Admin.",
+      "viewerNoReport": "Pembaca hanya melihat status langsung, tidak melihat laporan jam.",
+      "noCard": "(tanpa kartu)",
+      "onlineCount": "{{count}} online",
+      "todayTitle": "{{name}} · {{count}} online"
+    }
   }
 }

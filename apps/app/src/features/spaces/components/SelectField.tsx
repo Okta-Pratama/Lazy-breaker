@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+
+export const SELECT_CLASS =
+  'h-11 rounded-md border border-input bg-background px-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+
+/** `<select>` berlabel (label terlihat, mengikuti gaya TextField). */
+export function SelectField({
+  label,
+  value,
+  onChange,
+  children,
+  className,
+  hideLabel = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+  className?: string;
+  /** Label hanya untuk pembaca layar (mis. di baris anggota yang sudah bernama). */
+  hideLabel?: boolean;
+}) {
+  return (
+    <label className={`flex flex-col gap-1.5 text-sm font-medium ${className ?? ''}`}>
+      <span className={hideLabel ? 'sr-only' : undefined}>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT_CLASS}>
+        {children}
+      </select>
+    </label>
+  );
+}

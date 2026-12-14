@@ -1,8 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoot } from '@/app/AppRoot';
 import { renderApp, TEST_USER } from '@/test/render-app';
+
+// Rute dimuat lazy dan `pnpm verify` menjalankan semua paket bersamaan: beri waktu lebih.
+configure({ asyncUtilTimeout: 4000 });
 
 describe('gerbang auth', () => {
   it('tanpa sesi, membuka / diarahkan ke halaman selamat datang', async () => {

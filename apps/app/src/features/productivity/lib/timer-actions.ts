@@ -68,6 +68,8 @@ export function finishSession(
   });
   return repo.update(session.id, {
     ...patch,
+    idle_seconds: session.idle_seconds,
+    idle_kept_seconds: session.idle_kept_seconds,
     ...(details.activityTypeId ? { activity_type_id: details.activityTypeId } : {}),
     ...(details.note !== undefined ? { note: details.note } : {}),
     ...(details.focusRating !== undefined ? { focus_rating: details.focusRating } : {}),

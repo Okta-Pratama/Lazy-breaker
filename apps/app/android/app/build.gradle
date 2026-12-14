@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'com.google.devtools.ksp'
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
@@ -22,6 +23,34 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures {
+        buildConfig = true
+    }
+    // Fase 6: `play` = Google Play (tanpa AccessibilityService); `sideload` = APK langsung.
+    flavorDimensions += "store"
+    productFlavors {
+        play {
+            dimension "store"
+            buildConfigField "String", "STORE", '"play"'
+        }
+        sideload {
+            dimension "store"
+            buildConfigField "String", "STORE", '"sideload"'
+        }
+    }
+    sourceSets {
+        // Fixture keputusan Guard yang sama dengan Vitest (04 §2.6).
+        test.resources.srcDirs += ["$rootDir/../../../packages/core/fixtures"]
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+    lint {
+        // shrinkResources sengaja tidak dipakai: plugin Capacitor (mis. LocalNotifications) mencari
+        // resource lewat nama (getIdentifier) sehingga bisa ikut terhapus. Peringatan ini juga
+        // membuat SarifReporter AGP crash karena lokasinya menunjuk capacitor.build.gradle.
+        disable 'NotShrinkingResources'
+    }
     buildTypes {
         release {
             minifyEnabled true
@@ -36,7 +65,19 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Lazy Guard (Fase 6)
+    implementation "androidx.room:room-runtime:$rootProject.ext.roomVersion"
+    implementation "androidx.room:room-ktx:$rootProject.ext.roomVersion"
+    ksp "androidx.room:room-compiler:$rootProject.ext.roomVersion"
+    implementation "androidx.datastore:datastore-preferences:$rootProject.ext.datastoreVersion"
+    implementation "androidx.work:work-runtime-ktx:$rootProject.ext.workVersion"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$rootProject.ext.coroutinesVersion"
+    implementation "androidx.activity:activity-ktx:$rootProject.ext.androidxActivityVersion"
+    implementation "androidx.core:core-ktx:$rootProject.ext.androidxCoreVersion"
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$rootProject.ext.coroutinesVersion"
     testImplementation "junit:junit:$junitVersion"
+    // org.json di android.jar hanya stub saat JUnit lokal; pakai implementasi asli untuk tes.
+    testImplementation "org.json:json:20250517"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

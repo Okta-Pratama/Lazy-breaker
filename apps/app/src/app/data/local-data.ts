@@ -1,5 +1,5 @@
 import { syncTableNames } from '@lazy-breaker/core';
-import type { LazyBreakerDb, SyncEngine } from '@lazy-breaker/db';
+import { inSpaceTables, type LazyBreakerDb, type SyncEngine } from '@lazy-breaker/db';
 import type { Platform } from '@lazy-breaker/platform';
 
 /** Kunci Dexie `kv`: id pengguna pemilik seluruh data lokal di perangkat ini. */
@@ -45,8 +45,12 @@ export async function claimLocalData(
   return foreign;
 }
 
+const sharedTables = new Set<string>(['spaces', 'space_members', ...inSpaceTables]);
+
 async function hasForeignRows(db: LazyBreakerDb, userId: string): Promise<boolean> {
   for (const table of syncTableNames) {
+    // Ruang tim berisi baris buatan anggota lain secara sah; itu bukan tanda akun lain.
+    if (sharedTables.has(table)) continue;
     // `profiles` memakai id pengguna sebagai pk; tabel lain punya kolom user_id.
     const column = table === 'profiles' ? 'id' : 'user_id';
     const foreign = await db

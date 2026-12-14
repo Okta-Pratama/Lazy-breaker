@@ -96,6 +96,30 @@ describe('SyncEngine', () => {
     expect(engine.getStatus().state).not.toBe('syncing');
   });
 
+  it('syncNow saat sync berjalan menjalankan sync sekali lagi sesudahnya (perubahan di tengah ikut terkirim)', async () => {
+    // Perubahan lokal dibuat saat sync pertama sudah di fase pull (push-nya sudah lewat).
+    const row = board('Dibuat di tengah sync');
+    let second: Promise<unknown> | undefined;
+    let third: Promise<unknown> | undefined;
+    const original = gateway.pullSince.bind(gateway);
+    gateway.pullSince = async (...args) => {
+      if (!second) {
+        gateway.pullSince = original;
+        await writeLocal(db, 'boards', row);
+        second = engine.syncNow();
+        third = engine.syncNow();
+      }
+      return original(...args);
+    };
+    const first = engine.syncNow();
+    await first;
+    expect(second).toBe(third); // digabung: cukup satu sync tambahan
+    await first;
+    await second;
+    expect(await db.outbox.count()).toBe(0);
+    expect(gateway.rows('boards').some((r) => r.id === row.id)).toBe(true);
+  });
+
   it('idle tetap selesai walau sync yang ditunggu gagal', async () => {
     gateway.setOnline(false);
     void engine.syncNow();
@@ -254,10 +278,11 @@ describe('SyncEngine', () => {
     expect(engine.getStatus().state).toBe('idle');
   });
 
-  it('dua pemicu sync bersamaan hanya menjalankan satu putaran', async () => {
+  it('pemicu sync bersamaan tidak berjalan paralel: baris terkirim sekali, sisanya digabung', async () => {
     await writeLocal(db, 'boards', board('Sekali'));
-    const [a, b] = await Promise.all([engine.syncNow(), engine.syncNow()]);
-    expect(a).toBe(b);
+    const [, b, c] = await Promise.all([engine.syncNow(), engine.syncNow(), engine.syncNow()]);
+    // Pemicu kedua & ketiga digabung menjadi satu putaran tambahan setelah yang pertama selesai.
+    expect(b).toBe(c);
     expect(gateway.pushCalls).toBe(1);
   });
 });

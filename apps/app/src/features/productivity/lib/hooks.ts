@@ -9,10 +9,18 @@ const alive = <T extends { deleted_at: string | null }>(rows: T[]) =>
   rows.filter((r) => r.deleted_at === null);
 const byPosition = <T extends { position: number }>(a: T, b: T) => a.position - b.position;
 
-/** Semua board yang masih hidup (termasuk yang diarsipkan), urut posisi. */
-export function useBoards(): RowOf<'boards'>[] | undefined {
+/**
+ * Board yang masih hidup (termasuk yang diarsipkan), urut posisi. Dengan `spaceId` hanya board
+ * ruang itu (pemilih ruang); tanpa itu semua ruang.
+ */
+export function useBoards(spaceId?: string): RowOf<'boards'>[] | undefined {
   const { db } = useData();
-  return useLiveRows(async () => alive(await db.rows('boards').toArray()).sort(byPosition), [db]);
+  return useLiveRows(async () => {
+    const rows = spaceId
+      ? await db.rows('boards').where('space_id').equals(spaceId).toArray()
+      : await db.rows('boards').toArray();
+    return alive(rows).sort(byPosition);
+  }, [db, spaceId]);
 }
 
 export interface BoardData {
@@ -63,6 +71,20 @@ export function useBooks(): Pick<RowOf<'books'>, 'id' | 'title'>[] | undefined {
         .sort((a, b) => a.title.localeCompare(b.title)),
     [db],
   );
+}
+
+/** Whiteboard satu ruang (pilihan tautan di detail kartu, 06 §8), urut judul. */
+export function useSpaceWhiteboards(
+  spaceId: string | undefined,
+): Pick<RowOf<'whiteboards'>, 'id' | 'title'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    if (!spaceId) return [];
+    const rows = await db.rows('whiteboards').where('space_id').equals(spaceId).toArray();
+    return alive(rows)
+      .map(({ id, title }) => ({ id, title }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, [db, spaceId]);
 }
 
 /** Target per jenis yang masih hidup. */

@@ -43,7 +43,7 @@
         },
         "focus": {
           "title": "Productivity",
-          "body": "A Trello-style task board and a Clockify-style focus timer. See how long you actually work every day."
+          "body": "A task board and a focus timer in one place. See how long you actually work every day."
         },
         "books": {
           "title": "Books",
@@ -623,7 +623,9 @@
         "title": "Title is required (up to 200 characters).",
         "estimate": "Estimate must be a whole number above 0.",
         "due": "Invalid due date or time."
-      }
+      },
+      "whiteboard": "Linked whiteboard",
+      "openWhiteboard": "Open whiteboard"
     },
     "due": {
       "overdue": "Overdue · {{date}}",
@@ -693,7 +695,15 @@
       "keepGoing": "Keep going",
       "discard": "Discard session",
       "discardTitle": "Discard this session?",
-      "discardBody": "This session's time is not recorded at all."
+      "discardBody": "This session's time is not recorded at all.",
+      "idle": {
+        "title": "You were away",
+        "body": "No activity since {{clock}} (about {{minutes}} min). What should happen to that time?",
+        "discardContinue": "Discard, keep working",
+        "keep": "Count it anyway",
+        "discardStop": "Discard and stop timer",
+        "badge": "idle since {{clock}}"
+      }
     },
     "manual": {
       "title": "Log manually",
@@ -794,7 +804,13 @@
       "addGoal": "Add target",
       "errors": {
         "minutes": "Enter {{min}}–{{max}} minutes."
-      }
+      },
+      "workspaceTitle": "Whiteboard editing time",
+      "workspaceLabel": "Record as",
+      "workspaceOff": "Not recorded",
+      "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running.",
+      "idleLimit": "Ask when idle (minutes)",
+      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit."
     },
     "icons": {
       "book-open": "Book",
@@ -885,7 +901,13 @@
         "open": "View statistics"
       }
     },
-    "subtitle": "Manage tasks on boards and track your focus time."
+    "subtitle": "Manage tasks on boards and track your focus time.",
+    "teamNav": {
+      "label": "Team space sections",
+      "board": "Board",
+      "whiteboard": "Whiteboard",
+      "tracking": "Tracking"
+    }
   },
   "workspace": {
     "title": "Workspace",
@@ -1000,7 +1022,9 @@
       "loading": "Loading whiteboard…",
       "loadError": "The whiteboard could not be loaded. Check your connection and try again.",
       "retry": "Try again",
-      "reloaded": "Updated with changes from another device."
+      "reloaded": "Updated with changes from another device.",
+      "linkedTo": "Linked to card",
+      "welcome": "Start drawing: pick a tool above, or insert a Table."
     },
     "table": {
       "button": "Table",
@@ -1021,7 +1045,7 @@
     "exportSheet": {
       "button": "Export",
       "title": "Export whiteboard",
-      "description": "Save to this device or share to another app, e.g. Google Drive.",
+      "description": "Save to this device or share to another app.",
       "formats": {
         "png": {
           "name": "PNG image",
@@ -1036,8 +1060,8 @@
           "description": "Full backup; can be imported again"
         },
         "excalidraw": {
-          "name": "Excalidraw file (.excalidraw)",
-          "description": "Opens on excalidraw.com"
+          "name": "Open format (.excalidraw)",
+          "description": "For other whiteboard editors that support this format"
         }
       },
       "working": "Preparing file…",
@@ -1050,7 +1074,7 @@
       "button": "Import",
       "label": "Import a whiteboard file (.blb or .excalidraw)",
       "working": "Importing…",
-      "invalid": "This file is not a Lazy Breaker (.blb) or Excalidraw (.excalidraw) whiteboard.",
+      "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
       "newerVersion": "This file was made by a newer Lazy Breaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
@@ -1332,7 +1356,232 @@
     "emptyTitle": "Lazy Guard is not active yet",
     "emptyDescription": "Choose the apps to limit. Free Time grows every time you're productive.",
     "action": "Set up Lazy Guard",
-    "appsTitle": "Limited apps"
+    "appsTitle": "Limited apps",
+    "interrupted": {
+      "title": "Session stopped",
+      "description": "Your {{activity}} session ended at {{time}} because {{app}} was opened. Play time never counts as productive.",
+      "resume": "Resume session",
+      "dismiss": "Close"
+    },
+    "subtitle": "Free Time grows when you are productive.",
+    "webNote": "Blocking runs in the Android app. Here you can still see your Free Time and stats.",
+    "desktopTitle": "Blocking on computers is not available yet",
+    "appsLink_one": "{{count}} app limited on this phone",
+    "appsLink_other": "{{count}} apps limited on this phone",
+    "category": {
+      "game": "Games",
+      "social": "Social media",
+      "video": "Video",
+      "chat": "Chat",
+      "browser": "Browser",
+      "other": "Other"
+    },
+    "errors": {
+      "minutes": "Enter a number from {{min}} to {{max}}."
+    },
+    "summary": {
+      "quotaTitle": "Free Time today",
+      "quotaHint": "Counted across all your devices.",
+      "ringLabel": "{{remaining}} of {{granted}} minutes left",
+      "ringUnit": "min of {{granted}}",
+      "used": "Used {{used}} of {{granted}} minutes."
+    },
+    "why": {
+      "title": "Why is my quota this size?",
+      "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
+      "minutes": "{{value}} min",
+      "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
+      "baseFirstWeek": "First week: base allowance with no multiplier.",
+      "reasons": {
+        "base": "Base allowance",
+        "earned_productive": "Earned from productive time today",
+        "bonus_wake": "Woke up on time",
+        "bonus_sleep": "Slept on time",
+        "bonus_streak": "Streak bonus",
+        "rollover": "Left over from yesterday",
+        "manual_adjust": "Manual adjustment",
+        "coach_adjust": "Coach adjustment",
+        "penalty_sleep_violation": "Played past bedtime",
+        "penalty_overuse": "Emergency unlock used",
+        "penalty_missed_event": "Missed an important event",
+        "penalty_guard_off": "Guard was turned off"
+      }
+    },
+    "lazyLock": {
+      "title": "Lazy Lock",
+      "rule": "From {{time}}, limited apps lock if you have less than {{required}} productive minutes.",
+      "off": "Lazy Lock is off.",
+      "active": "Locked",
+      "safe": "Safe",
+      "progress": "Productive today: {{progress}} of {{required}} minutes."
+    },
+    "nextLock": {
+      "title": "Next lock",
+      "focus": "Focus mode {{start}}–{{end}}",
+      "strict": "Strict mode {{start}}–{{end}}",
+      "none": "No event locks apps in the next 48 hours."
+    },
+    "permissionLost": {
+      "title": "Lazy Guard permissions were revoked",
+      "description": "Without Usage Access and Display over other apps, Guard cannot block.",
+      "action": "Fix permissions"
+    },
+    "apps": {
+      "edit": "Edit list",
+      "description": "Optional daily cap per app; empty means it only uses Free Time.",
+      "emptyTitle": "No limited apps yet",
+      "emptyNative": "Choose apps to limit with Set up Lazy Guard.",
+      "emptyOther": "Choose apps from the Lazy Breaker app on an Android phone.",
+      "unknownDevice": "Other device",
+      "thisDevice": "(this phone)",
+      "capLabel": "Daily cap (minutes)",
+      "capNone": "None"
+    },
+    "stats": {
+      "title": "Stats",
+      "description": "Last {{days}} days, all devices.",
+      "total": "Total play",
+      "blocked": "Blocked",
+      "emergencies": "Emergencies",
+      "uptime": "Guard on",
+      "perDay": "Minutes per day",
+      "dayTooltip": "{{day}}: {{minutes}} minutes",
+      "byCategory": "By category",
+      "byApp": "By app",
+      "empty": "No usage data yet.",
+      "appDetail_one": "{{minutes}} min · {{count}} block",
+      "appDetail_other": "{{minutes}} min · {{count}} blocks"
+    },
+    "setup": {
+      "title": "Set up Lazy Guard",
+      "progress": "Step {{current}} of {{total}}",
+      "start": "Start",
+      "next": "Continue",
+      "skip": "Skip",
+      "finish": "Finish",
+      "granted": "Permission granted.",
+      "returnHint": "After granting it, come back here.",
+      "intro": {
+        "title": "How Lazy Guard works",
+        "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
+        "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
+        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazy Breaker are never blocked."
+      },
+      "usageAccess": {
+        "title": "Usage Access permission",
+        "why": "So Guard knows which app is open and for how long.",
+        "points": {
+          "1": "Used to count the Free Time you use.",
+          "2": "The data stays on your phone and syncs only as minutes per app.",
+          "3": "On the next screen, find Lazy Breaker and turn it on."
+        },
+        "open": "Open Usage Access settings"
+      },
+      "overlay": {
+        "title": "Display over other apps",
+        "why": "So the block screen can appear over an app whose Free Time has run out.",
+        "points": {
+          "1": "Only used for the block screen and warnings.",
+          "2": "On the next screen, turn it on for Lazy Breaker."
+        },
+        "open": "Open Display over other apps"
+      },
+      "notifications": {
+        "title": "Notifications permission",
+        "why": "To show remaining Free Time and warn you before it runs out.",
+        "points": {
+          "1": "Android requires an ongoing notification while Guard runs.",
+          "2": "You can skip this, but you will not see warnings."
+        },
+        "open": "Allow notifications"
+      },
+      "battery": {
+        "title": "Keep Guard running",
+        "why": "Some phones stop background apps to save battery. If Guard is stopped, blocking stops and a Guard-off penalty applies.",
+        "open": "Turn off battery optimization",
+        "appDetails": "Open app info",
+        "oemTitle": "Guide for {{brand}}",
+        "guideLink": "Full guide on dontkillmyapp.com",
+        "oem": {
+          "xiaomi": "Open Security › Permissions › Autostart and enable Lazy Breaker. Then in App info › Battery saver choose \"No restrictions\".",
+          "samsung": "Open Settings › Battery › Background usage limits and add Lazy Breaker to \"Never sleeping apps\".",
+          "oppo": "In App info, enable \"Allow background activity\" and \"Auto launch\".",
+          "realme": "In App info › Battery usage, enable \"Allow background activity\" and \"Allow auto launch\".",
+          "vivo": "Open i Manager › App manager › Autostart and enable Lazy Breaker; then Battery › High background power consumption.",
+          "huawei": "Open Battery › App launch, turn off \"Manage automatically\" for Lazy Breaker and enable all three switches.",
+          "honor": "Open Battery › App launch, turn off \"Manage automatically\" for Lazy Breaker and enable all three switches.",
+          "oneplus": "In App info › Battery, choose \"Don't optimize\" and allow background activity.",
+          "infinix": "Open Phone Master › Auto-start, enable Lazy Breaker, then turn off power saving for it.",
+          "asus": "Open Mobile Manager › Boot manager and allow Lazy Breaker to auto-start.",
+          "generic": "Look for an \"Autostart\" or \"Background activity\" setting for Lazy Breaker and allow it."
+        }
+      },
+      "apps": {
+        "title": "Choose apps to limit",
+        "why": "Games, social media and video are pre-selected as suggestions. Essential apps are not listed.",
+        "save_one": "Save {{count}} app",
+        "save_other": "Save {{count}} apps",
+        "loading": "Loading app list"
+      },
+      "quota": {
+        "title": "Daily base allowance",
+        "why": "This is your starting Free Time each day, before bonuses and time earned from productive work. From the second week it adapts to how well you hit last week’s target.",
+        "hint": "You can change it anytime in Settings.",
+        "save": "Save & continue"
+      },
+      "test": {
+        "title": "Try the block screen",
+        "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
+        "run": "Try blocking",
+        "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
+        "failed": "Guard could not start. Check the permissions and try again."
+      }
+    },
+    "settings": {
+      "title": "Lazy Guard",
+      "description": "Set Free Time, Lazy Lock and emergency unlock.",
+      "cardDescription": "Free Time, Lazy Lock and emergency unlock.",
+      "cancel": "Cancel",
+      "quotaTitle": "Free Time",
+      "quotaHint": "The base adapts to last week’s target when adaptive is on.",
+      "base": "Base allowance",
+      "min": "Minimum per day",
+      "max": "Maximum per day",
+      "minutesUnit": "min",
+      "seconds": "sec",
+      "adaptive": "Adapt every week",
+      "adaptiveHint": "Hit your target → more; far below → less.",
+      "rollover": "Carry leftovers to tomorrow",
+      "rolloverHint": "Up to {{max}} minutes.",
+      "warn": "Warn before it runs out (minutes)",
+      "warnError": "Enter up to 5 numbers 1–60, separated by commas.",
+      "lazyLockHint": "Locks limited apps in the evening if you have not been productive enough.",
+      "lazyLockEnabled": "Turn on Lazy Lock",
+      "checkTime": "Check time",
+      "minProgress": "Minimum target progress",
+      "unlockSession": "Session to unlock",
+      "emergencyTitle": "Emergency unlock",
+      "emergencyHint": "Emergency time reduces tomorrow’s Free Time (×{{multiplier}}).",
+      "emergencyEnabled": "Allow emergency unlock",
+      "emergencyMax": "Maximum per day",
+      "emergencyWait": "Waiting time",
+      "serviceTitle": "Guard on this phone",
+      "serviceOn": "Guard is running.",
+      "serviceOff": "Guard is off.",
+      "start": "Turn on Guard",
+      "stop": "Turn off Guard",
+      "stopTitle": "Turn off Lazy Guard?",
+      "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
+      "stopConfirm": "Turn off",
+      "allowedTitle": "Always allowed",
+      "allowedHint": "Apps here are never blocked, such as banking apps. Phone, SMS, maps and Lazy Breaker are already safe.",
+      "allowedRemove": "Remove {{app}} from the list",
+      "remove": "Remove",
+      "allowedAdd": "Add an app",
+      "allowedPick": "Choose an app…",
+      "allowedAddButton": "Add",
+      "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings."
+    }
   },
   "wakeup": {
     "title": "Wake Up",
@@ -1398,7 +1647,9 @@
     "done": {
       "title": "All set!",
       "description": "The foundation is in place. Start from Today.",
-      "submit": "Start using Lazy Breaker"
+      "submit": "Start using Lazy Breaker",
+      "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
+      "guard": "Set up Lazy Guard now"
     }
   },
   "settings": {
@@ -1524,5 +1775,267 @@
     },
     "settingsLink": "View sync status",
     "settingsDescription": "How data moves between your devices, and any changes that are stuck."
+  },
+  "spaces": {
+    "title": "Spaces",
+    "subtitle": "Your Personal Space and team spaces that hold boards & whiteboards.",
+    "personal": "Personal Space",
+    "switcher": {
+      "label": "Active space: {{name}}",
+      "title": "Choose a space",
+      "description": "Boards and whiteboards shown follow the active space.",
+      "manage": "Manage spaces",
+      "current": "Active"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "roleHints": {
+      "owner": "Full access, including deleting the space",
+      "admin": "Invites & manages members",
+      "editor": "Creates & edits cards and whiteboards",
+      "viewer": "Views & comments"
+    },
+    "readOnly": "You are a Viewer in this space: you can view and comment, not edit.",
+    "list": {
+      "mine": "Your spaces",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members",
+      "yourRole": "Your role: {{role}}",
+      "invitesTitle": "Invitations for you",
+      "invitedBy": "{{inviter}} invited you as {{role}}",
+      "review": "View invitation",
+      "decline": "Decline",
+      "declined": "Invitation declined.",
+      "invitesOffline": "Invitations for you appear when you are online."
+    },
+    "create": {
+      "action": "Create team space",
+      "title": "New team space",
+      "description": "You become the owner of this space and can invite members.",
+      "name": "Space name",
+      "color": "Color",
+      "colorOption": "Color {{index}}",
+      "submit": "Create",
+      "cancel": "Cancel"
+    },
+    "join": {
+      "title": "Have an invite link?",
+      "label": "Paste the invite link",
+      "submit": "Open",
+      "invalid": "That invite link was not recognized."
+    },
+    "detail": {
+      "notFound": "Space not found, or you are no longer a member.",
+      "back": "Back to spaces",
+      "members": "Members",
+      "you": "You",
+      "unknownMember": "Member",
+      "joined": "joined {{date}}",
+      "roleOf": "{{name}}'s role",
+      "remove": "Remove",
+      "removeTitle": "Remove {{name}}?",
+      "removeDescription": "{{name}} can no longer open this space. Their session history and comments are kept.",
+      "removed": "{{name}} was removed.",
+      "roleSaved": "Role updated.",
+      "settings": "Space settings",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "leave": "Leave space",
+      "leaveTitle": "Leave {{name}}?",
+      "leaveDescription": "This space's data is removed from your device. Your session history stays in the space report.",
+      "ownerCannotLeave": "The owner must transfer ownership before leaving.",
+      "transfer": "Transfer ownership",
+      "transferDescription": "The new owner gets full access. You become an Admin.",
+      "transferTo": "New owner",
+      "transferChoose": "Choose a member",
+      "transferConfirmTitle": "Make {{name}} the owner?",
+      "transferred": "Ownership transferred to {{name}}.",
+      "noOtherMembers": "No other members yet.",
+      "delete": "Delete space",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteDescription": "All members lose access to boards, whiteboards, and comments in this space.",
+      "dangerZone": "Danger zone",
+      "offline": "This action needs internet.",
+      "confirm": "Yes, continue",
+      "cancel": "Cancel",
+      "idleMinutes": "Idle limit (minutes)",
+      "idleMinutesHint": "A member's timer counts as idle after this long without activity ({{min}}–{{max}} minutes).",
+      "idleMinutesInvalid": "Enter a whole number from 1 to 30."
+    },
+    "invite": {
+      "title": "Invite members",
+      "role": "Role",
+      "email": "Email (optional)",
+      "emailHint": "Leave empty to create a link you can share with anyone.",
+      "create": "Create invitation",
+      "creating": "Creating…",
+      "link": "Invite link",
+      "once": "This link is shown only once. Copy or share it now.",
+      "emailCreated": "Invitation for {{email}} created. They will see it in the app after signing in with that email, or send them this link.",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "share": "Share",
+      "shareText": "Join the {{name}} space on Lazy Breaker",
+      "active": "Active invitations",
+      "none": "No active invitations yet.",
+      "linkInvite": "Link",
+      "expires": "valid until {{date}}",
+      "uses": "{{used}}/{{max}} used",
+      "revoke": "Revoke",
+      "revoked": "Invitation revoked."
+    },
+    "accept": {
+      "title": "Team space invitation",
+      "loading": "Opening invitation…",
+      "summary": "{{inviter}} invited you to {{space}} as {{role}}.",
+      "summaryNoInviter": "You are invited to {{space}} as {{role}}.",
+      "consentTitle": "Before you join",
+      "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
+      "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
+      "consentNever": "Never shared: schedule, prayers, sleep, Lazy Guard, Wake Up, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
+      "consentStop": "How to stop: pause the timer any time, or leave the space from the space page.",
+      "agree": "I understand and agree",
+      "join": "Join",
+      "joining": "Joining…",
+      "later": "Not now",
+      "open": "Open space",
+      "signIn": "Sign in or sign up first to accept this invitation. It will open again afterwards.",
+      "signInAction": "Sign in / sign up",
+      "offline": "Opening an invitation needs internet.",
+      "retry": "Try again",
+      "status": {
+        "expired": "This invitation has expired. Ask the inviter for a new one.",
+        "revoked": "This invitation was revoked.",
+        "used_up": "This invitation has reached its usage limit.",
+        "wrong_email": "This invitation is for another email. Sign in with the invited email.",
+        "member": "You are already a member of this space.",
+        "notFound": "Invitation not found. Check the link again."
+      }
+    },
+    "errors": {
+      "offline": "This action needs internet.",
+      "forbidden": "You do not have permission for this action.",
+      "unknown": "Something went wrong. Try again.",
+      "SPACE_INVITE_NOT_FOUND": "Invitation not found.",
+      "SPACE_INVITE_EXPIRED": "The invitation has expired.",
+      "SPACE_INVITE_REVOKED": "The invitation was revoked.",
+      "SPACE_INVITE_USED_UP": "The invitation has reached its usage limit.",
+      "SPACE_INVITE_WRONG_EMAIL": "This invitation is for another email.",
+      "SPACE_ADMIN_ONLY": "Only the Owner or an Admin can do this.",
+      "SPACE_OWNER_ONLY": "Only the Owner can do this.",
+      "SPACE_ROLE_TOO_HIGH": "You cannot grant a role higher than yours.",
+      "SPACE_MEMBER_PROTECTED": "You cannot change a member with a higher role.",
+      "SPACE_OWNER_VIA_TRANSFER": "The owner can only change via \"Transfer ownership\".",
+      "SPACE_DELETE_OWNER_ONLY": "Only the Owner can delete the space.",
+      "SPACE_NEW_OWNER_INVALID": "The new owner must be an active member of this space.",
+      "OWNER_MUST_TRANSFER": "Transfer ownership before leaving.",
+      "CARD_ASSIGNEE_NOT_MEMBER": "Cards can only be assigned to space members."
+    },
+    "events": {
+      "joined": "You joined {{name}}.",
+      "removed": "You are no longer a member of {{name}}. Its data was removed from this device.",
+      "removedDropped_one": "You are no longer a member of {{name}}. {{count}} unsent change was discarded.",
+      "removedDropped_other": "You are no longer a member of {{name}}. {{count}} unsent changes were discarded.",
+      "unknownSpace": "a space",
+      "dismiss": "Close"
+    },
+    "activity": {
+      "title": "Activity",
+      "empty": "No activity yet.",
+      "more": "Show more",
+      "card_created": "{{actor}} created the card \"{{title}}\"",
+      "card_moved": "{{actor}} moved \"{{title}}\" from {{from}} to {{to}}",
+      "card_completed": "{{actor}} completed \"{{title}}\"",
+      "card_assigned": "{{actor}} assigned \"{{title}}\" to {{assignee}}",
+      "comment_added": "{{actor}} commented on \"{{title}}\": {{excerpt}}",
+      "member_joined": "{{member}} joined as {{role}}",
+      "member_left": "{{member}} left the space",
+      "member_removed": "{{actor}} removed {{member}}",
+      "member_role_changed": "{{actor}} changed {{member}}'s role from {{fromRole}} to {{toRole}}",
+      "session_started": "{{actor}} started working on \"{{title}}\"",
+      "session_finished": "{{actor}} finished working on \"{{title}}\" ({{duration}})",
+      "idle_discarded": "{{actor}} discarded {{minutes}} idle minutes on \"{{title}}\"",
+      "idle_kept": "{{actor}} kept {{minutes}} idle minutes on \"{{title}}\"",
+      "system": "System"
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "placeholder": "Write a comment… type @ to mention a member",
+      "label": "New comment",
+      "send": "Send",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edited": "edited",
+      "deleteTitle": "Delete this comment?",
+      "mentionSuggestions": "Member suggestions"
+    },
+    "assignee": {
+      "label": "Assigned to",
+      "none": "Unassigned",
+      "me": "Me",
+      "mine": "Assigned to me"
+    },
+    "notify": {
+      "assigned": "{{actor}} assigned \"{{title}}\" to you",
+      "mentioned": "{{actor}} mentioned you on \"{{title}}\"",
+      "my_card_done": "{{actor}} completed \"{{title}}\"",
+      "channelName": "Team spaces",
+      "channelDescription": "When you are assigned, mentioned, or your assigned card is done"
+    },
+    "tracking": {
+      "open": "Team tracking",
+      "title": "Tracking",
+      "titleOf": "Tracking · {{name}}",
+      "privacy": "Recorded only while a member runs a timer on a card in this space. No screenshots, keylogging, or location.",
+      "liveTitle": "Right now",
+      "live": "Live status",
+      "delayed": "Not connected live yet; status updates on each sync (about 30 seconds).",
+      "status": {
+        "working": "Working",
+        "idle": "Idle",
+        "online": "Online, timer off",
+        "offline": "Offline"
+      },
+      "reportTitle": "Time report",
+      "range": "Range",
+      "ranges": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month",
+        "custom": "Custom"
+      },
+      "from": "From",
+      "to": "To",
+      "groupBy": "Group by",
+      "group": {
+        "member": "Member",
+        "card": "Card",
+        "day": "Day"
+      },
+      "col": {
+        "active": "Active",
+        "idleDiscarded": "Idle discarded",
+        "idleKept": "Idle counted",
+        "sessions": "Sessions"
+      },
+      "csv": {
+        "hours": "Active hours (decimal)"
+      },
+      "total": "Total",
+      "export": "Export CSV",
+      "empty": "No sessions in this range yet.",
+      "ownOnly": "You are seeing your own report. Reports for all members are for Owners and Admins only.",
+      "viewerNoReport": "Viewers see live status only, not time reports.",
+      "noCard": "(no card)",
+      "onlineCount": "{{count}} online",
+      "todayTitle": "{{name}} · {{count}} online"
+    }
   }
 }
