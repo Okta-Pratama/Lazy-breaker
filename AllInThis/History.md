@@ -14,7 +14,7 @@
 - `docs/superpowers/plans/2026-12-14-fase-5d-keuangan.md`, `docs/manual-tests/fase-5d-keuangan.md`, `docs/blueprint/12-fitur-keuangan.md` (DoD), `README.md`, `AllInThis/*` (About #112–#113)
 **Commit:**
 - `0feb544` feat(finance): database Keuangan + logika core · `32b4a86` feat(finance): tampilan Keuangan + perbaikan review (About #113)
-**Catatan:** branch `feat/fase-5d-keuangan` belum di-push; migration belum di cloud. Dicek di browser terhadap Supabase lokal (desktop & HP 375 px).
+**Catatan:** migration dikirim ke cloud (dry-run lalu push, 2026-12-14), lalu merge `af2a81d` ke `main` + push atas permintaan pemilik. Dicek di browser terhadap Supabase lokal (desktop & HP 375 px).
 
 ## 2026-12-14 · Fase 6 · Lazy Guard Android
 **Dibuat/diubah:**

@@ -31,7 +31,7 @@ Lazy Breaker membantu satu orang (awalnya pemiliknya sendiri) hidup lebih teratu
 | Wake Up (alarm keras + tantangan wajah/benda/pose/dance) | 2026-12-01 | Direncanakan (Fase 8) |
 | Workspace untuk manajemen tim (orang lain bisa masuk ruang kita, gabungan Trello + Excalidraw) → **Ruang Tim** | 2026-12-06 (sudah disetujui client) | Direncanakan (fondasi Fase 4, fitur Fase 5B) |
 | Tracking tim: siapa mengerjakan apa, waktu pengerjaan, sedang apa, deteksi idle, realtime → **Tracking Tim** | 2026-12-06 | Direncanakan (Fase 5C; idle Android Fase 6, Windows Fase 7) |
-| Keuangan pribadi: gaji dibagi otomatis per persen ke pos, sisa uang, pengurangan per pos → **Keuangan** | 2026-12-06 | **Fase 5D selesai di lokal** (branch `feat/fase-5d-keuangan`): pos & sub-pos (tetap/persen/sisa), pemasukan langsung terbagi, catat pengeluaran dengan keypad, jatah harian, penutupan periode otomatis, target tabungan, laporan + CSV, kartu Hari Ini, pengingat; migration belum di cloud |
+| Keuangan pribadi: gaji dibagi otomatis per persen ke pos, sisa uang, pengurangan per pos → **Keuangan** | 2026-12-06 | **Fase 5D selesai, di `main`** (skema di cloud 2026-12-14): pos & sub-pos (tetap/persen/sisa), pemasukan langsung terbagi, catat pengeluaran dengan keypad, jatah harian, penutupan periode otomatis, target tabungan, laporan + CSV, kartu Hari Ini, pengingat |
 
 ## 4. Log Keputusan
 | # | Tanggal | Keputusan | Alasan | Alternatif yang ditolak |

@@ -1,16 +1,17 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-14 (**Fase 5D Keuangan selesai di lokal**, About #112–#113; branch `feat/fase-5d-keuangan` belum di-push, migration belum di cloud)
+> **Terakhir diperbarui:** 2026-12-14 (**Fase 5D Keuangan selesai di lokal**, About #112–#113; di `main` + push 2026-12-14, migration di cloud)
 
 ## 1. Fase Aktif
-**Fase 5D (Keuangan): selesai di lokal, branch `feat/fase-5d-keuangan`** (dari `main`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-14-fase-5d-keuangan.md` (disetujui pemilik 2026-12-14).
+**Fase 5D (Keuangan): selesai, sudah di `main`** (merge + push 2026-12-14; migration di cloud sejak 2026-12-14). Rencana: `docs/superpowers/plans/2026-12-14-fase-5d-keuangan.md` (disetujui pemilik 2026-12-14).
 - [x] **A. Database** (About #112): migration `20261214000001_finance.sql` (5 tabel + `user_settings.finance`, RLS, pos maks. 2 tingkat, satu gaji & satu penutupan per periode), pgTAP 20 tes baru; `pnpm db:types`
 - [x] **B. Logika `core/finance`** (TDD): periode gajian, pembagian (`allocate`), saldo pos, jatah harian, penutupan periode, pengingat, laporan + CSV
 - [x] **C. Data lokal**: skema Zod, Dexie v5, id deterministik gaji & penutupan
 - [x] **D. Tampilan**: Keuangan, Catat pengeluaran (keypad), Pemasukan, Atur aturan, Target, Laporan, Pengaturan → Keuangan, kartu Hari Ini, navigasi bawah baru, pengingat gajian/tagihan/malam
 - [x] **E. Penutup**: `pnpm verify`, pgTAP, README, `docs/manual-tests/fase-5d-keuangan.md`
-- [ ] Pemilik: kirim migration ke cloud (dry-run dulu), uji manual offline → online, konfirmasi client soal Keuangan di v1
+- [x] Migration dikirim ke cloud (2026-12-14, dry-run lalu push) · merge ke `main` + push
+- [ ] Pemilik: uji manual offline → online, konfirmasi client soal Keuangan di v1
 
 **Fase 6 (Lazy Guard Android): selesai, sudah di `main`**. Rencana: `docs/superpowers/plans/2026-12-14-fase-6-guard-android.md` (disetujui pemilik 2026-12-14).
 - [x] **A. Logika core** (About #104, #107): mesin kuota, `decideBlock` + Lazy Lock, fixture bersama 48 kasus, `buildGuardNativeConfig`, susun input kuota dari riwayat
@@ -95,7 +96,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 | 5 Workspace | ✅ Selesai di lokal (skema di cloud; uji manual menunggu pemilik) |
 | 5B Ruang Tim | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
 | 5C Tracking Tim | ✅ Selesai (skema di cloud; uji manual menunggu pemilik) |
-| 5D Keuangan | ✅ Selesai di lokal (branch `feat/fase-5d-keuangan`; migration belum di cloud; uji manual menunggu pemilik) |
+| 5D Keuangan | ✅ Selesai, di `main` (skema di cloud; uji manual menunggu pemilik) |
 | 6 Guard Android | ✅ Selesai, di `main` (uji HP fisik menunggu pemilik) |
 | 7 Guard Windows | ⏳ |
 | 8 Wake Up | ⏳ |
@@ -216,7 +217,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Rahasia:** jangan pernah commit `.env*`, service role key, API key Claude, keystore.
 - **Blueprint 1.1 mengubah desain tabel Fase 4–5** (board, kartu, whiteboard, sesi mendapat `space_id`, RLS berbasis keanggotaan). Perubahan dibuat lewat **migration baru** di awal Fase 4, bukan mengedit migration 000001–000014. Lebih aman bila dikerjakan sebelum ada data board sungguhan di cloud.
 - **Navigasi bawah sejak Fase 5D:** Hari Ini · Jadwal · Produktif · Keuangan · Lainnya; Buku ada di Lainnya.
-- **Migration Keuangan (`20261214000001_finance.sql`) belum di cloud.** Build web yang memakai cloud akan gagal sinkron tabel `finance_*` sampai migration dikirim (`pnpm exec supabase db push --remote --dry-run` dulu).
+- **Migration Keuangan sudah di cloud** (2026-12-14). Ke depan, kirim migration **sebelum** push kode yang memakainya: tabel/kolom yang belum ada di cloud membuat sinkron berhenti di tabel itu.
 - **Keuangan hanya alat catat & anggaran**, bukan saran keuangan; teks penafian ada di layar Keuangan.
 - **Tanpa merek pihak lain di UI (About #93):** saat menambah pustaka/fitur, cek menu, dialog, dan teks bawaan pustaka; sembunyikan merek/tautan pihak lain. Saat memperbarui `@excalidraw/excalidraw`, ulangi audit editor (selektor di `editor-chrome.css` bisa berubah).
 - **Tracking tim & UU PDP:** layar persetujuan anggota wajib ada sebelum tracking berjalan (11 §6).
@@ -225,7 +226,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Jangan menjalankan `prettier --write src` dari `apps/app`**: ignore root (`apps/app/src/vendor/`) tidak berlaku di sana sehingga file vendor ikut diformat. Jalankan dari root atau sasar folder tertentu.
 
 ## 6. Langkah Berikutnya
-0. **Fase 5D selesai di lokal** (branch `feat/fase-5d-keuangan`, belum di-push). Pemilik: (a) setujui push/merge; (b) setujui kirim migration ke cloud (dry-run dulu); (c) uji manual `docs/manual-tests/fase-5d-keuangan.md`; (d) konfirmasi client soal Keuangan di v1; (e) bilang lanjut ke fase berikutnya (7 Guard Windows).
+0. **Fase 5D sudah di `main`** (migration di cloud, 2026-12-14). Pemilik: (c) uji manual `docs/manual-tests/fase-5d-keuangan.md`; (d) konfirmasi client soal Keuangan di v1; (e) bilang lanjut ke fase berikutnya (7 Guard Windows).
 0. **Fase 6 sudah di `main`** (bersama 5B & 5C, 2026-12-14). Pemilik: (c) pasang APK `play` di HP dan jalankan `docs/manual-tests/fase-6-guard-android.md` (log: `adb logcat -s LazyGuard:*`); (d) catat konsumsi baterai 24 jam; (e) bilang lanjut ke fase berikutnya.
 0. **Fase 5C selesai di lokal** (branch `feat/fase-5c-tracking-tim`, belum di-push). Pemilik: (a) ~~kirim migration ke cloud~~ selesai (About #103); (b) setujui push branch; (c) uji manual `docs/manual-tests/fase-5c-tracking-tim.md`; (d) bilang lanjut ke **Fase 5D (Keuangan)**.
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
