@@ -180,11 +180,11 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 
 ## 8. Definition of Done
 **Fase 6 (Android):**
-- [ ] Mesin kuota + `decideBlock` + 40 fixture lulus di Vitest dan JUnit
-- [ ] Onboarding izin + panduan OEM + uji coba blokir
-- [ ] Blokir karena kuota, jadwal (focus/strict), Lazy Lock, sesi fokus, batas per aplikasi; peringatan 5/1 menit; Akses Darurat
-- [ ] Pemakaian tersinkron ke `app_usage_daily`, event ke `guard_events`
-- [ ] Checklist manual (10-testing-rilis.md §4) lulus di HP fisik; konsumsi baterai Guard < 3% per hari
+- [x] Mesin kuota + `decideBlock` + 40 fixture lulus di Vitest dan JUnit
+- [x] Onboarding izin + panduan OEM + uji coba blokir
+- [x] Blokir karena kuota, jadwal (focus/strict), Lazy Lock, sesi fokus, batas per aplikasi; peringatan 5/1 menit; Akses Darurat
+- [x] Pemakaian tersinkron ke `app_usage_daily`, event ke `guard_events`
+- [ ] Checklist manual (10-testing-rilis.md §4) lulus di HP fisik; konsumsi baterai Guard < 3% per hari _(menunggu pemilik: `docs/manual-tests/fase-6-guard-android.md`)_
 
 **Fase 7 (Windows):**
 - [ ] `guard.rs` + fixture lulus di `cargo test`; blokir `.exe`; tray; autostart; idle detection untuk Produktif

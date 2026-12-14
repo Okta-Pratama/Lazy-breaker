@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-14 · Fase 6 · Lazy Guard Android
+**Dibuat/diubah:**
+- `packages/core/src/guard/` (baru): `quota.ts` (mesin kuota), `decide.ts` (`decideBlock` + Lazy Lock), `native-config.ts` (kontrak TS/Kotlin), `history.ts` (input kuota dari riwayat); `packages/core/fixtures/guard-decisions.json` (48 kasus); `productivity/aggregate.ts` (`manualWeightedSeconds`)
+- `packages/platform`: `GuardPort` final + adapter Android (`createAndroidGuard`)
+- `apps/app/android`: `MainActivity.kt`, flavor `play`/`sideload`, KSP/Room/DataStore/WorkManager, paket `guard/` (service, layar blokir, receiver, plugin), resource id/en, JUnit `GuardDecisionTest` + `UsageTrackingTest`
+- `apps/app/src/features/guard/`: sinkron, layar ringkasan/onboarding/aplikasi/statistik/pengaturan; `features/productivity` (`/focus?start`), `features/onboarding` (langkah Selesai + `StepsGate` exitTo), `features/settings` (entri Lazy Guard), `test/fake-guard.ts`
+- `docs/superpowers/plans/2026-12-14-fase-6-guard-android.md`, `docs/manual-tests/fase-6-guard-android.md`, `README.md`, `AllInThis/*` (About #104–#110)
+**Commit:**
+- `de2c46e` docs: rencana Fase 6 · `1020f58` docs: temuan dokumentasi Android
+- `3f058f5` · `ccb0919` mesin kuota · `5adfdb1` decideBlock + fixture · `24e8d91` buildGuardNativeConfig · `fd6759d` input kuota dari riwayat
+- `e6520e5` Kotlin + flavor + JUnit · `6c65f29` komponen native · `92fdcf8` fix kunci map pemakaian
+- `989f41b` GuardPort + adapter · `b16dfc7` sinkron Guard + interupsi sesi · `0df4c0b` GuardSync + Lanjutkan sesi + `/focus?start`
+- `ca8cb68` tampilan Lazy Guard · `619ccf4` Selalu diizinkan + checklist manual · `baf1563` fix unhandled rejection plugin · `1333e2c` onboarding + README
+**Catatan:** `pnpm verify` hijau (core 552, platform 39, db 77, ui 24, app 225); Gradle: JUnit 10/10 (fixture 48 kasus), `assemblePlayDebug` + `assembleSideloadDebug` sukses, `lintPlayDebug` 0 error (16 peringatan lama dari template). Belum diuji di HP fisik; checklist di `docs/manual-tests/fase-6-guard-android.md`.
+
 ## 2026-12-10 · Fase 5C · Migration tracking tim ke cloud
 **Dibuat/diubah:**
 - Project cloud `Lazy-breaker`: migration `20261210000001_team_tracking.sql` diterapkan (20/20)

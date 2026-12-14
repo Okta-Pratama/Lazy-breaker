@@ -4,6 +4,14 @@
 > **Terakhir diperbarui:** 2026-12-10 (**Fase 5C selesai**, About #100–#103; skema di cloud, branch sudah di-push 2026-12-14; menunggu uji manual + pull request)
 
 ## 1. Fase Aktif
+**Fase 6 (Lazy Guard Android): selesai di lokal, branch `feat/fase-6-guard-android`** (dari `feat/fase-5c-tracking-tim`; belum di-push). Rencana: `docs/superpowers/plans/2026-12-14-fase-6-guard-android.md` (disetujui pemilik 2026-12-14).
+- [x] **A. Logika core** (About #104, #107): mesin kuota, `decideBlock` + Lazy Lock, fixture bersama 48 kasus, `buildGuardNativeConfig`, susun input kuota dari riwayat
+- [x] **B–C. Android** (About #105, #106): flavor `play`/`sideload`, `DecisionEngine` + JUnit atas fixture yang sama, `GuardService` (FGS specialUse), `BlockActivity` + cadangan overlay, Room/DataStore, `BootReceiver`, `GuardHealth`, `GuardPlugin`
+- [x] **D. Aplikasi** (About #108, #109): adapter `GuardPort`, `GuardSync`, sesi terputus + Lanjutkan sesi, onboarding izin, ringkasan, aplikasi dibatasi, statistik, pengaturan, Selalu diizinkan, langkah onboarding utama (About #110)
+- [x] **E. Penutup**: `pnpm verify`, Gradle test/assemble/lint, `docs/manual-tests/fase-6-guard-android.md`, README (cara pakai + penjelasan Kotlin)
+- [ ] Uji manual pemilik di HP fisik (`docs/manual-tests/fase-6-guard-android.md`), termasuk baterai < 3%/hari
+- [ ] Push branch (menunggu persetujuan pemilik)
+
 **Fase 5C (Tracking Tim): selesai, branch `feat/fase-5c-tracking-tim`** (dari `feat/fase-5b-ruang-tim`; sudah di-push 2026-12-14, belum di-merge). Rencana: `docs/superpowers/plans/2026-12-10-fase-5c-tracking-tim.md` (disetujui pemilik 2026-12-10).
 - [x] **A. Database** (About #100): migration `20261210000001_team_tracking.sql` (sesi ruang tim wajib kartu, riwayat sesi & idle, batas idle 1–30, publication Realtime, kanal status privat), pgTAP 232/232
 - [x] **B. Logika `core/teamtrack`** (TDD): idle, status anggota, laporan per anggota/kartu/hari, CSV
@@ -118,12 +126,19 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - Project cloud sudah berisi skema, tetapi **belum ada akun dan admin katalog** di sana. Daftar akun lewat aplikasi (mode biasa memakai `.env.local` = cloud), lalu isi `app_admins` lewat SQL Editor cloud (§5).
 - Pengaturan Auth cloud (Site URL & Redirect URLs) belum dipastikan; tanpa itu tautan konfirmasi email bisa mengarah ke alamat salah.
 - Belum ada admin katalog di cloud: baris `app_admins` diisi manual lewat SQL (lihat §5). Database lokal di-reset saat pengujian, jadi akun lokal pemilik perlu dibuat ulang.
-- Langkah onboarding 6–7 (Guard, Wake Up) menunggu Fase 6/8; event `sleep` sungguhan dibuat di Fase 3 dari draf jam tidur.
+- Langkah onboarding 7 (Wake Up) menunggu Fase 8. Langkah 6 (Lazy Guard) ada sebagai tombol di langkah Selesai (Android, About #110).
 - Login Google (opsional 01 §5) belum.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` untuk email konfirmasi/reset di Android & Windows belum dipasang (Fase 6/7); di web sudah jalan.
-- Build Android (`assembleDebug`) belum pernah dijalankan. JDK 21 sudah terpasang (2026-12-06); `ANDROID_HOME` belum diset.
+- APK Android sudah terbangun (`assemblePlayDebug`/`assembleSideloadDebug`, Fase 6) tetapi **belum pernah dipasang di HP fisik**.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Lazy Guard (Fase 6):**
+  - Belum diuji di HP fisik: izin sistem, layar blokir di atas aplikasi lain, reboot, Doze, OEM agresif, dan baterai hanya bisa dibuktikan di HP (checklist `docs/manual-tests/fase-6-guard-android.md`). Tampilan juga belum dilihat di browser karena Docker/Supabase lokal mati saat penutup; layar diuji lewat tes komponen.
+  - **Idle Android (layar mati) untuk Tracking Tim** belum dibuat; tidak ada di rencana Fase 6. `IdlePort` Android masih memakai adapter web.
+  - Penalti pelanggaran tidur kemarin selalu 0 sampai ada data tidur aktual (Wake Up, Fase 8).
+  - Pemblokiran Windows datang di Fase 7; di web dan Windows halaman Guard hanya menampilkan kuota & statistik.
+  - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
+- **Tes yang kadang gagal saat mesin sibuk:** `productivity.test.tsx` (board pertama) dan `auth.test.tsx` (tombol Keluar) pernah gagal sekali saat `pnpm verify` berjalan bersamaan dengan proses berat lain, lalu lulus saat diulang (sendiri dan seluruh suite). Bila muncul lagi, naikkan batas waktu `findBy` di tes itu.
 - Tes `AppShell` muat rute sudah dipecah per rute. Tes `auth` "sudah masuk tetapi belum onboarding" sekali gagal di `pnpm verify` saat mesin sibuk (dapat `/onboarding/continue`), lulus saat diulang sendiri maupun bersama semua tes app; pantau bila berulang.
 - Teks template whiteboard yang terpotong sudah diperbaiki (About #85).
 - **Buku (Fase 2):**
@@ -199,6 +214,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 - **Jangan menjalankan `prettier --write src` dari `apps/app`**: ignore root (`apps/app/src/vendor/`) tidak berlaku di sana sehingga file vendor ikut diformat. Jalankan dari root atau sasar folder tertentu.
 
 ## 6. Langkah Berikutnya
+0. **Fase 6 selesai di lokal** (branch `feat/fase-6-guard-android`, belum di-push). Pemilik: (a) merge PR 5C dulu; (b) setujui push branch Fase 6; (c) pasang APK `play` di HP dan jalankan `docs/manual-tests/fase-6-guard-android.md` (log: `adb logcat -s LazyGuard:*`); (d) catat konsumsi baterai 24 jam; (e) bilang lanjut ke fase berikutnya.
 0. **Fase 5C selesai di lokal** (branch `feat/fase-5c-tracking-tim`, belum di-push). Pemilik: (a) ~~kirim migration ke cloud~~ selesai (About #103); (b) setujui push branch; (c) uji manual `docs/manual-tests/fase-5c-tracking-tim.md`; (d) bilang lanjut ke **Fase 5D (Keuangan)**.
 - **Hosting web (Vercel, About #89):** `apps/app/vercel.json` siap. Pemilik: push branch, impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), set Production Branch, tambah domain Vercel ke Redirect URLs Supabase.
 0. **Fase 5B selesai di lokal** (branch `feat/fase-5b-ruang-tim`, sudah di-push 2026-12-07). Pemilik: (a) ~~kirim migration ruang tim ke cloud~~ selesai (About #99); (b) uji manual `docs/manual-tests/fase-5b-ruang-tim.md` dengan dua akun; (c) ~~push~~ selesai, putuskan PR/merge ke `main`; (d) bilang lanjut ke **Fase 5C (Tracking Tim)**.
@@ -210,7 +226,7 @@ Fase 1 selesai dan teruji di Supabase lokal. **Ke-16 migration sudah diterapkan 
 3. Uji manual checklist §8.8 (item _uji manual_) di HP & Windows setelah build Android/Windows pertama.
 4. ~~Kirim skema ke project cloud~~ **selesai 2026-12-06** (16/16 migration, About #67). Migration berikutnya: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`.
    Sisa langkah pemilik: daftar akun di aplikasi (mode cloud), jadikan akun itu admin di SQL Editor cloud (§5), lalu di dashboard: Authentication → URL Configuration (Site URL `http://localhost:5173` + Redirect URLs di README).
-5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assembleDebug` (flavor `play`/`direct` belum ada; datang bersama Guard di Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
+5. **Build Android pertama:** ~~pasang JDK 21~~ (sudah) → set `ANDROID_HOME` permanen (sementara saya set per perintah ke `%LOCALAPPDATA%\Android\Sdk`) → `pnpm android:sync` → `./gradlew assemblePlayDebug` (flavor `play`/`sideload` sudah ada sejak Fase 6) → APK di `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` → uji di HP (inset layar, daftar/masuk, sync, reader, **pengingat**).
 6. Urutan fase setelah itu: 3 Jadwal → 4 Produktif (+ fondasi ruang) → 5 Workspace → **5B Ruang Tim → 5C Tracking Tim → 5D Keuangan** → 6–10.
 
 ## 7. Info yang Ditunggu dari Pemilik

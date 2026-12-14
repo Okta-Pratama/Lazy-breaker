@@ -48,7 +48,9 @@ lazy-breaker/
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
 │   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
 │   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
-│   ├── android/                    proyek Android hasil Capacitor (MainActivity.java)
+│   ├── android/                    proyek Android (Capacitor): MainActivity.kt, flavor play/sideload, KSP + Room,
+│   │                               app/src/main/java/.../guard/ (Lazy Guard, lihat §4 Fase 6), res/ (layout blokir,
+│   │                               guard_strings id/en), app/src/test/.../guard/ (JUnit atas fixture bersama)
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
 │   └── src/
 │       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth,
@@ -78,6 +80,10 @@ lazy-breaker/
 │       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
+│       ├── features/guard/         routes/ (GuardPage ringkasan, GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
+│       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
+│       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields), lib/ (sync, use-guard-sync,
+│       │                           use-guard-data, summary, apps, settings, ui-store)
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
@@ -206,8 +212,13 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Android: `Filesystem.writeFile` ke `Cache/exports/{waktu}/{nama}` lalu `Share.share({files})`; folder `exports` dibersihkan sebelum ekspor berikutnya. Batal di lembar bagikan = `cancelled`.
 - Tauri: `save_file_as(name, data: number[]) -> bool` (`src-tauri/src/export.rs`): dialog "Simpan sebagai" dengan filter ekstensi, lalu tulis file pilihan pengguna; `false` = dibatalkan.
 
+**Fase 6 (Lazy Guard Android):**
+- `GuardPort` (`packages/platform/src/ports/guard.ts`): `isSupported`, `getPermissionStatus` (`usageAccess`, `overlay`, `notifications`, `ignoringBatteryOptimizations`), `openPermissionSettings(usageAccess|overlay|notifications|battery|appDetails)`, `getDeviceInfo`, `listInstalledApps` (kategori + ikon base64 48 px), `getProtectedApps`, `applyConfig(GuardNativeConfig v1)`, `start`, `stop`, `getStatus`, `pullUsage(since)` → `{usage, events, interruption, cursor}`, `testBlock` (60 detik), `onEvent` (`guardEvent`), `onNavigate` (`guardNavigate`, rute dari layar blokir). Web/desktop: `isSupported() = false`.
+- Kontrak konfigurasi: `guardNativeConfigSchema` (`packages/core/src/guard/native-config.ts`), versi 1: aplikasi dilindungi + selalu diizinkan, aplikasi terbatas + batas harian, jendela kunci 48 jam (focus/strict, alasan event/prayer/sleep), Lazy Lock, darurat, peringatan, jatah hari ini & perkiraan besok. Kotlin membacanya di `GuardJson.kt`.
+- Native (`.../lazybreaker/guard/`): `GuardPlugin` (jembatan JS), `GuardService` (FGS `specialUse`, tick 1/3 detik), `DecisionEngine` (salinan `decideBlock`), `GuardConfig`/`GuardState`, `UsageTracking` (`ForegroundTracker`, `TickClock`), `UsageDatabase` (Room: `usage_daily`, `guard_event`), `GuardStore` (DataStore), `GuardEvents`, `BlockActivity` + `BlockOverlay` + `BlockTexts`, `GuardNotifications` (channel `guard_status`, `guard_alerts`), `GuardPermissions`, `BootReceiver`, `GuardHealth` (WorkManager 15 menit), `AppCatalog`. Log tag `LazyGuard`.
+- Penjelasan tiap file dengan analogi Laravel: README → *Cara kerja Kotlin Lazy Guard*.
+
 **Rencana** (detail di 01-arsitektur.md §7):
-- Android `GuardPlugin`: getPermissionStatus, openPermissionSettings, listInstalledApps, applyConfig, start, stop, pullUsage, event `guardEvent`.
 - Android `WakeAlarmPlugin`: getPermissionStatus, openPermissionSettings, replaceSchedule, testRing, pullLogs.
 - Tauri: `guard_apply_config`, `guard_start`, `guard_stop`, `guard_pull_usage`, `guard_list_apps`, `idle_seconds`, `app_set_autostart`.
 
