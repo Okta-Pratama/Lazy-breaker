@@ -21,6 +21,8 @@ afterEach(async () => {
   await db.delete();
 });
 
+const REF_GOAL = '01938a6e-6c00-7000-8000-0000000000a1';
+
 describe('repository', () => {
   it('create mengisi id, user_id, waktu, dan mengantre di outbox', async () => {
     const boards = createRepository(db, 'boards', deps);
@@ -148,6 +150,7 @@ describe('repository', () => {
       wakeup: {},
       coach: {},
       ui: {},
+      finance: {},
       created_at: '2026-12-01T00:00:00.000Z',
       updated_at: '2026-12-01T00:00:00.000Z',
     });
@@ -200,6 +203,65 @@ describe('repository', () => {
     expect(base2.id).toBe(base1.id);
     expect(manual2.id).not.toBe(manual1.id);
     expect((await ledger.get(base1.id))?.delta_minutes).toBe(70);
+  });
+
+  it('keuangan: penutupan periode & gaji satu id per (pos, periode) / periode; transfer manual acak', async () => {
+    const pockets = createRepository(db, 'finance_pockets', deps);
+    const pocket = await pockets.create({
+      parent_id: null,
+      name: 'Makan',
+      color: null,
+      rule: 'percent',
+      rule_value: 10000,
+      priority: 0,
+      is_daily: true,
+      due_day: null,
+      rollover: 'carry',
+      rollover_goal_id: null,
+      is_archived: false,
+    });
+    const transfers = createRepository(db, 'finance_transfers', deps);
+    const rollover = (amount: number) => ({
+      from_pocket_id: pocket.id,
+      to_pocket_id: pocket.id,
+      to_goal_id: null,
+      amount,
+      kind: 'rollover' as const,
+      period_start: '2026-12-25',
+      note: null,
+    });
+    // Dua perangkat menutup periode yang sama → id sama; yang terakhir menang.
+    const a = await transfers.create(rollover(-120_000));
+    const b = await transfers.create(rollover(-100_000));
+    expect(b.id).toBe(a.id);
+    expect((await transfers.get(a.id))?.amount).toBe(-100_000);
+    // Dihapus lalu dibuat lagi (data berubah) → hidup kembali dengan id yang sama.
+    await transfers.softDelete(a.id);
+    expect((await transfers.create(rollover(5))).id).toBe(a.id);
+    expect((await transfers.get(a.id))?.amount).toBe(5);
+    const manual = {
+      ...rollover(1000),
+      kind: 'manual' as const,
+      to_pocket_id: null,
+      to_goal_id: REF_GOAL,
+    };
+    expect((await transfers.create(manual)).id).not.toBe((await transfers.create(manual)).id);
+
+    const incomes = createRepository(db, 'finance_incomes', deps);
+    const salary = (kind: 'salary' | 'other') => ({
+      amount: 8_000_000,
+      received_on: '2026-12-25',
+      period_start: '2026-12-25',
+      kind,
+      note: null,
+      allocation: { [pocket.id]: 8_000_000 },
+    });
+    expect((await incomes.create(salary('salary'))).id).toBe(
+      (await incomes.create(salary('salary'))).id,
+    );
+    expect((await incomes.create(salary('other'))).id).not.toBe(
+      (await incomes.create(salary('other'))).id,
+    );
   });
 
   it('softDelete ditolak untuk tabel tanpa deleted_at', async () => {

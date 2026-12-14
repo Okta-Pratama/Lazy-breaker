@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { isAndroidOnly } from '@/shared/is-android-only';
@@ -43,7 +44,15 @@ export const navItems: readonly NavItem[] = [
   },
   { key: 'focus', path: '/focus', icon: Target, labelKey: 'nav.focus', mobile: 'primary' },
   { key: 'workspace', path: '/workspace', icon: Shapes, labelKey: 'nav.workspace', mobile: 'more' },
-  { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'primary' },
+  // Sejak Fase 5D (09 §3): Keuangan di bottom nav, Buku pindah ke Lainnya.
+  {
+    key: 'finance',
+    path: '/finance',
+    icon: Wallet,
+    labelKey: 'nav.finance',
+    mobile: 'primary',
+  },
+  { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'more' },
   {
     key: 'guard',
     path: '/guard',

@@ -8,6 +8,11 @@ const laterTables = new Set<SyncTableName>([
   'space_members',
   'card_comments',
   'space_activity',
+  'finance_goals',
+  'finance_pockets',
+  'finance_incomes',
+  'finance_expenses',
+  'finance_transfers',
 ]);
 /** Tabel isi ruang yang sudah ada di versi 1 dan mendapat index space_id di versi 2. */
 const v2InSpaceTables: readonly SyncTableName[] = [
@@ -135,6 +140,14 @@ export class LazyBreakerDb extends Dexie {
     this.version(4).stores({
       card_comments: 'id, updated_at, user_id, space_id, card_id',
       space_activity: 'id, updated_at, user_id, space_id, ref_id',
+    });
+    // Versi 5 (Fase 5D, About #112): Keuangan pribadi.
+    this.version(5).stores({
+      finance_goals: 'id, updated_at, user_id',
+      finance_pockets: 'id, updated_at, user_id, parent_id',
+      finance_incomes: 'id, updated_at, user_id, period_start',
+      finance_expenses: 'id, updated_at, user_id, pocket_id, spent_at',
+      finance_transfers: 'id, updated_at, user_id, period_start',
     });
   }
 

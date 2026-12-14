@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { authRoutes } from '@/features/auth';
 import { booksRoutes } from '@/features/books';
 import { coachRoutes } from '@/features/coach';
+import { financeRoutes } from '@/features/finance';
 import { guardRoutes } from '@/features/guard';
 import { landingRoutes } from '@/features/landing';
 import { onboardingRoutes } from '@/features/onboarding';
@@ -30,6 +31,7 @@ const protectedRoutes = withErrorBoundary([
   productivityRoutes,
   workspaceRoutes,
   spacesRoutes,
+  financeRoutes,
   booksRoutes,
   guardRoutes,
   wakeupRoutes,

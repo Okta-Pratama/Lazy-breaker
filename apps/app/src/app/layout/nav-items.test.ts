@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findActiveNavKey, findMobileActiveKey } from './nav-items';
+import { findActiveNavKey, findMobileActiveKey, navItems } from './nav-items';
 
 describe('item navigasi aktif', () => {
   it('memilih path terpanjang yang cocok', () => {
@@ -12,5 +12,16 @@ describe('item navigasi aktif', () => {
     expect(findMobileActiveKey('/focus/stats')).toBe('focus');
     expect(findMobileActiveKey('/workspace/abc')).toBe('workspace');
     expect(findMobileActiveKey('/tidak-ada')).toBeUndefined();
+  });
+
+  it('bottom nav sejak Fase 5D: Hari Ini · Jadwal · Produktif · Keuangan (+ Lainnya); Buku di Lainnya', () => {
+    expect(navItems.filter((i) => i.mobile === 'primary').map((i) => i.key)).toEqual([
+      'today',
+      'schedule',
+      'focus',
+      'finance',
+    ]);
+    expect(navItems.find((i) => i.key === 'books')?.mobile).toBe('more');
+    expect(findActiveNavKey('/finance/expense/new')).toBe('finance');
   });
 });

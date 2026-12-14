@@ -3,6 +3,7 @@ import { CloudOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
 import { hasStartedWebTrial } from '@/features/landing';
+import { FinanceSync } from '@/features/finance';
 import { GuardSync } from '@/features/guard';
 import { ReminderSync } from '@/features/schedule';
 import {
@@ -37,6 +38,7 @@ export function RequireAuth() {
     <>
       <ReminderSync />
       <GuardSync />
+      <FinanceSync />
       <SpaceEventsHost />
       <SpaceNotifier />
       <SpaceLiveHost />

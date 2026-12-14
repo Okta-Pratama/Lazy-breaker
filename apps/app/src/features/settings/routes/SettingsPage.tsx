@@ -5,6 +5,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Target,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -44,6 +45,12 @@ const SECTIONS: { to: string; icon: LucideIcon; title: string; description: stri
     icon: ShieldCheck,
     title: 'guard.settings.title',
     description: 'guard.settings.cardDescription',
+  },
+  {
+    to: '/settings/finance',
+    icon: Wallet,
+    title: 'finance.settings.title',
+    description: 'finance.settings.cardDescription',
   },
   {
     to: '/settings/sync',

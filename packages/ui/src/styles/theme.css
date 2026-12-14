@@ -36,6 +36,16 @@
   --ring: #343434;
   --sidebar: #fafaf8;
   --decor: #8e8b82; /* Warm Gray asli: garis & ikon, bukan teks */
+  /* Warna seri kategori (pos Keuangan). Divalidasi skrip dataviz: CVD & normal-vision PASS;
+     kontras < 3:1 di terang → selalu disertai label/nominal yang terlihat. */
+  --series-blue: #257de0;
+  --series-orange: #f47230;
+  --series-aqua: #00b894;
+  --series-yellow: #f2a600;
+  --series-magenta: #ee7fac;
+  --series-green: #008a17;
+  --series-violet: #6a4ce2;
+  --series-red: #ec4647;
 }
 
 .dark {
@@ -64,6 +74,14 @@
   --ring: #e9dcbe;
   --sidebar: #242424;
   --decor: #8e8b82;
+  --series-blue: #338ced;
+  --series-orange: #e76624;
+  --series-aqua: #00a888;
+  --series-yellow: #d28e05;
+  --series-magenta: #e24d8b;
+  --series-green: #0aac23;
+  --series-violet: #9887ef;
+  --series-red: #eb6263;
 }
 
 @theme inline {

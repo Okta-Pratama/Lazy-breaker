@@ -86,6 +86,7 @@ export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: 
     wakeup: {},
     coach: {},
     ui: {},
+    finance: {},
     created_at: TS,
     updated_at: TS,
   });

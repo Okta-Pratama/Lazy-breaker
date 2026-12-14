@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-14 · Fase 5D · Keuangan
+**Dibuat/diubah:**
+- `supabase/migrations/20261214000001_finance.sql`, `supabase/tests/21_finance.test.sql` (20 tes), `packages/db/src/database.types.ts`
+- `packages/core/src/finance/` (baru): `period.ts`, `allocate.ts`, `balance.ts`, `closing.ts`, `reminders.ts`, `report.ts` + tes; `schemas/tables.ts` & `settings.ts` (`financeSettingsSchema`), `schedule/notifications.ts` (jenis pengingat Keuangan)
+- `packages/db`: naturalKey gaji & penutupan, Dexie v5; `packages/ui/src/styles/theme.css` (token `--series-*`)
+- `apps/app/src/features/finance/` (baru): 7 rute, komponen, `lib/`, `finance.test.tsx`; `app/router.tsx`, `RequireAuth.tsx` (`FinanceSync`), `layout/nav-items.ts` (Keuangan di bawah, Buku ke Lainnya), `features/today` (kartu), `features/settings` (entri), `features/schedule/lib` (pengingat), i18n id/en
+- `docs/superpowers/plans/2026-12-14-fase-5d-keuangan.md`, `docs/manual-tests/fase-5d-keuangan.md`, `docs/blueprint/12-fitur-keuangan.md` (DoD), `README.md`, `AllInThis/*` (About #112–#113)
+**Commit:**
+- `0feb544` feat(finance): database Keuangan + logika core · `32b4a86` feat(finance): tampilan Keuangan + perbaikan review (About #113)
+**Catatan:** branch `feat/fase-5d-keuangan` belum di-push; migration belum di cloud. Dicek di browser terhadap Supabase lokal (desktop & HP 375 px).
+
 ## 2026-12-14 · Fase 6 · Lazy Guard Android
 **Dibuat/diubah:**
 - `packages/core/src/guard/` (baru): `quota.ts` (mesin kuota), `decide.ts` (`decideBlock` + Lazy Lock), `native-config.ts` (kontrak TS/Kotlin), `history.ts` (input kuota dari riwayat); `packages/core/fixtures/guard-decisions.json` (48 kasus); `productivity/aggregate.ts` (`manualWeightedSeconds`)

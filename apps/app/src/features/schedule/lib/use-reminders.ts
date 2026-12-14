@@ -1,4 +1,10 @@
-import { addDays, planCardReminders, planNotifications, type Occurrence } from '@lazy-breaker/core';
+import {
+  addDays,
+  planCardReminders,
+  planFinanceReminders,
+  planNotifications,
+  type Occurrence,
+} from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import type { NotificationActionEvent, PlannedNotification } from '@lazy-breaker/platform';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -6,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { usePlatform } from '@/app/use-platform';
+import { useFinanceRows, useFinanceSettings } from '@/features/finance';
 import {
   checkinIndex,
   computeAll,
@@ -17,6 +24,7 @@ import {
 } from './hooks';
 import {
   finalPlan,
+  financeRoute,
   HORIZON_DAYS,
   notificationTexts,
   readSnoozes,
@@ -59,6 +67,9 @@ export function useReminderSync(): void {
   const ctx = useScheduleContext();
   // Kartu bertenggat ikut diingatkan 1 jam sebelumnya (05 §2).
   const cards = useLiveRows(async () => db.rows('cards').toArray(), [db]);
+  // Keuangan (12 §6): gajian, tagihan, pengingat malam.
+  const financeSettings = useFinanceSettings();
+  const finance = useFinanceRows();
   const tick = useNow(REFRESH_MS);
   const { save } = useCheckin();
   const [bump, setBump] = useState(0);
@@ -90,13 +101,22 @@ export function useReminderSync(): void {
         doneKeys,
       }),
       ...planCardReminders(cards, { now, horizonDays: HORIZON_DAYS }),
+      ...(financeSettings && finance
+        ? planFinanceReminders({
+            settings: financeSettings,
+            pockets: finance.pockets,
+            now,
+            horizonDays: HORIZON_DAYS,
+            timeZone: ctx.timeZone,
+          })
+        : []),
     ].map((item) => toPlannedNotification(item, t, i18n.language, ctx.timeZone));
     const snoozes = readSnoozes(now).filter((s) => !doneKeys.has(s.data.key ?? ''));
     writeSnoozes(snoozes);
     const plan = finalPlan(items, snoozes);
     lastPlan.current = plan;
     await notifications.replacePlan(plan);
-  }, [rows, ctx, cards, platform, t, i18n.language]);
+  }, [rows, ctx, cards, financeSettings, finance, platform, t, i18n.language]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -112,7 +132,7 @@ export function useReminderSync(): void {
     if (event.data.kind === 'space') return;
     const key = event.data.key;
     if (event.action === 'tap' || !key) {
-      void navigate('/');
+      void navigate(financeRoute(key) ?? '/');
       return;
     }
     if (event.action === 'snooze') {
