@@ -11,7 +11,7 @@
 - `AllInThis/Tech.md`: status, versi Node/Kotlin/Room, jumlah migration & tes pgTAP, catatan lingkungan
 - `AllInThis/About.md` (#114), `README.md` (prasyarat Mac)
 **Commit:**
-- `HASH` docs: pindah pengembangan ke MacBook (About #114)
+- `e870837` docs: pindah pengembangan ke MacBook (About #114)
 **Catatan:** `pnpm verify` hijau di Mac (core 613, platform 39, db 78, ui 24, app 241, build web). Docker, JDK 21, Android SDK, dan Rust belum terpasang di Mac, jadi `db:test`, E2E, Gradle, dan `cargo` belum dijalankan di Mac.
 
 ## 2026-12-14 · Fase 5D · Keuangan
