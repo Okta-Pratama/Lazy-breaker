@@ -1,13 +1,14 @@
 # 🛠 Tech — Teknologi, Struktur File, Skema Database
 
 > Diperbarui setiap ada dependensi, folder, migration, atau kontrak native baru (lihat `CLAUDE.md` §3.3).
-> **Status: Fase 1 selesai, Fase 2 (Buku) berjalan** (diperbarui 2026-12-06). Baris bertanda _(Fase N)_ masih rencana.
+> **Status: Fase 0A–6 (termasuk 5B–5D) selesai, semuanya di `main`** (diperbarui 2026-12-18). Baris bertanda _(Fase N)_ masih rencana.
+> **Lingkungan pengembangan:** MacBook Apple Silicon (macOS 26.6) sejak 2026-12-18 (About #114); sebelumnya laptop Windows. Status tool di Mac: `Condition.md` §9.
 
 ## 1. Teknologi
 | Lapisan | Teknologi | Versi terpasang |
 |---|---|---|
-| Runtime & paket | Node.js, pnpm workspaces | Node 24.13.0 (min. 22), pnpm 12.25.1 |
-| Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1, Kotlin _(Fase 6)_ |
+| Runtime & paket | Node.js, pnpm workspaces | Node 24.24.0 di Mac (min. 22, `.nvmrc` 24), pnpm 12.25.1 |
+| Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1 (di Windows; belum dipasang di Mac), Kotlin (lewat Android Gradle Plugin) + KSP 2.3.15 |
 | Build web | Vite, @vitejs/plugin-react | 8.4.0, 6.3.0 |
 | UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
 | Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
@@ -23,7 +24,7 @@
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
-| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); plugin lain, Room, DataStore, CameraX, ML Kit, MediaPipe _(Fase 3/6/8)_ | 9.0.0 |
+| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); CameraX, ML Kit, MediaPipe _(Fase 8)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
@@ -31,7 +32,7 @@
 
 ## 2. Struktur File
 
-### 2.1 Yang sudah ada (Fase 1 + Fase 2 berjalan)
+### 2.1 Yang sudah ada (sampai Fase 6)
 ```
 lazy-breaker/
 ├── .github/workflows/ci.yml · db.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe + E2E Playwright
@@ -40,7 +41,7 @@ lazy-breaker/
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
 │   ├── migrations/                 21 migration (lihat §3)
-│   ├── tests/                      pgTAP: 000_setup + 16 file (118 tes)
+│   ├── tests/                      pgTAP: 000_setup + 21 file (252 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
@@ -169,7 +170,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{owner}/{board}/scene-v{n}-{acak}.blb`, `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88).
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–16 **sudah diterapkan ke project cloud** (2026-12-06), migration 17 (ruang) menyusul 2026-12-07 (About #78); jangan diedit lagi, ubah skema lewat migration baru:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Ke-21 migration **sudah diterapkan ke project cloud** (1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|

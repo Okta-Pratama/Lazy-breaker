@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-18 · Antar-fase · Pindah ke MacBook
+**Dibuat/diubah:**
+- `AllInThis/Condition.md`: ditulis ulang untuk kondisi terkini (semua fase 0A–6 di `main`, fase lama dipadatkan jadi tabel, lingkungan Mac, §9 tool Mac); Audit Insbook §8 tetap
+- `AllInThis/Tech.md`: status, versi Node/Kotlin/Room, jumlah migration & tes pgTAP, catatan lingkungan
+- `AllInThis/About.md` (#114), `README.md` (prasyarat Mac)
+**Commit:**
+- `HASH` docs: pindah pengembangan ke MacBook (About #114)
+**Catatan:** `pnpm verify` hijau di Mac (core 613, platform 39, db 78, ui 24, app 241, build web). Docker, JDK 21, Android SDK, dan Rust belum terpasang di Mac, jadi `db:test`, E2E, Gradle, dan `cargo` belum dijalankan di Mac.
+
 ## 2026-12-14 · Fase 5D · Keuangan
 **Dibuat/diubah:**
 - `supabase/migrations/20261214000001_finance.sql`, `supabase/tests/21_finance.test.sql` (20 tes), `packages/db/src/database.types.ts`

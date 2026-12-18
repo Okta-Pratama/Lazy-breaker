@@ -86,11 +86,11 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Git | terbaru | Semua |
 | Android Studio + **JDK 21** (SDK 37, emulator) | terbaru | Build & uji Android |
 | Rust (rustup, toolchain MSVC) + Visual Studio Build Tools (C++) + WebView2 | Rust ≥ 1.92 | Build Windows (Tauri) |
-| Docker Desktop (WSL 2) | terbaru | Supabase lokal untuk pengembangan & tes database |
+| Docker Desktop (Mac Apple Silicon, atau Windows + WSL 2) | terbaru | Supabase lokal untuk pengembangan & tes database |
 | Supabase CLI | 3.x (devDependency, tidak perlu dipasang global) | Migration, tes pgTAP, tipe |
 | Akun Supabase | — | Project cloud untuk uji antar perangkat |
 
-Pasang pnpm (tanpa hak admin): `npm i -g pnpm`, lalu pastikan folder `%APPDATA%\npm` ada di `PATH`.
+Pasang pnpm: `npm i -g pnpm` (di Windows tanpa hak admin, pastikan folder `%APPDATA%\npm` ada di `PATH`). Di Mac, set `JAVA_HOME=$(/usr/libexec/java_home -v 21)` dan `ANDROID_HOME=$HOME/Library/Android/sdk` sebelum build Android. Build & uji aplikasi Windows (Tauri) tetap butuh Windows.
 
 ---
 
