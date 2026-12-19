@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-19 · Antar-fase · Setup MacBook
+**Dibuat/diubah:**
+- `apps/app/android/gradlew`: izin eksekusi (mode 755)
+- `AllInThis/Condition.md` (§2, §3, §5, §6, §9), `About.md` (#115)
+- Di luar repo: Homebrew, Docker Desktop, Android Studio + SDK 37, Zulu JDK 21, rustup; `~/.zshrc` (`JAVA_HOME`, `ANDROID_HOME`), `~/.gradle/gradle.properties` (JBR 25), `apps/app/.env.local` (cloud, diabaikan git), Supabase CLI login + link
+**Commit:**
+- `HASH` chore(android): gradlew bisa dieksekusi + catatan setup Mac (About #115)
+**Catatan:** `cargo test` 7/7 + `clippy -D warnings` bersih; Gradle `testPlayDebugUnitTest assemblePlayDebug` sukses (JUnit 12/12, 25 menit build pertama); `migration list` cloud 21/21. Supabase lokal belum (unduhan image dihentikan, wifi tidak stabil), jadi `db:test`/E2E belum dijalankan di Mac.
+
 ## 2026-12-18 · Antar-fase · Pindah ke MacBook
 **Dibuat/diubah:**
 - `AllInThis/Condition.md`: ditulis ulang untuk kondisi terkini (semua fase 0A–6 di `main`, fase lama dipadatkan jadi tabel, lingkungan Mac, §9 tool Mac); Audit Insbook §8 tetap

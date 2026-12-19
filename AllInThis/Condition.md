@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-18 (**pindah ke MacBook**, About #114). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-19 (**setup MacBook**, About #114–#115). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
 **Belum ada fase yang berjalan.** Fase 0A sampai 6 (termasuk 5B, 5C, 5D) sudah selesai dan **semuanya ada di `main`** (`origin/main` = `main`, semua branch `feat/*` sudah ter-merge). Berikutnya **Fase 7 (Guard Windows)**, menunggu pemilik bilang lanjut. Lihat ⚠️ §5 soal Fase 7 di Mac.
@@ -33,10 +33,10 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - **Database:** 21 migration, semuanya sudah diterapkan ke project cloud `Lazy-breaker` (terakhir `20261214000001_finance.sql`, 2026-12-14). RLS di semua tabel, 4 bucket Storage privat, trigger data awal saat mendaftar. Ringkasan skema: `Tech.md` §3.
 - **Tes database:** `supabase/tests/` (pgTAP, 22 file, 252 tes, terakhir lulus 2026-12-14 di Windows). CI `db.yml` menjalankan migration + pgTAP + cek tipe + E2E.
 - **Aplikasi (web, Android, Windows dari satu kode React):** auth + onboarding + sync offline-first; Buku (pustaka = katalog admin, reader PDF & EPUB); Jadwal (sholat, bentrok, Rangkaian Rutinitas, pengingat Android/Windows/web); Produktif (catatan waktu, board, timer, pomodoro, statistik & skor); Workspace (Excalidraw, `.blb` di Storage, gabung per elemen, ekspor/impor); Ruang Tim (undangan, peran, komentar, riwayat, notifikasi); Tracking Tim (status langsung Realtime, idle web, laporan + CSV); Keuangan (pos & pembagian gaji, pengeluaran, jatah harian, penutupan periode, target, laporan); Lazy Guard Android (kuota adaptif, layar blokir, Lazy Lock, darurat, statistik); landing page `/welcome`.
-- **Di Mac (dicek 2026-12-18):** Node, pnpm, dan dependensi proyek sudah ada; **`pnpm verify` hijau di Mac** (2026-12-18): lint, typecheck, tes (core 613, platform 39, db 78, ui 24, app 241), build web.
+- **Di Mac (2026-12-18/19):** `pnpm verify` hijau (core 613, platform 39, db 78, ui 24, app 241, build web); `cargo test` 7/7 + `cargo clippy -D warnings` bersih di `src-tauri` (bagian yang bisa dikompilasi di macOS); Android `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug` berhasil (JUnit 12/12, APK `app-play-debug.apk` 13 MB). `apps/app/.env.local` berisi URL cloud + publishable key (diuji: Auth 200, RLS menolak baca tanpa login). Supabase CLI login + `link` ke `Lazy-breaker`, `migration list` 21/21 cocok.
 
 ## 3. Yang Belum Ada
-- **Di Mac belum bisa:** Supabase lokal (Docker belum ada), build Android (JDK 21 & Android SDK belum ada), dan Rust/Tauri (rustup belum ada). Jadi `pnpm db:test`, `pnpm test:int`, `pnpm test:e2e`, Gradle, dan `cargo test` belum bisa dijalankan sampai tool di §9 dipasang.
+- **Di Mac belum dijalankan:** Supabase lokal (`pnpm db:start`) karena unduhan image Docker dihentikan saat wifi tidak stabil (2026-12-19; layer yang selesai tersimpan, lanjutkan dengan `pnpm db:start`). Setelah itu: `pnpm db:test`, `pnpm test:int`, `pnpm test:e2e`, dan buat `apps/app/.env.localdb.local`.
 - APK Android sudah pernah terbangun (di Windows) tetapi **belum pernah dipasang di HP fisik**.
 - Job CI & E2E baru terpicu oleh pull request/push ke `main`; status CI GitHub setelah merge 2026-12-14 belum dicek.
 - Project cloud: **belum ada akun dan admin katalog**, pengaturan Auth (Site URL & Redirect URLs) belum dipastikan (§6).
@@ -90,11 +90,11 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - **Migration:** kirim migration ke cloud **sebelum** push kode yang memakainya (tabel/kolom yang belum ada di cloud membuat sinkron berhenti di tabel itu). Perintah: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`. Jangan edit migration yang sudah di cloud.
 - **Admin katalog** dibuat lewat SQL Editor cloud: `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Akun admin harus punya **password** karena perubahan katalog meminta password.
 - **Batas file buku 50 MB** (Supabase Free, About #63). **Hak buku katalog:** unggah hanya buku milik sendiri, domain publik, atau yang punya izin dibagikan.
-- **Uji terhadap Supabase lokal:** `apps/app/.env.localdb.local` (diabaikan git) berisi URL + publishable key **lokal**; jalankan `pnpm --dir apps/app exec vite --mode localdb --port 5181` agar `.env.local` (cloud) tidak terpakai. File ini perlu dibuat ulang di Mac setelah Supabase lokal jalan (`pnpm db:start` menampilkan key-nya). `.env.local` (cloud) sudah ada di Mac.
+- **Uji terhadap Supabase lokal:** `apps/app/.env.localdb.local` (diabaikan git) berisi URL + publishable key **lokal**; jalankan `pnpm --dir apps/app exec vite --mode localdb --port 5181` agar `.env.local` (cloud) tidak terpakai. File ini perlu dibuat ulang di Mac setelah Supabase lokal jalan (`pnpm db:start` menampilkan key-nya). `.env.local` (cloud) sudah diisi di Mac 2026-12-19. **Pakai publishable key (`sb_publishable_…`), bukan secret key (`sb_secret_…`)**: secret key menembus RLS dan ditolak aplikasi.
 - **Kong Supabase lokal (port 54321) kadang memutus koneksi:** `docker restart supabase_kong_lazy-breaker`. Bila `postgresql.conf` kontainer rusak (pernah terjadi di Windows), pulihkan file-nya, **jangan** `db:reset` bila ada data lokal yang ingin disimpan.
 - **Jangan pernah** mengisi `VITE_SUPABASE_ANON_KEY` dengan service_role/secret key (aplikasi menolaknya). **Rahasia:** jangan commit `.env*`, service role key, API key Claude, keystore.
 - **Lint memakai heap 6 GB.** Mac 16 GB cukup, tetapi bila RAM bebas tipis `pnpm lint` dan worker Vitest bisa crash. Sementara: lint per paket dan `pnpm exec vitest run --maxWorkers=2` di `apps/app`.
-- **Gradle harus memakai JDK 21** (`JAVA_HOME`). Di Mac: setelah JDK 21 terpasang, set `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` di `~/.zshrc`.
+- **JDK untuk Android:** proyek dikompilasi untuk Java 21 (`JAVA_HOME` = Zulu 21 di `~/.zshrc`), tetapi **daemon Gradle 9.8 butuh JDK 25** (`gradle/gradle-daemon-jvm.properties`). Unduhan otomatis dari foojay bisa timeout, jadi di Mac `~/.gradle/gradle.properties` diisi `org.gradle.java.installations.paths=/Applications/Android Studio.app/Contents/jbr/Contents/Home` (JBR 25 bawaan Android Studio). Build pertama ±25 menit (mengunduh dependensi); berikutnya memakai cache.
 - **Capacitor 9.0.0** dikecualikan dari batas umur rilis pnpm (`minimumReleaseAgeExclude`); hapus setelah cukup umur. **TypeScript dikunci 6.0.x** (typescript-eslint belum mendukung TS 7).
 - **Jangan menjalankan `prettier --write src` dari `apps/app`** (file vendor ikut diformat). Jalankan dari root.
 - **Tanpa merek pihak lain di UI (About #93):** saat memperbarui `@excalidraw/excalidraw`, ulangi audit editor (selektor di `editor-chrome.css`).
@@ -105,7 +105,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Siapkan Mac** sesuai kebutuhan (§9): Docker Desktop (Supabase lokal), Android Studio + JDK 21 (build APK), dan rustup bila Fase 7 dikerjakan di Mac. Pasang Homebrew dulu agar pemasangan lainnya mudah. Saya bisa memandu langkah per langkah.
+1. **Lanjutkan Supabase lokal** saat wifi stabil: `pnpm db:start` → buat `.env.localdb.local` → `pnpm db:test` (+ `test:int`, `test:e2e`). Tool Mac lain sudah lengkap (§9).
 2. **Uji manual** (tabel §1). Paling penting: Guard di HP fisik (`fase-6-guard-android.md`, log `adb logcat -s LazyGuard:*`) + catat baterai 24 jam, dan Keuangan offline → online.
 3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
 4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.
@@ -239,10 +239,10 @@ MacBook Apple Silicon (arm64), macOS 26.6.2, RAM 16 GB.
 | pnpm | ✅ 12.25.1 | ada di PATH |
 | Git | ✅ 2.39.5 (Apple) | dari Command Line Tools |
 | Supabase CLI | ✅ 3.4.0 | devDependency proyek (`pnpm exec supabase`) |
-| Homebrew | ❌ Belum ada | Disarankan dipasang dulu (https://brew.sh) agar tool lain mudah dipasang |
-| Docker Desktop | ❌ Belum ada | Wajib untuk Supabase lokal (`pnpm db:start`, `db:test`, `test:int`, `test:e2e`). Pilih versi Apple Silicon |
-| JDK 21 | ❌ Belum ada | Untuk Gradle. `brew install --cask zulu@21` atau pakai JDK bawaan Android Studio; set `JAVA_HOME` (§5) |
-| Android Studio + SDK | ❌ Belum ada | Pasang Android SDK platform 37; set `ANDROID_HOME=$HOME/Library/Android/sdk` dan tambahkan `platform-tools` ke PATH (untuk `adb`) |
-| Rust (rustup) | ❌ Belum ada | Untuk `apps/app/src-tauri` (Fase 7): `curl https://sh.rustup.rs -sSf \| sh`. Kompilasi ke Windows tetap butuh Windows/CI (§5) |
+| Homebrew | ✅ 7.0.21 | `/opt/homebrew`, terdaftar di `~/.zprofile` |
+| Docker Desktop | ✅ 4.103 (Engine 29.10.2) | Lewat `brew install --cask docker-desktop`. Image Supabase baru sebagian terunduh (§3) |
+| JDK 21 | ✅ Zulu 21.0.13 | `brew install --cask zulu@21`; `JAVA_HOME` di `~/.zshrc`. Daemon Gradle memakai JBR 25 Android Studio (§5) |
+| Android Studio + SDK | ✅ 2026.2.3, SDK Platform 37, Build-Tools 36.0.0, Platform-Tools (`adb` 1.0.41), Emulator | `ANDROID_HOME=$HOME/Library/Android/sdk` + `platform-tools` di PATH (`~/.zshrc`). Command-line Tools (`sdkmanager`) belum dipasang (opsional) |
+| Rust (rustup) | ✅ rustc/cargo 1.100.1 (`aarch64-apple-darwin`) | `~/.cargo/env` dimuat dari `~/.zshenv`. Kompilasi ke Windows tetap butuh Windows/CI (§5) |
 | Xcode | ➖ Hanya Command Line Tools | Cukup untuk Git & Rust; Xcode penuh hanya perlu bila nanti ada build macOS/iOS |
 | GitHub CLI (`gh`) | ➖ Opsional | `brew install gh` |
