@@ -30,6 +30,7 @@ export function prefillFromParams(params: URLSearchParams): Partial<EventDraft> 
   const start = params.get('start');
   if (start && CLOCK.test(start)) out.startTime = start;
   const duration = Number(params.get('duration'));
-  if (Number.isInteger(duration) && duration >= 5 && duration <= 240) out.durationMinutes = duration;
+  if (Number.isInteger(duration) && duration >= 5 && duration <= 240)
+    out.durationMinutes = duration;
   return out;
 }
