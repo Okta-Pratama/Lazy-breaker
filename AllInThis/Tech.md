@@ -246,8 +246,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - `WakeAlarmPort` (`packages/platform/src/ports/wake-alarm.ts`, About #125): `isSupported`, `getPermissionStatus` → `{exactAlarm, fullScreenIntent, notifications, camera}`, `openPermissionSettings(type)`, `applyConfig(config)` (konfigurasi `WAKE_CONFIG_VERSION = 1` dari `buildWakeNativeConfig`), `getStatus` → `{configGeneratedAt, next}`, `testRing({alarmId?, seconds})`, `pullLogs(since)` → `{logs, cursor}` (divalidasi `wakeLogRecordSchema`), event `onDismissed({logId})`. Adapter Android: plugin Capacitor **`WakeAlarm`** (`openPermissionSettings({type})`, `applyConfig({config})`, `pullLogs({since})`, listener `wakeDismissed`). Web/Windows: tidak didukung (daftar alarm tetap bisa diedit).
 - Kunci Dexie `kv` Wake Up: `wake-config-applied` (sidik konfigurasi terakhir), `wake-pull-cursor`.
 
-**Rencana** (detail di 01-arsitektur.md §7):
-- Kotlin `wakeup/`: `WakeAlarmPlugin`, scheduler `setAlarmClock`, receiver boot/ganti jam/zona/update, ring foreground service, layar alarm full-screen, 5 tantangan (Fase 8 langkah 4–6).
+- Kotlin `android/app/src/main/java/.../wakeup/` (About #130): `WakeAlarmPlugin` (nama Capacitor `WakeAlarm`, izin runtime `camera` & `notifications`), `WakeScheduler` (`setAlarmClock`, aksi `com.oktapratama.lazybreaker.wakeup.RING`, URI `lazybreaker://wake/<id>[/snooze]`), `AlarmReceiver`, `WakeBootReceiver` (boot, `MY_PACKAGE_REPLACED`, `TIMEZONE_CHANGED`, `TIME_SET`, `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`), `RingService` (FGS `mediaPlayback`, notifikasi 4310 kanal `wake_ring` dengan full-screen intent), `AlarmActivity` (di atas layar kunci), `WakeStore` (`<files>/wake.json`), logika murni `WakeConfig`, `AlarmPlanner`, `WakeLogBook`, `RingPolicy`, `MathChallenge`, `ChallengePlan`, `ToneSynth`. Tag log: `adb logcat -s LazyWake:*`.
+
+**Rencana:** tantangan kamera (ML Kit wajah, MediaPipe benda/pose) di `CameraChallenges` (Fase 8 langkah 6).
 
 ## 5. Variabel Lingkungan
 | Nama | Lokasi | Rahasia? |

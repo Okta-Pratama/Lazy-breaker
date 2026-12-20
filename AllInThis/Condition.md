@@ -4,20 +4,20 @@
 > **Terakhir diperbarui:** 2026-12-21 (**Fase 8 Wake Up sedang dikerjakan** di branch `feat/fase-8-wake-up`, About #124–#128). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 8 (Wake Up, Android saja): sedang dikerjakan** di branch lokal `feat/fase-8-wake-up` (dari `main` setelah merge Fase 7, belum di-push). Bagian JS/TS selesai dan teruji; bagian Kotlin belum dimulai. Fase 7 sudah di-merge pemilik (PR #3), CI Windows hijau; uji manual di laptop Windows masih menunggu pemilik.
+**Fase 8 (Wake Up, Android saja): sedang dikerjakan** di branch lokal `feat/fase-8-wake-up` (dari `main` setelah merge Fase 7, belum di-push). Bagian JS/TS selesai; native Kotlin (penjadwal, ring service, layar alarm + matematika) selesai dan lolos JUnit/lint/build; tantangan kamera belum. Fase 7 sudah di-merge pemilik (PR #3), CI Windows hijau; uji manual di laptop Windows masih menunggu pemilik.
 
 **Checklist Fase 8 (rencana disetujui 2026-12-20, 08 §10):**
 - [x] 1. Logika core TDD: waktu bunyi 3 mode, konfigurasi native v1, log, check-in, statistik
 - [x] 2. `WakeAlarmPort` + adapter Android (plugin `WakeAlarm`) + sinkron JS (`runWakeSync`)
 - [x] 3. UI: daftar, form 3 mode waktu, onboarding izin, uji bunyi, Mode Sakit, statistik, layar pagi; Web/Windows daftar bisa diedit + keterangan
-- [ ] 4. Kotlin: `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi, setelah sync)
-- [ ] 5. Kotlin: ring foreground service + layar alarm full-screen di layar terkunci (volume, headset 40%, jeda saat telepon)
+- [x] 4. Kotlin: `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi, izin alarm diberikan, setelah sync)
+- [x] 5. Kotlin: ring foreground service + layar alarm full-screen di layar terkunci (volume, headset 40%, jeda saat telepon, waktu habis, snooze) — jalur matikan sementara matematika
 - [ ] 6. Lima tantangan (wajah ML Kit + liveness, benda MediaPipe EfficientDet-Lite0, pose, dance, matematika) + semua fallback §6
 - [x] 7. Layar pagi + check-in `wake` + `wake_logs` tersinkron + bonus Guard (sisi JS; menunggu native untuk uji ujung-ke-ujung)
 - [ ] 8. Docs: `docs/manual-tests/fase-8-wake-up.md`, DoD 08 §10, README
-- [ ] Verifikasi aturan Android 15/16 di developer.android.com (FGS type ring service, full-screen intent, exact alarm) → catat di §7
+- [x] Verifikasi aturan Android di developer.android.com (FGS ring service, full-screen intent, exact alarm) → §5
 
-⚠️ Sampai langkah 4 selesai, di Android `applyConfig` gagal karena plugin `WakeAlarm` belum ada (error ditangkap, hanya log console; aplikasi tetap jalan).
+⚠️ Sampai langkah 6 selesai, tantangan kamera (wajah, benda, pose, dance) otomatis diganti matematika di layar alarm (`CameraChallenges.SUPPORTED` masih kosong). Belum diuji di HP fisik.
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -36,7 +36,7 @@
 | 5D Keuangan | ✅ Selesai, skema di cloud | `fase-5d-keuangan.md` (offline → online) |
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
 | 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
-| 8 Wake Up | 🔨 JS/TS selesai, Kotlin belum | `fase-8-wake-up.md` (belum ditulis) |
+| 8 Wake Up | 🔨 JS/TS + native dasar selesai, tantangan kamera belum | `fase-8-wake-up.md` (belum ditulis) |
 | 9 AI Coach | ⏳ | — |
 | 10 Polish & Rilis | ⏳ | — |
 
@@ -109,6 +109,12 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   4. **Layar blokir dari latar belakang:** pemegang izin overlay masih dikecualikan; BlockActivity dibuka langsung dengan `startActivity`, cadangan jendela overlay.
   5. **Predictive back (targetSdk 36+):** pakai `OnBackPressedCallback`.
   6. **UsageStatsManager:** pakai `ACTIVITY_RESUMED`/`ACTIVITY_PAUSED`; hasil `null` saat terkunci; izin lewat `Settings.ACTION_USAGE_ACCESS_SETTINGS`.
+- **Aturan Android untuk Wake Up (targetSdk 37),** dicek di developer.android.com 2026-12-21 (About #129):
+  1. **Ring service = FGS `mediaPlayback`** (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`, tanpa syarat runtime). `systemExempted` sebenarnya diizinkan untuk pemegang `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`, tetapi "reserved for system applications", jadi tidak dipakai agar review Play aman. `mediaPlayback` dilarang dimulai dari `BOOT_COMPLETED` (15+); Wake Up saat boot **hanya menjadwalkan ulang**, tidak membunyikan.
+  2. **Mulai FGS dari latar:** dikecualikan bila dipicu alarm tepat waktu ("exact alarms aren't affected by foreground service launch restrictions").
+  3. **`SCHEDULE_EXACT_ALARM` tidak otomatis diberikan** untuk instalasi baru (target 13+): cek `canScheduleExactAlarms()`, minta lewat `ACTION_REQUEST_SCHEDULE_EXACT_ALARM` setelah layar penjelasan, dengarkan `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` lalu jadwalkan ulang. Bila dicabut, semua alarm tepat dibatalkan OS. `setAlarmClock` termasuk alarm tepat (tanpa izin → `SecurityException`); fallback kita: `setAndAllowWhileIdle` (bisa telat). Flavor `sideload` memakai `USE_EXACT_ALARM` (otomatis, dibatasi kebijakan Play, jadi tidak di flavor `play`).
+  4. **Full-screen intent (14+):** hanya untuk aplikasi telepon & alarm, bisa dimatikan pengguna; cek `canUseFullScreenIntent()`, arahkan ke `ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT`. Dokumen tidak tegas soal pemberian otomatis untuk instalasi baru → **wajib dicek di HP** (langkah izin di `/wakeup/setup`).
+  5. Buka layar alarm dari service di latar bisa diblokir OS (BAL); jalur resmi = notifikasi kategori alarm dengan full-screen intent.
 - **Migration:** kirim migration ke cloud **sebelum** push kode yang memakainya (tabel/kolom yang belum ada di cloud membuat sinkron berhenti di tabel itu). Perintah: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`. Jangan edit migration yang sudah di cloud.
 - **Admin katalog** dibuat lewat SQL Editor cloud: `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Akun admin harus punya **password** karena perubahan katalog meminta password.
 - **Batas file buku 50 MB** (Supabase Free, About #63). **Hak buku katalog:** unggah hanya buku milik sendiri, domain publik, atau yang punya izin dibagikan.
@@ -129,7 +135,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Fase 8 (Claude):** langkah 4–6 Kotlin (`WakeAlarm` plugin, `setAlarmClock`, ring service, layar alarm, 5 tantangan), lalu dokumen uji manual + DoD + README. Uji Fase 7 di laptop Windows tetap menunggu pemilik (`fase-7-guard-windows.md`).
+1. **Fase 8 (Claude):** langkah 6 (tantangan kamera ML Kit/MediaPipe + fallback 90 detik/gelap), lalu dokumen uji manual + DoD + README. Uji Fase 7 di laptop Windows tetap menunggu pemilik (`fase-7-guard-windows.md`).
 2. **Uji manual** (tabel §1). Paling penting: Guard di HP fisik (`fase-6-guard-android.md`, log `adb logcat -s LazyGuard:*`) + catat baterai 24 jam, dan Keuangan offline → online.
 3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
 4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.

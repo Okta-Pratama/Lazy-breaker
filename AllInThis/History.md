@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-21 · Fase 8 · Wake Up native: penjadwal, ring service, layar alarm (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `apps/app/android/app/src/main/java/.../wakeup/`: murni (dites JUnit) `WakeConfig.kt` (parser konfigurasi v1), `AlarmPlanner.kt` (waktu bunyi berikutnya: `times` → aturan berulang → `fallbackClock`), `WakeLogBook.kt` (log + cursor `seq`), `RingPolicy.kt` (volume, headset 40%, ramp, jeda telepon, waktu habis), `MathChallenge.kt`, `ChallengePlan.kt` (urutan/acak, kamera → matematika), `ToneSynth.kt` (5 suara sintetis); Android: `WakeStore.kt` (`wake.json` atomik), `WakeScheduler.kt` (`setAlarmClock`, fallback tidak tepat, snooze), `AlarmReceiver.kt`, `WakeBootReceiver.kt`, `WakePermissions.kt`, `TonePlayer.kt` (AudioTrack aliran alarm), `RingService.kt` (FGS `mediaPlayback`), `AlarmActivity.kt` + `res/layout/activity_alarm.xml`, `WakeNotifications.kt`, `WakeEvents.kt`, `WakeAlarmPlugin.kt`, `CameraChallenges.kt`
+- `AndroidManifest.xml` (izin exact alarm, full-screen intent, FGS media playback, wake lock, getar, kamera; service, activity, 2 receiver), `src/sideload/AndroidManifest.xml` (`USE_EXACT_ALARM`), `MainActivity.kt` (daftar plugin), `values{,-en}/wake_strings.xml`; tes `src/test/.../wakeup/` (15 tes)
+**Commit:**
+- `096e3f7` feat(android): Wake Up native - setAlarmClock, penjadwalan ulang, ring service, layar alarm + matematika
+**Catatan:** `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug` sukses (JUnit 27/27, APK play-debug 13,5 MB); `lintPlayDebug` 0 error (lint menangkap `setShowWhenLocked` butuh API 27 → ada jalur Android 8.0). Belum diuji di HP fisik.
+
 ## 2026-12-21 · Fase 8 · Wake Up: logika, kontrak native, sinkron, UI (branch `feat/fase-8-wake-up`)
 **Dibuat/diubah:**
 - `packages/core/src/wakeup/`: `alarm-times.ts` (`resolveAlarmTimes`, `fallbackClock`), `native-config.ts` (`buildWakeNativeConfig`, skema konfigurasi v1, horizon 7 hari), `logs.ts` (`wakeLogRecordSchema`, `toWakeLogRow`, `isWakeOnTime`, `wakeCheckin`, `wakeStats`) + tes; `guard/history.ts` memakai `isWakeOnTime`; `schemas/settings.ts` + `wakeup.sickModeUntil`
