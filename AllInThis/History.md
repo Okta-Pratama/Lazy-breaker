@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-21 · Fase 8 · Wake Up: logika, kontrak native, sinkron, UI (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `packages/core/src/wakeup/`: `alarm-times.ts` (`resolveAlarmTimes`, `fallbackClock`), `native-config.ts` (`buildWakeNativeConfig`, skema konfigurasi v1, horizon 7 hari), `logs.ts` (`wakeLogRecordSchema`, `toWakeLogRow`, `isWakeOnTime`, `wakeCheckin`, `wakeStats`) + tes; `guard/history.ts` memakai `isWakeOnTime`; `schemas/settings.ts` + `wakeup.sickModeUntil`
+- `packages/platform`: `WakeAlarmPort` ditulis ulang (izin, `applyConfig`, `getStatus`, `testRing`, `pullLogs`, `onDismissed`), adapter Android `wake-alarm.ts` (plugin `WakeAlarm`), `listener.ts` (dipakai bersama Guard)
+- `apps/app/src/features/wakeup`: `lib/sync.ts` (`runWakeSync`, `pullWakeLogs`), `lib/use-wake-sync.ts` + `components/WakeSync.tsx` (dipasang di `RequireAuth`), `lib/alarm-draft.ts`, `lib/describe.ts`, `lib/hooks.ts`, `lib/format.ts`; rute `WakeUpPage` (daftar, izin, uji bunyi, Mode Sakit, statistik), `AlarmEditPage` (`/wakeup/new`, `/wakeup/:id`), `WakeSetupPage` (`/wakeup/setup`), `MorningPage`; i18n id/en; `src/test/fake-wake.ts`; `AppShell.test.tsx` (Wake Up di web/Windows kini daftar + keterangan)
+**Commit:**
+- `3985fc2` feat(wakeup): waktu bunyi alarm, kontrak native, log & check-in bangun
+- `57e53fd` feat(platform): kontrak WakeAlarmPort + adapter Android (plugin WakeAlarm)
+- `71d12ad` feat(wakeup): sinkron jadwal alarm ke native, log bangun ke wake_logs & check-in
+- `7274009` feat(wakeup): UI alarm (daftar, form 3 mode waktu, izin, uji bunyi, Mode Sakit, statistik, layar pagi)
+**Catatan:** `pnpm verify` hijau (core 636, ui 24, platform 53, db 78, app 273, build web). Bagian Kotlin (plugin `WakeAlarm`, ring service, layar alarm, tantangan) belum dibuat; di Android saat ini `applyConfig` akan gagal karena plugin belum ada (ditangkap & dicatat di console). Tanpa migration baru (tabel sudah ada sejak `…08_wakeup.sql`).
+
 ## 2026-12-20 · Fase 7 · Lazy Guard Windows (branch `feat/fase-7-guard-windows`)
 **Dibuat/diubah:**
 - `apps/app/src-tauri/src/guard/`: `decision.rs` (salinan `decideBlock` + 48 fixture bersama), `config.rs`, `model.rs`, `engine.rs` (blokir, peringatan, tutup paksa dengan hitung mundur, celah mati, jeda), `usage.rs`, `store.rs` (`guard.json`), `catalog.rs` (exe dilindungi, preset game, exe pilihan), `os.rs` + `win.rs` (Win32), `service.rs` (thread 1 detik, jendela `block`), `commands.rs` (perintah Tauri), `texts.rs`
