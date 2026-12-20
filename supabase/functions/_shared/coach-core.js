@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 2abc48c933a90ee4
+// source-hash: e5dc9d2d01a90cbc
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6585,6 +6585,8 @@ var rowSchemas$1 = {
 		period_end: date,
 		metrics: json,
 		summary: string(),
+		wins: array(unknown()).default([]),
+		patterns: array(unknown()).default([]),
 		suggestions: array(unknown()),
 		suggested_base_quota_minutes: nullable(number().int().min(0).max(1440)),
 		status: _enum([

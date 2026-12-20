@@ -524,6 +524,9 @@ export const coachReportsRowSchema = z.object({
   period_end: date,
   metrics: json,
   summary: z.string(),
+  // Fase 9. Baris lokal dari sebelum migration belum punya kolom ini.
+  wins: z.array(z.unknown()).default([]),
+  patterns: z.array(z.unknown()).default([]),
   suggestions: z.array(z.unknown()),
   suggested_base_quota_minutes: nullable(z.number().int().min(0).max(1440)),
   status: z.enum(['new', 'accepted', 'dismissed']),
