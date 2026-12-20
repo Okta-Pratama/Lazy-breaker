@@ -16,7 +16,7 @@ lazy-breaker/
 │       │       ├── MainActivity.kt
 │       │       ├── guard/          # GuardPlugin, GuardService, BlockActivity, UsageTracker
 │       │       └── wakeup/         # WakeAlarmPlugin, AlarmScheduler, AlarmRingService,
-│       │                           # WakeUpActivity, challenges/ (Face, Object, Pose, Dance, Math)
+│       │                           # WakeUpActivity, challenges (Face, Math)
 │       ├── src-tauri/              # Proyek Tauri 2 (Windows)
 │       │   ├── src/
 │       │   │   ├── main.rs / lib.rs

@@ -20,5 +20,12 @@ export const scheduleRoutes: RouteObject[] = [
 ];
 
 // Dipakai skor harian di Produktif (05 §5): kejadian & check-in per hari.
-export { checkinIndex, computeAll, useScheduleContext, useScheduleRows } from './lib/hooks';
+export {
+  checkinIndex,
+  computeAll,
+  useNow,
+  useScheduleContext,
+  useScheduleRows,
+  type ScheduleContext,
+} from './lib/hooks';
 export { dayRange } from './lib/time';

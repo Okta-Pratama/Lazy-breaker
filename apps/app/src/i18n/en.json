@@ -1625,10 +1625,198 @@
   },
   "wakeup": {
     "title": "Wake Up",
+    "description": "Alarms that only stop once you are really awake.",
     "emptyTitle": "No alarms yet",
-    "emptyDescription": "Alarms that only stop once you're truly awake.",
+    "emptyDescription": "Alarms that only stop once you are really awake.",
     "action": "Create your first alarm",
-    "morningTitle": "Morning screen"
+    "morningTitle": "Morning screen",
+    "add": "Add alarm",
+    "androidOnlyNote": "Alarms ring on your Android phone. Changes made here apply after the phone app syncs.",
+    "next": "Rings {{time}}",
+    "noNext": "Not ringing in the next 7 days",
+    "off": "Off",
+    "toggle": "Enable {{label}}",
+    "testRing": "Test sound",
+    "testRingDone": "The alarm rings for 5 seconds at full volume.",
+    "testRingFailed": "Sound test failed. Make sure the Android app is up to date.",
+    "permissionsMissing": "Permissions incomplete: alarms may be late or not appear on the lock screen.",
+    "fixPermissions": "Complete permissions",
+    "cameraMissing": "No camera permission: camera challenges are replaced with math.",
+    "needsLocation": "Set your location in Settings → Schedule & Prayer so prayer alarms can be calculated.",
+    "missingEvent": "The linked schedule was deleted, so this alarm is off.",
+    "repeat": {
+      "once": "Once",
+      "everyday": "Every day",
+      "weekdays": "Mon–Fri",
+      "weekend": "Sat–Sun"
+    },
+    "days": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "daysLong": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "linked": {
+      "start": "Start of {{title}}",
+      "end": "End of {{title}}",
+      "before_one": "{{count}} minute before {{what}}",
+      "before_other": "{{count}} minutes before {{what}}",
+      "after_one": "{{count}} minute after {{what}}",
+      "after_other": "{{count}} minutes after {{what}}",
+      "exact": "Exactly at {{what}}"
+    },
+    "sick": {
+      "title": "Sick Mode",
+      "description": "For 24 hours every camera challenge becomes math. Health comes first.",
+      "turnOn": "Turn on for 24 hours",
+      "turnOff": "Turn off",
+      "until": "On until {{time}}"
+    },
+    "form": {
+      "newTitle": "New alarm",
+      "editTitle": "Edit alarm",
+      "label": "Alarm name",
+      "labelPlaceholder": "e.g. Morning class",
+      "timeMode": "Ring time",
+      "modes": {
+        "fixed": "Fixed time",
+        "linked_event": "Follow a schedule",
+        "linked_prayer": "Follow prayer time"
+      },
+      "time": "Time",
+      "repeat": "Repeat",
+      "repeatHint": "No days selected = rings once.",
+      "event": "Schedule",
+      "eventPlaceholder": "Choose a schedule",
+      "noEvents": "No sleep or routine schedule to link yet.",
+      "anchor": "Anchor",
+      "anchors": {
+        "start": "When it starts",
+        "end": "When it ends"
+      },
+      "prayer": "Prayer",
+      "offset": "Shift",
+      "sound": "Sound",
+      "sounds": {
+        "loud_1": "Siren",
+        "loud_2": "Fast bell",
+        "loud_3": "Horn",
+        "loud_4": "Digital alarm",
+        "loud_5": "Rising tone"
+      },
+      "volume": "Volume {{value}}%",
+      "ramp": "Gradual volume",
+      "rampNone": "Loud right away",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "vibrate": "Vibrate",
+      "challenges": "Challenges",
+      "challengesHint": "The alarm only stops after the challenges. If the camera fails, math is always available as a fallback.",
+      "challengeMode": "How to run them",
+      "challengeModes": {
+        "sequence": "All in order",
+        "random_one": "One random each morning"
+      },
+      "snooze": "Snooze",
+      "snoozeOff": "No snooze",
+      "snoozeTimes_one": "{{count}}× · {{minutes}} min",
+      "snoozeTimes_other": "{{count}}× · {{minutes}} min",
+      "snoozeHint": "Snooze is only possible after passing the face challenge, and removes the wake bonus.",
+      "maxRing": "Stop by itself after",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "advanced": "Sound & more",
+      "save": "Save",
+      "delete": "Delete alarm",
+      "deleteTitle": "Delete alarm “{{label}}”?",
+      "deleteDescription": "This alarm will no longer ring on any phone.",
+      "cameraNeeded": "Camera challenges need camera permission on this phone.",
+      "grantCamera": "Allow camera",
+      "syncNote": "Alarms created here ring on the phone after the Android app syncs.",
+      "notFound": "Alarm not found.",
+      "errors": {
+        "labelRequired": "Name the alarm.",
+        "timeRequired": "Enter the ring time.",
+        "eventRequired": "Choose the linked schedule.",
+        "challengeRequired": "Choose at least one challenge."
+      },
+      "cancel": "Cancel",
+      "offsetExact": "Exactly on time",
+      "offsetBefore_one": "{{count}} minute before",
+      "offsetBefore_other": "{{count}} minutes before",
+      "offsetAfter_one": "{{count}} minute after",
+      "offsetAfter_other": "{{count}} minutes after"
+    },
+    "challenge": {
+      "face": "Face",
+      "math": "Math"
+    },
+    "challengeDesc": {
+      "face": "Face with eyes open for 3 seconds, then blink or turn your head.",
+      "math": "Answer 3 sums. No camera."
+    },
+    "setup": {
+      "title": "Wake Up permissions",
+      "progress": "Step {{current}} of {{total}}",
+      "granted": "Permission granted.",
+      "open": "Open settings",
+      "next": "Next",
+      "skip": "Skip",
+      "done": "Done",
+      "exactAlarm": {
+        "title": "Exact alarms",
+        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. Wake Up uses the system alarm clock, which still rings in battery saver."
+      },
+      "fullScreenIntent": {
+        "title": "Full screen when locked",
+        "why": "So the alarm screen appears over the lock screen right away, not as a small notification that is easy to ignore."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "why": "Alarms are shown through an alarm-category notification. Without this, Android does not show the alarm screen."
+      },
+      "camera": {
+        "title": "Camera",
+        "why": "For the face, object, pose and dance challenges. Frames are processed on the phone only: never stored or sent anywhere. Without it, challenges become math."
+      }
+    },
+    "stats": {
+      "title": "Last 30 days",
+      "onTime": "On time",
+      "onTimeValue": "{{done}} of {{total}}",
+      "average": "Average time to wake",
+      "hardest": "Slowest challenge",
+      "none": "No alarm has rung yet.",
+      "duration": "{{minutes}} min {{seconds}} s"
+    },
+    "tomorrowAt": "tomorrow {{time}}",
+    "morning": {
+      "greeting": {
+        "morning": "Good morning!",
+        "day": "Hi, have a productive day!"
+      },
+      "onTime": "Woke up on time. Free Time bonus +{{minutes}} minutes.",
+      "late": "You're up. Tomorrow, stop the alarm within 5 minutes to earn the bonus.",
+      "prayerUntil": "{{prayer}} until {{time}}",
+      "prayerNext": "{{prayer}} at {{time}}",
+      "prayerTitle": "Prayer",
+      "scheduleTitle": "First things today",
+      "noSchedule": "Nothing else scheduled today.",
+      "routineTitle": "First routine step",
+      "start": "Start the day"
+    }
   },
   "coach": {
     "title": "AI Coach",
@@ -1689,7 +1877,9 @@
       "description": "The foundation is in place. Start from Today.",
       "submit": "Start using Lazy Breaker",
       "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
-      "guard": "Set up Lazy Guard now"
+      "guard": "Set up Lazy Guard now",
+      "wakeHint": "Hard to get up? Wake Up alarms only stop once you are really awake.",
+      "wake": "Set up Wake Up alarms now"
     }
   },
   "settings": {

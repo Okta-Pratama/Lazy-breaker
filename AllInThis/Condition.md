@@ -1,22 +1,23 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-20 (**Fase 7 Guard Windows selesai di branch, menunggu uji di Windows**, About #118–#122). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-21 (**Fase 8 Wake Up selesai dikodekan** di branch `feat/fase-8-wake-up`, About #124–#131; menunggu uji HP & push). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 7 (Guard Windows): kode selesai** di branch lokal `feat/fase-7-guard-windows` (belum di-push, belum di-merge). Semua tes otomatis hijau di Mac; CI Windows dan uji manual di laptop Windows **belum** dijalankan. Fase 0A sampai 6 ada di `main`. Cara uji (About #118): logika `cargo test` di Mac → CI `windows.yml` → manual `docs/manual-tests/fase-7-guard-windows.md`.
+**Fase 8 (Wake Up, Android saja): semua langkah kode selesai** di branch lokal `feat/fase-8-wake-up` (dari `main` setelah merge Fase 7, **belum di-push**). Lolos `pnpm verify` (core 638, app 276 tes), JUnit 30/30, lint 0 error, APK play & sideload terbangun. DoD 08 §10 tercentang kecuali checklist HP fisik. Fase 7 sudah di-merge pemilik (PR #3), CI Windows hijau; uji manual di laptop Windows masih menunggu pemilik.
 
-**Checklist Fase 7 (04 §5, §8):**
-- [x] Mesin keputusan Rust + 48 fixture bersama (`cargo test`)
-- [x] Engine: pencatat pemakaian, store `guard.json`, peringatan 5/1 menit, celah mati, tutup paksa dengan hitung mundur
-- [x] Lapisan Win32 (jendela depan, minimalkan, tutup paksa, kunci layar, idle, daftar aplikasi)
-- [x] Layar blokir (jendela Tauri `/block`) + Akses Darurat
-- [x] Perintah Tauri + adapter TS (GuardPort, IdlePort, BlockScreenPort) + setup Guard versi Windows
-- [x] Tray (status, Jeda 15 menit), autostart, single-instance, ✕ ke tray
-- [x] CSP Tauri (`pnpm test:e2e:csp`)
-- [x] CI `windows.yml` (belum pernah berjalan: terpicu saat push/PR)
-- [ ] CI Windows hijau di GitHub
-- [ ] Uji manual di laptop Windows
+**Checklist Fase 8 (rencana disetujui 2026-12-20, 08 §10):**
+- [x] 1. Logika core TDD: waktu bunyi 3 mode, konfigurasi native v1, log, check-in, statistik
+- [x] 2. `WakeAlarmPort` + adapter Android (plugin `WakeAlarm`) + sinkron JS (`runWakeSync`)
+- [x] 3. UI: daftar, form 3 mode waktu, onboarding izin, uji bunyi, Mode Sakit, statistik, layar pagi; Web/Windows daftar bisa diedit + keterangan
+- [x] 4. Kotlin: `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi, izin alarm diberikan, setelah sync)
+- [x] 5. Kotlin: ring foreground service + layar alarm full-screen di layar terkunci (volume, headset 40%, jeda saat telepon, waktu habis, snooze) — jalur matikan sementara matematika
+- [x] 6. Tantangan + semua fallback §6 (logika teruji JUnit; kamera belum diuji di HP). **Direvisi 2026-12-21:** hanya wajah + matematika, pose/dance/cari benda dihapus (About #132)
+- [x] 7. Layar pagi + check-in `wake` + `wake_logs` tersinkron + bonus Guard (tes ujung-ke-ujung JS: log native → check-in done → pesan bonus) + onboarding langkah 7 → `/wakeup/setup`
+- [x] 8. Docs: `docs/manual-tests/fase-8-wake-up.md`, DoD 08 §10, README
+- [x] Verifikasi aturan Android di developer.android.com (FGS ring service, full-screen intent, exact alarm) → §5
+
+Ukuran APK setelah penyederhanaan (About #132): release universal **25,4 MB**, debug 34 MB. ⚠️ Belum ada yang diuji di HP fisik.
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -34,8 +35,8 @@
 | 5C Tracking Tim | ✅ Selesai, skema di cloud | `fase-5c-tracking-tim.md` (dua akun) |
 | 5D Keuangan | ✅ Selesai, skema di cloud | `fase-5d-keuangan.md` (offline → online) |
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
-| 7 Guard Windows | 🔨 Kode selesai di branch, menunggu CI + uji Windows | `fase-7-guard-windows.md` (laptop Windows) |
-| 8 Wake Up | ⏳ | — |
+| 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
+| 8 Wake Up | ✅ Kode selesai (branch lokal, belum di-push) | `fase-8-wake-up.md` (HP fisik: Doze, terkunci, kamera, gelap) |
 | 9 AI Coach | ⏳ | — |
 | 10 Polish & Rilis | ⏳ | — |
 
@@ -53,7 +54,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Job CI & E2E baru terpicu oleh pull request/push ke `main`; status CI GitHub setelah merge 2026-12-14 belum dicek.
 - Project cloud: **belum ada akun dan admin katalog**, pengaturan Auth (Site URL & Redirect URLs) belum dipastikan (§6).
 - Hosting web Vercel belum disiapkan pemilik (`apps/app/vercel.json` sudah ada).
-- Onboarding langkah 7 (Wake Up) menunggu Fase 8. Login Google (opsional) belum.
+- Login Google (opsional) belum. Wake Up belum pernah berbunyi di HP fisik.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` (konfirmasi/reset email di Android & Windows) belum dipasang; di web sudah jalan.
 - Idle Android (layar mati) untuk Tracking Tim belum dibuat; `IdlePort` Android masih adapter web.
 - Guard Windows belum pernah dijalankan di Windows sungguhan; installer belum ditandatangani (Fase 10).
@@ -108,6 +109,12 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   4. **Layar blokir dari latar belakang:** pemegang izin overlay masih dikecualikan; BlockActivity dibuka langsung dengan `startActivity`, cadangan jendela overlay.
   5. **Predictive back (targetSdk 36+):** pakai `OnBackPressedCallback`.
   6. **UsageStatsManager:** pakai `ACTIVITY_RESUMED`/`ACTIVITY_PAUSED`; hasil `null` saat terkunci; izin lewat `Settings.ACTION_USAGE_ACCESS_SETTINGS`.
+- **Aturan Android untuk Wake Up (targetSdk 37),** dicek di developer.android.com 2026-12-21 (About #129):
+  1. **Ring service = FGS `mediaPlayback`** (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`, tanpa syarat runtime). `systemExempted` sebenarnya diizinkan untuk pemegang `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`, tetapi "reserved for system applications", jadi tidak dipakai agar review Play aman. `mediaPlayback` dilarang dimulai dari `BOOT_COMPLETED` (15+); Wake Up saat boot **hanya menjadwalkan ulang**, tidak membunyikan.
+  2. **Mulai FGS dari latar:** dikecualikan bila dipicu alarm tepat waktu ("exact alarms aren't affected by foreground service launch restrictions").
+  3. **`SCHEDULE_EXACT_ALARM` tidak otomatis diberikan** untuk instalasi baru (target 13+): cek `canScheduleExactAlarms()`, minta lewat `ACTION_REQUEST_SCHEDULE_EXACT_ALARM` setelah layar penjelasan, dengarkan `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` lalu jadwalkan ulang. Bila dicabut, semua alarm tepat dibatalkan OS. `setAlarmClock` termasuk alarm tepat (tanpa izin → `SecurityException`); fallback kita: `setAndAllowWhileIdle` (bisa telat). Flavor `sideload` memakai `USE_EXACT_ALARM` (otomatis, dibatasi kebijakan Play, jadi tidak di flavor `play`).
+  4. **Full-screen intent (14+):** hanya untuk aplikasi telepon & alarm, bisa dimatikan pengguna; cek `canUseFullScreenIntent()`, arahkan ke `ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT`. Dokumen tidak tegas soal pemberian otomatis untuk instalasi baru → **wajib dicek di HP** (langkah izin di `/wakeup/setup`).
+  5. Buka layar alarm dari service di latar bisa diblokir OS (BAL); jalur resmi = notifikasi kategori alarm dengan full-screen intent.
 - **Migration:** kirim migration ke cloud **sebelum** push kode yang memakainya (tabel/kolom yang belum ada di cloud membuat sinkron berhenti di tabel itu). Perintah: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`. Jangan edit migration yang sudah di cloud.
 - **Admin katalog** dibuat lewat SQL Editor cloud: `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Akun admin harus punya **password** karena perubahan katalog meminta password.
 - **Batas file buku 50 MB** (Supabase Free, About #63). **Hak buku katalog:** unggah hanya buku milik sendiri, domain publik, atau yang punya izin dibagikan.
@@ -128,16 +135,18 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Fase 7:** pemilik memutuskan push branch `feat/fase-7-guard-windows` (memicu CI `windows.yml`) → CI hijau → uji manual di laptop Windows (`fase-7-guard-windows.md`) → merge ke `main`.
+1. **Fase 8 (pemilik):** push branch `feat/fase-8-wake-up` → PR → merge; uji di HP fisik dengan `fase-8-wake-up.md` (log `adb logcat -s LazyWake:*`). Uji Fase 7 di laptop Windows tetap menunggu (`fase-7-guard-windows.md`).
 2. **Uji manual** (tabel §1). Paling penting: Guard di HP fisik (`fase-6-guard-android.md`, log `adb logcat -s LazyGuard:*`) + catat baterai 24 jam, dan Keuangan offline → online.
 3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
 4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.
 5. **Rapikan branch remote** yang sudah ter-merge (`feat/fase-2-buku` … `feat/fase-5d-keuangan`) bila tidak dipakai lagi (pemilik yang memutuskan).
 6. Perbaiki race progres Buku (§4) bila pemilik setuju.
-7. Setelah Fase 7 diterima, bilang lanjut ke **Fase 8 (Wake Up)**. Urutan setelahnya: 9 AI Coach → 10 Polish & Rilis.
+7. Branch lokal `fix/ci-e2e-realtime` (CI E2E Tracking Tim butuh Realtime, About #123) belum di-push; menunggu keputusan pemilik.
+8. Setelah Fase 8 selesai dan diterima: 9 AI Coach → 10 Polish & Rilis.
 
 ## 7. Info yang Ditunggu dari Pemilik
-- [ ] **Fase 7:** izin push branch (CI Windows) dan hasil uji manual di laptop Windows
+- [ ] **Fase 7:** hasil uji manual di laptop Windows
+- [ ] **Fase 8:** HP Android fisik untuk uji alarm (Doze, layar terkunci, kamera); keputusan push `fix/ci-e2e-realtime`
 - [ ] **Keuangan:** konfirmasi client setuju Keuangan masuk v1 (bisa digeser ke v1.1 tanpa mengubah fase lain)
 - [ ] **Tautan unduhan landing page:** APK Android & installer Windows (`VITE_DOWNLOAD_ANDROID_URL` / `VITE_DOWNLOAD_WINDOWS_URL`)
 - [ ] Merek & versi Android HP untuk uji

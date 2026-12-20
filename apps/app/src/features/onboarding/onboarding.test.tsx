@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { androidPlatformWith, FakeGuard } from '@/test/fake-guard';
+import { androidPlatformWithWake, FakeWakeAlarm } from '@/test/fake-wake';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 async function fill(label: string, value: string) {
@@ -102,11 +103,26 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
     expect(profile?.onboarding_completed).toBe(true);
   });
 
-  it('web: tidak menawarkan Lazy Guard di langkah Selesai', async () => {
+  it('Android: langkah 7 Wake Up dibuka dari Selesai ke penjelasan izin alarm', async () => {
+    const { router } = await renderApp('/onboarding/done', {
+      onboarded: false,
+      platform: androidPlatformWithWake(new FakeWakeAlarm()),
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Atur alarm Wake Up sekarang' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe('/wakeup/setup'));
+    expect(await screen.findByRole('heading', { name: 'Alarm tepat waktu' })).toBeInTheDocument();
+  });
+
+  it('web: tidak menawarkan Lazy Guard maupun Wake Up di langkah Selesai', async () => {
     await renderApp('/onboarding/done', { onboarded: false });
     await screen.findByRole('button', { name: 'Mulai pakai Lazy Breaker' });
     expect(
       screen.queryByRole('button', { name: 'Atur Lazy Guard sekarang' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Atur alarm Wake Up sekarang' }),
     ).not.toBeInTheDocument();
   });
 });

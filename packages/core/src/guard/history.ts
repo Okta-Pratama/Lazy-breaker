@@ -7,6 +7,7 @@ import {
 } from '../productivity/aggregate';
 import type { UserSettings } from '../schemas';
 import { addDays, zonedDateTimeToInstant, type LocalDay } from '../time';
+import { isWakeOnTime } from '../wakeup/logs';
 import { computeBase, type QuotaInput } from './quota';
 
 type Json = Record<string, unknown>;
@@ -58,8 +59,6 @@ export interface GuardHistory {
   hardEventIds: ReadonlySet<string>;
   wakeLogs: readonly WakeLogLike[];
 }
-
-const WAKE_ON_TIME_SECONDS = 5 * 60;
 
 /** Jatah Waktu Santai satu hari = Σ delta ledger yang tidak dihapus (≥ 0). */
 export function grantedMinutesOn(ledger: readonly LedgerRowLike[], day: LocalDay): number {
@@ -254,11 +253,7 @@ function streakUntil(totals: ReadonlyMap<LocalDay, DayTotal>, lastDay: LocalDay,
 function wokeOnTime(logs: readonly WakeLogLike[], range: { start: Date; end: Date }): boolean {
   return logs.some((log) => {
     const at = Date.parse(log.scheduled_for);
-    if (at < range.start.getTime() || at >= range.end.getTime()) return false;
-    if (log.dismissed_by !== 'challenge' || log.snooze_count > 0) return false;
-    if (log.dismissed_at === null) return false;
-    const rang = Date.parse(log.rang_at ?? log.scheduled_for);
-    return (Date.parse(log.dismissed_at) - rang) / 1000 <= WAKE_ON_TIME_SECONDS;
+    return at >= range.start.getTime() && at < range.end.getTime() && isWakeOnTime(log);
   });
 }
 

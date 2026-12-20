@@ -48,7 +48,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), sisa uang & jatah harian sampai gajian, **catat pengeluaran 3 ketukan** dengan keypad, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
-| 🚧 | **Wake Up** | Alarm keras yang hanya mati lewat **tantangan**: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance, dengan fallback aman |
+| ✅ | **Wake Up · Fase 8 (Android)** | ✅ Alarm keras yang **baru mati setelah tantangan selesai**: **wajah** dengan bukti hidup (kedip/menoleh, foto tidak lolos) dan/atau **matematika**. Tiga mode waktu: jam tetap, **ikut jadwal** (mis. 10 menit sebelum jadwal tidur selesai), **ikut waktu sholat**. Memakai jam alarm sistem (`setAlarmClock`) yang tetap berbunyi saat Doze, layar terkunci, senyap/DND, setelah reboot/ganti zona/update. Deteksi wajah berjalan **di HP**; gambar kamera tidak disimpan atau dikirim. Fallback aman: izin kamera tidak ada/kamera error/baterai < 5% → matematika, macet 90 detik atau gelap 60 detik → "Ganti tantangan", layar putih terang saat gelap, **Mode Sakit** 24 jam, berhenti sendiri setelah batas menit. Snooze hanya setelah lulus wajah. Layar pagi + check-in otomatis + **bonus Waktu Santai +5** + statistik. Web bisa mengatur alarm. 🚧 Uji manual di HP fisik |
 | 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
 
 **Ketersediaan per platform:**
@@ -67,7 +67,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Lapisan | Teknologi |
 |---|---|
 | Frontend (satu kode) | React, TypeScript, Vite, React Router, Tailwind CSS, shadcn/ui, TanStack Query, Zustand, Zod |
-| Android | Capacitor + @capacitor/local-notifications (pengingat) + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit, MediaPipe) |
+| Android | Capacitor + @capacitor/local-notifications (pengingat) + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit Face Detection) |
 | Windows | Tauri 2 + Rust (crate `windows` untuk Win32: jendela depan, minimalkan/tutup, idle, Start Menu; tray, autostart, single-instance, notifikasi) → installer `.exe` (NSIS) |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
@@ -252,6 +252,29 @@ Kode native ada di `apps/app/android/app/src/main/java/com/oktapratama/lazybreak
 
 Alurnya: aplikasi web menghitung kuota & jadwal → `applyConfig` (seperti mengirim job dengan payload JSON) → `GuardService` memakai konfigurasi itu tanpa perlu internet → pemakaian & event ditarik balik lewat `pullUsage` lalu tersinkron ke Supabase.
 
+**Wake Up (Android):**
+1. **Wake Up → Lengkapi izin** (atau tombol *Atur alarm Wake Up sekarang* di akhir onboarding). Tiap izin didahului penjelasan: Alarm tepat waktu → Tampil penuh saat terkunci → Notifikasi → Kamera.
+2. **Tambah alarm** → nama, **Waktu bunyi** (Jam tetap / Ikut jadwal / Ikut waktu sholat), hari, **Tantangan** (berurutan atau satu acak tiap pagi), lalu *Suara & lainnya* (suara, volume, naik bertahap, getar, tunda, berhenti sendiri).
+3. **Uji bunyi** memutar alarm 5 detik. Saat alarm sungguhan berbunyi: tekan *Mulai* → selesaikan semua tantangan → **Layar pagi** terbuka (sholat berikutnya, 3 jadwal pertama, *Mulai hari*).
+4. Sedang sakit? **Mode Sakit** di halaman Wake Up mengganti semua tantangan kamera dengan matematika selama 24 jam.
+
+### Cara kerja Kotlin Wake Up (analogi Laravel)
+
+Kode native ada di `apps/app/android/app/src/main/java/com/oktapratama/lazybreaker/wakeup/`.
+
+| File Kotlin | Tugas | Mirip di Laravel |
+|---|---|---|
+| `WakeAlarmPlugin.kt` | Jembatan dari JavaScript (`platform.wakeAlarm.*`): terima konfigurasi, tarik log | Controller |
+| `AlarmPlanner.kt` + `WakeConfig.kt` | Logika murni: kapan alarm berikutnya berbunyi | Service class murni yang dites unit |
+| `WakeScheduler.kt` + `AlarmReceiver.kt` + `WakeBootReceiver.kt` | Mendaftarkan jam ke `AlarmManager.setAlarmClock`, dan mendaftar ulang setelah reboot/ganti zona/update | Task Scheduler + event listener |
+| `RingService.kt` + `TonePlayer.kt` | Membunyikan alarm (foreground service), volume, getar, timeout | Job yang sedang berjalan di queue worker |
+| `AlarmActivity.kt` | Layar alarm di atas layar kunci, urutan tantangan | View Blade + controller form verifikasi |
+| `CameraChallengeRunner.kt` | Kamera depan + deteksi wajah di HP; tiap frame dianalisis lalu langsung dibuang | Middleware yang memeriksa request lalu membuangnya |
+| `FaceLiveness.kt`, `ChallengeGuards.kt`, `ChallengePlan.kt` | Aturan lulus/gagal & fallback, tanpa kode Android | Rule validasi kustom (`Rule` class) yang dites unit |
+| `WakeStore.kt` + `WakeLogBook.kt` | Simpan konfigurasi & log bangun di `wake.json` | `Storage::put()` + tabel log |
+
+Alurnya sama dengan Guard: aplikasi web menghitung jam bunyi 7 hari ke depan → `applyConfig` → alarm berbunyi tanpa internet → log ditarik lewat `pullLogs` → tersinkron ke `wake_logs` + check-in.
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -299,11 +322,11 @@ pnpm android:sync
 cd apps/app/android && ./gradlew testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug
 ```
 
-APK di `app/build/outputs/apk/{play,sideload}/debug/`. `testPlayDebugUnitTest` menjalankan JUnit atas **fixture yang sama** dengan Vitest (`packages/core/fixtures/guard-decisions.json`, 48 kasus), jadi keputusan blokir Kotlin dan TypeScript dijamin sama. Flavor: `play` (Google Play) dan `sideload` (APK langsung); bedanya hanya `BuildConfig.STORE`.
+APK di `app/build/outputs/apk/{play,sideload}/debug/` (hanya ARM: arm64-v8a & armeabi-v7a; emulator di Mac Apple Silicon sudah arm64). `testPlayDebugUnitTest` menjalankan JUnit atas **fixture yang sama** dengan Vitest (`packages/core/fixtures/guard-decisions.json`, 48 kasus), jadi keputusan blokir Kotlin dan TypeScript dijamin sama. Flavor: `play` (Google Play) dan `sideload` (APK langsung); bedanya `BuildConfig.STORE` dan izin `USE_EXACT_ALARM` (Wake Up) yang hanya ada di `sideload`.
 
-Melihat log Lazy Guard di HP: `adb logcat -s LazyGuard:*`.
+Melihat log di HP: `adb logcat -s LazyGuard:*` (Lazy Guard), `adb logcat -s LazyWake:*` (Wake Up).
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md); Lazy Guard Windows Fase 7: [`docs/manual-tests/fase-7-guard-windows.md`](docs/manual-tests/fase-7-guard-windows.md).
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md); Lazy Guard Windows Fase 7: [`docs/manual-tests/fase-7-guard-windows.md`](docs/manual-tests/fase-7-guard-windows.md); Wake Up Fase 8: [`docs/manual-tests/fase-8-wake-up.md`](docs/manual-tests/fase-8-wake-up.md).
 
 ---
 

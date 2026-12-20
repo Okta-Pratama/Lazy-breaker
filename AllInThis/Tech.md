@@ -24,7 +24,7 @@
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
-| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); CameraX, ML Kit, MediaPipe _(Fase 8)_ | 9.0.0 |
+| Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); **Wake Up (Fase 8):** CameraX 1.7.0, ML Kit face-detection 16.1.7 (model bundled); `abiFilters` arm64-v8a + armeabi-v7a _(ML Kit pose, MediaPipe, dan model EfficientDet dihapus 2026-12-21, About #132)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-autostart 2.7.0, @tauri-apps/cli, @tauri-apps/api); Guard: crate `windows` 0.62.2 (Win32, hanya Windows), chrono 0.4.46 + chrono-tz 0.10.4, uuid 1.29 (v4), tempfile (tes) | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0, Rust edition 2024 (rust-version 1.92) |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
@@ -143,7 +143,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | Tabel | Kolom penting | Relasi |
 |---|---|---|
 | `profiles` | timezone, day_start_time, latitude, longitude | 1:1 auth.users |
-| `user_settings` | schedule, guard, productivity, wakeup, coach, ui (jsonb; `ui.reader` = pengaturan baca EPUB, `ui.highlightLabels`; bentuk di 02-database §5) | 1:1 auth.users |
+| `user_settings` | schedule, guard, productivity, wakeup (+ `sickModeUntil`), coach, ui (jsonb; `ui.reader` = pengaturan baca EPUB, `ui.highlightLabels`; bentuk di 02-database §5) | 1:1 auth.users |
 | `devices` | platform, name, capabilities, last_seen_at | → guard_apps, app_usage_daily, guard_events, wake_alarms |
 | `spaces` | kind (`personal`/`team`), name, color, settings; `user_id` = pembuat | 1 Ruang Pribadi per akun (dibuat trigger pendaftaran); → space_members, boards, whiteboards, activity_sessions |
 | `space_members` | space_id, user_id, role (owner/admin/editor/viewer), consented_at, joined_at | unik (space_id, user_id); Ruang Pribadi hanya 1 anggota; RLS isi ruang memakai `is_space_member(space_id, min_role)` |
@@ -243,8 +243,12 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Jendela: `main` (tersembunyi saat start; ✕ = sembunyikan ke tray) dan `block` (rute `/block`, layar penuh, selalu di atas). Argumen `--autostart` = mulai tanpa jendela.
 - CSP produksi & dev di `tauri.conf.json` (`app.security`); diuji dengan `pnpm test:e2e:csp` (About #122).
 
-**Rencana** (detail di 01-arsitektur.md §7):
-- Android `WakeAlarmPlugin`: getPermissionStatus, openPermissionSettings, replaceSchedule, testRing, pullLogs.
+- `WakeAlarmPort` (`packages/platform/src/ports/wake-alarm.ts`, About #125): `isSupported`, `getPermissionStatus` → `{exactAlarm, fullScreenIntent, notifications, camera}`, `openPermissionSettings(type)`, `applyConfig(config)` (konfigurasi `WAKE_CONFIG_VERSION = 1` dari `buildWakeNativeConfig`), `getStatus` → `{configGeneratedAt, next}`, `testRing({alarmId?, seconds})`, `pullLogs(since)` → `{logs, cursor}` (divalidasi `wakeLogRecordSchema`), event `onDismissed({logId})`. Adapter Android: plugin Capacitor **`WakeAlarm`** (`openPermissionSettings({type})`, `applyConfig({config})`, `pullLogs({since})`, listener `wakeDismissed`). Web/Windows: tidak didukung (daftar alarm tetap bisa diedit).
+- Kunci Dexie `kv` Wake Up: `wake-config-applied` (sidik konfigurasi terakhir), `wake-pull-cursor`.
+
+- Kotlin `android/app/src/main/java/.../wakeup/` (About #130): `WakeAlarmPlugin` (nama Capacitor `WakeAlarm`, izin runtime `camera` & `notifications`), `WakeScheduler` (`setAlarmClock`, aksi `com.oktapratama.lazybreaker.wakeup.RING`, URI `lazybreaker://wake/<id>[/snooze]`), `AlarmReceiver`, `WakeBootReceiver` (boot, `MY_PACKAGE_REPLACED`, `TIMEZONE_CHANGED`, `TIME_SET`, `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`), `RingService` (FGS `mediaPlayback`, notifikasi 4310 kanal `wake_ring` dengan full-screen intent), `AlarmActivity` (di atas layar kunci), `WakeStore` (`<files>/wake.json`), logika murni `WakeConfig`, `AlarmPlanner`, `WakeLogBook`, `RingPolicy`, `MathChallenge`, `ChallengePlan`, `ToneSynth`. Tag log: `adb logcat -s LazyWake:*`.
+
+- Tantangan wajah: `CameraChallengeRunner` (CameraX Preview + ImageAnalysis `KEEP_ONLY_LATEST`, kamera depan, ML Kit Face Detection) dengan logika murni `FaceLiveness`, `StallWatch`, `DarkWatch` (`ChallengeGuards.kt`). Frame ditutup setelah dianalisis, tidak disimpan/dikirim. `ChallengePlan` hanya mengenal `face` & `math`; jenis lain → matematika (About #132).
 
 ## 5. Variabel Lingkungan
 | Nama | Lokasi | Rahasia? |

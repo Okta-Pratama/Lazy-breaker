@@ -59,7 +59,7 @@ pnpm verify          # lint + typecheck + test + build web (dipakai sebelum comm
 **Wake Up — Android**
 - [ ] Alarm berbunyi tepat di mode Doze (`adb shell dumpsys deviceidle force-idle`), saat layar terkunci, mode senyap, dan Jangan Ganggu
 - [ ] Bertahan setelah reboot dan ganti zona waktu
-- [ ] Kelima tantangan lulus di kondisi normal; wajah tidak lulus dengan foto
+- [ ] Tantangan wajah & matematika lulus di kondisi normal; wajah tidak lulus dengan foto
 - [ ] Fallback: izin kamera ditolak, ruangan gelap, 90 detik tanpa kemajuan, baterai < 5%, timeout
 - [ ] Headset tersambung → volume dibatasi
 

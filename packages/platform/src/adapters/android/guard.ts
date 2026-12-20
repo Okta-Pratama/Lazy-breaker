@@ -1,5 +1,6 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { PlatformUnsupportedError } from '../../errors';
+import { subscribe } from './listener';
 import type {
   GuardDeviceInfo,
   GuardEventRecord,
@@ -11,7 +12,6 @@ import type {
   GuardStatus,
   InstalledApp,
 } from '../../ports';
-import type { Unsubscribe } from '../../types';
 
 /** Bentuk mentah GuardPlugin.kt (apps/app/android/.../guard/GuardPlugin.kt). */
 export interface GuardPluginApi {
@@ -34,24 +34,6 @@ export interface GuardPluginApi {
     event: 'guardNavigate',
     cb: (data: { route: string }) => void,
   ): Promise<PluginListenerHandle>;
-}
-
-/** Listener Capacitor dipasang async; ubah jadi fungsi berhenti yang sinkron. */
-function subscribe(handle: Promise<PluginListenerHandle>): Unsubscribe {
-  let removed = false;
-  let active: PluginListenerHandle | undefined;
-  // Plugin native bisa tidak ada (APK lama, web): listener tidak terpasang, tanpa unhandled rejection.
-  handle.then(
-    (h) => {
-      if (removed) void h.remove();
-      else active = h;
-    },
-    () => undefined,
-  );
-  return () => {
-    removed = true;
-    void active?.remove();
-  };
 }
 
 export function createAndroidGuard(

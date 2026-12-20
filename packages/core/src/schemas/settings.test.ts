@@ -56,7 +56,7 @@ describe('user_settings default (02-database §5)', () => {
     expect(s.productivity.dailyTargetMinutes).toBe(180);
     expect(s.productivity.pomodoro).toEqual({ focus: 25, shortBreak: 5, longBreak: 15, every: 4 });
     expect(s.productivity.workspaceCountsAs).toBeNull();
-    expect(s.wakeup.defaultChallenges).toEqual(['face', 'object']);
+    expect(s.wakeup.defaultChallenges).toEqual(['face', 'math']);
     expect(s.wakeup.headphoneVolumeCapPercent).toBe(40);
     expect(s.coach).toEqual({
       enabled: false,
@@ -64,6 +64,14 @@ describe('user_settings default (02-database §5)', () => {
       weeklyDay: 7,
       weeklyTime: '19:00',
     });
+  });
+
+  it('wake up: tantangan lama (pose/dance/object, About #132) dibuang tanpa merusak pengaturan', () => {
+    const parsed = userSettingsSchema.parse({
+      wakeup: { defaultChallenges: ['face', 'object', 'dance'], objectTargets: ['cup'] },
+    });
+    expect(parsed.wakeup.defaultChallenges).toEqual(['face']);
+    expect(parsed.wakeup).not.toHaveProperty('objectTargets');
   });
 
   it('ui punya label highlight Insbook dan urutan kartu Hari Ini', () => {

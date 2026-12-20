@@ -5,6 +5,56 @@
 
 ---
 
+## 2026-12-21 · Fase 8 · Wake Up disederhanakan: hanya wajah + matematika (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `packages/core/src/schemas/{settings,tables}.ts`: `challengeTypeSchema` = `face | math`; entri lama (pose/dance/object) dibuang saat parse, `objectTargets` dihapus, default tantangan wajah + matematika; tes
+- `apps/app/src/features/wakeup/`: form tanpa pilihan benda/pose, draf alarm, i18n id/en; tes
+- Android: hapus `ObjectHunt.kt`, `PoseLogic.kt`, `CameraChallenges.kt`, model `efficientdet_lite0.tflite`, dependensi ML Kit pose & MediaPipe, `tools:overrideLibrary`, musik dance (`ToneSynth`/`TonePlayer`/`RingService`); `CameraChallengeRunner` khusus wajah; `ChallengePlan` mengganti jenis tak dikenal dengan matematika; tes JUnit disesuaikan
+- Docs: `blueprint.md`, `docs/blueprint/{01,02,08,10}`, README, `docs/manual-tests/fase-8-wake-up.md`, About #132, Tech, Condition
+**Commit:**
+- `f43e1b8` refactor(wakeup): hapus tantangan pose, dance, cari benda (wajah + matematika saja, data lama tetap terbaca)
+- `894788f` refactor(android): Wake Up hanya tantangan wajah ML Kit + matematika; buang MediaPipe, ML Kit pose, model EfficientDet (APK release 108 MB -> 25 MB)
+- `d907423` docs: Wake Up disederhanakan jadi wajah + matematika (About #132, blueprint, README, uji manual)
+**Catatan:** `pnpm verify` hijau (core 638, ui 24, platform 53, db 78, app 276); Android `testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug` + `assemblePlayRelease` sukses (JUnit 30/30, lint 0 error). APK release 25,4 MB, debug 34,2 MB. Tes `team-cards` sempat gagal sekali saat `pnpm verify` (flaky, lulus 3× saat diulang).
+
+## 2026-12-21 · Fase 8 · Wake Up: onboarding, uji ujung-ke-ujung, docs (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `apps/app/src/features/onboarding/routes/DoneStep.tsx`: tombol *Atur alarm Wake Up sekarang* (Android) → `/wakeup/setup`; i18n `onboarding.done.wake*`; tes onboarding (+1, web tidak menawarkan)
+- `apps/app/src/features/wakeup/wakeup-ui.test.tsx`: tes ujung-ke-ujung log native → `wake_logs` + check-in done → pesan bonus di layar pagi
+- `docs/manual-tests/fase-8-wake-up.md` (baru), DoD `docs/blueprint/08-fitur-wake-up.md` §10, README (fitur ✅, cara pakai, analogi Kotlin, testing, log `LazyWake`)
+**Commit:**
+- `a74eee7` feat(wakeup): onboarding langkah 7 ke izin Wake Up + tes ujung-ke-ujung layar pagi
+- `96f6701` docs: Fase 8 Wake Up selesai (uji manual, DoD, README, AllInThis)
+**Catatan:** `pnpm verify` hijau (core 636, ui 24, platform 53, db 78, app 275); `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug` sukses (JUnit 34/34, lint 0 error). Uji HP fisik menunggu pemilik.
+
+## 2026-12-21 · Fase 8 · Wake Up: tantangan kamera (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `android/app/src/main/java/.../wakeup/`: `CameraChallengeRunner.kt` (CameraX + ML Kit + MediaPipe), logika murni `FaceLiveness.kt`, `ObjectHunt.kt`, `PoseLogic.kt` (`Body`, `PoseCounter`, `DanceRoutine`), `ChallengeGuards.kt` (`StallWatch`, `DarkWatch`); `AlarmActivity.kt` (langkah kamera, ganti ke matematika, snooze setelah wajah, mode gelap, musik dance), `ToneSynth.kt` (+ ketukan dance), `TonePlayer.kt` (`switchSound`), `RingService.kt` (`setSound`), `CameraChallenges.kt`
+- `assets/wakeup/efficientdet_lite0.tflite`; `variables.gradle` + `app/build.gradle` (CameraX 1.7.0, ML Kit wajah/pose, MediaPipe 1.5.0, `noCompress tflite`, `abiFilters`); `AndroidManifest.xml` (`tools:overrideLibrary` MediaPipe); string id/en; tes `CameraLogicTest.kt` (7)
+**Commit:**
+- `cbb6b4a` feat(android): tantangan kamera Wake Up (wajah+liveness, cari benda, pose, dance) + fallback gelap/macet/kamera gagal
+**Catatan:** `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug lintPlayDebug` sukses (JUnit 34/34, lint 0 error). APK debug 118 MB / release universal 108 MB (About #131). Tantangan kamera belum diuji di HP fisik.
+
+## 2026-12-21 · Fase 8 · Wake Up native: penjadwal, ring service, layar alarm (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `apps/app/android/app/src/main/java/.../wakeup/`: murni (dites JUnit) `WakeConfig.kt` (parser konfigurasi v1), `AlarmPlanner.kt` (waktu bunyi berikutnya: `times` → aturan berulang → `fallbackClock`), `WakeLogBook.kt` (log + cursor `seq`), `RingPolicy.kt` (volume, headset 40%, ramp, jeda telepon, waktu habis), `MathChallenge.kt`, `ChallengePlan.kt` (urutan/acak, kamera → matematika), `ToneSynth.kt` (5 suara sintetis); Android: `WakeStore.kt` (`wake.json` atomik), `WakeScheduler.kt` (`setAlarmClock`, fallback tidak tepat, snooze), `AlarmReceiver.kt`, `WakeBootReceiver.kt`, `WakePermissions.kt`, `TonePlayer.kt` (AudioTrack aliran alarm), `RingService.kt` (FGS `mediaPlayback`), `AlarmActivity.kt` + `res/layout/activity_alarm.xml`, `WakeNotifications.kt`, `WakeEvents.kt`, `WakeAlarmPlugin.kt`, `CameraChallenges.kt`
+- `AndroidManifest.xml` (izin exact alarm, full-screen intent, FGS media playback, wake lock, getar, kamera; service, activity, 2 receiver), `src/sideload/AndroidManifest.xml` (`USE_EXACT_ALARM`), `MainActivity.kt` (daftar plugin), `values{,-en}/wake_strings.xml`; tes `src/test/.../wakeup/` (15 tes)
+**Commit:**
+- `096e3f7` feat(android): Wake Up native - setAlarmClock, penjadwalan ulang, ring service, layar alarm + matematika
+**Catatan:** `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug` sukses (JUnit 27/27, APK play-debug 13,5 MB); `lintPlayDebug` 0 error (lint menangkap `setShowWhenLocked` butuh API 27 → ada jalur Android 8.0). Belum diuji di HP fisik.
+
+## 2026-12-21 · Fase 8 · Wake Up: logika, kontrak native, sinkron, UI (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `packages/core/src/wakeup/`: `alarm-times.ts` (`resolveAlarmTimes`, `fallbackClock`), `native-config.ts` (`buildWakeNativeConfig`, skema konfigurasi v1, horizon 7 hari), `logs.ts` (`wakeLogRecordSchema`, `toWakeLogRow`, `isWakeOnTime`, `wakeCheckin`, `wakeStats`) + tes; `guard/history.ts` memakai `isWakeOnTime`; `schemas/settings.ts` + `wakeup.sickModeUntil`
+- `packages/platform`: `WakeAlarmPort` ditulis ulang (izin, `applyConfig`, `getStatus`, `testRing`, `pullLogs`, `onDismissed`), adapter Android `wake-alarm.ts` (plugin `WakeAlarm`), `listener.ts` (dipakai bersama Guard)
+- `apps/app/src/features/wakeup`: `lib/sync.ts` (`runWakeSync`, `pullWakeLogs`), `lib/use-wake-sync.ts` + `components/WakeSync.tsx` (dipasang di `RequireAuth`), `lib/alarm-draft.ts`, `lib/describe.ts`, `lib/hooks.ts`, `lib/format.ts`; rute `WakeUpPage` (daftar, izin, uji bunyi, Mode Sakit, statistik), `AlarmEditPage` (`/wakeup/new`, `/wakeup/:id`), `WakeSetupPage` (`/wakeup/setup`), `MorningPage`; i18n id/en; `src/test/fake-wake.ts`; `AppShell.test.tsx` (Wake Up di web/Windows kini daftar + keterangan)
+**Commit:**
+- `3985fc2` feat(wakeup): waktu bunyi alarm, kontrak native, log & check-in bangun
+- `57e53fd` feat(platform): kontrak WakeAlarmPort + adapter Android (plugin WakeAlarm)
+- `71d12ad` feat(wakeup): sinkron jadwal alarm ke native, log bangun ke wake_logs & check-in
+- `7274009` feat(wakeup): UI alarm (daftar, form 3 mode waktu, izin, uji bunyi, Mode Sakit, statistik, layar pagi)
+**Catatan:** `pnpm verify` hijau (core 636, ui 24, platform 53, db 78, app 273, build web). Bagian Kotlin (plugin `WakeAlarm`, ring service, layar alarm, tantangan) belum dibuat; di Android saat ini `applyConfig` akan gagal karena plugin belum ada (ditangkap & dicatat di console). Tanpa migration baru (tabel sudah ada sejak `…08_wakeup.sql`).
+
 ## 2026-12-20 · Fase 7 · Lazy Guard Windows (branch `feat/fase-7-guard-windows`)
 **Dibuat/diubah:**
 - `apps/app/src-tauri/src/guard/`: `decision.rs` (salinan `decideBlock` + 48 fixture bersama), `config.rs`, `model.rs`, `engine.rs` (blokir, peringatan, tutup paksa dengan hitung mundur, celah mati, jeda), `usage.rs`, `store.rs` (`guard.json`), `catalog.rs` (exe dilindungi, preset game, exe pilihan), `os.rs` + `win.rs` (Win32), `service.rs` (thread 1 detik, jendela `block`), `commands.rs` (perintah Tauri), `texts.rs`

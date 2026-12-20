@@ -17,7 +17,9 @@ function fakePlugin() {
     start: vi.fn(),
     stop: vi.fn(),
     getStatus: vi.fn(),
-    pullUsage: vi.fn(() => Promise.resolve({ usage: [], events: [], interruption: null, cursor: 'c' })),
+    pullUsage: vi.fn(() =>
+      Promise.resolve({ usage: [], events: [], interruption: null, cursor: 'c' }),
+    ),
     testBlock: vi.fn(),
     addListener: vi.fn((event: string, cb: (data: unknown) => void) => {
       listeners.set(event, cb);
@@ -34,7 +36,9 @@ describe('createAndroidGuard', () => {
     expect(guard.isSupported()).toBe(true);
     await guard.openPermissionSettings('overlay');
     expect(plugin.openPermissionSettings).toHaveBeenCalledWith({ type: 'overlay' });
-    expect(await guard.listInstalledApps()).toEqual([{ id: 'com.game', label: 'Game', category: 'game' }]);
+    expect(await guard.listInstalledApps()).toEqual([
+      { id: 'com.game', label: 'Game', category: 'game' },
+    ]);
     expect(await guard.getProtectedApps()).toEqual(['com.dialer']);
     await guard.applyConfig({ version: 1 });
     expect(plugin.applyConfig).toHaveBeenCalledWith({ config: { version: 1 } });

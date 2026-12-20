@@ -414,6 +414,26 @@ describe('skema baris tabel', () => {
     expect(rowSchemas[table].safeParse({ ...samples[table], [column]: value }).success).toBe(false);
   });
 
+  it('wake_alarms: tantangan lama (pose/dance/object, About #132) dibuang, wajah & matematika tetap', () => {
+    const row = rowSchemas.wake_alarms.parse({
+      ...samples.wake_alarms,
+      challenges: [
+        { type: 'face', holdSeconds: 3, requireEyesOpen: true },
+        { type: 'object', targets: ['cup'], pick: 'random', holdFrames: 5, minScore: 0.5 },
+        { type: 'pose', move: 'squat', reps: 10 },
+        { type: 'dance', steps: 4, holdSeconds: 2 },
+        { type: 'math', questions: 3, difficulty: 'medium' },
+      ],
+    });
+    expect(row.challenges.map((c) => c.type)).toEqual(['face', 'math']);
+    expect(
+      rowSchemas.wake_alarms.safeParse({
+        ...samples.wake_alarms,
+        challenges: [{ type: 'face', holdSeconds: 0, requireEyesOpen: true }],
+      }).success,
+    ).toBe(false);
+  });
+
   it('menolak timestamp yang bukan ISO', () => {
     expect(rowSchemas.boards.safeParse({ ...samples.boards, updated_at: 'kemarin' }).success).toBe(
       false,
