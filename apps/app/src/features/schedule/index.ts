@@ -29,3 +29,5 @@ export {
   type ScheduleContext,
 } from './lib/hooks';
 export { dayRange } from './lib/time';
+// AI Coach: saran "tambah jadwal" membuka form jadwal baru yang sudah terisi.
+export { newScheduleLink } from './lib/prefill';
