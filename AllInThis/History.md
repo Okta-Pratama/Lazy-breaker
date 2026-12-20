@@ -12,7 +12,7 @@
 - `docs/manual-tests/fase-8-wake-up.md` (baru), DoD `docs/blueprint/08-fitur-wake-up.md` §10, README (fitur ✅, cara pakai, analogi Kotlin, testing, log `LazyWake`)
 **Commit:**
 - `a74eee7` feat(wakeup): onboarding langkah 7 ke izin Wake Up + tes ujung-ke-ujung layar pagi
-- _(commit docs ini)_ docs: Fase 8 Wake Up selesai (uji manual, DoD, README, AllInThis)
+- `96f6701` docs: Fase 8 Wake Up selesai (uji manual, DoD, README, AllInThis)
 **Catatan:** `pnpm verify` hijau (core 636, ui 24, platform 53, db 78, app 275); `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug` sukses (JUnit 34/34, lint 0 error). Uji HP fisik menunggu pemilik.
 
 ## 2026-12-21 · Fase 8 · Wake Up: tantangan kamera (branch `feat/fase-8-wake-up`)
