@@ -4,9 +4,13 @@
 // Sementara: modul belum tersambung ke perintah Tauri (tugas berikutnya Fase 7).
 #![allow(dead_code)]
 
+pub mod catalog;
 pub mod config;
 pub mod decision;
 pub mod engine;
 pub mod model;
+pub mod os;
 pub mod store;
 pub mod usage;
+#[cfg(windows)]
+pub mod win;
