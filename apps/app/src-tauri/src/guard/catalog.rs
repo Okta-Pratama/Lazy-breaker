@@ -45,6 +45,7 @@ pub fn protected_set(self_exe: &str) -> HashSet<String> {
 }
 
 /// Kategori saran (preset 04 §5: Steam, Epic, Riot, Roblox, Minecraft + yang umum dibatasi).
+#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn category_for(exe: &str) -> &'static str {
     match exe {
         "steam.exe"
@@ -79,12 +80,14 @@ pub fn category_for(exe: &str) -> &'static str {
 
 /// Label dari nama berkas: `epicgameslauncher.exe` → `epicgameslauncher`. Shortcut Start Menu
 /// biasanya memberi label yang lebih baik dan menimpanya di [`merge_apps`].
+#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn label_from_exe(exe: &str) -> String {
     exe.strip_suffix(".exe").unwrap_or(exe).to_owned()
 }
 
 /// Gabungkan kandidat (exe, label opsional) dari jendela terbuka dan shortcut. Exe dilindungi
 /// dibuang; label shortcut diutamakan; hasil urut menurut label.
+#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn merge_apps(
     candidates: Vec<(String, Option<String>)>,
     protected: &HashSet<String>,
@@ -114,6 +117,7 @@ pub fn merge_apps(
 }
 
 /// Nama exe huruf kecil dari path lengkap (`C:\Games\Steam\steam.exe` → `steam.exe`).
+#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn exe_name(path: &str) -> String {
     path.rsplit(['\\', '/'])
         .next()

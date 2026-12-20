@@ -137,14 +137,6 @@ impl Engine {
         }
     }
 
-    pub fn self_exe(&self) -> &str {
-        &self.self_exe
-    }
-
-    pub fn protected(&self) -> &HashSet<String> {
-        &self.protected
-    }
-
     /// Guard mulai berjalan (aplikasi dibuka / autostart). Mencatat celah bila sebelumnya proses
     /// dimatikan paksa saat masih aktif. Celah sebelum `boot_time` = PC dimatikan/restart, wajar.
     pub fn start(
