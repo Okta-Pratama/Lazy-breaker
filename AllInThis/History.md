@@ -5,6 +5,26 @@
 
 ---
 
+## 2026-12-20 · Fase 7 · Lazy Guard Windows (branch `feat/fase-7-guard-windows`)
+**Dibuat/diubah:**
+- `apps/app/src-tauri/src/guard/`: `decision.rs` (salinan `decideBlock` + 48 fixture bersama), `config.rs`, `model.rs`, `engine.rs` (blokir, peringatan, tutup paksa dengan hitung mundur, celah mati, jeda), `usage.rs`, `store.rs` (`guard.json`), `catalog.rs` (exe dilindungi, preset game, exe pilihan), `os.rs` + `win.rs` (Win32), `service.rs` (thread 1 detik, jendela `block`), `commands.rs` (perintah Tauri), `texts.rs`
+- `apps/app/src-tauri/src/{lib,tray}.rs`: single-instance, autostart (`--autostart`), ✕ ke tray, status tray + Jeda 15 menit; `Cargo.toml` (windows 0.62, chrono, chrono-tz, uuid, plugin autostart & single-instance); `tauri.conf.json` (CSP, jendela utama tersembunyi saat start); `capabilities/default.json` (`main`, `block`)
+- `packages/platform`: port `BlockScreenPort`, `GuardPort.pickApp`; adapter desktop `tauri.ts`, `guard.ts`, `idle.ts`, `block-screen.ts` + tes
+- `apps/app/src/features/guard`: `BlockRoot` + `BlockScreenView` (rute `/block`), `lib/block.ts`, setup versi Windows (tanpa izin, tombol pilih `.exe`), i18n id/en; `main.tsx` merender layar blokir di `/block`
+- `apps/app/vite-plugin-tauri-csp.ts` + `pnpm test:e2e:csp`; `.github/workflows/windows.yml`
+- `docs/manual-tests/fase-7-guard-windows.md`, 04 §8 DoD, README, `AllInThis/` (About #118–#122)
+**Commit:**
+- `fe8acfe` feat(desktop): mesin keputusan Guard Rust + fixture bersama
+- `79799f6` feat(desktop): engine Guard, pencatat pemakaian, dan store lokal
+- `376afe9` feat(desktop): lapisan Win32 Guard dan katalog aplikasi Windows
+- `20786e7` feat(desktop): service Guard, perintah Tauri, tray, autostart, single-instance
+- `a98479b` feat(guard): adapter Guard & idle Windows, layar blokir React
+- `a141213` build(desktop): CSP Tauri + pnpm test:e2e:csp untuk memvalidasinya
+- `14e77bb` ci: job Windows (cargo test, clippy, installer NSIS sebagai artifact)
+- `79c7216` feat(guard): pilih file .exe sendiri di setup Guard Windows
+- `bf1470b` docs: Fase 7 Guard Windows (uji manual, DoD, README, AllInThis #118-#122)
+**Catatan:** Dikerjakan di Mac. `pnpm verify` hijau (app 254, platform 51); `cargo test` 59/59; clippy `-D warnings` bersih untuk macOS dan target Windows (cek kompilasi). `pnpm test:e2e:csp` 6/7: tes pembaca Buku gagal juga tanpa CSP (race lama simpan progres saat keluar reader, Condition §4). CI Windows belum berjalan (branch belum di-push); uji manual di laptop Windows menunggu pemilik.
+
 ## 2026-12-20 · Antar-fase · E2E di Mac
 **Dibuat/diubah:**
 - `apps/app/e2e/workspace.spec.ts`: `Control+a` → `ControlOrMeta+a` (pilih semua di Excalidraw juga jalan di macOS)
