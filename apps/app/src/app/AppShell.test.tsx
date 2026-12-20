@@ -40,21 +40,18 @@ describe('fitur khusus Android di aplikasi Windows', () => {
     expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).not.toHaveTextContent('Aplikasi');
   });
 
-  it('menjelaskan bahwa Wake Up hanya ada di Android, bukan menyebut browser', async () => {
+  it('Wake Up di Windows: daftar alarm bisa diedit + keterangan berbunyi di HP Android (08 §9)', async () => {
     await renderAt('/wakeup', 'desktop');
-    expect(
-      await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Alarm berbunyi di HP Android kamu/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
     expect(screen.queryByText(/browser/)).not.toBeInTheDocument();
   });
 });
 
 describe('Wake Up di web', () => {
-  it('menyebut Android saja, bukan "Android atau Windows", karena Windows tidak punya Wake Up', async () => {
+  it('menampilkan daftar alarm dengan keterangan Android saja', async () => {
     await renderAt('/wakeup');
-    expect(
-      await screen.findByRole('heading', { name: 'Hanya tersedia di Android' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Alarm berbunyi di HP Android kamu/)).toBeInTheDocument();
     expect(screen.queryByText(/Windows/)).not.toBeInTheDocument();
     expect(within(mainNav()).getByRole('link', { name: /Wake Up/ })).toHaveTextContent('Android');
   });
@@ -168,6 +165,8 @@ describe('AppShell dan rute', () => {
     '/books',
     '/guard/apps',
     '/wakeup',
+    '/wakeup/new',
+    '/wakeup/setup',
     '/wakeup/morning',
     '/coach',
     '/settings',

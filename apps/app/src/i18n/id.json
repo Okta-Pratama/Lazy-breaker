@@ -1625,10 +1625,222 @@
   },
   "wakeup": {
     "title": "Wake Up",
+    "description": "Alarm yang hanya mati setelah kamu benar-benar bangun.",
     "emptyTitle": "Belum ada alarm",
     "emptyDescription": "Alarm yang baru mati setelah kamu benar-benar bangun.",
     "action": "Buat alarm pertama",
-    "morningTitle": "Layar pagi"
+    "morningTitle": "Layar pagi",
+    "add": "Tambah alarm",
+    "androidOnlyNote": "Alarm berbunyi di HP Android kamu. Perubahan dari sini berlaku setelah aplikasi di HP tersinkron.",
+    "next": "Berbunyi {{time}}",
+    "noNext": "Tidak berbunyi 7 hari ke depan",
+    "off": "Mati",
+    "toggle": "Aktifkan {{label}}",
+    "testRing": "Uji bunyi",
+    "testRingDone": "Alarm berbunyi 5 detik dengan volume penuh.",
+    "testRingFailed": "Uji bunyi gagal. Pastikan aplikasi Android versi terbaru.",
+    "permissionsMissing": "Izin belum lengkap: alarm bisa terlambat atau tidak muncul saat layar terkunci.",
+    "fixPermissions": "Lengkapi izin",
+    "cameraMissing": "Izin kamera belum ada: tantangan kamera diganti matematika.",
+    "needsLocation": "Atur lokasi di Pengaturan → Jadwal & Sholat agar alarm sholat bisa dihitung.",
+    "missingEvent": "Jadwal tertautnya sudah dihapus, alarm ini dimatikan.",
+    "repeat": {
+      "once": "Sekali",
+      "everyday": "Setiap hari",
+      "weekdays": "Sen–Jum",
+      "weekend": "Sab–Min"
+    },
+    "days": {
+      "1": "Sen",
+      "2": "Sel",
+      "3": "Rab",
+      "4": "Kam",
+      "5": "Jum",
+      "6": "Sab",
+      "7": "Min"
+    },
+    "daysLong": {
+      "1": "Senin",
+      "2": "Selasa",
+      "3": "Rabu",
+      "4": "Kamis",
+      "5": "Jumat",
+      "6": "Sabtu",
+      "7": "Minggu"
+    },
+    "linked": {
+      "start": "Awal {{title}}",
+      "end": "Akhir {{title}}",
+      "before_one": "{{count}} menit sebelum {{what}}",
+      "before_other": "{{count}} menit sebelum {{what}}",
+      "after_one": "{{count}} menit sesudah {{what}}",
+      "after_other": "{{count}} menit sesudah {{what}}",
+      "exact": "Tepat saat {{what}}"
+    },
+    "sick": {
+      "title": "Mode Sakit",
+      "description": "Selama 24 jam semua tantangan kamera diganti soal matematika. Kesehatan lebih penting.",
+      "turnOn": "Nyalakan 24 jam",
+      "turnOff": "Matikan",
+      "until": "Aktif sampai {{time}}"
+    },
+    "form": {
+      "newTitle": "Alarm baru",
+      "editTitle": "Ubah alarm",
+      "label": "Nama alarm",
+      "labelPlaceholder": "mis. Kuliah pagi",
+      "timeMode": "Waktu bunyi",
+      "modes": {
+        "fixed": "Jam tetap",
+        "linked_event": "Ikut jadwal",
+        "linked_prayer": "Ikut waktu sholat"
+      },
+      "time": "Jam",
+      "repeat": "Ulangi",
+      "repeatHint": "Tanpa hari dipilih = berbunyi sekali saja.",
+      "event": "Jadwal",
+      "eventPlaceholder": "Pilih jadwal",
+      "noEvents": "Belum ada jadwal tidur atau rutinitas untuk ditautkan.",
+      "anchor": "Patokan",
+      "anchors": {
+        "start": "Saat mulai",
+        "end": "Saat selesai"
+      },
+      "prayer": "Sholat",
+      "offset": "Geser",
+      "sound": "Suara",
+      "sounds": {
+        "loud_1": "Sirene",
+        "loud_2": "Bel cepat",
+        "loud_3": "Klakson",
+        "loud_4": "Alarm digital",
+        "loud_5": "Nada naik"
+      },
+      "volume": "Volume {{value}}%",
+      "ramp": "Naik bertahap",
+      "rampNone": "Langsung keras",
+      "seconds_one": "{{count}} detik",
+      "seconds_other": "{{count}} detik",
+      "vibrate": "Getar",
+      "challenges": "Tantangan",
+      "challengesHint": "Alarm hanya mati setelah tantangan selesai. Bila kamera bermasalah, matematika selalu tersedia sebagai cadangan.",
+      "challengeMode": "Cara menjalankan",
+      "challengeModes": {
+        "sequence": "Semua berurutan",
+        "random_one": "Satu acak tiap pagi"
+      },
+      "objectTargets": "Benda yang dicari (dipilih acak)",
+      "poseMove": "Gerakan pose",
+      "snooze": "Tunda (snooze)",
+      "snoozeOff": "Tidak bisa ditunda",
+      "snoozeTimes_one": "{{count}}× · {{minutes}} menit",
+      "snoozeTimes_other": "{{count}}× · {{minutes}} menit",
+      "snoozeHint": "Tunda hanya bisa setelah lulus tantangan wajah, dan menghapus bonus bangun.",
+      "maxRing": "Berhenti sendiri setelah",
+      "minutes_one": "{{count}} menit",
+      "minutes_other": "{{count}} menit",
+      "advanced": "Suara & lainnya",
+      "save": "Simpan",
+      "delete": "Hapus alarm",
+      "deleteTitle": "Hapus alarm “{{label}}”?",
+      "deleteDescription": "Alarm ini tidak akan berbunyi lagi di HP mana pun.",
+      "cameraNeeded": "Tantangan kamera butuh izin kamera di HP ini.",
+      "grantCamera": "Izinkan kamera",
+      "syncNote": "Alarm yang dibuat di sini berbunyi di HP setelah aplikasi Android tersinkron.",
+      "notFound": "Alarm tidak ditemukan.",
+      "errors": {
+        "labelRequired": "Beri nama alarm.",
+        "timeRequired": "Isi jam bunyi.",
+        "eventRequired": "Pilih jadwal yang ditautkan.",
+        "challengeRequired": "Pilih minimal satu tantangan.",
+        "objectRequired": "Pilih minimal satu benda."
+      },
+      "cancel": "Batal",
+      "offsetExact": "Tepat waktu",
+      "offsetBefore_one": "{{count}} menit sebelumnya",
+      "offsetBefore_other": "{{count}} menit sebelumnya",
+      "offsetAfter_one": "{{count}} menit sesudahnya",
+      "offsetAfter_other": "{{count}} menit sesudahnya"
+    },
+    "challenge": {
+      "face": "Wajah",
+      "object": "Cari benda",
+      "pose": "Pose",
+      "dance": "Dance",
+      "math": "Matematika"
+    },
+    "challengeDesc": {
+      "face": "Wajah dengan mata terbuka 3 detik, lalu kedip atau menoleh.",
+      "object": "Temukan benda acak (mis. sikat gigi) di depan kamera.",
+      "pose": "Gerakkan badan, mis. angkat kedua tangan 10 kali.",
+      "dance": "Tiru 4 pose acak mengikuti musik.",
+      "math": "Jawab 3 soal hitungan. Tanpa kamera."
+    },
+    "objects": {
+      "spoon": "Sendok",
+      "fork": "Garpu",
+      "knife": "Pisau",
+      "cup": "Gelas",
+      "bowl": "Mangkuk",
+      "bottle": "Botol",
+      "toothbrush": "Sikat gigi"
+    },
+    "poses": {
+      "arms_up": "Angkat kedua tangan ×10",
+      "squat": "Squat ×10",
+      "jumping_jack": "Jumping jack ×10",
+      "t_pose": "T-pose tahan 3 detik"
+    },
+    "setup": {
+      "title": "Izin Wake Up",
+      "progress": "Langkah {{current}} dari {{total}}",
+      "granted": "Izin sudah diberikan.",
+      "open": "Buka pengaturan",
+      "next": "Lanjut",
+      "skip": "Lewati",
+      "done": "Selesai",
+      "exactAlarm": {
+        "title": "Alarm tepat waktu",
+        "why": "Tanpa izin ini Android boleh menunda alarm beberapa menit, apalagi saat HP lama diam. Wake Up memakai jam alarm sistem yang tetap berbunyi di mode hemat daya."
+      },
+      "fullScreenIntent": {
+        "title": "Tampil penuh saat terkunci",
+        "why": "Agar layar alarm langsung muncul di atas layar kunci, bukan hanya notifikasi kecil yang mudah diabaikan."
+      },
+      "notifications": {
+        "title": "Notifikasi",
+        "why": "Alarm ditampilkan lewat notifikasi kategori alarm. Tanpa izin ini, Android tidak menampilkan layar alarm."
+      },
+      "camera": {
+        "title": "Kamera",
+        "why": "Untuk tantangan wajah, benda, pose, dan dance. Gambar diproses di HP saja: tidak disimpan dan tidak dikirim ke mana pun. Tanpa izin ini, tantangan diganti matematika."
+      }
+    },
+    "stats": {
+      "title": "30 hari terakhir",
+      "onTime": "Tepat waktu",
+      "onTimeValue": "{{done}} dari {{total}}",
+      "average": "Rata-rata sampai bangun",
+      "hardest": "Tantangan terlama",
+      "none": "Belum ada alarm yang berbunyi.",
+      "duration": "{{minutes}} mnt {{seconds}} dtk"
+    },
+    "tomorrowAt": "besok {{time}}",
+    "morning": {
+      "greeting": {
+        "morning": "Selamat pagi!",
+        "day": "Halo, selamat beraktivitas!"
+      },
+      "onTime": "Bangun tepat waktu. Bonus Waktu Santai +{{minutes}} menit.",
+      "late": "Sudah bangun. Besok coba matikan alarm dalam 5 menit untuk dapat bonus.",
+      "prayerUntil": "{{prayer}} sampai {{time}}",
+      "prayerNext": "{{prayer}} pukul {{time}}",
+      "prayerTitle": "Sholat",
+      "scheduleTitle": "Jadwal pertama hari ini",
+      "noSchedule": "Belum ada jadwal lagi hari ini.",
+      "routineTitle": "Langkah pertama rutinitas",
+      "start": "Mulai hari"
+    }
   },
   "coach": {
     "title": "AI Coach",

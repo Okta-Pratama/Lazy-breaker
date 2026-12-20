@@ -1,4 +1,4 @@
-import { PRAYER_ORDER, type SyncTableName } from '@lazy-breaker/core';
+import type { SyncTableName } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -7,6 +7,7 @@ import { currentDeviceId } from '@/app/data/device';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { computeAll, useScheduleContext, useScheduleRows } from '@/features/schedule';
+import { withAllPrayers } from './hooks';
 import { parseWakeupSettings, runWakeSync } from './sync';
 
 /** Dipancarkan layar Wake Up setelah alarm/pengaturan berubah, agar langsung dijadwalkan ulang. */
@@ -61,13 +62,7 @@ export function useWakeSync(): void {
     const now = new Date();
     const deviceId = await currentDeviceId(platform, userId, now.getTime());
     // Alarm Subuh tetap berfungsi walau pengingat/kunci sholat dimatikan pengguna.
-    const prayerCtx = {
-      ...ctx,
-      settings: {
-        ...ctx.settings,
-        prayer: { ...ctx.settings.prayer, enabled: true, enabledPrayers: [...PRAYER_ORDER] },
-      },
-    };
+    const prayerCtx = withAllPrayers(ctx);
     await runWakeSync({
       db,
       wake: platform.wakeAlarm,
@@ -115,4 +110,9 @@ export function useWakeSync(): void {
       }),
     [platform, navigate],
   );
+}
+
+/** Minta sinkron Wake Up segera (setelah alarm/pengaturan diubah dari layar ini). */
+export function notifyWakeChanged(): void {
+  window.dispatchEvent(new Event(WAKE_CHANGED));
 }
