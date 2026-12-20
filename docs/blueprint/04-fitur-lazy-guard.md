@@ -177,6 +177,13 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
   ```
 - **Pengaman:** `suggestedBaseQuotaMinutes` di-clamp ke ±20% dari base saat ini dan dalam `[min, max]`. JSON tidak valid → laporan **template deterministik** (fitur tetap jalan tanpa AI). AI **tidak pernah** mengubah apa pun tanpa tombol "Terapkan" dari pengguna. Menerapkan saran kuota mengubah `user_settings.guard.baseDailyMinutes`; hadiah satu kali menjadi baris `coach_adjust`.
 - Sertakan **ringkasan deterministik** di samping teks AI (angka tidak pernah dikarang AI; angka diambil dari `metrics`).
+- **Implementasi (Fase 9, About #133–#137):**
+  - Logika (metrik, prompt, validasi, clamp, template, orkestrasi) di `packages/core/src/coach/`, dibundel `pnpm coach:bundle` ke `supabase/functions/_shared/coach-core.js`; `coach-weekly/index.ts` hanya adaptor Deno.
+  - Claude dipanggil dengan *structured outputs* (`output_config.format` JSON Schema, effort `low`), lalu tetap divalidasi Zod. Penolakan, `max_tokens`, error API, atau JSON rusak → template.
+  - Batas tambahan: `set_goal` ±20% dari target sekarang (min 15 menit), `bonus_once` 1–15 menit dan sekali per laporan, maksimal 3 saran. `add_event` tidak menyimpan apa pun: "Terapkan" membuka form jadwal baru yang sudah terisi.
+  - `wins`/`patterns` disimpan di kolom sendiri. Laporan template menyimpan `key` + `params` (teks dibuat i18n), jadi ikut bahasa aplikasi.
+  - Cron: pg_cron menit ke-5 tiap jam → `coach_weekly_tick()` → `pg_net` POST ke fungsi dengan `x-cron-secret` (URL & rahasia di Vault). Fungsi memilih pengguna yang hari/jamnya sudah lewat di zona waktunya; maksimal 25 laporan per putaran.
+  - Keuangan hanya bila `coach.includeFinance` (12 §7): persen terpakai per pos, tanpa nominal.
 
 ## 8. Definition of Done
 **Fase 6 (Android):**
@@ -195,4 +202,5 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 - [ ] Checklist manual di laptop Windows lulus _(menunggu pemilik: `docs/manual-tests/fase-7-guard-windows.md`)_
 
 **Fase 9 (Coach):**
-- [ ] Edge Function + validasi + clamp + fallback template; layar laporan; tombol Terapkan/Abaikan
+- [x] Edge Function + validasi + clamp + fallback template; layar laporan; tombol Terapkan/Abaikan _(logika di `packages/core/src/coach/` dibundel ke Edge Function; diuji Vitest + pgTAP + uji ujung-ke-ujung lokal dengan Claude palsu)_
+- [ ] Laporan pertama dari Claude sungguhan di project cloud _(menunggu pemilik memasang secret & Vault: `docs/manual-tests/fase-9-ai-coach.md`)_

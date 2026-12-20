@@ -17,7 +17,7 @@
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
 | Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache) | 4.4.7, 4.4.0 |
-| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime & Edge Functions _(Fase 9/10)_ | supabase-js 2.119.2, CLI 3.4.0 |
+| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
 | Grafik | Recharts | 3.11.3 |
@@ -26,7 +26,7 @@
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); **Wake Up (Fase 8):** CameraX 1.7.0, ML Kit face-detection 16.1.7 (model bundled); `abiFilters` arm64-v8a + armeabi-v7a _(ML Kit pose, MediaPipe, dan model EfficientDet dihapus 2026-12-21, About #132)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-autostart 2.7.0, @tauri-apps/cli, @tauri-apps/api); Guard: crate `windows` 0.62.2 (Win32, hanya Windows), chrono 0.4.46 + chrono-tz 0.10.4, uuid 1.29 (v4), tempfile (tes) | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0, Rust edition 2024 (rust-version 1.92) |
-| AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
+| AI | Claude API lewat `npm:@anthropic-ai/sdk@^0` di Edge Function (structured outputs `output_config.format`, effort `low`); model dari secret `AI_MODEL` = `claude-haiku-5-5` (About #133). Logika Coach dibundel dari core dengan Vite library mode (`pnpm coach:bundle`, About #134) | Haiku 5.5; bundle ±256 KB (Zod ikut) |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
 
@@ -41,8 +41,9 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 21 migration (lihat §3)
-│   ├── tests/                      pgTAP: 000_setup + 21 file (252 tes)
+│   ├── migrations/                 22 migration (lihat §3)
+│   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno)
+│   ├── tests/                      pgTAP: 000_setup + 22 file (261 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
@@ -166,7 +167,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `quota_ledger` | ledger_date, delta_minutes, reason, ref_id | 1 base/hari |
 | `guard_events` | device_id, occurred_at, kind, app_id | log |
 | `wake_alarms` · `wake_logs` | time_mode, alarm_time, repeat_days, linked_*, challenges · scheduled_for, dismissed_by | alarm → log |
-| `coach_reports` | period_start, metrics, summary, suggestions, status | insert hanya oleh service role |
+| `coach_reports` | period_start, period_end, metrics (agregat `coachMetricsSchema` v1), summary (kosong = template), wins, patterns (jsonb array, Fase 9), suggestions (+ `state` applied/dismissed per saran), suggested_base_quota_minutes, status new/accepted/dismissed, model (null = template); unik `(user_id, period_start)` | insert hanya oleh service role (Edge Function) |
 | `finance_goals` | name, target_amount, due_date, is_done | target tabungan |
 | `finance_pockets` | parent_id (maks. 2 tingkat), rule (fixed/percent/remainder), rule_value (rupiah / basis poin), priority, is_daily, due_day, rollover (carry/to_goal/reset), rollover_goal_id, is_archived | pos & sub-pos |
 | `finance_incomes` | amount, received_on, period_start, kind (salary/other), allocation (JSON hasil pembagian) | 1 gaji per periode |
@@ -175,7 +176,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{owner}/{board}/scene-v{n}-{acak}.blb`, `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88).
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Ke-21 migration **sudah diterapkan ke project cloud** (1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–21 **sudah diterapkan ke project cloud** (1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|
@@ -199,9 +200,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261214000001_finance.sql` | **Fase 5D (di cloud sejak 2026-12-14):** `user_settings.finance`; finance_goals, finance_pockets (trigger `finance_pockets_one_level`, FK induk komposit), finance_incomes (index unik 1 gaji/periode), finance_expenses, finance_transfers (index unik 1 rollover per pos+periode); RLS 4 policy per tabel |
 | `20261207000002_whiteboard_blb.sql` | **Fase 5 (di cloud sejak 2026-12-07):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
 | `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
+| `20261221000001_coach_cron.sql` | **Fase 9 (BELUM di cloud):** `coach_reports.wins`/`patterns` (+ check array), extension `pg_cron` & `pg_net`, `public.coach_weekly_tick()` (security definer; baca `coach_function_url` & `coach_cron_secret` dari Vault, POST dengan `x-cron-secret`; tidak bisa dipanggil anon/authenticated), job `coach-weekly` `5 * * * *` |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 22 file, 252 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 23 file, 261 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
@@ -250,6 +252,12 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 
 - Tantangan wajah: `CameraChallengeRunner` (CameraX Preview + ImageAnalysis `KEEP_ONLY_LATEST`, kamera depan, ML Kit Face Detection) dengan logika murni `FaceLiveness`, `StallWatch`, `DarkWatch` (`ChallengeGuards.kt`). Frame ditutup setelah dianalisis, tidak disimpan/dikirim. `ChallengePlan` hanya mengenal `face` & `math`; jenis lain → matematika (About #132).
 
+### Edge Function `coach-weekly` (Fase 9)
+- `POST` dengan `Authorization: Bearer <JWT pengguna>` → 201 `{status:'created', reportId, source:'ai'|'template'}` · 409 `{status:'exists', reportId}` · 403 `coach_disabled` · 401 · 405.
+- `POST` dengan `x-cron-secret` → 200 `{checked, created, failed}` (maks 25 laporan per putaran).
+- Aplikasi memanggil lewat `CoachRemote.requestWeeklyReport()` (`packages/db/src/remote/coach-remote.ts`), lalu `engine.syncNow()` untuk menarik laporan.
+- Skrip: `pnpm coach:bundle` (root) → `apps/app` `vite build --config vite.coach.config.ts`; hash sumber core di baris ke-2 bundle, dicek `apps/app/src/test/coach-bundle.test.ts`.
+
 ## 5. Variabel Lingkungan
 | Nama | Lokasi | Rahasia? |
 |---|---|---|
@@ -257,6 +265,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `VITE_SUPABASE_ANON_KEY` | apps/app/.env.local | Tidak (dilindungi RLS) |
 | `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL` | apps/app/.env.local / env build web (opsional) | Tidak (tautan publik; kosong = "Segera hadir") |
 | `ANTHROPIC_API_KEY` | Supabase secrets | **Ya** |
-| `AI_MODEL` | Supabase secrets | Tidak |
+| `AI_MODEL` | Supabase secrets | Tidak (`claude-haiku-5-5`) |
+| `COACH_CRON_SECRET` | Supabase secrets (Edge Function) + Vault `coach_cron_secret` (nilai sama) | **Ya** |
+| `coach_function_url` | Supabase Vault | Tidak (URL fungsi) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Disediakan otomatis di Edge Function | Service role **Ya** (tidak pernah di repo/frontend) |
 | `TAURI_SIGNING_PRIVATE_KEY` | Secret CI | **Ya** |
 | Keystore Android | Lokal / secret CI | **Ya** |

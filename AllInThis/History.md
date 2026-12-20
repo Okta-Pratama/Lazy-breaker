@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-21 · Fase 9 · AI Coach (branch `feat/fase-9-ai-coach`)
+**Dibuat/diubah:**
+- `packages/core/src/coach/`: `metrics.ts` (metrik mingguan agregat + Zod), `period.ts` (minggu Senin–Minggu, `isCoachDue`), `report.ts` (skema laporan, clamp, template, `normalizeAiReport`), `prompt.ts` (system prompt + JSON Schema), `run.ts` (`buildCoachReport`), `job.ts` (`runCoachForUser`, `runCoachCron`, `handleCoachRequest` dengan store disuntikkan); `schemas/settings.ts` `coach.includeFinance`; `schemas/tables.ts` `wins`/`patterns`; tes (TDD)
+- `supabase/functions/coach-weekly/index.ts` (adaptor Deno: Supabase service role + `@anthropic-ai/sdk` structured outputs), `supabase/functions/_shared/coach-core.js` (bundle), `supabase/config.jsonc` (`verify_jwt=false` untuk fungsi ini)
+- `supabase/migrations/20261221000001_coach_cron.sql` (kolom `wins`/`patterns`, pg_cron + pg_net, `coach_weekly_tick()` membaca Vault), `supabase/tests/22_coach_cron.test.sql`; `packages/db/src/database.types.ts`
+- `apps/app/vite.coach.config.ts` + `coach-bundle-hash.ts` + `src/test/coach-bundle.test.ts`; skrip `pnpm coach:bundle`
+- `packages/db/src/remote/coach-remote.ts` (`SupabaseCoachRemote`, `FakeCoachRemote`); Services/DataContext `coach`
+- `apps/app/src/features/coach/`: `/coach` (opt-in, laporan, angka, Terapkan/Abaikan, kartu jatah disarankan, riwayat), `/settings/coach`, `lib/{data,apply,format}.ts`, tes UI; `features/schedule/lib/prefill.ts` (`newScheduleLink`); i18n id/en
+- Docs: `docs/manual-tests/fase-9-ai-coach.md` (baru), `docs/blueprint/{01,02,04}`, README, About #133–#137, Tech, Condition
+**Commit:**
+- `e935c40` feat(coach): metrik mingguan agregat, clamp, laporan template, prompt & validasi output AI (core, TDD)
+- `0d5ac12` feat(coach): Edge Function coach-weekly (adaptor Deno + bundle core), handler teruji dengan store & Claude palsu
+- `918e934` feat(supabase): kolom wins/patterns coach_reports + pg_cron per jam ke coach-weekly (rahasia di Vault), tes pgTAP
+- `1c6fed4` fix(coach): pengguna tanpa catatan disarankan mulai mencatat, bukan menurunkan target
+- `fa502a6` feat(schedule): form jadwal baru bisa diisi awal dari tautan (dipakai saran AI Coach)
+- `bbed40d` feat(coach): layar /coach (opt-in, laporan, Terapkan/Abaikan, riwayat) + /settings/coach + tombol buat laporan
+- `1e2f85b` style(schedule): format prefill
+**Catatan:** `pnpm verify` hijau (core 672, ui 24, platform 53, db 79, app 285, build web). `pnpm db:reset && pnpm db:test` 261/261. Uji ujung-ke-ujung lokal: `supabase functions serve` + server Claude palsu (403 → 201 → 409, JWT palsu & rahasia salah 401, cron 200, saran 500 tersimpan 72, balasan rusak → template). Layar `/coach` dicek di browser (desktop & HP) terhadap Supabase lokal. Belum: migration & fungsi di cloud, secret, Vault, dan Claude sungguhan (menunggu pemilik). Android/Rust tidak tersentuh. `team-cards.test.tsx` sekali flaky saat seluruh tes app jalan, lulus 3/3 saat diulang.
+
 ## 2026-12-21 · Fase 8 · Wake Up disederhanakan: hanya wajah + matematika (branch `feat/fase-8-wake-up`)
 **Dibuat/diubah:**
 - `packages/core/src/schemas/{settings,tables}.ts`: `challengeTypeSchema` = `face | math`; entri lama (pose/dance/object) dibuang saat parse, `objectTargets` dihapus, default tantangan wajah + matematika; tes

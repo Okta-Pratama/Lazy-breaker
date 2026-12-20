@@ -124,6 +124,7 @@ erDiagram
 
 ### `coach_reports`
 - Pengguna **tidak bisa INSERT**; hanya Edge Function (service role) yang bisa. Pengguna boleh membaca dan mengubah `status` (`accepted` / `dismissed`).
+- Fase 9 (`20261221000001_coach_cron.sql`): kolom `wins` & `patterns` (jsonb array, default `[]`). Status per saran (`state: applied|dismissed`) ditulis aplikasi ke dalam `suggestions`. Cron per jam: `public.coach_weekly_tick()` (security definer, tidak bisa dipanggil pengguna) memanggil Edge Function lewat `pg_net`, URL & rahasia dari Vault.
 
 ---
 
@@ -176,7 +177,7 @@ erDiagram
   "headphoneVolumeCapPercent": 40, "morningScreen": true }
 
 // user_settings.coach
-{ "enabled": false, "shareAppNames": false, "weeklyDay": 7, "weeklyTime": "19:00" }
+{ "enabled": false, "shareAppNames": false, "includeFinance": false, "weeklyDay": 7, "weeklyTime": "19:00" }
 
 // user_settings.ui — ditulis lewat antrean (updateUiSettings) agar klik beruntun tidak saling menimpa
 {

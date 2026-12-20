@@ -63,7 +63,8 @@ lazy-breaker/
 │   ├── config.toml
 │   ├── migrations/                 # SQL migration berurutan
 │   ├── functions/
-│   │   └── coach-weekly/           # Edge Function AI Coach
+│   │   ├── _shared/coach-core.js   # bundle logika Coach dari packages/core (pnpm coach:bundle, jangan diedit)
+│   │   └── coach-weekly/           # Edge Function AI Coach (adaptor Deno tipis)
 │   ├── tests/                      # pgTAP (RLS & constraint)
 │   └── seed.sql                    # data contoh untuk dev lokal
 ├── legacy/insbook/                 # Source Insbook (referensi, dihapus setelah port)
@@ -287,6 +288,8 @@ Semua payload divalidasi dengan **Zod di sisi JS** dan dengan `serde` (tipe kuat
 | `VITE_SUPABASE_ANON_KEY` | `apps/app/.env.local` | anon/publishable key (aman di client karena RLS) |
 | `ANTHROPIC_API_KEY` | Supabase secrets (Edge Function) | **Jangan** di frontend |
 | `AI_MODEL` | Supabase secrets | Model Claude untuk Coach, mis. `claude-haiku-5-5` (bisa diganti) |
+| `COACH_CRON_SECRET` | Supabase secrets + Vault (`coach_cron_secret`) | Rahasia pemicu cron Coach; nilainya sama di kedua tempat |
+| `coach_function_url` | Supabase Vault | URL `.../functions/v1/coach-weekly` untuk pg_cron |
 | `TAURI_SIGNING_PRIVATE_KEY` | Secret CI | Untuk updater desktop |
 | Keystore Android | Lokal/secret CI | **Jangan** di repo |
 
