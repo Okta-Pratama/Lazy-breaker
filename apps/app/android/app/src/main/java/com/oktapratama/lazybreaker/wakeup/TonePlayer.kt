@@ -14,13 +14,27 @@ import android.media.AudioTrack
 class TonePlayer(context: Context, sound: String) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val originalVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
-    private val track: AudioTrack
+    private var track: AudioTrack
     var playing = false
         private set
 
     init {
+        track = build(sound)
+    }
+
+    /** Ganti suara (mis. musik dance) tanpa mengubah volume asli yang akan dikembalikan nanti. */
+    fun switchSound(sound: String) {
+        val wasPlaying = playing
+        runCatching { track.stop() }
+        track.release()
+        playing = false
+        track = build(sound)
+        setPlaying(wasPlaying)
+    }
+
+    private fun build(sound: String): AudioTrack {
         val samples = ToneSynth.loop(sound)
-        track = AudioTrack.Builder()
+        val t = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
@@ -37,8 +51,9 @@ class TonePlayer(context: Context, sound: String) {
             .setTransferMode(AudioTrack.MODE_STATIC)
             .setBufferSizeInBytes(samples.size * 2)
             .build()
-        track.write(samples, 0, samples.size)
-        track.setLoopPoints(0, samples.size, -1)
+        t.write(samples, 0, samples.size)
+        t.setLoopPoints(0, samples.size, -1)
+        return t
     }
 
     val maxIndex: Int get() = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)

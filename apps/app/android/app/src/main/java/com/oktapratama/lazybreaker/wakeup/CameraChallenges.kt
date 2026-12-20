@@ -1,6 +1,14 @@
 package com.oktapratama.lazybreaker.wakeup
 
-/** Tantangan kamera yang sudah diimplementasikan di build ini (sisanya otomatis jadi matematika). */
+import android.os.Build
+
+/** Tantangan kamera yang diimplementasikan [CameraChallengeRunner] (sisanya otomatis jadi matematika). */
 object CameraChallenges {
-    val SUPPORTED: Set<String> = emptySet()
+    /** MediaPipe (cari benda) butuh Android 9+ (About #131); wajah/pose/dance memakai ML Kit. */
+    val SUPPORTED: Set<String>
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            setOf("face", "object", "pose", "dance")
+        } else {
+            setOf("face", "pose", "dance")
+        }
 }

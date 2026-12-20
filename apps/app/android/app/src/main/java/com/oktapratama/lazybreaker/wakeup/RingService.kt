@@ -67,6 +67,9 @@ class RingService : Service() {
                 parseResults(intent.getStringExtra(EXTRA_RESULTS)),
             )
             ACTION_SNOOZE -> snoozeNow()
+            ACTION_SOUND -> current?.let { ring ->
+                player?.switchSound(intent.getStringExtra(EXTRA_SOUND) ?: ring.alarm.sound)
+            }
             else -> if (current == null) stopSelf()
         }
         return START_NOT_STICKY
@@ -228,6 +231,8 @@ class RingService : Service() {
         private const val ACTION_START = "com.oktapratama.lazybreaker.wakeup.START"
         private const val ACTION_DISMISS = "com.oktapratama.lazybreaker.wakeup.DISMISS"
         private const val ACTION_SNOOZE = "com.oktapratama.lazybreaker.wakeup.SNOOZE"
+        private const val ACTION_SOUND = "com.oktapratama.lazybreaker.wakeup.SOUND"
+        private const val EXTRA_SOUND = "sound"
         private const val EXTRA_BY = "by"
         private const val EXTRA_RESULTS = "results"
 
@@ -254,6 +259,11 @@ class RingService : Service() {
                     .putExtra(EXTRA_BY, by)
                     .putExtra(EXTRA_RESULTS, JSONArray(results.map { it.toJson() }).toString()),
             )
+        }
+
+        /** Ganti suara yang sedang berbunyi (musik dance); `null` = kembali ke suara alarm. */
+        fun setSound(context: Context, sound: String?) {
+            context.startService(Intent(context, RingService::class.java).setAction(ACTION_SOUND).putExtra(EXTRA_SOUND, sound))
         }
 
         fun snooze(context: Context) {
