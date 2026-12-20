@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { AppRoot } from './app/AppRoot';
 import { bootstrapServices } from './app/data/services';
 import { Providers } from './app/Providers';
+import { BlockRoot } from './features/guard';
 import './i18n';
 import './index.css';
 
@@ -16,10 +17,15 @@ const boot = bootstrapServices(import.meta.env, platform.secureStorage);
 // Minta browser tidak membersihkan IndexedDB saat ruang penyimpanan menipis (01-arsitektur §4.1).
 if ('storage' in navigator && 'persist' in navigator.storage) void navigator.storage.persist();
 
+// Jendela layar blokir Windows (guard/service.rs) memuat `/block`: tampilan ringan tanpa data.
+const isBlockWindow = window.location.pathname === '/block';
+
 createRoot(root).render(
   <StrictMode>
     <Providers platform={platform}>
-      {boot.ok ? (
+      {isBlockWindow ? (
+        <BlockRoot />
+      ) : boot.ok ? (
         <AppRoot services={boot.services} />
       ) : (
         <AppRoot services={null} configError={boot.reason} />

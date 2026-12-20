@@ -4,6 +4,7 @@ import { createWebAdapters } from './adapters/web';
 import { capabilitiesFor } from './capabilities';
 import { detectPlatform } from './detect';
 import type {
+  BlockScreenPort,
   BookFilesPort,
   FileExportPort,
   GuardPort,
@@ -22,6 +23,7 @@ export interface PlatformAdapters {
   secureStorage: SecureStoragePort;
   bookFiles: BookFilesPort;
   fileExport: FileExportPort;
+  blockScreen: BlockScreenPort;
 }
 
 export interface Platform extends PlatformAdapters {

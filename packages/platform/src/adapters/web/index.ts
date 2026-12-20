@@ -4,7 +4,11 @@ import { createWebFileExport } from './file-export';
 import { createWebIdle } from './idle';
 import { createWebNotifications } from './notifications';
 import { createWebSecureStorage } from './secure-storage';
-import { createUnsupportedGuard, createUnsupportedWakeAlarm } from './unsupported';
+import {
+  createUnsupportedBlockScreen,
+  createUnsupportedGuard,
+  createUnsupportedWakeAlarm,
+} from './unsupported';
 
 export function createWebAdapters(): PlatformAdapters {
   return {
@@ -15,5 +19,6 @@ export function createWebAdapters(): PlatformAdapters {
     secureStorage: createWebSecureStorage(),
     bookFiles: createWebBookFiles(),
     fileExport: createWebFileExport(),
+    blockScreen: createUnsupportedBlockScreen(),
   };
 }

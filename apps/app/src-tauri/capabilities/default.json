@@ -2,11 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Izin jendela utama dan layar blokir Lazy Guard",
-  "windows": [
-    "main",
-    "block"
-  ],
-  "permissions": [
-    "core:default"
-  ]
+  "windows": ["main", "block"],
+  "permissions": ["core:default"]
 }

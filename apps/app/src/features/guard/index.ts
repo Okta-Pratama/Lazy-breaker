@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 
+export { BlockRoot } from './components/BlockRoot';
 export { GuardSync } from './components/GuardSync';
 
 export const guardRoutes: RouteObject[] = [

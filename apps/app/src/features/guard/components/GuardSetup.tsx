@@ -34,10 +34,15 @@ const STEPS = [
   'test',
 ] as const;
 type Step = (typeof STEPS)[number];
+/** Windows tidak punya izin per aplikasi maupun optimasi baterai: langsung pilih aplikasi. */
+const DESKTOP_STEPS: readonly Step[] = ['intro', 'apps', 'quota', 'test'];
 
 export function Setup() {
   const { t } = useTranslation();
-  const { guard } = usePlatform();
+  const platform = usePlatform();
+  const { guard } = platform;
+  const desktop = platform.kind === 'desktop';
+  const steps: readonly Step[] = desktop ? DESKTOP_STEPS : STEPS;
   const navigate = useNavigate();
   const { db, session } = useData();
   const settingsRepo = useRepository('user_settings');
@@ -49,7 +54,7 @@ export function Setup() {
   const [params] = useSearchParams();
   const [step, setStep] = useState<Step>(() => {
     const wanted = params.get('step');
-    return STEPS.includes(wanted as Step) ? (wanted as Step) : 'intro';
+    return steps.includes(wanted as Step) ? (wanted as Step) : 'intro';
   });
   const [device, setDevice] = useState<GuardDeviceInfo | null>(null);
   const [apps, setApps] = useState<InstalledApp[] | null>(null);
@@ -90,14 +95,14 @@ export function Setup() {
     refresh();
   };
   const nextOf = (current: Step): Step =>
-    STEPS[Math.min(STEPS.indexOf(current) + 1, STEPS.length - 1)] as Step;
+    steps[Math.min(steps.indexOf(current) + 1, steps.length - 1)] as Step;
   const advance = () => goto(nextOf(step));
   const open = (type: 'usageAccess' | 'overlay' | 'notifications' | 'battery' | 'appDetails') =>
     void guard.openPermissionSettings(type);
 
   const progress = t('guard.setup.progress', {
-    current: STEPS.indexOf(step) + 1,
-    total: STEPS.length,
+    current: steps.indexOf(step) + 1,
+    total: steps.length,
   });
   const perms = state?.permissions;
 
@@ -113,7 +118,9 @@ export function Setup() {
       >
         <p>{t('guard.setup.intro.body')}</p>
         <p className="text-muted-foreground">{t('guard.setup.intro.privacy')}</p>
-        <p className="text-muted-foreground">{t('guard.setup.intro.safe')}</p>
+        <p className="text-muted-foreground">
+          {t(desktop ? 'guard.setup.intro.safeDesktop' : 'guard.setup.intro.safe')}
+        </p>
       </StepFrame>
     );
   } else if (step === 'usageAccess' || step === 'overlay' || step === 'notifications') {
@@ -250,7 +257,7 @@ export function Setup() {
           </>
         }
       >
-        <p>{t('guard.setup.test.why')}</p>
+        <p>{t(desktop ? 'guard.setup.test.whyDesktop' : 'guard.setup.test.why')}</p>
         {!canBlock ? <p className="text-destructive">{t('guard.setup.test.missing')}</p> : null}
         {error ? (
           <p role="alert" className="text-destructive">

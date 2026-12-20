@@ -1366,7 +1366,7 @@
     },
     "subtitle": "Free Time grows when you are productive.",
     "webNote": "Blocking runs in the Android app. Here you can still see your Free Time and stats.",
-    "desktopTitle": "Blocking on computers is not available yet",
+    "desktopTitle": "Computer blocking is only available on Windows",
     "appsLink_one": "{{count}} app limited on this phone",
     "appsLink_other": "{{count}} apps limited on this phone",
     "category": {
@@ -1466,7 +1466,8 @@
         "title": "How Lazy Guard works",
         "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
         "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
-        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazy Breaker are never blocked."
+        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazy Breaker are never blocked.",
+        "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazy Breaker are never blocked."
       },
       "usageAccess": {
         "title": "Usage Access permission",
@@ -1535,7 +1536,8 @@
         "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
         "run": "Try blocking",
         "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
-        "failed": "Guard could not start. Check the permissions and try again."
+        "failed": "Guard could not start. Check the permissions and try again.",
+        "whyDesktop": "Click \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears on top and closes by itself."
       }
     },
     "settings": {
@@ -1582,6 +1584,41 @@
       "allowedPick": "Choose an app…",
       "allowedAddButton": "Add",
       "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings."
+    },
+    "block": {
+      "label": "Lazy Guard block screen",
+      "title": {
+        "quota_exhausted": "Free Time is used up for today",
+        "schedule": "It's time to focus",
+        "lazy_lock": "Lazy Lock is on",
+        "session_focus": "A focus session is running",
+        "app_cap": "Today's limit for {{app}} is reached",
+        "test": "Test block works"
+      },
+      "message": {
+        "quota_exhausted": "Earn more Free Time with productive sessions: every 30 focused minutes = +10 minutes.",
+        "schedule_strict": "{{title}} is in progress. Strict lock: it can't be opened until the schedule ends.",
+        "schedule_focus": "{{title}} is in progress. This app opens again when the schedule ends.",
+        "lazy_lock": "You've done {{progress}} of {{required}} productive minutes today. Finish a {{minutes}}-minute focus session to unlock.",
+        "session_focus": "You're in a {{session}} session. Finish or end it first.",
+        "app_cap": "Today's limit for {{app}} is used up. Other limited apps still work while Free Time lasts.",
+        "test": "This is what a blocked app looks like. This screen closes by itself in 10 seconds."
+      },
+      "minimized": "{{app}} has been minimized.",
+      "kill_one": "{{app}} will be closed in {{count}} second because it keeps reopening while blocked. Save your work now.",
+      "kill_other": "{{app}} will be closed in {{count}} seconds because it keeps reopening while blocked. Save your work now.",
+      "focus": "Start {{minutes}}-minute focus",
+      "openSession": "Open session",
+      "back": "Go back",
+      "done": "Done",
+      "emergency": "Emergency access",
+      "emergencyWait_one": "Take a breath. The button unlocks in {{count}} second.",
+      "emergencyWait_other": "Take a breath. The button unlocks in {{count}} seconds.",
+      "emergencyReady": "If it really is an emergency, tick the box and open.",
+      "emergencyCommit_one": "I understand this {{count}} minute will reduce tomorrow's Free Time.",
+      "emergencyCommit_other": "I understand these {{count}} minutes will reduce tomorrow's Free Time.",
+      "emergencyConfirm": "Open with emergency access",
+      "emergencyExhausted": "You've used all emergency access for today."
     }
   },
   "wakeup": {
