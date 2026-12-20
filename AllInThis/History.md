@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-21 · Fase 8 · Wake Up: onboarding, uji ujung-ke-ujung, docs (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `apps/app/src/features/onboarding/routes/DoneStep.tsx`: tombol *Atur alarm Wake Up sekarang* (Android) → `/wakeup/setup`; i18n `onboarding.done.wake*`; tes onboarding (+1, web tidak menawarkan)
+- `apps/app/src/features/wakeup/wakeup-ui.test.tsx`: tes ujung-ke-ujung log native → `wake_logs` + check-in done → pesan bonus di layar pagi
+- `docs/manual-tests/fase-8-wake-up.md` (baru), DoD `docs/blueprint/08-fitur-wake-up.md` §10, README (fitur ✅, cara pakai, analogi Kotlin, testing, log `LazyWake`)
+**Commit:**
+- `a74eee7` feat(wakeup): onboarding langkah 7 ke izin Wake Up + tes ujung-ke-ujung layar pagi
+- _(commit docs ini)_ docs: Fase 8 Wake Up selesai (uji manual, DoD, README, AllInThis)
+**Catatan:** `pnpm verify` hijau (core 636, ui 24, platform 53, db 78, app 275); `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug` sukses (JUnit 34/34, lint 0 error). Uji HP fisik menunggu pemilik.
+
 ## 2026-12-21 · Fase 8 · Wake Up: tantangan kamera (branch `feat/fase-8-wake-up`)
 **Dibuat/diubah:**
 - `android/app/src/main/java/.../wakeup/`: `CameraChallengeRunner.kt` (CameraX + ML Kit + MediaPipe), logika murni `FaceLiveness.kt`, `ObjectHunt.kt`, `PoseLogic.kt` (`Body`, `PoseCounter`, `DanceRoutine`), `ChallengeGuards.kt` (`StallWatch`, `DarkWatch`); `AlarmActivity.kt` (langkah kamera, ganti ke matematika, snooze setelah wajah, mode gelap, musik dance), `ToneSynth.kt` (+ ketukan dance), `TonePlayer.kt` (`switchSound`), `RingService.kt` (`setSound`), `CameraChallenges.kt`

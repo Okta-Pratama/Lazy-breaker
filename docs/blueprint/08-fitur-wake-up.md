@@ -81,9 +81,9 @@ Sapaan, sholat berikutnya (mis. "Subuh sampai 05:40"), 3 jadwal pertama hari ini
 Windows dan Web: menu Wake Up menampilkan daftar alarm (bisa diedit, sinkron ke Android) dan keterangan *"Alarm berbunyi di HP Android kamu"*. Tidak ada alarm desktop di v1.
 
 ## 10. Definition of Done (Fase 8)
-- [ ] CRUD alarm (3 mode waktu) + onboarding izin + uji bunyi
-- [ ] `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi)
-- [ ] Ring service + full-screen activity di layar terkunci
-- [ ] 5 tantangan + semua fallback §6 teruji
-- [ ] Layar pagi + check-in + `wake_logs` tersinkron + bonus Guard
-- [ ] Checklist manual (10-testing-rilis.md §4) lulus di HP fisik: Doze (`adb shell dumpsys deviceidle force-idle`), layar terkunci, mode senyap/DND, reboot, ruangan gelap, izin kamera ditolak, headset tersambung
+- [x] CRUD alarm (3 mode waktu) + onboarding izin + uji bunyi
+- [x] `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi)
+- [x] Ring service + full-screen activity di layar terkunci
+- [x] 5 tantangan + semua fallback §6 teruji _(logika keputusan teruji JUnit; kamera & model sungguhan masuk checklist HP fisik di bawah)_
+- [x] Layar pagi + check-in + `wake_logs` tersinkron + bonus Guard
+- [ ] Checklist manual (10-testing-rilis.md §4) lulus di HP fisik: Doze (`adb shell dumpsys deviceidle force-idle`), layar terkunci, mode senyap/DND, reboot, ruangan gelap, izin kamera ditolak, headset tersambung _(menunggu pemilik: `docs/manual-tests/fase-8-wake-up.md`)_

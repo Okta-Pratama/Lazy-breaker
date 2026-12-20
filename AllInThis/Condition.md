@@ -1,10 +1,10 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-21 (**Fase 8 Wake Up sedang dikerjakan** di branch `feat/fase-8-wake-up`, About #124–#128). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-21 (**Fase 8 Wake Up selesai dikodekan** di branch `feat/fase-8-wake-up`, About #124–#131; menunggu uji HP & push). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 8 (Wake Up, Android saja): sedang dikerjakan** di branch lokal `feat/fase-8-wake-up` (dari `main` setelah merge Fase 7, belum di-push). Bagian JS/TS selesai; native Kotlin (penjadwal, ring service, layar alarm + matematika) selesai dan lolos JUnit/lint/build; tantangan kamera belum. Fase 7 sudah di-merge pemilik (PR #3), CI Windows hijau; uji manual di laptop Windows masih menunggu pemilik.
+**Fase 8 (Wake Up, Android saja): semua langkah kode selesai** di branch lokal `feat/fase-8-wake-up` (dari `main` setelah merge Fase 7, **belum di-push**). Lolos `pnpm verify` (app 275 tes), JUnit 34/34, lint 0 error, APK play & sideload terbangun. DoD 08 §10 tercentang kecuali checklist HP fisik. Fase 7 sudah di-merge pemilik (PR #3), CI Windows hijau; uji manual di laptop Windows masih menunggu pemilik.
 
 **Checklist Fase 8 (rencana disetujui 2026-12-20, 08 §10):**
 - [x] 1. Logika core TDD: waktu bunyi 3 mode, konfigurasi native v1, log, check-in, statistik
@@ -13,8 +13,8 @@
 - [x] 4. Kotlin: `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi, izin alarm diberikan, setelah sync)
 - [x] 5. Kotlin: ring foreground service + layar alarm full-screen di layar terkunci (volume, headset 40%, jeda saat telepon, waktu habis, snooze) — jalur matikan sementara matematika
 - [x] 6. Lima tantangan (wajah ML Kit + liveness, benda MediaPipe EfficientDet-Lite0, pose, dance, matematika) + semua fallback §6 (logika teruji JUnit; kamera belum diuji di HP)
-- [x] 7. Layar pagi + check-in `wake` + `wake_logs` tersinkron + bonus Guard (sisi JS; menunggu native untuk uji ujung-ke-ujung)
-- [ ] 8. Docs: `docs/manual-tests/fase-8-wake-up.md`, DoD 08 §10, README
+- [x] 7. Layar pagi + check-in `wake` + `wake_logs` tersinkron + bonus Guard (tes ujung-ke-ujung JS: log native → check-in done → pesan bonus) + onboarding langkah 7 → `/wakeup/setup`
+- [x] 8. Docs: `docs/manual-tests/fase-8-wake-up.md`, DoD 08 §10, README
 - [x] Verifikasi aturan Android di developer.android.com (FGS ring service, full-screen intent, exact alarm) → §5
 
 ⚠️ **Ukuran APK naik besar** (debug 118 MB, release universal 108 MB, per HP arm64 ±83 MB terpasang) karena tiga mesin AI; opsi penghematan menunggu keputusan pemilik (About #131). Tantangan benda hanya di Android 9+. Belum ada yang diuji di HP fisik.
@@ -36,7 +36,7 @@
 | 5D Keuangan | ✅ Selesai, skema di cloud | `fase-5d-keuangan.md` (offline → online) |
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
 | 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
-| 8 Wake Up | 🔨 Kode selesai sampai tantangan kamera; docs & uji HP belum | `fase-8-wake-up.md` (belum ditulis) |
+| 8 Wake Up | ✅ Kode selesai (branch lokal, belum di-push) | `fase-8-wake-up.md` (HP fisik: Doze, terkunci, kamera, gelap) |
 | 9 AI Coach | ⏳ | — |
 | 10 Polish & Rilis | ⏳ | — |
 
@@ -54,7 +54,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Job CI & E2E baru terpicu oleh pull request/push ke `main`; status CI GitHub setelah merge 2026-12-14 belum dicek.
 - Project cloud: **belum ada akun dan admin katalog**, pengaturan Auth (Site URL & Redirect URLs) belum dipastikan (§6).
 - Hosting web Vercel belum disiapkan pemilik (`apps/app/vercel.json` sudah ada).
-- Onboarding langkah 7 (Wake Up) belum disambungkan ke `/wakeup/setup` (Fase 8). Login Google (opsional) belum.
+- Login Google (opsional) belum. Wake Up belum pernah berbunyi di HP fisik.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` (konfirmasi/reset email di Android & Windows) belum dipasang; di web sudah jalan.
 - Idle Android (layar mati) untuk Tracking Tim belum dibuat; `IdlePort` Android masih adapter web.
 - Guard Windows belum pernah dijalankan di Windows sungguhan; installer belum ditandatangani (Fase 10).
@@ -135,7 +135,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Fase 8 (Claude):** langkah 7 (uji ujung-ke-ujung layar pagi/check-in/bonus, sambungkan onboarding langkah 7 ke `/wakeup/setup`), lalu dokumen uji manual + DoD + README. Uji Fase 7 di laptop Windows tetap menunggu pemilik (`fase-7-guard-windows.md`).
+1. **Fase 8 (pemilik):** putuskan ukuran APK (About #131) dan push branch `feat/fase-8-wake-up` → PR → merge; uji di HP fisik dengan `fase-8-wake-up.md` (log `adb logcat -s LazyWake:*`). Uji Fase 7 di laptop Windows tetap menunggu (`fase-7-guard-windows.md`).
 2. **Uji manual** (tabel §1). Paling penting: Guard di HP fisik (`fase-6-guard-android.md`, log `adb logcat -s LazyGuard:*`) + catat baterai 24 jam, dan Keuangan offline → online.
 3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
 4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.
