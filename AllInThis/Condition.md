@@ -12,12 +12,12 @@
 - [x] 3. UI: daftar, form 3 mode waktu, onboarding izin, uji bunyi, Mode Sakit, statistik, layar pagi; Web/Windows daftar bisa diedit + keterangan
 - [x] 4. Kotlin: `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi, izin alarm diberikan, setelah sync)
 - [x] 5. Kotlin: ring foreground service + layar alarm full-screen di layar terkunci (volume, headset 40%, jeda saat telepon, waktu habis, snooze) — jalur matikan sementara matematika
-- [ ] 6. Lima tantangan (wajah ML Kit + liveness, benda MediaPipe EfficientDet-Lite0, pose, dance, matematika) + semua fallback §6
+- [x] 6. Lima tantangan (wajah ML Kit + liveness, benda MediaPipe EfficientDet-Lite0, pose, dance, matematika) + semua fallback §6 (logika teruji JUnit; kamera belum diuji di HP)
 - [x] 7. Layar pagi + check-in `wake` + `wake_logs` tersinkron + bonus Guard (sisi JS; menunggu native untuk uji ujung-ke-ujung)
 - [ ] 8. Docs: `docs/manual-tests/fase-8-wake-up.md`, DoD 08 §10, README
 - [x] Verifikasi aturan Android di developer.android.com (FGS ring service, full-screen intent, exact alarm) → §5
 
-⚠️ Sampai langkah 6 selesai, tantangan kamera (wajah, benda, pose, dance) otomatis diganti matematika di layar alarm (`CameraChallenges.SUPPORTED` masih kosong). Belum diuji di HP fisik.
+⚠️ **Ukuran APK naik besar** (debug 118 MB, release universal 108 MB, per HP arm64 ±83 MB terpasang) karena tiga mesin AI; opsi penghematan menunggu keputusan pemilik (About #131). Tantangan benda hanya di Android 9+. Belum ada yang diuji di HP fisik.
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -36,7 +36,7 @@
 | 5D Keuangan | ✅ Selesai, skema di cloud | `fase-5d-keuangan.md` (offline → online) |
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
 | 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
-| 8 Wake Up | 🔨 JS/TS + native dasar selesai, tantangan kamera belum | `fase-8-wake-up.md` (belum ditulis) |
+| 8 Wake Up | 🔨 Kode selesai sampai tantangan kamera; docs & uji HP belum | `fase-8-wake-up.md` (belum ditulis) |
 | 9 AI Coach | ⏳ | — |
 | 10 Polish & Rilis | ⏳ | — |
 
@@ -135,7 +135,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Fase 8 (Claude):** langkah 6 (tantangan kamera ML Kit/MediaPipe + fallback 90 detik/gelap), lalu dokumen uji manual + DoD + README. Uji Fase 7 di laptop Windows tetap menunggu pemilik (`fase-7-guard-windows.md`).
+1. **Fase 8 (Claude):** langkah 7 (uji ujung-ke-ujung layar pagi/check-in/bonus, sambungkan onboarding langkah 7 ke `/wakeup/setup`), lalu dokumen uji manual + DoD + README. Uji Fase 7 di laptop Windows tetap menunggu pemilik (`fase-7-guard-windows.md`).
 2. **Uji manual** (tabel §1). Paling penting: Guard di HP fisik (`fase-6-guard-android.md`, log `adb logcat -s LazyGuard:*`) + catat baterai 24 jam, dan Keuangan offline → online.
 3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
 4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.
@@ -146,7 +146,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 7. Info yang Ditunggu dari Pemilik
 - [ ] **Fase 7:** hasil uji manual di laptop Windows
-- [ ] **Fase 8:** HP Android fisik untuk uji alarm (Doze, layar terkunci, kamera); keputusan push `fix/ci-e2e-realtime`
+- [ ] **Fase 8:** HP Android fisik untuk uji alarm (Doze, layar terkunci, kamera); keputusan ukuran APK (About #131); keputusan push `fix/ci-e2e-realtime`
 - [ ] **Keuangan:** konfirmasi client setuju Keuangan masuk v1 (bisa digeser ke v1.1 tanpa mengubah fase lain)
 - [ ] **Tautan unduhan landing page:** APK Android & installer Windows (`VITE_DOWNLOAD_ANDROID_URL` / `VITE_DOWNLOAD_WINDOWS_URL`)
 - [ ] Merek & versi Android HP untuk uji

@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-21 · Fase 8 · Wake Up: tantangan kamera (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `android/app/src/main/java/.../wakeup/`: `CameraChallengeRunner.kt` (CameraX + ML Kit + MediaPipe), logika murni `FaceLiveness.kt`, `ObjectHunt.kt`, `PoseLogic.kt` (`Body`, `PoseCounter`, `DanceRoutine`), `ChallengeGuards.kt` (`StallWatch`, `DarkWatch`); `AlarmActivity.kt` (langkah kamera, ganti ke matematika, snooze setelah wajah, mode gelap, musik dance), `ToneSynth.kt` (+ ketukan dance), `TonePlayer.kt` (`switchSound`), `RingService.kt` (`setSound`), `CameraChallenges.kt`
+- `assets/wakeup/efficientdet_lite0.tflite`; `variables.gradle` + `app/build.gradle` (CameraX 1.7.0, ML Kit wajah/pose, MediaPipe 1.5.0, `noCompress tflite`, `abiFilters`); `AndroidManifest.xml` (`tools:overrideLibrary` MediaPipe); string id/en; tes `CameraLogicTest.kt` (7)
+**Commit:**
+- `cbb6b4a` feat(android): tantangan kamera Wake Up (wajah+liveness, cari benda, pose, dance) + fallback gelap/macet/kamera gagal
+**Catatan:** `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug lintPlayDebug` sukses (JUnit 34/34, lint 0 error). APK debug 118 MB / release universal 108 MB (About #131). Tantangan kamera belum diuji di HP fisik.
+
 ## 2026-12-21 · Fase 8 · Wake Up native: penjadwal, ring service, layar alarm (branch `feat/fase-8-wake-up`)
 **Dibuat/diubah:**
 - `apps/app/android/app/src/main/java/.../wakeup/`: murni (dites JUnit) `WakeConfig.kt` (parser konfigurasi v1), `AlarmPlanner.kt` (waktu bunyi berikutnya: `times` → aturan berulang → `fallbackClock`), `WakeLogBook.kt` (log + cursor `seq`), `RingPolicy.kt` (volume, headset 40%, ramp, jeda telepon, waktu habis), `MathChallenge.kt`, `ChallengePlan.kt` (urutan/acak, kamera → matematika), `ToneSynth.kt` (5 suara sintetis); Android: `WakeStore.kt` (`wake.json` atomik), `WakeScheduler.kt` (`setAlarmClock`, fallback tidak tepat, snooze), `AlarmReceiver.kt`, `WakeBootReceiver.kt`, `WakePermissions.kt`, `TonePlayer.kt` (AudioTrack aliran alarm), `RingService.kt` (FGS `mediaPlayback`), `AlarmActivity.kt` + `res/layout/activity_alarm.xml`, `WakeNotifications.kt`, `WakeEvents.kt`, `WakeAlarmPlugin.kt`, `CameraChallenges.kt`
