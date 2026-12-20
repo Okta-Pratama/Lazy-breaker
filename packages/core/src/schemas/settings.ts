@@ -145,6 +145,8 @@ export const wakeupSettingsSchema = z
       .default(['spoon', 'fork', 'cup', 'toothbrush', 'bottle']),
     headphoneVolumeCapPercent: z.number().int().min(10).max(100).default(40),
     morningScreen: z.boolean().default(true),
+    /** Mode Sakit (08 §4): sampai kapan tantangan kamera diganti matematika; null = mati. */
+    sickModeUntil: z.iso.datetime({ offset: true }).nullable().catch(null).default(null),
   })
   .prefault({});
 
