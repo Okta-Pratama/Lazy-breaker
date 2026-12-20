@@ -46,6 +46,8 @@ export class FakeGuard implements GuardPort {
   readonly applied: GuardNativeConfigPayload[] = [];
   readonly opened: GuardPermissionType[] = [];
   testBlocks = 0;
+  /** Hasil dialog pilih `.exe` berikutnya (`null` = dibatalkan, Error = ditolak). */
+  picked: InstalledApp | null | Error = null;
   private eventListeners = new Set<(e: GuardEventRecord) => void>();
   private navigateListeners = new Set<(route: string) => void>();
 
@@ -58,6 +60,8 @@ export class FakeGuard implements GuardPort {
   getDeviceInfo = () => Promise.resolve(this.device);
   listInstalledApps = () => Promise.resolve(this.apps);
   getProtectedApps = () => Promise.resolve(this.protectedApps);
+  pickApp = () =>
+    this.picked instanceof Error ? Promise.reject(this.picked) : Promise.resolve(this.picked);
   applyConfig = (config: GuardNativeConfigPayload) => {
     this.applied.push(config);
     return Promise.resolve();
@@ -99,6 +103,17 @@ export class FakeGuard implements GuardPort {
   navigate(route: string) {
     for (const cb of this.navigateListeners) cb(route);
   }
+}
+
+/** Platform "desktop" (Windows) untuk tes: adapter web + FakeGuard. */
+export function desktopPlatformWith(guard: FakeGuard): Platform {
+  return {
+    ...createPlatform('web'),
+    idle: new FakeIdle(),
+    kind: 'desktop',
+    capabilities: capabilitiesFor('desktop'),
+    guard,
+  };
 }
 
 /** Platform "android" untuk tes: adapter web + FakeGuard. */

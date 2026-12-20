@@ -1523,7 +1523,9 @@
         "why": "Games, social media and video are pre-selected as suggestions. Essential apps are not listed.",
         "save_one": "Save {{count}} app",
         "save_other": "Save {{count}} apps",
-        "loading": "Loading app list"
+        "loading": "Loading app list",
+        "pickExe": "Choose another .exe file",
+        "pickFailed": "That file cannot be limited: choose an .exe that is not an essential Windows app or Lazy Breaker."
       },
       "quota": {
         "title": "Daily base allowance",

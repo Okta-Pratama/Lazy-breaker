@@ -105,6 +105,11 @@ export interface GuardPort {
   listInstalledApps(): Promise<InstalledApp[]>;
   /** Telepon, SMS, peta, beranda, pengaturan, Lazy Breaker: tidak pernah diblokir. */
   getProtectedApps(): Promise<string[]>;
+  /**
+   * Windows: pilih `.exe` sendiri lewat dialog file (game yang tidak ada di Start Menu).
+   * `null` = dibatalkan; ditolak bila exe dilindungi. Android/web: tidak didukung.
+   */
+  pickApp(): Promise<InstalledApp | null>;
   /** Kirim konfigurasi lengkap ke native (aturan, kuota, jadwal kunci). Idempoten. */
   applyConfig(config: GuardNativeConfigPayload): Promise<void>;
   start(): Promise<void>;

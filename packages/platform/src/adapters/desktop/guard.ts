@@ -33,6 +33,7 @@ export function createDesktopGuard(
     getDeviceInfo: () => call('guard_get_device_info') as Promise<GuardDeviceInfo>,
     listInstalledApps: () => call('guard_list_installed_apps') as Promise<InstalledApp[]>,
     getProtectedApps: () => call('guard_get_protected_apps') as Promise<string[]>,
+    pickApp: () => call('guard_pick_app') as Promise<InstalledApp | null>,
     applyConfig: async (config) => {
       await call('guard_apply_config', { config });
     },

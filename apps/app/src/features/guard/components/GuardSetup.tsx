@@ -5,6 +5,7 @@ import {
   AppWindow,
   BatteryCharging,
   Bell,
+  FilePlus,
   Layers,
   ShieldCheck,
   Timer,
@@ -97,6 +98,18 @@ export function Setup() {
   const nextOf = (current: Step): Step =>
     steps[Math.min(steps.indexOf(current) + 1, steps.length - 1)] as Step;
   const advance = () => goto(nextOf(step));
+  // Windows: game yang tidak ada di Start Menu dipilih langsung dari file .exe-nya.
+  const pickExe = () => {
+    setError(null);
+    guard.pickApp().then(
+      (app) => {
+        if (!app || !selection) return;
+        setApps((list) => (list?.some((a) => a.id === app.id) ? list : [app, ...(list ?? [])]));
+        setSelected(new Set(selection).add(app.id));
+      },
+      () => setError(t('guard.setup.apps.pickFailed')),
+    );
+  };
   const open = (type: 'usageAccess' | 'overlay' | 'notifications' | 'battery' | 'appDetails') =>
     void guard.openPermissionSettings(type);
 
@@ -197,6 +210,17 @@ export function Setup() {
         ) : (
           <Skeleton className="h-64 w-full" aria-label={t('guard.setup.apps.loading')} />
         )}
+        {desktop && apps && selection ? (
+          <Button variant="outline" onClick={pickExe}>
+            <FilePlus aria-hidden />
+            {t('guard.setup.apps.pickExe')}
+          </Button>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        ) : null}
       </StepFrame>
     );
   } else if (step === 'quota') {

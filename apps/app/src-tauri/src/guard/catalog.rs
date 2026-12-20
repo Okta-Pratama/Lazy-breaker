@@ -45,7 +45,6 @@ pub fn protected_set(self_exe: &str) -> HashSet<String> {
 }
 
 /// Kategori saran (preset 04 §5: Steam, Epic, Riot, Roblox, Minecraft + yang umum dibatasi).
-#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn category_for(exe: &str) -> &'static str {
     match exe {
         "steam.exe"
@@ -80,7 +79,6 @@ pub fn category_for(exe: &str) -> &'static str {
 
 /// Label dari nama berkas: `epicgameslauncher.exe` → `epicgameslauncher`. Shortcut Start Menu
 /// biasanya memberi label yang lebih baik dan menimpanya di [`merge_apps`].
-#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn label_from_exe(exe: &str) -> String {
     exe.strip_suffix(".exe").unwrap_or(exe).to_owned()
 }
@@ -117,7 +115,6 @@ pub fn merge_apps(
 }
 
 /// Nama exe huruf kecil dari path lengkap (`C:\Games\Steam\steam.exe` → `steam.exe`).
-#[cfg_attr(not(windows), allow(dead_code))] // dipakai win.rs
 pub fn exe_name(path: &str) -> String {
     path.rsplit(['\\', '/'])
         .next()
@@ -125,9 +122,48 @@ pub fn exe_name(path: &str) -> String {
         .to_lowercase()
 }
 
+/// Aplikasi dari file `.exe` yang dipilih pengguna; exe dilindungi atau bukan `.exe` ditolak
+/// supaya Guard tidak pernah bisa diarahkan ke Explorer, Task Manager, atau Lazy Breaker.
+pub fn picked_app(path: &str, protected: &HashSet<String>) -> Result<InstalledApp, String> {
+    let exe = exe_name(path);
+    if !exe.ends_with(".exe") {
+        return Err("Pilih file aplikasi berakhiran .exe.".to_owned());
+    }
+    if protected.contains(&exe) {
+        return Err(format!(
+            "{exe} adalah aplikasi penting dan tidak bisa dibatasi."
+        ));
+    }
+    Ok(InstalledApp {
+        label: label_from_exe(&exe),
+        category: category_for(&exe).to_owned(),
+        id: exe,
+        icon_data_url: None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exe_pilihan_pengguna() {
+        let protected = protected_set("lazy-breaker.exe");
+        let app = picked_app(r"D:\Games\Genshin Impact\GenshinImpact.exe", &protected);
+        assert_eq!(
+            app.map(|a| (a.id, a.label)),
+            Ok(("genshinimpact.exe".to_owned(), "genshinimpact".to_owned()))
+        );
+        assert!(picked_app(r"C:\Windows\explorer.exe", &protected).is_err());
+        assert!(
+            picked_app(
+                r"C:\Program Files\Lazy Breaker\Lazy-Breaker.exe",
+                &protected
+            )
+            .is_err()
+        );
+        assert!(picked_app(r"C:\Games\setup.msi", &protected).is_err());
+    }
 
     #[test]
     fn nama_exe_dari_path_windows() {

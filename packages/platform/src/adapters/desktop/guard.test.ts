@@ -22,6 +22,7 @@ describe('createDesktopGuard', () => {
     const { call, listen } = fakeTauri({
       guard_list_installed_apps: [{ id: 'steam.exe', label: 'Steam', category: 'game' }],
       guard_get_protected_apps: ['explorer.exe'],
+      guard_pick_app: null,
       guard_pull_usage: { usage: [], events: [], interruption: null, cursor: 'c' },
     });
     const guard = createDesktopGuard(call, listen, true);
@@ -30,6 +31,8 @@ describe('createDesktopGuard', () => {
       { id: 'steam.exe', label: 'Steam', category: 'game' },
     ]);
     expect(await guard.getProtectedApps()).toEqual(['explorer.exe']);
+    expect(await guard.pickApp()).toBeNull();
+    expect(call).toHaveBeenCalledWith('guard_pick_app');
     await guard.applyConfig({ version: 1 });
     expect(call).toHaveBeenCalledWith('guard_apply_config', { config: { version: 1 } });
     await guard.pullUsage('2026-12-20T00:00:00.000Z');

@@ -30,6 +30,7 @@ pub fn run() {
             guard::commands::guard_get_permission_status,
             guard::commands::guard_get_device_info,
             guard::commands::guard_list_installed_apps,
+            guard::commands::guard_pick_app,
             guard::commands::guard_get_protected_apps,
             guard::commands::guard_apply_config,
             guard::commands::guard_start,

@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_autostart::ManagerExt;
 
-use super::catalog::{InstalledApp, PROTECTED_EXES};
+use super::catalog::{self, InstalledApp, PROTECTED_EXES};
 use super::engine::BlockScreen;
 use super::service::{self, Core, EVENT_GUARD, EVENT_NAVIGATE, SharedGuard};
 use super::store::iso;
@@ -37,6 +37,29 @@ pub async fn guard_list_installed_apps(
     tauri::async_runtime::spawn_blocking(move || guard.os.list_apps())
         .await
         .map_err(|e| format!("Daftar aplikasi gagal dibaca: {e}"))
+}
+
+#[tauri::command]
+pub async fn guard_pick_app(
+    app: AppHandle,
+    guard: State<'_, SharedGuard>,
+) -> Result<Option<InstalledApp>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    // Dialog blocking hanya boleh di luar thread utama (perintah async berjalan di pool).
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Pilih aplikasi yang ingin dibatasi")
+        .add_filter("Aplikasi", &["exe"])
+        .blocking_pick_file();
+    let Some(file) = picked else {
+        return Ok(None);
+    };
+    let path = file
+        .into_path()
+        .map_err(|e| format!("Lokasi file tidak terbaca: {e}"))?;
+    let protected = catalog::protected_set(&guard.os.self_exe());
+    catalog::picked_app(&path.to_string_lossy(), &protected).map(Some)
 }
 
 #[tauri::command]

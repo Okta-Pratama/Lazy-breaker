@@ -3,7 +3,7 @@ import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { androidPlatformWith, FakeGuard } from '@/test/fake-guard';
+import { androidPlatformWith, desktopPlatformWith, FakeGuard } from '@/test/fake-guard';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 const deps = () => ({ now: Date.now, newId, userId: () => TEST_USER });
@@ -76,6 +76,50 @@ describe('Lazy Guard di web', () => {
     await waitFor(async () => {
       const row = await db.rows('user_settings').get(TEST_USER);
       expect((row?.guard as { baseDailyMinutes?: number }).baseDailyMinutes).toBe(90);
+    });
+  });
+});
+
+describe('Setup Lazy Guard di Windows', () => {
+  it('tanpa langkah izin; aplikasi bisa ditambah dari file .exe', async () => {
+    const guard = new FakeGuard();
+    guard.permissions = {
+      usageAccess: true,
+      overlay: true,
+      notifications: true,
+      ignoringBatteryOptimizations: true,
+    };
+    guard.apps = [{ id: 'steam.exe', label: 'Steam', category: 'game' }];
+    guard.protectedApps = ['explorer.exe', 'lazy-breaker.exe'];
+    const { db } = await renderApp('/guard/setup', { platform: desktopPlatformWith(guard) });
+    await userEvent.click(await screen.findByRole('button', { name: 'Mulai' }));
+
+    // Langsung ke pilih aplikasi: tidak ada izin Android di Windows.
+    expect(await screen.findByRole('checkbox', { name: /Steam/ })).toBeChecked();
+    expect(
+      screen.queryByRole('heading', { name: 'Izin Akses Penggunaan' }),
+    ).not.toBeInTheDocument();
+
+    // Exe yang ditolak (mis. Explorer) memberi pesan, daftar tidak berubah.
+    guard.picked = new Error('protected');
+    await userEvent.click(screen.getByRole('button', { name: 'Pilih file .exe lainnya' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('tidak bisa dibatasi');
+
+    // Exe pilihan sendiri langsung tampil dan tercentang.
+    guard.picked = { id: 'genshinimpact.exe', label: 'genshinimpact', category: 'other' };
+    await userEvent.click(screen.getByRole('button', { name: 'Pilih file .exe lainnya' }));
+    expect(await screen.findByRole('checkbox', { name: /genshinimpact/ })).toBeChecked();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan 2 aplikasi' }));
+    await waitFor(async () => {
+      const apps = await db.rows('guard_apps').toArray();
+      expect(
+        apps
+          .filter((a) => a.is_limited)
+          .map((a) => a.app_id)
+          .sort(),
+      ).toEqual(['genshinimpact.exe', 'steam.exe']);
     });
   });
 });
