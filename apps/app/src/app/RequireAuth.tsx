@@ -5,6 +5,7 @@ import { Navigate, Outlet } from 'react-router';
 import { hasStartedWebTrial } from '@/features/landing';
 import { FinanceSync } from '@/features/finance';
 import { GuardSync } from '@/features/guard';
+import { WakeSync } from '@/features/wakeup';
 import { ReminderSync } from '@/features/schedule';
 import {
   PendingInviteRedirect,
@@ -38,6 +39,7 @@ export function RequireAuth() {
     <>
       <ReminderSync />
       <GuardSync />
+      <WakeSync />
       <FinanceSync />
       <SpaceEventsHost />
       <SpaceNotifier />
