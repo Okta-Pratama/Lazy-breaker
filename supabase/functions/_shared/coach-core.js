@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 8c12a362b9c61988
+// source-hash: 264c401c59a871bb
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -7551,6 +7551,12 @@ function periodBalances(data, period, timeZone, options = {}) {
 	};
 }
 // ../../packages/core/src/coach/job.ts
+/**
+* Alur Edge Function `coach-weekly` tanpa Supabase/Deno: penyimpanan (`CoachStore`) dan model
+* (`generate`) disuntikkan, jadi seluruh keputusan (opt-in, maks 1 laporan per minggu, jadwal cron,
+* validasi data) dites di Vitest. Edge Function hanya mengisi dependensi ini lalu memanggil
+* `handleCoachRequest` (analogi Laravel: controller tipis, logika di service class).
+*/
 /** Riwayat sesi untuk streak (hari berturut-turut bisa melewati awal minggu). */
 var COACH_STREAK_LOOKBACK_DAYS = 120;
 /** Batas pengguna per putaran cron agar satu panggilan tidak melewati batas waktu Edge Function. */
@@ -7756,6 +7762,8 @@ async function runCoachCron(deps) {
 	}
 	return summary;
 }
+/** Balasan Edge Function yang dibaca aplikasi (tombol "Buat laporan minggu ini"). */
+var coachFunctionReplySchema = object({ reportId: string().nullable().catch(null) });
 /** Perbandingan waktu-konstan agar rahasia tidak bisa ditebak dari lama respons. */
 function safeEqual(a, b) {
 	if (a.length !== b.length) return false;
@@ -7804,4 +7812,4 @@ async function handleCoachRequest(request, deps) {
 		};
 	}
 }
-export { APP_CATEGORIES, BONUS_MAX_MINUTES, COACH_CRON_BATCH, COACH_REPORT_JSON_SCHEMA, COACH_STREAK_LOOKBACK_DAYS, SUMMARY_MAX_WORDS, buildCoachReport, clampBaseQuota, clampDailyGoal, coachActionSchema, coachInsightSchema, coachMetricsSchema, coachPeriod, coachProfileSchema, coachReportContentSchema, coachReportInsert, coachSuggestionSchema, coachSystemPrompt, coachUserPrompt, computeCoachMetrics, handleCoachRequest, isCoachDue, normalizeAiReport, runCoachCron, runCoachForUser, settingsFromRow, templateReport };
+export { APP_CATEGORIES, BONUS_MAX_MINUTES, COACH_CRON_BATCH, COACH_REPORT_JSON_SCHEMA, COACH_STREAK_LOOKBACK_DAYS, SUMMARY_MAX_WORDS, buildCoachReport, clampBaseQuota, clampDailyGoal, coachActionSchema, coachFunctionReplySchema, coachInsightSchema, coachMetricsSchema, coachPeriod, coachProfileSchema, coachReportContentSchema, coachReportInsert, coachSuggestionSchema, coachSystemPrompt, coachUserPrompt, computeCoachMetrics, handleCoachRequest, isCoachDue, normalizeAiReport, runCoachCron, runCoachForUser, settingsFromRow, templateReport };

@@ -4,7 +4,7 @@
  * validasi data) dites di Vitest. Edge Function hanya mengisi dependensi ini lalu memanggil
  * `handleCoachRequest` (analogi Laravel: controller tipis, logika di service class).
  */
-import type { z } from 'zod';
+import { z } from 'zod';
 import { alignToPayday, periodBalances } from '../finance/balance';
 import { periodOf } from '../finance/period';
 import type { DayOptions } from '../productivity/aggregate';
@@ -337,6 +337,11 @@ export interface CoachHttpDeps extends CoachJobDeps {
   /** JWT → id pengguna (lewat Supabase Auth), `null` bila tidak sah. */
   verifyUser(token: string): Promise<string | null>;
 }
+
+/** Balasan Edge Function yang dibaca aplikasi (tombol "Buat laporan minggu ini"). */
+export const coachFunctionReplySchema = z.object({
+  reportId: z.string().nullable().catch(null),
+});
 
 export interface CoachHttpResponse {
   status: number;

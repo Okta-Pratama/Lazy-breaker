@@ -1820,9 +1820,149 @@
   },
   "coach": {
     "title": "AI Coach",
-    "emptyTitle": "Belum ada laporan mingguan",
-    "emptyDescription": "Coach merangkum minggumu dan memberi saran kuota. Kamu yang memutuskan.",
-    "action": "Aktifkan Coach"
+    "description": "Rangkuman minggumu dan saran kecil untuk minggu depan. Kamu yang memutuskan.",
+    "optIn": {
+      "title": "Coach mingguan, kalau kamu mau",
+      "body": "Seminggu sekali Coach membaca ringkasan angka minggumu, lalu menulis rangkuman dan paling banyak tiga saran. Tidak ada yang berubah sebelum kamu menekan Terapkan.",
+      "sentTitle": "Yang dikirim ke AI (hanya angka ringkasan)",
+      "sent": {
+        "productive": "Menit produktif per hari, per jenis aktivitas, dan per jam",
+        "targets": "Target harian, streak, dan rata-rata rating fokus",
+        "quota": "Waktu Santai yang didapat & dipakai, per kategori aplikasi",
+        "checkins": "Jumlah check-in, bangun tepat waktu, Lazy Lock, dan buka darurat"
+      },
+      "neverTitle": "Yang tidak pernah dikirim",
+      "never": "Judul kartu, catatan, isi buku, lokasi, foto/kamera, dan daftar transaksi.",
+      "shareAppNames": "Sertakan nama aplikasi (mis. \"Instagram 120 menit\")",
+      "includeFinance": "Sertakan ringkasan keuangan: persen terpakai per pos, tanpa nominal",
+      "enable": "Aktifkan Coach",
+      "note": "Bisa dimatikan kapan saja. Laporan lama tetap tersimpan di akunmu."
+    },
+    "settings": {
+      "title": "Pengaturan Coach",
+      "enabled": "Coach aktif",
+      "shareAppNames": "Sertakan nama aplikasi",
+      "includeFinance": "Sertakan ringkasan keuangan (persen per pos)",
+      "day": "Hari laporan",
+      "time": "Jam laporan",
+      "hint": "Laporan dibuat otomatis setiap minggu pada hari & jam ini (zona waktumu).",
+      "cardDescription": "Laporan mingguan AI, data yang dikirim, hari & jam"
+    },
+    "days": {
+      "1": "Senin",
+      "2": "Selasa",
+      "3": "Rabu",
+      "4": "Kamis",
+      "5": "Jumat",
+      "6": "Sabtu",
+      "7": "Minggu"
+    },
+    "generate": "Buat laporan minggu ini",
+    "generating": "Membuat laporan…",
+    "result": {
+      "created": "Laporan minggu ini siap.",
+      "exists": "Laporan minggu ini sudah ada.",
+      "disabled": "Aktifkan Coach dulu.",
+      "offline": "Tidak terhubung. Coba lagi saat online.",
+      "error": "Laporan gagal dibuat. Coba lagi nanti."
+    },
+    "empty": {
+      "title": "Belum ada laporan",
+      "description": "Tekan \"Buat laporan minggu ini\", atau tunggu laporan otomatis setiap {{day}} pukul {{time}}."
+    },
+    "report": {
+      "aiBadge": "Ditulis AI",
+      "templateBadge": "Laporan otomatis",
+      "aiNote": "Teks di bawah ditulis AI dari angka di atas. Angkanya selalu dihitung aplikasi.",
+      "templateNote": "AI tidak tersedia saat laporan dibuat, jadi teksnya disusun otomatis dari angka di atas.",
+      "numbersTitle": "Angka minggu ini",
+      "daysCovered": "{{count}} dari 7 hari",
+      "winsTitle": "Yang berjalan baik",
+      "patternsTitle": "Pola yang terlihat",
+      "suggestionsTitle": "Saran untuk minggu depan",
+      "dismissAll": "Abaikan laporan ini"
+    },
+    "stats": {
+      "productive": "Waktu produktif",
+      "targetDays": "Target tercapai",
+      "targetDaysValue": "{{met}} dari {{days}} hari",
+      "quota": "Waktu Santai dipakai",
+      "quotaValue": "{{used}} dari {{granted}} mnt",
+      "checkins": "Check-in tepat",
+      "checkinsValue": "{{done}} dari {{total}}",
+      "wake": "Bangun tepat waktu",
+      "wakeValue": "{{onTime}} dari {{total}}",
+      "focus": "Rata-rata fokus",
+      "focusValue": "{{rating}}/5",
+      "streak": "Streak",
+      "streakValue": "{{count}} hari",
+      "minutes": "{{count}} mnt",
+      "none": "–"
+    },
+    "apply": "Terapkan",
+    "dismiss": "Abaikan",
+    "openForm": "Buka form jadwal",
+    "applied": "Diterapkan",
+    "dismissed": "Diabaikan",
+    "applyFailed": "Gagal menerapkan. Coba lagi.",
+    "action": {
+      "adjust_base_quota": "Jatah dasar Waktu Santai jadi {{minutes}} menit/hari",
+      "set_goal": "Target produktif harian jadi {{minutes}} menit",
+      "bonus_once": "Bonus Waktu Santai {{minutes}} menit hari ini",
+      "add_event": "Jadwal \"{{title}}\" pukul {{time}} ({{minutes}} menit)"
+    },
+    "baseQuota": {
+      "title": "Jatah dasar disarankan",
+      "body": "{{suggested}} menit/hari (sekarang {{current}} menit)."
+    },
+    "history": {
+      "title": "Riwayat laporan",
+      "status": {
+        "new": "Baru",
+        "accepted": "Diterapkan",
+        "dismissed": "Diabaikan"
+      }
+    },
+    "template": {
+      "summary": "Minggu ini kamu produktif {{minutes}} menit dan mencapai target {{met}} dari {{days}} hari.",
+      "summaryEmpty": "Belum ada waktu produktif yang tercatat minggu ini.",
+      "wins": {
+        "targetDays": "Target harian tercapai {{count}} dari {{days}} hari.",
+        "streak": "Streak {{count}} hari berturut-turut.",
+        "wakeOnTime": "Bangun tepat waktu {{count}} dari {{total}} kali."
+      },
+      "patterns": {
+        "peakHour": "Paling produktif sekitar pukul {{hour}}.00.",
+        "topType": "Waktu terbanyak untuk {{name}} ({{minutes}} menit).",
+        "quotaExhausted": "Waktu Santai habis di {{count}} hari."
+      },
+      "suggestions": {
+        "quotaUp": {
+          "title": "Naikkan sedikit Waktu Santai",
+          "detail": "Target sering tercapai; jatah dasar {{minutes}} menit/hari terasa pantas."
+        },
+        "goalDown": {
+          "title": "Turunkan target sementara",
+          "detail": "Target {{minutes}} menit/hari lebih mudah dicapai dan tetap membangun kebiasaan."
+        },
+        "wakeLate": {
+          "title": "Coba tidur lebih awal",
+          "detail": "Bangun sering terlambat minggu ini. Geser jam tidur 30 menit lebih awal."
+        },
+        "emergency": {
+          "title": "Kurangi buka darurat",
+          "detail": "Buka darurat dipakai {{count}} kali. Sisihkan jatah untuk jam-jam rawan."
+        },
+        "keepGoing": {
+          "title": "Pertahankan ritmenya",
+          "detail": "Minggu ini seimbang. Lanjutkan kebiasaan yang sudah jalan."
+        },
+        "startTracking": {
+          "title": "Mulai catat waktu fokus",
+          "detail": "Nyalakan timer saat belajar atau bekerja supaya Coach bisa membaca polamu."
+        }
+      }
+    }
   },
   "onboarding": {
     "progress": "Langkah {{n}} dari {{total}}",

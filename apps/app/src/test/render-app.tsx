@@ -1,6 +1,7 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb } from '@lazy-breaker/db';
 import {
+  FakeCoachRemote,
   FakeGateway,
   FakeSpaceRealtime,
   FakeSpacesRemote,
@@ -35,6 +36,8 @@ export interface RenderAppOptions {
   setupBooks?: (books: { storage: FakeBookStorage; catalog: FakeCatalog }) => void;
   /** Atur layanan ruang tim palsu sebelum render (undangan, nama anggota). */
   setupSpaces?: (spaces: FakeSpacesRemote) => void;
+  /** Atur Edge Function Coach palsu sebelum render. */
+  setupCoach?: (coach: FakeCoachRemote) => void;
 }
 
 export interface RenderedApp {
@@ -45,6 +48,7 @@ export interface RenderedApp {
   whiteboards: FakeWhiteboardRemote;
   spaces: FakeSpacesRemote;
   realtime: FakeSpaceRealtime;
+  coach: FakeCoachRemote;
   platform: Platform;
   /** Idle palsu (hanya bila `platform` tidak diberikan). */
   idle: FakeIdle;
@@ -111,7 +115,9 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const spaces = new FakeSpacesRemote();
   options.setupSpaces?.(spaces);
   const realtime = new FakeSpaceRealtime();
-  const services: Services = { auth, db, gateway, books, whiteboards, spaces, realtime };
+  const coach = new FakeCoachRemote();
+  options.setupCoach?.(coach);
+  const services: Services = { auth, db, gateway, books, whiteboards, spaces, realtime, coach };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -129,6 +135,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     whiteboards,
     spaces,
     realtime,
+    coach,
     platform,
     idle,
     router,

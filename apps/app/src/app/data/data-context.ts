@@ -1,4 +1,5 @@
 import type {
+  CoachRemote,
   LazyBreakerDb,
   SpaceRealtime,
   SpacesRemote,
@@ -17,6 +18,7 @@ export interface DataContextValue {
   whiteboards: WhiteboardRemote;
   spaces: SpacesRemote;
   realtime: SpaceRealtime;
+  coach: CoachRemote;
   /** `undefined` = masih membaca sesi tersimpan. */
   session: Session | null | undefined;
   /** Hapus data lokal + keluar (01-arsitektur §5). */

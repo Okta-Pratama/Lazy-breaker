@@ -1820,9 +1820,149 @@
   },
   "coach": {
     "title": "AI Coach",
-    "emptyTitle": "No weekly reports yet",
-    "emptyDescription": "Coach sums up your week and suggests quotas. You make the call.",
-    "action": "Turn on Coach"
+    "description": "A recap of your week and small suggestions for the next one. You decide.",
+    "optIn": {
+      "title": "A weekly coach, if you want one",
+      "body": "Once a week the Coach reads a numeric summary of your week, then writes a recap and at most three suggestions. Nothing changes until you tap Apply.",
+      "sentTitle": "What is sent to the AI (summary numbers only)",
+      "sent": {
+        "productive": "Productive minutes per day, per activity type, and per hour",
+        "targets": "Daily target, streak, and average focus rating",
+        "quota": "Free Time earned & used, per app category",
+        "checkins": "Check-in counts, on-time wake-ups, Lazy Lock, and emergency unlocks"
+      },
+      "neverTitle": "What is never sent",
+      "never": "Card titles, notes, book content, location, photos/camera, and transaction lists.",
+      "shareAppNames": "Include app names (e.g. \"Instagram 120 minutes\")",
+      "includeFinance": "Include a finance summary: percent used per pocket, no amounts",
+      "enable": "Turn on Coach",
+      "note": "You can turn it off any time. Past reports stay in your account."
+    },
+    "settings": {
+      "title": "Coach settings",
+      "enabled": "Coach on",
+      "shareAppNames": "Include app names",
+      "includeFinance": "Include finance summary (percent per pocket)",
+      "day": "Report day",
+      "time": "Report time",
+      "hint": "A report is created automatically every week on this day & time (your time zone).",
+      "cardDescription": "Weekly AI report, shared data, day & time"
+    },
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "generate": "Create this week's report",
+    "generating": "Creating report…",
+    "result": {
+      "created": "This week's report is ready.",
+      "exists": "This week's report already exists.",
+      "disabled": "Turn on Coach first.",
+      "offline": "Not connected. Try again when online.",
+      "error": "Couldn't create the report. Try again later."
+    },
+    "empty": {
+      "title": "No reports yet",
+      "description": "Tap \"Create this week's report\", or wait for the automatic report every {{day}} at {{time}}."
+    },
+    "report": {
+      "aiBadge": "Written by AI",
+      "templateBadge": "Automatic report",
+      "aiNote": "The text below was written by AI from the numbers above. The numbers are always computed by the app.",
+      "templateNote": "AI wasn't available when this report was made, so the text was put together from the numbers above.",
+      "numbersTitle": "This week's numbers",
+      "daysCovered": "{{count}} of 7 days",
+      "winsTitle": "What went well",
+      "patternsTitle": "Patterns",
+      "suggestionsTitle": "Suggestions for next week",
+      "dismissAll": "Dismiss this report"
+    },
+    "stats": {
+      "productive": "Productive time",
+      "targetDays": "Target met",
+      "targetDaysValue": "{{met}} of {{days}} days",
+      "quota": "Free Time used",
+      "quotaValue": "{{used}} of {{granted}} min",
+      "checkins": "On-time check-ins",
+      "checkinsValue": "{{done}} of {{total}}",
+      "wake": "On-time wake-ups",
+      "wakeValue": "{{onTime}} of {{total}}",
+      "focus": "Average focus",
+      "focusValue": "{{rating}}/5",
+      "streak": "Streak",
+      "streakValue": "{{count}} days",
+      "minutes": "{{count}} min",
+      "none": "–"
+    },
+    "apply": "Apply",
+    "dismiss": "Dismiss",
+    "openForm": "Open schedule form",
+    "applied": "Applied",
+    "dismissed": "Dismissed",
+    "applyFailed": "Couldn't apply. Try again.",
+    "action": {
+      "adjust_base_quota": "Base Free Time becomes {{minutes}} min/day",
+      "set_goal": "Daily productive target becomes {{minutes}} min",
+      "bonus_once": "{{minutes}} min Free Time bonus today",
+      "add_event": "Schedule \"{{title}}\" at {{time}} ({{minutes}} min)"
+    },
+    "baseQuota": {
+      "title": "Suggested base quota",
+      "body": "{{suggested}} min/day (currently {{current}} min)."
+    },
+    "history": {
+      "title": "Report history",
+      "status": {
+        "new": "New",
+        "accepted": "Applied",
+        "dismissed": "Dismissed"
+      }
+    },
+    "template": {
+      "summary": "This week you were productive for {{minutes}} minutes and met your target on {{met}} of {{days}} days.",
+      "summaryEmpty": "No productive time was recorded this week yet.",
+      "wins": {
+        "targetDays": "Daily target met on {{count}} of {{days}} days.",
+        "streak": "A {{count}}-day streak.",
+        "wakeOnTime": "Woke up on time {{count}} of {{total}} times."
+      },
+      "patterns": {
+        "peakHour": "Most productive around {{hour}}:00.",
+        "topType": "Most time went to {{name}} ({{minutes}} minutes).",
+        "quotaExhausted": "Free Time ran out on {{count}} days."
+      },
+      "suggestions": {
+        "quotaUp": {
+          "title": "Raise Free Time a little",
+          "detail": "You often hit your target; a base of {{minutes}} min/day feels fair."
+        },
+        "goalDown": {
+          "title": "Lower the target for now",
+          "detail": "A {{minutes}} min/day target is easier to hit and still builds the habit."
+        },
+        "wakeLate": {
+          "title": "Try sleeping earlier",
+          "detail": "Wake-ups were often late this week. Move bedtime 30 minutes earlier."
+        },
+        "emergency": {
+          "title": "Use fewer emergency unlocks",
+          "detail": "Emergency unlock was used {{count}} times. Save some quota for tricky hours."
+        },
+        "keepGoing": {
+          "title": "Keep the rhythm",
+          "detail": "A balanced week. Keep the habits that are working."
+        },
+        "startTracking": {
+          "title": "Start tracking focus time",
+          "detail": "Start the timer while studying or working so the Coach can read your patterns."
+        }
+      }
+    }
   },
   "onboarding": {
     "progress": "Step {{n}} of {{total}}",

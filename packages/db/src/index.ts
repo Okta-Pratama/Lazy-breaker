@@ -107,4 +107,10 @@ export {
   type SpaceLiveHandlers,
   type SpaceRealtime,
 } from './remote/space-realtime';
+export {
+  classifyCoachReply,
+  SupabaseCoachRemote,
+  type CoachRemote,
+  type CoachRequestResult,
+} from './remote/coach-remote';
 export type { Database } from './database.types';
