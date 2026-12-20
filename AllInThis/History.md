@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-20 · Antar-fase · Supabase lokal di Mac
+**Dibuat/diubah:**
+- `AllInThis/Condition.md` (§2, §3, §5, §6), `About.md` (#116)
+- Di luar repo: image Docker Supabase lokal, `supabase/.temp/rest-version` dihapus (cache, diabaikan git), `apps/app/.env.localdb.local` (diabaikan git)
+**Commit:**
+- `HASH` docs: Supabase lokal jalan di Mac, pgTAP 252/252 (About #116)
+**Catatan:** `pnpm db:test` 252/252 (22 file), `pnpm test:int` 7/7. `pnpm test:e2e` belum, karena browser Playwright (±295 MB) belum diunduh dan 6 tes gagal saat membuka browser.
+
 ## 2026-12-19 · Antar-fase · Setup MacBook
 **Dibuat/diubah:**
 - `apps/app/android/gradlew`: izin eksekusi (mode 755)
