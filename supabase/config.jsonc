@@ -473,6 +473,14 @@
     // },
   },
 
+  // Edge Function AI Coach (04 §7). JWT diperiksa di dalam fungsi (tombol pengguna) atau diganti
+  // rahasia cron (`x-cron-secret`), jadi gateway tidak mewajibkan JWT.
+  "functions": {
+    "coach-weekly": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
