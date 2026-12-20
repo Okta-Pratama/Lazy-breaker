@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-20 · Antar-fase · E2E di Mac
+**Dibuat/diubah:**
+- `apps/app/e2e/workspace.spec.ts`: `Control+a` → `ControlOrMeta+a` (pilih semua di Excalidraw juga jalan di macOS)
+- `AllInThis/Condition.md` (§2, §3, §5, §6), `About.md` (#117)
+- Di luar repo: browser Playwright (Chrome for Testing 159 + headless shell + ffmpeg) di `~/Library/Caches/ms-playwright`
+**Commit:**
+- `HASH` test(workspace): pintasan pilih-semua lintas OS di E2E (About #117)
+**Catatan:** `pnpm test:e2e` 7/7 di Mac (sebelumnya 6/7: tes konflik Workspace gagal karena Ctrl vs Cmd). Semua verifikasi §6 kini hijau di Mac.
+
 ## 2026-12-20 · Antar-fase · Supabase lokal di Mac
 **Dibuat/diubah:**
 - `AllInThis/Condition.md` (§2, §3, §5, §6), `About.md` (#116)

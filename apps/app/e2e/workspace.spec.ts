@@ -205,7 +205,7 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
   if (!merged.blb) throw new Error('papan belum tersimpan');
   await page.context().setOffline(true);
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.8);
-  await page.keyboard.press('Control+a');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Delete');
   await expect(
     page.getByRole('status').filter({ hasText: 'Tersimpan di perangkat' }),
