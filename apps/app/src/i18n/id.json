@@ -1366,7 +1366,7 @@
     },
     "subtitle": "Waktu Santai bertambah saat kamu produktif.",
     "webNote": "Pemblokiran berjalan di aplikasi Android. Di sini kamu tetap bisa melihat Waktu Santai dan statistiknya.",
-    "desktopTitle": "Pemblokiran di komputer belum tersedia",
+    "desktopTitle": "Pemblokiran komputer hanya tersedia di Windows",
     "appsLink_one": "{{count}} aplikasi dibatasi di HP ini",
     "appsLink_other": "{{count}} aplikasi dibatasi di HP ini",
     "category": {
@@ -1466,7 +1466,8 @@
         "title": "Cara kerja Lazy Guard",
         "body": "Kamu memilih aplikasi yang ingin dibatasi. Setiap hari ada Waktu Santai untuk aplikasi itu, dan bertambah saat kamu produktif. Kalau habis, aplikasinya diblokir sampai besok.",
         "privacy": "Guard hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
-        "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazy Breaker tidak pernah diblokir."
+        "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazy Breaker tidak pernah diblokir.",
+        "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, Phone Link, Peta, aplikasi pilihanmu, dan Lazy Breaker tidak pernah diblokir."
       },
       "usageAccess": {
         "title": "Izin Akses Penggunaan",
@@ -1522,7 +1523,9 @@
         "why": "Game, media sosial, dan video sudah dicentang sebagai saran. Aplikasi penting tidak ditampilkan.",
         "save_one": "Simpan {{count}} aplikasi",
         "save_other": "Simpan {{count}} aplikasi",
-        "loading": "Memuat daftar aplikasi"
+        "loading": "Memuat daftar aplikasi",
+        "pickExe": "Pilih file .exe lainnya",
+        "pickFailed": "File itu tidak bisa dibatasi: pilih file .exe yang bukan aplikasi penting Windows atau Lazy Breaker."
       },
       "quota": {
         "title": "Jatah dasar per hari",
@@ -1535,7 +1538,8 @@
         "why": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul dan tertutup sendiri.",
         "run": "Coba blokir",
         "missing": "Izin Akses Penggunaan dan Tampil di Atas belum diberikan. Kembali ke langkah izin.",
-        "failed": "Guard belum bisa dinyalakan. Periksa izin, lalu coba lagi."
+        "failed": "Guard belum bisa dinyalakan. Periksa izin, lalu coba lagi.",
+        "whyDesktop": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul di atasnya dan tertutup sendiri."
       }
     },
     "settings": {
@@ -1582,6 +1586,41 @@
       "allowedPick": "Pilih aplikasi…",
       "allowedAddButton": "Tambah",
       "serviceStalled": "Guard aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan Guard, lalu periksa pengaturan baterai."
+    },
+    "block": {
+      "label": "Layar blokir Lazy Guard",
+      "title": {
+        "quota_exhausted": "Waktu Santai hari ini habis",
+        "schedule": "Sekarang waktunya fokus",
+        "lazy_lock": "Lazy Lock aktif",
+        "session_focus": "Sesi fokus sedang berjalan",
+        "app_cap": "Batas {{app}} hari ini tercapai",
+        "test": "Uji coba blokir berhasil"
+      },
+      "message": {
+        "quota_exhausted": "Kumpulkan Waktu Santai lagi dengan sesi produktif: setiap 30 menit fokus = +10 menit.",
+        "schedule_strict": "Jadwal {{title}} sedang berjalan. Kunci ketat: tidak bisa dibuka sampai jadwal selesai.",
+        "schedule_focus": "Jadwal {{title}} sedang berjalan. Aplikasi ini terbuka lagi setelah jadwal selesai.",
+        "lazy_lock": "Progres produktif hari ini baru {{progress}} dari {{required}} menit. Selesaikan sesi fokus {{minutes}} menit untuk membuka.",
+        "session_focus": "Kamu sedang sesi {{session}}. Selesaikan atau akhiri sesinya dulu.",
+        "app_cap": "Batas harian {{app}} sudah terpakai. Aplikasi lain yang dibatasi masih bisa dipakai selama Waktu Santai tersisa.",
+        "test": "Begini tampilan saat aplikasi diblokir. Layar ini menutup sendiri dalam 10 detik."
+      },
+      "minimized": "{{app}} sudah diperkecil.",
+      "kill_one": "{{app}} akan ditutup dalam {{count}} detik karena terus dibuka saat diblokir. Simpan pekerjaanmu sekarang.",
+      "kill_other": "{{app}} akan ditutup dalam {{count}} detik karena terus dibuka saat diblokir. Simpan pekerjaanmu sekarang.",
+      "focus": "Mulai fokus {{minutes}} menit",
+      "openSession": "Buka sesi",
+      "back": "Kembali",
+      "done": "Selesai",
+      "emergency": "Akses darurat",
+      "emergencyWait_one": "Tarik napas dulu. Tombol aktif dalam {{count}} detik.",
+      "emergencyWait_other": "Tarik napas dulu. Tombol aktif dalam {{count}} detik.",
+      "emergencyReady": "Kalau memang darurat, centang lalu buka.",
+      "emergencyCommit_one": "Saya sadar {{count}} menit ini akan mengurangi Waktu Santai besok.",
+      "emergencyCommit_other": "Saya sadar {{count}} menit ini akan mengurangi Waktu Santai besok.",
+      "emergencyConfirm": "Buka dengan akses darurat",
+      "emergencyExhausted": "Jatah akses darurat hari ini sudah habis."
     }
   },
   "wakeup": {

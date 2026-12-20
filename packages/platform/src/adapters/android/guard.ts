@@ -1,4 +1,5 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import { PlatformUnsupportedError } from '../../errors';
 import type {
   GuardDeviceInfo,
   GuardEventRecord,
@@ -63,6 +64,8 @@ export function createAndroidGuard(
     getDeviceInfo: () => plugin.getDeviceInfo(),
     listInstalledApps: async () => (await plugin.listInstalledApps()).apps,
     getProtectedApps: async () => (await plugin.getProtectedApps()).apps,
+    // Android memakai daftar launcher; tidak ada file aplikasi untuk dipilih.
+    pickApp: () => Promise.reject(new PlatformUnsupportedError('Pilih file aplikasi', 'android')),
     applyConfig: (config) => plugin.applyConfig({ config }),
     start: () => plugin.start(),
     stop: () => plugin.stop(),

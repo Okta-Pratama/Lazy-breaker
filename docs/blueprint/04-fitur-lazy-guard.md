@@ -187,7 +187,12 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 - [ ] Checklist manual (10-testing-rilis.md §4) lulus di HP fisik; konsumsi baterai Guard < 3% per hari _(menunggu pemilik: `docs/manual-tests/fase-6-guard-android.md`)_
 
 **Fase 7 (Windows):**
-- [ ] `guard.rs` + fixture lulus di `cargo test`; blokir `.exe`; tray; autostart; idle detection untuk Produktif
+- [x] Mesin keputusan Rust (`src-tauri/src/guard/decision.rs`, dipecah per modul, bukan satu `guard.rs`) + 48 fixture lulus di `cargo test` (juga di CI `windows-latest`)
+- [x] Blokir `.exe` (minimalkan + layar blokir, tutup paksa dengan hitung mundur untuk strict/dibuka 3×); peringatan 5/1 menit; Akses Darurat
+- [x] Tray (sisa Waktu Santai, Jeda 15 menit tercatat `service_stopped`), autostart mengikuti Guard, single-instance, ✕ ke tray
+- [x] Idle seluruh Windows untuk Produktif/Tracking Tim (`GetLastInputInfo`)
+- [x] CSP Tauri + capabilities untuk jendela `main` dan `block`
+- [ ] Checklist manual di laptop Windows lulus _(menunggu pemilik: `docs/manual-tests/fase-7-guard-windows.md`)_
 
 **Fase 9 (Coach):**
 - [ ] Edge Function + validasi + clamp + fallback template; layar laporan; tombol Terapkan/Abaikan

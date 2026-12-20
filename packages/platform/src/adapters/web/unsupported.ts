@@ -1,5 +1,5 @@
 import { PlatformUnsupportedError } from '../../errors';
-import type { GuardPort, WakeAlarmPort } from '../../ports';
+import type { BlockScreenPort, GuardPort, WakeAlarmPort } from '../../ports';
 
 function reject(feature: string): Promise<never> {
   return Promise.reject(new PlatformUnsupportedError(feature, 'web'));
@@ -13,6 +13,7 @@ export function createUnsupportedGuard(): GuardPort {
     getDeviceInfo: () => reject('Lazy Guard'),
     listInstalledApps: () => reject('Lazy Guard'),
     getProtectedApps: () => reject('Lazy Guard'),
+    pickApp: () => reject('Lazy Guard'),
     applyConfig: () => reject('Lazy Guard'),
     start: () => reject('Lazy Guard'),
     stop: () => reject('Lazy Guard'),
@@ -32,5 +33,16 @@ export function createUnsupportedWakeAlarm(): WakeAlarmPort {
     replaceSchedule: () => reject('Wake Up'),
     testRing: () => reject('Wake Up'),
     pullLogs: () => reject('Wake Up'),
+  };
+}
+
+export function createUnsupportedBlockScreen(): BlockScreenPort {
+  return {
+    isSupported: () => false,
+    current: () => Promise.resolve(null),
+    onChange: () => () => undefined,
+    close: () => reject('Layar blokir'),
+    emergencyUnlock: () => reject('Layar blokir'),
+    openRoute: () => reject('Layar blokir'),
   };
 }
