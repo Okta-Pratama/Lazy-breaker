@@ -1729,8 +1729,6 @@
         "sequence": "All in order",
         "random_one": "One random each morning"
       },
-      "objectTargets": "Objects to find (picked at random)",
-      "poseMove": "Pose move",
       "snooze": "Snooze",
       "snoozeOff": "No snooze",
       "snoozeTimes_one": "{{count}}× · {{minutes}} min",
@@ -1752,8 +1750,7 @@
         "labelRequired": "Name the alarm.",
         "timeRequired": "Enter the ring time.",
         "eventRequired": "Choose the linked schedule.",
-        "challengeRequired": "Choose at least one challenge.",
-        "objectRequired": "Choose at least one object."
+        "challengeRequired": "Choose at least one challenge."
       },
       "cancel": "Cancel",
       "offsetExact": "Exactly on time",
@@ -1764,32 +1761,11 @@
     },
     "challenge": {
       "face": "Face",
-      "object": "Find an object",
-      "pose": "Pose",
-      "dance": "Dance",
       "math": "Math"
     },
     "challengeDesc": {
       "face": "Face with eyes open for 3 seconds, then blink or turn your head.",
-      "object": "Find a random object (e.g. a toothbrush) in front of the camera.",
-      "pose": "Move your body, e.g. raise both arms 10 times.",
-      "dance": "Copy 4 random poses to the music.",
       "math": "Answer 3 sums. No camera."
-    },
-    "objects": {
-      "spoon": "Spoon",
-      "fork": "Fork",
-      "knife": "Knife",
-      "cup": "Cup",
-      "bowl": "Bowl",
-      "bottle": "Bottle",
-      "toothbrush": "Toothbrush"
-    },
-    "poses": {
-      "arms_up": "Raise both arms ×10",
-      "squat": "Squat ×10",
-      "jumping_jack": "Jumping jack ×10",
-      "t_pose": "T-pose, hold 3 seconds"
     },
     "setup": {
       "title": "Wake Up permissions",

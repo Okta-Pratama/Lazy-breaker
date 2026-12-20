@@ -88,12 +88,12 @@ describe('wakeStats', () => {
       makeWakeLog({
         challenge_results: [
           { type: 'face', passed: true, seconds: 20, attempts: 1 },
-          { type: 'object', passed: true, seconds: 100, attempts: 3 },
+          { type: 'math', passed: true, seconds: 100, attempts: 3 },
         ],
       }),
       makeWakeLog({
         dismissed_at: '2026-12-07T22:10:00Z',
-        challenge_results: [{ type: 'object', passed: true, seconds: 400, attempts: 2 }],
+        challenge_results: [{ type: 'math', passed: true, seconds: 400, attempts: 2 }],
       }),
       makeWakeLog({ dismissed_by: 'timeout', dismissed_at: '2026-12-07T22:15:00Z' }),
       makeWakeLog({ dismissed_by: 'cancelled' }),
@@ -103,7 +103,7 @@ describe('wakeStats', () => {
       onTime: 1,
       onTimeRatio: 1 / 3,
       averageSecondsToWake: (120 + 600) / 2,
-      hardestChallenge: 'object',
+      hardestChallenge: 'math',
     });
   });
 

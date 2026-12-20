@@ -1729,8 +1729,6 @@
         "sequence": "Semua berurutan",
         "random_one": "Satu acak tiap pagi"
       },
-      "objectTargets": "Benda yang dicari (dipilih acak)",
-      "poseMove": "Gerakan pose",
       "snooze": "Tunda (snooze)",
       "snoozeOff": "Tidak bisa ditunda",
       "snoozeTimes_one": "{{count}}× · {{minutes}} menit",
@@ -1752,8 +1750,7 @@
         "labelRequired": "Beri nama alarm.",
         "timeRequired": "Isi jam bunyi.",
         "eventRequired": "Pilih jadwal yang ditautkan.",
-        "challengeRequired": "Pilih minimal satu tantangan.",
-        "objectRequired": "Pilih minimal satu benda."
+        "challengeRequired": "Pilih minimal satu tantangan."
       },
       "cancel": "Batal",
       "offsetExact": "Tepat waktu",
@@ -1764,32 +1761,11 @@
     },
     "challenge": {
       "face": "Wajah",
-      "object": "Cari benda",
-      "pose": "Pose",
-      "dance": "Dance",
       "math": "Matematika"
     },
     "challengeDesc": {
       "face": "Wajah dengan mata terbuka 3 detik, lalu kedip atau menoleh.",
-      "object": "Temukan benda acak (mis. sikat gigi) di depan kamera.",
-      "pose": "Gerakkan badan, mis. angkat kedua tangan 10 kali.",
-      "dance": "Tiru 4 pose acak mengikuti musik.",
       "math": "Jawab 3 soal hitungan. Tanpa kamera."
-    },
-    "objects": {
-      "spoon": "Sendok",
-      "fork": "Garpu",
-      "knife": "Pisau",
-      "cup": "Gelas",
-      "bowl": "Mangkuk",
-      "bottle": "Botol",
-      "toothbrush": "Sikat gigi"
-    },
-    "poses": {
-      "arms_up": "Angkat kedua tangan ×10",
-      "squat": "Squat ×10",
-      "jumping_jack": "Jumping jack ×10",
-      "t_pose": "T-pose tahan 3 detik"
     },
     "setup": {
       "title": "Izin Wake Up",

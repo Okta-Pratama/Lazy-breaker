@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { challengeTypeSchema, guardModeSchema, prayerNameSchema } from './settings';
+import {
+  challengeTypeSchema,
+  guardModeSchema,
+  isKnownChallengeType,
+  prayerNameSchema,
+} from './settings';
 
 /**
  * Skema baris untuk 33 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
@@ -454,23 +459,6 @@ export const challengeSchema = z.discriminatedUnion('type', [
     requireEyesOpen: z.boolean(),
   }),
   z.object({
-    type: z.literal('object'),
-    targets: z.array(z.string().min(1)).min(1),
-    pick: z.enum(['random', 'all']),
-    holdFrames: z.number().int().min(1),
-    minScore: z.number().min(0).max(1),
-  }),
-  z.object({
-    type: z.literal('pose'),
-    move: z.string().min(1),
-    reps: z.number().int().min(1).max(100),
-  }),
-  z.object({
-    type: z.literal('dance'),
-    steps: z.number().int().min(1).max(20),
-    holdSeconds: z.number().int().min(1).max(30),
-  }),
-  z.object({
     type: z.literal('math'),
     questions: z.number().int().min(1).max(20),
     difficulty: z.enum(['easy', 'medium', 'hard']),
@@ -478,6 +466,20 @@ export const challengeSchema = z.discriminatedUnion('type', [
 ]);
 export type Challenge = z.infer<typeof challengeSchema>;
 export { challengeTypeSchema };
+
+/** Jenis tantangan yang sudah dihapus (About #132) dibuang; sisanya tetap divalidasi ketat. */
+const storedChallengesSchema = z.preprocess(
+  (v) =>
+    Array.isArray(v)
+      ? v.filter(
+          (c: unknown) =>
+            typeof c !== 'object' ||
+            c === null ||
+            isKnownChallengeType((c as { type?: unknown }).type),
+        )
+      : v,
+  z.array(challengeSchema),
+);
 
 export const wakeAlarmsRowSchema = z.object({
   ...syncable,
@@ -495,7 +497,7 @@ export const wakeAlarmsRowSchema = z.object({
   volume_percent: z.number().int().min(10).max(100),
   ramp_seconds: z.number().int().min(0).max(120),
   vibrate: z.boolean(),
-  challenges: z.array(challengeSchema),
+  challenges: storedChallengesSchema,
   challenge_mode: z.enum(['sequence', 'random_one']),
   snooze_max: z.number().int().min(0).max(5),
   snooze_minutes: z.number().int().min(1).max(30),

@@ -135,14 +135,24 @@ export const productivitySettingsSchema = z
   })
   .prefault({});
 
-export const challengeTypeSchema = z.enum(['face', 'object', 'pose', 'dance', 'math']);
+/**
+ * Tantangan alarm. Pose, dance, dan cari benda dihapus 2026-12-21 (About #132): data lama yang
+ * masih memuatnya tidak ditolak, entrinya dibuang lewat {@link isKnownChallengeType}.
+ */
+export const challengeTypeSchema = z.enum(['face', 'math']);
+
+export function isKnownChallengeType(value: unknown): boolean {
+  return challengeTypeSchema.safeParse(value).success;
+}
 
 export const wakeupSettingsSchema = z
   .object({
-    defaultChallenges: z.array(challengeTypeSchema).default(['face', 'object']),
-    objectTargets: z
-      .array(z.string().min(1))
-      .default(['spoon', 'fork', 'cup', 'toothbrush', 'bottle']),
+    defaultChallenges: z
+      .preprocess(
+        (v) => (Array.isArray(v) ? v.filter(isKnownChallengeType) : v),
+        z.array(challengeTypeSchema),
+      )
+      .default(['face', 'math']),
     headphoneVolumeCapPercent: z.number().int().min(10).max(100).default(40),
     morningScreen: z.boolean().default(true),
     /** Mode Sakit (08 §4): sampai kapan tantangan kamera diganti matematika; null = mati. */

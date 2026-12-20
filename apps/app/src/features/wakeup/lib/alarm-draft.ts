@@ -12,19 +12,9 @@ export type AlarmRow = RowOf<'wake_alarms'>;
 export type ChallengeType = Challenge['type'];
 export type TimeMode = AlarmRow['time_mode'];
 
-export const CHALLENGE_TYPES: readonly ChallengeType[] = [
-  'face',
-  'object',
-  'pose',
-  'dance',
-  'math',
-];
-export const CAMERA_CHALLENGES: ReadonlySet<ChallengeType> = new Set([
-  'face',
-  'object',
-  'pose',
-  'dance',
-]);
+/** Pose, dance, dan cari benda dihapus agar APK ringan dan alarm tidak rapuh (About #132). */
+export const CHALLENGE_TYPES: readonly ChallengeType[] = ['face', 'math'];
+export const CAMERA_CHALLENGES: ReadonlySet<ChallengeType> = new Set(['face']);
 /** Suara bawaan (08 §2: "keras" ×5), dibuat native tanpa file berhak cipta. */
 export const BUILTIN_SOUNDS = [
   'builtin:loud_1',
@@ -32,16 +22,6 @@ export const BUILTIN_SOUNDS = [
   'builtin:loud_3',
   'builtin:loud_4',
   'builtin:loud_5',
-] as const;
-export const POSE_MOVES = ['arms_up', 'squat', 'jumping_jack', 't_pose'] as const;
-export const OBJECT_TARGETS = [
-  'spoon',
-  'fork',
-  'knife',
-  'cup',
-  'bowl',
-  'bottle',
-  'toothbrush',
 ] as const;
 
 /** Isian form alarm (08 §2). Disimpan sebagai baris `wake_alarms` lewat `draftToRow`. */
@@ -62,15 +42,12 @@ export interface AlarmDraft {
   vibrate: boolean;
   challenges: ChallengeType[];
   challengeMode: AlarmRow['challenge_mode'];
-  objectTargets: string[];
-  poseMove: (typeof POSE_MOVES)[number];
   snoozeMax: number;
   snoozeMinutes: number;
   maxRingMinutes: number;
 }
 
-export type DraftError =
-  'labelRequired' | 'timeRequired' | 'eventRequired' | 'challengeRequired' | 'objectRequired';
+export type DraftError = 'labelRequired' | 'timeRequired' | 'eventRequired' | 'challengeRequired';
 
 export function defaultDraft(settings: WakeupSettings): AlarmDraft {
   return {
@@ -88,24 +65,16 @@ export function defaultDraft(settings: WakeupSettings): AlarmDraft {
     vibrate: true,
     challenges: [...settings.defaultChallenges],
     challengeMode: 'sequence',
-    objectTargets: [...settings.objectTargets],
-    poseMove: 'arms_up',
     snoozeMax: 0,
     snoozeMinutes: 5,
     maxRingMinutes: 15,
   };
 }
 
-function challengeFor(type: ChallengeType, draft: AlarmDraft): Challenge {
+function challengeFor(type: ChallengeType): Challenge {
   switch (type) {
     case 'face':
       return { type, holdSeconds: 3, requireEyesOpen: true };
-    case 'object':
-      return { type, targets: draft.objectTargets, pick: 'random', holdFrames: 5, minScore: 0.5 };
-    case 'pose':
-      return { type, move: draft.poseMove, reps: draft.poseMove === 't_pose' ? 1 : 10 };
-    case 'dance':
-      return { type, steps: 4, holdSeconds: 2 };
     case 'math':
       return { type, questions: 3, difficulty: 'medium' };
   }
@@ -113,9 +82,6 @@ function challengeFor(type: ChallengeType, draft: AlarmDraft): Challenge {
 
 export function draftFromRow(row: AlarmRow, settings: WakeupSettings): AlarmDraft {
   const base = defaultDraft(settings);
-  const object = row.challenges.find((c) => c.type === 'object');
-  const pose = row.challenges.find((c) => c.type === 'pose');
-  const move = POSE_MOVES.find((m) => m === pose?.move);
   return {
     label: row.label,
     timeMode: row.time_mode,
@@ -131,8 +97,6 @@ export function draftFromRow(row: AlarmRow, settings: WakeupSettings): AlarmDraf
     vibrate: row.vibrate,
     challenges: row.challenges.map((c) => c.type),
     challengeMode: row.challenge_mode,
-    objectTargets: object ? [...object.targets] : base.objectTargets,
-    poseMove: move ?? base.poseMove,
     snoozeMax: row.snooze_max,
     snoozeMinutes: row.snooze_minutes,
     maxRingMinutes: row.max_ring_minutes,
@@ -149,9 +113,6 @@ export function validateDraft(draft: AlarmDraft): DraftError[] {
     errors.push('eventRequired');
   }
   if (draft.challenges.length === 0) errors.push('challengeRequired');
-  if (draft.challenges.includes('object') && draft.objectTargets.length === 0) {
-    errors.push('objectRequired');
-  }
   return errors;
 }
 
@@ -191,9 +152,7 @@ export function draftToRow(
     volume_percent: draft.volumePercent,
     ramp_seconds: draft.rampSeconds,
     vibrate: draft.vibrate,
-    challenges: CHALLENGE_TYPES.filter((t) => draft.challenges.includes(t)).map((t) =>
-      challengeFor(t, draft),
-    ),
+    challenges: CHALLENGE_TYPES.filter((t) => draft.challenges.includes(t)).map(challengeFor),
     challenge_mode: draft.challengeMode,
     snooze_max: draft.snoozeMax,
     snooze_minutes: draft.snoozeMinutes,

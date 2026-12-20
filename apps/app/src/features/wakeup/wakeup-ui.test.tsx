@@ -34,7 +34,7 @@ describe('Wake Up di web', () => {
       max_ring_minutes: 15,
       is_enabled: true,
     });
-    expect(alarm?.challenges.map((c) => c.type)).toEqual(['face', 'object']);
+    expect(alarm?.challenges.map((c) => c.type)).toEqual(['face', 'math']);
   });
 
   it('alarm ikut sholat: tanpa lokasi muncul petunjuk mengatur lokasi', async () => {

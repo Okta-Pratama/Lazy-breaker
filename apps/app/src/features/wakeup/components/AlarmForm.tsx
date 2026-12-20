@@ -6,8 +6,6 @@ import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import {
   BUILTIN_SOUNDS,
   CHALLENGE_TYPES,
-  OBJECT_TARGETS,
-  POSE_MOVES,
   type AlarmDraft,
   type ChallengeType,
   type DraftError,
@@ -262,43 +260,6 @@ export function AlarmForm({
         {errorText('challengeRequired')}
         <p className="text-sm text-muted-foreground">{t('wakeup.form.challengesHint')}</p>
       </fieldset>
-
-      {draft.challenges.includes('object') ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">{t('wakeup.form.objectTargets')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {OBJECT_TARGETS.map((target) => (
-              <Chip
-                key={target}
-                checked={draft.objectTargets.includes(target)}
-                onChange={(on) =>
-                  onChange({ objectTargets: toggleIn(draft.objectTargets, target, on) })
-                }
-              >
-                {t(`wakeup.objects.${target}`)}
-              </Chip>
-            ))}
-          </div>
-          {errorText('objectRequired')}
-        </fieldset>
-      ) : null}
-
-      {draft.challenges.includes('pose') ? (
-        <Select
-          label={t('wakeup.form.poseMove')}
-          value={draft.poseMove}
-          onChange={(v) => {
-            const move = POSE_MOVES.find((m) => m === v);
-            if (move) onChange({ poseMove: move });
-          }}
-        >
-          {POSE_MOVES.map((m) => (
-            <option key={m} value={m}>
-              {t(`wakeup.poses.${m}`)}
-            </option>
-          ))}
-        </Select>
-      ) : null}
 
       {draft.challenges.length > 1 ? (
         <ChoiceGroup

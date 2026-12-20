@@ -21,13 +21,15 @@ const meta = {
 };
 
 describe('draft alarm', () => {
-  it('default: Sen–Jum 05:00, tantangan dari pengaturan (wajah + benda)', () => {
+  it('default: Sen–Jum 05:00, tantangan dari pengaturan (wajah + matematika)', () => {
     const draft = { ...defaultDraft(settings), label: 'Bangun' };
     expect(validateDraft(draft)).toEqual([]);
     const row = draftToRow(draft, ctx);
     expect(wakeAlarmsRowSchema.parse({ ...meta, ...row })).toMatchObject(row);
-    expect(row.challenges.map((c) => c.type)).toEqual(['face', 'object']);
-    expect(row.challenges[1]).toMatchObject({ targets: settings.objectTargets, pick: 'random' });
+    expect(row.challenges).toEqual([
+      { type: 'face', holdSeconds: 3, requireEyesOpen: true },
+      { type: 'math', questions: 3, difficulty: 'medium' },
+    ]);
   });
 
   it('bolak-balik baris → draf → baris tidak mengubah isi', () => {
@@ -36,8 +38,7 @@ describe('draft alarm', () => {
       label: 'Subuh',
       timeMode: 'linked_prayer' as const,
       offsetMinutes: -15,
-      challenges: ['pose' as const, 'math' as const],
-      poseMove: 'squat' as const,
+      challenges: ['math' as const],
     };
     const row = { ...meta, ...draftToRow(draft, ctx) };
     expect(draftToRow(draftFromRow(row, settings), ctx)).toEqual(draftToRow(draft, ctx));
@@ -51,16 +52,25 @@ describe('draft alarm', () => {
     expect(row).toMatchObject({ once_date: '2026-12-08', repeat_days: [] });
   });
 
-  it('validasi: label, event tertaut, minimal satu tantangan, target benda', () => {
+  it('validasi: label, event tertaut, minimal satu tantangan', () => {
     const draft = {
       ...defaultDraft(settings),
       timeMode: 'linked_event' as const,
       challenges: [],
     };
     expect(validateDraft(draft)).toEqual(['labelRequired', 'eventRequired', 'challengeRequired']);
-    expect(validateDraft({ ...defaultDraft(settings), label: 'a', objectTargets: [] })).toEqual([
-      'objectRequired',
-    ]);
+  });
+
+  it('alarm lama berisi pose/dance/benda (About #132) dibuka sebagai wajah + matematika', () => {
+    const row = wakeAlarmsRowSchema.parse({
+      ...meta,
+      ...draftToRow({ ...defaultDraft(settings), label: 'Lama' }, ctx),
+      challenges: [
+        { type: 'dance', steps: 4, holdSeconds: 2 },
+        { type: 'face', holdSeconds: 3, requireEyesOpen: true },
+      ],
+    });
+    expect(draftFromRow(row, settings).challenges).toEqual(['face']);
   });
 
   it('kamera dibutuhkan kecuali hanya matematika', () => {
