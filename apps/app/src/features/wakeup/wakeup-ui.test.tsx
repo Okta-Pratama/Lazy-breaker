@@ -133,4 +133,44 @@ describe('Wake Up di Android', () => {
     await waitFor(() => expect(app.router.state.location.pathname).toBe('/wakeup/morning'));
     expect(await screen.findByRole('button', { name: 'Mulai hari' })).toBeInTheDocument();
   }, 15_000);
+
+  it('ujung ke ujung: log native → wake_logs + check-in → layar pagi menampilkan bonus', async () => {
+    const wake = new FakeWakeAlarm();
+    wake.permissions = {
+      exactAlarm: true,
+      fullScreenIntent: true,
+      notifications: true,
+      camera: true,
+    };
+    const now = Date.now();
+    const iso = (offsetMs: number) => new Date(now + offsetMs).toISOString();
+    wake.pull = {
+      logs: [
+        {
+          id: '33333333-3333-4333-8333-333333333333',
+          alarmId: null,
+          scheduledFor: iso(-180_000),
+          rangAt: iso(-180_000),
+          dismissedAt: iso(-60_000),
+          dismissedBy: 'challenge',
+          snoozeCount: 0,
+          challengeResults: [{ type: 'face', passed: true, seconds: 40, attempts: 1 }],
+        },
+      ],
+      cursor: 'c2',
+    };
+    const app = await renderApp('/wakeup', { platform: androidPlatformWithWake(wake) });
+    await screen.findByText('Belum ada alarm');
+    wake.dismiss('33333333-3333-4333-8333-333333333333');
+    await waitFor(() => expect(app.router.state.location.pathname).toBe('/wakeup/morning'));
+    expect(
+      await screen.findByText(
+        'Bangun tepat waktu. Bonus Waktu Santai +5 menit.',
+        {},
+        { timeout: 5_000 },
+      ),
+    ).toBeInTheDocument();
+    const checkins = (await app.db.rows('checkins').toArray()).filter((c) => c.source === 'wake');
+    expect(checkins.map((c) => c.status)).toEqual(['done']);
+  }, 15_000);
 });

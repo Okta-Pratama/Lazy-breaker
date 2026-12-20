@@ -1901,7 +1901,9 @@
       "description": "Fondasinya sudah terpasang. Mulai dari Hari Ini.",
       "submit": "Mulai pakai Lazy Breaker",
       "guardHint": "Mau membatasi game & media sosial? Lazy Guard bisa diatur sekarang atau nanti dari menu Lazy Guard.",
-      "guard": "Atur Lazy Guard sekarang"
+      "guard": "Atur Lazy Guard sekarang",
+      "wakeHint": "Susah bangun pagi? Wake Up membuat alarm yang baru mati setelah kamu benar-benar bangun.",
+      "wake": "Atur alarm Wake Up sekarang"
     }
   },
   "settings": {

@@ -1901,7 +1901,9 @@
       "description": "The foundation is in place. Start from Today.",
       "submit": "Start using Lazy Breaker",
       "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
-      "guard": "Set up Lazy Guard now"
+      "guard": "Set up Lazy Guard now",
+      "wakeHint": "Hard to get up? Wake Up alarms only stop once you are really awake.",
+      "wake": "Set up Wake Up alarms now"
     }
   },
   "settings": {

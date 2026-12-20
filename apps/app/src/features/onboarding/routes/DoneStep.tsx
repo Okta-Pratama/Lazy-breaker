@@ -1,5 +1,5 @@
 import { Button } from '@lazy-breaker/ui';
-import { CircleCheck, ShieldCheck } from 'lucide-react';
+import { AlarmClock, CircleCheck, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -11,14 +11,15 @@ import { useOnboarding } from '../lib/use-onboarding';
 
 /**
  * Langkah 8 (09 §5): selesai → Hari Ini. Di Android, langkah 6 (Lazy Guard, boleh dilewati) dibuka
- * dari sini: alur izinnya sendiri ada di `/guard/setup`. Wake Up menyusul di Fase 8.
+ * dari sini: alur izinnya sendiri ada di `/guard/setup`. Langkah 7 (Wake Up, Android) juga dari sini
+ * ke penjelasan izin alarm `/wakeup/setup`.
  */
 export function Component() {
   const { t } = useTranslation();
   const { db } = useData();
   const onboarding = useOnboarding();
   const navigate = useNavigate();
-  const { guard } = usePlatform();
+  const { guard, wakeAlarm } = usePlatform();
   const [busy, setBusy] = useState(false);
 
   async function finish(to = '/') {
@@ -51,6 +52,20 @@ export function Component() {
             >
               <ShieldCheck aria-hidden="true" />
               {t('onboarding.done.guard')}
+            </Button>
+          </div>
+        ) : null}
+        {wakeAlarm.isSupported() ? (
+          <div className="flex max-w-sm flex-col items-center gap-3 text-center">
+            <p className="text-sm text-muted-foreground">{t('onboarding.done.wakeHint')}</p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => void finish('/wakeup/setup')}
+            >
+              <AlarmClock aria-hidden="true" />
+              {t('onboarding.done.wake')}
             </Button>
           </div>
         ) : null}
