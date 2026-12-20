@@ -24,25 +24,5 @@
     <string name="wake_face_hold">Bagus, tahan sebentar…</string>
     <string name="wake_face_liveness">Sekarang kedipkan mata atau tolehkan kepala.</string>
     <string name="wake_face_done">Berhasil!</string>
-    <string name="wake_object_title">Cari benda</string>
-    <string name="wake_object_find">Tunjukkan ke kamera: %1$s</string>
-    <string name="wake_obj_spoon">Sendok</string>
-    <string name="wake_obj_fork">Garpu</string>
-    <string name="wake_obj_knife">Pisau</string>
-    <string name="wake_obj_cup">Gelas</string>
-    <string name="wake_obj_bowl">Mangkuk</string>
-    <string name="wake_obj_bottle">Botol</string>
-    <string name="wake_obj_toothbrush">Sikat gigi</string>
-    <string name="wake_pose_title">Gerak badan</string>
-    <string name="wake_pose_step_back">Mundur sampai kepala dan kedua tangan terlihat di kamera.</string>
-    <string name="wake_pose_count">%1$s: %2$d dari %3$d</string>
-    <string name="wake_pose_arms_up">Angkat kedua tangan</string>
-    <string name="wake_pose_squat">Squat</string>
-    <string name="wake_pose_jumping_jack">Jumping jack</string>
-    <string name="wake_pose_t">Tangan lurus ke samping (T)</string>
-    <string name="wake_pose_left_up">Angkat tangan kiri</string>
-    <string name="wake_pose_right_up">Angkat tangan kanan</string>
-    <string name="wake_dance_title">Dance</string>
-    <string name="wake_dance_step">Tiru: %1$s (%2$d/%3$d)</string>
     <string name="wake_snooze">Tunda %1$d menit</string>
 </resources>

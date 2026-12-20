@@ -23,25 +23,5 @@
     <string name="wake_face_hold">Good, hold it…</string>
     <string name="wake_face_liveness">Now blink or turn your head.</string>
     <string name="wake_face_done">Done!</string>
-    <string name="wake_object_title">Find an object</string>
-    <string name="wake_object_find">Show the camera: %1$s</string>
-    <string name="wake_obj_spoon">Spoon</string>
-    <string name="wake_obj_fork">Fork</string>
-    <string name="wake_obj_knife">Knife</string>
-    <string name="wake_obj_cup">Cup</string>
-    <string name="wake_obj_bowl">Bowl</string>
-    <string name="wake_obj_bottle">Bottle</string>
-    <string name="wake_obj_toothbrush">Toothbrush</string>
-    <string name="wake_pose_title">Move your body</string>
-    <string name="wake_pose_step_back">Step back until your head and both hands are in view.</string>
-    <string name="wake_pose_count">%1$s: %2$d of %3$d</string>
-    <string name="wake_pose_arms_up">Raise both arms</string>
-    <string name="wake_pose_squat">Squat</string>
-    <string name="wake_pose_jumping_jack">Jumping jack</string>
-    <string name="wake_pose_t">Arms straight out (T)</string>
-    <string name="wake_pose_left_up">Raise your left hand</string>
-    <string name="wake_pose_right_up">Raise your right hand</string>
-    <string name="wake_dance_title">Dance</string>
-    <string name="wake_dance_step">Copy: %1$s (%2$d/%3$d)</string>
     <string name="wake_snooze">Snooze %1$d minutes</string>
 </resources>

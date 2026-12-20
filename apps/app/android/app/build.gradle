@@ -18,8 +18,8 @@ android {
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            // Fase 8: library AI Wake Up besar per arsitektur; x86 hanya emulator Intel lama
-            // (emulator Mac Apple Silicon = arm64). Lihat About #131.
+            // Library native ML Kit (Wake Up) per arsitektur; x86 hanya emulator Intel lama
+            // (emulator Mac Apple Silicon = arm64). Lihat About #131–#132.
             abiFilters 'arm64-v8a', 'armeabi-v7a'
         }
         aaptOptions {
@@ -49,10 +49,6 @@ android {
     }
     testOptions {
         unitTests.returnDefaultValues = true
-    }
-    androidResources {
-        // Model TFLite dibaca langsung (memory-map) dari APK, jadi tidak boleh dikompres.
-        noCompress += 'tflite'
     }
     lint {
         // shrinkResources sengaja tidak dipakai: plugin Capacitor (mis. LocalNotifications) mencari
@@ -89,8 +85,6 @@ dependencies {
     implementation "androidx.camera:camera-lifecycle:$rootProject.ext.cameraxVersion"
     implementation "androidx.camera:camera-view:$rootProject.ext.cameraxVersion"
     implementation "com.google.mlkit:face-detection:$rootProject.ext.mlkitFaceVersion"
-    implementation "com.google.mlkit:pose-detection:$rootProject.ext.mlkitPoseVersion"
-    implementation "com.google.mediapipe:tasks-vision:$rootProject.ext.mediapipeVisionVersion"
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$rootProject.ext.coroutinesVersion"
     testImplementation "junit:junit:$junitVersion"
     // org.json di android.jar hanya stub saat JUnit lokal; pakai implementasi asli untuk tes.

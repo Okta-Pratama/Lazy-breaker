@@ -21,6 +21,4 @@ ext {
     // Fase 8 (Wake Up): tantangan kamera, diproses di perangkat (08 §5)
     cameraxVersion = '1.7.0'
     mlkitFaceVersion = '16.1.7'
-    mlkitPoseVersion = '18.0.0-beta5'
-    mediapipeVisionVersion = '1.5.0'
 }

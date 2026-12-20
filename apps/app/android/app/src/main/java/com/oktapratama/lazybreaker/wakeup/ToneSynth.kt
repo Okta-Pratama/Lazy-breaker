@@ -13,9 +13,6 @@ object ToneSynth {
     const val SAMPLE_RATE = 44_100
     private const val AMPLITUDE = 0.9 * Short.MAX_VALUE
 
-    /** Musik tantangan dance (bukan pilihan suara alarm). */
-    const val DANCE = "builtin:dance"
-
     val SOUNDS = listOf("builtin:loud_1", "builtin:loud_2", "builtin:loud_3", "builtin:loud_4", "builtin:loud_5")
 
     /** Osilator dengan fase terakumulasi: frekuensi boleh berubah tiap sampel tanpa bunyi "klik". */
@@ -34,7 +31,6 @@ object ToneSynth {
         "builtin:loud_3" -> horn()
         "builtin:loud_4" -> digital()
         "builtin:loud_5" -> rising()
-        DANCE -> dance()
         else -> siren()
     }
 
@@ -77,22 +73,6 @@ object ToneSynth {
     private fun rising(): ShortArray {
         val o = Osc()
         return render(3.0) { t -> o.next(400 + 400 * t) }
-    }
-
-    /** Ketukan dance 120 BPM, 2 detik: kick tiap ketukan, hi-hat di sela, bass sederhana. */
-    private fun dance(): ShortArray {
-        val kick = Osc()
-        val bass = Osc()
-        val random = kotlin.random.Random(8)
-        val notes = doubleArrayOf(110.0, 110.0, 146.83, 130.81)
-        return render(2.0) { t ->
-            val beat = t % 0.5
-            val k = if (beat < 0.12) kick.next(60 + 90 * exp(-beat * 40)) * exp(-beat * 20) else 0.0
-            val off = (t + 0.25) % 0.5
-            val hat = if (off < 0.03) (random.nextDouble() * 2 - 1) * 0.3 * exp(-off * 120) else 0.0
-            val b = 0.35 * square(bass.next(notes[(t / 0.5).toInt() % notes.size]))
-            0.8 * k + hat + b
-        }
     }
 
     /** Gelombang kotak yang dihaluskan (lebih tajam terdengar daripada sinus). */

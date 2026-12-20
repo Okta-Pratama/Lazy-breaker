@@ -4,10 +4,6 @@
 
     <!-- Permissions -->
 
-    <!-- MediaPipe (tantangan cari benda) butuh API 28; aplikasi tetap minSdk 26. Kodenya hanya
-         dipanggil di Android 9+ (CameraChallenges.supported), di bawahnya diganti matematika. -->
-    <uses-sdk tools:overrideLibrary="com.google.mediapipe.tasks.vision,com.google.mediapipe.tasks.core" />
-
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Lazy Guard (Fase 6). Setiap izin khusus didahului layar penjelasan di aplikasi. -->

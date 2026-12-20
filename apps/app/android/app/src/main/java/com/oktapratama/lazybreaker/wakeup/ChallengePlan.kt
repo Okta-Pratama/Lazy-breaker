@@ -9,19 +9,20 @@ data class ChallengeStep(val type: String, val params: JSONObject, val fallbackF
 /**
  * Menyusun tantangan untuk satu alarm (08 §5–§6):
  * - `sequence` = semua berurutan, `random_one` = satu acak.
- * - Tantangan kamera diganti matematika bila izin kamera tidak ada, baterai < 5%, Mode Sakit
- *   aktif, atau tantangannya belum didukung perangkat ini.
+ * - Tantangan kamera (wajah) diganti matematika bila izin kamera tidak ada, baterai < 5%, atau
+ *   Mode Sakit aktif.
+ * - Jenis yang tidak dikenal (pose, dance, cari benda dihapus 2026-12-21, About #132) juga
+ *   diganti matematika, agar konfigurasi lama tidak pernah membuat alarm tak bisa dimatikan.
  */
 object ChallengePlan {
-    val CAMERA_TYPES = setOf("face", "object", "pose", "dance")
+    private val KNOWN_TYPES = setOf("face", "math")
+    private val CAMERA_TYPES = setOf("face")
     private val MATH_FALLBACK: JSONObject get() = JSONObject().put("type", "math").put("questions", 3).put("difficulty", "medium")
 
     data class Context(
         val cameraGranted: Boolean,
         val batteryPercent: Int,
         val sickMode: Boolean,
-        /** Tantangan kamera yang tersedia di build/perangkat ini. */
-        val supportedCamera: Set<String>,
     )
 
     fun build(alarm: WakeAlarm, ctx: Context, random: Random): List<ChallengeStep> {
@@ -33,7 +34,7 @@ object ChallengePlan {
         val cameraOk = ctx.cameraGranted && ctx.batteryPercent >= 5 && !ctx.sickMode
         val steps = picked.map { c ->
             val type = c.optString("type")
-            if (type in CAMERA_TYPES && (!cameraOk || type !in ctx.supportedCamera)) {
+            if (type !in KNOWN_TYPES || (type in CAMERA_TYPES && !cameraOk)) {
                 ChallengeStep("math", MATH_FALLBACK, fallbackFrom = type)
             } else {
                 ChallengeStep(type, c)

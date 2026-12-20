@@ -62,28 +62,34 @@ class WakeLogicTest {
     }
 
     private val face = JSONObject().put("type", "face")
-    private val obj = JSONObject().put("type", "object")
     private val math = JSONObject().put("type", "math").put("questions", 2).put("difficulty", "easy")
     private fun alarm(vararg challenges: JSONObject, mode: String = "sequence") =
         WakeConfigParser.parse(WakeTestData.config(WakeTestData.alarm(challenges = challenges.toList(), challengeMode = mode))).alarms.single()
-    private val ok = ChallengePlan.Context(cameraGranted = true, batteryPercent = 80, sickMode = false, supportedCamera = setOf("face", "object"))
+    private val ok = ChallengePlan.Context(cameraGranted = true, batteryPercent = 80, sickMode = false)
 
     @Test
     fun `rencana tantangan - urut, dan kamera diganti satu set matematika bila tidak bisa`() {
-        assertEquals(listOf("face", "object", "math"), ChallengePlan.build(alarm(face, obj, math), ok, Random(1)).map { it.type })
-        val noCamera = ChallengePlan.build(alarm(face, obj), ok.copy(cameraGranted = false), Random(1))
+        assertEquals(listOf("face", "math"), ChallengePlan.build(alarm(face, math), ok, Random(1)).map { it.type })
+        val noCamera = ChallengePlan.build(alarm(face), ok.copy(cameraGranted = false), Random(1))
         assertEquals(listOf("math"), noCamera.map { it.type })
         assertEquals("face", noCamera.single().fallbackFrom)
         assertEquals(listOf("math"), ChallengePlan.build(alarm(face), ok.copy(batteryPercent = 4), Random(1)).map { it.type })
         assertEquals(listOf("math"), ChallengePlan.build(alarm(face), ok.copy(sickMode = true), Random(1)).map { it.type })
-        assertEquals(listOf("math"), ChallengePlan.build(alarm(JSONObject().put("type", "dance")), ok, Random(1)).map { it.type })
+        // Jenis lama/tidak dikenal (pose, dance, object; About #132) selalu jadi satu set matematika.
+        val legacy = ChallengePlan.build(
+            alarm(JSONObject().put("type", "dance"), JSONObject().put("type", "object"), face),
+            ok,
+            Random(1),
+        )
+        assertEquals(listOf("math", "face"), legacy.map { it.type })
+        assertEquals("dance", legacy.first().fallbackFrom)
     }
 
     @Test
     fun `rencana tantangan - random_one memilih tepat satu`() {
-        val picked = ChallengePlan.build(alarm(face, obj, mode = "random_one"), ok, Random(7))
+        val picked = ChallengePlan.build(alarm(face, math, mode = "random_one"), ok, Random(7))
         assertEquals(1, picked.size)
-        assertTrue(picked.single().type in setOf("face", "object"))
+        assertTrue(picked.single().type in setOf("face", "math"))
     }
 
     @Test

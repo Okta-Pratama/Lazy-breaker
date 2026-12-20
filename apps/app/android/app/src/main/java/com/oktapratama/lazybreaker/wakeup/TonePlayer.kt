@@ -14,23 +14,9 @@ import android.media.AudioTrack
 class TonePlayer(context: Context, sound: String) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val originalVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
-    private var track: AudioTrack
+    private val track: AudioTrack = build(sound)
     var playing = false
         private set
-
-    init {
-        track = build(sound)
-    }
-
-    /** Ganti suara (mis. musik dance) tanpa mengubah volume asli yang akan dikembalikan nanti. */
-    fun switchSound(sound: String) {
-        val wasPlaying = playing
-        runCatching { track.stop() }
-        track.release()
-        playing = false
-        track = build(sound)
-        setPlaying(wasPlaying)
-    }
 
     private fun build(sound: String): AudioTrack {
         val samples = ToneSynth.loop(sound)

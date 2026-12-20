@@ -78,7 +78,6 @@ class AlarmActivity : AppCompatActivity() {
                 cameraGranted = WakePermissions.camera(this),
                 batteryPercent = getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
                 sickMode = ring.sickMode,
-                supportedCamera = CameraChallenges.SUPPORTED,
             ),
             random,
         ).toMutableList()
@@ -146,16 +145,8 @@ class AlarmActivity : AppCompatActivity() {
         progressBar.visibility = View.VISIBLE
         prompt.textSize = 20f
         prompt.text = ""
-        findViewById<TextView>(R.id.challenge_title).text = getString(
-            when (step.type) {
-                "face" -> R.string.wake_face_title
-                "object" -> R.string.wake_object_title
-                "pose" -> R.string.wake_pose_title
-                else -> R.string.wake_dance_title
-            },
-        )
-        if (step.type == "dance") RingService.setSound(this, ToneSynth.DANCE)
-        runner = CameraChallengeRunner(this, cameraBox, step, random, object : CameraChallengeRunner.Listener {
+        findViewById<TextView>(R.id.challenge_title).text = getString(R.string.wake_face_title)
+        runner = CameraChallengeRunner(this, cameraBox, step, object : CameraChallengeRunner.Listener {
             override fun onPrompt(text: String, progress: Float) {
                 prompt.text = text
                 progressBar.progress = (progress * 100).toInt()
@@ -164,8 +155,7 @@ class AlarmActivity : AppCompatActivity() {
             override fun onPassed() {
                 runner = null
                 setDark(false)
-                if (step.type == "dance") RingService.setSound(this@AlarmActivity, null)
-                if (step.type == "face") offerSnooze()
+                offerSnooze()
                 completeStep()
             }
 
@@ -175,7 +165,7 @@ class AlarmActivity : AppCompatActivity() {
                 replaceWithMath(step.type)
             }
 
-            override fun onDark(dark: Boolean) = setDark(dark && runner?.backCamera == false)
+            override fun onDark(dark: Boolean) = setDark(dark)
 
             override fun onFallbackAvailable() {
                 switchButton.visibility = View.VISIBLE
@@ -184,8 +174,8 @@ class AlarmActivity : AppCompatActivity() {
     }
 
     /**
-     * Ruangan gelap + kamera depan: layar jadi putih dan seterang mungkin agar wajah/tubuh terlihat
-     * (08 §6). Kamera belakang memakai senter (diatur [CameraChallengeRunner]).
+     * Ruangan gelap: layar jadi putih dan seterang mungkin agar wajah terlihat oleh kamera depan
+     * (08 §6).
      */
     private fun setDark(on: Boolean) {
         window.attributes = window.attributes.apply {
@@ -207,7 +197,6 @@ class AlarmActivity : AppCompatActivity() {
         runner?.stop()
         runner = null
         setDark(false)
-        if (step.type == "dance") RingService.setSound(this, null)
         replaceWithMath(step.type)
     }
 
