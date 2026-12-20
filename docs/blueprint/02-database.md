@@ -172,7 +172,7 @@ erDiagram
   "workspaceCountsAs": null, "readerIdlePauseMinutes": 3, "prayerCheckins": true }
 
 // user_settings.wakeup
-{ "defaultChallenges": ["face", "object"], "objectTargets": ["spoon", "fork", "cup", "toothbrush", "bottle"],
+{ "defaultChallenges": ["face", "math"],   // hanya "face" | "math"; jenis lain (pose/dance/object, About #132) dibuang saat dibaca
   "headphoneVolumeCapPercent": 40, "morningScreen": true }
 
 // user_settings.coach
@@ -193,12 +193,9 @@ erDiagram
   "onboardingDraft": { "sleepTime": "22:30", "wakeTime": "05:00" }
 }
 
-// wake_alarms.challenges (urutan dijalankan bila challenge_mode = 'sequence')
+// wake_alarms.challenges (urutan dijalankan bila challenge_mode = 'sequence'); "object"/"pose"/"dance" lama dibuang saat dibaca (About #132)
 [
   { "type": "face",   "holdSeconds": 3, "requireEyesOpen": true },
-  { "type": "object", "targets": ["spoon", "fork", "toothbrush"], "pick": "random", "holdFrames": 5, "minScore": 0.5 },
-  { "type": "pose",   "move": "hands_up", "reps": 10 },
-  { "type": "dance",  "steps": 4, "holdSeconds": 2 },
   { "type": "math",   "questions": 3, "difficulty": "medium" }
 ]
 ```

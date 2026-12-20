@@ -9,7 +9,7 @@ Tes otomatis sudah mencakup bagian-bagian berikut:
   - parser konfigurasi dan perencana waktu bunyi;
   - kebijakan volume, headset, dan timeout;
   - matematika;
-  - liveness wajah, cari benda, hitungan pose, dan dance;
+  - liveness wajah (tahan mata terbuka lalu kedip/menoleh);
   - pengaman macet 90 detik dan gelap.
 
 Yang di bawah ini hanya bisa dibuktikan di **HP fisik**:
@@ -28,7 +28,6 @@ Centang setelah dicoba. Kalau gagal, catat:
 ## Persiapan
 
 1. Siapkan HP Android 8+ dengan **Opsi pengembang → Debugging USB** menyala, lalu sambungkan lewat kabel.
-   - Tantangan **cari benda** butuh Android 9+. Di Android 8 tantangan ini otomatis diganti matematika.
 2. Build dan pasang aplikasi. Jalankan dari akar repo:
    ```bash
    pnpm android:sync
@@ -41,8 +40,7 @@ Centang setelah dicoba. Kalau gagal, catat:
    ```
    Varian `sideload` (`assembleSideloadDebug`) juga memakai izin `USE_EXACT_ALARM`, jadi tidak perlu meminta izin alarm tepat.
 3. Masuk ke Lazy Breaker, lalu buka **Wake Up**.
-4. Siapkan benda untuk tantangan kamera: gelas, botol, atau sikat gigi.
-5. Siapkan juga headset (kabel atau Bluetooth).
+4. Siapkan headset (kabel atau Bluetooth).
 
 ## Membaca log
 
@@ -105,30 +103,24 @@ adb shell dumpsys activity services com.oktapratama.lazybreaker | grep -A5 RingS
   - notifikasi "Kamu melewatkan alarm" muncul;
   - check-in tercatat **missed**, tanpa bonus.
 
-## E. Tantangan kamera (08 §5) — frame tidak disimpan atau dikirim
+## E. Tantangan wajah (08 §5) — frame tidak disimpan atau dikirim
 - [ ] **Wajah.** Hadap kamera depan dengan mata terbuka → muncul "tahan" → lalu "kedipkan mata atau tolehkan kepala" → kedip → lulus.
 - [ ] **Wajah dengan foto.** Arahkan kamera ke foto wajah di HP lain:
   - tantangan **tidak** lulus (berhenti di langkah kedip);
   - setelah 90 detik, tombol "Ganti tantangan" muncul.
-- [ ] **Cari benda** (Android 9+): kamera belakang terbuka dan diminta satu benda acak dari pilihan → tunjukkan benda itu ±1 detik → lulus. Benda lain tidak membuat lulus.
-- [ ] **Pose** (angkat tangan ×10 dan squat ×10):
-  - bila badan terlalu dekat, muncul "Mundur sampai kepala dan kedua tangan terlihat";
-  - hitungan naik per gerakan.
-- [ ] **Dance.** Musik ketukan dance menggantikan suara alarm. Tiru 4 pose, masing-masing ditahan 2 detik → lulus, lalu suara alarm kembali.
-- [ ] **Urutan.** Alarm dengan beberapa tantangan dan mode "Semua berurutan" → teks "Langkah x dari y" benar.
+- [ ] **Urutan.** Alarm wajah + matematika dengan mode "Semua berurutan" → teks "Langkah x dari y" benar. Mode "Satu acak tiap pagi" → hanya satu langkah.
 - [ ] **Snooze.** Aktifkan tunda 1× · 5 menit dengan tantangan wajah + matematika:
   - setelah wajah lulus, tombol "Tunda 5 menit" muncul;
   - tekan → alarm berbunyi lagi 5 menit kemudian;
   - check-in **late**, tanpa bonus.
-- [ ] **Privasi.** Selama tantangan, mode pesawat tidak mengganggu karena semua model berjalan di HP. Tidak ada file gambar baru di galeri atau di penyimpanan aplikasi.
+- [ ] **Privasi.** Selama tantangan, mode pesawat tidak mengganggu karena deteksi wajah berjalan di HP. Tidak ada file gambar baru di galeri atau di penyimpanan aplikasi.
 
 ## F. Fallback (08 §6)
 - [ ] **Izin kamera ditolak** (cabut di pengaturan aplikasi) → layar alarm menampilkan pemberitahuan cadangan, dan tantangan kamera diganti matematika.
-- [ ] **Ruangan gelap.** Matikan lampu saat tantangan wajah/pose:
+- [ ] **Ruangan gelap.** Matikan lampu saat tantangan wajah:
   - layar menjadi putih dan kecerahan penuh;
   - setelah ±60 detik gelap, tombol "Ganti tantangan" muncul.
-- [ ] **Gelap saat cari benda** → senter menyala, lalu padam saat tantangan selesai.
-- [ ] **90 detik tanpa kemajuan** (diam saja di tantangan pose) → "Ganti tantangan" → matematika → bunyi mati. Di statistik tercatat sebagai *fallback*.
+- [ ] **90 detik tanpa kemajuan** (tutup kamera dengan jari, atau hadapkan ke foto wajah) → "Ganti tantangan" → matematika → bunyi mati. Di statistik tercatat sebagai *fallback*.
 - [ ] **Baterai < 5%** (tunggu baterai hampir habis, atau gunakan `adb shell dumpsys battery set level 4`) → tantangan kamera langsung diganti matematika. Kembalikan dengan `adb shell dumpsys battery reset`.
 - [ ] **Mode Sakit** di Wake Up → alarm berikutnya hanya matematika, dengan teks Mode Sakit di layar alarm.
 

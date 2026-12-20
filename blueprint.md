@@ -90,7 +90,7 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 
 | Waktu | Yang terjadi |
 |---|---|
-| 04:20 | **Wake Up** berbunyi keras (terhubung ke waktu Subuh − 10 menit). Pengguna harus menunjukkan wajah dengan mata terbuka, lalu mencari **sikat gigi** di depan kamera. Alarm mati, lalu tampil layar pagi: jadwal hari ini dan pengingat Subuh. |
+| 04:20 | **Wake Up** berbunyi keras (terhubung ke waktu Subuh − 10 menit). Pengguna harus menunjukkan wajah dengan mata terbuka lalu berkedip, kemudian menjawab 3 soal matematika. Alarm mati, lalu tampil layar pagi: jadwal hari ini dan pengingat Subuh. |
 | 06:55 | **Rangkaian Rutinitas** berjalan: Mandi 06:55 (15 menit) → Sarapan 07:10 (20 menit) → Berangkat 07:30 (30 menit), dihitung mundur dari Kuliah 08:00. |
 | 08:00–12:00 | Kuliah. Event ini memakai `guard_mode = focus`, jadi game dan sosmed terkunci otomatis. |
 | 12:05 | Notifikasi Dzuhur. Sistem tahu ada celah 15 menit sebelum kuliah berikutnya. |
@@ -154,7 +154,7 @@ Alasan pemilihan:
 | Backend | Supabase: PostgreSQL, Auth, Storage, Realtime, Edge Functions (Deno) |
 | Waktu & jadwal | date-fns + @date-fns/tz, `rrule` (RFC 5545), `adhan` (waktu sholat) |
 | Fitur khusus | `@excalidraw/excalidraw`, `@dnd-kit` (Board), Recharts (grafik), reader EPUB/PDF (diputuskan setelah audit Insbook) |
-| Android native | Capacitor plugins, UsageStatsManager, AlarmManager, CameraX, ML Kit (Face & Pose), MediaPipe Object Detector |
+| Android native | Capacitor plugins, UsageStatsManager, AlarmManager, CameraX, ML Kit Face Detection _(Pose & MediaPipe dihapus 2026-12-21, About #132)_ |
 | Windows native | Tauri 2 + plugins (notification, autostart, single-instance, updater), crate `windows` & `sysinfo` |
 | AI | Edge Function → Claude API (model diatur lewat env `AI_MODEL`) |
 | Testing | Vitest, React Testing Library, Playwright, pgTAP (`supabase test db`), JUnit/Robolectric, `cargo test` |
@@ -179,7 +179,7 @@ flowchart TB
     UI --> DATA
     UI --> PORTS
   end
-  PORTS -->|"Capacitor bridge"| AND["Android (Kotlin)<br/>GuardService · WakeAlarm · ML Kit / MediaPipe"]
+  PORTS -->|"Capacitor bridge"| AND["Android (Kotlin)<br/>GuardService · WakeAlarm · ML Kit"]
   PORTS -->|"Tauri invoke"| WIN["Windows (Rust)<br/>pemantau proses · penjadwal notifikasi · idle"]
   PORTS -->|"Web API"| WEB["Browser<br/>Notification API saat tab terbuka"]
   DATA <-->|"HTTPS + Realtime"| SB[("Supabase<br/>Postgres + RLS · Auth · Storage")]
@@ -204,7 +204,7 @@ flowchart TB
 | 3 | `productivity` | **Produktif** | Board ala Trello + timer aktivitas + catatan manual + target + statistik & skor | [05-fitur-produktivitas.md](docs/blueprint/05-fitur-produktivitas.md) |
 | 4 | `workspace` | **Workspace** | Kanvas Excalidraw: teks, kotak, panah, **tabel** (tool tambahan), template, ekspor | [06-fitur-workspace.md](docs/blueprint/06-fitur-workspace.md) |
 | 5 | `books` | **Buku** (Insbook) | Perpustakaan, reader EPUB/PDF, progres, highlight, sesi baca otomatis tercatat | [07-fitur-buku-insbook.md](docs/blueprint/07-fitur-buku-insbook.md) |
-| 6 | `wakeup` | **Wake Up** | Alarm keras yang dimatikan lewat tantangan: wajah, cari benda (sendok/garpu/sikat gigi), pose, dance; fallback wajib | [08-fitur-wake-up.md](docs/blueprint/08-fitur-wake-up.md) |
+| 6 | `wakeup` | **Wake Up** | Alarm keras yang dimatikan lewat tantangan: wajah (+ kedip/menoleh) dan matematika; fallback wajib | [08-fitur-wake-up.md](docs/blueprint/08-fitur-wake-up.md) |
 | 7 | `spaces`, `teamtrack` | **Ruang Tim** + **Tracking** | Ruang pribadi & tim, undangan, peran, assignee, komentar, riwayat aktivitas, kunci sunting whiteboard; timer per kartu, status langsung, idle, laporan jam + CSV | [11-fitur-tim.md](docs/blueprint/11-fitur-tim.md) |
 | 8 | `finance` | **Keuangan** | Gaji dibagi otomatis ke pos (nominal tetap/persen), sisa jatah per pos & per hari, catat pengeluaran cepat, akhir periode, target tabungan, laporan | [12-fitur-keuangan.md](docs/blueprint/12-fitur-keuangan.md) |
 | — | `today` | **Hari Ini** | Beranda: jadwal berikutnya, sholat berikutnya, sisa Waktu Santai, timer aktif, progres target | [09-ui-ux.md](docs/blueprint/09-ui-ux.md) |
@@ -347,7 +347,7 @@ Aturan lengkap ada di **[CLAUDE.md](CLAUDE.md)** (dibaca otomatis oleh Claude Co
 | **Rangkaian Rutinitas** | Urutan jadwal sederhana (mandi, sarapan, berangkat) yang dihitung mundur dari event utama |
 | **Sesi Aktivitas** | Catatan waktu produktif dari timer, input manual, reader, atau workspace |
 | **Hari Lokal** | Hari yang dimulai pada `day_start_time` (default 04:00), bukan tengah malam |
-| **Tantangan Bangun** | Syarat untuk mematikan alarm: wajah, benda, pose, dance, atau matematika (fallback) |
+| **Tantangan Bangun** | Syarat untuk mematikan alarm: wajah atau matematika (juga fallback) |
 | **Ruang** | Wadah board dan whiteboard. Setiap pengguna punya Ruang Pribadi; Ruang Tim bisa diisi anggota dengan peran Owner/Admin/Editor/Viewer |
 | **Kunci Sunting** | Penanda bahwa satu anggota sedang menyunting whiteboard tim; anggota lain hanya membaca sampai kunci dilepas atau habis |
 | **Pos** | Amplop anggaran di Keuangan (mis. Kebutuhan 50%), bisa punya sub-pos |

@@ -3,7 +3,9 @@
 > Bagian dari [blueprint.md](../../blueprint.md) · Tabel: `wake_alarms`, `wake_logs` · Native: `apps/app/android/.../wakeup/` · **Khusus Android**
 
 ## 1. Tujuan
-Bangun itu berat. Wake Up memutar **alarm sangat keras** yang **hanya bisa dimatikan dengan bergerak**: menunjukkan wajah dengan mata terbuka, mencari benda (sendok, garpu, gelas, sikat gigi), berpose, atau "dance". Tujuannya supaya badan dan otak benar-benar segar.
+Bangun itu berat. Wake Up memutar **alarm sangat keras** yang **hanya bisa dimatikan setelah benar-benar bangun**: menunjukkan wajah dengan mata terbuka (plus kedip/menoleh) dan/atau menjawab soal matematika. Tujuannya supaya otak benar-benar sadar.
+
+> **Revisi 2026-12-21 (About #132):** tantangan **cari benda, pose, dan dance dihapus** atas keputusan pemilik. Tiga mesin AI membuat APK membengkak (release 108 MB → 25 MB setelah dihapus), rapuh di HP murah/ruangan gelap, dan tidak cocok untuk alarm Subuh. Data lama yang masih memuatnya tetap terbaca: entrinya dibuang dan diganti matematika.
 
 **Aturan keselamatan nomor 1:** alarm **selalu bisa dimatikan**. Kamera rusak, ruangan gelap, atau izin ditolak berarti fallback tersedia (lihat §6). Alarm yang tidak bisa dimatikan termasuk Anti-Goal.
 
@@ -47,14 +49,12 @@ AlarmReceiver
 - **Mode Sakit:** toggle 24 jam di layar Hari Ini yang mengubah semua tantangan kamera menjadi matematika. Kesehatan lebih penting.
 
 ## 5. Tantangan (semua diproses **di perangkat**, frame tidak disimpan atau dikirim)
-Kamera: **CameraX** `ImageAnalysis` 640×480, `STRATEGY_KEEP_ONLY_LATEST`. Kamera depan untuk wajah/pose/dance, kamera belakang untuk benda (bisa ditukar).
+Kamera: **CameraX** `ImageAnalysis`, `STRATEGY_KEEP_ONLY_LATEST`, kamera depan.
 
 | Tantangan | Teknologi | Syarat lulus (default, bisa diatur) |
 |---|---|---|
 | **Wajah** (`face`) | ML Kit Face Detection (mode klasifikasi) | Wajah ≥ 15% lebar frame, peluang kedua mata terbuka > 0,7 selama **3 detik**, plus **cek hidup acak**: kedip sekali atau menoleh (sudut kepala Y > 20°), agar tidak bisa diakali dengan foto |
-| **Cari benda** (`object`) | **MediaPipe Object Detector** + model EfficientDet-Lite0 (dataset COCO, sudah mengenal *spoon, fork, knife, cup, bowl, bottle, toothbrush*) | Benda target acak dari daftar pengguna, skor ≥ 0,5 di **5 frame berturut-turut**. Saran: sikat gigi = harus ke kamar mandi 😄 |
-| **Pose** (`pose`) | ML Kit Pose Detection (mode stream) | Default: angkat kedua tangan ×10 (pergelangan di atas hidung, lalu turun = 1 repetisi). Opsi: squat ×10 (sudut lutut < 100° lalu > 160°), jumping jack ×10, T-pose tahan 3 detik |
-| **Dance** (`dance`) | ML Kit Pose Detection | Urutan 4 pose acak dari pustaka (tangan kiri naik, tangan kanan naik, T-pose, tangan di pinggang, kedua tangan naik, squat) yang tampil sebagai kartu siluet dengan musik. Tahan tiap pose 2 detik dalam batas 8 detik, gagal = ulangi langkah itu |
+| ~~Cari benda / Pose / Dance~~ | — | **Dihapus 2026-12-21** (About #132) |
 | **Matematika** (`math`) | — | 3 soal (penjumlahan/perkalian dua digit). Salah = soal baru. **Selalu tersedia sebagai fallback** |
 
 UI tantangan: instruksi besar, pratinjau kamera, bilah progres, penghitung repetisi, dan tombol kecil "Ganti tantangan" yang muncul setelah fallback tersedia.
@@ -64,7 +64,7 @@ UI tantangan: instruksi besar, pratinjau kamera, bilah progres, penghitung repet
 |---|---|
 | Izin kamera tidak ada / kamera error | Langsung ke matematika (`dismissed_by = 'fallback'`) |
 | Tidak ada kemajuan 90 detik di satu langkah | Tombol "Ganti tantangan" muncul (matematika) |
-| Terlalu gelap (rata-rata luma rendah) | Kecerahan layar maksimum + layar putih untuk kamera depan / senter untuk kamera belakang; 60 detik kemudian fallback tersedia |
+| Terlalu gelap (rata-rata luma rendah) | Kecerahan layar maksimum + layar putih (kamera depan); 60 detik kemudian fallback tersedia |
 | Baterai < 5% | Lewati tantangan kamera, pakai matematika |
 | Lewat `max_ring_minutes` | Bunyi berhenti (`dismissed_by = 'timeout'`), notifikasi "Kamu melewatkan alarm", tanpa bonus |
 | Snooze (jika diaktifkan) | Hanya bisa setelah lulus tantangan **wajah**. Memakai snooze menghilangkan bonus bangun |
@@ -84,6 +84,6 @@ Windows dan Web: menu Wake Up menampilkan daftar alarm (bisa diedit, sinkron ke 
 - [x] CRUD alarm (3 mode waktu) + onboarding izin + uji bunyi
 - [x] `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi)
 - [x] Ring service + full-screen activity di layar terkunci
-- [x] 5 tantangan + semua fallback §6 teruji _(logika keputusan teruji JUnit; kamera & model sungguhan masuk checklist HP fisik di bawah)_
+- [x] Tantangan wajah + matematika + semua fallback §6 teruji _(5 tantangan direvisi jadi 2, About #132; logika keputusan teruji JUnit; kamera sungguhan masuk checklist HP fisik di bawah)_
 - [x] Layar pagi + check-in + `wake_logs` tersinkron + bonus Guard
 - [ ] Checklist manual (10-testing-rilis.md §4) lulus di HP fisik: Doze (`adb shell dumpsys deviceidle force-idle`), layar terkunci, mode senyap/DND, reboot, ruangan gelap, izin kamera ditolak, headset tersambung _(menunggu pemilik: `docs/manual-tests/fase-8-wake-up.md`)_
