@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teks Wake Up native (bahasa Indonesia = bawaan). Versi Inggris: values-en/wake_strings.xml. -->
+<resources>
+    <string name="wake_channel_ring">Alarm Wake Up</string>
+    <string name="wake_channel_info">Info Wake Up</string>
+    <string name="wake_ring_title">Waktunya bangun</string>
+    <string name="wake_ring_text">Selesaikan tantangan untuk mematikan alarm.</string>
+    <string name="wake_missed_title">Kamu melewatkan alarm</string>
+    <string name="wake_missed_text">Alarm “%1$s” berhenti sendiri tanpa dimatikan. Tidak ada bonus bangun hari ini.</string>
+    <string name="wake_failed_title">Alarm gagal berbunyi</string>
+    <string name="wake_failed_text">Android menolak menyalakan alarm. Buka Lazy Breaker untuk memeriksa izin Wake Up.</string>
+    <string name="wake_start">Matikan alarm</string>
+    <string name="wake_step_progress">Tantangan %1$d dari %2$d</string>
+    <string name="wake_math_title">Jawab soal berikut</string>
+    <string name="wake_math_question">Soal %1$d/%2$d\n%3$s = ?</string>
+    <string name="wake_math_hint">Jawaban</string>
+    <string name="wake_math_submit">Kirim</string>
+    <string name="wake_math_wrong">Belum tepat, coba lagi.</string>
+    <string name="wake_switch_to_math">Ganti tantangan (matematika)</string>
+    <string name="wake_notice_fallback">Tantangan kamera tidak bisa dipakai sekarang, jadi diganti soal matematika.</string>
+    <string name="wake_notice_sick">Mode Sakit aktif: tantangan kamera diganti soal matematika.</string>
+</resources>

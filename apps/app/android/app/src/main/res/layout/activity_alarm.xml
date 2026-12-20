@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar alarm Wake Up (08 §4–§5). Tampil di atas layar kunci. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minHeight="520dp"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <TextView
+            android:id="@+id/alarm_clock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/guard_fg"
+            android:textSize="64sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/alarm_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="@color/guard_muted"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/alarm_notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.3"
+            android:textColor="@color/guard_muted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/alarm_start"
+            style="@style/GuardButton.Primary"
+            android:layout_marginTop="40dp"
+            android:text="@string/wake_start" />
+
+        <LinearLayout
+            android:id="@+id/challenge_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/challenge_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/guard_muted"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/challenge_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="@color/guard_fg"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <FrameLayout
+                android:id="@+id/challenge_camera"
+                android:layout_width="match_parent"
+                android:layout_height="320dp"
+                android:layout_marginTop="16dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/challenge_prompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textColor="@color/guard_fg"
+                android:textSize="36sp" />
+
+            <EditText
+                android:id="@+id/challenge_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:hint="@string/wake_math_hint"
+                android:importantForAutofill="no"
+                android:inputType="numberSigned"
+                android:minHeight="56dp"
+                android:textColor="@color/guard_fg"
+                android:textColorHint="@color/guard_muted"
+                android:textSize="28sp" />
+
+            <TextView
+                android:id="@+id/challenge_feedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="@color/guard_accent"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/challenge_submit"
+                style="@style/GuardButton.Primary"
+                android:layout_marginTop="16dp"
+                android:text="@string/wake_math_submit" />
+
+            <Button
+                android:id="@+id/challenge_switch"
+                style="@style/GuardButton"
+                android:layout_marginTop="8dp"
+                android:text="@string/wake_switch_to_math"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/challenge_snooze"
+                style="@style/GuardButton"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

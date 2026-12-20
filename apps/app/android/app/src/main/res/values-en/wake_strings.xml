@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wake_channel_ring">Wake Up alarm</string>
+    <string name="wake_channel_info">Wake Up info</string>
+    <string name="wake_ring_title">Time to wake up</string>
+    <string name="wake_ring_text">Complete the challenge to stop the alarm.</string>
+    <string name="wake_missed_title">You missed an alarm</string>
+    <string name="wake_missed_text">Alarm “%1$s” stopped by itself without being dismissed. No wake bonus today.</string>
+    <string name="wake_failed_title">Alarm failed to ring</string>
+    <string name="wake_failed_text">Android refused to start the alarm. Open Lazy Breaker to check Wake Up permissions.</string>
+    <string name="wake_start">Stop alarm</string>
+    <string name="wake_step_progress">Challenge %1$d of %2$d</string>
+    <string name="wake_math_title">Answer these</string>
+    <string name="wake_math_question">Question %1$d/%2$d\n%3$s = ?</string>
+    <string name="wake_math_hint">Answer</string>
+    <string name="wake_math_submit">Submit</string>
+    <string name="wake_math_wrong">Not quite, try again.</string>
+    <string name="wake_switch_to_math">Switch challenge (math)</string>
+    <string name="wake_notice_fallback">Camera challenges can\'t be used right now, so they were replaced with math.</string>
+    <string name="wake_notice_sick">Sick Mode is on: camera challenges are replaced with math.</string>
+</resources>
