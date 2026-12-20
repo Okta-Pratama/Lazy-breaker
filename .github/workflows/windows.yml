@@ -1,0 +1,69 @@
+name: Windows
+
+# Lazy Guard Windows (Fase 7) memakai API Win32 yang tidak bisa dikompilasi/dites di Mac.
+# Job ini membuktikan kode Rust terkompilasi di Windows, tesnya lulus, clippy bersih, dan
+# menghasilkan installer NSIS (tanpa tanda tangan) untuk uji manual di laptop Windows.
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/app/**', 'packages/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['apps/app/**', 'packages/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tauri:
+    name: Rust (cargo test + clippy) + installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/app/src-tauri
+
+      # generate_context! menyematkan apps/app/dist, jadi web harus dibangun lebih dulu.
+      # Tanpa env Supabase: installer CI menampilkan layar "server belum diatur" (hanya uji Guard).
+      - run: pnpm --filter @lazy-breaker/app build
+
+      - name: cargo test
+        working-directory: apps/app/src-tauri
+        run: cargo test --locked
+
+      - name: cargo clippy
+        working-directory: apps/app/src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Installer NSIS
+        run: pnpm --filter @lazy-breaker/app exec tauri build --bundles nsis
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lazy-breaker-windows-installer
+          path: apps/app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
