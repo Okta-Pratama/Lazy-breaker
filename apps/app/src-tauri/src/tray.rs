@@ -2,9 +2,9 @@
 //! (09-ui-ux §3); untuk sekarang hanya Buka dan Keluar.
 
 use tauri::{
+    AppHandle, Manager, Runtime,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager, Runtime,
 };
 
 const MENU_OPEN: &str = "open";
@@ -64,7 +64,11 @@ fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
         return;
     };
     // Gagal memunculkan jendela tidak fatal; cukup dicatat.
-    if let Err(err) = window.unminimize().and_then(|()| window.show()).and_then(|()| window.set_focus()) {
+    if let Err(err) = window
+        .unminimize()
+        .and_then(|()| window.show())
+        .and_then(|()| window.set_focus())
+    {
         log::warn!("gagal memunculkan jendela utama: {err}");
     }
 }

@@ -1,4 +1,5 @@
 mod export;
+mod guard;
 mod scheduler;
 mod tray;
 
