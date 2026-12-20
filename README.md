@@ -10,6 +10,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 ![Versi](https://img.shields.io/badge/versi-0.0.0-lightgrey)
 ![Lisensi](https://img.shields.io/badge/lisensi-TBD-lightgrey)
 [![CI](https://github.com/Okta-Pratama/Lazy-breaker/actions/workflows/ci.yml/badge.svg)](https://github.com/Okta-Pratama/Lazy-breaker/actions/workflows/ci.yml)
+[![Windows](https://github.com/Okta-Pratama/Lazy-breaker/actions/workflows/windows.yml/badge.svg)](https://github.com/Okta-Pratama/Lazy-breaker/actions/workflows/windows.yml)
 
 </div>
 
@@ -39,10 +40,11 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
-| ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazy Breaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik; Windows di Fase 7 |
+| ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazy Breaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik |
+| ✅ | **Lazy Guard · Fase 7 (Windows)** | ✅ Aturan yang **sama persis** dengan Android (fixture bersama di Rust) untuk game & aplikasi `.exe`: layar blokir penuh di atas aplikasi, aplikasi diminimalkan, **ditutup paksa dengan hitung mundur 10 detik** bila jadwal ketat atau terus dibuka, toast 5 & 1 menit, Akses Darurat, daftar aplikasi dari jendela aktif + Start Menu (preset game), **tray** (sisa Waktu Santai, *Jeda Guard 15 menit* yang tercatat), **autostart** saat Guard menyala, satu instance, ✕ menyembunyikan ke tray, **idle seluruh Windows** untuk Produktif & Tracking Tim, CSP Tauri. Explorer, Task Manager, Settings, Maps, dan Lazy Breaker tidak pernah diblokir. 🚧 CI Windows & uji manual di laptop Windows |
 | ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
-| ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). 🚧 Idle Android (layar mati) Fase 6, idle Windows (seluruh sistem) Fase 7 |
+| ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
 | ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), sisa uang & jatah harian sampai gajian, **catat pengeluaran 3 ketukan** dengan keypad, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
@@ -66,7 +68,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 |---|---|
 | Frontend (satu kode) | React, TypeScript, Vite, React Router, Tailwind CSS, shadcn/ui, TanStack Query, Zustand, Zod |
 | Android | Capacitor + @capacitor/local-notifications (pengingat) + plugin Kotlin (UsageStats, AlarmManager, CameraX, ML Kit, MediaPipe) |
-| Windows | Tauri 2 + Rust (pemantau proses, notifikasi, idle) → installer `.exe` |
+| Windows | Tauri 2 + Rust (crate `windows` untuk Win32: jendela depan, minimalkan/tutup, idle, Start Menu; tray, autostart, single-instance, notifikasi) → installer `.exe` (NSIS) |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
 | Fitur khusus | react-pdf + pdf.js (reader PDF), foliate-js (reader EPUB, disalin dari repo resmi), Excalidraw, @dnd-kit, rrule, adhan, Recharts |
@@ -209,6 +211,25 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 4. **Pengaturan → Lazy Guard**: jatah dasar/min/maks, adaptif mingguan, sisa ke besok, peringatan, Lazy Lock, Akses Darurat, **Selalu diizinkan** (mis. aplikasi bank), dan nyala/mati Guard.
 5. Mode Guard per jadwal diatur di jadwalnya: **Fokus** (boleh Akses Darurat) atau **Ketat** (tanpa darurat, mis. tidur).
 
+**Lazy Guard (Windows):**
+1. **Lazy Guard → Atur Lazy Guard.** Tanpa langkah izin: Kenalan → pilih aplikasi (jendela yang sedang terbuka + Start Menu, atau pilih `.exe` sendiri) → kuota → **uji coba blokir** (layar blokir 10 detik).
+2. Saat Waktu Santai habis atau jadwal fokus/ketat berjalan, aplikasi terbatas diminimalkan dan layar blokir menutupi layar. Jadwal **Ketat** atau membuka lagi 3× dalam 5 menit = aplikasi ditutup setelah hitung mundur 10 detik.
+3. **Ikon tray** menampilkan sisa Waktu Santai; **Jeda Guard 15 menit** meminta konfirmasi dan tercatat di statistik. ✕ menyembunyikan jendela ke tray; keluar lewat menu tray.
+4. Selama Guard menyala, Lazy Breaker ikut berjalan saat Windows menyala (hanya ikon tray).
+
+### Cara kerja Rust Lazy Guard Windows (analogi Laravel)
+
+| File (`apps/app/src-tauri/src/guard/`) | Tugas | Mirip di Laravel |
+|---|---|---|
+| `commands.rs` | Perintah yang dipanggil JavaScript (`platform.guard.*`) | Controller |
+| `service.rs` | Thread yang tiap 1 detik melihat jendela depan lalu menjalankan keputusan | Queue worker yang tidak pernah berhenti |
+| `engine.rs` + `decision.rs` | Logika murni: blokir/peringatan/tutup paksa dari kuota & jadwal (`decision.rs` = salinan `decideBlock`) | Service class murni yang dites unit |
+| `store.rs` | Simpan konfigurasi, pemakaian, event di `guard.json` | `Storage::put()` file JSON + cache |
+| `win.rs` | Memanggil API Windows (jendela depan, minimalkan, tutup, idle) | Driver/adapter (mis. driver mail SMTP) |
+| `os.rs` | Kontrak OS; di Mac/Linux diisi versi palsu agar tes jalan | Interface + fake di test (`Mail::fake()`) |
+
+Alurnya sama dengan Android: aplikasi web menghitung kuota → `guard_apply_config` → engine bekerja offline → `guard_pull_usage` menarik pemakaian & event untuk disinkron ke Supabase.
+
 ### Cara kerja Keuangan (analogi Laravel)
 - **`allocate()`** di `packages/core/src/finance` mirip *service class* murni: menerima nominal + aturan pos, mengembalikan pembagian. Tidak menyentuh database, jadi dites seperti unit test service di Laravel.
 - **Hasil pembagian disimpan di kolom JSON** `finance_incomes.allocation`, seperti menyimpan snapshot harga di `order_items` agar perubahan aturan tidak mengubah transaksi lama.
@@ -243,6 +264,13 @@ pnpm test            # unit test semua paket (Vitest)
 cd apps/app/src-tauri && cargo test && cargo clippy --all-targets -- -D warnings   # Windows
 ```
 
+Kode Win32 Lazy Guard hanya terkompilasi untuk Windows. CI [`windows.yml`](.github/workflows/windows.yml) menjalankan `cargo test` + `clippy` di `windows-latest` dan mengunggah installer NSIS sebagai artifact. Dari Mac/Linux bisa dicek kompilasinya (butuh `llvm-rc` di PATH):
+
+```bash
+rustup target add x86_64-pc-windows-msvc
+cd apps/app/src-tauri && cargo clippy --target x86_64-pc-windows-msvc --all-targets -- -D warnings
+```
+
 Database (butuh Docker):
 
 ```bash
@@ -260,6 +288,10 @@ pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; 
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
 
+```bash
+pnpm --dir apps/app test:e2e:csp   # E2E yang sama di build produksi dengan CSP Tauri sebagai <meta>: memastikan CSP tidak merusak fitur
+```
+
 Android (butuh `ANDROID_HOME` = folder Android SDK, dan JDK 21 di `JAVA_HOME`):
 
 ```bash
@@ -271,7 +303,7 @@ APK di `app/build/outputs/apk/{play,sideload}/debug/`. `testPlayDebugUnitTest` m
 
 Melihat log Lazy Guard di HP: `adb logcat -s LazyGuard:*`.
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md).
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md); Lazy Guard Windows Fase 7: [`docs/manual-tests/fase-7-guard-windows.md`](docs/manual-tests/fase-7-guard-windows.md).
 
 ---
 

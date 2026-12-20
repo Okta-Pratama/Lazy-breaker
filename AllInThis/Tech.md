@@ -25,17 +25,18 @@
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); CameraX, ML Kit, MediaPipe _(Fase 8)_ | 9.0.0 |
-| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, @tauri-apps/cli, @tauri-apps/api); plugin lain, crate `windows`, `sysinfo`, `tokio` _(Fase 7)_ | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0 |
+| Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-autostart 2.7.0, @tauri-apps/cli, @tauri-apps/api); Guard: crate `windows` 0.62.2 (Win32, hanya Windows), chrono 0.4.46 + chrono-tz 0.10.4, uuid 1.29 (v4), tempfile (tes) | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0, Rust edition 2024 (rust-version 1.92) |
 | AI | Claude API (env `AI_MODEL`) | _(Fase 9)_ |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
 
 ## 2. Struktur File
 
-### 2.1 Yang sudah ada (sampai Fase 6)
+### 2.1 Yang sudah ada (sampai Fase 7)
 ```
 lazy-breaker/
-├── .github/workflows/ci.yml · db.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe + E2E Playwright
+├── .github/workflows/ci.yml · db.yml · windows.yml   lint → typecheck → test → build web · migration + pgTAP + cek tipe + E2E Playwright ·
+│                                        windows-latest: cargo test + clippy + installer NSIS (artifact)
 ├── eslint.config.js                aturan lapisan (01 §2) + Prettier
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
@@ -45,14 +46,16 @@ lazy-breaker/
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
-│   ├── vite.config.ts · vite-plugin-package-assets.ts (aset pdf.js ke /pdfjs/, font Excalidraw ke /excalidraw-assets/) · vitest.config.ts
+│   ├── vite.config.ts · vite-plugin-package-assets.ts (aset pdf.js ke /pdfjs/, font Excalidraw ke /excalidraw-assets/) ·
+│   │                           vite-plugin-tauri-csp.ts (CSP Tauri sebagai <meta> untuk test:e2e:csp) · vitest.config.ts
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
 │   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
 │   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
 │   ├── android/                    proyek Android (Capacitor): MainActivity.kt, flavor play/sideload, KSP + Room,
 │   │                               app/src/main/java/.../guard/ (Lazy Guard, lihat §4 Fase 6), res/ (layout blokir,
 │   │                               guard_strings id/en), app/src/test/.../guard/ (JUnit atas fixture bersama)
-│   ├── src-tauri/                  Tauri 2: src/{main,lib,tray}.rs, tauri.conf.json, icons/
+│   ├── src-tauri/                  Tauri 2: src/{main,lib,tray,scheduler,export}.rs, tauri.conf.json (CSP), capabilities/,
+│   │                               icons/; src/guard/ (Lazy Guard Windows, lihat §4 Fase 7)
 │   └── src/
 │       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth,
 │       │   │                       PlatformProvider + use-platform, RouteErrorFallback
@@ -86,8 +89,9 @@ lazy-breaker/
 │       │                           AllocationBar, PocketList, RulesEditor, …), lib/ (format rupiah, use-finance, actions, rules-draft)
 │       ├── features/guard/         routes/ (GuardPage ringkasan, GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
 │       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
-│       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields), lib/ (sync, use-guard-sync,
-│       │                           use-guard-data, summary, apps, settings, ui-store)
+│       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields, BlockRoot + BlockScreenView = layar blokir
+│       │                           Windows di /block), lib/ (sync, use-guard-sync, use-guard-data, summary, apps, settings,
+│       │                           ui-store, block)
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
@@ -107,7 +111,8 @@ lazy-breaker/
     ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
-    ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files), adapters/{web,android,desktop}
+    ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files, block-screen), adapters/{web,android,desktop}
+    │                               (desktop: tauri, guard, idle, block-screen)
     └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state,text-field,confirm-dialog}, styles/theme.css
 ```
 Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.
@@ -118,7 +123,7 @@ lazy-breaker/
 ├── AllInThis/            History.md · About.md · Tech.md · Condition.md
 ├── apps/app/             React app
 │   ├── android/          Capacitor Android (Kotlin: guard/, wakeup/)
-│   ├── src-tauri/        Tauri (Rust: tray.rs, scheduler.rs ✅; guard.rs, idle.rs, commands.rs nanti)
+│   ├── src-tauri/        Tauri (Rust: tray.rs, scheduler.rs, export.rs, guard/ ✅)
 │   ├── public/excalidraw-assets/
 │   └── src/{app, features/{today,schedule,productivity,workspace,books,guard,wakeup,coach,auth,settings}, i18n}
 ├── packages/
@@ -228,9 +233,18 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Native (`.../lazybreaker/guard/`): `GuardPlugin` (jembatan JS), `GuardService` (FGS `specialUse`, tick 1/3 detik), `DecisionEngine` (salinan `decideBlock`), `GuardConfig`/`GuardState`, `UsageTracking` (`ForegroundTracker`, `TickClock`), `UsageDatabase` (Room: `usage_daily`, `guard_event`), `GuardStore` (DataStore), `GuardEvents`, `BlockActivity` + `BlockOverlay` + `BlockTexts`, `GuardNotifications` (channel `guard_status`, `guard_alerts`), `GuardPermissions`, `BootReceiver`, `GuardHealth` (WorkManager 15 menit), `AppCatalog`. Log tag `LazyGuard`.
 - Penjelasan tiap file dengan analogi Laravel: README → *Cara kerja Kotlin Lazy Guard*.
 
+**Fase 7 (Lazy Guard Windows):**
+- `GuardPort` desktop (`packages/platform/src/adapters/desktop/guard.ts`) memanggil perintah Tauri dengan kontrak yang sama dengan Android. `isSupported()` = true hanya di Windows. Izin selalu `true` (Windows tidak punya izin runtime); `openPermissionSettings` tidak melakukan apa-apa.
+- Perintah Tauri (`src-tauri/src/guard/commands.rs`): `guard_get_permission_status`, `guard_get_device_info`, `guard_list_installed_apps` (jendela aktif + pintasan Start Menu, kategori preset game), `guard_get_protected_apps`, `guard_apply_config(json)` (GuardNativeConfig v1), `guard_start` (+ autostart on), `guard_stop` (+ autostart off, event `service_stopped`/user), `guard_get_status`, `guard_pull_usage(since)` → `{usage, events, interruption, cursor}` (tumpang tindih 2 menit), `guard_test_block` (60 detik), `guard_block_state`, `guard_block_close`, `guard_emergency_unlock`, `guard_open_route(route)`, `idle_last_input_at` (ms epoch input terakhir seluruh Windows).
+- Event Tauri: `guard://event` (GuardEventRecord), `guard://block` (BlockScreen atau `null`), `guard://navigate` (rute untuk jendela utama).
+- `BlockScreenPort` (`packages/platform/src/ports/block-screen.ts`): `isSupported`, `current`, `onChange`, `close`, `emergencyUnlock`, `openRoute`. Hanya desktop; web/Android tidak didukung.
+- `IdlePort` desktop: baca `idle_last_input_at` tiap 1 detik; di luar Tauri kembali ke idle web.
+- Rust `src-tauri/src/guard/`: `decision.rs` (salinan `decideBlock`, fixture bersama), `config.rs` (parse GuardNativeConfig), `model.rs`, `engine.rs` (tick → efek: blokir, minimalkan, tutup paksa, peringatan, tray), `usage.rs` (TickClock 5 detik, ReopenTracker 3×/5 menit), `store.rs` (`<app data>/guard.json`, tulis atomik, simpan 35 hari), `catalog.rs` (exe dilindungi, preset kategori), `os.rs` (trait OS + Noop untuk non-Windows), `win.rs` (Win32, `#[cfg(windows)]`), `service.rs` (thread 1 detik, jendela `block`), `texts.rs` (teks tray/toast/dialog Indonesia).
+- Jendela: `main` (tersembunyi saat start; ✕ = sembunyikan ke tray) dan `block` (rute `/block`, layar penuh, selalu di atas). Argumen `--autostart` = mulai tanpa jendela.
+- CSP produksi & dev di `tauri.conf.json` (`app.security`); diuji dengan `pnpm test:e2e:csp` (About #122).
+
 **Rencana** (detail di 01-arsitektur.md §7):
 - Android `WakeAlarmPlugin`: getPermissionStatus, openPermissionSettings, replaceSchedule, testRing, pullLogs.
-- Tauri: `guard_apply_config`, `guard_start`, `guard_stop`, `guard_pull_usage`, `guard_list_apps`, `idle_seconds`, `app_set_autostart`.
 
 ## 5. Variabel Lingkungan
 | Nama | Lokasi | Rahasia? |
