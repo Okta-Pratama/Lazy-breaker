@@ -30,9 +30,11 @@ export function createUnsupportedWakeAlarm(): WakeAlarmPort {
     isSupported: () => false,
     getPermissionStatus: () => reject('Wake Up'),
     openPermissionSettings: () => reject('Wake Up'),
-    replaceSchedule: () => reject('Wake Up'),
+    applyConfig: () => reject('Wake Up'),
+    getStatus: () => reject('Wake Up'),
     testRing: () => reject('Wake Up'),
     pullLogs: () => reject('Wake Up'),
+    onDismissed: () => () => undefined,
   };
 }
 
