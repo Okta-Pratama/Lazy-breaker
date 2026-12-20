@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-21 · Fase 8 · Wake Up disederhanakan: hanya wajah + matematika (branch `feat/fase-8-wake-up`)
+**Dibuat/diubah:**
+- `packages/core/src/schemas/{settings,tables}.ts`: `challengeTypeSchema` = `face | math`; entri lama (pose/dance/object) dibuang saat parse, `objectTargets` dihapus, default tantangan wajah + matematika; tes
+- `apps/app/src/features/wakeup/`: form tanpa pilihan benda/pose, draf alarm, i18n id/en; tes
+- Android: hapus `ObjectHunt.kt`, `PoseLogic.kt`, `CameraChallenges.kt`, model `efficientdet_lite0.tflite`, dependensi ML Kit pose & MediaPipe, `tools:overrideLibrary`, musik dance (`ToneSynth`/`TonePlayer`/`RingService`); `CameraChallengeRunner` khusus wajah; `ChallengePlan` mengganti jenis tak dikenal dengan matematika; tes JUnit disesuaikan
+- Docs: `blueprint.md`, `docs/blueprint/{01,02,08,10}`, README, `docs/manual-tests/fase-8-wake-up.md`, About #132, Tech, Condition
+**Commit:**
+- `f43e1b8` refactor(wakeup): hapus tantangan pose, dance, cari benda (wajah + matematika saja, data lama tetap terbaca)
+- `894788f` refactor(android): Wake Up hanya tantangan wajah ML Kit + matematika; buang MediaPipe, ML Kit pose, model EfficientDet (APK release 108 MB -> 25 MB)
+- `d907423` docs: Wake Up disederhanakan jadi wajah + matematika (About #132, blueprint, README, uji manual)
+**Catatan:** `pnpm verify` hijau (core 638, ui 24, platform 53, db 78, app 276); Android `testPlayDebugUnitTest assemblePlayDebug assembleSideloadDebug lintPlayDebug` + `assemblePlayRelease` sukses (JUnit 30/30, lint 0 error). APK release 25,4 MB, debug 34,2 MB. Tes `team-cards` sempat gagal sekali saat `pnpm verify` (flaky, lulus 3× saat diulang).
+
 ## 2026-12-21 · Fase 8 · Wake Up: onboarding, uji ujung-ke-ujung, docs (branch `feat/fase-8-wake-up`)
 **Dibuat/diubah:**
 - `apps/app/src/features/onboarding/routes/DoneStep.tsx`: tombol *Atur alarm Wake Up sekarang* (Android) → `/wakeup/setup`; i18n `onboarding.done.wake*`; tes onboarding (+1, web tidak menawarkan)
