@@ -3,12 +3,23 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { excalidrawAssets, pdfjsAssets } from './vite-plugin-package-assets.ts';
+import { tauriCspCheck } from './vite-plugin-tauri-csp.ts';
 
 // Tauri dev membuka devUrl ini, jadi port harus tetap (strictPort).
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pdfjsAssets(), excalidrawAssets()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    pdfjsAssets(),
+    excalidrawAssets(),
+    tauriCspCheck({
+      enabled: process.env.VITE_CSP_CHECK === '1',
+      configPath: fileURLToPath(new URL('./src-tauri/tauri.conf.json', import.meta.url)),
+      supabaseUrl: process.env.VITE_SUPABASE_URL,
+    }),
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
