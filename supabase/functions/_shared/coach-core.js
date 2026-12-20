@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: e5dc9d2d01a90cbc
+// source-hash: 8c12a362b9c61988
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -7256,7 +7256,8 @@ function templateReport(metrics, settings) {
 				payload: { minutes: next }
 			}, { minutes: next }));
 		}
-	} else if (p.dailyTargetMinutes > 0 && metrics.daysCovered >= 3 && ratio <= .3) {
+	} else if (p.totalMinutes === 0) suggestions.push(suggestion("startTracking", null));
+	else if (p.dailyTargetMinutes > 0 && metrics.daysCovered >= 3 && ratio <= .3) {
 		const goal = clampDailyGoal(p.dailyTargetMinutes * .8, p.dailyTargetMinutes);
 		suggestions.push(suggestion("goalDown", {
 			type: "set_goal",

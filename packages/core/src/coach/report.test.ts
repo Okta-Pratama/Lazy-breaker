@@ -160,5 +160,6 @@ describe('templateReport (cadangan tanpa AI)', () => {
     const report = templateReport(empty, settingsWith({}));
     expect(coachReportContentSchema.parse(report)).toEqual(report);
     expect(report.patterns.map((p) => p.key)).not.toContain('peakHour');
+    expect(report.suggestions.map((s) => s.key)).toEqual(['startTracking']);
   });
 });

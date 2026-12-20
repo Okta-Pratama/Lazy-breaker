@@ -142,6 +142,9 @@ export function templateReport(metrics: CoachMetrics, settings: UserSettings): C
         ),
       );
     }
+  } else if (p.totalMinutes === 0) {
+    // Belum ada catatan sama sekali: menurunkan target tidak bermakna, ajak mulai mencatat.
+    suggestions.push(suggestion('startTracking', null));
   } else if (p.dailyTargetMinutes > 0 && metrics.daysCovered >= 3 && ratio <= 0.3) {
     const goal = clampDailyGoal(p.dailyTargetMinutes * 0.8, p.dailyTargetMinutes);
     suggestions.push(
