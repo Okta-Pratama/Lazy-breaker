@@ -164,6 +164,8 @@ export const coachSettingsSchema = z
   .object({
     enabled: z.boolean().default(false),
     shareAppNames: z.boolean().default(false),
+    /** Opt-in terpisah (12 §7): persen terpakai per pos Keuangan ikut dikirim. */
+    includeFinance: z.boolean().default(false),
     /** ISO: 1 = Senin … 7 = Minggu */
     weeklyDay: z.number().int().min(1).max(7).default(7),
     weeklyTime: clock.default('19:00'),
