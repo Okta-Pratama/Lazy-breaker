@@ -10,9 +10,18 @@ describe('classifyFailure', () => {
   });
 
   it('RLS, constraint, dan data salah = permanen', () => {
-    for (const code of ['42501', '23503', '23514', '23505', '22P02', 'PGRST204']) {
+    for (const code of ['42501', '23503', '23514', '23505', '22P02']) {
       expect(classifyFailure({ status: 400, error: { code, message: 'x' } })).toEqual({
         permanent: true,
+        code,
+      });
+    }
+  });
+
+  it('tabel/kolom belum ada di cloud (migration belum dikirim) = sementara, data tetap antre', () => {
+    for (const code of ['PGRST204', 'PGRST205']) {
+      expect(classifyFailure({ status: 400, error: { code, message: 'x' } })).toEqual({
+        permanent: false,
         code,
       });
     }

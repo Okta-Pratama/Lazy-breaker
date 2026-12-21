@@ -50,6 +50,12 @@ export type SpaceEvent =
 const KNOWN_SPACES_KEY = 'spaces.known';
 
 const UNIQUE_VIOLATION = '23505';
+const FOREIGN_KEY_VIOLATION = '23503';
+/**
+ * Baris anak bisa tiba sebelum induknya (induk gagal sementara atau masih di batch lain). 23503
+ * dicoba lagi sampai batas ini, baru dianggap permanen.
+ */
+export const FK_RETRY_LIMIT = 10;
 /** Jendela tumpang-tindih pull untuk transaksi yang commit terlambat. */
 const PULL_OVERLAP_MS = 30_000;
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
@@ -226,7 +232,10 @@ export class SyncEngine {
         !isRetry
       ) {
         runningConflict = true;
-      } else if (result?.permanent) {
+      } else if (
+        result?.permanent &&
+        !(result.code === FOREIGN_KEY_VIOLATION && entry.attempts + 1 < FK_RETRY_LIMIT)
+      ) {
         await this.moveToDead(entry, row, result.code, result.message);
         outcome.dead += 1;
       } else {

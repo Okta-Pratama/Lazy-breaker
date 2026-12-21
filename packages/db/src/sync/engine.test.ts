@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LazyBreakerDb } from '../local/database';
 import { enqueue } from '../local/outbox';
 import { FakeGateway } from '../testing';
-import { SyncEngine } from './engine';
+import { FK_RETRY_LIMIT, SyncEngine } from './engine';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -232,6 +232,35 @@ describe('SyncEngine', () => {
 
     const [entry] = await db.outbox.toArray();
     expect(entry?.attempts).toBe(1);
+    expect(await db.outbox_dead.count()).toBe(0);
+  });
+
+  it('FK 23503 (induk belum ada di server) dicoba lagi, baru masuk outbox_dead setelah batas', async () => {
+    const child = board('Anak');
+    await writeLocal(db, 'boards', child);
+    gateway.failWith('23503', { permanent: true, times: FK_RETRY_LIMIT });
+
+    for (let i = 1; i < FK_RETRY_LIMIT; i++) {
+      await engine.syncNow();
+      expect(await db.outbox_dead.count()).toBe(0);
+      expect((await db.outbox.toArray())[0]?.attempts).toBe(i);
+    }
+    await engine.syncNow();
+    expect(await db.outbox.count()).toBe(0);
+    expect((await db.outbox_dead.toArray())[0]?.code).toBe('23503');
+  });
+
+  it('FK 23503 yang pulih (induk akhirnya terkirim) tetap terkirim', async () => {
+    const child = board('Anak');
+    await writeLocal(db, 'boards', child);
+    gateway.failWith('23503', { permanent: true, times: 2 });
+
+    await engine.syncNow();
+    await engine.syncNow();
+    await engine.syncNow();
+
+    expect(gateway.get('boards', child.id)).toBeDefined();
+    expect(await db.outbox.count()).toBe(0);
     expect(await db.outbox_dead.count()).toBe(0);
   });
 
