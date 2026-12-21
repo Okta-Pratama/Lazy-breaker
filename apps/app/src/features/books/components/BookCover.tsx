@@ -24,8 +24,11 @@ export function BookCover({
   coverPath: string | null;
   className?: string;
 }) {
-  const url = useCoverUrl(coverPath);
-  const [failed, setFailed] = useState(false);
+  const { url, refresh } = useCoverUrl(coverPath);
+  // Disimpan per URL: URL baru (diperbarui atau diminta ulang) dicoba lagi, bukan placeholder selamanya.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [retried, setRetried] = useState(false);
+  const failed = url !== null && url === failedUrl;
   return (
     <div
       className={cn(
@@ -40,7 +43,14 @@ export function BookCover({
           loading="lazy"
           decoding="async"
           className="size-full object-cover"
-          onError={() => setFailed(true)}
+          onError={() => {
+            setFailedUrl(url);
+            // Sekali minta URL baru (yang lama mungkin kedaluwarsa); gagal lagi = kotak warna.
+            if (!retried) {
+              setRetried(true);
+              refresh();
+            }
+          }}
         />
       ) : (
         <div

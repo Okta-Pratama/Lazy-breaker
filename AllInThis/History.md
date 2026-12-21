@@ -5,6 +5,41 @@
 
 ---
 
+## 2026-12-22 · Fase 10 · Sisa temuan tanpa perangkat (branch `fix/temuan-tertunda`)
+**Dibuat/diubah:**
+- `apps/app/src/features/books/lib/use-reader-progress.ts` (+ tes hook baru): posisi pertama = patokan, buka buku saja tidak tercatat
+- `features/books/components/NotesPanel.tsx`, `EpubReader.tsx`, `BookCover.tsx`, `lib/hooks.ts` (`useCoverUrl` → `{ url, refresh }`); tes sampul
+- `packages/db/src/local/table-meta.ts` (`updateColumns`), `remote/supabase-gateway.ts` (`updatePayload`); tes
+- `packages/core/src/time/local-day.ts` (`formatToParts`); bundle `supabase/functions/_shared/coach-core.js` dibuat ulang
+- `packages/platform/src/adapters/web/notifications.ts` + `apps/app/public/notification-sw.js`; tes
+- `supabase/migrations/20261222000001_catalog_server_delete_time.sql` + `supabase/tests/23_catalog_delete_time.test.sql`
+- Docs: About #145–#147, Tech (migration, pohon), Condition
+**Commit:**
+- `d92b4f5` fix(books): buku yang baru dibuka tidak tercatat mulai dibaca sebelum pembaca berpindah
+- `65675a4` fix(books): label highlight tersinkron tampil tanpa buka ulang panel, highlight terbaru menang di CFI sama, sampul kedaluwarsa diminta ulang
+- `891a281` fix(db): ubahan coach_reports hanya mengirim status & saran (tidak menimpa metrik/teks AI)
+- `aee1780` fix(core): toLocalDay merakit YYYY-MM-DD dari formatToParts (tidak bergantung pola locale en-CA)
+- `d37c261` fix(platform): notifikasi web di Chrome Android lewat service worker bila new Notification() ditolak
+- `2407652` fix(supabase): waktu hapus katalog dari jam server, tidak bisa ditimpa setelah dihapus
+- docs: sisa temuan (About #145-#147, History, Tech, Condition) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau (ui 24, core 672, platform 54, db 86, app 296); `pnpm db:reset && pnpm db:test` 264 tes PASS. Notifikasi Chrome Android belum dicoba di HP sungguhan. Migration baru belum di cloud.
+
+## 2026-12-22 · Fase 10 · Temuan review yang tertunda (branch `fix/temuan-tertunda`)
+**Dibuat/diubah:**
+- `packages/db/src/sync/engine.ts` (`FK_RETRY_LIMIT`), `remote/supabase-gateway.ts` (PGRST204/205 sementara), `remote/supabase-client.ts` (`fetchWithTimeout`), `testing.ts` (`FakeGateway.failWith`); tes
+- `apps/app/src/app/FirstSync.tsx` (baru, layar memuat + offline), `RequireAuth.tsx`, `features/onboarding/routes/StepsGate.tsx`, `features/settings/components/AccountCard.tsx`; tes auth
+- `features/books/lib/number-format.ts` (+ tes): persen & ukuran file `Intl`; `ReaderToolbar`, `SearchPanel`, `EpubReader`, `BookDetailPage`; placeholder email i18n (`auth.fields.emailPlaceholder`, `auth.firstSync.loading`)
+- Tes `team-cards` & `coach-ui` menunggu keadaan yang benar
+- Docs: About #142–#144, Condition
+**Commit:**
+- `f66227a` fix(db): FK 23503 dicoba lagi (maks 10x) dan tabel/kolom belum ada di cloud (PGRST204/205) tidak membuang data ke antrean gagal
+- `17516f8` fix(db): batas waktu permintaan Supabase (30 dtk data, 90 dtk Edge Function, Storage bebas) agar sync dan Keluar tidak menggantung
+- `b192c12` fix(app): Keluar memperingatkan antrean gagal dan menghitung ulang saat diklik; onboarding menunggu profil; layar memuat saat sync pertama
+- `376b962` fix(books): persen, zoom, dan ukuran file mengikuti bahasa aplikasi; placeholder email lewat i18n
+- `f958806` test: tunggu panel kartu tertutup dan tampilan Coach diperbarui (tes tidak lagi flaky saat semua paket berjalan)
+- docs: temuan tertunda (About #142-#144, History, Condition) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau 2× berturut-turut (ui 24, core 672, platform 53, db 84, app 293); `pnpm test` 4/4 lulus setelah perbaikan race. Belum diuji di HP/Windows sungguhan (batas waktu fetch di jaringan buruk).
+
 ## 2026-12-22 · Fase 10 · Polish tanpa build rilis (branch `feat/fase-10-polish`)
 **Dibuat/diubah:**
 - `apps/app/src/features/books/lib/pending-progress.ts` (+ tes): jurnal progres baca sinkron; `use-reader-progress.ts` mencatat/menghapus jurnal; `LibraryPage`, `BookDetailPage`, `ReaderPage` memutar ulang jurnal (reader menunggu)

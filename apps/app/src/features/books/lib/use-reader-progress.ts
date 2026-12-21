@@ -66,6 +66,15 @@ export function useReaderProgress({
   }, [platform, session]);
 
   const savedLocation = useRef(initialLocation);
+  // Buku yang baru pertama dibuka: posisi pertama dari reader (awal buku) bukan tanda mulai
+  // membaca. Dijadikan patokan dan baru disimpan setelah pembaca berpindah.
+  // Dideklarasikan sebelum efek simpan, jadi patokan sudah terpasang saat efek itu berjalan.
+  const firstLocation = position?.location ?? null;
+  useEffect(() => {
+    if (savedLocation.current === null && firstLocation !== null) {
+      savedLocation.current = firstLocation;
+    }
+  }, [firstLocation]);
   const latest = useRef({ position, bookmark, advance });
   useEffect(() => {
     latest.current = { position, bookmark, advance };

@@ -157,18 +157,29 @@ export function useReaderIdleMinutes(): number {
 }
 
 /** URL sampul dari bucket privat (bertanda tangan 1 jam, disimpan di cache react-query). */
-export function useCoverUrl(coverPath: string | null): string | null {
+/** URL sampul bertanda tangan berlaku 1 jam (book-storage): diperbarui sebelum kedaluwarsa. */
+const COVER_REFRESH_MS = 50 * 60 * 1000;
+
+export function useCoverUrl(coverPath: string | null): {
+  url: string | null;
+  /** Minta URL baru (mis. gambar gagal dimuat karena URL lama kedaluwarsa). */
+  refresh: () => void;
+} {
   const { books } = useData();
   const online = useOnline();
   const query = useQuery({
     queryKey: ['book-cover', coverPath],
     queryFn: () => books.storage.coverUrl(coverPath ?? ''),
     enabled: coverPath !== null && online,
-    staleTime: 50 * 60 * 1000,
+    staleTime: COVER_REFRESH_MS,
+    // Halaman yang terbuka lebih dari sejam (mis. pustaka di tab yang ditinggal) tetap dapat URL baru.
+    refetchInterval: COVER_REFRESH_MS,
     gcTime: 55 * 60 * 1000,
     retry: false,
   });
-  return query.data ?? null;
+  const { refetch } = query;
+  const refresh = useCallback(() => void refetch(), [refetch]);
+  return { url: query.data ?? null, refresh };
 }
 
 export function useIsCatalogAdmin(): boolean {

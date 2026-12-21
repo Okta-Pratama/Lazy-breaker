@@ -1,6 +1,3 @@
-import { Button, EmptyState } from '@lazy-breaker/ui';
-import { CloudOff } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet } from 'react-router';
 import { hasStartedWebTrial } from '@/features/landing';
 import { FinanceSync } from '@/features/finance';
@@ -14,7 +11,8 @@ import {
   SpaceNotifier,
 } from '@/features/spaces';
 import { useData } from './data/data-context';
-import { useProfile, useSyncStatus } from './data/hooks';
+import { useProfile } from './data/hooks';
+import { FirstSync } from './FirstSync';
 import { usePlatform } from './use-platform';
 
 /**
@@ -47,22 +45,5 @@ export function RequireAuth() {
       <PendingInviteRedirect />
       <Outlet />
     </>
-  );
-}
-
-/** Baru masuk di perangkat ini dan profil belum tersinkron. */
-function FirstSync() {
-  const { t } = useTranslation();
-  const { engine } = useData();
-  const status = useSyncStatus();
-  if (status.state !== 'offline' && status.state !== 'error') return null;
-  return (
-    <EmptyState
-      icon={CloudOff}
-      title={t('auth.firstSync.title')}
-      description={t('auth.firstSync.description')}
-    >
-      <Button onClick={() => void engine.syncNow()}>{t('auth.firstSync.retry')}</Button>
-    </EmptyState>
   );
 }

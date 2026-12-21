@@ -218,7 +218,10 @@ describe('AI Coach', () => {
     await waitFor(async () =>
       expect((await app.db.rows('coach_reports').get(REPORT))?.status).toBe('dismissed'),
     );
-    expect(screen.queryByText('Jatah dasar disarankan')).not.toBeInTheDocument();
+    // Tampilan diperbarui lewat live query setelah tulisan Dexie: tunggu, jangan cek sinkron.
+    await waitFor(() => {
+      expect(screen.queryByText('Jatah dasar disarankan')).not.toBeInTheDocument();
+    });
   });
 
   it('pesan saat Coach mati di server atau offline', async () => {

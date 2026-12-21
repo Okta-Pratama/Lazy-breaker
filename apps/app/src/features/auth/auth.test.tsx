@@ -118,6 +118,40 @@ describe('keluar', () => {
   });
 });
 
+describe('keluar dengan antrean gagal', () => {
+  it('perubahan di antrean gagal (outbox_dead) juga diperingatkan sebelum dihapus', async () => {
+    const { db } = await renderApp('/settings');
+    await screen.findByRole('heading', { level: 1, name: 'Pengaturan' });
+    await waitFor(async () => expect(await db.outbox.count()).toBe(0));
+    await db.outbox_dead.add({
+      table: 'boards',
+      rowId: crypto.randomUUID(),
+      payload: {},
+      code: '42501',
+      message: 'row-level security',
+      failedAt: '2026-12-22T00:00:00.000Z',
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+      '1 perubahan belum terkirim ke server',
+    );
+  });
+});
+
+describe('profil belum tersinkron', () => {
+  it('langkah onboarding menunggu profil, offline → minta internet sekali (bukan error)', async () => {
+    const { db, gateway } = await renderApp('/onboarding/timezone', { onboarded: false });
+    gateway.setOnline(false);
+    await db.rows('profiles').clear();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Butuh internet sekali untuk memulai' }),
+    ).toBeVisible();
+  });
+});
+
 describe('akun lain masuk tanpa Keluar', () => {
   const OTHER_USER = '22222222-2222-4222-8222-222222222222';
 

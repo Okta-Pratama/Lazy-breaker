@@ -1,20 +1,22 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis** di branch `feat/fase-10-polish`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), temuan tertunda di branch `fix/temuan-tertunda`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 10 (Polish & Rilis), bagian polish** di branch lokal `feat/fase-10-polish` (dari `main` setelah merge Fase 9 / PR #5, **belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
+**Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan tertunda di branch lokal `fix/temuan-tertunda` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
 
 **Checklist polish:**
 - [x] Bug progres Buku hilang saat keluar reader lalu muat ulang → jurnal `localStorage` (About #140), E2E CSP 7/7
 - [x] Performa bundle: rute sudah lazy; vendor chunk dicoba dan dibatalkan (About #139)
 - [x] Aksesibilitas: kontras AA, cincin fokus global, pemindaian 14 halaman bersih (About #141)
-- [x] Tes `team-cards` flaky diperbaiki
+- [x] Tes `team-cards` flaky diperbaiki (penyebab sebenarnya: panel ditutup navigasi tertunda)
+- [x] Temuan review Fase 1 & 2 yang tertunda: sync 23503/PGRST205, batas waktu fetch, Keluar, sync pertama, format angka (About #142–#144)
+- [x] Sisa temuan yang tidak butuh perangkat: Buku (mulai dibaca, label, highlight, sampul), coach_reports, toLocalDay, notifikasi Chrome Android, jam hapus katalog (About #145–#147)
 - [ ] Ide & revisi pemilik (menunggu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
-Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4).
+Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4). Migration baru `20261222000001_catalog_server_delete_time.sql` (branch `fix/temuan-tertunda`) juga belum di cloud; aman dikirim kapan saja karena klien tidak bergantung padanya.
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -76,7 +78,6 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - Pemakaian Windows dihitung tiap 1 detik dari jendela depan; jendela kecil di monitor kedua tidak dihitung bila tidak di depan.
   - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
 - **Tes yang kadang gagal saat mesin sibuk:** `auth.test.tsx` (tombol Keluar, dan "sudah masuk tetapi belum onboarding") pernah gagal sekali di Windows, lulus saat diulang. Bila muncul lagi, ukur dulu waktunya sebelum menaikkan batas (cara di History, Fase 6).
-- **Tes pgTAP katalog** (`15_book_catalog`, `16_catalog_files`) menghitung semua baris katalog, jadi gagal bila DB lokal berisi buku katalog hasil uji manual. Jalankan `pnpm db:reset && pnpm db:test` atau perbaiki tesnya agar menghitung relatif.
 - **Buku (Fase 2):**
   - File di Storage **tidak ikut terhapus** saat buku dihapus (soft delete). Pembersihan file yatim menunggu tugas server (About #49).
   - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang.
@@ -88,8 +89,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - Sesi Membaca berakhir jika tab/aplikasi tersembunyi lebih dari 60 detik (07 §4).
   - Reader belum diuji di WebView Android/Windows sungguhan.
   - **EPUB:** CSP tingkat aplikasi ada di Windows (Fase 7) tetapi belum di web/Android (konten buku dijaga 3 lapis, About #55); di mode gulir, gulir pertama setelah foliate menata ulang bab tidak memperbarui posisi (upstream); panel pengaturan menyusul ±1 detik bila diklik cepat; buku tata letak tetap hanya bisa ganti tema.
-  - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris ditolak RLS; file katalog yang di-soft-delete masih bisa diunduh pengguna login; dua perangkat offline bisa menambah buku katalog yang sama dua kali; `deleted_at` katalog memakai jam perangkat; setiap konfirmasi password admin membuat sesi login baru; membuka EPUB sudah dihitung "mulai dibaca"; satuan KB/MB, persen zoom, koma desimal belum lewat i18n; label highlight dari perangkat lain baru tampil setelah panel dibuka ulang; dua highlight di CFI yang sama tampil satu; sampul tetap placeholder setelah URL kedaluwarsa.
-- **Temuan minor review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); PGRST205 dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email terdaftar (keputusan pemilik); placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (**jangan** jalankan `supabase test db --linked`).
+  - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris ditolak RLS; file katalog yang di-soft-delete masih bisa diunduh pengguna login (butuh migration Storage); setiap konfirmasi password admin membuat sesi login baru. Sudah diperbaiki 2026-12-22: mulai dibaca, label & highlight ganda, sampul kedaluwarsa, jam hapus katalog (About #146, #147).
+- **Temuan minor review akhir Fase 1 (sisa, ditunda):** halaman daftar membocorkan email terdaftar (keputusan pemilik); nama perangkat default (`Browser`/`HP Android`/`PC Windows`) disimpan sebagai data berbahasa Indonesia; schema `tests` memberi akses ke anon (**jangan** jalankan `supabase test db --linked`). Sudah diperbaiki 2026-12-22: Keluar menggantung (batas waktu fetch), onboarding tanpa profil, layar kosong saat sync pertama, 23503, PGRST205, peringatan Keluar & antrean gagal, placeholder email (About #142–#144).
 - **Realtime hanya untuk ruang tim:** data Ruang Pribadi lewat sync ±30 detik / "Sinkronkan sekarang" / aplikasi kembali ke depan (Realtime penuh di Fase 10). Status langsung belum pernah diuji terhadap Realtime **cloud**.
 - **Idle:** di web hanya dari input di jendela aplikasi; di Windows dari seluruh sistem (Fase 7, belum diuji di Windows).
 - Keluar saat offline menghapus perubahan yang belum terkirim (ada konfirmasi yang menyebut jumlahnya).
@@ -99,7 +100,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Adapter Windows untuk penyimpanan sesi (localStorage) dan cache file buku (IndexedDB) masih adapter web.
 - Chunk JS awal ±465 KB gzip, hampir seluruhnya library inti; semua rute sudah lazy (About #139).
 - **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
-- Temuan minor review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
+- Temuan minor review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; adapter desktop `guard.isSupported()` false.
 
 ## 5. ⚠️ Hal yang Perlu Diperhatikan
 - **Fase 7 (Guard Windows) dan Mac.** Logika Guard dites `cargo test` di Mac. Kode Win32 bisa dicek kompilasinya dari Mac: `rustup target add x86_64-pc-windows-msvc`, lalu `cargo clippy --target x86_64-pc-windows-msvc --all-targets -- -D warnings` di `apps/app/src-tauri`. Butuh `llvm-rc` di PATH; untuk cek saja cukup skrip palsu yang menulis `.res` kosong (tidak ada di repo). Menjalankan dan menguji hanya bisa di Windows (CI `windows.yml` + laptop).
@@ -140,8 +141,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 6. Langkah Berikutnya
 1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
-2. Push branch `feat/fase-10-polish` → PR → merge (bila pemilik mau).
-3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu) → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
+2. Push branch `fix/temuan-tertunda` → PR → merge (bila pemilik mau).
+3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; setelah branch ini di-merge akan ada 2 migration) → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
 6. Branch lokal `fix/ci-e2e-realtime` (About #123) belum di-push; menunggu keputusan pemilik.

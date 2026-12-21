@@ -18,6 +18,12 @@ export interface TableMeta {
    * (01-arsitektur §4.2, §4.4). `null` = tidak ada kunci alami untuk baris ini (id acak).
    */
   naturalKey?: (row: Record<string, unknown>) => readonly unknown[] | null;
+  /**
+   * Kolom yang boleh diubah klien pada mode `update`; kosong = seluruh baris. coach_reports ditulis
+   * Edge Function: pengguna hanya mengubah status & saran, jadi metrik/teks AI tidak dikirim ulang
+   * (lebih kecil, dan tidak menimpa isi laporan dengan salinan lokal yang mungkin lama).
+   */
+  updateColumns?: readonly string[];
 }
 
 const noSoftDelete = new Set<SyncTableName>([
@@ -69,6 +75,10 @@ const naturalKeys: Partial<Record<SyncTableName, NonNullable<TableMeta['naturalK
 // hanya mengubah peran / mengeluarkan anggota.
 const updateOnly = new Set<SyncTableName>(['profiles', 'coach_reports', 'space_members']);
 
+const updateColumns: Partial<Record<SyncTableName, readonly string[]>> = {
+  coach_reports: ['status', 'suggestions', 'updated_at', 'deleted_at'],
+};
+
 export const tableMeta = Object.fromEntries(
   syncTableNames.map((table) => [
     table,
@@ -77,6 +87,7 @@ export const tableMeta = Object.fromEntries(
       softDelete: !noSoftDelete.has(table),
       pushMode: updateOnly.has(table) ? 'update' : 'upsert',
       naturalKey: naturalKeys[table],
+      updateColumns: updateColumns[table],
     } satisfies TableMeta,
   ]),
 ) as Record<SyncTableName, TableMeta>;

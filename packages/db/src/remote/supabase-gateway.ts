@@ -26,14 +26,28 @@ interface PostgrestReply {
  * Klasifikasi error PostgREST (01-arsitektur §4.4):
  * - status 0 / tanpa kode → jaringan putus → lempar GatewayNetworkError (sync dicoba lagi nanti)
  * - 5xx, 408, 429, 401 (token kedaluwarsa, akan di-refresh) → sementara
+ * - PGRST204/PGRST205 (kolom/tabel belum ada di cache skema) → sementara: terjadi saat kode lebih
+ *   baru dari migration di cloud; baris tetap antre dan terkirim setelah migration diterapkan
  * - selain itu (RLS 42501, constraint 23xxx, data 22xxx, PGRST…) → permanen → outbox_dead
  */
+const SCHEMA_LAG_OR_AUTH_CODES = new Set(['PGRST301', 'PGRST204', 'PGRST205']);
+
 export function classifyFailure(reply: PostgrestReply): { permanent: boolean; code: string } {
   const code = reply.error?.code ?? '';
   if (reply.status === 0 && code === '') throw new GatewayNetworkError(reply.error?.message);
   const transientStatus =
-    reply.status >= 500 || [401, 408, 429].includes(reply.status) || code === 'PGRST301';
+    reply.status >= 500 ||
+    [401, 408, 429].includes(reply.status) ||
+    SCHEMA_LAG_OR_AUTH_CODES.has(code);
   return { permanent: !transientStatus, code: code || String(reply.status) };
+}
+
+/** Isi PATCH mode `update`: hanya kolom yang boleh diubah klien bila tabel membatasinya. */
+export function updatePayload(row: Row, meta: Pick<TableMeta, 'updateColumns'>): Row {
+  if (!meta.updateColumns) return row;
+  return Object.fromEntries(
+    Object.entries(row).filter(([key]) => meta.updateColumns?.includes(key)),
+  );
 }
 
 /** Nilai di dalam filter `or=(...)` PostgREST perlu diapit kutip jika berisi karakter khusus. */
@@ -100,7 +114,11 @@ export class SupabaseGateway implements RemoteGateway {
 
   private async updateOne(table: SyncTableName, row: Row, meta: TableMeta): Promise<PushResult> {
     const id = String(row[meta.pk]);
-    const reply = await this.client.from(table).update(row).eq(meta.pk, id).select(meta.pk);
+    const reply = await this.client
+      .from(table)
+      .update(updatePayload(row, meta))
+      .eq(meta.pk, id)
+      .select(meta.pk);
     if (!reply.error && reply.data.length === 0) {
       return { id, ok: false, permanent: true, code: 'PGRST116', message: 'Baris tidak ditemukan' };
     }

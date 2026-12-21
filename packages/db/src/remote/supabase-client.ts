@@ -26,7 +26,46 @@ export function createSupabaseClient(config: SupabaseConfig) {
       detectSessionInUrl: true,
       flowType: 'pkce',
     },
+    global: { fetch: fetchWithTimeout() },
   });
+}
+
+/** Batas waktu permintaan data/auth: lebih lama dari ini dianggap jaringan putus (sync dicoba lagi). */
+export const REQUEST_TIMEOUT_MS = 30_000;
+/** Edge Function (mis. Coach memanggil Claude) butuh lebih lama. */
+export const FUNCTION_TIMEOUT_MS = 90_000;
+
+/**
+ * `fetch` dengan batas waktu. Tanpa ini, jaringan yang menggantung (bukan putus) membuat sync dan
+ * Keluar menunggu selamanya. Storage tidak dibatasi: unggah/unduh buku bisa sampai 50 MB.
+ * Saat waktu habis, fetch ditolak seperti jaringan putus, jadi PostgREST mengembalikan status 0
+ * dan sync menganggapnya offline (classifyFailure).
+ */
+export function fetchWithTimeout(
+  base: typeof fetch = (...args) => fetch(...args),
+  limits: { request: number; functions: number } = {
+    request: REQUEST_TIMEOUT_MS,
+    functions: FUNCTION_TIMEOUT_MS,
+  },
+): typeof fetch {
+  return (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (url.includes('/storage/v1/')) return base(input, init);
+    const ms = url.includes('/functions/v1/') ? limits.functions : limits.request;
+    const controller = new AbortController();
+    const outer = init?.signal;
+    const onOuterAbort = () => controller.abort(outer?.reason);
+    if (outer?.aborted) controller.abort(outer.reason);
+    else outer?.addEventListener('abort', onOuterAbort, { once: true });
+    const timer = setTimeout(
+      () => controller.abort(new DOMException('Permintaan melewati batas waktu', 'TimeoutError')),
+      ms,
+    );
+    return base(input, { ...init, signal: controller.signal }).finally(() => {
+      clearTimeout(timer);
+      outer?.removeEventListener('abort', onOuterAbort);
+    });
+  };
 }
 
 /** Client Supabase aplikasi. Data dari server tetap divalidasi Zod sebelum dipakai. */

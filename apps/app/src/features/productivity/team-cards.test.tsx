@@ -82,12 +82,17 @@ describe('kartu ruang tim', () => {
       expect((await app.db.rows('cards').get(card.id))?.assignee_id).toBe(OTHER);
     });
     expect(await screen.findByLabelText('Ditugaskan ke Rina')).toBeVisible();
+    // Simpan menulis beberapa hal lalu menutup panel (hapus ?card). Tunggu panel benar-benar
+    // tertutup; kalau tidak, penutupan yang tertunda menutup panel yang dibuka di bawah ini.
+    await waitFor(() => {
+      expect(app.router.state.location.search).not.toContain('card=');
+    });
 
     await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
     const box = await screen.findByLabelText('Komentar baru');
     await user.type(box, 'Tolong cek @Ri');
-    // Saran anggota dimuat async dari Dexie: tunggu muncul (getByRole flaky saat mesin sibuk).
-    await user.click(await screen.findByRole('button', { name: '@Rina' }));
+    // Saran muncul setelah profil anggota dimuat (async); beri waktu saat semua paket dites bersamaan.
+    await user.click(await screen.findByRole('button', { name: '@Rina' }, { timeout: 5_000 }));
     expect(box).toHaveValue('Tolong cek @Rina ');
     await user.click(screen.getByRole('button', { name: 'Kirim' }));
     await waitFor(async () => {

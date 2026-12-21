@@ -104,6 +104,51 @@ describe('adapter web', () => {
   });
 });
 
+describe('adapter web di Chrome Android (konstruktor ditolak)', () => {
+  it('menampilkan lewat service worker dan meneruskan ketukan', async () => {
+    const ThrowingNotification = Object.assign(
+      function ThrowingNotification() {
+        throw new TypeError('Illegal constructor');
+      },
+      { permission: 'granted' },
+    );
+    const showNotification = vi.fn().mockResolvedValue(undefined);
+    const registration = { showNotification };
+    const listeners: ((event: { data: unknown }) => void)[] = [];
+    const serviceWorker = {
+      register: vi.fn().mockResolvedValue(registration),
+      ready: Promise.resolve(registration),
+      addEventListener: (_: string, cb: (event: { data: unknown }) => void) => listeners.push(cb),
+    };
+    vi.stubGlobal('Notification', ThrowingNotification);
+    vi.stubGlobal('navigator', { serviceWorker });
+
+    const port = createWebNotifications(() => 0, { serviceWorkerUrl: '/sw-test.js' });
+    const taps: unknown[] = [];
+    port.onAction((event) => taps.push(event));
+    await port.showNow({
+      id: 5,
+      channel: 'ruang',
+      title: 'Ruang tim',
+      body: 'Halo',
+      data: { a: 'b' },
+    });
+    await vi.waitFor(() => expect(showNotification).toHaveBeenCalled());
+
+    expect(serviceWorker.register).toHaveBeenCalledWith('/sw-test.js');
+    expect(showNotification).toHaveBeenCalledWith('Ruang tim', {
+      body: 'Halo',
+      tag: '5',
+      data: { id: 5, data: { a: 'b' } },
+    });
+    for (const cb of listeners)
+      cb({ data: { type: 'lb-notification-tap', id: 5, data: { a: 'b' } } });
+    for (const cb of listeners) cb({ data: { type: 'lain' } });
+    expect(taps).toEqual([{ id: 5, action: 'tap', data: { a: 'b' } }]);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('showNow (notifikasi ruang tim, 11 §4)', () => {
   const instant = {
     id: 7,

@@ -43,7 +43,7 @@ lazy-breaker/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
 │   ├── migrations/                 22 migration (lihat §3)
 │   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno)
-│   ├── tests/                      pgTAP: 000_setup + 22 file (261 tes)
+│   ├── tests/                      pgTAP: 000_setup + 23 file (264 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
@@ -125,6 +125,7 @@ lazy-breaker/
 ├── apps/app/             React app
 │   ├── android/          Capacitor Android (Kotlin: guard/, wakeup/)
 │   ├── src-tauri/        Tauri (Rust: tray.rs, scheduler.rs, export.rs, guard/ ✅)
+│   ├── public/notification-sw.js   service worker notifikasi untuk Chrome Android (About #145)
 │   ├── public/excalidraw-assets/
 │   └── src/{app, features/{today,schedule,productivity,workspace,books,guard,wakeup,coach,auth,settings}, i18n}
 ├── packages/
@@ -201,6 +202,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261207000002_whiteboard_blb.sql` | **Fase 5 (di cloud sejak 2026-12-07):** `whiteboards.scene_path`, RPC `save_whiteboard_file(id, title, scene_path, base_version, thumbnail_path)`, trigger `whiteboards_protect_scene` (scene/scene_path/version/thumbnail hanya lewat RPC, penanda `lb.whiteboard_save`), `save_whiteboard` lama ikut memakai penanda |
 | `20261207000001_spaces.sql` | **Fase 4:** spaces, space_members, `space_role()`/`is_space_member()`/`personal_space_id()`, `space_id` di board/kolom/kartu/whiteboard/file/sesi + backfill ke Ruang Pribadi, FK komposit `(…, space_id)`, trigger `fill_space_id` (klien lama tetap bisa menyimpan) & `guard_space_row`, kolom 5B/5C (assignee, kunci whiteboard, idle), RLS keanggotaan, `handle_new_user` baru |
 | `20261221000001_coach_cron.sql` | **Fase 9 (BELUM di cloud):** `coach_reports.wins`/`patterns` (+ check array), extension `pg_cron` & `pg_net`, `public.coach_weekly_tick()` (security definer; baca `coach_function_url` & `coach_cron_secret` dari Vault, POST dengan `x-cron-secret`; tidak bisa dipanggil anon/authenticated), job `coach-weekly` `5 * * * *` |
+| `20261222000001_catalog_server_delete_time.sql` | **(BELUM di cloud):** trigger `book_catalog_server_deleted_at`: `deleted_at` katalog = `now()` server saat pertama dihapus, tidak bisa ditimpa, `null` memulihkan (About #146) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 23 file, 261 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

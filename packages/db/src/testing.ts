@@ -47,6 +47,7 @@ export class FakeGateway implements RemoteGateway {
   private frozen = false;
   private online = true;
   private transientOnce = false;
+  private failNext: { code: string; permanent: boolean; times: number } | null = null;
 
   constructor(options: { userId: string }) {
     this.userId = options.userId;
@@ -63,6 +64,11 @@ export class FakeGateway implements RemoteGateway {
 
   failTransientOnce(): void {
     this.transientOnce = true;
+  }
+
+  /** `times` push berikutnya gagal dengan kode ini untuk semua baris (mis. 23503 FK). */
+  failWith(code: string, options: { permanent: boolean; times?: number }): void {
+    this.failNext = { code, permanent: options.permanent, times: options.times ?? 1 };
   }
 
   /** Tulis langsung di server, seolah dari perangkat lain. */
@@ -99,6 +105,20 @@ export class FakeGateway implements RemoteGateway {
           permanent: false,
           code: '503',
           message: 'Service Unavailable',
+        })),
+      );
+    }
+    if (this.failNext) {
+      const { code, permanent } = this.failNext;
+      this.failNext.times -= 1;
+      if (this.failNext.times <= 0) this.failNext = null;
+      return Promise.resolve(
+        rows.map((r) => ({
+          id: String(r[meta.pk]),
+          ok: false as const,
+          permanent,
+          code,
+          message: code,
         })),
       );
     }

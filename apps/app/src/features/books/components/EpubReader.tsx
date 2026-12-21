@@ -33,6 +33,7 @@ import { ReaderToolbar } from './ReaderToolbar';
 import { SearchPanel } from './SearchPanel';
 import { SelectionPopup } from './SelectionPopup';
 import { TocPanel } from './TocPanel';
+import { formatPercent } from '../lib/number-format';
 
 export interface EpubReaderProps {
   book: RowOf<'books'>;
@@ -281,7 +282,7 @@ function ReaderView({
   startLocation,
   offer,
 }: EpubReaderProps & { view: View; settings: ReaderSettings }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const progressRepo = useRepository('reading_progress');
   const annotationRepo = useRepository('book_annotations');
   const { ui } = useUiSettings();
@@ -525,8 +526,12 @@ function ReaderView({
   const highlights = useMemo(
     () =>
       new Map(
+        // Overlay foliate menyimpan satu gambar per CFI: dua highlight di rentang yang persis sama
+        // tampil satu. Diurutkan lama → baru supaya warna highlight terbaru yang menang (pasti,
+        // tidak bergantung urutan sync); menghapusnya menampilkan yang lain lagi.
         annotations
           .filter((a) => a.kind === 'highlight' && isCfi(a.location))
+          .sort((a, b) => a.updated_at.localeCompare(b.updated_at))
           .map((a) => [a.location, a.color ?? HIGHLIGHT_COLORS[0].value] as const),
       ),
     [annotations],
@@ -724,7 +729,7 @@ function ReaderView({
         position={{
           location: place?.cfi ?? 'book',
           label: t('books.notes.forPosition', {
-            place: place?.tocLabel ?? `${String(Math.floor(percent))}%`,
+            place: place?.tocLabel ?? formatPercent(Math.floor(percent), i18n.language),
           }),
         }}
         annotations={annotations}
