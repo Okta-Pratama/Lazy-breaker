@@ -65,7 +65,10 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
             {running.note ?? card?.title ?? type?.name}
           </span>
           <span className="block truncate text-[13px] text-muted-foreground">
-            {[type?.name, running.note ? card?.title : null].filter(Boolean).join(' · ')}
+            {/* Tanpa catatan/kartu, judulnya sudah nama jenis: jangan diulang di baris kedua. */}
+            {running.note || card
+              ? [type?.name, running.note ? card?.title : null].filter(Boolean).join(' · ')
+              : null}
           </span>
         </span>
         <span className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">

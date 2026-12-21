@@ -20,7 +20,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
     <div className="flex min-h-dvh">
       <aside className="motif-rings sticky top-0 hidden h-dvh w-[44%] max-w-[640px] shrink-0 flex-col justify-between bg-ink-panel p-12 text-ink-panel-foreground [--motif:rgb(233_220_190/0.09)] lg:flex">
         <div className="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="size-9" />
+          <img src="/favicon.svg" alt="" className="size-9 rounded-lg ring-1 ring-white/25" />
           <span className="text-lg font-bold tracking-tight">{t('app.name')}</span>
         </div>
         <div>
