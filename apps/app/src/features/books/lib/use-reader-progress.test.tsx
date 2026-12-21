@@ -48,7 +48,12 @@ beforeEach(async () => {
       </DataProvider>
     </Providers>
   );
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  // setImmediate & queueMicrotask tetap asli: IndexedDB tiruan memakainya untuk menutup transaksi
+  // (kalau dipalsukan muncul TransactionInactiveError di tes lain yang berjalan bersamaan).
+  vi.useFakeTimers({
+    shouldAdvanceTime: true,
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+  });
 });
 
 afterEach(() => {
@@ -77,9 +82,15 @@ function renderProgress(initialLocation: string | null, position: ReaderPosition
 
 const progressRows = () => db.rows('reading_progress').toArray();
 
+/** Sesi & repositori siap (id perangkat terisi setelah sesi termuat dan baris perangkat ditulis). */
+async function ready(view: ReturnType<typeof renderProgress>) {
+  await waitFor(() => expect(view.result.current.deviceId.current).not.toBeNull());
+}
+
 describe('useReaderProgress', () => {
   it('buku yang baru dibuka (posisi awal dari reader) tidak dicatat sebagai mulai dibaca', async () => {
     const view = renderProgress(null, at('epubcfi(/6/2!/4)', 0));
+    await ready(view);
     await act(() => vi.advanceTimersByTimeAsync(6_000));
     view.unmount();
     await act(() => vi.advanceTimersByTimeAsync(100));
@@ -89,7 +100,7 @@ describe('useReaderProgress', () => {
 
   it('setelah pembaca berpindah dari posisi awal, progres disimpan', async () => {
     const view = renderProgress(null, at('epubcfi(/6/2!/4)', 0));
-    await act(() => vi.advanceTimersByTimeAsync(100));
+    await ready(view);
     view.rerender({ position: at('epubcfi(/6/8!/4)', 12) });
     await act(() => vi.advanceTimersByTimeAsync(6_000));
 
