@@ -2129,6 +2129,14 @@ export type Database = {
       space_role: { Args: { p_space: string }; Returns: string };
       space_role_rank: { Args: { p_role: string }; Returns: number };
       space_rpc_active: { Args: Record<PropertyKey, never>; Returns: boolean };
+      storage_cleanup_tick: { Args: Record<PropertyKey, never>; Returns: number };
+      storage_orphans: {
+        Args: { p_grace?: string; p_limit?: number };
+        Returns: {
+          bucket_id: string;
+          name: string;
+        }[];
+      };
       transfer_space_ownership: {
         Args: { p_new_owner: string; p_space: string };
         Returns: undefined;

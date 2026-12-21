@@ -17,7 +17,7 @@
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
 | Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache) | 4.4.7, 4.4.0 |
-| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
+| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
 | Grafik | Recharts | 3.11.3 |
@@ -42,8 +42,8 @@ lazy-breaker/
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
 │   ├── migrations/                 22 migration (lihat §3)
-│   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno)
-│   ├── tests/                      pgTAP: 000_setup + 24 file (268 tes)
+│   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
+│   ├── tests/                      pgTAP: 000_setup + 25 file (281 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
@@ -133,7 +133,7 @@ lazy-breaker/
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
 │   └── ui/               komponen design system
-├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · tests/ · seed.sql
+├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)
 └── .github/workflows/    ci.yml · db.yml · android.yml · desktop.yml
@@ -204,6 +204,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261221000001_coach_cron.sql` | **Fase 9 (BELUM di cloud):** `coach_reports.wins`/`patterns` (+ check array), extension `pg_cron` & `pg_net`, `public.coach_weekly_tick()` (security definer; baca `coach_function_url` & `coach_cron_secret` dari Vault, POST dengan `x-cron-secret`; tidak bisa dipanggil anon/authenticated), job `coach-weekly` `5 * * * *` |
 | `20261222000001_catalog_server_delete_time.sql` | **(BELUM di cloud):** trigger `book_catalog_server_deleted_at`: `deleted_at` katalog = `now()` server saat pertama dihapus, tidak bisa ditimpa, `null` memulihkan (About #146) |
 | `20261222000002_catalog_files_hidden_when_deleted.sql` | **(BELUM di cloud):** `public.catalog_object_active(name)` (security definer, tanpa anon); policy `lb_catalog_objects_select` = admin atau baris katalog aktif sesuai nama file (About #148) |
+| `20261223000001_storage_cleanup.sql` | **(BELUM di cloud):** `public.storage_orphans(grace, limit)` (service role saja), `public.storage_cleanup_tick()` (Vault `storage_cleanup_function_url` / `storage_cleanup_cron_secret`), job `storage-cleanup` `15 3 * * 0` (About #151) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 23 file, 261 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
@@ -261,6 +262,11 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Aplikasi memanggil lewat `CoachRemote.requestWeeklyReport()` (`packages/db/src/remote/coach-remote.ts`), lalu `engine.syncNow()` untuk menarik laporan.
 - Skrip: `pnpm coach:bundle` (root) → `apps/app` `vite build --config vite.coach.config.ts`; hash sumber core di baris ke-2 bundle, dicek `apps/app/src/test/coach-bundle.test.ts`.
 
+### Edge Function `storage-cleanup` (About #151)
+- `POST` dengan `x-cron-secret` (pg_cron Minggu 03:15 UTC) → 200 `{dryRun, summary: {<bucket>: {found, removed, failed}}}` · 401 · 405 · 500 `list_failed`.
+- Daftar dari RPC `storage_orphans('30 days', 500)`; hapus lewat `storage.from(bucket).remove()` per 100 path. Tanpa `STORAGE_CLEANUP_DRY_RUN=false` hanya mencatat ke log.
+- Deploy & uji: `docs/manual-tests/pembersih-file-yatim.md`.
+
 ## 5. Variabel Lingkungan
 | Nama | Lokasi | Rahasia? |
 |---|---|---|
@@ -271,6 +277,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `AI_MODEL` | Supabase secrets | Tidak (`claude-haiku-5-5`) |
 | `COACH_CRON_SECRET` | Supabase secrets (Edge Function) + Vault `coach_cron_secret` (nilai sama) | **Ya** |
 | `coach_function_url` | Supabase Vault | Tidak (URL fungsi) |
+| `STORAGE_CLEANUP_CRON_SECRET` | Supabase secrets (Edge Function) + Vault `storage_cleanup_cron_secret` (nilai sama) | **Ya** |
+| `STORAGE_CLEANUP_DRY_RUN` | Supabase secrets | Tidak (hanya `false` yang menghapus; kosong = uji coba) |
+| `storage_cleanup_function_url` | Supabase Vault | Tidak (URL fungsi) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Disediakan otomatis di Edge Function | Service role **Ya** (tidak pernah di repo/frontend) |
 | `TAURI_SIGNING_PRIVATE_KEY` | Secret CI | **Ya** |
 | Keystore Android | Lokal / secret CI | **Ya** |

@@ -138,6 +138,14 @@ Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi
    ```
 3. Laporan otomatis mingguan: di **SQL Editor** simpan URL fungsi & rahasia yang sama ke Vault (`coach_function_url`, `coach_cron_secret`). Perintah lengkapnya ada di [`docs/manual-tests/fase-9-ai-coach.md`](docs/manual-tests/fase-9-ai-coach.md).
 
+**Pembersih file yatim (opsional).** Menghapus file Storage yang tidak dipakai lebih dari 30 hari, seminggu sekali.
+1. Dashboard → **Edge Functions → Secrets:** `STORAGE_CLEANUP_CRON_SECRET` = teks acak panjang (berbeda dari rahasia Coach). Biarkan `STORAGE_CLEANUP_DRY_RUN` kosong dulu: fungsi hanya mencatat apa yang akan dihapus.
+2. Deploy fungsinya:
+   ```bash
+   pnpm exec supabase functions deploy storage-cleanup
+   ```
+3. Simpan URL fungsi & rahasia ke Vault (`storage_cleanup_function_url`, `storage_cleanup_cron_secret`), periksa log uji coba, baru pasang `STORAGE_CLEANUP_DRY_RUN=false`. Langkah lengkap di [`docs/manual-tests/pembersih-file-yatim.md`](docs/manual-tests/pembersih-file-yatim.md).
+
 ### Hosting web (Vercel)
 
 Pengaturan build ada di `apps/app/vercel.json` (pnpm, `vite build`, keluaran `dist`, semua rute → `index.html`).
@@ -297,6 +305,7 @@ Alurnya sama dengan Guard: aplikasi web menghitung jam bunyi 7 hari ke depan →
 | `supabase/functions/coach-weekly/index.ts` | Adaptor tipis: cek JWT/rahasia cron, ambil data dengan service role, panggil Claude, simpan ke `coach_reports` | Controller tipis yang memanggil service |
 | Migration `coach_cron` (pg_cron + pg_net + Vault) | Tiap jam memanggil fungsi; fungsi memilih pengguna yang jadwalnya sudah tiba | `$schedule->hourly()` yang memanggil URL dengan token rahasia |
 | `coach_reports` (RLS tanpa INSERT untuk pengguna) | Laporan hanya bisa dibuat server; pengguna hanya mengubah status | Policy yang melarang `create` tapi mengizinkan `update` |
+| Migration `storage_cleanup` + `supabase/functions/storage-cleanup/index.ts` | SQL `storage_orphans()` mendaftar file yang tidak dipakai > 30 hari; fungsi menghapusnya tiap Minggu (uji coba sampai dimatikan) | Query yang mencari file tanpa record + `$schedule->weekly()` yang memanggil `Storage::delete()` |
 
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 

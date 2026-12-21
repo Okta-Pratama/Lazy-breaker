@@ -1,6 +1,6 @@
 import { newId, type RowOf, type SpaceRole } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { act, configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
@@ -89,11 +89,23 @@ describe('kartu ruang tim', () => {
     });
 
     await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
-    const box = await screen.findByLabelText('Komentar baru');
-    await user.type(box, 'Tolong cek @Ri');
+    await screen.findByLabelText('Komentar baru');
+    // Panel (Radix Dialog) memindahkan fokus ke tombol pertamanya (X) sesaat setelah terbuka, dan
+    // kolom komentar bisa dipasang ulang React setelah ditemukan. Saat mesin sibuk, ketikan lalu
+    // masuk ke tombol X dan spasi "menekannya" sehingga panel tertutup (terlihat dari log fokus).
+    // Jadi: tunggu fokus awal, fokuskan kolom komentar yang SEKARANG ada di halaman, baru mengetik.
+    const commentBox = () => screen.getByLabelText('Komentar baru');
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
+    });
+    await waitFor(() => {
+      act(() => commentBox().focus());
+      expect(commentBox()).toHaveFocus();
+    });
+    await user.keyboard('Tolong cek @Ri');
     // Saran muncul setelah profil anggota dimuat (async); beri waktu saat semua paket dites bersamaan.
     await user.click(await screen.findByRole('button', { name: '@Rina' }, { timeout: 5_000 }));
-    expect(box).toHaveValue('Tolong cek @Rina ');
+    expect(commentBox()).toHaveValue('Tolong cek @Rina ');
     await user.click(screen.getByRole('button', { name: 'Kirim' }));
     await waitFor(async () => {
       const comments = await app.db
