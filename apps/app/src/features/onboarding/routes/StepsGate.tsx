@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { FirstSync } from '@/app/FirstSync';
 import { useProfile } from '@/app/data/hooks';
 
 /**
@@ -16,6 +17,8 @@ export function Component() {
     typeof state?.exitTo === 'string' && state.exitTo.startsWith('/') ? state.exitTo : '/';
   if (session === undefined || (session && profile === undefined)) return null;
   if (!session) return <Navigate to="/onboarding" replace />;
+  // Langkah onboarding menyimpan ke profil: tanpa profil lokal (belum tersinkron) tunggu dulu.
+  if (profile === null) return <FirstSync />;
   if (profile?.onboarding_completed) return <Navigate to={exitTo} replace />;
   return <Outlet />;
 }

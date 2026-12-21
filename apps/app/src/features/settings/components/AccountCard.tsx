@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@lazy-breaker/ui';
 import { LogOut } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
@@ -20,9 +20,15 @@ import { useLiveRows } from '@lazy-breaker/db';
 export function AccountCard() {
   const { t } = useTranslation();
   const { db, session, signOut } = useData();
-  const pending = useLiveRows(() => db.outbox.count(), [db]) ?? 0;
+  // Antrean gagal (outbox_dead) juga hilang saat keluar, jadi ikut dihitung.
+  const countPending = useCallback(
+    async () => (await db.outbox.count()) + (await db.outbox_dead.count()),
+    [db],
+  );
+  const pending = useLiveRows(countPending, [countPending]) ?? 0;
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  const [counted, setCounted] = useState(0);
   const [busy, setBusy] = useState(false);
 
   async function leave() {
@@ -45,7 +51,7 @@ export function AccountCard() {
             className="flex flex-col gap-3 rounded-md border border-destructive/40 p-3"
           >
             <p id="sign-out-warning" className="text-sm">
-              {t('settings.account.pendingWarning', { count: pending })}
+              {t('settings.account.pendingWarning', { count: Math.max(pending, counted) })}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="destructive" onClick={() => void leave()} disabled={busy}>
@@ -61,7 +67,15 @@ export function AccountCard() {
             variant="outline"
             className="self-start"
             disabled={busy}
-            onClick={() => (pending > 0 ? setConfirming(true) : void leave())}
+            onClick={() => {
+              // Dihitung ulang saat diklik: hitungan live bisa belum termuat (masih 0) sehingga
+              // perubahan yang belum terkirim terhapus tanpa peringatan.
+              void countPending().then((count) => {
+                setCounted(count);
+                if (count > 0) setConfirming(true);
+                else void leave();
+              });
+            }}
           >
             <LogOut aria-hidden="true" strokeWidth={1.75} />
             {t('settings.account.signOut')}
