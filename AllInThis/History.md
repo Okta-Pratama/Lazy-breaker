@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-22 · Fase 10 · Sisa temuan tanpa perangkat (branch `fix/temuan-tertunda`)
+**Dibuat/diubah:**
+- `apps/app/src/features/books/lib/use-reader-progress.ts` (+ tes hook baru): posisi pertama = patokan, buka buku saja tidak tercatat
+- `features/books/components/NotesPanel.tsx`, `EpubReader.tsx`, `BookCover.tsx`, `lib/hooks.ts` (`useCoverUrl` → `{ url, refresh }`); tes sampul
+- `packages/db/src/local/table-meta.ts` (`updateColumns`), `remote/supabase-gateway.ts` (`updatePayload`); tes
+- `packages/core/src/time/local-day.ts` (`formatToParts`); bundle `supabase/functions/_shared/coach-core.js` dibuat ulang
+- `packages/platform/src/adapters/web/notifications.ts` + `apps/app/public/notification-sw.js`; tes
+- `supabase/migrations/20261222000001_catalog_server_delete_time.sql` + `supabase/tests/23_catalog_delete_time.test.sql`
+- Docs: About #145–#147, Tech (migration, pohon), Condition
+**Commit:**
+- `d92b4f5` fix(books): buku yang baru dibuka tidak tercatat mulai dibaca sebelum pembaca berpindah
+- `65675a4` fix(books): label highlight tersinkron tampil tanpa buka ulang panel, highlight terbaru menang di CFI sama, sampul kedaluwarsa diminta ulang
+- `891a281` fix(db): ubahan coach_reports hanya mengirim status & saran (tidak menimpa metrik/teks AI)
+- `aee1780` fix(core): toLocalDay merakit YYYY-MM-DD dari formatToParts (tidak bergantung pola locale en-CA)
+- `d37c261` fix(platform): notifikasi web di Chrome Android lewat service worker bila new Notification() ditolak
+- `2407652` fix(supabase): waktu hapus katalog dari jam server, tidak bisa ditimpa setelah dihapus
+- docs: sisa temuan (About #145-#147, History, Tech, Condition) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau (ui 24, core 672, platform 54, db 86, app 296); `pnpm db:reset && pnpm db:test` 264 tes PASS. Notifikasi Chrome Android belum dicoba di HP sungguhan. Migration baru belum di cloud.
+
 ## 2026-12-22 · Fase 10 · Temuan review yang tertunda (branch `fix/temuan-tertunda`)
 **Dibuat/diubah:**
 - `packages/db/src/sync/engine.ts` (`FK_RETRY_LIMIT`), `remote/supabase-gateway.ts` (PGRST204/205 sementara), `remote/supabase-client.ts` (`fetchWithTimeout`), `testing.ts` (`FakeGateway.failWith`); tes
