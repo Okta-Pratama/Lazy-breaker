@@ -28,7 +28,7 @@
 
 **Sejak Fase 5D (blueprint 1.1):** `Hari Ini · Jadwal · Produktif · Keuangan · Lainnya`
 - **Buku pindah ke Lainnya.** Tim tidak mendapat tab sendiri: pemilih ruang ada di kanan atas layar Produktif, dengan chip *Board · Whiteboard · Tracking*.
-- *Lainnya* berisi Buku, Workspace, Ruang, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+- *Lainnya* berisi Buku, Workspace, Ruang Tim, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
 - Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Workspace dan Reader tampil layar penuh (bottom nav disembunyikan).
@@ -97,12 +97,19 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 ## 5. Onboarding (pertama kali)
 1. **Selamat datang** (3 slide: masalah → cara kerja → janji privasi)
 2. **Akun:** daftar/masuk
-3. **Zona waktu & lokasi:** untuk waktu sholat; bisa dimatikan
-4. **Jadwal dasar:** jam tidur & bangun, tambah cepat kuliah/kerja
+3. **Zona waktu & lokasi:** pilih WIB / WITA / WIT (atau "Zona lain" yang diketik); lokasi untuk waktu sholat, bisa dilewati
+4. **Jadwal dasar:** jam tidur & bangun (bawaan 22:30–05:30), **langsung menjadi jadwal tidur harian** (About #154)
 5. **Target produktif harian** (default 3 jam)
 6. *(Android/Windows)* **Lazy Guard:** izin + aplikasi + kuota (bisa dilewati)
 7. *(Android)* **Wake Up:** izin + alarm pertama + uji tantangan (bisa dilewati)
-8. **Selesai**, lanjut ke Hari Ini
+8. **Selesai**: "Begini cara kerjanya" (Rencanakan → Kerjakan dengan timer → Dapatkan Waktu Santai), lalu Hari Ini
+
+**Sejak About #154 (UX untuk pengguna awam):**
+- Hari Ini menyapa ("Selamat siang, Okta") dan, untuk akun baru, menampilkan **Mulai di sini**: buat jadwal pertama, jalankan timer pertama, atur keuangan. Tercentang otomatis dari data, hilang setelah selesai atau ditutup.
+- Sidebar ciut (640–1024 px) menampilkan nama menu kecil di bawah ikon (tablet tidak punya hover untuk tooltip).
+- Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
+- Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu **Ruang Tim** ada di sidebar dan Lainnya.
+- Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
 
 ## 6. Inventaris Layar (minimal)
 | Modul | Layar |
@@ -113,7 +120,7 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
 | Workspace | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
-| Lazy Guard | Ringkasan, Kenapa kuotaku segini, Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
+| Lazy Guard | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Wake Up | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Coach | Laporan mingguan, Riwayat laporan |
 | Ruang Tim | Daftar ruang, Anggota & peran, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |

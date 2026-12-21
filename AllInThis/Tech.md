@@ -58,7 +58,7 @@ lazy-breaker/
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray,scheduler,export}.rs, tauri.conf.json (CSP), capabilities/,
 │   │                               icons/; src/guard/ (Lazy Guard Windows, lihat §4 Fase 7)
 │   └── src/
-│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth, FirstSync, PersonalLiveHost (bel Realtime pribadi → sync),
+│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth, FirstSync, PersonalLiveHost (bel Realtime pribadi → sync), layout/nav-items (+ Ruang Tim),
 │       │   │                       PlatformProvider + use-platform, RouteErrorFallback
 │       │   ├── data/               services (env + Supabase), AuthService, DataProvider (sync terjadwal),
 │       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), device
@@ -68,7 +68,7 @@ lazy-breaker/
 │       ├── features/schedule/      routes/ (SchedulePage: Minggu/Agenda/Bulan + bentrok; Subpages: wizard, detail, rangkaian;
 │       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodaySchedule, OccurrenceItem,
 │       │                           CalendarViews, ConflictList, EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks,
-│       │                           settings, draft, actions, describe, links, time, use-checkin); `today` memakai TodaySchedule
+│       │                           settings, draft, actions, describe, links, time, use-checkin); `today` memakai TodaySchedule (+ slot `intro`); features/today/components/GettingStarted (Mulai di sini)
 │       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
@@ -97,7 +97,7 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Page + PageHeader + PAGE_CLASS, ListControls (ListToolbar, SearchField, SortSelect),
+│       ├── shared/                 Page + PageHeader + PAGE_CLASS, use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts

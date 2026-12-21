@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-21 (revisi pemilik 1: UX untuk pengguna awam di branch `feat/ux-awam`, About #154). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
 **Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di `main` (PR #10); Realtime Ruang Pribadi di branch lokal `feat/personal-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
@@ -14,7 +14,10 @@
 - [x] Temuan review Fase 1 & 2 yang tertunda: sync 23503/PGRST205, batas waktu fetch, Keluar, sync pertama, format angka (About #142–#144)
 - [x] File katalog terhapus tidak terbaca, nama perangkat ikut bahasa, `engineStrict` (About #148–#149)
 - [x] Sisa temuan yang tidak butuh perangkat: Buku (mulai dibaca, label, highlight, sampul), coach_reports, toLocalDay, notifikasi Chrome Android, jam hapus katalog (About #145–#147)
-- [ ] Ide & revisi pemilik (menunggu)
+- [x] Revisi pemilik 1: UX untuk pengguna awam (About #154), branch `feat/ux-awam`
+- [ ] Revisi pemilik 2: UI lega, simpel, warna baru (berikutnya)
+- [ ] Revisi pemilik 3: catatan seperti buku di Workspace (diskusi dulu)
+- [ ] Revisi pemilik 4: fitur saling terhubung (diskusi dulu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
 Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4). Migration `20261222000001_catalog_server_delete_time.sql`, `20261222000002_catalog_files_hidden_when_deleted.sql`, `20261223000001_storage_cleanup.sql` + fungsi `storage-cleanup`, dan `20261224000001_personal_realtime.sql` juga belum di cloud; aman dikirim kapan saja karena klien tidak bergantung padanya.
@@ -141,8 +144,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
-2. Push branch `feat/personal-realtime` → PR → merge (bila pemilik mau).
+1. Push branch `feat/ux-awam` → PR → merge (bila pemilik mau). Uji manual: daftar akun baru di HP, ikuti onboarding sampai Hari Ini, buat jadwal pertama lewat "Mulai di sini".
+2. **Revisi pemilik 2 (UI):** ruang bernapas, simpel, warna baru. Lalu diskusi poin 3 (catatan ala buku di Workspace) dan poin 4 (fitur saling terhubung) sebelum ada kode.
 3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; akan ada 5 migration) → `functions deploy coach-weekly` dan `storage-cleanup` → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).

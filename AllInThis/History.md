@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-21 · Revisi pemilik 1 · UX untuk pengguna awam (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Onboarding: `TimezoneStep.tsx` (WIB/WITA/WIT), `ScheduleStep.tsx` + `use-onboarding.ts` (jadwal tidur otomatis), `DoneStep.tsx` (cara kerja 3 langkah); `schedule/lib/draft.ts` (`sleepEventFields`); `shared/ChoiceGroup.tsx` (varian `list`)
+- Hari Ini: `today/components/GettingStarted.tsx`, sapaan di `TodayPage.tsx`, `TodaySchedule` (slot `intro`); tes `today.test.tsx`
+- Navigasi & bahasa: `Sidebar.tsx` (nama menu saat ciut), `nav-items.ts` (Ruang Tim), `id.json`/`en.json`
+- Form & Produktif: `EventForm.tsx` (Opsi lainnya, durasi cepat, petunjuk, rutin cukup pilih hari), urutan jenis di `ScheduleSubpages.tsx`, `FocusPage.tsx`, `SpaceSwitcher.tsx`
+- Layar kosong: `packages/ui` `EmptyState.highlights`, `shared/use-string-list.ts`, `guard/components/HowFreeTimeWorks.tsx`; `i18n.test.ts` menerima daftar
+- E2E `schedule.spec.ts` (jadwal tidur dari onboarding); blueprint 09 §3, §5
+**Commit:**
+- `7e003aa` feat(app): onboarding ramah awam (WIB/WITA/WIT, jadwal tidur otomatis, cara kerja 3 langkah) dan Mulai di sini di Hari Ini
+- `027cb72` feat(app): nama menu tampil di sidebar ciut dan istilah teknis diganti bahasa sehari-hari
+- `ea67884` feat(app): form jadwal ringkas (Opsi lainnya, durasi cepat, rutin cukup pilih hari) dan header Produktif lebih lega
+- `193202f` feat(app): layar kosong menjelaskan manfaat fitur dan Lazy Guard menjelaskan cara kerja Waktu Santai
+- `963bc36` test(app): E2E jadwal memperhitungkan jadwal tidur dari onboarding
+- docs: UX pengguna awam (About #154, History, Tech, Condition, README, blueprint 09) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau (ui 25, app 307). `pnpm test:e2e` 8/8. Diperiksa di browser (laptop & HP 375 px) dengan akun uji lokal. Warna & jarak belum disentuh (poin 2 berikutnya).
+
 ## 2026-12-24 · Fase 10 · Realtime Ruang Pribadi (branch `feat/personal-realtime`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261224000001_personal_realtime.sql` + `supabase/tests/26_personal_realtime.test.sql`; `20_team_tracking.test.sql` (publication kini berisi tabel tim **dan** pribadi)
