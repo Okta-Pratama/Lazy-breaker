@@ -9,6 +9,7 @@ import { AnnotationList } from '../components/AnnotationList';
 import { BooksView } from '../components/BooksView';
 import { CatalogSheet } from '../components/CatalogSheet';
 import { useCatalogLibrary, useIsCatalogAdmin, useLibrary } from '../lib/hooks';
+import { useReplayPendingProgress } from '../lib/pending-progress';
 
 type View = 'books' | 'note' | 'highlight' | 'bookmark';
 const views: View[] = ['books', 'note', 'highlight', 'bookmark'];
@@ -16,6 +17,7 @@ const views: View[] = ['books', 'note', 'highlight', 'bookmark'];
 export function Component() {
   const { t } = useTranslation();
   const library = useLibrary();
+  useReplayPendingProgress();
   const catalog = useCatalogLibrary();
   const isAdmin = useIsCatalogAdmin();
   const [params, setParams] = useSearchParams();

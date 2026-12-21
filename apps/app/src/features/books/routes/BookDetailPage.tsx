@@ -21,6 +21,7 @@ import { BookCover, ProgressBar } from '../components/BookCover';
 import { Stat } from '../components/Stat';
 import { loadBookFile } from '../lib/book-file';
 import { useBook, useOfflineAvailable } from '../lib/hooks';
+import { useReplayPendingProgress } from '../lib/pending-progress';
 import { setFinished } from '../lib/progress-store';
 
 function formatBytes(bytes: number, locale: string): string {
@@ -55,6 +56,7 @@ export function Component() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const data = useBook(id);
+  useReplayPendingProgress();
   const profile = useProfile();
   const { session, books } = useData();
   const platform = usePlatform();
