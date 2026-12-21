@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GatewayNetworkError } from '../sync/gateway';
-import { classifyFailure } from './supabase-gateway';
+import { tableMeta } from '../local/table-meta';
+import { classifyFailure, updatePayload } from './supabase-gateway';
 
 describe('classifyFailure', () => {
   it('status 0 tanpa kode = jaringan putus', () => {
@@ -34,5 +35,33 @@ describe('classifyFailure', () => {
     expect(
       classifyFailure({ status: 401, error: { code: 'PGRST301', message: 'JWT expired' } }),
     ).toMatchObject({ permanent: false });
+  });
+});
+
+describe('updatePayload', () => {
+  it('coach_reports hanya mengirim status & saran, bukan metrik atau teks AI', () => {
+    const row = {
+      id: 'r1',
+      user_id: 'u1',
+      status: 'accepted',
+      suggestions: [{ state: 'applied' }],
+      summary: 'teks AI',
+      metrics: { version: 1 },
+      wins: [],
+      model: 'claude-haiku-5-5',
+      updated_at: '2026-12-22T00:00:00.000Z',
+      deleted_at: null,
+    };
+    expect(updatePayload(row, tableMeta.coach_reports)).toEqual({
+      status: 'accepted',
+      suggestions: [{ state: 'applied' }],
+      updated_at: '2026-12-22T00:00:00.000Z',
+      deleted_at: null,
+    });
+  });
+
+  it('tabel lain mengirim seluruh baris', () => {
+    const row = { id: 'p1', display_name: 'Okta', timezone: 'Asia/Jakarta' };
+    expect(updatePayload(row, tableMeta.profiles)).toEqual(row);
   });
 });

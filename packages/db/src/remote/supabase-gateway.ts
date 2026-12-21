@@ -42,6 +42,14 @@ export function classifyFailure(reply: PostgrestReply): { permanent: boolean; co
   return { permanent: !transientStatus, code: code || String(reply.status) };
 }
 
+/** Isi PATCH mode `update`: hanya kolom yang boleh diubah klien bila tabel membatasinya. */
+export function updatePayload(row: Row, meta: Pick<TableMeta, 'updateColumns'>): Row {
+  if (!meta.updateColumns) return row;
+  return Object.fromEntries(
+    Object.entries(row).filter(([key]) => meta.updateColumns?.includes(key)),
+  );
+}
+
 /** Nilai di dalam filter `or=(...)` PostgREST perlu diapit kutip jika berisi karakter khusus. */
 const quote = (value: string) => `"${value.replace(/"/g, '\\"')}"`;
 
@@ -106,7 +114,11 @@ export class SupabaseGateway implements RemoteGateway {
 
   private async updateOne(table: SyncTableName, row: Row, meta: TableMeta): Promise<PushResult> {
     const id = String(row[meta.pk]);
-    const reply = await this.client.from(table).update(row).eq(meta.pk, id).select(meta.pk);
+    const reply = await this.client
+      .from(table)
+      .update(updatePayload(row, meta))
+      .eq(meta.pk, id)
+      .select(meta.pk);
     if (!reply.error && reply.data.length === 0) {
       return { id, ok: false, permanent: true, code: 'PGRST116', message: 'Baris tidak ditemukan' };
     }
