@@ -22,6 +22,7 @@
 - `fa502a6` feat(schedule): form jadwal baru bisa diisi awal dari tautan (dipakai saran AI Coach)
 - `bbed40d` feat(coach): layar /coach (opt-in, laporan, Terapkan/Abaikan, riwayat) + /settings/coach + tombol buat laporan
 - `1e2f85b` style(schedule): format prefill
+- `a81ed77` docs: Fase 9 AI Coach selesai (uji manual, DoD 04 §8, README, AllInThis, About #133-#137)
 **Catatan:** `pnpm verify` hijau (core 672, ui 24, platform 53, db 79, app 285, build web). `pnpm db:reset && pnpm db:test` 261/261. Uji ujung-ke-ujung lokal: `supabase functions serve` + server Claude palsu (403 → 201 → 409, JWT palsu & rahasia salah 401, cron 200, saran 500 tersimpan 72, balasan rusak → template). Layar `/coach` dicek di browser (desktop & HP) terhadap Supabase lokal. Belum: migration & fungsi di cloud, secret, Vault, dan Claude sungguhan (menunggu pemilik). Android/Rust tidak tersentuh. `team-cards.test.tsx` sekali flaky saat seluruh tes app jalan, lulus 3/3 saat diulang.
 
 ## 2026-12-21 · Fase 8 · Wake Up disederhanakan: hanya wajah + matematika (branch `feat/fase-8-wake-up`)
