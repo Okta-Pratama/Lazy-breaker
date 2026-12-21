@@ -1,5 +1,6 @@
 import type { RowOf } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
+import { deviceLabel } from '@/app/data/device';
 import {
   Button,
   Card,
@@ -48,7 +49,7 @@ export function Component() {
     list.push(app);
     byDevice.set(app.device_id, list);
   }
-  const deviceName = new Map(devices.map((d) => [d.id, d.name]));
+  const deviceName = new Map(devices.map((d) => [d.id, deviceLabel(d.name, t)]));
   // Perangkat ini dulu, lalu sisanya menurut nama.
   const groups = [...byDevice].sort(([a], [b]) =>
     a === deviceId

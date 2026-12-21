@@ -2649,5 +2649,12 @@
       "eveningTitle": "Keuangan",
       "eveningBody": "Sudah catat pengeluaran hari ini?"
     }
+  },
+  "device": {
+    "default": {
+      "web": "Browser",
+      "android": "HP Android",
+      "desktop": "PC Windows"
+    }
   }
 }

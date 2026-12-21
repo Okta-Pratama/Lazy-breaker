@@ -2649,5 +2649,12 @@
       "eveningTitle": "Finance",
       "eveningBody": "Recorded today’s expenses?"
     }
+  },
+  "device": {
+    "default": {
+      "web": "Browser",
+      "android": "Android phone",
+      "desktop": "Windows PC"
+    }
   }
 }
