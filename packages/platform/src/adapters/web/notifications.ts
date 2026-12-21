@@ -7,10 +7,51 @@ function permissionOf(value: NotificationPermission): PermissionState {
   return value === 'default' ? 'prompt' : value;
 }
 
+/** Pesan dari `notification-sw.js` saat notifikasi lewat service worker diketuk. */
+interface WorkerTap {
+  type: 'lb-notification-tap';
+  id: number;
+  data: Record<string, string>;
+}
+
+function isWorkerTap(value: unknown): value is WorkerTap {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { type?: unknown }).type === 'lb-notification-tap' &&
+    typeof (value as { id?: unknown }).id === 'number'
+  );
+}
+
+export interface WebNotificationOptions {
+  /** Service worker cadangan untuk browser yang menolak `new Notification()` (Chrome Android). */
+  serviceWorkerUrl?: string;
+}
+
 /** Notification API + setTimeout: hanya berbunyi selama tab terbuka (01 §3). */
-export function createWebNotifications(now: () => number = () => Date.now()): NotificationsPort {
+export function createWebNotifications(
+  now: () => number = () => Date.now(),
+  { serviceWorkerUrl = '/notification-sw.js' }: WebNotificationOptions = {},
+): NotificationsPort {
   const timers = new Map<number, ReturnType<typeof setTimeout>>();
   const listeners = new Set<(e: NotificationActionEvent) => void>();
+  const emit = (event: NotificationActionEvent) => {
+    for (const cb of listeners) cb(event);
+  };
+
+  // Didaftarkan hanya saat konstruktor ditolak, jadi browser desktop tidak memasang service worker.
+  let worker: Promise<ServiceWorkerRegistration> | null = null;
+  const workerRegistration = () => {
+    if (!worker) {
+      const container = navigator.serviceWorker;
+      container.addEventListener('message', (event: MessageEvent<unknown>) => {
+        if (!isWorkerTap(event.data)) return;
+        emit({ id: event.data.id, action: 'tap', data: event.data.data });
+      });
+      worker = container.register(serviceWorkerUrl).then(() => container.ready);
+    }
+    return worker;
+  };
 
   const cancelAll = () => {
     for (const timer of timers.values()) clearTimeout(timer);
@@ -20,10 +61,22 @@ export function createWebNotifications(now: () => number = () => Date.now()): No
 
   const show = (id: number, title: string, body: string, data: Record<string, string>) => {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const shown = new Notification(title, { body, tag: String(id) });
+    let shown: Notification;
+    try {
+      shown = new Notification(title, { body, tag: String(id) });
+    } catch (error) {
+      // Chrome Android: "Illegal constructor. Use ServiceWorkerRegistration.showNotification()".
+      if (!(error instanceof TypeError) || !('serviceWorker' in navigator)) return;
+      void workerRegistration()
+        .then((registration) =>
+          registration.showNotification(title, { body, tag: String(id), data: { id, data } }),
+        )
+        .catch(() => undefined);
+      return;
+    }
     shown.onclick = () => {
       window.focus();
-      for (const cb of listeners) cb({ id, action: 'tap', data });
+      emit({ id, action: 'tap', data });
     };
   };
 
