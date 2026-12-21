@@ -22,8 +22,18 @@ export interface SpaceLive {
   close(): void;
 }
 
+export interface OwnChangeHandlers {
+  onChange(): void;
+  onConnection?(connected: boolean): void;
+}
+
 export interface SpaceRealtime {
   join(spaceId: string, handlers: SpaceLiveHandlers): SpaceLive;
+  /**
+   * Ruang Pribadi (About #153): bel pintu untuk perubahan baris milik `userId` di tabel pribadi,
+   * dari perangkat lain. Sama seperti ruang tim, aplikasi cukup menjalankan sync.
+   */
+  watchOwn(userId: string, handlers: OwnChangeHandlers): { close(): void };
 }
 
 /** Tabel ruang tim yang perubahannya memicu sync (sama dengan publication di migration 5C). */
@@ -36,6 +46,47 @@ export const SPACE_REALTIME_TABLES = [
   'space_activity',
   'space_members',
 ] as const;
+
+/**
+ * Tabel pribadi yang dipantau (sama dengan publication di migration personal_realtime). `devices`
+ * sengaja tidak: diperbarui setiap sync, jadi bel di perangkat lain memicu sync yang memperbarui
+ * devices lagi (loop). Tabel tim ikut dengan filter `user_id`, untuk baris pribadi milik sendiri.
+ */
+export const PERSONAL_REALTIME_TABLES = [
+  'events',
+  'event_exceptions',
+  'checkins',
+  'boards',
+  'board_columns',
+  'cards',
+  'activity_sessions',
+  'activity_types',
+  'goals',
+  'books',
+  'reading_progress',
+  'book_annotations',
+  'whiteboards',
+  'finance_goals',
+  'finance_pockets',
+  'finance_incomes',
+  'finance_expenses',
+  'finance_transfers',
+  'user_settings',
+  'wake_alarms',
+  'quota_ledger',
+  'coach_reports',
+  'profiles',
+] as const;
+
+/** Langganan postgres_changes per tabel; `profiles` memakai `id` sebagai pemilik. */
+export function personalSubscriptions(userId: string) {
+  return PERSONAL_REALTIME_TABLES.map((table) => ({
+    event: '*' as const,
+    schema: 'public',
+    table,
+    filter: `${table === 'profiles' ? 'id' : 'user_id'}=eq.${userId}`,
+  }));
+}
 
 /** Muatan Presence dari klien lain: buang yang tidak valid, jangan sampai merusak layar. */
 export function parsePresenceState(state: Record<string, unknown[]>): PresencePayload[] {
@@ -95,6 +146,35 @@ export class SupabaseSpaceRealtime implements SpaceRealtime {
         status = payload;
         publish();
       },
+      close: () => {
+        life.closed = true;
+        if (channel) void this.client.removeChannel(channel);
+      },
+    };
+  }
+
+  watchOwn(userId: string, handlers: OwnChangeHandlers): { close(): void } {
+    const life = { closed: false };
+    let channel: RealtimeChannel | null = null;
+    void (async () => {
+      // postgres_changes disaring RLS memakai token sesi, jadi token dipasang sebelum bergabung.
+      await this.client.realtime.setAuth();
+      if (life.closed) return;
+      // Kanal biasa (bukan privat): tidak ada Presence/broadcast di sini, dan setiap event sudah
+      // disaring RLS tabelnya sehingga hanya baris milik pengguna ini yang sampai.
+      const ch = this.client.channel(`own:${userId}`);
+      for (const subscription of personalSubscriptions(userId)) {
+        ch.on('postgres_changes', subscription, () => handlers.onChange());
+      }
+      ch.subscribe((state) => {
+        handlers.onConnection?.(state === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED);
+      });
+      channel = ch;
+    })().catch((error: unknown) => {
+      console.error('Realtime pribadi gagal tersambung; memakai sync 30 detik', error);
+      handlers.onConnection?.(false);
+    });
+    return {
       close: () => {
         life.closed = true;
         if (channel) void this.client.removeChannel(channel);

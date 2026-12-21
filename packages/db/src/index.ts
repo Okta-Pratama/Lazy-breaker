@@ -101,8 +101,11 @@ export {
 export { discardDead, retryDead } from './sync/dead-letter';
 export {
   parsePresenceState,
+  PERSONAL_REALTIME_TABLES,
+  personalSubscriptions,
   SPACE_REALTIME_TABLES,
   SupabaseSpaceRealtime,
+  type OwnChangeHandlers,
   type SpaceLive,
   type SpaceLiveHandlers,
   type SpaceRealtime,

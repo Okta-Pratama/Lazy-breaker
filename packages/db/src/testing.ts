@@ -15,7 +15,12 @@ import {
   type MemberProfile,
   type SpacesRemote,
 } from './remote/spaces-remote';
-import type { SpaceLive, SpaceLiveHandlers, SpaceRealtime } from './remote/space-realtime';
+import type {
+  OwnChangeHandlers,
+  SpaceLive,
+  SpaceLiveHandlers,
+  SpaceRealtime,
+} from './remote/space-realtime';
 import {
   WhiteboardRemoteError,
   type SaveWhiteboardInput,
@@ -403,6 +408,25 @@ export class FakeSpaceRealtime implements SpaceRealtime {
         this.myStatus.delete(spaceId);
       },
     };
+  }
+
+  private readonly own = new Map<string, Set<OwnChangeHandlers>>();
+
+  watchOwn(userId: string, handlers: OwnChangeHandlers): { close(): void } {
+    const set = this.own.get(userId) ?? new Set();
+    set.add(handlers);
+    this.own.set(userId, set);
+    queueMicrotask(() => handlers.onConnection?.(true));
+    return { close: () => set.delete(handlers) };
+  }
+
+  watchingOwn(userId: string): boolean {
+    return (this.own.get(userId)?.size ?? 0) > 0;
+  }
+
+  /** Perangkat lain mengubah baris milik `userId`. */
+  emitOwnChange(userId: string): void {
+    for (const h of this.own.get(userId) ?? []) h.onChange();
   }
 
   joined(spaceId: string): boolean {
