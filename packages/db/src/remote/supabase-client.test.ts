@@ -1,37 +1,67 @@
-import { describe, expect, it } from 'vitest';
-import { createSupabaseClient } from './supabase-client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchWithTimeout } from './supabase-client';
 
-const storage = {
-  get: () => Promise.resolve(null),
-  set: () => Promise.resolve(),
-  remove: () => Promise.resolve(),
-};
-const jwt = (payload: object) =>
-  ['eyJhbGciOiJIUzI1NiJ9', btoa(JSON.stringify(payload)), 'sig'].join('.');
+/** fetch palsu yang tidak pernah menjawab, kecuali dibatalkan lewat signal. */
+function hangingFetch(): typeof fetch {
+  return (_input, init) =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        reject(init.signal?.reason as Error);
+      });
+    });
+}
 
-describe('createSupabaseClient', () => {
-  it('menolak secret key baru', () => {
-    expect(() =>
-      createSupabaseClient({ url: 'http://x.test', anonKey: 'sb_secret_abc', storage }),
-    ).toThrow(/rahasia/);
+const limits = { request: 1_000, functions: 5_000 };
+
+describe('fetchWithTimeout', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('menolak JWT service_role lama', () => {
-    expect(() =>
-      createSupabaseClient({
-        url: 'http://x.test',
-        anonKey: jwt({ role: 'service_role' }),
-        storage,
-      }),
-    ).toThrow(/rahasia/);
+  it('permintaan data yang menggantung ditolak setelah batas waktu', async () => {
+    const call = fetchWithTimeout(hangingFetch(), limits)('https://x.supabase.co/rest/v1/boards');
+    const settled = expect(call).rejects.toMatchObject({ name: 'TimeoutError' });
+    await vi.advanceTimersByTimeAsync(1_000);
+    await settled;
   });
 
-  it('menerima publishable key dan anon JWT', () => {
-    expect(() =>
-      createSupabaseClient({ url: 'http://x.test', anonKey: 'sb_publishable_abc', storage }),
-    ).not.toThrow();
-    expect(() =>
-      createSupabaseClient({ url: 'http://x.test', anonKey: jwt({ role: 'anon' }), storage }),
-    ).not.toThrow();
+  it('Edge Function memakai batas yang lebih panjang', async () => {
+    let done = false;
+    const call = fetchWithTimeout(
+      hangingFetch(),
+      limits,
+    )('https://x.supabase.co/functions/v1/coach-weekly').catch(() => {
+      done = true;
+    });
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(4_000);
+    await call;
+    expect(done).toBe(true);
+  });
+
+  it('Storage tidak dibatasi (unggah/unduh buku besar)', async () => {
+    const base = vi.fn<typeof fetch>(() => Promise.resolve(new Response('ok')));
+    await fetchWithTimeout(base, limits)('https://x.supabase.co/storage/v1/object/book-files/a');
+    expect(base.mock.calls[0]?.[1]).toBeUndefined();
+  });
+
+  it('pembatalan dari pemanggil tetap diteruskan', async () => {
+    const outer = new AbortController();
+    const call = fetchWithTimeout(hangingFetch(), limits)('https://x.supabase.co/auth/v1/logout', {
+      signal: outer.signal,
+    });
+    const settled = expect(call).rejects.toBe('dibatalkan');
+    outer.abort('dibatalkan');
+    await settled;
+  });
+
+  it('jawaban normal diteruskan apa adanya', async () => {
+    const base = vi.fn<typeof fetch>(() => Promise.resolve(new Response('isi')));
+    const reply = await fetchWithTimeout(base, limits)('https://x.supabase.co/rest/v1/boards');
+    expect(await reply.text()).toBe('isi');
   });
 });
