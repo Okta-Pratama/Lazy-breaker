@@ -43,7 +43,7 @@ lazy-breaker/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
 │   ├── migrations/                 22 migration (lihat §3)
 │   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
-│   ├── tests/                      pgTAP: 000_setup + 25 file (281 tes)
+│   ├── tests/                      pgTAP: 000_setup + 26 file (284 tes)
 │   └── seed.sql
 ├── apps/app/
 │   ├── index.html                  skrip anti-kilatan tema gelap
@@ -58,7 +58,7 @@ lazy-breaker/
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray,scheduler,export}.rs, tauri.conf.json (CSP), capabilities/,
 │   │                               icons/; src/guard/ (Lazy Guard Windows, lihat §4 Fase 7)
 │   └── src/
-│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth,
+│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth, FirstSync, PersonalLiveHost (bel Realtime pribadi → sync),
 │       │   │                       PlatformProvider + use-platform, RouteErrorFallback
 │       │   ├── data/               services (env + Supabase), AuthService, DataProvider (sync terjadwal),
 │       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), device
@@ -205,6 +205,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261222000001_catalog_server_delete_time.sql` | **(BELUM di cloud):** trigger `book_catalog_server_deleted_at`: `deleted_at` katalog = `now()` server saat pertama dihapus, tidak bisa ditimpa, `null` memulihkan (About #146) |
 | `20261222000002_catalog_files_hidden_when_deleted.sql` | **(BELUM di cloud):** `public.catalog_object_active(name)` (security definer, tanpa anon); policy `lb_catalog_objects_select` = admin atau baris katalog aktif sesuai nama file (About #148) |
 | `20261223000001_storage_cleanup.sql` | **(BELUM di cloud):** `public.storage_orphans(grace, limit)` (service role saja), `public.storage_cleanup_tick()` (Vault `storage_cleanup_function_url` / `storage_cleanup_cron_secret`), job `storage-cleanup` `15 3 * * 0` (About #151) |
+| `20261224000001_personal_realtime.sql` | **(BELUM di cloud):** 19 tabel pribadi masuk publication `supabase_realtime` (events, event_exceptions, checkins, activity_types, goals, books, reading_progress, book_annotations, whiteboards, finance_* ×5, user_settings, wake_alarms, quota_ledger, coach_reports, profiles); `devices` & log tidak (About #153) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 23 file, 261 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

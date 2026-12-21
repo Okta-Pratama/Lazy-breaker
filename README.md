@@ -37,7 +37,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 
 | Status | Fitur | Ringkasan |
 |---|---|---|
-| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal |
+| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal Perubahan dari perangkat lain muncul dalam beberapa detik lewat **Realtime** (cadangan sync 30 detik). |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows |
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in Selesai/Telat/Lewati), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazy Breaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik |
@@ -338,7 +338,7 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
@@ -373,7 +373,7 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (21 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 135 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 4 bucket Storage privat. Tabel ruang tim terdaftar di publication Realtime.
+> Migration: `supabase/migrations/` (26 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 135 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 4 bucket Storage privat. Tabel ruang tim dan tabel Ruang Pribadi (kecuali `devices` dan log) terdaftar di publication Realtime.
 
 Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang** seperti board & whiteboard: anggota ruang membaca, editor ke atas menulis; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 

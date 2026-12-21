@@ -1,10 +1,10 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di branch `feat/storage-cleanup`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di branch lokal `feat/storage-cleanup` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
+**Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di `main` (PR #10); Realtime Ruang Pribadi di branch lokal `feat/personal-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
 
 **Checklist polish:**
 - [x] Bug progres Buku hilang saat keluar reader lalu muat ulang → jurnal `localStorage` (About #140), E2E CSP 7/7
@@ -17,7 +17,7 @@
 - [ ] Ide & revisi pemilik (menunggu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
-Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4). Migration `20261222000001_catalog_server_delete_time.sql`, `20261222000002_catalog_files_hidden_when_deleted.sql`, dan `20261223000001_storage_cleanup.sql` + fungsi `storage-cleanup` juga belum di cloud; aman dikirim kapan saja karena klien tidak bergantung padanya.
+Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4). Migration `20261222000001_catalog_server_delete_time.sql`, `20261222000002_catalog_files_hidden_when_deleted.sql`, `20261223000001_storage_cleanup.sql` + fungsi `storage-cleanup`, dan `20261224000001_personal_realtime.sql` juga belum di cloud; aman dikirim kapan saja karena klien tidak bergantung padanya.
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -92,7 +92,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - **EPUB:** CSP tingkat aplikasi ada di Windows (Fase 7) tetapi belum di web/Android (konten buku dijaga 3 lapis, About #55); di mode gulir, gulir pertama setelah foliate menata ulang bab tidak memperbarui posisi (upstream); panel pengaturan menyusul ±1 detik bila diklik cepat; buku tata letak tetap hanya bisa ganti tema.
   - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris ditolak RLS (dibersihkan `storage-cleanup` setelah deploy); setiap konfirmasi password admin membuat sesi login baru. Sudah diperbaiki 2026-12-22: mulai dibaca, label & highlight ganda, sampul kedaluwarsa, jam hapus katalog, file katalog terhapus tidak terbaca (About #146–#148).
 - **Temuan minor review akhir Fase 1 (sisa, ditunda):** halaman daftar membocorkan email terdaftar (keputusan pemilik); schema `tests` memberi akses ke anon (**jangan** jalankan `supabase test db --linked`). Sudah diperbaiki 2026-12-22: Keluar menggantung (batas waktu fetch), onboarding tanpa profil, layar kosong saat sync pertama, 23503, PGRST205, peringatan Keluar & antrean gagal, placeholder email (About #142–#144).
-- **Realtime hanya untuk ruang tim:** data Ruang Pribadi lewat sync ±30 detik / "Sinkronkan sekarang" / aplikasi kembali ke depan (Realtime penuh di Fase 10). Status langsung belum pernah diuji terhadap Realtime **cloud**.
+- **Realtime:** ruang tim (Presence + bel) dan Ruang Pribadi (bel, About #153) sudah ada di kode, tetapi **Realtime pribadi butuh migration `20261224000001_personal_realtime.sql` di cloud**; sebelum itu data pribadi tetap lewat sync ±30 detik. Belum pernah diuji terhadap Realtime **cloud** (status langsung tim maupun pribadi). Tidak berlangganan saat offline; perangkat yang membuka aplikasi memakai 1 koneksi Realtime (kuota gratis 200 bersamaan).
 - **Idle:** di web hanya dari input di jendela aplikasi; di Windows dari seluruh sistem (Fase 7, belum diuji di Windows).
 - Keluar saat offline menghapus perubahan yang belum terkirim (ada konfirmasi yang menyebut jumlahnya).
 - Profil gagal tersinkron saat pertama masuk di perangkat baru (offline) → "Butuh internet sekali untuk memulai".
@@ -142,8 +142,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 6. Langkah Berikutnya
 1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
-2. Push branch `feat/storage-cleanup` → PR → merge (bila pemilik mau).
-3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; akan ada 4 migration) → `functions deploy coach-weekly` dan `storage-cleanup` → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
+2. Push branch `feat/personal-realtime` → PR → merge (bila pemilik mau).
+3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; akan ada 5 migration) → `functions deploy coach-weekly` dan `storage-cleanup` → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
 6. Branch lama `fix/ci-e2e-realtime` dan `backup/fase-7-sebelum-rewrite` boleh dihapus setelah merge (tanya pemilik).
@@ -155,6 +155,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - [ ] **Fase 7:** hasil uji manual di laptop Windows
 - [x] Perbaikan CI Realtime di `main` (PR #9, About #150)
 - [x] Pembersih file yatim: migration + Edge Function `storage-cleanup`, mode uji coba bawaan (About #151)
+- [x] Realtime Ruang Pribadi: bel `postgres_changes` → sync, E2E < 5 detik tanpa loop (About #153)
 - [ ] **Keuangan:** konfirmasi client setuju Keuangan masuk v1 (bisa digeser ke v1.1 tanpa mengubah fase lain)
 - [ ] **Tautan unduhan landing page:** APK Android & installer Windows (`VITE_DOWNLOAD_ANDROID_URL` / `VITE_DOWNLOAD_WINDOWS_URL`)
 - [ ] Merek & versi Android HP untuk uji
