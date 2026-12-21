@@ -136,6 +136,24 @@ export function draftToFields(draft: EventDraft, timeZone: string): EventFields 
   };
 }
 
+/**
+ * Jadwal tidur harian dari jam tidur & bangun di onboarding (About #154): dibuat langsung supaya
+ * pengguna baru tidak perlu mengulang isian yang sama di Jadwal.
+ */
+export function sleepEventFields(input: {
+  sleepTime: string;
+  wakeTime: string;
+  today: LocalDay;
+  timeZone: string;
+  title: string;
+}): EventFields {
+  const draft = newDraft('sleep', input.today, []);
+  draft.title = input.title;
+  draft.startTime = input.sleepTime;
+  draft.durationMinutes = sleepDuration(input.sleepTime, input.wakeTime);
+  return draftToFields(draft, input.timeZone);
+}
+
 export function eventToDraft(row: RowOf<'events'>): EventDraft {
   const kind: DraftKind = row.kind === 'step' ? 'once' : row.kind;
   const priority = row.priority <= 1 ? 1 : row.priority >= 3 ? 3 : 2;

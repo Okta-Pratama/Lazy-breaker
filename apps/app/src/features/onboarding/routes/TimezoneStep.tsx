@@ -4,9 +4,18 @@ import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from '@/app/data/hooks';
+import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { useFormField } from '@/shared/use-form-field';
 import { StepLayout } from '../components/StepLayout';
 import { useOnboarding } from '../lib/use-onboarding';
+
+/** Tiga zona Indonesia ditampilkan sebagai pilihan; zona lain diketik (mis. pengguna di luar negeri). */
+const INDONESIA_ZONES = ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'] as const;
+type ZoneChoice = (typeof INDONESIA_ZONES)[number] | 'other';
+
+function zoneChoiceOf(zone: string): ZoneChoice {
+  return (INDONESIA_ZONES as readonly string[]).includes(zone) ? (zone as ZoneChoice) : 'other';
+}
 
 type LocationState =
   | { kind: 'none' }
@@ -20,9 +29,11 @@ export function Component() {
   const profile = useProfile();
   const onboarding = useOnboarding();
   const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const initialZone = profile?.timezone ?? deviceZone;
+  const [choice, setChoice] = useState<ZoneChoice>(zoneChoiceOf(initialZone));
   const timezone = useFormField(
     (v) => (isValidTimeZone(v.trim()) ? null : t('onboarding.timezone.invalid')),
-    profile?.timezone ?? deviceZone,
+    initialZone,
   );
   const [location, setLocation] = useState<LocationState>(
     profile?.latitude != null && profile.longitude != null
@@ -52,11 +63,15 @@ export function Component() {
   }
 
   async function next() {
-    timezone.touch();
-    if (!timezone.valid) return;
+    let zone: string = choice;
+    if (choice === 'other') {
+      timezone.touch();
+      if (!timezone.valid) return;
+      zone = timezone.value.trim();
+    }
     setBusy(true);
     await onboarding.updateProfile({
-      timezone: timezone.value.trim(),
+      timezone: zone,
       ...(location.kind === 'set'
         ? { latitude: location.latitude, longitude: location.longitude }
         : {}),
@@ -72,14 +87,30 @@ export function Component() {
       onNext={() => void next()}
       busy={busy}
     >
-      <TextField
-        label={t('onboarding.timezone.field')}
-        hint={t('onboarding.timezone.hint')}
-        autoComplete="off"
-        spellCheck={false}
-        error={timezone.error}
-        {...timezone.inputProps}
+      <ChoiceGroup
+        name="timezone"
+        legend={t('onboarding.timezone.field')}
+        options={[
+          ...INDONESIA_ZONES.map((value) => ({
+            value,
+            label: t(`onboarding.timezone.zones.${value.replace('Asia/', '').toLowerCase()}`),
+          })),
+          { value: 'other' as const, label: t('onboarding.timezone.other') },
+        ]}
+        value={choice}
+        onChange={setChoice}
+        variant="list"
       />
+      {choice === 'other' ? (
+        <TextField
+          label={t('onboarding.timezone.otherField')}
+          hint={t('onboarding.timezone.hint')}
+          autoComplete="off"
+          spellCheck={false}
+          error={timezone.error}
+          {...timezone.inputProps}
+        />
+      ) : null}
       <div className="flex flex-col gap-2 rounded-lg border p-4">
         <p className="text-sm font-medium">{t('onboarding.location.title')}</p>
         <p className="text-sm text-muted-foreground">{t('onboarding.location.description')}</p>

@@ -26,6 +26,13 @@ export function useOnboarding() {
       const current = row?.[section] ?? {};
       await settings.update(userId, { [section]: deepMerge(current, patch) });
     },
+    /** Jadwal tidur yang dibuat langkah jam tidur (kalau pengguna kembali ke langkah itu). */
+    async sleepEventId(): Promise<string | null> {
+      const row = settings ? await settings.get(userId) : undefined;
+      const draft = (row?.ui as { onboardingDraft?: { sleepEventId?: unknown } } | undefined)
+        ?.onboardingDraft;
+      return typeof draft?.sleepEventId === 'string' ? draft.sleepEventId : null;
+    },
     async goTo(step: OnboardingStep) {
       await saveStep(db, step);
       void navigate(`/onboarding/${step}`);

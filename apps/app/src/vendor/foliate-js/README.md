@@ -3,11 +3,11 @@
 Mesin render EPUB untuk reader Buku (07 §3.2). Disalin dari repo resmi, **bukan** dari npm:
 paket npm `foliate-js` diterbitkan pihak ketiga (lihat Log Keputusan di `AllInThis/About.md`).
 
-| | |
-|---|---|
-| Sumber | https://github.com/johnfactotum/foliate-js |
-| Commit | `78914aef4466eb960965702401634c2cb348e9b1` (branch `main`, diambil 2026-12-06) |
-| Lisensi | MIT, lihat `LICENSE` |
+|         |                                                                                |
+| ------- | ------------------------------------------------------------------------------ |
+| Sumber  | https://github.com/johnfactotum/foliate-js                                     |
+| Commit  | `78914aef4466eb960965702401634c2cb348e9b1` (branch `main`, diambil 2026-12-06) |
+| Lisensi | MIT, lihat `LICENSE`                                                           |
 
 ## File upstream (tidak diubah sama sekali)
 

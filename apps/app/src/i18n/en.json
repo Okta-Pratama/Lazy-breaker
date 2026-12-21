@@ -185,11 +185,38 @@
     "noLocation": "Set your location to see prayer times",
     "askTitle": "Confirm attendance",
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
-    "sleepDraft": "Sleep times from onboarding: {{sleep}}–{{wake}}.",
+    "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
     "timeline": "Timeline",
     "inMinutes_one": "in {{count}} minute",
-    "inMinutes_other": "in {{count}} minutes"
+    "inMinutes_other": "in {{count}} minutes",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night",
+      "withName": "{{greeting}}, {{name}}"
+    },
+    "gettingStarted": {
+      "title": "Start here",
+      "progress": "{{done}} of {{total}} done",
+      "dismiss": "Close the Start here guide",
+      "doneLabel": "(done)",
+      "steps": {
+        "schedule": {
+          "title": "Create your first schedule",
+          "body": "Classes, work, or events. You get a reminder before it starts."
+        },
+        "focus": {
+          "title": "Run your first focus timer",
+          "body": "Write what you are working on, then press Start."
+        },
+        "finance": {
+          "title": "Set up finance",
+          "body": "Enter your payday; your salary is split into pockets right away."
+        }
+      }
+    }
   },
   "schedule": {
     "title": "Schedule",
@@ -1986,8 +2013,15 @@
       "title": "Time zone & location",
       "description": "Used for your schedule, day boundaries, and prayer times.",
       "field": "Time zone",
-      "hint": "Examples: Asia/Jakarta, Asia/Makassar, Asia/Jayapura.",
-      "invalid": "Unknown time zone. Try Asia/Jakarta, Asia/Makassar, or Asia/Jayapura."
+      "hint": "Examples: Asia/Singapore, Europe/Amsterdam.",
+      "invalid": "Unknown time zone. A valid example: Asia/Singapore.",
+      "zones": {
+        "jakarta": "WIB · Java, Sumatra, West & Central Kalimantan",
+        "makassar": "WITA · Bali, NTB, NTT, Sulawesi, East & South Kalimantan",
+        "jayapura": "WIT · Maluku & Papua"
+      },
+      "other": "Other time zone",
+      "otherField": "Time zone name"
     },
     "location": {
       "title": "Location (optional)",
@@ -2013,13 +2047,28 @@
       "hours_other": "{{count}} hours"
     },
     "done": {
-      "title": "All set!",
-      "description": "The foundation is in place. Start from Today.",
+      "title": "Here is how it works",
+      "description": "Three steps you repeat every day.",
       "submit": "Start using Lazy Breaker",
       "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
       "guard": "Set up Lazy Guard now",
       "wakeHint": "Hard to get up? Wake Up alarms only stop once you are really awake.",
-      "wake": "Set up Wake Up alarms now"
+      "wake": "Set up Wake Up alarms now",
+      "loop": {
+        "plan": {
+          "title": "Plan your day",
+          "body": "Add your classes, work, or routines in Schedule. Prayer times are calculated automatically."
+        },
+        "work": {
+          "title": "Work with a timer",
+          "body": "When you start working on something, press Start in Productive. Every focused minute is recorded."
+        },
+        "reward": {
+          "title": "Earn Free Time",
+          "body": "The more you focus, the longer you may play games & social media. Slacking? It shrinks."
+        }
+      },
+      "sleepCreated": "Your sleep schedule ({{sleep}}–{{wake}}) has been created. Change it any time in Schedule."
     }
   },
   "settings": {

@@ -185,11 +185,38 @@
     "noLocation": "Atur lokasi agar waktu sholat muncul",
     "askTitle": "Konfirmasi kehadiran",
     "sleepShort": "Tidur terjadwal {{hours}} jam, di bawah batas sehat {{min}} jam.",
-    "sleepDraft": "Jam tidur dari onboarding: {{sleep}}–{{wake}}.",
+    "sleepDraft": "Jam tidurmu {{sleep}}–{{wake}} belum ada di Jadwal.",
     "sleepDraftYes": "Jadikan jadwal tidur",
     "timeline": "Linimasa",
     "inMinutes_one": "{{count}} menit lagi",
-    "inMinutes_other": "{{count}} menit lagi"
+    "inMinutes_other": "{{count}} menit lagi",
+    "greeting": {
+      "morning": "Selamat pagi",
+      "afternoon": "Selamat siang",
+      "evening": "Selamat sore",
+      "night": "Selamat malam",
+      "withName": "{{greeting}}, {{name}}"
+    },
+    "gettingStarted": {
+      "title": "Mulai di sini",
+      "progress": "{{done}} dari {{total}} selesai",
+      "dismiss": "Tutup panduan Mulai di sini",
+      "doneLabel": "(selesai)",
+      "steps": {
+        "schedule": {
+          "title": "Buat jadwal pertamamu",
+          "body": "Kuliah, kerja, atau acara. Kamu akan diingatkan sebelum mulai."
+        },
+        "focus": {
+          "title": "Jalankan timer fokus pertama",
+          "body": "Tulis yang sedang dikerjakan, lalu tekan Mulai."
+        },
+        "finance": {
+          "title": "Atur keuangan",
+          "body": "Isi tanggal gajian, gaji langsung dibagi ke pos-pos."
+        }
+      }
+    }
   },
   "schedule": {
     "title": "Jadwal",
@@ -1986,8 +2013,15 @@
       "title": "Zona waktu & lokasi",
       "description": "Dipakai untuk jadwal, pergantian hari, dan waktu sholat.",
       "field": "Zona waktu",
-      "hint": "Contoh: Asia/Jakarta (WIB), Asia/Makassar (WITA), Asia/Jayapura (WIT).",
-      "invalid": "Zona waktu tidak dikenal. Coba Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura."
+      "hint": "Contoh: Asia/Singapore, Europe/Amsterdam.",
+      "invalid": "Zona waktu tidak dikenal. Contoh yang benar: Asia/Singapore.",
+      "zones": {
+        "jakarta": "WIB · Jawa, Sumatra, Kalimantan Barat & Tengah",
+        "makassar": "WITA · Bali, NTB, NTT, Sulawesi, Kalimantan Timur & Selatan",
+        "jayapura": "WIT · Maluku & Papua"
+      },
+      "other": "Zona lain",
+      "otherField": "Nama zona waktu"
     },
     "location": {
       "title": "Lokasi (opsional)",
@@ -2013,13 +2047,28 @@
       "hours_other": "{{count}} jam"
     },
     "done": {
-      "title": "Siap!",
-      "description": "Fondasinya sudah terpasang. Mulai dari Hari Ini.",
+      "title": "Begini cara kerjanya",
+      "description": "Tiga langkah yang kamu ulang setiap hari.",
       "submit": "Mulai pakai Lazy Breaker",
       "guardHint": "Mau membatasi game & media sosial? Lazy Guard bisa diatur sekarang atau nanti dari menu Lazy Guard.",
       "guard": "Atur Lazy Guard sekarang",
       "wakeHint": "Susah bangun pagi? Wake Up membuat alarm yang baru mati setelah kamu benar-benar bangun.",
-      "wake": "Atur alarm Wake Up sekarang"
+      "wake": "Atur alarm Wake Up sekarang",
+      "loop": {
+        "plan": {
+          "title": "Rencanakan harimu",
+          "body": "Masukkan jadwal kuliah, kerja, atau rutinitas di menu Jadwal. Waktu sholat dihitung otomatis."
+        },
+        "work": {
+          "title": "Kerjakan dengan timer",
+          "body": "Saat mulai mengerjakan sesuatu, tekan Mulai di menu Produktif. Setiap menit fokus tercatat."
+        },
+        "reward": {
+          "title": "Dapatkan Waktu Santai",
+          "body": "Makin banyak menit fokus, makin lama kamu boleh main game & sosmed. Malas? Waktunya berkurang."
+        }
+      },
+      "sleepCreated": "Jadwal tidurmu ({{sleep}}–{{wake}}) sudah dibuat. Bisa diubah kapan saja di Jadwal."
     }
   },
   "settings": {

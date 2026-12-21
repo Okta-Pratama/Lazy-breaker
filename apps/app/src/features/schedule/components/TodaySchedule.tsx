@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { findPrayerGaps, sleepWarnings, type Occurrence } from '@lazy-breaker/core';
 import { Button, Card, CardContent, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { BedDouble, CalendarDays, MapPin, MoonStar, Plus } from 'lucide-react';
@@ -65,7 +66,8 @@ function AskAttendance({ occurrence }: { occurrence: Occurrence }) {
 }
 
 /** Isi layar Hari Ini dari modul Jadwal (03 §3.1). */
-export function TodaySchedule() {
+/** `intro`: isi tambahan tepat di bawah tanggal (mis. panduan "Mulai di sini" untuk akun baru). */
+export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const rows = useScheduleRows();
@@ -123,6 +125,7 @@ export function TodaySchedule() {
       <p className="text-sm text-muted-foreground">
         {formatDay(data.day, locale)} · {formatClock(now, ctx.timeZone, locale)}
       </p>
+      {intro}
 
       {rows.events.some((e) => e.is_active) ? <ReminderCard compact /> : null}
 

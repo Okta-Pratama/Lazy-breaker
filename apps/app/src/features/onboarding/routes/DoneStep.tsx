@@ -1,13 +1,28 @@
 import { Button } from '@lazy-breaker/ui';
-import { AlarmClock, CircleCheck, ShieldCheck } from 'lucide-react';
+import {
+  AlarmClock,
+  CalendarDays,
+  Gamepad2,
+  ShieldCheck,
+  Timer,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { usePlatform } from '@/app/use-platform';
+import { useScheduleContext } from '@/features/schedule';
 import { StepLayout } from '../components/StepLayout';
 import { clearStep } from '../lib/steps';
 import { useOnboarding } from '../lib/use-onboarding';
+
+/** Inti aplikasi dalam tiga langkah (About #154): pengguna baru tahu harus mulai dari mana. */
+const LOOP: { key: 'plan' | 'work' | 'reward'; icon: LucideIcon }[] = [
+  { key: 'plan', icon: CalendarDays },
+  { key: 'work', icon: Timer },
+  { key: 'reward', icon: Gamepad2 },
+];
 
 /**
  * Langkah 8 (09 §5): selesai → Hari Ini. Di Android, langkah 6 (Lazy Guard, boleh dilewati) dibuka
@@ -21,6 +36,7 @@ export function Component() {
   const navigate = useNavigate();
   const { guard, wakeAlarm } = usePlatform();
   const [busy, setBusy] = useState(false);
+  const sleepDraft = useScheduleContext()?.sleepDraft;
 
   async function finish(to = '/') {
     setBusy(true);
@@ -39,10 +55,35 @@ export function Component() {
       nextLabel={t('onboarding.done.submit')}
       busy={busy}
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-6">
-        <CircleCheck aria-hidden="true" className="size-16 text-success" strokeWidth={1.5} />
+      <div className="flex flex-1 flex-col gap-6">
+        <ol className="flex flex-col gap-3">
+          {LOOP.map(({ key, icon: Icon }, index) => (
+            <li key={key} className="flex items-start gap-4 rounded-xl border bg-card p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              </span>
+              <div className="flex flex-col gap-1">
+                <p className="font-medium">
+                  <span className="sr-only">{index + 1}. </span>
+                  {t(`onboarding.done.loop.${key}.title`)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t(`onboarding.done.loop.${key}.body`)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {sleepDraft ? (
+          <p className="text-sm text-muted-foreground">
+            {t('onboarding.done.sleepCreated', {
+              sleep: sleepDraft.sleepTime,
+              wake: sleepDraft.wakeTime,
+            })}
+          </p>
+        ) : null}
         {guard.isSupported() ? (
-          <div className="flex max-w-sm flex-col items-center gap-3 text-center">
+          <div className="flex flex-col items-start gap-3">
             <p className="text-sm text-muted-foreground">{t('onboarding.done.guardHint')}</p>
             <Button
               type="button"
@@ -56,7 +97,7 @@ export function Component() {
           </div>
         ) : null}
         {wakeAlarm.isSupported() ? (
-          <div className="flex max-w-sm flex-col items-center gap-3 text-center">
+          <div className="flex flex-col items-start gap-3">
             <p className="text-sm text-muted-foreground">{t('onboarding.done.wakeHint')}</p>
             <Button
               type="button"

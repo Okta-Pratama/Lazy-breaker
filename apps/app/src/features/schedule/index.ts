@@ -28,6 +28,8 @@ export {
   useScheduleRows,
   type ScheduleContext,
 } from './lib/hooks';
-export { dayRange } from './lib/time';
+export { currentLocalDay, dayRange } from './lib/time';
+// Onboarding: jam tidur langsung menjadi jadwal tidur.
+export { sleepEventFields } from './lib/draft';
 // AI Coach: saran "tambah jadwal" membuka form jadwal baru yang sudah terisi.
 export { newScheduleLink } from './lib/prefill';

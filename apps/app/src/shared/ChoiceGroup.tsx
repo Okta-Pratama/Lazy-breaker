@@ -13,6 +13,7 @@ export interface ChoiceOption<T extends string> {
  * - `default`: tombol-tombol dengan judul grup (formulir & pengaturan).
  * - `tabs`: satu baris segmented control tanpa judul terlihat (pengganti tab tampilan di
  *   atas daftar), bisa digeser bila tidak muat. Judul tetap dibacakan pembaca layar.
+ * - `list`: satu pilihan per baris selebar kolom, untuk label panjang (mis. zona waktu).
  */
 export function ChoiceGroup<T extends string>({
   name,
@@ -27,7 +28,7 @@ export function ChoiceGroup<T extends string>({
   options: ChoiceOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  variant?: 'default' | 'tabs';
+  variant?: 'default' | 'tabs' | 'list';
 }) {
   const { t } = useTranslation();
   const tabs = variant === 'tabs';
@@ -38,7 +39,9 @@ export function ChoiceGroup<T extends string>({
         className={
           tabs
             ? 'flex w-full gap-1 overflow-x-auto rounded-lg bg-secondary p-1 [scrollbar-width:none] sm:w-auto sm:self-start [&::-webkit-scrollbar]:hidden'
-            : 'flex flex-wrap gap-2'
+            : variant === 'list'
+              ? 'flex flex-col gap-2'
+              : 'flex flex-wrap gap-2'
         }
       >
         {options.map((option) => (
@@ -55,6 +58,7 @@ export function ChoiceGroup<T extends string>({
                   )
                 : cn(
                     'min-h-11 rounded-md border px-4',
+                    variant === 'list' && 'py-2.5 text-left',
                     value === option.value
                       ? 'border-primary bg-accent text-accent-foreground'
                       : 'hover:bg-secondary',
