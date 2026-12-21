@@ -5,7 +5,7 @@ import { renderApp } from '@/test/render-app';
 import { downloadLinks } from './lib/downloads';
 
 describe('landing page web', () => {
-  it('kunjungan pertama di web → landing; "Coba via web" membuka aplikasi dan diingat', async () => {
+  it('web tanpa sesi → landing; "Coba via web" membuka daftar akun, landing tetap pintu masuk', async () => {
     const user = userEvent.setup();
     const { router, unmount } = await renderApp('/', { session: null });
     await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'));
@@ -25,12 +25,17 @@ describe('landing page web', () => {
     const [hero] = screen.getAllByRole('button', { name: /Coba via web/ });
     if (!hero) throw new Error('tombol coba tidak ada');
     await user.click(hero);
-    await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-up'));
     unmount();
 
-    // Kunjungan berikutnya langsung ke aplikasi.
+    // Kunjungan berikutnya tetap ke landing, bukan layar selamat datang ala HP.
     const next = await renderApp('/', { session: null });
-    await waitFor(() => expect(next.router.state.location.pathname).toBe('/onboarding'));
+    await waitFor(() => expect(next.router.state.location.pathname).toBe('/welcome'));
+    next.unmount();
+
+    // Membuka /onboarding langsung di web juga dikembalikan ke landing.
+    const direct = await renderApp('/onboarding', { session: null });
+    await waitFor(() => expect(direct.router.state.location.pathname).toBe('/welcome'));
   });
 
   it('aplikasi Android tidak menampilkan landing', async () => {

@@ -28,7 +28,7 @@ export function Component() {
           <div className="flex flex-col items-start gap-3">
             <p>{t('spaces.accept.signIn')}</p>
             <Button asChild>
-              <Link to="/onboarding">{t('spaces.accept.signInAction')}</Link>
+              <Link to="/auth/sign-in">{t('spaces.accept.signInAction')}</Link>
             </Button>
           </div>
         ) : (

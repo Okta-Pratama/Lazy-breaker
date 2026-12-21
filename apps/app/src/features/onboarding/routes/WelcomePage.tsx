@@ -4,14 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
+import { usePlatform } from '@/app/use-platform';
 
 /** Langkah 1: selamat datang — masalah → cara kerja → janji privasi (09-ui-ux §5). */
 export function Component() {
   const { t } = useTranslation();
   const { session } = useData();
   const profile = useProfile();
+  const { kind } = usePlatform();
 
   if (session === undefined) return null;
+  // Di web peran layar ini dipegang landing page.
+  if (!session && kind === 'web') return <Navigate to="/welcome" replace />;
   if (session) {
     if (profile === undefined) return null;
     return <Navigate to={profile?.onboarding_completed ? '/' : '/onboarding/continue'} replace />;

@@ -1,5 +1,4 @@
 import { Navigate, Outlet } from 'react-router';
-import { hasStartedWebTrial } from '@/features/landing';
 import { FinanceSync } from '@/features/finance';
 import { GuardSync } from '@/features/guard';
 import { WakeSync } from '@/features/wakeup';
@@ -18,7 +17,7 @@ import { usePlatform } from './use-platform';
 
 /**
  * Pelindung rute utama (mirip middleware `auth` di Laravel):
- * belum masuk → landing page (web, kunjungan pertama) atau selamat datang;
+ * belum masuk → landing page (web) atau layar selamat datang (aplikasi Android/Windows);
  * belum onboarding → langkah onboarding berikutnya.
  */
 export function RequireAuth() {
@@ -27,9 +26,9 @@ export function RequireAuth() {
   const profile = useProfile();
   if (session === undefined) return null; // membaca sesi tersimpan (< 100 ms)
   if (session === null) {
-    // Aplikasi Android/Windows tidak perlu promosi; di web landing muncul sampai "Coba via web".
-    const firstWebVisit = kind === 'web' && !hasStartedWebTrial();
-    return <Navigate to={firstWebVisit ? '/welcome' : '/onboarding'} replace />;
+    // Web selalu membuka landing (pintu masuk + unduhan); layar selamat datang ala HP hanya
+    // untuk aplikasi Android/Windows yang tidak perlu promosi (About #155).
+    return <Navigate to={kind === 'web' ? '/welcome' : '/onboarding'} replace />;
   }
   if (profile === undefined) return null;
   if (profile === null) return <FirstSync />;

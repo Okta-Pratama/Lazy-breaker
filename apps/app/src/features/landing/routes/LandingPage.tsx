@@ -22,7 +22,6 @@ import { DownloadCard, SectionHeading } from '../components/LandingSections';
 import { PhonePreview } from '../components/PhonePreview';
 import { downloadLinks } from '../lib/downloads';
 import { useLandingMotion } from '../lib/use-landing-motion';
-import { startWebTrial } from '../lib/web-trial';
 
 /** `badge`: fitur yang belum tersedia / hanya di platform tertentu (teks dari i18n). */
 const FEATURES: { key: string; icon: LucideIcon; badge?: boolean }[] = [
@@ -48,8 +47,8 @@ export function Component() {
   const signedIn = Boolean(session);
 
   const tryWeb = () => {
-    startWebTrial();
-    void navigate(signedIn ? '/' : '/onboarding');
+    // Pengunjung web langsung ke daftar akun: penjelasan "selamat datang" sudah ada di landing.
+    void navigate(signedIn ? '/' : '/auth/sign-up');
   };
 
   const tryLabel = signedIn ? t('landing.openApp') : t('landing.tryWeb');

@@ -8,10 +8,9 @@ import { renderApp, TEST_USER } from '@/test/render-app';
 configure({ asyncUtilTimeout: 4000 });
 
 describe('gerbang auth', () => {
-  it('tanpa sesi, membuka / diarahkan ke halaman selamat datang', async () => {
-    // Pengunjung web yang sudah menekan "Coba via web" (landing dites di features/landing).
-    localStorage.setItem('lb-web-trial', '1');
-    const { router } = await renderApp('/', { session: null });
+  it('aplikasi tanpa sesi: membuka / diarahkan ke halaman selamat datang', async () => {
+    // Di web tujuannya landing (dites di features/landing).
+    const { router } = await renderApp('/', { session: null, kind: 'android' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
     expect(await screen.findByRole('link', { name: 'Masuk' })).toHaveAttribute(
       'href',
@@ -114,7 +113,7 @@ describe('keluar', () => {
     await waitFor(() => expect(cancelAll).toHaveBeenCalled());
     expect(await db.rows('profiles').count()).toBe(0);
     expect(await db.outbox.count()).toBe(0);
-    await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'));
   });
 });
 
