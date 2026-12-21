@@ -478,6 +478,10 @@
   "functions": {
     "coach-weekly": {
       "verify_jwt": false
+    },
+    // Dipicu pg_cron dengan x-cron-secret (bukan JWT pengguna).
+    "storage-cleanup": {
+      "verify_jwt": false
     }
   },
 
