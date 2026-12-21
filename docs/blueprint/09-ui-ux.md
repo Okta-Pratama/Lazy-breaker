@@ -13,12 +13,12 @@
 | Token | Nilai awal (bisa disesuaikan) |
 |---|---|
 | Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri); angka timer memakai `font-variant-numeric: tabular-nums` |
-| Warna dasar | Netral (slate/zinc) ±60% permukaan |
-| Warna sekunder | Permukaan kartu dan border ±30% |
-| Aksen | **Breaker Orange** (±`#F97316`) ±10%, khusus aksi utama dan sorotan |
-| Status | Hijau = tercapai, Kuning = peringatan, Merah = bentrok berat atau diblokir, Ungu = tidur |
-| Tema | Terang & gelap (ikut sistem, bisa diganti) |
-| Radius / jarak | Radius 12px kartu, 8px input; skala jarak 4/8 pt |
+| Warna (sejak About #84 → #155) | **Charcoal #343434** (tombol utama, progres) + **Sand #E9DCBE** (menu aktif, pilihan terpilih, Waktu Santai), sedikit **Biru langit #2A6AA3** sebagai tanda (sedang berjalan, tautan, fokus isian, tidur), sisanya hitam/putih/abu. Tidak ada warna lain di antarmuka |
+| Status | Biru langit = selesai/tidur, kuning tua = peringatan, merah = hapus/bentrok berat. Warna milik pengguna (kategori, highlight buku, pos keuangan) tetap |
+| Kartu | Putih bergaris tipis untuk isi biasa. Kartu sorotan memakai nada **sand** (sekarang/timer), **charcoal** (progres), atau **langit muda**, dengan motif tipis: **lingkaran konsentris** (fokus) atau **grid titik**. Daftar = baris bergaris, bukan kotak bertumpuk |
+| Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama sand dengan teks charcoal |
+| Radius / jarak | Lencana 6 · tombol & isian 10 · kartu 16 · dialog & sheet 20 px; jarak antar bagian 32 px; teks paling kecil 12–13 px |
+| Tata letak PC | Halaman memakai lebar sampai 1200 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
 | Gerak | 150–250 ms, ease-out; hormati `prefers-reduced-motion` |
 | Ikon | lucide-react, garis 1,75 |
 

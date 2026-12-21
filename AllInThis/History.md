@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-21 · Revisi pemilik 2 · UI lega, kartu bermotif, landing di web (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui`: `theme.css` (palet charcoal + sand + biru langit, token `sand`, `sand-soft`, `sky`, `sky-soft`, `ink-panel`, utilitas `motif-rings`/`motif-dots`, sudut 6/10/16/20), `card.tsx` (`tone` + `motif`), tombol, lencana (`sky`), isian, layar kosong, dialog, sheet; tes kontras ditambah 11 pasangan
+- `apps/app/src/shared/SplitLayout.tsx` (baru): kerangka masuk/daftar/onboarding terbagi di PC; `Page.tsx` (lebar 1200 px, header lega)
+- `app/layout/Sidebar.tsx` (kelompok, Pengaturan di bawah, tanpa label terlihat), `BottomNav.tsx`
+- Hari Ini: kartu Sekarang (sand + lingkaran), progres charcoal (`TargetRing tone="onDark"`), jadwal berbentuk baris (`OccurrenceItem`), garis "sekarang" biru langit
+- Semua halaman: isian berlatar putih, kartu & judul bagian seragam (53 file), timer berjalan bermotif, kalender minggu berblok, Pengaturan dua kolom di PC, formulir Keuangan tidak melebar
+- Landing: `RequireAuth.tsx`, `LandingPage.tsx`, `WelcomePage.tsx`, `AccountCard.tsx`, `InvitePage.tsx`; `features/landing/lib/web-trial.ts` dihapus
+**Commit:**
+- `91ba619` fix(app): web selalu membuka landing page, Coba via web langsung ke daftar akun
+- `4c946b9` feat(ui): palet charcoal + sand + biru langit, motif kartu, sudut bertingkat, komponen dasar lebih lega
+- `62ce385` feat(app): sidebar berkelompok tanpa label tambahan, halaman memakai lebar PC, masuk/daftar/onboarding terbagi dengan panel merek di PC
+- `fe9ac50` feat(app): Hari Ini dengan kartu Sekarang bermotif, progres charcoal, dan jadwal berbentuk baris
+- `6da20cc` feat(app): gaya isian, kartu, judul bagian seragam di semua halaman; timer berjalan bermotif; kalender minggu berblok; Pengaturan dua kolom di PC
+- `8b02d4c` fix(app): logo terlihat di panel gelap dan nama jenis tidak diulang di timer berjalan
+- `58833f3` test(app): E2E realtime menunggu langganan socket terakhir, pembersih E2E menghapus buku akun lain yang merujuk katalog uji
+- docs: catatan revisi pemilik 2 (About #155, History, Condition, Tech, README, blueprint 09)
+**Catatan:** dicek di browser (PC 1280/1440, HP 375, tema gelap); `pnpm verify` dan E2E (8/8) lulus. Tes realtime sebelumnya kadang gagal karena pendengar frame dipasang terlambat (balasan join tiba dalam milidetik); kini dipasang langsung di handler websocket. Android/desktop tidak disentuh.
+
 ## 2026-12-21 · Revisi pemilik 1 · UX untuk pengguna awam (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - Onboarding: `TimezoneStep.tsx` (WIB/WITA/WIT), `ScheduleStep.tsx` + `use-onboarding.ts` (jadwal tidur otomatis), `DoneStep.tsx` (cara kerja 3 langkah); `schedule/lib/draft.ts` (`sleepEventFields`); `shared/ChoiceGroup.tsx` (varian `list`)

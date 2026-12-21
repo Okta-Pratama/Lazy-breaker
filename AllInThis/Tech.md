@@ -97,7 +97,7 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Page + PageHeader + PAGE_CLASS, use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
+│       ├── shared/                 Page + PageHeader + PAGE_CLASS (maks. 1200 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
@@ -132,7 +132,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system
+│   └── ui/               komponen design system (theme.css: palet charcoal + sand + biru langit, motif-rings/motif-dots; Card tone + motif, About #155)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)
