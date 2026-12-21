@@ -23,6 +23,7 @@ import {
   useScheduleRows,
 } from '../lib/hooks';
 import { currentLocalDay, dayRange, daysRange } from '../lib/time';
+import { useStringList } from '@/shared/use-string-list';
 
 type View = 'week' | 'agenda' | 'month';
 const VIEWS: readonly View[] = ['week', 'agenda', 'month'];
@@ -34,6 +35,7 @@ function mondayOf(day: LocalDay): LocalDay {
 
 export function Component() {
   const { t } = useTranslation();
+  const emptyHighlights = useStringList('schedule.emptyHighlights');
   const navigate = useNavigate();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
@@ -129,6 +131,7 @@ export function Component() {
             icon={CalendarDays}
             title={t('schedule.emptyTitle')}
             description={t('schedule.emptyDescription')}
+            highlights={emptyHighlights}
             action={{ label: t('schedule.action'), onClick: () => void navigate('/schedule/new') }}
           />
         </div>

@@ -20,10 +20,12 @@ import {
   useWakeSettings,
 } from '../lib/hooks';
 import { notifyWakeChanged } from '../lib/use-wake-sync';
+import { useStringList } from '@/shared/use-string-list';
 
 /** Daftar alarm (08 §2). Di Web/Windows tetap bisa diedit, berbunyi di HP Android (08 §9). */
 export function Component() {
   const { t } = useTranslation();
+  const emptyHighlights = useStringList('wakeup.emptyHighlights');
   const platform = usePlatform();
   const { db, session } = useData();
   const native = platform.wakeAlarm.isSupported();
@@ -120,6 +122,7 @@ export function Component() {
             icon={AlarmClock}
             title={t('wakeup.emptyTitle')}
             description={t('wakeup.emptyDescription')}
+            highlights={emptyHighlights}
           >
             {add}
           </EmptyState>

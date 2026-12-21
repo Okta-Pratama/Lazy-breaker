@@ -140,7 +140,7 @@ describe('Buku › Perpustakaan', () => {
   it('katalog kosong: pembaca tidak punya tombol tambah atau kelola', async () => {
     await renderApp('/books');
     expect(await screen.findByText('Belum ada buku')).toBeInTheDocument();
-    expect(screen.getByText(/Buku dari admin akan muncul di sini/)).toBeInTheDocument();
+    expect(screen.getByText(/Buku yang ditambahkan admin akan muncul di sini/)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Tambah buku|Kelola katalog|Unggah buku/ }),
     ).toBeNull();

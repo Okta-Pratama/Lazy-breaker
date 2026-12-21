@@ -19,6 +19,7 @@ import { localOf, useTimerStore } from '../lib/timer-store';
 import { useNow } from '../lib/use-now';
 import { useRunningSession } from '../lib/use-timer';
 import { ActivityIcon } from './ActivityIcon';
+import { useStringList } from '@/shared/use-string-list';
 
 type Session = RowOf<'activity_sessions'>;
 type ActivityType = RowOf<'activity_types'>;
@@ -161,6 +162,7 @@ export function TimeLogList({
   onEdit: (session: Session) => void;
 }) {
   const { t } = useTranslation();
+  const emptyHighlights = useStringList('focus.log.emptyHighlights');
   const [days, setDays] = useState(PAGE_DAYS);
   const now = useNow();
   const groups = useMemo(() => groupTimeLog(sessions, options, now), [sessions, options, now]);
@@ -172,6 +174,7 @@ export function TimeLogList({
         icon={History}
         title={t('focus.log.emptyTitle')}
         description={t('focus.log.emptyDescription')}
+        highlights={emptyHighlights}
       />
     );
   }

@@ -222,7 +222,7 @@
   "schedule": {
     "title": "Jadwal",
     "emptyTitle": "Belum ada jadwal",
-    "emptyDescription": "Tambahkan kuliah, kerja, atau rutinitas. Bentrok akan langsung ketahuan.",
+    "emptyDescription": "Satu tempat untuk semua rencanamu.",
     "action": "Buat jadwal pertama",
     "newTitle": "Jadwal baru",
     "detailTitle": "Detail jadwal",
@@ -571,12 +571,17 @@
       "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
     "otherZone": "{{time}} {{zone}}",
-    "subtitle": "Kuliah, kerja, rutinitas, dan waktu sholat dalam satu kalender."
+    "subtitle": "Kuliah, kerja, rutinitas, dan waktu sholat dalam satu kalender.",
+    "emptyHighlights": [
+      "Kuliah, kerja, atau acara sekali saja",
+      "Pengingat sebelum mulai, bentrok langsung ketahuan",
+      "Waktu sholat muncul otomatis di sela jadwalmu"
+    ]
   },
   "focus": {
     "title": "Produktif",
     "emptyTitle": "Belum ada board",
-    "emptyDescription": "Susun tugas di board, lalu mulai sesi fokus dari kartunya.",
+    "emptyDescription": "Susun tugas seperti di Trello, lalu kerjakan satu per satu.",
     "action": "Buat board pertama",
     "boardTitle": "Board",
     "statsTitle": "Statistik",
@@ -787,7 +792,7 @@
       "m": "{{m}} m",
       "more": "Tampilkan hari sebelumnya",
       "emptyTitle": "Belum ada catatan waktu",
-      "emptyDescription": "Tulis yang sedang dikerjakan lalu tekan Mulai, atau mulai dari kartu di Papan. Sesi yang selesai muncul di sini per hari.",
+      "emptyDescription": "Catat berapa lama kamu benar-benar bekerja.",
       "untitled": "Tanpa judul",
       "edit": "Ubah sesi {{title}}",
       "resume": "Lanjutkan {{title}}",
@@ -815,7 +820,12 @@
         "future": "Jam selesai tidak boleh di masa depan.",
         "too_long": "Satu sesi paling lama 24 jam.",
         "invalid": "Tanggal atau jam tidak valid."
-      }
+      },
+      "emptyHighlights": [
+        "Tekan Mulai saat mulai mengerjakan sesuatu",
+        "Lupa menyalakan? Catat manual setelahnya",
+        "Menit fokus menambah Waktu Santai dan skor harianmu"
+      ]
     },
     "settings": {
       "title": "Produktif",
@@ -956,12 +966,17 @@
       "board": "Board",
       "whiteboard": "Whiteboard",
       "tracking": "Tracking"
-    }
+    },
+    "emptyHighlights": [
+      "Kolom Akan Dikerjakan, Sedang, dan Selesai",
+      "Jalankan timer langsung dari kartu",
+      "Lihat berapa lama tiap tugas benar-benar dikerjakan"
+    ]
   },
   "workspace": {
     "title": "Workspace",
     "emptyTitle": "Belum ada whiteboard",
-    "emptyDescription": "Tempat corat-coret ide, diagram, dan tabel.",
+    "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
     "action": "Buat whiteboard",
     "editorTitle": "Editor whiteboard",
     "untitled": "Tanpa judul",
@@ -1127,12 +1142,17 @@
       "newerVersion": "File ini dibuat versi Lazy Breaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "subtitle": "Whiteboard untuk catatan, mind map, dan rencana."
+    "subtitle": "Whiteboard untuk catatan, mind map, dan rencana.",
+    "emptyHighlights": [
+      "Mulai dari template: catatan kuliah, rencana mingguan, mind map",
+      "Teks, kotak, panah, tabel, dan gambar",
+      "Tersimpan otomatis, tetap bisa dipakai tanpa internet"
+    ]
   },
   "books": {
     "title": "Buku",
     "emptyTitle": "Belum ada buku",
-    "emptyDescription": "Buku dari admin akan muncul di sini. Waktu membaca otomatis tercatat sebagai sesi produktif.",
+    "emptyDescription": "Buku yang ditambahkan admin akan muncul di sini.",
     "action": "Unggah buku",
     "readerTitle": "Pembaca",
     "loadingLabel": "Memuat buku",
@@ -1398,7 +1418,12 @@
       "manage": "Kelola katalog",
       "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
     },
-    "subtitle": "Lanjutkan bacaan, catatan, dan highlight-mu."
+    "subtitle": "Lanjutkan bacaan, catatan, dan highlight-mu.",
+    "emptyHighlights": [
+      "Baca PDF dan EPUB, lanjut dari halaman terakhir",
+      "Highlight, catatan, dan bookmark tersimpan di akunmu",
+      "Waktu membaca otomatis masuk ke catatan produktif"
+    ]
   },
   "guard": {
     "title": "Lazy Guard",
@@ -1669,6 +1694,14 @@
       "emergencyCommit_other": "Saya sadar {{count}} menit ini akan mengurangi Waktu Santai besok.",
       "emergencyConfirm": "Buka dengan akses darurat",
       "emergencyExhausted": "Jatah akses darurat hari ini sudah habis."
+    },
+    "how": {
+      "title": "Cara kerja Waktu Santai",
+      "steps": [
+        "Setiap hari kamu dapat jatah Waktu Santai untuk game & sosmed.",
+        "Setiap kamu fokus (timer Produktif, membaca buku), jatahnya bertambah.",
+        "Jatah habis? Aplikasi yang dibatasi terkunci. Telepon, SMS, maps, dan bank tidak pernah dikunci."
+      ]
     }
   },
   "wakeup": {
@@ -1864,7 +1897,12 @@
       "noSchedule": "Belum ada jadwal lagi hari ini.",
       "routineTitle": "Langkah pertama rutinitas",
       "start": "Mulai hari"
-    }
+    },
+    "emptyHighlights": [
+      "Alarm baru mati setelah tantangan selesai",
+      "Tantangan wajah (kedip atau menoleh) atau soal matematika",
+      "Selalu ada cara cadangan kalau kamera bermasalah"
+    ]
   },
   "coach": {
     "title": "AI Coach",

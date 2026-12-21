@@ -9,6 +9,7 @@ import { ListToolbar, SearchField, SortSelect } from '@/shared/ListControls';
 import { BookCard } from './BookCard';
 import { BookCover, ProgressBar } from './BookCover';
 import type { LibraryData } from '../lib/hooks';
+import { useStringList } from '@/shared/use-string-list';
 
 /** Tab "Buku" di Pustaka: lanjutkan membaca, rak, cari, urutkan, dan grid buku. */
 export function BooksView({
@@ -22,6 +23,7 @@ export function BooksView({
   onManage?: () => void;
 }) {
   const { t } = useTranslation();
+  const emptyHighlights = useStringList('books.emptyHighlights');
   const [shelf, setShelf] = useState<Shelf>('all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<LibrarySort>('recent');
@@ -61,6 +63,7 @@ export function BooksView({
           onManage ? 'books.emptyAdmin' : online ? 'books.emptyDescription' : 'books.emptyOffline',
         )}
         action={onManage ? { label: t('books.action'), onClick: onManage } : undefined}
+        highlights={emptyHighlights}
       />
     );
   }

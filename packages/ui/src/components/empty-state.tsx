@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Check, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from './button';
@@ -15,6 +15,8 @@ export interface EmptyStateProps {
   title: string;
   description?: string;
   action?: EmptyStateAction;
+  /** 2–3 hal yang bisa dilakukan di fitur ini, supaya pengguna baru langsung paham manfaatnya. */
+  highlights?: readonly string[];
   /** Konten tambahan di bawah aksi (mis. badge fase). */
   children?: ReactNode;
   className?: string;
@@ -26,6 +28,7 @@ export function EmptyState({
   title,
   description,
   action,
+  highlights,
   children,
   className,
 }: EmptyStateProps) {
@@ -43,6 +46,20 @@ export function EmptyState({
       ) : null}
       <h2 className="text-lg font-semibold">{title}</h2>
       {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      {highlights && highlights.length > 0 ? (
+        <ul className="my-1 flex w-full flex-col gap-2 rounded-lg border bg-card p-4 text-left text-sm">
+          {highlights.map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <Check
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-success"
+                strokeWidth={2}
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {action ? (
         action.href ? (
           <Button asChild>

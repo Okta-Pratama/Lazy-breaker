@@ -22,9 +22,11 @@ import {
 import { importWhiteboard, WhiteboardImportError } from '../lib/export';
 import { useDraftIds, useWhiteboardSaver, useWhiteboards, type WhiteboardRow } from '../lib/hooks';
 import { usePendingDraftFlush } from '../lib/use-pending-flush';
+import { useStringList } from '@/shared/use-string-list';
 
 export function Component() {
   const { t, i18n } = useTranslation();
+  const emptyHighlights = useStringList('workspace.emptyHighlights');
   const navigate = useNavigate();
   const { db, whiteboards: remote } = useData();
   const active = useActiveSpace();
@@ -158,6 +160,7 @@ export function Component() {
           icon={Shapes}
           title={t('workspace.emptyTitle')}
           description={t('workspace.emptyDescription')}
+          highlights={emptyHighlights}
           action={
             readOnly
               ? undefined

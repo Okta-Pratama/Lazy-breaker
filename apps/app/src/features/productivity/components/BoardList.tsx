@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { createBoard } from '../lib/board-actions';
 import { useBoardRepos } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';
+import { useStringList } from '@/shared/use-string-list';
 
 /** Daftar board (tab "Papan" di Produktif) + buat board baru. */
 export function BoardList({
@@ -25,6 +26,7 @@ export function BoardList({
   readOnly?: boolean;
 }) {
   const { t } = useTranslation();
+  const emptyHighlights = useStringList('focus.emptyHighlights');
   const navigate = useNavigate();
   const repos = useBoardRepos();
   const [creating, setCreating] = useState(false);
@@ -104,6 +106,7 @@ export function BoardList({
           icon={Kanban}
           title={t('focus.emptyTitle')}
           description={t('focus.emptyDescription')}
+          highlights={emptyHighlights}
           action={
             readOnly ? undefined : { label: t('focus.action'), onClick: () => setCreating(true) }
           }

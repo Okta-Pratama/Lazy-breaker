@@ -16,6 +16,7 @@ import { usePlatform } from '@/app/use-platform';
 import { useNow } from '@/features/productivity';
 import { computeAll, useScheduleContext, useScheduleRows } from '@/features/schedule';
 import { Page, UnsupportedOnPlatform } from '@/shared/Page';
+import { HowFreeTimeWorks } from '../components/HowFreeTimeWorks';
 import { LazyLockCard, NextLockCard, QuotaCard } from '../components/SummaryCards';
 import { useGuardSettings } from '../lib/settings';
 import { quotaSummary } from '../lib/summary';
@@ -167,7 +168,7 @@ export function Component() {
             </CardContent>
           </Card>
         ) : null}
-        <QuotaCard summary={summary} />
+        {summary.rows.length === 0 ? <HowFreeTimeWorks /> : <QuotaCard summary={summary} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <LazyLockCard
             enabled={guard.lazyLock.enabled}

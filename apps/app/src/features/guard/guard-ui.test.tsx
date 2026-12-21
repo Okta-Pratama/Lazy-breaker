@@ -42,6 +42,13 @@ async function seedLedger(db: LazyBreakerDb, day: string) {
 }
 
 describe('Lazy Guard di web', () => {
+  it('belum ada data hari ini → menjelaskan cara kerja Waktu Santai (About #154)', async () => {
+    await renderApp('/guard');
+    expect(await screen.findByRole('heading', { name: 'Cara kerja Waktu Santai' })).toBeVisible();
+    expect(screen.getByText(/Telepon, SMS, maps, dan bank tidak pernah dikunci/)).toBeVisible();
+    expect(screen.queryByText('Dari mana angka ini?')).toBeNull();
+  });
+
   it('menampilkan sisa Waktu Santai dan alasan kuota dari data sinkron', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());

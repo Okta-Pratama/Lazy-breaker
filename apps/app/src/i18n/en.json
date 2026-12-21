@@ -222,7 +222,7 @@
   "schedule": {
     "title": "Schedule",
     "emptyTitle": "No schedules yet",
-    "emptyDescription": "Add classes, work, or routines. Conflicts show up right away.",
+    "emptyDescription": "One place for all your plans.",
     "action": "Create your first schedule",
     "newTitle": "New schedule",
     "detailTitle": "Schedule details",
@@ -571,12 +571,17 @@
       "cardDue": "Due {{clock}} · in 1 hour"
     },
     "otherZone": "{{time}} {{zone}}",
-    "subtitle": "Classes, work, routines, and prayer times in one calendar."
+    "subtitle": "Classes, work, routines, and prayer times in one calendar.",
+    "emptyHighlights": [
+      "Classes, work, or one-off events",
+      "A reminder before it starts; clashes show up right away",
+      "Prayer times appear automatically between your plans"
+    ]
   },
   "focus": {
     "title": "Focus",
     "emptyTitle": "No boards yet",
-    "emptyDescription": "Organize tasks on a board, then start a focus session from a card.",
+    "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
     "action": "Create your first board",
     "boardTitle": "Board",
     "statsTitle": "Stats",
@@ -787,7 +792,7 @@
       "m": "{{m}}m",
       "more": "Show earlier days",
       "emptyTitle": "No time entries yet",
-      "emptyDescription": "Type what you are working on and press Start, or start from a card on a board. Finished sessions appear here by day.",
+      "emptyDescription": "Record how long you really worked.",
       "untitled": "Untitled",
       "edit": "Edit session {{title}}",
       "resume": "Continue {{title}}",
@@ -815,7 +820,12 @@
         "future": "End time cannot be in the future.",
         "too_long": "A session can be at most 24 hours.",
         "invalid": "Invalid date or time."
-      }
+      },
+      "emptyHighlights": [
+        "Press Start when you begin working on something",
+        "Forgot? Log it manually afterwards",
+        "Focused minutes add Free Time and raise your daily score"
+      ]
     },
     "settings": {
       "title": "Productivity",
@@ -956,12 +966,17 @@
       "board": "Board",
       "whiteboard": "Whiteboard",
       "tracking": "Tracking"
-    }
+    },
+    "emptyHighlights": [
+      "To do, Doing, and Done columns",
+      "Start a timer straight from a card",
+      "See how long each task really took"
+    ]
   },
   "workspace": {
     "title": "Workspace",
     "emptyTitle": "No whiteboards yet",
-    "emptyDescription": "A place to sketch ideas, diagrams, and tables.",
+    "emptyDescription": "A canvas for ideas, notes, and plans.",
     "action": "Create whiteboard",
     "editorTitle": "Whiteboard editor",
     "untitled": "Untitled",
@@ -1127,12 +1142,17 @@
       "newerVersion": "This file was made by a newer Lazy Breaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
-    "subtitle": "Whiteboards for notes, mind maps, and plans."
+    "subtitle": "Whiteboards for notes, mind maps, and plans.",
+    "emptyHighlights": [
+      "Start from a template: lecture notes, weekly plan, mind map",
+      "Text, shapes, arrows, tables, and images",
+      "Saved automatically, works offline too"
+    ]
   },
   "books": {
     "title": "Books",
     "emptyTitle": "No books yet",
-    "emptyDescription": "Books from the admin will appear here. Reading time is recorded as a productive session.",
+    "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
     "readerTitle": "Reader",
     "loadingLabel": "Loading books",
@@ -1398,7 +1418,12 @@
       "manage": "Manage catalog",
       "description": "Upload, edit, or delete books. Every reader sees the changes right away."
     },
-    "subtitle": "Continue your reading, notes, and highlights."
+    "subtitle": "Continue your reading, notes, and highlights.",
+    "emptyHighlights": [
+      "Read PDF and EPUB, continue from where you left off",
+      "Highlights, notes, and bookmarks saved to your account",
+      "Reading time is logged as productive time automatically"
+    ]
   },
   "guard": {
     "title": "Lazy Guard",
@@ -1669,6 +1694,14 @@
       "emergencyCommit_other": "I understand these {{count}} minutes will reduce tomorrow's Free Time.",
       "emergencyConfirm": "Open with emergency access",
       "emergencyExhausted": "You've used all emergency access for today."
+    },
+    "how": {
+      "title": "How Free Time works",
+      "steps": [
+        "Every day you get a Free Time allowance for games & social media.",
+        "Whenever you focus (Productive timer, reading), the allowance grows.",
+        "Out of time? Limited apps lock. Calls, SMS, maps, and banking never lock."
+      ]
     }
   },
   "wakeup": {
@@ -1864,7 +1897,12 @@
       "noSchedule": "Nothing else scheduled today.",
       "routineTitle": "First routine step",
       "start": "Start the day"
-    }
+    },
+    "emptyHighlights": [
+      "The alarm stops only after you finish a challenge",
+      "A face challenge (blink or turn) or a math problem",
+      "There is always a fallback if the camera fails"
+    ]
   },
   "coach": {
     "title": "AI Coach",
