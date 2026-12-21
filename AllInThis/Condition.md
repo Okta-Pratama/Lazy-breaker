@@ -1,10 +1,10 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di branch `fix/sisa-temuan-2`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di branch `ci/e2e-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan di branch lokal `fix/sisa-temuan-2` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
+**Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI Realtime di branch lokal `ci/e2e-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
 
 **Checklist polish:**
 - [x] Bug progres Buku hilang saat keluar reader lalu muat ulang → jurnal `localStorage` (About #140), E2E CSP 7/7
@@ -142,18 +142,18 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 6. Langkah Berikutnya
 1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
-2. Push branch `fix/sisa-temuan-2` → PR → merge (bila pemilik mau).
+2. Push branch `ci/e2e-realtime` → PR → merge (bila pemilik mau).
 3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; akan ada 3 migration) → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
-6. Branch lokal `fix/ci-e2e-realtime` (About #123) belum di-push; menunggu keputusan pemilik.
+6. Perbaikan CI Realtime (About #150) di branch `ci/e2e-realtime`; branch lama `fix/ci-e2e-realtime` dan `backup/fase-7-sebelum-rewrite` boleh dihapus setelah merge (tanya pemilik).
 7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
 - [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`
 - [ ] **Fase 8:** hasil uji alarm di HP Android fisik (Doze, layar terkunci, kamera)
 - [ ] **Fase 7:** hasil uji manual di laptop Windows
-- [ ] Keputusan push `fix/ci-e2e-realtime`
+- [x] Perbaikan CI Realtime dibawa ke `ci/e2e-realtime` (About #150)
 - [ ] **Keuangan:** konfirmasi client setuju Keuangan masuk v1 (bisa digeser ke v1.1 tanpa mengubah fase lain)
 - [ ] **Tautan unduhan landing page:** APK Android & installer Windows (`VITE_DOWNLOAD_ANDROID_URL` / `VITE_DOWNLOAD_WINDOWS_URL`)
 - [ ] Merek & versi Android HP untuk uji

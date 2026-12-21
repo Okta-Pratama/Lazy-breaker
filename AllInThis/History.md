@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-22 · Fase 10 · CI E2E dengan Realtime (branch `ci/e2e-realtime`)
+**Dibuat/diubah:**
+- `.github/workflows/db.yml`: job E2E tidak lagi mengecualikan `realtime`
+- Docs: About #150, Condition
+**Commit:**
+- `9af843d` ci: nyalakan Realtime untuk E2E (tes Tracking Tim selalu gagal sejak Fase 5C) — cherry-pick dari `efae227`
+- docs: CI Realtime (About #150, History, Condition) — commit dokumen ini sendiri
+**Catatan:** E2E lokal setelah PR #8: `pnpm test:e2e` 7/7 lulus, `test:e2e:csp` 7/7 lulus. Hasil CI GitHub belum terlihat (perlu dicek setelah push).
+
 ## 2026-12-22 · Fase 10 · Sisa temuan lanjutan (branch `fix/sisa-temuan-2`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261222000002_catalog_files_hidden_when_deleted.sql` + `supabase/tests/24_catalog_files_deleted.test.sql`; `packages/db/src/database.types.ts`

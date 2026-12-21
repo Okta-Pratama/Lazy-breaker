@@ -52,7 +52,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Mailpit dibutuhkan: tes mendaftar akun baru dan membuka tautan konfirmasi email.
-      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor
+      # Realtime dibutuhkan: tes Tracking Tim menunggu "Status langsung" dari kanal Realtime.
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
 
       - run: pnpm --filter @lazy-breaker/app exec playwright install --with-deps chromium
 
