@@ -2053,6 +2053,7 @@ export type Database = {
     Functions: {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
+      catalog_object_active: { Args: { object_name: string }; Returns: boolean };
       coach_weekly_tick: { Args: Record<PropertyKey, never>; Returns: number };
       create_space_invite: {
         Args: {
