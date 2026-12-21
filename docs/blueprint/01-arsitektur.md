@@ -226,6 +226,8 @@ Langganan `postgres_changes` untuk tabel yang sering dibuka di 2 perangkat (`act
 
 **Sejak blueprint 1.1:** ruang tim memakai Realtime lebih awal (Fase 5C): **Presence** per ruang untuk status "sedang apa" anggota, dan `postgres_changes` untuk kartu, komentar, sesi, dan whiteboard di ruang tim. Cadangannya tetap sync 30 detik. Detail di [11-fitur-tim.md](11-fitur-tim.md) §5.2.
 
+**Fase 10 (About #153):** Ruang Pribadi ikut memakai `postgres_changes` sebagai "bel pintu" (event → `engine.syncNow()` dengan jeda 1 detik). Kanal `own:{user}` memantau tabel pribadi dengan filter `user_id` (profiles: `id`) dan disaring RLS: jadwal, check-in, board/kartu/sesi, jenis aktivitas, target, buku/progres/catatan, whiteboard, keuangan, pengaturan, alarm, ledger jatah, laporan Coach, profil. **Tidak** dipantau: `devices` (diperbarui setiap sync, bisa membuat loop bel antarperangkat) dan log yang sering ditulis (`app_usage_daily`, `guard_events`, `wake_logs`). Tidak berlangganan saat offline.
+
 ---
 
 ## 5. Autentikasi

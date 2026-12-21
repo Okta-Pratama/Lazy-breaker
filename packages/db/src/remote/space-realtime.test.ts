@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePresenceState } from './space-realtime';
+import { parsePresenceState, personalSubscriptions } from './space-realtime';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const CARD = '22222222-2222-4222-8222-222222222222';
@@ -28,5 +28,20 @@ describe('parsePresenceState', () => {
         platform: 'web',
       },
     ]);
+  });
+});
+
+describe('personalSubscriptions', () => {
+  it('memantau baris milik pengguna saja; profiles lewat id; devices tidak dipantau', () => {
+    const subs = personalSubscriptions(A);
+    expect(subs.find((s) => s.table === 'events')).toEqual({
+      event: '*',
+      schema: 'public',
+      table: 'events',
+      filter: `user_id=eq.${A}`,
+    });
+    expect(subs.find((s) => s.table === 'profiles')?.filter).toBe(`id=eq.${A}`);
+    expect(subs.map((s) => s.table)).not.toContain('devices');
+    expect(subs.map((s) => s.table)).not.toContain('app_usage_daily');
   });
 });

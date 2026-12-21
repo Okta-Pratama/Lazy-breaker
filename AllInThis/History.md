@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Realtime Ruang Pribadi (branch `feat/personal-realtime`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261224000001_personal_realtime.sql` + `supabase/tests/26_personal_realtime.test.sql`; `20_team_tracking.test.sql` (publication kini berisi tabel tim **dan** pribadi)
+- `packages/db/src/remote/space-realtime.ts` (`watchOwn`, `PERSONAL_REALTIME_TABLES`, `personalSubscriptions`), `testing.ts` (`FakeSpaceRealtime.watchOwn/emitOwnChange`); tes
+- `apps/app/src/app/PersonalLiveHost.tsx` (dipasang di `RequireAuth`) + `personal-live.test.tsx`
+- `apps/app/e2e/personal-realtime.spec.ts`
+- Docs: blueprint 01 §4.5, About #153, Tech, Condition, README
+**Commit:**
+- `b0c3585` feat(supabase): tabel Ruang Pribadi masuk publication Realtime (devices & log sengaja tidak)
+- `e09105e` feat(db): watchOwn untuk bel Realtime baris pribadi (tanpa devices)
+- `0c14b81` feat(app): PersonalLiveHost menjalankan sync saat bel Realtime baris pribadi berbunyi
+- `e2f18af` test(app): E2E Realtime Ruang Pribadi (< 5 detik, tanpa loop bel)
+- docs: Realtime Ruang Pribadi (About #153, History, Tech, Condition, README, blueprint 01) — commit dokumen ini sendiri
+**Catatan:** pgTAP PASS (284). `pnpm verify` hijau (db 87, app 300). `pnpm test:e2e` 8/8 lulus; E2E baru gagal bila `PersonalLiveHost` dilepas (kausal). Belum diuji terhadap Realtime cloud; migration belum di cloud.
+
 ## 2026-12-23 · Fase 10 · Pembersih file yatim (branch `feat/storage-cleanup`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261223000001_storage_cleanup.sql` (`storage_orphans`, `storage_cleanup_tick`, job `storage-cleanup`) + `supabase/tests/25_storage_cleanup.test.sql` (13 tes); `packages/db/src/database.types.ts`

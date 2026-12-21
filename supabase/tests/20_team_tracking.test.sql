@@ -119,11 +119,12 @@ select lives_ok(
   'batas idle 10 menit diterima');
 
 -- ---------- Realtime ----------
-select is(
-  (select array_agg(tablename::text order by tablename) from pg_publication_tables
-    where pubname = 'supabase_realtime'),
-  array['activity_sessions', 'board_columns', 'boards', 'card_comments', 'cards',
-        'space_activity', 'space_members'],
+-- Sejak About #153 publication juga berisi tabel pribadi (daftar lengkap dicek 26_personal_realtime).
+select ok(
+  (select array_agg(tablename::text) from pg_publication_tables
+    where pubname = 'supabase_realtime')
+  @> array['activity_sessions', 'board_columns', 'boards', 'card_comments', 'cards',
+           'space_activity', 'space_members'],
   'tabel ruang tim terdaftar di publication Realtime');
 
 -- ---------- Kanal Presence privat ----------

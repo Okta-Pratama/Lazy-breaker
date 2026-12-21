@@ -13,6 +13,7 @@ import {
 import { useData } from './data/data-context';
 import { useProfile } from './data/hooks';
 import { FirstSync } from './FirstSync';
+import { PersonalLiveHost } from './PersonalLiveHost';
 import { usePlatform } from './use-platform';
 
 /**
@@ -42,6 +43,7 @@ export function RequireAuth() {
       <SpaceEventsHost />
       <SpaceNotifier />
       <SpaceLiveHost />
+      <PersonalLiveHost />
       <PendingInviteRedirect />
       <Outlet />
     </>
