@@ -187,7 +187,7 @@
     "sleepShort": "Tidur terjadwal {{hours}} jam, di bawah batas sehat {{min}} jam.",
     "sleepDraft": "Jam tidurmu {{sleep}}–{{wake}} belum ada di Jadwal.",
     "sleepDraftYes": "Jadikan jadwal tidur",
-    "timeline": "Linimasa",
+    "timeline": "Rencana hari ini",
     "inMinutes_one": "{{count}} menit lagi",
     "inMinutes_other": "{{count}} menit lagi",
     "greeting": {
@@ -324,15 +324,15 @@
       "sleepDurationHint": "Tidur {{hours}} jam {{minutes}} menit",
       "repeat": "Pengulangan",
       "until": "Berakhir pada (opsional)",
-      "priority": "Prioritas",
+      "priority": "Seberapa penting?",
       "priorities": {
         "1": "Fleksibel",
         "2": "Penting",
         "3": "Wajib"
       },
-      "guard": "Mode Guard selama jadwal",
+      "guard": "Batasi HP selama jadwal ini",
       "guardModes": {
-        "none": "Tidak ada",
+        "none": "Tidak dibatasi",
         "focus": "Fokus",
         "strict": "Ketat"
       },
@@ -750,7 +750,7 @@
     "views": {
       "label": "Tampilan Produktif",
       "log": "Catatan waktu",
-      "boards": "Papan"
+      "boards": "Papan tugas"
     },
     "log": {
       "quickStart": "Mulai catat waktu",
@@ -1415,7 +1415,7 @@
       "used": "Terpakai {{used}} dari {{granted}} menit."
     },
     "why": {
-      "title": "Kenapa kuotaku segini?",
+      "title": "Dari mana angka ini?",
       "empty": "Belum ada perhitungan hari ini. Buka aplikasi di HP sebentar untuk menghitungnya.",
       "minutes": "{{value}} mnt",
       "baseNote": "Minggu lalu kamu mencapai {{percent}}% target, jadi jatah dasar ×{{multiplier}}.",
@@ -1437,7 +1437,7 @@
     },
     "lazyLock": {
       "title": "Lazy Lock",
-      "rule": "Mulai {{time}}, aplikasi dibatasi terkunci bila produktifmu belum {{required}} menit.",
+      "rule": "Mulai pukul {{time}}, game & sosmed dikunci kalau hari ini kamu belum produktif {{required}} menit.",
       "off": "Lazy Lock dimatikan.",
       "active": "Terkunci",
       "safe": "Aman",

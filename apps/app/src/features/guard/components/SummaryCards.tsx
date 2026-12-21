@@ -26,7 +26,7 @@ export function QuotaCard({ summary }: { summary: QuotaSummary }) {
   );
 }
 
-/** "Kenapa kuotaku segini?": setiap baris ledger dengan penjelasan singkat (04 §2). */
+/** "Dari mana angka ini?": setiap baris ledger dengan penjelasan singkat (04 §2). */
 export function WhyQuota({ rows }: { rows: QuotaRow[] }) {
   const { t } = useTranslation();
   return (

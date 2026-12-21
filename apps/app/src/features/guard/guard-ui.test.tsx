@@ -50,7 +50,7 @@ describe('Lazy Guard di web', () => {
     ).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: 'Sisa 50 dari 80 menit' })).toBeInTheDocument();
     expect(screen.getByText('Terpakai 30 dari 80 menit.')).toBeInTheDocument();
-    await userEvent.click(screen.getByText('Kenapa kuotaku segini?'));
+    await userEvent.click(screen.getByText('Dari mana angka ini?'));
     expect(screen.getByText('Jatah dasar')).toBeInTheDocument();
     expect(screen.getByText(/mencapai 110% target, jadi jatah dasar ×1.25/)).toBeInTheDocument();
     expect(screen.getByText('Penalti Guard dimatikan')).toBeInTheDocument();

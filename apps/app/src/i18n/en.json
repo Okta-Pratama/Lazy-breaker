@@ -187,7 +187,7 @@
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
     "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
-    "timeline": "Timeline",
+    "timeline": "Today's plan",
     "inMinutes_one": "in {{count}} minute",
     "inMinutes_other": "in {{count}} minutes",
     "greeting": {
@@ -324,15 +324,15 @@
       "sleepDurationHint": "Sleep {{hours}} h {{minutes}} min",
       "repeat": "Repeat",
       "until": "Ends on (optional)",
-      "priority": "Priority",
+      "priority": "How important is it?",
       "priorities": {
         "1": "Flexible",
         "2": "Important",
         "3": "Required"
       },
-      "guard": "Guard mode during this schedule",
+      "guard": "Limit your phone during this schedule",
       "guardModes": {
-        "none": "None",
+        "none": "No limits",
         "focus": "Focus",
         "strict": "Strict"
       },
@@ -750,7 +750,7 @@
     "views": {
       "label": "Productive view",
       "log": "Time log",
-      "boards": "Boards"
+      "boards": "Task boards"
     },
     "log": {
       "quickStart": "Start tracking time",
@@ -1415,7 +1415,7 @@
       "used": "Used {{used}} of {{granted}} minutes."
     },
     "why": {
-      "title": "Why is my quota this size?",
+      "title": "Where does this number come from?",
       "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
       "minutes": "{{value}} min",
       "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
@@ -1437,7 +1437,7 @@
     },
     "lazyLock": {
       "title": "Lazy Lock",
-      "rule": "From {{time}}, limited apps lock if you have less than {{required}} productive minutes.",
+      "rule": "From {{time}}, games & social media lock if you have not been productive for {{required}} minutes today.",
       "off": "Lazy Lock is off.",
       "active": "Locked",
       "safe": "Safe",

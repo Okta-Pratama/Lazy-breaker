@@ -1,6 +1,6 @@
 import { guardOffMinutes, type LocalDay } from '@lazy-breaker/core';
 
-/** Urutan tampil "Kenapa kuotaku segini?": jatah, tambahan, bonus, lalu penalti. */
+/** Urutan tampil "Dari mana angka ini?": jatah, tambahan, bonus, lalu penalti. */
 const REASON_ORDER = [
   'base',
   'earned_productive',
@@ -48,7 +48,7 @@ function parseNote(note: string | null): Record<string, unknown> | null {
   }
 }
 
-/** Ringkasan Waktu Santai satu hari untuk cincin & "Kenapa kuotaku segini?". */
+/** Ringkasan Waktu Santai satu hari untuk cincin & "Dari mana angka ini?". */
 export function quotaSummary(
   ledger: readonly LedgerLike[],
   usage: readonly { usage_date: string; foreground_seconds: number; device_id: string }[],

@@ -7,7 +7,10 @@ import { usePlatform } from '../use-platform';
 import { useUiStore } from '../stores/ui-store';
 import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 
-/** Sidebar ≥640px: ciut (ikon saja) di 640–1024, penuh di >1024 kecuali diciutkan (09 §10). */
+/**
+ * Sidebar ≥640px: ciut di 640–1024, penuh di >1024 kecuali diciutkan (09 §10). Saat ciut, nama
+ * menu tetap tampil kecil di bawah ikon (About #154): di tablet tidak ada hover untuk tooltip.
+ */
 export function Sidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -22,7 +25,7 @@ export function Sidebar() {
     <aside
       className={cn(
         'sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 ease-out sm:flex',
-        expanded ? 'w-60' : 'w-[72px]',
+        expanded ? 'w-60' : 'w-[88px]',
       )}
     >
       <div className={cn('flex h-14 items-center gap-2 px-4', !expanded && 'justify-center px-0')}>
@@ -30,7 +33,10 @@ export function Sidebar() {
         {expanded ? <span className="font-bold">{t('app.name')}</span> : null}
       </div>
 
-      <nav aria-label={t('nav.main')} className="flex-1 overflow-y-auto px-3 py-2">
+      <nav
+        aria-label={t('nav.main')}
+        className={cn('flex-1 overflow-y-auto py-2', expanded ? 'px-3' : 'px-1.5')}
+      >
         <ul className="flex flex-col gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -45,11 +51,17 @@ export function Sidebar() {
                   'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
                   active &&
                     'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
-                  !expanded && 'justify-center px-0',
+                  !expanded && 'min-h-14 flex-col justify-center gap-1 px-0.5 py-1.5',
                 )}
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-                <span className={cn('flex-1 truncate', !expanded && 'sr-only')}>{label}</span>
+                <span
+                  className={cn(
+                    expanded ? 'flex-1 truncate' : 'w-full text-center text-[11px] leading-tight',
+                  )}
+                >
+                  {label}
+                </span>
                 {badgeKey ? (
                   <Badge variant="secondary" className={cn(!expanded && 'sr-only')}>
                     {t(badgeKey)}
@@ -57,18 +69,7 @@ export function Sidebar() {
                 ) : null}
               </Link>
             );
-            return (
-              <li key={item.key}>
-                {expanded ? (
-                  link
-                ) : (
-                  <Tooltip>
-                    <TooltipTrigger asChild>{link}</TooltipTrigger>
-                    <TooltipContent side="right">{label}</TooltipContent>
-                  </Tooltip>
-                )}
-              </li>
-            );
+            return <li key={item.key}>{link} </li>;
           })}
         </ul>
       </nav>
