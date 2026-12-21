@@ -1,5 +1,6 @@
 import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
+import { deviceLabel } from '@/app/data/device';
 import {
   advanceBookmark,
   denormalizeRects,
@@ -590,7 +591,9 @@ function ReaderView({
         <ReaderBanner
           message={t('books.reader.resume', {
             page: offerPage,
-            device: offer.deviceName ?? t('books.reader.otherDevice'),
+            device: offer.deviceName
+              ? deviceLabel(offer.deviceName, t)
+              : t('books.reader.otherDevice'),
           })}
           confirm={t('books.reader.resumeYes')}
           dismiss={t('books.reader.resumeNo')}

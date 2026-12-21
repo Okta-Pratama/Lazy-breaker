@@ -6,6 +6,7 @@ import {
   type RowOf,
 } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState } from '@lazy-breaker/ui';
+import { deviceLabel } from '@/app/data/device';
 import { ArrowLeft, FileWarning } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -702,7 +703,9 @@ function ReaderView({
         <ReaderBanner
           message={t('books.reader.resumePercent', {
             percent: Math.floor(offer.percent),
-            device: offer.deviceName ?? t('books.reader.otherDevice'),
+            device: offer.deviceName
+              ? deviceLabel(offer.deviceName, t)
+              : t('books.reader.otherDevice'),
           })}
           confirm={t('books.reader.resumeYes')}
           dismiss={t('books.reader.resumeNo')}

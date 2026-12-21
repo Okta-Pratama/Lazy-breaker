@@ -62,6 +62,25 @@ function appVersion(): string {
   return typeof v === 'string' && v !== '' ? v : '0.1.0';
 }
 
+// Nama bawaan tersimpan sebagai data (bisa diganti pengguna kelak), jadi tetap berbahasa
+// Indonesia di database; yang diterjemahkan hanya tampilannya (deviceLabel).
+const DEFAULT_DEVICE_NAMES = {
+  web: 'Browser',
+  android: 'HP Android',
+  desktop: 'PC Windows',
+} as const;
+
 function deviceName(kind: PlatformKind): string {
-  return { web: 'Browser', android: 'HP Android', desktop: 'PC Windows' }[kind];
+  return DEFAULT_DEVICE_NAMES[kind];
+}
+
+/** Nama perangkat untuk ditampilkan: nama bawaan mengikuti bahasa aplikasi, nama lain apa adanya. */
+export function deviceLabel(
+  name: string,
+  t: (key: `device.default.${PlatformKind}`) => string,
+): string {
+  for (const [kind, value] of Object.entries(DEFAULT_DEVICE_NAMES) as [PlatformKind, string][]) {
+    if (name === value) return t(`device.default.${kind}`);
+  }
+  return name;
 }
