@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-23 · Fase 10 · Pembersih file yatim (branch `feat/storage-cleanup`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261223000001_storage_cleanup.sql` (`storage_orphans`, `storage_cleanup_tick`, job `storage-cleanup`) + `supabase/tests/25_storage_cleanup.test.sql` (13 tes); `packages/db/src/database.types.ts`
+- `supabase/functions/storage-cleanup/index.ts`, `supabase/config.jsonc` (`verify_jwt=false`)
+- `docs/manual-tests/pembersih-file-yatim.md`, README (langkah deploy + tabel lapisan)
+- Tes `team-cards` (fokus awal panel) dan `use-reader-progress` (tanpa setImmediate palsu)
+- Docs: About #151–#152, Tech (fungsi, env, migration), Condition
+**Commit:**
+- `3415aad` feat(supabase): storage_orphans() dan cron mingguan untuk pembersih file yatim
+- `4d7d86b` feat(supabase): Edge Function storage-cleanup (mode uji coba bawaan, maks 500 file per putaran)
+- `28bcd5c` test: tes team-cards menunggu fokus awal panel sebelum mengetik; tes progres baca tidak memalsukan setImmediate
+- docs: pembersih file yatim (About #151-#152, History, Tech, Condition, README) — commit dokumen ini sendiri
+**Catatan:** pgTAP PASS (281 tes). Uji lokal `functions serve`: 401 tanpa/salah rahasia, uji coba hanya mencatat, mode hapus menghapus file, jalur cron → pg_net → fungsi 200. `pnpm verify` hijau (app 298); `pnpm test` 11 run lulus. Belum di cloud.
+
 ## 2026-12-22 · Fase 10 · CI E2E dengan Realtime (branch `ci/e2e-realtime`)
 **Dibuat/diubah:**
 - `.github/workflows/db.yml`: job E2E tidak lagi mengecualikan `realtime`
