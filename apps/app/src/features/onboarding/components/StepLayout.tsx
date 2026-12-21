@@ -1,6 +1,7 @@
 import { Button } from '@lazy-breaker/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SplitLayout } from '@/shared/SplitLayout';
 import { onboardingSteps, stepNumber, type OnboardingStep } from '../lib/steps';
 
 /** Kerangka satu langkah onboarding: progres, judul, isi, dan tombol Lanjut. */
@@ -25,8 +26,8 @@ export function StepLayout({
   const n = stepNumber(step);
   const total = onboardingSteps.length;
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-8 pt-[max(2rem,env(safe-area-inset-top))]">
-      <p className="text-xs font-semibold text-muted-foreground">
+    <SplitLayout className="min-h-dvh lg:min-h-[min(720px,100dvh)] lg:py-12">
+      <p className="text-[13px] font-semibold text-muted-foreground">
         {t('onboarding.progress', { n, total })}
       </p>
       <div
@@ -39,21 +40,23 @@ export function StepLayout({
       >
         <div className="h-full bg-primary" style={{ width: `${String((n / total) * 100)}%` }} />
       </div>
-      <h1 className="mt-6 text-2xl font-bold tracking-tight">{title}</h1>
-      {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+      <h1 className="mt-8 text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
+      {description ? (
+        <p className="mt-1.5 text-[15px] text-muted-foreground">{description}</p>
+      ) : null}
       <form
         noValidate
-        className="mt-6 flex flex-1 flex-col gap-5"
+        className="mt-8 flex flex-1 flex-col gap-6"
         onSubmit={(e) => {
           e.preventDefault();
           onNext();
         }}
       >
         {children}
-        <Button type="submit" className="mt-auto" disabled={busy}>
+        <Button type="submit" size="lg" className="mt-auto lg:mt-4" disabled={busy}>
           {nextLabel ?? t('onboarding.next')}
         </Button>
       </form>
-    </div>
+    </SplitLayout>
   );
 }

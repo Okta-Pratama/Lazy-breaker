@@ -6,7 +6,7 @@ import { NavIcon } from './NavIcon';
 import { findMobileActiveKey, navItems } from './nav-items';
 
 const itemClass =
-  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /** Bottom nav <640px: 4 item utama + "Lainnya" (09 §3). */
 export function BottomNav() {
@@ -19,9 +19,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
     >
-      <ul className="flex px-1">
+      <ul className="flex px-1 pt-1">
         {primary.map((item) => {
           const active = item.key === activeKey;
           return (

@@ -7,7 +7,9 @@ import { Link } from 'react-router';
 import { isAndroidOnly } from './is-android-only';
 
 /** Lebar & jarak halaman yang sama di semua layar utama. */
-export const PAGE_CLASS = 'mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8';
+// PC: memakai lebar layar (maks. 1200px) dengan jarak lega, bukan kolom sempit ala HP (About #155).
+export const PAGE_CLASS =
+  'mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10';
 
 export interface PageHeaderProps {
   title: string;
@@ -23,7 +25,7 @@ export interface PageHeaderProps {
 export function PageHeader({ title, description, backTo, actions }: PageHeaderProps) {
   const { t } = useTranslation();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="flex min-w-0 items-center gap-1">
         {backTo ? (
           <Button asChild variant="ghost" size="icon" className="-ml-3 shrink-0">
@@ -33,9 +35,11 @@ export function PageHeader({ title, description, backTo, actions }: PageHeaderPr
           </Button>
         ) : null}
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-balance">{title}</h1>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-balance sm:text-[28px]">
+            {title}
+          </h1>
           {description ? (
-            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+            <p className="mt-1 max-w-[70ch] text-[15px] text-muted-foreground">{description}</p>
           ) : null}
         </div>
       </div>
@@ -49,7 +53,7 @@ export function Page({ children, ...header }: PageHeaderProps & { children: Reac
   return (
     <div className={PAGE_CLASS}>
       <PageHeader {...header} />
-      <div className="mt-5">{children}</div>
+      <div className="mt-8">{children}</div>
     </div>
   );
 }
