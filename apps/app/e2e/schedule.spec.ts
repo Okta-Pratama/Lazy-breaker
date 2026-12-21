@@ -84,7 +84,8 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
       { timeout: 30_000 },
     )
     .toEqual({
-      events: ['Kuliah E2E', 'Praktikum E2E'],
+      // Jadwal tidur dibuat otomatis dari onboarding (About #154).
+      events: ['Kuliah E2E', 'Praktikum E2E', 'Tidur'],
       checkins: [{ status: 'done', occurrence_date: day }],
     });
 });
