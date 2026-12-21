@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-22 · Fase 10 · Sisa temuan lanjutan (branch `fix/sisa-temuan-2`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261222000002_catalog_files_hidden_when_deleted.sql` + `supabase/tests/24_catalog_files_deleted.test.sql`; `packages/db/src/database.types.ts`
+- `apps/app/src/app/data/device.ts` (`deviceLabel`) + tes; `PdfReader`, `EpubReader`, `GuardAppsPage`; i18n `device.default.*`
+- `pnpm-workspace.yaml` (`engineStrict`), `.npmrc` dihapus
+- Docs: About #148–#149, Tech, Condition
+**Commit:**
+- `0f036cd` fix(supabase): file & sampul katalog yang dihapus tidak bisa lagi dibaca pengguna biasa
+- `3b2f4d8` fix(app): nama perangkat bawaan ditampilkan sesuai bahasa aplikasi
+- `a80b477` build: engineStrict dipindah ke pnpm-workspace.yaml (pnpm 12 mengabaikan engine-strict di .npmrc)
+- docs: sisa temuan lanjutan (About #148-#149, History, Tech, Condition) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau (app 298); `pnpm db:reset && pnpm db:test` PASS. Migration baru belum di cloud.
+
 ## 2026-12-22 · Fase 10 · Sisa temuan tanpa perangkat (branch `fix/temuan-tertunda`)
 **Dibuat/diubah:**
 - `apps/app/src/features/books/lib/use-reader-progress.ts` (+ tes hook baru): posisi pertama = patokan, buka buku saja tidak tercatat
