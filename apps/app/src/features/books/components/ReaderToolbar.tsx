@@ -208,7 +208,7 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
                 placeholder={String(nav.page)}
                 value={pageInput}
                 onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
-                className="h-9 w-12 rounded-md border bg-background text-center text-sm tabular-nums"
+                className="h-9 w-12 rounded-md border border-input bg-card text-center text-sm tabular-nums"
               />
               <span className="text-sm tabular-nums text-muted-foreground">
                 / {nav.total || '–'}

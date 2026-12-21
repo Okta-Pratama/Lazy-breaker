@@ -24,7 +24,7 @@ export function IncomeList({ state }: { state: FinanceState }) {
     <>
       <ul className="mt-2 flex flex-col gap-2">
         {incomes.map((income) => (
-          <li key={income.id} className="rounded-lg border bg-card p-3">
+          <li key={income.id} className="rounded-lg border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold tabular-nums">{formatRupiah(income.amount)}</p>

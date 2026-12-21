@@ -90,7 +90,7 @@ export function RulesEditor({
     return (
       <li
         key={d.key}
-        className={cn('rounded-lg border bg-card p-3', d.parentKey && 'bg-background')}
+        className={cn('rounded-lg border bg-card p-4', d.parentKey && 'bg-background')}
       >
         <div className="flex items-center gap-2">
           {d.parentKey === null ? (
@@ -262,7 +262,7 @@ export function RulesEditor({
     >
       <p
         className={cn(
-          'rounded-lg border p-3 text-sm',
+          'rounded-lg border bg-card p-4 text-sm',
           total === 10_000 || live.some((d) => d.parentKey === null && d.rule === 'remainder')
             ? 'bg-secondary'
             : 'border-warning text-warning',

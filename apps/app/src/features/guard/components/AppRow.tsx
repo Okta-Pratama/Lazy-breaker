@@ -52,7 +52,7 @@ export function AppRow({ app }: { app: RowOf<'guard_apps'> }) {
             max={1440}
             placeholder={t('guard.apps.capNone')}
             aria-invalid={valid ? undefined : true}
-            className="h-11 w-28 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive sm:text-sm"
+            className="h-11 w-28 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 aria-invalid:border-destructive sm:text-sm"
             value={cap}
             onChange={(e) => setCap(e.target.value)}
             onBlur={saveCap}

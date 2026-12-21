@@ -101,7 +101,7 @@ export function Component() {
               setAmount(parseRupiah(e.target.value) ?? 0);
               setError(null);
             }}
-            className="mt-1.5 h-14 w-full rounded-md border border-input bg-background px-3 text-right text-3xl font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1.5 h-14 w-full rounded-md border border-input bg-card px-3 text-right text-3xl font-bold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
           />
         </div>
         <Keypad
@@ -169,7 +169,7 @@ export function Component() {
           <p
             role="status"
             className={cn(
-              'flex items-start gap-2 rounded-lg border p-3 text-sm',
+              'flex items-start gap-2 rounded-lg border bg-card p-4 text-sm',
               preview.over ? 'border-destructive text-destructive' : 'bg-secondary',
             )}
           >

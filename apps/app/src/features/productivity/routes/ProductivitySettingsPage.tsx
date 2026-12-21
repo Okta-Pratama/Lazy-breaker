@@ -34,7 +34,7 @@ export function Component() {
         <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
         <IdleLimit key={settings.idleAutoPauseMinutes} value={settings.idleAutoPauseMinutes} />
         <section aria-labelledby="types-title" className="flex flex-col gap-3">
-          <h2 id="types-title" className="text-lg font-semibold">
+          <h2 id="types-title" className="text-[17px] font-semibold tracking-tight">
             {t('focus.settings.typesTitle')}
           </h2>
           <p className="text-sm text-muted-foreground">{t('focus.settings.typesHint')}</p>

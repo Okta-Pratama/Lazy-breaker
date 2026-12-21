@@ -111,7 +111,7 @@ function ManualForm({
         <select
           value={typeId}
           onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 rounded-md border border-input bg-background px-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         >
           {types.map((type) => (
             <option key={type.id} value={type.id}>
@@ -150,7 +150,7 @@ function ManualForm({
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           maxLength={1000}
-          className="rounded-md border border-input bg-background p-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="rounded-md border border-input bg-card p-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         />
       </label>
       {error ? (

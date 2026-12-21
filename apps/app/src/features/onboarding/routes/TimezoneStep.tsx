@@ -111,7 +111,7 @@ export function Component() {
           {...timezone.inputProps}
         />
       ) : null}
-      <div className="flex flex-col gap-2 rounded-lg border p-4">
+      <div className="flex flex-col gap-2 rounded-lg border bg-card p-5">
         <p className="text-sm font-medium">{t('onboarding.location.title')}</p>
         <p className="text-sm text-muted-foreground">{t('onboarding.location.description')}</p>
         {location.kind === 'set' ? (

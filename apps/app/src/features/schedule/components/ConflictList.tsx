@@ -55,7 +55,7 @@ export function ConflictList({
         return (
           <li
             key={c.pairKey}
-            className={cn('rounded-lg border p-3 text-sm', SEVERITY_STYLE[c.severity])}
+            className={cn('rounded-lg border bg-card p-4 text-sm', SEVERITY_STYLE[c.severity])}
           >
             <Badge
               variant="secondary"
@@ -93,7 +93,7 @@ export function ConflictList({
       {prayers.map((p) => (
         <li
           key={p.prayer.key}
-          className={cn('rounded-lg border p-3 text-sm', SEVERITY_STYLE.warning)}
+          className={cn('rounded-lg border bg-card p-4 text-sm', SEVERITY_STYLE.warning)}
         >
           <Badge variant="secondary">{t('schedule.conflicts.severity.prayer')}</Badge>
           <p className="mt-2">

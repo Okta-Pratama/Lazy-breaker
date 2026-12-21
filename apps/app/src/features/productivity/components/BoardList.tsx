@@ -71,7 +71,7 @@ export function BoardList({
       {creating && !readOnly ? (
         <form
           onSubmit={(e) => void submit(e)}
-          className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border p-4"
+          className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border bg-card p-5"
         >
           <TextField
             className="min-w-56 flex-1"

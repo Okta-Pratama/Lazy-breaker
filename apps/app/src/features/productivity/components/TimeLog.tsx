@@ -52,22 +52,25 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
     return (
       <section
         aria-label={t('focus.log.runningLabel')}
-        className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm"
+        // Timer berjalan = kartu sorotan sand bermotif (About #155).
+        className="motif-rings flex items-center gap-3 rounded-lg bg-sand-soft p-5 sm:gap-4 sm:p-6"
       >
         <span
           aria-hidden="true"
-          className="size-2.5 shrink-0 animate-pulse rounded-full bg-primary"
+          className="size-2.5 shrink-0 animate-pulse rounded-full bg-sky shadow-[0_0_0_4px_var(--sky-soft)]"
         />
         <ActivityIcon icon={type?.icon ?? null} color={type?.color} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">
+          <span className="block truncate text-[15px] font-semibold">
             {running.note ?? card?.title ?? type?.name}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="block truncate text-[13px] text-muted-foreground">
             {[type?.name, running.note ? card?.title : null].filter(Boolean).join(' · ')}
           </span>
         </span>
-        <span className="font-mono text-lg tabular-nums">{formatClockDuration(seconds)}</span>
+        <span className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+          {formatClockDuration(seconds)}
+        </span>
         <Button onClick={() => setFinishOpen(true)}>
           <Square aria-hidden="true" strokeWidth={1.75} />
           <span className="hidden sm:inline">{t('focus.log.stop')}</span>
@@ -94,7 +97,7 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
     <form
       onSubmit={submit}
       aria-label={t('focus.log.quickStart')}
-      className="flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm sm:flex-row sm:items-center"
+      className="motif-dots flex flex-col gap-2 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:p-5"
     >
       <input
         aria-label={t('focus.log.whatLabel')}
@@ -102,14 +105,14 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
-        className="h-11 w-full min-w-0 shrink-0 rounded-md border sm:w-auto sm:flex-1 border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-11 w-full min-w-0 shrink-0 rounded-md border sm:w-auto sm:flex-1 border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
       />
       <div className="flex gap-2">
         <select
           aria-label={t('focus.timer.type')}
           value={chosen}
           onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-44 sm:flex-none"
+          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:w-44 sm:flex-none"
         >
           {types.map((type) => (
             <option key={type.id} value={type.id}>

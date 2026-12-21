@@ -68,8 +68,8 @@ export function Component() {
         actions={<SpaceBadge space={mine.space} />}
       />
       <div className="mt-5 flex flex-col gap-5">
-        <section aria-labelledby="live-title" className="rounded-xl border p-4">
-          <h2 id="live-title" className="text-base font-semibold">
+        <section aria-labelledby="live-title" className="rounded-lg border bg-card p-5">
+          <h2 id="live-title" className="text-[17px] font-semibold tracking-tight">
             {t('spaces.tracking.liveTitle')}
           </h2>
           <LiveStatusList
@@ -79,7 +79,7 @@ export function Component() {
             cardTitleOf={cardTitleOf}
           />
         </section>
-        <section aria-labelledby="report-title" className="rounded-xl border p-4">
+        <section aria-labelledby="report-title" className="rounded-lg border bg-card p-5">
           <h2 id="report-title" className="mb-3 text-base font-semibold">
             {t('spaces.tracking.reportTitle')}
           </h2>

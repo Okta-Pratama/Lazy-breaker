@@ -76,7 +76,7 @@ function NewForm({
               <label
                 key={id}
                 className={cn(
-                  'flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                  'flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border bg-card p-4 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                   template === id
                     ? 'border-primary bg-accent text-accent-foreground'
                     : 'hover:bg-secondary',

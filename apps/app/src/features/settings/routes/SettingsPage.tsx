@@ -76,7 +76,8 @@ export function Component() {
 
   return (
     <Page title={t('settings.title')} description={t('settings.subtitle')}>
-      <div className="flex max-w-2xl flex-col gap-4">
+      {/* PC: dua kolom supaya tidak menyisakan ruang kosong lebar di kanan. */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{t('settings.appearance')}</CardTitle>
@@ -99,23 +100,28 @@ export function Component() {
           </CardContent>
         </Card>
 
-        <nav aria-label={t('settings.featuresTitle')}>
-          <h2 className="mb-2 px-1 text-sm font-semibold text-muted-foreground">
+        <nav
+          aria-label={t('settings.featuresTitle')}
+          className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
+          <h2 className="mb-3 px-1 text-[13px] font-semibold text-muted-foreground">
             {t('settings.featuresTitle')}
           </h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
             {SECTIONS.map(({ to, icon: Icon, title, description }) => (
               <li key={to}>
                 <Link
                   to={to}
-                  className="flex min-h-16 items-center gap-3 px-4 py-3 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="flex min-h-[68px] items-center gap-3.5 px-5 py-3.5 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-sand-soft">
                     <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">{t(title)}</span>
-                    <span className="block text-xs text-muted-foreground">{t(description)}</span>
+                    <span className="block text-[14.5px] font-semibold">{t(title)}</span>
+                    <span className="block text-[13px] text-muted-foreground">
+                      {t(description)}
+                    </span>
                   </span>
                   <ChevronRight
                     aria-hidden="true"

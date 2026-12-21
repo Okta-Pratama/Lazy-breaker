@@ -348,7 +348,7 @@ function SortableColumn({
             maxLength={200}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t('focus.column.addCard')}
-            className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+            className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
           />
           <Button
             type="submit"

@@ -29,7 +29,9 @@ export function Component() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title={t('finance.title')} description={t('finance.subtitle')} />
-        <SetupForm rows={rows} />
+        <div className="max-w-2xl">
+          <SetupForm rows={rows} />
+        </div>
       </div>
     );
   }
@@ -81,7 +83,7 @@ export function Component() {
       </section>
 
       <section aria-labelledby="finance-pockets" className="mt-6">
-        <h2 id="finance-pockets" className="text-base font-semibold">
+        <h2 id="finance-pockets" className="text-[17px] font-semibold tracking-tight">
           {t('finance.home.pockets')}
         </h2>
         <PocketList state={state} />

@@ -31,7 +31,7 @@ export function AssignedCards() {
 
   return (
     <section aria-labelledby="assigned-cards-title" className="mt-6">
-      <h2 id="assigned-cards-title" className="text-base font-semibold">
+      <h2 id="assigned-cards-title" className="text-[17px] font-semibold tracking-tight">
         {t('spaces.assignee.mine')}
       </h2>
       <ul className="mt-2 flex flex-col gap-2">

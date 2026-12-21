@@ -34,7 +34,7 @@ export function DueCards() {
 
   return (
     <section aria-labelledby="due-cards-title" className="mt-6">
-      <h2 id="due-cards-title" className="text-base font-semibold">
+      <h2 id="due-cards-title" className="text-[17px] font-semibold tracking-tight">
         {t('focus.dueToday.title')}
       </h2>
       <ul className="mt-2 flex flex-col gap-2">

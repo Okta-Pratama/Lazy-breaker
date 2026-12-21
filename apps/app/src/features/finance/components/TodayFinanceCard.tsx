@@ -28,10 +28,10 @@ export function TodayFinanceCard() {
   );
   return (
     <section aria-labelledby="today-finance-title" className="mt-6">
-      <h2 id="today-finance-title" className="text-base font-semibold">
+      <h2 id="today-finance-title" className="text-[17px] font-semibold tracking-tight">
         {t('finance.today.title')}
       </h2>
-      <div className="mt-2 rounded-lg border bg-card p-3">
+      <div className="mt-2 rounded-lg border bg-card p-4">
         <Link
           to="/finance"
           className="flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"

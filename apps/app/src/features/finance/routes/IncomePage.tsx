@@ -30,7 +30,7 @@ export function Component() {
             />
           </section>
           <section aria-labelledby="income-list">
-            <h2 id="income-list" className="text-base font-semibold">
+            <h2 id="income-list" className="text-[17px] font-semibold tracking-tight">
               {t('finance.income.listTitle')}
             </h2>
             <IncomeList state={state} />

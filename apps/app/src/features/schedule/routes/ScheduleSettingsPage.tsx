@@ -163,7 +163,7 @@ export function Component() {
                     aria-label={t('schedule.settings.prayer.adjustmentFor', {
                       prayer: t(`schedule.prayers.${name}`),
                     })}
-                    className="h-11 w-20 rounded-md border bg-background px-3 text-right text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-20 rounded-md border border-input bg-card px-3 text-right text-sm tabular-nums focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
                     value={prayer.adjustments[name]}
                     onChange={(e) =>
                       setPrayer({

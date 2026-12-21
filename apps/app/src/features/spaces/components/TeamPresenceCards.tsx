@@ -11,7 +11,7 @@ export function TeamPresenceCards() {
   if (teams.length === 0) return null;
   return (
     <section aria-labelledby="team-presence-title" className="mt-6">
-      <h2 id="team-presence-title" className="text-base font-semibold">
+      <h2 id="team-presence-title" className="text-[17px] font-semibold tracking-tight">
         {t('spaces.tracking.liveTitle')}
       </h2>
       <ul className="mt-2 flex flex-col gap-2">

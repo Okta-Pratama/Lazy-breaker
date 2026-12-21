@@ -80,7 +80,7 @@ export function CardSheet(props: CardSheetProps) {
 }
 
 const selectClass =
-  'h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+  'h-11 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 function CardForm({
   card,
@@ -217,7 +217,7 @@ function CardForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={5}
-              className="rounded-md border border-input bg-background p-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+              className="rounded-md border border-input bg-card p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
             />
             <p id={`desc-hint-${card.id}`} className="text-xs text-muted-foreground">
               {t('focus.card.descriptionHint')}

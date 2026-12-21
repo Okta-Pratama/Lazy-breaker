@@ -17,7 +17,7 @@ const REMINDER_OPTIONS = [0, 5, 10, 15, 30, 60, 120, 1440] as const;
 /** Pilihan cepat durasi; angka lain tetap bisa diketik. */
 const DURATION_PRESETS = [30, 60, 90, 120] as const;
 const SELECT_CLASS =
-  'h-11 min-w-32 rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'h-11 min-w-32 rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
 
 function Select({
   label,

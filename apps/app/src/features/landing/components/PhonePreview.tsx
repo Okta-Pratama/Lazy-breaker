@@ -29,7 +29,7 @@ export function PhonePreview() {
           <Square className="size-3.5" strokeWidth={2} />
         </div>
 
-        <div className="rounded-xl border bg-card p-3">
+        <div className="rounded-lg border bg-card p-4">
           <div className="flex items-baseline justify-between">
             <p className="text-xs font-medium text-muted-foreground">
               {t('landing.preview.target')}

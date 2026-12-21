@@ -29,8 +29,8 @@ export function SpaceActivityList({ spaceId }: { spaceId: string }) {
   );
 
   return (
-    <section aria-labelledby="activity-title" className="rounded-xl border p-4">
-      <h2 id="activity-title" className="text-base font-semibold">
+    <section aria-labelledby="activity-title" className="rounded-lg border bg-card p-5">
+      <h2 id="activity-title" className="text-[17px] font-semibold tracking-tight">
         {t('spaces.activity.title')}
       </h2>
       {rows && rows.length === 0 ? (

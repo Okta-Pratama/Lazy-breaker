@@ -15,7 +15,7 @@ import { usePlatform } from '@/app/use-platform';
 import { useNativeGuard } from '../lib/use-guard-data';
 
 const inputClass =
-  'h-11 w-28 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive sm:text-sm';
+  'h-11 w-28 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 aria-invalid:border-destructive sm:text-sm';
 
 /** Nyala/mati service di HP ini. Mematikan diberi konfirmasi karena ada penalti Guard mati (04 §2.4). */
 export function ServiceCard() {
@@ -296,7 +296,7 @@ export function AlwaysAllowedCard({
               </label>
               <select
                 id="guard-allowed-add"
-                className="h-11 max-w-64 rounded-md border border-input bg-background px-3 text-base sm:text-sm"
+                className="h-11 max-w-64 rounded-md border border-input bg-card px-3 text-base sm:text-sm"
                 value={choice}
                 onChange={(e) => setChoice(e.target.value)}
               >

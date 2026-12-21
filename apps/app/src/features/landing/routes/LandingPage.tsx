@@ -149,7 +149,7 @@ export function Component() {
             <SectionHeading title={t('landing.features.title')} body={t('landing.features.body')} />
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(({ key, icon: Icon, badge }) => (
-                <li data-reveal key={key} className="rounded-xl border bg-card p-5 shadow-sm">
+                <li data-reveal key={key} className="rounded-lg border bg-card p-5">
                   <div className="flex items-center gap-3">
                     <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />

@@ -124,7 +124,7 @@ export function Component() {
         ) : null}
         <AlarmForm draft={current} onChange={change} errors={errors} events={events} />
         {native && wantsCamera && cameraGranted === false ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-sm">
             <Camera aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
             <p className="min-w-0 flex-1">{t('wakeup.form.cameraNeeded')}</p>
             <Button

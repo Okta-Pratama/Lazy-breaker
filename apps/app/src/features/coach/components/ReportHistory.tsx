@@ -26,7 +26,7 @@ export function ReportHistory({
               aria-current={r.id === selectedId ? 'true' : undefined}
               onClick={() => onSelect(r.id)}
               className={cn(
-                'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border p-3 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border bg-card p-4 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 r.id === selectedId && 'border-primary',
               )}
             >

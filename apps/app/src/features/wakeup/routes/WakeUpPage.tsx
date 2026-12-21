@@ -102,7 +102,7 @@ export function Component() {
       description={t('wakeup.description')}
       actions={alarms.length > 0 ? add : null}
     >
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex max-w-4xl flex-col gap-5">
         {native ? (
           permissions ? (
             <PermissionBanner permissions={permissions} cameraNeeded={cameraNeeded} />

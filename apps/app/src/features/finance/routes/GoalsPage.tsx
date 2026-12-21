@@ -32,7 +32,7 @@ export function Component() {
               {state.goals.map(({ goal, saved }) => {
                 const pct = Math.min(100, Math.round((saved / goal.target_amount) * 100));
                 return (
-                  <li key={goal.id} className="rounded-lg border bg-card p-3">
+                  <li key={goal.id} className="rounded-lg border bg-card p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex items-center gap-1.5 font-medium">

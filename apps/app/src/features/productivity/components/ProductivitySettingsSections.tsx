@@ -21,7 +21,7 @@ const DEFAULT_SLUGS = new Set([
 ]);
 
 const inputClass =
-  'h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+  'h-11 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 export function DailyTarget({ value }: { value: number }) {
   const { t } = useTranslation();
@@ -116,7 +116,7 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
   const deletable = !DEFAULT_SLUGS.has(type.slug);
 
   return (
-    <li className="rounded-lg border p-3">
+    <li className="rounded-lg border bg-card p-4">
       <form
         className="flex flex-wrap items-end gap-2"
         aria-label={type.name}
@@ -162,7 +162,7 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="h-11 w-14 rounded-md border border-input bg-background p-1"
+            className="h-11 w-14 rounded-md border border-input bg-card p-1"
           />
         </label>
         <TextField
@@ -275,7 +275,7 @@ export function Goals({
 
   return (
     <section aria-labelledby="goals-title" className="flex flex-col gap-3">
-      <h2 id="goals-title" className="text-lg font-semibold">
+      <h2 id="goals-title" className="text-[17px] font-semibold tracking-tight">
         {t('focus.settings.goalsTitle')}
       </h2>
       {goals.length === 0 ? (
@@ -376,7 +376,7 @@ export function WorkspaceCountsAs({
   const known = types.some((type) => type.slug === value);
   return (
     <section aria-labelledby="workspace-title" className="flex flex-col gap-2">
-      <h2 id="workspace-title" className="text-lg font-semibold">
+      <h2 id="workspace-title" className="text-[17px] font-semibold tracking-tight">
         {t('focus.settings.workspaceTitle')}
       </h2>
       <label className="flex max-w-sm flex-col gap-1.5 text-sm font-medium">

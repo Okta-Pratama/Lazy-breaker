@@ -190,7 +190,7 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
       ) : null}
 
       {data.shortSleep ? (
-        <p role="note" className="rounded-lg border border-sleep/50 bg-sleep/5 p-3 text-sm">
+        <p role="note" className="rounded-lg bg-sky-soft p-4 text-sm">
           {t('today.sleepShort', {
             hours:
               Math.round(
@@ -202,7 +202,7 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
       ) : null}
 
       {!hasSleepEvent && ctx.sleepDraft ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-4 text-sm">
           <span className="flex items-center gap-2">
             <BedDouble aria-hidden="true" className="size-4" strokeWidth={1.75} />
             {t('today.sleepDraft', {

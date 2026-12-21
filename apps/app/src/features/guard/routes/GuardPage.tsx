@@ -73,7 +73,7 @@ export function Component() {
   if (!rows || !day || !guard || !scheduleCtx || next === undefined) {
     return (
       <Page title={t('guard.title')} actions={actions}>
-        <div className="flex max-w-3xl flex-col gap-4" aria-busy="true">
+        <div className="flex max-w-4xl flex-col gap-5" aria-busy="true">
           <Skeleton className="h-48 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
@@ -110,7 +110,7 @@ export function Component() {
 
   return (
     <Page title={t('guard.title')} description={t('guard.subtitle')} actions={actions}>
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex max-w-4xl flex-col gap-5">
         {!platform.capabilities.appGuard ? (
           <Card>
             <CardContent className="pt-6">

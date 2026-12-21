@@ -91,7 +91,7 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-lg border p-3">
+        <div key={label} className="rounded-lg border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{label}</dt>
           <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
         </div>
@@ -115,7 +115,7 @@ function SuggestionCard({
     ? t(`coach.template.suggestions.${suggestion.key}.detail`, suggestion.params)
     : suggestion.detail;
   return (
-    <li className="rounded-lg border p-4">
+    <li className="rounded-lg border bg-card p-5">
       <h3 className="font-semibold">{title}</h3>
       {detail ? <p className="mt-1 text-sm text-muted-foreground">{detail}</p> : null}
       {suggestion.action ? (
@@ -240,7 +240,7 @@ export function ReportView({
             <h2 className="mb-2 text-sm font-semibold">{t('coach.report.suggestionsTitle')}</h2>
             <ul className="flex flex-col gap-3">
               {showBase ? (
-                <li className="rounded-lg border p-4">
+                <li className="rounded-lg border bg-card p-5">
                   <h3 className="font-semibold">{t('coach.baseQuota.title')}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {t('coach.baseQuota.body', { suggested: base, current: actions.currentBase })}

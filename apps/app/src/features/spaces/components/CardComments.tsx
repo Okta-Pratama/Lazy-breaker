@@ -16,7 +16,7 @@ import { useMemberNames, useMemberProfiles, useSpaceMembers } from '../lib/hooks
 type Comment = RowOf<'card_comments'>;
 
 const textareaClass =
-  'min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+  'min-h-20 w-full rounded-md border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 /** Anggota aktif lain yang bisa disebut (nama asli, bukan "Kamu"). */
 function useMentionCandidates(spaceId: string): MentionCandidate[] {

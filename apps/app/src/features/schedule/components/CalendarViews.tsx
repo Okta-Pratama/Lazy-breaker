@@ -165,14 +165,14 @@ export function WeekView(
       >
         {`${formatDay(days[0] ?? props.weekStart, i18n.language, 'short')} – ${formatDay(days[6] ?? props.weekStart, i18n.language, 'short')}`}
       </NavButtons>
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
         {days.map((day) => (
           <section
             key={day}
             aria-label={formatDay(day, i18n.language)}
-            className="flex min-w-0 flex-col gap-1"
+            className="flex min-h-32 min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-1.5 sm:min-h-44 sm:p-2"
           >
-            <h3 className="text-center text-xs font-semibold">
+            <h3 className="pb-1 text-center text-xs font-semibold text-muted-foreground">
               {formatDay(day, i18n.language, 'short')}
             </h3>
             <ul className="flex flex-col gap-1">
@@ -190,8 +190,10 @@ export function WeekView(
                   <li
                     key={o.key}
                     className={cn(
-                      'rounded-md border px-2 py-1 text-xs',
+                      // Tanpa garis: blok berwarna lembut menurut jenis (tidur = langit, sholat = abu).
+                      'rounded-md bg-sand-soft px-2 py-1.5 text-xs',
                       o.kind === 'prayer' && 'bg-secondary',
+                      o.kind === 'sleep' && 'bg-sky-soft',
                     )}
                   >
                     {href ? (

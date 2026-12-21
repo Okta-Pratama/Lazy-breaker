@@ -67,7 +67,7 @@ export function SearchPanel({
             value={query}
             placeholder={t('books.reader.searchPlaceholder')}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-11 flex-1 rounded-md border bg-background px-3 text-sm"
+            className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-sm"
           />
           <Button type="submit" disabled={!query.trim()}>
             {t('books.reader.search')}

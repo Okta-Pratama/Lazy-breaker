@@ -206,7 +206,7 @@ function NewNote({
         value={text}
         placeholder={t('books.notes.placeholder')}
         onChange={(e) => setText(e.target.value)}
-        className="rounded-md border bg-background p-2 text-sm"
+        className="rounded-md border border-input bg-card p-2 text-sm"
       />
       <ChoiceGroup<'page' | 'book'>
         name="note-scope"
@@ -265,7 +265,7 @@ function HighlightLabels({ labels }: { labels: Record<string, string> }) {
             onBlur={(e) => {
               if (e.target.value !== (labels[color.value] ?? '')) save(color.value, e.target.value);
             }}
-            className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+            className="h-9 flex-1 rounded-md border border-input bg-card px-2 text-sm"
           />
         </label>
       ))}

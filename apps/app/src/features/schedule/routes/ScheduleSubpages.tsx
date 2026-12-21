@@ -117,7 +117,7 @@ export function NewSchedulePage() {
               <button
                 type="button"
                 onClick={() => setParams({ kind: k })}
-                className="flex min-h-24 w-full items-start gap-3 rounded-lg border p-4 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-24 w-full items-start gap-3 rounded-lg border bg-card p-5 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Icon
                   aria-hidden="true"
@@ -161,7 +161,7 @@ export function NewSchedulePage() {
               <li key={e.id}>
                 <Link
                   to={`/schedule/routine/${e.id}`}
-                  className="flex min-h-11 items-center justify-between rounded-lg border p-3 hover:bg-secondary"
+                  className="flex min-h-11 items-center justify-between rounded-lg border bg-card p-4 hover:bg-secondary"
                 >
                   <span className="font-medium">{e.title}</span>
                   <span className="text-sm text-muted-foreground">
@@ -556,7 +556,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
       </p>
       <ol className="flex flex-col gap-3">
         {items.map((item, i) => (
-          <li key={item.key} className="flex flex-col gap-2 rounded-lg border p-3">
+          <li key={item.key} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
             <div className="flex flex-wrap items-end gap-2">
               <TextField
                 className="min-w-40 flex-1"
