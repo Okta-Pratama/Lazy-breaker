@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 264c401c59a871bb
+// source-hash: 7cc3bd60b71b3867
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5588,7 +5588,7 @@ var formatters = /* @__PURE__ */ new Map();
 function formatterFor(timeZone) {
 	let formatter = formatters.get(timeZone);
 	if (!formatter) {
-		formatter = new Intl.DateTimeFormat("en-CA", {
+		formatter = new Intl.DateTimeFormat("en-US-u-ca-gregory-nu-latn", {
 			timeZone,
 			year: "numeric",
 			month: "2-digit",
@@ -5602,7 +5602,13 @@ function formatterFor(timeZone) {
 function toLocalDay(instant, timeZone) {
 	const date = typeof instant === "string" ? new Date(instant) : instant;
 	if (Number.isNaN(date.getTime())) throw new RangeError("Invalid instant");
-	return formatterFor(timeZone).format(date);
+	let year = "";
+	let month = "";
+	let day = "";
+	for (const part of formatterFor(timeZone).formatToParts(date)) if (part.type === "year") year = part.value;
+	else if (part.type === "month") month = part.value;
+	else if (part.type === "day") day = part.value;
+	return `${year.padStart(4, "0")}-${month}-${day}`;
 }
 // ../../packages/core/src/time/zoned.ts
 var MINUTE = 6e4;

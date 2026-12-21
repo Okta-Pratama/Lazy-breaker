@@ -7,8 +7,10 @@ const formatters = new Map<string, Intl.DateTimeFormat>();
 function formatterFor(timeZone: string): Intl.DateTimeFormat {
   let formatter = formatters.get(timeZone);
   if (!formatter) {
-    // 'en-CA' menghasilkan YYYY-MM-DD, jadi tidak perlu merakit bagian tanggal sendiri.
-    formatter = new Intl.DateTimeFormat('en-CA', {
+    // Bagian tanggal dirakit dari formatToParts, jadi tidak bergantung pada pola tanggal locale
+    // (pola 'en-CA' = YYYY-MM-DD tidak dijamin sama di semua data ICU/WebView). `latn` + kalender
+    // Gregorius memastikan angka Latin.
+    formatter = new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
       timeZone,
       year: 'numeric',
       month: '2-digit',
@@ -25,7 +27,15 @@ export function toLocalDay(instant: Date | string, timeZone: string): LocalDay {
   if (Number.isNaN(date.getTime())) {
     throw new RangeError('Invalid instant');
   }
-  return formatterFor(timeZone).format(date);
+  let year = '';
+  let month = '';
+  let day = '';
+  for (const part of formatterFor(timeZone).formatToParts(date)) {
+    if (part.type === 'year') year = part.value;
+    else if (part.type === 'month') month = part.value;
+    else if (part.type === 'day') day = part.value;
+  }
+  return `${year.padStart(4, '0')}-${month}-${day}`;
 }
 
 export function isValidTimeZone(timeZone: string): boolean {
