@@ -4,6 +4,7 @@ import {
   ChevronRight,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Target,
   Wallet,
   type LucideIcon,
@@ -51,6 +52,12 @@ const SECTIONS: { to: string; icon: LucideIcon; title: string; description: stri
     icon: Wallet,
     title: 'finance.settings.title',
     description: 'finance.settings.cardDescription',
+  },
+  {
+    to: '/settings/coach',
+    icon: Sparkles,
+    title: 'coach.settings.title',
+    description: 'coach.settings.cardDescription',
   },
   {
     to: '/settings/sync',

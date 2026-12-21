@@ -34,6 +34,7 @@ import {
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { prefillFromParams } from '../lib/prefill';
 import { useRepository } from '@/app/data/hooks';
 import { DraftEditor } from '../components/DraftEditor';
 import { ScopeSheet } from '../components/ScopeSheet';
@@ -182,6 +183,8 @@ export function NewSchedulePage() {
   } else if (kind === 'sleep') {
     initial.title = t('schedule.categories.tidur');
   }
+  // Isian awal dari tautan (mis. saran AI Coach); pengguna tetap memeriksa lalu menyimpan sendiri.
+  Object.assign(initial, prefillFromParams(params));
 
   async function create(fields: EventFields) {
     if (!repos) return;

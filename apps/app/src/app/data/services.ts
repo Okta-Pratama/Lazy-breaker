@@ -3,12 +3,14 @@ import {
   LazyBreakerDb,
   SupabaseBookCatalog,
   SupabaseBookStorage,
+  SupabaseCoachRemote,
   SupabaseGateway,
   SupabaseSpaceRealtime,
   SupabaseSpacesRemote,
   SupabaseWhiteboardRemote,
   type BookCatalog,
   type BookStorage,
+  type CoachRemote,
   type RemoteGateway,
   type SpaceRealtime,
   type SpacesRemote,
@@ -36,6 +38,8 @@ export interface Services {
   spaces: SpacesRemote;
   /** Status langsung & pemicu sync ruang tim (Realtime, 5C). */
   realtime: SpaceRealtime;
+  /** Edge Function AI Coach (tombol "Buat laporan minggu ini", 04 §7). */
+  coach: CoachRemote;
 }
 
 const envSchema = z.object({
@@ -85,5 +89,6 @@ export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Se
     whiteboards: new SupabaseWhiteboardRemote(client),
     spaces: new SupabaseSpacesRemote(client),
     realtime: new SupabaseSpaceRealtime(client),
+    coach: new SupabaseCoachRemote(client),
   };
 }

@@ -55,6 +55,8 @@ export default tseslint.config(
       'packages/db/src/database.types.ts',
       // Berkas runtime alat lain (diabaikan git), bukan kode proyek.
       '.github/modernize/**',
+      // Edge Function Deno (npm: import, global Deno) dan bundle hasil `pnpm coach:bundle`.
+      'supabase/functions/**',
     ],
   },
 

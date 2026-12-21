@@ -7,6 +7,7 @@ import type {
   SyncTableName,
 } from '@lazy-breaker/core';
 import { inSpaceTables } from './local/database';
+import type { CoachRemote, CoachRequestResult } from './remote/coach-remote';
 import type { TableMeta } from './local/table-meta';
 import {
   SpacesRemoteError,
@@ -401,5 +402,18 @@ export class FakeSpaceRealtime implements SpaceRealtime {
     const mine = this.myStatus.get(spaceId);
     const list = [...(this.others.get(spaceId) ?? []), ...(mine ? [mine] : [])];
     for (const h of this.rooms.get(spaceId) ?? []) h.onPresence(list);
+  }
+}
+
+/** Edge Function Coach palsu: atur `result`, `onRequest` untuk meniru laporan yang tersinkron. */
+export class FakeCoachRemote implements CoachRemote {
+  result: CoachRequestResult = { kind: 'created', reportId: null };
+  calls = 0;
+  onRequest: (() => Promise<void>) | null = null;
+
+  async requestWeeklyReport(): Promise<CoachRequestResult> {
+    this.calls += 1;
+    await this.onRequest?.();
+    return this.result;
   }
 }

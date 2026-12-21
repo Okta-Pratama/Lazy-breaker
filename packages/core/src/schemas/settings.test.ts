@@ -61,6 +61,7 @@ describe('user_settings default (02-database §5)', () => {
     expect(s.coach).toEqual({
       enabled: false,
       shareAppNames: false,
+      includeFinance: false,
       weeklyDay: 7,
       weeklyTime: '19:00',
     });

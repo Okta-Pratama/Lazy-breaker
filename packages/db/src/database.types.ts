@@ -723,6 +723,7 @@ export type Database = {
           id: string;
           metrics: NonNullable<Json>;
           model: string | null;
+          patterns: NonNullable<Json>;
           period_end: string;
           period_start: string;
           status: string;
@@ -731,6 +732,7 @@ export type Database = {
           summary: string;
           updated_at: string;
           user_id: string;
+          wins: NonNullable<Json>;
         };
         ComputedFields: never;
         Insert: {
@@ -739,6 +741,7 @@ export type Database = {
           id?: string;
           metrics: NonNullable<Json>;
           model?: string | null;
+          patterns?: NonNullable<Json>;
           period_end: string;
           period_start: string;
           status?: string;
@@ -747,6 +750,7 @@ export type Database = {
           summary: string;
           updated_at?: string;
           user_id: string;
+          wins?: NonNullable<Json>;
         };
         Update: {
           created_at?: string;
@@ -754,6 +758,7 @@ export type Database = {
           id?: string;
           metrics?: NonNullable<Json>;
           model?: string | null;
+          patterns?: NonNullable<Json>;
           period_end?: string;
           period_start?: string;
           status?: string;
@@ -762,6 +767,7 @@ export type Database = {
           summary?: string;
           updated_at?: string;
           user_id?: string;
+          wins?: NonNullable<Json>;
         };
         Relationships: [];
       };
@@ -2047,6 +2053,7 @@ export type Database = {
     Functions: {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
+      coach_weekly_tick: { Args: Record<PropertyKey, never>; Returns: number };
       create_space_invite: {
         Args: {
           p_days?: number;

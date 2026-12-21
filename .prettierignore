@@ -10,3 +10,4 @@ supabase/config.jsonc
 apps/app/src/vendor/
 supabase/.temp/
 .github/modernize/
+supabase/functions/_shared/coach-core.js

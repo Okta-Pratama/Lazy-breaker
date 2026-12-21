@@ -1,23 +1,18 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-21 (**Fase 8 Wake Up selesai dikodekan** di branch `feat/fase-8-wake-up`, About #124–#131; menunggu uji HP & push). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-21 (**Fase 9 AI Coach selesai dikodekan** di branch `feat/fase-9-ai-coach`, About #133–#137; menunggu deploy ke cloud, uji dengan Claude sungguhan, dan push). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 8 (Wake Up, Android saja): semua langkah kode selesai** di branch lokal `feat/fase-8-wake-up` (dari `main` setelah merge Fase 7, **belum di-push**). Lolos `pnpm verify` (core 638, app 276 tes), JUnit 30/30, lint 0 error, APK play & sideload terbangun. DoD 08 §10 tercentang kecuali checklist HP fisik. Fase 7 sudah di-merge pemilik (PR #3), CI Windows hijau; uji manual di laptop Windows masih menunggu pemilik.
+**Fase 9 (AI Coach): semua langkah kode selesai** di branch lokal `feat/fase-9-ai-coach` (dari `main` setelah merge Fase 8 / PR #4, **belum di-push**). Lolos `pnpm verify` (core 672, ui 24, platform 53, db 79, app 285, build web) dan `pnpm db:reset && pnpm db:test` (261/261). Uji ujung-ke-ujung lokal dengan Claude palsu lulus. DoD 04 §8 tercentang kecuali "laporan pertama dari Claude sungguhan di project cloud". Model: **Claude Haiku 5.5** (`AI_MODEL=claude-haiku-5-5`, keputusan pemilik).
 
-**Checklist Fase 8 (rencana disetujui 2026-12-20, 08 §10):**
-- [x] 1. Logika core TDD: waktu bunyi 3 mode, konfigurasi native v1, log, check-in, statistik
-- [x] 2. `WakeAlarmPort` + adapter Android (plugin `WakeAlarm`) + sinkron JS (`runWakeSync`)
-- [x] 3. UI: daftar, form 3 mode waktu, onboarding izin, uji bunyi, Mode Sakit, statistik, layar pagi; Web/Windows daftar bisa diedit + keterangan
-- [x] 4. Kotlin: `setAlarmClock` + penjadwalan ulang (boot, ganti jam/zona, update aplikasi, izin alarm diberikan, setelah sync)
-- [x] 5. Kotlin: ring foreground service + layar alarm full-screen di layar terkunci (volume, headset 40%, jeda saat telepon, waktu habis, snooze) — jalur matikan sementara matematika
-- [x] 6. Tantangan + semua fallback §6 (logika teruji JUnit; kamera belum diuji di HP). **Direvisi 2026-12-21:** hanya wajah + matematika, pose/dance/cari benda dihapus (About #132)
-- [x] 7. Layar pagi + check-in `wake` + `wake_logs` tersinkron + bonus Guard (tes ujung-ke-ujung JS: log native → check-in done → pesan bonus) + onboarding langkah 7 → `/wakeup/setup`
-- [x] 8. Docs: `docs/manual-tests/fase-8-wake-up.md`, DoD 08 §10, README
-- [x] Verifikasi aturan Android di developer.android.com (FGS ring service, full-screen intent, exact alarm) → §5
-
-Ukuran APK setelah penyederhanaan (About #132): release universal **25,4 MB**, debug 34 MB. ⚠️ Belum ada yang diuji di HP fisik.
+**Checklist Fase 9 (rencana disetujui 2026-12-21, 04 §7–8):**
+- [x] 1. Logika core TDD: metrik agregat, periode mingguan & jadwal, clamp, template, prompt + JSON Schema, validasi balasan, job (opt-in, 1 laporan/minggu, cron)
+- [x] 2. Edge Function `coach-weekly` (adaptor Deno + bundle core, `pnpm coach:bundle`, tes kesegaran bundle)
+- [x] 3. Migration `20261221000001_coach_cron.sql` (wins/patterns, pg_cron + pg_net + Vault) + pgTAP
+- [x] 4. Terapkan/Abaikan: jatah dasar, target, bonus sekali (ledger `coach_adjust`), jadwal lewat form terisi
+- [x] 5. UI `/coach` (opt-in, laporan, angka, riwayat) + `/settings/coach` + tombol "Buat laporan minggu ini"
+- [x] 6. Docs: `docs/manual-tests/fase-9-ai-coach.md`, DoD 04 §8, README, AllInThis
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -36,8 +31,8 @@ Ukuran APK setelah penyederhanaan (About #132): release universal **25,4 MB**, d
 | 5D Keuangan | ✅ Selesai, skema di cloud | `fase-5d-keuangan.md` (offline → online) |
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
 | 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
-| 8 Wake Up | ✅ Kode selesai (branch lokal, belum di-push) | `fase-8-wake-up.md` (HP fisik: Doze, terkunci, kamera, gelap) |
-| 9 AI Coach | ⏳ | — |
+| 8 Wake Up | ✅ Selesai (PR #4) | `fase-8-wake-up.md` (HP fisik: Doze, terkunci, kamera, gelap) |
+| 9 AI Coach | ✅ Kode selesai (branch lokal, belum di-push); migration & fungsi **belum di cloud** | `fase-9-ai-coach.md` (cloud + kunci Claude) |
 | 10 Polish & Rilis | ⏳ | — |
 
 Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
@@ -47,6 +42,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - **Tes database:** `supabase/tests/` (pgTAP, 22 file, 252 tes, terakhir lulus 2026-12-14 di Windows). CI `db.yml` menjalankan migration + pgTAP + cek tipe + E2E.
 - **Aplikasi (web, Android, Windows dari satu kode React):** auth + onboarding + sync offline-first; Buku (pustaka = katalog admin, reader PDF & EPUB); Jadwal (sholat, bentrok, Rangkaian Rutinitas, pengingat Android/Windows/web); Produktif (catatan waktu, board, timer, pomodoro, statistik & skor); Workspace (Excalidraw, `.blb` di Storage, gabung per elemen, ekspor/impor); Ruang Tim (undangan, peran, komentar, riwayat, notifikasi); Tracking Tim (status langsung Realtime, idle web, laporan + CSV); Keuangan (pos & pembagian gaji, pengeluaran, jatah harian, penutupan periode, target, laporan); Lazy Guard Android (kuota adaptif, layar blokir, Lazy Lock, darurat, statistik); landing page `/welcome`.
 - **Di Mac (2026-12-18/19):** `pnpm verify` hijau (core 613, platform 39, db 78, ui 24, app 241, build web); `cargo test` 7/7 + `cargo clippy -D warnings` bersih di `src-tauri` (bagian yang bisa dikompilasi di macOS); Android `pnpm android:sync` + `./gradlew testPlayDebugUnitTest assemblePlayDebug` berhasil (JUnit 12/12, APK `app-play-debug.apk` 13 MB). `apps/app/.env.local` berisi URL cloud + publishable key (diuji: Auth 200, RLS menolak baca tanpa login). Supabase CLI login + `link` ke `Lazy-breaker`, `migration list` 21/21 cocok. **Supabase lokal (2026-12-20):** `pnpm db:start` jalan (21 migration + seed), `pnpm db:test` **252/252** (22 file), `pnpm test:int` 7/7, `pnpm test:e2e` **7/7** (setelah browser Playwright diunduh dan tes Workspace diperbaiki agar memakai `ControlOrMeta+a`); `apps/app/.env.localdb.local` sudah dibuat. **Semua verifikasi CLAUDE.md §6 sudah hijau di Mac.**
+- **Fase 9 (2026-12-21, branch `feat/fase-9-ai-coach`):** `pnpm verify` hijau; pgTAP 261/261 (23 file). `supabase functions serve` lokal + server Claude palsu (`ANTHROPIC_BASE_URL`): 403 sebelum opt-in, 201 → 409, 401 JWT palsu/rahasia cron salah, cron 200, clamp tersimpan, balasan rusak → template; request ke Claude berisi `json_schema` + effort `low` dan tanpa catatan pengguna. Layar `/coach` dicek di browser (desktop & HP) terhadap Supabase lokal, tanpa error konsol.
 - **Fase 7 (2026-12-20, branch `feat/fase-7-guard-windows`):** `pnpm verify` hijau (core 613, platform 51, db 78, ui 24, app 253, build web); `cargo test` **58/58**; `cargo clippy --all-targets -D warnings` bersih untuk macOS **dan** target Windows (`--target x86_64-pc-windows-msvc`, cek kompilasi saja). `pnpm test:e2e:csp` 6/7 (satu-satunya yang gagal = race lama Buku, §4, gagal juga tanpa CSP).
 
 ## 3. Yang Belum Ada
@@ -61,6 +57,12 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Pengaturan baca (huruf, spasi, tema) hanya untuk EPUB; PDF hanya zoom.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **AI Coach (Fase 9):**
+  - Belum pernah memanggil Claude sungguhan; migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud**, jadi tombol "Buat laporan" di mode cloud saat ini gagal ("Coach sedang bermasalah").
+  - Bundle `supabase/functions/_shared/coach-core.js` harus dibuat ulang (`pnpm coach:bundle`) setiap kali `packages/core` berubah; tes `coach-bundle` mengingatkan.
+  - Laporan cron hanya dibuat paling cepat pada menit ke-5 setelah jam pilihan; maksimal 25 laporan per putaran (sisanya jam berikutnya).
+  - Laporan baru tampil setelah sinkron (tombol memicu `syncNow`; laporan cron muncul saat aplikasi sinkron berikutnya). Belum ada notifikasi "laporan siap".
+  - Deno tidak terpasang di Mac; `index.ts` fungsi tidak ikut typecheck/lint (dites lewat `supabase functions serve`).
 - **Lazy Guard (Fase 6):**
   - Belum diuji di HP fisik: izin sistem, layar blokir di atas aplikasi lain, reboot, Doze, OEM agresif, dan baterai hanya bisa dibuktikan di HP (`docs/manual-tests/fase-6-guard-android.md`). Tampilannya juga belum dilihat di browser (diuji lewat tes komponen).
   - Penalti pelanggaran tidur kemarin selalu 0 sampai ada data tidur aktual (Wake Up, Fase 8).
@@ -115,6 +117,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   3. **`SCHEDULE_EXACT_ALARM` tidak otomatis diberikan** untuk instalasi baru (target 13+): cek `canScheduleExactAlarms()`, minta lewat `ACTION_REQUEST_SCHEDULE_EXACT_ALARM` setelah layar penjelasan, dengarkan `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` lalu jadwalkan ulang. Bila dicabut, semua alarm tepat dibatalkan OS. `setAlarmClock` termasuk alarm tepat (tanpa izin → `SecurityException`); fallback kita: `setAndAllowWhileIdle` (bisa telat). Flavor `sideload` memakai `USE_EXACT_ALARM` (otomatis, dibatasi kebijakan Play, jadi tidak di flavor `play`).
   4. **Full-screen intent (14+):** hanya untuk aplikasi telepon & alarm, bisa dimatikan pengguna; cek `canUseFullScreenIntent()`, arahkan ke `ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT`. Dokumen tidak tegas soal pemberian otomatis untuk instalasi baru → **wajib dicek di HP** (langkah izin di `/wakeup/setup`).
   5. Buka layar alarm dari service di latar bisa diblokir OS (BAL); jalur resmi = notifikasi kategori alarm dengan full-screen intent.
+- **AI Coach & rahasia:** `ANTHROPIC_API_KEY`, `AI_MODEL`, `COACH_CRON_SECRET` hanya di **Supabase → Edge Functions → Secrets**, dan URL + rahasia cron di **Vault** (`coach_function_url`, `coach_cron_secret`). Jangan di `.env` frontend atau repo. Pemilik yang memasang sendiri. Urutan deploy: migration → `functions deploy coach-weekly` → secrets → Vault (langkah di `docs/manual-tests/fase-9-ai-coach.md`). Migration ini memasang extension `pg_cron` & `pg_net` di project cloud.
 - **Migration:** kirim migration ke cloud **sebelum** push kode yang memakainya (tabel/kolom yang belum ada di cloud membuat sinkron berhenti di tabel itu). Perintah: `pnpm exec supabase db push --remote --dry-run` dulu (**`--remote` wajib**, tanpa itu CLI menyasar lokal), lalu tanpa `--dry-run`. Jangan edit migration yang sudah di cloud.
 - **Admin katalog** dibuat lewat SQL Editor cloud: `insert into public.app_admins (user_id) values ('<uuid akun>');` (uuid dari Authentication → Users). Akun admin harus punya **password** karena perubahan katalog meminta password.
 - **Batas file buku 50 MB** (Supabase Free, About #63). **Hak buku katalog:** unggah hanya buku milik sendiri, domain publik, atau yang punya izin dibagikan.
@@ -135,24 +138,26 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Fase 8 (pemilik):** push branch `feat/fase-8-wake-up` → PR → merge; uji di HP fisik dengan `fase-8-wake-up.md` (log `adb logcat -s LazyWake:*`). Uji Fase 7 di laptop Windows tetap menunggu (`fase-7-guard-windows.md`).
-2. **Uji manual** (tabel §1). Paling penting: Guard di HP fisik (`fase-6-guard-android.md`, log `adb logcat -s LazyGuard:*`) + catat baterai 24 jam, dan Keuangan offline → online.
+1. **Fase 9 (pemilik):** push branch `feat/fase-9-ai-coach` → PR → merge. Lalu ke cloud: `pnpm exec supabase db push --remote --dry-run` → tanpa `--dry-run` → `pnpm exec supabase functions deploy coach-weekly` → pasang secrets → isi Vault → uji dengan `fase-9-ai-coach.md`.
+2. **Uji manual** (tabel §1). Paling penting: Wake Up & Guard di HP fisik (`adb logcat -s LazyWake:*`, `LazyGuard:*`) + catat baterai 24 jam, Guard Windows di laptop, Keuangan offline → online.
 3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
 4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.
-5. **Rapikan branch remote** yang sudah ter-merge (`feat/fase-2-buku` … `feat/fase-5d-keuangan`) bila tidak dipakai lagi (pemilik yang memutuskan).
+5. **Rapikan branch remote** yang sudah ter-merge bila tidak dipakai lagi (pemilik yang memutuskan).
 6. Perbaiki race progres Buku (§4) bila pemilik setuju.
 7. Branch lokal `fix/ci-e2e-realtime` (CI E2E Tracking Tim butuh Realtime, About #123) belum di-push; menunggu keputusan pemilik.
-8. Setelah Fase 8 selesai dan diterima: 9 AI Coach → 10 Polish & Rilis.
+8. Setelah Fase 9 diterima: **Fase 10 Polish & Rilis** (jangan dimulai sebelum pemilik bilang lanjut).
 
 ## 7. Info yang Ditunggu dari Pemilik
+- [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`
+- [ ] **Fase 8:** hasil uji alarm di HP Android fisik (Doze, layar terkunci, kamera)
 - [ ] **Fase 7:** hasil uji manual di laptop Windows
-- [ ] **Fase 8:** HP Android fisik untuk uji alarm (Doze, layar terkunci, kamera); keputusan push `fix/ci-e2e-realtime`
+- [ ] Keputusan push `fix/ci-e2e-realtime`
 - [ ] **Keuangan:** konfirmasi client setuju Keuangan masuk v1 (bisa digeser ke v1.1 tanpa mengubah fase lain)
 - [ ] **Tautan unduhan landing page:** APK Android & installer Windows (`VITE_DOWNLOAD_ANDROID_URL` / `VITE_DOWNLOAD_WINDOWS_URL`)
 - [ ] Merek & versi Android HP untuk uji
 - [ ] Kota utama untuk verifikasi waktu sholat (mis. Probolinggo)
 - [ ] **Default tracking tim** (idle 5 menit, laporan semua anggota hanya Owner/Admin, timer tim wajib kartu): beri tahu jika ingin diubah
-- Sudah dijawab sebelumnya: cara uji Fase 7 dari Mac (About #118), source & audit Insbook, port vs tulis ulang, project Supabase, foliate-js, data Insbook tidak diimpor, batas 50 MB, sumber buku hanya admin, undangan tim tanpa email (About #54, #60–#63, #94).
+- Sudah dijawab sebelumnya: model AI Coach = Haiku (About #133), cara uji Fase 7 dari Mac (About #118), source & audit Insbook, port vs tulis ulang, project Supabase, foliate-js, data Insbook tidak diimpor, batas 50 MB, sumber buku hanya admin, undangan tim tanpa email (About #54, #60–#63, #94).
 
 ## 8. Audit Insbook
 

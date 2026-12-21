@@ -49,7 +49,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | ✅ | **Wake Up · Fase 8 (Android)** | ✅ Alarm keras yang **baru mati setelah tantangan selesai**: **wajah** dengan bukti hidup (kedip/menoleh, foto tidak lolos) dan/atau **matematika**. Tiga mode waktu: jam tetap, **ikut jadwal** (mis. 10 menit sebelum jadwal tidur selesai), **ikut waktu sholat**. Memakai jam alarm sistem (`setAlarmClock`) yang tetap berbunyi saat Doze, layar terkunci, senyap/DND, setelah reboot/ganti zona/update. Deteksi wajah berjalan **di HP**; gambar kamera tidak disimpan atau dikirim. Fallback aman: izin kamera tidak ada/kamera error/baterai < 5% → matematika, macet 90 detik atau gelap 60 detik → "Ganti tantangan", layar putih terang saat gelap, **Mode Sakit** 24 jam, berhenti sendiri setelah batas menit. Snooze hanya setelah lulus wajah. Layar pagi + check-in otomatis + **bonus Waktu Santai +5** + statistik. Web bisa mengatur alarm. 🚧 Uji manual di HP fisik |
-| 🚧 | **AI Coach** | Laporan mingguan & saran kuota (opt-in, hanya data agregat) |
+| ✅ | **AI Coach · Fase 9** | ✅ **Laporan mingguan** dari Claude (model diatur `AI_MODEL`, mis. Haiku): rangkuman ≤120 kata, hal yang berjalan baik, pola, dan paling banyak 3 saran. **Opt-in** dengan layar yang menjelaskan persis data yang dikirim (hanya angka agregat; nama aplikasi & persen pos keuangan hanya bila dicentang terpisah). Angka di kartu selalu dihitung aplikasi, bukan AI. Saran baru berlaku setelah **Terapkan**: jatah dasar & target dibatasi ±20%, bonus satu kali ≤15 menit, saran jadwal membuka form yang sudah terisi. **Abaikan** per saran atau seluruh laporan, riwayat laporan. Otomatis tiap minggu (hari & jam pilihan, zona waktumu) atau lewat tombol, maksimal 1 laporan per minggu. AI gagal/tidak dipasang → **laporan template** tetap jalan. 🚧 Uji dengan Claude sungguhan di project cloud |
 
 **Ketersediaan per platform:**
 
@@ -129,6 +129,14 @@ Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **
    - `VITE_SUPABASE_ANON_KEY` = Publishable key (`sb_publishable_…`) atau anon key — **bukan** service_role / secret key (aplikasi menolaknya).
 
 Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi" berisi langkah di atas.
+
+**AI Coach (opsional).** Tanpa langkah ini Coach tetap jalan dengan laporan template.
+1. Dashboard → **Edge Functions → Secrets:** `ANTHROPIC_API_KEY` (kunci dari [platform.claude.com](https://platform.claude.com)), `AI_MODEL` = `claude-haiku-5-5`, `COACH_CRON_SECRET` = teks acak panjang.
+2. Deploy fungsinya:
+   ```bash
+   pnpm exec supabase functions deploy coach-weekly
+   ```
+3. Laporan otomatis mingguan: di **SQL Editor** simpan URL fungsi & rahasia yang sama ke Vault (`coach_function_url`, `coach_cron_secret`). Perintah lengkapnya ada di [`docs/manual-tests/fase-9-ai-coach.md`](docs/manual-tests/fase-9-ai-coach.md).
 
 ### Hosting web (Vercel)
 
@@ -275,6 +283,21 @@ Kode native ada di `apps/app/android/app/src/main/java/com/oktapratama/lazybreak
 
 Alurnya sama dengan Guard: aplikasi web menghitung jam bunyi 7 hari ke depan → `applyConfig` → alarm berbunyi tanpa internet → log ditarik lewat `pullLogs` → tersinkron ke `wake_logs` + check-in.
 
+**AI Coach:**
+1. **Coach** (menu samping, atau *Lainnya* di HP) → baca daftar data yang dikirim → centang opsi tambahan bila mau → **Aktifkan Coach**.
+2. **Buat laporan minggu ini**, atau tunggu laporan otomatis pada hari & jam di *Pengaturan Coach* (juga di **Pengaturan → Pengaturan Coach**).
+3. Di kartu laporan: angka minggu ini (dihitung aplikasi), teks dari AI (label *Ditulis AI*) atau dari template (*Laporan otomatis*), lalu tiap saran bisa **Terapkan** atau **Abaikan**.
+
+### Cara kerja Edge Function AI Coach (analogi Laravel)
+
+| Bagian | Tugas | Mirip di Laravel |
+|---|---|---|
+| `packages/core/src/coach/` | Hitung metrik agregat, susun prompt, validasi balasan AI (Zod), clamp angka, laporan template, aturan "1 laporan per minggu" | *Service class* + *Form Request* validasi, dites unit tanpa database |
+| `pnpm coach:bundle` → `supabase/functions/_shared/coach-core.js` | Menggabungkan logika core jadi satu file JS yang bisa dibaca Deno | `npm run build` sebelum deploy |
+| `supabase/functions/coach-weekly/index.ts` | Adaptor tipis: cek JWT/rahasia cron, ambil data dengan service role, panggil Claude, simpan ke `coach_reports` | Controller tipis yang memanggil service |
+| Migration `coach_cron` (pg_cron + pg_net + Vault) | Tiap jam memanggil fungsi; fungsi memilih pengguna yang jadwalnya sudah tiba | `$schedule->hourly()` yang memanggil URL dengan token rahasia |
+| `coach_reports` (RLS tanpa INSERT untuk pengguna) | Laporan hanya bisa dibuat server; pengguna hanya mengubah status | Policy yang melarang `create` tapi mengizinkan `update` |
+
 > 🚧 Panduan per fitur ditambahkan setiap fase selesai.
 
 ---
@@ -298,7 +321,7 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 232 tes pgTAP: RLS semua tabel, ruang & peran, ruang tim (undangan, persetujuan, satu owner, komentar, riwayat), tracking tim (sesi wajib kartu, siapa melihat sesi siapa, kanal status privat), constraint, trigger, view, storage, katalog buku + password admin
+pnpm db:test         # 261 tes pgTAP: RLS semua tabel, Coach (1 laporan/minggu, cron per jam via Vault, pengguna tidak bisa memicu cron), ruang & peran, ruang tim (undangan, persetujuan, satu owner, komentar, riwayat), tracking tim (sesi wajib kartu, siapa melihat sesi siapa, kanal status privat), constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
 pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
@@ -310,6 +333,15 @@ pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; 
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
+
+AI Coach (Edge Function):
+
+```bash
+pnpm coach:bundle    # wajib setelah mengubah packages/core: bundle ulang logika Coach untuk Edge Function (dicek tes coach-bundle)
+pnpm exec supabase functions serve coach-weekly --env-file <file-env>   # jalankan fungsi di Supabase lokal (Docker)
+```
+
+`<file-env>` berisi `COACH_CRON_SECRET`, dan bila ingin memanggil Claude, `ANTHROPIC_API_KEY` + `AI_MODEL`. Tanpa kunci, laporan memakai template.
 
 ```bash
 pnpm --dir apps/app test:e2e:csp   # E2E yang sama di build produksi dengan CSP Tauri sebagai <meta>: memastikan CSP tidak merusak fitur
@@ -326,7 +358,7 @@ APK di `app/build/outputs/apk/{play,sideload}/debug/` (hanya ARM: arm64-v8a & ar
 
 Melihat log di HP: `adb logcat -s LazyGuard:*` (Lazy Guard), `adb logcat -s LazyWake:*` (Wake Up).
 
-Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md); Lazy Guard Windows Fase 7: [`docs/manual-tests/fase-7-guard-windows.md`](docs/manual-tests/fase-7-guard-windows.md); Wake Up Fase 8: [`docs/manual-tests/fase-8-wake-up.md`](docs/manual-tests/fase-8-wake-up.md).
+Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`](docs/blueprint/10-testing-rilis.md#4-checklist-uji-manual-hp-fisik--windows); pengingat & jadwal Fase 3: [`docs/manual-tests/fase-3-jadwal.md`](docs/manual-tests/fase-3-jadwal.md); produktif Fase 4: [`docs/manual-tests/fase-4-produktif.md`](docs/manual-tests/fase-4-produktif.md); Lazy Guard Fase 6: [`docs/manual-tests/fase-6-guard-android.md`](docs/manual-tests/fase-6-guard-android.md); Lazy Guard Windows Fase 7: [`docs/manual-tests/fase-7-guard-windows.md`](docs/manual-tests/fase-7-guard-windows.md); Wake Up Fase 8: [`docs/manual-tests/fase-8-wake-up.md`](docs/manual-tests/fase-8-wake-up.md); AI Coach Fase 9: [`docs/manual-tests/fase-9-ai-coach.md`](docs/manual-tests/fase-9-ai-coach.md).
 
 ---
 
@@ -371,7 +403,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `finance_goals` | `name`, `target_amount`, `due_date`, `is_done` |
 | Wake Up | `wake_alarms` | `time_mode`, `alarm_time`, `repeat_days`, `challenges` |
 | | `wake_logs` | `scheduled_for`, `dismissed_by`, `challenge_results` |
-| Coach | `coach_reports` | `period_start`, `summary`, `suggestions`, `status` |
+| Coach | `coach_reports` | `period_start`, `period_end`, `metrics` (angka agregat), `summary`, `wins`, `patterns`, `suggestions` (+ status per saran), `suggested_base_quota_minutes`, `status`, `model`; unik per pengguna per minggu, hanya server yang bisa membuat |
 | View | `v_daily_productivity`, `v_daily_quota` | ringkasan harian |
 
 ---
