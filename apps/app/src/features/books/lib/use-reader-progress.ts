@@ -4,6 +4,7 @@ import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
+import { clearPending, recordPending } from './pending-progress';
 import { saveProgress, writeOwnPosition } from './progress-store';
 
 const SAVE_DELAY_MS = 5000;
@@ -78,6 +79,19 @@ export function useReaderProgress({
     const previous = savedLocation.current;
     savedLocation.current = current.location;
     const { location, percent } = current;
+    const nowIso = new Date().toISOString();
+    const userId = session?.userId ?? null;
+    // Dicatat sinkron dulu: saat keluar reader lalu halaman langsung dimuat ulang, langkah async di
+    // bawah bisa terputus. Jurnal ini diputar ulang saat halaman Buku dibuka lagi.
+    if (userId) {
+      recordPending(userId, bookId, {
+        location,
+        percent,
+        isLast: current.isLast,
+        deviceId: deviceId.current,
+        at: nowIso,
+      });
+    }
     try {
       await writeOwnPosition(db.kv, bookId, { location, percent });
       await saveProgress({
@@ -87,8 +101,9 @@ export function useReaderProgress({
         percent,
         isLastPage: current.isLast,
         deviceId: deviceId.current,
-        nowIso: new Date().toISOString(),
+        nowIso,
       });
+      if (userId) clearPending(userId, bookId, location);
       if (mark && annotationRepo) {
         const moved = next(mark.location, location);
         if (moved !== null && moved !== mark.location) {
@@ -99,7 +114,7 @@ export function useReaderProgress({
       savedLocation.current = previous;
       console.error('Gagal menyimpan progres baca', error);
     }
-  }, [progressRepo, annotationRepo, db, bookId]);
+  }, [progressRepo, annotationRepo, db, bookId, session]);
 
   const location = position?.location ?? null;
   useEffect(() => {

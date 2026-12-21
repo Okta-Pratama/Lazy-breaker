@@ -28,8 +28,8 @@
   --accent-foreground: #343434;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #3f7d4e;
-  --warning: #a16207;
+  --success: #367044; /* ≥ 4.5:1 juga di muted/secondary (audit Fase 10) */
+  --warning: #8c5606;
   --sleep: #6b5b95;
   --border: #dedbd4;
   --input: #d3cfc6;
@@ -64,8 +64,9 @@
   --muted-foreground: #b5b1a7;
   --accent: #3b362c; /* Sand gelap */
   --accent-foreground: #e9dcbe;
-  --destructive: #b42318;
-  --destructive-foreground: #ffffff;
+  /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
+  --destructive: #ff7a6e;
+  --destructive-foreground: #1f1f1f;
   --success: #6fae7f;
   --warning: #d4a237;
   --sleep: #a99bd1;
@@ -129,6 +130,12 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Fokus keyboard selalu terlihat (09 §9). `:where` = spesifisitas nol, jadi komponen yang punya
+     gaya fokus sendiri (`outline-none` + ring) tetap memakai gayanya. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 

@@ -1,18 +1,20 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-21 (**Fase 9 AI Coach selesai dikodekan** di branch `feat/fase-9-ai-coach`, About #133–#137; menunggu deploy ke cloud, uji dengan Claude sungguhan, dan push). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis** di branch `feat/fase-10-polish`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 9 (AI Coach): semua langkah kode selesai** di branch lokal `feat/fase-9-ai-coach` (dari `main` setelah merge Fase 8 / PR #4, **belum di-push**). Lolos `pnpm verify` (core 672, ui 24, platform 53, db 79, app 285, build web) dan `pnpm db:reset && pnpm db:test` (261/261). Uji ujung-ke-ujung lokal dengan Claude palsu lulus. DoD 04 §8 tercentang kecuali "laporan pertama dari Claude sungguhan di project cloud". Model: **Claude Haiku 5.5** (`AI_MODEL=claude-haiku-5-5`, keputusan pemilik).
+**Fase 10 (Polish & Rilis), bagian polish** di branch lokal `feat/fase-10-polish` (dari `main` setelah merge Fase 9 / PR #5, **belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
 
-**Checklist Fase 9 (rencana disetujui 2026-12-21, 04 §7–8):**
-- [x] 1. Logika core TDD: metrik agregat, periode mingguan & jadwal, clamp, template, prompt + JSON Schema, validasi balasan, job (opt-in, 1 laporan/minggu, cron)
-- [x] 2. Edge Function `coach-weekly` (adaptor Deno + bundle core, `pnpm coach:bundle`, tes kesegaran bundle)
-- [x] 3. Migration `20261221000001_coach_cron.sql` (wins/patterns, pg_cron + pg_net + Vault) + pgTAP
-- [x] 4. Terapkan/Abaikan: jatah dasar, target, bonus sekali (ledger `coach_adjust`), jadwal lewat form terisi
-- [x] 5. UI `/coach` (opt-in, laporan, angka, riwayat) + `/settings/coach` + tombol "Buat laporan minggu ini"
-- [x] 6. Docs: `docs/manual-tests/fase-9-ai-coach.md`, DoD 04 §8, README, AllInThis
+**Checklist polish:**
+- [x] Bug progres Buku hilang saat keluar reader lalu muat ulang → jurnal `localStorage` (About #140), E2E CSP 7/7
+- [x] Performa bundle: rute sudah lazy; vendor chunk dicoba dan dibatalkan (About #139)
+- [x] Aksesibilitas: kontras AA, cincin fokus global, pemindaian 14 halaman bersih (About #141)
+- [x] Tes `team-cards` flaky diperbaiki
+- [ ] Ide & revisi pemilik (menunggu)
+- [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
+
+Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4).
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -32,8 +34,8 @@
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
 | 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
 | 8 Wake Up | ✅ Selesai (PR #4) | `fase-8-wake-up.md` (HP fisik: Doze, terkunci, kamera, gelap) |
-| 9 AI Coach | ✅ Kode selesai (branch lokal, belum di-push); migration & fungsi **belum di cloud** | `fase-9-ai-coach.md` (cloud + kunci Claude) |
-| 10 Polish & Rilis | ⏳ | — |
+| 9 AI Coach | ✅ Selesai (PR #5); migration & fungsi **belum di cloud** | `fase-9-ai-coach.md` (cloud + kunci Claude) |
+| 10 Polish & Rilis | 🚧 Polish (branch lokal); rilis ditunda | — |
 
 Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
@@ -94,9 +96,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Profil gagal tersinkron saat pertama masuk di perangkat baru (offline) → "Butuh internet sekali untuk memulai".
 - **Pengingat:** web hanya selama tab terbuka; toast Windows tanpa tombol aksi dan hanya saat aplikasi berjalan (pengingat terlewat > 10 menit dibuang); channel `sholat` memakai suara bawaan (adzan belum ada); tombol aksi Android membuka aplikasi sebentar.
 - **Windows:** CSP Tauri sudah ada (Fase 7); cadangan font Excalidraw dari esm.sh diblokir CSP (font lokal tetap dipakai).
-- **Buku: progres terakhir bisa hilang** bila pembaca keluar dari reader lalu halaman langsung dimuat ulang/ditutup dalam ±1 detik: simpan saat keluar berjalan async dan belum selesai (terlihat di `pnpm test:e2e:csp`, build produksi; lulus bila diberi jeda). Bug lama Fase 2, belum diperbaiki.
 - Adapter Windows untuk penyimpanan sesi (localStorage) dan cache file buku (IndexedDB) masih adapter web.
-- Chunk JS utama ±1 MB (312 KB gzip); pemecahan vendor chunk di Fase 10.
+- Chunk JS awal ±465 KB gzip, hampir seluruhnya library inti; semua rute sudah lazy (About #139).
 - **Inset layar Android (edge-to-edge, targetSdk 37) belum diuji di perangkat.**
 - Temuan minor review Fase 0B (ditunda): `engine-strict` tidak berlaku di pnpm 12; `toLocalDay` bergantung pola `en-CA`; `vercel.json` butuh Root Directory `apps/app`; nama file hook `use-*.ts`; `new Notification()` di Chrome Android; adapter desktop `guard.isSupported()` false.
 
@@ -138,14 +139,13 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Fase 9 (pemilik):** push branch `feat/fase-9-ai-coach` → PR → merge. Lalu ke cloud: `pnpm exec supabase db push --remote --dry-run` → tanpa `--dry-run` → `pnpm exec supabase functions deploy coach-weekly` → pasang secrets → isi Vault → uji dengan `fase-9-ai-coach.md`.
-2. **Uji manual** (tabel §1). Paling penting: Wake Up & Guard di HP fisik (`adb logcat -s LazyWake:*`, `LazyGuard:*`) + catat baterai 24 jam, Guard Windows di laptop, Keuangan offline → online.
-3. **Cloud:** daftar akun di aplikasi (mode cloud), jadikan admin lewat SQL Editor (§5), lalu Authentication → URL Configuration (Site URL + Redirect URLs di README).
-4. **Hosting web (Vercel, About #89):** impor repo di vercel.com (Root Directory `apps/app`, env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`), tambah domain Vercel ke Redirect URLs Supabase.
-5. **Rapikan branch remote** yang sudah ter-merge bila tidak dipakai lagi (pemilik yang memutuskan).
-6. Perbaiki race progres Buku (§4) bila pemilik setuju.
-7. Branch lokal `fix/ci-e2e-realtime` (CI E2E Tracking Tim butuh Realtime, About #123) belum di-push; menunggu keputusan pemilik.
-8. Setelah Fase 9 diterima: **Fase 10 Polish & Rilis** (jangan dimulai sebelum pemilik bilang lanjut).
+1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
+2. Push branch `feat/fase-10-polish` → PR → merge (bila pemilik mau).
+3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu) → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
+4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
+5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
+6. Branch lokal `fix/ci-e2e-realtime` (About #123) belum di-push; menunggu keputusan pemilik.
+7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
 - [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`

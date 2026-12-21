@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-22 · Fase 10 · Polish tanpa build rilis (branch `feat/fase-10-polish`)
+**Dibuat/diubah:**
+- `apps/app/src/features/books/lib/pending-progress.ts` (+ tes): jurnal progres baca sinkron; `use-reader-progress.ts` mencatat/menghapus jurnal; `LibraryPage`, `BookDetailPage`, `ReaderPage` memutar ulang jurnal (reader menunggu)
+- `packages/ui/src/styles/theme.css`: warna lolos WCAG AA + cincin fokus global
+- `apps/app/src/features/productivity/team-cards.test.tsx`: `findByRole` untuk saran @anggota
+- Docs: About #138–#141, Condition
+**Commit:**
+- `30fef6c` fix(books): progres baca tidak hilang saat keluar reader lalu halaman langsung dimuat ulang
+- `c81ebb4` fix(ui): kontras WCAG AA (success/warning terang, merah error di tema gelap) + cincin fokus keyboard global
+- `d15a869` test(productivity): tunggu saran @anggota muncul (tes team-cards tidak lagi flaky)
+- docs: polish Fase 10 (rilis ditunda, About #138-#141, History, Condition) — commit dokumen ini sendiri
+**Catatan:** Build rilis ditunda atas keputusan pemilik (About #138). `pnpm verify` hijau (ui 24, core 672, platform 53, db 79, app 289). `pnpm --dir apps/app test:e2e:csp` 7/7 (sebelumnya 6/7); E2E Buku diulang 3×, semua lulus, dan gagal bila perbaikan dicabut. Pemecahan bundle dicoba lalu dibatalkan (About #139). Pemindaian aksesibilitas 14 halaman di browser (DB lokal) bersih.
+
 ## 2026-12-21 · Fase 9 · AI Coach (branch `feat/fase-9-ai-coach`)
 **Dibuat/diubah:**
 - `packages/core/src/coach/`: `metrics.ts` (metrik mingguan agregat + Zod), `period.ts` (minggu Senin–Minggu, `isCoachDue`), `report.ts` (skema laporan, clamp, template, `normalizeAiReport`), `prompt.ts` (system prompt + JSON Schema), `run.ts` (`buildCoachReport`), `job.ts` (`runCoachForUser`, `runCoachCron`, `handleCoachRequest` dengan store disuntikkan); `schemas/settings.ts` `coach.includeFinance`; `schemas/tables.ts` `wins`/`patterns`; tes (TDD)

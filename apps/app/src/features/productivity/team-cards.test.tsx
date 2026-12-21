@@ -86,7 +86,8 @@ describe('kartu ruang tim', () => {
     await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
     const box = await screen.findByLabelText('Komentar baru');
     await user.type(box, 'Tolong cek @Ri');
-    await user.click(screen.getByRole('button', { name: '@Rina' }));
+    // Saran anggota dimuat async dari Dexie: tunggu muncul (getByRole flaky saat mesin sibuk).
+    await user.click(await screen.findByRole('button', { name: '@Rina' }));
     expect(box).toHaveValue('Tolong cek @Rina ');
     await user.click(screen.getByRole('button', { name: 'Kirim' }));
     await waitFor(async () => {
