@@ -72,6 +72,9 @@ export async function cleanupE2eData(): Promise<void> {
       check('sampul', await service.storage.from('book-covers').remove(covers));
     }
     const catalogIds = rows.map((r) => r.id);
+    // Akun lain di DB lokal (mis. akun coba-coba pengembang yang sedang terbuka) bisa ikut
+    // menyimpan katalog uji ke rak; barisnya menahan FK sehingga katalog tak bisa dihapus.
+    check('buku akun lain', await service.from('books').delete().in('catalog_id', catalogIds));
     check('katalog', await service.from('book_catalog').delete().in('id', catalogIds));
   }
   // File whiteboard (.blb, gambar, thumbnail) di folder `{user}/{board}/`.

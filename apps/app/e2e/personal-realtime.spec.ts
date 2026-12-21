@@ -16,34 +16,27 @@ test('Ruang Pribadi: perubahan dari perangkat lain muncul < 5 detik', async ({ p
   const userId = created.data.user.id;
 
   // Tunggu langganan kanal `own:<user>` dikonfirmasi server; event sebelum itu tidak terkirim.
+  // Pendengar frame dipasang serentak di handler `websocket`: balasan join bisa tiba dalam
+  // hitungan milidetik, dan `waitForEvent` yang dirantai lewat `.then` kadang terlambat memasang
+  // pendengarnya sehingga konfirmasi terlewat (tes gagal walau aplikasi benar).
   let changes = 0;
-  const subscribed = page
-    .waitForEvent('websocket', {
-      predicate: (ws) => ws.url().includes('/realtime/'),
-    })
-    .then((ws) => {
-      ws.on('framereceived', (frame) => {
-        const text = typeof frame.payload === 'string' ? frame.payload : frame.payload.toString();
-        if (text.includes('"postgres_changes"') && text.includes(`realtime:own:${userId}`)) {
-          changes += 1;
-        }
-      });
-      return ws;
-    })
-    .then((ws) =>
-      ws.waitForEvent('framereceived', {
-        predicate: (frame) => {
-          const text = typeof frame.payload === 'string' ? frame.payload : frame.payload.toString();
-          return text.includes(`realtime:own:${userId}`) && text.includes('"status":"ok"');
-        },
-        timeout: 30_000,
-      }),
-    );
+  // Direset tiap socket baru (mis. setelah `page.goto`): yang ditunggu langganan socket terakhir.
+  let subscribed = false;
+  page.on('websocket', (ws) => {
+    if (!ws.url().includes('/realtime/')) return;
+    subscribed = false;
+    ws.on('framereceived', (frame) => {
+      const text = typeof frame.payload === 'string' ? frame.payload : frame.payload.toString();
+      if (!text.includes(`realtime:own:${userId}`)) return;
+      if (text.includes('"postgres_changes"')) changes += 1;
+      if (text.includes('"status":"ok"')) subscribed = true;
+    });
+  });
 
   await signIn(page, email, password);
   await finishOnboarding(page);
   await page.goto('/schedule?view=agenda');
-  await subscribed;
+  await expect.poll(() => subscribed, { timeout: 30_000 }).toBe(true);
 
   const today = new Date().toISOString().slice(0, 10);
   const insert = await service.from('events').insert({
