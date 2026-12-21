@@ -24,18 +24,19 @@ export function TextField({ label, error, hint, className, ...props }: TextField
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         className={cn(
-          'h-11 rounded-md border border-input bg-background px-3 text-base outline-none transition-colors duration-150 placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
-          error && 'border-destructive focus-visible:ring-destructive',
+          'h-11 rounded-md border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-[15px]',
+          error &&
+            'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15',
         )}
         {...props}
       />
       {hint && !error ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-[13px] text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-xs font-medium text-destructive">
+        <p id={`${id}-error`} className="text-[13px] font-medium text-destructive">
           {error}
         </p>
       ) : null}

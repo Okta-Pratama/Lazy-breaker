@@ -24,10 +24,10 @@ export function SheetContent({
 }: ComponentProps<typeof SheetPrimitive.Content> & { side?: Side }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
       <SheetPrimitive.Content
         className={cn(
-          'fixed z-50 flex flex-col gap-2 bg-background p-4 shadow-lg duration-200 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out',
+          'fixed z-50 flex flex-col gap-2 bg-popover p-5 shadow-lg duration-200 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out',
           sideClasses[side],
           className,
         )}
@@ -40,7 +40,12 @@ export function SheetContent({
 }
 
 export function SheetTitle({ className, ...props }: ComponentProps<typeof SheetPrimitive.Title>) {
-  return <SheetPrimitive.Title className={cn('text-base font-semibold', className)} {...props} />;
+  return (
+    <SheetPrimitive.Title
+      className={cn('text-[17px] font-semibold tracking-tight', className)}
+      {...props}
+    />
+  );
 }
 
 export function SheetDescription({

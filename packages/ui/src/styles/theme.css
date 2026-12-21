@@ -1,9 +1,9 @@
 /*
- * Token visual Lazy Breaker (09-ui-ux §2, tema minimalis About #84).
+ * Token visual Lazy Breaker (09-ui-ux §2).
+ * Palet pemilik (About #84, disempurnakan About #155): Charcoal #343434 + Sand #E9DCBE,
+ * sedikit Biru langit #2A6AA3 sebagai tanda (fokus, sedang berjalan, tautan), sisanya
+ * hitam, putih, dan abu. Warna status sengaja sedikit supaya tidak terlihat warna-warni.
  * Diimpor setelah `@import "tailwindcss"` di apps/app/src/index.css.
- * Palet pemilik: Charcoal #343434 · Warm Gray #8E8B82 · Sand #E9DCBE · Off-white #F3F3F3.
- * Warm Gray asli hanya 3,1:1 di atas Off-white, jadi teks keterangan memakai turunan yang
- * lebih gelap (#63605A); #8E8B82 dipakai untuk garis, ikon, dan dekorasi.
  */
 @import '@fontsource-variable/plus-jakarta-sans';
 @import 'tw-animate-css';
@@ -11,31 +11,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --radius: 10px;
-  --background: #f3f3f3; /* Off-white */
-  --foreground: #343434; /* Charcoal */
+  --radius: 16px; /* kartu */
+  --background: #f4f4f2;
+  --foreground: #262626;
   --card: #ffffff;
-  --card-foreground: #343434;
+  --card-foreground: #262626;
   --popover: #ffffff;
-  --popover-foreground: #343434;
-  --primary: #343434; /* tombol utama charcoal */
-  --primary-foreground: #f3f3f3;
-  --secondary: #e8e6e1; /* abu hangat sangat muda: hover, jalur tab */
-  --secondary-foreground: #343434;
-  --muted: #eae8e3;
-  --muted-foreground: #63605a; /* turunan Warm Gray, kontras AA */
-  --accent: #e9dcbe; /* Sand: menu aktif, lencana, sorotan */
+  --popover-foreground: #262626;
+  --primary: #343434; /* Charcoal: tombol utama, progres */
+  --primary-foreground: #ffffff;
+  --secondary: #ecebe8; /* abu hangat: tombol lembut, jalur tab */
+  --secondary-foreground: #262626;
+  --muted: #ecebe8;
+  --muted-foreground: #63615c;
+  --accent: #e9dcbe; /* Sand: menu aktif, pilihan terpilih, Waktu Santai */
   --accent-foreground: #343434;
+  --sand-soft: #f5eedf; /* kartu sorotan bermotif */
+  --ink-panel: #343434; /* kartu sorotan gelap (progres) */
+  --ink-panel-foreground: #f3f3f3;
+  --sky: #2a6aa3; /* Biru langit: tanda kecil saja */
+  --sky-foreground: #ffffff;
+  --sky-soft: #e3f0fa;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #367044; /* ≥ 4.5:1 juga di muted/secondary (audit Fase 10) */
+  /* Status memakai palet yang sama agar tetap tenang: selesai = langit, tidur = langit. */
+  --success: #2a6aa3;
   --warning: #8c5606;
-  --sleep: #6b5b95;
-  --border: #dedbd4;
-  --input: #d3cfc6;
-  --ring: #343434;
-  --sidebar: #fafaf8;
-  --decor: #8e8b82; /* Warm Gray asli: garis & ikon, bukan teks */
+  --sleep: #2a6aa3;
+  --border: #e4e3df;
+  --input: #cfcdc7;
+  --ring: #2a6aa3;
+  --sidebar: #f4f4f2;
+  --decor: #8e8b82; /* garis & ikon dekoratif, bukan teks */
+  /* Motif kartu: lingkaran konsentris (fokus) dan grid titik, sangat tipis. */
+  --motif: rgb(52 52 52 / 0.07);
+  --motif-dot: rgb(52 52 52 / 0.16);
   /* Warna seri kategori (pos Keuangan). Divalidasi skrip dataviz: CVD & normal-vision PASS;
      kontras < 3:1 di terang → selalu disertai label/nominal yang terlihat. */
   --series-blue: #257de0;
@@ -49,32 +59,40 @@
 }
 
 .dark {
-  --background: #1f1f1f; /* turunan Charcoal */
+  --background: #1c1c1c;
   --foreground: #f3f3f3;
-  --card: #2a2a2a;
+  --card: #252525;
   --card-foreground: #f3f3f3;
   --popover: #2a2a2a;
   --popover-foreground: #f3f3f3;
   /* Di tema gelap tombol utama berwarna Sand dengan teks Charcoal. */
   --primary: #e9dcbe;
   --primary-foreground: #343434;
-  --secondary: #343434;
+  --secondary: #2e2e2e;
   --secondary-foreground: #f3f3f3;
-  --muted: #2f2f2f;
-  --muted-foreground: #b5b1a7;
+  --muted: #2e2e2e;
+  --muted-foreground: #aeaaa2;
   --accent: #3b362c; /* Sand gelap */
   --accent-foreground: #e9dcbe;
+  --sand-soft: #2b2822;
+  --ink-panel: #2e2e2e;
+  --ink-panel-foreground: #f3f3f3;
+  --sky: #8ec5e8;
+  --sky-foreground: #1c1c1c;
+  --sky-soft: #1f2d38;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;
-  --destructive-foreground: #1f1f1f;
-  --success: #6fae7f;
+  --destructive-foreground: #1c1c1c;
+  --success: #8ec5e8;
   --warning: #d4a237;
-  --sleep: #a99bd1;
-  --border: #383838;
-  --input: #4a4a4a;
-  --ring: #e9dcbe;
-  --sidebar: #242424;
+  --sleep: #8ec5e8;
+  --border: #333333;
+  --input: #474747;
+  --ring: #8ec5e8;
+  --sidebar: #1c1c1c;
   --decor: #8e8b82;
+  --motif: rgb(233 220 190 / 0.08);
+  --motif-dot: rgb(233 220 190 / 0.18);
   --series-blue: #338ced;
   --series-orange: #e76624;
   --series-aqua: #00a888;
@@ -111,10 +129,17 @@
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-decor: var(--decor);
+  --color-sand-soft: var(--sand-soft);
+  --color-ink-panel: var(--ink-panel);
+  --color-ink-panel-foreground: var(--ink-panel-foreground);
+  --color-sky: var(--sky);
+  --color-sky-foreground: var(--sky-foreground);
+  --color-sky-soft: var(--sky-soft);
+  /* Sudut bertingkat: lencana 6 · tombol & isian 10 · kartu 16 · dialog & sheet 20. */
   --radius-sm: 6px;
-  --radius-md: 8px; /* input */
-  --radius-lg: var(--radius); /* kartu */
-  --radius-xl: 16px;
+  --radius-md: 10px;
+  --radius-lg: var(--radius);
+  --radius-xl: 20px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -136,6 +161,40 @@
   :where(:focus-visible) {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+/* Motif kartu (About #155). Dipasang lewat prop `motif` di Card; lapisan di belakang isi. */
+@utility motif-rings {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 340px;
+    height: 340px;
+    right: -120px;
+    top: -150px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 22px, var(--motif) 22px 23.5px);
+    pointer-events: none;
+  }
+}
+
+@utility motif-dots {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(var(--motif-dot) 1px, transparent 1.6px) 0 0 / 14px 14px;
+    mask-image: linear-gradient(225deg, #000 0%, transparent 55%);
+    pointer-events: none;
   }
 }
 

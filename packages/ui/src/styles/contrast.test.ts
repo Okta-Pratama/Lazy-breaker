@@ -40,6 +40,16 @@ const pairs: Array<[string, string]> = [
   ['accent-foreground', 'accent'], // item sidebar aktif, badge
   ['secondary-foreground', 'secondary'],
   ['destructive-foreground', 'destructive'],
+  // About #155: biru langit sebagai teks/tanda, kartu sorotan sand muda.
+  ['sky', 'background'],
+  ['sky', 'card'],
+  ['sky', 'sky-soft'], // label di atas sorotan langit muda
+  ['sky-foreground', 'sky'],
+  ['foreground', 'sand-soft'],
+  ['muted-foreground', 'sand-soft'],
+  ['muted-foreground', 'accent'], // keterangan di menu aktif
+  ['foreground', 'sky-soft'],
+  ['ink-panel-foreground', 'ink-panel'],
 ];
 
 describe.each([':root', '.dark'] as const)('kontras token %s', (selector) => {

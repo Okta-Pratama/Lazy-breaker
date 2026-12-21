@@ -35,24 +35,27 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'mx-auto flex max-w-sm flex-col items-center gap-3 px-4 py-12 text-center',
+        'mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-14 text-center',
         className,
       )}
     >
       {Icon ? (
-        <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+        // Cincin putus-putus = motif "fokus" yang sama dengan kartu sorotan.
+        <div className="relative mb-4 mt-2 flex size-16 items-center justify-center rounded-full bg-sand-soft text-foreground before:absolute before:-inset-3 before:rounded-full before:border before:border-dashed before:border-input">
           <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
         </div>
       ) : null}
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      {description ? (
+        <p className="text-[15px] text-muted-foreground text-pretty">{description}</p>
+      ) : null}
       {highlights && highlights.length > 0 ? (
-        <ul className="my-1 flex w-full flex-col gap-2 rounded-lg border bg-card p-4 text-left text-sm">
+        <ul className="motif-dots my-2 flex w-full flex-col gap-2.5 rounded-lg border bg-card p-5 text-left text-sm">
           {highlights.map((item) => (
             <li key={item} className="flex items-start gap-2">
               <Check
                 aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-success"
+                className="mt-0.5 size-4 shrink-0 text-sky"
                 strokeWidth={2}
               />
               <span>{item}</span>
