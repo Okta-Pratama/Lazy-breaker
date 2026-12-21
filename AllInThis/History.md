@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-22 · Fase 10 · Temuan review yang tertunda (branch `fix/temuan-tertunda`)
+**Dibuat/diubah:**
+- `packages/db/src/sync/engine.ts` (`FK_RETRY_LIMIT`), `remote/supabase-gateway.ts` (PGRST204/205 sementara), `remote/supabase-client.ts` (`fetchWithTimeout`), `testing.ts` (`FakeGateway.failWith`); tes
+- `apps/app/src/app/FirstSync.tsx` (baru, layar memuat + offline), `RequireAuth.tsx`, `features/onboarding/routes/StepsGate.tsx`, `features/settings/components/AccountCard.tsx`; tes auth
+- `features/books/lib/number-format.ts` (+ tes): persen & ukuran file `Intl`; `ReaderToolbar`, `SearchPanel`, `EpubReader`, `BookDetailPage`; placeholder email i18n (`auth.fields.emailPlaceholder`, `auth.firstSync.loading`)
+- Tes `team-cards` & `coach-ui` menunggu keadaan yang benar
+- Docs: About #142–#144, Condition
+**Commit:**
+- `f66227a` fix(db): FK 23503 dicoba lagi (maks 10x) dan tabel/kolom belum ada di cloud (PGRST204/205) tidak membuang data ke antrean gagal
+- `17516f8` fix(db): batas waktu permintaan Supabase (30 dtk data, 90 dtk Edge Function, Storage bebas) agar sync dan Keluar tidak menggantung
+- `b192c12` fix(app): Keluar memperingatkan antrean gagal dan menghitung ulang saat diklik; onboarding menunggu profil; layar memuat saat sync pertama
+- `376b962` fix(books): persen, zoom, dan ukuran file mengikuti bahasa aplikasi; placeholder email lewat i18n
+- `f958806` test: tunggu panel kartu tertutup dan tampilan Coach diperbarui (tes tidak lagi flaky saat semua paket berjalan)
+- docs: temuan tertunda (About #142-#144, History, Condition) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau 2× berturut-turut (ui 24, core 672, platform 53, db 84, app 293); `pnpm test` 4/4 lulus setelah perbaikan race. Belum diuji di HP/Windows sungguhan (batas waktu fetch di jaringan buruk).
+
 ## 2026-12-22 · Fase 10 · Polish tanpa build rilis (branch `feat/fase-10-polish`)
 **Dibuat/diubah:**
 - `apps/app/src/features/books/lib/pending-progress.ts` (+ tes): jurnal progres baca sinkron; `use-reader-progress.ts` mencatat/menghapus jurnal; `LibraryPage`, `BookDetailPage`, `ReaderPage` memutar ulang jurnal (reader menunggu)

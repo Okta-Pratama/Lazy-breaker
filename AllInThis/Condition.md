@@ -1,16 +1,17 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis** di branch `feat/fase-10-polish`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), temuan tertunda di branch `fix/temuan-tertunda`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
-**Fase 10 (Polish & Rilis), bagian polish** di branch lokal `feat/fase-10-polish` (dari `main` setelah merge Fase 9 / PR #5, **belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
+**Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan tertunda di branch lokal `fix/temuan-tertunda` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
 
 **Checklist polish:**
 - [x] Bug progres Buku hilang saat keluar reader lalu muat ulang → jurnal `localStorage` (About #140), E2E CSP 7/7
 - [x] Performa bundle: rute sudah lazy; vendor chunk dicoba dan dibatalkan (About #139)
 - [x] Aksesibilitas: kontras AA, cincin fokus global, pemindaian 14 halaman bersih (About #141)
-- [x] Tes `team-cards` flaky diperbaiki
+- [x] Tes `team-cards` flaky diperbaiki (penyebab sebenarnya: panel ditutup navigasi tertunda)
+- [x] Temuan review Fase 1 & 2 yang tertunda: sync 23503/PGRST205, batas waktu fetch, Keluar, sync pertama, format angka (About #142–#144)
 - [ ] Ide & revisi pemilik (menunggu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
@@ -88,8 +89,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - Sesi Membaca berakhir jika tab/aplikasi tersembunyi lebih dari 60 detik (07 §4).
   - Reader belum diuji di WebView Android/Windows sungguhan.
   - **EPUB:** CSP tingkat aplikasi ada di Windows (Fase 7) tetapi belum di web/Android (konten buku dijaga 3 lapis, About #55); di mode gulir, gulir pertama setelah foliate menata ulang bab tidak memperbarui posisi (upstream); panel pengaturan menyusul ±1 detik bila diklik cepat; buku tata letak tetap hanya bisa ganti tema.
-  - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris ditolak RLS; file katalog yang di-soft-delete masih bisa diunduh pengguna login; dua perangkat offline bisa menambah buku katalog yang sama dua kali; `deleted_at` katalog memakai jam perangkat; setiap konfirmasi password admin membuat sesi login baru; membuka EPUB sudah dihitung "mulai dibaca"; satuan KB/MB, persen zoom, koma desimal belum lewat i18n; label highlight dari perangkat lain baru tampil setelah panel dibuka ulang; dua highlight di CFI yang sama tampil satu; sampul tetap placeholder setelah URL kedaluwarsa.
-- **Temuan minor review akhir Fase 1 (ditunda):** keluar bisa bentrok dengan sync terjadwal dan bisa menggantung tanpa timeout jaringan; langkah onboarding tanpa profil lokal melempar error; RequireAuth kosong saat sync pertama lambat; baris anak masuk antrean gagal jika induknya gagal sementara (23503); PGRST205 dianggap error permanen; peringatan keluar tidak menghitung antrean gagal; halaman daftar membocorkan email terdaftar (keputusan pemilik); placeholder email & nama perangkat belum i18n; coach_reports mengirim seluruh baris; schema `tests` memberi akses ke anon (**jangan** jalankan `supabase test db --linked`).
+  - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris ditolak RLS; file katalog yang di-soft-delete masih bisa diunduh pengguna login; dua perangkat offline bisa menambah buku katalog yang sama dua kali; `deleted_at` katalog memakai jam perangkat; setiap konfirmasi password admin membuat sesi login baru; membuka EPUB sudah dihitung "mulai dibaca"; label highlight dari perangkat lain baru tampil setelah panel dibuka ulang; dua highlight di CFI yang sama tampil satu; sampul tetap placeholder setelah URL kedaluwarsa.
+- **Temuan minor review akhir Fase 1 (sisa, ditunda):** halaman daftar membocorkan email terdaftar (keputusan pemilik); nama perangkat default (`Browser`/`HP Android`/`PC Windows`) disimpan sebagai data berbahasa Indonesia; coach_reports mengirim seluruh baris saat diubah; schema `tests` memberi akses ke anon (**jangan** jalankan `supabase test db --linked`). Sudah diperbaiki 2026-12-22: Keluar menggantung (batas waktu fetch), onboarding tanpa profil, layar kosong saat sync pertama, 23503, PGRST205, peringatan Keluar & antrean gagal, placeholder email (About #142–#144).
 - **Realtime hanya untuk ruang tim:** data Ruang Pribadi lewat sync ±30 detik / "Sinkronkan sekarang" / aplikasi kembali ke depan (Realtime penuh di Fase 10). Status langsung belum pernah diuji terhadap Realtime **cloud**.
 - **Idle:** di web hanya dari input di jendela aplikasi; di Windows dari seluruh sistem (Fase 7, belum diuji di Windows).
 - Keluar saat offline menghapus perubahan yang belum terkirim (ada konfirmasi yang menyebut jumlahnya).
@@ -140,7 +141,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 6. Langkah Berikutnya
 1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
-2. Push branch `feat/fase-10-polish` → PR → merge (bila pemilik mau).
+2. Push branch `fix/temuan-tertunda` → PR → merge (bila pemilik mau).
 3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu) → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
