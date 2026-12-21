@@ -33,6 +33,7 @@ import { ReaderToolbar } from './ReaderToolbar';
 import { SearchPanel } from './SearchPanel';
 import { SelectionPopup } from './SelectionPopup';
 import { TocPanel } from './TocPanel';
+import { formatPercent } from '../lib/number-format';
 
 export interface EpubReaderProps {
   book: RowOf<'books'>;
@@ -281,7 +282,7 @@ function ReaderView({
   startLocation,
   offer,
 }: EpubReaderProps & { view: View; settings: ReaderSettings }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const progressRepo = useRepository('reading_progress');
   const annotationRepo = useRepository('book_annotations');
   const { ui } = useUiSettings();
@@ -724,7 +725,7 @@ function ReaderView({
         position={{
           location: place?.cfi ?? 'book',
           label: t('books.notes.forPosition', {
-            place: place?.tocLabel ?? `${String(Math.floor(percent))}%`,
+            place: place?.tocLabel ?? formatPercent(Math.floor(percent), i18n.language),
           }),
         }}
         annotations={annotations}

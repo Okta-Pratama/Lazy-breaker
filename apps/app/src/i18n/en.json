@@ -2049,6 +2049,7 @@
   "auth": {
     "fields": {
       "email": "Email",
+      "emailPlaceholder": "name@email.com",
       "password": "Password",
       "name": "Nickname",
       "newPassword": "New password"
@@ -2097,6 +2098,7 @@
       "submit": "Save password"
     },
     "firstSync": {
+      "loading": "Preparing your account data…",
       "title": "Internet needed once to get started",
       "description": "Your account data isn't on this device yet. Connect briefly; after that the app works offline.",
       "retry": "Try syncing again"

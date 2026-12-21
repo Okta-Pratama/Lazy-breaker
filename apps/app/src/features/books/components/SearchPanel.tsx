@@ -2,6 +2,7 @@ import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchEngine, SearchHit } from '../lib/reader-search';
+import { formatPercent } from '../lib/number-format';
 
 type SearchState =
   | { status: 'idle' }
@@ -20,7 +21,7 @@ export function SearchPanel({
   engine: SearchEngine;
   onJump: (target: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const [state, setState] = useState<SearchState>({ status: 'idle' });
   const runRef = useRef(0);
@@ -75,7 +76,7 @@ export function SearchPanel({
 
         <div aria-live="polite" className="text-sm text-muted-foreground">
           {state.status === 'searching'
-            ? `${t('books.reader.searching')} ${String(Math.round(state.fraction * 100))}%`
+            ? `${t('books.reader.searching')} ${formatPercent(state.fraction * 100, i18n.language)}`
             : null}
           {state.status === 'done'
             ? state.hits.length === 0

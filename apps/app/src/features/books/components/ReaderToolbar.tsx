@@ -23,6 +23,7 @@ import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { ReaderSessionStatus } from '../lib/use-reading-session';
+import { formatPercent } from '../lib/number-format';
 
 /** Navigasi PDF (nomor halaman + zoom) atau EPUB (alur teks + persen + pengaturan baca). */
 export type ReaderNav =
@@ -80,7 +81,7 @@ interface Action {
  * Semua tombol ikon punya label yang bisa dibaca pembaca layar.
  */
 export function ReaderToolbar(props: ReaderToolbarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [menuOpen, setMenuOpenState] = useState(false);
   const setMenuOpen = (open: boolean) => {
     setMenuOpenState(open);
@@ -259,7 +260,7 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
               <ZoomOut aria-hidden="true" strokeWidth={1.75} />
             </Button>
             <span className="w-12 text-center text-xs tabular-nums">
-              {Math.round(nav.zoom * 100)}%
+              {formatPercent(nav.zoom * 100, i18n.language)}
             </span>
             <Button
               variant="ghost"
@@ -325,7 +326,9 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
                   >
                     <ZoomOut aria-hidden="true" strokeWidth={1.75} />
                   </Button>
-                  <span className="text-xs tabular-nums">{Math.round(nav.zoom * 100)}%</span>
+                  <span className="text-xs tabular-nums">
+                    {formatPercent(nav.zoom * 100, i18n.language)}
+                  </span>
                   <Button
                     variant="ghost"
                     size="icon"

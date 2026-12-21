@@ -81,7 +81,7 @@ export function Component() {
           type="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="nama@email.com"
+          placeholder={t('auth.fields.emailPlaceholder')}
           error={email.error}
           {...email.inputProps}
         />

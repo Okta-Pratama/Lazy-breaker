@@ -2049,6 +2049,7 @@
   "auth": {
     "fields": {
       "email": "Email",
+      "emailPlaceholder": "nama@email.com",
       "password": "Kata sandi",
       "name": "Nama panggilan",
       "newPassword": "Kata sandi baru"
@@ -2097,6 +2098,7 @@
       "submit": "Simpan kata sandi"
     },
     "firstSync": {
+      "loading": "Menyiapkan data akunmu…",
       "title": "Butuh internet sekali untuk memulai",
       "description": "Data akunmu belum ada di perangkat ini. Sambungkan internet sebentar; setelah itu aplikasi tetap jalan offline.",
       "retry": "Coba sinkron lagi"

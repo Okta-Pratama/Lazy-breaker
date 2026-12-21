@@ -22,14 +22,8 @@ import { Stat } from '../components/Stat';
 import { loadBookFile } from '../lib/book-file';
 import { useBook, useOfflineAvailable } from '../lib/hooks';
 import { useReplayPendingProgress } from '../lib/pending-progress';
+import { formatBytes } from '../lib/number-format';
 import { setFinished } from '../lib/progress-store';
-
-function formatBytes(bytes: number, locale: string): string {
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1
-    ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mb)} MB`
-    : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(bytes / 1024)} KB`;
-}
 
 /** Menit membaca buku ini hari ini dan 7 hari terakhir (statistik lengkap di Fase 4). */
 function useReadingMinutes(bookId: string | undefined, timeZone: string) {
