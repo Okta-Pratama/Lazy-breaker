@@ -256,6 +256,9 @@ function HighlightLabels({ labels }: { labels: Record<string, string> }) {
             {t('books.notes.labelFor', { color: t(`books.reader.highlight.${color.key}`) })}
           </span>
           <input
+            // Label tersinkron dari perangkat lain: kunci berubah → kolom dimuat ulang dengan nilai baru
+            // (defaultValue hanya dibaca sekali). Simpan terjadi saat blur, jadi ketikan sendiri aman.
+            key={labels[color.value] ?? ''}
             defaultValue={labels[color.value] ?? ''}
             placeholder={t('books.notes.labelPlaceholder')}
             maxLength={40}

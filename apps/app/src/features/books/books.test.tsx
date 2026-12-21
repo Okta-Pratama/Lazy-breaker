@@ -5,7 +5,7 @@ import {
   type RowOf,
 } from '@lazy-breaker/core';
 import { BookStorageError } from '@lazy-breaker/db';
-import { configure, render, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
@@ -269,6 +269,33 @@ describe('Buku › Perpustakaan', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lanjutkan' }));
     expect(await screen.findByText(/Tidak ada internet/)).toBeInTheDocument();
     expect(books.catalog.rows).toHaveLength(0);
+  });
+
+  it('sampul yang gagal dimuat (URL kedaluwarsa) meminta URL baru sekali, bukan placeholder selamanya', async () => {
+    let issued = 0;
+    const { container } = await renderApp('/books', {
+      setupBooks: ({ storage, catalog }) => {
+        catalog.rows = [catalogRow({ cover_path: 'catalog/sampul.jpg' })];
+        // Seperti Supabase: setiap URL bertanda tangan berbeda.
+        storage.coverUrl = (path) =>
+          Promise.resolve(`https://storage.test/${path}?t=${String(++issued)}`);
+      },
+    });
+    await waitFor(() => expect(container.querySelector('img[src*="sampul.jpg"]')).not.toBeNull());
+    const first = container.querySelector<HTMLImageElement>('img[src*="sampul.jpg"]');
+    expect(first?.src).toContain('t=1');
+
+    fireEvent.error(first as HTMLImageElement);
+
+    await waitFor(() =>
+      expect(container.querySelector('img[src*="sampul.jpg"]')?.getAttribute('src')).toContain(
+        't=2',
+      ),
+    );
+    // Gagal lagi → kotak warna dengan judul, tanpa meminta URL terus-menerus.
+    fireEvent.error(container.querySelector('img[src*="sampul.jpg"]') as HTMLImageElement);
+    await waitFor(() => expect(container.querySelector('img[src*="sampul.jpg"]')).toBeNull());
+    expect(issued).toBe(2);
   });
 
   it('tab Catatan mengelompokkan catatan per buku dengan tautan ke halamannya', async () => {

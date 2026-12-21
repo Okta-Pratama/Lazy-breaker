@@ -526,8 +526,12 @@ function ReaderView({
   const highlights = useMemo(
     () =>
       new Map(
+        // Overlay foliate menyimpan satu gambar per CFI: dua highlight di rentang yang persis sama
+        // tampil satu. Diurutkan lama → baru supaya warna highlight terbaru yang menang (pasti,
+        // tidak bergantung urutan sync); menghapusnya menampilkan yang lain lagi.
         annotations
           .filter((a) => a.kind === 'highlight' && isCfi(a.location))
+          .sort((a, b) => a.updated_at.localeCompare(b.updated_at))
           .map((a) => [a.location, a.color ?? HIGHLIGHT_COLORS[0].value] as const),
       ),
     [annotations],
