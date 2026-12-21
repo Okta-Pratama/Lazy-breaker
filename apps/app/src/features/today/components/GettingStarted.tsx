@@ -62,10 +62,13 @@ export function GettingStarted() {
   }
 
   return (
-    <section aria-labelledby="getting-started-title" className="rounded-xl border bg-card p-5">
+    <section
+      aria-labelledby="getting-started-title"
+      className="motif-dots rounded-lg border bg-card p-6"
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="getting-started-title" className="font-semibold">
+          <h2 id="getting-started-title" className="text-[17px] font-semibold tracking-tight">
             {t('today.gettingStarted.title')}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -97,7 +100,7 @@ export function GettingStarted() {
               >
                 <Icon
                   aria-hidden="true"
-                  className={cn('size-5 shrink-0', done ? 'text-success' : 'text-muted-foreground')}
+                  className={cn('size-5 shrink-0', done ? 'text-sky' : 'text-muted-foreground')}
                   strokeWidth={1.75}
                 />
                 <span className="flex flex-col">

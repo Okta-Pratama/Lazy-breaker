@@ -59,7 +59,7 @@ export function DayList({
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('schedule.noEvents')}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="rounded-lg border bg-card px-2 sm:px-3">
           {items.map((o) => (
             <OccurrenceItem
               key={o.key}

@@ -50,6 +50,7 @@ const pairs: Array<[string, string]> = [
   ['muted-foreground', 'accent'], // keterangan di menu aktif
   ['foreground', 'sky-soft'],
   ['ink-panel-foreground', 'ink-panel'],
+  ['sand', 'ink-panel'], // tautan di kartu progres
 ];
 
 describe.each([':root', '.dark'] as const)('kontras token %s', (selector) => {

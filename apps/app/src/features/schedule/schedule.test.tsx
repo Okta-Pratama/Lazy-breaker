@@ -72,7 +72,8 @@ describe('Hari Ini', () => {
     const kuliah = eventRow();
     await db.rows('events').put(kuliah);
 
-    expect(await screen.findByText(/Sekarang:/)).toBeInTheDocument();
+    expect(await screen.findByText('Sekarang')).toBeInTheDocument();
+    expect(screen.getByText('Kuliah', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText(/sampai 09[.:]00/)).toBeInTheDocument();
     // Dzuhur Jakarta 7 Des ±11:47; tidak ada jadwal lain, jadi ada celah.
     expect(await screen.findByText(/ada celah/)).toBeInTheDocument();

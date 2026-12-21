@@ -30,7 +30,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
           <ul className="mt-10 flex max-w-md flex-col gap-5">
             {LOOP.map(({ key, icon: Icon }) => (
               <li key={key} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-white/10 text-accent">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-white/10 text-sand">
                   <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
                 </span>
                 <div>

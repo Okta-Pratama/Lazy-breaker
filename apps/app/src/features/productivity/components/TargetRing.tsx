@@ -1,3 +1,4 @@
+import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 
 interface TargetRingProps {
@@ -5,10 +6,18 @@ interface TargetRingProps {
   minutes: number;
   targetMinutes: number;
   size?: number;
+  /** `onDark`: di atas kartu charcoal (progres Hari Ini). */
+  tone?: 'default' | 'onDark';
 }
 
 /** Cincin target harian (05 §6). Lebih dari target tetap penuh; angkanya yang bercerita. */
-export function TargetRing({ minutes, targetMinutes, size = 132 }: TargetRingProps) {
+export function TargetRing({
+  minutes,
+  targetMinutes,
+  size = 132,
+  tone = 'default',
+}: TargetRingProps) {
+  const onDark = tone === 'onDark';
   const { t } = useTranslation();
   const stroke = Math.max(8, Math.round(size / 12));
   const radius = (size - stroke) / 2;
@@ -29,7 +38,7 @@ export function TargetRing({ minutes, targetMinutes, size = 132 }: TargetRingPro
           r={radius}
           fill="none"
           strokeWidth={stroke}
-          className="stroke-secondary"
+          className={onDark ? 'stroke-white/15' : 'stroke-secondary'}
         />
         {ratio > 0 ? (
           <circle
@@ -41,7 +50,10 @@ export function TargetRing({ minutes, targetMinutes, size = 132 }: TargetRingPro
             strokeLinecap="round"
             strokeDasharray={`${ratio * circumference} ${circumference}`}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            className="stroke-primary transition-[stroke-dasharray] duration-500"
+            className={cn(
+              'transition-[stroke-dasharray] duration-500',
+              onDark ? 'stroke-sand' : 'stroke-primary',
+            )}
           />
         ) : null}
       </svg>

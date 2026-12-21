@@ -121,27 +121,35 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
   const nowIndex = data.todays.findIndex((o) => o.start > now);
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-8">
+      <p className="-mb-4 text-[15px] text-muted-foreground">
         {formatDay(data.day, locale)} · {formatClock(now, ctx.timeZone, locale)}
       </p>
       {intro}
 
       {rows.events.some((e) => e.is_active) ? <ReminderCard compact /> : null}
 
-      <Card>
-        <CardContent className="flex flex-col gap-3 pt-6 text-sm">
+      {/* Kartu sorotan "sekarang" (sand + motif lingkaran): hal pertama yang dilihat (About #155). */}
+      <Card tone="sand" motif="rings">
+        <CardContent className="flex flex-col gap-3 p-6 text-[15px] sm:p-7">
           {data.current.length > 0 ? (
             data.current.map((o) => (
-              <p key={o.key}>
-                <span className="font-semibold">{t('today.now')}:</span> {o.title}{' '}
-                <span className="text-muted-foreground">
-                  ({t('today.nowUntil', { time: formatClock(o.end, ctx.timeZone, locale) })})
-                </span>
-              </p>
+              <div key={o.key}>
+                <p className="flex items-center gap-2 text-[13px] font-semibold text-sky">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full bg-sky shadow-[0_0_0_4px_var(--sky-soft)]"
+                  />
+                  {t('today.now')}
+                </p>
+                <p className="mt-2 text-2xl font-bold tracking-tight text-balance">{o.title}</p>
+                <p className="mt-0.5 text-muted-foreground">
+                  {t('today.nowUntil', { time: formatClock(o.end, ctx.timeZone, locale) })}
+                </p>
+              </div>
             ))
           ) : (
-            <p className="text-muted-foreground">{t('today.free')}</p>
+            <p className="text-lg font-semibold tracking-tight">{t('today.free')}</p>
           )}
           {data.next ? (
             <p>
@@ -210,12 +218,12 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
 
       <section aria-labelledby="timeline-title">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 id="timeline-title" className="text-lg font-semibold">
+          <h2 id="timeline-title" className="text-[17px] font-semibold tracking-tight">
             {t('today.timeline')}
           </h2>
           {/* Linimasa kosong sudah punya tombol "Buat jadwal pertama"; jangan dobel. */}
           {data.todays.length > 0 ? (
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="ghost" size="sm">
               <Link to="/schedule/new">
                 <Plus aria-hidden="true" />
                 {t('schedule.add')}
@@ -231,7 +239,7 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
             action={{ label: t('today.action'), onClick: () => void navigate('/schedule/new') }}
           />
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="rounded-lg border bg-card px-2 sm:px-3">
             {data.todays.map((o, i) => (
               <TimelineEntry key={o.key} showNowBefore={i === nowIndex}>
                 <OccurrenceItem
@@ -255,10 +263,13 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
 function NowLine() {
   const { t } = useTranslation();
   return (
-    <li role="presentation" className="flex items-center gap-2 text-xs font-semibold text-primary">
-      <span className="h-px flex-1 bg-primary" />
+    <li
+      role="presentation"
+      className="flex items-center gap-2 px-2 pt-2.5 text-xs font-semibold text-sky"
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-sky" />
       {t('today.nowLine')}
-      <span className="h-px flex-1 bg-primary" />
+      <span className="h-px flex-1 bg-sky/40" />
     </li>
   );
 }

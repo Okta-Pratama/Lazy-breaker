@@ -80,21 +80,28 @@ export function OccurrenceItem({
   const title = (
     <span className="flex min-w-0 items-center gap-2">
       <KindIcon kind={occurrence.kind} />
-      <span className="truncate font-medium">{occurrence.title}</span>
+      <span className="truncate text-[15px] font-medium">{occurrence.title}</span>
     </span>
   );
 
   return (
     <li
       className={cn(
-        'flex flex-col gap-2 rounded-lg border p-3',
-        current && 'border-primary bg-accent/40',
+        // Baris bergaris tipis (bukan kotak bertumpuk); yang sedang berjalan disorot biru langit.
+        'relative flex flex-col gap-2 border-b px-2 py-3.5 last:border-b-0',
+        current &&
+          'rounded-md border-transparent bg-gradient-to-r from-sky-soft to-transparent before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-sky',
       )}
       aria-current={current ? 'true' : undefined}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs tabular-nums text-muted-foreground">
+          <p
+            className={cn(
+              'text-[13px] tabular-nums text-muted-foreground',
+              current && 'font-semibold text-sky',
+            )}
+          >
             {time}
             {otherZone ? <span className="ml-1.5 rounded bg-muted px-1">{otherZone}</span> : null}
           </p>
@@ -107,7 +114,10 @@ export function OccurrenceItem({
           )}
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-1">
-          {occurrence.priority === 3 && occurrence.kind !== 'prayer' ? (
+          {/* Tidur selalu Wajib: lencananya tidak menambah informasi. */}
+          {occurrence.priority === 3 &&
+          occurrence.kind !== 'prayer' &&
+          occurrence.kind !== 'sleep' ? (
             <Badge variant="outline">
               <ShieldAlert aria-hidden="true" className="size-3" />
               {t('schedule.form.priorities.3')}

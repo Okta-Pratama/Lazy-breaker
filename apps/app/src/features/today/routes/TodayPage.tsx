@@ -25,14 +25,14 @@ export function Component() {
   const greeting = t(`today.greeting.${greetingKey(new Date().getHours())}`);
   return (
     <div className={PAGE_CLASS}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-[15px] text-muted-foreground">
         {name ? t('today.greeting.withName', { greeting, name }) : greeting}
       </p>
       <PageHeader title={t('today.title')} />
       {/* Tanggal & jam dari TodaySchedule tampil tepat di bawah judul, seperti penjelas header. */}
-      <div className="mt-0.5 grid items-start gap-x-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-1 grid items-start gap-x-10 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_23rem]">
         <TodaySchedule intro={<GettingStarted />} />
-        <aside className="lg:sticky lg:top-6 lg:pt-11 lg:[&>section:first-child]:mt-0">
+        <aside className="lg:sticky lg:top-8 lg:pt-12 lg:[&>section:first-child]:mt-0">
           <TodayProgress />
           <TodayFinanceCard />
           <DueCards />

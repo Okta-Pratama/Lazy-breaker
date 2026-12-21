@@ -27,6 +27,7 @@
   --accent: #e9dcbe; /* Sand: menu aktif, pilihan terpilih, Waktu Santai */
   --accent-foreground: #343434;
   --sand-soft: #f5eedf; /* kartu sorotan bermotif */
+  --sand: #e9dcbe; /* sand asli di atas charcoal, sama di kedua tema */
   --ink-panel: #343434; /* kartu sorotan gelap (progres) */
   --ink-panel-foreground: #f3f3f3;
   --sky: #2a6aa3; /* Biru langit: tanda kecil saja */
@@ -75,6 +76,7 @@
   --accent: #3b362c; /* Sand gelap */
   --accent-foreground: #e9dcbe;
   --sand-soft: #2b2822;
+  --sand: #e9dcbe;
   --ink-panel: #2e2e2e;
   --ink-panel-foreground: #f3f3f3;
   --sky: #8ec5e8;
@@ -130,6 +132,7 @@
   --color-sidebar: var(--sidebar);
   --color-decor: var(--decor);
   --color-sand-soft: var(--sand-soft);
+  --color-sand: var(--sand);
   --color-ink-panel: var(--ink-panel);
   --color-ink-panel-foreground: var(--ink-panel-foreground);
   --color-sky: var(--sky);
