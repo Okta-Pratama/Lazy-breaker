@@ -13,7 +13,9 @@ export function SpaceSwitcher() {
   const active = useActiveSpace();
   const nameOf = useSpaceName();
   const [open, setOpen] = useState(false);
-  if (!spaces || !active) return null;
+  // Belum punya ruang tim → tidak ada yang perlu dipilih (About #154). Ruang tim dibuat dari menu
+  // Ruang Tim.
+  if (!spaces || !active || spaces.length <= 1) return null;
 
   return (
     <>

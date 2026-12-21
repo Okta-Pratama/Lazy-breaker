@@ -140,7 +140,8 @@
     "expandSidebar": "Expand sidebar",
     "appOnly": "App",
     "androidOnly": "Android",
-    "finance": "Finance"
+    "finance": "Finance",
+    "spaces": "Teams"
   },
   "common": {
     "back": "Back",
@@ -352,6 +353,23 @@
         "days": "Pick at least one day.",
         "duration": "Duration must be 1–1440 minutes.",
         "until": "End date must be after the start date."
+      },
+      "more": "More options",
+      "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} reminder",
+      "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} reminders",
+      "durationHours_one": "{{hours}} hr",
+      "durationHours_other": "{{hours}} hrs",
+      "durationMinutesShort_one": "{{count}} min",
+      "durationMinutesShort_other": "{{count}} min",
+      "priorityHints": {
+        "3": "Must attend, like classes or work.",
+        "2": "Better to attend.",
+        "1": "Can move if something more important comes up."
+      },
+      "guardHints": {
+        "none": "Your phone is free to use during this schedule.",
+        "focus": "Games & social media lock; other apps still open.",
+        "strict": "Only calls, SMS, maps, and essential apps can open."
       }
     },
     "repeat": {
@@ -390,7 +408,9 @@
         "weekly": "Every week",
         "monthly": "Every month",
         "yearly": "Every year"
-      }
+      },
+      "weeklyOn": "Every week, on",
+      "changePattern": "Change the pattern (e.g. every 2 weeks or monthly)"
     },
     "conflicts": {
       "title": "Conflicts",
@@ -745,7 +765,8 @@
         "future": "The end time cannot be in the future.",
         "too_old": "You can only log up to 30 days back.",
         "invalid": "Invalid date or time."
-      }
+      },
+      "prompt": "Forgot to start the timer?"
     },
     "views": {
       "label": "Productive view",
@@ -756,7 +777,7 @@
       "quickStart": "Start tracking time",
       "whatLabel": "What are you working on?",
       "whatPlaceholder": "What are you working on?",
-      "moreOptions": "More options (pomodoro)",
+      "moreOptions": "Pomodoro & other timer options",
       "runningLabel": "Working on",
       "stop": "Stop",
       "today": "Today",

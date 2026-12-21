@@ -140,7 +140,8 @@
     "expandSidebar": "Lebarkan sidebar",
     "appOnly": "Aplikasi",
     "androidOnly": "Android",
-    "finance": "Keuangan"
+    "finance": "Keuangan",
+    "spaces": "Ruang Tim"
   },
   "common": {
     "back": "Kembali",
@@ -352,7 +353,24 @@
       "reminderMinutes_one": "{{count}} menit sebelum",
       "reminderMinutes_other": "{{count}} menit sebelum",
       "reminderHours_one": "{{count}} jam sebelum",
-      "reminderHours_other": "{{count}} jam sebelum"
+      "reminderHours_other": "{{count}} jam sebelum",
+      "more": "Opsi lainnya",
+      "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} pengingat",
+      "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} pengingat",
+      "durationHours_one": "{{hours}} jam",
+      "durationHours_other": "{{hours}} jam",
+      "durationMinutesShort_one": "{{count}} mnt",
+      "durationMinutesShort_other": "{{count}} mnt",
+      "priorityHints": {
+        "3": "Harus dihadiri, seperti kuliah atau kerja.",
+        "2": "Sebaiknya dihadiri.",
+        "1": "Boleh digeser kalau ada yang lebih penting."
+      },
+      "guardHints": {
+        "none": "HP bebas dipakai selama jadwal ini.",
+        "focus": "Game & sosmed dikunci; aplikasi lain tetap bisa dibuka.",
+        "strict": "Hanya telepon, SMS, maps, dan aplikasi penting yang bisa dibuka."
+      }
     },
     "repeat": {
       "none": "Tidak berulang",
@@ -390,7 +408,9 @@
         "weekly": "Setiap minggu",
         "monthly": "Setiap bulan",
         "yearly": "Setiap tahun"
-      }
+      },
+      "weeklyOn": "Setiap minggu, pada hari",
+      "changePattern": "Ubah pola (mis. tiap 2 minggu atau bulanan)"
     },
     "conflicts": {
       "title": "Bentrok",
@@ -745,7 +765,8 @@
         "future": "Waktu selesai tidak boleh di masa depan.",
         "too_old": "Hanya bisa mencatat sampai 30 hari ke belakang.",
         "invalid": "Tanggal atau jam tidak valid."
-      }
+      },
+      "prompt": "Lupa menyalakan timer?"
     },
     "views": {
       "label": "Tampilan Produktif",
@@ -756,7 +777,7 @@
       "quickStart": "Mulai catat waktu",
       "whatLabel": "Sedang mengerjakan apa?",
       "whatPlaceholder": "Sedang mengerjakan apa?",
-      "moreOptions": "Pilihan lain (pomodoro)",
+      "moreOptions": "Pomodoro & pilihan timer lain",
       "runningLabel": "Sedang dikerjakan",
       "stop": "Selesai",
       "today": "Hari ini",

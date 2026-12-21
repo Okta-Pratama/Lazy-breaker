@@ -86,10 +86,11 @@ function Loading() {
 
 type WizardKind = DraftKind | 'chain';
 const WIZARD_KINDS: Array<{ kind: WizardKind; icon: typeof Repeat }> = [
+  // Yang paling sering dipakai di atas (About #154).
+  { kind: 'once', icon: CalendarClock },
   { kind: 'routine', icon: CalendarDays },
   { kind: 'recurring', icon: Repeat },
   { kind: 'chain', icon: Footprints },
-  { kind: 'once', icon: CalendarClock },
   { kind: 'sleep', icon: BedDouble },
 ];
 

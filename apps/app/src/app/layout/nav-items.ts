@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -44,6 +45,9 @@ export const navItems: readonly NavItem[] = [
   },
   { key: 'focus', path: '/focus', icon: Target, labelKey: 'nav.focus', mobile: 'primary' },
   { key: 'workspace', path: '/workspace', icon: Shapes, labelKey: 'nav.workspace', mobile: 'more' },
+  // Sejak About #154: pemilih ruang hanya tampil bila sudah punya ruang tim, jadi ruang tim
+  // perlu pintu masuk sendiri.
+  { key: 'spaces', path: '/spaces', icon: Users, labelKey: 'nav.spaces', mobile: 'more' },
   // Sejak Fase 5D (09 §3): Keuangan di bottom nav, Buku pindah ke Lainnya.
   {
     key: 'finance',

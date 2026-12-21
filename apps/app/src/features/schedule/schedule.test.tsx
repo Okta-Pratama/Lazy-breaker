@@ -311,3 +311,32 @@ describe('Halaman Jadwal', () => {
     );
   });
 });
+
+describe('form jadwal ringkas (About #154)', () => {
+  it('opsi lanjutan tersembunyi sampai dibuka; durasi bisa dipilih cepat', async () => {
+    await renderApp('/schedule/new?kind=routine');
+    await screen.findByLabelText('Nama jadwal');
+    expect(screen.queryByRole('group', { name: 'Batasi HP selama jadwal ini' })).toBeNull();
+    const more = screen.getByRole('button', { name: /Opsi lainnya/ });
+    expect(more).toHaveAccessibleName(/Wajib · Fokus · 1 pengingat/);
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: '2 jam' }));
+    expect(screen.getByLabelText('Durasi (menit)')).toHaveValue(120);
+
+    await userEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('group', { name: 'Batasi HP selama jadwal ini' })).toBeVisible();
+    expect(
+      screen.getByText('Game & sosmed dikunci; aplikasi lain tetap bisa dibuka.'),
+    ).toBeVisible();
+  });
+
+  it('rutin cukup memilih hari; pola lain dibuka lewat "Ubah pola"', async () => {
+    await renderApp('/schedule/new?kind=routine');
+    expect(await screen.findByRole('group', { name: 'Setiap minggu, pada hari' })).toBeVisible();
+    expect(screen.queryByLabelText('Setiap')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Ubah pola/ }));
+    expect(screen.getByLabelText('Setiap')).toBeVisible();
+  });
+});

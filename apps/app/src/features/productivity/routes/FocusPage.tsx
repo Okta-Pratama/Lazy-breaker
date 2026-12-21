@@ -1,6 +1,6 @@
 import { can, type RowOf } from '@lazy-breaker/core';
 import { Button, Skeleton } from '@lazy-breaker/ui';
-import { ChartColumn, ClipboardPen, Settings2 } from 'lucide-react';
+import { ChartColumn, Settings2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -121,21 +121,10 @@ export function Component() {
         actions={
           <>
             <SpaceSwitcher />
-            <Button
-              variant="outline"
-              onClick={() => {
-                setNotice(null);
-                setManualOpen(true);
-              }}
-            >
-              <ClipboardPen aria-hidden="true" strokeWidth={1.75} />
-              {t('focus.manual.title')}
-            </Button>
             <Button asChild variant="outline">
-              <Link to="/focus/stats" aria-label={t('focus.openStats')}>
+              <Link to="/focus/stats">
                 <ChartColumn aria-hidden="true" strokeWidth={1.75} />
-                {/* Di HP cukup ikon supaya tombol header muat satu baris. */}
-                <span className="hidden sm:inline">{t('focus.openStats')}</span>
+                {t('focus.openStats')}
               </Link>
             </Button>
             <Button asChild variant="outline">
@@ -178,6 +167,20 @@ export function Component() {
 
       <div className="mt-5">
         <QuickStartBar types={types} cards={cards} />
+        {/* Catat manual dekat bar timer: di situlah pengguna sadar lupa menyalakannya. */}
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t('focus.manual.prompt')}{' '}
+          <button
+            type="button"
+            className="font-medium text-foreground underline underline-offset-4"
+            onClick={() => {
+              setNotice(null);
+              setManualOpen(true);
+            }}
+          >
+            {t('focus.manual.title')}
+          </button>
+        </p>
       </div>
 
       <div className="mt-5">
