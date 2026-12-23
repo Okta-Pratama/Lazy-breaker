@@ -141,7 +141,8 @@
     "appOnly": "Aplikasi",
     "androidOnly": "Android",
     "finance": "Keuangan",
-    "spaces": "Ruang Tim"
+    "spaces": "Ruang Tim",
+    "search": "Cari"
   },
   "common": {
     "back": "Kembali",
@@ -548,6 +549,10 @@
         "rangkaian": {
           "name": "Rangkaian Rutinitas",
           "description": "Langkah rutinitas berurutan (prioritas tinggi)"
+        },
+        "coach": {
+          "name": "AI Coach",
+          "description": "Laporan mingguan siap dibaca"
         }
       },
       "actions": {
@@ -2040,6 +2045,10 @@
           "detail": "Nyalakan timer saat belajar atau bekerja supaya Coach bisa membaca polamu."
         }
       }
+    },
+    "notify": {
+      "title": "Laporan mingguanmu siap",
+      "body": "Lihat pola minggu ini dan saran untuk minggu depan."
     }
   },
   "onboarding": {
@@ -2782,5 +2791,94 @@
   "undo": {
     "deleted": "\"{{name}}\" dihapus",
     "action": "Urungkan"
+  },
+  "search": {
+    "title": "Cari",
+    "label": "Cari di semua fitur",
+    "hint": "Ketik minimal 2 huruf. Jadwal, tugas, papan tulis, buku, dan catatan keuangan.",
+    "emptyTitle": "Tidak ada hasil untuk \"{{query}}\"",
+    "emptyDescription": "Coba kata lain atau lebih pendek.",
+    "kinds": {
+      "schedule": "Jadwal",
+      "card": "Tugas",
+      "board": "Papan tugas",
+      "whiteboard": "Papan tulis",
+      "book": "Buku",
+      "finance": "Keuangan"
+    }
+  },
+  "account": {
+    "title": "Akun",
+    "description": "Nama, foto, email, kata sandi, dan salinan datamu.",
+    "profile": "Profil",
+    "photo": {
+      "choose": "Pilih foto profil",
+      "add": "Tambah foto",
+      "change": "Ganti foto",
+      "remove": "Hapus foto",
+      "saved": "Foto disimpan.",
+      "removed": "Foto dihapus.",
+      "failed": "Foto belum bisa disimpan. Periksa koneksi atau coba gambar lain."
+    },
+    "saveName": "Simpan nama",
+    "nameSaved": "Nama disimpan.",
+    "login": "Email & kata sandi",
+    "emailHint": "Berlaku setelah kamu menekan tautan di email lama dan email baru.",
+    "changeEmail": "Ganti email",
+    "emailSent": "Tautan konfirmasi sudah dikirim. Buka email lama dan email barumu.",
+    "currentPassword": "Kata sandi sekarang",
+    "changePassword": "Ganti kata sandi",
+    "passwordSaved": "Kata sandi diganti.",
+    "export": {
+      "title": "Unduh datamu",
+      "description": "Semua jadwal, tugas, catatan, keuangan, dan pengaturanmu dalam satu file JSON.",
+      "action": "Unduh data",
+      "busy": "Menyiapkan…",
+      "done": "Data siap.",
+      "missing": "Isi papan tulis ini belum ikut karena tidak bisa dimuat: {{titles}}",
+      "failed": "Data belum bisa disiapkan. Coba lagi."
+    }
+  },
+  "help": {
+    "title": "Bantuan",
+    "description": "Pertanyaan umum, lapor masalah, dan versi aplikasi.",
+    "faqTitle": "Pertanyaan umum",
+    "reportTitle": "Ada masalah atau ide?",
+    "reportDescription": "Ceritakan apa yang terjadi dan apa yang kamu harapkan.",
+    "reportSubject": "Masukan Lazybreaker",
+    "reportBody": "Apa yang terjadi:\n\nApa yang kamu harapkan:\n\nVersi {{version}} ({{platform}})",
+    "sendEmail": "Kirim email",
+    "openIssue": "Tulis di GitHub",
+    "version": "Lazybreaker versi {{version}}",
+    "faq": {
+      "start": {
+        "q": "Mulai dari mana?",
+        "a": "Isi jadwal rutinmu, lalu buka Produktif dan tekan Mulai saat bekerja. Halaman Hari Ini akan menunjukkan apa yang berikutnya."
+      },
+      "offline": {
+        "q": "Bisa dipakai tanpa internet?",
+        "a": "Bisa selama aplikasinya sudah terbuka. Perubahanmu disimpan di perangkat dan dikirim saat internet kembali. Di web, tab yang ditutup perlu internet untuk dibuka lagi."
+      },
+      "prayer": {
+        "q": "Waktu sholat tidak muncul atau kurang pas?",
+        "a": "Pilih kotamu di Pengaturan › Jadwal & Sholat. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
+      },
+      "reminder": {
+        "q": "Kenapa pengingat tidak berbunyi?",
+        "a": "Izinkan notifikasi di Pengaturan › Jadwal & Sholat. Di web, pengingat hanya muncul selama tab Lazybreaker terbuka."
+      },
+      "relax": {
+        "q": "Apa itu Waktu Santai?",
+        "a": "Jatah menit untuk game dan media sosial. Jatahnya bertambah setiap kali kamu fokus bekerja atau membaca."
+      },
+      "team": {
+        "q": "Apa yang dilihat anggota tim?",
+        "a": "Hanya isi ruang tim dan waktu kerja di kartu ruang itu. Jadwal, sholat, keuangan, dan Ruang Pribadimu tidak pernah terlihat."
+      },
+      "privacy": {
+        "q": "Bagaimana cara mengambil salinan dataku?",
+        "a": "Buka Pengaturan › Akun lalu tekan Unduh data."
+      }
+    }
   }
 }

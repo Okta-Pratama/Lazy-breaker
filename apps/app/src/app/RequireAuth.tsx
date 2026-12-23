@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router';
+import { CoachNotifier } from '@/features/coach';
 import { FinanceSync } from '@/features/finance';
 import { GuardSync } from '@/features/guard';
 import { WakeSync } from '@/features/wakeup';
@@ -41,6 +42,7 @@ export function RequireAuth() {
       <FinanceSync />
       <SpaceEventsHost />
       <SpaceNotifier />
+      <CoachNotifier />
       <SpaceLiveHost />
       <PersonalLiveHost />
       <PendingInviteRedirect />

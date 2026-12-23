@@ -141,7 +141,8 @@
     "appOnly": "App",
     "androidOnly": "Android",
     "finance": "Finance",
-    "spaces": "Teams"
+    "spaces": "Teams",
+    "search": "Search"
   },
   "common": {
     "back": "Back",
@@ -548,6 +549,10 @@
         "rangkaian": {
           "name": "Routine chain",
           "description": "Sequential routine steps (high priority)"
+        },
+        "coach": {
+          "name": "AI Coach",
+          "description": "Weekly report is ready"
         }
       },
       "actions": {
@@ -2040,6 +2045,10 @@
           "detail": "Start the timer while studying or working so the Coach can read your patterns."
         }
       }
+    },
+    "notify": {
+      "title": "Your weekly report is ready",
+      "body": "See this week’s patterns and suggestions for next week."
     }
   },
   "onboarding": {
@@ -2782,5 +2791,94 @@
   "undo": {
     "deleted": "\"{{name}}\" deleted",
     "action": "Undo"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search every feature",
+    "hint": "Type at least 2 letters. Schedule, tasks, whiteboards, books, and finance notes.",
+    "emptyTitle": "No results for \"{{query}}\"",
+    "emptyDescription": "Try another or shorter word.",
+    "kinds": {
+      "schedule": "Schedule",
+      "card": "Tasks",
+      "board": "Boards",
+      "whiteboard": "Whiteboards",
+      "book": "Books",
+      "finance": "Finance"
+    }
+  },
+  "account": {
+    "title": "Account",
+    "description": "Your name, photo, email, password, and a copy of your data.",
+    "profile": "Profile",
+    "photo": {
+      "choose": "Choose a profile photo",
+      "add": "Add photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "saved": "Photo saved.",
+      "removed": "Photo removed.",
+      "failed": "Could not save the photo. Check your connection or try another image."
+    },
+    "saveName": "Save name",
+    "nameSaved": "Name saved.",
+    "login": "Email & password",
+    "emailHint": "Takes effect after you open the links sent to your old and new email.",
+    "changeEmail": "Change email",
+    "emailSent": "Confirmation links sent. Check your old and new email.",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "passwordSaved": "Password changed.",
+    "export": {
+      "title": "Download your data",
+      "description": "Your schedule, tasks, notes, finances, and settings in one JSON file.",
+      "action": "Download data",
+      "busy": "Preparing…",
+      "done": "Your data is ready.",
+      "missing": "These whiteboards could not be loaded and are not included: {{titles}}",
+      "failed": "Could not prepare your data. Try again."
+    }
+  },
+  "help": {
+    "title": "Help",
+    "description": "Common questions, report a problem, and the app version.",
+    "faqTitle": "Common questions",
+    "reportTitle": "Found a problem or have an idea?",
+    "reportDescription": "Tell us what happened and what you expected.",
+    "reportSubject": "Lazybreaker feedback",
+    "reportBody": "What happened:\n\nWhat you expected:\n\nVersion {{version}} ({{platform}})",
+    "sendEmail": "Send email",
+    "openIssue": "Write on GitHub",
+    "version": "Lazybreaker version {{version}}",
+    "faq": {
+      "start": {
+        "q": "Where do I start?",
+        "a": "Add your regular schedule, then open Productive and press Start when you work. Today shows what comes next."
+      },
+      "offline": {
+        "q": "Does it work without internet?",
+        "a": "Yes, while the app is already open. Changes are kept on your device and sent when you are back online. On the web, a closed tab needs internet to open again."
+      },
+      "prayer": {
+        "q": "Prayer times missing or slightly off?",
+        "a": "Choose your city in Settings › Schedule & Prayer. You can also shift each time by a few minutes to match your local mosque."
+      },
+      "reminder": {
+        "q": "Why is there no reminder?",
+        "a": "Allow notifications in Settings › Schedule & Prayer. On the web, reminders only show while a Lazybreaker tab is open."
+      },
+      "relax": {
+        "q": "What is Free Time?",
+        "a": "Minutes you can spend on games and social media. You earn more each time you focus or read."
+      },
+      "team": {
+        "q": "What can my team see?",
+        "a": "Only the team space and the time you log on its cards. Your schedule, prayers, finances, and Personal Space are never visible."
+      },
+      "privacy": {
+        "q": "How do I get a copy of my data?",
+        "a": "Open Settings › Account and press Download data."
+      }
+    }
   }
 }

@@ -7,7 +7,9 @@ import {
 import type { LazyBreakerDb } from '@lazy-breaker/db';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { createPlatform } from '@lazy-breaker/platform';
+import { describe, expect, it, vi } from 'vitest';
+import { COACH_NOTIFIED_KEY } from './components/CoachNotifier';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 const REPORT = 'c0c00000-0000-4000-8000-000000000001';
@@ -234,5 +236,35 @@ describe('AI Coach', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Buat laporan minggu ini' }));
     expect(await screen.findByText('Tidak terhubung. Coba lagi saat online.')).toBeInTheDocument();
     expect(app.coach.calls).toBe(1);
+  });
+});
+
+describe('notifikasi laporan siap', () => {
+  it('laporan baru diberitahukan sekali; laporan lama tidak', async () => {
+    const showNow = vi.fn(() => Promise.resolve());
+    const base = createPlatform('web');
+    const platform = {
+      ...base,
+      notifications: {
+        ...base.notifications,
+        checkPermission: () => Promise.resolve('granted' as const),
+        showNow,
+      },
+    };
+    const app = await renderApp('/schedule', { platform });
+    await waitFor(async () => expect(await app.db.kv.get(COACH_NOTIFIED_KEY)).toBeDefined());
+    expect(showNow).not.toHaveBeenCalled();
+
+    // Laporan masuk lewat sync berikutnya.
+    app.gateway.serverWrite('coach_reports', reportRow({ created_at: '2026-12-20T00:00:00.000Z' }));
+    window.dispatchEvent(new Event('online'));
+    await waitFor(() =>
+      expect(showNow).toHaveBeenCalledWith(
+        expect.objectContaining({ channel: 'coach', title: 'Laporan mingguanmu siap' }),
+      ),
+    );
+    window.dispatchEvent(new Event('online'));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(showNow).toHaveBeenCalledTimes(1);
   });
 });

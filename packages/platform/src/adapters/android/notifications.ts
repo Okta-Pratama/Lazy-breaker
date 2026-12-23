@@ -55,6 +55,7 @@ export function createAndroidNotifications(plugin: Plugin = LocalNotifications):
         plugin.createChannel({ id: 'jadwal', ...texts.channels.jadwal, importance: 4 }),
         plugin.createChannel({ id: 'sholat', ...texts.channels.sholat, importance: 4 }),
         plugin.createChannel({ id: 'ruang', ...texts.channels.ruang, importance: 3 }),
+        plugin.createChannel({ id: 'coach', ...texts.channels.coach, importance: 3 }),
         plugin.createChannel({
           id: 'rangkaian',
           ...texts.channels.rangkaian,
