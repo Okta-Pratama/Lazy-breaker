@@ -59,7 +59,7 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
     .getByRole('button', { name: 'Tetap hitung' })
     .click();
   await bar.getByRole('button', { name: 'Selesaikan sesi' }).click();
-  await expect(page.getByText(/Waktu aktif: 30:/)).toBeVisible();
+  await expect(page.getByText(/Waktu aktif: 30 mnt/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();
   await page.getByRole('button', { name: 'Simpan sesi' }).click();
   await expect(bar).toBeHidden();
