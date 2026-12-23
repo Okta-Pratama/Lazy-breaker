@@ -108,7 +108,9 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
     .waitFor();
   await page.getByRole('button', { name: /Semua/ }).click();
   await page.getByRole('button', { name: 'Urungkan' }).click();
-  await page.goto('/search?q=praktikum');
+  // Lewat menu, bukan goto(): muat ulang penuh di milidetik yang sama memutus tulisan IndexedDB.
+  await page.getByRole('link', { name: 'Cari', exact: true }).click();
+  await page.getByRole('searchbox').fill('praktikum');
   await expect(page.getByRole('link', { name: 'Praktikum E2E' })).toBeVisible();
   await expect
     .poll(async () => {
