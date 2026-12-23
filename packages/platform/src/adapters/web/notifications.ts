@@ -39,7 +39,8 @@ export function createWebNotifications(
     for (const cb of listeners) cb(event);
   };
 
-  // Didaftarkan hanya saat konstruktor ditolak, jadi browser desktop tidak memasang service worker.
+  // Satu scope hanya punya satu service worker: kalau `sw.js` (mode offline) sudah terpasang, itu
+  // yang dipakai. Mendaftarkan `notification-sw.js` akan menggantikannya.
   let worker: Promise<ServiceWorkerRegistration> | null = null;
   const workerRegistration = () => {
     if (!worker) {
@@ -48,7 +49,10 @@ export function createWebNotifications(
         if (!isWorkerTap(event.data)) return;
         emit({ id: event.data.id, action: 'tap', data: event.data.data });
       });
-      worker = container.register(serviceWorkerUrl).then(() => container.ready);
+      worker = container
+        .getRegistration()
+        .then((existing) => existing ?? container.register(serviceWorkerUrl))
+        .then(() => container.ready);
     }
     return worker;
   };
