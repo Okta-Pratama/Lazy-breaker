@@ -38,6 +38,7 @@ export {
   type RepositoryDeps,
   type UpdatePatch,
 } from './repo/repository';
+export { runUndoable } from './repo/undo';
 export { useLiveRows } from './repo/use-live-rows';
 export {
   createSupabaseClient,
