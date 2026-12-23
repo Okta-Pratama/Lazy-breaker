@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-23 · Fase 10 · Audit kesiapan publikasi (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/kesiapan-publikasi.md`: daftar kekurangan (wajib, toko & hukum, bug, kenyamanan, fitur belum ada, keamanan & operasional), pengerja, dan urutan yang disarankan
+- `AllInThis/Condition.md`: tautan ke audit; status hosting dibetulkan (website sudah tayang)
+**Commit:**
+- `e9f43de` docs: audit kesiapan publikasi (daftar kekurangan, prioritas, pengerja)
+- docs: History & Condition untuk audit, commit dokumen ini sendiri
+**Catatan:** tidak ada kode yang diubah. HP fisik, Windows, dan dashboard cloud tidak diperiksa.
+
 ## 2026-12-21 · Revisi pemilik 2 · UI lega, kartu bermotif, landing di web (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/ui`: `theme.css` (palet charcoal + sand + biru langit, token `sand`, `sand-soft`, `sky`, `sky-soft`, `ink-panel`, utilitas `motif-rings`/`motif-dots`, sudut 6/10/16/20), `card.tsx` (`tone` + `motif`), tombol, lencana (`sky`), isian, layar kosong, dialog, sheet; tes kontras ditambah 11 pasangan
