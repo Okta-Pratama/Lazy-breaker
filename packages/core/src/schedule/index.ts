@@ -20,6 +20,7 @@ export {
   conflictSeverity,
   detectConflicts,
   detectPrayerConflicts,
+  groupPrayerConflicts,
   sleepDebtMinutes,
   sleepWarnings,
   suggestSlot,
@@ -27,6 +28,7 @@ export {
   type ConflictParty,
   type ConflictSeverity,
   type PrayerConflict,
+  type PrayerConflictGroup,
   type SleepWarning,
 } from './conflicts';
 export {
@@ -61,3 +63,4 @@ export {
   type NotificationChannel,
   type NotificationPlanItem,
 } from './notifications';
+export { CITIES, nearestCity, type City } from './cities';

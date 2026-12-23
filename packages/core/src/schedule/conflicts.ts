@@ -123,6 +123,43 @@ export function detectPrayerConflicts(
   return result;
 }
 
+export interface PrayerConflictGroup {
+  key: string;
+  prayer: Occurrence;
+  /** Judul penghalang, unik dan urut kemunculan. */
+  blockers: string[];
+  dates: LocalDay[];
+  /** Hanya tertutup jam tidur (umumnya Subuh): catatan ringan, bukan bentrok kegiatan. */
+  sleepOnly: boolean;
+}
+
+/**
+ * Gabungkan sholat tanpa celah yang sebabnya sama (sholat + penghalang), seperti pasangan bentrok
+ * biasa. Tanpa ini jadwal rutin menghasilkan satu baris per hari selama 90 hari (About #158).
+ */
+export function groupPrayerConflicts(conflicts: readonly PrayerConflict[]): PrayerConflictGroup[] {
+  const groups = new Map<string, PrayerConflictGroup>();
+  for (const { prayer, blockers } of conflicts) {
+    const ids = [...new Set(blockers.map(identity))].sort();
+    const key = `${prayer.prayer ?? prayer.key}|${ids.join('|')}`;
+    const group = groups.get(key);
+    if (group) {
+      if (!group.dates.includes(prayer.date)) group.dates.push(prayer.date);
+      continue;
+    }
+    groups.set(key, {
+      key,
+      prayer,
+      blockers: [...new Set(blockers.map((b) => b.title))],
+      dates: [prayer.date],
+      sleepOnly: blockers.length > 0 && blockers.every((b) => b.kind === 'sleep'),
+    });
+  }
+  return [...groups.values()]
+    .map((g) => ({ ...g, dates: [...g.dates].sort() }))
+    .sort((a, b) => Number(a.sleepOnly) - Number(b.sleepOnly));
+}
+
 /**
  * Slot kosong terdekat (durasi sama) di dalam `day` untuk memindah `target` (03 §5 langkah 5).
  * Sholat tidak dihitung sibuk karena fleksibel di dalam jendelanya.

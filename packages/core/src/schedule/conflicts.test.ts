@@ -4,6 +4,7 @@ import {
   conflictSeverity,
   detectConflicts,
   detectPrayerConflicts,
+  groupPrayerConflicts,
   sleepDebtMinutes,
   sleepWarnings,
   suggestSlot,
@@ -117,6 +118,43 @@ describe('detectPrayerConflicts', () => {
     const result = detectPrayerConflicts(prayers, busy);
     expect(result.map((r) => r.prayer.prayer)).toEqual(['dzuhur']);
     expect(at(result, 0).blockers.map((b) => b.eventId)).toEqual([at(busy, 0).eventId]);
+  });
+});
+
+describe('groupPrayerConflicts', () => {
+  it('jadwal harian jadi satu grup per sholat; yang hanya tertutup tidur ditandai dan di akhir', () => {
+    const range = { start: wib('2026-12-07'), end: wib('2026-12-10') };
+    const prayers = computePrayerOccurrences(
+      range,
+      { latitude: -6.1754, longitude: 106.8272 },
+      scheduleSettingsSchema.parse({}).prayer,
+      'Asia/Jakarta',
+    );
+    const busy = expandOccurrences(
+      [
+        makeEvent({
+          title: 'Tidur',
+          kind: 'sleep',
+          start_time: '22:30',
+          duration_minutes: 420,
+          rrule: 'FREQ=DAILY',
+        }),
+        makeEvent({
+          title: 'Kerja',
+          start_time: '11:00',
+          duration_minutes: 300,
+          rrule: 'FREQ=DAILY',
+        }),
+      ],
+      [],
+      range,
+    );
+    const groups = groupPrayerConflicts(detectPrayerConflicts(prayers, busy));
+    expect(groups.map((g) => [g.prayer.prayer, g.blockers, g.sleepOnly])).toEqual([
+      ['dzuhur', ['Kerja'], false],
+      ['subuh', ['Tidur'], true],
+    ]);
+    expect(at(groups, 0).dates).toHaveLength(3);
   });
 });
 
