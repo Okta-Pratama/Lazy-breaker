@@ -146,7 +146,7 @@ export function AppPicker({
       {apps.map((app) => (
         <label
           key={app.id}
-          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-accent/50"
+          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-secondary"
         >
           <input
             type="checkbox"

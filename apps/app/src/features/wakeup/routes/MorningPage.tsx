@@ -98,10 +98,7 @@ export function Component() {
           </h1>
         </div>
         {latest && latest.dismissed_by !== 'cancelled' ? (
-          <p
-            role="status"
-            className="rounded-lg bg-accent p-3 text-sm text-accent-foreground lg:col-span-2"
-          >
+          <p role="status" className="rounded-lg bg-sand-soft p-3 text-sm lg:col-span-2">
             {isWakeOnTime(latest)
               ? t('wakeup.morning.onTime', { minutes: bonusMinutes ?? 5 })
               : t('wakeup.morning.late')}

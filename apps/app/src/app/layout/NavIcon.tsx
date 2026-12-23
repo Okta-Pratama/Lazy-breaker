@@ -1,7 +1,7 @@
 import { cn } from '@lazy-breaker/ui';
 import type { LucideIcon } from 'lucide-react';
 
-/** Ikon nav dengan "pil" Sand saat aktif: warna teks saja terlalu tipis bedanya di tema minimalis. */
+/** Ikon nav dengan "pil" berwarna saat aktif: warna teks saja terlalu tipis bedanya di tema minimalis. */
 export function NavIcon({ icon: Icon, active }: { icon: LucideIcon; active: boolean }) {
   return (
     <span

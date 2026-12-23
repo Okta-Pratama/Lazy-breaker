@@ -294,7 +294,7 @@ export function MonthView(
                 className={cn(
                   'flex min-h-12 flex-col items-center gap-1 rounded-md border p-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   !inMonth && 'text-muted-foreground/50',
-                  props.selected === day && 'border-primary bg-accent',
+                  props.selected === day && 'border-primary bg-accent text-accent-foreground',
                   day === today && 'font-bold',
                 )}
               >

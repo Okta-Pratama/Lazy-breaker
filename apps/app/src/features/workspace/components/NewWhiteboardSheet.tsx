@@ -92,7 +92,12 @@ function NewForm({
                 />
                 <Icon aria-hidden="true" strokeWidth={1.75} className="size-5" />
                 <span className="font-medium">{t(`workspace.templates.${id}.name`)}</span>
-                <span className="text-xs text-muted-foreground">
+                <span
+                  className={cn(
+                    'text-xs',
+                    template === id ? 'opacity-80' : 'text-muted-foreground',
+                  )}
+                >
                   {t(`workspace.templates.${id}.description`)}
                 </span>
               </label>

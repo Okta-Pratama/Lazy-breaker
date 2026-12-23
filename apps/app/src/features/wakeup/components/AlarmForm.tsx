@@ -235,7 +235,7 @@ export function AlarmForm({
                 <label
                   className={cn(
                     'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                    checked && 'border-primary bg-accent/50',
+                    checked && 'border-primary bg-secondary',
                   )}
                 >
                   <input

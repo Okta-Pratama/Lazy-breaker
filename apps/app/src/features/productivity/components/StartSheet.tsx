@@ -96,7 +96,8 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
                 onChange={() => setTypeId(type.id)}
                 className="sr-only"
               />
-              <ActivityIcon icon={type.icon} color={type.color} />
+              {/* Terpilih = ikon ikut warna teks: warna jenis tidak terbaca di atas charcoal. */}
+              <ActivityIcon icon={type.icon} color={typeId === type.id ? null : type.color} />
               <span className="truncate">{type.name}</span>
             </label>
           ))}

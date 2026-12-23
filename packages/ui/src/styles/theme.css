@@ -1,6 +1,7 @@
 /*
  * Token visual Lazy Breaker (09-ui-ux §2).
- * Palet pemilik (About #84, disempurnakan About #155): Charcoal #343434 + Sand #E9DCBE,
+ * Palet pemilik (About #84, #155, #161): Charcoal #343434 + abu netral di tema terang; Sand #E9DCBE
+ * hanya di atas charcoal dan di tema gelap,
  * sedikit Biru langit #2A6AA3 sebagai tanda (fokus, sedang berjalan, tautan), sisanya
  * hitam, putih, dan abu. Warna status sengaja sedikit supaya tidak terlihat warna-warni.
  * Diimpor setelah `@import "tailwindcss"` di apps/app/src/index.css.
@@ -12,7 +13,7 @@
 
 :root {
   --radius: 16px; /* kartu */
-  --background: #f4f4f2;
+  --background: #f5f5f5;
   --foreground: #262626;
   --card: #ffffff;
   --card-foreground: #262626;
@@ -20,13 +21,13 @@
   --popover-foreground: #262626;
   --primary: #343434; /* Charcoal: tombol utama, progres */
   --primary-foreground: #ffffff;
-  --secondary: #ecebe8; /* abu hangat: tombol lembut, jalur tab */
+  --secondary: #ebebeb; /* abu netral: tombol lembut, jalur tab */
   --secondary-foreground: #262626;
-  --muted: #ecebe8;
-  --muted-foreground: #63615c;
-  --accent: #e9dcbe; /* Sand: menu aktif, pilihan terpilih, Waktu Santai */
-  --accent-foreground: #343434;
-  --sand-soft: #f5eedf; /* kartu sorotan bermotif */
+  --muted: #ebebeb;
+  --muted-foreground: #5f5f5f;
+  --accent: #343434; /* Charcoal: menu aktif, pilihan terpilih, lencana (krem terlalu dekat dengan putih, About #161) */
+  --accent-foreground: #ffffff;
+  --sand-soft: #ebebeb; /* kartu sorotan bermotif: abu di terang, sand gelap di gelap */
   --sand: #e9dcbe; /* sand asli di atas charcoal, sama di kedua tema */
   --ink-panel: #343434; /* kartu sorotan gelap (progres) */
   --ink-panel-foreground: #f3f3f3;
@@ -39,24 +40,25 @@
   --success: #2a6aa3;
   --warning: #8c5606;
   --sleep: #2a6aa3;
-  --border: #e4e3df;
-  --input: #cfcdc7;
+  --border: #e2e2e2;
+  --input: #cccccc;
   --ring: #2a6aa3;
-  --sidebar: #f4f4f2;
+  --sidebar: #f5f5f5;
   --decor: #8e8b82; /* garis & ikon dekoratif, bukan teks */
   /* Motif kartu: lingkaran konsentris (fokus) dan grid titik, sangat tipis. */
   --motif: rgb(52 52 52 / 0.07);
   --motif-dot: rgb(52 52 52 / 0.16);
-  /* Warna seri kategori (pos Keuangan). Divalidasi skrip dataviz: CVD & normal-vision PASS;
+  /* Warna seri kategori (pos Keuangan, jenis aktivitas), diredupkan (About #161). Divalidasi skrip dataviz: CVD & normal-vision PASS;
      kontras < 3:1 di terang → selalu disertai label/nominal yang terlihat. */
-  --series-blue: #257de0;
-  --series-orange: #f47230;
-  --series-aqua: #00b894;
-  --series-yellow: #f2a600;
-  --series-magenta: #ee7fac;
-  --series-green: #008a17;
-  --series-violet: #6a4ce2;
-  --series-red: #ec4647;
+  --series-blue: #347eb7;
+  --series-orange: #c27a47;
+  --series-aqua: #2cae9a;
+  --series-yellow: #cca54e;
+  --series-magenta: #df8dbb;
+  --series-green: #447b41;
+  --series-violet: #5e569f;
+  --series-red: #af5761;
+  --series-neutral: #7d7a73;
 }
 
 .dark {
@@ -95,14 +97,15 @@
   --decor: #8e8b82;
   --motif: rgb(233 220 190 / 0.08);
   --motif-dot: rgb(233 220 190 / 0.18);
-  --series-blue: #338ced;
-  --series-orange: #e76624;
-  --series-aqua: #00a888;
-  --series-yellow: #d28e05;
-  --series-magenta: #e24d8b;
-  --series-green: #0aac23;
-  --series-violet: #9887ef;
-  --series-red: #eb6263;
+  --series-blue: #5581c5;
+  --series-orange: #aa632f;
+  --series-aqua: #2ab4a3;
+  --series-yellow: #b89138;
+  --series-magenta: #d17ea9;
+  --series-green: #59823a;
+  --series-violet: #968bd7;
+  --series-red: #cd7563;
+  --series-neutral: #9a968d;
 }
 
 @theme inline {

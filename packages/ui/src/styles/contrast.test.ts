@@ -47,7 +47,7 @@ const pairs: Array<[string, string]> = [
   ['sky-foreground', 'sky'],
   ['foreground', 'sand-soft'],
   ['muted-foreground', 'sand-soft'],
-  ['muted-foreground', 'accent'], // keterangan di menu aktif
+  // Teks redup tidak boleh dipakai di atas `accent` (charcoal di tema terang, About #161).
   ['foreground', 'sky-soft'],
   ['ink-panel-foreground', 'ink-panel'],
   ['sand', 'ink-panel'], // tautan di kartu progres
