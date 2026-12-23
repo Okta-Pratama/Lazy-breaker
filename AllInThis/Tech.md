@@ -50,6 +50,8 @@ lazy-breaker/
 │   ├── vite.config.ts · vite-plugin-package-assets.ts (aset pdf.js ke /pdfjs/, font Excalidraw ke /excalidraw-assets/) ·
 │   │                           vite-plugin-tauri-csp.ts (CSP Tauri sebagai <meta> untuk test:e2e:csp) · vitest.config.ts
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
+│   ├── brand/                      logo asli pemilik (sumber semua ikon)
+│   ├── scripts/generate-icons.js   `pnpm --filter @lazy-breaker/app icons`: favicon, ikon & splash Android, ikon Windows
 │   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
 │   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
 │   ├── android/                    proyek Android (Capacitor): MainActivity.kt, flavor play/sideload, KSP + Room,

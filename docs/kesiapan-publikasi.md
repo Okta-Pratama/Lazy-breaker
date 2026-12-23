@@ -8,8 +8,8 @@
 
 ## Kesimpulan
 - **Web** paling dekat ke publik. Penghalangnya: email pendaftaran, hapus akun, kebijakan privasi, dan bug di bagian A.
-- **Android** belum layak dibagikan: belum pernah dipasang di HP fisik, ikon masih bawaan Capacitor, dan waktu sholat tidak bisa jalan.
-- **Windows** belum layak dibagikan: belum pernah dijalankan di Windows sungguhan, ikon masih logo oranye lama.
+- **Android** belum layak dibagikan: belum pernah dipasang di HP fisik dan waktu sholat tidak bisa jalan.
+- **Windows** belum layak dibagikan: belum pernah dijalankan di Windows sungguhan.
 
 ## A. Wajib beres sebelum dibuka untuk umum
 
@@ -22,7 +22,7 @@
 | A5 | **Tautan konfirmasi & reset email dari aplikasi Android/Windows salah alamat.** Tautannya mengarah ke alamat internal aplikasi, bukan website atau aplikasi | `auth-service.ts`: `redirectBase` = `window.location.origin`; deep link belum dipasang | 🤖 |
 | A6 | **Uji manual belum ada satu pun yang dilaporkan selesai**, termasuk alarm Wake Up dan pemblokiran Guard, dua fitur yang paling merugikan kalau gagal | `docs/manual-tests/` (12 checklist) | 👤 |
 | A7 | **Database cloud tertinggal 5 migration dan 2 fungsi.** AI Coach gagal bila tombolnya ditekan, realtime pribadi mati, pembersih file belum jalan | `Condition.md` §1 & §4 | 🤝 |
-| A8 | **Ikon dan splash Android masih gambar bawaan Capacitor**, ikon Windows masih logo oranye lama | `mipmap-*`, `drawable-*/splash.png`, `src-tauri/icons` | 🤖 |
+| A8 | ✅ **Selesai 2026-12-23 (About #156).** Dulu: ikon dan splash Android masih gambar bawaan Capacitor, ikon Windows masih logo oranye lama | `mipmap-*`, `drawable-*/splash.png`, `src-tauri/icons` | 🤖 |
 | A9 | **Papan tugas rusak di HP.** Halaman selebar 686 px di layar 375 px; formulir "Tambah kolom" terpotong | Diukur di 29 tampilan; hanya halaman ini yang meluber | 🤖 |
 | A10 | **Menu Buku kosong untuk pengguna umum.** Buku hanya bisa ditambah admin, dan pengguna tidak bisa mengunggah buku sendiri. Isi dulu dengan buku domain publik/berizin, atau izinkan unggah pribadi, atau sembunyikan menunya | Teks "Buku yang ditambahkan admin akan muncul di sini" | 👤 lalu 🤖 |
 
@@ -114,7 +114,7 @@ Jangan dibongkar tanpa alasan:
 - Onboarding pendek, layar kosong menjelaskan manfaat, dan ada panduan "Mulai di sini".
 
 ## Urutan yang disarankan
-1. **Perbaikan cepat:** A4, A5, A8, A9, C1–C4, D5, D6.
+1. **Perbaikan cepat:** A4, A5, A9, C1–C4, D5, D6.
 2. **Syarat akun & legal:** A2, A3, E1, E3, F4, F6, F11.
 3. **Pekerjaan pemilik (paralel):** A1 + F12 (domain & email), A6 (uji di HP), A7 (deploy cloud), keputusan A10, C5, D8, D9.
 4. **Beta tertutup di web** dengan 10–20 orang, setelah F1 terpasang.

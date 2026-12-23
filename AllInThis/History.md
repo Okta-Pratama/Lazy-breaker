@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-23 · Fase 10 · Logo baru di header dan ikon (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/shared/Logo.tsx` (baru): logo lengkap/simbol; dipakai `Sidebar`, `LandingPage`, `AuthLayout`, `WelcomePage`, `SplitLayout`
+- `apps/app/brand/logo-horizontal.svg` (berkas asli pemilik), `apps/app/scripts/generate-icons.js` + skrip `icons`
+- `favicon.svg`, ikon & splash Android, warna latar ikon dan splash Android 12+ (`styles.xml`), `src-tauri/icons`
+**Commit:**
+- `807660f` build(app): ikon web, Android, Windows, dan splash memakai logo baru Lazybreaker
+- `20cede8` feat(ui): logo baru di sidebar, landing, masuk, dan layar sambutan
+- docs: About #156, Tech, Condition, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (core 672, ui 45, platform 54, db 87, app 307), Gradle `testPlayDebugUnitTest assemblePlayDebug` lolos, `cargo test` 59 lolos. Ikon, splash, dan layar sambutan dilihat di emulator Android; ikon Windows baru dilihat sebagai gambar.
+
 ## 2026-12-23 · Fase 10 · Audit kesiapan publikasi (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/kesiapan-publikasi.md`: daftar kekurangan (wajib, toko & hukum, bug, kenyamanan, fitur belum ada, keamanan & operasional), pengerja, dan urutan yang disarankan
