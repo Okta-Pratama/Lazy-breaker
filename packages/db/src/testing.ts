@@ -1,3 +1,4 @@
+import type { AvatarStorage } from './remote/avatar-storage';
 import type {
   CreatedInvite,
   InvitePreview,
@@ -459,5 +460,26 @@ export class FakeCoachRemote implements CoachRemote {
     this.calls += 1;
     await this.onRequest?.();
     return this.result;
+  }
+}
+
+/** Penyimpanan foto profil palsu (di memori). */
+export class FakeAvatarStorage implements AvatarStorage {
+  files = new Map<string, Blob>();
+  private count = 0;
+
+  upload(userId: string, photo: Blob): Promise<string> {
+    this.count += 1;
+    const path = `${userId}/${String(this.count)}.jpg`;
+    this.files.set(path, photo);
+    return Promise.resolve(path);
+  }
+  download(path: string): Promise<Blob> {
+    const file = this.files.get(path);
+    return file ? Promise.resolve(file) : Promise.reject(new Error('tidak ada'));
+  }
+  remove(path: string): Promise<void> {
+    this.files.delete(path);
+    return Promise.resolve();
   }
 }

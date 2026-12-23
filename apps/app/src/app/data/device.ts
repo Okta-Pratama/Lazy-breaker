@@ -57,7 +57,7 @@ export async function registerDevice(
   });
 }
 
-function appVersion(): string {
+export function appVersion(): string {
   const v: unknown = import.meta.env.VITE_APP_VERSION;
   return typeof v === 'string' && v !== '' ? v : '0.1.0';
 }

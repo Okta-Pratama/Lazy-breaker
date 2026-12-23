@@ -8,6 +8,7 @@ import { landingRoutes } from '@/features/landing';
 import { onboardingRoutes } from '@/features/onboarding';
 import { productivityRoutes } from '@/features/productivity';
 import { scheduleRoutes } from '@/features/schedule';
+import { searchRoutes } from '@/features/search';
 import { settingsRoutes } from '@/features/settings';
 import { inviteRoutes, spacesRoutes } from '@/features/spaces';
 import { todayRoutes } from '@/features/today';
@@ -36,6 +37,7 @@ const protectedRoutes = withErrorBoundary([
   guardRoutes,
   wakeupRoutes,
   coachRoutes,
+  searchRoutes,
   settingsRoutes,
 ]);
 

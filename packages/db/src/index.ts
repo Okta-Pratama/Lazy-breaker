@@ -58,6 +58,7 @@ export {
   type BookStorage,
   type BookStorageErrorCode,
 } from './remote/book-storage';
+export { AVATARS_BUCKET, SupabaseAvatarStorage, type AvatarStorage } from './remote/avatar-storage';
 export {
   CatalogError,
   RLS_DENIED,

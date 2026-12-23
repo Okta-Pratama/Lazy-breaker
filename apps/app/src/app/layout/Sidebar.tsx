@@ -11,6 +11,11 @@ import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from '.
 /** Alat pendukung dipisah sedikit dari menu harian; Pengaturan ditaruh di bawah (About #155). */
 const TOOLS_START = 'guard';
 const BOTTOM_KEY = 'settings';
+const TOP_KEY = 'search';
+const SIDEBAR_ITEMS = [
+  ...navItems.filter((item) => item.key === TOP_KEY),
+  ...navItems.filter((item) => item.key !== TOP_KEY),
+];
 
 /**
  * Sidebar ≥640px: ciut di 640–1024, penuh di >1024 kecuali diciutkan (09 §10). Saat ciut, nama
@@ -43,13 +48,11 @@ export function Sidebar() {
         className={cn('flex-1 overflow-y-auto py-2', expanded ? 'px-3' : 'px-1.5')}
       >
         <ul className="flex flex-col gap-0.5">
-          {navItems
-            .filter((item) => item.key !== BOTTOM_KEY)
-            .map((item) => (
-              <li key={item.key} className={cn(item.key === TOOLS_START && 'mt-4')}>
-                <SidebarLink item={item} active={item.key === activeKey} expanded={expanded} />
-              </li>
-            ))}
+          {SIDEBAR_ITEMS.filter((item) => item.key !== BOTTOM_KEY).map((item) => (
+            <li key={item.key} className={cn(item.key === TOOLS_START && 'mt-4')}>
+              <SidebarLink item={item} active={item.key === activeKey} expanded={expanded} />
+            </li>
+          ))}
         </ul>
       </nav>
 

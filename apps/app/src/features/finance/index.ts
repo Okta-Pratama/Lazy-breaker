@@ -14,3 +14,5 @@ export const financeRoutes: RouteObject[] = [
   { path: 'finance/report', lazy: () => import('./routes/ReportPage') },
   { path: 'settings/finance', lazy: () => import('./routes/FinanceSettingsPage') },
 ];
+
+export { formatRupiah } from './lib/format';

@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
 import {
   CalendarClock,
   ChevronRight,
+  CircleHelp,
+  CircleUserRound,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -29,6 +31,12 @@ const languageOptions: ChoiceOption<LanguagePreference>[] = [
 
 /** Pengaturan per fitur: satu baris per halaman, seperti daftar pengaturan di HP. */
 const SECTIONS: { to: string; icon: LucideIcon; title: string; description: string }[] = [
+  {
+    to: '/settings/account',
+    icon: CircleUserRound,
+    title: 'account.title',
+    description: 'account.description',
+  },
   {
     to: '/settings/schedule',
     icon: CalendarClock,
@@ -64,6 +72,12 @@ const SECTIONS: { to: string; icon: LucideIcon; title: string; description: stri
     icon: RefreshCw,
     title: 'sync.title',
     description: 'sync.settingsDescription',
+  },
+  {
+    to: '/settings/help',
+    icon: CircleHelp,
+    title: 'help.title',
+    description: 'help.description',
   },
 ];
 
