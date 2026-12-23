@@ -49,7 +49,7 @@
 | C2 | Bentrok sholat ditulis satu baris per tanggal, tidak digabung seperti bentrok jadwal biasa | ✅ |
 | C3 | **Beberapa halaman di PC masih sempit di tengah seperti HP** (sisa poin 2 yang terlewat): Pengaturan Jadwal & Sholat, Jadwal baru, detail jadwal, halaman pagi Wake Up | ✅ |
 | C4 | **Kotak centang masih biru terang bawaan browser**, di luar palet charcoal + sand | ✅ |
-| C5 | Warna ungu/toska di grafik & ikon aktivitas serta warna-warni di pos Keuangan masih ada. Saya anggap warna data, tetapi mungkin tetap terasa ramai | 👤 putuskan |
+| C5 | Warna ungu/toska di grafik & ikon aktivitas serta warna-warni di pos Keuangan masih ada. Saya anggap warna data, tetapi mungkin tetap terasa ramai | 👤 contoh warna redup sudah dibuat, menunggu persetujuan |
 | C6 | Kalender minggu tidak menandai hari ini dan tidak menandai jadwal yang bentrok | ✅ |
 | C7 | Lokasi tampil sebagai angka `-6.20, 106.80`, bukan nama kota | ✅ |
 | C8 | Akun yang baru dibuat malam hari langsung diminta check-in sholat dan jadwal dari pagi (sebelum akunnya ada) | ✅ |
@@ -68,8 +68,8 @@
 | D5 | Layar "Cek email kamu" tidak punya tombol **kirim ulang** atau "email salah?" | ✅ |
 | D6 | Kata sandi tidak bisa ditampilkan (ikon mata) saat mengetik di HP | ✅ |
 | D7 | _(Selesai untuk aksi hapus yang ada; tempat sampah tidak dibuat, dan pengeluaran memang belum bisa dihapus dari layar.)_ Tidak ada **Urungkan** setelah menghapus jadwal, kartu, transaksi, atau whiteboard, dan tidak ada tempat sampah. (Urungkan baru ada untuk check-in dan coretan whiteboard) | ✅ |
-| D8 | Guard dan Wake Up tampil penuh di web padahal tidak berfungsi di sana; pengguna baru bisa merasa aplikasinya rusak | 👤 putuskan |
-| D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama. Pilihan: tanya "mau pakai apa dulu?" saat onboarding | 👤 putuskan |
+| D8 | Guard dan Wake Up tampil penuh di web padahal tidak berfungsi di sana; pengguna baru bisa merasa aplikasinya rusak | ✅ |
+| D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama. Pilihan: tanya "mau pakai apa dulu?" saat onboarding | 👤 ditunda pemilik |
 | D10 | Menu Statistik dibuka dari "Lainnya", tetapi yang menyala di navigasi bawah adalah Produktif | ✅ |
 | D11 | Pengaturan Produktif dan Aturan Keuangan sangat panjang di HP (±3.100 px dan ±4.400 px); perlu dipecah atau dilipat | ✅ |
 

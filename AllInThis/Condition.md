@@ -161,7 +161,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
-- **Keputusan audit:** C5 (warna grafik & pos Keuangan), D8 (Guard/Wake Up di web), D9 (jumlah menu), E7 (push web).
+- **Keputusan audit:** C5 (persetujuan contoh warna), E7 (push web). D9 (jumlah menu) ditunda pemilik, dibahas nanti.
+  - Usulan C5, urutan biru, oranye, aqua, kuning, magenta, hijau, ungu, merah. Terang: `#347eb7 #c27a47 #2cae9a #cca54e #df8dbb #447b41 #5e569f #af5761`; gelap: `#5581c5 #aa632f #2ab4a3 #b89138 #d17ea9 #59823a #968bd7 #cd7563`; Lainnya `#7d7a73` / `#9a968d`. Lolos validator buta warna. Jenis aktivitas: hanya warna bawaan yang dipetakan saat tampil; warna pilihan pengguna dan data di database tidak diubah.
 - **Akun/berkas:** Google OAuth (E4), cara rilis untuk pemberitahuan versi (E6), audio adzan beserta izinnya (E9), `VITE_SUPPORT_EMAIL` (opsional).
 - **Langkah manual:** tempel `supabase/templates/*.html` di Supabase › Authentication › Email Templates.
 - [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`

@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Keterangan Guard & Wake Up di web (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/shared/AppOnlyNotice.tsx` (baru), dipakai `GuardPage` dan `WakeUpPage`; `downloads.ts` pindah ke `shared/`
+**Commit:**
+- `d5b90b9` feat(app): keterangan jujur di Lazy Guard dan Wake Up versi web
+- docs: About #160, Condition, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (app 322 tes). Dilihat di browser 375 & 1280 px. E2E penuh tidak dijalankan ulang. Contoh warna redup (C5) sudah dikirim ke pemilik, belum diterapkan.
+
 ## 2026-12-24 · Fase 10 · Web bisa dibuka tanpa internet (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `apps/app/vite-plugin-offline.ts` (baru): service worker lewat `vite-plugin-pwa`; `src/app/pwa.ts`, `update-store.ts`, `layout/UpdateToast.tsx`: pesan "Versi baru tersedia"
