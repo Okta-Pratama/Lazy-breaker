@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Web bisa dibuka tanpa internet (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/vite-plugin-offline.ts` (baru): service worker lewat `vite-plugin-pwa`; `src/app/pwa.ts`, `update-store.ts`, `layout/UpdateToast.tsx`: pesan "Versi baru tersedia"
+- `public/notification-click.js` (baru) dipakai bersama `sw.js` dan `notification-sw.js`; adapter notifikasi web tidak lagi menggantikan service worker yang sudah ada
+- `e2e/offline.spec.ts` + skrip `test:e2e:offline`, ikut di CI `db.yml`
+**Commit:**
+- `4ebc812` refactor(platform): notifikasi web memakai service worker aplikasi bila sudah terpasang
+- `2943f62` feat(app): web bisa dibuka tanpa internet dan memberi tahu versi baru
+- `f4300b6` test(app): langkah Urungkan berpindah halaman lewat menu
+- docs: About #159, Condition, Tech, README, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (core 676, ui 45, platform 55, db 89, app 320), Gradle lolos, E2E 7/8 dalam satu putaran; tes Jadwal gagal karena memuat ulang halaman di saat yang sama dengan Urungkan, diperbaiki, lalu lolos 4 kali berturut-turut. E2E offline 1/1. Pemberitahuan versi baru dicoba di Chromium terhadap build produksi. Belum dicoba di HP fisik, Safari, atau Vercel.
+
 ## 2026-12-24 · Fase 10 · Audit bagian C, D, E (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - Jadwal: bentrok sholat digabung, check-in satu tombol, yang sudah lewat dilipat, pilih kota, tanda hari ini & bentrok di kalender minggu, halaman lebar di PC

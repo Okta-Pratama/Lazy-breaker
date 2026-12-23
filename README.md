@@ -37,7 +37,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 
 | Status | Fitur | Ringkasan |
 |---|---|---|
-| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); **ubah profil & foto**, **unduh semua data**, **cari** di semua fitur, **Urungkan** setelah menghapus; data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal Perubahan dari perangkat lain muncul dalam beberapa detik lewat **Realtime** (cadangan sync 30 detik). |
+| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); **ubah profil & foto**, **unduh semua data**, **cari** di semua fitur, **Urungkan** setelah menghapus; web bisa **dipasang ke layar utama dan dibuka tanpa internet**; data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal Perubahan dari perangkat lain muncul dalam beberapa detik lewat **Realtime** (cadangan sync 30 detik). |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows Pengguna baru dipandu: onboarding menjelaskan cara kerja, Hari Ini punya **Mulai di sini**, layar kosong menjelaskan manfaat tiap fitur. Tampilan charcoal + sand dengan kartu bermotif, nyaman di HP maupun PC. |
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (linimasa, berikutnya + hitung mundur, check-in satu tombol), tampilan Minggu/Agenda/Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazybreaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik |
@@ -353,6 +353,7 @@ pnpm exec supabase functions serve coach-weekly --env-file <file-env>   # jalank
 `<file-env>` berisi `COACH_CRON_SECRET`, dan bila ingin memanggil Claude, `ANTHROPIC_API_KEY` + `AI_MODEL`. Tanpa kunci, laporan memakai template.
 
 ```bash
+pnpm --dir apps/app test:e2e:offline   # build produksi dengan service worker: tab baru dibuka tanpa internet, perubahan terkirim saat online
 pnpm --dir apps/app test:e2e:csp   # E2E yang sama di build produksi dengan CSP Tauri sebagai <meta>: memastikan CSP tidak merusak fitur
 ```
 

@@ -67,7 +67,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 4. Bug & Keterbatasan yang Diketahui
 - **Audit C/D/E (2026-12-24):**
-  - Web bisa dipasang ke layar utama, tetapi **belum bisa dibuka tanpa internet** (belum ada service worker).
+  - Web bisa dibuka tanpa internet (About #159) setelah dibuka sekali saat online. Baru diuji di Chromium; **HP fisik dan Safari belum**. Baru berlaku di website setelah branch ini di-merge.
+  - Setelah rilis web baru, pengguna melihat versi lama sampai menekan "Muat ulang" atau menutup semua tab.
   - Pengingat web hanya berbunyi selama tab terbuka.
   - Template email Indonesia baru berlaku di Supabase lokal; di cloud harus ditempel manual (§7).
   - Urungkan hanya muncul beberapa detik; tidak ada tempat sampah. Pengeluaran belum bisa dihapus dari layar.
@@ -160,7 +161,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
-- **Keputusan audit:** C5 (warna grafik & pos Keuangan), D8 (Guard/Wake Up di web), D9 (jumlah menu), E7 (push web), E5 (izin unduh `vite-plugin-pwa`).
+- **Keputusan audit:** C5 (warna grafik & pos Keuangan), D8 (Guard/Wake Up di web), D9 (jumlah menu), E7 (push web).
 - **Akun/berkas:** Google OAuth (E4), cara rilis untuk pemberitahuan versi (E6), audio adzan beserta izinnya (E9), `VITE_SUPPORT_EMAIL` (opsional).
 - **Langkah manual:** tempel `supabase/templates/*.html` di Supabase › Authentication › Email Templates.
 - [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`

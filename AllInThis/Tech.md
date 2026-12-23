@@ -9,7 +9,7 @@
 |---|---|---|
 | Runtime & paket | Node.js, pnpm workspaces | Node 24.24.0 di Mac (min. 22, `.nvmrc` 24), pnpm 12.25.1 |
 | Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1 (di Windows; belum dipasang di Mac), Kotlin (lewat Android Gradle Plugin) + KSP 2.3.15 |
-| Build web | Vite, @vitejs/plugin-react | 8.4.0, 6.3.0 |
+| Build web | Vite, @vitejs/plugin-react; vite-plugin-pwa (+ workbox-build, workbox-window) untuk buka tanpa internet | 8.4.0, 6.3.0; 2.0.0 (7.4.1, 7.4.1) |
 | UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
 | Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
 | State & validasi | TanStack Query, Zustand, Zod (skema 24 tabel + user_settings di packages/core) | 5.108.4, 5.1.0, Zod 4.6.7 |
@@ -129,6 +129,8 @@ lazy-breaker/
 ├── apps/app/             React app
 │   ├── android/          Capacitor Android (Kotlin: guard/, wakeup/)
 │   ├── src-tauri/        Tauri (Rust: tray.rs, scheduler.rs, export.rs, guard/ ✅)
+│   ├── vite-plugin-offline.ts      service worker web `sw.js` (hanya build produksi, About #159)
+│   ├── public/notification-click.js ketukan notifikasi, dipakai sw.js & notification-sw.js
 │   ├── public/notification-sw.js   service worker notifikasi untuk Chrome Android (About #145)
 │   ├── public/excalidraw-assets/
 │   └── src/{app, features/{today,schedule,productivity,workspace,books,guard,wakeup,coach,auth,settings}, i18n}

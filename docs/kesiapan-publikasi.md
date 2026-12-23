@@ -81,8 +81,8 @@
 | E2 | Unduh semua data saya (ekspor akun). Baru ada CSV statistik dan ekspor whiteboard | ✅ |
 | E3 | Bantuan, FAQ, tombol kirim masukan/laporkan masalah, kontak, dan versi aplikasi di Pengaturan | ✅ |
 | E4 | Masuk dengan Google. Mengurangi gesekan daftar dan ketergantungan pada email konfirmasi | 🤝 |
-| E5 | Pasang ke layar utama & buka tanpa internet di web (PWA). Ada di blueprint 10 §5, belum dibuat | 🚧 manifest + ikon ✅; buka tanpa internet butuh izin unduh `vite-plugin-pwa` |
-| E6 | Pemberitahuan versi baru: updater Windows dan pengecekan versi untuk APK langsung | 🤝 |
+| E5 | Pasang ke layar utama & buka tanpa internet di web (PWA). Ada di blueprint 10 §5, belum dibuat | ✅ |
+| E6 | Pemberitahuan versi baru: updater Windows dan pengecekan versi untuk APK langsung | 🚧 web ✅ (pesan "Versi baru tersedia"); Windows & APK 🤝 menjelang rilis |
 | E7 | Pengingat di web saat tab tertutup (push notification) | 👤 putuskan (butuh server push; jam jadwal & sholat jadi diketahui server) |
 | E8 | Pencarian menyeluruh (jadwal, tugas, catatan, transaksi) | ✅ |
 | E9 | Notifikasi "laporan Coach siap" dan suara adzan | 🚧 notifikasi Coach ✅; suara adzan menunggu berkas audio dari pemilik |
