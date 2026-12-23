@@ -21,7 +21,7 @@ import { useData } from '@/app/data/data-context';
 import { Logo } from '@/shared/Logo';
 import { DownloadCard, SectionHeading } from '../components/LandingSections';
 import { PhonePreview } from '../components/PhonePreview';
-import { downloadLinks } from '../lib/downloads';
+import { downloadLinks } from '@/shared/downloads';
 import { useLandingMotion } from '../lib/use-landing-motion';
 
 /** `badge`: fitur yang belum tersedia / hanya di platform tertentu (teks dari i18n). */

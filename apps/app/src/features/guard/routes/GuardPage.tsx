@@ -8,14 +8,15 @@ import {
   CardTitle,
   Skeleton,
 } from '@lazy-breaker/ui';
-import { ChartColumn, Settings2, ShieldCheck, Smartphone, TriangleAlert } from 'lucide-react';
+import { ChartColumn, Settings2, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { useNow } from '@/features/productivity';
 import { computeAll, useScheduleContext, useScheduleRows } from '@/features/schedule';
-import { Page, UnsupportedOnPlatform } from '@/shared/Page';
+import { AppOnlyNotice } from '@/shared/AppOnlyNotice';
+import { Page } from '@/shared/Page';
 import { HowFreeTimeWorks } from '../components/HowFreeTimeWorks';
 import { LazyLockCard, NextLockCard, QuotaCard } from '../components/SummaryCards';
 import { useGuardSettings } from '../lib/settings';
@@ -111,27 +112,8 @@ export function Component() {
   return (
     <Page title={t('guard.title')} description={t('guard.subtitle')} actions={actions}>
       <div className="flex max-w-4xl flex-col gap-5">
-        {!platform.capabilities.appGuard ? (
-          <Card>
-            <CardContent className="pt-6">
-              <UnsupportedOnPlatform feature={t('guard.title')} capability="appGuard" />
-              <p className="mt-2 text-center text-sm text-muted-foreground">{t('guard.webNote')}</p>
-            </CardContent>
-          </Card>
-        ) : null}
-        {platform.capabilities.appGuard && !native ? (
-          <Card>
-            <CardHeader className="flex flex-row items-start gap-3">
-              <Smartphone
-                aria-hidden="true"
-                className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-              />
-              <div className="flex flex-col gap-1.5">
-                <CardTitle>{t('guard.desktopTitle')}</CardTitle>
-                <CardDescription>{t('guard.webNote')}</CardDescription>
-              </div>
-            </CardHeader>
-          </Card>
+        {!native ? (
+          <AppOnlyNotice title={t('guard.webTitle')} description={t('guard.webNote')} />
         ) : null}
         {needsSetup ? (
           <Card>

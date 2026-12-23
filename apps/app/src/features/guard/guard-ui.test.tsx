@@ -53,7 +53,7 @@ describe('Lazy Guard di web', () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
     expect(
-      await screen.findByRole('heading', { name: 'Belum bisa dipakai di browser' }),
+      await screen.findByText('Memblokir aplikasi hanya bisa di aplikasi Lazybreaker'),
     ).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: 'Sisa 50 dari 80 menit' })).toBeInTheDocument();
     expect(screen.getByText('Terpakai 30 dari 80 menit.')).toBeInTheDocument();

@@ -154,6 +154,10 @@
     "title": "Halaman ini sedang dibangun",
     "description": "Bagian ini mulai bisa dipakai di Fase {{phase}}."
   },
+  "appOnly": {
+    "download": "Unduh aplikasi Android",
+    "soon": "Aplikasi Android segera hadir"
+  },
   "unsupported": {
     "title": "Belum bisa dipakai di browser",
     "description": "{{feature}} butuh akses ke perangkat, jadi hanya tersedia di aplikasi Android atau Windows.",
@@ -1437,8 +1441,8 @@
       "dismiss": "Tutup"
     },
     "subtitle": "Waktu Santai bertambah saat kamu produktif.",
-    "webNote": "Pemblokiran berjalan di aplikasi Android. Di sini kamu tetap bisa melihat Waktu Santai dan statistiknya.",
-    "desktopTitle": "Pemblokiran komputer hanya tersedia di Windows",
+    "webTitle": "Memblokir aplikasi hanya bisa di aplikasi Lazybreaker",
+    "webNote": "Di sini kamu bisa melihat Waktu Santai dan statistik, serta mengubah aturannya. Browser tidak bisa menutup aplikasi lain.",
     "appsLink_one": "{{count}} aplikasi dibatasi di HP ini",
     "appsLink_other": "{{count}} aplikasi dibatasi di HP ini",
     "category": {
@@ -1710,7 +1714,8 @@
     "action": "Buat alarm pertama",
     "morningTitle": "Layar pagi",
     "add": "Tambah alarm",
-    "androidOnlyNote": "Alarm berbunyi di HP Android kamu. Perubahan dari sini berlaku setelah aplikasi di HP tersinkron.",
+    "webTitle": "Alarm berbunyi di HP Android",
+    "androidOnlyNote": "Di sini kamu mengatur alarmnya. Alarm baru berbunyi di HP yang memasang aplikasi Lazybreaker dan sudah tersinkron.",
     "next": "Berbunyi {{time}}",
     "noNext": "Tidak berbunyi 7 hari ke depan",
     "off": "Mati",

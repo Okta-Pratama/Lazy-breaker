@@ -1,6 +1,6 @@
 import type { WakePermissions } from '@lazy-breaker/platform';
 import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
-import { AlarmClock, Info, Plus, Volume2 } from 'lucide-react';
+import { AlarmClock, Plus, Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -8,6 +8,7 @@ import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useNow, useScheduleRows } from '@/features/schedule';
+import { AppOnlyNotice } from '@/shared/AppOnlyNotice';
 import { Page } from '@/shared/Page';
 import { AlarmCard } from '../components/AlarmCard';
 import { PermissionBanner, SickModeCard, WakeStatsCard } from '../components/WakePanels';
@@ -108,10 +109,7 @@ export function Component() {
             <PermissionBanner permissions={permissions} cameraNeeded={cameraNeeded} />
           ) : null
         ) : (
-          <p className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-sm">
-            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {t('wakeup.androidOnlyNote')}
-          </p>
+          <AppOnlyNotice title={t('wakeup.webTitle')} description={t('wakeup.androidOnlyNote')} />
         )}
         {prayerWithoutLocation ? (
           <p className="rounded-lg bg-secondary p-3 text-sm">{t('wakeup.needsLocation')}</p>

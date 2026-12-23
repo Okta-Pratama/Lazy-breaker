@@ -154,6 +154,10 @@
     "title": "This page is under construction",
     "description": "This part becomes usable in Phase {{phase}}."
   },
+  "appOnly": {
+    "download": "Get the Android app",
+    "soon": "Android app coming soon"
+  },
   "unsupported": {
     "title": "Not available in the browser yet",
     "description": "{{feature}} needs device access, so it is only available in the Android or Windows app.",
@@ -1437,8 +1441,8 @@
       "dismiss": "Close"
     },
     "subtitle": "Free Time grows when you are productive.",
-    "webNote": "Blocking runs in the Android app. Here you can still see your Free Time and stats.",
-    "desktopTitle": "Computer blocking is only available on Windows",
+    "webTitle": "Blocking apps only works in the Lazybreaker app",
+    "webNote": "Here you can see your Free Time and stats, and change the rules. A browser cannot close other apps.",
     "appsLink_one": "{{count}} app limited on this phone",
     "appsLink_other": "{{count}} apps limited on this phone",
     "category": {
@@ -1710,7 +1714,8 @@
     "action": "Create your first alarm",
     "morningTitle": "Morning screen",
     "add": "Add alarm",
-    "androidOnlyNote": "Alarms ring on your Android phone. Changes made here apply after the phone app syncs.",
+    "webTitle": "Alarms ring on your Android phone",
+    "androidOnlyNote": "Here you set up the alarms. They ring only on a phone that has the Lazybreaker app installed and synced.",
     "next": "Rings {{time}}",
     "noNext": "Not ringing in the next 7 days",
     "off": "Off",
