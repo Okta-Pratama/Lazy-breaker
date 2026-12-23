@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Charcoal menggantikan krem di tema terang, warna grafik redup (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: tema terang memakai abu netral + charcoal; `--series-*` diredupkan di dua tema, tambah `--series-neutral`
+- `features/productivity/lib/activity-color.ts` (baru): warna bawaan jenis aktivitas dipetakan ke `--series-*` saat tampil
+- Kotak yang berisi tombol atau teks redup (pengingat gajian, status bangun, tantangan alarm) memakai abu lembut, bukan charcoal
+**Commit:**
+- `1df5d6c` feat(ui): charcoal menggantikan krem di tema terang dan warna seri diredupkan
+- `f5cf9c1` feat(productivity): warna bawaan jenis aktivitas tampil redup mengikuti tema
+- docs: About #161, blueprint 09, Tech, Condition, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (app 325 tes), Gradle lolos, E2E 8/8 dan E2E tanpa internet. Dilihat di browser: terang & gelap. Belum dilihat di HP fisik.
+
 ## 2026-12-24 · Fase 10 · Keterangan Guard & Wake Up di web (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `apps/app/src/shared/AppOnlyNotice.tsx` (baru), dipakai `GuardPage` dan `WakeUpPage`; `downloads.ts` pindah ke `shared/`

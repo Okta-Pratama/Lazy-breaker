@@ -49,7 +49,7 @@
 | C2 | Bentrok sholat ditulis satu baris per tanggal, tidak digabung seperti bentrok jadwal biasa | ✅ |
 | C3 | **Beberapa halaman di PC masih sempit di tengah seperti HP** (sisa poin 2 yang terlewat): Pengaturan Jadwal & Sholat, Jadwal baru, detail jadwal, halaman pagi Wake Up | ✅ |
 | C4 | **Kotak centang masih biru terang bawaan browser**, di luar palet charcoal + sand | ✅ |
-| C5 | Warna ungu/toska di grafik & ikon aktivitas serta warna-warni di pos Keuangan masih ada. Saya anggap warna data, tetapi mungkin tetap terasa ramai | 👤 contoh warna redup sudah dibuat, menunggu persetujuan |
+| C5 | Warna ungu/toska di grafik & ikon aktivitas serta warna-warni di pos Keuangan masih ada. Saya anggap warna data, tetapi mungkin tetap terasa ramai | ✅ diredupkan (About #161) |
 | C6 | Kalender minggu tidak menandai hari ini dan tidak menandai jadwal yang bentrok | ✅ |
 | C7 | Lokasi tampil sebagai angka `-6.20, 106.80`, bukan nama kota | ✅ |
 | C8 | Akun yang baru dibuat malam hari langsung diminta check-in sholat dan jadwal dari pagi (sebelum akunnya ada) | ✅ |

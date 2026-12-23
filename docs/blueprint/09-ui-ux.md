@@ -13,9 +13,9 @@
 | Token | Nilai awal (bisa disesuaikan) |
 |---|---|
 | Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri); angka timer memakai `font-variant-numeric: tabular-nums` |
-| Warna (sejak About #84 → #155) | **Charcoal #343434** (tombol utama, progres) + **Sand #E9DCBE** (menu aktif, pilihan terpilih, Waktu Santai), sedikit **Biru langit #2A6AA3** sebagai tanda (sedang berjalan, tautan, fokus isian, tidur), sisanya hitam/putih/abu. Tidak ada warna lain di antarmuka |
+| Warna (sejak About #84 → #155 → #161) | **Charcoal #343434** (tombol utama, progres; di tema terang juga menu aktif, pilihan terpilih, lencana) + **abu netral** (latar, kartu sorotan) + **Sand #E9DCBE** (hanya di atas charcoal dan di tema gelap), sedikit **Biru langit #2A6AA3** sebagai tanda (sedang berjalan, tautan, fokus isian, tidur), sisanya hitam/putih/abu. Tidak ada warna lain di antarmuka |
 | Status | Biru langit = selesai/tidur, kuning tua = peringatan, merah = hapus/bentrok berat. Warna milik pengguna (kategori, highlight buku, pos keuangan) tetap |
-| Kartu | Putih bergaris tipis untuk isi biasa. Kartu sorotan memakai nada **sand** (sekarang/timer), **charcoal** (progres), atau **langit muda**, dengan motif tipis: **lingkaran konsentris** (fokus) atau **grid titik**. Daftar = baris bergaris, bukan kotak bertumpuk |
+| Kartu | Putih bergaris tipis untuk isi biasa. Kartu sorotan memakai nada **lembut** (sekarang/timer: abu di terang, sand gelap di gelap), **charcoal** (progres), atau **langit muda**, dengan motif tipis: **lingkaran konsentris** (fokus) atau **grid titik**. Daftar = baris bergaris, bukan kotak bertumpuk |
 | Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama sand dengan teks charcoal |
 | Radius / jarak | Lencana 6 · tombol & isian 10 · kartu 16 · dialog & sheet 20 px; jarak antar bagian 32 px; teks paling kecil 12–13 px |
 | Tata letak PC | Halaman memakai lebar sampai 1200 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
