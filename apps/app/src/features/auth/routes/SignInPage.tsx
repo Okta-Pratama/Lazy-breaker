@@ -1,3 +1,4 @@
+import { PasswordField } from '@/shared/PasswordField';
 import { Button, TextField } from '@lazy-breaker/ui';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -58,9 +59,8 @@ export function Component() {
           error={email.error}
           {...email.inputProps}
         />
-        <TextField
+        <PasswordField
           label={t('auth.fields.password')}
-          type="password"
           autoComplete="current-password"
           error={password.error}
           {...password.inputProps}

@@ -81,6 +81,22 @@ describe('daftar dan lupa sandi', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Buat akun' }));
     expect(await screen.findByRole('heading', { name: 'Cek email kamu' })).toBeInTheDocument();
     expect(auth.calls).toContain('signUp:baru@test.local:Okta');
+    // Server membatasi kiriman beruntun: tombol kirim ulang menunggu dulu.
+    expect(screen.getByRole('button', { name: /Kirim ulang dalam/ })).toBeDisabled();
+
+    // Alamat salah → kembali ke formulir dengan isian yang sama.
+    await userEvent.click(screen.getByRole('button', { name: 'Email salah? Perbaiki' }));
+    expect(await screen.findByLabelText('Email')).toHaveValue('baru@test.local');
+  });
+
+  it('kata sandi bisa dilihat dan disembunyikan', async () => {
+    await renderApp('/auth/sign-in', { session: null });
+    const password = await screen.findByLabelText('Kata sandi');
+    expect(password).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Lihat sandi' }));
+    expect(password).toHaveAttribute('type', 'text');
+    await userEvent.click(screen.getByRole('button', { name: 'Sembunyikan sandi' }));
+    expect(password).toHaveAttribute('type', 'password');
   });
 
   it('lupa sandi mengirim tautan dan memberi kabar tanpa membocorkan apakah email terdaftar', async () => {

@@ -55,6 +55,14 @@ export class FakeAuth implements AuthService {
     return Promise.resolve({ ok: true, needsConfirmation: true });
   }
 
+  resendConfirmation(email: string): Promise<AuthResult> {
+    this.calls.push(`resend:${email}`);
+    return Promise.resolve({ ok: true });
+  }
+  updateEmail(email: string): Promise<AuthResult> {
+    this.calls.push(`updateEmail:${email}`);
+    return Promise.resolve({ ok: true });
+  }
   requestPasswordReset(email: string): Promise<AuthResult> {
     this.calls.push(`reset:${email}`);
     return Promise.resolve({ ok: true });

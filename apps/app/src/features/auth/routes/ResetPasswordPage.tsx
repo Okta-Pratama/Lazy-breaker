@@ -1,4 +1,5 @@
-import { Button, TextField } from '@lazy-breaker/ui';
+import { PasswordField } from '@/shared/PasswordField';
+import { Button } from '@lazy-breaker/ui';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -44,9 +45,8 @@ export function Component() {
     <AuthLayout title={t('auth.reset.title')} description={t('auth.reset.description')}>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <FormAlert message={error} />
-        <TextField
+        <PasswordField
           label={t('auth.fields.newPassword')}
-          type="password"
           autoComplete="new-password"
           hint={t('auth.validation.passwordHint')}
           error={password.error}

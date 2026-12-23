@@ -30,6 +30,10 @@ export interface AuthService {
   signUp(input: { email: string; password: string; displayName: string }): Promise<SignUpResult>;
   requestPasswordReset(email: string): Promise<AuthResult>;
   updatePassword(password: string): Promise<AuthResult>;
+  /** Kirim ulang email aktivasi untuk pendaftaran yang belum dikonfirmasi. */
+  resendConfirmation(email: string): Promise<AuthResult>;
+  /** Email baru berlaku setelah tautan konfirmasinya dibuka. */
+  updateEmail(email: string): Promise<AuthResult>;
   signOut(): Promise<void>;
 }
 
@@ -66,7 +70,8 @@ export function createSupabaseAuthService(
   let session: Session | null | undefined;
   const listeners = new Set<() => void>();
   const set = (next: Session | null) => {
-    if (session?.userId === next?.userId && session !== undefined) return;
+    const same = session?.userId === next?.userId && session?.email === next?.email;
+    if (same && session !== undefined) return;
     session = next;
     for (const l of listeners) l();
   };
@@ -112,6 +117,21 @@ export function createSupabaseAuthService(
     },
     async updatePassword(password) {
       const { error } = await client.auth.updateUser({ password });
+      return error ? fail(error) : { ok: true };
+    },
+    async resendConfirmation(email) {
+      const { error } = await client.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: `${redirectBase()}/auth/sign-in` },
+      });
+      return error ? fail(error) : { ok: true };
+    },
+    async updateEmail(email) {
+      const { error } = await client.auth.updateUser(
+        { email },
+        { emailRedirectTo: `${redirectBase()}/settings` },
+      );
       return error ? fail(error) : { ok: true };
     },
     async signOut() {

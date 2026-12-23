@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export type TextFieldProps = Omit<ComponentProps<'input'>, 'id'> & {
@@ -7,9 +7,11 @@ export type TextFieldProps = Omit<ComponentProps<'input'>, 'id'> & {
   /** Pesan error (tampil di bawah, dihubungkan lewat aria-describedby). */
   error?: string | null;
   hint?: string;
+  /** Tombol di dalam kolom, sisi kanan (mis. lihat kata sandi). */
+  trailing?: ReactNode;
 };
 
-export function TextField({ label, error, hint, className, ...props }: TextFieldProps) {
+export function TextField({ label, error, hint, trailing, className, ...props }: TextFieldProps) {
   const id = useId();
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
     .filter(Boolean)
@@ -19,17 +21,21 @@ export function TextField({ label, error, hint, className, ...props }: TextField
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        className={cn(
-          'h-11 rounded-md border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-[15px]',
-          error &&
-            'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15',
-        )}
-        {...props}
-      />
+      <div className="relative flex flex-col">
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          className={cn(
+            'h-11 rounded-md border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-[15px]',
+            trailing ? 'pr-12' : null,
+            error &&
+              'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15',
+          )}
+          {...props}
+        />
+        {trailing ? <div className="absolute inset-y-0 right-0">{trailing}</div> : null}
+      </div>
       {hint && !error ? (
         <p id={`${id}-hint`} className="text-[13px] text-muted-foreground">
           {hint}
