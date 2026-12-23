@@ -2,6 +2,7 @@ import { Button, cn, Tooltip, TooltipContent, TooltipTrigger } from '@lazy-break
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
+import { Logo } from '@/shared/Logo';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { usePlatform } from '../use-platform';
 import { useUiStore } from '../stores/ui-store';
@@ -34,10 +35,7 @@ export function Sidebar() {
       <div
         className={cn('flex h-16 items-center gap-2.5 px-5', !expanded && 'justify-center px-0')}
       >
-        <img src="/favicon.svg" alt="" className="size-7" />
-        {expanded ? (
-          <span className="text-[15px] font-bold tracking-tight">{t('app.name')}</span>
-        ) : null}
+        {expanded ? <Logo className="h-7" /> : <Logo variant="mark" className="h-8" />}
       </div>
 
       <nav

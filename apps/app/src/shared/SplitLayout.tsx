@@ -2,6 +2,7 @@ import { cn } from '@lazy-breaker/ui';
 import { CalendarDays, Gamepad2, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Logo } from './Logo';
 
 const LOOP = [
   { key: 'plan', icon: CalendarDays },
@@ -19,10 +20,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
   return (
     <div className="flex min-h-dvh">
       <aside className="motif-rings sticky top-0 hidden h-dvh w-[44%] max-w-[640px] shrink-0 flex-col justify-between bg-ink-panel p-12 text-ink-panel-foreground [--motif:rgb(233_220_190/0.09)] lg:flex">
-        <div className="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="size-9 rounded-lg ring-1 ring-white/25" />
-          <span className="text-lg font-bold tracking-tight">{t('app.name')}</span>
-        </div>
+        <Logo className="h-10 self-start" />
         <div>
           <p className="max-w-md text-4xl font-bold leading-tight tracking-tight text-balance">
             {t('app.tagline')}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Logo } from '@/shared/Logo';
 import { SplitLayout } from '@/shared/SplitLayout';
 
 /** Kerangka halaman auth tanpa navigasi aplikasi; di PC terbagi dengan panel merek. */
@@ -14,13 +14,9 @@ export function AuthLayout({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const { t } = useTranslation();
   return (
     <SplitLayout className="justify-center max-lg:min-h-dvh">
-      <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-        <img src="/favicon.svg" alt="" className="size-8" />
-        <span className="font-bold tracking-tight">{t('app.name')}</span>
-      </div>
+      <Logo className="mb-8 h-8 self-start lg:hidden" />
       <h1 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
       {description ? (
         <p className="mt-1.5 text-[15px] text-muted-foreground">{description}</p>

@@ -18,6 +18,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { Logo } from '@/shared/Logo';
 import { DownloadCard, SectionHeading } from '../components/LandingSections';
 import { PhonePreview } from '../components/PhonePreview';
 import { downloadLinks } from '../lib/downloads';
@@ -67,9 +68,9 @@ export function Component() {
           aria-label={t('landing.navLabel')}
           className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6"
         >
-          <a href="#main" className="mr-auto flex items-center gap-2 font-bold">
-            <img src="/favicon.svg" alt="" className="size-8" />
-            {t('app.name')}
+          <a href="#main" className="mr-auto flex min-w-0 items-center">
+            {/* Boleh menyusut supaya tombol di kanan tetap muat di HP sempit. */}
+            <Logo className="h-6 min-w-0 shrink sm:h-8" />
           </a>
           <a
             href="#features"
@@ -248,10 +249,7 @@ export function Component() {
 
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span className="flex items-center gap-2 font-semibold text-foreground">
-            <img src="/favicon.svg" alt="" className="size-6" />
-            {t('app.name')}
-          </span>
+          <Logo className="h-6 self-start text-foreground sm:self-auto" />
           <span>{t('landing.footer', { year: 2026 })}</span>
         </div>
       </footer>
