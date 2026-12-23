@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-24 (audit bagian C, D, E selesai di branch `feat/ux-awam`, belum di-push, About #158). Sebelumnya: 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
 **Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di `main` (PR #10); Realtime Ruang Pribadi di branch lokal `feat/personal-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
@@ -16,6 +16,7 @@
 - [x] Sisa temuan yang tidak butuh perangkat: Buku (mulai dibaca, label, highlight, sampul), coach_reports, toLocalDay, notifikasi Chrome Android, jam hapus katalog (About #145–#147)
 - [x] Revisi pemilik 1: UX untuk pengguna awam (About #154), branch `feat/ux-awam`
 - [x] Revisi pemilik 2: UI lega, kartu bermotif, palet charcoal + sand + biru langit, landing di web (About #155), branch `feat/ux-awam`
+- [x] Audit bagian C, D, E (About #158); sisanya menunggu pemilik, lihat §7
 - [ ] Revisi pemilik 3: catatan seperti buku di Workspace (diskusi dulu)
 - [ ] Revisi pemilik 4: fitur saling terhubung (diskusi dulu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
@@ -65,11 +66,16 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Pengaturan baca (huruf, spasi, tema) hanya untuk EPUB; PDF hanya zoom.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Audit C/D/E (2026-12-24):**
+  - Web bisa dipasang ke layar utama, tetapi **belum bisa dibuka tanpa internet** (belum ada service worker).
+  - Pengingat web hanya berbunyi selama tab terbuka.
+  - Template email Indonesia baru berlaku di Supabase lokal; di cloud harus ditempel manual (§7).
+  - Urungkan hanya muncul beberapa detik; tidak ada tempat sampah. Pengeluaran belum bisa dihapus dari layar.
 - **AI Coach (Fase 9):**
   - Belum pernah memanggil Claude sungguhan; migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud**, jadi tombol "Buat laporan" di mode cloud saat ini gagal ("Coach sedang bermasalah").
   - Bundle `supabase/functions/_shared/coach-core.js` harus dibuat ulang (`pnpm coach:bundle`) setiap kali `packages/core` berubah; tes `coach-bundle` mengingatkan.
   - Laporan cron hanya dibuat paling cepat pada menit ke-5 setelah jam pilihan; maksimal 25 laporan per putaran (sisanya jam berikutnya).
-  - Laporan baru tampil setelah sinkron (tombol memicu `syncNow`; laporan cron muncul saat aplikasi sinkron berikutnya). Belum ada notifikasi "laporan siap".
+  - Laporan baru tampil setelah sinkron (tombol memicu `syncNow`; laporan cron muncul saat aplikasi sinkron berikutnya). Notifikasi "laporan siap" muncul setelah laporan tersinkron saat aplikasi terbuka, bukan saat aplikasi mati.
   - Deno tidak terpasang di Mac; `index.ts` fungsi tidak ikut typecheck/lint (dites lewat `supabase functions serve`).
 - **Lazy Guard (Fase 6):**
   - Belum diuji di HP fisik: izin sistem, layar blokir di atas aplikasi lain, reboot, Doze, OEM agresif, dan baterai hanya bisa dibuktikan di HP (`docs/manual-tests/fase-6-guard-android.md`). Tampilannya juga belum dilihat di browser (diuji lewat tes komponen).
@@ -154,6 +160,9 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
+- **Keputusan audit:** C5 (warna grafik & pos Keuangan), D8 (Guard/Wake Up di web), D9 (jumlah menu), E7 (push web), E5 (izin unduh `vite-plugin-pwa`).
+- **Akun/berkas:** Google OAuth (E4), cara rilis untuk pemberitahuan versi (E6), audio adzan beserta izinnya (E9), `VITE_SUPPORT_EMAIL` (opsional).
+- **Langkah manual:** tempel `supabase/templates/*.html` di Supabase › Authentication › Email Templates.
 - [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`
 - [ ] **Fase 8:** hasil uji alarm di HP Android fisik (Doze, layar terkunci, kamera)
 - [ ] **Fase 7:** hasil uji manual di laptop Windows

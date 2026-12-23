@@ -41,49 +41,51 @@
 
 ## C. Kurang sesuai (bug & salah perilaku)
 
+> Status 2026-12-24: bagian C, D, dan E dikerjakan di branch `feat/ux-awam` (About #158). ✅ = selesai; sisanya menunggu pemilik.
+
 | No | Masalah | Pengerja |
 |---|---|---|
-| C1 | **Jadwal tidur bawaan 22.30–05.30 menutupi Subuh.** Akibatnya muncul "Tidak ada celah untuk Subuh" setiap hari selama 90 hari. Dengan 4 jadwal contoh, daftar Bentrok berisi 70 baris dan halaman Jadwal di HP sepanjang ±9.300 px | 🤖 |
-| C2 | Bentrok sholat ditulis satu baris per tanggal, tidak digabung seperti bentrok jadwal biasa | 🤖 |
-| C3 | **Beberapa halaman di PC masih sempit di tengah seperti HP** (sisa poin 2 yang terlewat): Pengaturan Jadwal & Sholat, Jadwal baru, detail jadwal, halaman pagi Wake Up | 🤖 |
-| C4 | **Kotak centang masih biru terang bawaan browser**, di luar palet charcoal + sand | 🤖 |
+| C1 | **Jadwal tidur bawaan 22.30–05.30 menutupi Subuh.** Akibatnya muncul "Tidak ada celah untuk Subuh" setiap hari selama 90 hari. Dengan 4 jadwal contoh, daftar Bentrok berisi 70 baris dan halaman Jadwal di HP sepanjang ±9.300 px | ✅ |
+| C2 | Bentrok sholat ditulis satu baris per tanggal, tidak digabung seperti bentrok jadwal biasa | ✅ |
+| C3 | **Beberapa halaman di PC masih sempit di tengah seperti HP** (sisa poin 2 yang terlewat): Pengaturan Jadwal & Sholat, Jadwal baru, detail jadwal, halaman pagi Wake Up | ✅ |
+| C4 | **Kotak centang masih biru terang bawaan browser**, di luar palet charcoal + sand | ✅ |
 | C5 | Warna ungu/toska di grafik & ikon aktivitas serta warna-warni di pos Keuangan masih ada. Saya anggap warna data, tetapi mungkin tetap terasa ramai | 👤 putuskan |
-| C6 | Kalender minggu tidak menandai hari ini dan tidak menandai jadwal yang bentrok | 🤖 |
-| C7 | Lokasi tampil sebagai angka `-6.20, 106.80`, bukan nama kota | 🤖 |
-| C8 | Akun yang baru dibuat malam hari langsung diminta check-in sholat dan jadwal dari pagi (sebelum akunnya ada) | 🤖 |
-| C9 | Landing menulis "tersinkron di HP, PC, dan web", padahal Android & Windows masih "Segera hadir". "Tetap bisa dipakai offline" di web hanya benar selama tab belum ditutup | 🤖 |
-| C10 | Email dari sistem berbahasa Inggris, memakai template dan nama pengirim bawaan | 🤝 |
-| C11 | Nomor versi tidak seragam: 0.0.0 (paket), 0.1.0 (Windows), 1.0 (Android) | 🤖 |
+| C6 | Kalender minggu tidak menandai hari ini dan tidak menandai jadwal yang bentrok | ✅ |
+| C7 | Lokasi tampil sebagai angka `-6.20, 106.80`, bukan nama kota | ✅ |
+| C8 | Akun yang baru dibuat malam hari langsung diminta check-in sholat dan jadwal dari pagi (sebelum akunnya ada) | ✅ |
+| C9 | Landing menulis "tersinkron di HP, PC, dan web", padahal Android & Windows masih "Segera hadir". "Tetap bisa dipakai offline" di web hanya benar selama tab belum ditutup | ✅ |
+| C10 | Email dari sistem berbahasa Inggris, memakai template dan nama pengirim bawaan | 🤝 template Indonesia siap di `supabase/templates/`; tinggal ditempel di dashboard + SMTP |
+| C11 | Nomor versi tidak seragam: 0.0.0 (paket), 0.1.0 (Windows), 1.0 (Android) | ✅ |
 
 ## D. Kurang nyaman
 
 | No | Masalah | Pengerja |
 |---|---|---|
-| D1 | Tiga tombol "Selesai / Telat / Lewati" berulang di setiap baris jadwal; daftar jadi panjang dan berat dilihat | 🤖 |
-| D2 | Jadwal hari ini mulai dari Subuh, jadi malam hari pengguna harus menggulir melewati yang sudah lewat | 🤖 |
-| D3 | Istilah yang belum ramah awam: board, whiteboard, idle, "dinormalisasi", "event wajib", "parameter Subuh 20°, ihtiyat". Board juga bercampur dengan "Papan tugas" | 🤖 |
-| D4 | Format waktu campur-campur: "1 j 30 m", "90 mnt", "1:30:00" | 🤖 |
-| D5 | Layar "Cek email kamu" tidak punya tombol **kirim ulang** atau "email salah?" | 🤖 |
-| D6 | Kata sandi tidak bisa ditampilkan (ikon mata) saat mengetik di HP | 🤖 |
-| D7 | Tidak ada **Urungkan** setelah menghapus jadwal, kartu, transaksi, atau whiteboard, dan tidak ada tempat sampah. (Urungkan baru ada untuk check-in dan coretan whiteboard) | 🤖 |
+| D1 | Tiga tombol "Selesai / Telat / Lewati" berulang di setiap baris jadwal; daftar jadi panjang dan berat dilihat | ✅ |
+| D2 | Jadwal hari ini mulai dari Subuh, jadi malam hari pengguna harus menggulir melewati yang sudah lewat | ✅ |
+| D3 | Istilah yang belum ramah awam: board, whiteboard, idle, "dinormalisasi", "event wajib", "parameter Subuh 20°, ihtiyat". Board juga bercampur dengan "Papan tugas" | ✅ |
+| D4 | Format waktu campur-campur: "1 j 30 m", "90 mnt", "1:30:00" | ✅ |
+| D5 | Layar "Cek email kamu" tidak punya tombol **kirim ulang** atau "email salah?" | ✅ |
+| D6 | Kata sandi tidak bisa ditampilkan (ikon mata) saat mengetik di HP | ✅ |
+| D7 | _(Selesai untuk aksi hapus yang ada; tempat sampah tidak dibuat, dan pengeluaran memang belum bisa dihapus dari layar.)_ Tidak ada **Urungkan** setelah menghapus jadwal, kartu, transaksi, atau whiteboard, dan tidak ada tempat sampah. (Urungkan baru ada untuk check-in dan coretan whiteboard) | ✅ |
 | D8 | Guard dan Wake Up tampil penuh di web padahal tidak berfungsi di sana; pengguna baru bisa merasa aplikasinya rusak | 👤 putuskan |
 | D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama. Pilihan: tanya "mau pakai apa dulu?" saat onboarding | 👤 putuskan |
-| D10 | Menu Statistik dibuka dari "Lainnya", tetapi yang menyala di navigasi bawah adalah Produktif | 🤖 |
-| D11 | Pengaturan Produktif dan Aturan Keuangan sangat panjang di HP (±3.100 px dan ±4.400 px); perlu dipecah atau dilipat | 🤖 |
+| D10 | Menu Statistik dibuka dari "Lainnya", tetapi yang menyala di navigasi bawah adalah Produktif | ✅ |
+| D11 | Pengaturan Produktif dan Aturan Keuangan sangat panjang di HP (±3.100 px dan ±4.400 px); perlu dipecah atau dilipat | ✅ |
 
 ## E. Belum ada
 
 | No | Fitur | Pengerja |
 |---|---|---|
-| E1 | Ubah nama, email, kata sandi, dan foto profil. Sekarang nama tidak bisa diubah setelah daftar | 🤖 |
-| E2 | Unduh semua data saya (ekspor akun). Baru ada CSV statistik dan ekspor whiteboard | 🤖 |
-| E3 | Bantuan, FAQ, tombol kirim masukan/laporkan masalah, kontak, dan versi aplikasi di Pengaturan | 🤖 |
+| E1 | Ubah nama, email, kata sandi, dan foto profil. Sekarang nama tidak bisa diubah setelah daftar | ✅ |
+| E2 | Unduh semua data saya (ekspor akun). Baru ada CSV statistik dan ekspor whiteboard | ✅ |
+| E3 | Bantuan, FAQ, tombol kirim masukan/laporkan masalah, kontak, dan versi aplikasi di Pengaturan | ✅ |
 | E4 | Masuk dengan Google. Mengurangi gesekan daftar dan ketergantungan pada email konfirmasi | 🤝 |
-| E5 | Pasang ke layar utama & buka tanpa internet di web (PWA). Ada di blueprint 10 §5, belum dibuat | 🤖 |
+| E5 | Pasang ke layar utama & buka tanpa internet di web (PWA). Ada di blueprint 10 §5, belum dibuat | 🚧 manifest + ikon ✅; buka tanpa internet butuh izin unduh `vite-plugin-pwa` |
 | E6 | Pemberitahuan versi baru: updater Windows dan pengecekan versi untuk APK langsung | 🤝 |
-| E7 | Pengingat di web saat tab tertutup (push notification) | 🤖 |
-| E8 | Pencarian menyeluruh (jadwal, tugas, catatan, transaksi) | 🤖 |
-| E9 | Notifikasi "laporan Coach siap" dan suara adzan | 🤖 |
+| E7 | Pengingat di web saat tab tertutup (push notification) | 👤 putuskan (butuh server push; jam jadwal & sholat jadi diketahui server) |
+| E8 | Pencarian menyeluruh (jadwal, tugas, catatan, transaksi) | ✅ |
+| E9 | Notifikasi "laporan Coach siap" dan suara adzan | 🚧 notifikasi Coach ✅; suara adzan menunggu berkas audio dari pemilik |
 | E10 | **Catatan seperti buku di Workspace** (permintaan poin 3, menunggu diskusi) | 👤 lalu 🤖 |
 | E11 | **Fitur saling terhubung** (permintaan poin 4, menunggu diskusi). Contoh yang terasa kurang: catatan tidak bisa dikaitkan ke jadwal kuliah, tenggat tugas hanya muncul di Hari Ini dan tidak di kalender, buku & workspace tidak menunjuk ke jadwal | 👤 lalu 🤖 |
 

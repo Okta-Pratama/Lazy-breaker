@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Audit bagian C, D, E (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Jadwal: bentrok sholat digabung, check-in satu tombol, yang sudah lewat dilipat, pilih kota, tanda hari ini & bentrok di kalender minggu, halaman lebar di PC
+- Akun: `/settings/account` (nama, foto, email, kata sandi, unduh data), `/settings/help`, lihat kata sandi, kirim ulang email aktivasi
+- `/search`, Urungkan setelah hapus, istilah awam, format waktu seragam, notifikasi laporan Coach, manifest web, template email Indonesia, versi 0.1.0 satu sumber
+**Commit:**
+- `302af12` feat(core): kelompokkan bentrok sholat dan daftar kota Indonesia
+- `e372ec6` feat(supabase): template email berbahasa Indonesia
+- `6169d6a` build(app): satu sumber versi 0.1.0
+- `b1467c0` fix(ui): kotak centang dan radio mengikuti palet
+- `de55600` feat(schedule): bentrok ringkas, check-in satu tombol, pilih kota, halaman lebar
+- `ad5a35b` feat(db): runUndoable
+- `784a629` feat(auth): lihat kata sandi, kirim ulang email aktivasi, perbaiki email
+- `aabb6c8` feat(app): urungkan hapus, istilah awam, format waktu, pengaturan ringkas
+- `3e57c0d` feat(app): manifest dan ikon web
+- `589a3d1` feat(coach): notifikasi laporan mingguan siap
+- `7a65506` feat(app): akun, unduh data, bantuan, pencarian
+- `19e9454` test(app): e2e mengikuti istilah baru dan menguji Urungkan
+- docs: About #158, Condition, Tech, README, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (core 676, ui 45, platform 54, db 89, app 317), pgTAP 284, `cargo test` 59 + clippy, Gradle tes + APK debug (versi 0.1.0). E2E: 7 lolos dalam satu putaran; 1 gagal karena teks tes masih format lama, diperbaiki, lalu lolos saat dijalankan sendiri. Dilihat di browser 375 & 1440 px, terang & gelap. Belum diuji di HP fisik.
+
 ## 2026-12-23 · Fase 10 · Nama aplikasi menjadi Lazybreaker (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `i18n/id.json` & `en.json`, `index.html` (judul), `capacitor.config.ts`, `strings.xml` & string Guard/Wake Up, `tauri.conf.json`, `tray.rs`, `lib.rs`, README
