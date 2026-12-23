@@ -16,6 +16,7 @@ import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { AgendaView, MonthView, WeekView, type ViewProps } from '../components/CalendarViews';
 import { ConflictList } from '../components/ConflictList';
 import {
+  canCheckIn,
   checkinIndex,
   computeAll,
   useNow,
@@ -69,9 +70,11 @@ export function Component() {
     );
     const all = computeAll(rows, ctx, lookahead);
     const busy = all.filter((o) => o.kind !== 'prayer');
+    const pairs = detectConflicts(all);
     return {
       busy,
-      pairs: detectConflicts(all),
+      pairs,
+      keys: new Set(pairs.flatMap((c) => c.overlaps.flatMap((o) => [o.a.key, o.b.key]))),
       prayers: detectPrayerConflicts(
         all.filter((o) => o.kind === 'prayer'),
         busy,
@@ -97,7 +100,9 @@ export function Component() {
     now,
     timeZone: ctx.timeZone,
     dayOf,
-    showPrayerCheckin: ctx.productivity.prayerCheckins,
+    canCheckIn: (o) => canCheckIn(o, ctx),
+    today,
+    conflicting: conflicts?.keys ?? new Set(),
   };
   const hasEvents = rows.events.some((e) => e.is_active);
 

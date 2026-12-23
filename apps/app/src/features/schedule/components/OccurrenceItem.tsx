@@ -1,6 +1,6 @@
 import type { Occurrence, RowOf } from '@lazy-breaker/core';
 import { Badge, Button, cn } from '@lazy-breaker/ui';
-import { BedDouble, Footprints, Lock, MoonStar, ShieldAlert } from 'lucide-react';
+import { BedDouble, Ellipsis, Footprints, Lock, MoonStar, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -54,6 +54,7 @@ export function OccurrenceItem({
   const { t, i18n } = useTranslation();
   const { save, undo } = useCheckin();
   const [failed, setFailed] = useState(false);
+  const [more, setMore] = useState(false);
   const href = detailHref(occurrence);
   const time = occurrence.allDay
     ? t('schedule.allDay')
@@ -76,6 +77,17 @@ export function OccurrenceItem({
       setFailed(true);
     });
   }
+
+  const checkinButton = (status: 'done' | 'late' | 'skipped') => (
+    <Button
+      size="sm"
+      variant="outline"
+      aria-label={t(`schedule.checkin.label.${status}`, { title: occurrence.title })}
+      onClick={() => run(save(occurrence, status))}
+    >
+      {t(`schedule.checkin.${status}`)}
+    </Button>
+  );
 
   const title = (
     <span className="flex min-w-0 items-center gap-2">
@@ -113,7 +125,7 @@ export function OccurrenceItem({
             title
           )}
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-1">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           {/* Tidur selalu Wajib: lencananya tidak menambah informasi. */}
           {occurrence.priority === 3 &&
           occurrence.kind !== 'prayer' &&
@@ -134,27 +146,33 @@ export function OccurrenceItem({
               {t(`schedule.checkin.status.${checkin.status}`)}
             </Badge>
           ) : null}
+          {/* Satu tombol per baris; Telat & Lewati jarang dipakai, jadi disembunyikan di "…". */}
+          {showCheckin && started ? (
+            checkin ? (
+              <Button size="sm" variant="ghost" onClick={() => run(undo(checkin))}>
+                {t('schedule.checkin.undo')}
+              </Button>
+            ) : (
+              <>
+                {checkinButton('done')}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-expanded={more}
+                  aria-label={t('schedule.checkin.more', { title: occurrence.title })}
+                  onClick={() => setMore((open) => !open)}
+                >
+                  <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+                </Button>
+              </>
+            )
+          ) : null}
         </div>
       </div>
-      {showCheckin && started ? (
-        <div className="flex flex-wrap gap-2">
-          {checkin ? (
-            <Button size="sm" variant="ghost" onClick={() => run(undo(checkin))}>
-              {t('schedule.checkin.undo')}
-            </Button>
-          ) : (
-            (['done', 'late', 'skipped'] as const).map((status) => (
-              <Button
-                key={status}
-                size="sm"
-                variant={status === 'done' ? 'default' : 'outline'}
-                aria-label={t(`schedule.checkin.label.${status}`, { title: occurrence.title })}
-                onClick={() => run(save(occurrence, status))}
-              >
-                {t(`schedule.checkin.${status}`)}
-              </Button>
-            ))
-          )}
+      {showCheckin && started && !checkin && more ? (
+        <div className="flex justify-end gap-2">
+          {checkinButton('late')}
+          {checkinButton('skipped')}
         </div>
       ) : null}
       {failed ? (

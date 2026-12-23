@@ -17,7 +17,7 @@
       "eyebrow": "Untuk pelajar & pekerja yang gampang terdistraksi",
       "body": "Lazybreaker menyatukan jadwal, waktu sholat, board tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
       "download": "Unduh aplikasi",
-      "note": "Gratis. Data tersinkron di HP, PC, dan web."
+      "note": "Gratis dan langsung dipakai di browser. Tanpa memasang apa pun."
     },
     "preview": {
       "label": "Contoh layar Hari Ini: timer Ngoding berjalan 23 menit, target 90 dari 120 menit, dan tiga agenda berikutnya.",
@@ -217,7 +217,12 @@
           "body": "Isi tanggal gajian, gaji langsung dibagi ke pos-pos."
         }
       }
-    }
+    },
+    "prayerInSleep": "masuk di jam tidurmu",
+    "past_one": "{{count}} sudah lewat",
+    "past_other": "{{count}} sudah lewat",
+    "pastOpen_one": "{{count}} belum ditandai",
+    "pastOpen_other": "{{count}} belum ditandai"
   },
   "schedule": {
     "title": "Jadwal",
@@ -423,14 +428,16 @@
         "sleep": "Mengurangi tidur",
         "prayer": "Sholat"
       },
-      "prayerNoGap": "Tidak ada celah untuk {{prayer}} pada {{date}} (tertutup {{blockers}}).",
+      "prayerNoGap": "Tidak ada celah untuk {{prayer}} pada {{dates}} (tertutup {{blockers}}).",
       "suggest": "Saran: pindahkan {{title}} ke {{start}}–{{end}}.",
       "more": "dan {{count}} lainnya",
       "confirmHard": "Saya tetap ingin menyimpan walau bentrok berat.",
       "pair_one": "{{a}} bentrok dengan {{b}} pada {{count}} tanggal: {{dates}}",
       "pair_other": "{{a}} bentrok dengan {{b}} pada {{count}} tanggal: {{dates}}",
       "sleepPair_one": "{{a}} mengurangi tidur {{minutes}} menit pada {{count}} tanggal: {{dates}}",
-      "sleepPair_other": "{{a}} mengurangi tidur {{minutes}} menit pada {{count}} tanggal: {{dates}}"
+      "sleepPair_other": "{{a}} mengurangi tidur {{minutes}} menit pada {{count}} tanggal: {{dates}}",
+      "prayerSleep": "{{prayer}} masuk di jam tidurmu ({{dates}}). Majukan jam bangun supaya sempat.",
+      "mark": "Bentrok dengan jadwal lain"
     },
     "scope": {
       "editTitle": "Ubah jadwal berulang",
@@ -492,7 +499,8 @@
       "ask": "{{title}} tadi hadir?",
       "yes": "Hadir",
       "no": "Tidak",
-      "failed": "Check-in gagal disimpan. Coba lagi."
+      "failed": "Check-in gagal disimpan. Coba lagi.",
+      "more": "Pilihan lain untuk {{title}}"
     },
     "settings": {
       "title": "Jadwal & Sholat",
@@ -500,7 +508,7 @@
       "cardDescription": "Waktu sholat, koreksi menit, check-in sholat, dan tidur sehat.",
       "prayer": {
         "title": "Sholat",
-        "description": "Dihitung otomatis dengan parameter Kemenag RI (Subuh 20°, Isya 18°, Ashar Syafi'i, ihtiyat 2 menit).",
+        "description": "Dihitung otomatis dari lokasimu mengikuti aturan Kemenag RI.",
         "enabled": "Tampilkan waktu sholat",
         "adjustments": "Sholat yang ditampilkan & koreksi (menit)",
         "adjustmentFor": "Koreksi {{prayer}}",
@@ -508,11 +516,7 @@
         "durationHint": "Sholat dianggap bentrok hanya jika tidak ada celah sepanjang ini di jendelanya.",
         "guardMode": "Mode Guard saat sholat",
         "checkins": "Tanya check-in sholat",
-        "location": "Lokasi: {{place}}",
-        "noLocation": "Lokasi belum diatur, waktu sholat belum bisa dihitung.",
-        "updateLocation": "Perbarui lokasi",
-        "locating": "Mencari lokasi…",
-        "locationFailed": "Lokasi tidak bisa didapat. Izinkan akses lokasi lalu coba lagi."
+        "noLocation": "Pilih kota dulu supaya waktu sholat bisa dihitung."
       },
       "sleep": {
         "title": "Tidur sehat",
@@ -2084,10 +2088,7 @@
     },
     "location": {
       "title": "Lokasi (opsional)",
-      "description": "Untuk menghitung waktu sholat yang tepat. Bisa dilewati dan diatur nanti.",
-      "set": "Lokasi tersimpan: {{lat}}, {{lon}}",
-      "failed": "Lokasi tidak bisa dibaca. Kamu bisa mengaturnya nanti di Pengaturan.",
-      "use": "Pakai lokasi saat ini"
+      "description": "Untuk menghitung waktu sholat yang tepat. Bisa dilewati dan diatur nanti."
     },
     "schedule": {
       "title": "Jam tidur & bangun",
@@ -2764,5 +2765,13 @@
       "android": "HP Android",
       "desktop": "PC Windows"
     }
+  },
+  "location": {
+    "city": "Kota",
+    "choose": "Pilih kota terdekat",
+    "gps": "Lokasi dari GPS",
+    "useCurrent": "Pakai lokasi saat ini",
+    "locating": "Mencari lokasi…",
+    "failed": "Lokasi tidak bisa didapat. Pilih kota terdekat saja."
   }
 }

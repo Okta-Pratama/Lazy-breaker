@@ -1,13 +1,6 @@
-import {
-  addDays,
-  dayOfWeek,
-  toLocalDay,
-  type LocalDay,
-  type Occurrence,
-  type RowOf,
-} from '@lazy-breaker/core';
+import { addDays, dayOfWeek, type LocalDay, type Occurrence, type RowOf } from '@lazy-breaker/core';
 import { Button, cn } from '@lazy-breaker/ui';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { formatClock, formatDay } from '../lib/time';
@@ -22,7 +15,10 @@ export interface ViewProps {
   timeZone: string;
   /** Tanggal kejadian lokal yang dipakai untuk mengelompokkan (batas hari pengguna). */
   dayOf: (occurrence: Occurrence) => LocalDay;
-  showPrayerCheckin: boolean;
+  canCheckIn: (occurrence: Occurrence) => boolean;
+  today: LocalDay;
+  /** Kunci kejadian yang bertabrakan dengan jadwal lain. */
+  conflicting: ReadonlySet<string>;
 }
 
 function groupByDay(occurrences: readonly Occurrence[], dayOf: (o: Occurrence) => LocalDay) {
@@ -67,7 +63,7 @@ export function DayList({
               checkin={props.checkins.get(o.key)}
               now={props.now}
               timeZone={props.timeZone}
-              showCheckin={o.kind !== 'prayer' || props.showPrayerCheckin}
+              showCheckin={props.canCheckIn(o)}
             />
           ))}
         </ul>
@@ -170,9 +166,18 @@ export function WeekView(
           <section
             key={day}
             aria-label={formatDay(day, i18n.language)}
-            className="flex min-h-32 min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-1.5 sm:min-h-44 sm:p-2"
+            aria-current={day === props.today ? 'date' : undefined}
+            className={cn(
+              'flex min-h-32 min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-1.5 sm:min-h-44 sm:p-2',
+              day === props.today && 'border-primary',
+            )}
           >
-            <h3 className="pb-1 text-center text-xs font-semibold text-muted-foreground">
+            <h3
+              className={cn(
+                'rounded-md py-1 text-center text-xs font-semibold text-muted-foreground',
+                day === props.today && 'bg-primary text-primary-foreground',
+              )}
+            >
               {formatDay(day, i18n.language, 'short')}
             </h3>
             <ul className="flex flex-col gap-1">
@@ -180,8 +185,15 @@ export function WeekView(
                 const href = detailHref(o);
                 const body = (
                   <>
-                    <span className="block tabular-nums text-muted-foreground">
+                    <span className="flex items-center justify-between tabular-nums text-muted-foreground">
                       {formatClock(o.start, props.timeZone, i18n.language)}
+                      {props.conflicting.has(o.key) ? (
+                        <TriangleAlert
+                          role="img"
+                          aria-label={t('schedule.conflicts.mark')}
+                          className="size-3.5 text-warning"
+                        />
+                      ) : null}
                     </span>
                     <span className="block truncate font-medium">{o.title}</span>
                   </>
@@ -233,7 +245,7 @@ export function MonthView(
   const gridStart = addDays(monthStart, -leading);
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
   const monthKey = monthStart.slice(0, 7);
-  const today = toLocalDay(props.now, props.timeZone);
+  const { today } = props;
   const label = new Intl.DateTimeFormat(i18n.language, {
     month: 'long',
     year: 'numeric',

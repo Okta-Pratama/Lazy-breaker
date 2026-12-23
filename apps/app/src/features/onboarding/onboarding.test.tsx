@@ -110,7 +110,9 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
     });
     const { db } = await renderApp('/onboarding/timezone', { onboarded: false });
     await userEvent.click(await screen.findByRole('button', { name: 'Pakai lokasi saat ini' }));
-    expect(await screen.findByText(/-7\.75/)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Probolinggo', { selector: 'option:checked' }),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
     await screen.findByLabelText('Jam tidur');
     const profile = await db.rows('profiles').get(TEST_USER);

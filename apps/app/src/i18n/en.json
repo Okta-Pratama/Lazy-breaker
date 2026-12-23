@@ -17,7 +17,7 @@
       "eyebrow": "For students & workers who get distracted easily",
       "body": "Lazybreaker brings your schedule, prayer times, task board, focus timer, and reading into one app. The more productive you are, the more Free Time you earn.",
       "download": "Download the app",
-      "note": "Free. Your data syncs across phone, PC, and web."
+      "note": "Free, right in your browser. Nothing to install."
     },
     "preview": {
       "label": "Sample Today screen: a Coding timer running for 23 minutes, 90 of 120 target minutes, and the next three agenda items.",
@@ -217,7 +217,12 @@
           "body": "Enter your payday; your salary is split into pockets right away."
         }
       }
-    }
+    },
+    "prayerInSleep": "falls in your sleep time",
+    "past_one": "{{count}} earlier",
+    "past_other": "{{count}} earlier",
+    "pastOpen_one": "{{count}} not marked",
+    "pastOpen_other": "{{count}} not marked"
   },
   "schedule": {
     "title": "Schedule",
@@ -427,10 +432,12 @@
       "pair_other": "{{a}} overlaps {{b}} on {{count}} dates: {{dates}}",
       "sleepPair_one": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} date: {{dates}}",
       "sleepPair_other": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} dates: {{dates}}",
-      "prayerNoGap": "No gap for {{prayer}} on {{date}} (blocked by {{blockers}}).",
+      "prayerNoGap": "No gap for {{prayer}} on {{dates}} (blocked by {{blockers}}).",
       "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
       "more": "and {{count}} more",
-      "confirmHard": "Save anyway despite the hard conflict."
+      "confirmHard": "Save anyway despite the hard conflict.",
+      "prayerSleep": "{{prayer}} falls in your sleep time ({{dates}}). Wake up earlier to make it.",
+      "mark": "Conflicts with another item"
     },
     "scope": {
       "editTitle": "Edit recurring schedule",
@@ -492,7 +499,8 @@
       "ask": "Did you attend {{title}}?",
       "yes": "Yes",
       "no": "No",
-      "failed": "Could not save the check-in. Try again."
+      "failed": "Could not save the check-in. Try again.",
+      "more": "More options for {{title}}"
     },
     "settings": {
       "title": "Schedule & Prayer",
@@ -500,7 +508,7 @@
       "cardDescription": "Prayer times, minute corrections, prayer check-ins, and healthy sleep.",
       "prayer": {
         "title": "Prayer",
-        "description": "Calculated with Indonesia's Kemenag parameters (Fajr 20°, Isha 18°, Shafi'i Asr, 2-minute ihtiyat).",
+        "description": "Calculated from your location using the Indonesian Ministry of Religious Affairs rules.",
         "enabled": "Show prayer times",
         "adjustments": "Prayers shown & corrections (minutes)",
         "adjustmentFor": "{{prayer}} correction",
@@ -508,11 +516,7 @@
         "durationHint": "A prayer only conflicts when its window has no free gap this long.",
         "guardMode": "Guard mode during prayer",
         "checkins": "Ask for prayer check-ins",
-        "location": "Location: {{place}}",
-        "noLocation": "Location not set; prayer times can't be calculated yet.",
-        "updateLocation": "Update location",
-        "locating": "Finding location…",
-        "locationFailed": "Couldn't get your location. Allow location access and try again."
+        "noLocation": "Choose a city first so prayer times can be calculated."
       },
       "sleep": {
         "title": "Healthy sleep",
@@ -2084,10 +2088,7 @@
     },
     "location": {
       "title": "Location (optional)",
-      "description": "Used to calculate accurate prayer times. You can skip this and set it later.",
-      "set": "Location saved: {{lat}}, {{lon}}",
-      "failed": "Couldn't read your location. You can set it later in Settings.",
-      "use": "Use current location"
+      "description": "Used to calculate accurate prayer times. You can skip this and set it later."
     },
     "schedule": {
       "title": "Bedtime & wake-up",
@@ -2764,5 +2765,13 @@
       "android": "Android phone",
       "desktop": "Windows PC"
     }
+  },
+  "location": {
+    "city": "City",
+    "choose": "Choose the nearest city",
+    "gps": "Location from GPS",
+    "useCurrent": "Use current location",
+    "locating": "Finding location…",
+    "failed": "Could not get your location. Choose the nearest city instead."
   }
 }

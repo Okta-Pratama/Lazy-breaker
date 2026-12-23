@@ -64,7 +64,7 @@ export function Component() {
   if (!data || !ctx || !logs || settingsRow === undefined) {
     return (
       <div className={PAGE_CLASS}>
-        <Skeleton className="h-96 w-full max-w-xl" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
@@ -90,15 +90,18 @@ export function Component() {
 
   return (
     <div className={PAGE_CLASS}>
-      <div className="mx-auto flex max-w-xl flex-col gap-4">
-        <div className="flex items-center gap-3">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="flex items-center gap-3 lg:col-span-2">
           <Sun aria-hidden="true" className="size-8 text-amber-500" strokeWidth={1.75} />
           <h1 className="text-2xl font-bold tracking-tight">
             {t(morning ? 'wakeup.morning.greeting.morning' : 'wakeup.morning.greeting.day')}
           </h1>
         </div>
         {latest && latest.dismissed_by !== 'cancelled' ? (
-          <p role="status" className="rounded-lg bg-accent p-3 text-sm text-accent-foreground">
+          <p
+            role="status"
+            className="rounded-lg bg-accent p-3 text-sm text-accent-foreground lg:col-span-2"
+          >
             {isWakeOnTime(latest)
               ? t('wakeup.morning.onTime', { minutes: bonusMinutes ?? 5 })
               : t('wakeup.morning.late')}
@@ -154,7 +157,11 @@ export function Component() {
           </Card>
         ) : null}
 
-        <Button size="lg" onClick={() => void navigate('/')}>
+        <Button
+          size="lg"
+          className="lg:col-span-2 lg:justify-self-start"
+          onClick={() => void navigate('/')}
+        >
           {t('wakeup.morning.start')}
         </Button>
       </div>

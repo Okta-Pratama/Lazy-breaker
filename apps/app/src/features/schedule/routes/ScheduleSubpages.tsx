@@ -34,6 +34,7 @@ import {
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { PAGE_CLASS } from '@/shared/Page';
 import { prefillFromParams } from '../lib/prefill';
 import { useRepository } from '@/app/data/hooks';
 import { DraftEditor } from '../components/DraftEditor';
@@ -62,7 +63,7 @@ function useScheduleRepos(): ScheduleRepos | null {
 function Shell({ title, back, children }: { title: string; back: string; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
+    <div className={PAGE_CLASS}>
       <Button asChild variant="ghost" className="-ml-3 mb-2">
         <Link to={back}>
           <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
@@ -77,7 +78,7 @@ function Shell({ title, back, children }: { title: string; back: string; childre
 
 function Loading() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6" aria-busy="true">
+    <div className={PAGE_CLASS} aria-busy="true">
       <Skeleton className="h-8 w-48" />
       <Skeleton className="mt-6 h-64 w-full" />
     </div>
@@ -111,7 +112,7 @@ export function NewSchedulePage() {
   if (kind === null) {
     return (
       <Shell title={t('schedule.wizard.chooseTitle')} back="/schedule">
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {WIZARD_KINDS.map(({ kind: k, icon: Icon }) => (
             <li key={k}>
               <button

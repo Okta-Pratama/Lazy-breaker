@@ -5,7 +5,7 @@ import type {
   PrayerConflict,
   Range,
 } from '@lazy-breaker/core';
-import { suggestSlot } from '@lazy-breaker/core';
+import { groupPrayerConflicts, suggestSlot } from '@lazy-breaker/core';
 import { Badge, cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { formatClock, formatDay } from '../lib/time';
@@ -90,17 +90,20 @@ export function ConflictList({
           </li>
         );
       })}
-      {prayers.map((p) => (
+      {groupPrayerConflicts(prayers).map((p) => (
         <li
-          key={p.prayer.key}
-          className={cn('rounded-lg border bg-card p-4 text-sm', SEVERITY_STYLE.warning)}
+          key={p.key}
+          className={cn(
+            'rounded-lg border bg-card p-4 text-sm',
+            SEVERITY_STYLE[p.sleepOnly ? 'info' : 'warning'],
+          )}
         >
           <Badge variant="secondary">{t('schedule.conflicts.severity.prayer')}</Badge>
           <p className="mt-2">
-            {t('schedule.conflicts.prayerNoGap', {
+            {t(p.sleepOnly ? 'schedule.conflicts.prayerSleep' : 'schedule.conflicts.prayerNoGap', {
               prayer: t(`schedule.prayers.${p.prayer.prayer ?? 'dzuhur'}`),
-              date: formatDay(p.prayer.date, locale, 'short'),
-              blockers: p.blockers.map((b) => b.title).join(', '),
+              dates: datesText(p.dates, locale, more),
+              blockers: p.blockers.join(', '),
             })}
           </p>
         </li>

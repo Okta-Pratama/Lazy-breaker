@@ -72,7 +72,7 @@ export function DraftEditor({
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -80,43 +80,46 @@ export function DraftEditor({
     >
       <EventForm draft={draft} onChange={setDraft} errors={errors} />
 
-      {conflicts && conflicts.conflicts.length + conflicts.prayers.length > 0 ? (
-        <section aria-labelledby="draft-conflicts" className="flex flex-col gap-2">
-          <h2 id="draft-conflicts" className="text-sm font-semibold">
-            {t('schedule.conflicts.draftTitle')}
-          </h2>
-          <ConflictList
-            conflicts={conflicts.conflicts}
-            prayers={conflicts.prayers}
-            timeZone={ctx.timeZone}
-          />
-          {conflicts.hasHard ? (
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={confirmHard}
-                onChange={(e) => setConfirmHard(e.target.checked)}
-              />
-              {t('schedule.conflicts.confirmHard')}
-            </label>
-          ) : null}
-        </section>
-      ) : null}
+      {/* PC: bentrok & tombol simpan di samping form; HP: di bawahnya. */}
+      <div className="flex flex-col gap-6 lg:sticky lg:top-8">
+        {conflicts && conflicts.conflicts.length + conflicts.prayers.length > 0 ? (
+          <section aria-labelledby="draft-conflicts" className="flex flex-col gap-2">
+            <h2 id="draft-conflicts" className="text-sm font-semibold">
+              {t('schedule.conflicts.draftTitle')}
+            </h2>
+            <ConflictList
+              conflicts={conflicts.conflicts}
+              prayers={conflicts.prayers}
+              timeZone={ctx.timeZone}
+            />
+            {conflicts.hasHard ? (
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={confirmHard}
+                  onChange={(e) => setConfirmHard(e.target.checked)}
+                />
+                {t('schedule.conflicts.confirmHard')}
+              </label>
+            ) : null}
+          </section>
+        ) : null}
 
-      {failed ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {t('schedule.form.saveFailed')}
-        </p>
-      ) : null}
+        {failed ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {t('schedule.form.saveFailed')}
+          </p>
+        ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={busy || blocked}>
-          {busy ? t('schedule.form.saving') : submitLabel}
-        </Button>
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {t('schedule.form.cancel')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={busy || blocked}>
+            {busy ? t('schedule.form.saving') : submitLabel}
+          </Button>
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t('schedule.form.cancel')}
+          </Button>
+        </div>
       </div>
     </form>
   );

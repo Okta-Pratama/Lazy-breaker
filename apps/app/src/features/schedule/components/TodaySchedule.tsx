@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { findPrayerGaps, sleepWarnings, type Occurrence } from '@lazy-breaker/core';
 import { Button, Card, CardContent, EmptyState, Skeleton } from '@lazy-breaker/ui';
-import { BedDouble, CalendarDays, MapPin, MoonStar, Plus } from 'lucide-react';
+import { BedDouble, CalendarDays, ChevronDown, MapPin, MoonStar, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import {
+  canCheckIn,
   checkinIndex,
   computeAll,
   useNow,
@@ -73,6 +74,7 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
   const now = useNow();
+  const [showPast, setShowPast] = useState(false);
   const locale = i18n.language;
 
   const data = useMemo(() => {
@@ -93,10 +95,18 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
     const next = busy.find((o) => o.start > now && !o.allDay);
     const nextPrayer = all.find((o) => o.kind === 'prayer' && o.start > now);
     const prayerGap = nextPrayer ? findPrayerGaps(nextPrayer, busy)[0] : undefined;
+    // Tanpa celah hanya karena jam tidur (umumnya Subuh) bukan bentrok kegiatan.
+    const prayerInSleep =
+      nextPrayer !== undefined &&
+      findPrayerGaps(
+        nextPrayer,
+        busy.filter((o) => o.kind !== 'sleep'),
+      ).length > 0;
     const ask = busy.filter(
       (o) =>
         o.priority === 3 &&
         o.kind !== 'sleep' &&
+        canCheckIn(o, ctx) &&
         !checkins.has(o.key) &&
         now.getTime() - o.end.getTime() >= ASK_AFTER_MS &&
         now.getTime() - o.end.getTime() <= ASK_WINDOW_MS,
@@ -105,7 +115,18 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
       todays.filter((o) => o.kind === 'sleep'),
       ctx.settings.sleep.minHealthyMinutes,
     )[0];
-    return { day, todays, checkins, current, next, nextPrayer, prayerGap, ask, shortSleep };
+    return {
+      day,
+      todays,
+      checkins,
+      current,
+      next,
+      nextPrayer,
+      prayerGap,
+      prayerInSleep,
+      ask,
+      shortSleep,
+    };
   }, [rows, ctx, now]);
 
   if (!rows || !ctx || !data) {
@@ -118,7 +139,11 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
   }
 
   const hasSleepEvent = rows.events.some((e) => e.kind === 'sleep' && e.is_active);
-  const nowIndex = data.todays.findIndex((o) => o.start > now);
+  // Yang sudah lewat dilipat supaya yang berikutnya langsung terlihat (malam hari daftarnya panjang).
+  const past = data.todays.filter((o) => o.end <= now && !o.allDay);
+  const shown = showPast ? data.todays : data.todays.filter((o) => !past.includes(o));
+  const open = past.filter((o) => canCheckIn(o, ctx) && !data.checkins.has(o.key)).length;
+  const nowIndex = shown.findIndex((o) => o.start > now);
 
   return (
     <div className="flex flex-col gap-8">
@@ -168,7 +193,7 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
                     start: formatClock(data.prayerGap.start, ctx.timeZone, locale),
                     end: formatClock(data.prayerGap.end, ctx.timeZone, locale),
                   })
-                : t('today.prayerNoGap')}
+                : t(data.prayerInSleep ? 'today.prayerInSleep' : 'today.prayerNoGap')}
             </p>
           ) : !ctx.location ? (
             <p className="flex items-center gap-1 text-muted-foreground">
@@ -240,14 +265,35 @@ export function TodaySchedule({ intro }: { intro?: ReactNode } = {}) {
           />
         ) : (
           <ul className="rounded-lg border bg-card px-2 sm:px-3">
-            {data.todays.map((o, i) => (
+            {past.length > 0 ? (
+              <li className="border-b py-1 last:border-b-0">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-between text-muted-foreground"
+                  aria-expanded={showPast}
+                  onClick={() => setShowPast((v) => !v)}
+                >
+                  <span>
+                    {t('today.past', { count: past.length })}
+                    {open > 0 ? ` · ${t('today.pastOpen', { count: open })}` : ''}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={showPast ? 'rotate-180' : undefined}
+                    strokeWidth={1.75}
+                  />
+                </Button>
+              </li>
+            ) : null}
+            {shown.map((o, i) => (
               <TimelineEntry key={o.key} showNowBefore={i === nowIndex}>
                 <OccurrenceItem
                   occurrence={o}
                   checkin={data.checkins.get(o.key)}
                   now={now}
                   timeZone={ctx.timeZone}
-                  showCheckin={o.kind !== 'prayer' || ctx.productivity.prayerCheckins}
+                  showCheckin={canCheckIn(o, ctx)}
                   current={o.start <= now && o.end > now}
                 />
               </TimelineEntry>

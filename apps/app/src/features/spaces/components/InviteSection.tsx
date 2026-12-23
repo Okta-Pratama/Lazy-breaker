@@ -11,7 +11,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { spaceErrorMessage } from '../lib/errors';
-import { SelectField } from './SelectField';
+import { SelectField } from '@/shared/SelectField';
 
 /** Undang anggota lewat tautan atau email + daftar undangan aktif (11-fitur-tim §3.2). */
 export function InviteSection({

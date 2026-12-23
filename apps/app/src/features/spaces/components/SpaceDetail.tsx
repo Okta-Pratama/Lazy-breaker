@@ -21,7 +21,7 @@ import { useRepository } from '@/app/data/hooks';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { SpaceFields } from './CreateSpaceSheet';
 import { InviteSection } from './InviteSection';
-import { SelectField } from './SelectField';
+import { SelectField } from '@/shared/SelectField';
 import { SpaceActivityList } from './SpaceActivityList';
 import { SpaceBadge } from './SpaceBadge';
 import { useActiveSpaceStore } from '../lib/active-space-store';
