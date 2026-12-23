@@ -13,11 +13,11 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts';
+import { activityColor } from '../lib/activity-color';
 import { dateLabel, stackOrder, weekdayLabel } from '../lib/stats-format';
 
 type ActivityType = RowOf<'activity_types'>;
 
-const FALLBACK_COLOR = '#64748B';
 const AXIS_TICK = { fill: 'var(--muted-foreground)', fontSize: 12 };
 
 function TooltipBox({ children }: { children: ReactNode }) {
@@ -88,7 +88,7 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
                 key={type.id}
                 dataKey={type.id}
                 stackId="week"
-                fill={type.color ?? FALLBACK_COLOR}
+                fill={activityColor(type.color)}
                 stroke="var(--card)"
                 strokeWidth={2}
                 maxBarSize={36}
@@ -108,7 +108,7 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
             <li key={type.id} className="flex items-center gap-1.5">
               <span
                 className="size-2.5 rounded-sm"
-                style={{ background: type.color ?? FALLBACK_COLOR }}
+                style={{ background: activityColor(type.color) }}
                 aria-hidden="true"
               />
               {type.name}

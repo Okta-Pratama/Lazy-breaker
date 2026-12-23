@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react';
+import { activityColor } from '../lib/activity-color';
 import { ACTIVITY_ICONS } from '../lib/activity-icons';
 
 export function ActivityIcon({
@@ -16,7 +17,7 @@ export function ActivityIcon({
       aria-hidden="true"
       className={className}
       strokeWidth={1.75}
-      style={color ? { color } : undefined}
+      style={color ? { color: activityColor(color) } : undefined}
     />
   );
 }
