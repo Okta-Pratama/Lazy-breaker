@@ -153,6 +153,10 @@
   html {
     color-scheme: light;
   }
+  /* Kotak centang & radio asli mengikuti palet, bukan biru bawaan browser. */
+  input {
+    accent-color: var(--primary);
+  }
   html.dark {
     color-scheme: dark;
   }
