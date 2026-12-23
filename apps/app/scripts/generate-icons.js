@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -55,6 +56,20 @@ async function png(file, width, height, svg) {
 // Web
 const favicon = compose(64, 64, 0.7, MARK, rounded(64)).replace(' width="64" height="64"', '');
 writeFileSync(join(app, 'public/favicon.svg'), `${favicon}\n`);
+const icons = join(app, 'public/icons');
+mkdirSync(icons, { recursive: true });
+const square = (size) => `<rect width="${size}" height="${size}" fill="${CHARCOAL}"/>`;
+for (const size of [192, 512]) {
+  await png(
+    join(icons, `icon-${size}.png`),
+    size,
+    size,
+    compose(size, size, 0.7, MARK, rounded(size)),
+  );
+}
+// Maskable & iOS dipotong sistem: latar penuh, simbol di dalam lingkaran aman 80%.
+await png(join(icons, 'maskable-512.png'), 512, 512, compose(512, 512, 0.5, MARK, square(512)));
+await png(join(icons, 'apple-touch-icon.png'), 180, 180, compose(180, 180, 0.6, MARK, square(180)));
 
 // Android: ikon lama (persegi & bulat) serta lapisan depan ikon adaptif. Kanvas adaptif 108dp,
 // hanya lingkaran 66dp di tengah yang dijamin terlihat, jadi simbolnya dibuat 46% lebar.
