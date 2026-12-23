@@ -2788,6 +2788,11 @@
     "h": "{{h}} jam",
     "hm": "{{h}} jam {{m}} mnt"
   },
+  "appUpdate": {
+    "ready": "Versi baru tersedia.",
+    "reload": "Muat ulang",
+    "later": "Nanti"
+  },
   "undo": {
     "deleted": "\"{{name}}\" dihapus",
     "action": "Urungkan"
@@ -2857,7 +2862,7 @@
       },
       "offline": {
         "q": "Bisa dipakai tanpa internet?",
-        "a": "Bisa selama aplikasinya sudah terbuka. Perubahanmu disimpan di perangkat dan dikirim saat internet kembali. Di web, tab yang ditutup perlu internet untuk dibuka lagi."
+        "a": "Bisa. Buka dan masuk sekali saat ada internet; setelah itu aplikasi tetap bisa dibuka tanpa internet. Perubahanmu disimpan di perangkat dan dikirim saat internet kembali."
       },
       "prayer": {
         "q": "Waktu sholat tidak muncul atau kurang pas?",

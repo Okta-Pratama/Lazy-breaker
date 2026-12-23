@@ -2788,6 +2788,11 @@
     "h": "{{h}} hr",
     "hm": "{{h}} hr {{m}} min"
   },
+  "appUpdate": {
+    "ready": "A new version is available.",
+    "reload": "Reload",
+    "later": "Later"
+  },
   "undo": {
     "deleted": "\"{{name}}\" deleted",
     "action": "Undo"
@@ -2857,7 +2862,7 @@
       },
       "offline": {
         "q": "Does it work without internet?",
-        "a": "Yes, while the app is already open. Changes are kept on your device and sent when you are back online. On the web, a closed tab needs internet to open again."
+        "a": "Yes. Open it and sign in once while online; after that the app opens without internet. Changes are kept on your device and sent when you are back online."
       },
       "prayer": {
         "q": "Prayer times missing or slightly off?",

@@ -3,7 +3,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppRoot } from './app/AppRoot';
 import { bootstrapServices } from './app/data/services';
+import { UpdateToast } from './app/layout/UpdateToast';
 import { Providers } from './app/Providers';
+import { registerOfflineWeb } from './app/pwa';
 import { BlockRoot } from './features/guard';
 import './i18n';
 import './index.css';
@@ -20,6 +22,8 @@ if ('storage' in navigator && 'persist' in navigator.storage) void navigator.sto
 // Jendela layar blokir Windows (guard/service.rs) memuat `/block`: tampilan ringan tanpa data.
 const isBlockWindow = window.location.pathname === '/block';
 
+if (platform.kind === 'web' && !isBlockWindow) registerOfflineWeb();
+
 createRoot(root).render(
   <StrictMode>
     <Providers platform={platform}>
@@ -30,6 +34,7 @@ createRoot(root).render(
       ) : (
         <AppRoot services={null} configError={boot.reason} />
       )}
+      <UpdateToast />
     </Providers>
   </StrictMode>,
 );
