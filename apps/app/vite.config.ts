@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import pkg from './package.json' with { type: 'json' };
 import { excalidrawAssets, pdfjsAssets } from './vite-plugin-package-assets.ts';
 import { tauriCspCheck } from './vite-plugin-tauri-csp.ts';
 
@@ -23,6 +24,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version) },
   clearScreen: false,
   server: {
     port: 5173,
