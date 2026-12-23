@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-23 · Fase 10 · Nama aplikasi menjadi Lazybreaker (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `i18n/id.json` & `en.json`, `index.html` (judul), `capacitor.config.ts`, `strings.xml` & string Guard/Wake Up, `tauri.conf.json`, `tray.rs`, `lib.rs`, README
+- `packages/core/src/coach/prompt.ts` + bundle `coach-core.js`; tes yang memeriksa nama
+**Commit:**
+- `43a58d9` refactor(app): nama aplikasi disamakan menjadi Lazybreaker
+- docs: About #157, Condition, History, commit dokumen ini sendiri
+**Catatan:** lint, typecheck, tes (1.165), build web, Gradle, `cargo test`, dan clippy lolos. E2E tidak dijalankan ulang.
+
 ## 2026-12-23 · Fase 10 · Logo baru di header dan ikon (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `apps/app/src/shared/Logo.tsx` (baru): logo lengkap/simbol; dipakai `Sidebar`, `LandingPage`, `AuthLayout`, `WelcomePage`, `SplitLayout`
