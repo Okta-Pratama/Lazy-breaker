@@ -1,7 +1,7 @@
 [package]
 name = "lazy-breaker"
 version = "0.1.0"
-description = "Lazy Breaker untuk Windows"
+description = "Lazybreaker untuk Windows"
 authors = ["Okta Pratama"]
 license = ""
 repository = "https://github.com/Okta-Pratama/Lazy-breaker"

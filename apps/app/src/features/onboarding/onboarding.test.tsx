@@ -36,7 +36,7 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
     expect(
       await screen.findByText(/Jadwal tidurmu \(23:00–05:30\) sudah dibuat/),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Mulai pakai Lazy Breaker' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mulai pakai Lazybreaker' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     const profile = await db.rows('profiles').get(TEST_USER);
@@ -158,7 +158,7 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
 
   it('web: tidak menawarkan Lazy Guard maupun Wake Up di langkah Selesai', async () => {
     await renderApp('/onboarding/done', { onboarded: false });
-    await screen.findByRole('button', { name: 'Mulai pakai Lazy Breaker' });
+    await screen.findByRole('button', { name: 'Mulai pakai Lazybreaker' });
     expect(
       screen.queryByRole('button', { name: 'Atur Lazy Guard sekarang' }),
     ).not.toBeInTheDocument();

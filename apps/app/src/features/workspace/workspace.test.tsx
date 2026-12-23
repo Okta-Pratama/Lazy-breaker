@@ -528,7 +528,7 @@ describe('ekspor & impor', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ekspor' }));
     const sheet = await screen.findByRole('dialog', { name: 'Ekspor whiteboard' });
-    await user.click(within(sheet).getByRole('button', { name: /File Lazy Breaker \(\.blb\)/ }));
+    await user.click(within(sheet).getByRole('button', { name: /File Lazybreaker \(\.blb\)/ }));
     expect(await screen.findByText('Tersimpan: Rencana - Mingguan.blb')).toBeInTheDocument();
     expect(downloadName).toBe('Rencana - Mingguan.blb');
     const body = await (exported as Blob).text();

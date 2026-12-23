@@ -55,14 +55,14 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
         false,
         None::<&str>,
     )?;
-    let open = MenuItem::with_id(app, MENU_OPEN, "Buka Lazy Breaker", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, MENU_OPEN, "Buka Lazybreaker", true, None::<&str>)?;
     let pause = MenuItem::with_id(app, MENU_PAUSE, texts::PAUSE_ITEM, false, None::<&str>)?;
     let quit = MenuItem::with_id(app, MENU_QUIT, "Keluar", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&status, &separator, &open, &pause, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
-        .tooltip("Lazy Breaker")
+        .tooltip("Lazybreaker")
         .menu(&menu)
         // Klik kiri membuka jendela; menu hanya lewat klik kanan (kebiasaan Windows).
         .show_menu_on_left_click(false)
@@ -103,7 +103,7 @@ pub fn set_guard_status(app: &AppHandle, status: &TrayStatus) {
         }
     }
     if let Some(tray) = app.tray_by_id(TRAY_ID)
-        && let Err(err) = tray.set_tooltip(Some(format!("Lazy Breaker · {text}")))
+        && let Err(err) = tray.set_tooltip(Some(format!("Lazybreaker · {text}")))
     {
         log::warn!("tooltip tray gagal diperbarui: {err}");
     }

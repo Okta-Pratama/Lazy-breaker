@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Lazy Breaker",
+    "name": "Lazybreaker",
     "tagline": "Bikin malas jadi lebih repot daripada produktif."
   },
   "landing": {
@@ -15,7 +15,7 @@
     "openApp": "Buka aplikasi",
     "hero": {
       "eyebrow": "Untuk pelajar & pekerja yang gampang terdistraksi",
-      "body": "Lazy Breaker menyatukan jadwal, waktu sholat, board tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
+      "body": "Lazybreaker menyatukan jadwal, waktu sholat, board tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
       "download": "Unduh aplikasi",
       "note": "Gratis. Data tersinkron di HP, PC, dan web."
     },
@@ -71,7 +71,7 @@
       "items": {
         "plan": {
           "title": "Rencanakan",
-          "body": "Isi jadwal dan target harian. Lazy Breaker menunjukkan celah waktu yang masih kosong."
+          "body": "Isi jadwal dan target harian. Lazybreaker menunjukkan celah waktu yang masih kosong."
         },
         "work": {
           "title": "Kerjakan & catat",
@@ -119,7 +119,7 @@
         "body": "Langsung coba tanpa memasang apa pun. Jadwal, Produktif, Buku, dan Workspace bisa dipakai di browser."
       }
     },
-    "footer": "© {{year}} Lazy Breaker. Dibuat untuk melawan malas."
+    "footer": "© {{year}} Lazybreaker. Dibuat untuk melawan malas."
   },
   "nav": {
     "main": "Navigasi utama",
@@ -135,7 +135,7 @@
     "settings": "Pengaturan",
     "more": "Lainnya",
     "moreTitle": "Menu lainnya",
-    "moreDescription": "Fitur lain di Lazy Breaker",
+    "moreDescription": "Fitur lain di Lazybreaker",
     "collapseSidebar": "Ciutkan sidebar",
     "expandSidebar": "Lebarkan sidebar",
     "appOnly": "Aplikasi",
@@ -161,7 +161,7 @@
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",
-    "description": "Alamat ini tidak ada di Lazy Breaker. Mungkin tautannya sudah berubah.",
+    "description": "Alamat ini tidak ada di Lazybreaker. Mungkin tautannya sudah berubah.",
     "action": "Kembali ke Hari Ini"
   },
   "error": {
@@ -533,7 +533,7 @@
       "stepLast_one": "{{count}} menit · langkah terakhir",
       "stepLast_other": "{{count}} menit · langkah terakhir",
       "keepalive": {
-        "title": "Buka Lazy Breaker",
+        "title": "Buka Lazybreaker",
         "body": "Buka aplikasi sebentar agar pengingat jadwal tetap aktif."
       },
       "channels": {
@@ -558,15 +558,15 @@
       },
       "card": {
         "title": "Pengingat",
-        "explain": "Lazy Breaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah rutinitas tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
+        "explain": "Lazybreaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah rutinitas tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
         "allow": "Izinkan notifikasi",
         "denied": "Notifikasi diblokir. Aktifkan lewat pengaturan perangkat atau browser untuk menerima pengingat.",
-        "exactAlarm": "Agar pengingat tidak telat beberapa menit, izinkan \"Alarm & pengingat\" untuk Lazy Breaker.",
+        "exactAlarm": "Agar pengingat tidak telat beberapa menit, izinkan \"Alarm & pengingat\" untuk Lazybreaker.",
         "openSettings": "Buka pengaturan",
         "webOnly": "Di browser, pengingat hanya berbunyi selama tab ini terbuka. Pasang aplikasi Android atau Windows untuk pengingat yang andal.",
         "dismiss": "Mengerti",
         "active": "Pengingat aktif untuk 14 hari ke depan, tetap berbunyi walau aplikasi ditutup atau HP dinyalakan ulang.",
-        "activeDesktop": "Pengingat berbunyi selama Lazy Breaker berjalan, termasuk saat tersembunyi di tray."
+        "activeDesktop": "Pengingat berbunyi selama Lazybreaker berjalan, termasuk saat tersembunyi di tray."
       },
       "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
@@ -1120,7 +1120,7 @@
           "description": "Tetap tajam saat diperbesar"
         },
         "blb": {
-          "name": "File Lazy Breaker (.blb)",
+          "name": "File Lazybreaker (.blb)",
           "description": "Cadangan lengkap; bisa diimpor lagi"
         },
         "excalidraw": {
@@ -1139,7 +1139,7 @@
       "label": "Impor file whiteboard (.blb atau .excalidraw)",
       "working": "Mengimpor…",
       "invalid": "File ini bukan file whiteboard (.blb atau .excalidraw).",
-      "newerVersion": "File ini dibuat versi Lazy Breaker yang lebih baru. Perbarui aplikasi dulu.",
+      "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
     "subtitle": "Whiteboard untuk catatan, mind map, dan rencana.",
@@ -1505,7 +1505,7 @@
       "description": "Batas harian opsional per aplikasi; kosong berarti hanya ikut Waktu Santai.",
       "emptyTitle": "Belum ada aplikasi dibatasi",
       "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur Lazy Guard.",
-      "emptyOther": "Pilih aplikasi dari aplikasi Lazy Breaker di HP Android.",
+      "emptyOther": "Pilih aplikasi dari aplikasi Lazybreaker di HP Android.",
       "unknownDevice": "Perangkat lain",
       "thisDevice": "(HP ini)",
       "capLabel": "Batas harian (menit)",
@@ -1539,8 +1539,8 @@
         "title": "Cara kerja Lazy Guard",
         "body": "Kamu memilih aplikasi yang ingin dibatasi. Setiap hari ada Waktu Santai untuk aplikasi itu, dan bertambah saat kamu produktif. Kalau habis, aplikasinya diblokir sampai besok.",
         "privacy": "Guard hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
-        "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazy Breaker tidak pernah diblokir.",
-        "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, Phone Link, Peta, aplikasi pilihanmu, dan Lazy Breaker tidak pernah diblokir."
+        "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazybreaker tidak pernah diblokir.",
+        "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, Phone Link, Peta, aplikasi pilihanmu, dan Lazybreaker tidak pernah diblokir."
       },
       "usageAccess": {
         "title": "Izin Akses Penggunaan",
@@ -1548,7 +1548,7 @@
         "points": {
           "1": "Dipakai untuk menghitung Waktu Santai yang terpakai.",
           "2": "Data tetap di HP-mu dan disinkronkan hanya sebagai total menit per aplikasi.",
-          "3": "Di layar berikutnya, cari Lazy Breaker lalu aktifkan."
+          "3": "Di layar berikutnya, cari Lazybreaker lalu aktifkan."
         },
         "open": "Buka pengaturan Akses Penggunaan"
       },
@@ -1557,7 +1557,7 @@
         "why": "Supaya layar blokir bisa muncul di atas aplikasi yang Waktu Santainya habis.",
         "points": {
           "1": "Hanya dipakai untuk layar blokir dan peringatan.",
-          "2": "Di layar berikutnya, aktifkan untuk Lazy Breaker."
+          "2": "Di layar berikutnya, aktifkan untuk Lazybreaker."
         },
         "open": "Buka pengaturan Tampil di Atas"
       },
@@ -1578,17 +1578,17 @@
         "oemTitle": "Panduan untuk {{brand}}",
         "guideLink": "Panduan lengkap di dontkillmyapp.com",
         "oem": {
-          "xiaomi": "Buka Keamanan › Izin › Mulai otomatis dan aktifkan Lazy Breaker. Lalu di info aplikasi › Penghemat baterai pilih \"Tanpa batasan\".",
-          "samsung": "Buka Pengaturan › Baterai › Batas penggunaan latar belakang, lalu tambahkan Lazy Breaker ke \"Aplikasi yang tidak pernah tidur\".",
+          "xiaomi": "Buka Keamanan › Izin › Mulai otomatis dan aktifkan Lazybreaker. Lalu di info aplikasi › Penghemat baterai pilih \"Tanpa batasan\".",
+          "samsung": "Buka Pengaturan › Baterai › Batas penggunaan latar belakang, lalu tambahkan Lazybreaker ke \"Aplikasi yang tidak pernah tidur\".",
           "oppo": "Di info aplikasi, aktifkan \"Izinkan aktivitas latar belakang\" dan \"Mulai otomatis\".",
           "realme": "Di info aplikasi › Penggunaan baterai, aktifkan \"Izinkan aktivitas latar belakang\" dan \"Izinkan mulai otomatis\".",
-          "vivo": "Buka i Manager › Manajer aplikasi › Mulai otomatis, aktifkan Lazy Breaker; lalu Baterai › Konsumsi daya latar belakang tinggi.",
-          "huawei": "Buka Baterai › Peluncuran aplikasi, matikan \"Kelola otomatis\" untuk Lazy Breaker lalu aktifkan ketiga sakelar.",
-          "honor": "Buka Baterai › Peluncuran aplikasi, matikan \"Kelola otomatis\" untuk Lazy Breaker lalu aktifkan ketiga sakelar.",
+          "vivo": "Buka i Manager › Manajer aplikasi › Mulai otomatis, aktifkan Lazybreaker; lalu Baterai › Konsumsi daya latar belakang tinggi.",
+          "huawei": "Buka Baterai › Peluncuran aplikasi, matikan \"Kelola otomatis\" untuk Lazybreaker lalu aktifkan ketiga sakelar.",
+          "honor": "Buka Baterai › Peluncuran aplikasi, matikan \"Kelola otomatis\" untuk Lazybreaker lalu aktifkan ketiga sakelar.",
           "oneplus": "Di info aplikasi › Baterai, pilih \"Jangan optimalkan\" dan izinkan aktivitas latar belakang.",
-          "infinix": "Buka Phone Master › Mulai otomatis, aktifkan Lazy Breaker, lalu matikan penghemat daya untuknya.",
-          "asus": "Buka Mobile Manager › Manajer boot, izinkan Lazy Breaker mulai otomatis.",
-          "generic": "Cari pengaturan \"Mulai otomatis\" atau \"Aktivitas latar belakang\" untuk Lazy Breaker dan izinkan."
+          "infinix": "Buka Phone Master › Mulai otomatis, aktifkan Lazybreaker, lalu matikan penghemat daya untuknya.",
+          "asus": "Buka Mobile Manager › Manajer boot, izinkan Lazybreaker mulai otomatis.",
+          "generic": "Cari pengaturan \"Mulai otomatis\" atau \"Aktivitas latar belakang\" untuk Lazybreaker dan izinkan."
         }
       },
       "apps": {
@@ -1598,7 +1598,7 @@
         "save_other": "Simpan {{count}} aplikasi",
         "loading": "Memuat daftar aplikasi",
         "pickExe": "Pilih file .exe lainnya",
-        "pickFailed": "File itu tidak bisa dibatasi: pilih file .exe yang bukan aplikasi penting Windows atau Lazy Breaker."
+        "pickFailed": "File itu tidak bisa dibatasi: pilih file .exe yang bukan aplikasi penting Windows atau Lazybreaker."
       },
       "quota": {
         "title": "Jatah dasar per hari",
@@ -1652,7 +1652,7 @@
       "stopDescription": "Selama mati, aplikasi tidak diblokir dan Waktu Santai besok dikurangi.",
       "stopConfirm": "Matikan",
       "allowedTitle": "Selalu diizinkan",
-      "allowedHint": "Aplikasi di sini tidak pernah diblokir, misalnya aplikasi bank. Telepon, SMS, peta, dan Lazy Breaker sudah aman otomatis.",
+      "allowedHint": "Aplikasi di sini tidak pernah diblokir, misalnya aplikasi bank. Telepon, SMS, peta, dan Lazybreaker sudah aman otomatis.",
       "allowedRemove": "Hapus {{app}} dari daftar",
       "remove": "Hapus",
       "allowedAdd": "Tambah aplikasi",
@@ -2108,7 +2108,7 @@
     "done": {
       "title": "Begini cara kerjanya",
       "description": "Tiga langkah yang kamu ulang setiap hari.",
-      "submit": "Mulai pakai Lazy Breaker",
+      "submit": "Mulai pakai Lazybreaker",
       "guardHint": "Mau membatasi game & media sosial? Lazy Guard bisa diatur sekarang atau nanti dari menu Lazy Guard.",
       "guard": "Atur Lazy Guard sekarang",
       "wakeHint": "Susah bangun pagi? Wake Up membuat alarm yang baru mati setelah kamu benar-benar bangun.",
@@ -2359,7 +2359,7 @@
       "copy": "Salin tautan",
       "copied": "Tautan disalin.",
       "share": "Bagikan",
-      "shareText": "Gabung ke ruang {{name}} di Lazy Breaker",
+      "shareText": "Gabung ke ruang {{name}} di Lazybreaker",
       "active": "Undangan aktif",
       "none": "Belum ada undangan aktif.",
       "linkInvite": "Tautan",

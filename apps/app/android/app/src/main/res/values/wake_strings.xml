@@ -8,7 +8,7 @@
     <string name="wake_missed_title">Kamu melewatkan alarm</string>
     <string name="wake_missed_text">Alarm “%1$s” berhenti sendiri tanpa dimatikan. Tidak ada bonus bangun hari ini.</string>
     <string name="wake_failed_title">Alarm gagal berbunyi</string>
-    <string name="wake_failed_text">Android menolak menyalakan alarm. Buka Lazy Breaker untuk memeriksa izin Wake Up.</string>
+    <string name="wake_failed_text">Android menolak menyalakan alarm. Buka Lazybreaker untuk memeriksa izin Wake Up.</string>
     <string name="wake_start">Matikan alarm</string>
     <string name="wake_step_progress">Tantangan %1$d dari %2$d</string>
     <string name="wake_math_title">Jawab soal berikut</string>

@@ -21,7 +21,7 @@ export async function finishOnboarding(page: Page) {
     await expect(page).toHaveURL(new RegExp(`/onboarding/${step}`));
     await page.getByRole('button', { name: 'Lanjut' }).click();
   }
-  await page.getByRole('button', { name: 'Mulai pakai Lazy Breaker' }).click();
+  await page.getByRole('button', { name: 'Mulai pakai Lazybreaker' }).click();
   await expect(page).toHaveURL(/\/$/);
 }
 
