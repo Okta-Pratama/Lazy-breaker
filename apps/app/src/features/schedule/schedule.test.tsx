@@ -118,6 +118,37 @@ describe('Hari Ini', () => {
     );
   });
 
+  it('yang sudah lewat dilipat; Telat dan Lewati ada di menu "…"', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    await db
+      .rows('events')
+      .put(eventRow({ title: 'Lari', start_time: '04:30:00', duration_minutes: 30 }));
+    const toggle = await screen.findByRole('button', { name: /1 sudah lewat · 1 belum ditandai/ });
+    expect(screen.queryByRole('button', { name: 'Tandai Lari selesai' })).toBeNull();
+    await user.click(toggle);
+    expect(screen.queryByRole('button', { name: 'Tandai Lari telat' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Pilihan lain untuk Lari' }));
+    await user.click(screen.getByRole('button', { name: 'Tandai Lari telat' }));
+    await waitFor(async () =>
+      expect(await db.rows('checkins').toArray()).toEqual([
+        expect.objectContaining({ status: 'late' }),
+      ]),
+    );
+  });
+
+  it('akun yang baru dibuat tidak ditanyai kejadian sebelum akun ada', async () => {
+    const { db } = await renderApp('/');
+    const profile = await db.rows('profiles').get(TEST_USER);
+    if (!profile) throw new Error('profil tidak ada');
+    await db.rows('profiles').put({ ...profile, created_at: new Date().toISOString() });
+    await db
+      .rows('events')
+      .put(eventRow({ title: 'Rapat pagi', start_time: '04:30:00', duration_minutes: 30 }));
+    expect(await screen.findByRole('button', { name: '1 sudah lewat' })).toBeInTheDocument();
+    expect(screen.queryByText('Rapat pagi tadi hadir?')).toBeNull();
+  });
+
   it('jadwal dari zona lain (WITA) diberi label jam aslinya', async () => {
     const { db } = await renderApp('/');
     await db.rows('events').put(eventRow({ title: 'Rapat Makassar', timezone: 'Asia/Makassar' }));

@@ -98,8 +98,8 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
 
   // 1. Whiteboard baru dari template Catatan Kuliah.
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Buat whiteboard' }).first().click();
-  const sheet = page.getByRole('dialog', { name: 'Whiteboard baru' });
+  await page.getByRole('button', { name: 'Buat papan tulis' }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Papan tulis baru' });
   await sheet.getByText('Catatan Kuliah').click();
   await sheet.getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]{36}$/);
@@ -123,7 +123,7 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
   await page.keyboard.press('Escape');
 
   // 3. Keluar dari editor = simpan ke server → .blb berisi tabel & teks.
-  await page.getByRole('link', { name: 'Kembali ke daftar whiteboard' }).click();
+  await page.getByRole('link', { name: 'Kembali ke daftar papan tulis' }).click();
   await expect
     .poll(
       async () => {

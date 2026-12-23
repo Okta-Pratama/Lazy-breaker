@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { filterCards, type CardFilter, type RowOf } from '@lazy-breaker/core';
 import type { UpdatePatch } from '@lazy-breaker/db';
 import { Button, EmptyState, Skeleton, TextField } from '@lazy-breaker/ui';
@@ -59,6 +60,7 @@ export function Component() {
   const [columnId, setColumnId] = useState<string | null>(null);
   const [boardSheet, setBoardSheet] = useState(false);
   const [newColumn, setNewColumn] = useState('');
+  const undoable = useUndoable();
   const requestStart = useTimerStore((s) => s.requestStart);
   const cardSeconds = useCardSeconds();
   const sessions = useMySessions();
@@ -252,7 +254,7 @@ export function Component() {
         onClose={() => setOpenCard(null)}
         onSave={onSaveCard}
         onDelete={async (card) => {
-          if (repos) await repos.cards.softDelete(card.id);
+          if (repos) await undoable(card.title, ['cards'], () => repos.cards.softDelete(card.id));
         }}
         team={team ?? undefined}
       />
@@ -262,7 +264,10 @@ export function Component() {
         onClose={() => setColumnId(null)}
         onSave={onSaveColumn}
         onDelete={async (column) => {
-          if (repos) await deleteColumn(repos, column, cards);
+          if (repos)
+            await undoable(column.title, ['board_columns', 'cards'], () =>
+              deleteColumn(repos, column, cards),
+            );
         }}
       />
       <BoardSettings
@@ -279,7 +284,11 @@ export function Component() {
         }
         onDelete={() => {
           if (!repos) return;
-          run(deleteBoard(repos, board, columns, cards).then(() => navigate(BOARDS_PATH)));
+          run(
+            undoable(board.title, ['boards', 'board_columns', 'cards'], () =>
+              deleteBoard(repos, board, columns, cards),
+            ).then(() => navigate(BOARDS_PATH)),
+          );
         }}
       />
     </div>

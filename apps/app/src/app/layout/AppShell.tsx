@@ -4,6 +4,7 @@ import { MotionProvider, PageTransition } from '@/shared/motion';
 import { BottomNav } from './BottomNav';
 import { OfflineBanner } from './OfflineBanner';
 import { Sidebar } from './Sidebar';
+import { UndoToast } from './UndoToast';
 
 export interface RouteHandle {
   /** Reader dan editor whiteboard tampil tanpa navigasi (09 §3). */
@@ -43,6 +44,7 @@ export function AppShell() {
           </PageTransition>
         </main>
         <BottomNav />
+        <UndoToast />
         <ScrollRestoration />
       </div>
     </MotionProvider>

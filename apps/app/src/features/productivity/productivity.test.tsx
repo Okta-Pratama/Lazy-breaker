@@ -110,8 +110,8 @@ describe('layar Produktif', () => {
   it('membuat board pertama, menambah kartu, lalu mengisi detail kartu', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=boards');
-    await user.click(await screen.findByRole('button', { name: 'Buat board pertama' }));
-    await user.type(screen.getByLabelText('Nama board'), 'Kuliah');
+    await user.click(await screen.findByRole('button', { name: 'Buat papan tugas pertama' }));
+    await user.type(screen.getByLabelText('Nama papan tugas'), 'Kuliah');
     await user.click(screen.getByRole('button', { name: 'Buat' }));
 
     // Buat board = 4 tulisan Dexie lalu pindah ke rute lazy BoardPage (dnd-kit). Di suite penuh
@@ -177,10 +177,10 @@ describe('layar Produktif', () => {
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
     await user.click(await within(todo).findByRole('button', { name: 'Buka kartu Rangkum Bab 2' }));
-    const select = await screen.findByLabelText('Tautan whiteboard');
+    const select = await screen.findByLabelText('Tautan papan tulis');
     await waitFor(() => expect(within(select).getByText('Peta Konsep')).toBeInTheDocument());
     await user.selectOptions(select, 'Peta Konsep');
-    expect(screen.getByRole('link', { name: 'Buka whiteboard' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Buka papan tulis' })).toHaveAttribute(
       'href',
       `/workspace/${whiteboard.id}`,
     );
@@ -264,18 +264,18 @@ describe('layar Produktif', () => {
     });
 
     // Board list: total waktu board ikut sesi berjalan (60 + 20 menit).
-    expect(await screen.findByText('⏱ 1 j 20 m')).toBeInTheDocument();
+    expect(await screen.findByText('⏱ 1 jam 20 mnt')).toBeInTheDocument();
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
-    expect(await within(todo).findByLabelText('Waktu kerja 1 j 20 m')).toBeInTheDocument();
-    expect(within(todo).getByText('Waktu kerja kolom 1 j 20 m')).toBeInTheDocument();
+    expect(await within(todo).findByLabelText('Waktu kerja 1 jam 20 mnt')).toBeInTheDocument();
+    expect(within(todo).getByText('Waktu kerja kolom 1 jam 20 mnt')).toBeInTheDocument();
     expect(within(todo).getByText('Timer sedang berjalan')).toBeInTheDocument();
     // Kartu yang sedang berjalan tidak menawarkan ▶ lagi.
     expect(within(todo).queryByRole('button', { name: 'Mulai sesi untuk Laporan' })).toBeNull();
 
     await user.click(within(todo).getByRole('button', { name: 'Buka kartu Laporan' }));
     const history = await screen.findByRole('region', { name: 'Riwayat waktu' });
-    expect(history).toHaveTextContent('Total 1 j 20 m');
+    expect(history).toHaveTextContent('Total 1 jam 20 mnt');
     expect(within(history).getAllByRole('listitem')).toHaveLength(2);
   });
 

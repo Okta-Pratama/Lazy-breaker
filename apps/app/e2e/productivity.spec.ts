@@ -68,7 +68,7 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   //    (akun baru tanpa lokasi & event wajib) → skor 30/180 = 17.
   await page.goto('/focus/stats');
   await expect(
-    page.getByRole('img', { name: '30 dari 180 menit berbobot hari ini' }),
+    page.getByRole('img', { name: '30 dari 180 menit produktif hari ini' }),
   ).toBeVisible();
   const score = page.getByRole('region', { name: 'Skor harian' });
   await expect(score.getByText('17', { exact: true })).toBeVisible();

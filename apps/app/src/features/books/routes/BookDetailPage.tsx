@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { FINISH_OFFER_PERCENT, toLocalDay } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
@@ -190,14 +191,8 @@ export function Component() {
         <h2 id="book-stats" className="col-span-2 text-sm font-semibold">
           {t('books.detail.stats.title')}
         </h2>
-        <Stat
-          label={t('books.detail.stats.today')}
-          value={t('books.detail.stats.minutes', { count: minutes?.today ?? 0 })}
-        />
-        <Stat
-          label={t('books.detail.stats.week')}
-          value={t('books.detail.stats.minutes', { count: minutes?.week ?? 0 })}
-        />
+        <Stat label={t('books.detail.stats.today')} value={formatMinutes(minutes?.today ?? 0, t)} />
+        <Stat label={t('books.detail.stats.week')} value={formatMinutes(minutes?.week ?? 0, t)} />
       </section>
 
       <section aria-labelledby="book-info" className="mt-8">

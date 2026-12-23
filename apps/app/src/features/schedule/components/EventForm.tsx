@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { dayOfWeek, WEEKDAYS, type RepeatSpec, type Weekday } from '@lazy-breaker/core';
 import { cn, TextField } from '@lazy-breaker/ui';
 import { ChevronDown } from 'lucide-react';
@@ -227,7 +228,7 @@ export function EventForm({
   onChange: (draft: EventDraft) => void;
   errors: readonly DraftError[];
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const set = (patch: Partial<EventDraft>) => onChange({ ...draft, ...patch });
   const isSleep = draft.kind === 'sleep';
   const repeating = draft.repeat !== null || draft.customRule !== null;
@@ -322,12 +323,7 @@ export function EventForm({
                   checked={draft.durationMinutes === preset}
                   onChange={() => set({ durationMinutes: preset })}
                 >
-                  {preset >= 60
-                    ? t('schedule.form.durationHours', {
-                        count: preset / 60,
-                        hours: (preset / 60).toLocaleString(i18n.language),
-                      })
-                    : t('schedule.form.durationMinutesShort', { count: preset })}
+                  {formatMinutes(preset, t)}
                 </ToggleChip>
               ))
             : null}

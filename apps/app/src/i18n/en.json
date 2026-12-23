@@ -362,10 +362,6 @@
       "more": "More options",
       "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} reminder",
       "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} reminders",
-      "durationHours_one": "{{hours}} hr",
-      "durationHours_other": "{{hours}} hrs",
-      "durationMinutesShort_one": "{{count}} min",
-      "durationMinutesShort_other": "{{count}} min",
       "priorityHints": {
         "3": "Must attend, like classes or work.",
         "2": "Better to attend.",
@@ -667,7 +663,6 @@
       "priorityShort": "Priority {{priority}}",
       "due": "Due",
       "estimate": "Estimate (minutes)",
-      "estimateShort": "{{count}} min",
       "activityType": "Activity type",
       "book": "Linked book",
       "none": "None",
@@ -792,8 +787,6 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "dayTotal": "Total {{time}}",
-      "hm": "{{h}}h {{m}}m",
-      "m": "{{m}}m",
       "more": "Show earlier days",
       "emptyTitle": "No time entries yet",
       "emptyDescription": "Record how long you really worked.",
@@ -812,7 +805,6 @@
       "deleteTitle": "Delete this session?",
       "deleteBody": "Its time is removed from the time log, stats and score.",
       "saved": "Session updated.",
-      "deleted": "Session deleted.",
       "boardTime": "⏱ {{time}}",
       "cardTime": "Time spent {{time}}",
       "runningCard": "Timer running",
@@ -829,7 +821,8 @@
         "Press Start when you begin working on something",
         "Forgot? Log it manually afterwards",
         "Focused minutes add Free Time and raise your daily score"
-      ]
+      ],
+      "entry": "Time entry"
     },
     "settings": {
       "title": "Productivity",
@@ -873,7 +866,9 @@
       "workspaceOff": "Not recorded",
       "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running.",
       "idleLimit": "Ask when idle (minutes)",
-      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit."
+      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit.",
+      "counted": "Counts as productive",
+      "notCounted": "Does not count as productive"
     },
     "icons": {
       "book-open": "Book",
@@ -897,12 +892,8 @@
       "export": "Export CSV",
       "todayTitle": "Today",
       "ringLabel": "{{done}} of {{target}} weighted minutes today",
-      "ringUnit": "of {{target}} min",
+      "ringUnit": "of {{target}}",
       "byType": "By type",
-      "minutes_one": "{{count}} min",
-      "minutes_other": "{{count}} min",
-      "total_one": "Total {{count}} min",
-      "total_other": "Total {{count}} min",
       "sessionsTitle": "Today's sessions",
       "noSessionsToday": "No sessions yet today.",
       "running": "running",
@@ -929,7 +920,7 @@
       "met": "target met",
       "goalsTitle": "Per-type targets",
       "noGoals": "No per-type targets yet. Set them in Settings › Productive.",
-      "goalProgress": "{{done}}/{{target}} min",
+      "goalProgress": "{{done}} of {{target}}",
       "heatmapTitle": "Last 12 weeks",
       "heatLess": "Less",
       "heatMore": "More",
@@ -1251,8 +1242,7 @@
       "stats": {
         "title": "Reading time",
         "today": "Today",
-        "week": "Last 7 days",
-        "minutes": "{{count}} min"
+        "week": "Last 7 days"
       },
       "actionFailed": "Could not save the change. Try again.",
       "download": "Download to device",
@@ -1467,7 +1457,6 @@
     "why": {
       "title": "Where does this number come from?",
       "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
-      "minutes": "{{value}} min",
       "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
       "baseFirstWeek": "First week: base allowance with no multiplier.",
       "reasons": {
@@ -1527,8 +1516,8 @@
       "byCategory": "By category",
       "byApp": "By app",
       "empty": "No usage data yet.",
-      "appDetail_one": "{{minutes}} min · {{count}} block",
-      "appDetail_other": "{{minutes}} min · {{count}} blocks"
+      "appDetail_one": "{{time}} · {{count}} block",
+      "appDetail_other": "{{time}} · {{count}} blocks"
     },
     "setup": {
       "title": "Set up Lazy Guard",
@@ -1977,7 +1966,7 @@
       "targetDays": "Target met",
       "targetDaysValue": "{{met}} of {{days}} days",
       "quota": "Free Time used",
-      "quotaValue": "{{used}} of {{granted}} min",
+      "quotaValue": "{{used}} of {{granted}}",
       "checkins": "On-time check-ins",
       "checkinsValue": "{{done}} of {{total}}",
       "wake": "On-time wake-ups",
@@ -1986,7 +1975,6 @@
       "focusValue": "{{rating}}/5",
       "streak": "Streak",
       "streakValue": "{{count}} days",
-      "minutes": "{{count}} min",
       "none": "–"
     },
     "apply": "Apply",
@@ -2190,7 +2178,12 @@
       "haveAccount": "Already have an account?",
       "submit": "Create account",
       "checkEmailTitle": "Check your email",
-      "checkEmailDescription": "We sent a confirmation link to {{email}}. Open it, then sign in."
+      "checkEmailDescription": "We sent a confirmation link to {{email}}. Open it, then sign in.",
+      "checkSpam": "Not there? Check your Spam or Promotions folder.",
+      "resend": "Resend email",
+      "resendIn": "Resend in {{seconds}}s",
+      "resent": "A new email is on its way.",
+      "wrongEmail": "Wrong email? Fix it"
     },
     "forgot": {
       "link": "Forgot password?",
@@ -2211,6 +2204,10 @@
       "title": "Internet needed once to get started",
       "description": "Your account data isn't on this device yet. Connect briefly; after that the app works offline.",
       "retry": "Try syncing again"
+    },
+    "password": {
+      "show": "Show characters",
+      "hide": "Hide characters"
     }
   },
   "serverConfig": {
@@ -2630,7 +2627,8 @@
       "paydayNote": "Changing your payday doesn’t remove recorded income; older income moves to the new period that contains its date.",
       "saveSalary": "Save monthly salary",
       "dateError": "Choose a date within the last year (up to a month ahead).",
-      "salaryFor": "Counted as salary for the period starting {{period}}."
+      "salaryFor": "Counted as salary for the period starting {{period}}.",
+      "entry": "Income"
     },
     "rules": {
       "title": "Rules",
@@ -2674,7 +2672,8 @@
       },
       "fieldErrors": "Check the fields marked in red.",
       "save": "Save rules",
-      "historyNote": "Rule changes apply to future income only; splits already recorded stay the same."
+      "historyNote": "Rule changes apply to future income only; splits already recorded stay the same.",
+      "advanced": "More options · Leftover: {{rollover}}"
     },
     "goals": {
       "title": "Goals",
@@ -2701,7 +2700,8 @@
       "fromPocket": "From pocket",
       "amount": "Amount",
       "amountError": "Enter an amount above Rp0.",
-      "save": "Set aside"
+      "save": "Set aside",
+      "entry": "Goal"
     },
     "report": {
       "title": "Report",
@@ -2773,5 +2773,14 @@
     "useCurrent": "Use current location",
     "locating": "Finding location…",
     "failed": "Could not get your location. Choose the nearest city instead."
+  },
+  "duration": {
+    "m": "{{m}} min",
+    "h": "{{h}} hr",
+    "hm": "{{h}} hr {{m}} min"
+  },
+  "undo": {
+    "deleted": "\"{{name}}\" deleted",
+    "action": "Undo"
   }
 }

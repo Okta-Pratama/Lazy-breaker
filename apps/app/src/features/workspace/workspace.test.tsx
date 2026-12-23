@@ -1,3 +1,4 @@
+import { useUndoStore } from '@/shared/undo-store';
 import { encodeBlb, newId, type SceneElement } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -147,10 +148,10 @@ describe('daftar whiteboard', () => {
   it('buat dari template → editor terbuka berisi template, tersimpan di Ruang Pribadi', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/workspace');
-    const [create] = await screen.findAllByRole('button', { name: 'Buat whiteboard' });
+    const [create] = await screen.findAllByRole('button', { name: 'Buat papan tulis' });
     if (!create) throw new Error('tombol buat tidak ada');
     await user.click(create);
-    const sheet = await screen.findByRole('dialog', { name: 'Whiteboard baru' });
+    const sheet = await screen.findByRole('dialog', { name: 'Papan tulis baru' });
     await user.click(within(sheet).getByText('Sketsa Kanban'));
     await user.click(within(sheet).getByRole('button', { name: 'Buat' }));
 
@@ -164,7 +165,7 @@ describe('daftar whiteboard', () => {
     });
     // 3 kolom + 1 kartu contoh.
     await waitFor(() => expect(canvasIds()).toHaveLength(4));
-    expect(await screen.findByRole('textbox', { name: 'Judul whiteboard' })).toHaveValue(
+    expect(await screen.findByRole('textbox', { name: 'Judul papan tulis' })).toHaveValue(
       'Sketsa Kanban',
     );
   });
@@ -187,12 +188,12 @@ describe('daftar whiteboard', () => {
       cachedAt: new Date().toISOString(),
     });
 
-    const list = await screen.findByRole('list', { name: 'Daftar whiteboard' });
+    const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
 
-    await user.type(screen.getByRole('searchbox', { name: 'Cari whiteboard' }), 'fis');
+    await user.type(screen.getByRole('searchbox', { name: 'Cari papan tulis' }), 'fis');
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
-    await user.clear(screen.getByRole('searchbox', { name: 'Cari whiteboard' }));
+    await user.clear(screen.getByRole('searchbox', { name: 'Cari papan tulis' }));
 
     // Sematkan Kimia → pindah ke atas.
     const kimia = screen.getByRole('group', { name: 'Opsi untuk Kimia' });
@@ -207,7 +208,7 @@ describe('daftar whiteboard', () => {
         name: 'Ganti nama',
       }),
     );
-    const rename = await screen.findByRole('dialog', { name: 'Ganti nama whiteboard' });
+    const rename = await screen.findByRole('dialog', { name: 'Ganti nama papan tulis' });
     await user.clear(within(rename).getByLabelText('Judul'));
     await user.type(within(rename).getByLabelText('Judul'), 'Fisika Dasar');
     await user.click(within(rename).getByRole('button', { name: 'Simpan' }));
@@ -225,7 +226,24 @@ describe('daftar whiteboard', () => {
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1));
     const rows = await db.rows('whiteboards').toArray();
     expect(rows.find((r) => r.title === 'Kimia')?.deleted_at).not.toBeNull();
-    // Cache gambar papan yang dihapus ikut dibuang.
+
+    // Urungkan: papan kembali, gambarnya belum dibuang.
+    await user.click(await screen.findByRole('button', { name: 'Urungkan' }));
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
+    expect(await db.whiteboard_file_cache.count()).toBe(1);
+
+    // Hapus lagi tanpa diurungkan: cache gambar papan ikut dibuang.
+    await user.click(
+      within(screen.getByRole('group', { name: 'Opsi untuk Kimia' })).getByRole('button', {
+        name: 'Hapus',
+      }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus' }),
+    );
+    await screen.findByRole('button', { name: 'Urungkan' });
+    const pending = useUndoStore.getState();
+    pending.expire(pending.current?.id ?? -1);
     await waitFor(async () => expect(await db.whiteboard_file_cache.count()).toBe(0));
   });
 
@@ -241,7 +259,7 @@ describe('daftar whiteboard', () => {
     const path = `${TEST_USER}/${row.id}/thumb-v2-x.png`;
     await db.rows('whiteboards').update(row.id, { thumbnail_path: path });
 
-    const list = await screen.findByRole('list', { name: 'Daftar whiteboard' });
+    const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
     const fisika = within(list)
       .getAllByRole('listitem')
@@ -495,13 +513,13 @@ describe('editor whiteboard', () => {
 
   it('papan yang tidak ada', async () => {
     await renderApp('/workspace/tidak-ada');
-    expect(await screen.findByText('Whiteboard tidak ditemukan')).toBeInTheDocument();
+    expect(await screen.findByText('Papan tulis tidak ditemukan')).toBeInTheDocument();
   });
 });
 
 /** Input file tersembunyi di balik tombol Impor. */
 async function importInput(): Promise<HTMLInputElement> {
-  await screen.findByRole('button', { name: 'Impor file whiteboard (.blb atau .excalidraw)' });
+  await screen.findByRole('button', { name: 'Impor file papan tulis (.blb atau .excalidraw)' });
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('input impor tidak ada');
   return input;
@@ -527,7 +545,7 @@ describe('ekspor & impor', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Ekspor' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Ekspor whiteboard' });
+    const sheet = await screen.findByRole('dialog', { name: 'Ekspor papan tulis' });
     await user.click(within(sheet).getByRole('button', { name: /File Lazybreaker \(\.blb\)/ }));
     expect(await screen.findByText('Tersimpan: Rencana - Mingguan.blb')).toBeInTheDocument();
     expect(downloadName).toBe('Rencana - Mingguan.blb');
@@ -560,7 +578,7 @@ describe('ekspor & impor', () => {
       new File(['bukan json'], 'catatan.txt', { type: 'text/plain' }),
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'File ini bukan file whiteboard (.blb atau .excalidraw).',
+      'File ini bukan file papan tulis (.blb atau .excalidraw).',
     );
     expect(await db.rows('whiteboards').count()).toBe(0);
   });

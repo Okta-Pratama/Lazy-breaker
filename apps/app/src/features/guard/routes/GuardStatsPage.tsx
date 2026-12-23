@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { addDays, zonedDateTimeToInstant } from '@lazy-breaker/core';
 import { Card, CardContent, CardHeader, CardTitle, Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +56,10 @@ export function Component() {
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Tile
             label={t('guard.stats.total')}
-            value={t('guard.why.minutes', { value: stats.days.reduce((s, d) => s + d.minutes, 0) })}
+            value={formatMinutes(
+              stats.days.reduce((s, d) => s + d.minutes, 0),
+              t,
+            )}
           />
           <Tile label={t('guard.stats.blocked')} value={String(stats.blocked)} />
           <Tile label={t('guard.stats.emergencies')} value={String(stats.emergencies)} />
@@ -103,7 +107,7 @@ export function Component() {
               key: c.category,
               label: t(`guard.category.${c.category}`, { defaultValue: c.category }),
               value: c.minutes,
-              detail: t('guard.why.minutes', { value: c.minutes }),
+              detail: formatMinutes(c.minutes, t),
             }))}
             max={maxCategory}
           />
@@ -114,7 +118,10 @@ export function Component() {
               key: a.appId,
               label: a.name,
               value: a.minutes,
-              detail: t('guard.stats.appDetail', { minutes: a.minutes, count: a.blocked }),
+              detail: t('guard.stats.appDetail', {
+                time: formatMinutes(a.minutes, t),
+                count: a.blocked,
+              }),
             }))}
             max={maxApp}
           />

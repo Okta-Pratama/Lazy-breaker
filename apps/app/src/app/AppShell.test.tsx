@@ -121,7 +121,7 @@ describe('AppShell dan rute', () => {
 
   it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {
     await renderAt('/workspace/xyz');
-    await screen.findByRole('heading', { name: 'Whiteboard tidak ditemukan' });
+    await screen.findByRole('heading', { name: 'Papan tulis tidak ditemukan' });
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
   });
 

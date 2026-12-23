@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import {
   buildChainSteps,
   computeChainOffsets,
@@ -233,6 +234,7 @@ export function ScheduleDetailPage() {
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [failed, setFailed] = useState(false);
+  const undoable = useUndoable();
 
   if (!rows || !ctx) return <Loading />;
   const event = rows.events.find((e) => e.id === id);
@@ -301,7 +303,10 @@ export function ScheduleDetailPage() {
     } else {
       const plan = planRecurringDelete(event, date, scope);
       void run(
-        () => applyDeletePlan(repos, plan, steps),
+        () =>
+          undoable(event.title, ['events', 'event_exceptions'], () =>
+            applyDeletePlan(repos, plan, steps),
+          ),
         () => {
           if (plan.deleteIds.length > 0) void navigate('/schedule', { replace: true });
         },
@@ -440,7 +445,10 @@ export function ScheduleDetailPage() {
           setConfirmDelete(false);
           if (repos) {
             void run(
-              () => applyDeletePlan(repos, planRecurringDelete(event, date, 'all'), steps),
+              () =>
+                undoable(event.title, ['events', 'event_exceptions'], () =>
+                  applyDeletePlan(repos, planRecurringDelete(event, date, 'all'), steps),
+                ),
               () => {
                 void navigate('/schedule', { replace: true });
               },

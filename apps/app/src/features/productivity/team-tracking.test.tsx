@@ -181,7 +181,7 @@ describe('idle timer ruang tim', () => {
     const user = userEvent.setup();
     const app = await renderApp('/settings/productivity');
     const { typeId } = await seedTeam(app, 'editor');
-    const field = await screen.findByLabelText('Tanya saat idle (menit)');
+    const field = await screen.findByLabelText('Tanya kalau tidak ada aktivitas (menit)');
     expect(field).toHaveValue(5);
     await user.clear(field);
     await user.type(field, '0');

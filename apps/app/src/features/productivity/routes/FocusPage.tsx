@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { can, type RowOf } from '@lazy-breaker/core';
 import { Button, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, Settings2 } from 'lucide-react';
@@ -42,6 +43,7 @@ export function Component() {
   const cardSeconds = useCardSeconds();
   const [manualOpen, setManualOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const undoable = useUndoable();
   const [editing, setEditing] = useState<RowOf<'activity_sessions'> | null>(null);
   const types = useActivityTypes();
   const options = useDayOptions();
@@ -99,9 +101,10 @@ export function Component() {
 
   const deleteSession = async (row: RowOf<'activity_sessions'>) => {
     if (!sessionsRepo) return;
-    await sessionsRepo.softDelete(row.id);
+    await undoable(t('focus.log.entry'), ['activity_sessions'], () =>
+      sessionsRepo.softDelete(row.id),
+    );
     setEditing(null);
-    setNotice(t('focus.log.deleted'));
   };
 
   if (!boards || !cards || !sessions || !types || !options) {

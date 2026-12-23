@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { Button, ConfirmDialog, Skeleton } from '@lazy-breaker/ui';
 import { CheckCircle2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ export function Component() {
   const state = useFinance();
   const repo = useRepository('finance_goals');
   const [removing, setRemoving] = useState<string | null>(null);
+  const undoable = useUndoable();
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
 
   return (
@@ -121,7 +123,10 @@ export function Component() {
         cancelLabel={t('finance.cancel')}
         destructive
         onConfirm={() => {
-          if (removing && repo) void repo.softDelete(removing);
+          if (removing && repo)
+            void undoable(t('finance.goals.entry'), ['finance_goals'], () =>
+              repo.softDelete(removing),
+            );
           setRemoving(null);
         }}
       />

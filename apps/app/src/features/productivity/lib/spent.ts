@@ -1,10 +1,7 @@
 import type { TFunction } from 'i18next';
+import { formatMinutes } from '@/shared/format-minutes';
 
-/** Detik → "1 j 05 m" / "25 m" (waktu kerja di catatan waktu & kartu). */
+/** Detik kerja → "1 jam 5 mnt" (catatan waktu, kartu, dan statistik). */
 export function formatSpent(totalSeconds: number, t: TFunction): string {
-  const minutes = Math.floor(Math.max(0, totalSeconds) / 60);
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return t('focus.log.m', { m });
-  return t('focus.log.hm', { h, m: String(m).padStart(2, '0') });
+  return formatMinutes(Math.max(0, totalSeconds) / 60, t);
 }

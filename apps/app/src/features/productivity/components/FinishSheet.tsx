@@ -11,7 +11,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
-import { formatClockDuration } from '../lib/duration';
+import { formatSpent } from '../lib/spent';
 import type { FinishDetails } from '../lib/timer-actions';
 
 type Session = RowOf<'activity_sessions'>;
@@ -85,7 +85,7 @@ function FinishForm({
       }}
     >
       <p className="text-sm">
-        {t('focus.timer.activeSummary', { time: formatClockDuration(preview.active_seconds) })}
+        {t('focus.timer.activeSummary', { time: formatSpent(preview.active_seconds, t) })}
       </p>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         {t('focus.timer.type')}

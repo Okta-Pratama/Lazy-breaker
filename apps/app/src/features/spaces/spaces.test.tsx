@@ -225,14 +225,14 @@ describe('pemilih ruang', () => {
 
     expect(await screen.findByText('Papan Pribadi')).toBeVisible();
     expect(screen.queryByText('Papan Tim')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Board baru' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Papan tugas baru' })).toBeVisible();
 
     await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
     await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
 
     expect(await screen.findByText('Papan Tim')).toBeVisible();
     expect(screen.queryByText('Papan Pribadi')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Board baru' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Papan tugas baru' })).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
   });
 });

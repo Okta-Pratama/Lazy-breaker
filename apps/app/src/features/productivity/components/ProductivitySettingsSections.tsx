@@ -1,6 +1,7 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { slugFromName, type RowOf } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, TextField } from '@lazy-breaker/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
@@ -105,6 +106,8 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
   const [weight, setWeight] = useState(String(type.weight));
   const [productive, setProductive] = useState(type.is_productive);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [open, setOpen] = useState(false);
+  const undoable = useUndoable();
   const w = Number(weight);
   const valid = name.trim().length > 0 && name.trim().length <= 40 && w >= 0 && w <= 2;
   const dirty =
@@ -116,9 +119,29 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
   const deletable = !DEFAULT_SLUGS.has(type.slug);
 
   return (
-    <li className="rounded-lg border bg-card p-4">
+    <li className="rounded-lg border bg-card">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-lg px-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ActivityIcon icon={type.icon} color={type.color} className="size-5" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{type.name}</span>
+          <span className="block text-[13px] text-muted-foreground">
+            {t(type.is_productive ? 'focus.settings.counted' : 'focus.settings.notCounted')}
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={open ? 'size-4 shrink-0 rotate-180' : 'size-4 shrink-0'}
+          strokeWidth={1.75}
+        />
+      </button>
       <form
-        className="flex flex-wrap items-end gap-2"
+        className="flex flex-wrap items-end gap-2 border-t p-4"
+        hidden={!open}
         aria-label={type.name}
         onSubmit={(e) => {
           e.preventDefault();
@@ -132,9 +155,6 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
           });
         }}
       >
-        <span className="flex size-11 items-center justify-center">
-          <ActivityIcon icon={icon} color={color} className="size-5" />
-        </span>
         <TextField
           className="min-w-36 flex-1"
           label={t('focus.settings.name')}
@@ -208,7 +228,9 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
         confirmLabel={t('focus.settings.deleteTypeConfirm')}
         cancelLabel={t('focus.cancel')}
         destructive
-        onConfirm={() => void repo?.softDelete(type.id)}
+        onConfirm={() => {
+          if (repo) void undoable(type.name, ['activity_types'], () => repo.softDelete(type.id));
+        }}
       />
     </li>
   );
@@ -265,6 +287,7 @@ export function Goals({
 }) {
   const { t } = useTranslation();
   const repo = useRepository('goals');
+  const undoable = useUndoable();
   const [typeId, setTypeId] = useState(types[0]?.id ?? '');
   const [period, setPeriod] = useState<'daily' | 'weekly'>('daily');
   const [minutes, setMinutes] = useState('30');
@@ -297,7 +320,12 @@ export function Goals({
               variant="ghost"
               size="icon"
               aria-label={t('focus.settings.deleteGoal', { type: nameOf(goal.activity_type_id) })}
-              onClick={() => void repo?.softDelete(goal.id)}
+              onClick={() => {
+                if (repo)
+                  void undoable(t('focus.settings.goalsTitle'), ['goals'], () =>
+                    repo.softDelete(goal.id),
+                  );
+              }}
             >
               <Trash2 aria-hidden="true" strokeWidth={1.75} />
             </Button>

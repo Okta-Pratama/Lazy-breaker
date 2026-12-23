@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { can, type TemplateId } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2, Upload } from 'lucide-react';
@@ -14,7 +15,7 @@ import { RenameSheet } from '../components/RenameSheet';
 import { WhiteboardThumbnail } from '../components/WhiteboardThumbnail';
 import {
   createWhiteboard,
-  deleteWhiteboard,
+  purgeWhiteboardFiles,
   filterWhiteboards,
   sortWhiteboards,
   type WhiteboardSort,
@@ -40,6 +41,7 @@ export function Component() {
   const readOnly = !can(active?.role, 'edit_content', active?.kind);
   const drafts = useDraftIds();
   const repo = useRepository('whiteboards');
+  const undoable = useUndoable();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<WhiteboardSort>('updated');
   const [creating, setCreating] = useState(false);
@@ -281,7 +283,15 @@ export function Component() {
         cancelLabel={t('workspace.cancel')}
         destructive
         onConfirm={() => {
-          if (deleting && repo) void deleteWhiteboard(repo, db, remote, deleting);
+          if (deleting && repo) {
+            // File di server baru dibuang setelah kesempatan mengurungkan lewat.
+            void undoable(
+              deleting.title,
+              ['whiteboards'],
+              () => repo.softDelete(deleting.id),
+              () => void purgeWhiteboardFiles(db, remote, deleting),
+            );
+          }
           setDeleting(null);
         }}
       />

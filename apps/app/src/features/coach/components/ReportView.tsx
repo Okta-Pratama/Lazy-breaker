@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import type { CoachAction, CoachInsight, CoachMetrics } from '@lazy-breaker/core';
 import {
   Badge,
@@ -51,7 +52,7 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
   const checkinTotal =
     checkins.total.done + checkins.total.late + checkins.total.missed + checkins.total.skipped;
   const items: Array<[string, string]> = [
-    [t('coach.stats.productive'), t('coach.stats.minutes', { count: p.totalMinutes })],
+    [t('coach.stats.productive'), formatMinutes(p.totalMinutes, t)],
     [
       t('coach.stats.targetDays'),
       t('coach.stats.targetDaysValue', { met: p.daysTargetMet, days: metrics.daysCovered }),
@@ -60,7 +61,10 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
       ? [
           [
             t('coach.stats.quota'),
-            t('coach.stats.quotaValue', { used: g.usedMinutes, granted: g.grantedMinutes }),
+            t('coach.stats.quotaValue', {
+              used: formatMinutes(g.usedMinutes, t),
+              granted: formatMinutes(g.grantedMinutes, t),
+            }),
           ] as [string, string],
         ]
       : []),

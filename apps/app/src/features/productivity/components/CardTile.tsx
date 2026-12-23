@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import {
   dueStatus,
   parseChecklist,
@@ -107,7 +108,7 @@ export function CardTile({
           {card.estimate_minutes ? (
             <span className="flex items-center gap-1">
               <Timer aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-              {t('focus.card.estimateShort', { count: card.estimate_minutes })}
+              {formatMinutes(card.estimate_minutes, t)}
             </span>
           ) : null}
           {assignee ? (

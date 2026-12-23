@@ -115,7 +115,7 @@ describe('timer global', () => {
 
     vi.setSystemTime(new Date(NOW.getTime() + 30 * 60_000));
     await user.click(within(bar).getByRole('button', { name: 'Selesaikan sesi' }));
-    expect(await screen.findByText('Waktu aktif: 25:00')).toBeInTheDocument();
+    expect(await screen.findByText('Waktu aktif: 25 mnt')).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Jenis aktivitas'), study.id);
     const note = screen.getByLabelText('Catatan (opsional)');
     expect(note).toHaveValue('Bab 3');
@@ -184,11 +184,13 @@ describe('timer global', () => {
     });
 
     const today = await screen.findByRole('region', { name: /Hari ini/ });
-    expect(today).toHaveTextContent('Total 1 j 00 m');
+    expect(today).toHaveTextContent('Total 1 jam');
     expect(today).toHaveTextContent('07.00–08.00');
-    expect(await screen.findByRole('region', { name: /Kemarin/ })).toHaveTextContent('Total 30 m');
+    expect(await screen.findByRole('region', { name: /Kemarin/ })).toHaveTextContent(
+      'Total 30 mnt',
+    );
 
-    // Jam selesai digeser ke 08:45 → waktu aktif 1 j 45 m.
+    // Jam selesai digeser ke 08:45 → waktu aktif 1 jam 45 mnt.
     await user.click(screen.getByRole('button', { name: 'Ubah sesi Refactor API' }));
     const end = await screen.findByLabelText('Jam selesai');
     await user.clear(end);
@@ -206,7 +208,9 @@ describe('timer global', () => {
     );
     expect(await screen.findByText('Sesi diperbarui.')).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: /Hari ini/ })).toHaveTextContent('Total 1 j 45 m'),
+      expect(screen.getByRole('region', { name: /Hari ini/ })).toHaveTextContent(
+        'Total 1 jam 45 mnt',
+      ),
     );
 
     await user.click(screen.getByRole('button', { name: 'Ubah sesi Baca jurnal' }));

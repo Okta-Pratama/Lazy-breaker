@@ -15,7 +15,7 @@
     "openApp": "Buka aplikasi",
     "hero": {
       "eyebrow": "Untuk pelajar & pekerja yang gampang terdistraksi",
-      "body": "Lazybreaker menyatukan jadwal, waktu sholat, board tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
+      "body": "Lazybreaker menyatukan jadwal, waktu sholat, papan tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
       "download": "Unduh aplikasi",
       "note": "Gratis dan langsung dipakai di browser. Tanpa memasang apa pun."
     },
@@ -51,7 +51,7 @@
         },
         "workspace": {
           "title": "Workspace",
-          "body": "Whiteboard untuk mind map, catatan Cornell, kanban, dan tabel. Tersimpan otomatis, tetap bisa dipakai offline."
+          "body": "Papan tulis untuk mind map, catatan Cornell, kanban, dan tabel. Tersimpan otomatis, tetap bisa dipakai offline."
         },
         "guard": {
           "title": "Lazy Guard",
@@ -362,10 +362,6 @@
       "more": "Opsi lainnya",
       "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} pengingat",
       "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} pengingat",
-      "durationHours_one": "{{hours}} jam",
-      "durationHours_other": "{{hours}} jam",
-      "durationMinutesShort_one": "{{count}} mnt",
-      "durationMinutesShort_other": "{{count}} mnt",
       "priorityHints": {
         "3": "Harus dihadiri, seperti kuliah atau kerja.",
         "2": "Sebaiknya dihadiri.",
@@ -584,17 +580,17 @@
   },
   "focus": {
     "title": "Produktif",
-    "emptyTitle": "Belum ada board",
+    "emptyTitle": "Belum ada papan tugas",
     "emptyDescription": "Susun tugas seperti di Trello, lalu kerjakan satu per satu.",
-    "action": "Buat board pertama",
-    "boardTitle": "Board",
+    "action": "Buat papan tugas pertama",
+    "boardTitle": "Papan tugas",
     "statsTitle": "Statistik",
     "statsEmptyTitle": "Belum ada data produktif",
     "statsEmptyDescription": "Statistik muncul setelah sesi fokus pertamamu selesai.",
     "statsAction": "Mulai fokus",
-    "boards": "Board",
-    "newBoard": "Board baru",
-    "boardName": "Nama board",
+    "boards": "Papan tugas",
+    "newBoard": "Papan tugas baru",
+    "boardName": "Nama papan tugas",
     "create": "Buat",
     "cancel": "Batal",
     "save": "Simpan",
@@ -611,15 +607,15 @@
       "done": "Selesai"
     },
     "board": {
-      "back": "Semua board",
-      "notFoundTitle": "Board tidak ditemukan",
-      "notFoundDescription": "Board ini sudah dihapus atau belum tersinkron ke perangkat ini.",
-      "settings": "Atur board",
-      "archive": "Arsipkan board",
+      "back": "Semua papan tugas",
+      "notFoundTitle": "Papan tugas tidak ditemukan",
+      "notFoundDescription": "Papan tugas ini sudah dihapus atau belum tersinkron ke perangkat ini.",
+      "settings": "Atur papan tugas",
+      "archive": "Arsipkan papan tugas",
       "unarchive": "Keluarkan dari arsip",
-      "archived": "Board ini diarsipkan",
-      "delete": "Hapus board",
-      "deleteConfirmTitle": "Hapus board ini?",
+      "archived": "Papan tugas ini diarsipkan",
+      "delete": "Hapus papan tugas",
+      "deleteConfirmTitle": "Hapus papan tugas ini?",
       "deleteConfirmBody": "Semua kolom dan kartunya ikut terhapus.",
       "addColumn": "Tambah kolom",
       "columnName": "Nama kolom",
@@ -632,7 +628,7 @@
       "wipHint": "Kolom diberi tanda bila jumlah kartu melebihi batas.",
       "wipExceeded": "Melebihi batas WIP ({{count}}/{{limit}})",
       "isDone": "Kolom selesai",
-      "isDoneHint": "Kartu yang masuk kolom ini dianggap selesai. Hanya satu kolom selesai per board.",
+      "isDoneHint": "Kartu yang masuk kolom ini dianggap selesai. Hanya satu kolom selesai per papan tugas.",
       "delete": "Hapus kolom",
       "deleteConfirmTitle": "Hapus kolom ini?",
       "deleteConfirmBody_one": "{{count}} kartu di dalamnya ikut terhapus.",
@@ -667,22 +663,21 @@
       "priorityShort": "Prioritas {{priority}}",
       "due": "Tenggat",
       "estimate": "Estimasi (menit)",
-      "estimateShort": "{{count}} mnt",
       "activityType": "Jenis aktivitas",
       "book": "Tautan buku",
       "none": "Tidak ada",
       "column": "Kolom",
       "delete": "Hapus kartu",
       "deleteConfirmTitle": "Hapus kartu ini?",
-      "deleteConfirmBody": "Kartu dihapus dari board.",
+      "deleteConfirmBody": "Kartu dihapus dari papan tugas.",
       "completedAt": "Selesai {{date}}",
       "errors": {
         "title": "Judul wajib diisi (maksimal 200 karakter).",
         "estimate": "Estimasi harus bilangan bulat lebih dari 0.",
         "due": "Tanggal dan jam tenggat tidak valid."
       },
-      "whiteboard": "Tautan whiteboard",
-      "openWhiteboard": "Buka whiteboard"
+      "whiteboard": "Tautan papan tulis",
+      "openWhiteboard": "Buka papan tulis"
     },
     "due": {
       "overdue": "Terlambat · {{date}}",
@@ -715,7 +710,7 @@
     },
     "dueToday": {
       "title": "Kartu bertenggat",
-      "openBoard": "Buka board {{board}}"
+      "openBoard": "Buka papan tugas {{board}}"
     },
     "timer": {
       "region": "Sesi berjalan",
@@ -759,7 +754,7 @@
         "discardContinue": "Buang, lanjut kerja",
         "keep": "Tetap hitung",
         "discardStop": "Buang dan hentikan timer",
-        "badge": "idle sejak {{clock}}"
+        "badge": "berhenti sejak {{clock}}"
       }
     },
     "manual": {
@@ -792,8 +787,6 @@
       "today": "Hari ini",
       "yesterday": "Kemarin",
       "dayTotal": "Total {{time}}",
-      "hm": "{{h}} j {{m}} m",
-      "m": "{{m}} m",
       "more": "Tampilkan hari sebelumnya",
       "emptyTitle": "Belum ada catatan waktu",
       "emptyDescription": "Catat berapa lama kamu benar-benar bekerja.",
@@ -812,7 +805,6 @@
       "deleteTitle": "Hapus sesi ini?",
       "deleteBody": "Waktu sesi ini dihapus dari catatan waktu, statistik, dan skor.",
       "saved": "Sesi diperbarui.",
-      "deleted": "Sesi dihapus.",
       "boardTime": "⏱ {{time}}",
       "cardTime": "Waktu kerja {{time}}",
       "runningCard": "Timer sedang berjalan",
@@ -829,20 +821,21 @@
         "Tekan Mulai saat mulai mengerjakan sesuatu",
         "Lupa menyalakan? Catat manual setelahnya",
         "Menit fokus menambah Waktu Santai dan skor harianmu"
-      ]
+      ],
+      "entry": "Catatan waktu"
     },
     "settings": {
       "title": "Produktif",
       "cardDescription": "Target harian, jenis aktivitas, dan target per jenis.",
       "link": "Atur jenis & target",
       "dailyTarget": "Target harian (menit)",
-      "dailyTargetHint": "Menit berbobot per hari untuk cincin target, streak, dan skor.",
+      "dailyTargetHint": "Menit produktif yang ingin kamu capai setiap hari.",
       "typesTitle": "Jenis aktivitas",
-      "typesHint": "Bobot 0–2 menentukan seberapa besar menit jenis itu dihitung untuk target dan skor.",
+      "typesHint": "Nilai 0–2: seberapa besar menit jenis itu dihitung untuk target dan skor. 1 = dihitung penuh.",
       "name": "Nama",
       "icon": "Ikon",
       "color": "Warna",
-      "weight": "Bobot",
+      "weight": "Nilai",
       "productive": "Produktif",
       "deleteType": "Hapus jenis {{name}}",
       "deleteTypeTitle": "Hapus jenis {{name}}?",
@@ -868,12 +861,14 @@
       "errors": {
         "minutes": "Isi {{min}}–{{max}} menit."
       },
-      "workspaceTitle": "Waktu menyunting whiteboard",
+      "workspaceTitle": "Waktu menyunting papan tulis",
       "workspaceLabel": "Catat sebagai",
       "workspaceOff": "Tidak dicatat",
-      "workspaceHint": "Waktu aktif menyunting whiteboard (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan.",
-      "idleLimit": "Tanya saat idle (menit)",
-      "idleLimitHint": "Timer di Ruang Pribadi menanyakan waktu idle setelah tidak ada aktivitas selama ini. 0 = mati. Ruang tim memakai batas ruangnya."
+      "workspaceHint": "Waktu aktif menyunting papan tulis (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan.",
+      "idleLimit": "Tanya kalau tidak ada aktivitas (menit)",
+      "idleLimitHint": "Timer bertanya apakah kamu masih bekerja setelah selama ini tidak ada aktivitas. 0 = tidak pernah bertanya.",
+      "counted": "Dihitung produktif",
+      "notCounted": "Tidak dihitung produktif"
     },
     "icons": {
       "book-open": "Buku",
@@ -896,13 +891,9 @@
     "stats": {
       "export": "Ekspor CSV",
       "todayTitle": "Hari ini",
-      "ringLabel": "{{done}} dari {{target}} menit berbobot hari ini",
-      "ringUnit": "dari {{target}} mnt",
+      "ringLabel": "{{done}} dari {{target}} menit produktif hari ini",
+      "ringUnit": "dari {{target}}",
       "byType": "Per jenis",
-      "minutes_one": "{{count}} mnt",
-      "minutes_other": "{{count}} mnt",
-      "total_one": "Total {{count}} mnt",
-      "total_other": "Total {{count}} mnt",
       "sessionsTitle": "Sesi hari ini",
       "noSessionsToday": "Belum ada sesi hari ini.",
       "running": "berjalan",
@@ -910,10 +901,10 @@
       "scoreTitle": "Skor harian",
       "scoreNone": "Belum ada skor",
       "scoreDetails": "Rincian skor",
-      "scoreHint": "Komponen tanpa data hari ini (mis. Lazy Guard, Wake Up, event wajib) tidak dihitung; skor dinormalisasi dari komponen yang berlaku.",
+      "scoreHint": "Yang belum ada datanya hari ini tidak mengurangi skor.",
       "components": {
         "productive": "Produktif vs target",
-        "mandatoryEvents": "Hadir di event wajib",
+        "mandatoryEvents": "Hadir di jadwal wajib",
         "prayers": "Sholat tepat waktu",
         "sleepOnTime": "Tidur tepat waktu",
         "wakeOnTime": "Bangun tepat waktu",
@@ -929,12 +920,12 @@
       "met": "target tercapai",
       "goalsTitle": "Target per jenis",
       "noGoals": "Belum ada target per jenis. Atur di Pengaturan › Produktif.",
-      "goalProgress": "{{done}}/{{target}} mnt",
+      "goalProgress": "{{done}} dari {{target}}",
       "heatmapTitle": "12 minggu terakhir",
       "heatLess": "Sedikit",
       "heatMore": "Banyak",
-      "heatCell_one": "{{date}}: {{count}} menit berbobot",
-      "heatCell_other": "{{date}}: {{count}} menit berbobot",
+      "heatCell_one": "{{date}}: {{count}} menit produktif",
+      "heatCell_other": "{{date}}: {{count}} menit produktif",
       "streakCurrent_one": "Streak {{count}} hari",
       "streakCurrent_other": "Streak {{count}} hari",
       "streakBest_one": "terbaik {{count}} hari",
@@ -964,11 +955,11 @@
         "open": "Lihat statistik"
       }
     },
-    "subtitle": "Kelola tugas di board dan catat waktu fokusmu.",
+    "subtitle": "Kelola tugas di papan tugas dan catat waktu fokusmu.",
     "teamNav": {
       "label": "Bagian ruang tim",
-      "board": "Board",
-      "whiteboard": "Whiteboard",
+      "board": "Papan tugas",
+      "whiteboard": "Papan tulis",
       "tracking": "Tracking"
     },
     "emptyHighlights": [
@@ -979,22 +970,22 @@
   },
   "workspace": {
     "title": "Workspace",
-    "emptyTitle": "Belum ada whiteboard",
+    "emptyTitle": "Belum ada papan tulis",
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
-    "action": "Buat whiteboard",
-    "editorTitle": "Editor whiteboard",
+    "action": "Buat papan tulis",
+    "editorTitle": "Editor papan tulis",
     "untitled": "Tanpa judul",
     "conflictLabel": "salinan konflik, {{time}}",
-    "search": "Cari whiteboard",
+    "search": "Cari papan tulis",
     "sortLabel": "Urutkan",
     "sort": {
       "updated": "Terakhir diubah",
       "title": "Judul (A–Z)",
       "created": "Terakhir dibuat"
     },
-    "noResults": "Tidak ada whiteboard yang cocok.",
-    "listLabel": "Daftar whiteboard",
-    "newTitle": "Whiteboard baru",
+    "noResults": "Tidak ada papan tulis yang cocok.",
+    "listLabel": "Daftar papan tulis",
+    "newTitle": "Papan tulis baru",
     "nameLabel": "Judul",
     "create": "Buat",
     "cancel": "Batal",
@@ -1003,10 +994,10 @@
     "unpin": "Lepas sematan",
     "pinned": "Disematkan",
     "rename": "Ganti nama",
-    "renameTitle": "Ganti nama whiteboard",
+    "renameTitle": "Ganti nama papan tulis",
     "save": "Simpan",
     "delete": "Hapus",
-    "deleteTitle": "Hapus whiteboard?",
+    "deleteTitle": "Hapus papan tulis?",
     "deleteDescription": "\"{{title}}\" akan dihapus dari semua perangkat.",
     "options": "Opsi untuk {{title}}",
     "updated": "Diubah {{when}}",
@@ -1071,8 +1062,8 @@
       }
     },
     "editor": {
-      "back": "Kembali ke daftar whiteboard",
-      "titleLabel": "Judul whiteboard",
+      "back": "Kembali ke daftar papan tulis",
+      "titleLabel": "Judul papan tulis",
       "status": {
         "saved": "Tersimpan",
         "saving": "Menyimpan…",
@@ -1085,10 +1076,10 @@
       "openCopy": "Buka salinan",
       "dismiss": "Tutup",
       "narrow": "Layar sempit: putar HP ke lanskap agar lebih leluasa.",
-      "notFound": "Whiteboard tidak ditemukan",
+      "notFound": "Papan tulis tidak ditemukan",
       "notFoundDescription": "Mungkin sudah dihapus.",
-      "loading": "Memuat whiteboard…",
-      "loadError": "Isi whiteboard belum bisa dimuat. Periksa koneksi lalu coba lagi.",
+      "loading": "Memuat papan tulis…",
+      "loadError": "Isi papan tulis belum bisa dimuat. Periksa koneksi lalu coba lagi.",
       "retry": "Coba lagi",
       "reloaded": "Isi diperbarui dari perangkat lain.",
       "linkedTo": "Ditautkan ke kartu",
@@ -1112,7 +1103,7 @@
     },
     "exportSheet": {
       "button": "Ekspor",
-      "title": "Ekspor whiteboard",
+      "title": "Ekspor papan tulis",
       "description": "Simpan ke perangkat atau bagikan ke aplikasi lain.",
       "formats": {
         "png": {
@@ -1129,7 +1120,7 @@
         },
         "excalidraw": {
           "name": "Format terbuka (.excalidraw)",
-          "description": "Untuk dibuka di editor whiteboard lain yang mendukung format ini"
+          "description": "Untuk dibuka di editor papan tulis lain yang mendukung format ini"
         }
       },
       "working": "Menyiapkan file…",
@@ -1140,13 +1131,13 @@
     },
     "importFile": {
       "button": "Impor",
-      "label": "Impor file whiteboard (.blb atau .excalidraw)",
+      "label": "Impor file papan tulis (.blb atau .excalidraw)",
       "working": "Mengimpor…",
-      "invalid": "File ini bukan file whiteboard (.blb atau .excalidraw).",
+      "invalid": "File ini bukan file papan tulis (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "subtitle": "Whiteboard untuk catatan, mind map, dan rencana.",
+    "subtitle": "Papan tulis untuk catatan, mind map, dan rencana.",
     "emptyHighlights": [
       "Mulai dari template: catatan kuliah, rencana mingguan, mind map",
       "Teks, kotak, panah, tabel, dan gambar",
@@ -1251,8 +1242,7 @@
       "stats": {
         "title": "Waktu membaca",
         "today": "Hari ini",
-        "week": "7 hari terakhir",
-        "minutes": "{{count}} menit"
+        "week": "7 hari terakhir"
       },
       "actionFailed": "Gagal menyimpan perubahan. Coba lagi.",
       "download": "Unduh ke perangkat",
@@ -1467,7 +1457,6 @@
     "why": {
       "title": "Dari mana angka ini?",
       "empty": "Belum ada perhitungan hari ini. Buka aplikasi di HP sebentar untuk menghitungnya.",
-      "minutes": "{{value}} mnt",
       "baseNote": "Minggu lalu kamu mencapai {{percent}}% target, jadi jatah dasar ×{{multiplier}}.",
       "baseFirstWeek": "Minggu pertama: jatah dasar tanpa pengali.",
       "reasons": {
@@ -1527,8 +1516,8 @@
       "byCategory": "Per kategori",
       "byApp": "Per aplikasi",
       "empty": "Belum ada data pemakaian.",
-      "appDetail_one": "{{minutes}} mnt · {{count}} blokir",
-      "appDetail_other": "{{minutes}} mnt · {{count}} blokir"
+      "appDetail_one": "{{time}} · {{count}} blokir",
+      "appDetail_other": "{{time}} · {{count}} blokir"
     },
     "setup": {
       "title": "Atur Lazy Guard",
@@ -1977,7 +1966,7 @@
       "targetDays": "Target tercapai",
       "targetDaysValue": "{{met}} dari {{days}} hari",
       "quota": "Waktu Santai dipakai",
-      "quotaValue": "{{used}} dari {{granted}} mnt",
+      "quotaValue": "{{used}} dari {{granted}}",
       "checkins": "Check-in tepat",
       "checkinsValue": "{{done}} dari {{total}}",
       "wake": "Bangun tepat waktu",
@@ -1986,7 +1975,6 @@
       "focusValue": "{{rating}}/5",
       "streak": "Streak",
       "streakValue": "{{count}} hari",
-      "minutes": "{{count}} mnt",
       "none": "–"
     },
     "apply": "Terapkan",
@@ -2190,7 +2178,12 @@
       "haveAccount": "Sudah punya akun?",
       "submit": "Buat akun",
       "checkEmailTitle": "Cek email kamu",
-      "checkEmailDescription": "Kami mengirim tautan konfirmasi ke {{email}}. Buka tautannya, lalu masuk."
+      "checkEmailDescription": "Kami mengirim tautan konfirmasi ke {{email}}. Buka tautannya, lalu masuk.",
+      "checkSpam": "Belum masuk? Cek folder Spam atau Promosi.",
+      "resend": "Kirim ulang email",
+      "resendIn": "Kirim ulang dalam {{seconds}} dtk",
+      "resent": "Email baru sudah dikirim.",
+      "wrongEmail": "Email salah? Perbaiki"
     },
     "forgot": {
       "link": "Lupa kata sandi?",
@@ -2211,6 +2204,10 @@
       "title": "Butuh internet sekali untuk memulai",
       "description": "Data akunmu belum ada di perangkat ini. Sambungkan internet sebentar; setelah itu aplikasi tetap jalan offline.",
       "retry": "Coba sinkron lagi"
+    },
+    "password": {
+      "show": "Lihat sandi",
+      "hide": "Sembunyikan sandi"
     }
   },
   "serverConfig": {
@@ -2259,12 +2256,12 @@
   },
   "spaces": {
     "title": "Ruang",
-    "subtitle": "Ruang Pribadi dan ruang tim tempat board & whiteboard berada.",
+    "subtitle": "Ruang Pribadi dan ruang tim tempat papan tugas & papan tulis berada.",
     "personal": "Ruang Pribadi",
     "switcher": {
       "label": "Ruang aktif: {{name}}",
       "title": "Pilih ruang",
-      "description": "Board dan whiteboard yang tampil mengikuti ruang aktif.",
+      "description": "Papan tugas dan papan tulis yang tampil mengikuti ruang aktif.",
       "manage": "Kelola ruang",
       "current": "Aktif"
     },
@@ -2277,7 +2274,7 @@
     "roleHints": {
       "owner": "Semua akses, termasuk menghapus ruang",
       "admin": "Mengundang & mengatur anggota",
-      "editor": "Membuat & mengubah kartu dan whiteboard",
+      "editor": "Membuat & mengubah kartu dan papan tulis",
       "viewer": "Melihat & berkomentar"
     },
     "readOnly": "Kamu Pembaca di ruang ini: bisa melihat dan berkomentar, tidak bisa mengubah.",
@@ -2338,13 +2335,13 @@
       "noOtherMembers": "Belum ada anggota lain.",
       "delete": "Hapus ruang",
       "deleteTitle": "Hapus {{name}}?",
-      "deleteDescription": "Semua anggota kehilangan akses ke board, whiteboard, dan komentar di ruang ini.",
+      "deleteDescription": "Semua anggota kehilangan akses ke papan tugas, papan tulis, dan komentar di ruang ini.",
       "dangerZone": "Zona berbahaya",
       "offline": "Butuh internet untuk aksi ini.",
       "confirm": "Ya, lanjutkan",
       "cancel": "Batal",
-      "idleMinutes": "Batas idle (menit)",
-      "idleMinutesHint": "Timer anggota dianggap idle setelah tidak ada aktivitas selama ini ({{min}}–{{max}} menit).",
+      "idleMinutes": "Batas tanpa aktivitas (menit)",
+      "idleMinutesHint": "Timer anggota dianggap berhenti setelah tidak ada aktivitas selama ini ({{min}}–{{max}} menit).",
       "idleMinutesInvalid": "Isi angka bulat 1–30."
     },
     "invite": {
@@ -2375,7 +2372,7 @@
       "summary": "{{inviter}} mengundangmu ke {{space}} sebagai {{role}}.",
       "summaryNoInviter": "Kamu diundang ke {{space}} sebagai {{role}}.",
       "consentTitle": "Sebelum bergabung",
-      "consentWhat": "Yang dicatat: waktu kerja pada kartu ruang ini saat kamu menyalakan timer, status langsung saat timer berjalan, dan waktu idle.",
+      "consentWhat": "Yang dicatat: waktu kerja pada kartu ruang ini saat kamu menyalakan timer, status langsung saat timer berjalan, dan waktu tanpa aktivitas.",
       "consentWho": "Yang melihat: Pemilik & Admin melihat laporan semua anggota; Editor & Pembaca hanya laporannya sendiri.",
       "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, Lazy Guard, Wake Up, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
       "consentStop": "Cara berhenti: jeda timer kapan saja, atau keluar dari ruang di halaman ruang.",
@@ -2439,8 +2436,8 @@
       "member_role_changed": "{{actor}} mengubah peran {{member}} dari {{fromRole}} menjadi {{toRole}}",
       "session_started": "{{actor}} mulai mengerjakan \"{{title}}\"",
       "session_finished": "{{actor}} selesai mengerjakan \"{{title}}\" ({{duration}})",
-      "idle_discarded": "{{actor}} membuang {{minutes}} menit idle di \"{{title}}\"",
-      "idle_kept": "{{actor}} tetap menghitung {{minutes}} menit idle di \"{{title}}\"",
+      "idle_discarded": "{{actor}} membuang {{minutes}} menit tanpa aktivitas di \"{{title}}\"",
+      "idle_kept": "{{actor}} tetap menghitung {{minutes}} menit tanpa aktivitas di \"{{title}}\"",
       "system": "Sistem"
     },
     "comments": {
@@ -2480,7 +2477,7 @@
       "delayed": "Belum tersambung langsung; status diperbarui tiap sinkronisasi (±30 detik).",
       "status": {
         "working": "Sedang mengerjakan",
-        "idle": "Idle",
+        "idle": "Tidak aktif",
         "online": "Online, timer mati",
         "offline": "Offline"
       },
@@ -2502,8 +2499,8 @@
       },
       "col": {
         "active": "Aktif",
-        "idleDiscarded": "Idle dibuang",
-        "idleKept": "Idle dihitung",
+        "idleDiscarded": "Jeda dibuang",
+        "idleKept": "Jeda dihitung",
         "sessions": "Sesi"
       },
       "csv": {
@@ -2630,7 +2627,8 @@
       "paydayNote": "Mengubah tanggal gajian tidak menghapus pemasukan yang sudah tercatat; pemasukan lama ikut periode baru yang memuat tanggalnya.",
       "saveSalary": "Simpan gaji bulanan",
       "dateError": "Pilih tanggal dalam setahun terakhir (paling jauh sebulan ke depan).",
-      "salaryFor": "Dihitung sebagai gaji periode mulai {{period}}."
+      "salaryFor": "Dihitung sebagai gaji periode mulai {{period}}.",
+      "entry": "Pemasukan"
     },
     "rules": {
       "title": "Atur aturan",
@@ -2674,7 +2672,8 @@
       },
       "fieldErrors": "Periksa kolom yang ditandai merah.",
       "save": "Simpan aturan",
-      "historyNote": "Mengubah aturan hanya berlaku untuk pemasukan berikutnya; pembagian yang sudah tercatat tidak berubah."
+      "historyNote": "Mengubah aturan hanya berlaku untuk pemasukan berikutnya; pembagian yang sudah tercatat tidak berubah.",
+      "advanced": "Pilihan lain · Sisa: {{rollover}}"
     },
     "goals": {
       "title": "Target",
@@ -2701,7 +2700,8 @@
       "fromPocket": "Dari pos",
       "amount": "Nominal",
       "amountError": "Isi nominal lebih dari Rp0.",
-      "save": "Sisihkan"
+      "save": "Sisihkan",
+      "entry": "Tujuan"
     },
     "report": {
       "title": "Laporan",
@@ -2773,5 +2773,14 @@
     "useCurrent": "Pakai lokasi saat ini",
     "locating": "Mencari lokasi…",
     "failed": "Lokasi tidak bisa didapat. Pilih kota terdekat saja."
+  },
+  "duration": {
+    "m": "{{m}} mnt",
+    "h": "{{h}} jam",
+    "hm": "{{h}} jam {{m}} mnt"
+  },
+  "undo": {
+    "deleted": "\"{{name}}\" dihapus",
+    "action": "Urungkan"
   }
 }

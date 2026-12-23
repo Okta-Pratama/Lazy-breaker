@@ -1,6 +1,6 @@
 import { Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
-import { Page } from '@/shared/Page';
+import { Page, PAGE_CLASS } from '@/shared/Page';
 import {
   AddType,
   DailyTarget,
@@ -21,7 +21,7 @@ export function Component() {
 
   if (!types || !settings || !goals) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-6" aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="mt-4 h-64 w-full" />
       </div>
@@ -30,9 +30,13 @@ export function Component() {
 
   return (
     <Page title={t('focus.settings.title')} backTo="/focus">
-      <div className="flex max-w-3xl flex-col gap-8">
-        <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
-        <IdleLimit key={settings.idleAutoPauseMinutes} value={settings.idleAutoPauseMinutes} />
+      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
+        <div className="flex flex-col gap-8">
+          <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
+          <Goals goals={goals} types={types} />
+          <IdleLimit key={settings.idleAutoPauseMinutes} value={settings.idleAutoPauseMinutes} />
+          <WorkspaceCountsAs value={settings.workspaceCountsAs} types={types} />
+        </div>
         <section aria-labelledby="types-title" className="flex flex-col gap-3">
           <h2 id="types-title" className="text-[17px] font-semibold tracking-tight">
             {t('focus.settings.typesTitle')}
@@ -45,8 +49,6 @@ export function Component() {
           </ul>
           <AddType types={types} />
         </section>
-        <Goals goals={goals} types={types} />
-        <WorkspaceCountsAs value={settings.workspaceCountsAs} types={types} />
       </div>
     </Page>
   );

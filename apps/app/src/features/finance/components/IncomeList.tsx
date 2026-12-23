@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { Button, ConfirmDialog } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ export function IncomeList({ state }: { state: FinanceState }) {
   const { t, i18n } = useTranslation();
   const repo = useRepository('finance_incomes');
   const [removing, setRemoving] = useState<string | null>(null);
+  const undoable = useUndoable();
   const incomes = state.rows.incomes
     .filter((i) => i.deleted_at === null && i.period_start === state.period.start)
     .sort((a, b) => b.received_on.localeCompare(a.received_on));
@@ -67,7 +69,10 @@ export function IncomeList({ state }: { state: FinanceState }) {
         cancelLabel={t('finance.cancel')}
         destructive
         onConfirm={() => {
-          if (removing && repo) void repo.softDelete(removing);
+          if (removing && repo)
+            void undoable(t('finance.income.entry'), ['finance_incomes'], () =>
+              repo.softDelete(removing),
+            );
           setRemoving(null);
         }}
       />

@@ -124,8 +124,8 @@ describe('AI Coach', () => {
       await screen.findByText('Minggu yang solid, kamu konsisten ngoding pagi.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Ditulis AI')).toBeInTheDocument();
-    expect(screen.getByText('900 mnt')).toBeInTheDocument();
-    expect(screen.getByText('380 dari 420 mnt')).toBeInTheDocument();
+    expect(screen.getByText('15 jam')).toBeInTheDocument();
+    expect(screen.getByText('6 jam 20 mnt dari 7 jam')).toBeInTheDocument();
     // Bentuk aksi disimpan Edge Function sudah di-clamp; di sini 999 → tetap dibatasi saat diterapkan.
     expect(screen.getByText('Jatah dasar Waktu Santai jadi 999 menit/hari')).toBeInTheDocument();
 

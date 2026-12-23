@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import type { HeatmapCell, RowOf, WeekDay } from '@lazy-breaker/core';
 import { cn } from '@lazy-breaker/ui';
 import type { ReactNode } from 'react';
@@ -58,10 +59,12 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
               style={{ background: p.color }}
               aria-hidden="true"
             />
-            {nameOf.get(String(p.dataKey))}: {t('focus.stats.minutes', { count: Number(p.value) })}
+            {nameOf.get(String(p.dataKey))}: {formatMinutes(Number(p.value), t)}
           </p>
         ))}
-        <p className="mt-1 text-muted-foreground">{t('focus.stats.total', { count: total })}</p>
+        <p className="mt-1 text-muted-foreground">
+          {t('focus.log.dayTotal', { time: formatMinutes(total, t) })}
+        </p>
       </TooltipBox>
     );
   };
@@ -122,7 +125,7 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
                 {weekdayLabel(d.day, i18n.language, 'long')}
                 {d.day === today ? ` (${t('focus.stats.todayTitle')})` : ''}
               </th>
-              <td>{t('focus.stats.minutes', { count: d.minutes })}</td>
+              <td>{formatMinutes(d.minutes, t)}</td>
               <td>{d.met ? t('focus.stats.met') : ''}</td>
             </tr>
           ))}

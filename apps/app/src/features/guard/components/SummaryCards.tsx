@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import type { Occurrence } from '@lazy-breaker/core';
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@lazy-breaker/ui';
 import { Lock, ShieldAlert } from 'lucide-react';
@@ -60,10 +61,8 @@ export function WhyQuota({ rows }: { rows: QuotaRow[] }) {
                     : 'shrink-0 font-medium tabular-nums'
                 }
               >
-                {t('guard.why.minutes', {
-                  value:
-                    row.delta > 0 && row.reason !== 'base' ? `+${String(row.delta)}` : row.delta,
-                })}
+                {row.delta > 0 && row.reason !== 'base' ? '+' : ''}
+                {formatMinutes(row.delta, t)}
               </span>
             </li>
           ))}

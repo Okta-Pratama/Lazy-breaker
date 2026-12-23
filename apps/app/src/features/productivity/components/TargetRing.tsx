@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 
@@ -60,7 +61,7 @@ export function TargetRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-2xl font-bold tabular-nums">{done}</span>
         <span className="text-xs text-muted-foreground">
-          {t('focus.stats.ringUnit', { target: targetMinutes })}
+          {t('focus.stats.ringUnit', { target: formatMinutes(targetMinutes, t) })}
         </span>
       </div>
     </div>
