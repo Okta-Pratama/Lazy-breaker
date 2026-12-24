@@ -1,12 +1,12 @@
 import type { Capabilities } from '@lazy-breaker/platform';
 import {
+  AlarmClock,
   BookOpen,
   CalendarDays,
   ChartColumn,
   House,
   Search,
   Settings,
-  ShieldCheck,
   Target,
   Wallet,
   type LucideIcon,
@@ -21,6 +21,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Kunci i18n untuk label. */
   labelKey: string;
+  /** Nama pendek untuk menu bawah HP, bila yang lengkap tidak muat. */
+  shortLabelKey?: string;
   /** `primary` tampil di bottom nav; `more` masuk ke sheet "Lainnya". */
   mobile: 'primary' | 'more';
   /** Kemampuan perangkat yang dibutuhkan; jika tidak ada, item diberi badge "Aplikasi". */
@@ -60,8 +62,9 @@ export const navItems: readonly NavItem[] = [
     key: 'guard',
     path: '/guard',
     alsoAt: ['/wakeup'],
-    icon: ShieldCheck,
+    icon: AlarmClock,
     labelKey: 'nav.guard',
+    shortLabelKey: 'nav.guardShort',
     mobile: 'more',
     requires: 'appGuard',
   },

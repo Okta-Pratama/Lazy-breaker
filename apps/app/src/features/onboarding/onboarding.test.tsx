@@ -140,7 +140,9 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
       onboarded: false,
       platform: androidPlatformWith(guard),
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Atur Penjaga sekarang' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Atur kunci aplikasi sekarang' }),
+    );
     await waitFor(() => expect(router.state.location.pathname).toBe('/guard/setup'));
     const profile = await db.rows('profiles').get(TEST_USER);
     expect(profile?.onboarding_completed).toBe(true);
@@ -159,7 +161,9 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
   it('web: tidak menawarkan Lazy Guard maupun Wake Up di langkah Selesai', async () => {
     await renderApp('/onboarding/done', { onboarded: false });
     await screen.findByRole('button', { name: 'Mulai pakai Lazybreaker' });
-    expect(screen.queryByRole('button', { name: 'Atur Penjaga sekarang' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Atur kunci aplikasi sekarang' }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Atur alarm sekarang' })).not.toBeInTheDocument();
   });
 });

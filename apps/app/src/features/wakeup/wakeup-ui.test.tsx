@@ -61,10 +61,10 @@ describe('Wake Up di web', () => {
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus alarm' }),
     );
     await waitFor(async () => expect(await liveAlarms(app)).toEqual([]));
-    expect(await screen.findByRole('heading', { name: 'Penjaga' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Alarm & Kunci' })).toBeInTheDocument();
   });
 
-  it('membungkam alarm: jelas di Penjaga dan Hari Ini, lalu dibunyikan lagi', async () => {
+  it('membungkam alarm: jelas di Alarm & Kunci dan Hari Ini, lalu dibunyikan lagi', async () => {
     const app = await renderApp('/guard');
     const mute = async () =>
       ((await app.db.rows('user_settings').get(TEST_USER))?.wakeup as { alarmMute?: unknown })
@@ -131,7 +131,7 @@ describe('Wake Up di Android', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Selesai' }));
     expect(wake.opened).toEqual(['exactAlarm', 'fullScreenIntent']);
     // Kamera dilewati: alarm default (wajah + benda) memberi tahu bahwa diganti matematika.
-    expect(await screen.findByRole('heading', { name: 'Penjaga' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Alarm & Kunci' })).toBeInTheDocument();
   });
 
   it('alarm baru dikirim ke native; alarm dimatikan → layar pagi', async () => {

@@ -49,7 +49,7 @@ export interface EventDraft {
   guardMode: GuardModeValue;
   reminderOffsets: number[];
   location: string;
-  /** Suara HP selama jadwal ini; disimpan di pengaturan Penjaga, bukan di baris jadwalnya. */
+  /** Suara HP selama jadwal ini; disimpan di pengaturan Alarm & Kunci, bukan di baris jadwalnya. */
   sound: EventSound;
 }
 

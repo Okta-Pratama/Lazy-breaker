@@ -8,6 +8,28 @@ import { androidPlatformWithWake, FakeSoundMode, FakeWakeAlarm } from '@/test/fa
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 const deps = () => ({ now: Date.now, newId, userId: () => TEST_USER });
+/** Jadwal mingguan tanpa akhir. */
+const EVENT = {
+  kind: 'recurring',
+  description: null,
+  color: null,
+  icon: null,
+  timezone: 'Asia/Jakarta',
+  start_date: '2026-09-07',
+  start_time: '07:00:00',
+  duration_minutes: 90,
+  all_day: false,
+  rrule: 'FREQ=WEEKLY;BYDAY=MO',
+  until_date: null,
+  anchor_event_id: null,
+  anchor_offset_minutes: null,
+  chain_order: null,
+  priority: 2,
+  guard_mode: 'none',
+  reminder_offsets: [],
+  location: null,
+  is_active: true,
+} as const;
 const DEVICE = '44444444-4444-4444-8444-444444444444';
 
 /** Hari produktif hari ini (zona Asia/Jakarta, awal hari 04:00) sama seperti layar. */
@@ -53,16 +75,18 @@ describe('Lazy Guard di web', () => {
   it('menampilkan sisa Waktu Santai dan alasan kuota dari data sinkron', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
-    expect(await screen.findByText('Penjaga bekerja di aplikasi Lazybreaker')).toBeInTheDocument();
-    expect(await screen.findByText('50 menit')).toBeInTheDocument();
-    expect(screen.getByText('30 dari 80 menit terpakai')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Sisa Waktu Santai' }));
+    expect(
+      await screen.findByText('Alarm dan kunci berjalan di aplikasi Lazybreaker'),
+    ).toBeInTheDocument();
+    const left = await screen.findByRole('link', { name: '50 menit Waktu Santai' });
+    expect(screen.getByText('Terpakai 30 dari 80 menit')).toBeInTheDocument();
+    await userEvent.click(left);
     expect(await screen.findByRole('img', { name: 'Sisa 50 dari 80 menit' })).toBeInTheDocument();
     expect(screen.getByText('Terpakai 30 dari 80 menit.')).toBeInTheDocument();
     await userEvent.click(screen.getByText('Dari mana angka ini?'));
     expect(screen.getByText('Jatah dasar')).toBeInTheDocument();
     expect(screen.getByText(/mencapai 110% target, jadi jatah dasar ×1.25/)).toBeInTheDocument();
-    expect(screen.getByText('Penalti Penjaga dimatikan')).toBeInTheDocument();
+    expect(screen.getByText('Penalti kunci aplikasi dimatikan')).toBeInTheDocument();
     expect(screen.getByText('-15 mnt')).toBeInTheDocument();
   });
 
@@ -180,7 +204,7 @@ describe('Onboarding Lazy Guard di Android', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Lanjut' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Pastikan Penjaga tetap menyala' }),
+      await screen.findByRole('heading', { name: 'Pastikan kunci aplikasi tetap menyala' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Panduan untuk xiaomi')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Lewati' }));
@@ -235,15 +259,37 @@ describe('Selalu diizinkan', () => {
   });
 });
 
-describe('Senyap otomatis', () => {
+describe('HP senyap', () => {
+  const schedule = (db: LazyBreakerDb, title: string, category: string) =>
+    createRepository(db, 'events', deps()).create({
+      ...EVENT,
+      reminder_offsets: [],
+      title,
+      category,
+    });
+
   const silence = async (db: LazyBreakerDb) =>
     guardSettingsSchema.parse((await db.rows('user_settings').get(TEST_USER))?.guard ?? {})
       .autoSilence;
 
+  it('tanpa jadwal: tidak ada yang bisa dipilih, hanya ajakan menambah jadwal', async () => {
+    await renderApp('/guard');
+    const section = await screen.findByRole('region', { name: 'HP senyap' });
+    expect(within(section).getByText('Belum ada jadwal')).toBeInTheDocument();
+    expect(within(section).queryByRole('switch')).toBeNull();
+    expect(within(section).getByRole('link', { name: 'Tambah jadwal' })).toHaveAttribute(
+      'href',
+      '/schedule/new',
+    );
+  });
+
   it('memilih kategori lain, mengubah suaranya, dan menyimpannya', async () => {
     const { db } = await renderApp('/guard');
-    await userEvent.click(await screen.findByRole('button', { name: 'Senyap otomatis' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Senyap otomatis' });
+    await schedule(db, 'Basis Data', 'kuliah');
+    await schedule(db, 'Matematika', 'kuliah');
+    await schedule(db, 'Futsal', 'olahraga');
+    await userEvent.click(await screen.findByRole('button', { name: 'Senyap saat ada jadwal' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Senyap saat ada jadwal' });
     await userEvent.selectOptions(
       within(sheet).getByRole('combobox', { name: 'Suara saat Kuliah' }),
       'Getar',
@@ -252,13 +298,17 @@ describe('Senyap otomatis', () => {
 
     await userEvent.click(within(sheet).getByRole('button', { name: 'Pilih yang lain' }));
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Olahraga' }));
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Tidur' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Simpan, 4 dipilih' }));
+    expect(screen.getByText('2 jadwal')).toBeInTheDocument();
+    // Tidak punya jadwal tidur, jadi tidak ditawarkan.
+    expect(screen.queryByRole('checkbox', { name: 'Tidur' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan, 2 dipilih' }));
+    // Pilihan kategori yang sedang tidak punya jadwal tetap tersimpan untuk nanti.
     await waitFor(async () =>
       expect((await silence(db)).categories).toEqual({
         kuliah: 'vibrate',
         kerja: 'vibrate',
         sholat: 'silent',
+        tidur: 'silent',
         olahraga: 'silent',
       }),
     );
@@ -270,7 +320,8 @@ describe('Senyap otomatis', () => {
     const { db } = await renderApp('/guard', {
       platform: androidPlatformWithWake(new FakeWakeAlarm(), new FakeGuard(), sound),
     });
-    const toggle = await screen.findByRole('switch', { name: 'Nyalakan senyap otomatis' });
+    await schedule(db, 'Basis Data', 'kuliah');
+    const toggle = await screen.findByRole('switch', { name: 'Nyalakan senyap saat ada jadwal' });
     await waitFor(() => expect(sound.applied.length).toBeGreaterThan(0), { timeout: 5_000 });
     await userEvent.click(toggle);
     await userEvent.click(await screen.findByRole('button', { name: 'Buka pengaturan' }));

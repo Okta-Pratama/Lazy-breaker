@@ -7,7 +7,7 @@ export { WakePermissionNotice } from './components/WakePermissionNotice';
 export { WakeSync } from './components/WakeSync';
 
 export const wakeupRoutes: RouteObject[] = [
-  // Daftar alarm kini di Penjaga (About #167); alamat lama tetap jalan.
+  // Daftar alarm kini di Alarm & Kunci (About #167); alamat lama tetap jalan.
   { path: 'wakeup', loader: () => redirect('/guard') },
   { path: 'wakeup/new', lazy: () => import('./routes/AlarmEditPage') },
   { path: 'wakeup/setup', lazy: () => import('./routes/WakeSetupPage') },

@@ -26,12 +26,18 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
 import { useStringList } from '@/shared/use-string-list';
-import { applySelection, categoryName, SILENCE_CATEGORIES, silencedEvents } from '../lib/silence';
+import {
+  applySelection,
+  categoryName,
+  silencedEvents,
+  type SilenceCategory,
+  type SilenceChoice,
+} from '../lib/silence';
 import { SilencePicker } from './SilencePicker';
 
 export type SilenceView = 'main' | 'pick' | 'access';
 
-const ICONS: Record<(typeof SILENCE_CATEGORIES)[number], LucideIcon> = {
+const ICONS: Record<SilenceCategory, LucideIcon> = {
   kuliah: GraduationCap,
   kerja: BriefcaseBusiness,
   sholat: MoonStar,
@@ -48,6 +54,8 @@ export function SilenceSheet({
   onView,
   settings,
   events,
+  upcoming,
+  choices,
   access,
   onChange,
 }: {
@@ -55,6 +63,8 @@ export function SilenceSheet({
   onView: (view: SilenceView | null) => void;
   settings: AutoSilenceSettings;
   events: readonly RowOf<'events'>[];
+  upcoming: readonly RowOf<'events'>[];
+  choices: readonly SilenceChoice[];
   access: boolean | null;
   onChange: (patch: Partial<AutoSilenceSettings>) => void;
 }) {
@@ -80,6 +90,8 @@ export function SilenceSheet({
           <SilencePicker
             settings={settings}
             events={events}
+            upcoming={upcoming}
+            choices={choices}
             onSave={(categories, eventIds) => {
               onChange(applySelection(settings, categories, eventIds));
               onView('main');
@@ -90,7 +102,8 @@ export function SilenceSheet({
         ) : (
           <Main
             settings={settings}
-            events={events}
+            events={upcoming}
+            choices={choices}
             onChange={onChange}
             onPick={() => onView('pick')}
           />
@@ -130,37 +143,45 @@ function AccessStep({ onLater }: { onLater: () => void }) {
 function Main({
   settings,
   events,
+  choices,
   onChange,
   onPick,
 }: {
   settings: AutoSilenceSettings;
   events: readonly RowOf<'events'>[];
+  choices: readonly SilenceChoice[];
   onChange: (patch: Partial<AutoSilenceSettings>) => void;
   onPick: () => void;
 }) {
   const { t } = useTranslation();
+  const categories = choices.flatMap(({ category }) => {
+    const mode = settings.categories[category];
+    return mode ? [{ category, mode }] : [];
+  });
+  const single = silencedEvents(settings, events);
   return (
     <>
       <SheetDescription className="mt-0">{t('guard.silence.description')}</SheetDescription>
       <Card>
         <ul className="divide-y">
-          {SILENCE_CATEGORIES.map((category) => {
-            const mode = settings.categories[category];
-            if (!mode) return null;
-            return (
-              <SoundRow
-                key={category}
-                icon={ICONS[category]}
-                name={categoryName(category, t)}
-                value={mode}
-                options={['silent', 'vibrate']}
-                onChange={(next) =>
-                  onChange({ categories: { ...settings.categories, [category]: next } })
-                }
-              />
-            );
-          })}
-          {silencedEvents(settings, events).map((event) => (
+          {categories.length === 0 && single.length === 0 ? (
+            <li className="flex min-h-14 items-center px-5 py-3 text-muted-foreground">
+              {t('guard.silence.noneYet')}
+            </li>
+          ) : null}
+          {categories.map(({ category, mode }) => (
+            <SoundRow
+              key={category}
+              icon={ICONS[category]}
+              name={categoryName(category, t)}
+              value={mode}
+              options={['silent', 'vibrate']}
+              onChange={(next) =>
+                onChange({ categories: { ...settings.categories, [category]: next } })
+              }
+            />
+          ))}
+          {single.map((event) => (
             <SoundRow
               key={event.id}
               icon={CalendarDays}

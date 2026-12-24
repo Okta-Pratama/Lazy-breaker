@@ -192,7 +192,7 @@
     "schedule": "Schedule",
     "focus": "Focus",
     "books": "Books",
-    "guard": "Guard",
+    "guard": "Alarms & Lock",
     "stats": "Progress",
     "settings": "Settings",
     "more": "More",
@@ -201,7 +201,8 @@
     "appOnly": "App",
     "androidOnly": "Android",
     "finance": "Finance",
-    "search": "Search"
+    "search": "Search",
+    "guardShort": "Alarms"
   },
   "common": {
     "back": "Back",
@@ -443,7 +444,7 @@
         "normal": "Your phone is left as it is during this schedule.",
         "vibrate": "Your phone vibrates during this schedule, then returns to normal.",
         "silent": "Your phone is silent during this schedule, then returns to normal.",
-        "off": "Applies once Auto silence is on in Guard."
+        "off": "Applies once Silent during schedule is on in Alarms & Lock."
       },
       "marks": {
         "alarm": "Has an alarm"
@@ -592,7 +593,7 @@
         "adjustmentFor": "{{prayer}} correction",
         "duration": "Prayer duration (minutes)",
         "durationHint": "A prayer only conflicts when its window has no free gap this long.",
-        "guardMode": "Guard mode during prayer",
+        "guardMode": "App lock during prayer",
         "checkins": "Ask for prayer check-ins",
         "noLocation": "Choose a city first so prayer times can be calculated."
       },
@@ -1016,7 +1017,7 @@
       "scoreTitle": "Daily score",
       "scoreNone": "No score yet",
       "scoreDetails": "Score breakdown",
-      "scoreHint": "Components without data today (e.g. Guard, alarms, mandatory events) are left out; the score is normalized over the components that apply.",
+      "scoreHint": "Anything without data today does not lower your score.",
       "components": {
         "productive": "Productive vs target",
         "mandatoryEvents": "Attended mandatory events",
@@ -1532,8 +1533,8 @@
     ]
   },
   "guard": {
-    "title": "Guard",
-    "action": "Set up Guard",
+    "title": "Alarms & Lock",
+    "action": "Set up app lock",
     "appsTitle": "Limited apps",
     "interrupted": {
       "title": "Session stopped",
@@ -1541,7 +1542,7 @@
       "resume": "Resume session",
       "dismiss": "Close"
     },
-    "webTitle": "Guard works in the Lazybreaker app",
+    "webTitle": "Alarms and app lock run in the Lazybreaker app",
     "webNote": "You can set everything up here. Alarms and auto silence run on Android phones, app locks on Android and Windows.",
     "category": {
       "game": "Games",
@@ -1578,7 +1579,7 @@
         "penalty_sleep_violation": "Played past bedtime",
         "penalty_overuse": "Emergency unlock used",
         "penalty_missed_event": "Missed an important event",
-        "penalty_guard_off": "Guard was turned off"
+        "penalty_guard_off": "App lock was turned off"
       }
     },
     "lazyLock": {
@@ -1590,14 +1591,14 @@
       "progress": "Productive today: {{progress}} of {{required}} minutes."
     },
     "permissionLost": {
-      "description": "Without Usage Access and Display over other apps, Guard cannot block.",
+      "description": "Without Usage Access and Display over other apps, apps cannot be locked.",
       "action": "Fix permissions"
     },
     "apps": {
       "edit": "Edit list",
       "description": "Optional daily cap per app; empty means it only uses Free Time.",
       "emptyTitle": "No limited apps yet",
-      "emptyNative": "Choose apps to limit with Set up Guard.",
+      "emptyNative": "Choose apps to limit with Set up app lock.",
       "emptyOther": "Choose apps from the Lazybreaker app on an Android phone.",
       "unknownDevice": "Other device",
       "thisDevice": "(this phone)",
@@ -1610,7 +1611,7 @@
       "total": "Total play",
       "blocked": "Blocked",
       "emergencies": "Emergencies",
-      "uptime": "Guard on",
+      "uptime": "Lock on",
       "perDay": "Minutes per day",
       "dayTooltip": "{{day}}: {{minutes}} minutes",
       "byCategory": "By category",
@@ -1620,7 +1621,7 @@
       "appDetail_other": "{{time}} · {{count}} blocks"
     },
     "setup": {
-      "title": "Set up Guard",
+      "title": "Set up app lock",
       "progress": "Step {{current}} of {{total}}",
       "start": "Start",
       "next": "Continue",
@@ -1629,15 +1630,15 @@
       "granted": "Permission granted.",
       "returnHint": "After granting it, come back here.",
       "intro": {
-        "title": "How Guard works",
+        "title": "How app lock works",
         "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
-        "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
+        "privacy": "Lazybreaker only records app names and how long they were used. Your screen, messages and typing are never read.",
         "safe": "Phone, SMS, maps, the banking apps you choose, and Lazybreaker are never blocked.",
         "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazybreaker are never blocked."
       },
       "usageAccess": {
         "title": "Usage Access permission",
-        "why": "So Guard knows which app is open and for how long.",
+        "why": "So Lazybreaker knows which app is open and for how long.",
         "points": {
           "1": "Used to count the Free Time you use.",
           "2": "The data stays on your phone and syncs only as minutes per app.",
@@ -1658,14 +1659,14 @@
         "title": "Notifications permission",
         "why": "To show remaining Free Time and warn you before it runs out.",
         "points": {
-          "1": "Android requires an ongoing notification while Guard runs.",
+          "1": "Android requires an ongoing notification while app lock runs.",
           "2": "You can skip this, but you will not see warnings."
         },
         "open": "Allow notifications"
       },
       "battery": {
-        "title": "Keep Guard running",
-        "why": "Some phones stop background apps to save battery. If Guard is stopped, blocking stops and a Guard-off penalty applies.",
+        "title": "Keep app lock running",
+        "why": "Some phones stop background apps to save battery. If Lazybreaker is stopped, apps are no longer locked and a lock-off penalty applies.",
         "open": "Turn off battery optimization",
         "appDetails": "Open app info",
         "oemTitle": "Guide for {{brand}}",
@@ -1704,12 +1705,12 @@
         "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
         "run": "Try blocking",
         "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
-        "failed": "Guard could not start. Check the permissions and try again.",
+        "failed": "App lock could not start. Check the permissions and try again.",
         "whyDesktop": "Click \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears on top and closes by itself."
       }
     },
     "settings": {
-      "title": "Guard",
+      "title": "Alarms & Lock",
       "description": "Free time, Lazy Lock, emergency unlock, and alarms.",
       "cardDescription": "Free Time, Lazy Lock and emergency unlock.",
       "cancel": "Cancel",
@@ -1736,12 +1737,12 @@
       "emergencyEnabled": "Allow emergency unlock",
       "emergencyMax": "Maximum per day",
       "emergencyWait": "Waiting time",
-      "serviceTitle": "Guard on this phone",
-      "serviceOn": "Guard is running.",
-      "serviceOff": "Guard is off.",
-      "start": "Turn on Guard",
-      "stop": "Turn off Guard",
-      "stopTitle": "Turn off Guard?",
+      "serviceTitle": "App lock on this phone",
+      "serviceOn": "App lock is running.",
+      "serviceOff": "App lock is off.",
+      "start": "Turn on app lock",
+      "stop": "Turn off app lock",
+      "stopTitle": "Turn off app lock?",
       "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
       "stopConfirm": "Turn off",
       "allowedTitle": "Always allowed",
@@ -1751,11 +1752,11 @@
       "allowedAdd": "Add an app",
       "allowedPick": "Choose an app…",
       "allowedAddButton": "Add",
-      "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings.",
-      "open": "Guard settings"
+      "serviceStalled": "App lock is on but not running (stopped by the system). Tap Turn on app lock, then check the battery settings.",
+      "open": "Alarms & Lock settings"
     },
     "block": {
-      "label": "Guard block screen",
+      "label": "Locked app screen",
       "title": {
         "quota_exhausted": "Free Time is used up for today",
         "schedule": "It's time to focus",
@@ -1804,30 +1805,15 @@
     },
     "desktopTitle": "Alarms and auto silence run on Android phones",
     "desktopNote": "You can still set them up here. App locks run on this computer.",
-    "leisure": {
-      "title": "Free time left",
-      "used": "{{used}} of {{granted}} minutes used",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
-      "none": "Not calculated yet today. See how it works.",
-      "locked": "Lazy Lock is on: games and social media are locked."
-    },
     "during": {
-      "title": "During scheduled time",
-      "apps": "App lock",
-      "appsCount_one": "{{count}} app limited",
-      "appsCount_other": "{{count}} apps limited",
-      "appsNone": "No apps chosen yet",
-      "next": "Up next",
-      "nextNone": "Nothing in the next two days",
       "locks": "Locks apps",
       "silent": "Phone silent",
       "vibrate": "Phone vibrates"
     },
     "silence": {
-      "title": "Auto silence",
-      "toggle": "Turn on auto silence",
-      "off": "Your phone goes quiet by itself during class, work, or sleep",
+      "title": "Silent during schedule",
+      "toggle": "Turn on silent during schedule",
+      "off": "Your phone goes silent while a schedule runs",
       "empty": "Nothing chosen yet",
       "more_one": "{{names}}, and {{count}} more",
       "more_other": "{{names}}, and {{count}} more",
@@ -1857,14 +1843,35 @@
       "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule is running.",
       "accessSteps": [
         "On the next screen, find Lazybreaker and turn it on.",
-        "Come back here. Auto silence turns on right away.",
+        "Come back here. Your choice turns on right away.",
         "Your notifications are never read. You can remove access anytime."
       ],
       "accessOpen": "Open settings",
       "accessLater": "Not now",
       "accessLost": "Do Not Disturb access is missing, so this phone will not go quiet by itself.",
       "accessFix": "Give access",
-      "prayer": "Prayer"
+      "prayer": "Prayer",
+      "noSchedule": "No schedule yet",
+      "addSchedule": "Add schedule",
+      "noneYet": "No schedule is silenced yet.",
+      "pickHint": "Taken from the schedules you have.",
+      "count_one": "{{count}} schedule",
+      "count_other": "{{count}} schedules",
+      "prayerCount_one": "{{count}} time",
+      "prayerCount_other": "{{count}} times",
+      "section": "Silent phone"
+    },
+    "lock": {
+      "title": "App lock",
+      "leisure": "{{minutes}} minutes of Free Time",
+      "leisureNone": "Free Time",
+      "used": "{{used}} of {{granted}} minutes used",
+      "none": "Not calculated yet today. See how it works.",
+      "locked": "Lazy Lock is on: games and social media are locked.",
+      "apps": "Limited apps",
+      "appsCount_one": "{{count}} app",
+      "appsCount_other": "{{count}} apps",
+      "appsNone": "No apps chosen yet"
     }
   },
   "wakeup": {
@@ -2308,9 +2315,9 @@
       "title": "Here is how it works",
       "description": "Three steps you repeat every day.",
       "submit": "Start using Lazybreaker",
-      "guardHint": "Want to limit games & social media? Set up Guard now or later from the Guard menu.",
-      "guard": "Set up Guard now",
-      "wakeHint": "Hard to get up? alarms only stop once you are really awake.",
+      "guardHint": "Want to limit games & social media? Set it up now, or later from the Alarms menu.",
+      "guard": "Set up app lock now",
+      "wakeHint": "Hard to get up? Create an alarm that only stops once you are really awake.",
       "wake": "Set up alarms now",
       "loop": {
         "plan": {
@@ -2578,7 +2585,7 @@
       "consentTitle": "Before you join",
       "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
       "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
-      "consentNever": "Never shared: schedule, prayers, sleep, Guard, alarms, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
+      "consentNever": "Never shared: schedule, prayers, sleep, alarms, app lock, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
       "consentStop": "How to stop: pause the timer any time, or leave the space in the space settings.",
       "agree": "I understand and agree",
       "join": "Join",

@@ -192,7 +192,7 @@
     "schedule": "Jadwal",
     "focus": "Produktif",
     "books": "Buku",
-    "guard": "Penjaga",
+    "guard": "Alarm & Kunci",
     "stats": "Perkembangan",
     "settings": "Pengaturan",
     "more": "Lainnya",
@@ -201,7 +201,8 @@
     "appOnly": "Aplikasi",
     "androidOnly": "Android",
     "finance": "Keuangan",
-    "search": "Cari"
+    "search": "Cari",
+    "guardShort": "Alarm"
   },
   "common": {
     "back": "Kembali",
@@ -443,7 +444,7 @@
         "normal": "HP dibiarkan seperti biasa selama jadwal ini.",
         "vibrate": "HP bergetar selama jadwal ini, lalu kembali seperti semula.",
         "silent": "HP senyap selama jadwal ini, lalu kembali seperti semula.",
-        "off": "Berlaku setelah Senyap otomatis dinyalakan di Penjaga."
+        "off": "Berlaku setelah Senyap saat ada jadwal dinyalakan di Alarm & Kunci."
       },
       "marks": {
         "alarm": "Ada alarm"
@@ -592,7 +593,7 @@
         "adjustmentFor": "Koreksi {{prayer}}",
         "duration": "Durasi sholat (menit)",
         "durationHint": "Sholat dianggap bentrok hanya jika tidak ada celah sepanjang ini di jendelanya.",
-        "guardMode": "Mode Penjaga saat sholat",
+        "guardMode": "Kunci aplikasi saat sholat",
         "checkins": "Tanya check-in sholat",
         "noLocation": "Pilih kota dulu supaya waktu sholat bisa dihitung."
       },
@@ -1532,8 +1533,8 @@
     ]
   },
   "guard": {
-    "title": "Penjaga",
-    "action": "Atur Penjaga",
+    "title": "Alarm & Kunci",
+    "action": "Atur kunci aplikasi",
     "appsTitle": "Aplikasi dibatasi",
     "interrupted": {
       "title": "Sesi dihentikan",
@@ -1541,7 +1542,7 @@
       "resume": "Lanjutkan sesi",
       "dismiss": "Tutup"
     },
-    "webTitle": "Penjaga bekerja di aplikasi Lazybreaker",
+    "webTitle": "Alarm dan kunci berjalan di aplikasi Lazybreaker",
     "webNote": "Semua bisa kamu atur dari sini. Alarm dan senyap otomatis jalan di HP Android, kunci aplikasi di Android dan Windows.",
     "category": {
       "game": "Game",
@@ -1578,7 +1579,7 @@
         "penalty_sleep_violation": "Penalti main lewat jam tidur",
         "penalty_overuse": "Penalti pemakaian darurat",
         "penalty_missed_event": "Penalti jadwal penting terlewat",
-        "penalty_guard_off": "Penalti Penjaga dimatikan"
+        "penalty_guard_off": "Penalti kunci aplikasi dimatikan"
       }
     },
     "lazyLock": {
@@ -1590,14 +1591,14 @@
       "progress": "Produktif hari ini {{progress}} dari {{required}} menit."
     },
     "permissionLost": {
-      "description": "Tanpa izin Akses Penggunaan dan Tampil di Atas, Penjaga tidak bisa memblokir.",
+      "description": "Tanpa izin Akses Penggunaan dan Tampil di Atas, aplikasi tidak bisa dikunci.",
       "action": "Perbaiki izin"
     },
     "apps": {
       "edit": "Ubah daftar",
       "description": "Batas harian opsional per aplikasi; kosong berarti hanya ikut Waktu Santai.",
       "emptyTitle": "Belum ada aplikasi dibatasi",
-      "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur Penjaga.",
+      "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur kunci aplikasi.",
       "emptyOther": "Pilih aplikasi dari aplikasi Lazybreaker di HP Android.",
       "unknownDevice": "Perangkat lain",
       "thisDevice": "(HP ini)",
@@ -1610,7 +1611,7 @@
       "total": "Total main",
       "blocked": "Diblokir",
       "emergencies": "Darurat",
-      "uptime": "Penjaga menyala",
+      "uptime": "Kunci menyala",
       "perDay": "Menit per hari",
       "dayTooltip": "{{day}}: {{minutes}} menit",
       "byCategory": "Per kategori",
@@ -1620,7 +1621,7 @@
       "appDetail_other": "{{time}} · {{count}} blokir"
     },
     "setup": {
-      "title": "Atur Penjaga",
+      "title": "Atur kunci aplikasi",
       "progress": "Langkah {{current}} dari {{total}}",
       "start": "Mulai",
       "next": "Lanjut",
@@ -1629,15 +1630,15 @@
       "granted": "Izin sudah diberikan.",
       "returnHint": "Setelah memberi izin, kembali ke sini.",
       "intro": {
-        "title": "Cara kerja Penjaga",
+        "title": "Cara kerja kunci aplikasi",
         "body": "Kamu memilih aplikasi yang ingin dibatasi. Setiap hari ada Waktu Santai untuk aplikasi itu, dan bertambah saat kamu produktif. Kalau habis, aplikasinya diblokir sampai besok.",
-        "privacy": "Penjaga hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
+        "privacy": "Lazybreaker hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
         "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazybreaker tidak pernah diblokir.",
         "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, Phone Link, Peta, aplikasi pilihanmu, dan Lazybreaker tidak pernah diblokir."
       },
       "usageAccess": {
         "title": "Izin Akses Penggunaan",
-        "why": "Supaya Penjaga tahu aplikasi mana yang sedang terbuka dan berapa lama.",
+        "why": "Supaya Lazybreaker tahu aplikasi mana yang sedang terbuka dan berapa lama.",
         "points": {
           "1": "Dipakai untuk menghitung Waktu Santai yang terpakai.",
           "2": "Data tetap di HP-mu dan disinkronkan hanya sebagai total menit per aplikasi.",
@@ -1658,14 +1659,14 @@
         "title": "Izin Notifikasi",
         "why": "Untuk menampilkan sisa Waktu Santai dan peringatan sebelum habis.",
         "points": {
-          "1": "Android mewajibkan notifikasi tetap selama Penjaga berjalan.",
+          "1": "Android mewajibkan notifikasi tetap selama kunci aplikasi berjalan.",
           "2": "Boleh dilewati, tapi kamu tidak akan melihat peringatan."
         },
         "open": "Izinkan notifikasi"
       },
       "battery": {
-        "title": "Pastikan Penjaga tetap menyala",
-        "why": "Beberapa HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kalau Penjaga dihentikan, pemblokiran berhenti dan ada penalti Penjaga mati.",
+        "title": "Pastikan kunci aplikasi tetap menyala",
+        "why": "Beberapa HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kalau Lazybreaker dihentikan, aplikasi tidak lagi terkunci dan ada penalti kunci mati.",
         "open": "Matikan optimasi baterai",
         "appDetails": "Buka info aplikasi",
         "oemTitle": "Panduan untuk {{brand}}",
@@ -1704,12 +1705,12 @@
         "why": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul dan tertutup sendiri.",
         "run": "Coba blokir",
         "missing": "Izin Akses Penggunaan dan Tampil di Atas belum diberikan. Kembali ke langkah izin.",
-        "failed": "Penjaga belum bisa dinyalakan. Periksa izin, lalu coba lagi.",
+        "failed": "Kunci aplikasi belum bisa dinyalakan. Periksa izin, lalu coba lagi.",
         "whyDesktop": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul di atasnya dan tertutup sendiri."
       }
     },
     "settings": {
-      "title": "Penjaga",
+      "title": "Alarm & Kunci",
       "description": "Waktu Santai, Lazy Lock, buka darurat, dan alarm.",
       "cardDescription": "Waktu Santai, Lazy Lock, dan buka darurat.",
       "cancel": "Batal",
@@ -1736,12 +1737,12 @@
       "emergencyEnabled": "Izinkan buka darurat",
       "emergencyMax": "Maksimal per hari",
       "emergencyWait": "Waktu tunggu",
-      "serviceTitle": "Penjaga di HP ini",
-      "serviceOn": "Penjaga sedang berjalan.",
-      "serviceOff": "Penjaga sedang mati.",
-      "start": "Nyalakan Penjaga",
-      "stop": "Matikan Penjaga",
-      "stopTitle": "Matikan Penjaga?",
+      "serviceTitle": "Kunci aplikasi di HP ini",
+      "serviceOn": "Kunci aplikasi sedang berjalan.",
+      "serviceOff": "Kunci aplikasi sedang mati.",
+      "start": "Nyalakan kunci aplikasi",
+      "stop": "Matikan kunci aplikasi",
+      "stopTitle": "Matikan kunci aplikasi?",
       "stopDescription": "Selama mati, aplikasi tidak diblokir dan Waktu Santai besok dikurangi.",
       "stopConfirm": "Matikan",
       "allowedTitle": "Selalu diizinkan",
@@ -1751,11 +1752,11 @@
       "allowedAdd": "Tambah aplikasi",
       "allowedPick": "Pilih aplikasi…",
       "allowedAddButton": "Tambah",
-      "serviceStalled": "Penjaga aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan Penjaga, lalu periksa pengaturan baterai.",
-      "open": "Pengaturan Penjaga"
+      "serviceStalled": "Kunci aplikasi aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan kunci aplikasi, lalu periksa pengaturan baterai.",
+      "open": "Pengaturan Alarm & Kunci"
     },
     "block": {
-      "label": "Layar blokir Penjaga",
+      "label": "Layar aplikasi terkunci",
       "title": {
         "quota_exhausted": "Waktu Santai hari ini habis",
         "schedule": "Sekarang waktunya fokus",
@@ -1804,30 +1805,15 @@
     },
     "desktopTitle": "Alarm dan senyap otomatis jalan di HP Android",
     "desktopNote": "Kamu tetap bisa mengaturnya dari sini. Kunci aplikasi berjalan di komputer ini.",
-    "leisure": {
-      "title": "Sisa Waktu Santai",
-      "used": "{{used}} dari {{granted}} menit terpakai",
-      "minutes_one": "{{count}} menit",
-      "minutes_other": "{{count}} menit",
-      "none": "Belum dihitung hari ini. Lihat cara kerjanya.",
-      "locked": "Lazy Lock aktif: game dan media sosial terkunci."
-    },
     "during": {
-      "title": "Saat ada jadwal",
-      "apps": "Kunci aplikasi",
-      "appsCount_one": "{{count}} aplikasi dibatasi",
-      "appsCount_other": "{{count}} aplikasi dibatasi",
-      "appsNone": "Belum ada aplikasi yang dipilih",
-      "next": "Berikutnya",
-      "nextNone": "Tidak ada dalam dua hari ke depan",
       "locks": "Mengunci aplikasi",
       "silent": "HP senyap",
       "vibrate": "HP bergetar"
     },
     "silence": {
-      "title": "Senyap otomatis",
-      "toggle": "Nyalakan senyap otomatis",
-      "off": "HP senyap sendiri saat kuliah, kerja, atau tidur",
+      "title": "Senyap saat ada jadwal",
+      "toggle": "Nyalakan senyap saat ada jadwal",
+      "off": "HP senyap sendiri selama jadwalmu berjalan",
       "empty": "Belum ada yang dipilih",
       "more_one": "{{names}}, dan {{count}} lainnya",
       "more_other": "{{names}}, dan {{count}} lainnya",
@@ -1857,14 +1843,35 @@
       "accessBody": "Android meminta izin khusus supaya Lazybreaker bisa menyenyapkan HP saat jadwalmu berjalan.",
       "accessSteps": [
         "Di layar berikutnya, cari Lazybreaker lalu nyalakan.",
-        "Kembali ke sini. Senyap otomatis langsung menyala.",
+        "Kembali ke sini. Pilihannya langsung menyala.",
         "Isi notifikasimu tidak dibaca. Izin bisa dicabut kapan saja."
       ],
       "accessOpen": "Buka pengaturan",
       "accessLater": "Nanti saja",
       "accessLost": "Izin Jangan Ganggu belum ada, jadi HP ini tidak akan senyap sendiri.",
       "accessFix": "Beri izin",
-      "prayer": "Sholat"
+      "prayer": "Sholat",
+      "noSchedule": "Belum ada jadwal",
+      "addSchedule": "Tambah jadwal",
+      "noneYet": "Belum ada jadwal yang disenyapkan.",
+      "pickHint": "Diambil dari jadwal yang kamu punya.",
+      "count_one": "{{count}} jadwal",
+      "count_other": "{{count}} jadwal",
+      "prayerCount_one": "{{count}} waktu",
+      "prayerCount_other": "{{count}} waktu",
+      "section": "HP senyap"
+    },
+    "lock": {
+      "title": "Kunci aplikasi",
+      "leisure": "{{minutes}} menit Waktu Santai",
+      "leisureNone": "Waktu Santai",
+      "used": "Terpakai {{used}} dari {{granted}} menit",
+      "none": "Belum dihitung hari ini. Lihat cara kerjanya.",
+      "locked": "Lazy Lock aktif: game dan media sosial terkunci.",
+      "apps": "Aplikasi yang dibatasi",
+      "appsCount_one": "{{count}} aplikasi",
+      "appsCount_other": "{{count}} aplikasi",
+      "appsNone": "Belum ada aplikasi yang dipilih"
     }
   },
   "wakeup": {
@@ -2308,9 +2315,9 @@
       "title": "Begini cara kerjanya",
       "description": "Tiga langkah yang kamu ulang setiap hari.",
       "submit": "Mulai pakai Lazybreaker",
-      "guardHint": "Mau membatasi game & media sosial? Penjaga bisa diatur sekarang atau nanti dari menu Penjaga.",
-      "guard": "Atur Penjaga sekarang",
-      "wakeHint": "Susah bangun pagi? Penjaga membuat alarm yang baru mati setelah kamu benar-benar bangun.",
+      "guardHint": "Mau membatasi game & media sosial? Atur sekarang, atau nanti dari menu Alarm.",
+      "guard": "Atur kunci aplikasi sekarang",
+      "wakeHint": "Susah bangun pagi? Buat alarm yang baru mati setelah kamu benar-benar bangun.",
       "wake": "Atur alarm sekarang",
       "loop": {
         "plan": {
@@ -2578,7 +2585,7 @@
       "consentTitle": "Sebelum bergabung",
       "consentWhat": "Yang dicatat: waktu kerja pada kartu ruang ini saat kamu menyalakan timer, status langsung saat timer berjalan, dan waktu tanpa aktivitas.",
       "consentWho": "Yang melihat: Pemilik & Admin melihat laporan semua anggota; Editor & Pembaca hanya laporannya sendiri.",
-      "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, Penjaga, alarm, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
+      "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, alarm, kunci aplikasi, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
       "consentStop": "Cara berhenti: jeda timer kapan saja, atau keluar dari ruang lewat pengaturan ruang.",
       "agree": "Saya mengerti dan setuju",
       "join": "Bergabung",

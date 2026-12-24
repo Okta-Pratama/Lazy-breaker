@@ -77,7 +77,7 @@ function ToggleChip({
   );
 }
 
-/** Suara HP selama jadwal ini, mengalahkan pilihan kategorinya di Penjaga (About #167). */
+/** Suara HP selama jadwal ini, mengalahkan pilihan kategorinya di Alarm & Kunci (About #167). */
 function SoundChoice({
   draft,
   onChange,

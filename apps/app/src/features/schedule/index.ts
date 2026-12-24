@@ -33,7 +33,7 @@ export {
   type ScheduleContext,
 } from './lib/hooks';
 export { currentLocalDay, dayRange, formatClock, formatDay, formatWallClock } from './lib/time';
-// Penjaga: memilih kategori dan jadwal yang disenyapkan.
+// Alarm & Kunci: memilih kategori dan jadwal yang disenyapkan.
 export { describeRepeat } from './lib/describe';
 export { CATEGORIES } from './lib/draft';
 // Onboarding: jam tidur langsung menjadi jadwal tidur.

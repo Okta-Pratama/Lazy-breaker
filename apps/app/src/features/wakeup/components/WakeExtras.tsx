@@ -10,7 +10,7 @@ import { updateWakeSettings, useWakeLogs, useWakeSettings } from '../lib/hooks';
 import { notifyWakeChanged } from '../lib/events';
 import { SickModeCard, WakeStatsCard } from './WakePanels';
 
-/** Bagian alarm yang jarang dipakai (uji bunyi, Mode Sakit, riwayat), di pengaturan Penjaga. */
+/** Bagian alarm yang jarang dipakai (uji bunyi, Mode Sakit, riwayat), di pengaturan Alarm & Kunci. */
 export function WakeExtras() {
   const { t } = useTranslation();
   const { wakeAlarm } = usePlatform();
