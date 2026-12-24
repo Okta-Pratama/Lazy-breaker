@@ -130,7 +130,8 @@ export function Component() {
                 {t('focus.openStats')}
               </Link>
             </Button>
-            <Button asChild variant="outline">
+            {/* Di HP hanya ikon, jadi lingkaran: kapsul kosong membuatnya turun ke baris kedua. */}
+            <Button asChild variant="outline" className="max-sm:size-11 max-sm:px-0">
               <Link to="/settings/productivity" aria-label={t('focus.settings.link')}>
                 <Settings2 aria-hidden="true" strokeWidth={1.75} />
                 <span className="hidden sm:inline">{t('common.settings')}</span>
@@ -149,19 +150,19 @@ export function Component() {
         <nav aria-label={t('focus.teamNav.label')} className="mt-4 flex flex-wrap gap-2">
           <span
             aria-current="page"
-            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+            className="flex min-h-11 items-center rounded-full bg-selected px-5 text-sm font-semibold text-selected-foreground"
           >
             {t('focus.teamNav.board')}
           </span>
           <Link
             to="/workspace"
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-11 items-center rounded-full border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.whiteboard')}
           </Link>
           <Link
             to={`/spaces/${active.space.id}/tracking`}
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-11 items-center rounded-full border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.tracking')}
           </Link>

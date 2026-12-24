@@ -122,7 +122,7 @@ export function Component() {
                 <label
                   key={pocket.id}
                   className={cn(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input bg-card px-4 py-1.5 text-sm transition-colors duration-200 outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                     selected && 'border-primary bg-secondary',
                   )}
                 >

@@ -20,7 +20,7 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'min-h-9 rounded-md border px-3 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'min-h-9 rounded-full border border-input px-3.5 text-xs font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         active ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
       )}
     >
