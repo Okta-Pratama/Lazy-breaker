@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 7: rapat tim (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000004_space_meetings.sql`: rapat dan jawaban anggota + 22 tes pgTAP
+- `packages/core/src/schedule/meetings.ts`: rapat menjadi kejadian di jadwal; `wakeup/native-config.ts`: alarm rapat
+- `features/schedule/routes/MeetingPages.tsx`, `components/MeetingForm.tsx`: halaman dan formulir rapat
+- `TeamSchedule`: rapat dan tenggat satu daftar; Senyap otomatis dan Cari mengenal rapat
+- Android: `dismiss: button` di `WakeConfig.kt` dan `AlarmActivity.kt`
+**Commit:**
+- `7674c77` feat(db): rapat tim, jawaban anggota, dan alarm rapat di logika inti
+- `ee698c7` feat(wakeup): alarm rapat yang berhenti dengan satu tombol
+- `3b4ce48` feat(schedule): rapat tim di jadwal, ruang tim, senyap otomatis, dan Cari
+- docs: commit dokumen ini sendiri
+**Catatan:** Alarm rapat belum diuji di HP fisik; langkahnya di `docs/manual-tests/rapat-tim.md`.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 5: Profil di setiap akun (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261225000003_profiles.sql`: kolom `headline`, `bio`, `cover`, `show_stats`; fungsi `space_member_profile`, `can_see_avatar`; foto terbuka untuk teman satu tim

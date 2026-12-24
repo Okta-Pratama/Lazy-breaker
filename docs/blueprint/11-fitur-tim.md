@@ -137,6 +137,9 @@
 - Hari Ini: kartu "Tim X · N online" dan label ruang di "Tenggat hari ini".
 - Detail desain di demo dan 09 §3, §6.
 
+### Rapat tim (About #180)
+Tab Jadwal di ruang tim menampilkan rapat 14 hari ke depan bersama tenggat tugas. Pemilik, Admin, dan Penyunting membuat rapat; semua anggota menjawab Datang, Mungkin, atau Tidak. Rapat tampil di jadwal setiap anggota kecuali yang menjawab Tidak. Alarm bersifat pribadi. Batas: rapat baru sampai saat anggota membuka aplikasi dengan internet.
+
 ## 9. Definition of Done
 ### Fase 4 (tambahan fondasi ruang)
 - [x] Migration `spaces` + `space_members` + `space_id` di tabel board/whiteboard/sesi, RLS berbasis keanggotaan, pgTAP hijau

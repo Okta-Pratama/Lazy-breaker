@@ -181,6 +181,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
+| `space_meetings` · `space_meeting_replies` | space_id, title, timezone, start_date, start_time, duration_minutes, rrule, until_date, location, link · meeting_id, answer (`yes`/`maybe`/`no`) | Penyunting ke atas mengubah rapat; tiap anggota hanya menulis jawabannya sendiri |
 | `whiteboards` · `whiteboard_files` | **space_id**, scene_path (`.blb` di Storage), scene (lama), version, thumbnail_path, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard_file` (+ `save_whiteboard` lama); trigger pelindung isi; pembuat dan Editor ruang boleh menyimpan |
 | `whiteboard_frames` | **space_id**, whiteboard_id, element_id (`*` = seluruh papan), name, width, height, image_path, image_dark_path, content_hash, scene_version, removed_at | bingkai papan yang dipakai kartu; cards → whiteboard_frames (`on delete set null`); anggota membaca, editor ke atas menulis |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
@@ -229,9 +230,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000001_wake_emergency.sql` | **(BELUM di cloud):** `wake_logs.dismissed_by` menerima `emergency` (About #169) |
 | `20261225000002_whiteboard_frames.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `whiteboard_frames`, `cards.linked_whiteboard_frame_id`, anggota ruang membaca berkas papan, `save_whiteboard_file` menerima Editor, `storage_orphans` mengenali gambar bingkai (About #176) |
 | `20261225000003_profiles.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `profiles.headline/bio/cover/show_stats`, `space_member_profile(space, user)`, `can_see_avatar(path)` + policy `lb_avatars_select_teammate` (About #179) |
+| `20261225000004_space_meetings.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_meetings`, `space_meeting_replies` + realtime (About #180) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 30 file, 328 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 31 file, 350 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 

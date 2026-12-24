@@ -81,6 +81,9 @@ Sapaan, sholat berikutnya (mis. "Subuh sampai 05:40"), 3 jadwal pertama hari ini
 - Guard: bangun tepat waktu = `bonus_wake` (+5). Skor: komponen "Bangun tepat waktu".
 - Statistik: rasio tepat waktu, rata-rata detik sampai bangun, tantangan tersulit.
 
+### Alarm rapat tim (About #180)
+Alarm yang dipilih anggota untuk sebuah rapat ikut di konfigurasi native dengan id `meeting:<uuid>` dan `dismiss: 'button'`: berhenti dengan satu tombol, tanpa tantangan, snooze, layar pagi, bonus, maupun `wake_logs`. "Jangan bunyikan alarm" tetap berlaku.
+
 ## 9. Platform Lain
 Windows dan Web: menu Alarm & Kunci menampilkan daftar alarm (bisa diedit, sinkron ke Android) dan keterangan *"Alarm berbunyi di HP Android kamu"*. Tidak ada alarm desktop di v1.
 
