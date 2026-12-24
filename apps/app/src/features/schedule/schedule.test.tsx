@@ -1,12 +1,9 @@
 import type { RowOf } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
-
-// Rute jadwal dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 const TS = '2026-12-01T00:00:00.000Z';
 // Senin, 7 Des 2026 pukul 07:12 WIB.

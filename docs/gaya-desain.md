@@ -152,7 +152,7 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 - [x] Hari Ini dan Jadwal.
 - [x] Blueprint 09 dan Log Keputusan (About #163).
 - [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
-- [ ] Landing page dengan ciri khas sendiri. Contoh gambarnya dulu, dipasang setelah disetujui.
+- [ ] Landing page dengan ciri khas sendiri. Contohnya jadi di branch lokal `usulan/landing`, dipasang setelah disetujui.
 - [ ] Keuangan, Produktif, dan Lazy Guard. Contoh gambarnya sudah disetujui di atas.
 - [ ] Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan. Gambarnya dibuat dulu.
 
