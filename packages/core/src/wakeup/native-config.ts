@@ -1,9 +1,14 @@
 import { z } from 'zod';
-import { challengeSchema, type Challenge } from '../schemas';
+import { challengeSchema, quietModeSchema, type Challenge } from '../schemas';
 import type { Occurrence } from '../schedule';
 import { fallbackClock, resolveAlarmTimes, type WakeAlarmRow } from './alarm-times';
+import { activeMute, type AlarmMute } from './mute';
 
-/** Naikkan setiap bentuk konfigurasi berubah; Kotlin menolak versi yang tidak dikenalnya. */
+/**
+ * Naikkan bila bentuk lama tidak bisa dibaca lagi; Kotlin menolak versi yang tidak dikenalnya.
+ * Tambahan opsional (`mute`) tidak menaikkannya: sesudah aplikasi diperbarui, alarm yang tersimpan
+ * harus tetap berbunyi sebelum aplikasi sempat dibuka.
+ */
 export const WAKE_CONFIG_VERSION = 1;
 /** 08 §3: native menerima waktu bunyi tertaut untuk 7 hari ke depan. */
 export const WAKE_HORIZON_DAYS = 7;
@@ -42,6 +47,8 @@ export const wakeNativeConfigSchema = z.object({
   headphoneVolumeCapPercent: z.number().int().min(10).max(100),
   /** Mode Sakit (08 §4): selama aktif, native mengganti tantangan kamera dengan matematika. */
   sickModeUntil: iso.nullable(),
+  /** Semua alarm dibungkam; `until: null` = sampai dinyalakan lagi. */
+  mute: z.object({ until: iso.nullable(), mode: quietModeSchema }).nullable(),
 });
 
 export type WakeNativeConfig = z.infer<typeof wakeNativeConfigSchema>;
@@ -56,6 +63,7 @@ export interface WakeConfigInput {
   occurrences: readonly Occurrence[];
   headphoneVolumeCapPercent: number;
   sickModeUntil: string | null;
+  mute: AlarmMute | null;
 }
 
 /** Tantangan cadangan bila daftar kosong: alarm wajib selalu punya cara dimatikan (08 §1). */
@@ -115,5 +123,6 @@ export function buildWakeNativeConfig(input: WakeConfigInput): WakeNativeConfig 
     alarms,
     headphoneVolumeCapPercent: input.headphoneVolumeCapPercent,
     sickModeUntil: input.sickModeUntil,
+    mute: activeMute(input.mute, input.now),
   };
 }

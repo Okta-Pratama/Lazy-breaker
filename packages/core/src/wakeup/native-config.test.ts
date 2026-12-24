@@ -12,6 +12,7 @@ const base = {
   occurrences: [],
   headphoneVolumeCapPercent: 40,
   sickModeUntil: null,
+  mute: null,
 };
 
 describe('buildWakeNativeConfig', () => {
@@ -49,11 +50,19 @@ describe('buildWakeNativeConfig', () => {
     expect(a?.challenges.map((c) => c.type)).toEqual(['face']);
   });
 
+  it('membawa bungkam yang masih berlaku; yang sudah lewat tidak dikirim', () => {
+    const mute = { until: '2026-12-08T05:00:00.000Z', mode: 'vibrate' as const };
+    expect(buildWakeNativeConfig({ ...base, alarms: [], mute }).mute).toEqual(mute);
+    const past = { until: '2026-12-07T13:00:00.000Z', mode: 'silent' as const };
+    expect(buildWakeNativeConfig({ ...base, alarms: [], mute: past }).mute).toBeNull();
+  });
+
   it('meneruskan Mode Sakit dan batas volume headset', () => {
     const config = buildWakeNativeConfig({
       ...base,
       alarms: [],
       sickModeUntil: '2026-12-08T14:00:00.000Z',
+      mute: null,
       headphoneVolumeCapPercent: 30,
     });
     expect(config.sickModeUntil).toBe('2026-12-08T14:00:00.000Z');

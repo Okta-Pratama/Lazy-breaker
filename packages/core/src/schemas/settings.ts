@@ -55,6 +55,33 @@ export const scheduleSettingsSchema = z
   })
   .prefault({});
 
+/** Suara HP saat jadwal berlangsung (About #167). */
+export const quietModeSchema = z.enum(['vibrate', 'silent']);
+export type QuietMode = z.infer<typeof quietModeSchema>;
+/** Kategori yang ikut senyap begitu fiturnya dinyalakan; pengguna bebas mengubahnya. */
+const QUIET_CATEGORIES: Record<string, QuietMode> = {
+  kuliah: 'silent',
+  kerja: 'vibrate',
+  ibadah: 'silent',
+  sholat: 'silent',
+  tidur: 'silent',
+};
+
+const autoSilenceSchema = z
+  .object({
+    /** Mati sampai pengguna memberi izin Jangan Ganggu. */
+    enabled: z.boolean().default(false),
+    categories: z.record(z.string(), quietModeSchema).default(QUIET_CATEGORIES),
+    /**
+     * Pilihan per jadwal (id event). Disimpan di sini, bukan kolom baru di `events`, supaya jadwal
+     * tetap bisa disimpan ke server yang belum menerima migration.
+     */
+    events: z.record(z.string(), z.enum(['normal', 'vibrate', 'silent'])).default({}),
+    allowStarredCalls: z.boolean().default(true),
+    allowRepeatCallers: z.boolean().default(true),
+  })
+  .prefault({});
+
 export const guardSettingsSchema = z
   .object({
     enabled: z.boolean().default(true),
@@ -108,6 +135,7 @@ export const guardSettingsSchema = z
         maxMinutes: minutes().default(30),
       })
       .prefault({}),
+    autoSilence: autoSilenceSchema,
     alwaysAllowed: z
       .array(z.string().min(1))
       .default(['com.android.dialer', 'com.google.android.apps.maps']),
@@ -157,6 +185,12 @@ export const wakeupSettingsSchema = z
     morningScreen: z.boolean().default(true),
     /** Mode Sakit (08 §4): sampai kapan tantangan kamera diganti matematika; null = mati. */
     sickModeUntil: z.iso.datetime({ offset: true }).nullable().catch(null).default(null),
+    /** Semua alarm dibungkam (About #167); `until: null` = sampai dinyalakan lagi. */
+    alarmMute: z
+      .object({ until: z.iso.datetime({ offset: true }).nullable(), mode: quietModeSchema })
+      .nullable()
+      .catch(null)
+      .default(null),
   })
   .prefault({});
 

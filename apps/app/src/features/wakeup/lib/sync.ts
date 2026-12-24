@@ -129,6 +129,7 @@ export async function runWakeSync(
     }),
     headphoneVolumeCapPercent: ctx.settings.headphoneVolumeCapPercent,
     sickModeUntil: ctx.settings.sickModeUntil,
+    mute: ctx.settings.alarmMute,
   });
   const fingerprint = JSON.stringify({ ...config, generatedAt: null });
   const last = (await ctx.db.kv.get(WAKE_APPLIED_KEY))?.value;

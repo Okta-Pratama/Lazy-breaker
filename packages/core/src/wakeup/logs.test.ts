@@ -104,6 +104,7 @@ describe('wakeStats', () => {
       onTimeRatio: 1 / 3,
       averageSecondsToWake: (120 + 600) / 2,
       hardestChallenge: 'math',
+      emergencies: 0,
     });
   });
 
@@ -114,6 +115,16 @@ describe('wakeStats', () => {
       onTimeRatio: null,
       averageSecondsToWake: null,
       hardestChallenge: null,
+      emergencies: 0,
     });
+  });
+});
+
+describe('darurat (About #167)', () => {
+  it('bukan tepat waktu, bukan terlambat, dan dihitung terpisah', () => {
+    const log = makeWakeLog({ dismissed_by: 'emergency' });
+    expect(isWakeOnTime(log)).toBe(false);
+    expect(wakeCheckin(log, TZ)).toBeNull();
+    expect(wakeStats([log, makeWakeLog()])).toMatchObject({ total: 1, onTime: 1, emergencies: 1 });
   });
 });

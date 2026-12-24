@@ -13,6 +13,7 @@ export {
   type WakeNativeAlarm,
   type WakeNativeConfig,
 } from './native-config';
+export { activeMute, muteUntil, type AlarmMute, type MuteChoice } from './mute';
 export {
   challengeResultSchema,
   isWakeOnTime,

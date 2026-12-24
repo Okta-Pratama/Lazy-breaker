@@ -512,7 +512,7 @@ export const wakeLogsRowSchema = z.object({
   scheduled_for: timestamp,
   rang_at: nullable(timestamp),
   dismissed_at: nullable(timestamp),
-  dismissed_by: nullable(z.enum(['challenge', 'fallback', 'timeout', 'cancelled'])),
+  dismissed_by: nullable(z.enum(['challenge', 'fallback', 'timeout', 'cancelled', 'emergency'])),
   snooze_count: z.number().int().min(0),
   challenge_results: z.array(z.unknown()),
 });
