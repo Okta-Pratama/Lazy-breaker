@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SceneElement } from './blb';
+import { boxesOf, firstFreeY, type Box } from './placement';
 import { PALETTE, type SkeletonBase } from './skeleton';
 
 /**
@@ -66,40 +67,7 @@ export function formulaSvg(raw: string): { svg: string; width: number; height: n
   return { svg, width, height };
 }
 
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-const LINE_GAP = 16;
 const MIN_SCALE = 0.5;
-
-function boxOf(element: SceneElement): Box | null {
-  const { x, y, width, height } = element;
-  return typeof x === 'number' &&
-    typeof y === 'number' &&
-    typeof width === 'number' &&
-    typeof height === 'number'
-    ? { x, y, width, height }
-    : null;
-}
-
-/** Turunkan kotak sampai tidak menimpa isi lain; null bila tempatnya sudah di luar layar. */
-function firstFreeY(box: Box, others: readonly Box[], bottom: number): number | null {
-  let y = box.y;
-  // Dari atas ke bawah, jadi satu putaran cukup.
-  for (const other of [...others].sort((a, b) => a.y - b.y)) {
-    const apart =
-      other.x >= box.x + box.width ||
-      other.x + other.width <= box.x ||
-      other.y >= y + box.height ||
-      other.y + other.height <= y;
-    if (!apart) y = other.y + other.height + LINE_GAP;
-  }
-  return y + box.height <= bottom ? y : null;
-}
 
 /**
  * Rumus baru di tengah layar (`view`, dalam koordinat kanvas). Bila tempatnya terisi, ia turun ke
@@ -117,7 +85,7 @@ export function createFormula(
   const height = formula.height * scale;
   const x = Math.round(view.x + view.width / 2 - width / 2);
   const middle = Math.round(view.y + view.height / 2 - height / 2);
-  const others = elements.flatMap((e) => (e.isDeleted ? [] : (boxOf(e) ?? [])));
+  const others = boxesOf(elements);
   const y = firstFreeY({ x, y: middle, width, height }, others, view.y + view.height) ?? middle;
   return {
     id: newId(),

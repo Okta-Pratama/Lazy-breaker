@@ -1,4 +1,5 @@
 export * from './blb';
+export * from './design';
 export * from './editing-time';
 export * from './files';
 export * from './formula';

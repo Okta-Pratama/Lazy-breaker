@@ -14,13 +14,18 @@ export interface SkeletonBase {
   fillStyle?: 'solid' | 'hachure' | 'cross-hatch';
   strokeStyle?: 'solid' | 'dashed' | 'dotted';
   strokeWidth?: number;
+  /** 0 = garis lurus rapi, tanpa kesan coretan tangan. */
+  roughness?: 0 | 1 | 2;
 }
 
 export interface LabelSkeleton {
   text: string;
   fontSize?: number;
+  /** Id huruf Excalidraw; bawaannya tulisan tangan. */
+  fontFamily?: number;
   textAlign?: 'left' | 'center' | 'right';
   verticalAlign?: 'top' | 'middle' | 'bottom';
+  strokeColor?: string;
   groupIds?: string[];
 }
 
@@ -28,8 +33,8 @@ export interface ShapeSkeleton extends SkeletonBase {
   type: 'rectangle' | 'ellipse' | 'diamond';
   width: number;
   height: number;
-  /** `{ type: 3 }` = sudut membulat adaptif Excalidraw. */
-  roundness?: { type: 3 } | null;
+  /** `{ type: 3 }` = sudut membulat adaptif Excalidraw; `value` = radius terbesarnya (bawaan 32). */
+  roundness?: { type: 3; value?: number } | null;
   label?: LabelSkeleton;
 }
 
@@ -37,6 +42,8 @@ export interface TextSkeleton extends SkeletonBase {
   type: 'text';
   text: string;
   fontSize?: number;
+  /** Id huruf Excalidraw; bawaannya tulisan tangan. */
+  fontFamily?: number;
   textAlign?: 'left' | 'center' | 'right';
 }
 
