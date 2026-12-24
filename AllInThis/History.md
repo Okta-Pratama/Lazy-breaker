@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Tampilan yang disamakan dipasang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Isi `usulan/landing` (contoh ketiga) digabung ke `feat/ux-awam`
+- `docs/gaya-desain.md`, blueprint 09, About #165: aturan huruf, sudut, tombol, dan menu yang baru
+**Commit:**
+- `41e5529` feat(ui): pasang tampilan yang disamakan di semua halaman
+- docs: commit dokumen ini sendiri
+**Catatan:** Kodenya sama persis dengan contoh ketiga yang sudah diuji. Selanjutnya revisi per halaman, landing paling akhir.
+
 ## 2026-12-25 · Fase 10 · Contoh ketiga: satu aturan tampilan di semua halaman (branch lokal `usulan/landing`)
 **Dibuat/diubah (hanya di branch contoh):**
 - Huruf: Plus Jakarta Sans saja (Barlow batal), di aplikasi ukuran 12/14/16/24 ditambah 30 untuk skor, paling tebal 600 dan hanya untuk judul dan angka utama

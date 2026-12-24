@@ -144,7 +144,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet charcoal + putih + abu netral + biru langit, token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 2/4/6/8 px; varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
+│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet charcoal + putih + abu netral + biru langit, token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 8 dan 10 px, lencana 4 px (About #165); varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)

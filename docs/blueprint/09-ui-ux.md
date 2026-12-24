@@ -15,21 +15,22 @@ Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan le
 | Token | Nilai |
 |---|---|
 | Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri), spasi antarkata +0,07 em, judul dirapatkan paling banyak 0,01 em; angka memakai `font-variant-numeric: tabular-nums` |
-| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang", menu dan tab aktif, serta cincin fokus. Warna grafik redup hanya untuk data, koral hanya di logo, krem tidak dipakai lagi |
+| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang" dan cincin fokus. Warna grafik redup hanya untuk data, koral hanya di logo, krem tidak dipakai lagi |
 | Status | Biru langit = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai cukup charcoal. Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
 | Panel & daftar | Paling banyak **satu panel charcoal** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak |
 | Garis ukur | Deretan garis tipis yang selalu mewakili data dan selalu punya angka tertulis: tegas = terpakai atau tercapai, pudar = sisa, merah = lewat, jarum biru = sekarang. Bukan hiasan latar |
 | Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama abu `#B8B8B8` dengan teks hitam, tanpa krem dan cokelat |
-| Radius (About #164) | Tegas: lencana 2 · tombol & isian 4 · kartu 6 · panel, dialog & sheet 8 px. Lingkaran penuh hanya untuk titik penanda; tanpa pil dan ikon bulat |
+| Radius (About #165) | Yang ditekan dan diisi 8 px · kartu, panel, dialog & sheet 10 px · lencana 4 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tanpa pil |
+| Ukuran huruf (About #165) | 12 · 14 · 16 · 24 px; tebal 400, 500, dan 600 (600 hanya judul dan angka utama) |
 | Jarak | Hanya enam: 4 · 8 · 16 · 24 · 40 (antarbagian) · 56 px (tepi dan antarkolom PC). Tepi layar HP 20 px |
 | Teks | Judul boleh turun sampai tiga baris, tidak dipotong "…"; angka dan satuannya selalu sebaris; paling banyak 70 huruf per baris; paling kecil 12 px |
 | Jendela formulir | HP: dari bawah. PC: isian pendek di tengah layar, detail dan ubah di panel kanan. Panel setinggi layar selalu punya tombol tutup |
 | Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
-| Gerak | 150–250 ms, ease-out; hormati `prefers-reduced-motion` |
+| Gerak | 150–250 ms, ease-out; penanda menu dan tab 350 ms; hormati `prefers-reduced-motion` |
 | Ikon | lucide-react, garis 1,75 |
 
 ## 3. Navigasi
-Menu yang aktif: tulisan tebal dengan garis biru, di PC ditambah latar abu lembut. Tab: tulisan dengan garis biru di bawahnya.
+Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur di dalam bilah abu (About #165).
 
 **Android (bottom nav, 5 item):**
 `Hari Ini · Jadwal · Produktif · Buku · Lainnya` (sampai Fase 5D)

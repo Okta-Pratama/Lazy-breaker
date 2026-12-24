@@ -3,6 +3,7 @@
 > **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), **Hari Ini**, dan **Jadwal**. Halaman lain sudah ikut bagian bersamanya, sedangkan susunan isinya menyusul (lihat "Urutan pengerjaan").
 > Gambar di halaman ini adalah contoh rancangan yang disetujui, bukan tangkapan aplikasi. "Sekarang" di gambar berarti tampilan sebelum gaya ini. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
 > **Sesudah gambar ini dibuat, dua hal berubah** atas permintaan pemilik (About #164): sudutnya jauh lebih tegas daripada di gambar, dan sidebar PC hanya selebar ikon lalu melebar saat ditunjuk.
+> **Diperbarui 2026-12-25 (About #165):** satu aturan huruf, sudut, dan tombol untuk semua halaman, ada di §2, §5, dan §8. Menu dan tab aktif ditandai abu, bukan garis biru.
 > Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T85 dijelaskan.
 
 ## Ringkasnya
@@ -71,7 +72,9 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 - Kotak pilih selebar isinya, jadi pilihannya tidak terpotong (T17).
 - Di kanan judul hanya boleh ada angka pendek atau satu tombol. Lencana jadi teks kecil di bawah judul. Mode Fokus dan Ketat cukup di halaman detail.
 - Angka dan satuannya selalu sebaris: "15 jam 40 mnt" tidak boleh pecah.
-- Paling banyak 70 huruf per baris, jarak baris 1,5, ukuran terkecil 12 px. Angka terpenting 44–60 px.
+- Paling banyak 70 huruf per baris, jarak baris 1,5, ukuran terkecil 12 px.
+- Ukuran di aplikasi hanya empat: 12 (keterangan), 14 (isi dan tombol), 16 (judul bagian dan isian di HP), 24 (judul halaman dan angka utama). Skor boleh 30. Landing boleh 18, 30, dan 44 untuk judul.
+- Tebal hanya tiga: 400 untuk isi, 500 untuk nama baris, label, dan tombol, 600 untuk judul dan angka utama. Tidak ada 700.
 - Tiap halaman diuji dengan judul 60 huruf, nominal Rp125.750.000, lebar 320 px, dan huruf 130% sebelum dinyatakan selesai.
 
 ### 3. Tiap warna punya satu tugas
@@ -80,7 +83,7 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 |---|---|
 | Charcoal | Tulisan, panel utama, dan satu tombol utama per layar |
 | Putih dan abu | Latar, garis tipis, dan pilihan yang sedang terpilih |
-| Biru langit | Hanya "sekarang": jarum, kegiatan yang berjalan, menu dan tab yang aktif |
+| Biru langit | Hanya "sekarang": jarum dan kegiatan yang berjalan, ditambah cincin fokus |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 | Koral | Hanya di logo |
@@ -103,7 +106,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 - Bila tombol di jendela lebih dari satu, simpan di kanan dan hapus di kiri. Bila hanya satu, selebar jendelanya. Panel setinggi layar punya judul dan tombol tutup yang tetap terlihat saat isinya digulir (T84).
 - Isian dan tombol di sampingnya sejajar dan sama tinggi, penjelasannya di bawah (T26).
 - Bagian yang bisa dilipat memakai satu bentuk panah di seluruh aplikasi (T70).
-- Sudut tegas: lencana 2 px, tombol dan isian 4 px, kartu 6 px, panel dan jendela 8 px. Bilah kemajuan 1 px. Lingkaran penuh hanya untuk titik penanda; pil dan ikon di dalam lingkaran tidak dipakai (About #164).
+- Sudut hanya dua: 8 px untuk yang ditekan dan diisi, 10 px untuk yang menampung isi (kartu, panel, jendela). Lencana 4 px dan bilah kemajuan 2 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tidak ada pil (About #165).
+- Lebar isi sama dengan lebar judul halamannya. Halaman formulir boleh lebih sempit, tetapi tetap rata kiri.
 - Judul selalu rata dengan isi di bawahnya. Panah kembali di PC menggantung di kiri judul, sejajar baris pertamanya. Di HP panah punya baris sendiri di atas judul, karena tepi layarnya terlalu sempit (T25, T68).
 
 ### 6. Sidebar PC
@@ -114,7 +118,13 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 
 ### 7. Gerak
 
-Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke tempatnya, paling lama 250 ms. Tidak ada gerak bila pengguna memilih "kurangi gerakan".
+Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke tempatnya, paling lama 250 ms. Penanda menu dan tab meluncur 350 ms ke yang dipilih. Tidak ada gerak bila pengguna memilih "kurangi gerakan".
+
+### 8. Tombol, menu, dan pilihan
+
+- Semua tombol sama bentuk, tebal, dan ukuran hurufnya. Yang membedakan hanya warnanya: charcoal untuk aksi utama, bergaris untuk aksi lain, polos untuk ikon.
+- Ikon di depan tulisan, kecuali panah yang menunjukkan arah.
+- Yang aktif di sidebar dan menu bawah: latar abu lembut. Di tab: kotak putih di dalam bilah abu. Pilihan di formulir: abu lembut dengan garis tepi charcoal.
 
 ## Yang berubah
 
@@ -122,12 +132,12 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 |---|---|---|
 | Hiasan kartu | Lingkaran dan titik tanpa arti | Garis ukur yang berisi data |
 | Kartu | Hampir semua isi memakai kotak putih bergaris | Satu panel utama, sisanya daftar polos |
-| Menu aktif | Kotak charcoal | Tulisan tebal dengan garis biru, di PC ditambah abu lembut |
-| Tab | Tombol di dalam kotak abu | Tulisan dengan garis biru di bawahnya |
+| Menu aktif | Kotak charcoal | Latar abu lembut yang meluncur |
+| Tab | Tombol di dalam kotak abu | Kotak putih yang meluncur di dalam bilah abu |
 | Judul panjang | Dipotong "…" | Turun ke baris berikutnya |
 | Sholat di Jadwal | Satu kotak per waktu sholat | Satu baris tipis |
 | Judul Hari Ini | "Hari Ini" dengan sapaan kecil | Sapaan jadi judul, tanggal di atasnya |
-| Sudut | Melengkung 6 sampai 20 px, ditambah pil dan ikon bulat | Tegas, 2 sampai 8 px |
+| Sudut | Melengkung 6 sampai 20 px, ditambah pil dan ikon bulat | Dua ukuran saja: 8 dan 10 px |
 | Sidebar PC | Selalu lebar, diciutkan lewat tombol | Selebar ikon, melebar saat ditunjuk |
 
 ## Gaya lain yang dipertimbangkan
@@ -152,7 +162,9 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 - [x] Hari Ini dan Jadwal.
 - [x] Blueprint 09 dan Log Keputusan (About #163).
 - [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
-- [ ] Landing page dengan ciri khas sendiri. Contohnya jadi di branch lokal `usulan/landing`, dipasang setelah disetujui.
+- [x] Huruf, sudut, tombol, dan tepi yang sama di semua halaman (About #165).
+- [ ] Revisi per halaman bersama pemilik, satu per satu.
+- [ ] Landing page: sudah ikut aturan yang sama, revisinya paling akhir (permintaan pemilik).
 - [ ] Keuangan, Produktif, dan Lazy Guard. Contoh gambarnya sudah disetujui di atas.
 - [ ] Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan. Gambarnya dibuat dulu.
 
@@ -170,6 +182,8 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
 | Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
 | Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
+| Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |
+| Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |
 | Kepala halaman | `Page`, `PageHeader` | `apps/app/src/shared/Page.tsx` |
 | Tab dan pilihan | `ChoiceGroup` | `apps/app/src/shared/ChoiceGroup.tsx` |
 | Angka dengan satuannya | `formatMinutes` (spasinya tidak bisa pecah) | `apps/app/src/shared/format-minutes.ts` |
