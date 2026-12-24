@@ -1,7 +1,7 @@
 /*
  * Token visual Lazy Breaker (09-ui-ux §2).
  * Palet pemilik (About #84, #155, #161): Charcoal #343434 + abu netral di tema terang; Sand #E9DCBE
- * hanya di atas charcoal dan di tema gelap,
+ * hanya di atas charcoal di tema terang (tema gelap sepenuhnya abu, About #162),
  * sedikit Biru langit #2A6AA3 sebagai tanda (fokus, sedang berjalan, tautan), sisanya
  * hitam, putih, dan abu. Warna status sengaja sedikit supaya tidak terlihat warna-warni.
  * Diimpor setelah `@import "tailwindcss"` di apps/app/src/index.css.
@@ -27,8 +27,8 @@
   --muted-foreground: #5f5f5f;
   --accent: #343434; /* Charcoal: menu aktif, pilihan terpilih, lencana (krem terlalu dekat dengan putih, About #161) */
   --accent-foreground: #ffffff;
-  --sand-soft: #ebebeb; /* kartu sorotan bermotif: abu di terang, sand gelap di gelap */
-  --sand: #e9dcbe; /* sand asli di atas charcoal, sama di kedua tema */
+  --sand-soft: #ebebeb; /* kartu sorotan bermotif: abu lembut */
+  --sand: #e9dcbe; /* aksen kecil di atas charcoal */
   --ink-panel: #343434; /* kartu sorotan gelap (progres) */
   --ink-panel-foreground: #f3f3f3;
   --sky: #2a6aa3; /* Biru langit: tanda kecil saja */
@@ -68,17 +68,17 @@
   --card-foreground: #f3f3f3;
   --popover: #2a2a2a;
   --popover-foreground: #f3f3f3;
-  /* Di tema gelap tombol utama berwarna Sand dengan teks Charcoal. */
-  --primary: #e9dcbe;
-  --primary-foreground: #343434;
+  /* Abu netral tanpa krem dan cokelat; sengaja tidak terlalu terang agar tombol tidak silau (About #162). */
+  --primary: #b8b8b8;
+  --primary-foreground: #1c1c1c;
   --secondary: #2e2e2e;
   --secondary-foreground: #f3f3f3;
   --muted: #2e2e2e;
-  --muted-foreground: #aeaaa2;
-  --accent: #3b362c; /* Sand gelap */
-  --accent-foreground: #e9dcbe;
-  --sand-soft: #2b2822;
-  --sand: #e9dcbe;
+  --muted-foreground: #a8a8a8;
+  --accent: #404040;
+  --accent-foreground: #ffffff;
+  --sand-soft: #2e2e2e;
+  --sand: #b8b8b8;
   --ink-panel: #2e2e2e;
   --ink-panel-foreground: #f3f3f3;
   --sky: #8ec5e8;
@@ -94,9 +94,9 @@
   --input: #474747;
   --ring: #8ec5e8;
   --sidebar: #1c1c1c;
-  --decor: #8e8b82;
-  --motif: rgb(233 220 190 / 0.08);
-  --motif-dot: rgb(233 220 190 / 0.18);
+  --decor: #8a8a8a;
+  --motif: rgb(255 255 255 / 0.07);
+  --motif-dot: rgb(255 255 255 / 0.14);
   --series-blue: #5581c5;
   --series-orange: #aa632f;
   --series-aqua: #2ab4a3;
