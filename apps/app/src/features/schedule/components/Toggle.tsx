@@ -9,7 +9,7 @@ export function Toggle({
   label: string;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-4 text-[15px]">
+    <label className="flex min-h-11 cursor-pointer items-center gap-4 text-sm">
       <input
         type="checkbox"
         className="size-5"

@@ -17,10 +17,8 @@ export function AuthLayout({
   return (
     <SplitLayout className="justify-center max-lg:min-h-dvh">
       <Logo className="mb-8 h-8 self-start lg:hidden" />
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
-      {description ? (
-        <p className="mt-1.5 text-[15px] text-muted-foreground">{description}</p>
-      ) : null}
+      <h1 className="text-2xl font-semibold leading-tight tracking-tight">{title}</h1>
+      {description ? <p className="mt-1.5 text-sm text-muted-foreground">{description}</p> : null}
       <div className="mt-8">{children}</div>
       {footer ? <div className="mt-8 text-sm text-muted-foreground">{footer}</div> : null}
     </SplitLayout>

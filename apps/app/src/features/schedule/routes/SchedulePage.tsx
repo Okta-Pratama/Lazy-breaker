@@ -140,7 +140,7 @@ export function Component() {
             </Button>
             <Button asChild size="lg">
               <Link to="/schedule/new" aria-label={t('schedule.add')}>
-                <Plus aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+                <Plus aria-hidden="true" strokeWidth={1.75} />
                 {t(wide ? 'schedule.add' : 'schedule.addShort')}
               </Link>
             </Button>
@@ -163,12 +163,11 @@ export function Component() {
       {/* Tanpa jadwal dan tanpa waktu sholat, kalender kosong hanya mengulang pesan di atas. */}
       {!hasEvents && occurrences.length === 0 ? null : (
         <>
-          <div className="mt-6 flex items-end justify-between gap-6 border-b">
+          <div className="mt-6 flex items-center justify-between gap-6 max-sm:*:first:flex-1">
             <ChoiceGroup
               name="schedule-view"
               legend={t('schedule.viewLabel')}
               variant="tabs"
-              className="-mb-px border-b-0"
               value={view}
               onChange={(v) =>
                 setParams((p) => ({ ...Object.fromEntries(p), view: v }), { replace: true })
@@ -178,7 +177,7 @@ export function Component() {
                 labelKey: `schedule.views.${v === 'week' && !wide ? 'day' : v}`,
               }))}
             />
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-6 empty:hidden">
               {focusDay === today ? null : (
                 <Button variant="link" size="link" onClick={() => setFocus(null)}>
                   {t('schedule.todayButton')}

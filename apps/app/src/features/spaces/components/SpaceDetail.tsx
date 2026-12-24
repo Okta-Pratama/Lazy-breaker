@@ -170,7 +170,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
   const dialog = confirm ? confirmText(confirm) : null;
 
   return (
-    <div className={`${PAGE_CLASS} max-w-3xl`}>
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={space.name}
         description={t(`spaces.roleHints.${myRole}`)}
@@ -198,7 +198,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
         </Button>
 
         <section aria-labelledby="members-title" className="rounded-lg border bg-card p-5">
-          <h2 id="members-title" className="text-[17px] font-semibold tracking-tight">
+          <h2 id="members-title" className="text-base font-semibold tracking-tight">
             {t('spaces.detail.members')}
           </h2>
           {members === undefined ? (
@@ -261,7 +261,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
 
         {can(myRole, 'manage_settings') ? (
           <section aria-labelledby="settings-title" className="rounded-lg border bg-card p-5">
-            <h2 id="settings-title" className="text-[17px] font-semibold tracking-tight">
+            <h2 id="settings-title" className="text-base font-semibold tracking-tight">
               {t('spaces.detail.settings')}
             </h2>
             <form onSubmit={(e) => void saveSettings(e)} className="mt-3 flex flex-col gap-4">
@@ -293,7 +293,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
           aria-labelledby="danger-title"
           className="rounded-lg border border-destructive/40 bg-card p-5"
         >
-          <h2 id="danger-title" className="text-[17px] font-semibold tracking-tight">
+          <h2 id="danger-title" className="text-base font-semibold tracking-tight">
             {t('spaces.detail.dangerZone')}
           </h2>
 

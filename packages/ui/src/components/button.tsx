@@ -3,28 +3,29 @@ import { Slot } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn } from '../lib/cn';
 
+/** Satu bentuk untuk semua tombol; yang membedakan hanya warnanya (gaya-desain §8). */
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[color,background-color,box-shadow,transform] duration-150 ease-out outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-[18px]',
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-foreground/80 hover:bg-secondary hover:text-secondary-foreground',
-        outline: 'border-[1.5px] border-input text-foreground hover:bg-secondary',
+        outline: 'border border-input text-foreground hover:bg-secondary',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         /** Tautan di kanan judul bagian ("Papan", "+ Tambah"). */
-        link: 'text-foreground underline-offset-4 hover:underline',
+        link: 'rounded-sm text-muted-foreground hover:text-foreground active:scale-100',
       },
       size: {
         // 44px: target sentuh minimum (09 §9), termasuk yang paling kecil.
         sm: 'h-11 px-4',
         default: 'h-11 px-5',
         // Tombol utama halaman.
-        lg: 'h-12 px-5 text-[15px]',
-        icon: 'size-11',
+        lg: 'h-12 px-6',
+        icon: 'size-11 [&_svg:not([class*=size-])]:size-5',
         // Tinggi sentuhnya 44px tanpa menambah tinggi barisnya.
-        link: '-my-2 h-11 gap-1.5 text-[15px]',
+        link: '-my-2 h-11 gap-1.5 text-sm',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

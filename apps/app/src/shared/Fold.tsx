@@ -24,7 +24,7 @@ export function Fold({
       aria-controls={controls}
       onClick={onToggle}
       className={cn(
-        'flex min-h-12 w-full items-center justify-between gap-4 py-2 text-left text-[15px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        'flex min-h-12 w-full items-center justify-between gap-4 py-2 text-left text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         className,
       )}
     >

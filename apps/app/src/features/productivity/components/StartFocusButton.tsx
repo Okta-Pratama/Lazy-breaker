@@ -1,4 +1,5 @@
 import { Button, type ButtonProps } from '@lazy-breaker/ui';
+import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTimerStore } from '../lib/timer-store';
 import { useRunningSession } from '../lib/use-timer';
@@ -24,6 +25,7 @@ export function StartFocusButton({
         requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false, note })
       }
     >
+      <Play className="size-4 fill-current" aria-hidden="true" strokeWidth={1.75} />
       {t('focus.timer.startFree')}
     </Button>
   );

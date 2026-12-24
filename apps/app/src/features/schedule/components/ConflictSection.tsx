@@ -48,7 +48,7 @@ export function ConflictSection({
       {count(near) > 0 ? (
         list(near)
       ) : (
-        <p className="py-3 text-[15px] text-muted-foreground">
+        <p className="py-3 text-sm text-muted-foreground">
           {t('schedule.conflicts.none', { days: NEAR_DAYS })}
         </p>
       )}

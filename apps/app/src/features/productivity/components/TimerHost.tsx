@@ -311,7 +311,7 @@ function TimerBar({
         />
         <ActivityIcon icon={typeIcon} color={typeColor} />
         <span className="min-w-0 flex-1 truncate text-sm">
-          <span className="font-semibold">{typeName}</span>
+          <span className="font-medium">{typeName}</span>
           {cardTitle ? <span className="text-muted-foreground"> · {cardTitle}</span> : null}
           {phase ? (
             <span

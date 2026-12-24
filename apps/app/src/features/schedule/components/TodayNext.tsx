@@ -60,7 +60,7 @@ export function TodayNext({ today }: { today: TodaySchedule }) {
       }
     >
       {upcoming.length === 0 ? (
-        <p className="py-4 text-[15px] text-muted-foreground lg:py-3">
+        <p className="py-4 text-sm text-muted-foreground lg:py-3">
           {t(past.length > 0 ? 'today.allPast' : 'today.addFirst')}
         </p>
       ) : (

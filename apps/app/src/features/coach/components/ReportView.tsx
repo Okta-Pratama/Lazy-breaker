@@ -97,7 +97,7 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
       {items.map(([label, value]) => (
         <div key={label} className="rounded-lg border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
+          <dd className="mt-1 text-base font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -204,7 +204,7 @@ export function ReportView({
       <CardContent className="flex flex-col gap-5">
         {metrics ? (
           <section aria-labelledby={`numbers-${report.id}`}>
-            <h2 id={`numbers-${report.id}`} className="mb-2 text-sm font-semibold">
+            <h2 id={`numbers-${report.id}`} className="mb-2 text-base font-semibold">
               {t('coach.report.numbersTitle')}
             </h2>
             <Stats metrics={metrics} />
@@ -220,7 +220,7 @@ export function ReportView({
 
         {report.wins.length > 0 ? (
           <section>
-            <h2 className="mb-1 text-sm font-semibold">{t('coach.report.winsTitle')}</h2>
+            <h2 className="mb-1 text-base font-semibold">{t('coach.report.winsTitle')}</h2>
             <ul className="list-disc pl-5 text-sm">
               {report.wins.map((w, i) => (
                 <li key={i}>{insightText(t, 'wins', w)}</li>
@@ -230,7 +230,7 @@ export function ReportView({
         ) : null}
         {report.patterns.length > 0 ? (
           <section>
-            <h2 className="mb-1 text-sm font-semibold">{t('coach.report.patternsTitle')}</h2>
+            <h2 className="mb-1 text-base font-semibold">{t('coach.report.patternsTitle')}</h2>
             <ul className="list-disc pl-5 text-sm">
               {report.patterns.map((p, i) => (
                 <li key={i}>{insightText(t, 'patterns', p)}</li>
@@ -241,7 +241,7 @@ export function ReportView({
 
         {report.suggestions.length > 0 || showBase ? (
           <section>
-            <h2 className="mb-2 text-sm font-semibold">{t('coach.report.suggestionsTitle')}</h2>
+            <h2 className="mb-2 text-base font-semibold">{t('coach.report.suggestionsTitle')}</h2>
             <ul className="flex flex-col gap-3">
               {showBase ? (
                 <li className="rounded-lg border bg-card p-5">

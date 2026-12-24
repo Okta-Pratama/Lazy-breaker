@@ -200,7 +200,7 @@ export function TeamReportSection({
                 </tr>
               ))}
             </tbody>
-            <tfoot className="border-t font-semibold">
+            <tfoot className="border-t font-medium">
               <tr>
                 <th scope="row" className="py-2 pr-3 text-left">
                   {t('spaces.tracking.total')}

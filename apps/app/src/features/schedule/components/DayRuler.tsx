@@ -75,7 +75,7 @@ export function DayRuler({ today }: { today: TodaySchedule }) {
             )}
           />
           {names.length > 0 ? (
-            <div className="relative mt-1 h-[38px] text-[13px] leading-[1.4]">
+            <div className="relative mt-1 h-[38px] text-sm leading-[1.4]">
               {names.map(({ key, left, width: room }) => {
                 const item = items.find((x) => x.key === key);
                 return (
@@ -83,7 +83,7 @@ export function DayRuler({ today }: { today: TodaySchedule }) {
                     key={key}
                     className={cn(
                       'absolute top-0 line-clamp-2',
-                      item?.current ? 'font-bold' : 'text-muted-foreground',
+                      item?.current ? 'font-semibold' : 'text-muted-foreground',
                     )}
                     style={{ left, width: room }}
                   >

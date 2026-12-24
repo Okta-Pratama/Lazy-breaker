@@ -60,7 +60,7 @@ function TocList({
             aria-current={item.href === current ? 'location' : undefined}
             className={cn(
               'block w-full rounded-md px-2 py-2 text-left hover:bg-secondary',
-              item.href === current && 'bg-accent font-semibold text-accent-foreground',
+              item.href === current && 'bg-accent font-medium text-accent-foreground',
             )}
             onClick={() => onJump(item.href)}
           >

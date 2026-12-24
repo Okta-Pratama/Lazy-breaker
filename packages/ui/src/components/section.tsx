@@ -16,7 +16,7 @@ export function Section({ id, title, action, children, className }: SectionProps
   return (
     <section aria-labelledby={id} className={className}>
       <div className="mb-2 flex min-h-7 items-center justify-between gap-4">
-        <h2 id={id} className="text-lg leading-snug font-bold tracking-tight">
+        <h2 id={id} className="text-base leading-snug font-semibold tracking-tight">
           {title}
         </h2>
         {action}
@@ -63,17 +63,17 @@ export function ListRow({
   return (
     <li className={cn('relative flex gap-x-4 py-4 lg:py-3', items, className)} {...props}>
       {lead === undefined ? null : (
-        <span className="w-12 shrink-0 text-[15px] whitespace-nowrap text-muted-foreground tabular-nums">
+        <span className="w-12 shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
           {lead}
         </span>
       )}
       <div className={cn('flex min-w-0 flex-1 flex-wrap gap-x-4 gap-y-2', items)}>
         <div className="min-w-0 flex-[1_1_10rem]">
-          <div className="leading-snug font-semibold text-pretty">{title}</div>
+          <div className="leading-snug font-medium text-pretty">{title}</div>
           {note ? <div className="mt-1 text-sm text-muted-foreground">{note}</div> : null}
         </div>
         {trailing ? (
-          <div className="text-[15px] whitespace-nowrap text-muted-foreground tabular-nums">
+          <div className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
             {trailing}
           </div>
         ) : null}

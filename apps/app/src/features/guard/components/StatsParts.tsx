@@ -4,7 +4,7 @@ export function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border bg-card p-4">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1 text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

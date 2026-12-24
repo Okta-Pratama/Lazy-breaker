@@ -48,7 +48,7 @@ export function TargetRing({ minutes, targetMinutes }: TargetRingProps) {
         ) : null}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-2xl font-bold tabular-nums">{done}</span>
+        <span className="text-2xl font-semibold tabular-nums">{done}</span>
         <span className="text-xs text-muted-foreground">
           {t('focus.stats.ringUnit', { target: formatMinutes(targetMinutes, t) })}
         </span>

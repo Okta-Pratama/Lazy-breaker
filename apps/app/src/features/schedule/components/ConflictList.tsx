@@ -124,7 +124,7 @@ function ConflictRow({
           {title}
         </p>
         <p>
-          <span className={cn('font-semibold', serious ? 'text-destructive' : 'text-foreground')}>
+          <span className={cn('font-medium', serious ? 'text-destructive' : 'text-foreground')}>
             {label}
           </span>{' '}
           {dates}

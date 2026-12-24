@@ -45,9 +45,9 @@ export function EmptyState({
         </div>
       ) : null}
       <div>
-        <h2 className="text-lg font-bold tracking-tight text-balance">{title}</h2>
+        <h2 className="text-base font-semibold tracking-tight text-balance">{title}</h2>
         {description ? (
-          <p className="mt-1 text-[15px] text-pretty text-muted-foreground">{description}</p>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {highlights && highlights.length > 0 ? (

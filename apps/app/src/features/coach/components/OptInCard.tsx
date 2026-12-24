@@ -33,7 +33,7 @@ export function OptInCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <section>
-          <h2 className="mb-2 text-sm font-semibold">{t('coach.optIn.sentTitle')}</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('coach.optIn.sentTitle')}</h2>
           <ul className="flex flex-col gap-1.5 text-sm">
             {SENT.map((key) => (
               <li key={key} className="flex gap-2">

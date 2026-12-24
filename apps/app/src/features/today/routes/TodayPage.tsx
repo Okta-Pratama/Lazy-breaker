@@ -43,7 +43,7 @@ export function Component() {
         actions={
           <Button asChild variant="outline" size="lg" className="max-lg:hidden">
             <Link to="/schedule/new">
-              <Plus aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+              <Plus aria-hidden="true" strokeWidth={1.75} />
               {t('schedule.add')}
             </Link>
           </Button>

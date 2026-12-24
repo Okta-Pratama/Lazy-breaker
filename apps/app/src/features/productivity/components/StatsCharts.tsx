@@ -209,7 +209,7 @@ export function Heatmap({ weeks }: { weeks: (HeatmapCell | null)[][] }) {
     <div>
       <div className="flex gap-1 overflow-x-auto pb-1">
         <div
-          className="flex flex-col gap-1 pr-1 text-[10px] leading-3 text-muted-foreground"
+          className="flex flex-col gap-1 pr-1 text-xs leading-3 text-muted-foreground"
           aria-hidden="true"
         >
           {firstWeek.map((cell, d) => (

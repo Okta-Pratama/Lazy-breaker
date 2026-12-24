@@ -91,7 +91,7 @@ export function Component() {
   return (
     <Page title={t('settings.title')} description={t('settings.subtitle')}>
       {/* PC: dua kolom supaya tidak menyisakan ruang kosong lebar di kanan. */}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>{t('settings.appearance')}</CardTitle>
@@ -118,9 +118,7 @@ export function Component() {
           aria-label={t('settings.featuresTitle')}
           className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
-          <h2 className="mb-3 px-1 text-[13px] font-semibold text-muted-foreground">
-            {t('settings.featuresTitle')}
-          </h2>
+          <h2 className="sr-only">{t('settings.featuresTitle')}</h2>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">
             {SECTIONS.map(({ to, icon: Icon, title, description }) => (
               <li key={to}>
@@ -132,10 +130,8 @@ export function Component() {
                     <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] font-semibold">{t(title)}</span>
-                    <span className="block text-[13px] text-muted-foreground">
-                      {t(description)}
-                    </span>
+                    <span className="block text-sm font-medium">{t(title)}</span>
+                    <span className="block text-sm text-muted-foreground">{t(description)}</span>
                   </span>
                   <ChevronRight
                     aria-hidden="true"

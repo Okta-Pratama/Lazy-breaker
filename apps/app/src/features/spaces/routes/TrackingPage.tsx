@@ -34,7 +34,7 @@ export function Component() {
 
   if (mine === undefined || statuses === undefined) {
     return (
-      <div className={`${PAGE_CLASS} max-w-3xl`} aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="mt-5 h-40 w-full" />
       </div>
@@ -42,7 +42,7 @@ export function Component() {
   }
   if (mine === null || mine.kind === 'personal') {
     return (
-      <div className={`${PAGE_CLASS} max-w-3xl`}>
+      <div className={PAGE_CLASS}>
         <PageHeader title={t('spaces.tracking.title')} backTo="/spaces" />
         <p role="alert" className="mt-5">
           {t('spaces.detail.notFound')}
@@ -60,7 +60,7 @@ export function Component() {
   const seeOwn = can(mine.role, 'use_timer');
 
   return (
-    <div className={`${PAGE_CLASS} max-w-3xl`}>
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={t('spaces.tracking.titleOf', { name: mine.space.name })}
         description={t('spaces.tracking.privacy')}
@@ -69,7 +69,7 @@ export function Component() {
       />
       <div className="mt-5 flex flex-col gap-5">
         <section aria-labelledby="live-title" className="rounded-lg border bg-card p-5">
-          <h2 id="live-title" className="text-[17px] font-semibold tracking-tight">
+          <h2 id="live-title" className="text-base font-semibold tracking-tight">
             {t('spaces.tracking.liveTitle')}
           </h2>
           <LiveStatusList

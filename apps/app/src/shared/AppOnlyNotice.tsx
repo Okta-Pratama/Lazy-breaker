@@ -19,7 +19,7 @@ export function AppOnlyNotice({ title, description }: { title: string; descripti
         <Smartphone aria-hidden="true" className="size-5" />
       </span>
       <div className="min-w-0 flex-1 basis-56">
-        <p className="font-semibold">{title}</p>
+        <p className="font-medium">{title}</p>
         <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
       </div>
       {android ? (

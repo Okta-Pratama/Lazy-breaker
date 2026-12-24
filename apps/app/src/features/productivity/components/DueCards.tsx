@@ -33,7 +33,7 @@ export function DueCards() {
       }
     >
       {due.length === 0 ? (
-        <p className="py-3 text-[15px] text-muted-foreground">{t('focus.dueToday.none')}</p>
+        <p className="py-3 text-sm text-muted-foreground">{t('focus.dueToday.none')}</p>
       ) : (
         <ul className="divide-y">
           {due.map(({ card, board, status }) => {
@@ -60,7 +60,7 @@ export function DueCards() {
                 }
                 note={
                   late ? (
-                    <span className="font-semibold text-destructive">
+                    <span className="font-medium text-destructive">
                       {t('focus.dueToday.late', { since: recent ? time : date })}
                     </span>
                   ) : status === 'today' ? (

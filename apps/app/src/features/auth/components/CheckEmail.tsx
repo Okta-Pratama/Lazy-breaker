@@ -39,7 +39,7 @@ export function CheckEmail({ email, onWrongEmail }: { email: string; onWrongEmai
         <MailCheck aria-hidden="true" className="size-6" strokeWidth={1.75} />
       </span>
       <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t('auth.signUp.checkEmailTitle')}</h2>
+        <h2 className="text-base font-semibold">{t('auth.signUp.checkEmailTitle')}</h2>
         <p className="text-sm text-muted-foreground">
           {t('auth.signUp.checkEmailDescription', { email })}
         </p>

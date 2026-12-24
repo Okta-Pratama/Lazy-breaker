@@ -22,7 +22,7 @@ export function StepFrame({
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
           <Icon aria-hidden="true" className="size-5" />
         </span>
-        <h2 id="guard-step-title" className="text-xl font-semibold text-balance">
+        <h2 id="guard-step-title" className="text-base font-semibold text-balance">
           {title}
         </h2>
       </div>

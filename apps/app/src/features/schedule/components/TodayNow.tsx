@@ -38,14 +38,14 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
       className="relative grid grid-cols-[minmax(0,1fr)] items-start gap-x-4 lg:grid-cols-[minmax(0,1fr)_auto_auto]"
     >
       <div className="min-w-0">
-        <p id="now-label" className="text-sm font-semibold text-sky">
+        <p id="now-label" className="text-sm font-medium text-sky">
           {t('today.now')}
         </p>
         <h2
           id="now-title"
           className={cn(
-            'my-1 leading-[1.2] font-bold tracking-tight text-balance xl:text-[32px]',
-            title.length > LONG_TITLE ? 'text-2xl' : 'text-[32px]',
+            'my-1 leading-[1.2] font-semibold tracking-tight text-balance',
+            title.length > LONG_TITLE ? 'text-2xl' : 'text-2xl',
           )}
         >
           {href ? (
@@ -56,7 +56,7 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
             title
           )}
         </h2>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {until
             ? t('today.until', {
                 time: formatClock(until, ctx.timeZone, locale),
@@ -64,9 +64,9 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
               })
             : t(hasPlans ? 'today.nothingLeft' : 'today.empty')}
         </p>
-        {zone ? <p className="text-[15px] text-muted-foreground">{zone}</p> : null}
+        {zone ? <p className="text-sm text-muted-foreground">{zone}</p> : null}
         {checkin ? (
-          <p className="text-[15px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('schedule.checkin.marked', {
               status: t(`schedule.checkin.status.${checkin.status}`).toLocaleLowerCase(locale),
             })}

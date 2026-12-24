@@ -111,7 +111,7 @@ export function NewSchedulePage() {
                   strokeWidth={1.75}
                 />
                 <span>
-                  <span className="block font-semibold">{t(`schedule.kinds.${k}.title`)}</span>
+                  <span className="block font-medium">{t(`schedule.kinds.${k}.title`)}</span>
                   <span className="mt-1 block text-sm text-muted-foreground">
                     {t(`schedule.kinds.${k}.description`)}
                   </span>
@@ -378,7 +378,7 @@ export function ScheduleDetailPage() {
         {info.map(([k, v]) => (
           <div key={k} className="flex flex-wrap gap-x-4 gap-y-1 py-4 lg:py-3">
             <dt className="w-full shrink-0 text-muted-foreground sm:w-56">{k}</dt>
-            <dd className="min-w-0 flex-[1_1_10rem] font-semibold">{v}</dd>
+            <dd className="min-w-0 flex-[1_1_10rem] font-medium">{v}</dd>
           </div>
         ))}
       </dl>
@@ -625,7 +625,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
           </li>
         ))}
       </ol>
-      <p className="mt-6 font-semibold">
+      <p className="mt-6 font-medium">
         {t('schedule.routine.arrive', { time: anchorTime, title: anchor.title })}
       </p>
       <Button
@@ -646,7 +646,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
         <Plus aria-hidden="true" />
         {t('schedule.routine.add')}
       </Button>
-      <label className="mt-6 flex min-h-11 items-center gap-4 text-[15px] text-muted-foreground">
+      <label className="mt-6 flex min-h-11 items-center gap-4 text-sm text-muted-foreground">
         <input type="checkbox" className="size-5" disabled />
         <span>
           {t('schedule.routine.alarm')}{' '}
@@ -664,7 +664,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
         </p>
       ) : null}
       {saved ? (
-        <p role="status" className="mt-4 text-sm font-semibold">
+        <p role="status" className="mt-4 text-sm font-medium">
           {t('schedule.routine.saved')}
         </p>
       ) : null}

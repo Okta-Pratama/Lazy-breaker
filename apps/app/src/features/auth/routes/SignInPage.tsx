@@ -41,7 +41,7 @@ export function Component() {
           {t('auth.signIn.noAccount')}{' '}
           <Link
             to="/auth/sign-up"
-            className="font-semibold text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             {t('auth.signUp.title')}
           </Link>

@@ -57,17 +57,17 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
         <span aria-hidden="true" className="size-2.5 shrink-0 animate-pulse rounded-full bg-sky" />
         <ActivityIcon icon={type?.icon ?? null} color={type?.color} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold">
+          <span className="block truncate text-sm font-medium">
             {running.note ?? card?.title ?? type?.name}
           </span>
-          <span className="block truncate text-[13px] text-muted-foreground">
+          <span className="block truncate text-sm text-muted-foreground">
             {/* Tanpa catatan/kartu, judulnya sudah nama jenis: jangan diulang di baris kedua. */}
             {running.note || card
               ? [type?.name, running.note ? card?.title : null].filter(Boolean).join(' · ')
               : null}
           </span>
         </span>
-        <span className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+        <span className="text-2xl font-semibold tracking-tight tabular-nums sm:text-2xl">
           {formatClockDuration(seconds)}
         </span>
         <Button onClick={() => setFinishOpen(true)}>

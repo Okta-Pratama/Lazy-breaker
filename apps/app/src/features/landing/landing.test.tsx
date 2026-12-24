@@ -15,6 +15,18 @@ describe('landing page web', () => {
         name: 'Bikin malas jadi lebih repot daripada produktif.',
       }),
     ).toBeInTheDocument();
+    // Angka di kalimat pembuka mengikuti aturan bawaan Lazy Guard.
+    expect(
+      screen.getByText(/Fokus 30 menit dibayar 10 menit.*Tunggu 30 detik, dapat 5 menit/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^Harimu tinggal/, { ignore: '.sr-only' })).toBeInTheDocument();
+    // Semua modul punya perhentian di garis hari, termasuk yang dulu tidak disebut (T80).
+    for (const name of [/Keuangan membagi gaji/, /Ruang Tim punya/, /AI Coach membaca/]) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    // Yang belum bisa dipakai di web disebut terus terang di tempatnya.
+    expect(screen.getByText('Segera di Android')).toBeInTheDocument();
+    expect(screen.getByText('Segera di Android dan Windows')).toBeInTheDocument();
     // Tanpa tautan unduhan, tombol unduh menunggu ("Segera hadir").
     const download = screen.getByRole('heading', { name: 'Pakai di mana saja' }).closest('section');
     if (!download) throw new Error('bagian unduh tidak ada');

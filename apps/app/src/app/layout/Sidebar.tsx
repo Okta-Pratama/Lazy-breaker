@@ -2,6 +2,7 @@ import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { Logo } from '@/shared/Logo';
+import { useGlide } from '@/shared/use-glide';
 import { usePlatform } from '../use-platform';
 import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from './nav-items';
 
@@ -27,6 +28,7 @@ export function Sidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const activeKey = findActiveNavKey(pathname);
+  const glide = useGlide<HTMLDivElement>(activeKey);
 
   return (
     <div className="sticky top-0 z-40 hidden h-dvh w-[88px] shrink-0 can-hover:w-[72px] sm:block">
@@ -44,15 +46,21 @@ export function Sidebar() {
         </div>
         <nav
           aria-label={t('nav.main')}
-          className="scroll-shadow flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-4 [scrollbar-width:none] can-hover:px-3"
+          className="scroll-shadow flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-4 [scrollbar-width:none] can-hover:px-3.5"
         >
-          <ul>
-            {SIDEBAR_ITEMS.map((item) => (
-              <li key={item.key} className={cn(GROUP_STARTS.includes(item.key) && 'mt-4')}>
-                <SidebarLink item={item} active={item.key === activeKey} />
-              </li>
-            ))}
-          </ul>
+          <div ref={glide} className="group/glide relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-secondary opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
+            />
+            <ul>
+              {SIDEBAR_ITEMS.map((item) => (
+                <li key={item.key} className={cn(GROUP_STARTS.includes(item.key) && 'mt-4')}>
+                  <SidebarLink item={item} active={item.key === activeKey} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
       </aside>
     </div>
@@ -68,18 +76,20 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       to={item.path}
       aria-current={active ? 'page' : undefined}
+      data-glide-item
+      data-glide={active ? '' : undefined}
       className={cn(
-        'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 text-muted-foreground outline-none transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-        'can-hover:min-h-[42px] can-hover:flex-row can-hover:justify-start can-hover:gap-3 can-hover:px-3.5 can-hover:py-0',
-        // Aktif: abu lembut, tulisan tebal, dan garis biru di tepi kiri.
-        active &&
-          'bg-accent font-bold text-accent-foreground before:absolute before:left-0 before:h-5 before:w-[3px] before:bg-sky',
+        'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
+        'can-hover:min-h-11 can-hover:flex-row can-hover:justify-start can-hover:gap-3.5 can-hover:px-3 can-hover:py-0',
+        active
+          ? 'font-medium text-foreground'
+          : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
       )}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
       <span
         className={cn(
-          'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-[15px] can-hover:whitespace-nowrap',
+          'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-sm can-hover:whitespace-nowrap',
           REVEAL,
         )}
       >

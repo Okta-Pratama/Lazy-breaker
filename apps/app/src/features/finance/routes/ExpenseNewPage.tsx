@@ -82,11 +82,7 @@ export function Component() {
 
   return (
     <Page title={t('finance.expense.title')} backTo="/finance">
-      <form
-        onSubmit={(e) => void submit(e)}
-        className="mx-auto flex max-w-md flex-col gap-4"
-        noValidate
-      >
+      <form onSubmit={(e) => void submit(e)} className="flex max-w-2xl flex-col gap-4" noValidate>
         <div>
           <label htmlFor="expense-amount" className="text-sm font-medium">
             {t('finance.expense.amount')}
@@ -101,7 +97,7 @@ export function Component() {
               setAmount(parseRupiah(e.target.value) ?? 0);
               setError(null);
             }}
-            className="mt-1.5 h-14 w-full rounded-md border border-input bg-card px-3 text-right text-3xl font-bold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
+            className="mt-1.5 h-14 w-full rounded-md border border-input bg-card px-3 text-right text-2xl font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
           />
         </div>
         <Keypad
@@ -122,7 +118,7 @@ export function Component() {
                 <label
                   key={pocket.id}
                   className={cn(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-4 py-1.5 text-sm transition-colors duration-200 outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                     selected && 'border-primary bg-secondary',
                   )}
                 >

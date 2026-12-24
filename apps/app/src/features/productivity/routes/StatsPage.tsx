@@ -228,7 +228,7 @@ export function Component() {
           <p className="mb-2 text-xs text-muted-foreground">{t('focus.stats.hourlyHint')}</p>
           <HourChart hourly={stats.hourly} />
           <h3 className="mt-4 text-sm font-medium">{t('focus.stats.ratioTitle')}</h3>
-          <p className="text-2xl font-bold tabular-nums">
+          <p className="text-2xl font-semibold tabular-nums">
             {stats.activeRatio === null ? '–' : `${String(Math.round(stats.activeRatio * 100))}%`}
           </p>
           <p className="text-xs text-muted-foreground">{t('focus.stats.ratioHint')}</p>

@@ -17,7 +17,7 @@ export function StatsSection({
       <CardContent className="p-4">
         <section aria-labelledby={id}>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 id={id} className="text-[17px] font-semibold tracking-tight">
+            <h2 id={id} className="text-base font-semibold tracking-tight">
               {title}
             </h2>
             {action}

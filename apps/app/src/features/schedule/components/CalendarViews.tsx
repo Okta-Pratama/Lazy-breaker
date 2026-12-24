@@ -72,7 +72,7 @@ function DayRows({
 
 function NoEvents() {
   const { t } = useTranslation();
-  return <p className="py-3 text-[15px] text-muted-foreground">{t('schedule.noEvents')}</p>;
+  return <p className="py-3 text-sm text-muted-foreground">{t('schedule.noEvents')}</p>;
 }
 
 /** Satu hari penuh: tampilan utama di HP (03 §3.1). */
@@ -93,7 +93,7 @@ export function AgendaView(props: ViewProps & { firstDay: LocalDay; days: number
   const days = [...groups.keys()].filter((d) => d >= props.firstDay).sort();
   if (days.length === 0) {
     return (
-      <p className="text-[15px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {t('schedule.agendaEmpty', { days: props.days })}
       </p>
     );
@@ -112,12 +112,12 @@ export function AgendaView(props: ViewProps & { firstDay: LocalDay; days: number
             <div className="mb-1 flex flex-wrap items-baseline gap-x-2 lg:block lg:pt-3">
               <h2
                 id={`day-${day}`}
-                className="text-lg leading-snug font-bold tracking-tight lg:text-base"
+                className="text-base leading-snug font-semibold tracking-tight lg:text-base"
               >
                 {formatDay(day, i18n.language)}
               </h2>
               {day === props.today ? (
-                <p className="text-sm font-semibold text-sky">{t('schedule.todayButton')}</p>
+                <p className="text-sm font-medium text-sky">{t('schedule.todayButton')}</p>
               ) : null}
             </div>
             <DayRows items={items.filter((o) => o.kind !== 'prayer')} props={props}>
@@ -135,7 +135,7 @@ function PrayerRow({ prayers, props }: { prayers: readonly Occurrence[]; props: 
   const { t, i18n } = useTranslation();
   if (prayers.length === 0) return null;
   return (
-    <li className="flex gap-x-4 py-2 text-[15px] text-muted-foreground">
+    <li className="flex gap-x-4 py-2 text-sm text-muted-foreground">
       <span className="w-12 shrink-0">{t('schedule.conflicts.severity.prayer')}</span>
       <span className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 tabular-nums">
         {prayers.map((o) => (
@@ -174,7 +174,7 @@ export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
               aria-label={formatDay(day, i18n.language)}
               aria-current={isToday ? 'date' : undefined}
               className={cn(
-                'min-h-[27.5rem] min-w-0 rounded-2xl px-1.5 pt-3 pb-2 xl:px-2',
+                'min-h-[27.5rem] min-w-0 rounded-xl px-1.5 pt-3 pb-2 xl:px-2',
                 isToday && 'bg-card',
               )}
             >
@@ -182,10 +182,10 @@ export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
                 aria-hidden="true"
                 className="mb-3 flex items-baseline gap-2 text-sm text-muted-foreground"
               >
-                <span className={cn(isToday && 'font-semibold text-sky')}>
+                <span className={cn(isToday && 'font-medium text-sky')}>
                   {formatDay(day, i18n.language, 'weekday')}
                 </span>
-                <span className="text-[22px] font-bold text-foreground">
+                <span className="text-2xl font-semibold text-foreground">
                   {Number(day.slice(8, 10))}
                 </span>
               </p>
@@ -202,7 +202,7 @@ export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
           );
         })}
       </div>
-      <ul className="mt-4 flex flex-wrap gap-6 text-[13px] text-muted-foreground">
+      <ul className="mt-4 flex flex-wrap gap-6 text-sm text-muted-foreground">
         {(['mandatory', 'normal', 'now'] as const).map((tone) => (
           <li key={tone} className={cn('border-l-[3px] pl-2 leading-none', LINE[tone])}>
             {t(`schedule.legend.${tone}`)}
@@ -235,7 +235,7 @@ function WeekItem({ item, props }: { item: ScheduleItem; props: ViewProps }) {
 
   if (single && (single.kind === 'prayer' || single.kind === 'sleep')) {
     return (
-      <li className="mb-2 text-xs text-muted-foreground tabular-nums xl:text-[13px]">
+      <li className="mb-2 text-xs text-muted-foreground tabular-nums xl:text-sm">
         {time} {name}
       </li>
     );
@@ -245,20 +245,20 @@ function WeekItem({ item, props }: { item: ScheduleItem; props: ViewProps }) {
   return (
     <li
       className={cn(
-        'mb-3 border-l-[3px] pl-1.5 text-[13px] text-muted-foreground xl:pl-2',
+        'mb-3 border-l-[3px] pl-1.5 text-sm text-muted-foreground xl:pl-2',
         LINE[current ? 'now' : mandatory ? 'mandatory' : 'normal'],
       )}
     >
       <p className="tabular-nums">{time}</p>
-      <p className="text-[13px] leading-[1.35] font-semibold text-pretty wrap-break-word text-foreground xl:text-sm">
+      <p className="text-sm leading-[1.35] font-medium text-pretty wrap-break-word text-foreground xl:text-sm">
         {name}
       </p>
       {item.type === 'steps' ? (
         <p>{t('schedule.steps.count', { count: item.steps.length })}</p>
       ) : null}
-      {current ? <p className="font-semibold text-sky">{t('schedule.legend.now')}</p> : null}
+      {current ? <p className="font-medium text-sky">{t('schedule.legend.now')}</p> : null}
       {parts.some((o) => props.conflicting.has(o.key)) ? (
-        <p className="font-semibold text-destructive">{t('schedule.conflicts.mark')}</p>
+        <p className="font-medium text-destructive">{t('schedule.conflicts.mark')}</p>
       ) : null}
     </li>
   );
@@ -283,7 +283,7 @@ export function MonthView(
     <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div>
         <div
-          className="grid grid-cols-7 gap-1 text-center text-[13px] text-muted-foreground"
+          className="grid grid-cols-7 gap-1 text-center text-sm text-muted-foreground"
           aria-hidden="true"
         >
           {(['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const).map((d) => (
@@ -312,8 +312,8 @@ export function MonthView(
                 })}
                 onClick={() => props.onSelect(day)}
                 className={cn(
-                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md border border-transparent text-[15px] outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring lg:min-h-16',
-                  day.startsWith(month) ? 'font-semibold' : 'text-muted-foreground',
+                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md border border-transparent text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring lg:min-h-16',
+                  day.startsWith(month) ? 'font-medium' : 'text-muted-foreground',
                   day === props.today && 'text-sky',
                   selected && 'border-primary bg-accent',
                 )}
@@ -334,7 +334,7 @@ export function MonthView(
             );
           })}
         </div>
-        <ul className="mt-4 flex flex-wrap gap-6 text-[13px] text-muted-foreground">
+        <ul className="mt-4 flex flex-wrap gap-6 text-sm text-muted-foreground">
           {(['mandatory', 'normal'] as const).map((tone) => (
             <li key={tone} className="flex items-center gap-2 leading-none">
               <span
@@ -350,7 +350,7 @@ export function MonthView(
         </ul>
       </div>
       <section aria-labelledby="month-day">
-        <h2 id="month-day" className="mb-1 text-lg leading-snug font-bold tracking-tight">
+        <h2 id="month-day" className="mb-1 text-base leading-snug font-semibold tracking-tight">
           {formatDay(props.selected, i18n.language)}
         </h2>
         {selectedItems.length === 0 ? (

@@ -1,5 +1,5 @@
 import type { RowOf } from '@lazy-breaker/core';
-import { Card, cn } from '@lazy-breaker/ui';
+import { Card, cn, Switch } from '@lazy-breaker/ui';
 import { AlarmClock, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -58,20 +58,11 @@ export function AlarmCard({
         </div>
         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </Link>
-      <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-        <input
-          type="checkbox"
-          role="switch"
-          className="peer sr-only"
-          checked={alarm.is_enabled}
-          aria-label={t('wakeup.toggle', { label: alarm.label })}
-          onChange={(e) => onToggle(e.target.checked)}
-        />
-        <span
-          aria-hidden="true"
-          className="relative h-6 w-11 rounded-md bg-secondary transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-sm after:bg-background after:shadow after:transition-transform peer-checked:after:translate-x-5"
-        />
-      </label>
+      <Switch
+        checked={alarm.is_enabled}
+        aria-label={t('wakeup.toggle', { label: alarm.label })}
+        onCheckedChange={onToggle}
+      />
     </Card>
   );
 }

@@ -50,7 +50,7 @@ export function MoreSheet({
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg p-2 text-center text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
-                      active && 'bg-accent font-bold text-accent-foreground',
+                      active && 'bg-accent font-semibold text-accent-foreground',
                     )}
                   >
                     <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />

@@ -65,7 +65,10 @@ export function GettingStarted() {
     <section aria-labelledby="getting-started-title" className="rounded-lg border bg-card p-6 pb-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="getting-started-title" className="text-lg leading-snug font-bold tracking-tight">
+          <h2
+            id="getting-started-title"
+            className="text-base leading-snug font-semibold tracking-tight"
+          >
             {t('today.gettingStarted.title')}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -106,7 +109,7 @@ export function GettingStarted() {
                 <span className="flex flex-col gap-1">
                   <span
                     className={cn(
-                      'leading-snug font-semibold group-hover:underline',
+                      'leading-snug font-medium group-hover:underline',
                       done && 'font-normal line-through',
                     )}
                   >

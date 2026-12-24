@@ -32,7 +32,7 @@ export function Component() {
   return (
     <SplitLayout className="min-h-dvh lg:min-h-[min(720px,100dvh)]">
       <Logo className="h-8 self-start lg:hidden" />
-      <h1 className="mt-8 text-3xl font-bold tracking-tight lg:mt-0">{t('app.tagline')}</h1>
+      <h1 className="mt-8 text-2xl font-semibold tracking-tight lg:mt-0">{t('app.tagline')}</h1>
       <ul className="mt-8 flex flex-col gap-4">
         {slides.map(({ icon: Icon, key }) => (
           <li key={key} className="flex gap-3.5 rounded-lg border bg-card p-5">

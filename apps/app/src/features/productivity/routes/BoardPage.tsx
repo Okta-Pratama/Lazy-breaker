@@ -156,14 +156,16 @@ export function Component() {
   };
 
   return (
-    <div className="flex w-full flex-col px-4 py-4 sm:px-6">
+    <div className="flex w-full flex-col px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
       <div className="flex flex-wrap items-center gap-2">
-        <Button asChild variant="ghost" size="icon">
+        <Button asChild variant="ghost" size="icon" className="-ml-3 lg:-ml-12">
           <Link to={BOARDS_PATH} aria-label={t('focus.board.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>
-        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{board.title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight">
+          {board.title}
+        </h1>
         <Button
           variant="ghost"
           size="icon"

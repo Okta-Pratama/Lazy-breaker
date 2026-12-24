@@ -21,13 +21,13 @@ export function Component() {
     <Page title={t('help.title')} description={t('help.description')} backTo="/settings">
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section aria-labelledby="faq-title">
-          <h2 id="faq-title" className="mb-3 text-[17px] font-semibold tracking-tight">
+          <h2 id="faq-title" className="mb-3 text-base font-semibold tracking-tight">
             {t('help.faqTitle')}
           </h2>
           <div className="divide-y rounded-lg border bg-card">
             {FAQ.map((key) => (
               <details key={key} className="px-5">
-                <summary className="flex min-h-14 cursor-pointer items-center py-3 text-[14.5px] font-medium">
+                <summary className="flex min-h-14 cursor-pointer items-center py-3 text-sm font-medium">
                   {t(`help.faq.${key}.q`)}
                 </summary>
                 <p className="pb-4 text-sm text-muted-foreground">{t(`help.faq.${key}.a`)}</p>

@@ -15,7 +15,7 @@ export function ReportHistory({
   const { t, i18n } = useTranslation();
   return (
     <section aria-labelledby="coach-history">
-      <h2 id="coach-history" className="mb-2 text-lg font-semibold">
+      <h2 id="coach-history" className="mb-2 text-base font-semibold">
         {t('coach.history.title')}
       </h2>
       <ul className="flex flex-col gap-2">

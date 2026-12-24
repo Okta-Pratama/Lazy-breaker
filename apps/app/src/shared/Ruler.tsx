@@ -67,7 +67,7 @@ export function Ruler({
           >
             <span className="absolute inset-0 animate-needle bg-sky before:absolute before:top-0 before:left-1/2 before:size-2.5 before:-translate-1/2 before:rounded-full before:bg-sky">
               {needleLabel ? (
-                <span className="absolute bottom-[calc(100%+0.6875rem)] left-1/2 -translate-x-1/2 text-sm leading-none font-bold whitespace-nowrap text-sky tabular-nums">
+                <span className="absolute bottom-[calc(100%+0.6875rem)] left-1/2 -translate-x-1/2 text-sm leading-none font-semibold whitespace-nowrap text-sky tabular-nums">
                   {needleLabel}
                 </span>
               ) : null}
@@ -76,7 +76,7 @@ export function Ruler({
         )}
       </div>
       {labels.length > 0 ? (
-        <div className="relative mt-2 h-[1.4em] text-[13px] leading-[1.4] text-muted-foreground tabular-nums">
+        <div className="relative mt-2 h-[1.4em] text-sm leading-[1.4] text-muted-foreground tabular-nums">
           {labels.map(({ at, text }) => (
             <span
               key={at}
@@ -121,11 +121,11 @@ export function Gauge({
   return (
     <div className="relative py-3 lg:py-2">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="font-semibold">{label}</span>
+        <span className="font-medium">{label}</span>
         <span
           className={cn(
-            'text-[15px] text-muted-foreground tabular-nums',
-            over && 'font-semibold text-destructive',
+            'text-sm text-muted-foreground tabular-nums',
+            over && 'font-medium text-destructive',
           )}
         >
           {text}

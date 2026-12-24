@@ -29,7 +29,7 @@ export function IncomeList({ state }: { state: FinanceState }) {
           <li key={income.id} className="rounded-lg border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold tabular-nums">{formatRupiah(income.amount)}</p>
+                <p className="font-medium tabular-nums">{formatRupiah(income.amount)}</p>
                 <p className="text-xs text-muted-foreground">
                   {t(`finance.income.${income.kind}`)} ·{' '}
                   {formatDay(income.received_on, i18n.language)}

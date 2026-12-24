@@ -75,7 +75,7 @@ export function Component() {
           <div className="flex size-12 items-center justify-center rounded-md bg-accent text-accent-foreground">
             <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
           </div>
-          <h2 className="text-xl font-semibold">{t(`wakeup.setup.${step.type}.title`)}</h2>
+          <h2 className="text-base font-semibold">{t(`wakeup.setup.${step.type}.title`)}</h2>
           <p className="text-sm">{t(`wakeup.setup.${step.type}.why`)}</p>
           {granted ? (
             <p role="status" className="flex items-center gap-2 text-sm text-emerald-600">

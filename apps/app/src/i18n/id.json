@@ -13,90 +13,149 @@
     "signIn": "Masuk",
     "tryWeb": "Coba via web",
     "openApp": "Buka aplikasi",
+    "duration": {
+      "m": "{{m}} menit",
+      "h": "{{h}} jam",
+      "hm": "{{h}} jam {{m}} menit"
+    },
     "hero": {
-      "eyebrow": "Untuk pelajar & pekerja yang gampang terdistraksi",
-      "body": "Lazybreaker menyatukan jadwal, waktu sholat, papan tugas, timer fokus, dan bacaan dalam satu aplikasi. Makin produktif, makin banyak Waktu Santai yang kamu dapat.",
+      "body": "Lazybreaker menyatukan jadwal, sholat, tugas, catatan, bacaan, dan uangmu. Fokus {{focus}} menit dibayar {{reward}} menit Waktu Santai. Nekat buka Instagram? Tunggu {{wait}} detik, dapat {{grant}} menit, besok dipotong {{cost}}.",
       "download": "Unduh aplikasi",
-      "note": "Gratis dan langsung dipakai di browser. Tanpa memasang apa pun."
+      "note": "Gratis dan langsung dipakai di browser. Tanpa memasang apa pun.",
+      "soon": "Gratis, langsung di browser. Pemblokir aplikasi dan alarm menyusul lewat aplikasi Android dan Windows."
     },
-    "preview": {
-      "label": "Contoh layar Hari Ini: timer Ngoding berjalan 23 menit, target 90 dari 120 menit, dan tiga agenda berikutnya.",
-      "date": "Senin, 7 Desember",
-      "title": "Hari Ini",
-      "activity": "Ngoding",
-      "target": "Target hari ini",
-      "minutes": "menit",
-      "relax": "+30 menit Waktu Santai sudah terkumpul",
-      "items": {
-        "prayer": "Sholat Ashar",
-        "reading": "Baca 20 halaman",
-        "focus": "Kerjakan laporan"
-      }
+    "now": {
+      "clock": "Sekarang {{time}}.",
+      "left": "Harimu tinggal {{left}}.",
+      "scale": "Satu garis, {{count}} menit",
+      "ahead": "{{span}} lagi",
+      "ago": "{{span}} lalu",
+      "same": "sekarang"
     },
-    "features": {
-      "title": "Semua yang kamu perlukan untuk melawan malas",
-      "body": "Setiap fitur saling terhubung: waktu fokus dan membaca otomatis tercatat, lalu menjadi Waktu Santai.",
-      "items": {
-        "schedule": {
-          "title": "Jadwal & Sholat",
-          "body": "Jadwal kuliah atau kerja, rutinitas, dan waktu sholat otomatis. Bentrok langsung ketahuan, pengingat datang tepat waktu."
+    "day": {
+      "title": "Satu hari, dari alarm sampai tidur",
+      "body": "Gulir pelan: jarum birunya ikut jalan. Satu garis, 10 menit.",
+      "soonAndroid": "Segera di Android",
+      "soonBoth": "Segera di Android dan Windows",
+      "stops": {
+        "wakeup": {
+          "title": "Alarm yang minta bukti",
+          "body": "Wake Up baru diam setelah tiga soal terjawab, jadi tidak bisa dimatikan sambil merem."
         },
-        "focus": {
-          "title": "Produktif",
-          "body": "Papan tugas dan timer fokus dalam satu tempat. Lihat berapa lama kamu benar-benar bekerja setiap hari."
-        },
-        "books": {
-          "title": "Buku",
-          "body": "Baca PDF dan EPUB dengan highlight, catatan, dan bookmark. Progres tersimpan, lanjut di perangkat mana pun."
+        "routine": {
+          "title": "Kuliah {{lecture}}, jadi mandi {{start}}",
+          "body": "Isi lama mandi, sarapan, dan perjalanan. Jadwal menghitung mundur kapan kamu harus mulai."
         },
         "workspace": {
-          "title": "Workspace",
-          "body": "Papan tulis untuk mind map, catatan Cornell, kanban, dan tabel. Tersimpan otomatis, tetap bisa dipakai offline."
+          "title": "Catatan boleh berantakan",
+          "body": "Workspace menampung coretan, catatan Cornell, mind map, dan tabel. Tersimpan sendiri, tetap jalan saat offline."
+        },
+        "schedule": {
+          "title": "Bentrok ketahuan sebelum hari-H",
+          "body": "Waktu sholat masuk sendiri sesuai kotamu. Dua janji di jam yang sama langsung diberi tanda."
+        },
+        "finance": {
+          "title": "Makan siang dulu, sisanya tetap kelihatan",
+          "body": "Keuangan membagi gaji ke pos-pos. Begitu belanja dicatat, sisa posnya langsung berkurang."
+        },
+        "focus": {
+          "title": "Kerja dihitung, santai dibayar",
+          "body": "Mulai timer dari kartu tugas di Produktif. Setiap {{focus}} menit fokus jadi {{reward}} menit Waktu Santai."
+        },
+        "team": {
+          "title": "Kelihatan siapa mengerjakan apa",
+          "body": "Ruang Tim punya papan tugas bersama. Tidak perlu lagi bertanya \"sampai mana?\" di grup."
+        },
+        "books": {
+          "title": "Dua puluh halaman sebelum tidur",
+          "body": "Buku membuka PDF dan EPUB, lengkap dengan highlight dan catatan. Menit membacanya ikut dihitung."
         },
         "guard": {
-          "title": "Lazy Guard",
-          "body": "Batasi game dan media sosial dengan kuota Waktu Santai. Telepon, SMS, maps, dan aplikasi bank tidak pernah diblokir.",
-          "badge": "Segera · Android & Windows"
+          "title": "Malas tetap boleh. Cuma lebih repot.",
+          "body": "Waktu Santai habis, Lazy Guard menutup game dan media sosial. Coba sendiri: paksa buka Instagram, atau kumpulkan menitnya."
         },
-        "wakeup": {
-          "title": "Wake Up",
-          "body": "Alarm yang baru mati setelah kamu benar-benar bangun dan menyelesaikan tantangan. Selalu ada cara cadangan.",
-          "badge": "Segera · Android"
+        "sleep": {
+          "title": "Tidur. Besok garisnya kosong lagi.",
+          "body": "{{hours}} jam sampai alarm berikutnya."
+        },
+        "coach": {
+          "title": "Minggu malam, satu rangkuman",
+          "body": "AI Coach membaca angka ringkasan minggumu dan memberi paling banyak tiga saran. Fitur ini mati sampai kamu menyalakannya."
         }
       }
     },
-    "steps": {
-      "title": "Cara kerjanya",
-      "body": "Tiga langkah sederhana, setiap hari.",
-      "items": {
-        "plan": {
-          "title": "Rencanakan",
-          "body": "Isi jadwal dan target harian. Lazybreaker menunjukkan celah waktu yang masih kosong."
-        },
-        "work": {
-          "title": "Kerjakan & catat",
-          "body": "Mulai timer dari kartu tugas atau buka buku. Menit produktif tercatat otomatis."
-        },
-        "relax": {
-          "title": "Nikmati Waktu Santai",
-          "body": "Menit produktif berubah jadi Waktu Santai untuk hiburan, tanpa rasa bersalah."
-        }
+    "examples": {
+      "question": "Soal {{current}} dari {{total}}",
+      "alarmOff": "Alarm diam. Selamat pagi.",
+      "shower": "Mandi",
+      "breakfast": "Sarapan",
+      "leave": "Berangkat",
+      "noteTitle": "Struktur Data, pertemuan 5",
+      "noteCue": "Apa itu stack?",
+      "noteBody": "Seperti tumpukan piring. Yang terakhir ditaruh, itu yang pertama diambil.",
+      "noteSummary": "Masuk terakhir, keluar pertama.",
+      "guidance": "Bimbingan skripsi",
+      "meeting": "Rapat kelompok",
+      "prayer": "Dzuhur",
+      "food": "Makan",
+      "transport": "Transportasi",
+      "lunch": "Makan siang",
+      "task": "Kerjakan laporan",
+      "earned": "+{{count}} menit Waktu Santai",
+      "poster": "Desain poster",
+      "invitation": "Cetak undangan",
+      "sponsor": "Cari sponsor",
+      "done": "Selesai",
+      "notStarted": "Belum mulai",
+      "quote": "Pekerjaan berat jarang mengalahkan kita.",
+      "quoteMarked": "Yang mengalahkan kita biasanya pekerjaan yang belum dimulai.",
+      "page": "Halaman {{page}} dari {{total}}",
+      "week": "Fokus {{total}} minggu ini",
+      "advice": "Saran: target harian naik 15 menit."
+    },
+    "demo": {
+      "label": "Contoh layar blokir Lazy Guard",
+      "perMinute": "Satu garis, 1 menit",
+      "perSecond": "Satu garis, 1 detik",
+      "focusInstead": "Fokus saja",
+      "again": "Ulangi",
+      "rules": "Angka di contoh ini aturan bawaan. Semuanya bisa kamu ubah.",
+      "blocked": {
+        "count": "{{base}} dari {{base}} menit terpakai"
+      },
+      "waiting": {
+        "count": "{{passed}} dari {{wait}} detik"
+      },
+      "opened": {
+        "title": "Instagram terbuka {{grant}} menit",
+        "body": "Bayarannya: Waktu Santai besok dipotong {{cost}} menit.",
+        "count": "{{grant}} menit dapat, {{cost}} menit hilang"
+      },
+      "focusing": {
+        "title": "Fokus {{focus}} menit",
+        "body": "Di sini dipercepat, supaya kamu tidak ikut menunggu.",
+        "count": "{{passed}} dari {{focus}} menit"
+      },
+      "earned": {
+        "title": "+{{reward}} menit Waktu Santai",
+        "body": "Instagram terbuka lagi, dan besok tidak ada potongan.",
+        "count": "{{focus}} menit fokus, {{reward}} menit santai"
       }
     },
     "privacy": {
-      "title": "Privasi dijaga sejak awal",
+      "title": "Tiga hal yang tidak pernah dilakukan Lazybreaker",
       "items": {
         "camera": {
-          "title": "Kamera tidak disimpan",
-          "body": "Gambar tantangan Wake Up hanya diproses di perangkat dan tidak dikirim ke mana pun."
+          "title": "Menyimpan gambar kameramu",
+          "body": "Tantangan kamera Wake Up diproses di HP. Gambarnya tidak disimpan dan tidak dikirim ke mana pun."
         },
         "coach": {
-          "title": "AI hanya jika kamu mau",
-          "body": "AI Coach hanya menerima ringkasan angka, dan hanya bila kamu mengaktifkannya."
+          "title": "Mengirim catatanmu ke AI",
+          "body": "AI Coach hanya menerima angka ringkasan, dan hanya setelah kamu menyalakannya."
         },
         "essential": {
-          "title": "Aplikasi penting aman",
-          "body": "Telepon, SMS, maps, dan aplikasi bank pilihanmu tidak pernah dikunci."
+          "title": "Mengunci aplikasi penting",
+          "body": "Telepon, SMS, peta, dan aplikasi bank pilihanmu selalu bisa dibuka."
         }
       }
     },
@@ -104,20 +163,26 @@
       "title": "Pakai di mana saja",
       "body": "Satu akun untuk semua perangkat. Datamu tersinkron otomatis.",
       "soon": "Segera hadir",
+      "web": {
+        "title": "Web",
+        "body": "Semua yang ada di halaman ini, kecuali alarm dan pemblokir aplikasi. Tanpa memasang apa pun."
+      },
       "android": {
         "title": "Android",
-        "body": "Versi terlengkap: pengingat, Lazy Guard, dan alarm Wake Up.",
+        "body": "Versi terlengkap: ditambah pengingat, Lazy Guard, dan alarm Wake Up.",
         "action": "Unduh APK"
       },
       "windows": {
         "title": "Windows",
         "body": "Jalan di tray, pengingat lewat notifikasi, dan Lazy Guard untuk PC.",
         "action": "Unduh untuk Windows"
-      },
-      "web": {
-        "title": "Web",
-        "body": "Langsung coba tanpa memasang apa pun. Jadwal, Produktif, Buku, dan Workspace bisa dipakai di browser."
       }
+    },
+    "closing": {
+      "title": "Sisa harimu {{left}}.",
+      "body_zero": "Membaca sejauh ini belum sampai semenit.",
+      "body_one": "Membaca sejauh ini makan {{count}} menit.",
+      "body_other": "Membaca sejauh ini makan {{count}} menit."
     },
     "footer": "© {{year}} Lazybreaker. Dibuat untuk melawan malas."
   },

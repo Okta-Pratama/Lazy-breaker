@@ -13,7 +13,7 @@ export function Component() {
 
   if (mine === undefined) {
     return (
-      <div className={`${PAGE_CLASS} max-w-3xl`} aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="mt-5 h-40 w-full" />
       </div>
@@ -21,7 +21,7 @@ export function Component() {
   }
   if (mine === null || mine.kind === 'personal') {
     return (
-      <div className={`${PAGE_CLASS} max-w-3xl`}>
+      <div className={PAGE_CLASS}>
         <PageHeader title={t('spaces.title')} backTo="/spaces" />
         <p role="alert" className="mt-5">
           {t('spaces.detail.notFound')}

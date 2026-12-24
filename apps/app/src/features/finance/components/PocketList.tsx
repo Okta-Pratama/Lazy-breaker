@@ -150,7 +150,7 @@ export function PocketSummary({
       <span className="flex items-baseline justify-between gap-2">
         <span className="truncate text-sm font-medium">{name}</span>
         <span
-          className={cn('shrink-0 text-sm font-semibold tabular-nums', over && 'text-destructive')}
+          className={cn('shrink-0 text-sm font-medium tabular-nums', over && 'text-destructive')}
         >
           {formatRupiah(remaining)}
         </span>
@@ -214,7 +214,7 @@ function Breakdown({
             </div>
           ))}
         <dt className="font-medium">{t('finance.why.remaining')}</dt>
-        <dd className="text-right font-semibold tabular-nums">{formatRupiah(balance.own)}</dd>
+        <dd className="text-right font-medium tabular-nums">{formatRupiah(balance.own)}</dd>
       </dl>
     </details>
   );
