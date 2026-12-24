@@ -186,7 +186,8 @@ export function BoardView(props: BoardViewProps) {
       }}
     >
       <SortableContext items={columns.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
-        <div className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-4 sm:snap-none">
+        {/* `relative`: label tersembunyi di kolom yang belum tergeser ikut terpotong, tidak melebarkan halaman. */}
+        <div className="relative flex snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-4 sm:snap-none">
           {columns.map((column) => (
             <SortableColumn
               key={column.id}
