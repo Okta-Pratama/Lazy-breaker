@@ -1,6 +1,8 @@
 import {
+  MEETING_CATEGORY,
   toLocalDay,
   type AutoSilenceSettings,
+  type MeetingEntry,
   type QuietMode,
   type RowOf,
 } from '@lazy-breaker/core';
@@ -10,6 +12,7 @@ import type { TFunction } from 'i18next';
 export const SILENCE_CATEGORIES = [
   'kuliah',
   'kerja',
+  'rapat',
   'sholat',
   'ibadah',
   'tidur',
@@ -22,31 +25,43 @@ export type SilenceCategory = (typeof SILENCE_CATEGORIES)[number];
 
 export interface SilenceChoice {
   category: SilenceCategory;
-  /** Banyaknya jadwal; untuk `sholat` banyaknya waktu sholat. */
+  /** Banyaknya jadwal atau rapat; untuk `sholat` banyaknya waktu sholat. */
   count: number;
 }
 
 /** Jadwal yang masih akan terjadi. Langkah rutinitas ikut jadwal induknya. */
 export function upcomingEvents(events: readonly RowOf<'events'>[], now: Date): RowOf<'events'>[] {
-  return events.filter((e) => {
-    if (!e.is_active || e.kind === 'step') return false;
-    const last = e.rrule === null ? e.start_date : e.until_date;
-    return last === null || last >= toLocalDay(now, e.timezone);
-  });
+  return events.filter((e) => e.is_active && e.kind !== 'step' && isUpcoming(e, now));
+}
+
+/** Rapat tim yang masih akan terjadi dan tidak kutolak. */
+export function upcomingMeetings(meetings: readonly MeetingEntry[], now: Date): MeetingEntry[] {
+  return meetings.filter((m) => m.answer !== 'no' && isUpcoming(m.meeting, now));
+}
+
+function isUpcoming(
+  e: Pick<RowOf<'events'>, 'rrule' | 'start_date' | 'until_date' | 'timezone'>,
+  now: Date,
+): boolean {
+  const last = e.rrule === null ? e.start_date : e.until_date;
+  return last === null || last >= toLocalDay(now, e.timezone);
 }
 
 /** Kategori yang benar-benar punya jadwal; memilih yang lain tidak akan berpengaruh apa pun. */
 export function silenceChoices(
   upcoming: readonly RowOf<'events'>[],
   prayers: number,
+  meetings = 0,
 ): SilenceChoice[] {
   return SILENCE_CATEGORIES.map((category) => ({
     category,
     count:
       category === 'sholat'
         ? prayers
-        : // Jadwal sepanjang hari tidak ikut kategorinya (`soundModeFor`).
-          upcoming.filter((e) => e.category === category && !e.all_day).length,
+        : category === MEETING_CATEGORY
+          ? meetings
+          : // Jadwal sepanjang hari tidak ikut kategorinya (`soundModeFor`).
+            upcoming.filter((e) => e.category === category && !e.all_day).length,
   })).filter((choice) => choice.count > 0);
 }
 

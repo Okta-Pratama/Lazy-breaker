@@ -346,7 +346,8 @@
       "olahraga": "Exercise",
       "ibadah": "Worship",
       "organisasi": "Organization",
-      "tidur": "Sleep"
+      "tidur": "Sleep",
+      "rapat": "Team meetings"
     },
     "kinds": {
       "routine": {
@@ -1091,11 +1092,11 @@
       "noDue": "No due date yet"
     },
     "teamSchedule": {
-      "hint": "This team's task deadlines. Your own schedule is in",
+      "hint": "Meetings and task deadlines for this team. Your own schedule is in",
       "mine": "your Personal space",
       "late": "Overdue",
       "unassigned": "Not assigned yet",
-      "empty": "No tasks with a deadline in this team yet."
+      "empty": "No meetings or task deadlines in this team yet."
     }
   },
   "workspace": {
@@ -3296,7 +3297,7 @@
   "search": {
     "title": "Search",
     "label": "Search every feature",
-    "hint": "Type at least 2 letters. Schedule, tasks, whiteboards, books, and finance notes.",
+    "hint": "Type at least 2 letters. Schedule, meetings, tasks, whiteboards, books, and finance notes.",
     "emptyTitle": "No results for \"{{query}}\"",
     "emptyDescription": "Try another or shorter word.",
     "kinds": {
@@ -3305,7 +3306,8 @@
       "board": "Boards",
       "whiteboard": "Whiteboards",
       "book": "Books",
-      "finance": "Finance"
+      "finance": "Finance",
+      "meeting": "Team meetings"
     },
     "cancel": "Cancel"
   },
@@ -3416,5 +3418,66 @@
     "privacy": "You only see what is shared with the team. Schedules, finances, and private books are never visible.",
     "offline": "The full profile needs an internet connection.",
     "gone": "This person is no longer in this team."
+  },
+  "meetings": {
+    "title": "Team meeting",
+    "create": "New meeting",
+    "createFor": "Everyone in {{space}} will see it in their schedule.",
+    "edit": "Edit meeting",
+    "notFound": "Meeting not found",
+    "join": "Open meeting link",
+    "ask": "Are you coming?",
+    "answer": {
+      "yes": "Yes",
+      "maybe": "Maybe",
+      "no": "No"
+    },
+    "answerHint": "Your team can see your answer.",
+    "declinedHint": "This meeting is hidden from your schedule and will not remind you.",
+    "mine": {
+      "yes": "you are coming",
+      "maybe": "you might come",
+      "no": "you are not coming",
+      "none": "you have not answered"
+    },
+    "rowNote": "{{space}} meeting",
+    "teamNote": "Meeting, {{replies}}",
+    "count": {
+      "yes_one": "{{count}} coming",
+      "yes_other": "{{count}} coming",
+      "maybe_one": "{{count}} maybe",
+      "maybe_other": "{{count}} maybe",
+      "no_one": "{{count}} not coming",
+      "no_other": "{{count}} not coming",
+      "none": "no answers yet"
+    },
+    "group": {
+      "yes_one": "Coming ({{count}})",
+      "yes_other": "Coming ({{count}})",
+      "maybe_one": "Maybe ({{count}})",
+      "maybe_other": "Maybe ({{count}})",
+      "no_one": "Not coming ({{count}})",
+      "no_other": "Not coming ({{count}})",
+      "none_one": "No answer yet ({{count}})",
+      "none_other": "No answer yet ({{count}})"
+    },
+    "replies": "Team answers",
+    "conflicts": "Clashes with your schedule",
+    "alarm": {
+      "title": "Alarm for me",
+      "off": "No alarm",
+      "hint": "Stops with one button. Your team cannot see this choice. The normal notification still arrives 10 minutes before.",
+      "phoneOnly": "Rings on your Android phone. Your team cannot see this choice. The normal notification still arrives 10 minutes before."
+    },
+    "deleteDescription": "This meeting disappears from every member's schedule.",
+    "form": {
+      "title": "Meeting name",
+      "repeating": "Repeats",
+      "link": "Link (optional)",
+      "linkError": "Enter a web address, for example https://meet.google.com/abc",
+      "location": "Place (optional)",
+      "reach": "The meeting reaches members when they open the app with internet."
+    },
+    "place": "Place"
   }
 }

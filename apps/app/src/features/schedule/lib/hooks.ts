@@ -1,7 +1,9 @@
 import {
   computePrayerOccurrences,
+  expandMeetings,
   expandOccurrences,
   type GeoPoint,
+  type MeetingEntry,
   type Occurrence,
   type ProductivitySettings,
   type Range,
@@ -12,6 +14,7 @@ import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useProfile, useRepository } from '@/app/data/hooks';
+import { readMeetings } from './meetings';
 import {
   parseProductivitySettings,
   parseScheduleSettings,
@@ -24,23 +27,28 @@ export interface ScheduleRows {
   events: RowOf<'events'>[];
   exceptions: RowOf<'event_exceptions'>[];
   checkins: RowOf<'checkins'>[];
+  /** Rapat dari semua ruang timku. */
+  meetings: MeetingEntry[];
 }
 
 /** Baris jadwal lokal yang masih hidup (bukan soft delete). `undefined` = masih memuat. */
 export function useScheduleRows(): ScheduleRows | undefined {
-  const { db } = useData();
+  const { db, session } = useData();
+  const userId = session?.userId;
   return useLiveRows(async () => {
-    const [events, exceptions, checkins] = await Promise.all([
+    const [events, exceptions, checkins, meetings] = await Promise.all([
       db.rows('events').toArray(),
       db.rows('event_exceptions').toArray(),
       db.rows('checkins').toArray(),
+      readMeetings(db, userId),
     ]);
     return {
       events: events.filter((r) => r.deleted_at === null),
       exceptions: exceptions.filter((r) => r.deleted_at === null),
       checkins: checkins.filter((r) => r.deleted_at === null),
+      meetings,
     };
-  }, [db]);
+  }, [db, userId]);
 }
 
 export interface ScheduleContext {
@@ -92,13 +100,20 @@ export function useScheduleContext(): ScheduleContext | undefined {
   }, [profile, settingsRow]);
 }
 
-/** Kejadian event + sholat (jika lokasi diketahui) dalam rentang, urut menurut mulai. */
+/**
+ * Kejadian event + rapat tim + sholat (jika lokasi diketahui) dalam rentang, urut menurut mulai.
+ * Rapat yang kujawab "Tidak" tidak mengisi jadwalku; tetap terlihat di jadwal ruang timnya.
+ */
 export function computeAll(rows: ScheduleRows, ctx: ScheduleContext, range: Range): Occurrence[] {
   const events = expandOccurrences(rows.events, rows.exceptions, range);
   const prayers = ctx.location
     ? computePrayerOccurrences(range, ctx.location, ctx.settings.prayer, ctx.timeZone)
     : [];
-  return [...events, ...prayers].sort((a, b) => a.start.getTime() - b.start.getTime());
+  const meetings = expandMeetings(
+    rows.meetings.filter((m) => m.answer !== 'no'),
+    range,
+  );
+  return [...events, ...meetings, ...prayers].sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
 /** Kunci kejadian → baris check-in, untuk status di linimasa dan notifikasi. */
@@ -118,7 +133,7 @@ export function checkinIndex(
 
 /** Kejadian yang boleh di-check-in: sholat mengikuti pengaturan, dan bukan dari sebelum akun ada. */
 export function canCheckIn(o: Occurrence, ctx: ScheduleContext): boolean {
-  if (ctx.since && o.end <= ctx.since) return false;
+  if (o.meeting || (ctx.since && o.end <= ctx.since)) return false;
   return o.kind !== 'prayer' || ctx.productivity.prayerCheckins;
 }
 

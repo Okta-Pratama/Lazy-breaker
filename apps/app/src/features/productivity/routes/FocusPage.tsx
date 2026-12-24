@@ -69,7 +69,7 @@ export function Component() {
           <Suspense fallback={<Skeleton className="h-32 w-full" />}>
             {view === 'schedule' && !team ? <SchedulePanel actions={actions} /> : null}
             {view === 'schedule' && team ? (
-              <TeamSchedule key={active.space.id} active={active} />
+              <TeamSchedule key={active.space.id} active={active} actions={actions} />
             ) : null}
             {view === 'log' ? <LogPanel inTeam={team} /> : null}
             {view === 'boards' ? <BoardsPanel active={active} /> : null}

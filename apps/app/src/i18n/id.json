@@ -346,7 +346,8 @@
       "olahraga": "Olahraga",
       "ibadah": "Ibadah",
       "organisasi": "Organisasi",
-      "tidur": "Tidur"
+      "tidur": "Tidur",
+      "rapat": "Rapat tim"
     },
     "kinds": {
       "routine": {
@@ -1091,11 +1092,11 @@
       "noDue": "Belum ada tenggat"
     },
     "teamSchedule": {
-      "hint": "Tenggat tugas tim ini. Jadwal pribadimu ada di",
+      "hint": "Rapat dan tenggat tugas tim ini. Jadwal pribadimu ada di",
       "mine": "Ruang Pribadi",
       "late": "Terlambat",
       "unassigned": "Belum ada yang mengerjakan",
-      "empty": "Belum ada tugas bertenggat di tim ini."
+      "empty": "Belum ada rapat atau tugas bertenggat di tim ini."
     }
   },
   "workspace": {
@@ -3296,7 +3297,7 @@
   "search": {
     "title": "Cari",
     "label": "Cari di semua fitur",
-    "hint": "Ketik minimal 2 huruf. Jadwal, tugas, papan tulis, buku, dan catatan keuangan.",
+    "hint": "Ketik minimal 2 huruf. Jadwal, rapat, tugas, papan tulis, buku, dan catatan keuangan.",
     "emptyTitle": "Tidak ada hasil untuk \"{{query}}\"",
     "emptyDescription": "Coba kata lain atau lebih pendek.",
     "kinds": {
@@ -3305,7 +3306,8 @@
       "board": "Papan tugas",
       "whiteboard": "Papan tulis",
       "book": "Buku",
-      "finance": "Keuangan"
+      "finance": "Keuangan",
+      "meeting": "Rapat tim"
     },
     "cancel": "Batal"
   },
@@ -3416,5 +3418,66 @@
     "privacy": "Kamu hanya melihat hal yang memang dibagikan ke tim. Jadwal, keuangan, dan buku pribadi tidak pernah terlihat.",
     "offline": "Profil lengkapnya butuh internet.",
     "gone": "Orang ini tidak ada di tim ini lagi."
+  },
+  "meetings": {
+    "title": "Rapat tim",
+    "create": "Buat rapat",
+    "createFor": "Semua anggota {{space}} akan melihatnya di jadwal mereka.",
+    "edit": "Ubah rapat",
+    "notFound": "Rapat tidak ditemukan",
+    "join": "Buka tautan rapat",
+    "ask": "Kamu datang?",
+    "answer": {
+      "yes": "Datang",
+      "maybe": "Mungkin",
+      "no": "Tidak"
+    },
+    "answerHint": "Jawabanmu terlihat oleh anggota tim.",
+    "declinedHint": "Rapat ini tidak ditampilkan di jadwalmu dan tidak mengingatkanmu.",
+    "mine": {
+      "yes": "kamu datang",
+      "maybe": "kamu mungkin datang",
+      "no": "kamu tidak datang",
+      "none": "belum kamu jawab"
+    },
+    "rowNote": "rapat {{space}}",
+    "teamNote": "Rapat, {{replies}}",
+    "count": {
+      "yes_one": "{{count}} datang",
+      "yes_other": "{{count}} datang",
+      "maybe_one": "{{count}} mungkin",
+      "maybe_other": "{{count}} mungkin",
+      "no_one": "{{count}} tidak",
+      "no_other": "{{count}} tidak",
+      "none": "belum ada yang menjawab"
+    },
+    "group": {
+      "yes_one": "Datang ({{count}})",
+      "yes_other": "Datang ({{count}})",
+      "maybe_one": "Mungkin ({{count}})",
+      "maybe_other": "Mungkin ({{count}})",
+      "no_one": "Tidak ({{count}})",
+      "no_other": "Tidak ({{count}})",
+      "none_one": "Belum menjawab ({{count}})",
+      "none_other": "Belum menjawab ({{count}})"
+    },
+    "replies": "Jawaban tim",
+    "conflicts": "Bentrok dengan jadwalmu",
+    "alarm": {
+      "title": "Alarm untukku",
+      "off": "Tanpa alarm",
+      "hint": "Berhenti dengan satu tombol. Tim tidak melihat pilihan ini. Notifikasi biasa tetap datang 10 menit sebelumnya.",
+      "phoneOnly": "Berbunyi di HP Android-mu. Tim tidak melihat pilihan ini. Notifikasi biasa tetap datang 10 menit sebelumnya."
+    },
+    "deleteDescription": "Rapat ini hilang dari jadwal semua anggota.",
+    "form": {
+      "title": "Nama rapat",
+      "repeating": "Berulang",
+      "link": "Tautan (opsional)",
+      "linkError": "Isi alamat web, misalnya https://meet.google.com/abc",
+      "location": "Tempat (opsional)",
+      "reach": "Rapat sampai ke HP anggota saat mereka membuka aplikasinya dengan internet."
+    },
+    "place": "Tempat"
   }
 }

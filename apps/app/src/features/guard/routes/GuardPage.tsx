@@ -144,6 +144,7 @@ export function Component() {
             <SilenceSection
               settings={guard.autoSilence}
               events={scheduleRows.events}
+              meetings={scheduleRows.meetings}
               prayers={prayer.enabled && scheduleCtx.location ? prayer.enabledPrayers.length : 0}
               now={now}
               access={access}

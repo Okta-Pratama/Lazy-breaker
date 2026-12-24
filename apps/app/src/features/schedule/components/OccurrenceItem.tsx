@@ -46,7 +46,7 @@ export function OccurrenceItem({
   const [failed, setFailed] = useState(false);
   const [more, setMore] = useState(false);
   const locale = i18n.language;
-  const { kind, allDay, start, end, title } = occurrence;
+  const { kind, allDay, start, end, title, meeting } = occurrence;
 
   const started = start <= now;
   const past = !allDay && end <= now;
@@ -80,7 +80,13 @@ export function OccurrenceItem({
       // Waktu sholat bukan kegiatan yang berlangsung sampai jam tertentu.
       ...(!allDay && kind !== 'prayer' && (current || (view === 'day' && !quiet)) ? [until] : []),
       // Tidur selalu Wajib: menuliskannya tidak menambah informasi.
-      ...(occurrence.priority === 3 && !daily ? [t('schedule.mandatory')] : []),
+      ...(meeting
+        ? [
+            t('meetings.rowNote', { space: meeting.spaceName }),
+            t(`meetings.mine.${meeting.answer ?? 'none'}`),
+          ]
+        : []),
+      ...(occurrence.priority === 3 && !daily && !meeting ? [t('schedule.mandatory')] : []),
       ...(zone ? [zone] : []),
       ...notes,
       ...(checkin

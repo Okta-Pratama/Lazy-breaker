@@ -3,6 +3,7 @@ import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useGuardSettings } from '@/app/data/guard-settings';
+import { useMeetingAlarms } from '@/app/data/meeting-alarms';
 
 export type Mark = 'locks' | 'silent' | 'vibrate' | 'alarm';
 
@@ -10,6 +11,7 @@ export type Mark = 'locks' | 'silent' | 'vibrate' | 'alarm';
 export function useOccurrenceMarks(): (o: Occurrence) => Mark[] {
   const { db } = useData();
   const silence = useGuardSettings()?.autoSilence;
+  const meetingAlarms = useMeetingAlarms();
   const alarms = useLiveRows(async () => {
     const rows = await db.rows('wake_alarms').toArray();
     return rows.filter((a) => a.is_enabled && a.deleted_at === null);
@@ -17,6 +19,7 @@ export function useOccurrenceMarks(): (o: Occurrence) => Mark[] {
   return useCallback(
     (o) => {
       const sound = silence?.enabled ? soundModeFor(o, silence) : null;
+      const own = o.meeting && meetingAlarms?.[o.meeting.id] !== undefined;
       const alarm = alarms?.some((a) =>
         a.time_mode === 'linked_prayer'
           ? o.prayer !== undefined && a.linked_prayer === o.prayer
@@ -25,9 +28,9 @@ export function useOccurrenceMarks(): (o: Occurrence) => Mark[] {
       return [
         ...(o.guardMode === 'none' ? [] : (['locks'] as const)),
         ...(sound ? [sound] : []),
-        ...(alarm ? (['alarm'] as const) : []),
+        ...(alarm || own ? (['alarm'] as const) : []),
       ];
     },
-    [silence, alarms],
+    [silence, alarms, meetingAlarms],
   );
 }

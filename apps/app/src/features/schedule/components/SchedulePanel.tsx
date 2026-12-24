@@ -103,7 +103,7 @@ export function SchedulePanel({ actions }: { actions: HTMLElement | null }) {
     today,
     conflicting: conflicts?.keys ?? new Set(),
   };
-  const hasEvents = rows.events.some((e) => e.is_active);
+  const hasEvents = rows.events.some((e) => e.is_active) || rows.meetings.length > 0;
   const showView = (next: string) =>
     setParams(
       (prev) => {

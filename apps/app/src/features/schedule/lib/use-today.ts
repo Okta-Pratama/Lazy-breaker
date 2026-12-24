@@ -83,7 +83,7 @@ export function useTodaySchedule(): TodaySchedule | null {
       now,
       day,
       ctx,
-      hasEvents: rows.events.some((e) => e.is_active),
+      hasEvents: rows.events.some((e) => e.is_active) || rows.meetings.length > 0,
       hasSleepEvent: rows.events.some((e) => e.kind === 'sleep' && e.is_active),
       checkins,
       todays,

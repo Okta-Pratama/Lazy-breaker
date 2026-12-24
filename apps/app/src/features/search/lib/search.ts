@@ -1,7 +1,8 @@
 import type { RowOf } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
 
-export type SearchKind = 'schedule' | 'card' | 'board' | 'whiteboard' | 'book' | 'finance';
+export type SearchKind =
+  'schedule' | 'meeting' | 'card' | 'board' | 'whiteboard' | 'book' | 'finance';
 
 export interface SearchHit {
   key: string;
@@ -33,22 +34,26 @@ export async function searchAll(
   query: string,
   labels: {
     formatAmount: (amount: number) => string;
-    describeEvent: (event: RowOf<'events'>) => string;
+    describeEvent: (event: RowOf<'events'> | RowOf<'space_meetings'>) => string;
   },
 ): Promise<SearchHit[]> {
   if (query.trim().length < MIN_QUERY) return [];
   const live = <T extends { deleted_at: string | null }>(rows: T[]) =>
     rows.filter((row) => row.deleted_at === null);
-  const [events, cards, boards, whiteboards, books, expenses, incomes, goals] = await Promise.all([
-    db.rows('events').toArray().then(live),
-    db.rows('cards').toArray().then(live),
-    db.rows('boards').toArray().then(live),
-    db.rows('whiteboards').toArray().then(live),
-    db.rows('books').toArray().then(live),
-    db.rows('finance_expenses').toArray().then(live),
-    db.rows('finance_incomes').toArray().then(live),
-    db.rows('finance_goals').toArray().then(live),
-  ]);
+  const [events, cards, boards, whiteboards, books, expenses, incomes, goals, meetings, spaces] =
+    await Promise.all([
+      db.rows('events').toArray().then(live),
+      db.rows('cards').toArray().then(live),
+      db.rows('boards').toArray().then(live),
+      db.rows('whiteboards').toArray().then(live),
+      db.rows('books').toArray().then(live),
+      db.rows('finance_expenses').toArray().then(live),
+      db.rows('finance_incomes').toArray().then(live),
+      db.rows('finance_goals').toArray().then(live),
+      db.rows('space_meetings').toArray().then(live),
+      db.rows('spaces').toArray().then(live),
+    ]);
+  const spaceName = new Map(spaces.map((s) => [s.id, s.name]));
   const boardTitle = new Map(boards.map((b) => [b.id, b.title]));
 
   const candidates: (SearchHit & { extra: string | null })[] = [
@@ -62,6 +67,14 @@ export async function searchAll(
         extra: [e.location, e.description].filter(Boolean).join(' '),
         href: `/schedule/${e.id}`,
       })),
+    ...meetings.map((m) => ({
+      key: m.id,
+      kind: 'meeting' as const,
+      title: m.title,
+      detail: [spaceName.get(m.space_id), labels.describeEvent(m)].filter(Boolean).join(', '),
+      extra: [spaceName.get(m.space_id), m.location].filter(Boolean).join(' '),
+      href: `/schedule/meeting/${m.id}`,
+    })),
     ...cards.map((c) => ({
       key: c.id,
       kind: 'card' as const,

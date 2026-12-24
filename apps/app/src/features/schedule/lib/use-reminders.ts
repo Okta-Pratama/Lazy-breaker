@@ -26,6 +26,7 @@ import {
   finalPlan,
   financeRoute,
   HORIZON_DAYS,
+  meetingRoute,
   notificationTexts,
   readSnoozes,
   snoozedCopy,
@@ -132,7 +133,7 @@ export function useReminderSync(): void {
     if (event.data.kind === 'space') return;
     const key = event.data.key;
     if (event.action === 'tap' || !key) {
-      void navigate(financeRoute(key) ?? '/');
+      void navigate(financeRoute(key) ?? meetingRoute(key) ?? '/');
       return;
     }
     if (event.action === 'snooze') {

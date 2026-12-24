@@ -1,10 +1,10 @@
-import type { AutoSilenceSettings, RowOf } from '@lazy-breaker/core';
+import type { AutoSilenceSettings, MeetingEntry, RowOf } from '@lazy-breaker/core';
 import { Button, Card, cn, ROW_LINK_CLASS, Section, Switch } from '@lazy-breaker/ui';
 import { VolumeX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { silenceChoices, silenceSummary, upcomingEvents } from '../lib/silence';
+import { silenceChoices, silenceSummary, upcomingEvents, upcomingMeetings } from '../lib/silence';
 import { SettingRow } from './SettingRow';
 import { SilenceSheet, type SilenceView } from './SilenceSheet';
 
@@ -12,6 +12,7 @@ import { SilenceSheet, type SilenceView } from './SilenceSheet';
 export function SilenceSection({
   settings,
   events,
+  meetings,
   prayers,
   now,
   access,
@@ -19,6 +20,7 @@ export function SilenceSection({
 }: {
   settings: AutoSilenceSettings;
   events: readonly RowOf<'events'>[];
+  meetings: readonly MeetingEntry[];
   /** Banyaknya waktu sholat yang ditampilkan di jadwal. */
   prayers: number;
   now: Date;
@@ -29,7 +31,10 @@ export function SilenceSection({
   const { t, i18n } = useTranslation();
   const [view, setView] = useState<SilenceView | null>(null);
   const upcoming = useMemo(() => upcomingEvents(events, now), [events, now]);
-  const choices = useMemo(() => silenceChoices(upcoming, prayers), [upcoming, prayers]);
+  const choices = useMemo(
+    () => silenceChoices(upcoming, prayers, upcomingMeetings(meetings, now).length),
+    [upcoming, prayers, meetings, now],
+  );
   const nothing = upcoming.length === 0 && choices.length === 0;
 
   const toggle = (enabled: boolean) => {

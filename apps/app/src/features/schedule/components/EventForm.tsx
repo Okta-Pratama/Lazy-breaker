@@ -7,6 +7,7 @@ import { useGuardSettings, type EventSound } from '@/app/data/guard-settings';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Fold } from '@/shared/Fold';
 import {
+  DURATION_PRESETS,
   CATEGORIES,
   categoryDefaults,
   sleepDuration,
@@ -16,8 +17,6 @@ import {
 } from '../lib/draft';
 
 const REMINDER_OPTIONS = [0, 5, 10, 15, 30, 60, 120, 1440] as const;
-/** Pilihan cepat durasi; angka lain tetap bisa diketik. */
-const DURATION_PRESETS = [30, 60, 90, 120] as const;
 const SELECT_CLASS =
   'h-11 min-w-32 max-w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
 
@@ -50,7 +49,7 @@ function Select({
   );
 }
 
-function ToggleChip({
+export function ToggleChip({
   checked,
   onChange,
   children,
@@ -116,7 +115,7 @@ function weekdayOfDate(day: string): Weekday {
 }
 
 /** Pemilih ramah: "Setiap [3] [minggu] pada [Sab]" (03 §3.2). */
-function RepeatPicker({
+export function RepeatPicker({
   draft,
   onChange,
   error,

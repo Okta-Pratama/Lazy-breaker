@@ -175,6 +175,12 @@ export function finalPlan(
   return [...rest.slice(0, MAX_PLANNED - keepalive.length), ...keepalive];
 }
 
+/** Notifikasi rapat membuka halaman rapatnya (`meeting:<id>:<tanggal>`). */
+export function meetingRoute(key: string | undefined): string | null {
+  const [source, id, date] = key?.split(':') ?? [];
+  return source === 'meeting' && id && date ? `/schedule/meeting/${id}?date=${date}` : null;
+}
+
 /** Notifikasi Keuangan membuka layarnya sendiri; pengingat malam langsung ke catat pengeluaran. */
 export function financeRoute(key: string | undefined): string | null {
   if (!key?.startsWith('finance:')) return null;
