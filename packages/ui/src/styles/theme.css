@@ -9,6 +9,8 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Perangkat dengan mouse atau trackpad: hanya di sini isi boleh bergantung pada hover. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
 
 :root {
   --radius: 6px; /* kartu */

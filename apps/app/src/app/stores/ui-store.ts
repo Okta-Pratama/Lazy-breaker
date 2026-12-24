@@ -7,10 +7,8 @@ export type LanguagePreference = 'id' | 'en';
 interface UiState {
   theme: ThemePreference;
   language: LanguagePreference;
-  sidebarCollapsed: boolean;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: LanguagePreference) => void;
-  toggleSidebar: () => void;
 }
 
 /** Kunci yang juga dibaca skrip inline di index.html untuk mencegah kilatan tema. */
@@ -47,19 +45,13 @@ export const useUiStore = create<UiState>()(
     (set) => ({
       theme: 'system',
       language: 'id',
-      sidebarCollapsed: false,
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
-      toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
     }),
     {
       name: UI_STORE_KEY,
       storage: createJSONStorage(() => safeLocalStorage),
-      partialize: ({ theme, language, sidebarCollapsed }) => ({
-        theme,
-        language,
-        sidebarCollapsed,
-      }),
+      partialize: ({ theme, language }) => ({ theme, language }),
     },
   ),
 );

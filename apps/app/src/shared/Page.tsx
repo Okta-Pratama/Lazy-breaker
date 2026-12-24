@@ -7,8 +7,9 @@ import { Link } from 'react-router';
 import { isAndroidOnly } from './is-android-only';
 
 /** Lebar & jarak halaman yang sama di semua layar utama. */
-// PC: memakai lebar layar (maks. 1200px) dengan jarak lega, bukan kolom sempit ala HP (About #155).
-export const PAGE_CLASS = 'mx-auto w-full max-w-[1200px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14';
+// PC: memakai lebar layar (maks. 1280px, sidebar kini hanya selebar ikon) dengan jarak lega, bukan
+// kolom sempit ala HP (About #155, #164).
+export const PAGE_CLASS = 'mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14';
 
 export interface PageHeaderProps {
   title: ReactNode;

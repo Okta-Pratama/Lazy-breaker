@@ -16,9 +16,12 @@ const WORDMARK =
 export function Logo({
   variant = 'horizontal',
   className,
+  wordClassName,
 }: {
   variant?: 'horizontal' | 'mark';
   className?: string;
+  /** Untuk tulisannya saja, mis. disembunyikan saat sidebar mengecil. */
+  wordClassName?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -31,7 +34,7 @@ export function Logo({
     >
       <path d={MARK_BODY} />
       <path d={MARK_ACCENT} fill="#ff826c" />
-      {variant === 'horizontal' ? <path d={WORDMARK} /> : null}
+      {variant === 'horizontal' ? <path d={WORDMARK} className={wordClassName} /> : null}
     </svg>
   );
 }
