@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 5: Profil di setiap akun (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000003_profiles.sql`: kolom `headline`, `bio`, `cover`, `show_stats`; fungsi `space_member_profile`, `can_see_avatar`; foto terbuka untuk teman satu tim
+- `packages/core/src/productivity/month-numbers.ts`: angka bulan ini, aturannya sama dengan fungsi SQL
+- `features/profile`, `features/spaces/routes/MemberPage.tsx`, `shared/ProfileHeader|ProfilePhoto|ProfileNumbers`: profil saya dan profil teman; foto di Hari Ini, sidebar, dan daftar anggota
+- Pengaturan › Akun jadi "Email dan kata sandi"; nama dan foto pindah ke Profil
+**Commit:**
+- `b82fc24` feat(db): profil akun yang bisa dibaca teman satu tim, foto, dan angka bulan ini
+- `5bb191e` feat(app): halaman profil, ubah profil, dan profil teman setim
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: pgTAP 328, core 781, platform 56, db 101, ui 55, app 409; E2E 11/11; build Android berhasil. Angka ketiga (buku) dan "Buku saya" menyusul di tahap 6.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 4: Keuangan untuk penghasilan tidak tetap (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/finance/irregular.ts`: jatah harian dari hari ini, bagian modal, tawaran simpanan; `report.ts` memuat sub-pos di induknya

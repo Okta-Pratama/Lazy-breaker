@@ -79,6 +79,8 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /finance/income      → Pemasukan                             [5D]
 /finance/goals       → Target tabungan                       [5D]
 /finance/report      → Laporan keuangan                      [5D]
+/profile             → Profil saya (About #179); foto di Hari Ini (HP) dan di bawah sidebar (PC)
+/spaces/:id/members/:userId → Profil teman setim
 /settings            → Pengaturan: Akun, Fitur, Aplikasi (§3.1)
 /settings/*          → account, sync, schedule, productivity, finance, guard, coach, reminders, permissions, appearance, help
 /onboarding/*        → Onboarding
@@ -158,7 +160,7 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 | Perkembangan | Statistik, Laporan mingguan, Riwayat laporan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
-| Pengaturan | Akun, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
+| Pengaturan | Profil, Email dan kata sandi, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)
 - **Kosong:** ilustrasi sederhana + satu tombol aksi ("Belum ada jadwal. **Buat jadwal pertama**").

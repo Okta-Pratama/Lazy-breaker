@@ -21,7 +21,7 @@
 
 | Kelompok | Tabel | Fungsi |
 |---|---|---|
-| **Inti** | `profiles` | Profil, zona waktu, awal hari lokal, lokasi (untuk sholat) |
+| **Inti** | `profiles` | Profil (nama, foto, `headline`, `bio`, `cover`, `show_stats`; About #179), zona waktu, awal hari lokal, lokasi (untuk sholat). Teman satu tim hanya membaca profilnya lewat `space_member_profile()` |
 | | `user_settings` | Pengaturan per modul (JSON tervalidasi Zod) |
 | | `devices` | Perangkat terdaftar (android/windows/web) |
 | **Jadwal** | `events` | Semua jadwal: `routine`, `recurring`, `step`, `once`, `sleep` |

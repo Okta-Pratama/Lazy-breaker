@@ -228,9 +228,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261224000001_personal_realtime.sql` | **(BELUM di cloud):** 19 tabel pribadi masuk publication `supabase_realtime` (events, event_exceptions, checkins, activity_types, goals, books, reading_progress, book_annotations, whiteboards, finance_* ×5, user_settings, wake_alarms, quota_ledger, coach_reports, profiles); `devices` & log tidak (About #153) |
 | `20261225000001_wake_emergency.sql` | **(BELUM di cloud):** `wake_logs.dismissed_by` menerima `emergency` (About #169) |
 | `20261225000002_whiteboard_frames.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `whiteboard_frames`, `cards.linked_whiteboard_frame_id`, anggota ruang membaca berkas papan, `save_whiteboard_file` menerima Editor, `storage_orphans` mengenali gambar bingkai (About #176) |
+| `20261225000003_profiles.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `profiles.headline/bio/cover/show_stats`, `space_member_profile(space, user)`, `can_see_avatar(path)` + policy `lb_avatars_select_teammate` (About #179) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 29 file, 311 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 30 file, 328 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
