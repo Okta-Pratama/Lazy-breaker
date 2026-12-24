@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 864414d9d2c1d54d
+// source-hash: adc8cfe1efe4f084
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5988,6 +5988,14 @@ var financeSettingsSchema = object({
 	enabled: boolean().catch(false).default(false),
 	currency: literal("IDR").catch("IDR").default("IDR"),
 	payday: number().int().min(1).max(31).catch(25).default(25),
+	incomeType: _enum(["fixed", "irregular"]).catch("fixed").default("fixed"),
+	coverDays: union([
+		7,
+		14,
+		30
+	].map((n) => literal(n))).catch(30).default(30),
+	/** Pos "Simpanan bulan sepi". */
+	bufferPocketId: string().nullable().catch(null).default(null),
 	salaryAmount: number().int().positive().nullable().catch(null).default(null),
 	eveningReminder: object({
 		enabled: boolean().default(false),
@@ -7612,6 +7620,11 @@ function periodBalances(data, period, timeZone, options = {}) {
 		remaining: remaining + general
 	};
 }
+// ../../packages/core/src/finance/irregular.ts
+/** Tanggal awal periode yang berlaku: tanggal gajian, atau tanggal 1 bila tidak tetap. */
+function periodPayday(settings) {
+	return settings.incomeType === "irregular" ? 1 : settings.payday;
+}
 // ../../packages/core/src/coach/job.ts
 /**
 * Alur Edge Function `coach-weekly` tanpa Supabase/Deno: penyimpanan (`CoachStore`) dan model
@@ -7731,7 +7744,7 @@ function financePockets(raw, settings, today, timeZone) {
 		incomes: parseRows(financeSchemas.incomes, raw.incomes),
 		expenses: parseRows(financeSchemas.expenses, raw.expenses),
 		transfers: parseRows(financeSchemas.transfers, raw.transfers)
-	}, settings.finance.payday), periodOf(today, settings.finance.payday), timeZone);
+	}, periodPayday(settings.finance)), periodOf(today, periodPayday(settings.finance)), timeZone);
 	const names = new Map(pockets.map((p) => [p.id, p.name]));
 	return Object.values(balances.pockets).map((b) => ({
 		name: names.get(b.id) ?? "?",
@@ -7758,7 +7771,7 @@ async function runCoachForUser(userId, trigger, deps) {
 	};
 	if (trigger === "cron" && !isCoachDue(settings.coach, deps.now, options, false)) return { status: "not_due" };
 	const instant = (day) => zonedDateTimeToInstant(day, options.dayStart, options.timeZone).toISOString();
-	const financePeriod = settings.coach.includeFinance ? periodOf(period.today, settings.finance.payday) : null;
+	const financePeriod = settings.coach.includeFinance ? periodOf(period.today, periodPayday(settings.finance)) : null;
 	const raw = await deps.store.loadRows({
 		userId,
 		fromDay: period.start,

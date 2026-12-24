@@ -46,6 +46,18 @@ describe('planFinanceReminders (12 §6)', () => {
     expect(evening[0]?.at).toBe('2026-12-14T14:00:00.000Z');
   });
 
+  it('penghasilan tidak tetap: tidak ada pengingat gajian, tagihan tetap ada', () => {
+    const irregular = planFinanceReminders({
+      settings: { ...settings, incomeType: 'irregular' },
+      pockets,
+      now: new Date('2026-12-24T01:00:00Z'),
+      horizonDays: 14,
+      timeZone: TZ,
+    });
+    expect(irregular.some((i) => i.kind === 'finance_payday')).toBe(false);
+    expect(irregular.some((i) => i.kind === 'finance_bill')).toBe(true);
+  });
+
   it('id unik dan kunci kejadian berawalan finance:', () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
     expect(items.every((i) => i.occurrenceKey.startsWith('finance:'))).toBe(true);

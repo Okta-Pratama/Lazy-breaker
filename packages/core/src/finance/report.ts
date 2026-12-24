@@ -10,7 +10,7 @@ import { financeTimeline, type ClosingPocket } from './closing';
 import { periodOf, previousPeriodStart, type FinancePeriod } from './period';
 
 export interface PocketReport {
-  /** Jatah + bawaan + transfer bersih. */
+  /** Jatah + bawaan + transfer bersih. Pos induk memuat sub-posnya, sama seperti di halaman Keuangan. */
   plan: number;
   spent: number;
   remaining: number;
@@ -58,26 +58,31 @@ export function financeReport(
     period = periodOf(previousPeriodStart(period.start, opts.payday), opts.payday);
   }
 
+  const counts = new Map<string, number>();
   const periods = list.map((p) => {
     const b = periodBalances(withRollovers, p, opts.timeZone);
     const pockets: Record<string, PocketReport> = {};
     for (const [id, x] of Object.entries(b.pockets)) {
+      const children = data.pockets.flatMap((c) =>
+        c.parent_id === id ? (b.pockets[c.id] ?? []) : [],
+      );
+      const family = [x, ...children];
       pockets[id] = {
-        plan: x.allocated + x.carried + x.transferIn - x.transferOut,
-        spent: x.spent,
-        remaining: x.own,
+        plan: family.reduce(
+          (sum, f) => sum + f.allocated + f.carried + f.transferIn - f.transferOut,
+          0,
+        ),
+        spent: family.reduce((sum, f) => sum + f.spent, 0),
+        remaining: x.total,
       };
+      // Lewat batas dihitung di pos yang belanja, supaya induknya tidak ikut terhitung lagi.
+      if (p.start !== timeline.current.start && x.own < 0) {
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
     }
     return { period: p, income: b.income, spent: b.spent, pockets };
   });
 
-  const counts = new Map<string, number>();
-  for (const p of periods) {
-    if (p.period.start === timeline.current.start) continue;
-    for (const [id, x] of Object.entries(p.pockets)) {
-      if (x.remaining < 0) counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-  }
   const overruns = [...counts.entries()]
     .map(([pocketId, count]) => ({ pocketId, count }))
     .sort((a, b) => b.count - a.count || a.pocketId.localeCompare(b.pocketId));

@@ -6,6 +6,7 @@
  */
 import { z } from 'zod';
 import { alignToPayday, periodBalances } from '../finance/balance';
+import { periodPayday } from '../finance/irregular';
 import { periodOf } from '../finance/period';
 import type { DayOptions } from '../productivity/aggregate';
 import {
@@ -205,9 +206,9 @@ function financePockets(
       expenses: parseRows(financeSchemas.expenses, raw.expenses),
       transfers: parseRows(financeSchemas.transfers, raw.transfers),
     },
-    settings.finance.payday,
+    periodPayday(settings.finance),
   );
-  const balances = periodBalances(data, periodOf(today, settings.finance.payday), timeZone);
+  const balances = periodBalances(data, periodOf(today, periodPayday(settings.finance)), timeZone);
   const names = new Map(pockets.map((p) => [p.id, p.name]));
   return Object.values(balances.pockets).map((b) => ({
     name: names.get(b.id) ?? '?',
@@ -247,7 +248,7 @@ export async function runCoachForUser(
   const instant = (day: LocalDay) =>
     zonedDateTimeToInstant(day, options.dayStart, options.timeZone).toISOString();
   const financePeriod = settings.coach.includeFinance
-    ? periodOf(period.today, settings.finance.payday)
+    ? periodOf(period.today, periodPayday(settings.finance))
     : null;
   const raw = await deps.store.loadRows({
     userId,
