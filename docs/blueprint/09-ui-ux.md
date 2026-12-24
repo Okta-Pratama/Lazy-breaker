@@ -100,7 +100,7 @@ Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
-Susunan sejak About #163. Di HP berurutan ke bawah:
+Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang). Di HP berurutan ke bawah:
 ```
 ┌────────────────────────────────────────┐
 │ Kamis, 24 Desember                      │
@@ -118,10 +118,13 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 │ 21.00  Ngaji bareng             45 mnt  │
 │ 22.30  Tidur                     7 jam  │
 │ 7 sudah lewat                        ⌄  │
+│ Lanjutkan (bacaan terakhir, bila ada)   │
 │ Tugas bertenggat                 Papan  │
 │ Ditugaskan ke saya (bila ada)           │
-│ Sejauh ini                   Statistik  │
+│ Sedang apa sekarang (ruang tim)         │
+│ Sejauh ini                Perkembangan  │
 │ Produktif · Waktu Santai · Uang bulan ini│
+│ · Alarm berikutnya                      │
 └────────────────────────────────────────┘
 ```
 - **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Tugas bertenggat dan Ditugaskan ke saya · Sejauh ini dan ruang tim. Garis harinya diberi nama kegiatan.

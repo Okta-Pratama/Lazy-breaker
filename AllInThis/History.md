@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 8: Hari Ini versi lengkap (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule/components/TodayNow.tsx`: HP senyap, aplikasi terkunci, dan tombol tautan rapat
+- `features/books/components/TodayReading.tsx`: Lanjutkan bacaan terakhir
+- `features/wakeup/components/TodayAlarm.tsx`: alarm terdekat, termasuk alarm rapat
+**Commit:**
+- `4df5bbd` feat(today): Hari Ini versi lengkap: tautan rapat, HP senyap, Lanjutkan, dan alarm berikutnya
+- docs: commit dokumen ini sendiri
+**Catatan:** "Buka catatan" menyusul bersama buku sendiri (tahap 6).
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 7: rapat tim (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261225000004_space_meetings.sql`: rapat dan jawaban anggota + 22 tes pgTAP
