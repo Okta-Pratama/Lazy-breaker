@@ -33,6 +33,7 @@
 | | `activity_sessions` | Sesi produktif (timer, pomodoro, manual, reader, workspace) |
 | **Buku** | `books`, `reading_progress`, `book_annotations` | Perpustakaan, progres, highlight/bookmark/catatan |
 | **Rapat tim** | `space_meetings`, `space_meeting_replies` | Rapat di ruang tim dan jawaban tiap anggota (About #180). Alarmnya pribadi, di `user_settings.wakeup.meetingAlarms` |
+| **Buku sendiri** | `notebooks`, `notebook_pages` | Buku catatan dan halamannya; isi halaman digabung per kotak tulisan oleh trigger (About #182). Gambar di bucket `notebook-files` |
 | **Workspace** | `whiteboards`, `whiteboard_files` | Scene Excalidraw + file gambar di Storage |
 | **Lazy Guard** | `guard_apps` | Aplikasi yang dibatasi per perangkat |
 | | `app_usage_daily` | Agregat pemakaian per aplikasi per hari |

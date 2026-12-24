@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 6, bagian dasar: database buku sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000005_notebooks.sql`: `notebooks`, `notebook_pages`, bucket `notebook-files`, trigger penggabungan + 24 tes pgTAP
+- `packages/core/src/notebook/boxes.ts`: aturan penggabungan yang sama untuk halaman yang sedang dibuka
+- `packages/db`: tabel lokal (Dexie versi 8) dan siaran langsung ruang tim
+**Commit:**
+- `aed7d06` feat(db): buku sendiri: buku, halaman, gambar, dan penggabungan per kotak tulisan
+- docs: commit dokumen ini sendiri
+**Catatan:** Belum ada layarnya. Uji tanpa internet dan uji CSP dijalankan ulang untuk tahap 4, 5, 7, dan 8: lolos.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 8: Hari Ini versi lengkap (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/schedule/components/TodayNow.tsx`: HP senyap, aplikasi terkunci, dan tombol tautan rapat

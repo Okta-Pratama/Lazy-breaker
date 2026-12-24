@@ -383,7 +383,7 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (30 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 143 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 4 bucket Storage privat. Tabel ruang tim dan tabel Ruang Pribadi (kecuali `devices` dan log) terdaftar di publication Realtime.
+> Migration: `supabase/migrations/` (31 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 151 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 5 bucket Storage privat. Tabel ruang tim dan tabel Ruang Pribadi (kecuali `devices` dan log) terdaftar di publication Realtime.
 
 Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang** seperti board & whiteboard: anggota ruang membaca, editor ke atas menulis; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
@@ -410,6 +410,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `book_catalog` _(online)_ | `title`, `author`, `format`, `file_path`, `cover_path`, `file_size_bytes` (tulis: admin + password ≤ 15 menit) |
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
 | Ruang | `space_meetings`, `space_meeting_replies` | `title`, `start_date`, `start_time`, `rrule`, `link`; `answer` per anggota |
+| Workspace | `notebooks`, `notebook_pages` | `title`, `template`, `cover`; `position`, `content`, `plain_text` |
 | Workspace | `whiteboards` | `space_id`, `scene_path` (`.blb` di Storage), `version`, `thumbnail_path` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
 | | `whiteboard_frames` | `whiteboard_id`, `element_id`, `name`, `image_path`, `image_dark_path`, `content_hash`, `removed_at` |

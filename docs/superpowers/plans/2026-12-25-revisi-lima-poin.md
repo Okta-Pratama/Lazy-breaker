@@ -1,6 +1,6 @@
 # Revisi Sembilan Poin · Rencana
 
-> **Status:** tahap 1 sampai 3 disetujui pemilik 2026-12-25, dengan nama "Alarm". Tahap 4 sampai 8 disetujui pemilik di hari yang sama ("selesaikan semua tahapannya nanti saya review setelah selesai"). **Selesai: tahap 1 sampai 5, 7, dan 8** ("Buka catatan" di Hari Ini menyusul bersama tahap 6).
+> **Status:** tahap 1 sampai 3 disetujui pemilik 2026-12-25, dengan nama "Alarm". Tahap 4 sampai 8 disetujui pemilik di hari yang sama ("selesaikan semua tahapannya nanti saya review setelah selesai"). **Selesai: tahap 1 sampai 5, 7, dan 8** ("Buka catatan" di Hari Ini menyusul bersama tahap 6). Tahap 6: dasar database selesai, layar menunggu izin mengunduh Tiptap.
 > Gambar contoh: `docs/gaya-desain/revisi-hp-1.png`, `revisi-hp-2.png`, `revisi-keuangan.png`, `revisi-pc.png`, `revisi-profil.png`, `revisi-nama.png`, `revisi-buku-hp.png`, `revisi-laptop.png`.
 > Sumber: tiga pesan pemilik 2026-12-25 (poin 1–4, lalu poin 5, lalu poin 6–9). Gambar lama masih menulis "Penjaga"; namanya ikut poin 7.
 
@@ -49,7 +49,7 @@ Di HP: Hari Ini · Produktif · Keuangan · Alarm · Lainnya (Perkembangan dan P
 | Tabel            | Kolom penting                                                                                                   |
 | ---------------- | --------------------------------------------------------------------------------------------------------------- |
 | `notebooks`      | `user_id`, `space_id`, `title`, `template`, `cover`, `linked_event_id` (hanya milik sendiri), `linked_meeting_id` |
-| `notebook_pages` | `notebook_id`, `space_id`, `chapter`, `title`, `position`, `content jsonb` (kotak tulisan beserta letaknya), `plain_text` (untuk Cari), `version`  |
+| `notebook_pages` | `notebook_id`, `space_id`, `chapter`, `title`, `position`, `content jsonb` (kotak tulisan beserta letaknya), `plain_text` (untuk Cari). `version` diganti catatan per kotak (About #182) |
 
 RLS memakai `space_role()` seperti `whiteboards`. Gambar masuk bucket baru dengan batas ukuran.
 
