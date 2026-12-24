@@ -1,5 +1,5 @@
 import { PlatformUnsupportedError } from '../../errors';
-import type { BlockScreenPort, GuardPort, WakeAlarmPort } from '../../ports';
+import type { BlockScreenPort, GuardPort, SoundModePort, WakeAlarmPort } from '../../ports';
 
 function reject(feature: string): Promise<never> {
   return Promise.reject(new PlatformUnsupportedError(feature, 'web'));
@@ -35,6 +35,15 @@ export function createUnsupportedWakeAlarm(): WakeAlarmPort {
     testRing: () => reject('Wake Up'),
     pullLogs: () => reject('Wake Up'),
     onDismissed: () => () => undefined,
+  };
+}
+
+export function createUnsupportedSoundMode(): SoundModePort {
+  return {
+    isSupported: () => false,
+    hasAccess: () => reject('Senyap otomatis'),
+    openAccessSettings: () => reject('Senyap otomatis'),
+    applyConfig: () => reject('Senyap otomatis'),
   };
 }
 

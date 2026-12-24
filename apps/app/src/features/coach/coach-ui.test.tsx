@@ -84,6 +84,28 @@ async function enableCoach(db: LazyBreakerDb) {
 }
 
 describe('AI Coach', () => {
+  it('di Perkembangan: ajakan saat mati, lalu saran yang belum dijawab (About #168)', async () => {
+    const app = await renderApp('/focus/stats');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Perkembangan' }, { timeout: 15_000 }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: /Mau saran mingguan dari AI\?/ }),
+    ).toHaveAttribute('href', '/coach');
+
+    await enableCoach(app.db);
+    expect(await screen.findByText('Laporan berikutnya Minggu pukul 19:00.')).toBeInTheDocument();
+
+    await app.db.rows('coach_reports').put(reportRow());
+    const tips = await screen.findByRole('link', { name: /3 saran untukmu/ });
+    expect(tips).toHaveTextContent('Minggu yang solid, kamu konsisten ngoding pagi.');
+    await userEvent.click(tips);
+    expect(await screen.findByRole('link', { name: 'Kembali' })).toHaveAttribute(
+      'href',
+      '/focus/stats',
+    );
+  }, 20_000);
+
   it('opt-in menjelaskan data yang dikirim, lalu menyimpan pilihan', async () => {
     const app = await renderApp('/coach');
     expect(

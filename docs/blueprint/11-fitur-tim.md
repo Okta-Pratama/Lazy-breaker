@@ -132,8 +132,8 @@
 - Baris ruang buatan anggota lain dikirim sebagai **update (PATCH)**, bukan upsert, karena `INSERT … ON CONFLICT` tetap diperiksa policy INSERT (`user_id = auth.uid()`).
 
 ## 8. Tampilan & Navigasi
-- Layar Produktif: pemilih ruang di kanan atas; chip **Board · Whiteboard · Tracking**.
-- Rute baru: `/spaces` (daftar ruang), `/spaces/:id` (anggota & pengaturan), `/spaces/:id/tracking` (status langsung + laporan), `/invite/:token` (terima undangan).
+- Layar Produktif: pemilih ruang di kanan atas; tab **Fokus · Tugas · Papan tulis · Tim** (About #166, dulu chip Board · Whiteboard · Tracking).
+- Rute: `/spaces` (membuka pemilih ruang), `/spaces/:id` (membuka tab Tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
 - Hari Ini: kartu "Tim X · N online" dan label ruang di "Tenggat hari ini".
 - Detail desain di demo dan 09 §3, §6.
 

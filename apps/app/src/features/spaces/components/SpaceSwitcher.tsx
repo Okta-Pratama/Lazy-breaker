@@ -1,39 +1,66 @@
-import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
-import { Check, ChevronsUpDown, Settings2 } from 'lucide-react';
-import { useState } from 'react';
+import { parseInviteToken } from '@lazy-breaker/core';
+import { Button, Sheet, SheetContent, SheetTitle, TextField, cn } from '@lazy-breaker/ui';
+import { Check, ChevronsUpDown, Link2, Plus } from 'lucide-react';
+import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { useActiveSpace, useMySpaces, useSpaceName } from '../lib/hooks';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useActiveSpace, useMemberCounts, useMySpaces, useSpaceName } from '../lib/hooks';
+import { CreateSpaceSheet } from './CreateSpaceSheet';
 import { SpaceBadge } from './SpaceBadge';
 
-/** Pemilih ruang di header Produktif & Workspace (11-fitur-tim §8). */
-export function SpaceSwitcher() {
+/** `/focus?spaces=1`: tautan lama `/spaces` langsung membuka daftar ruang. */
+const OPEN_PARAM = 'spaces';
+
+/**
+ * Pemilih ruang di kepala Produktif: pindah ruang, buat ruang tim, atau gabung lewat tautan. Selalu
+ * tampil (juga saat baru punya Ruang Pribadi) karena sejak About #166 inilah satu-satunya pintu ke
+ * ruang tim.
+ */
+export function SpaceSwitcher({ className }: { className?: string }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const spaces = useMySpaces();
   const active = useActiveSpace();
+  const counts = useMemberCounts();
   const nameOf = useSpaceName();
-  const [open, setOpen] = useState(false);
-  // Belum punya ruang tim → tidak ada yang perlu dipilih (About #154). Ruang tim dibuat dari menu
-  // Ruang Tim.
-  if (!spaces || !active || spaces.length <= 1) return null;
+  const [opened, setOpened] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const open = opened || params.has(OPEN_PARAM);
+  if (!spaces || !active) return null;
+
+  const close = () => {
+    setOpened(false);
+    setJoining(false);
+    if (params.has(OPEN_PARAM)) {
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete(OPEN_PARAM);
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  };
 
   return (
     <>
       <Button
         variant="outline"
-        className="max-w-56"
+        className={cn('justify-start sm:max-w-72', className)}
         aria-label={t('spaces.switcher.label', { name: nameOf(active) })}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpened(true)}
       >
         <SpaceBadge space={active.space} size="sm" />
-        <span className="truncate">{nameOf(active)}</span>
+        <span className="min-w-0 flex-1 truncate text-left">{nameOf(active)}</span>
         <ChevronsUpDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
       </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent>
+      <Sheet open={open} onOpenChange={(next) => (next ? setOpened(true) : close())}>
+        <SheetContent aria-describedby={undefined}>
           <SheetTitle>{t('spaces.switcher.title')}</SheetTitle>
-          <SheetDescription>{t('spaces.switcher.description')}</SheetDescription>
-          <ul className="flex flex-col gap-1">
+          <ul className="-mx-3 -mt-2 flex flex-col gap-1">
             {spaces.map((s) => {
               const current = s.space.id === active.space.id;
               return (
@@ -41,35 +68,99 @@ export function SpaceSwitcher() {
                   <button
                     type="button"
                     aria-current={current ? 'true' : undefined}
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+                    className={cn(
+                      'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors duration-150 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring',
+                      current && 'bg-secondary',
+                    )}
                     onClick={() => {
                       active.setActive(s.space.id);
-                      setOpen(false);
+                      close();
                     }}
                   >
                     <SpaceBadge space={s.space} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{nameOf(s)}</span>
+                      <span className="block truncate text-sm font-medium">{nameOf(s)}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {t(`spaces.roles.${s.role}`)}
+                        {s.kind === 'personal'
+                          ? t('spaces.switcher.onlyYou')
+                          : t('spaces.list.memberCount', { count: counts?.get(s.space.id) ?? 1 })}
                       </span>
                     </span>
                     {current ? (
-                      <Check aria-label={t('spaces.switcher.current')} strokeWidth={1.75} />
+                      <Check aria-hidden="true" className="size-5" strokeWidth={1.75} />
                     ) : null}
                   </button>
                 </li>
               );
             })}
           </ul>
-          <Button asChild variant="ghost" className="mt-2 self-start">
-            <Link to="/spaces" onClick={() => setOpen(false)}>
-              <Settings2 aria-hidden="true" strokeWidth={1.75} />
-              {t('spaces.switcher.manage')}
-            </Link>
-          </Button>
+          <div className="flex flex-col gap-2 border-t pt-5">
+            <Button
+              variant="outline"
+              onClick={() => {
+                close();
+                setCreating(true);
+              }}
+            >
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+              {t('spaces.create.action')}
+            </Button>
+            {joining ? (
+              <JoinByLink
+                onOpen={(token) => {
+                  close();
+                  void navigate(`/invite/${token}`);
+                }}
+              />
+            ) : (
+              <Button variant="ghost" onClick={() => setJoining(true)}>
+                <Link2 aria-hidden="true" strokeWidth={1.75} />
+                {t('spaces.join.action')}
+              </Button>
+            )}
+          </div>
         </SheetContent>
       </Sheet>
+      <CreateSpaceSheet
+        open={creating}
+        onClose={() => setCreating(false)}
+        onCreated={(id) => {
+          setCreating(false);
+          active.setActive(id);
+          void navigate('/focus?view=team');
+        }}
+      />
     </>
+  );
+}
+
+function JoinByLink({ onOpen }: { onOpen: (token: string) => void }) {
+  const { t } = useTranslation();
+  const [link, setLink] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = (e: SyntheticEvent) => {
+    e.preventDefault();
+    const token = parseInviteToken(link);
+    if (token) onOpen(token);
+    else setError(t('spaces.join.invalid'));
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-3">
+      <TextField
+        label={t('spaces.join.label')}
+        value={link}
+        autoFocus
+        error={error ?? undefined}
+        onChange={(e) => {
+          setLink(e.target.value);
+          setError(null);
+        }}
+      />
+      <Button type="submit" disabled={!link.trim()}>
+        {t('spaces.join.submit')}
+      </Button>
+    </form>
   );
 }

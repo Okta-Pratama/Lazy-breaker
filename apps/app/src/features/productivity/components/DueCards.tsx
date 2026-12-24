@@ -26,7 +26,7 @@ export function DueCards() {
       className={due.length === 0 ? 'max-lg:hidden' : undefined}
       action={
         <Button asChild variant="link" size="link">
-          <Link to="/focus?view=boards" aria-label={t('focus.views.boards')}>
+          <Link to="/focus?view=boards" aria-label={t('focus.boards')}>
             {t('focus.dueToday.boards')}
           </Link>
         </Button>

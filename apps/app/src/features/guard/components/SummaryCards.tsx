@@ -1,7 +1,6 @@
 import { formatMinutes } from '@/shared/format-minutes';
-import type { Occurrence } from '@lazy-breaker/core';
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@lazy-breaker/ui';
-import { Lock, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { QuotaRow, QuotaSummary } from '../lib/summary';
 import { QuotaRing } from './QuotaRing';
@@ -109,35 +108,6 @@ export function LazyLockCard({
           {t('guard.lazyLock.progress', { progress, required })}
         </CardContent>
       ) : null}
-    </Card>
-  );
-}
-
-export function NextLockCard({ next, locale }: { next: Occurrence | null; locale: string }) {
-  const { t } = useTranslation();
-  const fmt = (d: Date) =>
-    d.toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('guard.nextLock.title')}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex items-start gap-3 text-sm">
-        <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-        {next ? (
-          <div>
-            <p className="font-medium">{next.title}</p>
-            <p className="text-muted-foreground">
-              {t(`guard.nextLock.${next.guardMode === 'strict' ? 'strict' : 'focus'}`, {
-                start: fmt(next.start),
-                end: fmt(next.end),
-              })}
-            </p>
-          </div>
-        ) : (
-          <p className="text-muted-foreground">{t('guard.nextLock.none')}</p>
-        )}
-      </CardContent>
     </Card>
   );
 }

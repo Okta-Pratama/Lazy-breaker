@@ -170,7 +170,30 @@ describe('daftar whiteboard', () => {
     );
   });
 
-  it('cari, sematkan, ganti nama, dan hapus', async () => {
+  it('pencarian baru muncul saat papannya banyak; urutan diatur lewat menu', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/focus?view=whiteboards');
+    const add = (title: string) =>
+      createWhiteboard(repo(db), { title, template: 'blank', spaceId: TEST_SPACE });
+    for (const title of ['Aljabar', 'Biologi', 'Fisika', 'Kimia', 'Logika', 'Musik']) {
+      await add(title);
+    }
+    const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(6));
+    expect(screen.queryByRole('searchbox')).toBeNull();
+
+    await add('Zoologi');
+    const search = await screen.findByRole('searchbox', { name: 'Cari papan tulis' });
+    await user.type(search, 'fis');
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    await user.clear(search);
+
+    await user.click(screen.getByRole('button', { name: 'Urutkan & impor' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Judul (A–Z)' }));
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Aljabar');
+  });
+
+  it('sematkan, ganti nama, dan hapus', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/workspace');
     await createWhiteboard(repo(db), { title: 'Fisika', template: 'blank', spaceId: TEST_SPACE });
@@ -191,23 +214,16 @@ describe('daftar whiteboard', () => {
     const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
 
-    await user.type(screen.getByRole('searchbox', { name: 'Cari papan tulis' }), 'fis');
-    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
-    await user.clear(screen.getByRole('searchbox', { name: 'Cari papan tulis' }));
-
     // Sematkan Kimia → pindah ke atas.
-    const kimia = screen.getByRole('group', { name: 'Opsi untuk Kimia' });
-    await user.click(within(kimia).getByRole('button', { name: 'Sematkan' }));
+    await user.click(screen.getByRole('button', { name: 'Opsi untuk Kimia' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Sematkan' }));
     await waitFor(() =>
       expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Kimia'),
     );
 
     // Ganti nama Fisika.
-    await user.click(
-      within(screen.getByRole('group', { name: 'Opsi untuk Fisika' })).getByRole('button', {
-        name: 'Ganti nama',
-      }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Opsi untuk Fisika' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Ganti nama' }));
     const rename = await screen.findByRole('dialog', { name: 'Ganti nama papan tulis' });
     await user.clear(within(rename).getByLabelText('Judul'));
     await user.type(within(rename).getByLabelText('Judul'), 'Fisika Dasar');
@@ -215,11 +231,8 @@ describe('daftar whiteboard', () => {
     expect(await within(list).findByText('Fisika Dasar')).toBeInTheDocument();
 
     // Hapus Kimia (dengan konfirmasi).
-    await user.click(
-      within(screen.getByRole('group', { name: 'Opsi untuk Kimia' })).getByRole('button', {
-        name: 'Hapus',
-      }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Opsi untuk Kimia' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Hapus' }));
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus' }),
     );
@@ -233,11 +246,8 @@ describe('daftar whiteboard', () => {
     expect(await db.whiteboard_file_cache.count()).toBe(1);
 
     // Hapus lagi tanpa diurungkan: cache gambar papan ikut dibuang.
-    await user.click(
-      within(screen.getByRole('group', { name: 'Opsi untuk Kimia' })).getByRole('button', {
-        name: 'Hapus',
-      }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Opsi untuk Kimia' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Hapus' }));
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus' }),
     );
@@ -519,7 +529,7 @@ describe('editor whiteboard', () => {
 
 /** Input file tersembunyi di balik tombol Impor. */
 async function importInput(): Promise<HTMLInputElement> {
-  await screen.findByRole('button', { name: 'Impor file papan tulis (.blb atau .excalidraw)' });
+  await screen.findByRole('button', { name: 'Urutkan & impor' });
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('input impor tidak ada');
   return input;

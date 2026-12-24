@@ -1,17 +1,19 @@
 import { can } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
-import { Button, Skeleton } from '@lazy-breaker/ui';
+import { Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { LiveStatusList } from '../components/LiveStatusList';
+import { SpaceActivityList } from '../components/SpaceActivityList';
 import { SpaceBadge } from '../components/SpaceBadge';
+import { SpaceNotFound } from '../components/SpaceNotFound';
 import { TeamReportSection } from '../components/TeamReportSection';
 import { useMemberNames, useMemberProfiles, useMySpace, useSpaceLive } from '../lib/hooks';
 
-/** `/spaces/:id/tracking`: status langsung anggota + laporan jam (11-fitur-tim §5.2, §5.4). */
+/** `/spaces/:id/tracking`: status langsung anggota, laporan jam, dan riwayat (11-fitur-tim §5.2, §5.4). */
 export function Component() {
   const { t } = useTranslation();
   const { spaceId } = useParams();
@@ -40,19 +42,7 @@ export function Component() {
       </div>
     );
   }
-  if (mine === null || mine.kind === 'personal') {
-    return (
-      <div className={PAGE_CLASS}>
-        <PageHeader title={t('spaces.tracking.title')} backTo="/spaces" />
-        <p role="alert" className="mt-5">
-          {t('spaces.detail.notFound')}
-        </p>
-        <Button asChild variant="outline" className="mt-3">
-          <Link to="/spaces">{t('spaces.detail.back')}</Link>
-        </Button>
-      </div>
-    );
-  }
+  if (mine === null || mine.kind === 'personal') return <SpaceNotFound />;
 
   const titles = new Map((cards ?? []).map((c) => [c.id, c.title]));
   const cardTitleOf = (id: string | null) => (id ? (titles.get(id) ?? null) : null);
@@ -101,6 +91,7 @@ export function Component() {
             </p>
           )}
         </section>
+        <SpaceActivityList spaceId={mine.space.id} />
       </div>
     </div>
   );

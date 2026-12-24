@@ -74,6 +74,8 @@ export function offlineWeb({ disabled }: { disabled: boolean }): PluginOption[] 
         ],
         // Nama berkas di assets/ sudah memuat hash isinya.
         dontCacheBustURLsMatching: /^assets\//,
+        // `?v=` pada ikon hanya untuk memaksa browser mengambil gambar baru; berkasnya tetap sama.
+        ignoreURLParametersMatching: [/^v$/, /^utm_/, /^fbclid$/],
         navigateFallback: '/index.html',
         clientsClaim: true,
         cleanupOutdatedCaches: true,

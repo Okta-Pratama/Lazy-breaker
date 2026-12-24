@@ -306,6 +306,24 @@ describe('Mengubah jadwal berulang', () => {
     expect((await db.rows('events').get(kuliah.id))?.start_time).toBe('07:00:00');
   });
 
+  it('suara HP per jadwal tersimpan tanpa mengubah jadwalnya, dan tampil sebagai tanda', async () => {
+    const user = userEvent.setup();
+    const kuliah = eventRow();
+    const { db } = await renderApp(`/schedule/${kuliah.id}?date=2026-12-14&edit=1`);
+    await db.rows('events').put(kuliah);
+    await screen.findByLabelText('Nama jadwal');
+    await user.click(screen.getByRole('button', { name: /Opsi lainnya/ }));
+    const group = await screen.findByRole('group', { name: 'Suara HP' });
+    await user.click(within(group).getByRole('radio', { name: 'Getar' }));
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Suara HP')).toBeInTheDocument();
+    expect(await screen.findByText('Getar')).toBeInTheDocument();
+    const guard = (await db.rows('user_settings').get(TEST_USER))?.guard as {
+      autoSilence: { events: Record<string, string> };
+    };
+    expect(guard.autoSilence.events).toEqual({ [kuliah.id]: 'vibrate' });
+  });
+
   it('mengubah judul tidak bisa "hanya kejadian ini"; "Hapus · ini dan berikutnya" memotong seri', async () => {
     const user = userEvent.setup();
     const kuliah = eventRow();

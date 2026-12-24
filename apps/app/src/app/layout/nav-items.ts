@@ -1,17 +1,13 @@
 import type { Capabilities } from '@lazy-breaker/platform';
 import {
-  AlarmClock,
   BookOpen,
   CalendarDays,
   ChartColumn,
   House,
   Search,
   Settings,
-  Shapes,
   ShieldCheck,
-  Sparkles,
   Target,
-  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -20,6 +16,8 @@ import { isAndroidOnly } from '@/shared/is-android-only';
 export interface NavItem {
   key: string;
   path: string;
+  /** Alamat lain yang termasuk menu ini, supaya penandanya tetap menyala di sana. */
+  alsoAt?: readonly string[];
   icon: LucideIcon;
   /** Kunci i18n untuk label. */
   labelKey: string;
@@ -39,11 +37,15 @@ export const navItems: readonly NavItem[] = [
     labelKey: 'nav.schedule',
     mobile: 'primary',
   },
-  { key: 'focus', path: '/focus', icon: Target, labelKey: 'nav.focus', mobile: 'primary' },
-  { key: 'workspace', path: '/workspace', icon: Shapes, labelKey: 'nav.workspace', mobile: 'more' },
-  // Sejak About #154: pemilih ruang hanya tampil bila sudah punya ruang tim, jadi ruang tim
-  // perlu pintu masuk sendiri.
-  { key: 'spaces', path: '/spaces', icon: Users, labelKey: 'nav.spaces', mobile: 'more' },
+  // Satu menu untuk timer, papan tugas, papan tulis, dan ruang tim (About #166).
+  {
+    key: 'focus',
+    path: '/focus',
+    alsoAt: ['/workspace', '/spaces', '/invite'],
+    icon: Target,
+    labelKey: 'nav.focus',
+    mobile: 'primary',
+  },
   // Sejak Fase 5D (09 §3): Keuangan di bottom nav, Buku pindah ke Lainnya.
   {
     key: 'finance',
@@ -53,30 +55,25 @@ export const navItems: readonly NavItem[] = [
     mobile: 'primary',
   },
   { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'more' },
+  // Kunci aplikasi, alarm, dan senyap otomatis dalam satu halaman (About #167).
   {
     key: 'guard',
     path: '/guard',
+    alsoAt: ['/wakeup'],
     icon: ShieldCheck,
     labelKey: 'nav.guard',
     mobile: 'more',
     requires: 'appGuard',
   },
-  {
-    key: 'wakeup',
-    path: '/wakeup',
-    icon: AlarmClock,
-    labelKey: 'nav.wakeup',
-    mobile: 'more',
-    requires: 'wakeUp',
-  },
+  // Statistik dan AI Coach jadi satu (About #168): saran mingguan tampil di atas angkanya.
   {
     key: 'stats',
     path: '/focus/stats',
+    alsoAt: ['/coach'],
     icon: ChartColumn,
     labelKey: 'nav.stats',
     mobile: 'more',
   },
-  { key: 'coach', path: '/coach', icon: Sparkles, labelKey: 'nav.coach', mobile: 'more' },
   // Di sidebar tampil paling atas (Sidebar.tsx), di HP ada di Lainnya.
   { key: 'search', path: '/search', icon: Search, labelKey: 'nav.search', mobile: 'more' },
   { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
@@ -98,13 +95,15 @@ export function unavailableBadgeKey(item: NavItem, capabilities: Capabilities): 
 
 /**
  * Item aktif = item dengan path terpanjang yang cocok. Jadi `/focus/stats` mengaktifkan
- * Statistik, bukan Produktif, sementara `/focus/boards/1` tetap mengaktifkan Produktif.
+ * Perkembangan, bukan Produktif, sementara `/focus/boards/1` tetap mengaktifkan Produktif.
  */
 export function findActiveNavKey(pathname: string): string | undefined {
-  let best: NavItem | undefined;
+  let best: { key: string; length: number } | undefined;
   for (const item of navItems) {
-    if (matches(item.path, pathname) && (!best || item.path.length > best.path.length)) {
-      best = item;
+    for (const path of [item.path, ...(item.alsoAt ?? [])]) {
+      if (matches(path, pathname) && (!best || path.length > best.length)) {
+        best = { key: item.key, length: path.length };
+      }
     }
   }
   return best?.key;

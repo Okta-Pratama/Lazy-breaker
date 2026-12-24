@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
+import { WakeExtras } from '@/features/wakeup';
 import { Page } from '@/shared/Page';
 import {
   AlwaysAllowedCard,
@@ -18,7 +19,11 @@ import {
   Toggle,
   WarnRow,
 } from '../components/SettingsFields';
-import { updateGuardSettings, useGuardSettings, type GuardSettingsPatch } from '../lib/settings';
+import {
+  updateGuardSettings,
+  useGuardSettings,
+  type GuardSettingsPatch,
+} from '@/app/data/guard-settings';
 import { GUARD_CHANGED } from '../lib/use-guard-sync';
 
 /** Pengaturan › Lazy Guard (04 §2): kuota, Lazy Lock, darurat, peringatan, rollover. */
@@ -178,6 +183,7 @@ export function Component() {
           value={settings.alwaysAllowed}
           onSave={(v) => save({ alwaysAllowed: v })}
         />
+        <WakeExtras />
       </div>
     </Page>
   );

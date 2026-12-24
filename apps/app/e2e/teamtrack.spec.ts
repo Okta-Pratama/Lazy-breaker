@@ -96,7 +96,7 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
 
   await pageA.goto(`/spaces/${space.id}/tracking`);
   await expect(
-    pageA.getByRole('heading', { level: 1, name: 'Tracking · Tim Tracking' }),
+    pageA.getByRole('heading', { level: 1, name: 'Laporan Tim Tracking' }),
   ).toBeVisible();
   await expect(pageA.getByText('Status langsung')).toBeVisible();
 

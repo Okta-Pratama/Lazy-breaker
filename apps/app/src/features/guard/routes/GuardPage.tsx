@@ -1,25 +1,25 @@
-import { lazyLockActive } from '@lazy-breaker/core';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Skeleton,
-} from '@lazy-breaker/ui';
-import { ChartColumn, Settings2, ShieldCheck, TriangleAlert } from 'lucide-react';
-import { useMemo } from 'react';
+import { lazyLockActive, soundModeFor } from '@lazy-breaker/core';
+import { Button, Skeleton } from '@lazy-breaker/ui';
+import { Settings2 } from 'lucide-react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useData } from '@/app/data/data-context';
+import {
+  updateGuardSettings,
+  useGuardSettings,
+  type GuardSettingsPatch,
+} from '@/app/data/guard-settings';
+import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useNow } from '@/features/productivity';
 import { computeAll, useScheduleContext, useScheduleRows } from '@/features/schedule';
+import { AlarmSection, WakePermissionNotice } from '@/features/wakeup';
 import { AppOnlyNotice } from '@/shared/AppOnlyNotice';
 import { Page } from '@/shared/Page';
-import { HowFreeTimeWorks } from '../components/HowFreeTimeWorks';
-import { LazyLockCard, NextLockCard, QuotaCard } from '../components/SummaryCards';
-import { useGuardSettings } from '../lib/settings';
+import { PermissionNotice } from '@/shared/PermissionNotice';
+import { DuringSchedule } from '../components/DuringSchedule';
+import { LeisureCard } from '../components/LeisureCard';
 import { quotaSummary } from '../lib/summary';
 import { lazyLockClearedAt } from '../lib/sync';
 import {
@@ -30,12 +30,20 @@ import {
   useGuardRows,
   useNativeGuard,
 } from '../lib/use-guard-data';
+import { useSoundAccess } from '../lib/use-sound-access';
 
-/** Ringkasan Lazy Guard (04 §6): sisa Waktu Santai, alasannya, Lazy Lock, dan kunci berikutnya. */
+const NEXT_HOURS = 48;
+
+/**
+ * Penjaga (About #167): Waktu Santai, alarm, dan yang terjadi di HP saat ada jadwal, semuanya dalam
+ * satu halaman tanpa tab. Yang jarang dipakai ada di balik tombol pengaturan.
+ */
 export function Component() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const platform = usePlatform();
   const native = platform.guard.isSupported();
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
   const now = useNow(60_000);
   const rows = useGuardRows();
   const day = useGuardDay(now);
@@ -44,55 +52,57 @@ export function Component() {
   const scheduleCtx = useScheduleContext();
   const deviceId = useDeviceId();
   const { state } = useNativeGuard();
+  const access = useSoundAccess();
+  const userId = session?.userId;
 
   const next = useMemo(() => {
-    if (!scheduleRows || !scheduleCtx) return undefined;
-    const range = { start: now, end: new Date(now.getTime() + 48 * 3_600_000) };
+    if (!scheduleRows || !scheduleCtx || !guard) return undefined;
+    const range = { start: now, end: new Date(now.getTime() + NEXT_HOURS * 3_600_000) };
+    const { autoSilence } = guard;
     return (
       computeAll(scheduleRows, scheduleCtx, range).find(
-        (o) => o.guardMode !== 'none' && o.end.getTime() > now.getTime(),
+        (o) =>
+          o.end > now &&
+          (o.guardMode !== 'none' ||
+            (autoSilence.enabled && soundModeFor(o, autoSilence) !== null)),
       ) ?? null
     );
-  }, [scheduleRows, scheduleCtx, now]);
+  }, [scheduleRows, scheduleCtx, guard, now]);
 
-  const actions = (
-    <>
-      <Button asChild variant="outline" size="sm">
-        <Link to="/guard/stats">
-          <ChartColumn aria-hidden="true" />
-          {t('guard.stats.title')}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="icon" aria-label={t('guard.settings.title')}>
-        <Link to="/settings/guard">
-          <Settings2 aria-hidden="true" />
-        </Link>
-      </Button>
-    </>
+  const save = useCallback(
+    (patch: GuardSettingsPatch) => {
+      if (repo && userId) void updateGuardSettings(db, repo, userId, patch);
+    },
+    [db, repo, userId],
   );
 
-  if (!rows || !day || !guard || !scheduleCtx || next === undefined) {
+  const actions = (
+    <Button asChild variant="ghost" size="icon">
+      <Link to="/settings/guard" aria-label={t('guard.settings.open')}>
+        <Settings2 aria-hidden="true" strokeWidth={1.75} />
+      </Link>
+    </Button>
+  );
+
+  if (!rows || !day || !guard || !scheduleRows || !scheduleCtx || next === undefined) {
     return (
       <Page title={t('guard.title')} actions={actions}>
-        <div className="flex flex-col gap-5" aria-busy="true">
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-24 w-full" />
+        <div className="flex flex-col gap-6" aria-busy="true">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-56 w-full" />
         </div>
       </Page>
     );
   }
 
-  const summary = quotaSummary(rows.ledger, rows.usage, day.today);
-  const progress = productiveMinutesToday(rows, day, now);
-  const required = lazyLockRequired(guard, scheduleCtx.productivity.dailyTargetMinutes);
   const lockActive = lazyLockActive(now.toISOString(), {
     timezone: day.timeZone,
     dayStartTime: day.dayStart,
     lazyLock: {
       enabled: guard.lazyLock.enabled,
       checkTime: guard.lazyLock.checkTime,
-      requiredMinutes: required,
-      productiveMinutesSoFar: progress,
+      requiredMinutes: lazyLockRequired(guard, scheduleCtx.productivity.dailyTargetMinutes),
+      productiveMinutesSoFar: productiveMinutesToday(rows, day, now),
       clearedAt: lazyLockClearedAt(
         rows.sessions,
         rows.types,
@@ -101,71 +111,59 @@ export function Component() {
       ),
     },
   });
-  const limitedHere = rows.apps.filter((a) => a.device_id === deviceId && a.is_limited).length;
-  const needsSetup = native && state !== null && (!state.status.enabled || limitedHere === 0);
-  const permissionsLost =
-    native &&
+  const limited = rows.apps.filter((a) => a.is_limited);
+  // Di HP hanya aplikasi HP itu; di web semua yang dibatasi, sekali per aplikasi.
+  const count = native
+    ? limited.filter((a) => a.device_id === deviceId).length
+    : new Set(limited.map((a) => a.app_id)).size;
+  const needsSetup = native && state !== null && (!state.status.enabled || count === 0);
+  const guardPermissionLost =
     state !== null &&
     state.status.enabled &&
     (!state.permissions.usageAccess || !state.permissions.overlay);
 
   return (
-    <Page title={t('guard.title')} description={t('guard.subtitle')} actions={actions}>
-      <div className="flex flex-col gap-5">
-        {!native ? (
-          <AppOnlyNotice title={t('guard.webTitle')} description={t('guard.webNote')} />
-        ) : null}
-        {needsSetup ? (
-          <Card>
-            <CardHeader className="flex flex-row items-start gap-3">
-              <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-              <div className="flex flex-col gap-1.5">
-                <CardTitle>{t('guard.emptyTitle')}</CardTitle>
-                <CardDescription>{t('guard.emptyDescription')}</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <Button asChild>
-                <Link to="/guard/setup">{t('guard.action')}</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
-        {permissionsLost ? (
-          <Card className="border-destructive/50">
-            <CardHeader className="flex flex-row items-start gap-3">
-              <TriangleAlert
-                aria-hidden="true"
-                className="mt-0.5 size-5 shrink-0 text-destructive"
-              />
-              <div className="flex flex-col gap-1.5">
-                <CardTitle>{t('guard.permissionLost.title')}</CardTitle>
-                <CardDescription>{t('guard.permissionLost.description')}</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <Button asChild variant="outline">
-                <Link to="/guard/setup">{t('guard.permissionLost.action')}</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
-        {summary.rows.length === 0 ? <HowFreeTimeWorks /> : <QuotaCard summary={summary} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <LazyLockCard
-            enabled={guard.lazyLock.enabled}
-            checkTime={guard.lazyLock.checkTime}
-            required={required}
-            progress={progress}
-            active={lockActive}
-          />
-          <NextLockCard next={next} locale={i18n.language} />
+    <Page title={t('guard.title')} actions={actions}>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3 empty:hidden">
+          {platform.wakeAlarm.isSupported() ? null : (
+            <AppOnlyNotice
+              title={t(platform.kind === 'web' ? 'guard.webTitle' : 'guard.desktopTitle')}
+              description={t(platform.kind === 'web' ? 'guard.webNote' : 'guard.desktopNote')}
+            />
+          )}
+          {guardPermissionLost ? (
+            <PermissionNotice
+              text={t('guard.permissionLost.description')}
+              action={t('guard.permissionLost.action')}
+              to="/guard/setup"
+            />
+          ) : null}
+          <WakePermissionNotice />
+          {guard.autoSilence.enabled && access === false ? (
+            <PermissionNotice
+              text={t('guard.silence.accessLost')}
+              action={t('guard.silence.accessFix')}
+              onClick={() => void platform.soundMode.openAccessSettings()}
+            />
+          ) : null}
         </div>
-        {native && !needsSetup ? (
-          <Button asChild variant="outline" className="self-start">
-            <Link to="/guard/apps">{t('guard.appsLink', { count: limitedHere })}</Link>
-          </Button>
-        ) : null}
+        <LeisureCard
+          summary={quotaSummary(rows.ledger, rows.usage, day.today)}
+          locked={lockActive}
+        />
+        <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-2">
+          <AlarmSection />
+          <DuringSchedule
+            guard={guard}
+            apps={{ count, to: needsSetup ? '/guard/setup' : '/guard/apps' }}
+            next={next}
+            events={scheduleRows.events}
+            timeZone={day.timeZone}
+            access={access}
+            onChange={save}
+          />
+        </div>
       </div>
     </Page>
   );

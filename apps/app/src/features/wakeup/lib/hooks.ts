@@ -1,18 +1,21 @@
 import {
   PRAYER_ORDER,
   resolveAlarmTimes,
+  type AlarmMute,
   type RowOf,
   type WakeupSettings,
 } from '@lazy-breaker/core';
 import { useLiveRows, type LazyBreakerDb, type Repository } from '@lazy-breaker/db';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
+import { useRepository } from '@/app/data/hooks';
 import {
   computeAll,
   useScheduleContext,
   useScheduleRows,
   type ScheduleContext,
 } from '@/features/schedule';
+import { notifyWakeChanged } from './events';
 import { parseWakeupSettings } from './sync';
 
 const DAY = 24 * 60 * 60_000;
@@ -104,4 +107,19 @@ export function useNextRings(
     }
     return { next, timeZone: ctx.timeZone, hasLocation: ctx.location !== null };
   }, [alarms, rows, ctx, now]);
+}
+
+/** Bungkam semua alarm, atau `null` untuk membunyikannya lagi; HP langsung diberi tahu. */
+export function useSetMute(): (mute: AlarmMute | null) => Promise<void> {
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  const userId = session?.userId;
+  return useCallback(
+    async (alarmMute) => {
+      if (!repo || !userId) return;
+      await updateWakeSettings(db, repo, userId, { alarmMute });
+      notifyWakeChanged();
+    },
+    [db, repo, userId],
+  );
 }

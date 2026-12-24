@@ -25,4 +25,8 @@
     <string name="wake_face_liveness">Sekarang kedipkan mata atau tolehkan kepala.</string>
     <string name="wake_face_done">Berhasil!</string>
     <string name="wake_snooze">Tunda %1$d menit</string>
+    <string name="wake_emergency">Darurat, tahan 3 detik</string>
+    <string name="wake_muted_title">Alarm “%1$s” dibungkam</string>
+    <string name="wake_muted_text">Tidak berbunyi karena alarm sedang dibungkam. Ketuk untuk mengaturnya.</string>
+    <string name="wake_muted_stop">Hentikan getar</string>
 </resources>

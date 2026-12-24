@@ -13,6 +13,8 @@ import { Link } from 'react-router';
 import { detailHref } from '../lib/links';
 import { formatClock, formatDay, mondayOf } from '../lib/time';
 import { OccurrenceItem } from './OccurrenceItem';
+import { useOccurrenceMarks, type Mark } from '../lib/use-marks';
+import { OccurrenceMarks } from './OccurrenceMarks';
 
 export interface ViewProps {
   occurrences: readonly Occurrence[];
@@ -51,6 +53,7 @@ function DayRows({
   props: ViewProps;
   children?: ReactNode;
 }) {
+  const marksOf = useOccurrenceMarks();
   return (
     <ul>
       {items.map((o) => (
@@ -63,6 +66,7 @@ function DayRows({
           showCheckin={props.canCheckIn(o)}
           conflict={props.conflicting.has(o.key)}
           view="day"
+          marks={marksOf(o)}
         />
       ))}
       {children}
@@ -160,6 +164,7 @@ const LINE: Record<Tone, string> = {
 /** Pekan di layar lebar: tujuh kolom tanpa kotak, hanya hari ini yang berlatar putih. */
 export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
   const { t, i18n } = useTranslation();
+  const marksOf = useOccurrenceMarks();
   const groups = groupByDay(props.occurrences, props.dayOf);
   const monday = mondayOf(props.focusDay);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -195,6 +200,7 @@ export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
                     key={item.type === 'single' ? item.occurrence.key : item.key}
                     item={item}
                     props={props}
+                    marks={item.type === 'single' ? marksOf(item.occurrence) : []}
                   />
                 ))}
               </ul>
@@ -213,7 +219,15 @@ export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
   );
 }
 
-function WeekItem({ item, props }: { item: ScheduleItem; props: ViewProps }) {
+function WeekItem({
+  item,
+  props,
+  marks,
+}: {
+  item: ScheduleItem;
+  props: ViewProps;
+  marks: readonly Mark[];
+}) {
   const { t, i18n } = useTranslation();
   const single = item.type === 'single' ? item.occurrence : null;
   const parts = item.type === 'single' ? [item.occurrence] : item.steps;
@@ -249,7 +263,10 @@ function WeekItem({ item, props }: { item: ScheduleItem; props: ViewProps }) {
         LINE[current ? 'now' : mandatory ? 'mandatory' : 'normal'],
       )}
     >
-      <p className="tabular-nums">{time}</p>
+      <p className="tabular-nums">
+        {time}
+        <OccurrenceMarks marks={marks} />
+      </p>
       <p className="text-sm leading-[1.35] font-medium text-pretty wrap-break-word text-foreground xl:text-sm">
         {name}
       </p>

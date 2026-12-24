@@ -24,7 +24,8 @@ describe('Wake Up di web', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
 
     expect(await screen.findByText('Kuliah pagi')).toBeInTheDocument();
-    expect(screen.getByText('05:00 · Sen–Jum')).toBeInTheDocument();
+    expect(screen.getByText(/^05[.:]00$/)).toBeInTheDocument();
+    expect(screen.getByText('Sen–Jum')).toBeInTheDocument();
     const [alarm] = await liveAlarms(app);
     expect(alarm).toMatchObject({
       user_id: TEST_USER,
@@ -53,19 +54,46 @@ describe('Wake Up di web', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
     await userEvent.click(await screen.findByRole('switch', { name: 'Aktifkan Tes' }));
     await waitFor(async () => expect((await liveAlarms(app))[0]?.is_enabled).toBe(false));
-    expect(await screen.findByText('Mati')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('link', { name: /Tes/ }));
+    await userEvent.click(screen.getByRole('link', { name: 'Tes' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Hapus alarm' }));
     await userEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus alarm' }),
     );
-    expect(await screen.findByText('Belum ada alarm')).toBeInTheDocument();
-    expect(await liveAlarms(app)).toEqual([]);
+    await waitFor(async () => expect(await liveAlarms(app)).toEqual([]));
+    expect(await screen.findByRole('heading', { name: 'Penjaga' })).toBeInTheDocument();
+  });
+
+  it('membungkam alarm: jelas di Penjaga dan Hari Ini, lalu dibunyikan lagi', async () => {
+    const app = await renderApp('/guard');
+    const mute = async () =>
+      ((await app.db.rows('user_settings').get(TEST_USER))?.wakeup as { alarmMute?: unknown })
+        .alarmMute;
+    await userEvent.click(await screen.findByRole('button', { name: 'Jangan bunyikan alarm' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Jangan bunyikan alarm' });
+    await userEvent.click(within(sheet).getByRole('radio', { name: 'Diam total' }));
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Bungkam alarm' }));
+    expect(await screen.findByText('Alarm dibungkam')).toBeInTheDocument();
+    expect(await mute()).toMatchObject({ mode: 'silent' });
+
+    await app.router.navigate('/');
+    expect(await screen.findByText(/Alarm dibungkam sampai/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bunyikan' }));
+    await waitFor(async () => expect(await mute()).toBeNull());
+  });
+
+  it('setelah alarm dihentikan darurat, langsung menawarkan membungkam yang lain', async () => {
+    const app = await renderApp('/guard?mute=1');
+    expect(
+      await screen.findByText(/Alarm berhenti\. Kalau masih di tempat yang sama/),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tutup' }));
+    await waitFor(() => expect(app.router.state.location.search).toBe(''));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('Mode Sakit menyala 24 jam dan bisa dimatikan', async () => {
-    const app = await renderApp('/wakeup');
+    const app = await renderApp('/settings/guard');
     await userEvent.click(await screen.findByRole('button', { name: 'Nyalakan 24 jam' }));
     expect(await screen.findByText(/Aktif sampai/)).toBeInTheDocument();
     const row = await app.db.rows('user_settings').get(TEST_USER);
@@ -78,7 +106,9 @@ describe('Wake Up di web', () => {
 describe('Wake Up di Android', () => {
   it('izin belum lengkap → layar penjelasan per izin, lalu membuka pengaturan sistem', async () => {
     const wake = new FakeWakeAlarm();
-    await renderApp('/wakeup', { platform: androidPlatformWithWake(wake) });
+    await renderApp('/wakeup/new', { platform: androidPlatformWithWake(wake) });
+    await userEvent.type(await screen.findByLabelText('Nama alarm'), 'Bangun');
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
     expect(await screen.findByText(/Izin belum lengkap/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Lengkapi izin' }));
 
@@ -101,7 +131,7 @@ describe('Wake Up di Android', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Selesai' }));
     expect(wake.opened).toEqual(['exactAlarm', 'fullScreenIntent']);
     // Kamera dilewati: alarm default (wajah + benda) memberi tahu bahwa diganti matematika.
-    expect(await screen.findByRole('heading', { name: 'Wake Up' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Penjaga' })).toBeInTheDocument();
   });
 
   it('alarm baru dikirim ke native; alarm dimatikan → layar pagi', async () => {
@@ -125,7 +155,8 @@ describe('Wake Up di Android', () => {
       { timeout: 5_000 },
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Uji bunyi' }));
+    await app.router.navigate('/settings/guard');
+    await userEvent.click(await screen.findByRole('button', { name: 'Uji bunyi' }));
     expect(await screen.findByText(/berbunyi 5 detik/)).toBeInTheDocument();
     expect(wake.tests).toEqual([{ seconds: 5 }]);
 
@@ -160,7 +191,7 @@ describe('Wake Up di Android', () => {
       cursor: 'c2',
     };
     const app = await renderApp('/wakeup', { platform: androidPlatformWithWake(wake) });
-    await screen.findByText('Belum ada alarm');
+    await screen.findByRole('link', { name: 'Tambah alarm' });
     wake.dismiss('33333333-3333-4333-8333-333333333333');
     await waitFor(() => expect(app.router.state.location.pathname).toBe('/wakeup/morning'));
     expect(

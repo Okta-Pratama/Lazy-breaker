@@ -5,6 +5,7 @@ import { ChartColumn, Download, Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
+import { CoachSummary } from '@/features/coach';
 import { Page } from '@/shared/Page';
 import { ActivityIcon } from '../components/ActivityIcon';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
@@ -37,7 +38,7 @@ export function Component() {
 
   if (!stats) {
     return (
-      <Page title={t('focus.statsTitle')} backTo="/focus">
+      <Page title={t('focus.statsTitle')}>
         <div className="grid gap-4 md:grid-cols-2" aria-busy="true">
           <Skeleton className="h-56" />
           <Skeleton className="h-56" />
@@ -48,7 +49,8 @@ export function Component() {
 
   if (stats.sessions.length === 0) {
     return (
-      <Page title={t('focus.statsTitle')} backTo="/focus">
+      <Page title={t('focus.statsTitle')}>
+        <CoachSummary />
         <EmptyState
           icon={ChartColumn}
           title={t('focus.statsEmptyTitle')}
@@ -87,12 +89,17 @@ export function Component() {
   };
 
   return (
-    <Page title={t('focus.statsTitle')} backTo="/focus">
-      <div className="mb-4 flex justify-end">
-        <Button variant="secondary" onClick={exportCsv}>
+    <Page
+      title={t('focus.statsTitle')}
+      actions={
+        <Button variant="outline" onClick={exportCsv}>
           <Download aria-hidden="true" strokeWidth={1.75} />
           {t('focus.stats.export')}
         </Button>
+      }
+    >
+      <div className="mb-4">
+        <CoachSummary />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <Section title={t('focus.stats.todayTitle')}>

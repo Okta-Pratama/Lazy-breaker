@@ -8,6 +8,7 @@ import { TodayLeisure } from '@/features/guard';
 import { AssignedCards, DueCards, StartFocusButton, TodayProgress } from '@/features/productivity';
 import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
 import { TeamPresenceCards } from '@/features/spaces';
+import { TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { GettingStarted } from '../components/GettingStarted';
 
@@ -51,6 +52,7 @@ export function Component() {
       />
       <div className="mt-6 flex flex-col gap-10">
         <GettingStarted />
+        <TodayMuted />
         {today ? (
           <TodayNow
             today={today}

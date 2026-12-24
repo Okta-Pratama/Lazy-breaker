@@ -20,7 +20,7 @@ import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
 import { AppPicker, MinutesField, OemGuide, PermissionStep, StepFrame } from './SetupSteps';
 import { saveSelection, selectableApps, suggested } from '../lib/apps';
-import { updateGuardSettings, useGuardSettings } from '../lib/settings';
+import { updateGuardSettings, useGuardSettings } from '@/app/data/guard-settings';
 import { useDeviceId, useGuardRows, useNativeGuard } from '../lib/use-guard-data';
 import { GUARD_CHANGED } from '../lib/use-guard-sync';
 

@@ -31,6 +31,9 @@ data class WakeAlarm(
     val maxRingMinutes: Int,
 )
 
+/** Semua alarm dibungkam (About #167). [until] kosong = sampai dinyalakan lagi. */
+data class AlarmMute(val until: Instant?, val vibrate: Boolean)
+
 data class WakeConfig(
     val version: Int,
     val generatedAt: Instant,
@@ -39,10 +42,14 @@ data class WakeConfig(
     val alarms: List<WakeAlarm>,
     val headphoneVolumeCapPercent: Int,
     val sickModeUntil: Instant?,
+    val mute: AlarmMute? = null,
 ) {
     fun alarm(id: String): WakeAlarm? = alarms.firstOrNull { it.id == id }
 
     fun sickModeActive(now: Instant): Boolean = sickModeUntil?.isAfter(now) == true
+
+    /** Dihitung saat alarm berbunyi, jadi bungkam berakhir sendiri walau aplikasi tidak dibuka. */
+    fun muteActive(now: Instant): AlarmMute? = mute?.takeIf { it.until == null || it.until.isAfter(now) }
 }
 
 /** Konfigurasi dari JS ditolak utuh bila versinya tidak dikenal atau isinya rusak. */
@@ -63,6 +70,10 @@ object WakeConfigParser {
                 alarms = json.getJSONArray("alarms").objects().map(::parseAlarm),
                 headphoneVolumeCapPercent = json.getInt("headphoneVolumeCapPercent").coerceIn(10, 100),
                 sickModeUntil = json.optStringOrNull("sickModeUntil")?.let(::parseInstant),
+                // Tidak ada di konfigurasi dari versi lama: berarti tidak dibungkam.
+                mute = json.optJSONObject("mute")?.let {
+                    AlarmMute(it.optStringOrNull("until")?.let(::parseInstant), it.getString("mode") == "vibrate")
+                },
             )
         } catch (e: WakeConfigException) {
             throw e

@@ -38,3 +38,13 @@ export {
   type ChoiceDialogOption,
   type ChoiceDialogProps,
 } from './components/choice-dialog';
+export {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from './components/menu';

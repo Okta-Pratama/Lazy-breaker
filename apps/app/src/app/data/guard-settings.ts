@@ -1,7 +1,8 @@
 import { guardSettingsSchema, type GuardSettings } from '@lazy-breaker/core';
 import { useLiveRows, type LazyBreakerDb, type Repository } from '@lazy-breaker/db';
-import { useMemo } from 'react';
-import { useData } from '@/app/data/data-context';
+import { useCallback, useMemo } from 'react';
+import { useData } from './data-context';
+import { useRepository } from './hooks';
 
 export function parseGuard(raw: unknown): GuardSettings {
   const parsed = guardSettingsSchema.safeParse(raw ?? {});
@@ -42,18 +43,61 @@ export function mergeGuard(current: GuardSettings, patch: GuardSettingsPatch): G
 
 let queue: Promise<void> = Promise.resolve();
 
-/** Simpan sebagian `guard` ke baris terbaru (antrean, supaya ketukan beruntun tidak saling timpa). */
+/** Simpan `guard` hasil ubahan [change] dari baris terbaru; ketukan beruntun tidak saling timpa. */
+function enqueue(
+  db: LazyBreakerDb,
+  repo: Repository<'user_settings'>,
+  userId: string,
+  change: (current: GuardSettings) => GuardSettingsPatch,
+): Promise<void> {
+  const run = queue.then(async () => {
+    const row = await db.rows('user_settings').get(userId);
+    if (!row) return;
+    const current = parseGuard(row.guard);
+    await repo.update(userId, { guard: mergeGuard(current, change(current)) });
+  });
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 export function updateGuardSettings(
   db: LazyBreakerDb,
   repo: Repository<'user_settings'>,
   userId: string,
   patch: GuardSettingsPatch,
 ): Promise<void> {
-  const run = queue.then(async () => {
-    const row = await db.rows('user_settings').get(userId);
-    if (!row) return;
-    await repo.update(userId, { guard: mergeGuard(parseGuard(row.guard), patch) });
+  return enqueue(db, repo, userId, () => patch);
+}
+
+/** Suara HP untuk satu jadwal; `auto` = ikut kategorinya. */
+export type EventSound = 'auto' | GuardSettings['autoSilence']['events'][string];
+
+export function updateEventSound(
+  db: LazyBreakerDb,
+  repo: Repository<'user_settings'>,
+  userId: string,
+  eventIds: readonly string[],
+  sound: EventSound,
+): Promise<void> {
+  return enqueue(db, repo, userId, ({ autoSilence }) => {
+    const kept = Object.entries(autoSilence.events).filter(([id]) => !eventIds.includes(id));
+    const added = sound === 'auto' ? [] : eventIds.map((id) => [id, sound] as const);
+    return { autoSilence: { events: Object.fromEntries([...kept, ...added]) } };
   });
-  queue = run.catch(() => undefined);
-  return run;
+}
+
+/** Simpan suara HP untuk jadwal tertentu (formulir jadwal). */
+export function useSaveEventSound(): (
+  eventIds: readonly string[],
+  sound: EventSound,
+) => Promise<void> {
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  const userId = session?.userId;
+  return useCallback(
+    async (eventIds, sound) => {
+      if (repo && userId) await updateEventSound(db, repo, userId, eventIds, sound);
+    },
+    [db, repo, userId],
+  );
 }

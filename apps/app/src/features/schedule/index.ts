@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 export { ReminderSync } from './components/ReminderSync';
+export { Note } from './components/Note';
 export { TodayNext } from './components/TodayNext';
 export { TodayNotes } from './components/TodayNotes';
 export { TodayNow } from './components/TodayNow';
@@ -31,7 +32,10 @@ export {
   useScheduleRows,
   type ScheduleContext,
 } from './lib/hooks';
-export { currentLocalDay, dayRange, formatDay } from './lib/time';
+export { currentLocalDay, dayRange, formatClock, formatDay, formatWallClock } from './lib/time';
+// Penjaga: memilih kategori dan jadwal yang disenyapkan.
+export { describeRepeat } from './lib/describe';
+export { CATEGORIES } from './lib/draft';
 // Onboarding: jam tidur langsung menjadi jadwal tidur.
 export { sleepEventFields } from './lib/draft';
 // AI Coach: saran "tambah jadwal" membuka form jadwal baru yang sudah terisi.

@@ -11,6 +11,7 @@ import type {
   IdlePort,
   NotificationsPort,
   SecureStoragePort,
+  SoundModePort,
   WakeAlarmPort,
 } from './ports';
 import type { Capabilities, PlatformKind } from './types';
@@ -19,6 +20,7 @@ export interface PlatformAdapters {
   notifications: NotificationsPort;
   guard: GuardPort;
   wakeAlarm: WakeAlarmPort;
+  soundMode: SoundModePort;
   idle: IdlePort;
   secureStorage: SecureStoragePort;
   bookFiles: BookFilesPort;

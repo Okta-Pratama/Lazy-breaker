@@ -33,7 +33,7 @@ export const wakeLogRecordSchema = z.object({
   scheduledFor: iso,
   rangAt: iso.nullable(),
   dismissedAt: iso.nullable(),
-  dismissedBy: z.enum(['challenge', 'fallback', 'timeout', 'cancelled']).nullable(),
+  dismissedBy: z.enum(['challenge', 'fallback', 'timeout', 'cancelled', 'emergency']).nullable(),
   snoozeCount: z.number().int().min(0),
   challengeResults: z.array(challengeResultSchema),
 });
@@ -63,6 +63,12 @@ function secondsToWake(log: WakeLogLike): number | null {
   return (Date.parse(log.dismissed_at) - rang) / 1000;
 }
 
+const UNCOUNTED: readonly (string | null)[] = [null, 'cancelled', 'emergency'];
+
+function isFinished(log: Pick<WakeLogLike, 'dismissed_by'>): boolean {
+  return !UNCOUNTED.includes(log.dismissed_by);
+}
+
 export function isWakeOnTime(log: WakeLogLike): boolean {
   if (log.dismissed_by !== 'challenge' || log.snooze_count > 0) return false;
   const seconds = secondsToWake(log);
@@ -71,20 +77,21 @@ export function isWakeOnTime(log: WakeLogLike): boolean {
 
 /**
  * Check-in `wake` dari satu log (08 §7): `done` bila tepat waktu, `missed` bila alarm habis
- * waktunya, selain itu `late`. Alarm yang dibatalkan atau belum selesai tidak dicatat.
+ * waktunya, selain itu `late`. Alarm yang dibatalkan, dibungkam atau dihentikan darurat, atau belum
+ * selesai tidak dicatat: di rumah sakit, alarm yang dimatikan bukan tanda malas bangun.
  */
 export function wakeCheckin(
   log: WakeLogLike,
   timeZone: string,
 ): { occurrenceDate: LocalDay; status: 'done' | 'late' | 'missed' } | null {
-  if (log.dismissed_by === null || log.dismissed_by === 'cancelled') return null;
+  if (!isFinished(log)) return null;
   const occurrenceDate = toLocalDay(log.scheduled_for, timeZone);
   if (log.dismissed_by === 'timeout') return { occurrenceDate, status: 'missed' };
   return { occurrenceDate, status: isWakeOnTime(log) ? 'done' : 'late' };
 }
 
 export interface WakeStats {
-  /** Alarm yang selesai (dibatalkan tidak dihitung). */
+  /** Alarm yang selesai (dibatalkan dan darurat tidak dihitung). */
   total: number;
   onTime: number;
   onTimeRatio: number | null;
@@ -92,11 +99,13 @@ export interface WakeStats {
   averageSecondsToWake: number | null;
   /** Tantangan dengan rata-rata waktu terlama. */
   hardestChallenge: ChallengeResult['type'] | null;
+  /** Alarm yang dibungkam atau dihentikan darurat. */
+  emergencies: number;
 }
 
 /** Statistik Wake Up (08 §8). */
 export function wakeStats(logs: readonly WakeLogRow[]): WakeStats {
-  const finished = logs.filter((l) => l.dismissed_by !== null && l.dismissed_by !== 'cancelled');
+  const finished = logs.filter(isFinished);
   const onTime = finished.filter(isWakeOnTime).length;
   const durations = finished
     .filter((l) => l.dismissed_by !== 'timeout')
@@ -131,5 +140,6 @@ export function wakeStats(logs: readonly WakeLogRow[]): WakeStats {
     averageSecondsToWake:
       durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : null,
     hardestChallenge: hardest,
+    emergencies: logs.filter((l) => l.dismissed_by === 'emergency').length,
   };
 }

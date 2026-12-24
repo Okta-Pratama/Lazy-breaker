@@ -28,7 +28,7 @@ function TeamPresenceItem({ team }: { team: MySpace }) {
     <ListRow
       title={
         <Link
-          to={`/spaces/${team.space.id}/tracking`}
+          to={`/spaces/${team.space.id}`}
           aria-label={t('spaces.tracking.todayTitle', { name: team.space.name, count: online })}
           className={ROW_LINK_CLASS}
         >

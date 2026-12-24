@@ -1,0 +1,68 @@
+import type { AutoSilenceSettings, QuietMode, RowOf } from '@lazy-breaker/core';
+import type { TFunction } from 'i18next';
+
+/** Urutan tampil: yang paling sering perlu tenang lebih dulu. `sholat` bukan kategori jadwal. */
+export const SILENCE_CATEGORIES = [
+  'kuliah',
+  'kerja',
+  'sholat',
+  'ibadah',
+  'tidur',
+  'organisasi',
+  'olahraga',
+  'pribadi',
+] as const;
+
+export function categoryName(category: string, t: TFunction): string {
+  return category === 'sholat' ? t('guard.silence.prayer') : t(`schedule.categories.${category}`);
+}
+
+/** Jadwal yang dipilih satu per satu dan masih ada. */
+export function silencedEvents(
+  settings: AutoSilenceSettings,
+  events: readonly RowOf<'events'>[],
+): RowOf<'events'>[] {
+  return events.filter((e) => settings.events[e.id] !== undefined);
+}
+
+/** "Kuliah, kerja, dan tidur"; lebih dari tiga: "Kuliah, kerja, dan 3 lainnya". */
+export function silenceSummary(
+  settings: AutoSilenceSettings,
+  events: readonly RowOf<'events'>[],
+  locale: string,
+  t: TFunction,
+): string {
+  const names = [
+    ...SILENCE_CATEGORIES.filter((c) => settings.categories[c]).map((c, i) => {
+      const name = categoryName(c, t);
+      return i === 0 ? name : name.toLocaleLowerCase(locale);
+    }),
+    ...silencedEvents(settings, events)
+      .filter((e) => settings.events[e.id] !== 'normal')
+      .map((e) => e.title),
+  ];
+  if (names.length === 0) return t('guard.silence.empty');
+  if (names.length <= 3) return new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
+  return t('guard.silence.more', { names: names.slice(0, 2).join(', '), count: names.length - 2 });
+}
+
+/** Pilihan baru dari daftar centang; suara yang sudah diatur dipertahankan. */
+export function applySelection(
+  settings: AutoSilenceSettings,
+  categories: ReadonlySet<string>,
+  eventIds: ReadonlySet<string>,
+): Pick<AutoSilenceSettings, 'categories' | 'events'> {
+  const pick = (ids: ReadonlySet<string>, old: Readonly<Record<string, QuietMode | 'normal'>>) =>
+    [...ids].map((id) => {
+      const before = old[id];
+      return [id, before === undefined || before === 'normal' ? 'silent' : before] as const;
+    });
+  // "Biasa" berarti sengaja dikecualikan dari kategorinya; jangan hilang karena tidak dicentang.
+  const exempt = Object.entries(settings.events).filter(
+    ([id, mode]) => mode === 'normal' && !eventIds.has(id),
+  );
+  return {
+    categories: Object.fromEntries(pick(categories, settings.categories)),
+    events: Object.fromEntries([...exempt, ...pick(eventIds, settings.events)]),
+  };
+}

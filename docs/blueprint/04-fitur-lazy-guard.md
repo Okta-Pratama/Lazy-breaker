@@ -164,6 +164,15 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 - **Pengaturan:** semua angka di `user_settings.guard`, dengan penjelasan efeknya.
 - Web: hanya ringkasan & statistik (tanpa kontrol perangkat), plus ajakan memasang aplikasi.
 
+### 6.1 Halaman Penjaga (About #169, menggantikan halaman Lazy Guard dan Wake Up yang terpisah)
+Satu halaman tanpa tab di `/guard`: Sisa Waktu Santai → Alarm → Saat ada jadwal (kunci aplikasi, senyap otomatis, jadwal berikutnya). Lazy Lock, Mode Sakit, uji bunyi, dan riwayat alarm ada di tombol pengaturan.
+
+### 6.2 Senyap otomatis (Android)
+- Mati sampai dinyalakan pengguna; layar penjelasan tampil sebelum izin Jangan Ganggu.
+- Kategori, Sholat, dan jadwal tertentu dipilih bebas, masing-masing getar atau senyap. Jadwal bertumpuk: yang paling senyap menang.
+- Suara kembali seperti semula saat jadwal selesai. Perubahan suara oleh pengguna di tengah jadwal dihormati. Alarm tetap berbunyi.
+- Telepon dari kontak berbintang dan yang menelepon dua kali boleh masuk bila diizinkan.
+
 ## 7. AI Coach (`supabase/functions/coach-weekly`)
 - **Opt-in** (`user_settings.coach.enabled`). Dijalankan mingguan (pg_cron → Edge Function) atau lewat tombol "Buat laporan minggu ini". Maksimal 1 laporan per minggu.
 - **Input = agregat saja:** menit produktif per jenis per hari, target, kuota diberikan/dipakai, pemakaian per **kategori** (nama aplikasi hanya jika `shareAppNames`), rasio tidur/bangun/check-in, streak, jumlah Lazy Lock & darurat, rata-rata rating fokus. **Tidak ada** judul kartu, catatan, atau isi buku.

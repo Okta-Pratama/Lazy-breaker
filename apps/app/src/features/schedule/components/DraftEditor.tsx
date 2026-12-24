@@ -1,6 +1,7 @@
 import { Button, Section } from '@lazy-breaker/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { EventSound } from '@/app/data/guard-settings';
 import {
   draftConflicts,
   draftToFields,
@@ -32,7 +33,7 @@ export function DraftEditor({
   ctx: ScheduleContext;
   replacesId?: string;
   submitLabel: string;
-  onSubmit: (fields: EventFields) => Promise<void>;
+  onSubmit: (fields: EventFields, sound: EventSound) => Promise<void>;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
@@ -60,7 +61,7 @@ export function DraftEditor({
     setBusy(true);
     setFailed(false);
     try {
-      await onSubmit(draftToFields(draft, ctx.timeZone));
+      await onSubmit(draftToFields(draft, ctx.timeZone), draft.sound);
     } catch (error) {
       console.error('Jadwal gagal disimpan', error);
       setFailed(true);

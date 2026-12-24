@@ -85,6 +85,7 @@ class AlarmActivity : AppCompatActivity() {
         findViewById<Button>(R.id.alarm_start).setOnClickListener { begin() }
         submit.setOnClickListener { submitMath() }
         switchButton.setOnClickListener { switchToMath() }
+        HoldToConfirm.attach(findViewById(R.id.alarm_emergency), findViewById(R.id.alarm_emergency_bar), ::stopForEmergency)
         snoozeButton.setOnClickListener {
             RingService.snooze(this)
             finish()
@@ -101,6 +102,22 @@ class AlarmActivity : AppCompatActivity() {
     override fun onDestroy() {
         runner?.stop()
         super.onDestroy()
+    }
+
+    /**
+     * Darurat (About #167): di rumah sakit atau tempat tenang, alarm harus bisa diam tanpa
+     * tantangan. Tidak dihitung bangun; sesudahnya aplikasi menawarkan membungkam alarm lain.
+     */
+    private fun stopForEmergency() {
+        runner?.stop()
+        runner = null
+        RingService.dismiss(this, RingService.DISMISS_EMERGENCY, emptyList())
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(GuardPlugin.EXTRA_ROUTE, "/guard?mute=1"),
+        )
+        finish()
     }
 
     private fun showNotice(sick: Boolean) {

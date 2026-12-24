@@ -37,13 +37,14 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 
 **Sejak Fase 5D (blueprint 1.1):** `Hari Ini · Jadwal · Produktif · Keuangan · Lainnya`
 - **Buku pindah ke Lainnya.** Tim tidak mendapat tab sendiri: pemilih ruang ada di kanan atas layar Produktif, dengan chip *Board · Whiteboard · Tracking*.
-- *Lainnya* berisi Buku, Workspace, Ruang Tim, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+- **Sejak About #166:** Produktif menampung Workspace dan Ruang Tim sebagai tab *Fokus · Tugas · Papan tulis · Tim* (Tim hanya saat ruang tim aktif). Pemilih ruang selalu tampil; membuat dan bergabung ke ruang tim juga dari sana.
+- *Lainnya* berisi Buku, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
 - Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
-- Workspace dan Reader tampil layar penuh (bottom nav disembunyikan).
+- Editor papan tulis dan Reader tampil layar penuh (bottom nav disembunyikan).
 
 **Windows & Web (sidebar kiri, selebar ikon, melebar selama ditunjuk; About #164):**
-`Hari Ini · Jadwal · Produktif · Workspace · Ruang · Keuangan · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
+`Hari Ini · Jadwal · Produktif · Keuangan · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
 - Windows punya **ikon tray**: sisa Waktu Santai, sesi berjalan, buka aplikasi, jeda Guard.
 - Di Web, menu yang tidak didukung diberi badge "Aplikasi" dan membuka halaman ajakan unduh.
 
@@ -54,10 +55,10 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /schedule/new        → Wizard jadwal
 /schedule/:id        → Detail/ubah
 /schedule/routine/:anchorId → Editor Rangkaian Rutinitas
-/focus               → Produktif (board terakhir)
+/focus               → Produktif: Fokus (?view=boards|whiteboards|team untuk tab lain)
 /focus/boards/:id    → Board
 /focus/stats         → Statistik produktif
-/workspace           → Daftar whiteboard
+/workspace           → dialihkan ke /focus?view=whiteboards
 /workspace/:id       → Editor (layar penuh)
 /books               → Perpustakaan
 /books/:id/read      → Reader (layar penuh)
@@ -66,9 +67,10 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /wakeup              → Daftar alarm
 /wakeup/morning      → Layar pagi
 /coach               → Laporan AI Coach
-/spaces              → Daftar ruang (pribadi + tim)          [5B]
-/spaces/:id          → Anggota, peran, pengaturan ruang      [5B]
-/spaces/:id/tracking → Status langsung + laporan jam tim     [5C]
+/spaces              → dialihkan ke Produktif, pemilih ruang terbuka [5B]
+/spaces/:id          → jadikan ruang aktif, buka tab Tim     [5B]
+/spaces/:id/settings → Peran, nama ruang, keluar, hapus      [5B]
+/spaces/:id/tracking → Status langsung + laporan jam + riwayat [5C]
 /invite/:token       → Terima undangan (+ persetujuan)       [5B]
 /finance             → Keuangan: sisa uang & pos             [5D]
 /finance/expense/new → Catat pengeluaran                     [5D]
@@ -124,7 +126,8 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 - Hari Ini menyapa ("Selamat siang, Okta") dan, untuk akun baru, menampilkan **Mulai di sini**: buat jadwal pertama, jalankan timer pertama, atur keuangan. Tercentang otomatis dari data, hilang setelah selesai atau ditutup.
 - Perangkat tanpa mouse (tablet) menampilkan nama menu kecil di bawah ikon sidebar, karena tidak punya hover untuk melebarkannya.
 - Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
-- Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu **Ruang Tim** ada di sidebar dan Lainnya.
+- ~~Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu Ruang Tim ada di sidebar dan Lainnya.~~ Diganti About #166: pemilih ruang selalu tampil di Produktif, dan tidak ada menu Ruang Tim.
+- **Menu tinggal 9 (About #166, #168, #169):** Statistik dan AI Coach jadi Perkembangan; Lazy Guard dan Wake Up jadi Penjaga. Alamat lama tetap jalan.
 - Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
 
 ## 6. Inventaris Layar (minimal)
@@ -134,12 +137,12 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
 | Jadwal | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
-| Workspace | Daftar, Editor, Dialog tabel, Pilih template |
+| Papan tulis (tab Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
 | Lazy Guard | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Wake Up | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Coach | Laporan mingguan, Riwayat laporan |
-| Ruang Tim | Daftar ruang, Anggota & peran, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
+| Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
 | Pengaturan | Akun, Perangkat, Notifikasi, Sinkronisasi (status + antrean gagal), Tampilan, Bahasa, Tentang, Hapus akun |
 

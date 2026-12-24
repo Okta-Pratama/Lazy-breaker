@@ -3,12 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
 import { useTimerStore } from '@/features/productivity';
 import { useGuardSync } from '../lib/use-guard-sync';
+import { useSoundSync } from '../lib/use-sound-sync';
 import { useGuardUi } from '../lib/ui-store';
 
 /** Dipasang sekali setelah masuk; hanya aktif di platform yang punya Guard (Android). */
 export function GuardSync() {
   const platform = usePlatform();
-  return platform.guard.isSupported() ? <GuardSyncActive /> : null;
+  return (
+    <>
+      {platform.guard.isSupported() ? <GuardSyncActive /> : null}
+      {platform.soundMode.isSupported() ? <SoundSyncActive /> : null}
+    </>
+  );
+}
+
+function SoundSyncActive() {
+  useSoundSync();
+  return null;
 }
 
 function GuardSyncActive() {

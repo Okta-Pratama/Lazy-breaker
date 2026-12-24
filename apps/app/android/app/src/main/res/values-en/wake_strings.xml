@@ -24,4 +24,8 @@
     <string name="wake_face_liveness">Now blink or turn your head.</string>
     <string name="wake_face_done">Done!</string>
     <string name="wake_snooze">Snooze %1$d minutes</string>
+    <string name="wake_emergency">Emergency, hold for 3 seconds</string>
+    <string name="wake_muted_title">Alarm “%1$s” is muted</string>
+    <string name="wake_muted_text">It did not ring because alarms are muted. Tap to change this.</string>
+    <string name="wake_muted_stop">Stop vibrating</string>
 </resources>

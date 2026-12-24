@@ -18,7 +18,7 @@ import {
   type DraftError,
 } from '../lib/alarm-draft';
 import { useWakeAlarms, useWakeSettings } from '../lib/hooks';
-import { notifyWakeChanged } from '../lib/use-wake-sync';
+import { notifyWakeChanged } from '../lib/events';
 
 /** Buat (`/wakeup/new`) atau ubah (`/wakeup/:id`) alarm. */
 export function Component() {
@@ -66,7 +66,7 @@ export function Component() {
   if (!current || !ctx || !repo) {
     const missing = id && alarms && settings && !existing;
     return (
-      <Page title={title} backTo="/wakeup">
+      <Page title={title} backTo="/guard">
         {missing ? (
           <p className="text-sm text-muted-foreground">{t('wakeup.form.notFound')}</p>
         ) : (
@@ -97,20 +97,20 @@ export function Component() {
       await repo.create(row);
     }
     notifyWakeChanged();
-    void navigate('/wakeup');
+    void navigate('/guard');
   };
 
   const remove = async () => {
     if (!existing) return;
     await repo.softDelete(existing.id);
     notifyWakeChanged();
-    void navigate('/wakeup');
+    void navigate('/guard');
   };
 
   const wantsCamera = current.challenges.some((c) => CAMERA_CHALLENGES.has(c));
 
   return (
-    <Page title={title} backTo="/wakeup">
+    <Page title={title} backTo="/guard">
       <form
         className="flex max-w-2xl flex-col gap-6"
         noValidate
@@ -146,7 +146,7 @@ export function Component() {
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit">{t('wakeup.form.save')}</Button>
           <Button asChild variant="ghost">
-            <Link to="/wakeup">{t('wakeup.form.cancel')}</Link>
+            <Link to="/guard">{t('wakeup.form.cancel')}</Link>
           </Button>
           {existing ? (
             <Button

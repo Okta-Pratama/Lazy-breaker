@@ -66,6 +66,9 @@ class WakeLogBook(logs: List<WakeLog> = emptyList(), seq: Long = logs.maxOfOrNul
 
     fun get(id: String): WakeLog? = logs[id]
 
+    /** Log alarm yang sedang ditunda (snooze), belum selesai. */
+    fun unfinished(alarmId: String): WakeLog? = all().lastOrNull { it.alarmId == alarmId && it.dismissedBy == null }
+
     /** Simpan (baru atau ubah) dan beri `seq` berikutnya. */
     fun put(log: WakeLog): WakeLog {
         seq += 1

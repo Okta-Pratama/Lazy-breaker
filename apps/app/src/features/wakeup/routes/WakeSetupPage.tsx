@@ -45,14 +45,14 @@ export function Component() {
 
   if (!native) {
     return (
-      <Page title={t('wakeup.setup.title')} backTo="/wakeup">
+      <Page title={t('wakeup.setup.title')} backTo="/guard">
         <UnsupportedOnPlatform feature={t('wakeup.title')} capability="wakeUp" />
       </Page>
     );
   }
   if (!permissions) {
     return (
-      <Page title={t('wakeup.setup.title')} backTo="/wakeup">
+      <Page title={t('wakeup.setup.title')} backTo="/guard">
         <Skeleton className="h-64 w-full max-w-xl" />
       </Page>
     );
@@ -63,10 +63,10 @@ export function Component() {
   const Icon = step.icon;
   const granted = permissions[step.type];
   const last = index === STEPS.length - 1;
-  const next = () => (last ? void navigate('/wakeup') : setIndex(index + 1));
+  const next = () => (last ? void navigate('/guard') : setIndex(index + 1));
 
   return (
-    <Page title={t('wakeup.setup.title')} backTo="/wakeup">
+    <Page title={t('wakeup.setup.title')} backTo="/guard">
       <Card className="max-w-xl">
         <CardContent className="flex flex-col gap-4 p-6">
           <p className="text-sm text-muted-foreground">

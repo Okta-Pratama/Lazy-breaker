@@ -261,7 +261,7 @@ describe('layar Produktif', () => {
     });
 
     // Board list: total waktu board ikut sesi berjalan (60 + 20 menit).
-    expect(await screen.findByText('⏱ 1 jam 20 mnt')).toBeInTheDocument();
+    expect(await screen.findByText('1 jam 20 mnt dikerjakan')).toBeInTheDocument();
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
     expect(await within(todo).findByLabelText('Waktu kerja 1 jam 20 mnt')).toBeInTheDocument();

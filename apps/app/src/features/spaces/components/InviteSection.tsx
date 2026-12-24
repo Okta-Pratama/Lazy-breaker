@@ -93,11 +93,8 @@ export function InviteSection({
   };
 
   return (
-    <section aria-labelledby="invite-title" className="rounded-lg border bg-card p-5">
-      <h2 id="invite-title" className="text-base font-semibold tracking-tight">
-        {t('spaces.invite.title')}
-      </h2>
-      <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-wrap items-end gap-3">
+    <section aria-label={t('spaces.invite.title')}>
+      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-5">
         <SelectField
           label={t('spaces.invite.role')}
           value={role}
@@ -105,12 +102,13 @@ export function InviteSection({
         >
           {roles.map((r) => (
             <option key={r} value={r}>
-              {t(`spaces.roles.${r}`)} · {t(`spaces.roleHints.${r}`)}
+              {t(`spaces.roles.${r}`)}
             </option>
           ))}
         </SelectField>
+        {/* Di luar pilihannya: di HP kalimat ini terpotong bila ikut di dalam kotak pilihan. */}
+        <p className="-mt-3 text-sm text-muted-foreground">{t(`spaces.roleHints.${role}`)}</p>
         <TextField
-          className="min-w-56 flex-1"
           type="email"
           autoComplete="off"
           label={t('spaces.invite.email')}

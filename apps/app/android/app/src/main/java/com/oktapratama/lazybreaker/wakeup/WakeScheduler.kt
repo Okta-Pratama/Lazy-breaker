@@ -86,14 +86,14 @@ object WakeScheduler {
         )
     }
 
-    /** Ketukan ikon alarm di status bar → halaman Wake Up. */
+    /** Ketukan ikon alarm di status bar → halaman Penjaga. */
     private fun showIntent(context: Context): PendingIntent =
         PendingIntent.getActivity(
             context,
             4301,
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(GuardPlugin.EXTRA_ROUTE, "/wakeup"),
+                .putExtra(GuardPlugin.EXTRA_ROUTE, "/guard"),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 }

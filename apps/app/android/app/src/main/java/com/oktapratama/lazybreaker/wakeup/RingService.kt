@@ -1,5 +1,6 @@
 package com.oktapratama.lazybreaker.wakeup
 
+import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -26,7 +27,8 @@ import java.util.UUID
  * 2026-12-21, About #129): boleh dimulai dari alarm tepat waktu di latar. Analogi Laravel: seperti
  * queue worker yang terus hidup selama "job" alarm belum selesai, dengan log ke `wake.json`.
  *
- * Bunyi berhenti hanya lewat [dismiss] (tantangan selesai), [snooze], atau waktu habis.
+ * Bunyi berhenti hanya lewat [dismiss] (tantangan selesai atau darurat), [snooze], atau waktu habis.
+ * Saat alarm dibungkam (About #167), service hanya bergetar sebentar lalu berhenti sendiri.
  */
 class RingService : Service() {
     data class Ringing(
@@ -43,6 +45,7 @@ class RingService : Service() {
     private var player: TonePlayer? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var vibrator: Vibrator? = null
+    private var mutedLabel: String? = null
 
     private val tick = object : Runnable {
         override fun run() {
@@ -67,6 +70,7 @@ class RingService : Service() {
                 parseResults(intent.getStringExtra(EXTRA_RESULTS)),
             )
             ACTION_SNOOZE -> snoozeNow()
+            ACTION_STOP_MUTED -> if (current == null) stopRinging()
             else -> if (current == null) stopSelf()
         }
         return START_NOT_STICKY
@@ -80,14 +84,19 @@ class RingService : Service() {
         val snap = store.read()
         val config = snap.config
         val alarm = alarmId?.let { config?.alarm(it) }
+        val now = Instant.now()
+        val mute = config?.muteActive(now)
+        if (alarm != null && mute != null && current == null) {
+            startMuted(alarm, scheduledFor, snooze, mute, now)
+            return
+        }
         // startForeground wajib dipanggil cepat setelah startForegroundService, bahkan bila batal.
-        goForeground(alarm?.label ?: "")
+        goForeground(WakeNotifications.ringing(this, alarm?.label ?: ""))
         if (config == null || alarm == null) {
             Log.w(WakeStore.TAG, "Alarm $alarmId sudah tidak ada di konfigurasi; tidak dibunyikan")
             stopRinging()
             return
         }
-        val now = Instant.now()
         if (current != null) {
             // Alarm kedua saat yang pertama masih berbunyi: dicatat sebagai dibatalkan, tidak dihitung.
             store.update { s ->
@@ -96,7 +105,7 @@ class RingService : Service() {
             }
             return
         }
-        val previous = if (snooze) snap.book.all().lastOrNull { it.alarmId == alarm.id && it.dismissedBy == null } else null
+        val previous = if (snooze) snap.book.unfinished(alarm.id) else null
         val log = store.update { s ->
             val entry = previous
                 ?: WakeLog(UUID.randomUUID().toString(), alarm.id, scheduledFor, now, null, null, 0, emptyList(), 0)
@@ -127,8 +136,32 @@ class RingService : Service() {
         }
     }
 
-    private fun goForeground(label: String) {
-        val notification = WakeNotifications.ringing(this, label)
+    /**
+     * Alarm dibungkam: tanpa suara dan tanpa layar penuh. Tetap dicatat dan diberi tahu, supaya
+     * pengguna tahu alarmnya tidak rusak.
+     */
+    private fun startMuted(alarm: WakeAlarm, scheduledFor: Instant, snooze: Boolean, mute: AlarmMute, now: Instant) {
+        handler.removeCallbacks(stopMuted)
+        goForeground(WakeNotifications.muted(this, alarm.label, vibrating = mute.vibrate))
+        WakeStore(this).update { s ->
+            val entry = (if (snooze) s.book.unfinished(alarm.id) else null)
+                ?: WakeLog(UUID.randomUUID().toString(), alarm.id, scheduledFor, now, null, null, 0, emptyList(), 0)
+            s.book.prune(now)
+            s.book.put(entry.copy(dismissedAt = now, dismissedBy = DISMISS_EMERGENCY))
+            s to Unit
+        }
+        mutedLabel = alarm.label
+        if (mute.vibrate) {
+            startVibration()
+            handler.postDelayed(stopMuted, MUTED_VIBRATION_MS)
+        } else {
+            stopRinging()
+        }
+    }
+
+    private val stopMuted = Runnable { if (current == null) stopRinging() }
+
+    private fun goForeground(notification: Notification) {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
         ServiceCompat.startForeground(this, WakeNotifications.RING_ID, notification, type)
     }
@@ -176,7 +209,8 @@ class RingService : Service() {
         }
         WakeScheduler.clearSnooze(this, ring.alarm.id)
         if (by == DISMISS_TIMEOUT) WakeNotifications.missed(this, ring.alarm.label)
-        WakeEvents.emitDismissed(ring.logId)
+        // Setelah darurat tidak ada layar pagi: AlarmActivity menawarkan membungkam alarm lain.
+        if (by != DISMISS_EMERGENCY) WakeEvents.emitDismissed(ring.logId)
         stopRinging()
     }
 
@@ -194,6 +228,7 @@ class RingService : Service() {
 
     private fun stopRinging() {
         handler.removeCallbacks(tick)
+        handler.removeCallbacks(stopMuted)
         player?.release()
         player = null
         vibrator?.cancel()
@@ -201,6 +236,9 @@ class RingService : Service() {
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         current = null
+        // Pemberitahuan yang tertinggal menggantikan notifikasi service yang ikut hilang.
+        mutedLabel?.let { WakeNotifications.mutedDone(this, it) }
+        mutedLabel = null
         WakeEvents.setRinging(false)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -225,9 +263,12 @@ class RingService : Service() {
         const val DISMISS_FALLBACK = "fallback"
         const val DISMISS_TIMEOUT = "timeout"
         const val DISMISS_CANCELLED = "cancelled"
+        const val DISMISS_EMERGENCY = "emergency"
+        private const val MUTED_VIBRATION_MS = 30_000L
         private const val ACTION_START = "com.oktapratama.lazybreaker.wakeup.START"
         private const val ACTION_DISMISS = "com.oktapratama.lazybreaker.wakeup.DISMISS"
         private const val ACTION_SNOOZE = "com.oktapratama.lazybreaker.wakeup.SNOOZE"
+        const val ACTION_STOP_MUTED = "com.oktapratama.lazybreaker.wakeup.STOP_MUTED"
         private const val EXTRA_BY = "by"
         private const val EXTRA_RESULTS = "results"
 

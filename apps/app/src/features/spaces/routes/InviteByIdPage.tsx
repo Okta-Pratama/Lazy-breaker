@@ -26,7 +26,7 @@ export function Component() {
 
   return (
     <div className={`${PAGE_CLASS} max-w-2xl`}>
-      <PageHeader title={t('spaces.accept.title')} backTo="/spaces" />
+      <PageHeader title={t('spaces.accept.title')} backTo="/focus" />
       <div className="mt-5">
         {invites.isPending ? (
           <Skeleton className="h-24 w-full" />
@@ -41,7 +41,7 @@ export function Component() {
             role={invite.role}
             busy={join.busy}
             error={error}
-            onLater={() => void navigate('/spaces')}
+            onLater={() => void navigate('/focus')}
             onJoin={() => {
               setError(null);
               void join

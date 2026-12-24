@@ -12,17 +12,15 @@ import {
 } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, Skeleton, TextField } from '@lazy-breaker/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Activity, LogOut, Trash2, UserMinus } from 'lucide-react';
+import { LogOut, Trash2, UserMinus } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { SpaceFields } from './CreateSpaceSheet';
-import { InviteSection } from './InviteSection';
 import { SelectField } from '@/shared/SelectField';
-import { SpaceActivityList } from './SpaceActivityList';
 import { SpaceBadge } from './SpaceBadge';
 import { useActiveSpaceStore } from '../lib/active-space-store';
 import { spaceErrorMessage } from '../lib/errors';
@@ -34,7 +32,7 @@ type Confirm =
   | { kind: 'leave' }
   | { kind: 'delete' };
 
-/** Isi halaman ruang tim untuk anggota aktif. */
+/** Pengaturan ruang tim: anggota & peran, nama, keluar, hapus. */
 export function SpaceDetail({ mine }: { mine: MySpace }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -105,7 +103,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
 
   const leaveToList = () => {
     if (activeId === space.id) setActiveSpace(null);
-    void navigate('/spaces', { replace: true });
+    void navigate('/focus', { replace: true });
   };
 
   const runConfirm = async (c: Confirm) => {
@@ -174,7 +172,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
       <PageHeader
         title={space.name}
         description={t(`spaces.roleHints.${myRole}`)}
-        backTo="/spaces"
+        backTo={`/spaces/${space.id}`}
         actions={<SpaceBadge space={space} />}
       />
 
@@ -189,13 +187,6 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
             {notice}
           </p>
         ) : null}
-
-        <Button asChild variant="secondary" className="self-start">
-          <Link to={`/spaces/${space.id}/tracking`}>
-            <Activity aria-hidden="true" strokeWidth={1.75} />
-            {t('spaces.tracking.open')}
-          </Link>
-        </Button>
 
         <section aria-labelledby="members-title" className="rounded-lg border bg-card p-5">
           <h2 id="members-title" className="text-base font-semibold tracking-tight">
@@ -252,12 +243,6 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
             </ul>
           )}
         </section>
-
-        <SpaceActivityList spaceId={space.id} />
-
-        {can(myRole, 'invite') ? (
-          <InviteSection spaceId={space.id} spaceName={space.name} myRole={myRole} />
-        ) : null}
 
         {can(myRole, 'manage_settings') ? (
           <section aria-labelledby="settings-title" className="rounded-lg border bg-card p-5">

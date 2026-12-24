@@ -37,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Page, PAGE_CLASS } from '@/shared/Page';
 import { prefillFromParams } from '../lib/prefill';
+import { useGuardSettings, useSaveEventSound, type EventSound } from '@/app/data/guard-settings';
 import { useRepository } from '@/app/data/hooks';
 import { DraftEditor } from '../components/DraftEditor';
 import { ScopeSheet } from '../components/ScopeSheet';
@@ -86,6 +87,7 @@ export function NewSchedulePage() {
   const navigate = useNavigate();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
+  const saveSound = useSaveEventSound();
   const repos = useScheduleRepos();
   const now = useNow(60_000);
   const [params, setParams] = useSearchParams();
@@ -173,9 +175,10 @@ export function NewSchedulePage() {
   // Isian awal dari tautan (mis. saran AI Coach); pengguna tetap memeriksa lalu menyimpan sendiri.
   Object.assign(initial, prefillFromParams(params));
 
-  async function create(fields: EventFields) {
+  async function create(fields: EventFields, sound: EventSound) {
     if (!repos) return;
     const row = await repos.events.create(fields);
+    if (sound !== 'auto') await saveSound([row.id], sound);
     void navigate(`/schedule/${row.id}?date=${row.start_date}`, { replace: true });
   }
 
@@ -211,6 +214,8 @@ export function ScheduleDetailPage() {
   const [params, setParams] = useSearchParams();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
+  const saveSound = useSaveEventSound();
+  const guardSettings = useGuardSettings();
   const repos = useScheduleRepos();
   // Di alamatnya, supaya tombol "Ubah jadwal" di daftar bentrok bisa langsung membuka formulirnya.
   const editing = params.get('edit') === '1';
@@ -224,9 +229,11 @@ export function ScheduleDetailPage() {
       },
       { replace: true },
     );
-  const [pending, setPending] = useState<{ mode: 'edit' | 'delete'; patch?: EventPatch } | null>(
-    null,
-  );
+  const [pending, setPending] = useState<{
+    mode: 'edit' | 'delete';
+    patch?: EventPatch;
+    sound?: EventSound;
+  } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [failed, setFailed] = useState(false);
   const undoable = useUndoable();
@@ -242,6 +249,7 @@ export function ScheduleDetailPage() {
   }
   const date = params.get('date') ?? event.start_date;
   const recurring = event.rrule !== null;
+  const eventSound = guardSettings?.autoSilence.events[event.id] ?? 'auto';
   const steps = rows.events.filter((e) => e.kind === 'step');
   const ownSteps = steps.filter((s) => s.anchor_event_id === event.id);
   const anchor = event.anchor_event_id
@@ -259,15 +267,16 @@ export function ScheduleDetailPage() {
     }
   }
 
-  async function save(fields: EventFields) {
+  async function save(fields: EventFields, sound: EventSound) {
     if (!repos || !event) return;
     const patch = changedFields(event, fields);
     if (Object.keys(patch).length === 0) {
+      if (sound !== eventSound) await saveSound([event.id], sound);
       setEditing(false);
       return;
     }
     if (recurring) {
-      setPending({ mode: 'edit', patch });
+      setPending({ mode: 'edit', patch, sound });
       return;
     }
     await applyEditPlan(repos, {
@@ -275,6 +284,7 @@ export function ScheduleDetailPage() {
       creates: [],
       exception: null,
     });
+    if (sound !== eventSound) await saveSound([event.id], sound);
     setEditing(false);
   }
 
@@ -292,7 +302,15 @@ export function ScheduleDetailPage() {
         newId: () => newId(Date.now()),
       });
       void run(
-        () => applyEditPlan(repos, plan),
+        async () => {
+          await applyEditPlan(repos, plan);
+          const sound = current.sound ?? 'auto';
+          // "Ini dan berikutnya" membuat jadwal baru: suaranya ikut, yang lama tidak berubah.
+          const created = plan.creates.filter((c) => c.kind !== 'step').map((c) => c.id);
+          if (created.length > 0) {
+            if (sound !== 'auto') await saveSound(created, sound);
+          } else if (sound !== eventSound) await saveSound([event.id], sound);
+        },
         () => setEditing(false),
       );
     } else {
@@ -311,13 +329,15 @@ export function ScheduleDetailPage() {
 
   const onlyTimeChanged =
     pending?.patch !== undefined &&
+    // Suara disimpan per jadwal, tidak bisa untuk satu kejadian saja.
+    (pending.sound ?? 'auto') === eventSound &&
     Object.keys(pending.patch).every((k) => k === 'start_time' || k === 'duration_minutes');
 
   if (editing) {
     return (
       <Page title={t('schedule.detail.editTitle')} backTo={`/schedule/${event.id}?date=${date}`}>
         <DraftEditor
-          initial={eventToDraft(event)}
+          initial={eventToDraft(event, eventSound)}
           rows={rows}
           ctx={ctx}
           replacesId={event.id}
@@ -357,6 +377,7 @@ export function ScheduleDetailPage() {
     [t('schedule.form.repeat'), describeRepeat(event, t)],
     [t('schedule.form.priority'), t(`schedule.form.priorities.${String(event.priority)}`)],
     [t('schedule.form.guard'), t(`schedule.form.guardModes.${event.guard_mode}`)],
+    [t('schedule.form.sound'), t(`schedule.form.soundModes.${eventSound}`)],
     [
       t('schedule.form.reminders'),
       event.reminder_offsets.length === 0
