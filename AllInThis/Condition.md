@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-24 (contoh landing page baru siap dinilai di branch lokal `usulan/landing`, belum dipasang). Sebelumnya: 2026-12-24 (sudut tegas di semua halaman dan sidebar PC yang melebar saat ditunjuk; branch `feat/ux-awam`, belum di-push, About #164). Sebelumnya: 2026-12-24 (gaya desain "Garis Ukur" disetujui pemilik dan dipasang di bagian bersama, Hari Ini, dan Jadwal; branch `feat/ux-awam`, belum di-push, About #163). Sebelumnya: 2026-12-24 (catatan kekurangan tampilan dan usulan gaya desain). Sebelumnya: 2026-12-24 (audit bagian C, D, E selesai di branch `feat/ux-awam`, belum di-push, About #158). Sebelumnya: 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-25 (contoh diperbaiki sesuai masukan pemilik: judul landing lebih kecil, tombol kapsul, kapsul penanda yang meluncur; rencana kata motivasi menunggu persetujuan). Sebelumnya: 2026-12-24 (contoh landing page baru siap dinilai di branch lokal `usulan/landing`, belum dipasang). Sebelumnya: 2026-12-24 (sudut tegas di semua halaman dan sidebar PC yang melebar saat ditunjuk; branch `feat/ux-awam`, belum di-push, About #164). Sebelumnya: 2026-12-24 (gaya desain "Garis Ukur" disetujui pemilik dan dipasang di bagian bersama, Hari Ini, dan Jadwal; branch `feat/ux-awam`, belum di-push, About #163). Sebelumnya: 2026-12-24 (catatan kekurangan tampilan dan usulan gaya desain). Sebelumnya: 2026-12-24 (audit bagian C, D, E selesai di branch `feat/ux-awam`, belum di-push, About #158). Sebelumnya: 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
 **Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di `main` (PR #10); Realtime Ruang Pribadi di branch lokal `feat/personal-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
@@ -20,7 +20,9 @@
 - [x] Catatan kekurangan tampilan (85 butir) dan gaya desain "Garis Ukur", disetujui pemilik (About #163)
 - [x] Gaya dipasang di bagian bersama (menu, tab, tombol, jendela formulir), Hari Ini, dan Jadwal
 - [x] Sudut tegas di semua halaman dan sidebar PC yang melebar saat ditunjuk (About #164)
-- [ ] Landing page dengan ciri khas sendiri: contohnya jadi di branch lokal `usulan/landing`, **menunggu persetujuan pemilik** sebelum dipasang
+- [ ] Landing page dengan ciri khas sendiri, tombol kapsul, dan menu yang meluncur: contoh kedua jadi di branch lokal `usulan/landing`, **menunggu persetujuan pemilik** sebelum dipasang
+- [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
+- [ ] Agentic AI dengan DeepSeek: usulan tahap pertama ada di rencana yang sama (diskusi dulu)
 - [ ] Gaya di Keuangan, Produktif, dan Lazy Guard (contoh gambarnya sudah disetujui)
 - [ ] Gaya di Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan (gambarnya dibuat dulu)
 - [ ] Yang menyesatkan atau rusak: T1–T5, T8–T10, T12 (tidak bergantung pada gaya desain)
@@ -175,7 +177,10 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 7. Info yang Ditunggu dari Pemilik
 - **Hasil Hari Ini dan Jadwal, sudut tegas, dan sidebar:** sudah cocok atau ada yang perlu diubah, sebelum halaman berikutnya dikerjakan.
-- **Contoh landing page baru:** dipakai, diubah, atau dicari arah lain. Cara mencobanya: `git switch usulan/landing`, `pnpm dev`, lalu buka `/welcome`; kembali dengan `git switch feat/ux-awam`.
+- **Contoh tampilan baru** (landing, tombol, tab, sidebar, menu bawah, sakelar): dipakai atau diubah lagi. Cara mencobanya: `git switch usulan/landing`, `pnpm dev`, lalu buka `/welcome` dan halaman lain; kembali dengan `git switch feat/ux-awam`.
+- **Izin mengunduh huruf Barlow** (`@fontsource/barlow` dari npm, lisensi OFL). Gambar contoh sudah memakainya, tetapi kodenya masih Plus Jakarta Sans sampai diizinkan.
+- **Rencana kata motivasi** disetujui atau diubah, lalu `DEEPSEEK_API_KEY` dipasang pemilik sendiri di Supabase secrets.
+- **Agentic AI:** apa saja yang boleh dikerjakannya, dan apakah kalimat pengguna boleh dikirim ke DeepSeek.
 - **Keputusan tampilan lain:** T35, T36, T79, T82, dan tombol "Catat" (sisa T83) di `docs/kekurangan-tampilan.md`.
 - **Keputusan audit:** E7 (push web). D9 (jumlah menu) ditunda pemilik, dibahas nanti.
 - **Akun/berkas:** Google OAuth (E4), cara rilis untuk pemberitahuan versi (E6), audio adzan beserta izinnya (E9), `VITE_SUPPORT_EMAIL` (opsional).

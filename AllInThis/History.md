@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Contoh kedua: judul lebih kecil, tombol kapsul, menu yang meluncur (branch lokal `usulan/landing`)
+**Dibuat/diubah (hanya di branch contoh):**
+- `packages/ui/src/components/button.tsx`: tombol berbentuk kapsul, `ButtonCap` (ujung bulat berisi ikon yang bergerak saat ditunjuk), tautan dengan garis yang terisi dari kiri
+- `packages/ui/src/components/switch.tsx` (baru): sakelar dengan garis jarum di kepalanya, dipakai di Wake Up
+- `apps/app/src/shared/use-glide.ts` (baru): kapsul penanda yang meluncur, dipakai tab (`ChoiceGroup`), sidebar, dan menu bawah HP
+- `features/landing/`: judul 56 px (sebelumnya sampai 94 px), garis hari yang terangkat mengikuti kursor dan membaca jarak waktunya
+- `features/productivity/components/BoardView.tsx`: papan tugas tidak lagi melebarkan halaman di HP (A9)
+- Pilihan kecil di formulir, saringan papan, dan menu Keuangan ikut berbentuk kapsul
+**Commit:**
+- `f6741a0` feat(ui): tombol kapsul dengan ujung ikon, dan sakelar
+- `ce6e9e4` feat(ui): kapsul penanda yang meluncur di tab, sidebar, dan menu bawah
+- `137b977` fix(productivity): papan tugas tidak lagi melebarkan halaman di HP
+- `d925da2` feat(ui): judul landing diperkecil, garis harinya bisa dipakai mengukur
+- `85256f2` feat(ui): tombol dan pilihan kapsul dipakai di semua halaman
+- docs: Condition, rencana kata motivasi, commit dokumen ini sendiri (di `feat/ux-awam`)
+**Catatan:** Menunggu persetujuan pemilik; `feat/ux-awam` tidak berubah. Gambar contohnya memakai huruf Barlow yang belum dipasang (butuh izin unduh). Di branch contoh: aplikasi 360/360, bagian bersama 57/57, core, db, dan platform lulus, typecheck, ESLint, Prettier, build web, E2E build produksi + CSP 9/9, dan E2E tanpa internet 1/1. Dilihat di Chromium pada lebar 320 sampai 1920 px, terang dan gelap. HP fisik, Safari, dan Firefox belum.
+
 ## 2026-12-24 · Fase 10 · Tes aplikasi tidak lagi gagal palsu saat komputer sibuk (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `apps/app/src/test/setup.ts`: batas tunggu 4 detik untuk semua tes, menggantikan pengaturan yang sama di 9 berkas
