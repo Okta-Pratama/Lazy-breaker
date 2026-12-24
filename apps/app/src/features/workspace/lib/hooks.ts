@@ -65,7 +65,7 @@ export function useConflictLabel(): (nowMs: number) => string {
 }
 
 export function useWhiteboardSaver(): WhiteboardSaver | null {
-  const { db, whiteboards, session } = useData();
+  const { db, engine, whiteboards, session } = useData();
   const { t } = useTranslation();
   const conflictLabel = useConflictLabel();
   const userId = session?.userId;
@@ -78,8 +78,9 @@ export function useWhiteboardSaver(): WhiteboardSaver | null {
             userId,
             conflictLabel,
             untitled: t('workspace.untitled'),
+            syncNow: () => engine.syncNow(),
           })
         : null,
-    [db, whiteboards, userId, conflictLabel, t],
+    [db, engine, whiteboards, userId, conflictLabel, t],
   );
 }

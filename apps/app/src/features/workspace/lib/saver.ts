@@ -23,6 +23,8 @@ export interface SaverContext {
   /** Label salinan konflik dari i18n, mis. "salinan konflik, 7 Des 14.20". */
   conflictLabel: (nowMs: number) => string;
   untitled: string;
+  /** Jalankan sync sekarang (papan baru harus sampai di server sebelum isinya). */
+  syncNow: () => Promise<unknown>;
 }
 
 // Satu penyimpan per database + pengguna, supaya antrean simpan per papan dipakai bersama
@@ -77,6 +79,7 @@ export function whiteboardSaver(ctx: SaverContext): WhiteboardSaver {
       userId: () => ctx.userId,
     }),
     thumbnail: renderThumbnail,
+    pushRows: () => entry.ctx.syncNow(),
   });
   byUser.set(ctx.userId, entry);
   return entry.saver;
