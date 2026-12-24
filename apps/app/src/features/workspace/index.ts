@@ -12,7 +12,7 @@ export const WhiteboardsPanel = lazy(async () => ({
 const fullscreen: RouteHandle = { fullscreen: true };
 
 export const workspaceRoutes: RouteObject[] = [
-  // Daftarnya kini tab di Produktif (About #166); alamat lama tetap berlaku.
-  { path: 'workspace', loader: () => redirect('/focus?view=whiteboards') },
+  // Daftarnya kini di tab Buku, Produktif (About #166, #172); alamat lama tetap berlaku.
+  { path: 'workspace', loader: () => redirect('/focus?view=books') },
   { path: 'workspace/:id', handle: fullscreen, lazy: () => import('./routes/EditorPage') },
 ];

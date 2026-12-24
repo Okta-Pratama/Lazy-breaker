@@ -253,7 +253,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     <div className="lb-whiteboard flex h-dvh flex-col">
       <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/focus?view=whiteboards" aria-label={t('workspace.editor.back')}>
+          <Link to="/focus?view=books" aria-label={t('workspace.editor.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

@@ -53,7 +53,7 @@ describe('teks layar blokir', () => {
   it('sesi fokus membuka layar sesi; batas aplikasi menyebut nama aplikasi', () => {
     expect(blockPrimary(t, { ...base, reason: 'session_focus', sessionName: 'Belajar' })).toEqual({
       kind: 'route',
-      route: '/focus',
+      route: '/focus?view=log',
       label: 'Buka sesi',
     });
     expect(blockTitle(t, { ...base, reason: 'app_cap' })).toBe('Batas Steam hari ini tercapai');

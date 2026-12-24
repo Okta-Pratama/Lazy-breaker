@@ -81,7 +81,7 @@ async function seedFinished(
 describe('timer global', () => {
   it('mulai dari bar catatan waktu, jeda, lanjut, lalu selesai dengan catatan dan rating', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
 
     await quickStart(user, coding.id, 'Bab 3');
@@ -137,7 +137,7 @@ describe('timer global', () => {
 
   it('▶ lanjutkan entri saat ada sesi berjalan meminta mengakhiri sesi sebelumnya', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
     const earlier = await seedFinished(db, {
       typeId: study.id,
@@ -166,7 +166,7 @@ describe('timer global', () => {
 
   it('catatan waktu per hari: ubah jam sesi dan hapus sesi', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
     const morning = await seedFinished(db, {
       typeId: coding.id,
@@ -223,7 +223,7 @@ describe('timer global', () => {
 
   it('menolak catatan manual di masa depan lalu menyimpan yang valid', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding } = await seedTypes(db);
 
     await user.click(await screen.findByRole('button', { name: 'Catat manual' }));

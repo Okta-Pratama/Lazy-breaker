@@ -51,7 +51,7 @@ export function blockPrimary(t: TFunction, s: BlockScreen): BlockPrimary {
     case 'schedule_strict':
       return null;
     case 'session_focus':
-      return { kind: 'route', route: '/focus', label: t('guard.block.openSession') };
+      return { kind: 'route', route: '/focus?view=log', label: t('guard.block.openSession') };
     case 'test':
       return { kind: 'done', label: t('guard.block.done') };
     default:

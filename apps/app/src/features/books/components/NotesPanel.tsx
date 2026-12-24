@@ -77,7 +77,7 @@ export function NotesPanel({
         <SheetDescription className="sr-only">{t('books.notes.title')}</SheetDescription>
         <ChoiceGroup<Kind>
           name="notes-tab"
-          legend={t('books.views.label')}
+          legend={t('books.notes.label')}
           value={tab}
           onChange={setTab}
           options={[

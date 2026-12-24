@@ -8,8 +8,8 @@ import { useGlide } from '@/shared/use-glide';
 import { usePlatform } from '../use-platform';
 import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from './nav-items';
 
-/** Awal kelompok: alat pendukung dan Pengaturan dipisah jarak dari menu harian. */
-const GROUP_STARTS: readonly string[] = ['guard', 'settings'];
+/** Dipisah jarak dari menu harian. */
+const SET_APART = 'settings';
 
 /** Tulisan yang baru terlihat saat sidebar melebar; letaknya tetap, jadi ikonnya tidak bergeser. */
 const REVEAL =
@@ -72,7 +72,7 @@ export function Sidebar() {
                 </button>
               </li>
               {navItems.map((item) => (
-                <li key={item.key} className={cn(GROUP_STARTS.includes(item.key) && 'mt-4')}>
+                <li key={item.key} className={item.key === SET_APART ? 'mt-4' : undefined}>
                   <SidebarLink item={item} active={item.key === activeKey} />
                 </li>
               ))}

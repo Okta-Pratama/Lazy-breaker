@@ -189,9 +189,7 @@
   "nav": {
     "main": "Main navigation",
     "today": "Today",
-    "schedule": "Schedule",
-    "focus": "Focus",
-    "books": "Books",
+    "focus": "Productive",
     "guard": "Alarms & Lock",
     "stats": "Progress",
     "settings": "Settings",
@@ -202,7 +200,11 @@
     "androidOnly": "Android",
     "finance": "Finance",
     "search": "Search",
-    "guardShort": "Alarms"
+    "guardShort": "Alarms",
+    "descriptions": {
+      "stats": "Statistics and AI Coach tips",
+      "settings": "Account, features, and app"
+    }
   },
   "common": {
     "back": "Back",
@@ -288,7 +290,8 @@
     "tomorrow": "tomorrow",
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
-    "soFar": "So far"
+    "soFar": "So far",
+    "seeSchedule": "See schedule"
   },
   "schedule": {
     "title": "Schedule",
@@ -689,7 +692,7 @@
     }
   },
   "focus": {
-    "title": "Focus",
+    "title": "Productive",
     "emptyTitle": "No boards yet",
     "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
     "action": "Create your first board",
@@ -885,9 +888,10 @@
     },
     "views": {
       "label": "Productive sections",
+      "schedule": "Schedule",
       "log": "Focus",
       "boards": "Tasks",
-      "whiteboards": "Whiteboards",
+      "books": "Books",
       "team": "Team"
     },
     "log": {
@@ -939,7 +943,7 @@
       "ownOnly": "This is your own time log, from every space."
     },
     "settings": {
-      "title": "Productivity",
+      "title": "Productive",
       "cardDescription": "Daily target, activity types and per-type targets.",
       "link": "Manage types & targets",
       "dailyTarget": "Daily target (minutes)",
@@ -1080,10 +1084,16 @@
       "due": "Next due {{date}}",
       "late": "Overdue since {{date}}",
       "noDue": "No due date yet"
+    },
+    "teamSchedule": {
+      "hint": "This team's task deadlines. Your own schedule is in",
+      "mine": "your Personal space",
+      "late": "Overdue",
+      "unassigned": "Not assigned yet",
+      "empty": "No tasks with a deadline in this team yet."
     }
   },
   "workspace": {
-    "emptyTitle": "No whiteboards yet",
     "emptyDescription": "A canvas for ideas, notes, and plans.",
     "action": "Create whiteboard",
     "editorTitle": "Whiteboard editor",
@@ -1249,16 +1259,12 @@
       "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
-    "emptyHighlights": [
-      "Start from a template: lecture notes, weekly plan, mind map",
-      "Text, shapes, arrows, tables, and images",
-      "Saved automatically, works offline too"
-    ],
     "heading": "Whiteboards",
-    "more": "Sort & import"
+    "more": "Sort & import",
+    "showMore_one": "Show {{count}} more whiteboard",
+    "showMore_other": "Show {{count}} more whiteboards"
   },
   "books": {
-    "title": "Books",
     "emptyTitle": "No books yet",
     "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
@@ -1268,13 +1274,6 @@
       "title": "Continue reading",
       "percent": "{{percent}}% read",
       "open": "Continue"
-    },
-    "views": {
-      "label": "View",
-      "books": "Books",
-      "note": "Notes",
-      "highlight": "Highlights",
-      "bookmark": "Bookmarks"
     },
     "shelves": {
       "label": "Shelf",
@@ -1480,7 +1479,9 @@
         "bookmark": "No bookmarks yet."
       },
       "forPosition": "This position ({{place}})",
-      "jumpPosition": "Go to this position"
+      "jumpPosition": "Go to this position",
+      "open": "Notes",
+      "label": "Note types"
     },
     "admin": {
       "upload": {
@@ -1525,12 +1526,12 @@
       "manage": "Manage catalog",
       "description": "Upload, edit, or delete books. Every reader sees the changes right away."
     },
-    "subtitle": "Continue your reading, notes, and highlights.",
     "emptyHighlights": [
       "Read PDF and EPUB, continue from where you left off",
       "Highlights, notes, and bookmarks saved to your account",
       "Reading time is logged as productive time automatically"
-    ]
+    ],
+    "reading": "Reading"
   },
   "guard": {
     "title": "Alarms & Lock",

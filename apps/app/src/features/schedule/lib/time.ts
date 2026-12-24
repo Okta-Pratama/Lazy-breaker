@@ -84,16 +84,18 @@ export function otherZoneClock(
 export function formatDay(
   day: LocalDay,
   locale: string,
-  style: 'long' | 'short' | 'weekday' = 'long',
+  style: 'long' | 'medium' | 'short' | 'weekday' = 'long',
 ): string {
   // Tengah hari UTC supaya tanggal tidak bergeser di zona mana pun saat diformat sebagai UTC.
   const date = new Date(`${day}T12:00:00Z`);
   const options: Intl.DateTimeFormatOptions =
     style === 'long'
       ? { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }
-      : style === 'short'
-        ? { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }
-        : { weekday: 'short', timeZone: 'UTC' };
+      : style === 'medium'
+        ? { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }
+        : style === 'short'
+          ? { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }
+          : { weekday: 'short', timeZone: 'UTC' };
   return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
@@ -118,10 +120,14 @@ export function formatDayRange(first: LocalDay, last: LocalDay, locale: string):
   }).formatRange(new Date(`${first}T12:00:00Z`), new Date(`${last}T12:00:00Z`));
 }
 
-/** "Desember 2026". */
-export function formatMonth(day: LocalDay, locale: string): string {
+/** "Desember 2026", atau "Des 2026". */
+export function formatMonth(
+  day: LocalDay,
+  locale: string,
+  month: 'long' | 'short' = 'long',
+): string {
   return new Intl.DateTimeFormat(locale, {
-    month: 'long',
+    month,
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${day}T12:00:00Z`));

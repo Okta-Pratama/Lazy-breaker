@@ -100,20 +100,20 @@ describe('error di rute layar penuh', () => {
 });
 
 describe('AppShell dan rute', () => {
-  it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
+  it('membuka Hari Ini di / dengan navigasi ke Produktif', async () => {
     await renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
-    expect(within(mainNav()).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
+    expect(within(mainNav()).getByRole('link', { name: /Produktif/ })).toHaveAttribute(
       'href',
-      '/schedule',
+      '/focus',
     );
   });
 
   it('menandai item nav yang aktif dengan aria-current', async () => {
     await renderAt('/schedule');
-    await screen.findByRole('heading', { level: 1, name: 'Jadwal' });
+    await screen.findByRole('heading', { level: 1, name: 'Produktif' });
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: /Produktif/ })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -171,6 +171,7 @@ describe('AppShell dan rute', () => {
     '/workspace',
     '/spaces',
     '/books',
+    '/books/notes',
     '/guard/apps',
     '/wakeup',
     '/wakeup/new',

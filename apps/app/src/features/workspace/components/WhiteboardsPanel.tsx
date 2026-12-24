@@ -1,9 +1,7 @@
-import { useUndoable } from '@/shared/use-undoable';
 import { can, type TemplateId } from '@lazy-breaker/core';
 import {
   Button,
   ConfirmDialog,
-  EmptyState,
   Menu,
   MenuContent,
   MenuItem,
@@ -14,24 +12,16 @@ import {
   MenuTrigger,
   Skeleton,
 } from '@lazy-breaker/ui';
-import {
-  CloudOff,
-  Ellipsis,
-  Pencil,
-  Pin,
-  PinOff,
-  Plus,
-  Shapes,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { CloudOff, Ellipsis, Pencil, Pin, PinOff, Plus, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { useActiveSpace } from '@/features/spaces';
+import { Fold } from '@/shared/Fold';
 import { SearchField } from '@/shared/ListControls';
+import { useUndoable } from '@/shared/use-undoable';
 import { NewWhiteboardSheet } from './NewWhiteboardSheet';
 import { RenameSheet } from './RenameSheet';
 import { WhiteboardThumbnail } from './WhiteboardThumbnail';
@@ -45,16 +35,16 @@ import {
 import { importWhiteboard, WhiteboardImportError } from '../lib/export';
 import { useDraftIds, useWhiteboardSaver, useWhiteboards, type WhiteboardRow } from '../lib/hooks';
 import { usePendingDraftFlush } from '../lib/use-pending-flush';
-import { useStringList } from '@/shared/use-string-list';
 
 /** Pencarian baru berguna setelah papannya lebih dari satu layar. */
 const SEARCH_FROM = 7;
+/** Berbagi halaman dengan Bacaan, jadi yang terbaru dulu dan sisanya dibuka dengan satu ketukan. */
+const SHORT_LIST = 3;
 const SORTS: WhiteboardSort[] = ['updated', 'title', 'created'];
 
-/** Tab "Papan tulis" di Produktif: papan tulis di ruang aktif. */
+/** Bagian "Papan tulis" di tab Buku, Produktif: papan tulis di ruang aktif. */
 export function WhiteboardsPanel() {
   const { t, i18n } = useTranslation();
-  const emptyHighlights = useStringList('workspace.emptyHighlights');
   const navigate = useNavigate();
   const { db, whiteboards: remote } = useData();
   const active = useActiveSpace();
@@ -70,6 +60,7 @@ export function WhiteboardsPanel() {
   const repo = useRepository('whiteboards');
   const undoable = useUndoable();
   const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<WhiteboardSort>('updated');
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<WhiteboardRow | null>(null);
@@ -115,6 +106,9 @@ export function WhiteboardsPanel() {
     }
   };
 
+  // Menyembunyikan satu papan saja tidak menghemat tempat: tombolnya sendiri sudah satu baris.
+  const open = showAll || (rows?.length ?? 0) <= SHORT_LIST + 1;
+
   if (!rows) return <Skeleton className="h-32 w-full" aria-busy="true" />;
 
   return (
@@ -155,11 +149,14 @@ export function WhiteboardsPanel() {
               </MenuContent>
             </Menu>
           )}
-          {/* Saat masih kosong, tombol buatnya ada di ajakan di bawah. */}
-          {readOnly || rows.length === 0 ? null : (
-            <Button onClick={() => setCreating(true)}>
+          {readOnly ? null : (
+            <Button
+              variant="outline"
+              aria-label={t('workspace.action')}
+              onClick={() => setCreating(true)}
+            >
               <Plus aria-hidden="true" strokeWidth={1.75} />
-              {t('workspace.action')}
+              {t('workspace.create')}
             </Button>
           )}
         </div>
@@ -198,20 +195,10 @@ export function WhiteboardsPanel() {
       ) : null}
 
       {rows.length === 0 ? (
-        <EmptyState
-          icon={Shapes}
-          title={t('workspace.emptyTitle')}
-          description={t('workspace.emptyDescription')}
-          highlights={emptyHighlights}
-          action={
-            readOnly
-              ? undefined
-              : { label: t('workspace.action'), onClick: () => setCreating(true) }
-          }
-        />
+        <p className="py-3 text-sm text-muted-foreground">{t('workspace.emptyDescription')}</p>
       ) : (
         <>
-          {rows.length >= SEARCH_FROM ? (
+          {open && rows.length >= SEARCH_FROM ? (
             <div className="mb-4 flex sm:max-w-sm">
               <SearchField label={t('workspace.search')} value={query} onChange={setQuery} />
             </div>
@@ -221,16 +208,17 @@ export function WhiteboardsPanel() {
           ) : (
             <ul
               aria-label={t('workspace.listLabel')}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="divide-y overflow-hidden rounded-lg border bg-card sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent lg:grid-cols-3"
             >
-              {visible.map((row) => {
+              {visible.slice(0, open ? undefined : SHORT_LIST).map((row) => {
                 return (
                   <li
                     key={row.id}
-                    className="relative flex min-w-0 flex-col rounded-lg border bg-card p-3 transition-colors duration-150 focus-within:border-ring hover:border-input"
+                    // Di HP sebaris seperti daftar lain; mulai 640px menjadi kartu bergambar besar.
+                    className="relative flex min-w-0 items-center gap-3.5 px-4 py-3 transition-colors duration-150 sm:flex-col sm:items-stretch sm:gap-0 sm:rounded-lg sm:border sm:bg-card sm:p-3 sm:focus-within:border-ring sm:hover:border-input"
                   >
                     <WhiteboardThumbnail row={row} />
-                    <div className="flex items-center gap-2 pt-2 pl-1">
+                    <div className="flex min-w-0 flex-1 items-center gap-2 sm:pt-2 sm:pl-1">
                       <div className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-sm font-medium">
                           {row.is_pinned ? (
@@ -304,6 +292,11 @@ export function WhiteboardsPanel() {
                 );
               })}
             </ul>
+          )}
+          {open ? null : (
+            <Fold open={false} onToggle={() => setShowAll(true)}>
+              {t('workspace.showMore', { count: rows.length - SHORT_LIST })}
+            </Fold>
           )}
         </>
       )}

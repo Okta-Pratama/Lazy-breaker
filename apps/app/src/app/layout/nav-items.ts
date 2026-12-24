@@ -1,8 +1,6 @@
 import type { Capabilities } from '@lazy-breaker/platform';
 import {
   AlarmClock,
-  BookOpen,
-  CalendarDays,
   ChartColumn,
   House,
   Settings,
@@ -31,23 +29,15 @@ export interface NavItem {
 /** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
 export const navItems: readonly NavItem[] = [
   { key: 'today', path: '/', icon: House, labelKey: 'nav.today', mobile: 'primary' },
-  {
-    key: 'schedule',
-    path: '/schedule',
-    icon: CalendarDays,
-    labelKey: 'nav.schedule',
-    mobile: 'primary',
-  },
-  // Satu menu untuk timer, papan tugas, papan tulis, dan ruang tim (About #166).
+  // Satu menu untuk jadwal, timer, papan tugas, buku, papan tulis, dan ruang tim (About #166, #172).
   {
     key: 'focus',
     path: '/focus',
-    alsoAt: ['/workspace', '/spaces', '/invite'],
+    alsoAt: ['/schedule', '/books', '/workspace', '/spaces', '/invite'],
     icon: Target,
     labelKey: 'nav.focus',
     mobile: 'primary',
   },
-  // Sejak Fase 5D (09 §3): Keuangan di bottom nav, Buku pindah ke Lainnya.
   {
     key: 'finance',
     path: '/finance',
@@ -55,7 +45,6 @@ export const navItems: readonly NavItem[] = [
     labelKey: 'nav.finance',
     mobile: 'primary',
   },
-  { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'more' },
   // Kunci aplikasi, alarm, dan senyap otomatis dalam satu halaman (About #167).
   {
     key: 'guard',
@@ -64,7 +53,7 @@ export const navItems: readonly NavItem[] = [
     icon: AlarmClock,
     labelKey: 'nav.guard',
     shortLabelKey: 'nav.guardShort',
-    mobile: 'more',
+    mobile: 'primary',
     requires: 'appGuard',
   },
   // Statistik dan AI Coach jadi satu (About #168): saran mingguan tampil di atas angkanya.

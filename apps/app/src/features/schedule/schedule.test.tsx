@@ -461,6 +461,19 @@ describe('Halaman Jadwal', () => {
     expect(screen.getByRole('region', { name: 'Senin, 7 Desember' })).toBeInTheDocument();
   });
 
+  it('tampilan diganti lewat daftar pilihan dan tersimpan di alamatnya', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/schedule');
+    await db.rows('events').put(eventRow({ title: 'Kuliah' }));
+    const select = await screen.findByRole('combobox', { name: 'Tampilan' });
+    await user.selectOptions(select, 'Bulan');
+    expect(await screen.findByText('Desember 2026')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?show=month');
+    await user.selectOptions(select, 'Hari');
+    expect(await screen.findByRole('region', { name: 'Senin, 7 Desember' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
   it('agenda dibuka sepekan demi sepekan, sholat sehari jadi satu baris', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/schedule?view=agenda');

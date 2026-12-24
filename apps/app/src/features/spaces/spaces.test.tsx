@@ -295,7 +295,7 @@ describe('satu pintu lewat Produktif (About #166)', () => {
       expect(screen.queryByRole('region', { name: 'Anggota' })).toBeNull();
     });
     expect(screen.queryByLabelText('Tim')).toBeNull();
-    expect(screen.getByLabelText('Fokus')).toBeChecked();
+    expect(screen.getByLabelText('Jadwal')).toBeChecked();
   });
 });
 

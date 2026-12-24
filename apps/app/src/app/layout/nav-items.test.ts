@@ -22,14 +22,26 @@ describe('item navigasi aktif', () => {
     expect(navItems.map((i) => i.key)).not.toContain('spaces');
   });
 
-  it('bottom nav sejak Fase 5D: Hari Ini · Jadwal · Produktif · Keuangan (+ Lainnya); Buku di Lainnya', () => {
-    expect(navItems.filter((i) => i.mobile === 'primary').map((i) => i.key)).toEqual([
+  it('jadwal dan buku menyorot Produktif, bukan menu sendiri (About #172)', () => {
+    expect(findActiveNavKey('/schedule/new')).toBe('focus');
+    expect(findActiveNavKey('/books/abc')).toBe('focus');
+    expect(navItems.map((i) => i.key)).toEqual([
       'today',
-      'schedule',
       'focus',
       'finance',
+      'guard',
+      'stats',
+      'settings',
     ]);
-    expect(navItems.find((i) => i.key === 'books')?.mobile).toBe('more');
+  });
+
+  it('menu bawah: Hari Ini, Produktif, Keuangan, Alarm, lalu Lainnya', () => {
+    expect(navItems.filter((i) => i.mobile === 'primary').map((i) => i.key)).toEqual([
+      'today',
+      'focus',
+      'finance',
+      'guard',
+    ]);
     expect(findActiveNavKey('/finance/expense/new')).toBe('finance');
   });
 });

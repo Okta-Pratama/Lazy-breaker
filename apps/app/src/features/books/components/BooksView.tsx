@@ -11,7 +11,10 @@ import { BookCover, ProgressBar } from './BookCover';
 import type { LibraryData } from '../lib/hooks';
 import { useStringList } from '@/shared/use-string-list';
 
-/** Tab "Buku" di Pustaka: lanjutkan membaca, rak, cari, urutkan, dan grid buku. */
+/** Rak, cari, dan urutkan baru berguna setelah bukunya lebih dari satu layar. */
+const TOOLS_FROM = 7;
+
+/** Isi bagian Bacaan: lanjutkan membaca, lalu semua bukunya. */
 export function BooksView({
   library,
   online,
@@ -45,9 +48,9 @@ export function BooksView({
       <div
         aria-busy="true"
         aria-label={t('books.loadingLabel')}
-        className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6"
       >
-        {Array.from({ length: 5 }, (_, i) => (
+        {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="aspect-[2/3] w-full" />
         ))}
       </div>
@@ -83,12 +86,9 @@ export function BooksView({
             className="w-16 shrink-0"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h2
-              id="continue-reading"
-              className="text-xs font-semibold text-muted-foreground uppercase"
-            >
+            <h3 id="continue-reading" className="text-sm text-muted-foreground">
               {t('books.continue.title')}
-            </h2>
+            </h3>
             <p className="truncate font-medium">{current.title}</p>
             <ProgressBar
               percent={current.percent}
@@ -104,37 +104,39 @@ export function BooksView({
         </section>
       ) : null}
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <ChoiceGroup<Shelf>
-          name="books-shelf"
-          legend={t('books.shelves.label')}
-          variant="tabs"
-          value={shelf}
-          onChange={setShelf}
-          options={[
-            { value: 'reading', labelKey: 'books.shelves.reading' },
-            { value: 'finished', labelKey: 'books.shelves.finished' },
-            { value: 'all', labelKey: 'books.shelves.all' },
-          ]}
-        />
-        <ListToolbar className="md:w-[26rem]">
-          <SearchField
-            label={t('books.search.label')}
-            placeholder={t('books.search.placeholder')}
-            value={query}
-            onChange={setQuery}
+      {library.items.length < TOOLS_FROM ? null : (
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <ChoiceGroup<Shelf>
+            name="books-shelf"
+            legend={t('books.shelves.label')}
+            variant="tabs"
+            value={shelf}
+            onChange={setShelf}
+            options={[
+              { value: 'reading', labelKey: 'books.shelves.reading' },
+              { value: 'finished', labelKey: 'books.shelves.finished' },
+              { value: 'all', labelKey: 'books.shelves.all' },
+            ]}
           />
-          <SortSelect<LibrarySort>
-            label={t('books.sort.label')}
-            value={sort}
-            onChange={setSort}
-            options={(['recent', 'title', 'progress'] as const).map((v) => ({
-              value: v,
-              label: t(`books.sort.${v}`),
-            }))}
-          />
-        </ListToolbar>
-      </div>
+          <ListToolbar className="md:w-[26rem]">
+            <SearchField
+              label={t('books.search.label')}
+              placeholder={t('books.search.placeholder')}
+              value={query}
+              onChange={setQuery}
+            />
+            <SortSelect<LibrarySort>
+              label={t('books.sort.label')}
+              value={sort}
+              onChange={setSort}
+              options={(['recent', 'title', 'progress'] as const).map((v) => ({
+                value: v,
+                label: t(`books.sort.${v}`),
+              }))}
+            />
+          </ListToolbar>
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <EmptyState
@@ -142,7 +144,7 @@ export function BooksView({
           title={query.trim() ? t('books.noResults') : t(`books.shelfEmpty.${shelf}`)}
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card sm:grid sm:grid-cols-4 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent lg:grid-cols-6">
           {visible.map((item) => {
             const book = library.books.get(item.id);
             return book ? <BookCard key={item.id} item={item} book={book} /> : null;

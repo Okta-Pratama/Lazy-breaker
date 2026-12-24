@@ -1,4 +1,6 @@
-import type { RouteObject } from 'react-router';
+import { lazy } from 'react';
+import { redirect, type RouteObject } from 'react-router';
+import { useActiveSpaceStore } from '@/features/spaces';
 
 export { ReminderSync } from './components/ReminderSync';
 export { Note } from './components/Note';
@@ -7,10 +9,24 @@ export { TodayNotes } from './components/TodayNotes';
 export { TodayNow } from './components/TodayNow';
 export { useTodaySchedule } from './lib/use-today';
 
+/** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
+export const SchedulePanel = lazy(async () => ({
+  default: (await import('./components/SchedulePanel')).SchedulePanel,
+}));
+
 const subpages = () => import('./routes/ScheduleSubpages');
 
 export const scheduleRoutes: RouteObject[] = [
-  { path: 'schedule', lazy: () => import('./routes/SchedulePage') },
+  {
+    // Kini tab pertama di Produktif (About #172). Alamat ini berarti jadwal milikku, jadi ruang tim
+    // yang sedang dipilih dilepas dulu.
+    path: 'schedule',
+    loader: ({ request }) => {
+      useActiveSpaceStore.getState().setActiveSpace(null);
+      const view = new URL(request.url).searchParams.get('view');
+      return redirect(view === 'agenda' || view === 'month' ? `/focus?show=${view}` : '/focus');
+    },
+  },
   { path: 'schedule/new', lazy: () => subpages().then((m) => ({ Component: m.NewSchedulePage })) },
   {
     path: 'schedule/routine/:anchorId',

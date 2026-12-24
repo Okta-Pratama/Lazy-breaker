@@ -187,7 +187,7 @@ class BlockActivity : AppCompatActivity() {
 
         fun primaryRoute(c: Content): String? = when (c.reason) {
             "schedule_strict" -> null
-            "session_focus" -> "/focus"
+            "session_focus" -> "/focus?view=log"
             GuardService.REASON_TEST -> "done"
             else -> "/focus?start=${c.unlockMinutes}"
         }

@@ -15,7 +15,7 @@ interface Progress {
 
 const STEPS = [
   { key: 'schedule', to: '/schedule/new' },
-  { key: 'focus', to: '/focus' },
+  { key: 'focus', to: '/focus?view=log' },
   { key: 'finance', to: '/finance' },
 ] as const;
 

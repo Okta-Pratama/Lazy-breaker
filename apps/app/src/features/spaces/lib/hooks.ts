@@ -70,7 +70,8 @@ export function useMemberCounts(): Map<string, number> | undefined {
 }
 
 export interface ActiveSpace extends MySpace {
-  setActive: (spaceId: string) => void;
+  /** `null` = Ruang Pribadi. */
+  setActive: (spaceId: string | null) => void;
 }
 
 /** Ruang aktif (pemilih ruang). `undefined` = memuat atau Ruang Pribadi belum tersinkron. */

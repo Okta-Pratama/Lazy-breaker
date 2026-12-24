@@ -25,7 +25,7 @@ export function Component() {
           description={t('workspace.editor.notFoundDescription')}
         >
           <Button asChild variant="outline">
-            <Link to="/focus?view=whiteboards">{t('workspace.editor.back')}</Link>
+            <Link to="/focus?view=books">{t('workspace.editor.back')}</Link>
           </Button>
         </EmptyState>
       </div>

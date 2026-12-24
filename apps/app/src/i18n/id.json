@@ -189,9 +189,7 @@
   "nav": {
     "main": "Navigasi utama",
     "today": "Hari Ini",
-    "schedule": "Jadwal",
     "focus": "Produktif",
-    "books": "Buku",
     "guard": "Alarm & Kunci",
     "stats": "Perkembangan",
     "settings": "Pengaturan",
@@ -202,7 +200,11 @@
     "androidOnly": "Android",
     "finance": "Keuangan",
     "search": "Cari",
-    "guardShort": "Alarm"
+    "guardShort": "Alarm",
+    "descriptions": {
+      "stats": "Statistik dan saran AI Coach",
+      "settings": "Akun, fitur, dan aplikasi"
+    }
   },
   "common": {
     "back": "Kembali",
@@ -288,7 +290,8 @@
     "tomorrow": "besok",
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
-    "soFar": "Sejauh ini"
+    "soFar": "Sejauh ini",
+    "seeSchedule": "Lihat jadwal"
   },
   "schedule": {
     "title": "Jadwal",
@@ -885,9 +888,10 @@
     },
     "views": {
       "label": "Bagian Produktif",
+      "schedule": "Jadwal",
       "log": "Fokus",
       "boards": "Tugas",
-      "whiteboards": "Papan tulis",
+      "books": "Buku",
       "team": "Tim"
     },
     "log": {
@@ -1080,10 +1084,16 @@
       "due": "Tenggat terdekat {{date}}",
       "late": "Lewat tenggat {{date}}",
       "noDue": "Belum ada tenggat"
+    },
+    "teamSchedule": {
+      "hint": "Tenggat tugas tim ini. Jadwal pribadimu ada di",
+      "mine": "Ruang Pribadi",
+      "late": "Terlambat",
+      "unassigned": "Belum ada yang mengerjakan",
+      "empty": "Belum ada tugas bertenggat di tim ini."
     }
   },
   "workspace": {
-    "emptyTitle": "Belum ada papan tulis",
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
     "action": "Buat papan tulis",
     "editorTitle": "Editor papan tulis",
@@ -1249,16 +1259,12 @@
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "emptyHighlights": [
-      "Mulai dari template: catatan kuliah, rencana mingguan, mind map",
-      "Teks, kotak, panah, tabel, dan gambar",
-      "Tersimpan otomatis, tetap bisa dipakai tanpa internet"
-    ],
     "heading": "Papan tulis",
-    "more": "Urutkan & impor"
+    "more": "Urutkan & impor",
+    "showMore_one": "Tampilkan {{count}} papan lagi",
+    "showMore_other": "Tampilkan {{count}} papan lagi"
   },
   "books": {
-    "title": "Buku",
     "emptyTitle": "Belum ada buku",
     "emptyDescription": "Buku yang ditambahkan admin akan muncul di sini.",
     "action": "Unggah buku",
@@ -1268,13 +1274,6 @@
       "title": "Lanjutkan membaca",
       "percent": "{{percent}}% dibaca",
       "open": "Lanjutkan"
-    },
-    "views": {
-      "label": "Tampilan",
-      "books": "Buku",
-      "note": "Catatan",
-      "highlight": "Highlight",
-      "bookmark": "Bookmark"
     },
     "shelves": {
       "label": "Rak",
@@ -1480,7 +1479,9 @@
         "bookmark": "Belum ada bookmark."
       },
       "forPosition": "Posisi ini ({{place}})",
-      "jumpPosition": "Ke posisi ini"
+      "jumpPosition": "Ke posisi ini",
+      "open": "Catatan",
+      "label": "Jenis catatan"
     },
     "admin": {
       "upload": {
@@ -1525,12 +1526,12 @@
       "manage": "Kelola katalog",
       "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
     },
-    "subtitle": "Lanjutkan bacaan, catatan, dan highlight-mu.",
     "emptyHighlights": [
       "Baca PDF dan EPUB, lanjut dari halaman terakhir",
       "Highlight, catatan, dan bookmark tersimpan di akunmu",
       "Waktu membaca otomatis masuk ke catatan produktif"
-    ]
+    ],
+    "reading": "Bacaan"
   },
   "guard": {
     "title": "Alarm & Kunci",

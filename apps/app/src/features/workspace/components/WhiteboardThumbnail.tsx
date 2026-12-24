@@ -29,7 +29,7 @@ export function WhiteboardThumbnail({ row }: { row: WhiteboardRow }) {
   const Icon = isTemplateId(row.template) ? TEMPLATE_ICONS[row.template] : Shapes;
 
   return (
-    <span className="flex aspect-video items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
+    <span className="flex aspect-video items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground max-sm:w-16 max-sm:shrink-0">
       {url && failed !== url ? (
         // Dekoratif: judul papan sudah ada di tautan yang sama.
         <img
@@ -40,7 +40,7 @@ export function WhiteboardThumbnail({ row }: { row: WhiteboardRow }) {
           className="size-full bg-white object-contain"
         />
       ) : (
-        <Icon aria-hidden="true" strokeWidth={1.5} className="size-8" />
+        <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 sm:size-8" />
       )}
     </span>
   );

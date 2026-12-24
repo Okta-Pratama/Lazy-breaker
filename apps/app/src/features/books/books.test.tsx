@@ -143,7 +143,16 @@ describe('Buku › Perpustakaan', () => {
     ).toBeNull();
   });
 
-  it('menampilkan buku, kartu "Lanjutkan membaca", dan pencarian', async () => {
+  it('menampilkan buku, kartu "Lanjutkan membaca", dan pencarian saat bukunya banyak', async () => {
+    const more = Array.from({ length: 5 }, (_, i) => {
+      const catalogId = `0193a3b0-0000-7000-8000-0000000001a${String(i)}`;
+      return bookRow({
+        id: `0193a3b0-0000-7000-8000-0000000002b${String(i)}`,
+        title: `Seri ${String(i + 1)}`,
+        catalog_id: catalogId,
+        file_path: `catalog/${catalogId}.pdf`,
+      });
+    });
     const reading = bookRow();
     const other = bookRow({
       title: 'Sapiens',
@@ -153,7 +162,7 @@ describe('Buku › Perpustakaan', () => {
     });
     const { db } = await renderApp('/books', {
       setupBooks: ({ catalog }) => {
-        catalog.rows = catalogFor([reading, other]);
+        catalog.rows = catalogFor([reading, other, ...more]);
       },
     });
     await db.rows('books').bulkPut([reading, other]);
@@ -170,7 +179,10 @@ describe('Buku › Perpustakaan', () => {
       `/books/${other.id}`,
     );
 
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Cari buku' }), 'sapi');
+    // Dua buku tidak perlu dicari.
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    await db.rows('books').bulkPut(more);
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Cari buku' }), 'sapi');
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: /Filosofi Teras.*Henry/ })).not.toBeInTheDocument(),
     );
@@ -295,9 +307,9 @@ describe('Buku › Perpustakaan', () => {
     expect(issued).toBe(2);
   });
 
-  it('tab Catatan mengelompokkan catatan per buku dengan tautan ke halamannya', async () => {
+  it('alamat lama catatan membuka halamannya sendiri, dikelompokkan per buku', async () => {
     const book = bookRow();
-    const { db } = await renderApp('/books?view=note', {
+    const { db, router } = await renderApp('/books?view=note', {
       setupBooks: ({ catalog }) => {
         catalog.rows = catalogFor([book]);
       },
@@ -317,10 +329,19 @@ describe('Buku › Perpustakaan', () => {
       deleted_at: null,
     });
     expect(await screen.findByText('Dikotomi kendali')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/books/notes');
     expect(screen.getByText('Filosofi Teras')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Dikotomi kendali/ })).toHaveAttribute(
       'href',
       `/books/${book.id}/read?page=12`,
+    );
+
+    // Kembali ke tab Buku; dari sana halaman catatan ditawarkan karena isinya ada.
+    await userEvent.click(screen.getByRole('link', { name: 'Kembali' }));
+    const section = await screen.findByRole('region', { name: 'Bacaan' });
+    expect(await within(section).findByRole('link', { name: 'Catatan' })).toHaveAttribute(
+      'href',
+      '/books/notes',
     );
   });
 });

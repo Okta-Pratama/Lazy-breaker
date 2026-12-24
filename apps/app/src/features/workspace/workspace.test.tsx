@@ -179,6 +179,8 @@ describe('daftar whiteboard', () => {
       await add(title);
     }
     const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
+    // Berbagi halaman dengan Bacaan: tiga yang terbaru dulu.
+    await user.click(await screen.findByRole('button', { name: 'Tampilkan 3 papan lagi' }));
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(6));
     expect(screen.queryByRole('searchbox')).toBeNull();
 
