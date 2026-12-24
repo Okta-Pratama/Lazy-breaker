@@ -8,8 +8,9 @@ describe('item navigasi aktif', () => {
     expect(findActiveNavKey('/focus/stats')).toBe('stats');
   });
 
-  it('di HP, Statistik menyorot Produktif; menu "Lainnya" lain tetap dirinya', () => {
-    expect(findActiveNavKey('/focus/stats')).toBe('stats');
+  it('AI Coach menyorot Perkembangan (About #168)', () => {
+    expect(findActiveNavKey('/coach')).toBe('stats');
+    expect(navItems.map((i) => i.key)).not.toContain('coach');
     expect(findActiveNavKey('/tidak-ada')).toBeUndefined();
   });
 

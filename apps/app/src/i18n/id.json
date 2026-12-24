@@ -194,8 +194,7 @@
     "books": "Buku",
     "guard": "Lazy Guard",
     "wakeup": "Wake Up",
-    "stats": "Statistik",
-    "coach": "Coach",
+    "stats": "Perkembangan",
     "settings": "Pengaturan",
     "more": "Lainnya",
     "moreTitle": "Menu lainnya",
@@ -678,7 +677,7 @@
     "emptyDescription": "Susun tugas seperti di Trello, lalu kerjakan satu per satu.",
     "action": "Buat papan tugas pertama",
     "boardTitle": "Papan tugas",
-    "statsTitle": "Statistik",
+    "statsTitle": "Perkembangan",
     "statsEmptyTitle": "Belum ada data produktif",
     "statsEmptyDescription": "Statistik muncul setelah sesi fokus pertamamu selesai.",
     "statsAction": "Mulai fokus",
@@ -2147,6 +2146,15 @@
     "notify": {
       "title": "Laporan mingguanmu siap",
       "body": "Lihat pola minggu ini dan saran untuk minggu depan."
+    },
+    "summary": {
+      "off": "Mau saran mingguan dari AI?",
+      "offDetail": "Coach membaca angka ringkasan minggumu. Mati sampai kamu menyalakannya.",
+      "waiting": "Belum ada saran",
+      "waitingDetail": "Laporan berikutnya {{day}} pukul {{time}}.",
+      "report": "Laporan minggu lalu",
+      "open_one": "{{count}} saran untukmu",
+      "open_other": "{{count}} saran untukmu"
     }
   },
   "onboarding": {

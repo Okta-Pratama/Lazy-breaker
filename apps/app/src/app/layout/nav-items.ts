@@ -8,7 +8,6 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Target,
   Wallet,
   type LucideIcon,
@@ -73,14 +72,15 @@ export const navItems: readonly NavItem[] = [
     mobile: 'more',
     requires: 'wakeUp',
   },
+  // Statistik dan AI Coach jadi satu (About #168): saran mingguan tampil di atas angkanya.
   {
     key: 'stats',
     path: '/focus/stats',
+    alsoAt: ['/coach'],
     icon: ChartColumn,
     labelKey: 'nav.stats',
     mobile: 'more',
   },
-  { key: 'coach', path: '/coach', icon: Sparkles, labelKey: 'nav.coach', mobile: 'more' },
   // Di sidebar tampil paling atas (Sidebar.tsx), di HP ada di Lainnya.
   { key: 'search', path: '/search', icon: Search, labelKey: 'nav.search', mobile: 'more' },
   { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
@@ -102,7 +102,7 @@ export function unavailableBadgeKey(item: NavItem, capabilities: Capabilities): 
 
 /**
  * Item aktif = item dengan path terpanjang yang cocok. Jadi `/focus/stats` mengaktifkan
- * Statistik, bukan Produktif, sementara `/focus/boards/1` tetap mengaktifkan Produktif.
+ * Perkembangan, bukan Produktif, sementara `/focus/boards/1` tetap mengaktifkan Produktif.
  */
 export function findActiveNavKey(pathname: string): string | undefined {
   let best: { key: string; length: number } | undefined;

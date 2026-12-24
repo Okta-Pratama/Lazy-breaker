@@ -5,4 +5,5 @@ export const coachRoutes: RouteObject[] = [
   { path: 'settings/coach', lazy: () => import('./routes/CoachSettingsPage') },
 ];
 
+export { CoachSummary } from './components/CoachSummary';
 export { CoachNotifier } from './components/CoachNotifier';

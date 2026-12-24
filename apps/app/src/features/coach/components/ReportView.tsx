@@ -12,7 +12,7 @@ import {
 import { Bot, Check, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CoachReportView, StoredSuggestion } from '../lib/data';
-import { formatPeriod } from '../lib/format';
+import { formatPeriod, reportSummary } from '../lib/format';
 
 export interface ReportActions {
   onApply: (suggestion: StoredSuggestion) => void;
@@ -163,15 +163,7 @@ export function ReportView({
   const { t, i18n } = useTranslation();
   const metrics = report.metrics;
   const isAi = report.summary.trim() !== '';
-  const summary = isAi
-    ? report.summary
-    : metrics && metrics.productivity.totalMinutes > 0
-      ? t('coach.template.summary', {
-          minutes: metrics.productivity.totalMinutes,
-          met: metrics.productivity.daysTargetMet,
-          days: metrics.daysCovered,
-        })
-      : t('coach.template.summaryEmpty');
+  const summary = reportSummary(report, t);
   const hasBaseSuggestion = report.suggestions.some((s) => s.action?.type === 'adjust_base_quota');
   const base = report.suggestedBaseQuotaMinutes;
   const showBase =

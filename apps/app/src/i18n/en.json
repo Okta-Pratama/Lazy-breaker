@@ -194,8 +194,7 @@
     "books": "Books",
     "guard": "Lazy Guard",
     "wakeup": "Wake Up",
-    "stats": "Stats",
-    "coach": "Coach",
+    "stats": "Progress",
     "settings": "Settings",
     "more": "More",
     "moreTitle": "More",
@@ -678,7 +677,7 @@
     "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
     "action": "Create your first board",
     "boardTitle": "Board",
-    "statsTitle": "Stats",
+    "statsTitle": "Progress",
     "statsEmptyTitle": "No productivity data yet",
     "statsEmptyDescription": "Stats appear after your first focus session ends.",
     "statsAction": "Start focusing",
@@ -2147,6 +2146,15 @@
     "notify": {
       "title": "Your weekly report is ready",
       "body": "See this week’s patterns and suggestions for next week."
+    },
+    "summary": {
+      "off": "Want weekly tips from AI?",
+      "offDetail": "Coach reads your weekly summary numbers. It stays off until you turn it on.",
+      "waiting": "No tips yet",
+      "waitingDetail": "Next report {{day}} at {{time}}.",
+      "report": "Last week's report",
+      "open_one": "{{count}} tip for you",
+      "open_other": "{{count}} tips for you"
     }
   },
   "onboarding": {

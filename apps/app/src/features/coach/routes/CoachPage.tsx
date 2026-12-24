@@ -48,7 +48,11 @@ export function Component() {
   const [message, setMessage] = useState<Message | null>(null);
 
   if (!settings || !reports || !userId || !settingsRepo) {
-    return <Page title={t('coach.title')}>{null}</Page>;
+    return (
+      <Page title={t('coach.title')} backTo="/focus/stats">
+        {null}
+      </Page>
+    );
   }
 
   const changeSettings = (patch: Partial<CoachSettings>) =>
@@ -125,7 +129,12 @@ export function Component() {
   ) : null;
 
   return (
-    <Page title={t('coach.title')} description={t('coach.description')} actions={generateButton}>
+    <Page
+      title={t('coach.title')}
+      description={t('coach.description')}
+      backTo="/focus/stats"
+      actions={generateButton}
+    >
       <div className="flex flex-col gap-6">
         {message ? (
           <p role="status" className="rounded-lg bg-secondary p-3 text-sm">

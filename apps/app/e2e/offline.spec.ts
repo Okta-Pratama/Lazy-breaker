@@ -37,7 +37,7 @@ test('Offline: tab baru terbuka tanpa internet, perubahan terkirim saat online',
   for (const [url, heading] of [
     ['/finance', 'Keuangan'],
     ['/books', 'Buku'],
-    ['/focus/stats', 'Statistik'],
+    ['/focus/stats', 'Perkembangan'],
     ['/settings/help', 'Bantuan'],
   ] as const) {
     await offline.goto(url);
