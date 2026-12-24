@@ -7,6 +7,7 @@ import { createWebSecureStorage } from './secure-storage';
 import {
   createUnsupportedBlockScreen,
   createUnsupportedGuard,
+  createUnsupportedSoundMode,
   createUnsupportedWakeAlarm,
 } from './unsupported';
 
@@ -15,6 +16,7 @@ export function createWebAdapters(): PlatformAdapters {
     notifications: createWebNotifications(),
     guard: createUnsupportedGuard(),
     wakeAlarm: createUnsupportedWakeAlarm(),
+    soundMode: createUnsupportedSoundMode(),
     idle: createWebIdle(),
     secureStorage: createWebSecureStorage(),
     bookFiles: createWebBookFiles(),

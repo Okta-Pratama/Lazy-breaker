@@ -2,6 +2,8 @@ import {
   capabilitiesFor,
   createPlatform,
   type Platform,
+  type SoundConfigPayload,
+  type SoundModePort,
   type WakeAlarmPort,
   type WakeNativeConfigPayload,
   type WakePermissions,
@@ -60,8 +62,29 @@ export class FakeWakeAlarm implements WakeAlarmPort {
   }
 }
 
+/** SoundModePort palsu; `access` menirukan izin Jangan Ganggu. */
+export class FakeSoundMode implements SoundModePort {
+  access = true;
+  readonly applied: SoundConfigPayload[] = [];
+  opened = 0;
+  isSupported = () => true;
+  hasAccess = () => Promise.resolve(this.access);
+  openAccessSettings = () => {
+    this.opened += 1;
+    return Promise.resolve();
+  };
+  applyConfig = (config: SoundConfigPayload) => {
+    this.applied.push(config);
+    return Promise.resolve();
+  };
+}
+
 /** Platform "android" untuk tes Wake Up: adapter web + FakeWakeAlarm (+ FakeGuard). */
-export function androidPlatformWithWake(wake: FakeWakeAlarm, guard = new FakeGuard()): Platform {
+export function androidPlatformWithWake(
+  wake: FakeWakeAlarm,
+  guard = new FakeGuard(),
+  sound = new FakeSoundMode(),
+): Platform {
   return {
     ...createPlatform('web'),
     idle: new FakeIdle(),
@@ -69,5 +92,6 @@ export function androidPlatformWithWake(wake: FakeWakeAlarm, guard = new FakeGua
     capabilities: capabilitiesFor('android'),
     guard,
     wakeAlarm: wake,
+    soundMode: sound,
   };
 }
