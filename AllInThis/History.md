@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Papan rancangan bagian A dan B: bingkai jadi sampul kartu (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/db/src/whiteboard/`: `saver` mengirim baris papan baru sebelum berkasnya; `frames` menggambar, menyimpan, dan memuat gambar bingkai
+- `supabase/migrations/20261225000002_whiteboard_frames.sql` + pgTAP 28: tabel bingkai, kolom di kartu, berkas papan tim terbuka untuk anggota
+- `packages/core/src/workspace/frames.ts`: daftar bingkai, tanda isi berubah
+- `features/workspace`: `FramePicker`, `FrameCover`, `BlobImage`, `lib/linked-frame`; papan bisa dibuka tepat di satu bingkai
+- `features/productivity`: `CardDesign` (Gambar rancangan) dan sampul di `CardTile`
+- E2E `frames.spec.ts` dengan dua akun; blueprint 02, 05, 06, 11, README, Tech, `docs/manual-tests/papan-rancangan.md`
+**Commit:**
+- `4ec1367` fix(workspace): papan baru langsung tersimpan ke server
+- `f018380` feat(db): bingkai papan tulis sebagai sampul kartu, berkas papan tim terbuka untuk anggota
+- `0655193` feat(workspace): bingkai papan tulis tampil sebagai sampul kartu tugas
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 741, platform 56, db 101, ui 55, app 401; pgTAP 311; E2E 10/10, offline 1/1, CSP 2/2; build Android berhasil. Belum diuji di HP fisik. Migration belum di cloud. Belum di-push.
+
 ## 2026-12-25 · Fase 10 · Rencana papan tulis untuk merancang (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/superpowers/plans/2026-12-25-papan-rancangan.md`: bingkai papan jadi sampul kartu, panel Rancang

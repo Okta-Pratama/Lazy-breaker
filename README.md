@@ -46,7 +46,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
 | ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
 | ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), sisa uang & jatah harian sampai gajian, **catat pengeluaran 3 ketukan** dengan keypad, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
-| ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, **rumus matematika**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
+| ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, **rumus matematika**, gambar, 6 template, **bingkai jadi sampul kartu tugas**; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | ✅ | **Wake Up · Fase 8 (Android)** | ✅ Alarm keras yang **baru mati setelah tantangan selesai**: **wajah** dengan bukti hidup (kedip/menoleh, foto tidak lolos) dan/atau **matematika**. Tiga mode waktu: jam tetap, **ikut jadwal** (mis. 10 menit sebelum jadwal tidur selesai), **ikut waktu sholat**. Memakai jam alarm sistem (`setAlarmClock`) yang tetap berbunyi saat Doze, layar terkunci, senyap/DND, setelah reboot/ganti zona/update. Deteksi wajah berjalan **di HP**; gambar kamera tidak disimpan atau dikirim. Fallback aman: izin kamera tidak ada/kamera error/baterai < 5% → matematika, macet 90 detik atau gelap 60 detik → "Ganti tantangan", layar putih terang saat gelap, **Mode Sakit** 24 jam, berhenti sendiri setelah batas menit. Snooze hanya setelah lulus wajah. Layar pagi + check-in otomatis + **bonus Waktu Santai +5** + statistik. Web bisa mengatur alarm. 🚧 Uji manual di HP fisik |
 | ✅ | **Alarm & Kunci** | ✅ Lazy Guard dan Wake Up dalam satu halaman (di menu bawah HP namanya **Alarm**). **Senyap otomatis**: HP senyap atau bergetar selama kategori atau jadwal pilihanmu (hanya kategori yang punya jadwal), lalu kembali seperti semula. **Jangan bunyikan alarm** untuk rumah sakit atau tempat tenang, dan tombol **Darurat** (tahan 3 detik) saat alarm berbunyi. 🚧 Uji manual di HP fisik |
@@ -201,7 +201,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 3. Tombol **Rumus** (Σ) di editor: ketuk papan ketiknya, atau ketik `akar`, `^2`, dan `/`. Ketuk dua kali pada rumus untuk mengubahnya.
 4. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazybreaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
 5. Menu titik tiga di samping judul Papan tulis → **Impor** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
-5. Di detail kartu board, pilih **Tautan whiteboard**; editor whiteboard lalu menampilkan "Ditautkan ke kartu …". **Pengaturan → Produktif → Fokus → Waktu menyunting papan tulis**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.
+6. Di detail kartu, **Gambar rancangan → Pilih gambar** → pilih papan dan bingkainya. Gambarnya jadi sampul kartu dan berubah saat papannya diubah; ketuk gambar di detail kartu untuk membuka papan di bingkai itu. **Pengaturan → Produktif → Fokus → Waktu menyunting papan tulis**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.
 
 **Ruang Tim:**
 1. **Produktif** → tombol ruang di kanan atas → **Buat ruang tim** (nama + warna). Punya tautan undangan? **Gabung lewat tautan** ada di tempat yang sama.
@@ -344,7 +344,7 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; bingkai papan tim → sampul kartu → anggota lain menyunting → sampul berubah; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
@@ -399,7 +399,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `checkins` | `source`, `event_id`/`prayer`, `occurrence_date`, `status` |
 | Produktif | `activity_types` | `slug`, `name`, `icon`, `color`, `is_productive`, `weight` (0–2) |
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
-| | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id` |
+| | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id`, `linked_whiteboard_frame_id` |
 | | `activity_sessions` | `space_id`, `activity_type_id`, `card_id`, `source` (timer/pomodoro/manual/…), `started_at`, `ended_at` (null = berjalan, maks. 1 per akun), `paused_seconds`, `active_seconds`, `idle_seconds`, `idle_kept_seconds`, `note`, `focus_rating` — di ruang tim wajib `card_id`; Owner/Admin ruang ikut membaca |
 | Buku | `books` | `title`, `format`, `catalog_id`, `file_path` (`catalog/…`), `cover_path`, `total_pages` |
 | | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
@@ -408,6 +408,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
 | Workspace | `whiteboards` | `space_id`, `scene_path` (`.blb` di Storage), `version`, `thumbnail_path` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
+| | `whiteboard_frames` | `whiteboard_id`, `element_id`, `name`, `image_path`, `image_dark_path`, `content_hash`, `removed_at` |
 | Lazy Guard | `guard_apps` | `device_id`, `app_id`, `category`, `daily_cap_minutes` |
 | | `app_usage_daily` | `usage_date`, `app_id`, `foreground_seconds` |
 | | `quota_ledger` | `ledger_date`, `delta_minutes`, `reason` |

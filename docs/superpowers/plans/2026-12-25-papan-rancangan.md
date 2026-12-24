@@ -1,6 +1,6 @@
 # Rencana: papan tulis untuk merancang, bagiannya tampil di kartu tugas
 
-> **Status:** ide pemilik 2026-12-25, maksudnya sudah dibenarkan pemilik. **Rencana ini belum disetujui, belum ada kode.**
+> **Status:** ide pemilik 2026-12-25, maksudnya sudah dibenarkan pemilik. Disetujui 2026-12-25. **Bagian A dan B selesai (About #176); bagian C menunggu pemilik mencoba B.**
 > Contoh gambar: [HP](../../gaya-desain/rancangan-hp.png) · [PC](../../gaya-desain/rancangan-pc.png)
 
 ## Idenya
@@ -24,7 +24,7 @@ Berkas papan baru dikirim sebelum baris papannya sampai di server, lalu ditolak 
 1. Di papan tulis, buat bingkai dan beri nama.
 2. Di kartu tugas, **Gambar rancangan** → pilih papan → pilih bingkainya, atau "Seluruh papan".
 3. Gambarnya jadi sampul kartu. Di detail kartu gambarnya lebih besar; ketuk untuk membuka papan tepat di bingkai itu.
-4. Bingkai yang dipakai diberi keterangan "dipakai di 1 kartu" di papan.
+4. Papan menulis kartu mana yang memakainya: "Ditautkan ke kartu Halaman masuk (Nama bingkai)". _(Rencana awal: tulisan di bingkainya sendiri; Excalidraw tidak menyediakan tempatnya.)_
 
 **Aturannya**
 

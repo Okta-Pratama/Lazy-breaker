@@ -32,9 +32,17 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Rumus baru turun ke bawah isi yang sudah ada, dan diperkecil (paling kecil setengah) bila lebih lebar dari layar.
 - Aplikasi hanya menampilkan rumus, tidak menghitung. Warnanya mengikuti tema, belum bisa dipilih.
 
+### 4.2 Bingkai sebagai gambar kartu (About #176)
+- Bingkai (alat bawaan Excalidraw) atau seluruh papan bisa dipasang di kartu tugas lewat **Gambar rancangan** di detail kartu. Satu kartu satu gambar; satu bingkai boleh dipakai banyak kartu.
+- Gambarnya PNG terang dan gelap, sisi terpanjang 1200 px, di `whiteboard-files/{pengunggah}/{board}/frame-{acak}.png`, dicatat di `whiteboard_frames`. Hanya bingkai yang dipakai kartu yang punya baris.
+- Digambar ulang setelah papan tersimpan di server, hanya bila isi bingkainya berubah (`content_hash`), lalu langsung dikirim. Yang gagal terkirim dicoba lagi saat papan tugas dibuka.
+- Bingkai dihapus dari papan → `removed_at` diisi: sampulnya hilang, kartunya tetap, detail kartu menulis sebabnya. Bila bingkainya kembali, sampulnya juga.
+- `/workspace/{id}?frame={element_id}` membuka papan tepat di bingkai itu.
+- Sampul dimuat saat kartunya hampir terlihat, dan disimpan di perangkat (`whiteboard_frame_cache`) untuk offline.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
-- **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
+- **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
 - **Konflik** (`WHITEBOARD_VERSION_CONFLICT`): jangan menimpa. Simpan versi lokal sebagai whiteboard **baru** "Judul (salinan konflik, 7 Des 14:20)", muat versi server di editor, lalu tampilkan toast yang menjelaskan apa yang terjadi.
 - **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `gridStep`, `gridModeEnabled`). `theme` **tidak** disimpan karena tema editor mengikuti tema aplikasi di tiap perangkat (About #80). Jangan simpan seluruh `appState`.
 - **File/gambar:** Excalidraw menyimpan gambar sebagai dataURL di `files`. Saat menyimpan (sebelum `.blb`): unggah ke bucket `whiteboard-files/{user_id}/{whiteboard_id}/img-{fileId}.{ext}`, catat di `whiteboard_files` (id deterministik), dan **hapus dataURL dari payload server**. Saat memuat: cache Dexie `whiteboard_file_cache` dulu, bila tidak ada unduh dari Storage lalu simpan ke cache. Batas 10 MB per gambar. Kompres tidak dibuat sendiri: Excalidraw 0.18 sudah memperkecil gambar sisipan ke 1440 px dan menolak > 4 MB (About #88).
@@ -51,19 +59,20 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Semua platform bisa offline.
 
 ## 8. Integrasi
-- Kartu Board bisa menautkan whiteboard, dan whiteboard menampilkan "Ditautkan ke kartu X".
+- Kartu Board bisa menampilkan bingkai whiteboard sebagai sampul (§4.2), dan whiteboard menampilkan "Ditautkan ke kartu X (nama bingkai)".
 - **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Produktif › Fokus (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
 - Pilihan whiteboard di kartu hanya dari ruang yang sama dengan board-nya.
 
 ## 9. Bukan Cakupan v1
 - ~~Kolaborasi realtime, komentar~~ → **diganti blueprint 1.1:** whiteboard bisa dibagikan lewat Ruang Tim (Fase 5B) dengan **satu penyunting** (kunci sunting) dan anggota lain membaca; diskusi lewat komentar kartu tertaut.
 - Tetap **bukan v1:** menggambar bersama secara live di satu kanvas dengan kursor anggota (rencana v2: Yjs/CRDT + Supabase Realtime broadcast) dan berbagi publik tanpa akun.
-- Path Storage whiteboard ruang tim (Fase 5B): `whiteboard-files/space/{space_id}/{whiteboard_id}/...`, dengan policy Storage berbasis keanggotaan ruang.
+- Path Storage whiteboard ruang tim: `whiteboard-files/{pengunggah}/{whiteboard_id}/...`, sama dengan papan pribadi. Anggota ruang boleh membaca berdasarkan `whiteboard_id` di folder kedua; menulis hanya ke folder sendiri (About #176).
 
 ## 10. Definition of Done (Fase 5)
 - [x] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
+- [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail
 - [x] Ekspor PNG/SVG/.excalidraw (+ `.blb`), impor .excalidraw (+ `.blb`)

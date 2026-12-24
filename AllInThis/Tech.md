@@ -16,7 +16,7 @@
 | ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
-| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache) | 4.4.7, 4.4.0 |
+| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache; v6: whiteboard_frames, whiteboard_frame_cache) | 4.4.7, 4.4.0 |
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
@@ -95,7 +95,8 @@ lazy-breaker/
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, NewWhiteboardSheet,
-│       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
+│       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail,
+│       │                           FramePicker, FrameCover, BlobImage), lib/ (saver, hooks, actions, linked-frame,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets,
 │       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx
@@ -124,7 +125,7 @@ lazy-breaker/
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
     │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel)
-    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache),
+    ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache, frames: sampul kartu dari bingkai),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files, block-screen), adapters/{web,android,desktop}
@@ -175,12 +176,13 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `checkins` | source, event_id, prayer, occurrence_date, status | → events (set null) |
 | `activity_types` | slug, name, weight, is_productive | → goals, cards, activity_sessions |
 | `goals` | activity_type_id, period, target_minutes | → activity_types |
-| `boards` · `board_columns` · `cards` | **space_id**, position, is_done_column, wip_limit, due_at, checklist, labels, linked_*, assignee_id | board → kolom → kartu, FK komposit `(…, space_id)`; anggota membaca, editor ke atas menulis |
+| `boards` · `board_columns` · `cards` | **space_id**, position, is_done_column, wip_limit, due_at, checklist, labels, linked_* (termasuk `linked_whiteboard_frame_id`), assignee_id | board → kolom → kartu, FK komposit `(…, space_id)`; anggota membaca, editor ke atas menulis |
 | `activity_sessions` | **space_id**, activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds, idle_seconds, idle_kept_seconds | 1 sesi berjalan per pengguna; dibaca pemilik atau owner/admin ruang; **5C:** di ruang tim wajib `card_id` (trigger `activity_sessions_z_require_team_card`), mulai/selesai/idle dicatat ke `space_activity` |
 | `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
-| `whiteboards` · `whiteboard_files` | **space_id**, scene_path (`.blb` di Storage), scene (lama), version, thumbnail_path, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard_file` (+ `save_whiteboard` lama); trigger pelindung isi |
+| `whiteboards` · `whiteboard_files` | **space_id**, scene_path (`.blb` di Storage), scene (lama), version, thumbnail_path, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard_file` (+ `save_whiteboard` lama); trigger pelindung isi; pembuat dan Editor ruang boleh menyimpan |
+| `whiteboard_frames` | **space_id**, whiteboard_id, element_id (`*` = seluruh papan), name, width, height, image_path, image_dark_path, content_hash, scene_version, removed_at | bingkai papan yang dipakai kartu; cards → whiteboard_frames (`on delete set null`); anggota membaca, editor ke atas menulis |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
 | `app_usage_daily` | device_id, usage_date, app_id, foreground_seconds | unik per perangkat+hari+app |
 | `quota_ledger` | ledger_date, delta_minutes, reason, ref_id | 1 base/hari |
@@ -194,7 +196,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `finance_transfers` | from/to_pocket_id, to_goal_id, amount, kind (manual/rollover), period_start | 1 penutupan per pos+periode |
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
-**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{owner}/{board}/scene-v{n}-{acak}.blb`, `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88).
+**Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{pengunggah}/{board}/scene-v{n}-{acak}.blb`, `frame-{acak}.png` (sampul kartu), `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88); anggota ruang membaca berdasarkan id papan di folder kedua (About #176).
 **Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–21 **sudah diterapkan ke project cloud** (1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
@@ -225,9 +227,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261223000001_storage_cleanup.sql` | **(BELUM di cloud):** `public.storage_orphans(grace, limit)` (service role saja), `public.storage_cleanup_tick()` (Vault `storage_cleanup_function_url` / `storage_cleanup_cron_secret`), job `storage-cleanup` `15 3 * * 0` (About #151) |
 | `20261224000001_personal_realtime.sql` | **(BELUM di cloud):** 19 tabel pribadi masuk publication `supabase_realtime` (events, event_exceptions, checkins, activity_types, goals, books, reading_progress, book_annotations, whiteboards, finance_* ×5, user_settings, wake_alarms, quota_ledger, coach_reports, profiles); `devices` & log tidak (About #153) |
 | `20261225000001_wake_emergency.sql` | **(BELUM di cloud):** `wake_logs.dismissed_by` menerima `emergency` (About #169) |
+| `20261225000002_whiteboard_frames.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `whiteboard_frames`, `cards.linked_whiteboard_frame_id`, anggota ruang membaca berkas papan, `save_whiteboard_file` menerima Editor, `storage_orphans` mengenali gambar bingkai (About #176) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 23 file, 261 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 29 file, 311 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 

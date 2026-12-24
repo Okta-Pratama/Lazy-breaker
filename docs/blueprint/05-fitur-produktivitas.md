@@ -13,7 +13,7 @@
 - **Ruang:** setiap board milik satu ruang (`space_id`). Fase 4 hanya memakai Ruang Pribadi, tetapi kode dan query sudah menyertakan `space_id` agar Fase 5B tinggal menambah ruang tim. Pemilih ruang di kanan atas layar Produktif muncul mulai Fase 5B.
 - **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
   - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
-- **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, tautan ke whiteboard atau buku.
+- **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku.
 - Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi.
 - **Batas WIP** per kolom (opsional): peringatan visual bila terlampaui.
 - **Filter:** label, prioritas, tenggat (hari ini, minggu ini, terlambat). Tampilan "Hari Ini" menampilkan kartu bertenggat hari ini di Beranda.
