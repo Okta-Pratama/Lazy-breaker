@@ -5,12 +5,20 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Rencana revisi bertambah: profil, nama Penjaga, rumus, halaman buku (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md`: poin 6 sampai 9, tahap menjadi delapan
+- `docs/gaya-desain/revisi-{profil,nama,buku-hp,laptop}.png`: gambar contoh
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
+
 ## 2026-12-25 · Fase 10 · Rencana revisi lima poin (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md`: rencana enam tahap
 - `docs/gaya-desain/revisi-*.png`: gambar contoh HP dan PC
 **Commit:**
-- docs: commit dokumen ini sendiri
+- `5fa6048` docs: rencana revisi Cari, Produktif, senyap, Hari Ini, dan Keuangan tidak tetap
 **Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
 
 ## 2026-12-25 · Fase 10 · Menu Penjaga: alarm darurat dan HP senyap otomatis (branch `feat/ux-awam`)

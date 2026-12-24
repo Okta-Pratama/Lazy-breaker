@@ -86,8 +86,8 @@
 | E7 | Pengingat di web saat tab tertutup (push notification) | 👤 putuskan (butuh server push; jam jadwal & sholat jadi diketahui server) |
 | E8 | Pencarian menyeluruh (jadwal, tugas, catatan, transaksi) | ✅ |
 | E9 | Notifikasi "laporan Coach siap" dan suara adzan | 🚧 notifikasi Coach ✅; suara adzan menunggu berkas audio dari pemilik |
-| E10 | **Catatan seperti buku di Workspace** (permintaan poin 3): rencananya tahap 4 di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` | 👤 setujui, lalu 🤖 |
-| E11 | **Fitur saling terhubung** (permintaan poin 4): tahap 4 sampai 6 di rencana yang sama. Contoh yang terasa kurang: catatan tidak bisa dikaitkan ke jadwal kuliah, tenggat tugas hanya muncul di Hari Ini dan tidak di kalender, buku & workspace tidak menunjuk ke jadwal | 👤 setujui, lalu 🤖 |
+| E10 | **Catatan seperti buku di Workspace** (permintaan poin 3): rencananya tahap 6 di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` | 👤 setujui, lalu 🤖 |
+| E11 | **Fitur saling terhubung** (permintaan poin 4): tahap 6 sampai 8 di rencana yang sama. Contoh yang terasa kurang: catatan tidak bisa dikaitkan ke jadwal kuliah, tenggat tugas hanya muncul di Hari Ini dan tidak di kalender, buku & workspace tidak menunjuk ke jadwal | 👤 setujui, lalu 🤖 |
 
 ## F. Keamanan & operasional
 

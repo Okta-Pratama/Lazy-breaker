@@ -1,8 +1,8 @@
-# Revisi Lima Poin: Cari, Produktif, Senyap, Hari Ini, Keuangan · Rencana
+# Revisi Sembilan Poin · Rencana
 
 > **Status: menunggu persetujuan pemilik.** Belum ada kode atau tabel yang diubah.
-> Gambar contoh: `docs/gaya-desain/revisi-hp-1.png`, `revisi-hp-2.png`, `revisi-keuangan.png`, `revisi-pc.png`.
-> Sumber: dua pesan pemilik 2026-12-25 (empat revisi, lalu penghasilan yang tidak tetap).
+> Gambar contoh: `docs/gaya-desain/revisi-hp-1.png`, `revisi-hp-2.png`, `revisi-keuangan.png`, `revisi-pc.png`, `revisi-profil.png`, `revisi-nama.png`, `revisi-buku-hp.png`, `revisi-laptop.png`.
+> Sumber: tiga pesan pemilik 2026-12-25 (poin 1–4, lalu poin 5, lalu poin 6–9). Gambar lama masih menulis "Penjaga"; namanya ikut poin 7.
 
 ## Permintaan pemilik
 
@@ -11,11 +11,15 @@
 3. Kategori yang disenyapkan hanya muncul bila jadwalnya memang ada.
 4. Hari Ini dan Pengaturan diperbarui mengikuti fitur yang sudah berubah.
 5. Keuangan harus cocok untuk orang yang penghasilannya tidak tetap.
+6. Setiap akun punya profil.
+7. Nama Penjaga diganti, karena tidak terlihat bahwa alarm ada di sana.
+8. Buku dan papan tulis bisa disisipi rumus (akar, pangkat, dan seterusnya) dengan mudah.
+9. Ukuran halaman buku sama di HP dan laptop, sehingga letak tulisan tidak berubah. Yang berbeda hanya cara menampilkannya. Tulisan bisa diletakkan di mana saja dan nyaman ditulis.
 
 ## Hasil akhir: menu dari 9 menjadi 6
 
-Hari Ini · Produktif · Keuangan · Penjaga · Perkembangan · Pengaturan.
-Di HP: Hari Ini · Produktif · Keuangan · Penjaga · Lainnya (Perkembangan dan Pengaturan).
+Hari Ini · Produktif · Keuangan · Alarm & Kunci · Perkembangan · Pengaturan.
+Di HP: Hari Ini · Produktif · Keuangan · Alarm · Lainnya (Perkembangan dan Pengaturan).
 
 ## Poin 1: Cari
 
@@ -35,21 +39,21 @@ Di HP: Hari Ini · Produktif · Keuangan · Penjaga · Lainnya (Perkembangan dan
 ## Poin 2b: Buku sendiri
 
 - **Jenis:** Catatan kuliah, PRD, Catatan rapat, Kosong. Papan tulis dibuat dari tombol yang sama.
-- **Isi:** bab dan halaman; judul, tebal, daftar, daftar centang, tabel, kode, rumus, gambar, dan sisipan papan tulis. Halaman memanjang bila penuh.
+- **Isi:** bab dan halaman; judul, tebal, daftar, daftar centang, tabel, kode, rumus, gambar, coretan tangan, dan sisipan papan tulis. Ukuran dan letaknya diatur di poin 9.
 - **Terhubung ke jadwal:** buku "Basis Data" ditautkan ke jadwal "Kuliah Basis Data". Saat kuliahnya berlangsung, Hari Ini menampilkan "Buka catatan" dan halaman barunya langsung bertanggal hari itu.
 - **Tim:** buku di ruang tim memakai peran yang sudah ada. Penyunting ke atas boleh menulis, Pembaca hanya membaca.
-- **Tanpa internet:** tersimpan di perangkat dulu, sama seperti fitur lain. Bila dua orang mengubah halaman yang sama bersamaan, tulisan kedua disimpan sebagai salinan, tidak menimpa. Menulis bersama secara langsung ala Google Docs tidak termasuk tahap ini.
+- **Tanpa internet:** tersimpan di perangkat dulu, sama seperti fitur lain. Bila dua orang mengubah halaman yang sama, perubahan digabung per kotak tulisan, seperti papan tulis (About #94). Hanya bila kotak yang sama diubah bersamaan, tulisan kedua disimpan sebagai salinan. Menulis bersama secara langsung ala Google Docs tidak termasuk tahap ini.
 
 **Database (migration baru):**
 
 | Tabel            | Kolom penting                                                                                                   |
 | ---------------- | --------------------------------------------------------------------------------------------------------------- |
 | `notebooks`      | `user_id`, `space_id`, `title`, `template`, `cover`, `linked_event_id` (hanya milik sendiri), `linked_meeting_id` |
-| `notebook_pages` | `notebook_id`, `space_id`, `chapter`, `title`, `position`, `content jsonb`, `plain_text` (untuk Cari), `version`  |
+| `notebook_pages` | `notebook_id`, `space_id`, `chapter`, `title`, `position`, `content jsonb` (kotak tulisan beserta letaknya), `plain_text` (untuk Cari), `version`  |
 
 RLS memakai `space_role()` seperti `whiteboards`. Gambar masuk bucket baru dengan batas ukuran.
 
-**Butuh unduhan:** pustaka editor (usul: Tiptap) dan penampil rumus (usul: KaTeX). Lisensi dan ukurannya dicek dan dilaporkan dulu, lalu diunduh setelah pemilik mengizinkan.
+**Butuh unduhan:** pustaka editor (usul: Tiptap; intinya berlisensi MIT, tabel dan daftar centang termasuk yang gratis). Ukurannya dilaporkan dulu, lalu diunduh setelah pemilik mengizinkan.
 
 ## Poin 2c: Rapat tim
 
@@ -80,8 +84,8 @@ RLS memakai `space_role()` seperti `whiteboards`. Gambar masuk bucket baru denga
 
 | Kelompok | Isi                                                                             |
 | -------- | ------------------------------------------------------------------------------- |
-| Akun     | Profil; Data dan sinkron                                                        |
-| Fitur    | Produktif (jadwal, sholat, fokus, buku); Keuangan; Penjaga; Perkembangan (target, AI Coach) |
+| Akun     | Profil (poin 6); Email dan kata sandi; Data dan sinkron                          |
+| Fitur    | Produktif (jadwal, sholat, fokus, buku); Keuangan; Alarm & Kunci; Perkembangan (target, AI Coach) |
 | Aplikasi | Pengingat; Izin di HP ini; Tampilan dan bahasa; Bantuan                         |
 
 "Izin di HP ini" baru: semua izin Android di satu tempat, dengan status dan penjelasannya. Hanya tampil di Android.
@@ -103,27 +107,76 @@ RLS memakai `space_role()` seperti `whiteboards`. Gambar masuk bucket baru denga
 
 **Sekalian dibereskan:** T2 (pengeluaran tercatat tidak bisa dilihat atau diperbaiki) dan T3 (laporan bertentangan dengan halaman Keuangan) di `docs/kekurangan-tampilan.md`.
 
+## Poin 6: Profil di setiap akun
+
+- **Isi:** foto, sampul bermotif (sama dengan sampul buku), nama, kesibukan ("Mahasiswa Informatika"), tentang saya, tiga angka bulan ini, Buku saya, dan Tim.
+- **Dibuka dari** foto di samping ikon Cari di Hari Ini (HP), foto di bawah sidebar (PC), dan Pengaturan. Mengetuk nama anggota tim membuka profil orang itu.
+- **Yang terlihat teman setim:** foto, sampul, nama, kesibukan, tentang, status fokus, dan tugas di tim itu. Angka hanya bila pemiliknya menyalakan "Tampilkan angka ke tim", dan bawaannya mati. Email, kota, jadwal, keuangan, dan buku pribadi tidak pernah terlihat.
+- Tidak ada profil publik, pengikut, atau pencarian orang.
+- **Kondisi sekarang:** nama dan foto sudah bisa diubah, tetapi foto hanya bisa dibuka pemiliknya. Teman setim baru melihat nama.
+- **Database (migration baru):** kolom `headline`, `bio`, `cover`, `show_stats` di `profiles`; fungsi baru untuk membaca profil anggota satu ruang; aturan Storage supaya foto bisa dibuka sesama anggota. Tes pgTAP: orang di luar tim tidak bisa membaca keduanya.
+
+## Poin 7: Nama pengganti Penjaga
+
+| Nama              | Kelebihan                                 | Kekurangan                                                        |
+| ----------------- | ----------------------------------------- | ----------------------------------------------------------------- |
+| **Alarm** (usul)  | Alarm langsung terlihat, muat di menu HP  | Kunci aplikasi disebut di judul halaman: "Alarm & Kunci"          |
+| Alarm & Kunci     | Paling lengkap                            | Lebarnya 80 px, jatah di menu bawah HP 71 px                      |
+| Atur HP           | Mencakup alarm, kunci, dan senyap         | Kata alarm tidak terlihat, kurang pas di laptop                   |
+| Kendali           | Singkat                                   | Isinya tetap harus ditebak                                        |
+
+- Usul: menu bawah HP "Alarm"; sidebar PC dan judul halaman "Alarm & Kunci"; ikon jam alarm menggantikan perisai.
+- Urutan halaman: Alarm paling atas, lalu Kunci aplikasi, lalu HP senyap.
+- Baris "Alarm besok 04.45" di Hari Ini membuka halaman ini.
+- Alamat `/guard` tetap, jadi tautan lama tidak rusak. Yang berubah hanya teks, ikon, dan urutan.
+
+## Poin 8: Rumus di papan tulis dan buku
+
+- Tombol **Σ** membuka papan ketik rumus: pecahan, pangkat, akar, akar pangkat n, kurung, nilai mutlak, lalu tab Simbol, Kalkulus, dan huruf. Rumus langsung terlihat jadi saat diketik, tanpa perlu menghafal kode.
+- Di laptop bisa diketik cepat: `akar`, `^2`, dan `/` berubah sendiri menjadi √, pangkat, dan pecahan.
+- Rumus yang sudah jadi diketuk untuk diubah, digeser, disalin, atau diperbesar.
+- **Papan tulis:** tombolnya di sebelah tombol Tabel yang sudah ada. Rumus disimpan sebagai gambar SVG beserta tulisan aslinya, jadi tetap bisa diubah dan ikut saat papan diekspor.
+- Aplikasi menampilkan rumus, tidak menghitung jawabannya.
+- **Butuh unduhan:** MathLive untuk mengetik (npm mencantumkan lisensi MIT, punya papan ketik untuk HP, hasilnya LaTeX) dan MathJax untuk menggambar rumus menjadi SVG. Satu penggambar dipakai di buku dan papan tulis supaya tampilannya sama. KaTeX yang sudah ikut terpasang bersama Excalidraw hanya menghasilkan HTML, jadi tidak bisa masuk ke papan tulis. Ukuran keduanya dilaporkan sebelum meminta izin mengunduh.
+
+## Poin 9: Halaman buku yang sama di HP dan laptop
+
+- **Satu ukuran halaman** untuk semua perangkat: 480 × 679 satuan, perbandingan kertas A5, 22 baris. Letak dan lebar tulisan disimpan dalam satuan halaman, bukan piksel layar. Yang berubah hanya besar kecilnya, seperti melihat kertas yang sama dari dekat atau jauh.
+- **Di HP:** satu halaman selebar layar, digulir ke bawah ke halaman berikutnya. Huruf 18 satuan tampil sekitar 13 px di layar 375 px, masih terbaca tanpa diperbesar. Dua jari untuk memperbesar.
+- **Di laptop:** dua halaman berdampingan seperti buku terbuka, dengan daftar halaman di kiri. Jendela sempit menampilkan satu halaman.
+- **Menulis:** ketuk di mana saja lalu tulis di situ. Tanpa memilih tempat pun tulisan mengalir dari atas, jadi mencatat cepat tetap mudah.
+- **Memindahkan:** tahan kotak tulisan lalu geser. Kotak menempel ke garis buku dan tepi tulisan lain supaya rapi. Pegangan di sisi kanan mengatur lebarnya.
+- **Halaman penuh:** tulisan berlanjut ke halaman berikutnya. Kotak yang sudah diletakkan sendiri tidak ikut bergeser.
+- Alat tulis ada di bawah layar HP, tepat di atas papan ketik, dan di atas halaman pada laptop. Urungkan selalu terlihat.
+- Pas dicetak atau dijadikan PDF ukuran A5.
+- Ini mengganti usul sebelumnya, yaitu halaman yang memanjang bila penuh.
+
 ## Urutan pengerjaan
 
-| Tahap | Isi                                                                  | Database   | Unduhan |
-| ----- | -------------------------------------------------------------------- | ---------- | ------- |
-| 1     | Cari jadi lembar (poin 1) dan senyap ikut jadwal (poin 3)            | Tidak      | Tidak   |
-| 2     | Jadwal dan Buku masuk Produktif, Pengaturan dikelompokkan (2a, 4)    | Tidak      | Tidak   |
-| 3     | Keuangan untuk penghasilan tidak tetap (poin 5)                      | Tidak      | Tidak   |
-| 4     | Buku sendiri (2b)                                                    | 2 tabel    | Ya      |
-| 5     | Rapat tim dan alarmnya (2c)                                          | 2 tabel    | Tidak   |
-| 6     | Hari Ini versi lengkap, memakai hasil tahap 3 sampai 5 (poin 4)      | Tidak      | Tidak   |
+| Tahap | Isi                                                                              | Database                  | Unduhan |
+| ----- | -------------------------------------------------------------------------------- | ------------------------- | ------- |
+| 1     | Cari jadi lembar (1), senyap ikut jadwal (3), ganti nama Penjaga (7)             | Tidak                     | Tidak   |
+| 2     | Jadwal dan Buku masuk Produktif, Pengaturan dikelompokkan (2a, 4)                | Tidak                     | Tidak   |
+| 3     | Rumus di papan tulis (8)                                                         | Tidak                     | Ya      |
+| 4     | Keuangan untuk penghasilan tidak tetap (5)                                       | Tidak                     | Tidak   |
+| 5     | Profil (6)                                                                       | 4 kolom dan aturan foto   | Tidak   |
+| 6     | Buku sendiri: halaman tetap dan letak bebas (2b, 9), lalu rumus (8), lalu coretan | 2 tabel                   | Ya      |
+| 7     | Rapat tim dan alarmnya (2c)                                                      | 2 tabel                   | Tidak   |
+| 8     | Hari Ini versi lengkap, memakai hasil tahap 4 sampai 7 (4)                       | Tidak                     | Tidak   |
 
-Setiap tahap diverifikasi dan di-commit sendiri, lalu pemilik mencobanya sebelum tahap berikutnya.
+Rumus di papan tulis didahulukan karena kesulitannya sudah terasa sekarang, dan papan ketiknya dipakai lagi di buku. Setiap tahap diverifikasi dan di-commit sendiri, lalu pemilik mencobanya sebelum tahap berikutnya.
 
 ## Risiko
 
-- **Jadwal kehilangan tombolnya sendiri di menu bawah HP.** Ditutup dengan membuka Produktif langsung di Jadwal. Bila terasa lebih jauh saat dicoba, Jadwal bisa dikembalikan ke menu bawah menggantikan Penjaga.
+- **Jadwal kehilangan tombolnya sendiri di menu bawah HP.** Ditutup dengan membuka Produktif langsung di Jadwal. Bila terasa lebih jauh saat dicoba, Jadwal bisa dikembalikan ke menu bawah menggantikan Alarm.
 - **Lima tab di layar 320 px** harus dicek tidak terpotong, juga dalam bahasa Inggris.
 - **Tautan lama** (notifikasi, layar blokir Android, onboarding) memakai `/schedule` dan `/books`. Semuanya harus tetap sampai dan ada tesnya.
 - **Editor menambah ukuran aplikasi.** Dimuat hanya saat buku dibuka.
 - **Alarm rapat** baru terbukti setelah diuji di HP fisik.
+- **Huruf besar di pengaturan HP** ikut membesarkan tulisan di aplikasi Android dan bisa menggeser baris buku. Halaman buku harus mengabaikannya; gantinya memperbesar dengan dua jari. Diuji dengan halaman yang sama di Android, Windows, dan web.
+- **Layar 320 px** menampilkan huruf buku sekitar 11 px, jadi di sana memperbesar lebih sering dibutuhkan.
+- **Rumus di papan tulis bertema gelap** harus tetap terbaca, karena Excalidraw memperlakukan gambar berbeda dari tulisan.
 
 ## Dokumen yang ikut berubah saat dikerjakan
 
-Blueprint 03 (rapat), 05 (tab Produktif), 06 dan 07 (Buku), 08 (alarm rapat), 09 §3 (menu), 11 (rapat dan buku tim), 12 §2, §3, dan §5 (penghasilan tidak tetap).
+Blueprint 03 (rapat), 05 (tab Produktif), 02 (profil), 06 dan 07 (Buku, halaman tetap, rumus), 08 (alarm rapat), 09 §3 (menu dan nama), 11 (rapat dan buku tim), 12 §2, §3, dan §5 (penghasilan tidak tetap).
