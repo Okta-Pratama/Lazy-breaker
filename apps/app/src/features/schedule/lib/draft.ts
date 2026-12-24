@@ -14,6 +14,7 @@ import {
   type RepeatSpec,
   type RowOf,
 } from '@lazy-breaker/core';
+import type { EventSound } from '@/app/data/guard-settings';
 import { computeAll, type ScheduleContext, type ScheduleRows } from './hooks';
 import { shortClock } from './time';
 
@@ -48,6 +49,8 @@ export interface EventDraft {
   guardMode: GuardModeValue;
   reminderOffsets: number[];
   location: string;
+  /** Suara HP selama jadwal ini; disimpan di pengaturan Penjaga, bukan di baris jadwalnya. */
+  sound: EventSound;
 }
 
 /** Default dari kategori (03 §3.2): kuliah & kerja = Fokus + Wajib, tidur = Ketat + Wajib. */
@@ -91,6 +94,7 @@ export function newDraft(kind: DraftKind, today: LocalDay, defaultReminders: num
     guardMode: defaults.guardMode,
     reminderOffsets: kind === 'sleep' ? [30] : [...defaultReminders],
     location: '',
+    sound: 'auto',
   };
 }
 
@@ -154,7 +158,7 @@ export function sleepEventFields(input: {
   return draftToFields(draft, input.timeZone);
 }
 
-export function eventToDraft(row: RowOf<'events'>): EventDraft {
+export function eventToDraft(row: RowOf<'events'>, sound: EventSound = 'auto'): EventDraft {
   const kind: DraftKind = row.kind === 'step' ? 'once' : row.kind;
   const priority = row.priority <= 1 ? 1 : row.priority >= 3 ? 3 : 2;
   return {
@@ -172,6 +176,7 @@ export function eventToDraft(row: RowOf<'events'>): EventDraft {
     guardMode: row.guard_mode,
     reminderOffsets: [...row.reminder_offsets],
     location: row.location ?? '',
+    sound,
   };
 }
 

@@ -7,11 +7,10 @@ import { currentDeviceId } from '@/app/data/device';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { computeAll, useScheduleContext, useScheduleRows } from '@/features/schedule';
+import { WAKE_CHANGED } from './events';
 import { withAllPrayers } from './hooks';
 import { parseWakeupSettings, runWakeSync } from './sync';
 
-/** Dipancarkan layar Wake Up setelah alarm/pengaturan berubah, agar langsung dijadwalkan ulang. */
-export const WAKE_CHANGED = 'lb:wake-changed';
 const DEBOUNCE_MS = 1_500;
 const REFRESH_MS = 30 * 60_000;
 /** Perubahan tabel ini mengubah waktu bunyi (alarm, jadwal tertaut, sholat, zona waktu). */
@@ -110,9 +109,4 @@ export function useWakeSync(): void {
       }),
     [platform, navigate],
   );
-}
-
-/** Minta sinkron Wake Up segera (setelah alarm/pengaturan diubah dari layar ini). */
-export function notifyWakeChanged(): void {
-  window.dispatchEvent(new Event(WAKE_CHANGED));
 }

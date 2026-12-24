@@ -9,13 +9,15 @@ export interface SectionProps {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Untuk baris judulnya, mis. menyamakan tinggi dua bagian yang bersebelahan. */
+  headerClassName?: string;
 }
 
 /** Bagian halaman tanpa kotak: judul, satu aksi di kanannya, lalu isinya. */
-export function Section({ id, title, action, children, className }: SectionProps) {
+export function Section({ id, title, action, children, className, headerClassName }: SectionProps) {
   return (
     <section aria-labelledby={id} className={className}>
-      <div className="mb-2 flex min-h-7 items-center justify-between gap-4">
+      <div className={cn('mb-2 flex min-h-7 items-center justify-between gap-4', headerClassName)}>
         <h2 id={id} className="text-base leading-snug font-semibold tracking-tight">
           {title}
         </h2>

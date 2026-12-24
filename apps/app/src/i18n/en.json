@@ -192,8 +192,7 @@
     "schedule": "Schedule",
     "focus": "Focus",
     "books": "Books",
-    "guard": "Lazy Guard",
-    "wakeup": "Wake Up",
+    "guard": "Guard",
     "stats": "Progress",
     "settings": "Settings",
     "more": "More",
@@ -431,6 +430,23 @@
         "none": "Your phone is free to use during this schedule.",
         "focus": "Games & social media lock; other apps still open.",
         "strict": "Only calls, SMS, maps, and essential apps can open."
+      },
+      "sound": "Phone sound",
+      "soundModes": {
+        "auto": "Use category",
+        "normal": "Normal",
+        "vibrate": "Vibrate",
+        "silent": "Silent"
+      },
+      "soundHints": {
+        "auto": "For this category: {{mode}}.",
+        "normal": "Your phone is left as it is during this schedule.",
+        "vibrate": "Your phone vibrates during this schedule, then returns to normal.",
+        "silent": "Your phone is silent during this schedule, then returns to normal.",
+        "off": "Applies once Auto silence is on in Guard."
+      },
+      "marks": {
+        "alarm": "Has an alarm"
       }
     },
     "repeat": {
@@ -533,8 +549,8 @@
       "moveUp": "Move {{title}} up",
       "moveDown": "Move {{title}} down",
       "remove": "Remove {{title}}",
-      "alarm": "Set a Wake Up alarm at the first step",
-      "alarmLater": "Wake Up alarms arrive in Phase 8.",
+      "alarm": "Set a alarm at the first step",
+      "alarmLater": "alarms arrive in Phase 8.",
       "invalid": "Each step needs a name and a duration of 1–1440 minutes.",
       "save": "Save chain",
       "saved": "Chain saved."
@@ -1000,7 +1016,7 @@
       "scoreTitle": "Daily score",
       "scoreNone": "No score yet",
       "scoreDetails": "Score breakdown",
-      "scoreHint": "Components without data today (e.g. Lazy Guard, Wake Up, mandatory events) are left out; the score is normalized over the components that apply.",
+      "scoreHint": "Components without data today (e.g. Guard, alarms, mandatory events) are left out; the score is normalized over the components that apply.",
       "components": {
         "productive": "Productive vs target",
         "mandatoryEvents": "Attended mandatory events",
@@ -1516,10 +1532,8 @@
     ]
   },
   "guard": {
-    "title": "Lazy Guard",
-    "emptyTitle": "Lazy Guard is not active yet",
-    "emptyDescription": "Choose the apps to limit. Free Time grows every time you're productive.",
-    "action": "Set up Lazy Guard",
+    "title": "Guard",
+    "action": "Set up Guard",
     "appsTitle": "Limited apps",
     "interrupted": {
       "title": "Session stopped",
@@ -1527,11 +1541,8 @@
       "resume": "Resume session",
       "dismiss": "Close"
     },
-    "subtitle": "Free Time grows when you are productive.",
-    "webTitle": "Blocking apps only works in the Lazybreaker app",
-    "webNote": "Here you can see your Free Time and stats, and change the rules. A browser cannot close other apps.",
-    "appsLink_one": "{{count}} app limited on this phone",
-    "appsLink_other": "{{count}} apps limited on this phone",
+    "webTitle": "Guard works in the Lazybreaker app",
+    "webNote": "You can set everything up here. Alarms and auto silence run on Android phones, app locks on Android and Windows.",
     "category": {
       "game": "Games",
       "social": "Social media",
@@ -1578,14 +1589,7 @@
       "safe": "Safe",
       "progress": "Productive today: {{progress}} of {{required}} minutes."
     },
-    "nextLock": {
-      "title": "Next lock",
-      "focus": "Focus mode {{start}}–{{end}}",
-      "strict": "Strict mode {{start}}–{{end}}",
-      "none": "No event locks apps in the next 48 hours."
-    },
     "permissionLost": {
-      "title": "Lazy Guard permissions were revoked",
       "description": "Without Usage Access and Display over other apps, Guard cannot block.",
       "action": "Fix permissions"
     },
@@ -1593,7 +1597,7 @@
       "edit": "Edit list",
       "description": "Optional daily cap per app; empty means it only uses Free Time.",
       "emptyTitle": "No limited apps yet",
-      "emptyNative": "Choose apps to limit with Set up Lazy Guard.",
+      "emptyNative": "Choose apps to limit with Set up Guard.",
       "emptyOther": "Choose apps from the Lazybreaker app on an Android phone.",
       "unknownDevice": "Other device",
       "thisDevice": "(this phone)",
@@ -1616,7 +1620,7 @@
       "appDetail_other": "{{time}} · {{count}} blocks"
     },
     "setup": {
-      "title": "Set up Lazy Guard",
+      "title": "Set up Guard",
       "progress": "Step {{current}} of {{total}}",
       "start": "Start",
       "next": "Continue",
@@ -1625,7 +1629,7 @@
       "granted": "Permission granted.",
       "returnHint": "After granting it, come back here.",
       "intro": {
-        "title": "How Lazy Guard works",
+        "title": "How Guard works",
         "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
         "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
         "safe": "Phone, SMS, maps, the banking apps you choose, and Lazybreaker are never blocked.",
@@ -1705,8 +1709,8 @@
       }
     },
     "settings": {
-      "title": "Lazy Guard",
-      "description": "Set Free Time, Lazy Lock and emergency unlock.",
+      "title": "Guard",
+      "description": "Free time, Lazy Lock, emergency unlock, and alarms.",
       "cardDescription": "Free Time, Lazy Lock and emergency unlock.",
       "cancel": "Cancel",
       "quotaTitle": "Free Time",
@@ -1737,7 +1741,7 @@
       "serviceOff": "Guard is off.",
       "start": "Turn on Guard",
       "stop": "Turn off Guard",
-      "stopTitle": "Turn off Lazy Guard?",
+      "stopTitle": "Turn off Guard?",
       "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
       "stopConfirm": "Turn off",
       "allowedTitle": "Always allowed",
@@ -1747,10 +1751,11 @@
       "allowedAdd": "Add an app",
       "allowedPick": "Choose an app…",
       "allowedAddButton": "Add",
-      "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings."
+      "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings.",
+      "open": "Guard settings"
     },
     "block": {
-      "label": "Lazy Guard block screen",
+      "label": "Guard block screen",
       "title": {
         "quota_exhausted": "Free Time is used up for today",
         "schedule": "It's time to focus",
@@ -1796,18 +1801,79 @@
       "title": "Free Time",
       "left": "{{time}} left",
       "over": "{{time}} over"
+    },
+    "desktopTitle": "Alarms and auto silence run on Android phones",
+    "desktopNote": "You can still set them up here. App locks run on this computer.",
+    "leisure": {
+      "title": "Free time left",
+      "used": "{{used}} of {{granted}} minutes used",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "none": "Not calculated yet today. See how it works.",
+      "locked": "Lazy Lock is on: games and social media are locked."
+    },
+    "during": {
+      "title": "During scheduled time",
+      "apps": "App lock",
+      "appsCount_one": "{{count}} app limited",
+      "appsCount_other": "{{count}} apps limited",
+      "appsNone": "No apps chosen yet",
+      "next": "Up next",
+      "nextNone": "Nothing in the next two days",
+      "locks": "Locks apps",
+      "silent": "Phone silent",
+      "vibrate": "Phone vibrates"
+    },
+    "silence": {
+      "title": "Auto silence",
+      "toggle": "Turn on auto silence",
+      "off": "Your phone goes quiet by itself during class, work, or sleep",
+      "empty": "Nothing chosen yet",
+      "more_one": "{{names}}, and {{count}} more",
+      "more_other": "{{names}}, and {{count}} more",
+      "description": "Your phone's sound returns when the schedule ends. Alarms still ring.",
+      "onlyThis": "Only this schedule",
+      "soundOf": "Sound during {{name}}",
+      "pick": "Choose others",
+      "callers": "Can still call you",
+      "starred": "Starred contacts",
+      "starredHint": "Family or important people",
+      "repeat": "Repeat callers",
+      "repeatHint": "The same person within 15 minutes",
+      "pickTitle": "Choose what to silence",
+      "byCategory": "Everything in a category",
+      "byEvent": "Specific schedules only",
+      "search": "Search schedules",
+      "noEvents": "No other schedules yet.",
+      "noMatch": "No matching schedules.",
+      "save_one": "Save, {{count}} chosen",
+      "save_other": "Save, {{count}} chosen",
+      "mode": {
+        "normal": "Normal",
+        "vibrate": "Vibrate",
+        "silent": "Silent"
+      },
+      "accessTitle": "Allow Do Not Disturb control",
+      "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule is running.",
+      "accessSteps": [
+        "On the next screen, find Lazybreaker and turn it on.",
+        "Come back here. Auto silence turns on right away.",
+        "Your notifications are never read. You can remove access anytime."
+      ],
+      "accessOpen": "Open settings",
+      "accessLater": "Not now",
+      "accessLost": "Do Not Disturb access is missing, so this phone will not go quiet by itself.",
+      "accessFix": "Give access",
+      "prayer": "Prayer"
     }
   },
   "wakeup": {
-    "title": "Wake Up",
-    "description": "Alarms that only stop once you are really awake.",
+    "title": "Alarms",
     "emptyTitle": "No alarms yet",
     "emptyDescription": "Alarms that only stop once you are really awake.",
     "action": "Create your first alarm",
     "morningTitle": "Morning screen",
     "add": "Add alarm",
-    "webTitle": "Alarms ring on your Android phone",
-    "androidOnlyNote": "Here you set up the alarms. They ring only on a phone that has the Lazybreaker app installed and synced.",
     "next": "Rings {{time}}",
     "noNext": "Not ringing in the next 7 days",
     "off": "Off",
@@ -1944,7 +2010,7 @@
       "math": "Answer 3 sums. No camera."
     },
     "setup": {
-      "title": "Wake Up permissions",
+      "title": "Alarm permissions",
       "progress": "Step {{current}} of {{total}}",
       "granted": "Permission granted.",
       "open": "Open settings",
@@ -1953,7 +2019,7 @@
       "done": "Done",
       "exactAlarm": {
         "title": "Exact alarms",
-        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. Wake Up uses the system alarm clock, which still rings in battery saver."
+        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. Lazybreaker uses the system alarm clock, which still rings in battery saver."
       },
       "fullScreenIntent": {
         "title": "Full screen when locked",
@@ -1975,7 +2041,10 @@
       "average": "Average time to wake",
       "hardest": "Slowest challenge",
       "none": "No alarm has rung yet.",
-      "duration": "{{minutes}} min {{seconds}} s"
+      "duration": "{{minutes}} min {{seconds}} s",
+      "emergencies": "Stopped for emergency",
+      "times_one": "Once",
+      "times_other": "{{count}} times"
     },
     "tomorrowAt": "tomorrow {{time}}",
     "morning": {
@@ -1997,7 +2066,33 @@
       "The alarm stops only after you finish a challenge",
       "A face challenge (blink or turn) or a math problem",
       "There is always a fallback if the camera fails"
-    ]
+    ],
+    "addShort": "Add",
+    "addFirst": "Add your first alarm",
+    "mute": {
+      "title": "Mute alarms",
+      "hint": "For hospitals or quiet places",
+      "description": "All alarms are muted. Their notifications still appear.",
+      "until": "Until when",
+      "untilChoice": {
+        "hours": "8 hours from now",
+        "tomorrow": "Tomorrow at 12:00",
+        "manual": "Until I turn them back on"
+      },
+      "mode": "Meanwhile",
+      "modeChoice": {
+        "vibrate": "Vibrate only",
+        "silent": "Completely silent"
+      },
+      "apply": "Mute alarms",
+      "active": "Alarms muted",
+      "activeUntil": "{{mode}}, until {{time}}",
+      "activeManual": "{{mode}}, until turned back on",
+      "undo": "Unmute",
+      "today": "Alarms are muted until {{time}}.",
+      "todayManual": "Alarms are muted until you turn them back on.",
+      "done": "The alarm stopped. If you are still in the same place, mute the other alarms too."
+    }
   },
   "coach": {
     "title": "AI Coach",
@@ -2213,10 +2308,10 @@
       "title": "Here is how it works",
       "description": "Three steps you repeat every day.",
       "submit": "Start using Lazybreaker",
-      "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
-      "guard": "Set up Lazy Guard now",
-      "wakeHint": "Hard to get up? Wake Up alarms only stop once you are really awake.",
-      "wake": "Set up Wake Up alarms now",
+      "guardHint": "Want to limit games & social media? Set up Guard now or later from the Guard menu.",
+      "guard": "Set up Guard now",
+      "wakeHint": "Hard to get up? alarms only stop once you are really awake.",
+      "wake": "Set up alarms now",
       "loop": {
         "plan": {
           "title": "Plan your day",
@@ -2483,7 +2578,7 @@
       "consentTitle": "Before you join",
       "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
       "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
-      "consentNever": "Never shared: schedule, prayers, sleep, Lazy Guard, Wake Up, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
+      "consentNever": "Never shared: schedule, prayers, sleep, Guard, alarms, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
       "consentStop": "How to stop: pause the timer any time, or leave the space in the space settings.",
       "agree": "I understand and agree",
       "join": "Join",

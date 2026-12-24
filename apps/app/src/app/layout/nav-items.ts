@@ -1,6 +1,5 @@
 import type { Capabilities } from '@lazy-breaker/platform';
 import {
-  AlarmClock,
   BookOpen,
   CalendarDays,
   ChartColumn,
@@ -56,21 +55,15 @@ export const navItems: readonly NavItem[] = [
     mobile: 'primary',
   },
   { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'more' },
+  // Kunci aplikasi, alarm, dan senyap otomatis dalam satu halaman (About #167).
   {
     key: 'guard',
     path: '/guard',
+    alsoAt: ['/wakeup'],
     icon: ShieldCheck,
     labelKey: 'nav.guard',
     mobile: 'more',
     requires: 'appGuard',
-  },
-  {
-    key: 'wakeup',
-    path: '/wakeup',
-    icon: AlarmClock,
-    labelKey: 'nav.wakeup',
-    mobile: 'more',
-    requires: 'wakeUp',
   },
   // Statistik dan AI Coach jadi satu (About #168): saran mingguan tampil di atas angkanya.
   {

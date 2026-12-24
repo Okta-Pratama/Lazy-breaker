@@ -4,8 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle, Skeleton } from '@lazy-breake
 import { useTranslation } from 'react-i18next';
 import { useNow } from '@/features/productivity';
 import { Page } from '@/shared/Page';
+import { HowFreeTimeWorks } from '../components/HowFreeTimeWorks';
 import { RankCard, Tile } from '../components/StatsParts';
-import { usageStats } from '../lib/summary';
+import { QuotaCard } from '../components/SummaryCards';
+import { quotaSummary, usageStats } from '../lib/summary';
 import { useGuardDay, useGuardRows } from '../lib/use-guard-data';
 
 const DAYS = 7;
@@ -37,6 +39,7 @@ export function Component() {
     events: rows.events,
     range,
   });
+  const quota = quotaSummary(rows.ledger, rows.usage, day.today);
   const maxDay = Math.max(1, ...stats.days.map((d) => d.minutes));
   const maxCategory = Math.max(1, ...stats.byCategory.map((c) => c.minutes));
   const maxApp = Math.max(1, ...stats.byApp.map((a) => a.minutes));
@@ -53,6 +56,7 @@ export function Component() {
       backTo="/guard"
     >
       <div className="flex flex-col gap-4">
+        {quota.rows.length === 0 ? <HowFreeTimeWorks /> : <QuotaCard summary={quota} />}
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Tile
             label={t('guard.stats.total')}

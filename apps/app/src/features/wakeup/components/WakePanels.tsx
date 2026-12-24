@@ -1,9 +1,9 @@
 import { wakeStats, type RowOf, type WakeupSettings } from '@lazy-breaker/core';
 import type { WakePermissions } from '@lazy-breaker/platform';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
-import { HeartPulse, ShieldAlert } from 'lucide-react';
+import { HeartPulse } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { PermissionNotice } from '@/shared/PermissionNotice';
 import { formatDuration } from '../lib/format';
 
 const DAY = 24 * 60 * 60_000;
@@ -21,18 +21,11 @@ export function PermissionBanner({
     permissions.exactAlarm && permissions.fullScreenIntent && permissions.notifications;
   if (required && (permissions.camera || !cameraNeeded)) return null;
   return (
-    <div
-      role="status"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-    >
-      <ShieldAlert aria-hidden="true" className="size-5 shrink-0 text-amber-600" />
-      <p className="min-w-0 flex-1">
-        {required ? t('wakeup.cameraMissing') : t('wakeup.permissionsMissing')}
-      </p>
-      <Button asChild size="sm" variant="outline">
-        <Link to="/wakeup/setup">{t('wakeup.fixPermissions')}</Link>
-      </Button>
-    </div>
+    <PermissionNotice
+      text={required ? t('wakeup.cameraMissing') : t('wakeup.permissionsMissing')}
+      action={t('wakeup.fixPermissions')}
+      to="/wakeup/setup"
+    />
   );
 }
 
@@ -89,16 +82,17 @@ export function WakeStatsCard({ logs, now }: { logs: RowOf<'wake_logs'>[]; now: 
   const since = now.getTime() - 30 * DAY;
   const recent = logs.filter((l) => new Date(l.scheduled_for).getTime() >= since);
   const stats = wakeStats(recent);
+  const none = stats.total === 0 && stats.emergencies === 0;
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-base">{t('wakeup.stats.title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        {stats.total === 0 ? (
+        {none ? (
           <p className="text-sm text-muted-foreground">{t('wakeup.stats.none')}</p>
         ) : (
-          <dl className="grid gap-3 text-sm sm:grid-cols-3">
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-muted-foreground">{t('wakeup.stats.onTime')}</dt>
               <dd className="text-base font-semibold">
@@ -119,6 +113,14 @@ export function WakeStatsCard({ logs, now }: { logs: RowOf<'wake_logs'>[]; now: 
                 {stats.hardestChallenge ? t(`wakeup.challenge.${stats.hardestChallenge}`) : '–'}
               </dd>
             </div>
+            {stats.emergencies > 0 ? (
+              <div>
+                <dt className="text-muted-foreground">{t('wakeup.stats.emergencies')}</dt>
+                <dd className="text-base font-semibold">
+                  {t('wakeup.stats.times', { count: stats.emergencies })}
+                </dd>
+              </div>
+            ) : null}
           </dl>
         )}
       </CardContent>

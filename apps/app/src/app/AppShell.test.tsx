@@ -30,30 +30,33 @@ afterEach(() => {
 });
 
 describe('fitur khusus Android di aplikasi Windows', () => {
-  it('memberi Wake Up badge "Android", bukan "Aplikasi", dan Lazy Guard tanpa badge', async () => {
+  it('Penjaga tanpa badge, dan tidak ada menu Wake Up terpisah', async () => {
     await renderAt('/', 'desktop');
     await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     const nav = mainNav();
-    const wakeUp = within(nav).getByRole('link', { name: /Wake Up/ });
-    expect(wakeUp).toHaveTextContent('Android');
-    expect(wakeUp).not.toHaveTextContent('Aplikasi');
-    expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).not.toHaveTextContent('Aplikasi');
+    expect(within(nav).getByRole('link', { name: /Penjaga/ })).not.toHaveTextContent('Aplikasi');
+    expect(within(nav).queryByRole('link', { name: /Wake Up/ })).toBeNull();
   });
 
   it('Wake Up di Windows: daftar alarm bisa diedit + keterangan berbunyi di HP Android (08 §9)', async () => {
     await renderAt('/wakeup', 'desktop');
-    expect(await screen.findByText('Alarm berbunyi di HP Android')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
+    expect(
+      await screen.findByText('Alarm dan senyap otomatis jalan di HP Android'),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
     expect(screen.queryByText(/browser/)).not.toBeInTheDocument();
   });
 });
 
 describe('Wake Up di web', () => {
-  it('menampilkan daftar alarm dengan keterangan Android saja', async () => {
+  it('alamat lama membuka Penjaga, lengkap dengan alarmnya', async () => {
     await renderAt('/wakeup');
-    expect(await screen.findByText('Alarm berbunyi di HP Android')).toBeInTheDocument();
-    expect(screen.queryByText(/Windows/)).not.toBeInTheDocument();
-    expect(within(mainNav()).getByRole('link', { name: /Wake Up/ })).toHaveTextContent('Android');
+    expect(await screen.findByText('Penjaga bekerja di aplikasi Lazybreaker')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
+    expect(within(mainNav()).getByRole('link', { name: /Penjaga/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });
 
@@ -133,13 +136,11 @@ describe('AppShell dan rute', () => {
     expect(screen.getByRole('link', { name: 'Kembali ke Hari Ini' })).toHaveAttribute('href', '/');
   });
 
-  it('menandai Lazy Guard sebagai khusus aplikasi di web', async () => {
+  it('menandai Penjaga sebagai khusus aplikasi di web', async () => {
     await renderAt('/guard');
-    expect(
-      await screen.findByText('Memblokir aplikasi hanya bisa di aplikasi Lazybreaker'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Penjaga bekerja di aplikasi Lazybreaker')).toBeInTheDocument();
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).toHaveTextContent('Aplikasi');
+    expect(within(nav).getByRole('link', { name: /Penjaga/ })).toHaveTextContent('Aplikasi');
   });
 
   it('mengganti label navigasi saat bahasa diubah ke English', async () => {

@@ -1,9 +1,10 @@
-import { newId, type RowOf } from '@lazy-breaker/core';
+import { guardSettingsSchema, newId, type RowOf } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { androidPlatformWith, desktopPlatformWith, FakeGuard } from '@/test/fake-guard';
+import { androidPlatformWithWake, FakeSoundMode, FakeWakeAlarm } from '@/test/fake-wake';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 const deps = () => ({ now: Date.now, newId, userId: () => TEST_USER });
@@ -43,7 +44,7 @@ async function seedLedger(db: LazyBreakerDb, day: string) {
 
 describe('Lazy Guard di web', () => {
   it('belum ada data hari ini → menjelaskan cara kerja Waktu Santai (About #154)', async () => {
-    await renderApp('/guard');
+    await renderApp('/guard/stats');
     expect(await screen.findByRole('heading', { name: 'Cara kerja Waktu Santai' })).toBeVisible();
     expect(screen.getByText(/Telepon, SMS, maps, dan bank tidak pernah dikunci/)).toBeVisible();
     expect(screen.queryByText('Dari mana angka ini?')).toBeNull();
@@ -52,15 +53,16 @@ describe('Lazy Guard di web', () => {
   it('menampilkan sisa Waktu Santai dan alasan kuota dari data sinkron', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
-    expect(
-      await screen.findByText('Memblokir aplikasi hanya bisa di aplikasi Lazybreaker'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Penjaga bekerja di aplikasi Lazybreaker')).toBeInTheDocument();
+    expect(await screen.findByText('50 menit')).toBeInTheDocument();
+    expect(screen.getByText('30 dari 80 menit terpakai')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Sisa Waktu Santai' }));
     expect(await screen.findByRole('img', { name: 'Sisa 50 dari 80 menit' })).toBeInTheDocument();
     expect(screen.getByText('Terpakai 30 dari 80 menit.')).toBeInTheDocument();
     await userEvent.click(screen.getByText('Dari mana angka ini?'));
     expect(screen.getByText('Jatah dasar')).toBeInTheDocument();
     expect(screen.getByText(/mencapai 110% target, jadi jatah dasar ×1.25/)).toBeInTheDocument();
-    expect(screen.getByText('Penalti Guard dimatikan')).toBeInTheDocument();
+    expect(screen.getByText('Penalti Penjaga dimatikan')).toBeInTheDocument();
     expect(screen.getByText('-15 mnt')).toBeInTheDocument();
   });
 
@@ -178,7 +180,7 @@ describe('Onboarding Lazy Guard di Android', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Lanjut' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Jaga Guard tetap menyala' }),
+      await screen.findByRole('heading', { name: 'Pastikan Penjaga tetap menyala' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Panduan untuk xiaomi')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Lewati' }));
@@ -231,4 +233,54 @@ describe('Selalu diizinkan', () => {
       await screen.findByRole('button', { name: 'Hapus BSI Mobile dari daftar' }),
     ).toBeInTheDocument();
   });
+});
+
+describe('Senyap otomatis', () => {
+  const silence = async (db: LazyBreakerDb) =>
+    guardSettingsSchema.parse((await db.rows('user_settings').get(TEST_USER))?.guard ?? {})
+      .autoSilence;
+
+  it('memilih kategori lain, mengubah suaranya, dan menyimpannya', async () => {
+    const { db } = await renderApp('/guard');
+    await userEvent.click(await screen.findByRole('button', { name: 'Senyap otomatis' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Senyap otomatis' });
+    await userEvent.selectOptions(
+      within(sheet).getByRole('combobox', { name: 'Suara saat Kuliah' }),
+      'Getar',
+    );
+    await waitFor(async () => expect((await silence(db)).categories.kuliah).toBe('vibrate'));
+
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Pilih yang lain' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Olahraga' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Tidur' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan, 4 dipilih' }));
+    await waitFor(async () =>
+      expect((await silence(db)).categories).toEqual({
+        kuliah: 'vibrate',
+        kerja: 'vibrate',
+        sholat: 'silent',
+        olahraga: 'silent',
+      }),
+    );
+  });
+
+  it('di HP: izin dijelaskan dulu; menyala dan terkirim setelah izin diberikan', async () => {
+    const sound = new FakeSoundMode();
+    sound.access = false;
+    const { db } = await renderApp('/guard', {
+      platform: androidPlatformWithWake(new FakeWakeAlarm(), new FakeGuard(), sound),
+    });
+    const toggle = await screen.findByRole('switch', { name: 'Nyalakan senyap otomatis' });
+    await waitFor(() => expect(sound.applied.length).toBeGreaterThan(0), { timeout: 5_000 });
+    await userEvent.click(toggle);
+    await userEvent.click(await screen.findByRole('button', { name: 'Buka pengaturan' }));
+    expect(sound.opened).toBe(1);
+    expect((await silence(db)).enabled).toBe(false);
+
+    sound.access = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(async () => expect((await silence(db)).enabled).toBe(true));
+    // Izin yang baru diberikan membuat jam senyap dikirim ulang walau isinya sama.
+    await waitFor(() => expect(sound.applied.length).toBeGreaterThan(1), { timeout: 5_000 });
+  }, 15_000);
 });

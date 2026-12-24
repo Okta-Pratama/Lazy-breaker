@@ -3,6 +3,7 @@ import { dayOfWeek, WEEKDAYS, type RepeatSpec, type Weekday } from '@lazy-breake
 import { Button, cn, TextField } from '@lazy-breaker/ui';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useGuardSettings, type EventSound } from '@/app/data/guard-settings';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Fold } from '@/shared/Fold';
 import {
@@ -73,6 +74,40 @@ function ToggleChip({
       />
       {children}
     </label>
+  );
+}
+
+/** Suara HP selama jadwal ini, mengalahkan pilihan kategorinya di Penjaga (About #167). */
+function SoundChoice({
+  draft,
+  onChange,
+}: {
+  draft: EventDraft;
+  onChange: (sound: EventSound) => void;
+}) {
+  const { t } = useTranslation();
+  const settings = useGuardSettings()?.autoSilence;
+  const byCategory = settings?.categories[draft.category] ?? 'normal';
+  return (
+    <>
+      <ChoiceGroup
+        name="sound"
+        legend={t('schedule.form.sound')}
+        value={draft.sound}
+        onChange={onChange}
+        options={(['auto', 'normal', 'vibrate', 'silent'] as const).map((m) => ({
+          value: m,
+          labelKey: `schedule.form.soundModes.${m}`,
+        }))}
+      />
+      <p className="-mt-4 text-sm text-muted-foreground">
+        {settings && !settings.enabled
+          ? t('schedule.form.soundHints.off')
+          : t(`schedule.form.soundHints.${draft.sound}`, {
+              mode: t(`schedule.form.soundModes.${byCategory}`).toLocaleLowerCase(),
+            })}
+      </p>
+    </>
   );
 }
 
@@ -404,6 +439,8 @@ export function EventForm({
             <p className="-mt-4 text-sm text-muted-foreground">
               {t(`schedule.form.guardHints.${draft.guardMode}`)}
             </p>
+
+            <SoundChoice draft={draft} onChange={(sound) => set({ sound })} />
 
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-medium">{t('schedule.form.reminders')}</legend>

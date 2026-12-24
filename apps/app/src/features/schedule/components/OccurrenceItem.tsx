@@ -9,6 +9,8 @@ import type { CheckinStatus } from '../lib/actions';
 import { detailHref } from '../lib/links';
 import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useCheckin } from '../lib/use-checkin';
+import type { Mark } from '../lib/use-marks';
+import { OccurrenceMarks } from './OccurrenceMarks';
 
 /**
  * Satu kejadian di daftar: jam, judul utuh, keterangan kecil, dan check-in.
@@ -23,6 +25,7 @@ export function OccurrenceItem({
   view,
   conflict = false,
   notes = [],
+  marks = [],
 }: {
   occurrence: Occurrence;
   checkin: RowOf<'checkins'> | undefined;
@@ -35,6 +38,8 @@ export function OccurrenceItem({
   conflict?: boolean;
   /** Keterangan tambahan, huruf kecil: digabung menjadi satu kalimat. */
   notes?: readonly string[];
+  /** Ikon kecil di samping judul: mengunci aplikasi, HP senyap, ada alarm. */
+  marks?: readonly Mark[];
 }) {
   const { t, i18n } = useTranslation();
   const { save, undo } = useCheckin();
@@ -138,6 +143,7 @@ export function OccurrenceItem({
           ) : (
             title
           )}
+          <OccurrenceMarks marks={marks} />
         </span>
       }
       note={
