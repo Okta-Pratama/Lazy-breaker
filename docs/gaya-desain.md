@@ -11,7 +11,7 @@ Gaya yang cocok untuk Lazybreaker adalah **tenang seperti alat ukur**. Aplikasi 
 Warnanya tetap yang sudah disetujui: charcoal, putih, abu, dan sedikit biru langit. Yang berubah:
 
 1. **Ada ruang bernafas.** Hanya enam ukuran jarak, dan layar pertama tidak memuat semuanya sekaligus.
-2. **Tulisan tampil utuh.** Judul boleh dua baris, lencana pindah ke bawah judul, spasi antarkata dilonggarkan.
+2. **Tulisan tampil utuh.** Judul boleh turun baris, lencana pindah ke bawah judul, spasi antarkata dilonggarkan.
 3. **Satu panel utama per layar.** Isinya jawaban terpenting halaman itu. Sisanya daftar polos tanpa kotak di dalam kotak.
 
 ## Contoh
@@ -59,14 +59,15 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 | 56 px | Tepi halaman dan antarkolom di PC |
 
 - Tepi layar HP 20 px.
-- Jarak antarkelompok paling sedikit dua kali jarak di dalam kelompok, supaya mata tahu mana yang sekelompok.
+- Jarak antarkelompok selalu jelas lebih besar daripada jarak di dalam kelompok, supaya mata tahu mana yang sekelompok.
 - Layar pertama di HP: satu panel, satu daftar pendek, satu tombol utama. Sisanya digulir atau masuk menu titik tiga.
 - Tombol utama setinggi 48 px, yang lain paling kecil 44 px.
 
 ### 2. Tulisan
 
 - Huruf tetap Plus Jakarta Sans. Spasi antarkata ditambah 0,07 em, dan judul tidak dirapatkan (T13).
-- Judul boleh dua baris di daftar dan tiga baris di kolom kalender. Tanda "…" hanya jalan terakhir.
+- Judul boleh turun sampai tiga baris, di daftar maupun di kolom kalender. Tanda "…" hanya jalan terakhir.
+- Kotak pilih selebar isinya, jadi pilihannya tidak terpotong (T17).
 - Di kanan judul hanya boleh ada angka pendek atau satu tombol. Lencana jadi teks kecil di bawah judul. Mode Fokus dan Ketat cukup di halaman detail.
 - Angka dan satuannya selalu sebaris: "15 jam 40 mnt" tidak boleh pecah.
 - Paling banyak 70 huruf per baris, jarak baris 1,5, ukuran terkecil 12 px. Angka terpenting 44–60 px.
@@ -98,6 +99,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 - Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
+- Isian dan tombol di sampingnya sejajar dan sama tinggi, penjelasannya di bawah (T26).
+- Bagian yang bisa dilipat memakai satu bentuk panah di seluruh aplikasi (T70).
 - Panah kembali sejajar baris pertama judul, dan judul rata dengan isi (T25, T68).
 
 ### 6. Gerak
@@ -110,9 +113,9 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 |---|---|---|
 | Hiasan kartu | Lingkaran dan titik tanpa arti | Garis ukur yang berisi data |
 | Kartu | Hampir semua isi memakai kotak putih bergaris | Satu panel utama, sisanya daftar polos |
-| Menu aktif | Kotak charcoal | Abu lembut dengan garis biru |
+| Menu aktif | Kotak charcoal | Tulisan tebal dengan garis biru, di PC ditambah abu lembut |
 | Tab | Tombol di dalam kotak abu | Tulisan dengan garis biru di bawahnya |
-| Judul panjang | Dipotong "…" | Dua baris |
+| Judul panjang | Dipotong "…" | Turun ke baris berikutnya |
 | Sholat di Jadwal | Satu kotak per waktu sholat | Satu baris tipis |
 | Judul Hari Ini | "Hari Ini" dengan sapaan kecil | Sapaan jadi judul, tanggal di atasnya |
 
@@ -138,4 +141,4 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 3. Hari Ini dan Jadwal, lalu Keuangan, Produktif, dan Lazy Guard, kemudian halaman lain. Tiap halaman ditunjukkan sebelum dan sesudahnya.
 4. Blueprint 09 dan Log Keputusan diperbarui.
 
-Gaya ini sekaligus menjawab T7, T14, T15, T21–T27, T60, T63, T65, T68, dan T70.
+Gaya ini sekaligus menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70.

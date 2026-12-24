@@ -11,7 +11,8 @@
 - `docs/gaya-desain.md` + `docs/gaya-desain/` (baru): usulan gaya "Garis Ukur" dengan 5 contoh gambar
 - `docs/kesiapan-publikasi.md`: A4 dan A9 disesuaikan dengan kondisi sekarang
 **Commit:**
-- docs: commit dokumen ini sendiri
+- `1b7e017` docs: catat kekurangan tampilan dan usulan gaya desain Garis Ukur
+- docs: aturan gaya dicocokkan dengan contoh gambarnya, commit dokumen ini sendiri
 **Catatan:** Hanya dokumen, tidak ada kode aplikasi yang diubah. Diperiksa di Chromium dengan akun contoh di Supabase lokal. HP fisik, Safari, Firefox, dan Windows belum. Blueprint 09 dan Log Keputusan baru diperbarui setelah pemilik menyetujui gayanya.
 
 ## 2026-12-24 · Fase 10 · Tema gelap abu netral (branch `feat/ux-awam`)
