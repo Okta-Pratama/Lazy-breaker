@@ -19,8 +19,8 @@
     <string name="guard_permission_title">Izin Guard dicabut</string>
     <string name="guard_permission_text">Guard tidak bisa memblokir sampai izin Akses Penggunaan dan Tampil di Atas diberikan lagi. Ketuk untuk memperbaiki.</string>
     <string name="guard_stopped_title">Lazy Guard berhenti</string>
-    <string name="guard_stopped_text">HP menghentikan Guard. Buka Lazy Breaker untuk menyalakannya lagi.</string>
-    <string name="guard_overlay_message">Kembali ke beranda dulu, lalu buka Lazy Breaker untuk pilihan lain.</string>
+    <string name="guard_stopped_text">HP menghentikan Guard. Buka Lazybreaker untuk menyalakannya lagi.</string>
+    <string name="guard_overlay_message">Kembali ke beranda dulu, lalu buka Lazybreaker untuk pilihan lain.</string>
 
     <string name="block_title_quota">Waktu Santai hari ini habis</string>
     <string name="block_title_schedule">Sekarang waktunya fokus</string>

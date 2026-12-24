@@ -1,4 +1,4 @@
-import { cn, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
+import { cn, Sheet, SheetContent, SheetDescription, SheetHeader } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import type { TocItem } from '@/vendor/foliate-js/epub.js';
 
@@ -20,11 +20,8 @@ export function TocPanel({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="left"
-        className="w-[min(22rem,100vw)] overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))]"
-      >
-        <SheetTitle>{t('books.reader.outline')}</SheetTitle>
+      <SheetContent side="left" className="w-[min(22rem,100vw)] overflow-y-auto">
+        <SheetHeader closeLabel={t('common.close')}>{t('books.reader.outline')}</SheetHeader>
         <SheetDescription className="sr-only">{t('books.reader.outline')}</SheetDescription>
         {items.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('books.reader.noOutline')}</p>
@@ -63,7 +60,7 @@ function TocList({
             aria-current={item.href === current ? 'location' : undefined}
             className={cn(
               'block w-full rounded-md px-2 py-2 text-left hover:bg-secondary',
-              item.href === current && 'bg-accent font-semibold text-accent-foreground',
+              item.href === current && 'bg-accent font-medium text-accent-foreground',
             )}
             onClick={() => onJump(item.href)}
           >

@@ -24,7 +24,7 @@ Centang setelah dicoba. Kalau ada yang gagal, catat merek/versi Android dan lang
 - [ ] **Hemat baterai merek HP** (Xiaomi/Oppo/Vivo/Samsung): jika pengingat hilang setelah app ditutup, set baterai Lazy Breaker ke "Tanpa batasan", lalu ulangi.
 - [ ] **Pengaturan kategori**: Pengaturan Android › Aplikasi › Lazy Breaker › Notifikasi → ada 3 kategori: Jadwal, Sholat, Rangkaian Rutinitas.
 - [ ] **Keluar akun** → tidak ada pengingat lagi.
-- [ ] **Tampilan**: Hari Ini, Jadwal (Minggu geser per hari, Agenda, Bulan), wizard, dan editor rangkaian nyaman di layar HP; tidak tertutup status bar/bar navigasi.
+- [ ] **Tampilan**: Hari Ini, Jadwal (Hari geser per hari, Agenda, Bulan), wizard, dan editor rangkaian nyaman di layar HP; tidak tertutup status bar/bar navigasi.
 
 ## Windows (Tauri)
 - [ ] `pnpm desktop:dev` (atau `pnpm desktop:build`), masuk, buat jadwal Sekali 3 menit lagi dengan pengingat 0/1 menit.

@@ -5,11 +5,13 @@ import {
   CalendarDays,
   ChartColumn,
   House,
+  Search,
   Settings,
   Shapes,
   ShieldCheck,
   Sparkles,
   Target,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,11 +27,6 @@ export interface NavItem {
   mobile: 'primary' | 'more';
   /** Kemampuan perangkat yang dibutuhkan; jika tidak ada, item diberi badge "Aplikasi". */
   requires?: keyof Capabilities;
-  /**
-   * Item utama bottom nav yang disorot saat item ini terbuka di HP, bila halaman ini
-   * bagian dari menu itu (Statistik dibuka dari Produktif).
-   */
-  mobileParent?: string;
 }
 
 /** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
@@ -44,6 +41,9 @@ export const navItems: readonly NavItem[] = [
   },
   { key: 'focus', path: '/focus', icon: Target, labelKey: 'nav.focus', mobile: 'primary' },
   { key: 'workspace', path: '/workspace', icon: Shapes, labelKey: 'nav.workspace', mobile: 'more' },
+  // Sejak About #154: pemilih ruang hanya tampil bila sudah punya ruang tim, jadi ruang tim
+  // perlu pintu masuk sendiri.
+  { key: 'spaces', path: '/spaces', icon: Users, labelKey: 'nav.spaces', mobile: 'more' },
   // Sejak Fase 5D (09 §3): Keuangan di bottom nav, Buku pindah ke Lainnya.
   {
     key: 'finance',
@@ -75,9 +75,10 @@ export const navItems: readonly NavItem[] = [
     icon: ChartColumn,
     labelKey: 'nav.stats',
     mobile: 'more',
-    mobileParent: 'focus',
   },
   { key: 'coach', path: '/coach', icon: Sparkles, labelKey: 'nav.coach', mobile: 'more' },
+  // Di sidebar tampil paling atas (Sidebar.tsx), di HP ada di Lainnya.
+  { key: 'search', path: '/search', icon: Search, labelKey: 'nav.search', mobile: 'more' },
   { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
 ];
 
@@ -107,10 +108,4 @@ export function findActiveNavKey(pathname: string): string | undefined {
     }
   }
   return best?.key;
-}
-
-/** Item bottom nav yang disorot di HP: induknya bila halaman ini bagian dari menu utama. */
-export function findMobileActiveKey(pathname: string): string | undefined {
-  const key = findActiveNavKey(pathname);
-  return navItems.find((i) => i.key === key)?.mobileParent ?? key;
 }

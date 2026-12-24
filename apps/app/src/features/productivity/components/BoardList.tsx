@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { createBoard } from '../lib/board-actions';
 import { useBoardRepos } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';
+import { useStringList } from '@/shared/use-string-list';
 
 /** Daftar board (tab "Papan" di Produktif) + buat board baru. */
 export function BoardList({
@@ -25,6 +26,7 @@ export function BoardList({
   readOnly?: boolean;
 }) {
   const { t } = useTranslation();
+  const emptyHighlights = useStringList('focus.emptyHighlights');
   const navigate = useNavigate();
   const repos = useBoardRepos();
   const [creating, setCreating] = useState(false);
@@ -69,7 +71,7 @@ export function BoardList({
       {creating && !readOnly ? (
         <form
           onSubmit={(e) => void submit(e)}
-          className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border p-4"
+          className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border bg-card p-5"
         >
           <TextField
             className="min-w-56 flex-1"
@@ -89,7 +91,7 @@ export function BoardList({
       ) : null}
 
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">
+        <h2 className="text-base font-semibold text-muted-foreground">
           {showArchived ? t('focus.archivedBoards') : t('focus.boards')}
         </h2>
         {readOnly ? null : (
@@ -104,6 +106,7 @@ export function BoardList({
           icon={Kanban}
           title={t('focus.emptyTitle')}
           description={t('focus.emptyDescription')}
+          highlights={emptyHighlights}
           action={
             readOnly ? undefined : { label: t('focus.action'), onClick: () => setCreating(true) }
           }
@@ -118,7 +121,7 @@ export function BoardList({
                   to={`/focus/boards/${board.id}`}
                   className="flex min-h-20 flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm transition-colors duration-150 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="font-semibold">{board.title}</span>
+                  <span className="font-medium">{board.title}</span>
                   <span className="flex justify-between gap-2 text-xs text-muted-foreground">
                     <span>{t('focus.openCount', { count: s?.open ?? 0 })}</span>
                     {s && s.seconds >= 60 ? (

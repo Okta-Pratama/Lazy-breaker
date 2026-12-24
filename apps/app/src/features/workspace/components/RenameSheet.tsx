@@ -23,7 +23,7 @@ export function RenameSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={board !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent className="mx-auto w-full max-w-lg">
+      <SheetContent>
         <SheetTitle>{t('workspace.renameTitle')}</SheetTitle>
         <SheetDescription className="sr-only">{board?.title}</SheetDescription>
         {board ? (
@@ -51,7 +51,7 @@ function RenameForm({
     await onSave(board, title.trim());
   };
   return (
-    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
+    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-6">
       <TextField
         label={t('workspace.nameLabel')}
         value={title}
@@ -59,7 +59,7 @@ function RenameForm({
         autoFocus
         onChange={(e) => setTitle(e.target.value)}
       />
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-4">
         <Button type="button" variant="ghost" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>

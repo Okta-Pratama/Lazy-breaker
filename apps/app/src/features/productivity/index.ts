@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 
 export { AssignedCards } from './components/AssignedCards';
 export { DueCards } from './components/DueCards';
+export { StartFocusButton } from './components/StartFocusButton';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';
 

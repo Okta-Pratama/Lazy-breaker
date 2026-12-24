@@ -32,7 +32,7 @@ afterEach(() => {
 describe('fitur khusus Android di aplikasi Windows', () => {
   it('memberi Wake Up badge "Android", bukan "Aplikasi", dan Lazy Guard tanpa badge', async () => {
     await renderAt('/', 'desktop');
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     const nav = mainNav();
     const wakeUp = within(nav).getByRole('link', { name: /Wake Up/ });
     expect(wakeUp).toHaveTextContent('Android');
@@ -42,7 +42,7 @@ describe('fitur khusus Android di aplikasi Windows', () => {
 
   it('Wake Up di Windows: daftar alarm bisa diedit + keterangan berbunyi di HP Android (08 §9)', async () => {
     await renderAt('/wakeup', 'desktop');
-    expect(await screen.findByText(/Alarm berbunyi di HP Android kamu/)).toBeInTheDocument();
+    expect(await screen.findByText('Alarm berbunyi di HP Android')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
     expect(screen.queryByText(/browser/)).not.toBeInTheDocument();
   });
@@ -51,7 +51,7 @@ describe('fitur khusus Android di aplikasi Windows', () => {
 describe('Wake Up di web', () => {
   it('menampilkan daftar alarm dengan keterangan Android saja', async () => {
     await renderAt('/wakeup');
-    expect(await screen.findByText(/Alarm berbunyi di HP Android kamu/)).toBeInTheDocument();
+    expect(await screen.findByText('Alarm berbunyi di HP Android')).toBeInTheDocument();
     expect(screen.queryByText(/Windows/)).not.toBeInTheDocument();
     expect(within(mainNav()).getByRole('link', { name: /Wake Up/ })).toHaveTextContent('Android');
   });
@@ -95,7 +95,7 @@ describe('error di rute layar penuh', () => {
 describe('AppShell dan rute', () => {
   it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
     await renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
     expect(within(mainNav()).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
       'href',
       '/schedule',
@@ -121,7 +121,7 @@ describe('AppShell dan rute', () => {
 
   it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {
     await renderAt('/workspace/xyz');
-    await screen.findByRole('heading', { name: 'Whiteboard tidak ditemukan' });
+    await screen.findByRole('heading', { name: 'Papan tulis tidak ditemukan' });
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
   });
 
@@ -136,7 +136,7 @@ describe('AppShell dan rute', () => {
   it('menandai Lazy Guard sebagai khusus aplikasi di web', async () => {
     await renderAt('/guard');
     expect(
-      await screen.findByRole('heading', { name: 'Belum bisa dipakai di browser' }),
+      await screen.findByText('Memblokir aplikasi hanya bisa di aplikasi Lazybreaker'),
     ).toBeInTheDocument();
     const nav = mainNav();
     expect(within(nav).getByRole('link', { name: /Lazy Guard/ })).toHaveTextContent('Aplikasi');
@@ -144,7 +144,7 @@ describe('AppShell dan rute', () => {
 
   it('mengganti label navigasi saat bahasa diubah ke English', async () => {
     await renderAt('/');
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     act(() => useUiStore.getState().setLanguage('en'));
     await screen.findAllByRole('navigation', { name: 'Main navigation' });
     expect(

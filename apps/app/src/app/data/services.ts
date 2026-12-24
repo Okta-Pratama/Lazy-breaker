@@ -1,6 +1,7 @@
 import {
   createSupabaseClient,
   LazyBreakerDb,
+  SupabaseAvatarStorage,
   SupabaseBookCatalog,
   SupabaseBookStorage,
   SupabaseCoachRemote,
@@ -8,6 +9,7 @@ import {
   SupabaseSpaceRealtime,
   SupabaseSpacesRemote,
   SupabaseWhiteboardRemote,
+  type AvatarStorage,
   type BookCatalog,
   type BookStorage,
   type CoachRemote,
@@ -40,6 +42,8 @@ export interface Services {
   realtime: SpaceRealtime;
   /** Edge Function AI Coach (tombol "Buat laporan minggu ini", 04 §7). */
   coach: CoachRemote;
+  /** Foto profil (Storage privat). */
+  avatars: AvatarStorage;
 }
 
 const envSchema = z.object({
@@ -90,5 +94,6 @@ export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Se
     spaces: new SupabaseSpacesRemote(client),
     realtime: new SupabaseSpaceRealtime(client),
     coach: new SupabaseCoachRemote(client),
+    avatars: new SupabaseAvatarStorage(client),
   };
 }

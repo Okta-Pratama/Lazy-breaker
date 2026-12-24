@@ -1,17 +1,13 @@
-import { configure, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoot } from '@/app/AppRoot';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
-// Rute dimuat lazy dan `pnpm verify` menjalankan semua paket bersamaan: beri waktu lebih.
-configure({ asyncUtilTimeout: 4000 });
-
 describe('gerbang auth', () => {
-  it('tanpa sesi, membuka / diarahkan ke halaman selamat datang', async () => {
-    // Pengunjung web yang sudah menekan "Coba via web" (landing dites di features/landing).
-    localStorage.setItem('lb-web-trial', '1');
-    const { router } = await renderApp('/', { session: null });
+  it('aplikasi tanpa sesi: membuka / diarahkan ke halaman selamat datang', async () => {
+    // Di web tujuannya landing (dites di features/landing).
+    const { router } = await renderApp('/', { session: null, kind: 'android' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
     expect(await screen.findByRole('link', { name: 'Masuk' })).toHaveAttribute(
       'href',
@@ -26,7 +22,7 @@ describe('gerbang auth', () => {
 
   it('sudah masuk dan selesai onboarding → Hari Ini tampil', async () => {
     await renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
   });
 
   it('secret key di env → layar petunjuk yang menyebut kunci rahasia', () => {
@@ -82,6 +78,22 @@ describe('daftar dan lupa sandi', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Buat akun' }));
     expect(await screen.findByRole('heading', { name: 'Cek email kamu' })).toBeInTheDocument();
     expect(auth.calls).toContain('signUp:baru@test.local:Okta');
+    // Server membatasi kiriman beruntun: tombol kirim ulang menunggu dulu.
+    expect(screen.getByRole('button', { name: /Kirim ulang dalam/ })).toBeDisabled();
+
+    // Alamat salah → kembali ke formulir dengan isian yang sama.
+    await userEvent.click(screen.getByRole('button', { name: 'Email salah? Perbaiki' }));
+    expect(await screen.findByLabelText('Email')).toHaveValue('baru@test.local');
+  });
+
+  it('kata sandi bisa dilihat dan disembunyikan', async () => {
+    await renderApp('/auth/sign-in', { session: null });
+    const password = await screen.findByLabelText('Kata sandi');
+    expect(password).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Lihat sandi' }));
+    expect(password).toHaveAttribute('type', 'text');
+    await userEvent.click(screen.getByRole('button', { name: 'Sembunyikan sandi' }));
+    expect(password).toHaveAttribute('type', 'password');
   });
 
   it('lupa sandi mengirim tautan dan memberi kabar tanpa membocorkan apakah email terdaftar', async () => {
@@ -114,7 +126,7 @@ describe('keluar', () => {
     await waitFor(() => expect(cancelAll).toHaveBeenCalled());
     expect(await db.rows('profiles').count()).toBe(0);
     expect(await db.outbox.count()).toBe(0);
-    await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'));
   });
 });
 
@@ -193,12 +205,12 @@ describe('akun lain masuk tanpa Keluar', () => {
   it('akun yang sama masuk lagi: data lokalnya tetap', async () => {
     const { db, auth, gateway } = await renderApp('/');
     gateway.setOnline(false);
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
 
     auth.setSession(null);
     auth.setSession({ userId: TEST_USER, email: 'okta@test.local' });
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
     expect(await db.rows('profiles').get(TEST_USER)).toBeDefined();
   });
 });

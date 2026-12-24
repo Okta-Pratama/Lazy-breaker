@@ -1,11 +1,9 @@
 import { newId } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
-
-configure({ asyncUtilTimeout: 4000 });
 
 // Rabu, 9 Des 2026 pukul 10:00 WIB.
 const NOW = new Date('2026-12-09T10:00:00+07:00');
@@ -78,12 +76,12 @@ describe('Statistik', () => {
     await seed(db);
 
     expect(
-      await screen.findByRole('img', { name: '90 dari 180 menit berbobot hari ini' }),
+      await screen.findByRole('img', { name: '90 dari 180 menit produktif hari ini' }),
     ).toBeInTheDocument();
     const today = screen.getByRole('region', { name: 'Hari ini' });
     expect(within(today).getAllByText('Ngoding').length).toBeGreaterThan(0);
-    expect(within(today).getByText('90 mnt')).toBeInTheDocument();
-    expect(within(today).getByText('1:30:00')).toBeInTheDocument();
+    // Total per jenis dan sesi memakai format waktu yang sama.
+    expect(within(today).getAllByText('1 jam 30 mnt')).toHaveLength(2);
     expect(within(today).getByText('fokus 4/5')).toBeInTheDocument();
 
     // Hanya komponen produktif yang berlaku → 90/180 × 45 poin, dinormalisasi = 50.
@@ -95,14 +93,14 @@ describe('Statistik', () => {
     expect(within(week).getByText(/Target tercapai 1 dari 7 hari/)).toBeInTheDocument();
     const table = within(week).getByRole('table');
     expect(
-      within(table).getByRole('row', { name: /Selasa 180 mnt target tercapai/ }),
+      within(table).getByRole('row', { name: /Selasa 3\sjam target tercapai/ }),
     ).toBeInTheDocument();
     expect(
-      within(table).getByRole('row', { name: /Rabu \(Hari ini\) 90 mnt/ }),
+      within(table).getByRole('row', { name: /Rabu \(Hari ini\) 1\sjam\s30\smnt/ }),
     ).toBeInTheDocument();
 
     const goals = screen.getByRole('region', { name: 'Target per jenis' });
-    expect(within(goals).getByText('90/60 mnt')).toBeInTheDocument();
+    expect(within(goals).getByText('1 jam 30 mnt dari 1 jam')).toBeInTheDocument();
     expect(within(goals).getByRole('progressbar', { name: 'Ngoding' })).toHaveAttribute(
       'aria-valuenow',
       '100',
@@ -110,7 +108,7 @@ describe('Statistik', () => {
 
     const heat = screen.getByRole('region', { name: '12 minggu terakhir' });
     expect(within(heat).getByText('Streak 1 hari')).toBeInTheDocument();
-    expect(within(heat).getByLabelText('Sel, 8 Des: 180 menit berbobot')).toBeInTheDocument();
+    expect(within(heat).getByLabelText('Sel, 8 Des: 180 menit produktif')).toBeInTheDocument();
   }, 20_000);
 
   it('ekspor CSV memakai judul kolom i18n dan menetralkan formula', async () => {
@@ -137,13 +135,13 @@ describe('Statistik', () => {
     expect(lines[2]).toBe(`2026-12-09,08:00,09:30,Ngoding,timer,90,0,"'=SUM(A1), ""rapi""",4`);
   }, 20_000);
 
-  it('Hari Ini menampilkan kartu ringkas skor & progres yang membuka statistik', async () => {
+  it('Hari Ini menampilkan menit produktif dan skor, lalu membuka statistik', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     await seed(db);
-    const card = await screen.findByRole('region', { name: 'Progres produktif' });
-    expect(await within(card).findByText('Skor hari ini 50')).toBeInTheDocument();
-    await user.click(within(card).getByRole('link'));
+    const card = await screen.findByRole('region', { name: 'Sejauh ini' });
+    expect(await within(card).findByText(/^Skor hari ini 50/)).toBeInTheDocument();
+    await user.click(within(card).getByRole('link', { name: 'Statistik' }));
     expect(await screen.findByRole('heading', { name: 'Statistik', level: 1 })).toBeInTheDocument();
   }, 20_000);
 });

@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useMySpaces, useSpaceLive, type MySpace } from '../lib/hooks';
@@ -10,16 +10,13 @@ export function TeamPresenceCards() {
   const teams = (spaces ?? []).filter((s) => s.kind === 'team');
   if (teams.length === 0) return null;
   return (
-    <section aria-labelledby="team-presence-title" className="mt-6">
-      <h2 id="team-presence-title" className="text-base font-semibold">
-        {t('spaces.tracking.liveTitle')}
-      </h2>
-      <ul className="mt-2 flex flex-col gap-2">
+    <Section id="team-presence-title" title={t('spaces.tracking.liveTitle')}>
+      <ul className="divide-y">
         {teams.map((team) => (
           <TeamPresenceItem key={team.space.id} team={team} />
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -28,16 +25,17 @@ function TeamPresenceItem({ team }: { team: MySpace }) {
   const { statuses } = useSpaceLive(team.space.id);
   const online = (statuses ?? []).filter((s) => s.status !== 'offline').length;
   return (
-    <li>
-      <Link
-        to={`/spaces/${team.space.id}/tracking`}
-        className="flex min-h-11 items-center gap-3 rounded-lg border bg-card px-3 py-2 text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Users aria-hidden="true" className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
-        <span className="min-w-0 flex-1 truncate font-medium">
-          {t('spaces.tracking.todayTitle', { name: team.space.name, count: online })}
-        </span>
-      </Link>
-    </li>
+    <ListRow
+      title={
+        <Link
+          to={`/spaces/${team.space.id}/tracking`}
+          aria-label={t('spaces.tracking.todayTitle', { name: team.space.name, count: online })}
+          className={ROW_LINK_CLASS}
+        >
+          {team.space.name}
+        </Link>
+      }
+      trailing={t('spaces.tracking.onlineCount', { count: online })}
+    />
   );
 }

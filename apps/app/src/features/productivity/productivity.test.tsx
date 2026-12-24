@@ -1,6 +1,6 @@
 import { newId, type RowOf } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
@@ -11,9 +11,6 @@ import {
   updateColumn,
   type BoardRepos,
 } from './lib/board-actions';
-
-// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 // Rabu, 9 Des 2026 pukul 10:00 WIB.
 const NOW = new Date('2026-12-09T10:00:00+07:00');
@@ -110,8 +107,8 @@ describe('layar Produktif', () => {
   it('membuat board pertama, menambah kartu, lalu mengisi detail kartu', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=boards');
-    await user.click(await screen.findByRole('button', { name: 'Buat board pertama' }));
-    await user.type(screen.getByLabelText('Nama board'), 'Kuliah');
+    await user.click(await screen.findByRole('button', { name: 'Buat papan tugas pertama' }));
+    await user.type(screen.getByLabelText('Nama papan tugas'), 'Kuliah');
     await user.click(screen.getByRole('button', { name: 'Buat' }));
 
     // Buat board = 4 tulisan Dexie lalu pindah ke rute lazy BoardPage (dnd-kit). Di suite penuh
@@ -177,10 +174,10 @@ describe('layar Produktif', () => {
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
     await user.click(await within(todo).findByRole('button', { name: 'Buka kartu Rangkum Bab 2' }));
-    const select = await screen.findByLabelText('Tautan whiteboard');
+    const select = await screen.findByLabelText('Tautan papan tulis');
     await waitFor(() => expect(within(select).getByText('Peta Konsep')).toBeInTheDocument());
     await user.selectOptions(select, 'Peta Konsep');
-    expect(screen.getByRole('link', { name: 'Buka whiteboard' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Buka papan tulis' })).toHaveAttribute(
       'href',
       `/workspace/${whiteboard.id}`,
     );
@@ -264,18 +261,18 @@ describe('layar Produktif', () => {
     });
 
     // Board list: total waktu board ikut sesi berjalan (60 + 20 menit).
-    expect(await screen.findByText('⏱ 1 j 20 m')).toBeInTheDocument();
+    expect(await screen.findByText('⏱ 1 jam 20 mnt')).toBeInTheDocument();
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
-    expect(await within(todo).findByLabelText('Waktu kerja 1 j 20 m')).toBeInTheDocument();
-    expect(within(todo).getByText('Waktu kerja kolom 1 j 20 m')).toBeInTheDocument();
+    expect(await within(todo).findByLabelText('Waktu kerja 1 jam 20 mnt')).toBeInTheDocument();
+    expect(within(todo).getByText('Waktu kerja kolom 1 jam 20 mnt')).toBeInTheDocument();
     expect(within(todo).getByText('Timer sedang berjalan')).toBeInTheDocument();
     // Kartu yang sedang berjalan tidak menawarkan ▶ lagi.
     expect(within(todo).queryByRole('button', { name: 'Mulai sesi untuk Laporan' })).toBeNull();
 
     await user.click(within(todo).getByRole('button', { name: 'Buka kartu Laporan' }));
     const history = await screen.findByRole('region', { name: 'Riwayat waktu' });
-    expect(history).toHaveTextContent('Total 1 j 20 m');
+    expect(history).toHaveTextContent('Total 1 jam 20 mnt');
     expect(within(history).getAllByRole('listitem')).toHaveLength(2);
   });
 
@@ -295,8 +292,9 @@ describe('layar Produktif', () => {
     const later = await createCard(r, todo, 'Bulan depan', await liveCards(db), NOW);
     await r.cards.update(later.id, { due_at: '2027-01-09T10:00:00.000Z' });
 
-    const section = await screen.findByRole('region', { name: 'Kartu bertenggat' });
-    expect(within(section).getByText('Laporan')).toBeInTheDocument();
+    const section = await screen.findByRole('region', { name: 'Tugas bertenggat' });
+    expect(await within(section).findByText('Laporan')).toBeInTheDocument();
+    expect(within(section).getByText(/^Terlambat sejak 17[.:]00$/)).toBeInTheDocument();
     expect(within(section).queryByText('Sudah beres')).toBeNull();
     expect(within(section).queryByText('Bulan depan')).toBeNull();
     await user.click(within(section).getByRole('link', { name: /Laporan/ }));

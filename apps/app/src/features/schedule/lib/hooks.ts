@@ -48,6 +48,8 @@ export interface ScheduleContext {
   dayStart: string;
   location: GeoPoint | null;
   city: string | null;
+  /** Akun dibuat; kejadian yang selesai sebelum ini tidak ditanyakan (tidak ada datanya). */
+  since: Date | null;
   settings: ScheduleSettings;
   productivity: ProductivitySettings;
   /** Draf onboarding (jam tidur & bangun) yang belum dijadikan event tidur. */
@@ -82,6 +84,7 @@ export function useScheduleContext(): ScheduleContext | undefined {
           ? { latitude: lat, longitude: lon }
           : null,
       city: profile?.city ?? null,
+      since: profile ? new Date(profile.created_at) : null,
       settings: parseScheduleSettings(settingsRow?.schedule),
       productivity: parseProductivitySettings(settingsRow?.productivity),
       sleepDraft: readSleepDraft(settingsRow?.ui),
@@ -111,6 +114,12 @@ export function checkinIndex(
     map.set(key, c);
   }
   return map;
+}
+
+/** Kejadian yang boleh di-check-in: sholat mengikuti pengaturan, dan bukan dari sebelum akun ada. */
+export function canCheckIn(o: Occurrence, ctx: ScheduleContext): boolean {
+  if (ctx.since && o.end <= ctx.since) return false;
+  return o.kind !== 'prayer' || ctx.productivity.prayerCheckins;
 }
 
 /** Waktu sekarang yang diperbarui berkala (linimasa, hitung mundur). */

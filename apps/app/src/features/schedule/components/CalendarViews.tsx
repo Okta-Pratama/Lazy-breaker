@@ -1,19 +1,18 @@
 import {
   addDays,
-  dayOfWeek,
-  toLocalDay,
+  groupSteps,
   type LocalDay,
   type Occurrence,
   type RowOf,
+  type ScheduleItem,
 } from '@lazy-breaker/core';
-import { Button, cn } from '@lazy-breaker/ui';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { cn } from '@lazy-breaker/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMediaQuery } from '@/shared/use-media-query';
-import { formatClock, formatDay } from '../lib/time';
-import { detailHref } from '../lib/links';
-import { OccurrenceItem } from './OccurrenceItem';
 import { Link } from 'react-router';
+import { detailHref } from '../lib/links';
+import { formatClock, formatDay, mondayOf } from '../lib/time';
+import { OccurrenceItem } from './OccurrenceItem';
 
 export interface ViewProps {
   occurrences: readonly Occurrence[];
@@ -22,63 +21,74 @@ export interface ViewProps {
   timeZone: string;
   /** Tanggal kejadian lokal yang dipakai untuk mengelompokkan (batas hari pengguna). */
   dayOf: (occurrence: Occurrence) => LocalDay;
-  showPrayerCheckin: boolean;
+  canCheckIn: (occurrence: Occurrence) => boolean;
+  today: LocalDay;
+  /** Kunci kejadian yang bertabrakan dengan jadwal lain. */
+  conflicting: ReadonlySet<string>;
 }
 
-function groupByDay(occurrences: readonly Occurrence[], dayOf: (o: Occurrence) => LocalDay) {
+type DayGroups = ReadonlyMap<LocalDay, Occurrence[]>;
+
+function groupByDay(
+  occurrences: readonly Occurrence[],
+  dayOf: (o: Occurrence) => LocalDay,
+): DayGroups {
   const map = new Map<LocalDay, Occurrence[]>();
   for (const o of occurrences) {
     const day = dayOf(o);
-    const list = map.get(day) ?? [];
-    list.push(o);
-    map.set(day, list);
+    map.set(day, [...(map.get(day) ?? []), o]);
   }
   return map;
 }
 
-export function DayList({
-  day,
+/** Kejadian satu hari dalam baris-baris tanpa kotak. */
+function DayRows({
   items,
   props,
-  heading = true,
+  children,
 }: {
-  day: LocalDay;
   items: readonly Occurrence[];
   props: ViewProps;
-  heading?: boolean;
+  children?: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
-  const headingId = `day-${day}`;
   return (
-    <section aria-labelledby={heading ? headingId : undefined} className="flex flex-col gap-2">
-      {heading ? (
-        <h3 id={headingId} className="text-sm font-semibold">
-          {formatDay(day, i18n.language)}
-        </h3>
-      ) : null}
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('schedule.noEvents')}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((o) => (
-            <OccurrenceItem
-              key={o.key}
-              occurrence={o}
-              checkin={props.checkins.get(o.key)}
-              now={props.now}
-              timeZone={props.timeZone}
-              showCheckin={o.kind !== 'prayer' || props.showPrayerCheckin}
-            />
-          ))}
-        </ul>
-      )}
+    <ul>
+      {items.map((o) => (
+        <OccurrenceItem
+          key={o.key}
+          occurrence={o}
+          checkin={props.checkins.get(o.key)}
+          now={props.now}
+          timeZone={props.timeZone}
+          showCheckin={props.canCheckIn(o)}
+          conflict={props.conflicting.has(o.key)}
+          view="day"
+        />
+      ))}
+      {children}
+    </ul>
+  );
+}
+
+function NoEvents() {
+  const { t } = useTranslation();
+  return <p className="py-3 text-sm text-muted-foreground">{t('schedule.noEvents')}</p>;
+}
+
+/** Satu hari penuh: tampilan utama di HP (03 §3.1). */
+export function DayView(props: ViewProps & { day: LocalDay }) {
+  const { i18n } = useTranslation();
+  const items = groupByDay(props.occurrences, props.dayOf).get(props.day) ?? [];
+  return (
+    <section aria-label={formatDay(props.day, i18n.language)}>
+      {items.length === 0 ? <NoEvents /> : <DayRows items={items} props={props} />}
     </section>
   );
 }
 
 /** Agenda: hari yang punya jadwal dalam rentang, dikelompokkan per hari (03 §3.1). */
 export function AgendaView(props: ViewProps & { firstDay: LocalDay; days: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const groups = groupByDay(props.occurrences, props.dayOf);
   const days = [...groups.keys()].filter((d) => d >= props.firstDay).sort();
   if (days.length === 0) {
@@ -89,209 +99,233 @@ export function AgendaView(props: ViewProps & { firstDay: LocalDay; days: number
     );
   }
   return (
-    <div className="flex flex-col gap-6">
-      {days.map((day) => (
-        <DayList key={day} day={day} items={groups.get(day) ?? []} props={props} />
-      ))}
-    </div>
-  );
-}
-
-function NavButtons({
-  onPrev,
-  onNext,
-  prevLabel,
-  nextLabel,
-  children,
-}: {
-  onPrev: () => void;
-  onNext: () => void;
-  prevLabel: string;
-  nextLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mb-3 flex items-center justify-between gap-2">
-      <Button variant="ghost" size="icon" aria-label={prevLabel} onClick={onPrev}>
-        <ChevronLeft aria-hidden="true" />
-      </Button>
-      <p className="text-sm font-semibold" aria-live="polite">
-        {children}
-      </p>
-      <Button variant="ghost" size="icon" aria-label={nextLabel} onClick={onNext}>
-        <ChevronRight aria-hidden="true" />
-      </Button>
-    </div>
-  );
-}
-
-/** Minggu: grid 7 hari di layar lebar, satu hari per geser di HP (03 §3.1). */
-export function WeekView(
-  props: ViewProps & {
-    weekStart: LocalDay;
-    focusDay: LocalDay;
-    onNavigate: (day: LocalDay) => void;
-  },
-) {
-  const { t, i18n } = useTranslation();
-  const wide = useMediaQuery('(min-width: 1024px)');
-  const groups = groupByDay(props.occurrences, props.dayOf);
-
-  if (!wide) {
-    const day = props.focusDay;
-    return (
-      <div>
-        <NavButtons
-          onPrev={() => props.onNavigate(addDays(day, -1))}
-          onNext={() => props.onNavigate(addDays(day, 1))}
-          prevLabel={t('schedule.prevDay')}
-          nextLabel={t('schedule.nextDay')}
-        >
-          {formatDay(day, i18n.language)}
-        </NavButtons>
-        <DayList day={day} items={groups.get(day) ?? []} props={props} heading={false} />
-      </div>
-    );
-  }
-
-  const days = Array.from({ length: 7 }, (_, i) => addDays(props.weekStart, i));
-  return (
-    <div>
-      <NavButtons
-        onPrev={() => props.onNavigate(addDays(props.weekStart, -7))}
-        onNext={() => props.onNavigate(addDays(props.weekStart, 7))}
-        prevLabel={t('schedule.prevWeek')}
-        nextLabel={t('schedule.nextWeek')}
-      >
-        {`${formatDay(days[0] ?? props.weekStart, i18n.language, 'short')} – ${formatDay(days[6] ?? props.weekStart, i18n.language, 'short')}`}
-      </NavButtons>
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((day) => (
+    <div className="flex flex-col gap-10">
+      {days.map((day) => {
+        const items = groups.get(day) ?? [];
+        return (
+          // Di PC tanggalnya punya kolom sendiri, jadi barisnya tidak melebar sampai tepi (T27).
           <section
             key={day}
-            aria-label={formatDay(day, i18n.language)}
-            className="flex min-w-0 flex-col gap-1"
+            aria-labelledby={`day-${day}`}
+            className="lg:grid lg:grid-cols-[200px_minmax(0,40rem)] lg:gap-x-14"
           >
-            <h3 className="text-center text-xs font-semibold">
-              {formatDay(day, i18n.language, 'short')}
-            </h3>
-            <ul className="flex flex-col gap-1">
-              {(groups.get(day) ?? []).map((o) => {
-                const href = detailHref(o);
-                const body = (
-                  <>
-                    <span className="block tabular-nums text-muted-foreground">
-                      {formatClock(o.start, props.timeZone, i18n.language)}
-                    </span>
-                    <span className="block truncate font-medium">{o.title}</span>
-                  </>
-                );
-                return (
-                  <li
-                    key={o.key}
-                    className={cn(
-                      'rounded-md border px-2 py-1 text-xs',
-                      o.kind === 'prayer' && 'bg-secondary',
-                    )}
-                  >
-                    {href ? (
-                      <Link to={href} className="block hover:underline">
-                        {body}
-                      </Link>
-                    ) : (
-                      body
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mb-1 flex flex-wrap items-baseline gap-x-2 lg:block lg:pt-3">
+              <h2
+                id={`day-${day}`}
+                className="text-base leading-snug font-semibold tracking-tight lg:text-base"
+              >
+                {formatDay(day, i18n.language)}
+              </h2>
+              {day === props.today ? (
+                <p className="text-sm font-medium text-sky">{t('schedule.todayButton')}</p>
+              ) : null}
+            </div>
+            <DayRows items={items.filter((o) => o.kind !== 'prayer')} props={props}>
+              <PrayerRow prayers={items.filter((o) => o.kind === 'prayer')} props={props} />
+            </DayRows>
           </section>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
 
-/** Bulan: titik per kategori, ketuk hari untuk agenda hari itu (03 §3.1). */
+/** Lima waktu sholat sehari dalam satu baris, supaya kegiatannya tidak tenggelam (T44). */
+function PrayerRow({ prayers, props }: { prayers: readonly Occurrence[]; props: ViewProps }) {
+  const { t, i18n } = useTranslation();
+  if (prayers.length === 0) return null;
+  return (
+    <li className="flex gap-x-4 py-2 text-sm text-muted-foreground">
+      <span className="w-12 shrink-0">{t('schedule.conflicts.severity.prayer')}</span>
+      <span className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 tabular-nums">
+        {prayers.map((o) => (
+          <span key={o.key} className="whitespace-nowrap">
+            {o.title} {formatClock(o.start, props.timeZone, i18n.language)}
+          </span>
+        ))}
+      </span>
+    </li>
+  );
+}
+
+type Tone = 'mandatory' | 'normal' | 'now';
+
+/** Yang wajib hadir bergaris charcoal, sisanya abu, yang sedang berjalan biru (T59). */
+const LINE: Record<Tone, string> = {
+  mandatory: 'border-tick',
+  normal: 'border-tick-off',
+  now: 'border-sky',
+};
+
+/** Pekan di layar lebar: tujuh kolom tanpa kotak, hanya hari ini yang berlatar putih. */
+export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
+  const { t, i18n } = useTranslation();
+  const groups = groupByDay(props.occurrences, props.dayOf);
+  const monday = mondayOf(props.focusDay);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  return (
+    <div>
+      <div className="-mx-1.5 grid grid-cols-7 gap-1 xl:-mx-2">
+        {days.map((day) => {
+          const isToday = day === props.today;
+          return (
+            <section
+              key={day}
+              aria-label={formatDay(day, i18n.language)}
+              aria-current={isToday ? 'date' : undefined}
+              className={cn(
+                'min-h-[27.5rem] min-w-0 rounded-xl px-1.5 pt-3 pb-2 xl:px-2',
+                isToday && 'bg-card',
+              )}
+            >
+              <p
+                aria-hidden="true"
+                className="mb-3 flex items-baseline gap-2 text-sm text-muted-foreground"
+              >
+                <span className={cn(isToday && 'font-medium text-sky')}>
+                  {formatDay(day, i18n.language, 'weekday')}
+                </span>
+                <span className="text-2xl font-semibold text-foreground">
+                  {Number(day.slice(8, 10))}
+                </span>
+              </p>
+              <ul>
+                {groupSteps(groups.get(day) ?? []).map((item) => (
+                  <WeekItem
+                    key={item.type === 'single' ? item.occurrence.key : item.key}
+                    item={item}
+                    props={props}
+                  />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <ul className="mt-4 flex flex-wrap gap-6 text-sm text-muted-foreground">
+        {(['mandatory', 'normal', 'now'] as const).map((tone) => (
+          <li key={tone} className={cn('border-l-[3px] pl-2 leading-none', LINE[tone])}>
+            {t(`schedule.legend.${tone}`)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function WeekItem({ item, props }: { item: ScheduleItem; props: ViewProps }) {
+  const { t, i18n } = useTranslation();
+  const single = item.type === 'single' ? item.occurrence : null;
+  const parts = item.type === 'single' ? [item.occurrence] : item.steps;
+  const { start, end } = item.type === 'single' ? item.occurrence : item;
+  const allDay = single?.allDay ?? false;
+  const time = allDay ? t('schedule.allDay') : formatClock(start, props.timeZone, i18n.language);
+  const title = single?.title ?? t('schedule.steps.title');
+  const href =
+    item.type === 'single'
+      ? detailHref(item.occurrence)
+      : `/schedule/routine/${item.anchorEventId}`;
+  const name = href ? (
+    <Link to={href} className="hover:underline">
+      {title}
+    </Link>
+  ) : (
+    title
+  );
+
+  if (single && (single.kind === 'prayer' || single.kind === 'sleep')) {
+    return (
+      <li className="mb-2 text-xs text-muted-foreground tabular-nums xl:text-sm">
+        {time} {name}
+      </li>
+    );
+  }
+  const current = !allDay && start <= props.now && end > props.now;
+  const mandatory = parts.some((o) => o.priority === 3);
+  return (
+    <li
+      className={cn(
+        'mb-3 border-l-[3px] pl-1.5 text-sm text-muted-foreground xl:pl-2',
+        LINE[current ? 'now' : mandatory ? 'mandatory' : 'normal'],
+      )}
+    >
+      <p className="tabular-nums">{time}</p>
+      <p className="text-sm leading-[1.35] font-medium text-pretty wrap-break-word text-foreground xl:text-sm">
+        {name}
+      </p>
+      {item.type === 'steps' ? (
+        <p>{t('schedule.steps.count', { count: item.steps.length })}</p>
+      ) : null}
+      {current ? <p className="font-medium text-sky">{t('schedule.legend.now')}</p> : null}
+      {parts.some((o) => props.conflicting.has(o.key)) ? (
+        <p className="font-medium text-destructive">{t('schedule.conflicts.mark')}</p>
+      ) : null}
+    </li>
+  );
+}
+
+const MAX_DOTS = 3;
+
+/** Bulan: titik untuk kegiatan, ketuk hari untuk melihat isinya (03 §3.1). */
 export function MonthView(
-  props: ViewProps & {
-    month: LocalDay; // tanggal 1 bulan yang ditampilkan
-    selected: LocalDay;
-    onSelect: (day: LocalDay) => void;
-    onNavigate: (month: LocalDay) => void;
-  },
+  props: ViewProps & { selected: LocalDay; onSelect: (day: LocalDay) => void },
 ) {
   const { t, i18n } = useTranslation();
-  const groups = groupByDay(
-    props.occurrences.filter((o) => o.kind !== 'prayer'),
-    props.dayOf,
-  );
-  const monthStart = props.month;
-  const leading = (dayOfWeek(monthStart) + 6) % 7; // Senin di kolom pertama
-  const gridStart = addDays(monthStart, -leading);
+  const groups = groupByDay(props.occurrences, props.dayOf);
+  const month = props.selected.slice(0, 7);
+  const gridStart = mondayOf(`${month}-01`);
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
-  const monthKey = monthStart.slice(0, 7);
-  const today = toLocalDay(props.now, props.timeZone);
-  const label = new Intl.DateTimeFormat(i18n.language, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${monthStart}T12:00:00Z`));
-  const shiftMonth = (delta: number) => {
-    const d = new Date(`${monthStart}T12:00:00Z`);
-    d.setUTCMonth(d.getUTCMonth() + delta, 1);
-    return d.toISOString().slice(0, 10);
-  };
+  // Baris keenam sering seluruhnya milik bulan depan.
+  const visible = cells.slice(35).some((day) => day.startsWith(month)) ? cells : cells.slice(0, 35);
+  const selectedItems = groups.get(props.selected) ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div>
-        <NavButtons
-          onPrev={() => props.onNavigate(shiftMonth(-1))}
-          onNext={() => props.onNavigate(shiftMonth(1))}
-          prevLabel={t('schedule.prevMonth')}
-          nextLabel={t('schedule.nextMonth')}
-        >
-          {label}
-        </NavButtons>
         <div
-          className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground"
+          className="grid grid-cols-7 gap-1 text-center text-sm text-muted-foreground"
           aria-hidden="true"
         >
           {(['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const).map((d) => (
             <span key={d}>{t(`schedule.weekdays.${d}`)}</span>
           ))}
         </div>
-        <div className="mt-1 grid grid-cols-7 gap-1">
-          {cells.map((day) => {
-            const items = groups.get(day) ?? [];
-            const categories = [...new Set(items.map((o) => o.category))].slice(0, 3);
-            const inMonth = day.slice(0, 7) === monthKey;
+        <div className="mt-2 grid grid-cols-7 gap-1">
+          {visible.map((day) => {
+            // Sholat dan tidur ada tiap hari, jadi titiknya tidak memberi tahu apa-apa.
+            const items = groupSteps(
+              (groups.get(day) ?? []).filter((o) => o.kind !== 'prayer' && o.kind !== 'sleep'),
+            );
+            const mandatory = items.filter(
+              (item) => item.type === 'single' && item.occurrence.priority === 3,
+            ).length;
+            const selected = props.selected === day;
             return (
               <button
                 key={day}
                 type="button"
-                aria-pressed={props.selected === day}
+                aria-pressed={selected}
+                aria-current={day === props.today ? 'date' : undefined}
                 aria-label={t('schedule.monthCell', {
                   date: formatDay(day, i18n.language),
                   count: items.length,
                 })}
                 onClick={() => props.onSelect(day)}
                 className={cn(
-                  'flex min-h-12 flex-col items-center gap-1 rounded-md border p-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  !inMonth && 'text-muted-foreground/50',
-                  props.selected === day && 'border-primary bg-accent',
-                  day === today && 'font-bold',
+                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md border border-transparent text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring lg:min-h-16',
+                  day.startsWith(month) ? 'font-medium' : 'text-muted-foreground',
+                  day === props.today && 'text-sky',
+                  selected && 'border-primary bg-accent',
                 )}
               >
-                <span>{Number(day.slice(8, 10))}</span>
-                <span className="flex gap-0.5">
-                  {categories.map((c) => (
+                <span className="tabular-nums">{Number(day.slice(8, 10))}</span>
+                <span className="flex h-1.5 gap-1">
+                  {items.slice(0, MAX_DOTS).map((_, i) => (
                     <span
-                      key={c}
+                      key={i}
                       className={cn(
                         'size-1.5 rounded-full',
-                        CATEGORY_DOT[c] ?? 'bg-muted-foreground',
+                        i < mandatory ? 'bg-tick' : 'bg-tick-off',
                       )}
                     />
                   ))}
@@ -300,22 +334,31 @@ export function MonthView(
             );
           })}
         </div>
+        <ul className="mt-4 flex flex-wrap gap-6 text-sm text-muted-foreground">
+          {(['mandatory', 'normal'] as const).map((tone) => (
+            <li key={tone} className="flex items-center gap-2 leading-none">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'size-1.5 rounded-full',
+                  tone === 'mandatory' ? 'bg-tick' : 'bg-tick-off',
+                )}
+              />
+              {t(`schedule.legend.${tone}`)}
+            </li>
+          ))}
+        </ul>
       </div>
-      <DayList
-        day={props.selected}
-        items={groupByDay(props.occurrences, props.dayOf).get(props.selected) ?? []}
-        props={props}
-      />
+      <section aria-labelledby="month-day">
+        <h2 id="month-day" className="mb-1 text-base leading-snug font-semibold tracking-tight">
+          {formatDay(props.selected, i18n.language)}
+        </h2>
+        {selectedItems.length === 0 ? (
+          <NoEvents />
+        ) : (
+          <DayRows items={selectedItems} props={props} />
+        )}
+      </section>
     </div>
   );
 }
-
-const CATEGORY_DOT: Record<string, string> = {
-  kuliah: 'bg-sky-500',
-  kerja: 'bg-amber-500',
-  pribadi: 'bg-emerald-500',
-  olahraga: 'bg-rose-500',
-  ibadah: 'bg-teal-500',
-  organisasi: 'bg-orange-500',
-  tidur: 'bg-violet-500',
-};

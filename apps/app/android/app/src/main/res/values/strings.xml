@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name" translatable="false">Lazy Breaker</string>
-    <string name="title_activity_main" translatable="false">Lazy Breaker</string>
+    <string name="app_name" translatable="false">Lazybreaker</string>
+    <string name="title_activity_main" translatable="false">Lazybreaker</string>
     <string name="package_name" translatable="false">com.oktapratama.lazybreaker</string>
     <string name="custom_url_scheme" translatable="false">com.oktapratama.lazybreaker</string>
 </resources>

@@ -45,17 +45,15 @@ export function createWhiteboard(
 }
 
 /**
- * Hapus (soft delete) + buang draf & cache lokal (termasuk gambar). File .blb, thumbnail, dan
- * gambar di server dihapus bila online; gagal hapus hanya menyisakan file yatim, tidak
- * memengaruhi data lain.
+ * Setelah papan dihapus: buang draf & cache lokal (termasuk gambar), lalu file .blb, thumbnail,
+ * dan gambar di server bila online. Gagal atau aplikasi keburu ditutup hanya menyisakan file
+ * yatim, yang dibersihkan Edge Function `storage-cleanup`.
  */
-export async function deleteWhiteboard(
-  repo: Repository<'whiteboards'>,
+export async function purgeWhiteboardFiles(
   db: LazyBreakerDb,
   remote: WhiteboardRemote,
   row: WhiteboardRow,
 ): Promise<void> {
-  await repo.softDelete(row.id);
   // Path gambar dibuat per papan, jadi aman dihapus bersama papannya.
   const images = await db
     .rows('whiteboard_files')

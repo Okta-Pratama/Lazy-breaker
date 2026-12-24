@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { sessionsToCsv } from '@lazy-breaker/core';
 import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, Download, Flame } from 'lucide-react';
@@ -10,7 +11,7 @@ import { ScoreBreakdown } from '../components/ScoreBreakdown';
 import { StatsSection as Section } from '../components/StatsSection';
 import { Heatmap, HourChart, WeekChart } from '../components/StatsCharts';
 import { TargetRing } from '../components/TargetRing';
-import { formatClockDuration } from '../lib/duration';
+import { formatSpent } from '../lib/spent';
 import { csvBlob } from '../lib/stats-format';
 import { useTimerStore } from '../lib/timer-store';
 import { useStats } from '../lib/use-stats';
@@ -112,7 +113,7 @@ export function Component() {
                         <ActivityIcon icon={type?.icon ?? null} color={type?.color ?? null} />
                         <span className="min-w-0 flex-1 truncate">{type?.name}</span>
                         <span className="tabular-nums text-muted-foreground">
-                          {t('focus.stats.minutes', { count: Math.floor(seconds / 60) })}
+                          {formatSpent(seconds, t)}
                         </span>
                       </li>
                     );
@@ -140,7 +141,7 @@ export function Component() {
                     <span className="tabular-nums">
                       {s.ended_at === null
                         ? t('focus.stats.running')
-                        : formatClockDuration(s.active_seconds ?? 0)}
+                        : formatSpent(s.active_seconds ?? 0, t)}
                     </span>
                     {s.focus_rating !== null ? (
                       <span className="text-xs text-muted-foreground">
@@ -185,13 +186,13 @@ export function Component() {
                     </span>
                     <span className="tabular-nums text-muted-foreground">
                       {t('focus.stats.goalProgress', {
-                        done: g.doneMinutes,
-                        target: g.targetMinutes,
+                        done: formatMinutes(g.doneMinutes, t),
+                        target: formatMinutes(g.targetMinutes, t),
                       })}
                     </span>
                   </div>
                   <div
-                    className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"
+                    className="mt-1 h-1.5 overflow-hidden rounded-xs bg-secondary"
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={100}
@@ -202,10 +203,7 @@ export function Component() {
                         : t('focus.settings.allTypes')
                     }
                   >
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${g.ratio * 100}%` }}
-                    />
+                    <div className="h-full bg-primary" style={{ width: `${g.ratio * 100}%` }} />
                   </div>
                 </li>
               ))}
@@ -230,7 +228,7 @@ export function Component() {
           <p className="mb-2 text-xs text-muted-foreground">{t('focus.stats.hourlyHint')}</p>
           <HourChart hourly={stats.hourly} />
           <h3 className="mt-4 text-sm font-medium">{t('focus.stats.ratioTitle')}</h3>
-          <p className="text-2xl font-bold tabular-nums">
+          <p className="text-2xl font-semibold tabular-nums">
             {stats.activeRatio === null ? '–' : `${String(Math.round(stats.activeRatio * 100))}%`}
           </p>
           <p className="text-xs text-muted-foreground">{t('focus.stats.ratioHint')}</p>

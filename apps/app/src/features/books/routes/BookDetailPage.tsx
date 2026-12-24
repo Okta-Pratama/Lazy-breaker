@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { FINISH_OFFER_PERCENT, toLocalDay } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
@@ -12,6 +13,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
+import { PAGE_CLASS } from '@/shared/Page';
 import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { useProfile, useRepository } from '@/app/data/hooks';
@@ -64,7 +66,7 @@ export function Component() {
 
   if (data === undefined) {
     return (
-      <div className="mx-auto flex max-w-3xl gap-6 px-4 py-6" aria-busy="true">
+      <div className={`${PAGE_CLASS} flex gap-6`} aria-busy="true">
         <Skeleton className="aspect-[2/3] w-32" />
         <div className="flex flex-1 flex-col gap-3">
           <Skeleton className="h-8 w-2/3" />
@@ -131,7 +133,7 @@ export function Component() {
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' });
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+    <div className={PAGE_CLASS}>
       <Button asChild variant="ghost" className="-ml-3 mb-2">
         <Link to="/books">
           <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
@@ -147,7 +149,7 @@ export function Component() {
         />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{book.title}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{book.title}</h1>
             <p className="text-sm text-muted-foreground">
               {book.author ?? t('books.card.noAuthor')}
             </p>
@@ -187,21 +189,15 @@ export function Component() {
       </div>
 
       <section aria-labelledby="book-stats" className="mt-8 grid grid-cols-2 gap-3">
-        <h2 id="book-stats" className="col-span-2 text-sm font-semibold">
+        <h2 id="book-stats" className="col-span-2 text-base font-semibold">
           {t('books.detail.stats.title')}
         </h2>
-        <Stat
-          label={t('books.detail.stats.today')}
-          value={t('books.detail.stats.minutes', { count: minutes?.today ?? 0 })}
-        />
-        <Stat
-          label={t('books.detail.stats.week')}
-          value={t('books.detail.stats.minutes', { count: minutes?.week ?? 0 })}
-        />
+        <Stat label={t('books.detail.stats.today')} value={formatMinutes(minutes?.today ?? 0, t)} />
+        <Stat label={t('books.detail.stats.week')} value={formatMinutes(minutes?.week ?? 0, t)} />
       </section>
 
       <section aria-labelledby="book-info" className="mt-8">
-        <h2 id="book-info" className="mb-2 text-sm font-semibold">
+        <h2 id="book-info" className="mb-2 text-base font-semibold">
           {t('books.detail.info.title')}
         </h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
@@ -224,7 +220,7 @@ export function Component() {
         </dl>
       </section>
 
-      <section className="mt-8 flex flex-col gap-3 rounded-lg border p-4">
+      <section className="mt-8 flex flex-col gap-3 rounded-lg border bg-card p-5">
         {offline.state?.available ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm">
@@ -250,7 +246,7 @@ export function Component() {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CloudOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <CloudOff aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
               {t('books.detail.offlineNotAvailable')}
             </p>
             <Button

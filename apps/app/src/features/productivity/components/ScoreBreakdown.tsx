@@ -7,7 +7,7 @@ export function ScoreBreakdown({ score }: { score: DailyScore }) {
   return (
     <div>
       <p className="flex items-baseline gap-2">
-        <span className="text-4xl font-bold tabular-nums">{score.score ?? '–'}</span>
+        <span className="text-3xl font-semibold tabular-nums">{score.score ?? '–'}</span>
         <span className="text-sm text-muted-foreground">
           {score.score === null ? t('focus.stats.scoreNone') : '/ 100'}
         </span>
@@ -26,13 +26,10 @@ export function ScoreBreakdown({ score }: { score: DailyScore }) {
                 </span>
               </div>
               <div
-                className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"
+                className="mt-1 h-1.5 overflow-hidden rounded-xs bg-secondary"
                 aria-hidden="true"
               >
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{ width: `${c.ratio * 100}%` }}
-                />
+                <div className="h-full bg-primary" style={{ width: `${c.ratio * 100}%` }} />
               </div>
             </li>
           ))}

@@ -11,7 +11,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
-import { formatClockDuration } from '../lib/duration';
+import { formatSpent } from '../lib/spent';
 import type { FinishDetails } from '../lib/timer-actions';
 
 type Session = RowOf<'activity_sessions'>;
@@ -36,7 +36,7 @@ export function FinishSheet(props: FinishSheetProps) {
   const { t } = useTranslation();
   return (
     <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('focus.timer.finishTitle')}</SheetTitle>
         <SheetDescription className="sr-only">{t('focus.timer.finishTitle')}</SheetDescription>
         {props.open && props.session ? (
@@ -72,7 +72,7 @@ function FinishForm({
 
   return (
     <form
-      className="flex flex-col gap-4 py-2"
+      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         setBusy(true);
@@ -85,14 +85,14 @@ function FinishForm({
       }}
     >
       <p className="text-sm">
-        {t('focus.timer.activeSummary', { time: formatClockDuration(preview.active_seconds) })}
+        {t('focus.timer.activeSummary', { time: formatSpent(preview.active_seconds, t) })}
       </p>
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         {t('focus.timer.type')}
         <select
           value={typeId}
           onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 rounded-md border border-input bg-background px-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         >
           {types.map((type) => (
             <option key={type.id} value={type.id}>
@@ -101,14 +101,14 @@ function FinishForm({
           ))}
         </select>
       </label>
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         {t('focus.timer.note')}
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={3}
           maxLength={1000}
-          className="rounded-md border border-input bg-background p-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="rounded-md border border-input bg-card p-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         />
       </label>
       <ChoiceGroup<Rating>
@@ -122,7 +122,7 @@ function FinishForm({
         ]}
       />
       <p className="text-xs text-muted-foreground">{t('focus.timer.ratingHint')}</p>
-      <div className="flex flex-wrap justify-between gap-2">
+      <div className="flex flex-wrap justify-between gap-4">
         <Button
           type="button"
           variant="ghost"
@@ -132,7 +132,7 @@ function FinishForm({
           <Trash2 aria-hidden="true" strokeWidth={1.75} />
           {t('focus.timer.discard')}
         </Button>
-        <div className="flex gap-2">
+        <div className="ml-auto flex gap-4">
           <Button type="button" variant="outline" onClick={onClose}>
             {t('focus.timer.keepGoing')}
           </Button>

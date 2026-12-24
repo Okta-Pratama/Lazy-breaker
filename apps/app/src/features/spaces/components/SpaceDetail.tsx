@@ -21,7 +21,7 @@ import { useRepository } from '@/app/data/hooks';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { SpaceFields } from './CreateSpaceSheet';
 import { InviteSection } from './InviteSection';
-import { SelectField } from './SelectField';
+import { SelectField } from '@/shared/SelectField';
 import { SpaceActivityList } from './SpaceActivityList';
 import { SpaceBadge } from './SpaceBadge';
 import { useActiveSpaceStore } from '../lib/active-space-store';
@@ -170,7 +170,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
   const dialog = confirm ? confirmText(confirm) : null;
 
   return (
-    <div className={`${PAGE_CLASS} max-w-3xl`}>
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={space.name}
         description={t(`spaces.roleHints.${myRole}`)}
@@ -197,8 +197,8 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
           </Link>
         </Button>
 
-        <section aria-labelledby="members-title" className="rounded-xl border p-4">
-          <h2 id="members-title" className="text-base font-semibold">
+        <section aria-labelledby="members-title" className="rounded-lg border bg-card p-5">
+          <h2 id="members-title" className="text-base font-semibold tracking-tight">
             {t('spaces.detail.members')}
           </h2>
           {members === undefined ? (
@@ -260,8 +260,8 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
         ) : null}
 
         {can(myRole, 'manage_settings') ? (
-          <section aria-labelledby="settings-title" className="rounded-xl border p-4">
-            <h2 id="settings-title" className="text-base font-semibold">
+          <section aria-labelledby="settings-title" className="rounded-lg border bg-card p-5">
+            <h2 id="settings-title" className="text-base font-semibold tracking-tight">
               {t('spaces.detail.settings')}
             </h2>
             <form onSubmit={(e) => void saveSettings(e)} className="mt-3 flex flex-col gap-4">
@@ -291,9 +291,9 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
 
         <section
           aria-labelledby="danger-title"
-          className="rounded-xl border border-destructive/40 p-4"
+          className="rounded-lg border border-destructive/40 bg-card p-5"
         >
-          <h2 id="danger-title" className="text-base font-semibold">
+          <h2 id="danger-title" className="text-base font-semibold tracking-tight">
             {t('spaces.detail.dangerZone')}
           </h2>
 

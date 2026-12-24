@@ -58,7 +58,7 @@ export function BookCover({
           className="flex size-full items-end p-2 text-white"
           style={{ backgroundColor: colorFor(title) }}
         >
-          <span className="line-clamp-4 text-xs leading-snug font-bold">{title}</span>
+          <span className="line-clamp-4 text-xs leading-snug font-semibold">{title}</span>
         </div>
       )}
     </div>
@@ -74,9 +74,9 @@ export function ProgressBar({ percent, label }: { percent: number; label: string
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+      className="h-1.5 w-full overflow-hidden rounded-xs bg-secondary"
     >
-      <div className="h-full rounded-full bg-primary" style={{ width: `${String(value)}%` }} />
+      <div className="h-full bg-primary" style={{ width: `${String(value)}%` }} />
     </div>
   );
 }

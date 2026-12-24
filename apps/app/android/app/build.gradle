@@ -15,7 +15,8 @@ android {
         applicationId "com.oktapratama.lazybreaker"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        // Satu sumber versi untuk web, Windows, dan Android: apps/app/package.json.
+        versionName new groovy.json.JsonSlurper().parse(file("../../package.json")).version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Library native ML Kit (Wake Up) per arsitektur; x86 hanya emulator Intel lama

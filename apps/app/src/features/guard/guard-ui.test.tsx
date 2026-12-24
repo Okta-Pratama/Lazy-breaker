@@ -42,19 +42,38 @@ async function seedLedger(db: LazyBreakerDb, day: string) {
 }
 
 describe('Lazy Guard di web', () => {
+  it('belum ada data hari ini → menjelaskan cara kerja Waktu Santai (About #154)', async () => {
+    await renderApp('/guard');
+    expect(await screen.findByRole('heading', { name: 'Cara kerja Waktu Santai' })).toBeVisible();
+    expect(screen.getByText(/Telepon, SMS, maps, dan bank tidak pernah dikunci/)).toBeVisible();
+    expect(screen.queryByText('Dari mana angka ini?')).toBeNull();
+  });
+
   it('menampilkan sisa Waktu Santai dan alasan kuota dari data sinkron', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
     expect(
-      await screen.findByRole('heading', { name: 'Belum bisa dipakai di browser' }),
+      await screen.findByText('Memblokir aplikasi hanya bisa di aplikasi Lazybreaker'),
     ).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: 'Sisa 50 dari 80 menit' })).toBeInTheDocument();
     expect(screen.getByText('Terpakai 30 dari 80 menit.')).toBeInTheDocument();
-    await userEvent.click(screen.getByText('Kenapa kuotaku segini?'));
+    await userEvent.click(screen.getByText('Dari mana angka ini?'));
     expect(screen.getByText('Jatah dasar')).toBeInTheDocument();
     expect(screen.getByText(/mencapai 110% target, jadi jatah dasar ×1.25/)).toBeInTheDocument();
     expect(screen.getByText('Penalti Guard dimatikan')).toBeInTheDocument();
     expect(screen.getByText('-15 mnt')).toBeInTheDocument();
+  });
+
+  it('Hari Ini ikut menampilkan sisa Waktu Santai begitu ada datanya', async () => {
+    const { db } = await renderApp('/');
+    const section = await screen.findByRole('region', { name: 'Sejauh ini' });
+    expect(within(section).queryByText('Waktu Santai')).toBeNull();
+    await seedLedger(db, today());
+    expect(await within(section).findByRole('link', { name: 'Waktu Santai' })).toHaveAttribute(
+      'href',
+      '/guard',
+    );
+    expect(await within(section).findByText('Sisa 50 mnt')).toBeInTheDocument();
   });
 
   it('statistik menghitung menit dan blokir', async () => {

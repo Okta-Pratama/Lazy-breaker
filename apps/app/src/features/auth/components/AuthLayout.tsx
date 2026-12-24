@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Logo } from '@/shared/Logo';
+import { SplitLayout } from '@/shared/SplitLayout';
 
-/** Kerangka halaman auth: kartu sempit di tengah, tanpa navigasi aplikasi. */
+/** Kerangka halaman auth tanpa navigasi aplikasi; di PC terbagi dengan panel merek. */
 export function AuthLayout({
   title,
   description,
@@ -13,20 +14,14 @@ export function AuthLayout({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const { t } = useTranslation();
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-2">
-          <img src="/favicon.svg" alt="" className="size-8" />
-          <span className="font-bold">{t('app.name')}</span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
-        <div className="mt-6">{children}</div>
-        {footer ? <div className="mt-6 text-sm text-muted-foreground">{footer}</div> : null}
-      </div>
-    </div>
+    <SplitLayout className="justify-center max-lg:min-h-dvh">
+      <Logo className="mb-8 h-8 self-start lg:hidden" />
+      <h1 className="text-2xl font-semibold leading-tight tracking-tight">{title}</h1>
+      {description ? <p className="mt-1.5 text-sm text-muted-foreground">{description}</p> : null}
+      <div className="mt-8">{children}</div>
+      {footer ? <div className="mt-8 text-sm text-muted-foreground">{footer}</div> : null}
+    </SplitLayout>
   );
 }
 

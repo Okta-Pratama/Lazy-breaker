@@ -42,7 +42,7 @@ export function ManualSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('focus.manual.title')}</SheetTitle>
         <SheetDescription>{t('focus.manual.capHint', { cap: capMinutes })}</SheetDescription>
         {open ? <ManualForm types={types} options={options} onSave={onSave} /> : null}
@@ -80,7 +80,7 @@ function ManualForm({
 
   return (
     <form
-      className="flex flex-col gap-4 py-2"
+      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         let startedAt: Date;
@@ -106,12 +106,12 @@ function ManualForm({
         }).finally(() => setBusy(false));
       }}
     >
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         {t('focus.timer.type')}
         <select
           value={typeId}
           onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 rounded-md border border-input bg-background px-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         >
           {types.map((type) => (
             <option key={type.id} value={type.id}>
@@ -120,7 +120,7 @@ function ManualForm({
           ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <TextField
           label={t('focus.manual.date')}
           type="date"
@@ -143,14 +143,14 @@ function ManualForm({
         value={duration}
         onChange={(e) => setDuration(e.target.value)}
       />
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         {t('focus.timer.note')}
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           maxLength={1000}
-          className="rounded-md border border-input bg-background p-3 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="rounded-md border border-input bg-card p-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         />
       </label>
       {error ? (

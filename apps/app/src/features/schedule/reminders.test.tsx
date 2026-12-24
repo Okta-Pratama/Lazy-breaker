@@ -65,7 +65,7 @@ describe('teks pengingat', () => {
       'id',
       'Asia/Jakarta',
     );
-    expect(keepalive).toMatchObject({ title: 'Buka Lazy Breaker', actions: [] });
+    expect(keepalive).toMatchObject({ title: 'Buka Lazybreaker', actions: [] });
   });
 
   it('rencana dipotong ke batas alarm, keepalive tetap ikut, tunda punya id sendiri', () => {

@@ -1,6 +1,7 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { slugFromName, type RowOf } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, TextField } from '@lazy-breaker/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
@@ -21,7 +22,7 @@ const DEFAULT_SLUGS = new Set([
 ]);
 
 const inputClass =
-  'h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+  'h-11 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 export function DailyTarget({ value }: { value: number }) {
   const { t } = useTranslation();
@@ -105,6 +106,8 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
   const [weight, setWeight] = useState(String(type.weight));
   const [productive, setProductive] = useState(type.is_productive);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [open, setOpen] = useState(false);
+  const undoable = useUndoable();
   const w = Number(weight);
   const valid = name.trim().length > 0 && name.trim().length <= 40 && w >= 0 && w <= 2;
   const dirty =
@@ -116,9 +119,29 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
   const deletable = !DEFAULT_SLUGS.has(type.slug);
 
   return (
-    <li className="rounded-lg border p-3">
+    <li className="rounded-lg border bg-card">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-lg px-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ActivityIcon icon={type.icon} color={type.color} className="size-5" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{type.name}</span>
+          <span className="block text-sm text-muted-foreground">
+            {t(type.is_productive ? 'focus.settings.counted' : 'focus.settings.notCounted')}
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={open ? 'size-4 shrink-0 rotate-180' : 'size-4 shrink-0'}
+          strokeWidth={1.75}
+        />
+      </button>
       <form
-        className="flex flex-wrap items-end gap-2"
+        className="flex flex-wrap items-end gap-2 border-t p-4"
+        hidden={!open}
         aria-label={type.name}
         onSubmit={(e) => {
           e.preventDefault();
@@ -132,9 +155,6 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
           });
         }}
       >
-        <span className="flex size-11 items-center justify-center">
-          <ActivityIcon icon={icon} color={color} className="size-5" />
-        </span>
         <TextField
           className="min-w-36 flex-1"
           label={t('focus.settings.name')}
@@ -142,7 +162,7 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
           maxLength={40}
           onChange={(e) => setName(e.target.value)}
         />
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.settings.icon')}
           <select
             value={icon}
@@ -156,13 +176,13 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.settings.color')}
           <input
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="h-11 w-14 rounded-md border border-input bg-background p-1"
+            className="h-11 w-14 rounded-md border border-input bg-card p-1"
           />
         </label>
         <TextField
@@ -208,7 +228,9 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
         confirmLabel={t('focus.settings.deleteTypeConfirm')}
         cancelLabel={t('focus.cancel')}
         destructive
-        onConfirm={() => void repo?.softDelete(type.id)}
+        onConfirm={() => {
+          if (repo) void undoable(type.name, ['activity_types'], () => repo.softDelete(type.id));
+        }}
       />
     </li>
   );
@@ -265,6 +287,7 @@ export function Goals({
 }) {
   const { t } = useTranslation();
   const repo = useRepository('goals');
+  const undoable = useUndoable();
   const [typeId, setTypeId] = useState(types[0]?.id ?? '');
   const [period, setPeriod] = useState<'daily' | 'weekly'>('daily');
   const [minutes, setMinutes] = useState('30');
@@ -275,7 +298,7 @@ export function Goals({
 
   return (
     <section aria-labelledby="goals-title" className="flex flex-col gap-3">
-      <h2 id="goals-title" className="text-lg font-semibold">
+      <h2 id="goals-title" className="text-base font-semibold tracking-tight">
         {t('focus.settings.goalsTitle')}
       </h2>
       {goals.length === 0 ? (
@@ -297,7 +320,12 @@ export function Goals({
               variant="ghost"
               size="icon"
               aria-label={t('focus.settings.deleteGoal', { type: nameOf(goal.activity_type_id) })}
-              onClick={() => void repo?.softDelete(goal.id)}
+              onClick={() => {
+                if (repo)
+                  void undoable(t('focus.settings.goalsTitle'), ['goals'], () =>
+                    repo.softDelete(goal.id),
+                  );
+              }}
             >
               <Trash2 aria-hidden="true" strokeWidth={1.75} />
             </Button>
@@ -317,7 +345,7 @@ export function Goals({
           });
         }}
       >
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.timer.type')}
           <select
             value={typeId}
@@ -331,7 +359,7 @@ export function Goals({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.settings.period')}
           <select
             value={period}
@@ -376,7 +404,7 @@ export function WorkspaceCountsAs({
   const known = types.some((type) => type.slug === value);
   return (
     <section aria-labelledby="workspace-title" className="flex flex-col gap-2">
-      <h2 id="workspace-title" className="text-lg font-semibold">
+      <h2 id="workspace-title" className="text-base font-semibold tracking-tight">
         {t('focus.settings.workspaceTitle')}
       </h2>
       <label className="flex max-w-sm flex-col gap-1.5 text-sm font-medium">

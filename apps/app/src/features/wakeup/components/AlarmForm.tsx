@@ -12,7 +12,7 @@ import {
 } from '../lib/alarm-draft';
 
 const SELECT_CLASS =
-  'h-11 w-full rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'h-11 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
 const RAMP_OPTIONS = [0, 15, 30, 60] as const;
 const SNOOZE_OPTIONS = [0, 1, 2, 3] as const;
 const MAX_RING_OPTIONS = [5, 10, 15, 30] as const;
@@ -66,7 +66,7 @@ function Chip({
   return (
     <label
       className={cn(
-        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-input px-4 text-sm font-medium transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
         checked ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
       )}
     >
@@ -235,7 +235,7 @@ export function AlarmForm({
                 <label
                   className={cn(
                     'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                    checked && 'border-primary bg-accent/50',
+                    checked && 'border-primary bg-secondary',
                   )}
                 >
                   <input
@@ -274,7 +274,7 @@ export function AlarmForm({
         />
       ) : null}
 
-      <details className="rounded-lg border p-4 [&[open]>summary]:mb-4">
+      <details className="rounded-lg border bg-card p-5 [&[open]>summary]:mb-4">
         <summary className="cursor-pointer text-sm font-medium">
           {t('wakeup.form.advanced')}
         </summary>

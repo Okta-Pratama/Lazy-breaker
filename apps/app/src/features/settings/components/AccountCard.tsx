@@ -34,7 +34,8 @@ export function AccountCard() {
   async function leave() {
     setBusy(true);
     await signOut();
-    void navigate('/onboarding', { replace: true });
+    // Rute utama memilih tujuan sendiri: landing di web, selamat datang di aplikasi.
+    void navigate('/', { replace: true });
   }
 
   return (

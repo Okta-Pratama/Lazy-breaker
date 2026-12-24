@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-25 (tampilan yang disamakan dipasang di `feat/ux-awam`, revisi lanjut per halaman). Sebelumnya: 2026-12-25 (contoh ketiga: satu huruf, satu bentuk tombol, dan tepi yang sama di semua halaman; menggantikan contoh kedua yang ditolak pemilik). Sebelumnya: 2026-12-25 (contoh diperbaiki sesuai masukan pemilik: judul landing lebih kecil, tombol kapsul, kapsul penanda yang meluncur; rencana kata motivasi menunggu persetujuan). Sebelumnya: 2026-12-24 (contoh landing page baru siap dinilai di branch lokal `usulan/landing`, belum dipasang). Sebelumnya: 2026-12-24 (sudut tegas di semua halaman dan sidebar PC yang melebar saat ditunjuk; branch `feat/ux-awam`, belum di-push, About #164). Sebelumnya: 2026-12-24 (gaya desain "Garis Ukur" disetujui pemilik dan dipasang di bagian bersama, Hari Ini, dan Jadwal; branch `feat/ux-awam`, belum di-push, About #163). Sebelumnya: 2026-12-24 (catatan kekurangan tampilan dan usulan gaya desain). Sebelumnya: 2026-12-24 (audit bagian C, D, E selesai di branch `feat/ux-awam`, belum di-push, About #158). Sebelumnya: 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
 **Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di `main` (PR #10); Realtime Ruang Pribadi di branch lokal `feat/personal-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
@@ -14,7 +14,21 @@
 - [x] Temuan review Fase 1 & 2 yang tertunda: sync 23503/PGRST205, batas waktu fetch, Keluar, sync pertama, format angka (About #142–#144)
 - [x] File katalog terhapus tidak terbaca, nama perangkat ikut bahasa, `engineStrict` (About #148–#149)
 - [x] Sisa temuan yang tidak butuh perangkat: Buku (mulai dibaca, label, highlight, sampul), coach_reports, toLocalDay, notifikasi Chrome Android, jam hapus katalog (About #145–#147)
-- [ ] Ide & revisi pemilik (menunggu)
+- [x] Revisi pemilik 1: UX untuk pengguna awam (About #154), branch `feat/ux-awam`
+- [x] Revisi pemilik 2: UI lega, kartu bermotif, palet charcoal + sand + biru langit, landing di web (About #155), branch `feat/ux-awam`
+- [x] Audit bagian C, D, E (About #158); sisanya menunggu pemilik, lihat §7
+- [x] Catatan kekurangan tampilan (85 butir) dan gaya desain "Garis Ukur", disetujui pemilik (About #163)
+- [x] Gaya dipasang di bagian bersama (menu, tab, tombol, jendela formulir), Hari Ini, dan Jadwal
+- [x] Sudut tegas di semua halaman dan sidebar PC yang melebar saat ditunjuk (About #164)
+- [x] Tampilan yang konsisten di semua halaman: huruf, sudut, tombol, tepi (About #165)
+- [ ] Revisi per halaman bersama pemilik, satu per satu; landing page paling akhir
+- [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
+- [ ] Agentic AI dengan DeepSeek: usulan tahap pertama ada di rencana yang sama (diskusi dulu)
+- [ ] Gaya di Keuangan, Produktif, dan Lazy Guard (contoh gambarnya sudah disetujui)
+- [ ] Gaya di Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan (gambarnya dibuat dulu)
+- [ ] Yang menyesatkan atau rusak: T1–T5, T8–T10, T12 (tidak bergantung pada gaya desain)
+- [ ] Revisi pemilik 3: catatan seperti buku di Workspace (diskusi dulu)
+- [ ] Revisi pemilik 4: fitur saling terhubung (diskusi dulu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
 Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4). Migration `20261222000001_catalog_server_delete_time.sql`, `20261222000002_catalog_files_hidden_when_deleted.sql`, `20261223000001_storage_cleanup.sql` + fungsi `storage-cleanup`, dan `20261224000001_personal_realtime.sql` juga belum di cloud; aman dikirim kapan saja karena klien tidak bergantung padanya.
@@ -54,7 +68,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - APK Android sudah pernah terbangun (di Windows) tetapi **belum pernah dipasang di HP fisik**.
 - Job CI & E2E baru terpicu oleh pull request/push ke `main`; status CI GitHub setelah merge 2026-12-14 belum dicek.
 - Project cloud: **belum ada akun dan admin katalog**, pengaturan Auth (Site URL & Redirect URLs) belum dipastikan (§6).
-- Hosting web Vercel belum disiapkan pemilik (`apps/app/vercel.json` sudah ada).
+- Hosting web **sudah tayang** di https://lazy-breaker.vercel.app (dicek 2026-12-23, isi = `main` PR #11). Belum ada header keamanan, metadata pratinjau, dan domain sendiri.
 - Login Google (opsional) belum. Wake Up belum pernah berbunyi di HP fisik.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` (konfirmasi/reset email di Android & Windows) belum dipasang; di web sudah jalan.
 - Idle Android (layar mati) untuk Tracking Tim belum dibuat; `IdlePort` Android masih adapter web.
@@ -62,11 +76,21 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Pengaturan baca (huruf, spasi, tema) hanya untuk EPUB; PDF hanya zoom.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- **Gaya Garis Ukur (2026-12-24, About #163–#164):**
+  - Baru lengkap di Hari Ini dan Jadwal. Halaman lain sudah memakai spasi, tombol, tab, menu, dan jendela formulir yang baru, tetapi susunan isinya masih yang lama. Status per butir ada di `docs/kekurangan-tampilan.md`.
+  - Dilihat di Chromium: HP 320 dan 375 px, PC 1024 dan 1366 px, terang dan gelap, huruf 130%. **HP fisik, Safari, Firefox, Windows, dan huruf 200% belum.**
+  - Sidebar yang melebar bergantung pada mouse atau trackpad (`hover: hover`). Laptop layar sentuh ikut bentuk mouse; belum dicoba di perangkat aslinya.
+- **Audit C/D/E (2026-12-24):**
+  - Web bisa dibuka tanpa internet (About #159) setelah dibuka sekali saat online. Baru diuji di Chromium; **HP fisik dan Safari belum**. Baru berlaku di website setelah branch ini di-merge.
+  - Setelah rilis web baru, pengguna melihat versi lama sampai menekan "Muat ulang" atau menutup semua tab.
+  - Pengingat web hanya berbunyi selama tab terbuka.
+  - Template email Indonesia baru berlaku di Supabase lokal; di cloud harus ditempel manual (§7).
+  - Urungkan hanya muncul beberapa detik; tidak ada tempat sampah. Pengeluaran belum bisa dihapus dari layar.
 - **AI Coach (Fase 9):**
   - Belum pernah memanggil Claude sungguhan; migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud**, jadi tombol "Buat laporan" di mode cloud saat ini gagal ("Coach sedang bermasalah").
   - Bundle `supabase/functions/_shared/coach-core.js` harus dibuat ulang (`pnpm coach:bundle`) setiap kali `packages/core` berubah; tes `coach-bundle` mengingatkan.
   - Laporan cron hanya dibuat paling cepat pada menit ke-5 setelah jam pilihan; maksimal 25 laporan per putaran (sisanya jam berikutnya).
-  - Laporan baru tampil setelah sinkron (tombol memicu `syncNow`; laporan cron muncul saat aplikasi sinkron berikutnya). Belum ada notifikasi "laporan siap".
+  - Laporan baru tampil setelah sinkron (tombol memicu `syncNow`; laporan cron muncul saat aplikasi sinkron berikutnya). Notifikasi "laporan siap" muncul setelah laporan tersinkron saat aplikasi terbuka, bukan saat aplikasi mati.
   - Deno tidak terpasang di Mac; `index.ts` fungsi tidak ikut typecheck/lint (dites lewat `supabase functions serve`).
 - **Lazy Guard (Fase 6):**
   - Belum diuji di HP fisik: izin sistem, layar blokir di atas aplikasi lain, reboot, Doze, OEM agresif, dan baterai hanya bisa dibuktikan di HP (`docs/manual-tests/fase-6-guard-android.md`). Tampilannya juga belum dilihat di browser (diuji lewat tes komponen).
@@ -78,7 +102,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - SmartScreen/antivirus bisa memperingatkan installer (belum ditandatangani, Fase 10).
   - Pemakaian Windows dihitung tiap 1 detik dari jendela depan; jendela kecil di monitor kedua tidak dihitung bila tidak di depan.
   - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
-- **Tes yang kadang gagal saat mesin sibuk:** `auth.test.tsx` (tombol Keluar, dan "sudah masuk tetapi belum onboarding") pernah gagal sekali di Windows, lulus saat diulang. Bila muncul lagi, ukur dulu waktunya sebelum menaikkan batas (cara di History, Fase 6).
+- **Tes yang kadang gagal saat mesin sibuk:** `auth.test.tsx` (tombol Keluar, dan "sudah masuk tetapi belum onboarding") pernah gagal sekali di Windows, lulus saat diulang. Sejak 2026-12-24 semua tes aplikasi menunggu sampai 4 detik (`apps/app/src/test/setup.ts`), karena 5 tes lain gagal di batas bawaan 1 detik saat komputer sibuk. Bila muncul lagi, ukur dulu waktunya sebelum menaikkan batas (cara di History, Fase 6).
 - **Buku (Fase 2):**
   - File di Storage tidak langsung terhapus saat buku dihapus (soft delete); pembersih mingguan `storage-cleanup` menghapusnya 30 hari kemudian **setelah dideploy dan mode uji coba dimatikan** (About #151, `docs/manual-tests/pembersih-file-yatim.md`).
   - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang.
@@ -141,8 +165,11 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-1. **Pemilik:** sampaikan ide & revisi; tiap ide disusun jadi rencana untuk disetujui dulu.
-2. Push branch `feat/personal-realtime` → PR → merge (bila pemilik mau).
+- **Tampilan:** [`docs/kekurangan-tampilan.md`](../docs/kekurangan-tampilan.md) (T1–T85, status di bagian atas) dan [`docs/gaya-desain.md`](../docs/gaya-desain.md) (aturan, letak kode, dan urutan pengerjaan). Berikutnya: Keuangan, Produktif, dan Lazy Guard. Halaman sesudahnya digambar dulu. T1–T5, T8–T10, dan T12 bisa dikerjakan kapan saja.
+
+0. **Daftar lengkap kekurangan sebelum publikasi:** [`docs/kesiapan-publikasi.md`](../docs/kesiapan-publikasi.md) (audit 2026-12-23, urutan pengerjaan di bagian akhir). Paling mendesak: email pendaftaran (SMTP), hapus akun, kebijakan privasi, izin lokasi Android, papan tugas meluber di HP. Menunggu pemilik memilih mulai dari mana. Logo & ikon (A8) sudah selesai; ikon Windows belum dilihat di Windows sungguhan. Nama aplikasi sudah disamakan menjadi "Lazybreaker" (About #157); prompt Coach ikut berubah dan terbawa saat `coach-weekly` di-deploy.
+1. Push branch `feat/ux-awam` → PR → merge (bila pemilik mau); Vercel ikut memperbarui website. Uji manual: buka website tanpa masuk (harus landing), Coba via web → daftar; di PC cek halaman masuk terbagi; di HP cek Hari Ini, Produktif (timer berjalan), dan tema gelap.
+2. **Diskusi poin 3** (catatan ala buku di Workspace) dan **poin 4** (fitur saling terhubung) sebelum ada kode. Ide terkait dari poin 2: timer yang berjalan bisa tampil di kartu Sekarang di Hari Ini.
 3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; akan ada 5 migration) → `functions deploy coach-weekly` dan `storage-cleanup` → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
@@ -150,6 +177,14 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
+- **Revisi per halaman:** halaman mana yang dikerjakan lebih dulu dan apa yang mengganggu di sana.
+- Diketahui: tes `onboarding.test.tsx` ("menyimpan zona waktu…") kadang gagal, 1 dari 12 putaran juga di `feat/ux-awam`. Penyebabnya belum dicari.
+- **Rencana kata motivasi** disetujui atau diubah, lalu `DEEPSEEK_API_KEY` dipasang pemilik sendiri di Supabase secrets.
+- **Agentic AI:** apa saja yang boleh dikerjakannya, dan apakah kalimat pengguna boleh dikirim ke DeepSeek.
+- **Keputusan tampilan lain:** T35, T36, T79, T82, dan tombol "Catat" (sisa T83) di `docs/kekurangan-tampilan.md`.
+- **Keputusan audit:** E7 (push web). D9 (jumlah menu) ditunda pemilik, dibahas nanti.
+- **Akun/berkas:** Google OAuth (E4), cara rilis untuk pemberitahuan versi (E6), audio adzan beserta izinnya (E9), `VITE_SUPPORT_EMAIL` (opsional).
+- **Langkah manual:** tempel `supabase/templates/*.html` di Supabase › Authentication › Email Templates.
 - [ ] **Fase 9:** pasang `ANTHROPIC_API_KEY` sendiri di Supabase secrets, lalu laporkan hasil `fase-9-ai-coach.md`
 - [ ] **Fase 8:** hasil uji alarm di HP Android fisik (Doze, layar terkunci, kamera)
 - [ ] **Fase 7:** hasil uji manual di laptop Windows

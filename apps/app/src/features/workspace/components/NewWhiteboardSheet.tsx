@@ -26,7 +26,7 @@ export function NewWhiteboardSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-2xl overflow-y-auto">
+      <SheetContent className="sm:max-w-2xl">
         <SheetTitle>{t('workspace.newTitle')}</SheetTitle>
         <SheetDescription className="sr-only">{t('workspace.chooseTemplate')}</SheetDescription>
         {open ? <NewForm onClose={onClose} onCreate={onCreate} /> : null}
@@ -59,7 +59,7 @@ function NewForm({
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
+    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-6">
       <TextField
         label={t('workspace.nameLabel')}
         value={title}
@@ -76,7 +76,7 @@ function NewForm({
               <label
                 key={id}
                 className={cn(
-                  'flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                  'flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border bg-card p-4 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                   template === id
                     ? 'border-primary bg-accent text-accent-foreground'
                     : 'hover:bg-secondary',
@@ -92,7 +92,12 @@ function NewForm({
                 />
                 <Icon aria-hidden="true" strokeWidth={1.75} className="size-5" />
                 <span className="font-medium">{t(`workspace.templates.${id}.name`)}</span>
-                <span className="text-xs text-muted-foreground">
+                <span
+                  className={cn(
+                    'text-xs',
+                    template === id ? 'opacity-80' : 'text-muted-foreground',
+                  )}
+                >
                   {t(`workspace.templates.${id}.description`)}
                 </span>
               </label>
@@ -100,7 +105,7 @@ function NewForm({
           })}
         </div>
       </fieldset>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-4">
         <Button type="button" variant="ghost" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>

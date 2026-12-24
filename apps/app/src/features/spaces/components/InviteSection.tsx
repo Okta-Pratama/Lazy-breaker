@@ -11,7 +11,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { spaceErrorMessage } from '../lib/errors';
-import { SelectField } from './SelectField';
+import { SelectField } from '@/shared/SelectField';
 
 /** Undang anggota lewat tautan atau email + daftar undangan aktif (11-fitur-tim §3.2). */
 export function InviteSection({
@@ -93,8 +93,8 @@ export function InviteSection({
   };
 
   return (
-    <section aria-labelledby="invite-title" className="rounded-xl border p-4">
-      <h2 id="invite-title" className="text-base font-semibold">
+    <section aria-labelledby="invite-title" className="rounded-lg border bg-card p-5">
+      <h2 id="invite-title" className="text-base font-semibold tracking-tight">
         {t('spaces.invite.title')}
       </h2>
       <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-wrap items-end gap-3">
@@ -141,7 +141,7 @@ export function InviteSection({
               readOnly
               value={link}
               onFocus={(e) => e.target.select()}
-              className="h-10 rounded-md border border-input bg-background px-3 font-mono text-xs"
+              className="h-10 rounded-md border border-input bg-card px-3 font-mono text-xs"
             />
           </label>
           <div className="mt-2 flex flex-wrap gap-2">

@@ -1,5 +1,5 @@
 import { READER_FONT_SIZE, type ReaderSettings } from '@lazy-breaker/core';
-import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
+import { Button, Sheet, SheetContent, SheetDescription, SheetHeader } from '@lazy-breaker/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
@@ -49,9 +49,9 @@ export function ReaderSettingsPanel({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-[min(24rem,100vw)] flex-col gap-5 overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))]"
+        className="flex w-[min(24rem,100vw)] flex-col gap-5 overflow-y-auto"
       >
-        <SheetTitle>{t('books.reader.settings.title')}</SheetTitle>
+        <SheetHeader closeLabel={t('common.close')}>{t('books.reader.settings.title')}</SheetHeader>
         <SheetDescription className={fixedLayout ? 'text-sm' : 'sr-only'}>
           {fixedLayout ? t('books.reader.settings.fixedLayout') : t('books.reader.settings.title')}
         </SheetDescription>

@@ -5,7 +5,7 @@ import {
   type RowOf,
 } from '@lazy-breaker/core';
 import { BookStorageError } from '@lazy-breaker/db';
-import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
@@ -33,9 +33,6 @@ vi.mock('./components/EpubReader', () => ({
     <div data-testid="epub-reader">{startLocation ?? 'awal buku'}</div>
   ),
 }));
-
-// Rute buku dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 const TS = '2026-12-01T00:00:00.000Z';
 const CATALOG_ID = '0193a3b0-0000-7000-8000-0000000000c1';
@@ -140,7 +137,7 @@ describe('Buku › Perpustakaan', () => {
   it('katalog kosong: pembaca tidak punya tombol tambah atau kelola', async () => {
     await renderApp('/books');
     expect(await screen.findByText('Belum ada buku')).toBeInTheDocument();
-    expect(screen.getByText(/Buku dari admin akan muncul di sini/)).toBeInTheDocument();
+    expect(screen.getByText(/Buku yang ditambahkan admin akan muncul di sini/)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Tambah buku|Kelola katalog|Unggah buku/ }),
     ).toBeNull();

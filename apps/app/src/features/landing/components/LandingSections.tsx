@@ -1,47 +1,132 @@
-import { Button } from '@lazy-breaker/ui';
-import { Download, type LucideIcon } from 'lucide-react';
+import { Button, cn } from '@lazy-breaker/ui';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNow } from '@/features/schedule';
+import { downloadLinks } from '@/shared/downloads';
+import { formatMinutes } from '@/shared/format-minutes';
+import { leftToday } from '../lib/day-line';
+import { SECTION_TITLE, WRAP } from '../lib/layout';
 
-export function SectionHeading({ title, body }: { title: string; body: string }) {
+const SECTION = 'pt-24 lg:pt-40';
+const PRIVACY = ['camera', 'coach', 'essential'] as const;
+
+export function Privacy() {
+  const { t } = useTranslation();
   return (
-    <div data-reveal className="max-w-2xl">
-      <h2 className="text-3xl font-bold tracking-tight text-balance">{title}</h2>
-      <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{body}</p>
-    </div>
+    <section aria-labelledby="privacy-title" className={SECTION}>
+      <div className={WRAP}>
+        <h2 id="privacy-title" className={SECTION_TITLE}>
+          {t('landing.privacy.title')}
+        </h2>
+        <dl className="mt-10 divide-y border-y lg:mt-14">
+          {PRIVACY.map((key) => (
+            <div
+              key={key}
+              className="py-6 lg:grid lg:grid-cols-2 lg:items-baseline lg:gap-14 lg:py-8"
+            >
+              <dt className="text-lg leading-snug font-semibold">
+                {t(`landing.privacy.items.${key}.title`)}
+              </dt>
+              <dd className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-base">
+                {t(`landing.privacy.items.${key}.body`)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }
 
-export function DownloadCard({
-  icon: Icon,
-  title,
-  body,
-  href,
-  action,
-}: {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  href: string | null;
-  action: string;
-}) {
-  const { t } = useTranslation();
+function DownloadRow({ title, body, action }: { title: string; body: string; action: ReactNode }) {
   return (
-    <li data-reveal className="flex flex-col rounded-xl border bg-card p-5">
-      <Icon aria-hidden="true" className="size-7 text-primary" strokeWidth={1.75} />
-      <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
-      {href ? (
-        <Button asChild variant="outline" className="mt-5">
-          <a href={href} rel="noopener" download>
-            <Download aria-hidden="true" strokeWidth={2} />
-            {action}
-          </a>
-        </Button>
-      ) : (
-        <Button variant="outline" className="mt-5" disabled>
-          {t('landing.download.soon')}
-        </Button>
-      )}
+    <li className="py-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_auto] lg:items-center lg:gap-14 lg:py-8">
+      <h3 className="text-lg leading-snug font-semibold">{title}</h3>
+      <p className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-base">
+        {body}
+      </p>
+      <div className="mt-5 lg:mt-0">{action}</div>
     </li>
+  );
+}
+
+export function Downloads({ webAction }: { webAction: ReactNode }) {
+  const { t } = useTranslation();
+  const links = downloadLinks();
+  const apps = (['android', 'windows'] as const).map((key) => {
+    const href = links[key];
+    return (
+      <DownloadRow
+        key={key}
+        title={t(`landing.download.${key}.title`)}
+        body={t(`landing.download.${key}.body`)}
+        action={
+          href ? (
+            <Button asChild size="lg" variant="outline" className="lg:min-w-44">
+              <a href={href} rel="noopener" download>
+                {t(`landing.download.${key}.action`)}
+                <ArrowDown aria-hidden="true" strokeWidth={1.75} />
+              </a>
+            </Button>
+          ) : (
+            <Button size="lg" variant="outline" className="lg:min-w-44" disabled>
+              {t('landing.download.soon')}
+            </Button>
+          )
+        }
+      />
+    );
+  });
+  return (
+    <section aria-labelledby="download-title" className={SECTION}>
+      <div id="download" className={cn(WRAP, 'scroll-mt-28')}>
+        <h2 id="download-title" className={SECTION_TITLE}>
+          {t('landing.download.title')}
+        </h2>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          {t('landing.download.body')}
+        </p>
+        <ul className="mt-10 divide-y border-y lg:mt-14">
+          <DownloadRow
+            title={t('landing.download.web.title')}
+            body={t('landing.download.web.body')}
+            action={webAction}
+          />
+          {apps}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const MINUTE = 60_000;
+
+/** Penutup yang menagih: sisa hari pengunjung, dan waktu yang habis untuk membaca halaman ini. */
+export function Closing({ label, onOpen }: { label: string; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const { t: tLanding } = useTranslation('translation', { keyPrefix: 'landing' });
+  const now = useNow(5_000);
+  const [opened] = useState(now);
+  const { left } = leftToday(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const read = Math.floor((now.getTime() - opened.getTime()) / MINUTE);
+  return (
+    <section aria-labelledby="closing-title" className={cn(SECTION, 'pb-24 lg:pb-40')}>
+      <div className={WRAP}>
+        <h2
+          id="closing-title"
+          className="text-2xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl"
+        >
+          {t('landing.closing.title', { left: formatMinutes(left, tLanding) })}
+        </h2>
+        <p className="mt-4 text-base text-muted-foreground lg:mt-5 lg:text-lg">
+          {t('landing.closing.body', { count: read })}
+        </p>
+        <Button size="lg" className="mt-8 max-sm:w-full" onClick={onOpen}>
+          {label}
+          <ArrowRight aria-hidden="true" strokeWidth={1.75} />
+        </Button>
+      </div>
+    </section>
   );
 }

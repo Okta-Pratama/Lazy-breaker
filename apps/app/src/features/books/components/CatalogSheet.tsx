@@ -43,10 +43,10 @@ export function CatalogSheet({
   const online = useOnline();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('books.catalog.manage')}</SheetTitle>
         <SheetDescription>{t('books.catalog.description')}</SheetDescription>
-        <div className="mt-3">
+        <div>
           {online ? (
             <CatalogPanel />
           ) : (
@@ -150,7 +150,7 @@ function CatalogPanel() {
             ) : (
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{entry.title}</p>
+                  <p className="truncate text-sm font-medium">{entry.title}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {entry.author ?? t('books.card.noAuthor')} · {entry.format.toUpperCase()}
                   </p>
@@ -263,7 +263,7 @@ function AdminUpload({
         ) : (
           <Upload aria-hidden="true" className="size-6 text-muted-foreground" strokeWidth={1.75} />
         )}
-        <span id={`${inputId}-label`} className="text-sm font-semibold">
+        <span id={`${inputId}-label`} className="text-sm font-medium">
           {busy ? t('books.admin.upload.busy') : t('books.admin.upload.label')}
         </span>
         <span id={`${inputId}-hint`} className="text-xs text-muted-foreground">

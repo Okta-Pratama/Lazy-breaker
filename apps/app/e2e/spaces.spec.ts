@@ -58,8 +58,8 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await pageA.goto('/focus?view=boards');
   await pageA.getByRole('button', { name: /^Ruang aktif:/ }).click();
   await pageA.getByRole('button', { name: /Tim E2E/ }).click();
-  await pageA.getByRole('button', { name: 'Board baru' }).click();
-  await pageA.getByLabel('Nama board').fill('Papan Tim');
+  await pageA.getByRole('button', { name: 'Papan tugas baru' }).click();
+  await pageA.getByLabel('Nama papan tugas').fill('Papan Tim');
   await pageA.getByRole('button', { name: 'Buat', exact: true }).click();
   const todoA = pageA.getByRole('region', { name: 'Akan Dikerjakan' });
   await todoA.getByLabel('Judul kartu baru').fill('Bab 2');

@@ -34,4 +34,9 @@ describe('EmptyState', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
+
+  it('menampilkan daftar manfaat bila diberikan', () => {
+    render(<EmptyState title="Kosong" highlights={['Satu', 'Dua']} />);
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Satu', 'Dua']);
+  });
 });

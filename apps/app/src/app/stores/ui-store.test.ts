@@ -3,28 +3,19 @@ import { useUiStore } from './ui-store';
 
 afterEach(() => {
   vi.restoreAllMocks();
-  useUiStore.setState({ theme: 'system', language: 'id', sidebarCollapsed: false });
+  useUiStore.setState({ theme: 'system', language: 'id' });
 });
 
 describe('useUiStore', () => {
-  it('memakai default tema sistem, bahasa Indonesia, sidebar terbuka', () => {
-    const { theme, language, sidebarCollapsed } = useUiStore.getState();
-    expect({ theme, language, sidebarCollapsed }).toEqual({
-      theme: 'system',
-      language: 'id',
-      sidebarCollapsed: false,
-    });
+  it('memakai default tema sistem dan bahasa Indonesia', () => {
+    const { theme, language } = useUiStore.getState();
+    expect({ theme, language }).toEqual({ theme: 'system', language: 'id' });
   });
 
   it('menyimpan pilihan tema ke localStorage dengan kunci lb-ui', () => {
     useUiStore.getState().setTheme('dark');
     expect(useUiStore.getState().theme).toBe('dark');
     expect(localStorage.getItem('lb-ui')).toContain('"theme":"dark"');
-  });
-
-  it('membalik status sidebar', () => {
-    useUiStore.getState().toggleSidebar();
-    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
   });
 
   it('tidak crash saat localStorage melempar error', () => {

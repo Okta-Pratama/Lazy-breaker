@@ -38,6 +38,7 @@ export {
   type RepositoryDeps,
   type UpdatePatch,
 } from './repo/repository';
+export { runUndoable } from './repo/undo';
 export { useLiveRows } from './repo/use-live-rows';
 export {
   createSupabaseClient,
@@ -57,6 +58,7 @@ export {
   type BookStorage,
   type BookStorageErrorCode,
 } from './remote/book-storage';
+export { AVATARS_BUCKET, SupabaseAvatarStorage, type AvatarStorage } from './remote/avatar-storage';
 export {
   CatalogError,
   RLS_DENIED,

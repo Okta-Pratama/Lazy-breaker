@@ -15,7 +15,7 @@ export function ReportHistory({
   const { t, i18n } = useTranslation();
   return (
     <section aria-labelledby="coach-history">
-      <h2 id="coach-history" className="mb-2 text-lg font-semibold">
+      <h2 id="coach-history" className="mb-2 text-base font-semibold">
         {t('coach.history.title')}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -26,7 +26,7 @@ export function ReportHistory({
               aria-current={r.id === selectedId ? 'true' : undefined}
               onClick={() => onSelect(r.id)}
               className={cn(
-                'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border p-3 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border bg-card p-4 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 r.id === selectedId && 'border-primary',
               )}
             >

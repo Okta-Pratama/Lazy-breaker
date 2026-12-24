@@ -42,7 +42,7 @@ export function CoachSettingsCard({
           <label className="flex flex-col gap-1 text-sm font-medium">
             {t('coach.settings.day')}
             <select
-              className="h-11 rounded-md border bg-background px-3"
+              className="h-11 rounded-md border border-input bg-card px-3"
               value={settings.weeklyDay}
               onChange={(e) => onChange({ weeklyDay: Number(e.target.value) })}
             >
@@ -57,7 +57,7 @@ export function CoachSettingsCard({
             {t('coach.settings.time')}
             <input
               type="time"
-              className="h-11 rounded-md border bg-background px-3"
+              className="h-11 rounded-md border border-input bg-card px-3"
               value={settings.weeklyTime}
               onChange={(e) => {
                 if (CLOCK.test(e.target.value)) onChange({ weeklyTime: e.target.value });

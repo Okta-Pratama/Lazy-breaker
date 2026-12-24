@@ -1,13 +1,11 @@
 import { newId, type RowOf, type SpaceRole } from '@lazy-breaker/core';
 import { createRepository } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { createBoard, createCard } from './lib/board-actions';
 import { useTimerStore } from './lib/timer-store';
-
-configure({ asyncUtilTimeout: 4000 });
 
 const TEAM = '0193a000-0000-7000-8000-00000000bbbb';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -181,7 +179,7 @@ describe('idle timer ruang tim', () => {
     const user = userEvent.setup();
     const app = await renderApp('/settings/productivity');
     const { typeId } = await seedTeam(app, 'editor');
-    const field = await screen.findByLabelText('Tanya saat idle (menit)');
+    const field = await screen.findByLabelText('Tanya kalau tidak ada aktivitas (menit)');
     expect(field).toHaveValue(5);
     await user.clear(field);
     await user.type(field, '0');

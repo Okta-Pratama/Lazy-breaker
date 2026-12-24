@@ -1,21 +1,22 @@
 import type { ComponentProps } from 'react';
 import { cn } from '../lib/cn';
 
-export function Card({ className, ...props }: ComponentProps<'div'>) {
+export type CardProps = ComponentProps<'div'>;
+
+export function Card({ className, ...props }: CardProps) {
   return (
-    <div
-      className={cn('rounded-lg border bg-card text-card-foreground shadow-xs', className)}
-      {...props}
-    />
+    <div className={cn('rounded-lg border bg-card text-card-foreground', className)} {...props} />
   );
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col gap-1 p-4', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-1 p-6', className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
-  return <h3 className={cn('text-base font-semibold leading-tight', className)} {...props} />;
+  return (
+    <h3 className={cn('text-sm font-semibold leading-snug tracking-tight', className)} {...props} />
+  );
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
@@ -23,5 +24,5 @@ export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
 }
 
 export function CardContent({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('p-4 pt-0', className)} {...props} />;
+  return <div className={cn('p-6 pt-0', className)} {...props} />;
 }

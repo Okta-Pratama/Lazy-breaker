@@ -1,43 +1,36 @@
-import type {
-  Conflict,
-  ConflictSeverity,
-  Occurrence,
-  PrayerConflict,
-  Range,
-} from '@lazy-breaker/core';
-import { suggestSlot } from '@lazy-breaker/core';
-import { Badge, cn } from '@lazy-breaker/ui';
+import type { Conflict, Occurrence, PrayerConflict, Range } from '@lazy-breaker/core';
+import { groupPrayerConflicts, suggestSlot } from '@lazy-breaker/core';
+import { Button, cn } from '@lazy-breaker/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { formatMinutes } from '@/shared/format-minutes';
+import { editHref } from '../lib/links';
 import { formatClock, formatDay } from '../lib/time';
-
-const SEVERITY_STYLE: Record<ConflictSeverity, string> = {
-  hard: 'border-destructive/60 bg-destructive/5',
-  warning: 'border-warning/60 bg-warning/5',
-  info: 'border-border',
-  sleep: 'border-sleep/60 bg-sleep/5',
-};
 
 /** Ringkas daftar tanggal: tiga pertama + "dan N lainnya". */
 function datesText(dates: readonly string[], locale: string, more: (n: number) => string): string {
-  const shown = dates.slice(0, 3).map((d) => formatDay(d, locale, 'short'));
+  // "Jum 25 Des": tanpa koma supaya daftarnya terbaca, dan tidak terbelah di ujung baris.
+  const shown = dates
+    .slice(0, 3)
+    .map((d) => formatDay(d, locale, 'short').replace(',', '').replaceAll(' ', '\u00a0'));
   return dates.length > 3 ? `${shown.join(', ')} ${more(dates.length - 3)}` : shown.join(', ');
 }
 
 /**
- * Daftar bentrok per pasangan event (03 §5 langkah 4) + sholat tanpa celah + saran slot untuk
- * kejadian pertama (`busy` & `dayOf` dipakai untuk mencari slot kosong di hari yang sama).
+ * Daftar bentrok per pasangan event (03 §5 langkah 4) + sholat tanpa celah. `resolve` (halaman
+ * Jadwal): beri saran jam kosong di hari yang sama dan tombol ke formulir ubah. Tanpa itu (di
+ * formulir) daftarnya hanya memberi tahu, supaya isian yang belum disimpan tidak hilang.
  */
 export function ConflictList({
   conflicts,
   prayers,
-  busy,
-  dayOf,
+  resolve,
   timeZone,
 }: {
   conflicts: readonly Conflict[];
   prayers: readonly PrayerConflict[];
-  busy?: readonly Occurrence[];
-  dayOf?: (occurrence: Occurrence) => Range;
+  resolve?: { busy: readonly Occurrence[]; dayOf: (occurrence: Occurrence) => Range };
   timeZone: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -45,66 +38,104 @@ export function ConflictList({
   const more = (count: number) => t('schedule.conflicts.more', { count });
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y">
       {conflicts.map((c) => {
         const first = c.overlaps[0];
         // Saran digeser untuk pihak yang prioritasnya lebih rendah (yang lebih mudah dipindah).
         const movable = first ? (first.a.priority <= first.b.priority ? first.a : first.b) : null;
-        const slot = movable && busy && dayOf ? suggestSlot(movable, busy, dayOf(movable)) : null;
-        const dates = datesText(c.dates, locale, more);
+        const slot =
+          movable && resolve ? suggestSlot(movable, resolve.busy, resolve.dayOf(movable)) : null;
+        const [who, sleep] = c.a.kind === 'sleep' ? [c.b, c.a] : [c.a, c.b];
         return (
-          <li
+          <ConflictRow
             key={c.pairKey}
-            className={cn('rounded-lg border p-3 text-sm', SEVERITY_STYLE[c.severity])}
+            title={
+              c.severity === 'sleep'
+                ? t(
+                    c.dates.length > 1
+                      ? 'schedule.conflicts.sleepTotal'
+                      : 'schedule.conflicts.sleepPair',
+                    {
+                      a: who.title,
+                      time: formatMinutes(c.overlapMinutes, t),
+                    },
+                  )
+                : t('schedule.conflicts.pair', { a: who.title, b: sleep.title })
+            }
+            label={t(`schedule.conflicts.severity.${c.severity}`)}
+            serious={c.severity === 'hard'}
+            dates={datesText(c.dates, locale, more)}
+            href={movable && resolve ? editHref(movable) : null}
           >
-            <Badge
-              variant="secondary"
-              className={c.severity === 'hard' ? 'text-destructive' : undefined}
-            >
-              {t(`schedule.conflicts.severity.${c.severity}`)}
-            </Badge>
-            <p className="mt-2">
-              {c.severity === 'sleep'
-                ? t('schedule.conflicts.sleepPair', {
-                    a: c.a.kind === 'sleep' ? c.b.title : c.a.title,
-                    minutes: c.overlapMinutes,
-                    count: c.dates.length,
-                    dates,
-                  })
-                : t('schedule.conflicts.pair', {
-                    a: c.a.title,
-                    b: c.b.title,
-                    count: c.dates.length,
-                    dates,
-                  })}
-            </p>
-            {slot && movable ? (
-              <p className="mt-1 text-muted-foreground">
-                {t('schedule.conflicts.suggest', {
+            {slot && movable
+              ? t('schedule.conflicts.suggest', {
                   title: movable.title,
                   start: formatClock(slot.start, timeZone, locale),
                   end: formatClock(slot.end, timeZone, locale),
-                })}
-              </p>
-            ) : null}
-          </li>
+                })
+              : null}
+          </ConflictRow>
         );
       })}
-      {prayers.map((p) => (
-        <li
-          key={p.prayer.key}
-          className={cn('rounded-lg border p-3 text-sm', SEVERITY_STYLE.warning)}
-        >
-          <Badge variant="secondary">{t('schedule.conflicts.severity.prayer')}</Badge>
-          <p className="mt-2">
-            {t('schedule.conflicts.prayerNoGap', {
-              prayer: t(`schedule.prayers.${p.prayer.prayer ?? 'dzuhur'}`),
-              date: formatDay(p.prayer.date, locale, 'short'),
-              blockers: p.blockers.map((b) => b.title).join(', '),
-            })}
-          </p>
-        </li>
-      ))}
+      {groupPrayerConflicts(prayers).map((p) => {
+        const blocker = prayers.find((x) => x.prayer.key === p.prayer.key)?.blockers[0];
+        return (
+          <ConflictRow
+            key={p.key}
+            title={t(
+              p.sleepOnly ? 'schedule.conflicts.prayerSleep' : 'schedule.conflicts.prayerNoGap',
+              { prayer: t(`schedule.prayers.${p.prayer.prayer ?? 'dzuhur'}`) },
+            )}
+            label={t('schedule.conflicts.severity.prayer')}
+            dates={datesText(p.dates, locale, more)}
+            href={blocker && resolve ? editHref(blocker) : null}
+          >
+            {p.sleepOnly
+              ? t('schedule.conflicts.wakeEarlier')
+              : t('schedule.conflicts.blockedBy', { blockers: p.blockers.join(', ') })}
+          </ConflictRow>
+        );
+      })}
     </ul>
+  );
+}
+
+function ConflictRow({
+  title,
+  label,
+  serious = false,
+  dates,
+  href,
+  children,
+}: {
+  title: string;
+  label: string;
+  serious?: boolean;
+  dates: string;
+  href: string | null;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 py-4">
+      {/* Kalimatnya panjang, jadi di HP tombolnya turun ke bawah, bukan menyempitkan teksnya. */}
+      <div className="min-w-0 flex-[1_1_18rem] text-sm text-muted-foreground">
+        <p className="mb-1 text-base leading-snug font-semibold text-pretty text-foreground">
+          {title}
+        </p>
+        <p>
+          <span className={cn('font-medium', serious ? 'text-destructive' : 'text-foreground')}>
+            {label}
+          </span>{' '}
+          {dates}
+        </p>
+        {children ? <p className="max-w-[70ch]">{children}</p> : null}
+      </div>
+      {href ? (
+        <Button asChild variant="outline">
+          <Link to={href}>{t('schedule.conflicts.change')}</Link>
+        </Button>
+      ) : null}
+    </li>
   );
 }

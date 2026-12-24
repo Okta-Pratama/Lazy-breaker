@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { Button, ConfirmDialog, Skeleton } from '@lazy-breaker/ui';
 import { CheckCircle2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ export function Component() {
   const state = useFinance();
   const repo = useRepository('finance_goals');
   const [removing, setRemoving] = useState<string | null>(null);
+  const undoable = useUndoable();
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
 
   return (
@@ -32,7 +34,7 @@ export function Component() {
               {state.goals.map(({ goal, saved }) => {
                 const pct = Math.min(100, Math.round((saved / goal.target_amount) * 100));
                 return (
-                  <li key={goal.id} className="rounded-lg border bg-card p-3">
+                  <li key={goal.id} className="rounded-lg border bg-card p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex items-center gap-1.5 font-medium">
@@ -75,17 +77,14 @@ export function Component() {
                       </div>
                     </div>
                     <div
-                      className="mt-2 h-2 overflow-hidden rounded-full bg-secondary"
+                      className="mt-2 h-2 overflow-hidden rounded-xs bg-secondary"
                       role="progressbar"
                       aria-label={goal.name}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={pct}
                     >
-                      <div
-                        className="h-full rounded-full bg-success"
-                        style={{ width: `${pct}%` }}
-                      />
+                      <div className="h-full bg-success" style={{ width: `${pct}%` }} />
                     </div>
                   </li>
                 );
@@ -121,7 +120,10 @@ export function Component() {
         cancelLabel={t('finance.cancel')}
         destructive
         onConfirm={() => {
-          if (removing && repo) void repo.softDelete(removing);
+          if (removing && repo)
+            void undoable(t('finance.goals.entry'), ['finance_goals'], () =>
+              repo.softDelete(removing),
+            );
           setRemoving(null);
         }}
       />

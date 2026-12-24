@@ -4,8 +4,10 @@ import {
   conflictSeverity,
   detectConflicts,
   detectPrayerConflicts,
+  groupPrayerConflicts,
   sleepDebtMinutes,
   sleepWarnings,
+  splitConflicts,
   suggestSlot,
 } from './conflicts';
 import { expandOccurrences, type Occurrence } from './occurrences';
@@ -117,6 +119,91 @@ describe('detectPrayerConflicts', () => {
     const result = detectPrayerConflicts(prayers, busy);
     expect(result.map((r) => r.prayer.prayer)).toEqual(['dzuhur']);
     expect(at(result, 0).blockers.map((b) => b.eventId)).toEqual([at(busy, 0).eventId]);
+  });
+});
+
+describe('groupPrayerConflicts', () => {
+  it('jadwal harian jadi satu grup per sholat; yang hanya tertutup tidur ditandai dan di akhir', () => {
+    const range = { start: wib('2026-12-07'), end: wib('2026-12-10') };
+    const prayers = computePrayerOccurrences(
+      range,
+      { latitude: -6.1754, longitude: 106.8272 },
+      scheduleSettingsSchema.parse({}).prayer,
+      'Asia/Jakarta',
+    );
+    const busy = expandOccurrences(
+      [
+        makeEvent({
+          title: 'Tidur',
+          kind: 'sleep',
+          start_time: '22:30',
+          duration_minutes: 420,
+          rrule: 'FREQ=DAILY',
+        }),
+        makeEvent({
+          title: 'Kerja',
+          start_time: '11:00',
+          duration_minutes: 300,
+          rrule: 'FREQ=DAILY',
+        }),
+      ],
+      [],
+      range,
+    );
+    const groups = groupPrayerConflicts(detectPrayerConflicts(prayers, busy));
+    expect(groups.map((g) => [g.prayer.prayer, g.blockers, g.sleepOnly])).toEqual([
+      ['dzuhur', ['Kerja'], false],
+      ['subuh', ['Tidur'], true],
+    ]);
+    expect(at(groups, 0).dates).toHaveLength(3);
+  });
+});
+
+describe('splitConflicts', () => {
+  const daily = { start_date: '2026-12-01', rrule: 'FREQ=DAILY' } as const;
+  const LIMIT = wib('2026-12-04', '04:00');
+
+  it('pasangan rutin disebut sekali, hanya dengan tanggal dan menit sebelum batas', () => {
+    const kerja = occ({ ...daily, title: 'Kerja', start_time: '13:00', duration_minutes: 60 });
+    const rapat = occ({ ...daily, title: 'Rapat', start_time: '13:30', duration_minutes: 60 });
+    const pairs = detectConflicts([...kerja, ...rapat]);
+    expect(pairs[0]?.dates.length).toBeGreaterThan(30);
+
+    const { near, later } = splitConflicts({ pairs, prayers: [] }, LIMIT);
+    expect(near.pairs).toEqual([
+      expect.objectContaining({
+        dates: ['2026-12-01', '2026-12-02', '2026-12-03'],
+        overlapMinutes: 90,
+      }),
+    ]);
+    expect(later.pairs).toEqual([]);
+  });
+
+  it('bentrok yang baru muncul sesudah batas masuk ke `later`', () => {
+    const a = occ({ kind: 'once', rrule: null, start_date: '2026-12-20', start_time: '08:00' });
+    const b = occ({ kind: 'once', rrule: null, start_date: '2026-12-20', start_time: '08:30' });
+    const { near, later } = splitConflicts(
+      { pairs: detectConflicts([...a, ...b]), prayers: [] },
+      LIMIT,
+    );
+    expect(near.pairs).toEqual([]);
+    expect(later.pairs.map((c) => c.dates)).toEqual([['2026-12-20']]);
+  });
+
+  it('sholat dengan sebab yang sama tidak diulang di `later`', () => {
+    const prayers = computePrayerOccurrences(
+      DEC,
+      { latitude: -6.1754, longitude: 106.8272 },
+      scheduleSettingsSchema.parse({}).prayer,
+      'Asia/Jakarta',
+    );
+    const lembur = occ({ ...daily, title: 'Lembur', start_time: '11:00', duration_minutes: 300 });
+    const found = detectPrayerConflicts(prayers, lembur);
+    const { near, later } = splitConflicts({ pairs: [], prayers: found }, LIMIT);
+    expect(groupPrayerConflicts(near.prayers).map((g) => g.dates)).toEqual([
+      ['2026-12-01', '2026-12-02', '2026-12-03'],
+    ]);
+    expect(later.prayers).toEqual([]);
   });
 });
 

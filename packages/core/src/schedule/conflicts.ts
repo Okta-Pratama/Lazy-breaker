@@ -123,6 +123,91 @@ export function detectPrayerConflicts(
   return result;
 }
 
+export interface PrayerConflictGroup {
+  key: string;
+  prayer: Occurrence;
+  /** Judul penghalang, unik dan urut kemunculan. */
+  blockers: string[];
+  dates: LocalDay[];
+  /** Hanya tertutup jam tidur (umumnya Subuh): catatan ringan, bukan bentrok kegiatan. */
+  sleepOnly: boolean;
+}
+
+/** Sholat + penghalangnya; sama setiap hari untuk jadwal rutin. */
+function prayerCause({ prayer, blockers }: PrayerConflict): string {
+  const ids = [...new Set(blockers.map(identity))].sort();
+  return `${prayer.prayer ?? prayer.key}|${ids.join('|')}`;
+}
+
+/**
+ * Gabungkan sholat tanpa celah yang sebabnya sama (sholat + penghalang), seperti pasangan bentrok
+ * biasa. Tanpa ini jadwal rutin menghasilkan satu baris per hari selama 90 hari (About #158).
+ */
+export function groupPrayerConflicts(conflicts: readonly PrayerConflict[]): PrayerConflictGroup[] {
+  const groups = new Map<string, PrayerConflictGroup>();
+  for (const conflict of conflicts) {
+    const { prayer, blockers } = conflict;
+    const key = prayerCause(conflict);
+    const group = groups.get(key);
+    if (group) {
+      if (!group.dates.includes(prayer.date)) group.dates.push(prayer.date);
+      continue;
+    }
+    groups.set(key, {
+      key,
+      prayer,
+      blockers: [...new Set(blockers.map((b) => b.title))],
+      dates: [prayer.date],
+      sleepOnly: blockers.length > 0 && blockers.every((b) => b.kind === 'sleep'),
+    });
+  }
+  return [...groups.values()]
+    .map((g) => ({ ...g, dates: [...g.dates].sort() }))
+    .sort((a, b) => Number(a.sleepOnly) - Number(b.sleepOnly));
+}
+
+export interface FoundConflicts {
+  pairs: Conflict[];
+  prayers: PrayerConflict[];
+}
+
+/**
+ * Pisahkan bentrok yang perlu dibereskan dulu (`near`, mulai sebelum `limit`) dari yang baru muncul
+ * sesudahnya (`later`). Jadwal rutin yang sudah disebut di `near` tidak diulang, dan tanggal serta
+ * menitnya hanya yang sebelum `limit` (T47).
+ */
+export function splitConflicts(
+  { pairs, prayers }: FoundConflicts,
+  limit: Date,
+): { near: FoundConflicts; later: FoundConflicts } {
+  const near: Conflict[] = [];
+  const later: Conflict[] = [];
+  for (const conflict of pairs) {
+    const overlaps = conflict.overlaps.filter((o) => o.start < limit);
+    if (overlaps.length === 0) {
+      later.push(conflict);
+      continue;
+    }
+    // Tanggalnya milik kejadian yang mulai lebih awal, sama seperti di `detectConflicts`.
+    const dates = overlaps.map(({ a, b }) => (a.start <= b.start ? a.date : b.date));
+    near.push({
+      ...conflict,
+      dates: [...new Set(dates)].sort(),
+      overlapMinutes: overlaps.reduce(
+        (sum, { start, end }) => sum + Math.round((end.getTime() - start.getTime()) / MINUTE),
+        0,
+      ),
+      overlaps,
+    });
+  }
+  const soon = prayers.filter(({ prayer }) => prayer.start < limit);
+  const named = new Set(soon.map(prayerCause));
+  return {
+    near: { pairs: near, prayers: soon },
+    later: { pairs: later, prayers: prayers.filter((p) => !named.has(prayerCause(p))) },
+  };
+}
+
 /**
  * Slot kosong terdekat (durasi sama) di dalam `day` untuk memindah `target` (03 §5 langkah 5).
  * Sholat tidak dihitung sibuk karena fleksibel di dalam jendelanya.

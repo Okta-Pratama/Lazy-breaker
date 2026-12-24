@@ -20,12 +20,12 @@ export function ScopeSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg">
+      <SheetContent>
         <SheetTitle>
           {mode === 'edit' ? t('schedule.scope.editTitle') : t('schedule.scope.deleteTitle')}
         </SheetTitle>
         <SheetDescription>{t('schedule.scope.description')}</SheetDescription>
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           {(['this', 'following', 'all'] as const).map((scope) => (
             <Button
               key={scope}

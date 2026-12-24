@@ -1,4 +1,4 @@
-import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
+import { Button, Sheet, SheetContent, SheetDescription, SheetHeader } from '@lazy-breaker/ui';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchEngine, SearchHit } from '../lib/reader-search';
@@ -51,11 +51,8 @@ export function SearchPanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-[min(24rem,100vw)] overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))]"
-      >
-        <SheetTitle>{t('books.reader.search')}</SheetTitle>
+      <SheetContent side="right" className="w-[min(24rem,100vw)] overflow-y-auto">
+        <SheetHeader closeLabel={t('common.close')}>{t('books.reader.search')}</SheetHeader>
         <SheetDescription className="sr-only">{t('books.reader.search')}</SheetDescription>
         <form role="search" onSubmit={(e) => void search(e)} className="flex gap-2">
           <label htmlFor="reader-search" className="sr-only">
@@ -64,10 +61,11 @@ export function SearchPanel({
           <input
             id="reader-search"
             type="search"
+            autoFocus
             value={query}
             placeholder={t('books.reader.searchPlaceholder')}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-11 flex-1 rounded-md border bg-background px-3 text-sm"
+            className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-sm"
           />
           <Button type="submit" disabled={!query.trim()}>
             {t('books.reader.search')}

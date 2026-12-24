@@ -38,7 +38,7 @@ export function Component() {
   if (!rows || !devices) {
     return (
       <Page title={t('guard.appsTitle')} backTo="/guard" actions={actions}>
-        <Skeleton className="h-64 w-full max-w-3xl" />
+        <Skeleton className="h-64 w-full" />
       </Page>
     );
   }
@@ -66,7 +66,7 @@ export function Component() {
       backTo="/guard"
       actions={actions}
     >
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {groups.length === 0 ? (
           <EmptyState
             icon={AppWindow}

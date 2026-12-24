@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findActiveNavKey, findMobileActiveKey, navItems } from './nav-items';
+import { findActiveNavKey, navItems } from './nav-items';
 
 describe('item navigasi aktif', () => {
   it('memilih path terpanjang yang cocok', () => {
@@ -9,9 +9,9 @@ describe('item navigasi aktif', () => {
   });
 
   it('di HP, Statistik menyorot Produktif; menu "Lainnya" lain tetap dirinya', () => {
-    expect(findMobileActiveKey('/focus/stats')).toBe('focus');
-    expect(findMobileActiveKey('/workspace/abc')).toBe('workspace');
-    expect(findMobileActiveKey('/tidak-ada')).toBeUndefined();
+    expect(findActiveNavKey('/focus/stats')).toBe('stats');
+    expect(findActiveNavKey('/workspace/abc')).toBe('workspace');
+    expect(findActiveNavKey('/tidak-ada')).toBeUndefined();
   });
 
   it('bottom nav sejak Fase 5D: Hari Ini · Jadwal · Produktif · Keuangan (+ Lainnya); Buku di Lainnya', () => {

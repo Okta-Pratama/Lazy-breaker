@@ -71,7 +71,7 @@ describe('Pengaturan › Sinkronisasi', () => {
 describe('banner offline', () => {
   it('muncul saat sync gagal karena offline, dan hilang setelah online lagi', async () => {
     const { gateway } = await renderApp('/');
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     gateway.setOnline(false);
     await act(async () => {
       window.dispatchEvent(new Event('offline'));

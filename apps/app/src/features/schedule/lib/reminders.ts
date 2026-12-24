@@ -16,7 +16,7 @@ const SNOOZE_STORAGE = 'lb-reminder-snoozes';
 const MINUTE = 60_000;
 
 export function notificationTexts(t: TFunction): NotificationTexts {
-  const channel = (id: 'jadwal' | 'sholat' | 'rangkaian') => ({
+  const channel = (id: 'jadwal' | 'sholat' | 'rangkaian' | 'coach') => ({
     name: t(`schedule.reminders.channels.${id}.name`),
     description: t(`schedule.reminders.channels.${id}.description`),
   });
@@ -25,6 +25,7 @@ export function notificationTexts(t: TFunction): NotificationTexts {
       jadwal: channel('jadwal'),
       sholat: channel('sholat'),
       rangkaian: channel('rangkaian'),
+      coach: channel('coach'),
       ruang: {
         name: t('spaces.notify.channelName'),
         description: t('spaces.notify.channelDescription'),

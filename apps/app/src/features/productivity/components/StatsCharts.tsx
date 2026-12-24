@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import type { HeatmapCell, RowOf, WeekDay } from '@lazy-breaker/core';
 import { cn } from '@lazy-breaker/ui';
 import type { ReactNode } from 'react';
@@ -12,11 +13,11 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts';
+import { activityColor } from '../lib/activity-color';
 import { dateLabel, stackOrder, weekdayLabel } from '../lib/stats-format';
 
 type ActivityType = RowOf<'activity_types'>;
 
-const FALLBACK_COLOR = '#64748B';
 const AXIS_TICK = { fill: 'var(--muted-foreground)', fontSize: 12 };
 
 function TooltipBox({ children }: { children: ReactNode }) {
@@ -58,10 +59,12 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
               style={{ background: p.color }}
               aria-hidden="true"
             />
-            {nameOf.get(String(p.dataKey))}: {t('focus.stats.minutes', { count: Number(p.value) })}
+            {nameOf.get(String(p.dataKey))}: {formatMinutes(Number(p.value), t)}
           </p>
         ))}
-        <p className="mt-1 text-muted-foreground">{t('focus.stats.total', { count: total })}</p>
+        <p className="mt-1 text-muted-foreground">
+          {t('focus.log.dayTotal', { time: formatMinutes(total, t) })}
+        </p>
       </TooltipBox>
     );
   };
@@ -85,11 +88,11 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
                 key={type.id}
                 dataKey={type.id}
                 stackId="week"
-                fill={type.color ?? FALLBACK_COLOR}
+                fill={activityColor(type.color)}
                 stroke="var(--card)"
                 strokeWidth={2}
                 maxBarSize={36}
-                radius={i === used.length - 1 ? [4, 4, 0, 0] : 0}
+                radius={i === used.length - 1 ? [2, 2, 0, 0] : 0}
                 isAnimationActive={false}
               />
             ))}
@@ -105,7 +108,7 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
             <li key={type.id} className="flex items-center gap-1.5">
               <span
                 className="size-2.5 rounded-sm"
-                style={{ background: type.color ?? FALLBACK_COLOR }}
+                style={{ background: activityColor(type.color) }}
                 aria-hidden="true"
               />
               {type.name}
@@ -122,7 +125,7 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
                 {weekdayLabel(d.day, i18n.language, 'long')}
                 {d.day === today ? ` (${t('focus.stats.todayTitle')})` : ''}
               </th>
-              <td>{t('focus.stats.minutes', { count: d.minutes })}</td>
+              <td>{formatMinutes(d.minutes, t)}</td>
               <td>{d.met ? t('focus.stats.met') : ''}</td>
             </tr>
           ))}
@@ -174,7 +177,7 @@ export function HourChart({ hourly }: { hourly: number[] }) {
             <Bar
               dataKey="minutes"
               fill="var(--primary)"
-              radius={[4, 4, 0, 0]}
+              radius={[2, 2, 0, 0]}
               maxBarSize={16}
               isAnimationActive={false}
             />
@@ -206,7 +209,7 @@ export function Heatmap({ weeks }: { weeks: (HeatmapCell | null)[][] }) {
     <div>
       <div className="flex gap-1 overflow-x-auto pb-1">
         <div
-          className="flex flex-col gap-1 pr-1 text-[10px] leading-3 text-muted-foreground"
+          className="flex flex-col gap-1 pr-1 text-xs leading-3 text-muted-foreground"
           aria-hidden="true"
         >
           {firstWeek.map((cell, d) => (
@@ -229,7 +232,7 @@ export function Heatmap({ weeks }: { weeks: (HeatmapCell | null)[][] }) {
                     date: dateLabel(cell.day, i18n.language),
                     count: cell.minutes,
                   })}
-                  className={cn('size-3 rounded-[3px]', LEVEL_CLASS[cell.level])}
+                  className={cn('size-3 rounded-xs', LEVEL_CLASS[cell.level])}
                 />
               ) : (
                 <li key={`empty-${String(d)}`} className="size-3" aria-hidden="true" />
@@ -244,7 +247,7 @@ export function Heatmap({ weeks }: { weeks: (HeatmapCell | null)[][] }) {
       >
         {t('focus.stats.heatLess')}
         {([0, 1, 2, 3, 4] as const).map((level) => (
-          <span key={level} className={cn('size-3 rounded-[3px]', LEVEL_CLASS[level])} />
+          <span key={level} className={cn('size-3 rounded-xs', LEVEL_CLASS[level])} />
         ))}
         {t('focus.stats.heatMore')}
       </div>

@@ -29,7 +29,9 @@ export function Component() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title={t('finance.title')} description={t('finance.subtitle')} />
-        <SetupForm rows={rows} />
+        <div className="max-w-2xl">
+          <SetupForm rows={rows} />
+        </div>
       </div>
     );
   }
@@ -61,7 +63,7 @@ export function Component() {
           {t('finance.home.remaining')}
         </h2>
         <p
-          className={`mt-1 text-3xl font-bold tabular-nums ${balances.remaining < 0 ? 'text-destructive' : ''}`}
+          className={`mt-1 text-2xl font-semibold tabular-nums ${balances.remaining < 0 ? 'text-destructive' : ''}`}
         >
           {formatRupiah(balances.remaining)}
         </p>
@@ -81,7 +83,7 @@ export function Component() {
       </section>
 
       <section aria-labelledby="finance-pockets" className="mt-6">
-        <h2 id="finance-pockets" className="text-base font-semibold">
+        <h2 id="finance-pockets" className="text-base font-semibold tracking-tight">
           {t('finance.home.pockets')}
         </h2>
         <PocketList state={state} />
@@ -95,7 +97,7 @@ export function Component() {
           <Link
             key={to}
             to={to}
-            className="flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-11 items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-sm font-medium transition-colors duration-200 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon aria-hidden="true" className="size-4 text-muted-foreground" strokeWidth={1.75} />
             {label}

@@ -9,31 +9,40 @@
 4. **Selalu bisa dijelaskan.** Setiap angka (kuota, skor) punya tautan "Kenapa?" yang menampilkan rinciannya.
 5. **Offline itu normal.** Tidak ada spinner tanpa akhir. Data lokal langsung tampil, lalu sync berjalan diam-diam.
 
-## 2. Gaya Visual
-| Token | Nilai awal (bisa disesuaikan) |
+## 2. Gaya Visual: Garis Ukur
+Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan letak kodenya ada di [gaya-desain.md](../gaya-desain.md). Hari Ini, Jadwal, menu, tab, dan jendela formulir sudah mengikutinya; halaman lain menyusul.
+
+| Token | Nilai |
 |---|---|
-| Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri); angka timer memakai `font-variant-numeric: tabular-nums` |
-| Warna dasar | Netral (slate/zinc) ±60% permukaan |
-| Warna sekunder | Permukaan kartu dan border ±30% |
-| Aksen | **Breaker Orange** (±`#F97316`) ±10%, khusus aksi utama dan sorotan |
-| Status | Hijau = tercapai, Kuning = peringatan, Merah = bentrok berat atau diblokir, Ungu = tidur |
-| Tema | Terang & gelap (ikut sistem, bisa diganti) |
-| Radius / jarak | Radius 12px kartu, 8px input; skala jarak 4/8 pt |
-| Gerak | 150–250 ms, ease-out; hormati `prefers-reduced-motion` |
+| Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri), spasi antarkata +0,07 em, judul dirapatkan paling banyak 0,01 em; angka memakai `font-variant-numeric: tabular-nums` |
+| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang" dan cincin fokus. Warna grafik redup hanya untuk data, koral hanya di logo, krem tidak dipakai lagi |
+| Status | Biru langit = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai cukup charcoal. Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
+| Panel & daftar | Paling banyak **satu panel charcoal** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak |
+| Garis ukur | Deretan garis tipis yang selalu mewakili data dan selalu punya angka tertulis: tegas = terpakai atau tercapai, pudar = sisa, merah = lewat, jarum biru = sekarang. Bukan hiasan latar |
+| Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama abu `#B8B8B8` dengan teks hitam, tanpa krem dan cokelat |
+| Radius (About #165) | Yang ditekan dan diisi 8 px · kartu, panel, dialog & sheet 10 px · lencana 4 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tanpa pil |
+| Ukuran huruf (About #165) | 12 · 14 · 16 · 24 px; tebal 400, 500, dan 600 (600 hanya judul dan angka utama) |
+| Jarak | Hanya enam: 4 · 8 · 16 · 24 · 40 (antarbagian) · 56 px (tepi dan antarkolom PC). Tepi layar HP 20 px |
+| Teks | Judul boleh turun sampai tiga baris, tidak dipotong "…"; angka dan satuannya selalu sebaris; paling banyak 70 huruf per baris; paling kecil 12 px |
+| Jendela formulir | HP: dari bawah. PC: isian pendek di tengah layar, detail dan ubah di panel kanan. Panel setinggi layar selalu punya tombol tutup |
+| Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
+| Gerak | 150–250 ms, ease-out; penanda menu dan tab 350 ms; hormati `prefers-reduced-motion` |
 | Ikon | lucide-react, garis 1,75 |
 
 ## 3. Navigasi
+Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur di dalam bilah abu (About #165).
+
 **Android (bottom nav, 5 item):**
 `Hari Ini · Jadwal · Produktif · Buku · Lainnya` (sampai Fase 5D)
 
 **Sejak Fase 5D (blueprint 1.1):** `Hari Ini · Jadwal · Produktif · Keuangan · Lainnya`
 - **Buku pindah ke Lainnya.** Tim tidak mendapat tab sendiri: pemilih ruang ada di kanan atas layar Produktif, dengan chip *Board · Whiteboard · Tracking*.
-- *Lainnya* berisi Buku, Workspace, Ruang, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+- *Lainnya* berisi Buku, Workspace, Ruang Tim, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
 - Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Workspace dan Reader tampil layar penuh (bottom nav disembunyikan).
 
-**Windows & Web (sidebar kiri, bisa diciutkan):**
+**Windows & Web (sidebar kiri, selebar ikon, melebar selama ditunjuk; About #164):**
 `Hari Ini · Jadwal · Produktif · Workspace · Ruang · Keuangan · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
 - Windows punya **ikon tray**: sisa Waktu Santai, sesi berjalan, buka aplikasi, jeda Guard.
 - Di Web, menu yang tidak didukung diberi badge "Aplikasi" dan membuka halaman ajakan unduh.
@@ -72,48 +81,62 @@
 ```
 
 ## 4. Layar Hari Ini (Beranda)
+Susunan sejak About #163. Di HP berurutan ke bawah:
 ```
 ┌────────────────────────────────────────┐
-│ Selamat pagi, Okta 👋        Sen, 7 Des │
-├────────────────────────────────────────┤
-│ ▸ BERIKUTNYA                            │
-│   Kuliah Algoritma · 08:00 (48 mnt)     │
-│   🔒 Mode Fokus aktif selama kuliah     │
-├──────────────────┬─────────────────────┤
-│ 🕌 Dzuhur  11:52  │ ⏳ Waktu Santai      │
-│   celah 12:00 ✓  │   45 / 75 mnt  Kenapa?│
-├──────────────────┴─────────────────────┤
-│ 🎯 Produktif hari ini  1j 20m / 3j      │
-│ ████████░░░░░░░░░░  44%   Skor 62       │
-├────────────────────────────────────────┤
-│ ☑ Rangkaian pagi: Mandi ✓ Sarapan ◻ …  │
-│ 📌 Kartu tenggat hari ini (2)           │
-├────────────────────────────────────────┤
-│ [ ▶ Mulai fokus ] [ + Jadwal ] [ ✎ Catat ]│
+│ Kamis, 24 Desember                      │
+│ Selamat malam, Raka                     │
+│ ┌────────────────────────────────────┐ │
+│ │ Sekarang                         … │ │ ← panel charcoal
+│ │ Futsal                             │ │
+│ │ Sampai 21.00, sisa 1 jam 1 mnt     │ │
+│ │              19.59                 │ │
+│ │ ı ı ı ı ┃┃┃┃ ı ┃┃┃┃┃ ı ı ı ┃●┃ ı ┃ │ │ ← isi hari ini
+│ │ 04   08   12   16   20   24        │ │
+│ │ [ Tandai selesai ] [ Mulai fokus ] │ │
+│ └────────────────────────────────────┘ │
+│ Berikutnya                    + Tambah  │
+│ 21.00  Ngaji bareng             45 mnt  │
+│ 22.30  Tidur                     7 jam  │
+│ 7 sudah lewat                        ⌄  │
+│ Tugas bertenggat                 Papan  │
+│ Ditugaskan ke saya (bila ada)           │
+│ Sejauh ini                   Statistik  │
+│ Produktif · Waktu Santai · Uang bulan ini│
 └────────────────────────────────────────┘
 ```
-Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kartu "Lengkapi setup" muncul selama ada langkah onboarding yang dilewati.
+- **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Tugas bertenggat dan Ditugaskan ke saya · Sejauh ini dan ruang tim. Garis harinya diberi nama kegiatan.
+- **Sejauh ini** memakai takaran kecil: angkanya tertulis, garisnya merah bila lewat batas. Catatan di bawah panel hanya muncul bila ada yang perlu dijawab atau diketahui (kehadiran jadwal wajib, izin pengingat, tidur kurang).
+- Sholat berikutnya tampil di **Berikutnya** seperti kegiatan lain.
+- Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82) dan tombol cepat "Catat" (T83).
 
 ## 5. Onboarding (pertama kali)
 1. **Selamat datang** (3 slide: masalah → cara kerja → janji privasi)
 2. **Akun:** daftar/masuk
-3. **Zona waktu & lokasi:** untuk waktu sholat; bisa dimatikan
-4. **Jadwal dasar:** jam tidur & bangun, tambah cepat kuliah/kerja
+3. **Zona waktu & lokasi:** pilih WIB / WITA / WIT (atau "Zona lain" yang diketik); lokasi untuk waktu sholat, bisa dilewati
+4. **Jadwal dasar:** jam tidur & bangun (bawaan 22:30–05:30), **langsung menjadi jadwal tidur harian** (About #154)
 5. **Target produktif harian** (default 3 jam)
 6. *(Android/Windows)* **Lazy Guard:** izin + aplikasi + kuota (bisa dilewati)
 7. *(Android)* **Wake Up:** izin + alarm pertama + uji tantangan (bisa dilewati)
-8. **Selesai**, lanjut ke Hari Ini
+8. **Selesai**: "Begini cara kerjanya" (Rencanakan → Kerjakan dengan timer → Dapatkan Waktu Santai), lalu Hari Ini
+
+**Sejak About #154 (UX untuk pengguna awam):**
+- Hari Ini menyapa ("Selamat siang, Okta") dan, untuk akun baru, menampilkan **Mulai di sini**: buat jadwal pertama, jalankan timer pertama, atur keuangan. Tercentang otomatis dari data, hilang setelah selesai atau ditutup.
+- Perangkat tanpa mouse (tablet) menampilkan nama menu kecil di bawah ikon sidebar, karena tidak punya hover untuk melebarkannya.
+- Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
+- Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu **Ruang Tim** ada di sidebar dan Lainnya.
+- Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
 
 ## 6. Inventaris Layar (minimal)
 | Modul | Layar |
 |---|---|
 | Auth | Masuk, Daftar, Lupa sandi |
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
-| Jadwal | Hari/Minggu/Agenda/Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
+| Jadwal | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
 | Workspace | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
-| Lazy Guard | Ringkasan, Kenapa kuotaku segini, Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
+| Lazy Guard | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Wake Up | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Coach | Laporan mingguan, Riwayat laporan |
 | Ruang Tim | Daftar ruang, Anggota & peran, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
@@ -146,4 +169,4 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 - Tidak mengandalkan warna saja: status juga memakai ikon atau teks.
 
 ## 10. Responsif
-Lebar 360–1440 px tanpa scroll horizontal. Breakpoint: `< 640` mobile (bottom nav), `640–1024` tablet (sidebar ciut), `> 1024` desktop (sidebar penuh, Board multi-kolom, Minggu 7 kolom).
+Lebar 360–1440 px tanpa scroll horizontal. Breakpoint: `< 640` mobile (bottom nav), `640–1024` tablet, `> 1024` desktop (Board multi-kolom, Pekan 7 kolom). Sidebar mulai 640 px: dengan mouse 72 px dan melebar ke 236 px selama ditunjuk, tanpa mouse 88 px dengan nama menu di bawah ikon.

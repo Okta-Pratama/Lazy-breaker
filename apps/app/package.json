@@ -1,17 +1,19 @@
 {
   "name": "@lazy-breaker/app",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "icons": "node scripts/generate-icons.js",
     "coach:bundle": "vite build --config vite.coach.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:offline": "E2E_OFFLINE=1 playwright test",
     "test:e2e:csp": "E2E_CSP=1 playwright test",
     "android:sync": "vite build && cap sync android",
     "android:open": "cap open android",
@@ -69,6 +71,9 @@
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

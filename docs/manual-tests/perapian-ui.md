@@ -15,7 +15,9 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] Tombol unduh Android/Windows bertuliskan "Segera hadir" (tautan belum diisi).
 
 ## Tema & animasi
-- [ ] Tema terang & gelap: warna Charcoal / Sand / Off-white, teks keterangan tetap terbaca.
+- [ ] Tema terang & gelap: charcoal, putih, dan abu dengan sedikit biru, tanpa krem. Teks keterangan tetap terbaca.
+- [ ] PC: sidebar hanya selebar ikon. Tunjuk dengan mouse → melebar dan nama menunya terbaca, isi halaman tidak bergeser. Gerakkan mouse keluar → mengecil lagi. Klik satu menu lalu keluar → tetap mengecil.
+- [ ] Tablet atau layar sentuh ≥ 640 px: nama menu selalu tertulis kecil di bawah ikon.
 - [ ] Berpindah menu (Hari Ini → Jadwal → Produktif …): isi halaman muncul halus (pudar + naik sedikit), tidak terasa lambat.
 - [ ] Nyalakan **kurangi animasi** (Windows: Pengaturan → Aksesibilitas → Efek visual → Efek animasi **mati**; Android: Aksesibilitas → Hapus animasi). Isi halaman hanya memudar tanpa bergerak, landing tanpa animasi gulir.
 
@@ -31,7 +33,7 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] Di HP: bar "Sedang mengerjakan apa?" tidak terpotong, tombol header muat satu baris (Statistik & Pengaturan cukup ikon).
 
 ## Layar lain
-- [ ] **Hari Ini** di desktop: dua kolom (jadwal di kiri; progres produktif & kartu bertenggat di kanan). Di HP satu kolom.
+- [ ] **Hari Ini** di desktop: panel "Sekarang" selebar halaman, lalu tiga kolom (Berikutnya, Tugas bertenggat, Sejauh ini). Di HP satu kolom.
 - [ ] Hari tanpa jadwal: hanya satu ajakan "Tambah jadwal", bukan dua.
 - [ ] **Jadwal** di HP: tombol Pengaturan cukup ikon, tombol header muat satu baris.
 - [ ] **Pengaturan**: Tampilan (tema, bahasa) → daftar **Pengaturan fitur** (Jadwal & Sholat, Produktif, Sinkronisasi; ketuk → halamannya) → Akun.

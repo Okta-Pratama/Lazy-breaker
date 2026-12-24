@@ -13,7 +13,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetTitle,
+  SheetHeader,
   TextField,
 } from '@lazy-breaker/ui';
 import { PenLine, Trash2, X } from 'lucide-react';
@@ -59,16 +59,8 @@ export function CardSheet(props: CardSheetProps) {
   const { t } = useTranslation();
   return (
     <Sheet open={card !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent
-        side="right"
-        className="w-full overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))] sm:w-[30rem] sm:max-w-[30rem]"
-      >
-        <div className="flex items-center justify-between">
-          <SheetTitle>{t('focus.card.details')}</SheetTitle>
-          <Button variant="ghost" size="icon" aria-label={t('common.back')} onClick={onClose}>
-            <X aria-hidden="true" strokeWidth={1.75} />
-          </Button>
-        </div>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:w-[30rem] sm:max-w-[30rem]">
+        <SheetHeader closeLabel={t('common.close')}>{t('focus.card.details')}</SheetHeader>
         <SheetDescription className="sr-only">{card?.title}</SheetDescription>
         {card ? <CardForm key={card.id} {...props} card={card} /> : null}
         {card && props.team ? (
@@ -80,7 +72,7 @@ export function CardSheet(props: CardSheetProps) {
 }
 
 const selectClass =
-  'h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+  'h-11 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 function CardForm({
   card,
@@ -217,7 +209,7 @@ function CardForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={5}
-              className="rounded-md border border-input bg-background p-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+              className="rounded-md border border-input bg-card p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
             />
             <p id={`desc-hint-${card.id}`} className="text-xs text-muted-foreground">
               {t('focus.card.descriptionHint')}
@@ -488,7 +480,7 @@ function SelectField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium">
+    <label className="flex flex-col gap-2 text-sm font-medium">
       {label}
       <select
         value={value}

@@ -1,6 +1,6 @@
 import type { Unsubscribe } from '../types';
 
-export type NotificationChannelId = 'jadwal' | 'sholat' | 'rangkaian' | 'ruang';
+export type NotificationChannelId = 'jadwal' | 'sholat' | 'rangkaian' | 'ruang' | 'coach';
 export type NotificationActionId = 'done' | 'snooze' | 'skip';
 
 /** Satu notifikasi terjadwal. Teks sudah jadi (i18n dirakit di aplikasi). */

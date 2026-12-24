@@ -33,13 +33,28 @@ const pairs: Array<[string, string]> = [
   ['foreground', 'background'],
   ['muted-foreground', 'background'],
   ['muted-foreground', 'card'], // keterangan di kartu
-  ['muted-foreground', 'secondary'], // tab tidak aktif di jalur tab
+  ['muted-foreground', 'secondary'],
   ['foreground', 'card'],
   ['primary-foreground', 'primary'], // label tombol utama
-  ['primary', 'background'], // label nav aktif (text-primary)
-  ['accent-foreground', 'accent'], // item sidebar aktif, badge
+  ['primary', 'background'],
+  ['accent-foreground', 'accent'], // yang terpilih: menu PC, pilihan, lencana
+  ['muted-foreground', 'accent'],
   ['secondary-foreground', 'secondary'],
   ['destructive-foreground', 'destructive'],
+  ['destructive', 'background'], // "Terlambat", "Lewat 32 mnt"
+  ['destructive', 'card'],
+  // Biru langit sebagai teks "sekarang".
+  ['sky', 'background'],
+  ['sky', 'card'],
+  ['sky', 'sky-soft'], // label di atas sorotan langit muda
+  ['sky-foreground', 'sky'],
+  ['foreground', 'sky-soft'],
+  // Panel charcoal (gaya-desain §5).
+  ['ink-panel-foreground', 'ink-panel'],
+  ['ink-panel-muted', 'ink-panel'],
+  ['ink-panel-sky', 'ink-panel'],
+  ['ink-panel-over', 'ink-panel'],
+  ['ink-panel-action-foreground', 'ink-panel-action'],
 ];
 
 describe.each([':root', '.dark'] as const)('kontras token %s', (selector) => {

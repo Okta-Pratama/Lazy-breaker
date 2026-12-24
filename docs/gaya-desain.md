@@ -1,0 +1,189 @@
+# Gaya Desain: Garis Ukur
+
+> **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), **Hari Ini**, dan **Jadwal**. Halaman lain sudah ikut bagian bersamanya, sedangkan susunan isinya menyusul (lihat "Urutan pengerjaan").
+> Gambar di halaman ini adalah contoh rancangan yang disetujui, bukan tangkapan aplikasi. "Sekarang" di gambar berarti tampilan sebelum gaya ini. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
+> **Sesudah gambar ini dibuat, dua hal berubah** atas permintaan pemilik (About #164): sudutnya jauh lebih tegas daripada di gambar, dan sidebar PC hanya selebar ikon lalu melebar saat ditunjuk.
+> **Diperbarui 2026-12-25 (About #165):** satu aturan huruf, sudut, dan tombol untuk semua halaman, ada di §2, §5, dan §8. Menu dan tab aktif ditandai abu, bukan garis biru.
+> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T85 dijelaskan.
+
+## Ringkasnya
+
+Gaya yang cocok untuk Lazybreaker adalah **tenang seperti alat ukur**. Aplikasi ini pada dasarnya menakar tiga hal: waktu, uang, dan jatah layar. Jadi hiasannya diambil dari penggaris dan stopwatch: deretan garis tipis dengan satu jarum biru yang menunjuk "sekarang".
+
+Warnanya tetap yang sudah disetujui: charcoal, putih, abu, dan sedikit biru langit. Yang berubah:
+
+1. **Ada ruang bernafas.** Hanya enam ukuran jarak, dan layar pertama tidak memuat semuanya sekaligus.
+2. **Tulisan tampil utuh.** Judul boleh turun baris, lencana pindah ke bawah judul, spasi antarkata dilonggarkan.
+3. **Satu panel utama per layar.** Isinya jawaban terpenting halaman itu. Sisanya daftar polos tanpa kotak di dalam kotak.
+
+## Contoh
+
+**HP, Hari Ini: sekarang dan usulan**
+
+![Hari Ini di HP, sekarang dan usulan](gaya-desain/hp-hari-ini.png)
+
+**HP, Jadwal dan Keuangan.** Judul "Kuliah Algoritma dan Struktur Data Lanjut" tampil utuh.
+
+![Jadwal dan Keuangan di HP](gaya-desain/hp-jadwal.png)
+
+**HP, tema gelap, Produktif, dan Lazy Guard**
+
+![Tema gelap, Produktif, dan Lazy Guard](gaya-desain/hp-lain.png)
+
+**PC, Hari Ini**
+
+![Hari Ini di PC, sekarang dan usulan](gaya-desain/pc-hari-ini.png)
+
+**PC, Jadwal**
+
+![Jadwal di PC, sekarang dan usulan](gaya-desain/pc-jadwal.png)
+
+## Kenapa cocok
+
+- **Sesuai isi aplikasinya.** Pertanyaan pengguna hampir selalu "sekarang apa" dan "sisa berapa". Penggaris dengan jarum menjawab keduanya sekali lihat.
+- **Tetap bermotif, tetapi tidak ramai.** Kartu yang bermotif pernah diminta supaya tidak kaku. Lingkaran dan titik yang sekarang hanya hiasan. Garis ukur menggantikannya dan selalu berisi data.
+- **Tidak warna-warni.** Biru hanya berarti "sekarang", merah hanya berarti "lewat atau terlambat".
+- **Sesuai blueprint 09 §1:** tenang, dan satu tugas utama per layar.
+
+## Aturan
+
+### 1. Ruang bernafas
+
+Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
+
+| Jarak | Dipakai untuk |
+|---|---|
+| 4 px | Judul dan keterangannya |
+| 8 px | Ikon dan tulisannya, label dan isiannya, judul bagian dan isinya |
+| 16 px | Atas dan bawah tiap baris daftar, antartombol |
+| 24 px | Tepi dalam panel, antarisian formulir, kepala halaman ke isi |
+| 40 px | Antarbagian |
+| 56 px | Tepi halaman dan antarkolom di PC |
+
+- Tepi layar HP 20 px.
+- Jarak antarkelompok selalu jelas lebih besar daripada jarak di dalam kelompok, supaya mata tahu mana yang sekelompok.
+- Layar pertama di HP: satu panel, satu daftar pendek, satu tombol utama. Sisanya digulir atau masuk menu titik tiga.
+- Tombol utama setinggi 48 px, yang lain paling kecil 44 px.
+
+### 2. Tulisan
+
+- Huruf tetap Plus Jakarta Sans. Spasi antarkata ditambah 0,07 em, dan judul tidak dirapatkan (T13).
+- Judul boleh turun sampai tiga baris, di daftar maupun di kolom kalender. Tanda "…" hanya jalan terakhir.
+- Kotak pilih selebar isinya, jadi pilihannya tidak terpotong (T17).
+- Di kanan judul hanya boleh ada angka pendek atau satu tombol. Lencana jadi teks kecil di bawah judul. Mode Fokus dan Ketat cukup di halaman detail.
+- Angka dan satuannya selalu sebaris: "15 jam 40 mnt" tidak boleh pecah.
+- Paling banyak 70 huruf per baris, jarak baris 1,5, ukuran terkecil 12 px.
+- Ukuran di aplikasi hanya empat: 12 (keterangan), 14 (isi dan tombol), 16 (judul bagian dan isian di HP), 24 (judul halaman dan angka utama). Skor boleh 30. Landing boleh 18, 30, dan 44 untuk judul.
+- Tebal hanya tiga: 400 untuk isi, 500 untuk nama baris, label, dan tombol, 600 untuk judul dan angka utama. Tidak ada 700.
+- Tiap halaman diuji dengan judul 60 huruf, nominal Rp125.750.000, lebar 320 px, dan huruf 130% sebelum dinyatakan selesai.
+
+### 3. Tiap warna punya satu tugas
+
+| Warna | Tugasnya |
+|---|---|
+| Charcoal | Tulisan, panel utama, dan satu tombol utama per layar |
+| Putih dan abu | Latar, garis tipis, dan pilihan yang sedang terpilih |
+| Biru langit | Hanya "sekarang": jarum dan kegiatan yang berjalan, ditambah cincin fokus |
+| Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
+| Warna grafik redup | Hanya data di Statistik dan Keuangan |
+| Koral | Hanya di logo |
+
+Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
+
+### 4. Garis ukur
+
+- Tiap garis mewakili jumlah yang sama. Garis tegas berarti terpakai atau tercapai, garis pudar berarti sisa, garis merah berarti lewat batas, dan jarum biru berarti sekarang.
+- Selalu ada angka tertulis di dekatnya. Garisnya pelengkap, jadi pembaca layar cukup membaca angkanya.
+- Dipakai untuk isi hari, timer, target, Waktu Santai, pos keuangan, target tabungan, dan kemajuan membaca.
+- Tidak pernah dipakai sebagai hiasan latar. Lingkaran dan titik dilepas.
+
+### 5. Panel, daftar, dan formulir
+
+- Satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
+- Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
+- Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
+- Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
+- Bila tombol di jendela lebih dari satu, simpan di kanan dan hapus di kiri. Bila hanya satu, selebar jendelanya. Panel setinggi layar punya judul dan tombol tutup yang tetap terlihat saat isinya digulir (T84).
+- Isian dan tombol di sampingnya sejajar dan sama tinggi, penjelasannya di bawah (T26).
+- Bagian yang bisa dilipat memakai satu bentuk panah di seluruh aplikasi (T70).
+- Sudut hanya dua: 8 px untuk yang ditekan dan diisi, 10 px untuk yang menampung isi (kartu, panel, jendela). Lencana 4 px dan bilah kemajuan 2 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tidak ada pil (About #165).
+- Lebar isi sama dengan lebar judul halamannya. Halaman formulir boleh lebih sempit, tetapi tetap rata kiri.
+- Judul selalu rata dengan isi di bawahnya. Panah kembali di PC menggantung di kiri judul, sejajar baris pertamanya. Di HP panah punya baris sendiri di atas judul, karena tepi layarnya terlalu sempit (T25, T68).
+
+### 6. Sidebar PC
+
+- Selebar ikon saja (72 px), lalu melebar (236 px) selama ditunjuk dan mengecil lagi begitu kursor keluar. Tidak ada tombol untuk menciutkan (About #164).
+- Saat melebar ia melayang di atas halaman, jadi isi halaman tidak bergeser. Ada jeda 0,1 detik supaya tidak terbuka karena kursor hanya lewat.
+- Pindah menu dengan keyboard juga melebarkannya. Tablet tidak punya kursor, jadi di sana nama menu selalu tertulis di bawah ikon.
+
+### 7. Gerak
+
+Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke tempatnya, paling lama 250 ms. Penanda menu dan tab meluncur 350 ms ke yang dipilih. Tidak ada gerak bila pengguna memilih "kurangi gerakan".
+
+### 8. Tombol, menu, dan pilihan
+
+- Semua tombol sama bentuk, tebal, dan ukuran hurufnya. Yang membedakan hanya warnanya: charcoal untuk aksi utama, bergaris untuk aksi lain, polos untuk ikon.
+- Ikon di depan tulisan, kecuali panah yang menunjukkan arah.
+- Yang aktif di sidebar dan menu bawah: latar abu lembut. Di tab: kotak putih di dalam bilah abu. Pilihan di formulir: abu lembut dengan garis tepi charcoal.
+
+## Yang berubah
+
+| Bagian | Sebelumnya | Garis Ukur |
+|---|---|---|
+| Hiasan kartu | Lingkaran dan titik tanpa arti | Garis ukur yang berisi data |
+| Kartu | Hampir semua isi memakai kotak putih bergaris | Satu panel utama, sisanya daftar polos |
+| Menu aktif | Kotak charcoal | Latar abu lembut yang meluncur |
+| Tab | Tombol di dalam kotak abu | Kotak putih yang meluncur di dalam bilah abu |
+| Judul panjang | Dipotong "…" | Turun ke baris berikutnya |
+| Sholat di Jadwal | Satu kotak per waktu sholat | Satu baris tipis |
+| Judul Hari Ini | "Hari Ini" dengan sapaan kecil | Sapaan jadi judul, tanggal di atasnya |
+| Sudut | Melengkung 6 sampai 20 px, ditambah pil dan ikon bulat | Dua ukuran saja: 8 dan 10 px |
+| Sidebar PC | Selalu lebar, diciutkan lewat tombol | Selebar ikon, melebar saat ditunjuk |
+
+## Gaya lain yang dipertimbangkan
+
+| Gaya | Kenapa tidak dipilih |
+|---|---|
+| Kaca buram | Tulisan sulit dibaca, berat di HP murah, dan dilarang blueprint 09 |
+| Timbul lembut (neumorphism) | Batas tombolnya samar dan kontrasnya rendah |
+| Ceria seperti permainan | Usulan warna-warni sudah pernah ditolak |
+| Bawaan Android (Material) | Aman, tetapi sama dengan banyak aplikasi lain dan terasa asing di PC |
+| Abu polos tanpa motif | Rapi, tetapi membosankan |
+
+## Yang belum dipastikan
+
+- Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan belum digambar. Aturannya sama, gambarnya dibuat sebelum halaman itu dikerjakan.
+- Contoh ini belum dicoba di HP sungguhan dan belum dinilai pengguna lain.
+
+## Urutan pengerjaan
+
+- [x] Spasi kata dan jarak baku di tema.
+- [x] Bagian yang dipakai bersama: panel, baris daftar, garis ukur, tab, menu, dan jendela formulir.
+- [x] Hari Ini dan Jadwal.
+- [x] Blueprint 09 dan Log Keputusan (About #163).
+- [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
+- [x] Huruf, sudut, tombol, dan tepi yang sama di semua halaman (About #165).
+- [ ] Revisi per halaman bersama pemilik, satu per satu.
+- [ ] Landing page: sudah ikut aturan yang sama, revisinya paling akhir (permintaan pemilik).
+- [ ] Keuangan, Produktif, dan Lazy Guard. Contoh gambarnya sudah disetujui di atas.
+- [ ] Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan. Gambarnya dibuat dulu.
+
+Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70. Yang sudah beres ditandai di [kekurangan-tampilan.md](kekurangan-tampilan.md).
+
+## Bagian yang dipakai di kode
+
+Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
+
+| Bagian | Nama | Letak |
+|---|---|---|
+| Warna, spasi kata, sudut | token dan aturan dasar | `packages/ui/src/styles/theme.css` |
+| Panel charcoal | `Panel` | `packages/ui/src/components/panel.tsx` |
+| Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
+| Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
+| Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
+| Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
+| Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |
+| Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |
+| Kepala halaman | `Page`, `PageHeader` | `apps/app/src/shared/Page.tsx` |
+| Tab dan pilihan | `ChoiceGroup` | `apps/app/src/shared/ChoiceGroup.tsx` |
+| Angka dengan satuannya | `formatMinutes` (spasinya tidak bisa pecah) | `apps/app/src/shared/format-minutes.ts` |

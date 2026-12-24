@@ -1,29 +1,98 @@
+import { Button, Section, Skeleton } from '@lazy-breaker/ui';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { TodayFinanceCard } from '@/features/finance';
-import { AssignedCards, DueCards, TodayProgress } from '@/features/productivity';
-import { TodaySchedule } from '@/features/schedule';
+import { Link } from 'react-router';
+import { useProfile } from '@/app/data/hooks';
+import { TodayFinance } from '@/features/finance';
+import { TodayLeisure } from '@/features/guard';
+import { AssignedCards, DueCards, StartFocusButton, TodayProgress } from '@/features/productivity';
+import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
 import { TeamPresenceCards } from '@/features/spaces';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
+import { GettingStarted } from '../components/GettingStarted';
+
+/** Sapaan menurut jam lokal perangkat; cukup kasar (pagi/siang/sore/malam). */
+function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' | 'night' {
+  if (hour >= 4 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 15) return 'afternoon';
+  if (hour >= 15 && hour < 18) return 'evening';
+  return 'night';
+}
 
 /**
- * Hari Ini: jadwal & linimasa di kolom utama; progres produktif dan kartu bertenggat di samping
- * pada layar lebar (di HP turun ke bawah).
+ * Hari Ini: panel "sekarang", lalu yang berikutnya, tugas bertenggat, dan takaran hari ini. Di HP
+ * berurutan ke bawah, di PC berdampingan (gaya-desain, contoh "Hari Ini").
  */
 export function Component() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const name = useProfile()?.display_name?.trim();
+  const today = useTodaySchedule();
+  const greeting = t(`today.greeting.${greetingKey(new Date().getHours())}`);
+  const main = today?.main ?? null;
   return (
     <div className={PAGE_CLASS}>
-      <PageHeader title={t('today.title')} />
-      {/* Tanggal & jam dari TodaySchedule tampil tepat di bawah judul, seperti penjelas header. */}
-      <div className="mt-0.5 grid items-start gap-x-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <TodaySchedule />
-        <aside className="lg:sticky lg:top-6 lg:pt-11 lg:[&>section:first-child]:mt-0">
-          <TodayProgress />
-          <TodayFinanceCard />
-          <DueCards />
-          <AssignedCards />
-          <TeamPresenceCards />
-        </aside>
+      <PageHeader
+        above={today ? formatDay(today.day, i18n.language) : '\u00a0'}
+        title={
+          <>
+            {/* Nama halaman untuk pembaca layar; yang terlihat cukup sapaannya. */}
+            <span className="sr-only">{t('today.title')}. </span>
+            {name ? t('today.greeting.withName', { greeting, name }) : greeting}
+          </>
+        }
+        actions={
+          <Button asChild variant="outline" size="lg" className="max-lg:hidden">
+            <Link to="/schedule/new">
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+              {t('schedule.add')}
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mt-6 flex flex-col gap-10">
+        <GettingStarted />
+        {today ? (
+          <TodayNow
+            today={today}
+            action={
+              main?.kind === 'sleep' ? null : (
+                <StartFocusButton
+                  note={main?.title ?? null}
+                  variant={main ? 'outline' : 'default'}
+                />
+              )
+            }
+          />
+        ) : (
+          <Skeleton className="h-72 w-full rounded-xl" />
+        )}
+        {today ? <TodayNotes today={today} /> : null}
+        {/* Di HP pembungkus kolomnya dilebur supaya bagian yang kosong tidak menyisakan jarak. */}
+        <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_290px]">
+          {today ? <TodayNext today={today} /> : null}
+          <div className="flex flex-col gap-10 max-lg:contents">
+            <DueCards />
+            <AssignedCards />
+          </div>
+          <div className="flex flex-col gap-10 max-lg:contents lg:max-xl:col-span-2">
+            <Section
+              id="so-far-title"
+              title={t('today.soFar')}
+              action={
+                <Button asChild variant="link" size="link">
+                  <Link to="/focus/stats">{t('nav.stats')}</Link>
+                </Button>
+              }
+            >
+              <div className="grid gap-x-14 lg:max-xl:grid-cols-2">
+                <TodayProgress />
+                <TodayLeisure />
+                <TodayFinance />
+              </div>
+            </Section>
+            <TeamPresenceCards />
+          </div>
+        </div>
       </div>
     </div>
   );

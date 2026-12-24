@@ -1,13 +1,10 @@
 import { newId, type RowOf, type SpaceRole } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { act, configure, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { createBoard, createCard } from './lib/board-actions';
-
-// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -136,5 +133,11 @@ describe('kartu ruang tim', () => {
     await app.router.navigate('/');
     const section = await screen.findByRole('region', { name: 'Ditugaskan ke saya' });
     expect(within(section).getByText('Bab 2')).toBeVisible();
+
+    // Begitu tenggatnya dekat, ia pindah ke daftar tenggat dan tidak disebut dua kali.
+    await app.db.rows('cards').update(card.id, { due_at: new Date().toISOString() });
+    const due = await screen.findByRole('region', { name: 'Tugas bertenggat' });
+    expect(await within(due).findByText('Bab 2')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Ditugaskan ke saya' })).toBeNull();
   });
 });

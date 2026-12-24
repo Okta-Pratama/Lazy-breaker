@@ -1,6 +1,7 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { can, type RowOf } from '@lazy-breaker/core';
 import { Button, Skeleton } from '@lazy-breaker/ui';
-import { ChartColumn, ClipboardPen, Settings2 } from 'lucide-react';
+import { ChartColumn, Settings2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -42,6 +43,7 @@ export function Component() {
   const cardSeconds = useCardSeconds();
   const [manualOpen, setManualOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const undoable = useUndoable();
   const [editing, setEditing] = useState<RowOf<'activity_sessions'> | null>(null);
   const types = useActivityTypes();
   const options = useDayOptions();
@@ -99,14 +101,15 @@ export function Component() {
 
   const deleteSession = async (row: RowOf<'activity_sessions'>) => {
     if (!sessionsRepo) return;
-    await sessionsRepo.softDelete(row.id);
+    await undoable(t('focus.log.entry'), ['activity_sessions'], () =>
+      sessionsRepo.softDelete(row.id),
+    );
     setEditing(null);
-    setNotice(t('focus.log.deleted'));
   };
 
   if (!boards || !cards || !sessions || !types || !options) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-4 py-6" aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="mt-4 h-32 w-full" />
       </div>
@@ -121,24 +124,14 @@ export function Component() {
         actions={
           <>
             <SpaceSwitcher />
-            <Button
-              variant="outline"
-              onClick={() => {
-                setNotice(null);
-                setManualOpen(true);
-              }}
-            >
-              <ClipboardPen aria-hidden="true" strokeWidth={1.75} />
-              {t('focus.manual.title')}
-            </Button>
             <Button asChild variant="outline">
-              <Link to="/focus/stats" aria-label={t('focus.openStats')}>
+              <Link to="/focus/stats">
                 <ChartColumn aria-hidden="true" strokeWidth={1.75} />
-                {/* Di HP cukup ikon supaya tombol header muat satu baris. */}
-                <span className="hidden sm:inline">{t('focus.openStats')}</span>
+                {t('focus.openStats')}
               </Link>
             </Button>
-            <Button asChild variant="outline">
+            {/* Di HP hanya ikon, jadi lingkaran: kapsul kosong membuatnya turun ke baris kedua. */}
+            <Button asChild variant="outline" className="max-sm:size-11 max-sm:px-0">
               <Link to="/settings/productivity" aria-label={t('focus.settings.link')}>
                 <Settings2 aria-hidden="true" strokeWidth={1.75} />
                 <span className="hidden sm:inline">{t('common.settings')}</span>
@@ -157,19 +150,19 @@ export function Component() {
         <nav aria-label={t('focus.teamNav.label')} className="mt-4 flex flex-wrap gap-2">
           <span
             aria-current="page"
-            className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+            className="flex min-h-11 items-center rounded-md border border-primary bg-accent px-5 text-sm font-medium text-accent-foreground"
           >
             {t('focus.teamNav.board')}
           </span>
           <Link
             to="/workspace"
-            className="rounded-full border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-11 items-center rounded-md border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.whiteboard')}
           </Link>
           <Link
             to={`/spaces/${active.space.id}/tracking`}
-            className="rounded-full border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-11 items-center rounded-md border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.tracking')}
           </Link>
@@ -178,6 +171,20 @@ export function Component() {
 
       <div className="mt-5">
         <QuickStartBar types={types} cards={cards} />
+        {/* Catat manual dekat bar timer: di situlah pengguna sadar lupa menyalakannya. */}
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t('focus.manual.prompt')}{' '}
+          <button
+            type="button"
+            className="font-medium text-foreground underline underline-offset-4"
+            onClick={() => {
+              setNotice(null);
+              setManualOpen(true);
+            }}
+          >
+            {t('focus.manual.title')}
+          </button>
+        </p>
       </div>
 
       <div className="mt-5">

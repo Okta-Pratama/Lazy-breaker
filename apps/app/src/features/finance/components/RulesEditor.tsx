@@ -1,6 +1,6 @@
 import type { FinanceGoalRow, FinancePocketRow } from '@lazy-breaker/core';
 import { Button, cn, TextField } from '@lazy-breaker/ui';
-import { Archive, ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import { Archive, ArrowDown, ArrowUp, ChevronDown, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -17,6 +17,12 @@ import {
 } from '../lib/rules-draft';
 import { CheckField, SelectField } from './Fields';
 
+const ROLLOVER_LABEL: Record<PocketDraft['rollover'], string> = {
+  carry: 'finance.rules.rolloverCarry',
+  to_goal: 'finance.rules.rolloverGoal',
+  reset: 'finance.rules.rolloverReset',
+};
+
 /** Atur aturan (12 §5): pos + aturan, prioritas, sub-pos, akhir periode, tanggal tagihan. */
 export function RulesEditor({
   pockets,
@@ -31,6 +37,13 @@ export function RulesEditor({
   const [drafts, setDrafts] = useState<PocketDraft[]>(() => draftFrom(pockets));
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpened((keys) => {
+      const next = new Set(keys);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   const check = checkDraft(drafts);
   const live = drafts.filter((d) => !d.archived);
   const tops = live.filter((d) => d.parentKey === null);
@@ -87,10 +100,12 @@ export function RulesEditor({
   ) => {
     const errors = showErrors ? (check.fields[d.key] ?? []) : [];
     const children = live.filter((c) => c.parentKey === d.key);
+    // Kolom yang salah tidak boleh tersembunyi.
+    const advanced = opened.has(d.key) || errors.includes('dueDay');
     return (
       <li
         key={d.key}
-        className={cn('rounded-lg border bg-card p-3', d.parentKey && 'bg-background')}
+        className={cn('rounded-lg border bg-card p-4', d.parentKey && 'bg-background')}
       >
         <div className="flex items-center gap-2">
           {d.parentKey === null ? (
@@ -179,6 +194,21 @@ export function RulesEditor({
               {t('finance.rules.remainderHint')}
             </p>
           )}
+          <button
+            type="button"
+            aria-expanded={advanced}
+            onClick={() => toggle(d.key)}
+            className="flex min-h-11 items-center gap-1.5 self-end rounded-md text-left text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={cn('size-4 shrink-0', advanced && 'rotate-180')}
+              strokeWidth={1.75}
+            />
+            {t('finance.rules.advanced', { rollover: t(ROLLOVER_LABEL[d.rollover]) })}
+          </button>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3" hidden={!advanced}>
           <TextField
             label={t('finance.rules.dueDay')}
             hint={t('finance.rules.dueDayHint')}
@@ -262,7 +292,7 @@ export function RulesEditor({
     >
       <p
         className={cn(
-          'rounded-lg border p-3 text-sm',
+          'rounded-lg border bg-card p-4 text-sm',
           total === 10_000 || live.some((d) => d.parentKey === null && d.rule === 'remainder')
             ? 'bg-secondary'
             : 'border-warning text-warning',
@@ -271,7 +301,7 @@ export function RulesEditor({
       >
         {t('finance.rules.total', { total: formatPercent(total) })}
       </p>
-      <ul className="mt-4 flex flex-col gap-3">
+      <ul className="mt-4 grid items-start gap-3 xl:grid-cols-2">
         {tops.map((d, i) => renderPocket(d, i, tops, i))}
       </ul>
       <Button

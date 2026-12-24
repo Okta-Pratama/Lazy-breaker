@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { can, type TemplateId } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { CloudOff, Pencil, Pin, PinOff, Plus, Shapes, Trash2, Upload } from 'lucide-react';
@@ -14,7 +15,7 @@ import { RenameSheet } from '../components/RenameSheet';
 import { WhiteboardThumbnail } from '../components/WhiteboardThumbnail';
 import {
   createWhiteboard,
-  deleteWhiteboard,
+  purgeWhiteboardFiles,
   filterWhiteboards,
   sortWhiteboards,
   type WhiteboardSort,
@@ -22,9 +23,11 @@ import {
 import { importWhiteboard, WhiteboardImportError } from '../lib/export';
 import { useDraftIds, useWhiteboardSaver, useWhiteboards, type WhiteboardRow } from '../lib/hooks';
 import { usePendingDraftFlush } from '../lib/use-pending-flush';
+import { useStringList } from '@/shared/use-string-list';
 
 export function Component() {
   const { t, i18n } = useTranslation();
+  const emptyHighlights = useStringList('workspace.emptyHighlights');
   const navigate = useNavigate();
   const { db, whiteboards: remote } = useData();
   const active = useActiveSpace();
@@ -38,6 +41,7 @@ export function Component() {
   const readOnly = !can(active?.role, 'edit_content', active?.kind);
   const drafts = useDraftIds();
   const repo = useRepository('whiteboards');
+  const undoable = useUndoable();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<WhiteboardSort>('updated');
   const [creating, setCreating] = useState(false);
@@ -86,7 +90,7 @@ export function Component() {
 
   if (!rows) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-4 py-6" aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="mt-4 h-32 w-full" />
       </div>
@@ -158,6 +162,7 @@ export function Component() {
           icon={Shapes}
           title={t('workspace.emptyTitle')}
           description={t('workspace.emptyDescription')}
+          highlights={emptyHighlights}
           action={
             readOnly
               ? undefined
@@ -187,13 +192,16 @@ export function Component() {
             >
               {visible.map((row) => {
                 return (
-                  <li key={row.id} className="flex flex-col rounded-xl border bg-card shadow-sm">
+                  <li
+                    key={row.id}
+                    className="flex min-w-0 flex-col rounded-xl border bg-card shadow-sm"
+                  >
                     <Link
                       to={`/workspace/${row.id}`}
                       className="flex flex-1 flex-col gap-2 rounded-t-xl p-4 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <WhiteboardThumbnail row={row} />
-                      <span className="flex items-center gap-1.5 font-semibold">
+                      <span className="flex items-center gap-1.5 font-medium">
                         {row.is_pinned ? (
                           <Pin
                             aria-label={t('workspace.pinned')}
@@ -278,7 +286,15 @@ export function Component() {
         cancelLabel={t('workspace.cancel')}
         destructive
         onConfirm={() => {
-          if (deleting && repo) void deleteWhiteboard(repo, db, remote, deleting);
+          if (deleting && repo) {
+            // File di server baru dibuang setelah kesempatan mengurungkan lewat.
+            void undoable(
+              deleting.title,
+              ['whiteboards'],
+              () => repo.softDelete(deleting.id),
+              () => void purgeWhiteboardFiles(db, remote, deleting),
+            );
+          }
           setDeleting(null);
         }}
       />

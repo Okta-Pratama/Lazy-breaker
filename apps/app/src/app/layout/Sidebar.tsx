@@ -1,101 +1,102 @@
-import { Badge, Button, cn, Tooltip, TooltipContent, TooltipTrigger } from '@lazy-breaker/ui';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { useMediaQuery } from '@/shared/use-media-query';
+import { Logo } from '@/shared/Logo';
+import { useGlide } from '@/shared/use-glide';
 import { usePlatform } from '../use-platform';
-import { useUiStore } from '../stores/ui-store';
-import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
+import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from './nav-items';
 
-/** Sidebar ≥640px: ciut (ikon saja) di 640–1024, penuh di >1024 kecuali diciutkan (09 §10). */
+/** Awal kelompok: alat pendukung dan Pengaturan dipisah jarak dari menu harian. */
+const GROUP_STARTS: readonly string[] = ['guard', 'settings'];
+const TOP_KEY = 'search';
+const SIDEBAR_ITEMS = [
+  ...navItems.filter((item) => item.key === TOP_KEY),
+  ...navItems.filter((item) => item.key !== TOP_KEY),
+];
+
+/** Tulisan yang baru terlihat saat sidebar melebar; letaknya tetap, jadi ikonnya tidak bergeser. */
+const REVEAL =
+  'can-hover:opacity-0 can-hover:transition-opacity can-hover:delay-150 can-hover:duration-150 can-hover:group-hover/side:opacity-100 can-hover:group-hover/side:delay-100 can-hover:group-has-focus-visible/side:opacity-100';
+
+/**
+ * Sidebar ≥640px. Dengan mouse hanya ikon yang tampil, lalu melebar selama ditunjuk (About #164).
+ * Ia melayang di atas halaman, jadi isi halaman tidak ikut bergeser. Memakai `:focus-visible`,
+ * bukan `:focus-within`: menu yang baru diklik tetap memegang fokus dan akan menahannya terbuka.
+ * Tanpa mouse (tablet) tidak ada hover, jadi nama menu tampil kecil di bawah ikon (About #154).
+ */
 export function Sidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { capabilities } = usePlatform();
-  const collapsed = useUiStore((s) => s.sidebarCollapsed);
-  const toggleSidebar = useUiStore((s) => s.toggleSidebar);
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const expanded = isDesktop && !collapsed;
   const activeKey = findActiveNavKey(pathname);
+  const glide = useGlide<HTMLDivElement>(activeKey);
 
   return (
-    <aside
+    <div className="sticky top-0 z-40 hidden h-dvh w-[88px] shrink-0 can-hover:w-[72px] sm:block">
+      <aside
+        className={cn(
+          'group/side absolute inset-y-0 left-0 flex w-full flex-col overflow-hidden border-r bg-sidebar',
+          // Jeda singkat: tidak membuka saat kursor hanya lewat, tidak menutup saat meleset sedikit.
+          'can-hover:transition-[width,box-shadow] can-hover:delay-150 can-hover:duration-200 can-hover:ease-out',
+          'can-hover:hover:w-[236px] can-hover:hover:shadow-[8px_0_32px_rgb(0_0_0/0.14)] can-hover:hover:delay-100',
+          'can-hover:has-focus-visible:w-[236px] can-hover:has-focus-visible:shadow-[8px_0_32px_rgb(0_0_0/0.14)]',
+        )}
+      >
+        <div className="flex shrink-0 pt-6 pb-6 pl-[29px] can-hover:pl-[21px]">
+          <Logo className="h-[26px]" wordClassName={cn('opacity-0', REVEAL)} />
+        </div>
+        <nav
+          aria-label={t('nav.main')}
+          className="scroll-shadow flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-4 [scrollbar-width:none] can-hover:px-3.5"
+        >
+          <div ref={glide} className="group/glide relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-secondary opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
+            />
+            <ul>
+              {SIDEBAR_ITEMS.map((item) => (
+                <li key={item.key} className={cn(GROUP_STARTS.includes(item.key) && 'mt-4')}>
+                  <SidebarLink item={item} active={item.key === activeKey} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      </aside>
+    </div>
+  );
+}
+
+function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
+  const { t } = useTranslation();
+  const { capabilities } = usePlatform();
+  const Icon = item.icon;
+  const badgeKey = unavailableBadgeKey(item, capabilities);
+  return (
+    <Link
+      to={item.path}
+      aria-current={active ? 'page' : undefined}
+      data-glide-item
+      data-glide={active ? '' : undefined}
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 ease-out sm:flex',
-        expanded ? 'w-60' : 'w-[72px]',
+        'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
+        'can-hover:min-h-11 can-hover:flex-row can-hover:justify-start can-hover:gap-3.5 can-hover:px-3 can-hover:py-0',
+        active
+          ? 'font-medium text-foreground'
+          : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
       )}
     >
-      <div className={cn('flex h-14 items-center gap-2 px-4', !expanded && 'justify-center px-0')}>
-        <img src="/favicon.svg" alt="" className="size-7" />
-        {expanded ? <span className="font-bold">{t('app.name')}</span> : null}
-      </div>
-
-      <nav aria-label={t('nav.main')} className="flex-1 overflow-y-auto px-3 py-2">
-        <ul className="flex flex-col gap-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const label = t(item.labelKey);
-            const badgeKey = unavailableBadgeKey(item, capabilities);
-            const active = item.key === activeKey;
-            const link = (
-              <Link
-                to={item.path}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-                  active &&
-                    'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
-                  !expanded && 'justify-center px-0',
-                )}
-              >
-                <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-                <span className={cn('flex-1 truncate', !expanded && 'sr-only')}>{label}</span>
-                {badgeKey ? (
-                  <Badge variant="secondary" className={cn(!expanded && 'sr-only')}>
-                    {t(badgeKey)}
-                  </Badge>
-                ) : null}
-              </Link>
-            );
-            return (
-              <li key={item.key}>
-                {expanded ? (
-                  link
-                ) : (
-                  <Tooltip>
-                    <TooltipTrigger asChild>{link}</TooltipTrigger>
-                    <TooltipContent side="right">{label}</TooltipContent>
-                  </Tooltip>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {isDesktop ? (
-        <div className={cn('border-t p-3', !expanded && 'flex justify-center')}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleSidebar}
-                aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-              >
-                {collapsed ? (
-                  <PanelLeftOpen aria-hidden="true" strokeWidth={1.75} />
-                ) : (
-                  <PanelLeftClose aria-hidden="true" strokeWidth={1.75} />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      ) : null}
-    </aside>
+      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+      <span
+        className={cn(
+          'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-sm can-hover:whitespace-nowrap',
+          REVEAL,
+        )}
+      >
+        {t(item.labelKey)}
+      </span>
+      {/* Keterangan "Aplikasi/Android" cukup untuk pembaca layar; halamannya sendiri menjelaskan. */}
+      {badgeKey ? <span className="sr-only">({t(badgeKey)})</span> : null}
+    </Link>
   );
 }

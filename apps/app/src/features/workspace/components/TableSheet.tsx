@@ -41,13 +41,11 @@ export function TableSheet({
   const resize = mode?.kind === 'resize';
   return (
     <Sheet open={mode !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent className="mx-auto w-full max-w-lg">
+      <SheetContent>
         <SheetTitle>
           {resize ? t('workspace.table.resizeTitle') : t('workspace.table.title')}
         </SheetTitle>
-        <SheetDescription className="text-sm text-muted-foreground">
-          {t('workspace.table.note')}
-        </SheetDescription>
+        <SheetDescription>{t('workspace.table.note')}</SheetDescription>
         {mode ? <TableForm mode={mode} onClose={onClose} onSubmit={onSubmit} /> : null}
       </SheetContent>
     </Sheet>
@@ -99,8 +97,8 @@ function TableForm({
   );
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-4">
         {field('rows')}
         {field('cols')}
         {field('cellWidth')}
@@ -120,7 +118,7 @@ function TableForm({
           {t('workspace.table.dropped', { count: dropped })}
         </p>
       ) : null}
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-4">
         <Button type="button" variant="ghost" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>

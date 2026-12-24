@@ -18,8 +18,8 @@
     <string name="guard_permission_title">Guard permission removed</string>
     <string name="guard_permission_text">Guard can\'t block apps until Usage Access and Display over other apps are allowed again. Tap to fix.</string>
     <string name="guard_stopped_title">Lazy Guard stopped</string>
-    <string name="guard_stopped_text">Your phone stopped Guard. Open Lazy Breaker to turn it back on.</string>
-    <string name="guard_overlay_message">Go back to the home screen, then open Lazy Breaker for other options.</string>
+    <string name="guard_stopped_text">Your phone stopped Guard. Open Lazybreaker to turn it back on.</string>
+    <string name="guard_overlay_message">Go back to the home screen, then open Lazybreaker for other options.</string>
 
     <string name="block_title_quota">Free Time is used up for today</string>
     <string name="block_title_schedule">It\'s time to focus</string>

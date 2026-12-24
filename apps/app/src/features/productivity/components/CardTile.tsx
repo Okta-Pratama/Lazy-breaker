@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import {
   dueStatus,
   parseChecklist,
@@ -69,7 +70,7 @@ export function CardTile({
         {card.labels.length > 0 ? (
           <span className="flex flex-wrap gap-1">
             {card.labels.map((label) => (
-              <Badge key={label} variant="secondary" className="text-[11px]">
+              <Badge key={label} variant="secondary" className="text-xs">
                 {label}
               </Badge>
             ))}
@@ -107,7 +108,7 @@ export function CardTile({
           {card.estimate_minutes ? (
             <span className="flex items-center gap-1">
               <Timer aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-              {t('focus.card.estimateShort', { count: card.estimate_minutes })}
+              {formatMinutes(card.estimate_minutes, t)}
             </span>
           ) : null}
           {assignee ? (
@@ -117,7 +118,7 @@ export function CardTile({
             >
               <span
                 aria-hidden="true"
-                className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
+                className="grid size-5 place-items-center rounded-sm bg-primary text-xs font-medium text-primary-foreground"
               >
                 {spaceInitials(assignee)}
               </span>

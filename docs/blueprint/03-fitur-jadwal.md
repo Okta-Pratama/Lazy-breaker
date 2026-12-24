@@ -17,27 +17,13 @@ Menjadi **pengingat, pengatur waktu, dan manajer waktu**: tahu apa yang harus di
 ## 3. Layar & Alur
 
 ### 3.1 Tampilan
-- **Hari Ini** (di Beranda): linimasa vertikal dengan garis "sekarang", event berikutnya + hitung mundur, sholat berikutnya, tombol check-in.
-- **Minggu:** grid 7 hari (desktop), atau geser per hari (mobile).
-- **Agenda:** daftar 30 hari ke depan, dikelompokkan per hari.
-- **Bulan:** titik warna per kategori, ketuk untuk membuka agenda hari itu.
-
-```
-┌ Hari Ini — Senin, 7 Des ─────────────── 07:12 ┐
-│ ● Sekarang: Sarapan (sampai 07:30)            │
-│ ▸ Berikutnya: Berangkat 07:30 · 18 menit lagi │
-│ 🕌 Dzuhur 11:52 · ada celah 12:00–12:20 ✓     │
-├───────────────────────────────────────────────┤
-│ 04:20  Bangun (alarm Subuh −10) ✓             │
-│ 04:31  Subuh ✓                                │
-│ 06:55  Mandi ✓                                │
-│ 07:10  Sarapan  ◀ sekarang                    │
-│ 07:30  Berangkat                              │
-│ 08:00  Kuliah Algoritma   🔒 Fokus            │
-│ ...                                           │
-│ 22:30  Tidur              🔒 Ketat            │
-└───────────────────────────────────────────────┘
-```
+Susunan sejak About #163 (gaya di [gaya-desain.md](../gaya-desain.md)):
+- **Hari Ini** (di Beranda): panel "Sekarang" berisi kegiatan yang berjalan, sisa waktunya, garis hari dengan jarum jam, dan tombol check-in. Di bawahnya daftar **Berikutnya** (termasuk sholat berikutnya), lalu yang sudah lewat dalam lipatan. Gambar susunannya di [09 §4](09-ui-ux.md).
+- **Hari** (HP dan layar < 1024 px): satu hari, digeser per hari. **Pekan** (PC): 7 kolom. Keduanya tab yang sama (`?view=week`).
+- **Agenda:** 7 hari ke depan, dikelompokkan per hari, dengan tombol "Muat 7 hari lagi".
+- **Bulan:** satu titik per kegiatan, gelap = wajib hadir dan pudar = biasa, dengan keterangan di bawahnya. Sholat dan tidur tidak diberi titik. Ketuk tanggal untuk melihat isinya.
+- Judul tampil utuh (sampai tiga baris). Sholat dan tidur cukup satu baris tipis. Langkah rangkaian digabung jadi satu baris **Persiapan** di Pekan.
+- **Bentrok** di bawah kalender, hanya bila ada: 7 hari terdekat dengan tombol "Ubah jadwal", sisanya dilipat.
 
 ### 3.2 Membuat jadwal (wizard singkat)
 1. **"Jadwal apa?"** Lima kartu: Rutin · Berkala · Rangkaian Rutinitas · Sekali · Tidur. Sholat diatur di Pengaturan, tidak lewat wizard ini.
@@ -66,7 +52,7 @@ Event utama: Kuliah Algoritma (Sen, Rab 08:00)
 Pilihan: **Hanya kejadian ini** (`event_exceptions`, `reschedule`/`skip`) · **Ini dan berikutnya** (event lama diberi `until_date`, lalu dibuat event baru) · **Semua kejadian**.
 
 ### 3.5 Check-in
-Notifikasi dan linimasa punya tombol **Selesai / Telat / Lewati**. Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini ("Kuliah tadi hadir?"). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
+Bisa dari notifikasi (§6) dan dari daftar jadwal: tombol **Selesai**, dengan **Telat** dan **Lewati** di menu titik tiga. Di halaman Jadwal tombolnya langsung tampil untuk yang sedang berjalan; yang sudah lewat ditandai lewat titik tiga. Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini ("Kuliah tadi hadir?"). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
 
 ## 4. Sholat
 - Dihitung dengan library `adhan` dari koordinat `profiles.latitude/longitude` dan zona waktu.
@@ -131,7 +117,7 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 
 ## 9. Definition of Done (Fase 3)
 - [x] CRUD 5 jenis jadwal + editor Rangkaian Rutinitas + pengaturan sholat & tidur
-- [x] Tampilan Hari Ini, Minggu, Agenda, Bulan
+- [x] Tampilan Hari Ini, Minggu (kini Hari/Pekan), Agenda, Bulan
 - [x] Deteksi bentrok + pesan per pasangan + saran slot
 - [x] Pengingat di Android (bertahan setelah reboot), Windows (tray), Web (tab terbuka): kode & build selesai; uji di HP/PC sungguhan menunggu pemilik (`docs/manual-tests/fase-3-jadwal.md`)
 - [x] Check-in dari notifikasi & linimasa

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Lazy Breaker",
-  "version": "0.1.0",
+  "productName": "Lazybreaker",
+  "version": "../package.json",
   "identifier": "com.oktapratama.lazybreaker",
   "build": {
     "frontendDist": "../dist",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Lazy Breaker",
+        "title": "Lazybreaker",
         "width": 1280,
         "height": 800,
         "minWidth": 360,

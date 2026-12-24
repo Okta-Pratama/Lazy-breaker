@@ -1,15 +1,12 @@
 import type { RowOf, SpaceRole } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPlatform } from '@lazy-breaker/platform';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { NOTIFIED_KEY } from './components/SpaceNotifier';
 import { useActiveSpaceStore } from './lib/active-space-store';
-
-// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -225,14 +222,14 @@ describe('pemilih ruang', () => {
 
     expect(await screen.findByText('Papan Pribadi')).toBeVisible();
     expect(screen.queryByText('Papan Tim')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Board baru' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Papan tugas baru' })).toBeVisible();
 
     await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
     await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
 
     expect(await screen.findByText('Papan Tim')).toBeVisible();
     expect(screen.queryByText('Papan Pribadi')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Board baru' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Papan tugas baru' })).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
   });
 });

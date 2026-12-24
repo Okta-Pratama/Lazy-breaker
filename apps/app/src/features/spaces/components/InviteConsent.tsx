@@ -43,8 +43,8 @@ export function InviteConsent({
           ? t('spaces.accept.summary', { inviter: inviterName, space: spaceName, role: roleName })
           : t('spaces.accept.summaryNoInviter', { space: spaceName, role: roleName })}
       </p>
-      <section aria-labelledby={`${checkboxId}-title`} className="rounded-xl border p-4">
-        <h2 id={`${checkboxId}-title`} className="text-base font-semibold">
+      <section aria-labelledby={`${checkboxId}-title`} className="rounded-lg border bg-card p-5">
+        <h2 id={`${checkboxId}-title`} className="text-base font-semibold tracking-tight">
           {t('spaces.accept.consentTitle')}
         </h2>
         <ul className="mt-3 flex flex-col gap-3">

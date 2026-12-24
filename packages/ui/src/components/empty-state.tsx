@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Check, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from './button';
@@ -15,6 +15,8 @@ export interface EmptyStateProps {
   title: string;
   description?: string;
   action?: EmptyStateAction;
+  /** 2–3 hal yang bisa dilakukan di fitur ini, supaya pengguna baru langsung paham manfaatnya. */
+  highlights?: readonly string[];
   /** Konten tambahan di bawah aksi (mis. badge fase). */
   children?: ReactNode;
   className?: string;
@@ -26,23 +28,38 @@ export function EmptyState({
   title,
   description,
   action,
+  highlights,
   children,
   className,
 }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'mx-auto flex max-w-sm flex-col items-center gap-3 px-4 py-12 text-center',
+        'mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-14 text-center',
         className,
       )}
     >
       {Icon ? (
-        <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+        <div className="flex size-14 items-center justify-center rounded-lg bg-secondary">
           <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
         </div>
       ) : null}
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      <div>
+        <h2 className="text-base font-semibold tracking-tight text-balance">{title}</h2>
+        {description ? (
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+      {highlights && highlights.length > 0 ? (
+        <ul className="w-full divide-y border-y text-left text-sm">
+          {highlights.map((item) => (
+            <li key={item} className="flex items-start gap-2 py-4">
+              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {action ? (
         action.href ? (
           <Button asChild>

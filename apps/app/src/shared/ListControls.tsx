@@ -38,7 +38,7 @@ export function SearchField({
         placeholder={placeholder ?? label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-md border border-input bg-background pl-9 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-md border border-input bg-card pl-9 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -74,13 +74,14 @@ export function SortSelect<T extends string>({
         className="pointer-events-none absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 text-muted-foreground sm:left-3 sm:translate-x-0"
       />
       <select
+        data-icon-only
         aria-label={label}
         value={value}
         onChange={(e) => {
           const next = options.find((o) => o.value === e.target.value);
           if (next) onChange(next.value);
         }}
-        className="h-11 w-11 appearance-none rounded-md border border-input bg-background text-sm text-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:max-w-[11rem] sm:appearance-auto sm:pl-9 sm:pr-8 sm:text-foreground [&>option]:text-foreground"
+        className="h-11 w-11 rounded-md border border-input bg-card text-sm text-transparent focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:w-auto sm:pl-9 sm:text-foreground [&>option]:text-foreground"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

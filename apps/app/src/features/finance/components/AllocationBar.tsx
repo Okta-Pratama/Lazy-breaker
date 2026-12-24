@@ -38,13 +38,13 @@ export function AllocationBar({
   return (
     <figure className="mt-4">
       <figcaption className="sr-only">{t('finance.home.allocationTitle')}</figcaption>
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-xs" aria-hidden="true">
         {items
           .filter((x) => x.plan > 0)
           .map((x) => (
             <span
               key={x.pocket.id}
-              className="h-full first:rounded-l-full last:rounded-r-full"
+              className="h-full"
               style={{ width: `${(x.plan / total) * 100}%`, backgroundColor: x.color }}
             />
           ))}

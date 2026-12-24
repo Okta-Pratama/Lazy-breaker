@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import type { CoachAction, CoachInsight, CoachMetrics } from '@lazy-breaker/core';
 import {
   Badge,
@@ -51,7 +52,7 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
   const checkinTotal =
     checkins.total.done + checkins.total.late + checkins.total.missed + checkins.total.skipped;
   const items: Array<[string, string]> = [
-    [t('coach.stats.productive'), t('coach.stats.minutes', { count: p.totalMinutes })],
+    [t('coach.stats.productive'), formatMinutes(p.totalMinutes, t)],
     [
       t('coach.stats.targetDays'),
       t('coach.stats.targetDaysValue', { met: p.daysTargetMet, days: metrics.daysCovered }),
@@ -60,7 +61,10 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
       ? [
           [
             t('coach.stats.quota'),
-            t('coach.stats.quotaValue', { used: g.usedMinutes, granted: g.grantedMinutes }),
+            t('coach.stats.quotaValue', {
+              used: formatMinutes(g.usedMinutes, t),
+              granted: formatMinutes(g.grantedMinutes, t),
+            }),
           ] as [string, string],
         ]
       : []),
@@ -91,9 +95,9 @@ function Stats({ metrics }: { metrics: CoachMetrics }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-lg border p-3">
+        <div key={label} className="rounded-lg border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
+          <dd className="mt-1 text-base font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -115,7 +119,7 @@ function SuggestionCard({
     ? t(`coach.template.suggestions.${suggestion.key}.detail`, suggestion.params)
     : suggestion.detail;
   return (
-    <li className="rounded-lg border p-4">
+    <li className="rounded-lg border bg-card p-5">
       <h3 className="font-semibold">{title}</h3>
       {detail ? <p className="mt-1 text-sm text-muted-foreground">{detail}</p> : null}
       {suggestion.action ? (
@@ -200,7 +204,7 @@ export function ReportView({
       <CardContent className="flex flex-col gap-5">
         {metrics ? (
           <section aria-labelledby={`numbers-${report.id}`}>
-            <h2 id={`numbers-${report.id}`} className="mb-2 text-sm font-semibold">
+            <h2 id={`numbers-${report.id}`} className="mb-2 text-base font-semibold">
               {t('coach.report.numbersTitle')}
             </h2>
             <Stats metrics={metrics} />
@@ -216,7 +220,7 @@ export function ReportView({
 
         {report.wins.length > 0 ? (
           <section>
-            <h2 className="mb-1 text-sm font-semibold">{t('coach.report.winsTitle')}</h2>
+            <h2 className="mb-1 text-base font-semibold">{t('coach.report.winsTitle')}</h2>
             <ul className="list-disc pl-5 text-sm">
               {report.wins.map((w, i) => (
                 <li key={i}>{insightText(t, 'wins', w)}</li>
@@ -226,7 +230,7 @@ export function ReportView({
         ) : null}
         {report.patterns.length > 0 ? (
           <section>
-            <h2 className="mb-1 text-sm font-semibold">{t('coach.report.patternsTitle')}</h2>
+            <h2 className="mb-1 text-base font-semibold">{t('coach.report.patternsTitle')}</h2>
             <ul className="list-disc pl-5 text-sm">
               {report.patterns.map((p, i) => (
                 <li key={i}>{insightText(t, 'patterns', p)}</li>
@@ -237,10 +241,10 @@ export function ReportView({
 
         {report.suggestions.length > 0 || showBase ? (
           <section>
-            <h2 className="mb-2 text-sm font-semibold">{t('coach.report.suggestionsTitle')}</h2>
+            <h2 className="mb-2 text-base font-semibold">{t('coach.report.suggestionsTitle')}</h2>
             <ul className="flex flex-col gap-3">
               {showBase ? (
-                <li className="rounded-lg border p-4">
+                <li className="rounded-lg border bg-card p-5">
                   <h3 className="font-semibold">{t('coach.baseQuota.title')}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {t('coach.baseQuota.body', { suggested: base, current: actions.currentBase })}

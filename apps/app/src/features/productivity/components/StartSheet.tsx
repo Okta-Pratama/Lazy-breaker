@@ -27,7 +27,7 @@ export function StartSheet(props: {
   const { t } = useTranslation();
   return (
     <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('focus.timer.startTitle')}</SheetTitle>
         <SheetDescription>
           {props.card
@@ -52,7 +52,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
 
   return (
     <form
-      className="flex flex-col gap-4 py-2"
+      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!typeId) return;
@@ -82,7 +82,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
             <label
               key={type.id}
               className={cn(
-                'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-4 text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                 typeId === type.id
                   ? 'border-primary bg-accent text-accent-foreground'
                   : 'hover:bg-secondary',
@@ -96,7 +96,8 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
                 onChange={() => setTypeId(type.id)}
                 className="sr-only"
               />
-              <ActivityIcon icon={type.icon} color={type.color} />
+              {/* Terpilih = ikon ikut warna teks, supaya jelas mana yang dipilih tanpa warna. */}
+              <ActivityIcon icon={type.icon} color={typeId === type.id ? null : type.color} />
               <span className="truncate">{type.name}</span>
             </label>
           ))}

@@ -12,6 +12,19 @@ export function formatDue(iso: string, timeZone: string, locale: string): string
   }).format(new Date(iso));
 }
 
+/** Bagian-bagian tenggat di zona pengguna: hari "Kam", tanggal "24 Desember", jam "23.00". */
+export function formatDueParts(iso: string, timeZone: string, locale: string) {
+  const at = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { timeZone, ...options }).format(at);
+  return {
+    day: localTimeOf(at, timeZone).day,
+    weekday: part({ weekday: 'short' }),
+    date: part({ day: 'numeric', month: 'long' }),
+    time: part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+  };
+}
+
 export function formatDate(iso: string, timeZone: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { timeZone, dateStyle: 'medium' }).format(new Date(iso));
 }

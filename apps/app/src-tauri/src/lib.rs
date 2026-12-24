@@ -79,7 +79,7 @@ pub fn run() {
         Ok(app) => app,
         Err(err) => {
             // Belum ada jendela untuk menampilkan pesan; catat dan keluar dengan kode gagal.
-            eprintln!("Lazy Breaker gagal dijalankan: {err}");
+            eprintln!("Lazybreaker gagal dijalankan: {err}");
             std::process::exit(1);
         }
     };

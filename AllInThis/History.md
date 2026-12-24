@@ -5,6 +5,229 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Tampilan yang disamakan dipasang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Isi `usulan/landing` (contoh ketiga) digabung ke `feat/ux-awam`
+- `docs/gaya-desain.md`, blueprint 09, About #165: aturan huruf, sudut, tombol, dan menu yang baru
+**Commit:**
+- `41e5529` feat(ui): pasang tampilan yang disamakan di semua halaman
+- docs: commit dokumen ini sendiri
+**Catatan:** Kodenya sama persis dengan contoh ketiga yang sudah diuji. Selanjutnya revisi per halaman, landing paling akhir.
+
+## 2026-12-25 · Fase 10 · Contoh ketiga: satu aturan tampilan di semua halaman (branch lokal `usulan/landing`)
+**Dibuat/diubah (hanya di branch contoh):**
+- Huruf: Plus Jakarta Sans saja (Barlow batal), di aplikasi ukuran 12/14/16/24 ditambah 30 untuk skor, paling tebal 600 dan hanya untuk judul dan angka utama
+- Sudut: 8 px untuk tombol, isian, dan pilihan; 10 px untuk kartu, panel, dan dialog
+- `button.tsx`, `switch.tsx`, `ChoiceGroup.tsx`: kapsul, `ButtonCap`, dan `subtabs` dihapus; satu bentuk untuk semuanya
+- Sidebar, menu bawah, dan tab: penanda abu yang sama, tetap meluncur
+- Lebar isi dan tepi kiri disamakan di Wake Up, Lazy Guard, Buku, Ruang, papan tugas, dan Catat pengeluaran
+**Commit:**
+- `a98d9bc` refactor(ui): satu huruf, satu bentuk tombol, dan tepi yang sama di semua halaman
+- docs: commit dokumen ini sendiri (di `feat/ux-awam`)
+**Catatan:** Contoh kedua ditolak pemilik (terlalu ramai dan memaksa). Menunggu persetujuan; `feat/ux-awam` tidak berubah. Aplikasi 358/358, core, db, platform, ui, typecheck, ESLint, Prettier, E2E produksi + CSP 9/9, dan E2E tanpa internet lulus. Dilihat di Chromium: 18 halaman di HP (terang, gelap) dan PC (terang). HP fisik, Safari, Firefox, dan PC gelap belum.
+
+## 2026-12-25 · Fase 10 · Contoh kedua: judul lebih kecil, tombol kapsul, menu yang meluncur (branch lokal `usulan/landing`)
+**Dibuat/diubah (hanya di branch contoh):**
+- `packages/ui/src/components/button.tsx`: tombol berbentuk kapsul, `ButtonCap` (ujung bulat berisi ikon yang bergerak saat ditunjuk), tautan dengan garis yang terisi dari kiri
+- `packages/ui/src/components/switch.tsx` (baru): sakelar dengan garis jarum di kepalanya, dipakai di Wake Up
+- `apps/app/src/shared/use-glide.ts` (baru): kapsul penanda yang meluncur, dipakai tab (`ChoiceGroup`), sidebar, dan menu bawah HP
+- `features/landing/`: judul 56 px (sebelumnya sampai 94 px), garis hari yang terangkat mengikuti kursor dan membaca jarak waktunya
+- `features/productivity/components/BoardView.tsx`: papan tugas tidak lagi melebarkan halaman di HP (A9)
+- Pilihan kecil di formulir, saringan papan, dan menu Keuangan ikut berbentuk kapsul
+**Commit:**
+- `f6741a0` feat(ui): tombol kapsul dengan ujung ikon, dan sakelar
+- `ce6e9e4` feat(ui): kapsul penanda yang meluncur di tab, sidebar, dan menu bawah
+- `137b977` fix(productivity): papan tugas tidak lagi melebarkan halaman di HP
+- `d925da2` feat(ui): judul landing diperkecil, garis harinya bisa dipakai mengukur
+- `85256f2` feat(ui): tombol dan pilihan kapsul dipakai di semua halaman
+- docs: Condition, rencana kata motivasi, commit dokumen ini sendiri (di `feat/ux-awam`)
+**Catatan:** Menunggu persetujuan pemilik; `feat/ux-awam` tidak berubah. Gambar contohnya memakai huruf Barlow yang belum dipasang (butuh izin unduh). Di branch contoh: aplikasi 360/360, bagian bersama 57/57, core, db, dan platform lulus, typecheck, ESLint, Prettier, build web, E2E build produksi + CSP 9/9, dan E2E tanpa internet 1/1. Dilihat di Chromium pada lebar 320 sampai 1920 px, terang dan gelap. HP fisik, Safari, dan Firefox belum.
+
+## 2026-12-24 · Fase 10 · Tes aplikasi tidak lagi gagal palsu saat komputer sibuk (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/test/setup.ts`: batas tunggu 4 detik untuk semua tes, menggantikan pengaturan yang sama di 9 berkas
+**Commit:**
+- `0fafb05` test(app): batas tunggu halaman lazy diatur sekali untuk semua tes
+- docs: Condition, commit dokumen ini sendiri
+**Catatan:** Lima tes gagal bergantian saat komputer sibuk (dua proses tes sekaligus, sebagian bersama ESLint); semuanya menunggu halaman lazy lebih dari 1 detik. Setelah diubah, 334/334 lulus dengan beban yang lebih berat. Pengecekan ulang branch: core 703, db 89, platform 55, ui 51, E2E tanpa internet 1/1, E2E build produksi + CSP 9/9.
+
+## 2026-12-24 · Fase 10 · Contoh landing page baru, belum dipasang (branch lokal `usulan/landing`)
+**Dibuat/diubah (hanya di branch contoh):**
+- `features/landing/components/`: `TodayLine` (garis hari selebar layar, jarumnya jam pengunjung), `DayWalk` + `DayExamples` (satu hari dari 05.30 sampai tidur, contohnya bergerak saat digulir), `GuardDemo` (panel Lazy Guard yang bisa dicoba)
+- `features/landing/lib/`: `day-line.ts` dan `guard-demo.ts` (hitungan murni, tes dulu), `day-clock.ts`, `layout.ts`; `use-landing-motion.ts` tinggal gulir halus dan satu sapuan jarum
+- `PhonePreview.tsx` dihapus, teks `landing.*` ditulis ulang di `id.json` dan `en.json`
+**Commit:**
+- `2d07bfa` feat(ui): hitungan garis hari dan contoh Lazy Guard untuk landing
+- `5d5a38e` feat(ui): usulan landing page "Satu hari, diukur"
+- docs: Condition, gaya desain, commit dokumen ini sendiri (di `feat/ux-awam`)
+**Catatan:** Menunggu persetujuan pemilik; landing di `feat/ux-awam` tidak berubah. Di branch contoh: tes aplikasi 350/350, typecheck, ESLint, Prettier, dan build web lolos. Dilihat di Chromium pada lebar 320, 390, 820, 1280, 1440, dan 1920 px, terang dan gelap, Indonesia dan Inggris: tidak ada yang meluber. HP fisik, Safari, dan Firefox belum.
+
+## 2026-12-24 · Fase 10 · Sudut tegas dan sidebar yang melebar saat ditunjuk (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: sudut 2/4/6/8 px, varian `can-hover:` untuk perangkat bermouse
+- 27 komponen di semua fitur: pil, ikon bulat, dan bilah berujung bulat ditegaskan; sama di tombol layar blokir Android dan template email
+- `apps/app/src/app/layout/Sidebar.tsx`: selebar ikon, melebar selama ditunjuk; tombol ciutkan dan `sidebarCollapsed` dihapus
+- `apps/app/src/shared/Page.tsx`: lebar halaman maksimum 1280 px
+- `apps/app/e2e/sidebar.spec.ts` (baru): lebar, isi yang tidak bergeser, klik menu, dan keyboard
+- `features/schedule/components/TodayNow.tsx`: tombol rata dengan ujung garis bila tidak ada menu titik tiga
+**Commit:**
+- `4ab4303` feat(ui): sudut tegas 2/4/6/8, tanpa pil dan ikon bulat
+- `3938798` feat(ui): sidebar PC melebar hanya saat ditunjuk
+- `99ab030` fix(schedule): tombol panel Sekarang rata dengan ujung garis
+- `b1aaddb` fix(supabase): template email ikut abu netral dan sudut tegas
+- `6c156ac` feat(android): sudut tombol layar blokir 4dp, sama dengan web
+- docs: About #163–#164, blueprint 03 & 09, gaya desain, Tech, Condition, commit dokumen ini sendiri
+**Catatan:** Tes aplikasi 334/334 dan bagian bersama 51/51, E2E 9/9, Android 30/30 plus build debug. 45 layar dilihat di PC dan HP, terang dan gelap, di Chromium. Layar blokir di HP fisik dan email di kotak masuk sungguhan belum dilihat.
+
+## 2026-12-24 · Fase 10 · Gaya Garis Ukur dipasang di bagian bersama, Hari Ini, dan Jadwal (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/ruler/` (baru): hitungan garis ukur; `schedule`: bentrok dekat dan nanti, langkah persiapan digabung
+- `packages/ui`: token jarak, spasi kata, warna garis, `Panel`, `Section`, `ListRow`, jendela formulir (tengah atau kanan di PC)
+- `apps/app/src/shared`: `Ruler`, `Gauge`, `Fold`, `Page`, `ChoiceGroup`; menu dan tab bergaris biru
+- `features/schedule`: Hari Ini dengan panel "Sekarang" dan garis hari, Jadwal per hari di HP dan per pekan di PC
+**Commit:**
+- `960de63` feat(core): hitungan garis ukur, bentrok dekat/nanti, dan langkah persiapan
+- `4b88778` feat(ui): token dan komponen gaya Garis Ukur
+- `30093de` feat(ui): menu, tab, dan bagian halaman mengikuti gaya Garis Ukur
+- `82d895b` feat(ui): jendela formulir berjarak lega, simpan di kanan
+- `38768e5` feat(schedule): Hari Ini dan Jadwal bergaya Garis Ukur
+**Catatan:** `pnpm verify` lolos (1233 tes), E2E 8/8, E2E tanpa internet 1/1. Diuji dengan judul 60 huruf, Rp125.750.000, lebar 320 px, dan huruf 130%. HP fisik, Safari, Firefox, Windows, dan huruf 200% belum.
+
+## 2026-12-24 · Fase 10 · Catatan kekurangan tampilan dan usulan gaya desain (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/kekurangan-tampilan.md` (baru): 83 butir, termasuk bagian khusus teks terpotong dan ruang bernafas, lengkap dengan letak kodenya
+- `docs/gaya-desain.md` + `docs/gaya-desain/` (baru): usulan gaya "Garis Ukur" dengan 5 contoh gambar
+- `docs/kesiapan-publikasi.md`: A4 dan A9 disesuaikan dengan kondisi sekarang
+**Commit:**
+- `1b7e017` docs: catat kekurangan tampilan dan usulan gaya desain Garis Ukur
+- docs: aturan gaya dicocokkan dengan contoh gambarnya, commit dokumen ini sendiri
+**Catatan:** Hanya dokumen, tidak ada kode aplikasi yang diubah. Diperiksa di Chromium dengan akun contoh di Supabase lokal. HP fisik, Safari, Firefox, dan Windows belum. Blueprint 09 dan Log Keputusan baru diperbarui setelah pemilik menyetujui gayanya.
+
+## 2026-12-24 · Fase 10 · Tema gelap abu netral (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: di tema gelap, tombol & progres `#b8b8b8`, menu aktif `#404040`, kartu sorotan `#2e2e2e`; krem dan cokelat dihapus
+**Commit:**
+- `3fccc0d` feat(ui): tema gelap memakai abu netral tanpa krem dan cokelat
+- docs: About #162, blueprint 09, Tech, commit dokumen ini sendiri
+**Catatan:** `pnpm verify`, Gradle, E2E 8/8, dan E2E tanpa internet lolos. Tujuh halaman dilihat di browser PC. Belum dilihat di HP fisik.
+
+## 2026-12-24 · Fase 10 · Charcoal menggantikan krem di tema terang, warna grafik redup (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: tema terang memakai abu netral + charcoal; `--series-*` diredupkan di dua tema, tambah `--series-neutral`
+- `features/productivity/lib/activity-color.ts` (baru): warna bawaan jenis aktivitas dipetakan ke `--series-*` saat tampil
+- Kotak yang berisi tombol atau teks redup (pengingat gajian, status bangun, tantangan alarm) memakai abu lembut, bukan charcoal
+**Commit:**
+- `1df5d6c` feat(ui): charcoal menggantikan krem di tema terang dan warna seri diredupkan
+- `f5cf9c1` feat(productivity): warna bawaan jenis aktivitas tampil redup mengikuti tema
+- docs: About #161, blueprint 09, Tech, Condition, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (app 325 tes), Gradle lolos, E2E 8/8 dan E2E tanpa internet. Dilihat di browser: terang & gelap. Belum dilihat di HP fisik.
+
+## 2026-12-24 · Fase 10 · Keterangan Guard & Wake Up di web (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/shared/AppOnlyNotice.tsx` (baru), dipakai `GuardPage` dan `WakeUpPage`; `downloads.ts` pindah ke `shared/`
+**Commit:**
+- `d5b90b9` feat(app): keterangan jujur di Lazy Guard dan Wake Up versi web
+- docs: About #160, Condition, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (app 322 tes). Dilihat di browser 375 & 1280 px. E2E penuh tidak dijalankan ulang. Contoh warna redup (C5) sudah dikirim ke pemilik, belum diterapkan.
+
+## 2026-12-24 · Fase 10 · Web bisa dibuka tanpa internet (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/vite-plugin-offline.ts` (baru): service worker lewat `vite-plugin-pwa`; `src/app/pwa.ts`, `update-store.ts`, `layout/UpdateToast.tsx`: pesan "Versi baru tersedia"
+- `public/notification-click.js` (baru) dipakai bersama `sw.js` dan `notification-sw.js`; adapter notifikasi web tidak lagi menggantikan service worker yang sudah ada
+- `e2e/offline.spec.ts` + skrip `test:e2e:offline`, ikut di CI `db.yml`
+**Commit:**
+- `4ebc812` refactor(platform): notifikasi web memakai service worker aplikasi bila sudah terpasang
+- `2943f62` feat(app): web bisa dibuka tanpa internet dan memberi tahu versi baru
+- `f4300b6` test(app): langkah Urungkan berpindah halaman lewat menu
+- docs: About #159, Condition, Tech, README, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (core 676, ui 45, platform 55, db 89, app 320), Gradle lolos, E2E 7/8 dalam satu putaran; tes Jadwal gagal karena memuat ulang halaman di saat yang sama dengan Urungkan, diperbaiki, lalu lolos 4 kali berturut-turut. E2E offline 1/1. Pemberitahuan versi baru dicoba di Chromium terhadap build produksi. Belum dicoba di HP fisik, Safari, atau Vercel.
+
+## 2026-12-24 · Fase 10 · Audit bagian C, D, E (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Jadwal: bentrok sholat digabung, check-in satu tombol, yang sudah lewat dilipat, pilih kota, tanda hari ini & bentrok di kalender minggu, halaman lebar di PC
+- Akun: `/settings/account` (nama, foto, email, kata sandi, unduh data), `/settings/help`, lihat kata sandi, kirim ulang email aktivasi
+- `/search`, Urungkan setelah hapus, istilah awam, format waktu seragam, notifikasi laporan Coach, manifest web, template email Indonesia, versi 0.1.0 satu sumber
+**Commit:**
+- `302af12` feat(core): kelompokkan bentrok sholat dan daftar kota Indonesia
+- `e372ec6` feat(supabase): template email berbahasa Indonesia
+- `6169d6a` build(app): satu sumber versi 0.1.0
+- `b1467c0` fix(ui): kotak centang dan radio mengikuti palet
+- `de55600` feat(schedule): bentrok ringkas, check-in satu tombol, pilih kota, halaman lebar
+- `ad5a35b` feat(db): runUndoable
+- `784a629` feat(auth): lihat kata sandi, kirim ulang email aktivasi, perbaiki email
+- `aabb6c8` feat(app): urungkan hapus, istilah awam, format waktu, pengaturan ringkas
+- `3e57c0d` feat(app): manifest dan ikon web
+- `589a3d1` feat(coach): notifikasi laporan mingguan siap
+- `7a65506` feat(app): akun, unduh data, bantuan, pencarian
+- `19e9454` test(app): e2e mengikuti istilah baru dan menguji Urungkan
+- docs: About #158, Condition, Tech, README, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (core 676, ui 45, platform 54, db 89, app 317), pgTAP 284, `cargo test` 59 + clippy, Gradle tes + APK debug (versi 0.1.0). E2E: 7 lolos dalam satu putaran; 1 gagal karena teks tes masih format lama, diperbaiki, lalu lolos saat dijalankan sendiri. Dilihat di browser 375 & 1440 px, terang & gelap. Belum diuji di HP fisik.
+
+## 2026-12-23 · Fase 10 · Nama aplikasi menjadi Lazybreaker (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `i18n/id.json` & `en.json`, `index.html` (judul), `capacitor.config.ts`, `strings.xml` & string Guard/Wake Up, `tauri.conf.json`, `tray.rs`, `lib.rs`, README
+- `packages/core/src/coach/prompt.ts` + bundle `coach-core.js`; tes yang memeriksa nama
+**Commit:**
+- `43a58d9` refactor(app): nama aplikasi disamakan menjadi Lazybreaker
+- docs: About #157, Condition, History, commit dokumen ini sendiri
+**Catatan:** lint, typecheck, tes (1.165), build web, Gradle, `cargo test`, dan clippy lolos. E2E tidak dijalankan ulang.
+
+## 2026-12-23 · Fase 10 · Logo baru di header dan ikon (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/shared/Logo.tsx` (baru): logo lengkap/simbol; dipakai `Sidebar`, `LandingPage`, `AuthLayout`, `WelcomePage`, `SplitLayout`
+- `apps/app/brand/logo-horizontal.svg` (berkas asli pemilik), `apps/app/scripts/generate-icons.js` + skrip `icons`
+- `favicon.svg`, ikon & splash Android, warna latar ikon dan splash Android 12+ (`styles.xml`), `src-tauri/icons`
+**Commit:**
+- `807660f` build(app): ikon web, Android, Windows, dan splash memakai logo baru Lazybreaker
+- `20cede8` feat(ui): logo baru di sidebar, landing, masuk, dan layar sambutan
+- docs: About #156, Tech, Condition, audit, commit dokumen ini sendiri
+**Catatan:** `pnpm verify` lolos (core 672, ui 45, platform 54, db 87, app 307), Gradle `testPlayDebugUnitTest assemblePlayDebug` lolos, `cargo test` 59 lolos. Ikon, splash, dan layar sambutan dilihat di emulator Android; ikon Windows baru dilihat sebagai gambar.
+
+## 2026-12-23 · Fase 10 · Audit kesiapan publikasi (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/kesiapan-publikasi.md`: daftar kekurangan (wajib, toko & hukum, bug, kenyamanan, fitur belum ada, keamanan & operasional), pengerja, dan urutan yang disarankan
+- `AllInThis/Condition.md`: tautan ke audit; status hosting dibetulkan (website sudah tayang)
+**Commit:**
+- `e9f43de` docs: audit kesiapan publikasi (daftar kekurangan, prioritas, pengerja)
+- docs: History & Condition untuk audit, commit dokumen ini sendiri
+**Catatan:** tidak ada kode yang diubah. HP fisik, Windows, dan dashboard cloud tidak diperiksa.
+
+## 2026-12-21 · Revisi pemilik 2 · UI lega, kartu bermotif, landing di web (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui`: `theme.css` (palet charcoal + sand + biru langit, token `sand`, `sand-soft`, `sky`, `sky-soft`, `ink-panel`, utilitas `motif-rings`/`motif-dots`, sudut 6/10/16/20), `card.tsx` (`tone` + `motif`), tombol, lencana (`sky`), isian, layar kosong, dialog, sheet; tes kontras ditambah 11 pasangan
+- `apps/app/src/shared/SplitLayout.tsx` (baru): kerangka masuk/daftar/onboarding terbagi di PC; `Page.tsx` (lebar 1200 px, header lega)
+- `app/layout/Sidebar.tsx` (kelompok, Pengaturan di bawah, tanpa label terlihat), `BottomNav.tsx`
+- Hari Ini: kartu Sekarang (sand + lingkaran), progres charcoal (`TargetRing tone="onDark"`), jadwal berbentuk baris (`OccurrenceItem`), garis "sekarang" biru langit
+- Semua halaman: isian berlatar putih, kartu & judul bagian seragam (53 file), timer berjalan bermotif, kalender minggu berblok, Pengaturan dua kolom di PC, formulir Keuangan tidak melebar
+- Landing: `RequireAuth.tsx`, `LandingPage.tsx`, `WelcomePage.tsx`, `AccountCard.tsx`, `InvitePage.tsx`; `features/landing/lib/web-trial.ts` dihapus
+**Commit:**
+- `91ba619` fix(app): web selalu membuka landing page, Coba via web langsung ke daftar akun
+- `4c946b9` feat(ui): palet charcoal + sand + biru langit, motif kartu, sudut bertingkat, komponen dasar lebih lega
+- `62ce385` feat(app): sidebar berkelompok tanpa label tambahan, halaman memakai lebar PC, masuk/daftar/onboarding terbagi dengan panel merek di PC
+- `fe9ac50` feat(app): Hari Ini dengan kartu Sekarang bermotif, progres charcoal, dan jadwal berbentuk baris
+- `6da20cc` feat(app): gaya isian, kartu, judul bagian seragam di semua halaman; timer berjalan bermotif; kalender minggu berblok; Pengaturan dua kolom di PC
+- `8b02d4c` fix(app): logo terlihat di panel gelap dan nama jenis tidak diulang di timer berjalan
+- `58833f3` test(app): E2E realtime menunggu langganan socket terakhir, pembersih E2E menghapus buku akun lain yang merujuk katalog uji
+- docs: catatan revisi pemilik 2 (About #155, History, Condition, Tech, README, blueprint 09)
+**Catatan:** dicek di browser (PC 1280/1440, HP 375, tema gelap); `pnpm verify` dan E2E (8/8) lulus. Tes realtime sebelumnya kadang gagal karena pendengar frame dipasang terlambat (balasan join tiba dalam milidetik); kini dipasang langsung di handler websocket. Android/desktop tidak disentuh.
+
+## 2026-12-21 · Revisi pemilik 1 · UX untuk pengguna awam (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Onboarding: `TimezoneStep.tsx` (WIB/WITA/WIT), `ScheduleStep.tsx` + `use-onboarding.ts` (jadwal tidur otomatis), `DoneStep.tsx` (cara kerja 3 langkah); `schedule/lib/draft.ts` (`sleepEventFields`); `shared/ChoiceGroup.tsx` (varian `list`)
+- Hari Ini: `today/components/GettingStarted.tsx`, sapaan di `TodayPage.tsx`, `TodaySchedule` (slot `intro`); tes `today.test.tsx`
+- Navigasi & bahasa: `Sidebar.tsx` (nama menu saat ciut), `nav-items.ts` (Ruang Tim), `id.json`/`en.json`
+- Form & Produktif: `EventForm.tsx` (Opsi lainnya, durasi cepat, petunjuk, rutin cukup pilih hari), urutan jenis di `ScheduleSubpages.tsx`, `FocusPage.tsx`, `SpaceSwitcher.tsx`
+- Layar kosong: `packages/ui` `EmptyState.highlights`, `shared/use-string-list.ts`, `guard/components/HowFreeTimeWorks.tsx`; `i18n.test.ts` menerima daftar
+- E2E `schedule.spec.ts` (jadwal tidur dari onboarding); blueprint 09 §3, §5
+**Commit:**
+- `7e003aa` feat(app): onboarding ramah awam (WIB/WITA/WIT, jadwal tidur otomatis, cara kerja 3 langkah) dan Mulai di sini di Hari Ini
+- `027cb72` feat(app): nama menu tampil di sidebar ciut dan istilah teknis diganti bahasa sehari-hari
+- `ea67884` feat(app): form jadwal ringkas (Opsi lainnya, durasi cepat, rutin cukup pilih hari) dan header Produktif lebih lega
+- `193202f` feat(app): layar kosong menjelaskan manfaat fitur dan Lazy Guard menjelaskan cara kerja Waktu Santai
+- `963bc36` test(app): E2E jadwal memperhitungkan jadwal tidur dari onboarding
+- docs: UX pengguna awam (About #154, History, Tech, Condition, README, blueprint 09) — commit dokumen ini sendiri
+**Catatan:** `pnpm verify` hijau (ui 25, app 307). `pnpm test:e2e` 8/8. Diperiksa di browser (laptop & HP 375 px) dengan akun uji lokal. Warna & jarak belum disentuh (poin 2 berikutnya).
+
 ## 2026-12-24 · Fase 10 · Realtime Ruang Pribadi (branch `feat/personal-realtime`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261224000001_personal_realtime.sql` + `supabase/tests/26_personal_realtime.test.sql`; `20_team_tracking.test.sql` (publication kini berisi tabel tim **dan** pribadi)

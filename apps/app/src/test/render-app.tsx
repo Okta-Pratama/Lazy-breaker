@@ -1,6 +1,7 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb } from '@lazy-breaker/db';
 import {
+  FakeAvatarStorage,
   FakeCoachRemote,
   FakeGateway,
   FakeSpaceRealtime,
@@ -49,6 +50,7 @@ export interface RenderedApp {
   spaces: FakeSpacesRemote;
   realtime: FakeSpaceRealtime;
   coach: FakeCoachRemote;
+  avatars: FakeAvatarStorage;
   platform: Platform;
   /** Idle palsu (hanya bila `platform` tidak diberikan). */
   idle: FakeIdle;
@@ -117,7 +119,18 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const realtime = new FakeSpaceRealtime();
   const coach = new FakeCoachRemote();
   options.setupCoach?.(coach);
-  const services: Services = { auth, db, gateway, books, whiteboards, spaces, realtime, coach };
+  const avatars = new FakeAvatarStorage();
+  const services: Services = {
+    auth,
+    db,
+    gateway,
+    books,
+    whiteboards,
+    spaces,
+    realtime,
+    coach,
+    avatars,
+  };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
   const view = render(
@@ -136,6 +149,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     spaces,
     realtime,
     coach,
+    avatars,
     platform,
     idle,
     router,

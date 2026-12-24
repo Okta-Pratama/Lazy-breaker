@@ -1,8 +1,10 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { dayOfWeek, WEEKDAYS, type RepeatSpec, type Weekday } from '@lazy-breaker/core';
-import { cn, TextField } from '@lazy-breaker/ui';
-import { useId } from 'react';
+import { Button, cn, TextField } from '@lazy-breaker/ui';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { Fold } from '@/shared/Fold';
 import {
   CATEGORIES,
   categoryDefaults,
@@ -13,8 +15,10 @@ import {
 } from '../lib/draft';
 
 const REMINDER_OPTIONS = [0, 5, 10, 15, 30, 60, 120, 1440] as const;
+/** Pilihan cepat durasi; angka lain tetap bisa diketik. */
+const DURATION_PRESETS = [30, 60, 90, 120] as const;
 const SELECT_CLASS =
-  'h-11 min-w-32 rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'h-11 min-w-32 max-w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
 
 function Select({
   label,
@@ -29,7 +33,7 @@ function Select({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -57,7 +61,7 @@ function ToggleChip({
   return (
     <label
       className={cn(
-        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-input px-4 text-sm font-medium transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
         checked ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
       )}
     >
@@ -87,6 +91,7 @@ function RepeatPicker({
   error: boolean;
 }) {
   const { t } = useTranslation();
+  const [showPattern, setShowPattern] = useState(false);
   const repeat = draft.repeat;
   if (!repeat) {
     return draft.customRule ? (
@@ -95,6 +100,10 @@ function RepeatPicker({
       </p>
     ) : null;
   }
+  // Rutin biasa = tiap minggu pada hari tertentu: cukup pilih hari (About #154). Pola lain
+  // (tiap 2 minggu, bulanan) tetap bisa dibuka lewat "Ubah pola".
+  const simple =
+    !showPattern && draft.kind === 'routine' && repeat.freq === 'weekly' && repeat.interval === 1;
   const startDay = Number(draft.startDate.slice(8, 10));
   const startWeekday = weekdayOfDate(draft.startDate);
   const nth = Math.min(4, Math.ceil(startDay / 7)) as 1 | 2 | 3 | 4;
@@ -107,38 +116,44 @@ function RepeatPicker({
   }
 
   return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-2 text-sm font-medium">{t('schedule.form.repeat')}</legend>
-      <div className="flex flex-wrap items-end gap-2">
-        <TextField
-          label={t('schedule.repeat.every')}
-          type="number"
-          min={1}
-          max={99}
-          className="w-24"
-          value={repeat.interval}
-          onChange={(e) =>
-            onChange({
-              ...repeat,
-              interval: Math.max(1, Math.min(99, Number(e.target.value) || 1)),
-            })
-          }
-        />
-        <Select
-          label={t('schedule.repeat.unit')}
-          value={repeat.freq}
-          onChange={(v) => setFreq(v as RepeatSpec['freq'])}
-        >
-          {(['daily', 'weekly', 'monthly', 'yearly'] as const).map((f) => (
-            <option key={f} value={f}>
-              {t(`schedule.repeat.freq.${f}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
+    <fieldset className="flex flex-col gap-4">
+      <legend className="mb-2 text-sm font-medium">
+        {simple ? t('schedule.repeat.weeklyOn') : t('schedule.form.repeat')}
+      </legend>
+      {simple ? null : (
+        <div className="flex flex-wrap items-end gap-4">
+          <TextField
+            label={t('schedule.repeat.every')}
+            type="number"
+            min={1}
+            max={99}
+            className="w-24"
+            value={repeat.interval}
+            onChange={(e) =>
+              onChange({
+                ...repeat,
+                interval: Math.max(1, Math.min(99, Number(e.target.value) || 1)),
+              })
+            }
+          />
+          <Select
+            label={t('schedule.repeat.unit')}
+            value={repeat.freq}
+            onChange={(v) => setFreq(v as RepeatSpec['freq'])}
+          >
+            {(['daily', 'weekly', 'monthly', 'yearly'] as const).map((f) => (
+              <option key={f} value={f}>
+                {t(`schedule.repeat.freq.${f}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
       {repeat.freq === 'weekly' ? (
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">{t('schedule.repeat.onDays')}</span>
+          {simple ? null : (
+            <span className="text-sm font-medium">{t('schedule.repeat.onDays')}</span>
+          )}
           <div className="flex flex-wrap gap-2">
             {WEEKDAYS.map((day) => (
               <ToggleChip
@@ -156,7 +171,7 @@ function RepeatPicker({
             ))}
           </div>
           {error ? (
-            <p role="alert" className="text-xs font-medium text-destructive">
+            <p role="alert" className="text-sm font-medium text-destructive">
               {t('schedule.form.errors.days')}
             </p>
           ) : null}
@@ -190,6 +205,17 @@ function RepeatPicker({
           ]}
         />
       ) : null}
+      {simple ? (
+        <Button
+          type="button"
+          variant="link"
+          size="link"
+          className="self-start"
+          onClick={() => setShowPattern(true)}
+        >
+          {t('schedule.repeat.changePattern')}
+        </Button>
+      ) : null}
     </fieldset>
   );
 }
@@ -210,9 +236,13 @@ export function EventForm({
   const repeating = draft.repeat !== null || draft.customRule !== null;
   const hours = Math.floor(draft.durationMinutes / 60);
   const minutes = draft.durationMinutes % 60;
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Isian yang tersembunyi tetap harus terlihat bila ada kesalahan di dalamnya.
+  const showMore = moreOpen || errors.includes('until');
+  const moreId = useId();
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <TextField
         label={t('schedule.form.title')}
         value={draft.title}
@@ -235,7 +265,7 @@ export function EventForm({
         </Select>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <TextField
           label={repeating ? t('schedule.form.startDate') : t('schedule.form.date')}
           type="date"
@@ -260,7 +290,7 @@ export function EventForm({
       </div>
 
       {isSleep ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <TextField
             label={t('schedule.form.wakeTime')}
             type="time"
@@ -270,7 +300,7 @@ export function EventForm({
               set({ durationMinutes: sleepDuration(draft.startTime, e.target.value) })
             }
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('schedule.form.sleepDurationHint', { hours, minutes })}
           </p>
         </div>
@@ -288,6 +318,17 @@ export function EventForm({
               onChange={(e) => set({ durationMinutes: Number(e.target.value) || 0 })}
             />
           ) : null}
+          {!draft.allDay
+            ? DURATION_PRESETS.map((preset) => (
+                <ToggleChip
+                  key={preset}
+                  checked={draft.durationMinutes === preset}
+                  onChange={() => set({ durationMinutes: preset })}
+                >
+                  {formatMinutes(preset, t)}
+                </ToggleChip>
+              ))
+            : null}
           <ToggleChip checked={draft.allDay} onChange={(allDay) => set({ allDay })}>
             {t('schedule.form.allDay')}
           </ToggleChip>
@@ -302,72 +343,104 @@ export function EventForm({
         />
       ) : null}
 
-      {repeating ? (
-        <TextField
-          label={t('schedule.form.until')}
-          type="date"
-          value={draft.untilDate ?? ''}
-          min={draft.startDate}
-          error={errors.includes('until') ? t('schedule.form.errors.until') : null}
-          onChange={(e) => set({ untilDate: e.target.value || null })}
-        />
-      ) : null}
+      <div className="border-y">
+        <Fold
+          open={showMore}
+          controls={moreId}
+          onToggle={() => setMoreOpen((open) => !open)}
+          className="py-3"
+        >
+          <span className="flex flex-col">
+            <span className="font-medium text-foreground">{t('schedule.form.more')}</span>
+            {showMore ? null : (
+              <span className="text-sm">
+                {t('schedule.form.moreSummary', {
+                  priority: t(`schedule.form.priorities.${String(draft.priority)}`),
+                  guard: t(`schedule.form.guardModes.${draft.guardMode}`),
+                  count: draft.reminderOffsets.length,
+                  reminders: draft.reminderOffsets.length,
+                })}
+              </span>
+            )}
+          </span>
+        </Fold>
+        {showMore ? (
+          <div id={moreId} className="flex flex-col gap-6 pt-3 pb-6">
+            {repeating ? (
+              <TextField
+                label={t('schedule.form.until')}
+                type="date"
+                value={draft.untilDate ?? ''}
+                min={draft.startDate}
+                error={errors.includes('until') ? t('schedule.form.errors.until') : null}
+                onChange={(e) => set({ untilDate: e.target.value || null })}
+              />
+            ) : null}
 
-      <ChoiceGroup
-        name="priority"
-        legend={t('schedule.form.priority')}
-        value={String(draft.priority) as '1' | '2' | '3'}
-        onChange={(p) => set({ priority: Number(p) as 1 | 2 | 3 })}
-        options={(['3', '2', '1'] as const).map((p) => ({
-          value: p,
-          labelKey: `schedule.form.priorities.${p}`,
-        }))}
-      />
+            <ChoiceGroup
+              name="priority"
+              legend={t('schedule.form.priority')}
+              value={String(draft.priority) as '1' | '2' | '3'}
+              onChange={(p) => set({ priority: Number(p) as 1 | 2 | 3 })}
+              options={(['3', '2', '1'] as const).map((p) => ({
+                value: p,
+                labelKey: `schedule.form.priorities.${p}`,
+              }))}
+            />
+            <p className="-mt-4 text-sm text-muted-foreground">
+              {t(`schedule.form.priorityHints.${String(draft.priority)}`)}
+            </p>
 
-      <ChoiceGroup
-        name="guard"
-        legend={t('schedule.form.guard')}
-        value={draft.guardMode}
-        onChange={(guardMode) => set({ guardMode })}
-        options={(['none', 'focus', 'strict'] as const).map((m) => ({
-          value: m,
-          labelKey: `schedule.form.guardModes.${m}`,
-        }))}
-      />
+            <ChoiceGroup
+              name="guard"
+              legend={t('schedule.form.guard')}
+              value={draft.guardMode}
+              onChange={(guardMode) => set({ guardMode })}
+              options={(['none', 'focus', 'strict'] as const).map((m) => ({
+                value: m,
+                labelKey: `schedule.form.guardModes.${m}`,
+              }))}
+            />
+            <p className="-mt-4 text-sm text-muted-foreground">
+              {t(`schedule.form.guardHints.${draft.guardMode}`)}
+            </p>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t('schedule.form.reminders')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {REMINDER_OPTIONS.map((offset) => (
-            <ToggleChip
-              key={offset}
-              checked={draft.reminderOffsets.includes(offset)}
-              onChange={(on) =>
-                set({
-                  reminderOffsets: on
-                    ? [...draft.reminderOffsets, offset]
-                    : draft.reminderOffsets.filter((o) => o !== offset),
-                })
-              }
-            >
-              {offset === 0
-                ? t('schedule.form.reminderAtStart')
-                : offset >= 60
-                  ? t('schedule.form.reminderHours', { count: offset / 60 })
-                  : t('schedule.form.reminderMinutes', { count: offset })}
-            </ToggleChip>
-          ))}
-        </div>
-      </fieldset>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm font-medium">{t('schedule.form.reminders')}</legend>
+              <div className="flex flex-wrap gap-2">
+                {REMINDER_OPTIONS.map((offset) => (
+                  <ToggleChip
+                    key={offset}
+                    checked={draft.reminderOffsets.includes(offset)}
+                    onChange={(on) =>
+                      set({
+                        reminderOffsets: on
+                          ? [...draft.reminderOffsets, offset]
+                          : draft.reminderOffsets.filter((o) => o !== offset),
+                      })
+                    }
+                  >
+                    {offset === 0
+                      ? t('schedule.form.reminderAtStart')
+                      : offset >= 60
+                        ? t('schedule.form.reminderHours', { count: offset / 60 })
+                        : t('schedule.form.reminderMinutes', { count: offset })}
+                  </ToggleChip>
+                ))}
+              </div>
+            </fieldset>
 
-      {!isSleep ? (
-        <TextField
-          label={t('schedule.form.location')}
-          value={draft.location}
-          maxLength={200}
-          onChange={(e) => set({ location: e.target.value })}
-        />
-      ) : null}
+            {!isSleep ? (
+              <TextField
+                label={t('schedule.form.location')}
+                value={draft.location}
+                maxLength={200}
+                onChange={(e) => set({ location: e.target.value })}
+              />
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

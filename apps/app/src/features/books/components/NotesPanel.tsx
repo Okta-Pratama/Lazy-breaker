@@ -6,7 +6,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetTitle,
+  SheetHeader,
 } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
@@ -72,11 +72,8 @@ export function NotesPanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-[min(24rem,100vw)] overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))]"
-      >
-        <SheetTitle>{t('books.notes.title')}</SheetTitle>
+      <SheetContent side="right" className="w-[min(24rem,100vw)] overflow-y-auto">
+        <SheetHeader closeLabel={t('common.close')}>{t('books.notes.title')}</SheetHeader>
         <SheetDescription className="sr-only">{t('books.notes.title')}</SheetDescription>
         <ChoiceGroup<Kind>
           name="notes-tab"
@@ -206,7 +203,7 @@ function NewNote({
         value={text}
         placeholder={t('books.notes.placeholder')}
         onChange={(e) => setText(e.target.value)}
-        className="rounded-md border bg-background p-2 text-sm"
+        className="rounded-md border border-input bg-card p-2 text-sm"
       />
       <ChoiceGroup<'page' | 'book'>
         name="note-scope"
@@ -265,7 +262,7 @@ function HighlightLabels({ labels }: { labels: Record<string, string> }) {
             onBlur={(e) => {
               if (e.target.value !== (labels[color.value] ?? '')) save(color.value, e.target.value);
             }}
-            className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+            className="h-9 flex-1 rounded-md border border-input bg-card px-2 text-sm"
           />
         </label>
       ))}

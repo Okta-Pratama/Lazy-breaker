@@ -21,12 +21,12 @@ export async function finishOnboarding(page: Page) {
     await expect(page).toHaveURL(new RegExp(`/onboarding/${step}`));
     await page.getByRole('button', { name: 'Lanjut' }).click();
   }
-  await page.getByRole('button', { name: 'Mulai pakai Lazy Breaker' }).click();
+  await page.getByRole('button', { name: 'Mulai pakai Lazybreaker' }).click();
   await expect(page).toHaveURL(/\/$/);
 }
 
 export async function signOut(page: Page) {
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Keluar' }).click();
-  await expect(page).toHaveURL(/\/onboarding|\/auth\//);
+  await expect(page).toHaveURL(/\/welcome|\/onboarding|\/auth\//);
 }

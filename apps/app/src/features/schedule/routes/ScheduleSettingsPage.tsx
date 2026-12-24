@@ -1,6 +1,5 @@
 import { PRAYER_ORDER, type PrayerName } from '@lazy-breaker/core';
 import {
-  Button,
   Card,
   CardContent,
   CardDescription,
@@ -10,12 +9,11 @@ import {
   Skeleton,
   TextField,
 } from '@lazy-breaker/ui';
-import { ArrowLeft, MapPin } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { LocationPicker, type PickedLocation } from '@/shared/LocationPicker';
+import { Page, PAGE_CLASS } from '@/shared/Page';
 import { ReminderCard } from '../components/ReminderCard';
 import { Toggle } from '../components/Toggle';
 import {
@@ -29,8 +27,6 @@ function clampInt(value: string, min: number, max: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
 }
 
-type LocateState = 'idle' | 'locating' | 'failed';
-
 /** Pengaturan › Jadwal & Sholat: sholat, check-in sholat, lokasi, dan tidur sehat (03 §4–5). */
 export function Component() {
   const { t } = useTranslation();
@@ -39,11 +35,10 @@ export function Component() {
   const profileRepo = useRepository('profiles');
   const update = useUpdateScheduleSettings();
   const updateCheckins = useUpdatePrayerCheckins();
-  const [locate, setLocate] = useState<LocateState>('idle');
 
   if (!ctx) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-6" aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-64 w-full" />
       </div>
     );
@@ -55,73 +50,33 @@ export function Component() {
     update((current) => ({ prayer: { ...current.prayer, ...patch } }));
   }
 
-  function updateLocation() {
-    if (!('geolocation' in navigator) || !profileRepo || !profile) {
-      setLocate('failed');
-      return;
-    }
-    setLocate('locating');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        profileRepo
-          .update(profile.id, {
-            latitude: Number(pos.coords.latitude.toFixed(5)),
-            longitude: Number(pos.coords.longitude.toFixed(5)),
-          })
-          .then(
-            () => setLocate('idle'),
-            () => setLocate('failed'),
-          );
-      },
-      () => setLocate('failed'),
-      { timeout: 15_000, maximumAge: 10 * 60_000 },
-    );
+  function saveLocation(location: PickedLocation) {
+    if (!profileRepo || !profile) return;
+    profileRepo.update(profile.id, location).catch((error: unknown) => {
+      console.warn('Lokasi gagal disimpan', error);
+    });
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
-      <Button asChild variant="ghost" className="-ml-3 mb-2">
-        <Link to="/schedule">
-          <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-          {t('schedule.backToSchedule')}
-        </Link>
-      </Button>
-      <h1 className="text-2xl font-bold tracking-tight">{t('schedule.settings.title')}</h1>
-
-      <div className="mt-6 flex flex-col gap-4">
-        <ReminderCard />
+    <Page title={t('schedule.settings.title')} backTo="/schedule">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="lg:col-span-2">
+          <ReminderCard />
+        </div>
 
         <Card>
           <CardHeader>
             <CardTitle>{t('schedule.settings.prayer.title')}</CardTitle>
             <CardDescription>{t('schedule.settings.prayer.description')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="flex items-center gap-2">
-                <MapPin aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                {ctx.location
-                  ? t('schedule.settings.prayer.location', {
-                      place:
-                        ctx.city ??
-                        `${ctx.location.latitude.toFixed(2)}, ${ctx.location.longitude.toFixed(2)}`,
-                    })
-                  : t('schedule.settings.prayer.noLocation')}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={locate === 'locating'}
-                onClick={updateLocation}
-              >
-                {locate === 'locating'
-                  ? t('schedule.settings.prayer.locating')
-                  : t('schedule.settings.prayer.updateLocation')}
-              </Button>
-            </div>
-            {locate === 'failed' ? (
-              <p role="alert" className="text-sm text-destructive">
-                {t('schedule.settings.prayer.locationFailed')}
+          <CardContent className="flex flex-col gap-6">
+            <LocationPicker
+              value={ctx.location ? { ...ctx.location, city: ctx.city } : null}
+              onPick={saveLocation}
+            />
+            {!ctx.location ? (
+              <p className="text-sm text-muted-foreground">
+                {t('schedule.settings.prayer.noLocation')}
               </p>
             ) : null}
 
@@ -141,7 +96,7 @@ export function Component() {
               {PRAYER_ORDER.map((name: PrayerName) => (
                 <div
                   key={name}
-                  className="flex items-center justify-between gap-3 border-b py-1 last:border-b-0"
+                  className="flex items-center justify-between gap-4 border-b py-1 last:border-b-0"
                 >
                   <Toggle
                     checked={prayer.enabledPrayers.includes(name)}
@@ -163,7 +118,7 @@ export function Component() {
                     aria-label={t('schedule.settings.prayer.adjustmentFor', {
                       prayer: t(`schedule.prayers.${name}`),
                     })}
-                    className="h-11 w-20 rounded-md border bg-background px-3 text-right text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-20 rounded-md border border-input bg-card px-3 text-right text-sm tabular-nums focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
                     value={prayer.adjustments[name]}
                     onChange={(e) =>
                       setPrayer({
@@ -179,7 +134,8 @@ export function Component() {
             </fieldset>
 
             <TextField
-              className="w-40"
+              // Penjelasannya selebar kartu, hanya isiannya yang pendek (T18).
+              inputClassName="w-28"
               type="number"
               min={5}
               max={120}
@@ -213,7 +169,7 @@ export function Component() {
             <CardTitle>{t('schedule.settings.sleep.title')}</CardTitle>
             <CardDescription>{t('schedule.settings.sleep.description')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-4">
+          <CardContent className="flex flex-wrap gap-6">
             <TextField
               className="w-44"
               type="number"
@@ -251,7 +207,7 @@ export function Component() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </Page>
   );
 }
 

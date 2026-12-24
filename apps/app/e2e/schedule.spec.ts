@@ -26,6 +26,12 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
   const userId = created.data.user.id;
 
   const { at, day } = yesterdayAtTenWib();
+  // Kejadian sebelum akun ada tidak bisa di-check-in, jadi akun tes dibuat seolah sudah lama.
+  const backdated = await service
+    .from('profiles')
+    .update({ created_at: new Date(at.getTime() - 7 * 86_400_000).toISOString() })
+    .eq('id', userId);
+  if (backdated.error) throw backdated.error;
   await page.clock.setSystemTime(at);
   await signIn(page, email, password);
   await finishOnboarding(page);
@@ -49,6 +55,7 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
 
   // 3. Hari Ini: kedua jadwal di linimasa, check-in Selesai.
   await page.goto('/');
+  await page.getByRole('button', { name: /sudah lewat/ }).click();
   await expect(page.getByText('Kuliah E2E').first()).toBeVisible();
   await expect(page.getByText('Praktikum E2E').first()).toBeVisible();
   await page.getByRole('button', { name: 'Tandai Kuliah E2E selesai' }).click();
@@ -84,7 +91,35 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
       { timeout: 30_000 },
     )
     .toEqual({
-      events: ['Kuliah E2E', 'Praktikum E2E'],
+      // Jadwal tidur dibuat otomatis dari onboarding (About #154).
+      events: ['Kuliah E2E', 'Praktikum E2E', 'Tidur'],
       checkins: [{ status: 'done', occurrence_date: day }],
     });
+
+  // 6. Cari → hapus → Urungkan: jadwalnya kembali, juga di server.
+  await page.goto('/search?q=praktikum');
+  await page.getByRole('link', { name: 'Praktikum E2E' }).click();
+  await page.getByRole('button', { name: 'Hapus' }).click();
+  await page
+    .getByRole('dialog')
+    .or(page.getByRole('alertdialog'))
+    .getByRole('button')
+    .first()
+    .waitFor();
+  await page.getByRole('button', { name: /Semua/ }).click();
+  await page.getByRole('button', { name: 'Urungkan' }).click();
+  // Lewat menu, bukan goto(): muat ulang penuh di milidetik yang sama memutus tulisan IndexedDB.
+  await page.getByRole('link', { name: 'Cari', exact: true }).click();
+  await page.getByRole('searchbox').fill('praktikum');
+  await expect(page.getByRole('link', { name: 'Praktikum E2E' })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const { data } = await service
+        .from('events')
+        .select('deleted_at')
+        .eq('user_id', userId)
+        .eq('title', 'Praktikum E2E');
+      return data;
+    })
+    .toEqual([{ deleted_at: null }]);
 });

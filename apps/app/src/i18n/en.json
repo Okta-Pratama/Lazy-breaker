@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Lazy Breaker",
+    "name": "Lazybreaker",
     "tagline": "Make laziness more work than being productive."
   },
   "landing": {
@@ -13,90 +13,149 @@
     "signIn": "Sign in",
     "tryWeb": "Try on the web",
     "openApp": "Open the app",
+    "duration": {
+      "m": "{{m}} min",
+      "h": "{{h}} hr",
+      "hm": "{{h}} hr {{m}} min"
+    },
     "hero": {
-      "eyebrow": "For students & workers who get distracted easily",
-      "body": "Lazy Breaker brings your schedule, prayer times, task board, focus timer, and reading into one app. The more productive you are, the more Free Time you earn.",
+      "body": "Lazybreaker brings your schedule, prayers, tasks, notes, reading, and money together. {{focus}} minutes of focus earns {{reward}} minutes of Free Time. Opening Instagram anyway? Wait {{wait}} seconds, get {{grant}} minutes, lose {{cost}} tomorrow.",
       "download": "Download the app",
-      "note": "Free. Your data syncs across phone, PC, and web."
+      "note": "Free, right in your browser. Nothing to install.",
+      "soon": "Free, right in your browser. App blocking and the alarm follow in the Android and Windows apps."
     },
-    "preview": {
-      "label": "Sample Today screen: a Coding timer running for 23 minutes, 90 of 120 target minutes, and the next three agenda items.",
-      "date": "Monday, 7 December",
-      "title": "Today",
-      "activity": "Coding",
-      "target": "Today's target",
-      "minutes": "minutes",
-      "relax": "+30 minutes of Free Time earned",
-      "items": {
-        "prayer": "Asr prayer",
-        "reading": "Read 20 pages",
-        "focus": "Work on the report"
-      }
+    "now": {
+      "clock": "It is {{time}}.",
+      "left": "You have {{left}} left today.",
+      "scale": "One line, {{count}} minutes",
+      "ahead": "{{span}} from now",
+      "ago": "{{span}} ago",
+      "same": "now"
     },
-    "features": {
-      "title": "Everything you need to beat procrastination",
-      "body": "Every feature is connected: focus and reading time are tracked automatically and turn into Free Time.",
-      "items": {
-        "schedule": {
-          "title": "Schedule & Prayer",
-          "body": "Class or work schedules, routines, and automatic prayer times. Conflicts show up instantly and reminders arrive on time."
+    "day": {
+      "title": "One day, from alarm to sleep",
+      "body": "Scroll slowly: the blue needle moves with you. One line, 10 minutes.",
+      "soonAndroid": "Coming to Android",
+      "soonBoth": "Coming to Android and Windows",
+      "stops": {
+        "wakeup": {
+          "title": "An alarm that wants proof",
+          "body": "Wake Up only goes quiet after three right answers, so you can't switch it off half asleep."
         },
-        "focus": {
-          "title": "Productivity",
-          "body": "A task board and a focus timer in one place. See how long you actually work every day."
-        },
-        "books": {
-          "title": "Books",
-          "body": "Read PDF and EPUB with highlights, notes, and bookmarks. Progress is saved so you can continue on any device."
+        "routine": {
+          "title": "Class at {{lecture}}, so shower at {{start}}",
+          "body": "Enter how long showering, breakfast, and the trip take. Schedule counts back to when you need to start."
         },
         "workspace": {
-          "title": "Workspace",
-          "body": "A whiteboard for mind maps, Cornell notes, kanban, and tables. Saved automatically and usable offline."
+          "title": "Notes are allowed to be messy",
+          "body": "Workspace holds sketches, Cornell notes, mind maps, and tables. It saves itself and keeps working offline."
+        },
+        "schedule": {
+          "title": "Clashes show up before the day does",
+          "body": "Prayer times fill in by themselves for your city. Two plans at the same hour get flagged right away."
+        },
+        "finance": {
+          "title": "Buy lunch and still know what's left",
+          "body": "Finance splits your salary into pockets. Log an expense and that pocket shrinks right away."
+        },
+        "focus": {
+          "title": "Work is counted, rest is earned",
+          "body": "Start a timer from a task card in Focus. Every {{focus}} minutes of focus becomes {{reward}} minutes of Free Time."
+        },
+        "team": {
+          "title": "See who is doing what",
+          "body": "Team spaces share one task board, so nobody has to ask \"where are we?\" in the group chat."
+        },
+        "books": {
+          "title": "Twenty pages before bed",
+          "body": "Books opens PDF and EPUB files with highlights and notes. Reading minutes count too."
         },
         "guard": {
-          "title": "Lazy Guard",
-          "body": "Limit games and social media with a Free Time quota. Calls, SMS, maps, and banking apps are never blocked.",
-          "badge": "Soon · Android & Windows"
+          "title": "You can still be lazy. It's just more work.",
+          "body": "When Free Time runs out, Lazy Guard closes games and social media. Try it yourself: force Instagram open, or earn the minutes."
         },
-        "wakeup": {
-          "title": "Wake Up",
-          "body": "An alarm that only stops once you are truly awake and finish a challenge. There is always a fallback.",
-          "badge": "Soon · Android"
+        "sleep": {
+          "title": "Sleep. Tomorrow starts blank.",
+          "body": "{{hours}} hours until the next alarm."
+        },
+        "coach": {
+          "title": "One summary on Sunday night",
+          "body": "AI Coach reads the totals of your week and gives at most three suggestions. It stays off until you turn it on."
         }
       }
     },
-    "steps": {
-      "title": "How it works",
-      "body": "Three simple steps, every day.",
-      "items": {
-        "plan": {
-          "title": "Plan",
-          "body": "Fill in your schedule and daily target. Lazy Breaker shows the free gaps you still have."
-        },
-        "work": {
-          "title": "Work & track",
-          "body": "Start a timer from a task card or open a book. Productive minutes are tracked automatically."
-        },
-        "relax": {
-          "title": "Enjoy Free Time",
-          "body": "Productive minutes become Free Time for entertainment, guilt-free."
-        }
+    "examples": {
+      "question": "Question {{current}} of {{total}}",
+      "alarmOff": "Alarm off. Good morning.",
+      "shower": "Shower",
+      "breakfast": "Breakfast",
+      "leave": "Leave",
+      "noteTitle": "Data Structures, week 5",
+      "noteCue": "What is a stack?",
+      "noteBody": "Like a pile of plates. The last one you put down is the first one you pick up.",
+      "noteSummary": "Last in, first out.",
+      "guidance": "Thesis supervision",
+      "meeting": "Group meeting",
+      "prayer": "Dhuhr",
+      "food": "Food",
+      "transport": "Transport",
+      "lunch": "Lunch",
+      "task": "Work on the report",
+      "earned": "+{{count}} min of Free Time",
+      "poster": "Design the poster",
+      "invitation": "Print invitations",
+      "sponsor": "Find sponsors",
+      "done": "Done",
+      "notStarted": "Not started",
+      "quote": "Hard work rarely beats us.",
+      "quoteMarked": "What beats us is usually the work we never start.",
+      "page": "Page {{page}} of {{total}}",
+      "week": "{{total}} of focus this week",
+      "advice": "Suggestion: raise the daily target by 15 minutes."
+    },
+    "demo": {
+      "label": "Sample Lazy Guard block screen",
+      "perMinute": "One line, 1 minute",
+      "perSecond": "One line, 1 second",
+      "focusInstead": "Focus instead",
+      "again": "Start over",
+      "rules": "These numbers are the default rules. You can change all of them.",
+      "blocked": {
+        "count": "{{base}} of {{base}} minutes used"
+      },
+      "waiting": {
+        "count": "{{passed}} of {{wait}} seconds"
+      },
+      "opened": {
+        "title": "Instagram is open for {{grant}} minutes",
+        "body": "The price: {{cost}} minutes less Free Time tomorrow.",
+        "count": "{{grant}} minutes gained, {{cost}} minutes lost"
+      },
+      "focusing": {
+        "title": "{{focus}} minutes of focus",
+        "body": "Sped up here, so you don't have to wait along.",
+        "count": "{{passed}} of {{focus}} minutes"
+      },
+      "earned": {
+        "title": "+{{reward}} minutes of Free Time",
+        "body": "Instagram opens again, and nothing is cut tomorrow.",
+        "count": "{{focus}} minutes of focus, {{reward}} minutes of rest"
       }
     },
     "privacy": {
-      "title": "Privacy built in from day one",
+      "title": "Three things Lazybreaker never does",
       "items": {
         "camera": {
-          "title": "Camera frames are never stored",
-          "body": "Wake Up challenge images are processed on the device and never sent anywhere."
+          "title": "Store your camera images",
+          "body": "Wake Up camera challenges run on your phone. The images are not saved and not sent anywhere."
         },
         "coach": {
-          "title": "AI only if you want it",
-          "body": "AI Coach only receives summary numbers, and only when you turn it on."
+          "title": "Send your notes to AI",
+          "body": "AI Coach only receives summary numbers, and only after you turn it on."
         },
         "essential": {
-          "title": "Essential apps stay open",
-          "body": "Calls, SMS, maps, and the banking apps you choose are never locked."
+          "title": "Lock essential apps",
+          "body": "Calls, SMS, maps, and the banking apps you choose can always be opened."
         }
       }
     },
@@ -104,22 +163,28 @@
       "title": "Use it anywhere",
       "body": "One account for every device. Your data syncs automatically.",
       "soon": "Coming soon",
+      "web": {
+        "title": "Web",
+        "body": "Everything on this page except the alarm and app blocking. Nothing to install."
+      },
       "android": {
         "title": "Android",
-        "body": "The most complete version: reminders, Lazy Guard, and the Wake Up alarm.",
+        "body": "The most complete version: adds reminders, Lazy Guard, and the Wake Up alarm.",
         "action": "Download APK"
       },
       "windows": {
         "title": "Windows",
         "body": "Runs in the tray, reminds you with notifications, and brings Lazy Guard to your PC.",
         "action": "Download for Windows"
-      },
-      "web": {
-        "title": "Web",
-        "body": "Try it right away without installing anything. Schedule, Productivity, Books, and Workspace work in the browser."
       }
     },
-    "footer": "© {{year}} Lazy Breaker. Made to beat procrastination."
+    "closing": {
+      "title": "{{left}} left today.",
+      "body_zero": "Reading this far took less than a minute.",
+      "body_one": "Reading this far took {{count}} minute.",
+      "body_other": "Reading this far took {{count}} minutes."
+    },
+    "footer": "© {{year}} Lazybreaker. Made to beat procrastination."
   },
   "nav": {
     "main": "Main navigation",
@@ -135,15 +200,16 @@
     "settings": "Settings",
     "more": "More",
     "moreTitle": "More",
-    "moreDescription": "Other Lazy Breaker features",
-    "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar",
+    "moreDescription": "Other Lazybreaker features",
     "appOnly": "App",
     "androidOnly": "Android",
-    "finance": "Finance"
+    "finance": "Finance",
+    "spaces": "Teams",
+    "search": "Search"
   },
   "common": {
     "back": "Back",
+    "close": "Close",
     "comingInPhase": "Coming in Phase {{phase}}",
     "clearSearch": "Clear search",
     "settings": "Settings"
@@ -151,6 +217,10 @@
   "placeholder": {
     "title": "This page is under construction",
     "description": "This part becomes usable in Phase {{phase}}."
+  },
+  "appOnly": {
+    "download": "Get the Android app",
+    "soon": "Android app coming soon"
   },
   "unsupported": {
     "title": "Not available in the browser yet",
@@ -160,7 +230,7 @@
   },
   "notFound": {
     "title": "Page not found",
-    "description": "This address doesn't exist in Lazy Breaker. The link may have changed.",
+    "description": "This address doesn't exist in Lazybreaker. The link may have changed.",
     "action": "Back to Today"
   },
   "error": {
@@ -171,36 +241,67 @@
   },
   "today": {
     "title": "Today",
-    "emptyTitle": "Nothing planned today",
-    "emptyDescription": "Schedules, focus sessions, and Free Time will gather here.",
-    "action": "Create your first schedule",
     "now": "Now",
-    "nowUntil": "until {{time}}",
-    "nowLine": "now",
-    "free": "Nothing is running right now.",
+    "free": "Nothing scheduled",
     "next": "Next",
-    "inHours": "in {{hours}} h {{minutes}} min",
-    "prayerGap": "free {{start}}–{{end}} ✓",
+    "prayerGap": "free {{start}}–{{end}}",
     "prayerNoGap": "no free gap",
     "noLocation": "Set your location to see prayer times",
     "askTitle": "Confirm attendance",
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
-    "sleepDraft": "Sleep times from onboarding: {{sleep}}–{{wake}}.",
+    "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
-    "timeline": "Timeline",
-    "inMinutes_one": "in {{count}} minute",
-    "inMinutes_other": "in {{count}} minutes"
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night",
+      "withName": "{{greeting}}, {{name}}"
+    },
+    "gettingStarted": {
+      "title": "Start here",
+      "progress": "{{done}} of {{total}} done",
+      "dismiss": "Close the Start here guide",
+      "doneLabel": "(done)",
+      "steps": {
+        "schedule": {
+          "title": "Create your first schedule",
+          "body": "Classes, work, or events. You get a reminder before it starts."
+        },
+        "focus": {
+          "title": "Run your first focus timer",
+          "body": "Write what you are working on, then press Start."
+        },
+        "finance": {
+          "title": "Set up finance",
+          "body": "Enter your payday; your salary is split into pockets right away."
+        }
+      }
+    },
+    "prayerInSleep": "falls in your sleep time",
+    "past_one": "{{count}} earlier",
+    "past_other": "{{count}} earlier",
+    "pastOpen_one": "{{count}} not marked",
+    "pastOpen_other": "{{count}} not marked",
+    "until": "Until {{time}}, {{left}} left",
+    "nothingLeft": "Nothing else scheduled today.",
+    "empty": "Nothing planned today.",
+    "addFirst": "Add your first class, shift, or event.",
+    "allPast": "Everything is over.",
+    "tomorrow": "tomorrow",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more",
+    "soFar": "So far"
   },
   "schedule": {
     "title": "Schedule",
     "emptyTitle": "No schedules yet",
-    "emptyDescription": "Add classes, work, or routines. Conflicts show up right away.",
+    "emptyDescription": "One place for all your plans.",
     "action": "Create your first schedule",
     "newTitle": "New schedule",
     "detailTitle": "Schedule details",
     "routineTitle": "Routine chain",
     "add": "Add schedule",
-    "backToSchedule": "Back to schedule",
     "allDay": "All day",
     "noEvents": "No schedules.",
     "agendaEmpty": "Nothing scheduled in the next {{days}} days.",
@@ -208,15 +309,10 @@
     "views": {
       "week": "Week",
       "agenda": "Agenda",
-      "month": "Month"
+      "month": "Month",
+      "day": "Day"
     },
     "todayButton": "Today",
-    "prevDay": "Previous day",
-    "nextDay": "Next day",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
     "monthCell": "{{date}}, {{count}} schedules",
     "weekdays": {
       "MO": "Mon",
@@ -297,15 +393,15 @@
       "sleepDurationHint": "Sleep {{hours}} h {{minutes}} min",
       "repeat": "Repeat",
       "until": "Ends on (optional)",
-      "priority": "Priority",
+      "priority": "How important is it?",
       "priorities": {
         "1": "Flexible",
         "2": "Important",
         "3": "Required"
       },
-      "guard": "Guard mode during this schedule",
+      "guard": "Limit your phone during this schedule",
       "guardModes": {
-        "none": "None",
+        "none": "No limits",
         "focus": "Focus",
         "strict": "Strict"
       },
@@ -325,6 +421,19 @@
         "days": "Pick at least one day.",
         "duration": "Duration must be 1–1440 minutes.",
         "until": "End date must be after the start date."
+      },
+      "more": "More options",
+      "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} reminder",
+      "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} reminders",
+      "priorityHints": {
+        "3": "Must attend, like classes or work.",
+        "2": "Better to attend.",
+        "1": "Can move if something more important comes up."
+      },
+      "guardHints": {
+        "none": "Your phone is free to use during this schedule.",
+        "focus": "Games & social media lock; other apps still open.",
+        "strict": "Only calls, SMS, maps, and essential apps can open."
       }
     },
     "repeat": {
@@ -363,12 +472,13 @@
         "weekly": "Every week",
         "monthly": "Every month",
         "yearly": "Every year"
-      }
+      },
+      "weeklyOn": "Every week, on",
+      "changePattern": "Change the pattern (e.g. every 2 weeks or monthly)"
     },
     "conflicts": {
       "title": "Conflicts",
       "draftTitle": "Conflicts with other schedules",
-      "none": "No conflicts in the next {{days}} days.",
       "severity": {
         "hard": "Hard conflict",
         "warning": "Warning",
@@ -376,14 +486,21 @@
         "sleep": "Cuts into sleep",
         "prayer": "Prayer"
       },
-      "pair_one": "{{a}} overlaps {{b}} on {{count}} date: {{dates}}",
-      "pair_other": "{{a}} overlaps {{b}} on {{count}} dates: {{dates}}",
-      "sleepPair_one": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} date: {{dates}}",
-      "sleepPair_other": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} dates: {{dates}}",
-      "prayerNoGap": "No gap for {{prayer}} on {{date}} (blocked by {{blockers}}).",
+      "prayerNoGap": "No gap for {{prayer}}",
       "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
       "more": "and {{count}} more",
-      "confirmHard": "Save anyway despite the hard conflict."
+      "confirmHard": "Save anyway despite the hard conflict.",
+      "prayerSleep": "{{prayer}} falls in your sleep time",
+      "mark": "Conflict",
+      "change": "Change schedule",
+      "pair": "{{a}} overlaps {{b}}",
+      "sleepPair": "{{a}} cuts {{time}} of sleep",
+      "sleepTotal": "{{a}} cuts {{time}} of sleep in total",
+      "blockedBy": "Blocked by {{blockers}}.",
+      "wakeEarlier": "Wake up earlier to make it.",
+      "none": "None in the next {{days}} days.",
+      "later_one": "{{count}} more conflict after the next {{days}} days",
+      "later_other": "{{count}} more conflicts after the next {{days}} days"
     },
     "scope": {
       "editTitle": "Edit recurring schedule",
@@ -400,15 +517,14 @@
       "occurrenceOn": "Occurrence on {{date}}",
       "kind": "Type",
       "time": "Time",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete {{title}}?",
       "deleteDescription": "The schedule and its chain steps will be removed from all devices.",
       "routine": "Routine chain",
       "addRoutine": "Add routine chain",
-      "partOf": "Part of the {{title}} chain"
+      "partOf": "Part of the {{title}} chain",
+      "location": "Location"
     },
     "routine": {
       "anchor": "Main schedule: {{title}} at {{time}}",
@@ -445,7 +561,11 @@
       "ask": "Did you attend {{title}}?",
       "yes": "Yes",
       "no": "No",
-      "failed": "Could not save the check-in. Try again."
+      "failed": "Could not save the check-in. Try again.",
+      "more": "More options for {{title}}",
+      "markDone": "Mark done",
+      "marked": "Marked {{status}}",
+      "mark": "Mark {{title}}"
     },
     "settings": {
       "title": "Schedule & Prayer",
@@ -453,7 +573,7 @@
       "cardDescription": "Prayer times, minute corrections, prayer check-ins, and healthy sleep.",
       "prayer": {
         "title": "Prayer",
-        "description": "Calculated with Indonesia's Kemenag parameters (Fajr 20°, Isha 18°, Shafi'i Asr, 2-minute ihtiyat).",
+        "description": "Calculated from your location using the Indonesian Ministry of Religious Affairs rules.",
         "enabled": "Show prayer times",
         "adjustments": "Prayers shown & corrections (minutes)",
         "adjustmentFor": "{{prayer}} correction",
@@ -461,11 +581,7 @@
         "durationHint": "A prayer only conflicts when its window has no free gap this long.",
         "guardMode": "Guard mode during prayer",
         "checkins": "Ask for prayer check-ins",
-        "location": "Location: {{place}}",
-        "noLocation": "Location not set; prayer times can't be calculated yet.",
-        "updateLocation": "Update location",
-        "locating": "Finding location…",
-        "locationFailed": "Couldn't get your location. Allow location access and try again."
+        "noLocation": "Choose a city first so prayer times can be calculated."
       },
       "sleep": {
         "title": "Healthy sleep",
@@ -486,7 +602,7 @@
       "stepLast_one": "{{count}} minute · last step",
       "stepLast_other": "{{count}} minutes · last step",
       "keepalive": {
-        "title": "Open Lazy Breaker",
+        "title": "Open Lazybreaker",
         "body": "Open the app briefly so schedule reminders stay active."
       },
       "channels": {
@@ -501,6 +617,10 @@
         "rangkaian": {
           "name": "Routine chain",
           "description": "Sequential routine steps (high priority)"
+        },
+        "coach": {
+          "name": "AI Coach",
+          "description": "Weekly report is ready"
         }
       },
       "actions": {
@@ -511,25 +631,53 @@
       },
       "card": {
         "title": "Reminders",
-        "explain": "Lazy Breaker needs notification permission to remind you of schedules, prayer times, and routine steps on time. Notifications are created on this device; no data is sent.",
+        "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and routine steps on time. Notifications are created on this device; no data is sent.",
         "allow": "Allow notifications",
         "denied": "Notifications are blocked. Enable them in your device or browser settings to get reminders.",
-        "exactAlarm": "So reminders are not a few minutes late, allow \"Alarms & reminders\" for Lazy Breaker.",
+        "exactAlarm": "So reminders are not a few minutes late, allow \"Alarms & reminders\" for Lazybreaker.",
         "openSettings": "Open settings",
         "webOnly": "In the browser, reminders only ring while this tab is open. Install the Android or Windows app for reliable reminders.",
         "dismiss": "Got it",
         "active": "Reminders are active for the next 14 days, even when the app is closed or the phone restarts.",
-        "activeDesktop": "Reminders ring while Lazy Breaker is running, including when hidden in the tray."
+        "activeDesktop": "Reminders ring while Lazybreaker is running, including when hidden in the tray."
       },
       "cardDue": "Due {{clock}} · in 1 hour"
     },
-    "otherZone": "{{time}} {{zone}}",
-    "subtitle": "Classes, work, routines, and prayer times in one calendar."
+    "emptyHighlights": [
+      "Classes, work, or one-off events",
+      "A reminder before it starts; clashes show up right away",
+      "Prayer times appear automatically between your plans"
+    ],
+    "addShort": "Add",
+    "now": "now",
+    "until": "until {{time}}",
+    "mandatory": "required",
+    "loadMore": "Load {{days}} more days",
+    "steps": {
+      "title": "Getting ready",
+      "count_one": "{{count}} step",
+      "count_other": "{{count}} steps"
+    },
+    "legend": {
+      "mandatory": "Required",
+      "normal": "Other",
+      "now": "Now"
+    },
+    "prev": {
+      "day": "Previous day",
+      "week": "Previous week",
+      "month": "Previous month"
+    },
+    "nextUnit": {
+      "day": "Next day",
+      "week": "Next week",
+      "month": "Next month"
+    }
   },
   "focus": {
     "title": "Focus",
     "emptyTitle": "No boards yet",
-    "emptyDescription": "Organize tasks on a board, then start a focus session from a card.",
+    "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
     "action": "Create your first board",
     "boardTitle": "Board",
     "statsTitle": "Stats",
@@ -611,7 +759,6 @@
       "priorityShort": "Priority {{priority}}",
       "due": "Due",
       "estimate": "Estimate (minutes)",
-      "estimateShort": "{{count}} min",
       "activityType": "Activity type",
       "book": "Linked book",
       "none": "None",
@@ -658,8 +805,12 @@
       "handleColumn": "Move column {{title}}"
     },
     "dueToday": {
-      "title": "Cards due",
-      "openBoard": "Open board {{board}}"
+      "title": "Tasks due",
+      "openBoard": "Open board {{board}}",
+      "boards": "Boards",
+      "none": "Nothing due soon.",
+      "late": "Late since {{since}}",
+      "today": "Today, {{time}}"
     },
     "timer": {
       "region": "Running session",
@@ -718,28 +869,27 @@
         "future": "The end time cannot be in the future.",
         "too_old": "You can only log up to 30 days back.",
         "invalid": "Invalid date or time."
-      }
+      },
+      "prompt": "Forgot to start the timer?"
     },
     "views": {
       "label": "Productive view",
       "log": "Time log",
-      "boards": "Boards"
+      "boards": "Task boards"
     },
     "log": {
       "quickStart": "Start tracking time",
       "whatLabel": "What are you working on?",
       "whatPlaceholder": "What are you working on?",
-      "moreOptions": "More options (pomodoro)",
+      "moreOptions": "Pomodoro & other timer options",
       "runningLabel": "Working on",
       "stop": "Stop",
       "today": "Today",
       "yesterday": "Yesterday",
       "dayTotal": "Total {{time}}",
-      "hm": "{{h}}h {{m}}m",
-      "m": "{{m}}m",
       "more": "Show earlier days",
       "emptyTitle": "No time entries yet",
-      "emptyDescription": "Type what you are working on and press Start, or start from a card on a board. Finished sessions appear here by day.",
+      "emptyDescription": "Record how long you really worked.",
       "untitled": "Untitled",
       "edit": "Edit session {{title}}",
       "resume": "Continue {{title}}",
@@ -755,7 +905,6 @@
       "deleteTitle": "Delete this session?",
       "deleteBody": "Its time is removed from the time log, stats and score.",
       "saved": "Session updated.",
-      "deleted": "Session deleted.",
       "boardTime": "⏱ {{time}}",
       "cardTime": "Time spent {{time}}",
       "runningCard": "Timer running",
@@ -767,7 +916,13 @@
         "future": "End time cannot be in the future.",
         "too_long": "A session can be at most 24 hours.",
         "invalid": "Invalid date or time."
-      }
+      },
+      "emptyHighlights": [
+        "Press Start when you begin working on something",
+        "Forgot? Log it manually afterwards",
+        "Focused minutes add Free Time and raise your daily score"
+      ],
+      "entry": "Time entry"
     },
     "settings": {
       "title": "Productivity",
@@ -811,7 +966,9 @@
       "workspaceOff": "Not recorded",
       "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running.",
       "idleLimit": "Ask when idle (minutes)",
-      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit."
+      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit.",
+      "counted": "Counts as productive",
+      "notCounted": "Does not count as productive"
     },
     "icons": {
       "book-open": "Book",
@@ -835,12 +992,8 @@
       "export": "Export CSV",
       "todayTitle": "Today",
       "ringLabel": "{{done}} of {{target}} weighted minutes today",
-      "ringUnit": "of {{target}} min",
+      "ringUnit": "of {{target}}",
       "byType": "By type",
-      "minutes_one": "{{count}} min",
-      "minutes_other": "{{count}} min",
-      "total_one": "Total {{count}} min",
-      "total_other": "Total {{count}} min",
       "sessionsTitle": "Today's sessions",
       "noSessionsToday": "No sessions yet today.",
       "running": "running",
@@ -867,7 +1020,7 @@
       "met": "target met",
       "goalsTitle": "Per-type targets",
       "noGoals": "No per-type targets yet. Set them in Settings › Productive.",
-      "goalProgress": "{{done}}/{{target}} min",
+      "goalProgress": "{{done}} of {{target}}",
       "heatmapTitle": "Last 12 weeks",
       "heatLess": "Less",
       "heatMore": "More",
@@ -896,11 +1049,9 @@
         "note": "Note",
         "rating": "Focus rating"
       },
-      "todayCard": {
-        "title": "Productive progress",
-        "score": "Today's score {{score}}",
-        "open": "View statistics"
-      }
+      "todayScore": "Today's score {{score}}",
+      "todayStreak_one": "{{count}}-day streak",
+      "todayStreak_other": "{{count}}-day streak"
     },
     "subtitle": "Manage tasks on boards and track your focus time.",
     "teamNav": {
@@ -908,12 +1059,17 @@
       "board": "Board",
       "whiteboard": "Whiteboard",
       "tracking": "Tracking"
-    }
+    },
+    "emptyHighlights": [
+      "To do, Doing, and Done columns",
+      "Start a timer straight from a card",
+      "See how long each task really took"
+    ]
   },
   "workspace": {
     "title": "Workspace",
     "emptyTitle": "No whiteboards yet",
-    "emptyDescription": "A place to sketch ideas, diagrams, and tables.",
+    "emptyDescription": "A canvas for ideas, notes, and plans.",
     "action": "Create whiteboard",
     "editorTitle": "Whiteboard editor",
     "untitled": "Untitled",
@@ -1057,7 +1213,7 @@
           "description": "Stays sharp when zoomed"
         },
         "blb": {
-          "name": "Lazy Breaker file (.blb)",
+          "name": "Lazybreaker file (.blb)",
           "description": "Full backup; can be imported again"
         },
         "excalidraw": {
@@ -1076,15 +1232,20 @@
       "label": "Import a whiteboard file (.blb or .excalidraw)",
       "working": "Importing…",
       "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
-      "newerVersion": "This file was made by a newer Lazy Breaker. Update the app first.",
+      "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
-    "subtitle": "Whiteboards for notes, mind maps, and plans."
+    "subtitle": "Whiteboards for notes, mind maps, and plans.",
+    "emptyHighlights": [
+      "Start from a template: lecture notes, weekly plan, mind map",
+      "Text, shapes, arrows, tables, and images",
+      "Saved automatically, works offline too"
+    ]
   },
   "books": {
     "title": "Books",
     "emptyTitle": "No books yet",
-    "emptyDescription": "Books from the admin will appear here. Reading time is recorded as a productive session.",
+    "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
     "readerTitle": "Reader",
     "loadingLabel": "Loading books",
@@ -1179,8 +1340,7 @@
       "stats": {
         "title": "Reading time",
         "today": "Today",
-        "week": "Last 7 days",
-        "minutes": "{{count}} min"
+        "week": "Last 7 days"
       },
       "actionFailed": "Could not save the change. Try again.",
       "download": "Download to device",
@@ -1350,7 +1510,12 @@
       "manage": "Manage catalog",
       "description": "Upload, edit, or delete books. Every reader sees the changes right away."
     },
-    "subtitle": "Continue your reading, notes, and highlights."
+    "subtitle": "Continue your reading, notes, and highlights.",
+    "emptyHighlights": [
+      "Read PDF and EPUB, continue from where you left off",
+      "Highlights, notes, and bookmarks saved to your account",
+      "Reading time is logged as productive time automatically"
+    ]
   },
   "guard": {
     "title": "Lazy Guard",
@@ -1365,8 +1530,8 @@
       "dismiss": "Close"
     },
     "subtitle": "Free Time grows when you are productive.",
-    "webNote": "Blocking runs in the Android app. Here you can still see your Free Time and stats.",
-    "desktopTitle": "Computer blocking is only available on Windows",
+    "webTitle": "Blocking apps only works in the Lazybreaker app",
+    "webNote": "Here you can see your Free Time and stats, and change the rules. A browser cannot close other apps.",
     "appsLink_one": "{{count}} app limited on this phone",
     "appsLink_other": "{{count}} apps limited on this phone",
     "category": {
@@ -1388,9 +1553,8 @@
       "used": "Used {{used}} of {{granted}} minutes."
     },
     "why": {
-      "title": "Why is my quota this size?",
+      "title": "Where does this number come from?",
       "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
-      "minutes": "{{value}} min",
       "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
       "baseFirstWeek": "First week: base allowance with no multiplier.",
       "reasons": {
@@ -1410,7 +1574,7 @@
     },
     "lazyLock": {
       "title": "Lazy Lock",
-      "rule": "From {{time}}, limited apps lock if you have less than {{required}} productive minutes.",
+      "rule": "From {{time}}, games & social media lock if you have not been productive for {{required}} minutes today.",
       "off": "Lazy Lock is off.",
       "active": "Locked",
       "safe": "Safe",
@@ -1432,7 +1596,7 @@
       "description": "Optional daily cap per app; empty means it only uses Free Time.",
       "emptyTitle": "No limited apps yet",
       "emptyNative": "Choose apps to limit with Set up Lazy Guard.",
-      "emptyOther": "Choose apps from the Lazy Breaker app on an Android phone.",
+      "emptyOther": "Choose apps from the Lazybreaker app on an Android phone.",
       "unknownDevice": "Other device",
       "thisDevice": "(this phone)",
       "capLabel": "Daily cap (minutes)",
@@ -1450,8 +1614,8 @@
       "byCategory": "By category",
       "byApp": "By app",
       "empty": "No usage data yet.",
-      "appDetail_one": "{{minutes}} min · {{count}} block",
-      "appDetail_other": "{{minutes}} min · {{count}} blocks"
+      "appDetail_one": "{{time}} · {{count}} block",
+      "appDetail_other": "{{time}} · {{count}} blocks"
     },
     "setup": {
       "title": "Set up Lazy Guard",
@@ -1466,8 +1630,8 @@
         "title": "How Lazy Guard works",
         "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
         "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
-        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazy Breaker are never blocked.",
-        "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazy Breaker are never blocked."
+        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazybreaker are never blocked.",
+        "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazybreaker are never blocked."
       },
       "usageAccess": {
         "title": "Usage Access permission",
@@ -1475,7 +1639,7 @@
         "points": {
           "1": "Used to count the Free Time you use.",
           "2": "The data stays on your phone and syncs only as minutes per app.",
-          "3": "On the next screen, find Lazy Breaker and turn it on."
+          "3": "On the next screen, find Lazybreaker and turn it on."
         },
         "open": "Open Usage Access settings"
       },
@@ -1484,7 +1648,7 @@
         "why": "So the block screen can appear over an app whose Free Time has run out.",
         "points": {
           "1": "Only used for the block screen and warnings.",
-          "2": "On the next screen, turn it on for Lazy Breaker."
+          "2": "On the next screen, turn it on for Lazybreaker."
         },
         "open": "Open Display over other apps"
       },
@@ -1505,17 +1669,17 @@
         "oemTitle": "Guide for {{brand}}",
         "guideLink": "Full guide on dontkillmyapp.com",
         "oem": {
-          "xiaomi": "Open Security › Permissions › Autostart and enable Lazy Breaker. Then in App info › Battery saver choose \"No restrictions\".",
-          "samsung": "Open Settings › Battery › Background usage limits and add Lazy Breaker to \"Never sleeping apps\".",
+          "xiaomi": "Open Security › Permissions › Autostart and enable Lazybreaker. Then in App info › Battery saver choose \"No restrictions\".",
+          "samsung": "Open Settings › Battery › Background usage limits and add Lazybreaker to \"Never sleeping apps\".",
           "oppo": "In App info, enable \"Allow background activity\" and \"Auto launch\".",
           "realme": "In App info › Battery usage, enable \"Allow background activity\" and \"Allow auto launch\".",
-          "vivo": "Open i Manager › App manager › Autostart and enable Lazy Breaker; then Battery › High background power consumption.",
-          "huawei": "Open Battery › App launch, turn off \"Manage automatically\" for Lazy Breaker and enable all three switches.",
-          "honor": "Open Battery › App launch, turn off \"Manage automatically\" for Lazy Breaker and enable all three switches.",
+          "vivo": "Open i Manager › App manager › Autostart and enable Lazybreaker; then Battery › High background power consumption.",
+          "huawei": "Open Battery › App launch, turn off \"Manage automatically\" for Lazybreaker and enable all three switches.",
+          "honor": "Open Battery › App launch, turn off \"Manage automatically\" for Lazybreaker and enable all three switches.",
           "oneplus": "In App info › Battery, choose \"Don't optimize\" and allow background activity.",
-          "infinix": "Open Phone Master › Auto-start, enable Lazy Breaker, then turn off power saving for it.",
-          "asus": "Open Mobile Manager › Boot manager and allow Lazy Breaker to auto-start.",
-          "generic": "Look for an \"Autostart\" or \"Background activity\" setting for Lazy Breaker and allow it."
+          "infinix": "Open Phone Master › Auto-start, enable Lazybreaker, then turn off power saving for it.",
+          "asus": "Open Mobile Manager › Boot manager and allow Lazybreaker to auto-start.",
+          "generic": "Look for an \"Autostart\" or \"Background activity\" setting for Lazybreaker and allow it."
         }
       },
       "apps": {
@@ -1525,7 +1689,7 @@
         "save_other": "Save {{count}} apps",
         "loading": "Loading app list",
         "pickExe": "Choose another .exe file",
-        "pickFailed": "That file cannot be limited: choose an .exe that is not an essential Windows app or Lazy Breaker."
+        "pickFailed": "That file cannot be limited: choose an .exe that is not an essential Windows app or Lazybreaker."
       },
       "quota": {
         "title": "Daily base allowance",
@@ -1579,7 +1743,7 @@
       "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
       "stopConfirm": "Turn off",
       "allowedTitle": "Always allowed",
-      "allowedHint": "Apps here are never blocked, such as banking apps. Phone, SMS, maps and Lazy Breaker are already safe.",
+      "allowedHint": "Apps here are never blocked, such as banking apps. Phone, SMS, maps and Lazybreaker are already safe.",
       "allowedRemove": "Remove {{app}} from the list",
       "remove": "Remove",
       "allowedAdd": "Add an app",
@@ -1621,6 +1785,19 @@
       "emergencyCommit_other": "I understand these {{count}} minutes will reduce tomorrow's Free Time.",
       "emergencyConfirm": "Open with emergency access",
       "emergencyExhausted": "You've used all emergency access for today."
+    },
+    "how": {
+      "title": "How Free Time works",
+      "steps": [
+        "Every day you get a Free Time allowance for games & social media.",
+        "Whenever you focus (Productive timer, reading), the allowance grows.",
+        "Out of time? Limited apps lock. Calls, SMS, maps, and banking never lock."
+      ]
+    },
+    "today": {
+      "title": "Free Time",
+      "left": "{{time}} left",
+      "over": "{{time}} over"
     }
   },
   "wakeup": {
@@ -1631,7 +1808,8 @@
     "action": "Create your first alarm",
     "morningTitle": "Morning screen",
     "add": "Add alarm",
-    "androidOnlyNote": "Alarms ring on your Android phone. Changes made here apply after the phone app syncs.",
+    "webTitle": "Alarms ring on your Android phone",
+    "androidOnlyNote": "Here you set up the alarms. They ring only on a phone that has the Lazybreaker app installed and synced.",
     "next": "Rings {{time}}",
     "noNext": "Not ringing in the next 7 days",
     "off": "Off",
@@ -1816,7 +1994,12 @@
       "noSchedule": "Nothing else scheduled today.",
       "routineTitle": "First routine step",
       "start": "Start the day"
-    }
+    },
+    "emptyHighlights": [
+      "The alarm stops only after you finish a challenge",
+      "A face challenge (blink or turn) or a math problem",
+      "There is always a fallback if the camera fails"
+    ]
   },
   "coach": {
     "title": "AI Coach",
@@ -1887,7 +2070,7 @@
       "targetDays": "Target met",
       "targetDaysValue": "{{met}} of {{days}} days",
       "quota": "Free Time used",
-      "quotaValue": "{{used}} of {{granted}} min",
+      "quotaValue": "{{used}} of {{granted}}",
       "checkins": "On-time check-ins",
       "checkinsValue": "{{done}} of {{total}}",
       "wake": "On-time wake-ups",
@@ -1896,7 +2079,6 @@
       "focusValue": "{{rating}}/5",
       "streak": "Streak",
       "streakValue": "{{count}} days",
-      "minutes": "{{count}} min",
       "none": "–"
     },
     "apply": "Apply",
@@ -1962,6 +2144,10 @@
           "detail": "Start the timer while studying or working so the Coach can read your patterns."
         }
       }
+    },
+    "notify": {
+      "title": "Your weekly report is ready",
+      "body": "See this week’s patterns and suggestions for next week."
     }
   },
   "onboarding": {
@@ -1986,15 +2172,19 @@
       "title": "Time zone & location",
       "description": "Used for your schedule, day boundaries, and prayer times.",
       "field": "Time zone",
-      "hint": "Examples: Asia/Jakarta, Asia/Makassar, Asia/Jayapura.",
-      "invalid": "Unknown time zone. Try Asia/Jakarta, Asia/Makassar, or Asia/Jayapura."
+      "hint": "Examples: Asia/Singapore, Europe/Amsterdam.",
+      "invalid": "Unknown time zone. A valid example: Asia/Singapore.",
+      "zones": {
+        "jakarta": "WIB · Java, Sumatra, West & Central Kalimantan",
+        "makassar": "WITA · Bali, NTB, NTT, Sulawesi, East & South Kalimantan",
+        "jayapura": "WIT · Maluku & Papua"
+      },
+      "other": "Other time zone",
+      "otherField": "Time zone name"
     },
     "location": {
       "title": "Location (optional)",
-      "description": "Used to calculate accurate prayer times. You can skip this and set it later.",
-      "set": "Location saved: {{lat}}, {{lon}}",
-      "failed": "Couldn't read your location. You can set it later in Settings.",
-      "use": "Use current location"
+      "description": "Used to calculate accurate prayer times. You can skip this and set it later."
     },
     "schedule": {
       "title": "Bedtime & wake-up",
@@ -2013,13 +2203,28 @@
       "hours_other": "{{count}} hours"
     },
     "done": {
-      "title": "All set!",
-      "description": "The foundation is in place. Start from Today.",
-      "submit": "Start using Lazy Breaker",
+      "title": "Here is how it works",
+      "description": "Three steps you repeat every day.",
+      "submit": "Start using Lazybreaker",
       "guardHint": "Want to limit games & social media? Set up Lazy Guard now or later from the Lazy Guard menu.",
       "guard": "Set up Lazy Guard now",
       "wakeHint": "Hard to get up? Wake Up alarms only stop once you are really awake.",
-      "wake": "Set up Wake Up alarms now"
+      "wake": "Set up Wake Up alarms now",
+      "loop": {
+        "plan": {
+          "title": "Plan your day",
+          "body": "Add your classes, work, or routines in Schedule. Prayer times are calculated automatically."
+        },
+        "work": {
+          "title": "Work with a timer",
+          "body": "When you start working on something, press Start in Productive. Every focused minute is recorded."
+        },
+        "reward": {
+          "title": "Earn Free Time",
+          "body": "The more you focus, the longer you may play games & social media. Slacking? It shrinks."
+        }
+      },
+      "sleepCreated": "Your sleep schedule ({{sleep}}–{{wake}}) has been created. Change it any time in Schedule."
     }
   },
   "settings": {
@@ -2081,7 +2286,12 @@
       "haveAccount": "Already have an account?",
       "submit": "Create account",
       "checkEmailTitle": "Check your email",
-      "checkEmailDescription": "We sent a confirmation link to {{email}}. Open it, then sign in."
+      "checkEmailDescription": "We sent a confirmation link to {{email}}. Open it, then sign in.",
+      "checkSpam": "Not there? Check your Spam or Promotions folder.",
+      "resend": "Resend email",
+      "resendIn": "Resend in {{seconds}}s",
+      "resent": "A new email is on its way.",
+      "wrongEmail": "Wrong email? Fix it"
     },
     "forgot": {
       "link": "Forgot password?",
@@ -2102,6 +2312,10 @@
       "title": "Internet needed once to get started",
       "description": "Your account data isn't on this device yet. Connect briefly; after that the app works offline.",
       "retry": "Try syncing again"
+    },
+    "password": {
+      "show": "Show characters",
+      "hide": "Hide characters"
     }
   },
   "serverConfig": {
@@ -2251,7 +2465,7 @@
       "copy": "Copy link",
       "copied": "Link copied.",
       "share": "Share",
-      "shareText": "Join the {{name}} space on Lazy Breaker",
+      "shareText": "Join the {{name}} space on Lazybreaker",
       "active": "Active invitations",
       "none": "No active invitations yet.",
       "linkInvite": "Link",
@@ -2521,7 +2735,8 @@
       "paydayNote": "Changing your payday doesn’t remove recorded income; older income moves to the new period that contains its date.",
       "saveSalary": "Save monthly salary",
       "dateError": "Choose a date within the last year (up to a month ahead).",
-      "salaryFor": "Counted as salary for the period starting {{period}}."
+      "salaryFor": "Counted as salary for the period starting {{period}}.",
+      "entry": "Income"
     },
     "rules": {
       "title": "Rules",
@@ -2565,7 +2780,8 @@
       },
       "fieldErrors": "Check the fields marked in red.",
       "save": "Save rules",
-      "historyNote": "Rule changes apply to future income only; splits already recorded stay the same."
+      "historyNote": "Rule changes apply to future income only; splits already recorded stay the same.",
+      "advanced": "More options · Leftover: {{rollover}}"
     },
     "goals": {
       "title": "Goals",
@@ -2592,7 +2808,8 @@
       "fromPocket": "From pocket",
       "amount": "Amount",
       "amountError": "Enter an amount above Rp0.",
-      "save": "Set aside"
+      "save": "Set aside",
+      "entry": "Goal"
     },
     "report": {
       "title": "Report",
@@ -2621,10 +2838,12 @@
       "overCount_other": "{{count}} periods"
     },
     "today": {
-      "title": "Money today",
-      "daily": "Today’s allowance for {{names}}",
-      "remaining_one": "Money left, {{count}} day until payday",
-      "remaining_other": "Money left, {{count}} days until payday"
+      "title": "Money this month",
+      "daily": "{{amount}} today for {{names}}",
+      "left": "{{amount}} left",
+      "over": "{{amount}} over",
+      "daysLeft_one": "{{count}} day until payday",
+      "daysLeft_other": "{{count}} days until payday"
     },
     "settings": {
       "title": "Finance",
@@ -2655,6 +2874,117 @@
       "web": "Browser",
       "android": "Android phone",
       "desktop": "Windows PC"
+    }
+  },
+  "location": {
+    "city": "City",
+    "choose": "Choose the nearest city",
+    "gps": "Location from GPS",
+    "useCurrent": "Use current location",
+    "locating": "Finding location…",
+    "failed": "Could not get your location. Choose the nearest city instead."
+  },
+  "duration": {
+    "m": "{{m}} min",
+    "h": "{{h}} hr",
+    "hm": "{{h}} hr {{m}} min"
+  },
+  "appUpdate": {
+    "ready": "A new version is available.",
+    "reload": "Reload",
+    "later": "Later"
+  },
+  "undo": {
+    "deleted": "\"{{name}}\" deleted",
+    "action": "Undo"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search every feature",
+    "hint": "Type at least 2 letters. Schedule, tasks, whiteboards, books, and finance notes.",
+    "emptyTitle": "No results for \"{{query}}\"",
+    "emptyDescription": "Try another or shorter word.",
+    "kinds": {
+      "schedule": "Schedule",
+      "card": "Tasks",
+      "board": "Boards",
+      "whiteboard": "Whiteboards",
+      "book": "Books",
+      "finance": "Finance"
+    }
+  },
+  "account": {
+    "title": "Account",
+    "description": "Your name, photo, email, password, and a copy of your data.",
+    "profile": "Profile",
+    "photo": {
+      "choose": "Choose a profile photo",
+      "add": "Add photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "saved": "Photo saved.",
+      "removed": "Photo removed.",
+      "failed": "Could not save the photo. Check your connection or try another image."
+    },
+    "saveName": "Save name",
+    "nameSaved": "Name saved.",
+    "login": "Email & password",
+    "emailHint": "Takes effect after you open the links sent to your old and new email.",
+    "changeEmail": "Change email",
+    "emailSent": "Confirmation links sent. Check your old and new email.",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "passwordSaved": "Password changed.",
+    "export": {
+      "title": "Download your data",
+      "description": "Your schedule, tasks, notes, finances, and settings in one JSON file.",
+      "action": "Download data",
+      "busy": "Preparing…",
+      "done": "Your data is ready.",
+      "missing": "These whiteboards could not be loaded and are not included: {{titles}}",
+      "failed": "Could not prepare your data. Try again."
+    }
+  },
+  "help": {
+    "title": "Help",
+    "description": "Common questions, report a problem, and the app version.",
+    "faqTitle": "Common questions",
+    "reportTitle": "Found a problem or have an idea?",
+    "reportDescription": "Tell us what happened and what you expected.",
+    "reportSubject": "Lazybreaker feedback",
+    "reportBody": "What happened:\n\nWhat you expected:\n\nVersion {{version}} ({{platform}})",
+    "sendEmail": "Send email",
+    "openIssue": "Write on GitHub",
+    "version": "Lazybreaker version {{version}}",
+    "faq": {
+      "start": {
+        "q": "Where do I start?",
+        "a": "Add your regular schedule, then open Productive and press Start when you work. Today shows what comes next."
+      },
+      "offline": {
+        "q": "Does it work without internet?",
+        "a": "Yes. Open it and sign in once while online; after that the app opens without internet. Changes are kept on your device and sent when you are back online."
+      },
+      "prayer": {
+        "q": "Prayer times missing or slightly off?",
+        "a": "Choose your city in Settings › Schedule & Prayer. You can also shift each time by a few minutes to match your local mosque."
+      },
+      "reminder": {
+        "q": "Why is there no reminder?",
+        "a": "Allow notifications in Settings › Schedule & Prayer. On the web, reminders only show while a Lazybreaker tab is open."
+      },
+      "relax": {
+        "q": "What is Free Time?",
+        "a": "Minutes you can spend on games and social media. You earn more each time you focus or read."
+      },
+      "team": {
+        "q": "What can my team see?",
+        "a": "Only the team space and the time you log on its cards. Your schedule, prayers, finances, and Personal Space are never visible."
+      },
+      "privacy": {
+        "q": "How do I get a copy of my data?",
+        "a": "Open Settings › Account and press Download data."
+      }
     }
   }
 }

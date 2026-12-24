@@ -2,7 +2,7 @@ import { cn } from '@lazy-breaker/ui';
 import { useId, type ReactNode } from 'react';
 
 const control =
-  'h-11 rounded-md border border-input bg-background px-3 text-base outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+  'h-11 rounded-md border border-input bg-card px-3 text-base outline-none transition-colors duration-150 focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 export function SelectField({
   label,

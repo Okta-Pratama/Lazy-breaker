@@ -1,10 +1,11 @@
-import { Button, EmptyState, TextField } from '@lazy-breaker/ui';
-import { MailCheck } from 'lucide-react';
+import { PasswordField } from '@/shared/PasswordField';
+import { Button, TextField } from '@lazy-breaker/ui';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { AuthLayout, FormAlert } from '../components/AuthLayout';
+import { CheckEmail } from '../components/CheckEmail';
 import { authErrorMessage } from '../lib/error-message';
 import { EMAIL_RE, MIN_PASSWORD, useFormField } from '@/shared/use-form-field';
 
@@ -41,12 +42,7 @@ export function Component() {
   if (sentTo) {
     return (
       <AuthLayout title={t('auth.signUp.title')}>
-        <EmptyState
-          icon={MailCheck}
-          title={t('auth.signUp.checkEmailTitle')}
-          description={t('auth.signUp.checkEmailDescription', { email: sentTo })}
-          action={{ label: t('auth.signIn.submit'), href: '/auth/sign-in' }}
-        />
+        <CheckEmail email={sentTo} onWrongEmail={() => setSentTo(null)} />
       </AuthLayout>
     );
   }
@@ -60,7 +56,7 @@ export function Component() {
           {t('auth.signUp.haveAccount')}{' '}
           <Link
             to="/auth/sign-in"
-            className="font-semibold text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             {t('auth.signIn.submit')}
           </Link>
@@ -85,9 +81,8 @@ export function Component() {
           error={email.error}
           {...email.inputProps}
         />
-        <TextField
+        <PasswordField
           label={t('auth.fields.password')}
-          type="password"
           autoComplete="new-password"
           hint={t('auth.validation.passwordHint')}
           error={password.error}

@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { addDays, zonedDateTimeToInstant } from '@lazy-breaker/core';
 import { Card, CardContent, CardHeader, CardTitle, Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +20,7 @@ export function Component() {
   if (!rows || !day) {
     return (
       <Page title={t('guard.stats.title')} backTo="/guard">
-        <Skeleton className="h-64 w-full max-w-3xl" />
+        <Skeleton className="h-64 w-full" />
       </Page>
     );
   }
@@ -51,11 +52,14 @@ export function Component() {
       description={t('guard.stats.description', { days: DAYS })}
       backTo="/guard"
     >
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Tile
             label={t('guard.stats.total')}
-            value={t('guard.why.minutes', { value: stats.days.reduce((s, d) => s + d.minutes, 0) })}
+            value={formatMinutes(
+              stats.days.reduce((s, d) => s + d.minutes, 0),
+              t,
+            )}
           />
           <Tile label={t('guard.stats.blocked')} value={String(stats.blocked)} />
           <Tile label={t('guard.stats.emergencies')} value={String(stats.emergencies)} />
@@ -83,7 +87,7 @@ export function Component() {
                   <span className="text-xs text-muted-foreground tabular-nums">{d.minutes}</span>
                   <span
                     title={t('guard.stats.dayTooltip', { day: d.day, minutes: d.minutes })}
-                    className="w-full max-w-10 rounded-t bg-primary group-hover:opacity-80"
+                    className="w-full max-w-10 rounded-t-xs bg-primary group-hover:opacity-80"
                     style={{
                       height: `${String(Math.max(d.minutes > 0 ? 4 : 0, (d.minutes / maxDay) * 100))}%`,
                     }}
@@ -103,7 +107,7 @@ export function Component() {
               key: c.category,
               label: t(`guard.category.${c.category}`, { defaultValue: c.category }),
               value: c.minutes,
-              detail: t('guard.why.minutes', { value: c.minutes }),
+              detail: formatMinutes(c.minutes, t),
             }))}
             max={maxCategory}
           />
@@ -114,7 +118,10 @@ export function Component() {
               key: a.appId,
               label: a.name,
               value: a.minutes,
-              detail: t('guard.stats.appDetail', { minutes: a.minutes, count: a.blocked }),
+              detail: t('guard.stats.appDetail', {
+                time: formatMinutes(a.minutes, t),
+                count: a.blocked,
+              }),
             }))}
             max={maxApp}
           />

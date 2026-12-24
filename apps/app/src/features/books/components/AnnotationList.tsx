@@ -31,7 +31,7 @@ export function AnnotationList({ kind }: { kind: Kind }) {
     <div className="flex flex-col gap-6">
       {groups.map(({ book, items }) => (
         <section key={book.id} aria-labelledby={`ann-${book.id}`}>
-          <h2 id={`ann-${book.id}`} className="mb-2 text-sm font-semibold">
+          <h2 id={`ann-${book.id}`} className="mb-2 text-base font-semibold">
             {book.title}
           </h2>
           <ul className="flex flex-col gap-2">

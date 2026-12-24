@@ -267,7 +267,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
-          className="h-10 min-w-0 flex-1 rounded-md bg-transparent px-2 font-semibold outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-10 min-w-0 flex-1 rounded-md bg-transparent px-2 font-medium outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
         />
         <SaveIndicator status={session.status} />
         {selectedTable ? (

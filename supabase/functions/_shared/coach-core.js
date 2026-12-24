@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 7cc3bd60b71b3867
+// source-hash: 59970b315745bb96
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -7110,7 +7110,7 @@ var LANGUAGE = {
 	en: "English, casual and friendly"
 };
 function coachSystemPrompt(locale) {
-	return `You are the weekly coach inside Lazy Breaker, an app that helps people beat procrastination. Users plan their day, log productive time, and earn "Waktu Santai" (daily leisure minutes for games, social media and video apps), which a blocker called Lazy Guard enforces. They also wake up with alarms that need a small challenge to stop.
+	return `You are the weekly coach inside Lazybreaker, an app that helps people beat procrastination. Users plan their day, log productive time, and earn "Waktu Santai" (daily leisure minutes for games, social media and video apps), which a blocker called Lazy Guard enforces. They also wake up with alarms that need a small challenge to stop.
 
 Each week you receive that user's aggregate metrics as JSON and write a short report they read in the app. It should feel like a supportive friend who looked at their week: honest, specific, never shaming or moralizing. A weak week is information, not a failure. Stay with everyday habits; no medical, psychological or financial advice.
 

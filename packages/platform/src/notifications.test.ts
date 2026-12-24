@@ -116,6 +116,7 @@ describe('adapter web di Chrome Android (konstruktor ditolak)', () => {
     const registration = { showNotification };
     const listeners: ((event: { data: unknown }) => void)[] = [];
     const serviceWorker = {
+      getRegistration: vi.fn().mockResolvedValue(undefined),
       register: vi.fn().mockResolvedValue(registration),
       ready: Promise.resolve(registration),
       addEventListener: (_: string, cb: (event: { data: unknown }) => void) => listeners.push(cb),
@@ -145,6 +146,41 @@ describe('adapter web di Chrome Android (konstruktor ditolak)', () => {
       cb({ data: { type: 'lb-notification-tap', id: 5, data: { a: 'b' } } });
     for (const cb of listeners) cb({ data: { type: 'lain' } });
     expect(taps).toEqual([{ id: 5, action: 'tap', data: { a: 'b' } }]);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('adapter web saat service worker aplikasi sudah terpasang', () => {
+  it('memakainya, tidak menggantinya dengan service worker notifikasi', async () => {
+    const showNotification = vi.fn().mockResolvedValue(undefined);
+    const registration = { showNotification };
+    const register = vi.fn();
+    vi.stubGlobal(
+      'Notification',
+      Object.assign(
+        function ThrowingNotification() {
+          throw new TypeError('Illegal constructor');
+        },
+        { permission: 'granted' },
+      ),
+    );
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        getRegistration: () => Promise.resolve(registration),
+        register,
+        ready: Promise.resolve(registration),
+        addEventListener: vi.fn(),
+      },
+    });
+    await createWebNotifications(() => 0).showNow({
+      id: 6,
+      channel: 'jadwal',
+      title: 'Kuliah',
+      body: '08.00',
+      data: {},
+    });
+    await vi.waitFor(() => expect(showNotification).toHaveBeenCalledOnce());
+    expect(register).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 });

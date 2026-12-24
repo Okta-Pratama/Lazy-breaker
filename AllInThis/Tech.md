@@ -9,7 +9,7 @@
 |---|---|---|
 | Runtime & paket | Node.js, pnpm workspaces | Node 24.24.0 di Mac (min. 22, `.nvmrc` 24), pnpm 12.25.1 |
 | Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1 (di Windows; belum dipasang di Mac), Kotlin (lewat Android Gradle Plugin) + KSP 2.3.15 |
-| Build web | Vite, @vitejs/plugin-react | 8.4.0, 6.3.0 |
+| Build web | Vite, @vitejs/plugin-react; vite-plugin-pwa (+ workbox-build, workbox-window) untuk buka tanpa internet | 8.4.0, 6.3.0; 2.0.0 (7.4.1, 7.4.1) |
 | UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
 | Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
 | State & validasi | TanStack Query, Zustand, Zod (skema 24 tabel + user_settings di packages/core) | 5.108.4, 5.1.0, Zod 4.6.7 |
@@ -50,6 +50,8 @@ lazy-breaker/
 │   ├── vite.config.ts · vite-plugin-package-assets.ts (aset pdf.js ke /pdfjs/, font Excalidraw ke /excalidraw-assets/) ·
 │   │                           vite-plugin-tauri-csp.ts (CSP Tauri sebagai <meta> untuk test:e2e:csp) · vitest.config.ts
 │   │                               · playwright.config.ts · capacitor.config.ts · vercel.json · .env.example
+│   ├── brand/                      logo asli pemilik (sumber semua ikon)
+│   ├── scripts/generate-icons.js   `pnpm --filter @lazy-breaker/app icons`: favicon, ikon & splash Android, ikon Windows
 │   ├── e2e/                        Playwright: books.spec.ts, schedule.spec.ts, global-setup/teardown (akun admin uji, bersih-bersih),
 │   │                               support/ (app: masuk/onboarding/keluar, local-supabase: hanya localhost, make-pdf, test-data + Mailpit)
 │   ├── android/                    proyek Android (Capacitor): MainActivity.kt, flavor play/sideload, KSP + Room,
@@ -58,17 +60,21 @@ lazy-breaker/
 │   ├── src-tauri/                  Tauri 2: src/{main,lib,tray,scheduler,export}.rs, tauri.conf.json (CSP), capabilities/,
 │   │                               icons/; src/guard/ (Lazy Guard Windows, lihat §4 Fase 7)
 │   └── src/
-│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth, FirstSync, PersonalLiveHost (bel Realtime pribadi → sync),
+│       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth, FirstSync, PersonalLiveHost (bel Realtime pribadi → sync), layout/nav-items (+ Ruang Tim),
 │       │   │                       PlatformProvider + use-platform, RouteErrorFallback
 │       │   ├── data/               services (env + Supabase), AuthService, DataProvider (sync terjadwal),
 │       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), device
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
-│       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
+│       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
-│       ├── features/schedule/      routes/ (SchedulePage: Minggu/Agenda/Bulan + bentrok; Subpages: wizard, detail, rangkaian;
-│       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodaySchedule, OccurrenceItem,
-│       │                           CalendarViews, ConflictList, EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks,
-│       │                           settings, draft, actions, describe, links, time, use-checkin); `today` memakai TodaySchedule
+│       ├── features/schedule/      routes/ (SchedulePage: Hari/Pekan, Agenda, Bulan + bentrok; Subpages: wizard, detail, rangkaian;
+│       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodayNow = panel "Sekarang" + DayRuler,
+│       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
+│       │                           EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks, use-today, settings, draft, actions, describe,
+│       │                           links, time, use-checkin)
+│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
+│       │                           TodayProgress, DueCards, AssignedCards), guard (TodayLeisure), finance (TodayFinance), spaces
+│       │                           (TeamPresenceCards) + components/GettingStarted (Mulai di sini)
 │       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
@@ -76,6 +82,8 @@ lazy-breaker/
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
+│       ├── features/search/        routes/SearchPage (/search), lib/search (cari di Dexie, tanpa server)
+│       ├── features/settings/      routes/ (Settings, Account, Help, …), components/ (ProfileSection, LoginSection, ExportSection)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/spaces/        routes/ (SpacesPage, SpacePage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
@@ -97,14 +105,15 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Page + PageHeader + PAGE_CLASS, ListControls (ListToolbar, SearchField, SortSelect),
+│       ├── shared/                 Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
 │       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)
 └── packages/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
-    │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
+    │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
+    │                               ruler/ (gauge, dayRuler, placeNames: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
@@ -114,7 +123,8 @@ lazy-breaker/
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files, block-screen), adapters/{web,android,desktop}
     │                               (desktop: tauri, guard, idle, block-screen)
-    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state,text-field,confirm-dialog}, styles/theme.css
+    └── ui/src/                     components/{panel,section (Section + ListRow),button,card,badge,sheet (SheetContent `desktop`, SheetHeader),
+                                    tooltip,separator,skeleton,empty-state,text-field,choice-dialog,confirm-dialog}, styles/theme.css
 ```
 Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.
 
@@ -125,6 +135,8 @@ lazy-breaker/
 ├── apps/app/             React app
 │   ├── android/          Capacitor Android (Kotlin: guard/, wakeup/)
 │   ├── src-tauri/        Tauri (Rust: tray.rs, scheduler.rs, export.rs, guard/ ✅)
+│   ├── vite-plugin-offline.ts      service worker web `sw.js` (hanya build produksi, About #159)
+│   ├── public/notification-click.js ketukan notifikasi, dipakai sw.js & notification-sw.js
 │   ├── public/notification-sw.js   service worker notifikasi untuk Chrome Android (About #145)
 │   ├── public/excalidraw-assets/
 │   └── src/{app, features/{today,schedule,productivity,workspace,books,guard,wakeup,coach,auth,settings}, i18n}
@@ -132,7 +144,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system
+│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet charcoal + putih + abu netral + biru langit, token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 8 dan 10 px, lencana 4 px (About #165); varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)
@@ -218,7 +230,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Fase 2:** `BookFilesPort` (`get`, `put`, `remove`, `keys`, `size`, `clear`) untuk file buku yang tersedia offline. Adapter web memakai IndexedDB `lazy-breaker-files` (store `book_blobs`); Android & Windows sementara memakai adapter web yang sama. Dikosongkan saat keluar akun.
 
 **Fase 3 (pengingat):** `NotificationsPort` = `setup(texts)` (channel & label tombol dari i18n), `checkPermission`, `requestPermission`, `checkExactAlarm`, `openExactAlarmSettings`, `replacePlan(items)` (ganti seluruh rencana, idempoten), `cancelAll`, `onAction` (`tap`/`done`/`snooze`/`skip` + `data.key` = kunci kejadian).
-- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian` (importance 4/4/5), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian`/`ruang`/`coach` (importance 4/4/5/3/3), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
 
 **Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
@@ -273,6 +285,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 |---|---|---|
 | `VITE_SUPABASE_URL` | apps/app/.env.local | Tidak |
 | `VITE_SUPABASE_ANON_KEY` | apps/app/.env.local | Tidak (dilindungi RLS) |
+| `VITE_SUPPORT_EMAIL` | apps/app/.env.local / env build web (opsional) | Tidak (tampil ke semua pengguna) |
 | `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL` | apps/app/.env.local / env build web (opsional) | Tidak (tautan publik; kosong = "Segera hadir") |
 | `ANTHROPIC_API_KEY` | Supabase secrets | **Ya** |
 | `AI_MODEL` | Supabase secrets | Tidak (`claude-haiku-5-5`) |
@@ -284,3 +297,5 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Disediakan otomatis di Edge Function | Service role **Ya** (tidak pernah di repo/frontend) |
 | `TAURI_SIGNING_PRIVATE_KEY` | Secret CI | **Ya** |
 | Keystore Android | Lokal / secret CI | **Ya** |
+
+**Versi aplikasi:** satu sumber di `apps/app/package.json`; dibaca Vite (`VITE_APP_VERSION`), Tauri (`tauri.conf.json`), dan Gradle (`versionName`). `versionCode` Android tetap dinaikkan manual saat rilis.

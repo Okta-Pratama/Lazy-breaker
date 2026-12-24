@@ -4,14 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
+import { usePlatform } from '@/app/use-platform';
+import { Logo } from '@/shared/Logo';
+import { SplitLayout } from '@/shared/SplitLayout';
 
 /** Langkah 1: selamat datang — masalah → cara kerja → janji privasi (09-ui-ux §5). */
 export function Component() {
   const { t } = useTranslation();
   const { session } = useData();
   const profile = useProfile();
+  const { kind } = usePlatform();
 
   if (session === undefined) return null;
+  // Di web peran layar ini dipegang landing page.
+  if (!session && kind === 'web') return <Navigate to="/welcome" replace />;
   if (session) {
     if (profile === undefined) return null;
     return <Navigate to={profile?.onboarding_completed ? '/' : '/onboarding/continue'} replace />;
@@ -24,15 +30,12 @@ export function Component() {
   ] as const;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
-      <div className="flex items-center gap-2">
-        <img src="/favicon.svg" alt="" className="size-9" />
-        <span className="text-lg font-bold">{t('app.name')}</span>
-      </div>
-      <h1 className="mt-8 text-3xl font-bold tracking-tight">{t('app.tagline')}</h1>
+    <SplitLayout className="min-h-dvh lg:min-h-[min(720px,100dvh)]">
+      <Logo className="h-8 self-start lg:hidden" />
+      <h1 className="mt-8 text-2xl font-semibold tracking-tight lg:mt-0">{t('app.tagline')}</h1>
       <ul className="mt-8 flex flex-col gap-4">
         {slides.map(({ icon: Icon, key }) => (
-          <li key={key} className="flex gap-3 rounded-lg border bg-card p-4">
+          <li key={key} className="flex gap-3.5 rounded-lg border bg-card p-5">
             <Icon
               aria-hidden="true"
               className="mt-0.5 size-5 shrink-0 text-primary"
@@ -55,6 +58,6 @@ export function Component() {
           <Link to="/auth/sign-in">{t('auth.signIn.submit')}</Link>
         </Button>
       </div>
-    </div>
+    </SplitLayout>
   );
 }

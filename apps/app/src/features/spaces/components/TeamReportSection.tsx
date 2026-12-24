@@ -13,7 +13,7 @@ import { Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
-import { SelectField } from './SelectField';
+import { SelectField } from '@/shared/SelectField';
 
 type Session = RowOf<'activity_sessions'>;
 type RangeChoice = ReportRangeKind | 'custom';
@@ -200,7 +200,7 @@ export function TeamReportSection({
                 </tr>
               ))}
             </tbody>
-            <tfoot className="border-t font-semibold">
+            <tfoot className="border-t font-medium">
               <tr>
                 <th scope="row" className="py-2 pr-3 text-left">
                   {t('spaces.tracking.total')}

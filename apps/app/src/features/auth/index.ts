@@ -9,3 +9,5 @@ export const authRoutes: RouteObject[] = [
   { path: 'auth/forgot', handle: fullscreen, lazy: () => import('./routes/ForgotPasswordPage') },
   { path: 'auth/reset', handle: fullscreen, lazy: () => import('./routes/ResetPasswordPage') },
 ];
+
+export { authErrorMessage } from './lib/error-message';

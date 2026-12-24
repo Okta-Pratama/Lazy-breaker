@@ -1,3 +1,4 @@
+import { useUndoable } from '@/shared/use-undoable';
 import { filterCards, type CardFilter, type RowOf } from '@lazy-breaker/core';
 import type { UpdatePatch } from '@lazy-breaker/db';
 import { Button, EmptyState, Skeleton, TextField } from '@lazy-breaker/ui';
@@ -59,6 +60,7 @@ export function Component() {
   const [columnId, setColumnId] = useState<string | null>(null);
   const [boardSheet, setBoardSheet] = useState(false);
   const [newColumn, setNewColumn] = useState('');
+  const undoable = useUndoable();
   const requestStart = useTimerStore((s) => s.requestStart);
   const cardSeconds = useCardSeconds();
   const sessions = useMySessions();
@@ -154,14 +156,16 @@ export function Component() {
   };
 
   return (
-    <div className="flex w-full flex-col px-4 py-4 sm:px-6">
+    <div className="flex w-full flex-col px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
       <div className="flex flex-wrap items-center gap-2">
-        <Button asChild variant="ghost" size="icon">
+        <Button asChild variant="ghost" size="icon" className="-ml-3 lg:-ml-12">
           <Link to={BOARDS_PATH} aria-label={t('focus.board.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>
-        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{board.title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight">
+          {board.title}
+        </h1>
         <Button
           variant="ghost"
           size="icon"
@@ -252,7 +256,7 @@ export function Component() {
         onClose={() => setOpenCard(null)}
         onSave={onSaveCard}
         onDelete={async (card) => {
-          if (repos) await repos.cards.softDelete(card.id);
+          if (repos) await undoable(card.title, ['cards'], () => repos.cards.softDelete(card.id));
         }}
         team={team ?? undefined}
       />
@@ -262,7 +266,10 @@ export function Component() {
         onClose={() => setColumnId(null)}
         onSave={onSaveColumn}
         onDelete={async (column) => {
-          if (repos) await deleteColumn(repos, column, cards);
+          if (repos)
+            await undoable(column.title, ['board_columns', 'cards'], () =>
+              deleteColumn(repos, column, cards),
+            );
         }}
       />
       <BoardSettings
@@ -279,7 +286,11 @@ export function Component() {
         }
         onDelete={() => {
           if (!repos) return;
-          run(deleteBoard(repos, board, columns, cards).then(() => navigate(BOARDS_PATH)));
+          run(
+            undoable(board.title, ['boards', 'board_columns', 'cards'], () =>
+              deleteBoard(repos, board, columns, cards),
+            ).then(() => navigate(BOARDS_PATH)),
+          );
         }}
       />
     </div>

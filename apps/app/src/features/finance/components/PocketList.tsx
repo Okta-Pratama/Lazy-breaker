@@ -150,17 +150,17 @@ export function PocketSummary({
       <span className="flex items-baseline justify-between gap-2">
         <span className="truncate text-sm font-medium">{name}</span>
         <span
-          className={cn('shrink-0 text-sm font-semibold tabular-nums', over && 'text-destructive')}
+          className={cn('shrink-0 text-sm font-medium tabular-nums', over && 'text-destructive')}
         >
           {formatRupiah(remaining)}
         </span>
       </span>
       <span
-        className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-secondary"
+        className="mt-1.5 block h-1.5 overflow-hidden rounded-xs bg-secondary"
         aria-hidden="true"
       >
         <span
-          className="block h-full rounded-full"
+          className="block h-full"
           style={{ width: `${used * 100}%`, backgroundColor: over ? 'var(--destructive)' : color }}
         />
       </span>
@@ -214,7 +214,7 @@ function Breakdown({
             </div>
           ))}
         <dt className="font-medium">{t('finance.why.remaining')}</dt>
-        <dd className="text-right font-semibold tabular-nums">{formatRupiah(balance.own)}</dd>
+        <dd className="text-right font-medium tabular-nums">{formatRupiah(balance.own)}</dd>
       </dl>
     </details>
   );

@@ -19,10 +19,10 @@ export function StepFrame({
   return (
     <section aria-labelledby="guard-step-title" className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
           <Icon aria-hidden="true" className="size-5" />
         </span>
-        <h2 id="guard-step-title" className="text-xl font-semibold text-balance">
+        <h2 id="guard-step-title" className="text-base font-semibold text-balance">
           {title}
         </h2>
       </div>
@@ -146,7 +146,7 @@ export function AppPicker({
       {apps.map((app) => (
         <label
           key={app.id}
-          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-accent/50"
+          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-secondary"
         >
           <input
             type="checkbox"

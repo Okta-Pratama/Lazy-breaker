@@ -23,10 +23,10 @@ export function ExportSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <SheetContent className="mx-auto w-full max-w-lg">
+      <SheetContent>
         <SheetTitle>{t('workspace.exportSheet.title')}</SheetTitle>
         <SheetDescription>{t('workspace.exportSheet.description')}</SheetDescription>
-        <ul className="mt-2 flex flex-col gap-2">
+        <ul className="flex flex-col gap-2">
           {FORMATS.map(({ format, icon: Icon }) => (
             <li key={format}>
               <button
