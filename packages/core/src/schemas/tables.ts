@@ -191,6 +191,36 @@ export const spaceMeetingsRowSchema = z.object({
   link: nullable(z.string()),
 });
 
+/** Buku sendiri (About #182). */
+export const notebooksRowSchema = z.object({
+  ...inSpace,
+  title: z.string().min(1).max(120),
+  template: z.enum(['lecture', 'prd', 'meeting', 'blank']),
+  cover: z.enum(COVERS),
+  linked_event_id: nullable(uuid),
+  linked_meeting_id: nullable(uuid),
+});
+
+/** Satu kotak di halaman; `v` = berapa kali tiap perangkat mengubahnya. */
+export const pageBoxSchema = z.looseObject({
+  id: z.string().min(1),
+  v: z.record(z.string(), z.number()),
+  deleted: z.boolean().optional(),
+  text: z.string().optional(),
+  x: z.number().optional(),
+  y: z.number().optional(),
+});
+
+export const notebookPagesRowSchema = z.object({
+  ...inSpace,
+  notebook_id: uuid,
+  chapter: nullable(z.string()),
+  title: nullable(z.string()),
+  position: z.number(),
+  content: z.object({ boxes: z.record(z.string(), pageBoxSchema) }),
+  plain_text: z.string(),
+});
+
 export const meetingAnswerSchema = z.enum(['yes', 'maybe', 'no']);
 export type MeetingAnswer = z.infer<typeof meetingAnswerSchema>;
 
@@ -609,6 +639,8 @@ export const rowSchemas = {
   activity_sessions: activitySessionsRowSchema,
   space_meetings: spaceMeetingsRowSchema,
   space_meeting_replies: spaceMeetingRepliesRowSchema,
+  notebooks: notebooksRowSchema,
+  notebook_pages: notebookPagesRowSchema,
   guard_apps: guardAppsRowSchema,
   app_usage_daily: appUsageDailyRowSchema,
   quota_ledger: quotaLedgerRowSchema,

@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: bc3c4fc20716ad18
+// source-hash: 287572ac597c6eb3
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5285,6 +5285,14 @@ function object(shape, params) {
 		...normalizeParams(params)
 	});
 }
+function looseObject(shape, params) {
+	return new ZodObject({
+		type: "object",
+		shape,
+		catchall: unknown(),
+		...normalizeParams(params)
+	});
+}
 var ZodUnion = /*@__PURE__*/ $constructor("ZodUnion", (inst, def) => {
 	$ZodUnion.init(inst, def);
 	ZodType.init(inst, def);
@@ -6279,6 +6287,38 @@ var spaceMeetingsRowSchema = object({
 	location: nullable(string()),
 	link: nullable(string())
 });
+/** Buku sendiri (About #182). */
+var notebooksRowSchema = object({
+	...inSpace,
+	title: string().min(1).max(120),
+	template: _enum([
+		"lecture",
+		"prd",
+		"meeting",
+		"blank"
+	]),
+	cover: _enum(COVERS),
+	linked_event_id: nullable(uuid),
+	linked_meeting_id: nullable(uuid)
+});
+/** Satu kotak di halaman; `v` = berapa kali tiap perangkat mengubahnya. */
+var pageBoxSchema = looseObject({
+	id: string().min(1),
+	v: record(string(), number()),
+	deleted: boolean().optional(),
+	text: string().optional(),
+	x: number().optional(),
+	y: number().optional()
+});
+var notebookPagesRowSchema = object({
+	...inSpace,
+	notebook_id: uuid,
+	chapter: nullable(string()),
+	title: nullable(string()),
+	position: number(),
+	content: object({ boxes: record(string(), pageBoxSchema) }),
+	plain_text: string()
+});
 var meetingAnswerSchema = _enum([
 	"yes",
 	"maybe",
@@ -6675,6 +6715,8 @@ var rowSchemas$1 = {
 	activity_sessions: activitySessionsRowSchema,
 	space_meetings: spaceMeetingsRowSchema,
 	space_meeting_replies: spaceMeetingRepliesRowSchema,
+	notebooks: notebooksRowSchema,
+	notebook_pages: notebookPagesRowSchema,
 	guard_apps: guardAppsRowSchema,
 	app_usage_daily: appUsageDailyRowSchema,
 	quota_ledger: quotaLedgerRowSchema,

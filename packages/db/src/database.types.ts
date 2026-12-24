@@ -1378,6 +1378,132 @@ export type Database = {
           },
         ];
       };
+      notebook_pages: {
+        Row: {
+          chapter: string | null;
+          content: NonNullable<Json>;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          notebook_id: string;
+          plain_text: string;
+          position: number;
+          space_id: string;
+          title: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter?: string | null;
+          content?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          notebook_id: string;
+          plain_text?: string;
+          position?: number;
+          space_id: string;
+          title?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          chapter?: string | null;
+          content?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          notebook_id?: string;
+          plain_text?: string;
+          position?: number;
+          space_id?: string;
+          title?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notebook_pages_notebook_id_space_id_fkey';
+            columns: ['notebook_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'notebooks';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'notebook_pages_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notebooks: {
+        Row: {
+          cover: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          linked_event_id: string | null;
+          linked_meeting_id: string | null;
+          space_id: string;
+          template: string;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cover?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          linked_event_id?: string | null;
+          linked_meeting_id?: string | null;
+          space_id: string;
+          template?: string;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          cover?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          linked_event_id?: string | null;
+          linked_meeting_id?: string | null;
+          space_id?: string;
+          template?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notebooks_linked_event_id_user_id_fkey';
+            columns: ['linked_event_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'notebooks_linked_meeting_id_space_id_fkey';
+            columns: ['linked_meeting_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'space_meetings';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'notebooks_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -2261,6 +2387,7 @@ export type Database = {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
       can_see_avatar: { Args: { p_path: string }; Returns: boolean };
+      can_use_notebook_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
       catalog_object_active: { Args: { object_name: string }; Returns: boolean };
       coach_weekly_tick: { Args: Record<PropertyKey, never>; Returns: number };
       create_space_invite: {
@@ -2298,6 +2425,8 @@ export type Database = {
           space_name: string;
         }[];
       };
+      notebook_compare_versions: { Args: { a: Json; b: Json }; Returns: string };
+      notebook_merge_boxes: { Args: { p_new: Json; p_old: Json }; Returns: Json };
       personal_space_id: { Args: { p_user: string }; Returns: string };
       preview_space_invite: {
         Args: { p_token: string };

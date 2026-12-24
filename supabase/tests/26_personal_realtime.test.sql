@@ -8,7 +8,7 @@ select set_eq(
   array[
     -- Ruang tim (Fase 5C)
     'boards', 'board_columns', 'cards', 'card_comments', 'activity_sessions', 'space_activity',
-    'space_members', 'space_meetings', 'space_meeting_replies',
+    'space_members', 'space_meetings', 'space_meeting_replies', 'notebooks', 'notebook_pages',
     -- Ruang Pribadi
     'events', 'event_exceptions', 'checkins', 'activity_types', 'goals', 'books',
     'reading_progress', 'book_annotations', 'whiteboards', 'whiteboard_frames', 'finance_goals', 'finance_pockets',

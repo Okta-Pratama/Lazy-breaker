@@ -16,6 +16,8 @@ const laterTables = new Set<SyncTableName>([
   'whiteboard_frames',
   'space_meetings',
   'space_meeting_replies',
+  'notebooks',
+  'notebook_pages',
 ]);
 /** Tabel isi ruang yang sudah ada di versi 1 dan mendapat index space_id di versi 2. */
 const v2InSpaceTables: readonly SyncTableName[] = [
@@ -34,6 +36,8 @@ export const inSpaceTables = new Set<SyncTableName>([
   'space_activity',
   'space_meetings',
   'space_meeting_replies',
+  'notebooks',
+  'notebook_pages',
 ]);
 
 /** Satu perubahan lokal yang menunggu dikirim ke server. */
@@ -175,6 +179,11 @@ export class LazyBreakerDb extends Dexie {
     this.version(7).stores({
       space_meetings: 'id, updated_at, user_id, space_id',
       space_meeting_replies: 'id, updated_at, user_id, space_id, meeting_id',
+    });
+    // Versi 8 (About #182): buku sendiri dan halamannya.
+    this.version(8).stores({
+      notebooks: 'id, updated_at, user_id, space_id',
+      notebook_pages: 'id, updated_at, user_id, space_id, notebook_id',
     });
   }
 

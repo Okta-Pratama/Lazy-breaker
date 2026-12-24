@@ -48,6 +48,8 @@ export const SPACE_REALTIME_TABLES = [
   'space_members',
   'space_meetings',
   'space_meeting_replies',
+  'notebooks',
+  'notebook_pages',
 ] as const;
 
 /**

@@ -202,6 +202,23 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     link: 'https://meet.example.com/abc',
   },
   space_meeting_replies: { ...inSpace, meeting_id: REF, answer: 'maybe' },
+  notebooks: {
+    ...inSpace,
+    title: 'Basis Data',
+    template: 'lecture',
+    cover: 'sky',
+    linked_event_id: REF,
+    linked_meeting_id: null,
+  },
+  notebook_pages: {
+    ...inSpace,
+    notebook_id: REF,
+    chapter: null,
+    title: 'Normalisasi',
+    position: 1,
+    content: { boxes: { a: { id: 'a', v: { hp: 1 }, text: 'Bentuk normal', y: 0 } } },
+    plain_text: 'Bentuk normal',
+  },
   boards: {
     ...inSpace,
     title: 'Papan Utama',
@@ -398,9 +415,9 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 };
 
 describe('skema baris tabel', () => {
-  it('mencakup tepat 36 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(36);
-    expect(new Set(syncTableNames).size).toBe(36);
+  it('mencakup tepat 38 tabel yang disinkronkan', () => {
+    expect(syncTableNames).toHaveLength(38);
+    expect(new Set(syncTableNames).size).toBe(38);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 
