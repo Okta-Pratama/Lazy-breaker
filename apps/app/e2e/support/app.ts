@@ -26,7 +26,7 @@ export async function finishOnboarding(page: Page) {
 }
 
 export async function signOut(page: Page) {
-  await page.goto('/settings');
+  await page.goto('/settings/account');
   await page.getByRole('button', { name: 'Keluar' }).click();
   await expect(page).toHaveURL(/\/welcome|\/onboarding|\/auth\//);
 }

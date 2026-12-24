@@ -81,7 +81,7 @@ describe('Pengaturan › Akun', () => {
         },
       },
     };
-    const { db } = await renderApp('/settings/account', { platform });
+    const { db } = await renderApp('/settings/sync', { platform });
     const mine = createRepository(db, 'boards', { now: Date.now, newId, userId: () => TEST_USER });
     await mine.create(board('Papanku'));
     await mine.softDelete((await mine.create(board('Sudah dihapus'))).id);

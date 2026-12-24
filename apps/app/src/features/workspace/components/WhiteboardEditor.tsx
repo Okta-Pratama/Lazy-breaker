@@ -18,10 +18,17 @@ import type {
 import {
   buildTemplate,
   cleanScene,
+  createDesignComponent,
+  createDesignFrame,
+  createFormula,
   createTable,
+  formulaOfSelection,
+  frameAt,
+  frameForDesign,
   isTemplateId,
   newId,
   readTable,
+  replaceFormula,
   resizeTable,
   TEMPLATE_LABEL_KEYS,
   tableIdOfSelection,
@@ -33,26 +40,40 @@ import {
   type TemplateId,
   type TemplateLabels,
 } from '@lazy-breaker/core';
-import { Button } from '@lazy-breaker/ui';
-import { ArrowLeft, Download, Link2, Table2, TableProperties } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Button, cn, Menu, MenuContent, MenuItem, MenuTrigger } from '@lazy-breaker/ui';
+import {
+  ArrowLeft,
+  Component,
+  Download,
+  Link2,
+  Pencil,
+  Plus,
+  Sigma,
+  Table2,
+  TableProperties,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useTeamContext } from '@/features/spaces';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
 import '../lib/excalidraw-assets';
+import { DESIGN_MIME, readDesignItem, type DesignItem } from '../lib/design-items';
 import { buildExport, type ExportFormat } from '../lib/export';
 import { renderPng, renderSvg } from '../lib/render';
-import { fitTextToFont } from '../lib/fit-text-to-font';
+import { fitTextToFont, loadDesignFont } from '../lib/fit-text-to-font';
+import type { FormulaImage } from '../lib/formula-engine';
 import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
 import { useEditingSession } from '../lib/use-editing-session';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
+import { DesignPanel } from './DesignPanel';
 import { ExportSheet } from './ExportSheet';
+import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { SaveIndicator } from './SaveIndicator';
 import { TableSheet, type TableSheetMode } from './TableSheet';
 
@@ -66,6 +87,14 @@ const elementId = () => newId(Date.now());
 /** Elemen Excalidraw adalah objek JSON biasa; core hanya membaca kolom umumnya. */
 const asSceneElements = (elements: readonly ExcalidrawElement[]) =>
   elements as unknown as SceneElement[];
+
+/** Bagian kanvas yang terlihat, dalam koordinat kanvas. */
+const viewOf = (state: AppState) => ({
+  x: -state.scrollX,
+  y: -state.scrollY,
+  width: state.width / state.zoom.value,
+  height: state.height / state.zoom.value,
+});
 
 function useTemplateLabels() {
   const { t } = useTranslation();
@@ -85,16 +114,28 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const { t, i18n } = useTranslation();
   const dark = useIsDark();
   const narrow = useMediaQuery('(max-width: 359px)');
+  const [params] = useSearchParams();
+  /** Dibuka dari kartu: langsung ke bingkai itu, bukan ke seluruh papan. */
+  const focusFrame = params.get('frame');
   const repo = useRepository('whiteboards');
   const templateLabels = useTemplateLabels();
   const api = useRef<ExcalidrawImperativeAPI | null>(null);
   const [title, setTitle] = useState(row.title);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [tableMode, setTableMode] = useState<TableSheetMode | null>(null);
+  const [selectedFormula, setSelectedFormula] = useState<{ id: string; latex: string } | null>(
+    null,
+  );
+  const [formulaMode, setFormulaMode] = useState<FormulaSheetMode | null>(null);
+  const [designing, setDesigning] = useState(false);
+  /** Cukup lebar untuk panel di samping kanvas; selain itu panelnya jadi lembar. */
+  const docked = useMediaQuery('(min-width: 1024px)');
   const platform = usePlatform();
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const latest = useRef<SceneInput | null>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
 
   // Objek stabil; fungsi di dalamnya membaca API Excalidraw saat dipanggil, bukan saat render.
   const handle = useMemo<SceneHandle>(
@@ -129,6 +170,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const editing = useEditingSession(row);
   const session = useWhiteboardSession(row, handle, editing.edit);
   const linkedCards = useLinkedCards(row);
+  const canInsert = session.load.kind === 'ready' && !readOnly;
 
   const initialData = useMemo<ExcalidrawInitialDataState | null>(() => {
     if (session.load.kind !== 'ready') return null;
@@ -164,6 +206,9 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     const selected = scene.elements.filter((e) => appState.selectedElementIds[e.id]);
     const table = tableIdOfSelection(selected, scene.elements);
     if (table !== selectedTable) setSelectedTable(table);
+    const formula = formulaOfSelection(selected);
+    if (formula?.id !== selectedFormula?.id || formula?.latex !== selectedFormula?.latex)
+      setSelectedFormula(formula);
   };
 
   const saveTitle = () => {
@@ -209,6 +254,146 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     });
   };
 
+  const applyFormula = (image: FormulaImage) => {
+    const excalidraw = api.current;
+    if (!excalidraw || !formulaMode) return;
+    const { dataURL, ...formula } = image;
+    // Berkas baru tiap perubahan: isi berkas dengan id yang sama dianggap tidak berubah.
+    const rendered = { ...formula, fileId: elementId() };
+    const file = {
+      id: rendered.fileId,
+      mimeType: 'image/svg+xml',
+      dataURL,
+      created: Date.now(),
+    };
+    excalidraw.addFiles([file] as unknown as Parameters<typeof excalidraw.addFiles>[0]);
+    const all = excalidraw.getSceneElementsIncludingDeleted();
+    if (formulaMode.kind === 'edit') {
+      const stamp = { nonce: Math.floor(Math.random() * 2 ** 31), now: Date.now() };
+      excalidraw.updateScene({
+        elements: asSceneElements(all).map((e) =>
+          e.id === formulaMode.id ? (replaceFormula(e, rendered, stamp) ?? e) : e,
+        ) as unknown as ExcalidrawElement[],
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      });
+      return;
+    }
+    const skeleton = createFormula(
+      rendered,
+      asSceneElements(all),
+      viewOf(excalidraw.getAppState()),
+      elementId,
+    );
+    const added = convertToExcalidrawElements(
+      [skeleton] as unknown as Parameters<typeof convertToExcalidrawElements>[0],
+      { regenerateIds: false },
+    );
+    excalidraw.updateScene({
+      elements: [...all, ...added],
+      appState: { selectedElementIds: { [skeleton.id]: true } },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  /** Salin, hapus, dan urungkan hanya didengar saat kanvas fokus. */
+  const focusCanvas = () =>
+    canvas.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus();
+
+  /** `drop` = dilepas di titik layar itu; tanpa itu, letaknya dicarikan. */
+  const insertDesign = async (item: DesignItem, drop?: { clientX: number; clientY: number }) => {
+    // Komponen berisi teks: tanpa hurufnya, lebar teks salah ukur.
+    if (item.type === 'component') await loadDesignFont();
+    const excalidraw = api.current;
+    if (!excalidraw) return;
+    const state = excalidraw.getAppState();
+    const view = viewOf(state);
+    const all = excalidraw.getSceneElementsIncludingDeleted();
+    const scene = asSceneElements(all);
+    const at = drop && {
+      x: (drop.clientX - state.offsetLeft) / state.zoom.value - state.scrollX,
+      y: (drop.clientY - state.offsetTop) / state.zoom.value - state.scrollY,
+    };
+
+    if (item.type === 'frame') {
+      const name = t(`workspace.design.items.${item.kind}`);
+      const { children, ...skeleton } = createDesignFrame(
+        item.kind,
+        name,
+        scene,
+        view,
+        elementId,
+        at,
+      );
+      const added = convertToExcalidrawElements([{ ...skeleton, children }], {
+        regenerateIds: false,
+        // Excalidraw menghitung ulang letak bingkai kosong yang kebetulan berada di titik 0.
+      }).map((e) => ({ ...e, ...skeleton }));
+      excalidraw.updateScene({
+        elements: [...all, ...added],
+        appState: { selectedElementIds: { [skeleton.id]: true }, selectedGroupIds: {} },
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      });
+      excalidraw.scrollToContent(added, {
+        fitToContent: true,
+        viewportZoomFactor: 0.95,
+        animate: true,
+        // Bagian kanvas yang tertutup alat Excalidraw: panel gaya di kiri, atau bar atas dan bawah.
+        canvasOffsets: docked ? { left: 232, top: 72 } : { top: 72, bottom: 72 },
+      });
+      return;
+    }
+
+    const frame = at
+      ? frameAt(scene, at)
+      : frameForDesign(
+          scene,
+          Object.keys(state.selectedElementIds).filter((id) => state.selectedElementIds[id]),
+          view,
+        );
+    const labels = {
+      button: t('workspace.design.labels.button'),
+      input: t('workspace.design.labels.input'),
+      placeholder: t('workspace.design.labels.placeholder'),
+      card: t('workspace.design.labels.card'),
+      topbar: t('workspace.design.labels.topbar'),
+      menu: t('workspace.design.labels.menu'),
+    };
+    const skeletons = createDesignComponent(
+      item.kind,
+      labels,
+      scene,
+      { frame, view, ...(at ? { at } : {}) },
+      elementId,
+    );
+    const group = skeletons[0]?.groupIds?.[0];
+    const added = toElements(skeletons).map((e) => ({ ...e, frameId: frame?.id ?? null }));
+    // Isi bingkai diletakkan sebelum bingkainya, seperti yang dilakukan Excalidraw sendiri.
+    const index = frame ? all.findIndex((e) => e.id === frame.id) : all.length;
+    excalidraw.updateScene({
+      elements: [...all.slice(0, index), ...added, ...all.slice(index)],
+      appState: {
+        selectedElementIds: Object.fromEntries(added.map((e) => [e.id, true])),
+        selectedGroupIds: group ? { [group]: true } : {},
+      },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  // Enter pada rumus terpilih = ubah rumus. Excalidraw memakainya untuk memotong gambar, dan
+  // mendengarkannya di document, jadi harus dicegat lebih dulu.
+  useEffect(() => {
+    if (!selectedFormula || formulaMode || readOnly) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (e.key !== 'Enter' || target?.closest('input, textarea, button, a, [role=dialog]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setFormulaMode({ kind: 'edit', ...selectedFormula });
+    };
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+  }, [selectedFormula, formulaMode, readOnly]);
+
   const openResize = () => {
     const excalidraw = api.current;
     if (!excalidraw || !selectedTable) return;
@@ -253,7 +438,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     <div className="lb-whiteboard flex h-dvh flex-col">
       <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/focus?view=whiteboards" aria-label={t('workspace.editor.back')}>
+          <Link to="/focus?view=books" aria-label={t('workspace.editor.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>
@@ -278,8 +463,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             onClick={openResize}
           >
             <TableProperties aria-hidden="true" strokeWidth={1.75} />
-            <span aria-hidden="true" className="hidden sm:inline">
+            <span aria-hidden="true" className="hidden lg:inline">
               {t('workspace.table.resize')}
+            </span>
+          </Button>
+        ) : null}
+        {selectedFormula ? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={t('workspace.formula.edit')}
+            onClick={() => setFormulaMode({ kind: 'edit', ...selectedFormula })}
+          >
+            <Pencil aria-hidden="true" strokeWidth={1.75} />
+            <span aria-hidden="true" className="hidden lg:inline">
+              {t('workspace.formula.edit')}
             </span>
           </Button>
         ) : null}
@@ -291,7 +489,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           onClick={() => setExporting(true)}
         >
           <Download aria-hidden="true" strokeWidth={1.75} />
-          <span aria-hidden="true" className="hidden sm:inline">
+          <span aria-hidden="true" className="hidden lg:inline">
             {t('workspace.exportSheet.button')}
           </span>
         </Button>
@@ -299,14 +497,70 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           variant="outline"
           size="sm"
           aria-label={t('workspace.table.button')}
-          disabled={session.load.kind !== 'ready'}
+          className="max-sm:hidden"
+          disabled={!canInsert}
           onClick={() => setTableMode({ kind: 'insert' })}
         >
           <Table2 aria-hidden="true" strokeWidth={1.75} />
-          <span aria-hidden="true" className="hidden sm:inline">
+          <span aria-hidden="true" className="hidden lg:inline">
             {t('workspace.table.button')}
           </span>
         </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('workspace.formula.button')}
+          className="max-sm:hidden"
+          disabled={!canInsert}
+          onClick={() => setFormulaMode({ kind: 'insert' })}
+        >
+          <Sigma aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden lg:inline">
+            {t('workspace.formula.button')}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('workspace.design.button')}
+          aria-expanded={designing}
+          className="aria-expanded:bg-secondary max-sm:hidden"
+          disabled={!canInsert}
+          onClick={() => setDesigning((open) => !open)}
+        >
+          <Component aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden lg:inline">
+            {t('workspace.design.button')}
+          </span>
+        </Button>
+        {/* Di HP ketiganya digabung, supaya judul papan tetap terbaca. */}
+        <Menu>
+          <MenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={t('workspace.insert')}
+              className="sm:hidden"
+              disabled={!canInsert}
+            >
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+          </MenuTrigger>
+          <MenuContent>
+            <MenuItem onSelect={() => setDesigning(true)}>
+              <Component aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.design.button')}
+            </MenuItem>
+            <MenuItem onSelect={() => setTableMode({ kind: 'insert' })}>
+              <Table2 aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.table.button')}
+            </MenuItem>
+            <MenuItem onSelect={() => setFormulaMode({ kind: 'insert' })}>
+              <Sigma aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.formula.button')}
+            </MenuItem>
+          </MenuContent>
+        </Menu>
       </header>
 
       {linkedCards && linkedCards.length > 0 ? (
@@ -319,7 +573,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               to={`/focus/boards/${card.board_id}?card=${card.id}`}
               className="rounded font-medium underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {card.title}
+              {card.frame ? `${card.title} (${card.frame})` : card.title}
             </Link>
           ))}
         </p>
@@ -365,101 +619,163 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </p>
       ) : null}
 
-      <div className="relative min-h-0 flex-1">
-        {session.load.kind === 'loading' ? (
-          <p className="p-4 text-sm text-muted-foreground" aria-busy="true">
-            {t('workspace.editor.loading')}
-          </p>
-        ) : null}
-        {session.load.kind === 'error' ? (
-          <div className="flex flex-col items-start gap-2 p-4 text-sm">
-            <p role="alert">{t('workspace.editor.loadError')}</p>
-            <Button size="sm" onClick={session.retry}>
-              {t('workspace.editor.retry')}
-            </Button>
-          </div>
-        ) : null}
-        {initialData ? (
-          <Excalidraw
-            initialData={initialData}
-            excalidrawAPI={(instance) => {
-              api.current = instance;
-              // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
-              if (initialData.elements?.length) {
-                const fit = () =>
-                  instance.scrollToContent(undefined, {
-                    fitToContent: true,
-                    viewportZoomFactor: 0.9,
-                    animate: false,
-                  });
-                window.setTimeout(fit);
-                // Teks diukur ulang setelah Excalifont termuat agar tidak terpotong.
-                void fitTextToFont(
-                  () => instance.getSceneElementsIncludingDeleted(),
-                  (els) =>
-                    restoreElements(els, null, { refreshDimensions: true, repairBindings: true }),
-                  (els, changedIds) => {
-                    if (api.current !== instance) return;
-                    instance.updateScene({
-                      // Versi dinaikkan agar ukuran baru ikut tersimpan & tersinkron (papan lama ikut pulih).
-                      elements: els.map((e) =>
-                        changedIds.has(e.id)
-                          ? {
-                              ...e,
-                              version: e.version + 1,
-                              versionNonce: Math.floor(Math.random() * 2 ** 31),
-                              updated: Date.now(),
-                            }
-                          : e,
-                      ),
-                      captureUpdate: CaptureUpdateAction.NEVER,
-                    });
-                    fit();
-                  },
-                );
-              }
-            }}
-            onChange={onChange}
-            viewModeEnabled={readOnly}
-            theme={dark ? 'dark' : 'light'}
-            langCode={i18n.language.startsWith('id') ? 'id-ID' : 'en'}
-            // Fitur AI Excalidraw mengirim isi papan ke server pihak lain; tidak dipakai.
-            aiEnabled={false}
-            UIOptions={{
-              // Buka/simpan file lewat Lazy Breaker (ekspor & impor .blb di Fase 5D),
-              // bukan lewat menu file Excalidraw yang melewati penyimpanan kita.
-              canvasActions: {
-                loadScene: false,
-                saveToActiveFile: false,
-                export: false,
-                // Ekspor gambar lewat tombol Ekspor Lazy Breaker; tema mengikuti aplikasi.
-                saveAsImage: false,
-                toggleTheme: null,
-              },
-            }}
-          >
-            {/* Menu & layar sambutan sendiri: tanpa logo, tautan sosial, atau layanan Excalidraw. */}
-            <MainMenu>
-              <MainMenu.DefaultItems.SearchMenu />
-              <MainMenu.DefaultItems.ClearCanvas />
-              <MainMenu.DefaultItems.ChangeCanvasBackground />
-            </MainMenu>
-            <WelcomeScreen>
-              <WelcomeScreen.Hints.ToolbarHint />
-              <WelcomeScreen.Center>
-                <WelcomeScreen.Center.Heading>
-                  {t('workspace.editor.welcome')}
-                </WelcomeScreen.Center.Heading>
-              </WelcomeScreen.Center>
-            </WelcomeScreen>
-          </Excalidraw>
-        ) : null}
+      <div className="flex min-h-0 flex-1">
+        <div
+          ref={canvas}
+          onDragOverCapture={(e) => {
+            if (!canInsert || !e.dataTransfer.types.includes(DESIGN_MIME)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = 'copy';
+          }}
+          onDropCapture={(e) => {
+            const item = readDesignItem(e.dataTransfer);
+            if (!canInsert || !item) return;
+            e.preventDefault();
+            e.stopPropagation();
+            void insertDesign(item, { clientX: e.clientX, clientY: e.clientY }).then(focusCanvas);
+          }}
+          className={cn('relative min-w-0 flex-1', selectedFormula && 'lb-formula-selected')}
+          // Excalidraw menahan `dblclick` dari sentuhan, jadi ketukan ganda di HP dihitung sendiri.
+          onPointerUpCapture={(e) => {
+            if (e.pointerType !== 'touch') return;
+            const previous = lastTap.current;
+            lastTap.current = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+            const twice =
+              previous !== null &&
+              e.timeStamp - previous.at < 350 &&
+              Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < 24;
+            if (!twice || !selectedFormula || !(e.target instanceof HTMLCanvasElement)) return;
+            lastTap.current = null;
+            setFormulaMode({ kind: 'edit', ...selectedFormula });
+          }}
+          // Ketuk dua kali pada rumus = ubah rumusnya, bukan memotong gambarnya.
+          onDoubleClickCapture={(e) => {
+            if (!selectedFormula || !(e.target instanceof HTMLCanvasElement)) return;
+            e.stopPropagation();
+            setFormulaMode({ kind: 'edit', ...selectedFormula });
+          }}
+        >
+          {session.load.kind === 'loading' ? (
+            <p className="p-4 text-sm text-muted-foreground" aria-busy="true">
+              {t('workspace.editor.loading')}
+            </p>
+          ) : null}
+          {session.load.kind === 'error' ? (
+            <div className="flex flex-col items-start gap-2 p-4 text-sm">
+              <p role="alert">{t('workspace.editor.loadError')}</p>
+              <Button size="sm" onClick={session.retry}>
+                {t('workspace.editor.retry')}
+              </Button>
+            </div>
+          ) : null}
+          {initialData ? (
+            <Excalidraw
+              initialData={initialData}
+              excalidrawAPI={(instance) => {
+                api.current = instance;
+                // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
+                if (initialData.elements?.length) {
+                  const fit = () =>
+                    instance.scrollToContent(
+                      instance.getSceneElements().find((e) => e.id === focusFrame),
+                      {
+                        fitToContent: true,
+                        viewportZoomFactor: 0.9,
+                        animate: false,
+                      },
+                    );
+                  window.setTimeout(fit);
+                  // Teks diukur ulang setelah Excalifont termuat agar tidak terpotong.
+                  void fitTextToFont(
+                    () => instance.getSceneElementsIncludingDeleted(),
+                    (els) =>
+                      restoreElements(els, null, { refreshDimensions: true, repairBindings: true }),
+                    (els, changedIds) => {
+                      if (api.current !== instance) return;
+                      instance.updateScene({
+                        // Versi dinaikkan agar ukuran baru ikut tersimpan & tersinkron (papan lama ikut pulih).
+                        elements: els.map((e) =>
+                          changedIds.has(e.id)
+                            ? {
+                                ...e,
+                                version: e.version + 1,
+                                versionNonce: Math.floor(Math.random() * 2 ** 31),
+                                updated: Date.now(),
+                              }
+                            : e,
+                        ),
+                        captureUpdate: CaptureUpdateAction.NEVER,
+                      });
+                      fit();
+                    },
+                  );
+                }
+              }}
+              onChange={onChange}
+              viewModeEnabled={readOnly}
+              theme={dark ? 'dark' : 'light'}
+              langCode={i18n.language.startsWith('id') ? 'id-ID' : 'en'}
+              // Fitur AI Excalidraw mengirim isi papan ke server pihak lain; tidak dipakai.
+              aiEnabled={false}
+              UIOptions={{
+                // Buka/simpan file lewat Lazy Breaker (ekspor & impor .blb di Fase 5D),
+                // bukan lewat menu file Excalidraw yang melewati penyimpanan kita.
+                canvasActions: {
+                  loadScene: false,
+                  saveToActiveFile: false,
+                  export: false,
+                  // Ekspor gambar lewat tombol Ekspor Lazy Breaker; tema mengikuti aplikasi.
+                  saveAsImage: false,
+                  toggleTheme: null,
+                },
+              }}
+            >
+              {/* Menu & layar sambutan sendiri: tanpa logo, tautan sosial, atau layanan Excalidraw. */}
+              <MainMenu>
+                <MainMenu.DefaultItems.SearchMenu />
+                <MainMenu.DefaultItems.ClearCanvas />
+                <MainMenu.DefaultItems.ChangeCanvasBackground />
+              </MainMenu>
+              <WelcomeScreen>
+                <WelcomeScreen.Hints.ToolbarHint />
+                <WelcomeScreen.Center>
+                  <WelcomeScreen.Center.Heading>
+                    {t('workspace.editor.welcome')}
+                  </WelcomeScreen.Center.Heading>
+                </WelcomeScreen.Center>
+              </WelcomeScreen>
+            </Excalidraw>
+          ) : null}
+        </div>
+        <DesignPanel
+          open={designing && canInsert}
+          docked={docked}
+          onClose={() => setDesigning(false)}
+          onPick={(item, byPointer) => {
+            // Lembarnya menutupi kanvas: ditutup supaya hasilnya langsung terlihat.
+            if (!docked) setDesigning(false);
+            const inserted = insertDesign(item);
+            // Pengguna keyboard tetap di panel, supaya bisa menambah komponen berikutnya.
+            if (docked && byPointer) void inserted.then(focusCanvas);
+          }}
+        />
       </div>
 
       <ExportSheet
         open={exporting}
         onClose={() => setExporting(false)}
         onExport={(format) => void exportAs(format)}
+      />
+      <FormulaSheet
+        mode={formulaMode}
+        onClose={() => setFormulaMode(null)}
+        // Ke kanvas, bukan ke tombol: salin, hapus, dan urungkan hanya didengar saat kanvas fokus.
+        onClosed={focusCanvas}
+        onSubmit={(image) => {
+          applyFormula(image);
+          setFormulaMode(null);
+        }}
       />
       <TableSheet
         mode={tableMode}

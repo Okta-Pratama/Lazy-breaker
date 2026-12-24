@@ -21,6 +21,8 @@ export interface PageHeaderProps {
   backTo?: string;
   /** Tombol aksi di kanan judul (turun ke baris baru di layar sempit). */
   actions?: ReactNode;
+  /** Aksinya hanya ikon: tetap sebaris, dan judul panjang yang turun baris. */
+  compact?: boolean;
 }
 
 /**
@@ -28,12 +30,20 @@ export interface PageHeaderProps {
  * isi di bawahnya (T25): di PC panah kembali menggantung di tepi halaman, di HP tepinya terlalu
  * sempit sehingga panah punya baris sendiri di atas judul, bersama tombol aksi.
  */
-export function PageHeader({ title, above, description, backTo, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  above,
+  description,
+  backTo,
+  actions,
+  compact = false,
+}: PageHeaderProps) {
   const { t } = useTranslation();
   return (
     <header
       className={cn(
-        'relative flex flex-wrap justify-between gap-4',
+        'relative flex justify-between gap-4',
+        !compact && 'flex-wrap',
         description ? 'items-start' : 'items-center',
       )}
     >

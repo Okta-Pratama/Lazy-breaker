@@ -5,6 +5,93 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Papan rancangan bagian C: panel Rancang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/design.ts`, `placement.ts`: bingkai HP/laptop, enam komponen, mencari tempat kosong
+- `features/workspace`: `DesignPanel`, `lib/design-items`; `WhiteboardEditor` (klik, tarik, tombol Sisipkan di HP); `fit-text-to-font` memuat Nunito
+- E2E panel Rancang; blueprint 06, README, Tech, `docs/manual-tests/papan-rancangan.md`
+**Commit:**
+- `15ccb67` feat(core): bingkai layar dan komponen siap pakai untuk papan tulis
+- `e50f7d5` feat(workspace): panel Rancang dan tombol Sisipkan di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 758, platform 56, db 101, ui 55, app 402; E2E 11/11, offline 1/1, CSP 3/3; build Android berhasil. Database tidak berubah. Belum diuji di HP fisik. Belum di-push.
+
+## 2026-12-25 · Fase 10 · Papan rancangan bagian A dan B: bingkai jadi sampul kartu (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/db/src/whiteboard/`: `saver` mengirim baris papan baru sebelum berkasnya; `frames` menggambar, menyimpan, dan memuat gambar bingkai
+- `supabase/migrations/20261225000002_whiteboard_frames.sql` + pgTAP 28: tabel bingkai, kolom di kartu, berkas papan tim terbuka untuk anggota
+- `packages/core/src/workspace/frames.ts`: daftar bingkai, tanda isi berubah
+- `features/workspace`: `FramePicker`, `FrameCover`, `BlobImage`, `lib/linked-frame`; papan bisa dibuka tepat di satu bingkai
+- `features/productivity`: `CardDesign` (Gambar rancangan) dan sampul di `CardTile`
+- E2E `frames.spec.ts` dengan dua akun; blueprint 02, 05, 06, 11, README, Tech, `docs/manual-tests/papan-rancangan.md`
+**Commit:**
+- `4ec1367` fix(workspace): papan baru langsung tersimpan ke server
+- `f018380` feat(db): bingkai papan tulis sebagai sampul kartu, berkas papan tim terbuka untuk anggota
+- `0655193` feat(workspace): bingkai papan tulis tampil sebagai sampul kartu tugas
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 741, platform 56, db 101, ui 55, app 401; pgTAP 311; E2E 10/10, offline 1/1, CSP 2/2; build Android berhasil. Belum diuji di HP fisik. Migration belum di cloud. Belum di-push.
+
+## 2026-12-25 · Fase 10 · Rencana papan tulis untuk merancang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-papan-rancangan.md`: bingkai papan jadi sampul kartu, panel Rancang
+- `docs/gaya-desain/rancangan-{hp,pc}.png`: contoh gambar
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 3 selesai: rumus di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/formula.ts`: data rumus, ukuran SVG, letak rumus baru, ganti isi di tempatnya
+- `features/workspace`: `FormulaSheet`, `lib/formula-engine` (MathLive + MathJax), `lib/formula-keys`; tombol Rumus dan Ubah rumus di `WhiteboardEditor`
+- Tes Jadwal yang kadang gagal diperbaiki (kelemahan tes, bukan aplikasi)
+- Blueprint 06, README, Tech, `docs/manual-tests/rumus.md`
+**Commit:**
+- `d2846ea` test(schedule): tunggu formulir tertutup sebelum mengecek tanda suara HP
+- `2f1a6ef` feat(core): rumus papan tulis disimpan bersama tulisan aslinya
+- `d244ad4` feat(workspace): tombol Rumus dengan papan ketik matematika di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 734, platform 56, db 89, ui 55, app 401; E2E 9/9, offline 1/1, CSP Workspace 1/1; build Android berhasil. Belum diuji di HP fisik. Belum di-push.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 2 selesai: Pengaturan dikelompokkan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/settings`: `SettingsPage` tiga kelompok; halaman baru `RemindersPage`, `PermissionsPage`, `AppearancePage`; `use-phone-permissions`; `AccountCard` jadi `SignOutCard` di Akun; Unduh data pindah ke Data dan sinkron
+- `shared/`: `LinkRows`, `use-back-to`, `ProductiveSettingsTabs`
+- Target pindah ke Pengaturan › Perkembangan (`TargetSettings`)
+- Layar kecil: sampul buku tanpa gambar memakai ikon, judul papan tulis dan catatan waktu boleh dua baris, bar tanggal dan form Fokus tidak lagi bertabrakan di 320 px
+- Blueprint 03–06, 08, 09, README, Tech, `docs/manual-tests/penjaga.md` mengikuti nama dan letak baru
+**Commit:**
+- `d89ff53` fix(ui): judul, tanggal, dan pilihan tidak lagi terpotong di layar kecil
+- `ea341ce` feat(settings): Pengaturan dikelompokkan jadi Akun, Fitur, dan Aplikasi
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 718, platform 56, db 89, ui 55, app 399; E2E 9/9, offline 1/1; build Android berhasil. Belum diuji di HP fisik. Belum di-push.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 1 selesai, tahap 2 separuh jalan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Tahap 1: Penjaga jadi Alarm & Kunci, senyap hanya dari jadwal yang ada, Cari jadi lembar (`SearchSheet`)
+- Tahap 2: tab Jadwal, Fokus, Tugas, Buku, Tim di `FocusPage`; `SchedulePanel`, `ReadingPanel`, `LogPanel`, `BoardsPanel`, `TeamSchedule`; halaman `/books/notes`; `SchedulePage`, `LibraryPage`, `SearchPage` dihapus, alamat lamanya dialihkan
+- Menu tinggal 6; menu bawah HP: Hari Ini, Produktif, Keuangan, Alarm, Lainnya
+**Commit:**
+- `343d0ff` feat(guard): Penjaga jadi Alarm & Kunci, dan senyap hanya dari jadwal yang ada
+- `6081825` feat(search): Cari jadi lembar di atas halaman
+- `2090cea` feat(productivity): Jadwal dan Buku jadi tab di Produktif, menu tinggal enam
+**Catatan:** Belum: Pengaturan dikelompokkan, E2E, Android (sync + gradle), cek layar 320px dan bahasa Inggris, blueprint, README, Tech.
+
+## 2026-12-25 · Fase 10 · Rencana revisi bertambah: profil, nama Penjaga, rumus, halaman buku (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md`: poin 6 sampai 9, tahap menjadi delapan
+- `docs/gaya-desain/revisi-{profil,nama,buku-hp,laptop}.png`: gambar contoh
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
+
+## 2026-12-25 · Fase 10 · Rencana revisi lima poin (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md`: rencana enam tahap
+- `docs/gaya-desain/revisi-*.png`: gambar contoh HP dan PC
+**Commit:**
+- `5fa6048` docs: rencana revisi Cari, Produktif, senyap, Hari Ini, dan Keuangan tidak tetap
+**Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
+
 ## 2026-12-25 · Fase 10 · Menu Penjaga: alarm darurat dan HP senyap otomatis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/guard`: `GuardPage` satu halaman (Waktu Santai, Alarm, Saat ada jadwal), `SilenceSheet`, `SilencePicker`, `DuringSchedule`, `use-sound-sync`

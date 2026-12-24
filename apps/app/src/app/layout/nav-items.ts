@@ -1,12 +1,9 @@
 import type { Capabilities } from '@lazy-breaker/platform';
 import {
-  BookOpen,
-  CalendarDays,
+  AlarmClock,
   ChartColumn,
   House,
-  Search,
   Settings,
-  ShieldCheck,
   Target,
   Wallet,
   type LucideIcon,
@@ -21,6 +18,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Kunci i18n untuk label. */
   labelKey: string;
+  /** Nama pendek untuk menu bawah HP, bila yang lengkap tidak muat. */
+  shortLabelKey?: string;
   /** `primary` tampil di bottom nav; `more` masuk ke sheet "Lainnya". */
   mobile: 'primary' | 'more';
   /** Kemampuan perangkat yang dibutuhkan; jika tidak ada, item diberi badge "Aplikasi". */
@@ -30,23 +29,15 @@ export interface NavItem {
 /** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
 export const navItems: readonly NavItem[] = [
   { key: 'today', path: '/', icon: House, labelKey: 'nav.today', mobile: 'primary' },
-  {
-    key: 'schedule',
-    path: '/schedule',
-    icon: CalendarDays,
-    labelKey: 'nav.schedule',
-    mobile: 'primary',
-  },
-  // Satu menu untuk timer, papan tugas, papan tulis, dan ruang tim (About #166).
+  // Satu menu untuk jadwal, timer, papan tugas, buku, papan tulis, dan ruang tim (About #166, #172).
   {
     key: 'focus',
     path: '/focus',
-    alsoAt: ['/workspace', '/spaces', '/invite'],
+    alsoAt: ['/schedule', '/books', '/workspace', '/spaces', '/invite'],
     icon: Target,
     labelKey: 'nav.focus',
     mobile: 'primary',
   },
-  // Sejak Fase 5D (09 §3): Keuangan di bottom nav, Buku pindah ke Lainnya.
   {
     key: 'finance',
     path: '/finance',
@@ -54,15 +45,15 @@ export const navItems: readonly NavItem[] = [
     labelKey: 'nav.finance',
     mobile: 'primary',
   },
-  { key: 'books', path: '/books', icon: BookOpen, labelKey: 'nav.books', mobile: 'more' },
   // Kunci aplikasi, alarm, dan senyap otomatis dalam satu halaman (About #167).
   {
     key: 'guard',
     path: '/guard',
     alsoAt: ['/wakeup'],
-    icon: ShieldCheck,
+    icon: AlarmClock,
     labelKey: 'nav.guard',
-    mobile: 'more',
+    shortLabelKey: 'nav.guardShort',
+    mobile: 'primary',
     requires: 'appGuard',
   },
   // Statistik dan AI Coach jadi satu (About #168): saran mingguan tampil di atas angkanya.
@@ -74,8 +65,6 @@ export const navItems: readonly NavItem[] = [
     labelKey: 'nav.stats',
     mobile: 'more',
   },
-  // Di sidebar tampil paling atas (Sidebar.tsx), di HP ada di Lainnya.
-  { key: 'search', path: '/search', icon: Search, labelKey: 'nav.search', mobile: 'more' },
   { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
 ];
 

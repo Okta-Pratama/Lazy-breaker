@@ -56,7 +56,7 @@ export function BottomNav() {
                   className={cn(itemClass, active && activeClass)}
                 >
                   <Icon aria-hidden="true" strokeWidth={1.75} />
-                  <span className={labelClass}>{t(item.labelKey)}</span>
+                  <span className={labelClass}>{t(item.shortLabelKey ?? item.labelKey)}</span>
                 </Link>
               </li>
             );

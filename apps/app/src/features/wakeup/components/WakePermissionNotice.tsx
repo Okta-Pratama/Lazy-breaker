@@ -5,7 +5,7 @@ import { needsCamera } from '../lib/alarm-draft';
 import { useWakeAlarms } from '../lib/hooks';
 import { PermissionBanner } from './WakePanels';
 
-/** Peringatan izin alarm di atas halaman Penjaga; hanya di HP dan hanya bila ada alarm menyala. */
+/** Peringatan izin alarm di atas halaman Alarm & Kunci; hanya di HP dan hanya bila ada alarm menyala. */
 export function WakePermissionNotice() {
   const { wakeAlarm } = usePlatform();
   const alarms = useWakeAlarms();

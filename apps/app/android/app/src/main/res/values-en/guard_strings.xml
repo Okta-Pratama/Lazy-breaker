@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="guard_channel_status">Lazy Guard status</string>
-    <string name="guard_channel_alerts">Lazy Guard alerts</string>
-    <string name="guard_status_title">Lazy Guard is on</string>
-    <string name="guard_status_starting">Starting Guard…</string>
+    <string name="guard_channel_status">App lock status</string>
+    <string name="guard_channel_alerts">App lock alerts</string>
+    <string name="guard_status_title">App lock is on</string>
+    <string name="guard_status_starting">Starting app lock…</string>
     <string name="guard_status_exhausted">Free Time is used up for today</string>
     <string name="guard_status_lazy_lock">Lazy Lock is on: focus first to unlock</string>
     <plurals name="guard_status_remaining">
@@ -15,10 +15,10 @@
         <item quantity="one">%d minute left. Get ready to stop.</item>
         <item quantity="other">%d minutes left. Get ready to stop.</item>
     </plurals>
-    <string name="guard_permission_title">Guard permission removed</string>
-    <string name="guard_permission_text">Guard can\'t block apps until Usage Access and Display over other apps are allowed again. Tap to fix.</string>
-    <string name="guard_stopped_title">Lazy Guard stopped</string>
-    <string name="guard_stopped_text">Your phone stopped Guard. Open Lazybreaker to turn it back on.</string>
+    <string name="guard_permission_title">App lock permission removed</string>
+    <string name="guard_permission_text">Apps can\'t be locked until Usage Access and Display over other apps are allowed again. Tap to fix.</string>
+    <string name="guard_stopped_title">App lock stopped</string>
+    <string name="guard_stopped_text">Your phone stopped Lazybreaker in the background. Open the app to turn it back on.</string>
     <string name="guard_overlay_message">Go back to the home screen, then open Lazybreaker for other options.</string>
 
     <string name="block_title_quota">Free Time is used up for today</string>

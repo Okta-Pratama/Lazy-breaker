@@ -13,7 +13,7 @@
 - **Ruang:** setiap board milik satu ruang (`space_id`). Fase 4 hanya memakai Ruang Pribadi, tetapi kode dan query sudah menyertakan `space_id` agar Fase 5B tinggal menambah ruang tim. Pemilih ruang di kanan atas layar Produktif muncul mulai Fase 5B.
 - **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
   - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
-- **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, tautan ke whiteboard atau buku.
+- **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku.
 - Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi.
 - **Batas WIP** per kolom (opsional): peringatan visual bila terlampaui.
 - **Filter:** label, prioritas, tenggat (hari ini, minggu ini, terlambat). Tampilan "Hari Ini" menampilkan kartu bertenggat hari ini di Beranda.
@@ -47,7 +47,7 @@
 Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit tadi pagi". Untuk penghitungan kuota, menit manual dibatasi `manualCountCapMinutes` (default 120 per hari) agar tetap jujur. Statistik tetap menampilkan semuanya.
 
 ### Catatan Waktu (ala Clockify, About #86)
-- Layar Produktif punya dua tab: **Catatan waktu** (bawaan) dan **Papan**. Di atasnya ada bar timer: *"Sedang mengerjakan apa?"* (disimpan di `note`) + jenis + ▶ Mulai; tombol pilihan lain membuka lembar mulai lengkap (pomodoro). Saat sesi berjalan, bar menampilkan sesi itu.
+- Layar Produktif punya tab *Jadwal · Fokus · Tugas · Buku · Tim* (About #172; Tim hanya di ruang tim). Tab **Fokus** berisi catatan waktu; di atasnya ada bar timer: *"Sedang mengerjakan apa?"* (disimpan di `note`) + jenis + ▶ Mulai; tombol pilihan lain membuka lembar mulai lengkap (pomodoro). Saat sesi berjalan, bar menampilkan sesi itu.
 - Daftar sesi selesai dikelompokkan per **hari produktif** (batas hari pengguna) dengan total harian; tiap entri punya ▶ **lanjutkan** (mulai lagi dengan jenis, kartu, dan catatan yang sama).
 - **Ubah sesi:** jenis, catatan, tanggal, jam mulai & selesai (`packages/core/src/productivity/time-log.ts`). Waktu aktif dihitung ulang = durasi − jeda − idle yang dibuang (jeda dipangkas bila lebih panjang dari durasi baru). Ditolak: selesai ≤ mulai, selesai di masa depan, lebih dari 24 jam. Sesi berjalan hanya bisa diubah jenis & catatannya. **Hapus** = soft delete dengan konfirmasi. Statistik & skor ikut menyesuaikan.
 - **Waktu di kartu:** total waktu kerja per kartu (termasuk sesi berjalan), penanda "Timer sedang berjalan", total per kolom dan per board, serta riwayat waktu di detail kartu.

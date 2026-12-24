@@ -37,7 +37,7 @@
 | B5 | Tanda tangan rilis Android (keystore) belum dibuat. Wajib dicadangkan di dua tempat | 👤 |
 | B6 | Installer Windows belum ditandatangani, jadi SmartScreen akan memperingatkan pengguna | 👤 |
 | B7 | **Pendaftaran PSE Komdigi:** perlu dicek apakah aplikasi ini memenuhi kriteria wajib daftar. Saya tidak menemukan jawaban pasti untuk aplikasi perorangan | 👤 |
-| B8 | Halaman lisensi pihak ketiga belum ada di aplikasi (Excalidraw, foliate-js, PDF.js, font). Repo GitHub publik tetapi tanpa file `LICENSE` | 🤝 |
+| B8 | Halaman lisensi pihak ketiga belum ada di aplikasi (Excalidraw, foliate-js, PDF.js, MathLive, MathJax, font). Repo GitHub publik tetapi tanpa file `LICENSE` | 🤝 |
 
 ## C. Kurang sesuai (bug & salah perilaku)
 
@@ -86,8 +86,8 @@
 | E7 | Pengingat di web saat tab tertutup (push notification) | 👤 putuskan (butuh server push; jam jadwal & sholat jadi diketahui server) |
 | E8 | Pencarian menyeluruh (jadwal, tugas, catatan, transaksi) | ✅ |
 | E9 | Notifikasi "laporan Coach siap" dan suara adzan | 🚧 notifikasi Coach ✅; suara adzan menunggu berkas audio dari pemilik |
-| E10 | **Catatan seperti buku di Workspace** (permintaan poin 3, menunggu diskusi) | 👤 lalu 🤖 |
-| E11 | **Fitur saling terhubung** (permintaan poin 4, menunggu diskusi). Contoh yang terasa kurang: catatan tidak bisa dikaitkan ke jadwal kuliah, tenggat tugas hanya muncul di Hari Ini dan tidak di kalender, buku & workspace tidak menunjuk ke jadwal | 👤 lalu 🤖 |
+| E10 | **Catatan seperti buku di Workspace** (permintaan poin 3): rencananya tahap 6 di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` | 👤 setujui, lalu 🤖 |
+| E11 | **Fitur saling terhubung** (permintaan poin 4): tahap 6 sampai 8 di rencana yang sama. Contoh yang terasa kurang: catatan tidak bisa dikaitkan ke jadwal kuliah, tenggat tugas hanya muncul di Hari Ini dan tidak di kalender, buku & workspace tidak menunjuk ke jadwal | 👤 setujui, lalu 🤖 |
 
 ## F. Keamanan & operasional
 

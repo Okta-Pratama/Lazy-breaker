@@ -37,7 +37,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 
 | Status | Fitur | Ringkasan |
 |---|---|---|
-| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); **ubah profil & foto**, **unduh semua data**, **cari** di semua fitur, **Urungkan** setelah menghapus; web bisa **dipasang ke layar utama dan dibuka tanpa internet**; data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal Perubahan dari perangkat lain muncul dalam beberapa detik lewat **Realtime** (cadangan sync 30 detik). |
+| ✅ | **Akun & sinkron (Fase 1)** | Daftar, masuk, lupa sandi, keluar; onboarding (zona waktu, lokasi, jam tidur, target harian); **ubah profil & foto**, **unduh semua data**, **cari** di semua fitur (ikon Cari atau Ctrl/⌘ K), **Urungkan** setelah menghapus; web bisa **dipasang ke layar utama dan dibuka tanpa internet**; data **offline-first** yang tersinkron antar perangkat; status sinkronisasi & antrean gagal Perubahan dari perangkat lain muncul dalam beberapa detik lewat **Realtime** (cadangan sync 30 detik). |
 | ✅ | **Fondasi (Fase 0B)** | Monorepo, layout responsif (bottom nav di HP, sidebar di layar lebar), semua rute sebagai placeholder, tema terang/gelap, Bahasa Indonesia/English, kerangka Android & Windows. Pengguna baru dipandu: onboarding menjelaskan cara kerja, Hari Ini punya **Mulai di sini**, layar kosong menjelaskan manfaat tiap fitur. Tampilan charcoal, putih, dan abu dengan garis ukur sebagai ciri khas dan sudut tegas; di PC sidebar hanya selebar ikon dan melebar saat ditunjuk. |
 | ✅ | **Jadwal · Fase 3** | ✅ Jadwal rutin (kuliah/kerja), berkala ("tiap 3 minggu"), **Rangkaian Rutinitas** (mandi → sarapan → kuliah, hitung mundur otomatis), event sekali, jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (panel "Sekarang" dengan garis hari, daftar berikutnya, check-in satu tombol), tampilan Hari (HP) atau Pekan (PC), Agenda, Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazybreaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik |
@@ -46,10 +46,10 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
 | ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
 | ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), sisa uang & jatah harian sampai gajian, **catat pengeluaran 3 ketukan** dengan keypad, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
-| ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, gambar, 6 template; offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
+| ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, **rumus matematika**, gambar, 6 template, **bingkai jadi sampul kartu tugas**, **panel Rancang** (bingkai HP/laptop dan komponen siap pakai); offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | ✅ | **Wake Up · Fase 8 (Android)** | ✅ Alarm keras yang **baru mati setelah tantangan selesai**: **wajah** dengan bukti hidup (kedip/menoleh, foto tidak lolos) dan/atau **matematika**. Tiga mode waktu: jam tetap, **ikut jadwal** (mis. 10 menit sebelum jadwal tidur selesai), **ikut waktu sholat**. Memakai jam alarm sistem (`setAlarmClock`) yang tetap berbunyi saat Doze, layar terkunci, senyap/DND, setelah reboot/ganti zona/update. Deteksi wajah berjalan **di HP**; gambar kamera tidak disimpan atau dikirim. Fallback aman: izin kamera tidak ada/kamera error/baterai < 5% → matematika, macet 90 detik atau gelap 60 detik → "Ganti tantangan", layar putih terang saat gelap, **Mode Sakit** 24 jam, berhenti sendiri setelah batas menit. Snooze hanya setelah lulus wajah. Layar pagi + check-in otomatis + **bonus Waktu Santai +5** + statistik. Web bisa mengatur alarm. 🚧 Uji manual di HP fisik |
-| ✅ | **Penjaga** | ✅ Lazy Guard dan Wake Up dalam satu halaman. **Senyap otomatis**: HP senyap atau bergetar selama kategori atau jadwal pilihanmu, lalu kembali seperti semula. **Jangan bunyikan alarm** untuk rumah sakit atau tempat tenang, dan tombol **Darurat** (tahan 3 detik) saat alarm berbunyi. 🚧 Uji manual di HP fisik |
+| ✅ | **Alarm & Kunci** | ✅ Lazy Guard dan Wake Up dalam satu halaman (di menu bawah HP namanya **Alarm**). **Senyap otomatis**: HP senyap atau bergetar selama kategori atau jadwal pilihanmu (hanya kategori yang punya jadwal), lalu kembali seperti semula. **Jangan bunyikan alarm** untuk rumah sakit atau tempat tenang, dan tombol **Darurat** (tahan 3 detik) saat alarm berbunyi. 🚧 Uji manual di HP fisik |
 | ✅ | **AI Coach · Fase 9** | ✅ **Laporan mingguan** dari Claude (model diatur `AI_MODEL`, mis. Haiku): rangkuman ≤120 kata, hal yang berjalan baik, pola, dan paling banyak 3 saran. **Opt-in** dengan layar yang menjelaskan persis data yang dikirim (hanya angka agregat; nama aplikasi & persen pos keuangan hanya bila dicentang terpisah). Angka di kartu selalu dihitung aplikasi, bukan AI. Saran baru berlaku setelah **Terapkan**: jatah dasar & target dibatasi ±20%, bonus satu kali ≤15 menit, saran jadwal membuka form yang sudah terisi. **Abaikan** per saran atau seluruh laporan, riwayat laporan. Otomatis tiap minggu (hari & jam pilihan, zona waktumu) atau lewat tombol, maksimal 1 laporan per minggu. AI gagal/tidak dipasang → **laporan template** tetap jalan. 🚧 Uji dengan Claude sungguhan di project cloud |
 
 **Ketersediaan per platform:**
@@ -72,7 +72,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | Windows | Tauri 2 + Rust (crate `windows` untuk Win32: jendela depan, minimalkan/tutup, idle, Start Menu; tray, autostart, single-instance, notifikasi) → installer `.exe` (NSIS) |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Realtime, Edge Functions |
 | Offline | Dexie (IndexedDB) + sync engine |
-| Fitur khusus | react-pdf + pdf.js (reader PDF), foliate-js (reader EPUB, disalin dari repo resmi), Excalidraw, @dnd-kit, rrule, adhan, Recharts |
+| Fitur khusus | react-pdf + pdf.js (reader PDF), foliate-js (reader EPUB, disalin dari repo resmi), Excalidraw, MathLive + MathJax (rumus), @dnd-kit, rrule, adhan, Recharts |
 | AI | Claude API lewat Supabase Edge Function |
 | Testing | Vitest, React Testing Library, Playwright, pgTAP, JUnit/Robolectric, cargo test |
 
@@ -170,11 +170,11 @@ pnpm desktop:dev     # Aplikasi Windows (Tauri) mode dev
 pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 ```
 
-**Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Status sinkronisasi ada di **Pengaturan → Sinkronisasi**.
+**Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Status sinkronisasi ada di **Pengaturan → Data dan sinkron**, bersama unduh data.
 
 **Jadwal & pengingat:**
-1. **Pengaturan → Jadwal & Sholat → Perbarui lokasi** agar waktu sholat muncul (bisa juga mengatur koreksi menit, sholat aktif, durasi, mode Guard, dan jam tidur sehat).
-2. **Jadwal → Tambah** → pilih jenis (Rutin, Berkala, Rangkaian, Sekali, Tidur). Jika bertabrakan dengan jadwal lain, bentrok tampil sebelum disimpan; bentrok berat (dua jadwal Wajib) harus dikonfirmasi.
+1. **Pengaturan → Produktif → Jadwal & sholat → Perbarui lokasi** agar waktu sholat muncul (bisa juga mengatur koreksi menit, sholat aktif, durasi, mode Guard, dan jam tidur sehat).
+2. **Produktif → Jadwal → Tambah** → pilih jenis (Rutin, Berkala, Rangkaian, Sekali, Tidur). Jika bertabrakan dengan jadwal lain, bentrok tampil sebelum disimpan; bentrok berat (dua jadwal Wajib) harus dikonfirmasi.
 3. **Hari Ini** menampilkan kegiatan sekarang & berikutnya, sholat berikutnya, tombol check-in, dan **Mulai fokus** untuk menyalakan timer. Kartu **Pengingat** menjelaskan lalu meminta izin notifikasi; di Android 12+ juga izin "Alarm & pengingat" agar tepat waktu.
 4. Jadwal berulang bisa diubah atau dihapus untuk satu kejadian, kejadian ini & berikutnya, atau semuanya.
 
@@ -184,23 +184,25 @@ pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 insert into public.app_admins (user_id) values ('<uuid>');
 ```
 
-Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa tidak perlu menambah apa pun: buku katalog langsung muncul di pustakanya. Tekan **Unduh ke perangkat** di detail buku agar buku bisa dibaca utuh tanpa internet.
+Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan password akunmu saat diminta (berlaku 15 menit). Tombol **Ubah** dan **Hapus** ada di daftar katalog yang sama. Pengguna biasa tidak perlu menambah apa pun: buku katalog langsung muncul di pustakanya. Tekan **Unduh ke perangkat** di detail buku agar buku bisa dibaca utuh tanpa internet.
 
 **Produktif:**
-1. **Produktif → Catatan waktu** (tab bawaan): tulis yang sedang dikerjakan, pilih jenis, tekan **Mulai**. Sesi selesai tampil per hari dengan total; ketuk sesi untuk mengubah jenis, catatan, tanggal, jam, atau menghapusnya; ▶ melanjutkan pekerjaan yang sama.
+1. **Produktif → Fokus**: tulis yang sedang dikerjakan, pilih jenis, tekan **Mulai**. Sesi selesai tampil per hari dengan total; ketuk sesi untuk mengubah jenis, catatan, tanggal, jam, atau menghapusnya; ▶ melanjutkan pekerjaan yang sama.
 2. **Produktif → Tugas → Buat papan**: board langsung punya kolom Akan Dikerjakan · Sedang Dikerjakan · Selesai. Tambah kartu di bawah kolom, geser kartu antarkolom; kartu di kolom Selesai otomatis ditandai selesai.
 3. Ketuk kartu untuk detail (deskripsi Markdown, checklist, label, prioritas, tenggat, jenis aktivitas). Kartu bertenggat hari ini/terlambat muncul di **Hari Ini**.
 4. **Mulai** di bar catatan waktu (atau ▶ di kartu; tombol jam untuk pilihan lain) → pilih jenis aktivitas, centang Pomodoro bila perlu → **Mulai**. Bar timer tampil di atas semua layar: **Jeda**, **Lanjut**, ⏹ **Selesaikan sesi** (ubah jenis, catatan, rating fokus 1–5, atau buang sesi).
 5. Lupa mencatat? **Catat manual**: tanggal, jam mulai, durasi (sampai 30 hari ke belakang).
-6. **Pengaturan → Produktif**: target harian, jenis aktivitas (tambah, ikon, warna, bobot 0–2), dan target per jenis harian/mingguan.
+6. **Pengaturan → Produktif → Fokus**: jenis aktivitas (tambah, ikon, warna, bobot 0–2) dan batas diam timer. Target harian dan target per jenis ada di **Pengaturan → Perkembangan**.
 7. **Perkembangan** (menu sendiri, bersama ringkasan AI Coach): progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
 
 **Workspace:**
-1. **Produktif → Papan tulis → Buat papan tulis** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+1. **Produktif → Buku → Papan tulis → Buat** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
 2. Sisipkan gambar lewat toolbar editor atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
-3. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazybreaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
-4. Menu titik tiga di tab Papan tulis → **Impor** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
-5. Di detail kartu board, pilih **Tautan whiteboard**; editor whiteboard lalu menampilkan "Ditautkan ke kartu …". **Pengaturan → Produktif → Waktu menyunting whiteboard**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.
+3. Tombol **Rumus** (Σ) di editor: ketuk papan ketiknya, atau ketik `akar`, `^2`, dan `/`. Ketuk dua kali pada rumus untuk mengubahnya.
+4. Tombol **Rancang** (di HP: **+ → Rancang**): pilih bingkai HP atau laptop, lalu tambahkan tombol, isian, kartu, daftar, gambar, atau menu atas. Di laptop komponennya juga bisa ditarik ke papan.
+5. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazybreaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
+6. Menu titik tiga di samping judul Papan tulis → **Impor** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
+7. Di detail kartu, **Gambar rancangan → Pilih gambar** → pilih papan dan bingkainya. Gambarnya jadi sampul kartu dan berubah saat papannya diubah; ketuk gambar di detail kartu untuk membuka papan di bingkai itu. **Pengaturan → Produktif → Fokus → Waktu menyunting papan tulis**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.
 
 **Ruang Tim:**
 1. **Produktif** → tombol ruang di kanan atas → **Buat ruang tim** (nama + warna). Punya tautan undangan? **Gabung lewat tautan** ada di tempat yang sama.
@@ -222,14 +224,15 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 4. **Atur aturan**: tambah/ubah pos, persen atau nominal tetap, tanggal tagihan, perilaku akhir periode. **Target** untuk tabungan, **Laporan** untuk rencana vs realisasi dan ekspor CSV. Pengingat diatur di **Pengaturan → Keuangan**.
 
 **Lazy Guard (Android):**
-1. **Penjaga → Kunci aplikasi.** Setiap izin didahului layar penjelasan: Akses Penggunaan → Tampil di Atas Aplikasi Lain → Notifikasi → baterai (dengan panduan sesuai merek HP).
+1. **Alarm & Kunci → Kunci aplikasi.** Setiap izin didahului layar penjelasan: Akses Penggunaan → Tampil di Atas Aplikasi Lain → Notifikasi → baterai (dengan panduan sesuai merek HP).
 2. Pilih aplikasi yang dibatasi (game/sosmed/video sudah dicentang sebagai saran; telepon, SMS, peta, dan Lazybreaker tidak tampil karena tidak pernah diblokir) → isi jatah dasar per hari → **Coba blokir** lalu buka salah satu aplikasi itu dalam 1 menit.
-3. **Penjaga** menampilkan sisa Waktu Santai (semua perangkat; ketuk untuk rincian dan statistik), alarm, dan jadwal berikutnya yang mengunci atau menyenyapkan HP. **Aplikasi dibatasi** mengatur batas harian per aplikasi; **Statistik** menampilkan 7 hari terakhir.
-4. **Penjaga → tombol pengaturan**: jatah dasar/min/maks, adaptif mingguan, sisa ke besok, peringatan, Lazy Lock, Akses Darurat, **Selalu diizinkan** (mis. aplikasi bank), dan nyala/mati Guard.
-5. Mode Guard per jadwal diatur di jadwalnya: **Fokus** (boleh Akses Darurat) atau **Ketat** (tanpa darurat, mis. tidur).
+3. **Alarm & Kunci** menampilkan sisa Waktu Santai (semua perangkat; ketuk untuk rincian dan statistik), alarm, dan jadwal berikutnya yang mengunci atau menyenyapkan HP. **Aplikasi dibatasi** mengatur batas harian per aplikasi; **Statistik** menampilkan 7 hari terakhir.
+4. **Alarm & Kunci → tombol pengaturan**: jatah dasar/min/maks, adaptif mingguan, sisa ke besok, peringatan, Lazy Lock, Akses Darurat, **Selalu diizinkan** (mis. aplikasi bank), dan nyala/mati Guard.
+5. Semua izin Android beserta statusnya ada di **Pengaturan → Izin di HP ini**.
+6. Mode Guard per jadwal diatur di jadwalnya: **Fokus** (boleh Akses Darurat) atau **Ketat** (tanpa darurat, mis. tidur).
 
 **Lazy Guard (Windows):**
-1. **Penjaga → Kunci aplikasi.** Tanpa langkah izin: Kenalan → pilih aplikasi (jendela yang sedang terbuka + Start Menu, atau pilih `.exe` sendiri) → kuota → **uji coba blokir** (layar blokir 10 detik).
+1. **Alarm & Kunci → Kunci aplikasi.** Tanpa langkah izin: Kenalan → pilih aplikasi (jendela yang sedang terbuka + Start Menu, atau pilih `.exe` sendiri) → kuota → **uji coba blokir** (layar blokir 10 detik).
 2. Saat Waktu Santai habis atau jadwal fokus/ketat berjalan, aplikasi terbatas diminimalkan dan layar blokir menutupi layar. Jadwal **Ketat** atau membuka lagi 3× dalam 5 menit = aplikasi ditutup setelah hitung mundur 10 detik.
 3. **Ikon tray** menampilkan sisa Waktu Santai; **Jeda Guard 15 menit** meminta konfirmasi dan tercatat di statistik. ✕ menyembunyikan jendela ke tray; keluar lewat menu tray.
 4. Selama Guard menyala, Lazybreaker ikut berjalan saat Windows menyala (hanya ikon tray).
@@ -270,13 +273,13 @@ Kode native ada di `apps/app/android/app/src/main/java/com/oktapratama/lazybreak
 Alurnya: aplikasi web menghitung kuota & jadwal → `applyConfig` (seperti mengirim job dengan payload JSON) → `GuardService` memakai konfigurasi itu tanpa perlu internet → pemakaian & event ditarik balik lewat `pullUsage` lalu tersinkron ke Supabase.
 
 **Wake Up (Android):**
-1. **Penjaga → Tambah** (atau tombol *Atur alarm sekarang* di akhir onboarding), lalu **Lengkapi izin**. Tiap izin didahului penjelasan: Alarm tepat waktu → Tampil penuh saat terkunci → Notifikasi → Kamera.
+1. **Alarm & Kunci → Tambah** (atau tombol *Atur alarm sekarang* di akhir onboarding), lalu **Lengkapi izin**. Tiap izin didahului penjelasan: Alarm tepat waktu → Tampil penuh saat terkunci → Notifikasi → Kamera.
 2. **Tambah alarm** → nama, **Waktu bunyi** (Jam tetap / Ikut jadwal / Ikut waktu sholat), hari, **Tantangan** (berurutan atau satu acak tiap pagi), lalu *Suara & lainnya* (suara, volume, naik bertahap, getar, tunda, berhenti sendiri).
-3. **Uji bunyi** (di tombol pengaturan Penjaga) memutar alarm 5 detik. Saat alarm sungguhan berbunyi: tekan *Mulai* → selesaikan semua tantangan → **Layar pagi** terbuka (sholat berikutnya, 3 jadwal pertama, *Mulai hari*).
-4. Sedang sakit? **Mode Sakit** di tombol pengaturan Penjaga mengganti semua tantangan kamera dengan matematika selama 24 jam.
+3. **Uji bunyi** (di tombol pengaturan Alarm & Kunci) memutar alarm 5 detik. Saat alarm sungguhan berbunyi: tekan *Mulai* → selesaikan semua tantangan → **Layar pagi** terbuka (sholat berikutnya, 3 jadwal pertama, *Mulai hari*).
+4. Sedang sakit? **Mode Sakit** di tombol pengaturan Alarm & Kunci mengganti semua tantangan kamera dengan matematika selama 24 jam.
 5. Di rumah sakit atau tempat tenang? **Jangan bunyikan alarm** di bawah daftar alarm. Kalau sudah telanjur berbunyi, tahan **Darurat** 3 detik.
 
-**Senyap otomatis (Android):** Penjaga → nyalakan **Senyap otomatis** → beri izin Jangan Ganggu → ketuk barisnya untuk memilih kategori atau jadwal, getar atau senyap, dan siapa yang tetap boleh menelepon. Untuk satu jadwal saja: buka jadwalnya → Opsi lainnya → **Suara HP**.
+**Senyap otomatis (Android):** Alarm & Kunci → nyalakan **Senyap otomatis** → beri izin Jangan Ganggu → ketuk barisnya untuk memilih kategori atau jadwal, getar atau senyap, dan siapa yang tetap boleh menelepon. Untuk satu jadwal saja: buka jadwalnya → Opsi lainnya → **Suara HP**.
 
 ### Cara kerja Kotlin Wake Up (analogi Laravel)
 
@@ -297,7 +300,7 @@ Alurnya sama dengan Guard: aplikasi web menghitung jam bunyi 7 hari ke depan →
 
 **AI Coach:**
 1. **Perkembangan** → AI Coach → baca daftar data yang dikirim → centang opsi tambahan bila mau → **Aktifkan Coach**.
-2. **Buat laporan minggu ini**, atau tunggu laporan otomatis pada hari & jam di *Pengaturan Coach* (juga di **Pengaturan → Pengaturan Coach**).
+2. **Buat laporan minggu ini**, atau tunggu laporan otomatis pada hari & jam di **Pengaturan → Perkembangan**.
 3. Di kartu laporan: angka minggu ini (dihitung aplikasi), teks dari AI (label *Ditulis AI*) atau dari template (*Laporan otomatis*), lalu tiap saran bisa **Terapkan** atau **Abaikan**.
 
 ### Cara kerja Edge Function AI Coach (analogi Laravel)
@@ -342,7 +345,7 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; bingkai papan tim → sampul kartu → anggota lain menyunting → sampul berubah; panel Rancang → komponen tersimpan di dalam bingkainya; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
@@ -397,7 +400,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `checkins` | `source`, `event_id`/`prayer`, `occurrence_date`, `status` |
 | Produktif | `activity_types` | `slug`, `name`, `icon`, `color`, `is_productive`, `weight` (0–2) |
 | | `goals` | `activity_type_id`, `period`, `target_minutes` |
-| | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id` |
+| | `boards` / `board_columns` / `cards` | `space_id`, `position`, `is_done_column`, `due_at`, `checklist`, `labels`, `assignee_id`, `linked_whiteboard_frame_id` |
 | | `activity_sessions` | `space_id`, `activity_type_id`, `card_id`, `source` (timer/pomodoro/manual/…), `started_at`, `ended_at` (null = berjalan, maks. 1 per akun), `paused_seconds`, `active_seconds`, `idle_seconds`, `idle_kept_seconds`, `note`, `focus_rating` — di ruang tim wajib `card_id`; Owner/Admin ruang ikut membaca |
 | Buku | `books` | `title`, `format`, `catalog_id`, `file_path` (`catalog/…`), `cover_path`, `total_pages` |
 | | `reading_progress` | `book_id`, `location`, `percent`, `finished_at`, `device_id` |
@@ -406,6 +409,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
 | Workspace | `whiteboards` | `space_id`, `scene_path` (`.blb` di Storage), `version`, `thumbnail_path` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
+| | `whiteboard_frames` | `whiteboard_id`, `element_id`, `name`, `image_path`, `image_dark_path`, `content_hash`, `removed_at` |
 | Lazy Guard | `guard_apps` | `device_id`, `app_id`, `category`, `daily_cap_minutes` |
 | | `app_usage_daily` | `usage_date`, `app_id`, `foreground_seconds` |
 | | `quota_ledger` | `ledger_date`, `delta_minutes`, `reason` |

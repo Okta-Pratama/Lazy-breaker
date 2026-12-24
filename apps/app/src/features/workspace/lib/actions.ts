@@ -61,19 +61,30 @@ export async function purgeWhiteboardFiles(
     .equals(row.space_id)
     .filter((file) => file.whiteboard_id === row.id)
     .toArray();
+  const frames = await db.rows('whiteboard_frames').where('whiteboard_id').equals(row.id).toArray();
   await db.transaction(
     'rw',
-    [db.whiteboard_drafts, db.whiteboard_scene_cache, db.whiteboard_file_cache],
+    [
+      db.whiteboard_drafts,
+      db.whiteboard_scene_cache,
+      db.whiteboard_file_cache,
+      db.whiteboard_frame_cache,
+    ],
     async () => {
       await db.whiteboard_drafts.delete(row.id);
       await db.whiteboard_scene_cache.delete(row.id);
       await db.whiteboard_file_cache.where('whiteboardId').equals(row.id).delete();
+      await db.whiteboard_frame_cache
+        .where('frameId')
+        .anyOf(frames.map((f) => f.id))
+        .delete();
     },
   );
   const paths = [
     row.scene_path,
     row.thumbnail_path,
     ...images.map((file) => file.storage_path),
+    ...frames.flatMap((f) => [f.image_path, f.image_dark_path]),
   ].filter((p): p is string => p !== null);
   try {
     await remote.removeScenes(paths);

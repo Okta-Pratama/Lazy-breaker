@@ -101,6 +101,21 @@ export function useAllAnnotations(kind: AnnotationRow['kind']): AnnotationGroup[
   }, [db, kind]);
 }
 
+/** Pernah membuat catatan, sorotan, atau penanda; tanpa itu halamannya tidak ditawarkan. */
+export function useHasAnnotations(): boolean {
+  const { db } = useData();
+  return (
+    useLiveRows(
+      async () =>
+        (await db
+          .rows('book_annotations')
+          .filter((a) => a.deleted_at === null)
+          .first()) !== undefined,
+      [db],
+    ) ?? false
+  );
+}
+
 /** Urutan anotasi: catatan umum dulu, lalu menurut halaman. */
 function sortKey(row: AnnotationRow): number {
   const location = parseLocation(row.location);

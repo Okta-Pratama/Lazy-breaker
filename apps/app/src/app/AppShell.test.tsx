@@ -30,11 +30,13 @@ afterEach(() => {
 });
 
 describe('fitur khusus Android di aplikasi Windows', () => {
-  it('Penjaga tanpa badge, dan tidak ada menu Wake Up terpisah', async () => {
+  it('Alarm & Kunci tanpa badge, dan tidak ada menu Wake Up terpisah', async () => {
     await renderAt('/', 'desktop');
     await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Penjaga/ })).not.toHaveTextContent('Aplikasi');
+    expect(within(nav).getByRole('link', { name: /Alarm & Kunci/ })).not.toHaveTextContent(
+      'Aplikasi',
+    );
     expect(within(nav).queryByRole('link', { name: /Wake Up/ })).toBeNull();
   });
 
@@ -49,11 +51,13 @@ describe('fitur khusus Android di aplikasi Windows', () => {
 });
 
 describe('Wake Up di web', () => {
-  it('alamat lama membuka Penjaga, lengkap dengan alarmnya', async () => {
+  it('alamat lama membuka Alarm & Kunci, lengkap dengan alarmnya', async () => {
     await renderAt('/wakeup');
-    expect(await screen.findByText('Penjaga bekerja di aplikasi Lazybreaker')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Alarm dan kunci berjalan di aplikasi Lazybreaker'),
+    ).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
-    expect(within(mainNav()).getByRole('link', { name: /Penjaga/ })).toHaveAttribute(
+    expect(within(mainNav()).getByRole('link', { name: /Alarm & Kunci/ })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -96,20 +100,20 @@ describe('error di rute layar penuh', () => {
 });
 
 describe('AppShell dan rute', () => {
-  it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
+  it('membuka Hari Ini di / dengan navigasi ke Produktif', async () => {
     await renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
-    expect(within(mainNav()).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
+    expect(within(mainNav()).getByRole('link', { name: /Produktif/ })).toHaveAttribute(
       'href',
-      '/schedule',
+      '/focus',
     );
   });
 
   it('menandai item nav yang aktif dengan aria-current', async () => {
     await renderAt('/schedule');
-    await screen.findByRole('heading', { level: 1, name: 'Jadwal' });
+    await screen.findByRole('heading', { level: 1, name: 'Produktif' });
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: /Produktif/ })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -136,11 +140,13 @@ describe('AppShell dan rute', () => {
     expect(screen.getByRole('link', { name: 'Kembali ke Hari Ini' })).toHaveAttribute('href', '/');
   });
 
-  it('menandai Penjaga sebagai khusus aplikasi di web', async () => {
+  it('menandai Alarm & Kunci sebagai khusus aplikasi di web', async () => {
     await renderAt('/guard');
-    expect(await screen.findByText('Penjaga bekerja di aplikasi Lazybreaker')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Alarm dan kunci berjalan di aplikasi Lazybreaker'),
+    ).toBeInTheDocument();
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Penjaga/ })).toHaveTextContent('Aplikasi');
+    expect(within(nav).getByRole('link', { name: /Alarm & Kunci/ })).toHaveTextContent('Aplikasi');
   });
 
   it('mengganti label navigasi saat bahasa diubah ke English', async () => {
@@ -165,6 +171,7 @@ describe('AppShell dan rute', () => {
     '/workspace',
     '/spaces',
     '/books',
+    '/books/notes',
     '/guard/apps',
     '/wakeup',
     '/wakeup/new',
@@ -174,6 +181,11 @@ describe('AppShell dan rute', () => {
     '/settings',
     '/settings/sync',
     '/settings/productivity',
+    '/settings/schedule',
+    '/settings/reminders',
+    '/settings/permissions',
+    '/settings/appearance',
+    '/settings/coach',
     '/onboarding',
   ])(
     'memuat rute %s dari blueprint tanpa jatuh ke 404',

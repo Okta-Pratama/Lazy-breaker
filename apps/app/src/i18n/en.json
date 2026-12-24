@@ -189,10 +189,8 @@
   "nav": {
     "main": "Main navigation",
     "today": "Today",
-    "schedule": "Schedule",
-    "focus": "Focus",
-    "books": "Books",
-    "guard": "Guard",
+    "focus": "Productive",
+    "guard": "Alarms & Lock",
     "stats": "Progress",
     "settings": "Settings",
     "more": "More",
@@ -201,7 +199,12 @@
     "appOnly": "App",
     "androidOnly": "Android",
     "finance": "Finance",
-    "search": "Search"
+    "search": "Search",
+    "guardShort": "Alarms",
+    "descriptions": {
+      "stats": "Statistics and AI Coach tips",
+      "settings": "Account, features, and app"
+    }
   },
   "common": {
     "back": "Back",
@@ -287,7 +290,8 @@
     "tomorrow": "tomorrow",
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
-    "soFar": "So far"
+    "soFar": "So far",
+    "seeSchedule": "See schedule"
   },
   "schedule": {
     "title": "Schedule",
@@ -371,7 +375,7 @@
     },
     "wizard": {
       "chooseTitle": "What kind of schedule?",
-      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Schedule & Prayer.",
+      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Productive.",
       "chooseAnchor": "Choose the main schedule",
       "noAnchor": "No main schedule yet",
       "noAnchorDescription": "A chain counts back from another schedule, e.g. a class. Create a routine first."
@@ -443,7 +447,7 @@
         "normal": "Your phone is left as it is during this schedule.",
         "vibrate": "Your phone vibrates during this schedule, then returns to normal.",
         "silent": "Your phone is silent during this schedule, then returns to normal.",
-        "off": "Applies once Auto silence is on in Guard."
+        "off": "Applies once Silent during schedule is on in Alarms & Lock."
       },
       "marks": {
         "alarm": "Has an alarm"
@@ -581,9 +585,7 @@
       "mark": "Mark {{title}}"
     },
     "settings": {
-      "title": "Schedule & Prayer",
       "link": "Schedule & prayer settings",
-      "cardDescription": "Prayer times, minute corrections, prayer check-ins, and healthy sleep.",
       "prayer": {
         "title": "Prayer",
         "description": "Calculated from your location using the Indonesian Ministry of Religious Affairs rules.",
@@ -592,7 +594,7 @@
         "adjustmentFor": "{{prayer}} correction",
         "duration": "Prayer duration (minutes)",
         "durationHint": "A prayer only conflicts when its window has no free gap this long.",
-        "guardMode": "Guard mode during prayer",
+        "guardMode": "App lock during prayer",
         "checkins": "Ask for prayer check-ins",
         "noLocation": "Choose a city first so prayer times can be calculated."
       },
@@ -688,7 +690,7 @@
     }
   },
   "focus": {
-    "title": "Focus",
+    "title": "Productive",
     "emptyTitle": "No boards yet",
     "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
     "action": "Create your first board",
@@ -782,8 +784,16 @@
         "estimate": "Estimate must be a whole number above 0.",
         "due": "Invalid due date or time."
       },
-      "whiteboard": "Linked whiteboard",
-      "openWhiteboard": "Open whiteboard"
+      "openWhiteboard": "Open whiteboard",
+      "design": {
+        "title": "Design picture",
+        "hint": "Show part of a whiteboard as this card's cover.",
+        "noBoards": "There are no whiteboards in this space yet.",
+        "pick": "Choose picture",
+        "change": "Change",
+        "detach": "Remove",
+        "removed": "The frame was deleted from the board, so this card has no picture."
+      }
     },
     "due": {
       "overdue": "Overdue · {{date}}",
@@ -884,9 +894,10 @@
     },
     "views": {
       "label": "Productive sections",
+      "schedule": "Schedule",
       "log": "Focus",
       "boards": "Tasks",
-      "whiteboards": "Whiteboards",
+      "books": "Books",
       "team": "Team"
     },
     "log": {
@@ -938,9 +949,8 @@
       "ownOnly": "This is your own time log, from every space."
     },
     "settings": {
-      "title": "Productivity",
-      "cardDescription": "Daily target, activity types and per-type targets.",
-      "link": "Manage types & targets",
+      "title": "Productive",
+      "link": "Focus settings",
       "dailyTarget": "Daily target (minutes)",
       "dailyTargetHint": "Weighted minutes per day for the target ring, streak and score.",
       "typesTitle": "Activity types",
@@ -1016,7 +1026,7 @@
       "scoreTitle": "Daily score",
       "scoreNone": "No score yet",
       "scoreDetails": "Score breakdown",
-      "scoreHint": "Components without data today (e.g. Guard, alarms, mandatory events) are left out; the score is normalized over the components that apply.",
+      "scoreHint": "Anything without data today does not lower your score.",
       "components": {
         "productive": "Productive vs target",
         "mandatoryEvents": "Attended mandatory events",
@@ -1034,7 +1044,7 @@
       "dayTable": "Productive minutes per day this week",
       "met": "target met",
       "goalsTitle": "Per-type targets",
-      "noGoals": "No per-type targets yet. Set them in Settings › Productive.",
+      "noGoals": "No per-type targets yet. Set them in Settings › Progress.",
       "goalProgress": "{{done}} of {{target}}",
       "heatmapTitle": "Last 12 weeks",
       "heatLess": "Less",
@@ -1079,10 +1089,16 @@
       "due": "Next due {{date}}",
       "late": "Overdue since {{date}}",
       "noDue": "No due date yet"
+    },
+    "teamSchedule": {
+      "hint": "This team's task deadlines. Your own schedule is in",
+      "mine": "your Personal space",
+      "late": "Overdue",
+      "unassigned": "Not assigned yet",
+      "empty": "No tasks with a deadline in this team yet."
     }
   },
   "workspace": {
-    "emptyTitle": "No whiteboards yet",
     "emptyDescription": "A canvas for ideas, notes, and plans.",
     "action": "Create whiteboard",
     "editorTitle": "Whiteboard editor",
@@ -1195,7 +1211,7 @@
       "retry": "Try again",
       "reloaded": "Updated with changes from another device.",
       "linkedTo": "Linked to card",
-      "welcome": "Start drawing: pick a tool above, or insert a Table."
+      "welcome": "Start drawing: pick a tool above, or insert a Table, Formula, or Design part."
     },
     "table": {
       "button": "Table",
@@ -1212,6 +1228,101 @@
       "note": "Adding rows or columns rebuilds the table; cell contents are kept.",
       "dropped": "{{count}} filled cells will be removed because they fall outside the new size.",
       "invalid": "Rows 1–30, columns 1–12, width 40–600, height 24–400 (whole numbers)."
+    },
+    "formula": {
+      "button": "Formula",
+      "edit": "Edit formula",
+      "title": "Insert formula",
+      "editTitle": "Edit formula",
+      "note": "Tap the keys, or type sqrt, ^2, and / on your keyboard.",
+      "field": "Formula",
+      "loading": "Preparing the formula keyboard…",
+      "loadError": "The formula keyboard could not be loaded. Check your internet connection, then try again.",
+      "insert": "Insert",
+      "apply": "Apply",
+      "upper": "Uppercase",
+      "tabsLabel": "Key groups",
+      "tabs": {
+        "basic": "Basic",
+        "symbols": "Symbols",
+        "calculus": "Calculus",
+        "letters": "Letters"
+      },
+      "commands": {
+        "moveToPreviousChar": "Move cursor left",
+        "moveToNextChar": "Move cursor right",
+        "undo": "Undo",
+        "deleteBackward": "Delete"
+      },
+      "issues": {
+        "placeholder": "Fill in the empty boxes first.",
+        "too-long": "This formula is too long. Split it into several formulas.",
+        "invalid": "This formula cannot be drawn yet. Check how it is written."
+      },
+      "keys": {
+        "divide": "Divide",
+        "fraction": "Fraction",
+        "sqrt": "Square root",
+        "times": "Times",
+        "square": "Squared",
+        "power": "Power",
+        "minus": "Minus",
+        "root": "Nth root",
+        "subscript": "Subscript",
+        "comma": "Comma",
+        "equals": "Equals",
+        "plus": "Plus",
+        "parentheses": "Parentheses",
+        "absolute": "Absolute value",
+        "plusMinus": "Plus or minus",
+        "notEqual": "Not equal",
+        "approx": "Approximately",
+        "less": "Less than",
+        "greater": "Greater than",
+        "infinity": "Infinity",
+        "lessEqual": "Less than or equal",
+        "greaterEqual": "Greater than or equal",
+        "dot": "Dot product",
+        "percent": "Percent",
+        "degree": "Degree",
+        "angle": "Angle",
+        "arrow": "Tends to",
+        "implies": "Implies",
+        "iff": "If and only if",
+        "therefore": "Therefore",
+        "forall": "For all",
+        "exists": "There exists",
+        "in": "Element of",
+        "notIn": "Not an element of",
+        "subset": "Subset",
+        "union": "Union",
+        "intersection": "Intersection",
+        "emptySet": "Empty set",
+        "integral": "Integral",
+        "definiteIntegral": "Definite integral",
+        "derivative": "Derivative",
+        "partial": "Partial derivative",
+        "limit": "Limit",
+        "sum": "Sum",
+        "product": "Product",
+        "log": "Logarithm",
+        "logBase": "Logarithm base n",
+        "ln": "Natural logarithm",
+        "euler": "Exponential",
+        "function": "Function",
+        "sin": "Sine",
+        "cos": "Cosine",
+        "tan": "Tangent",
+        "vector": "Vector",
+        "mean": "Mean",
+        "matrix": "2×2 matrix",
+        "doubleIntegral": "Double integral",
+        "prime": "Prime",
+        "gradient": "Nabla",
+        "determinant": "2×2 determinant",
+        "binomial": "Binomial",
+        "cases": "System of equations"
+      }
     },
     "exportSheet": {
       "button": "Export",
@@ -1248,16 +1359,51 @@
       "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
-    "emptyHighlights": [
-      "Start from a template: lecture notes, weekly plan, mind map",
-      "Text, shapes, arrows, tables, and images",
-      "Saved automatically, works offline too"
-    ],
     "heading": "Whiteboards",
-    "more": "Sort & import"
+    "more": "Sort & import",
+    "showMore_one": "Show {{count}} more whiteboard",
+    "showMore_other": "Show {{count}} more whiteboards",
+    "frames": {
+      "title": "Choose a design picture",
+      "hint": "It becomes the card cover and updates when the board changes.",
+      "board": "Whiteboard",
+      "part": "Part to show",
+      "wholeBoard": "Whole board",
+      "untitled": "Frame {{number}}",
+      "attach": "Attach",
+      "attaching": "Attaching…",
+      "empty": "This board has no frames yet. Use the Frame tool on the whiteboard to show just one part.",
+      "loadError": "The board can't be loaded yet. You can still link it, but without a picture."
+    },
+    "insert": "Insert",
+    "design": {
+      "button": "Design",
+      "title": "Design",
+      "frames": "New frame",
+      "components": "Components",
+      "hintDrag": "Drag onto the board, or click to place it in the selected frame.",
+      "hintTap": "Tap to place it in the selected frame.",
+      "items": {
+        "phone": "Phone",
+        "laptop": "Laptop",
+        "button": "Button",
+        "input": "Field",
+        "card": "Card",
+        "list": "List",
+        "image": "Image",
+        "topbar": "Top bar"
+      },
+      "labels": {
+        "button": "Button",
+        "input": "Field name",
+        "placeholder": "Type here",
+        "card": "Card title",
+        "topbar": "Title",
+        "menu": "Menu"
+      }
+    }
   },
   "books": {
-    "title": "Books",
     "emptyTitle": "No books yet",
     "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
@@ -1267,13 +1413,6 @@
       "title": "Continue reading",
       "percent": "{{percent}}% read",
       "open": "Continue"
-    },
-    "views": {
-      "label": "View",
-      "books": "Books",
-      "note": "Notes",
-      "highlight": "Highlights",
-      "bookmark": "Bookmarks"
     },
     "shelves": {
       "label": "Shelf",
@@ -1479,7 +1618,9 @@
         "bookmark": "No bookmarks yet."
       },
       "forPosition": "This position ({{place}})",
-      "jumpPosition": "Go to this position"
+      "jumpPosition": "Go to this position",
+      "open": "Notes",
+      "label": "Note types"
     },
     "admin": {
       "upload": {
@@ -1524,16 +1665,16 @@
       "manage": "Manage catalog",
       "description": "Upload, edit, or delete books. Every reader sees the changes right away."
     },
-    "subtitle": "Continue your reading, notes, and highlights.",
     "emptyHighlights": [
       "Read PDF and EPUB, continue from where you left off",
       "Highlights, notes, and bookmarks saved to your account",
       "Reading time is logged as productive time automatically"
-    ]
+    ],
+    "reading": "Reading"
   },
   "guard": {
-    "title": "Guard",
-    "action": "Set up Guard",
+    "title": "Alarms & Lock",
+    "action": "Set up app lock",
     "appsTitle": "Limited apps",
     "interrupted": {
       "title": "Session stopped",
@@ -1541,7 +1682,7 @@
       "resume": "Resume session",
       "dismiss": "Close"
     },
-    "webTitle": "Guard works in the Lazybreaker app",
+    "webTitle": "Alarms and app lock run in the Lazybreaker app",
     "webNote": "You can set everything up here. Alarms and auto silence run on Android phones, app locks on Android and Windows.",
     "category": {
       "game": "Games",
@@ -1578,7 +1719,7 @@
         "penalty_sleep_violation": "Played past bedtime",
         "penalty_overuse": "Emergency unlock used",
         "penalty_missed_event": "Missed an important event",
-        "penalty_guard_off": "Guard was turned off"
+        "penalty_guard_off": "App lock was turned off"
       }
     },
     "lazyLock": {
@@ -1590,14 +1731,14 @@
       "progress": "Productive today: {{progress}} of {{required}} minutes."
     },
     "permissionLost": {
-      "description": "Without Usage Access and Display over other apps, Guard cannot block.",
+      "description": "Without Usage Access and Display over other apps, apps cannot be locked.",
       "action": "Fix permissions"
     },
     "apps": {
       "edit": "Edit list",
       "description": "Optional daily cap per app; empty means it only uses Free Time.",
       "emptyTitle": "No limited apps yet",
-      "emptyNative": "Choose apps to limit with Set up Guard.",
+      "emptyNative": "Choose apps to limit with Set up app lock.",
       "emptyOther": "Choose apps from the Lazybreaker app on an Android phone.",
       "unknownDevice": "Other device",
       "thisDevice": "(this phone)",
@@ -1610,7 +1751,7 @@
       "total": "Total play",
       "blocked": "Blocked",
       "emergencies": "Emergencies",
-      "uptime": "Guard on",
+      "uptime": "Lock on",
       "perDay": "Minutes per day",
       "dayTooltip": "{{day}}: {{minutes}} minutes",
       "byCategory": "By category",
@@ -1620,7 +1761,7 @@
       "appDetail_other": "{{time}} · {{count}} blocks"
     },
     "setup": {
-      "title": "Set up Guard",
+      "title": "Set up app lock",
       "progress": "Step {{current}} of {{total}}",
       "start": "Start",
       "next": "Continue",
@@ -1629,15 +1770,15 @@
       "granted": "Permission granted.",
       "returnHint": "After granting it, come back here.",
       "intro": {
-        "title": "How Guard works",
+        "title": "How app lock works",
         "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
-        "privacy": "Guard only records app names and how long they were used. Your screen, messages and typing are never read.",
+        "privacy": "Lazybreaker only records app names and how long they were used. Your screen, messages and typing are never read.",
         "safe": "Phone, SMS, maps, the banking apps you choose, and Lazybreaker are never blocked.",
         "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazybreaker are never blocked."
       },
       "usageAccess": {
         "title": "Usage Access permission",
-        "why": "So Guard knows which app is open and for how long.",
+        "why": "So Lazybreaker knows which app is open and for how long.",
         "points": {
           "1": "Used to count the Free Time you use.",
           "2": "The data stays on your phone and syncs only as minutes per app.",
@@ -1658,14 +1799,14 @@
         "title": "Notifications permission",
         "why": "To show remaining Free Time and warn you before it runs out.",
         "points": {
-          "1": "Android requires an ongoing notification while Guard runs.",
+          "1": "Android requires an ongoing notification while app lock runs.",
           "2": "You can skip this, but you will not see warnings."
         },
         "open": "Allow notifications"
       },
       "battery": {
-        "title": "Keep Guard running",
-        "why": "Some phones stop background apps to save battery. If Guard is stopped, blocking stops and a Guard-off penalty applies.",
+        "title": "Keep app lock running",
+        "why": "Some phones stop background apps to save battery. If Lazybreaker is stopped, apps are no longer locked and a lock-off penalty applies.",
         "open": "Turn off battery optimization",
         "appDetails": "Open app info",
         "oemTitle": "Guide for {{brand}}",
@@ -1704,14 +1845,13 @@
         "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
         "run": "Try blocking",
         "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
-        "failed": "Guard could not start. Check the permissions and try again.",
+        "failed": "App lock could not start. Check the permissions and try again.",
         "whyDesktop": "Click \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears on top and closes by itself."
       }
     },
     "settings": {
-      "title": "Guard",
+      "title": "Alarms & Lock",
       "description": "Free time, Lazy Lock, emergency unlock, and alarms.",
-      "cardDescription": "Free Time, Lazy Lock and emergency unlock.",
       "cancel": "Cancel",
       "quotaTitle": "Free Time",
       "quotaHint": "The base adapts to last week’s target when adaptive is on.",
@@ -1736,12 +1876,12 @@
       "emergencyEnabled": "Allow emergency unlock",
       "emergencyMax": "Maximum per day",
       "emergencyWait": "Waiting time",
-      "serviceTitle": "Guard on this phone",
-      "serviceOn": "Guard is running.",
-      "serviceOff": "Guard is off.",
-      "start": "Turn on Guard",
-      "stop": "Turn off Guard",
-      "stopTitle": "Turn off Guard?",
+      "serviceTitle": "App lock on this phone",
+      "serviceOn": "App lock is running.",
+      "serviceOff": "App lock is off.",
+      "start": "Turn on app lock",
+      "stop": "Turn off app lock",
+      "stopTitle": "Turn off app lock?",
       "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
       "stopConfirm": "Turn off",
       "allowedTitle": "Always allowed",
@@ -1751,11 +1891,11 @@
       "allowedAdd": "Add an app",
       "allowedPick": "Choose an app…",
       "allowedAddButton": "Add",
-      "serviceStalled": "Guard is on but not running (stopped by the system). Tap Turn on Guard, then check the battery settings.",
-      "open": "Guard settings"
+      "serviceStalled": "App lock is on but not running (stopped by the system). Tap Turn on app lock, then check the battery settings.",
+      "open": "Alarms & Lock settings"
     },
     "block": {
-      "label": "Guard block screen",
+      "label": "Locked app screen",
       "title": {
         "quota_exhausted": "Free Time is used up for today",
         "schedule": "It's time to focus",
@@ -1804,30 +1944,15 @@
     },
     "desktopTitle": "Alarms and auto silence run on Android phones",
     "desktopNote": "You can still set them up here. App locks run on this computer.",
-    "leisure": {
-      "title": "Free time left",
-      "used": "{{used}} of {{granted}} minutes used",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
-      "none": "Not calculated yet today. See how it works.",
-      "locked": "Lazy Lock is on: games and social media are locked."
-    },
     "during": {
-      "title": "During scheduled time",
-      "apps": "App lock",
-      "appsCount_one": "{{count}} app limited",
-      "appsCount_other": "{{count}} apps limited",
-      "appsNone": "No apps chosen yet",
-      "next": "Up next",
-      "nextNone": "Nothing in the next two days",
       "locks": "Locks apps",
       "silent": "Phone silent",
       "vibrate": "Phone vibrates"
     },
     "silence": {
-      "title": "Auto silence",
-      "toggle": "Turn on auto silence",
-      "off": "Your phone goes quiet by itself during class, work, or sleep",
+      "title": "Silent during schedule",
+      "toggle": "Turn on silent during schedule",
+      "off": "Your phone goes silent while a schedule runs",
       "empty": "Nothing chosen yet",
       "more_one": "{{names}}, and {{count}} more",
       "more_other": "{{names}}, and {{count}} more",
@@ -1857,14 +1982,35 @@
       "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule is running.",
       "accessSteps": [
         "On the next screen, find Lazybreaker and turn it on.",
-        "Come back here. Auto silence turns on right away.",
+        "Come back here. Your choice turns on right away.",
         "Your notifications are never read. You can remove access anytime."
       ],
       "accessOpen": "Open settings",
       "accessLater": "Not now",
       "accessLost": "Do Not Disturb access is missing, so this phone will not go quiet by itself.",
       "accessFix": "Give access",
-      "prayer": "Prayer"
+      "prayer": "Prayer",
+      "noSchedule": "No schedule yet",
+      "addSchedule": "Add schedule",
+      "noneYet": "No schedule is silenced yet.",
+      "pickHint": "Taken from the schedules you have.",
+      "count_one": "{{count}} schedule",
+      "count_other": "{{count}} schedules",
+      "prayerCount_one": "{{count}} time",
+      "prayerCount_other": "{{count}} times",
+      "section": "Silent phone"
+    },
+    "lock": {
+      "title": "App lock",
+      "leisure": "{{minutes}} minutes of Free Time",
+      "leisureNone": "Free Time",
+      "used": "{{used}} of {{granted}} minutes used",
+      "none": "Not calculated yet today. See how it works.",
+      "locked": "Lazy Lock is on: games and social media are locked.",
+      "apps": "Limited apps",
+      "appsCount_one": "{{count}} app",
+      "appsCount_other": "{{count}} apps",
+      "appsNone": "No apps chosen yet"
     }
   },
   "wakeup": {
@@ -1884,7 +2030,7 @@
     "permissionsMissing": "Permissions incomplete: alarms may be late or not appear on the lock screen.",
     "fixPermissions": "Complete permissions",
     "cameraMissing": "No camera permission: camera challenges are replaced with math.",
-    "needsLocation": "Set your location in Settings → Schedule & Prayer so prayer alarms can be calculated.",
+    "needsLocation": "Set your location in Settings › Productive so prayer alarms can be calculated.",
     "missingEvent": "The linked schedule was deleted, so this alarm is off.",
     "repeat": {
       "once": "Once",
@@ -2031,7 +2177,7 @@
       },
       "camera": {
         "title": "Camera",
-        "why": "For the face, object, pose and dance challenges. Frames are processed on the phone only: never stored or sent anywhere. Without it, challenges become math."
+        "why": "To turn off an alarm with your face. Images are processed on the phone only: never stored or sent anywhere. Without it, the challenge becomes math."
       }
     },
     "stats": {
@@ -2115,14 +2261,13 @@
       "note": "You can turn it off any time. Past reports stay in your account."
     },
     "settings": {
-      "title": "Coach settings",
+      "title": "AI Coach",
       "enabled": "Coach on",
       "shareAppNames": "Include app names",
       "includeFinance": "Include finance summary (percent per pocket)",
       "day": "Report day",
       "time": "Report time",
-      "hint": "A report is created automatically every week on this day & time (your time zone).",
-      "cardDescription": "Weekly AI report, shared data, day & time"
+      "hint": "A report is created automatically every week on this day & time (your time zone)."
     },
     "days": {
       "1": "Monday",
@@ -2308,9 +2453,9 @@
       "title": "Here is how it works",
       "description": "Three steps you repeat every day.",
       "submit": "Start using Lazybreaker",
-      "guardHint": "Want to limit games & social media? Set up Guard now or later from the Guard menu.",
-      "guard": "Set up Guard now",
-      "wakeHint": "Hard to get up? alarms only stop once you are really awake.",
+      "guardHint": "Want to limit games & social media? Set it up now, or later from the Alarms menu.",
+      "guard": "Set up app lock now",
+      "wakeHint": "Hard to get up? Create an alarm that only stops once you are really awake.",
       "wake": "Set up alarms now",
       "loop": {
         "plan": {
@@ -2331,18 +2476,15 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Appearance, account, and settings for each feature.",
-    "featuresTitle": "Feature settings",
-    "appearance": "Appearance",
+    "featuresTitle": "Features",
+    "appearance": "Appearance and language",
     "theme": "Theme",
-    "themeSystem": "Match system",
+    "themeSystem": "Match device",
     "themeLight": "Light",
     "themeDark": "Dark",
     "language": "Language",
     "languageId": "Bahasa Indonesia",
     "languageEn": "English",
-    "otherTitle": "Other settings",
-    "otherDescription": "Account, sync, notifications, and devices arrive with their features.",
     "account": {
       "title": "Account",
       "signOut": "Sign out",
@@ -2350,7 +2492,95 @@
       "pendingWarning_one": "{{count}} change has not reached the server and will be lost if you sign out now.",
       "pendingWarning_other": "{{count}} changes have not reached the server and will be lost if you sign out now.",
       "confirmSignOut": "Sign out and erase device data",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "signOutTitle": "Sign out of this device"
+    },
+    "appTitle": "App",
+    "features": {
+      "focus": "Schedule, prayer, and focus",
+      "finance": "Reminders and daily allowance",
+      "guard": "Free Time, emergency unlock, and alarms",
+      "stats": "Targets and AI Coach"
+    },
+    "productive": {
+      "label": "Productive settings sections",
+      "schedule": "Schedule & prayer",
+      "focus": "Focus"
+    },
+    "sync": {
+      "saved": "Saved, {{when}}",
+      "rejected_one": "{{count}} change rejected by the server",
+      "rejected_other": "{{count}} changes rejected by the server"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "note": "Schedule, prayer, finance, and reports",
+      "places": "Choose what to be reminded of",
+      "items": {
+        "schedule": {
+          "title": "Schedule",
+          "note": "How many minutes before, chosen in each schedule"
+        },
+        "prayer": {
+          "title": "Prayer",
+          "note": "Your city and which prayers to announce"
+        },
+        "finance": {
+          "title": "Finance",
+          "note": "Payday, bills, and logging expenses"
+        },
+        "report": {
+          "title": "Weekly report",
+          "note": "Day and time of the AI Coach report"
+        }
+      }
+    },
+    "permissions": {
+      "title": "Permissions on this phone",
+      "description": "Every permission Lazybreaker uses and why. You can remove them anytime in Android settings.",
+      "count": "{{granted}} of {{total}} allowed",
+      "granted": "Allowed",
+      "allow": "Allow",
+      "allowNamed": "Allow {{name}}",
+      "groups": {
+        "alarm": "Reminders and alarms",
+        "lock": "App lock",
+        "silence": "Automatic silence"
+      },
+      "items": {
+        "notifications": {
+          "title": "Notifications",
+          "why": "For schedule reminders, the alarm screen, and your remaining Free Time."
+        },
+        "exactAlarm": {
+          "title": "Exact alarms",
+          "why": "Without this, Android may delay alarms and reminders by a few minutes."
+        },
+        "fullScreenIntent": {
+          "title": "Full screen when locked",
+          "why": "So the alarm screen appears over the lock screen right away."
+        },
+        "camera": {
+          "title": "Camera",
+          "why": "To turn off an alarm with your face. Images are processed on this phone, never stored or sent. Without it, you solve a sum instead."
+        },
+        "usageAccess": {
+          "title": "Usage access",
+          "why": "So Lazybreaker knows which app is open and for how long. It never reads what is inside."
+        },
+        "overlay": {
+          "title": "Display over other apps",
+          "why": "So the lock screen can appear when your Free Time runs out."
+        },
+        "battery": {
+          "title": "Run in the background",
+          "why": "Some phones stop apps to save battery, which also stops the lock and alarms."
+        },
+        "doNotDisturb": {
+          "title": "Do Not Disturb",
+          "why": "So your phone goes silent while a schedule runs. Your notifications are never read."
+        }
+      }
     }
   },
   "auth": {
@@ -2429,7 +2659,7 @@
     "secretKey": "The key you entered is a secret key (service_role / secret). It bypasses all data protection, so the app refuses it. Use the Publishable key or anon key instead."
   },
   "sync": {
-    "title": "Sync",
+    "title": "Data and sync",
     "statusTitle": "Status",
     "state": {
       "idle": "Synced",
@@ -2461,8 +2691,7 @@
       "label": "Connection status",
       "text": "Offline. Changes are saved on this device and sent when online."
     },
-    "settingsLink": "View sync status",
-    "settingsDescription": "How data moves between your devices, and any changes that are stuck."
+    "settingsLink": "View sync status"
   },
   "spaces": {
     "title": "Spaces",
@@ -2578,7 +2807,7 @@
       "consentTitle": "Before you join",
       "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
       "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
-      "consentNever": "Never shared: schedule, prayers, sleep, Guard, alarms, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
+      "consentNever": "Never shared: schedule, prayers, sleep, alarms, app lock, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
       "consentStop": "How to stop: pause the timer any time, or leave the space in the space settings.",
       "agree": "I understand and agree",
       "join": "Join",
@@ -2947,7 +3176,6 @@
     },
     "settings": {
       "title": "Finance",
-      "cardDescription": "Payday, bill, and expense reminders",
       "description": "Reminders and how the daily allowance is calculated.",
       "reminders": "Reminders",
       "remindersHint": "Shown as regular notifications, not schedule events.",
@@ -3011,11 +3239,12 @@
       "whiteboard": "Whiteboards",
       "book": "Books",
       "finance": "Finance"
-    }
+    },
+    "cancel": "Cancel"
   },
   "account": {
     "title": "Account",
-    "description": "Your name, photo, email, password, and a copy of your data.",
+    "description": "Your name, photo, email, and password.",
     "profile": "Profile",
     "photo": {
       "choose": "Choose a profile photo",
@@ -3067,11 +3296,11 @@
       },
       "prayer": {
         "q": "Prayer times missing or slightly off?",
-        "a": "Choose your city in Settings › Schedule & Prayer. You can also shift each time by a few minutes to match your local mosque."
+        "a": "Choose your city in Settings › Productive. You can also shift each time by a few minutes to match your local mosque."
       },
       "reminder": {
         "q": "Why is there no reminder?",
-        "a": "Allow notifications in Settings › Schedule & Prayer. On the web, reminders only show while a Lazybreaker tab is open."
+        "a": "Allow notifications in Settings › Reminders. On the web, reminders only show while a Lazybreaker tab is open."
       },
       "relax": {
         "q": "What is Free Time?",
@@ -3083,7 +3312,7 @@
       },
       "privacy": {
         "q": "How do I get a copy of my data?",
-        "a": "Open Settings › Account and press Download data."
+        "a": "Open Settings › Data and sync, then press Download data."
       }
     }
   }

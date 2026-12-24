@@ -1,6 +1,5 @@
 import {
   Badge,
-  cn,
   Sheet,
   SheetClose,
   SheetContent,
@@ -8,13 +7,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@lazy-breaker/ui';
-import { Ellipsis } from 'lucide-react';
+import { ChevronRight, Ellipsis } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { usePlatform } from '../use-platform';
 import { findActiveNavKey, navItems, unavailableBadgeKey } from './nav-items';
 
-/** Sheet "Lainnya" di HP: Workspace, Lazy Guard, Wake Up, Statistik, Coach, Pengaturan. */
+/** Lembar "Lainnya" di HP: menu yang tidak dibuka setiap hari. */
 export function MoreSheet({
   triggerClassName,
   labelClassName,
@@ -37,25 +36,31 @@ export function MoreSheet({
       <SheetContent>
         <SheetTitle>{t('nav.moreTitle')}</SheetTitle>
         <SheetDescription className="sr-only">{t('nav.moreDescription')}</SheetDescription>
-        <ul className="grid grid-cols-3 gap-2">
+        <ul className="-mt-2 divide-y">
           {items.map((item) => {
             const Icon = item.icon;
             const badgeKey = unavailableBadgeKey(item, capabilities);
-            const active = item.key === activeKey;
             return (
               <li key={item.key}>
                 <SheetClose asChild>
                   <Link
                     to={item.path}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg p-2 text-center text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
-                      active && 'bg-accent font-semibold text-accent-foreground',
-                    )}
+                    aria-current={item.key === activeKey ? 'page' : undefined}
+                    className="flex items-center gap-4 rounded-md py-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
-                    <span>{t(item.labelKey)}</span>
+                    <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{t(item.labelKey)}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {t(`nav.descriptions.${item.key}`)}
+                      </span>
+                    </span>
                     {badgeKey ? <Badge variant="secondary">{t(badgeKey)}</Badge> : null}
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-muted-foreground"
+                      strokeWidth={1.75}
+                    />
                   </Link>
                 </SheetClose>
               </li>

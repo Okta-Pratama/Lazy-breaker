@@ -12,7 +12,7 @@ import { muteText } from '../lib/mute-text';
 import { notifyWakeChanged } from '../lib/events';
 import { MuteSheet } from './MuteSheet';
 
-/** Daftar alarm di halaman Penjaga, dengan "Jangan bunyikan alarm" tepat di bawahnya (About #167). */
+/** Daftar alarm di halaman Alarm & Kunci, dengan "Jangan bunyikan alarm" tepat di bawahnya (About #167). */
 export function AlarmSection() {
   const { t, i18n } = useTranslation();
   const alarms = useWakeAlarms();

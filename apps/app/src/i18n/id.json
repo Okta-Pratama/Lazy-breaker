@@ -189,10 +189,8 @@
   "nav": {
     "main": "Navigasi utama",
     "today": "Hari Ini",
-    "schedule": "Jadwal",
     "focus": "Produktif",
-    "books": "Buku",
-    "guard": "Penjaga",
+    "guard": "Alarm & Kunci",
     "stats": "Perkembangan",
     "settings": "Pengaturan",
     "more": "Lainnya",
@@ -201,7 +199,12 @@
     "appOnly": "Aplikasi",
     "androidOnly": "Android",
     "finance": "Keuangan",
-    "search": "Cari"
+    "search": "Cari",
+    "guardShort": "Alarm",
+    "descriptions": {
+      "stats": "Statistik dan saran AI Coach",
+      "settings": "Akun, fitur, dan aplikasi"
+    }
   },
   "common": {
     "back": "Kembali",
@@ -287,7 +290,8 @@
     "tomorrow": "besok",
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
-    "soFar": "Sejauh ini"
+    "soFar": "Sejauh ini",
+    "seeSchedule": "Lihat jadwal"
   },
   "schedule": {
     "title": "Jadwal",
@@ -371,7 +375,7 @@
     },
     "wizard": {
       "chooseTitle": "Jadwal apa?",
-      "prayerHint": "Waktu sholat dihitung otomatis. Aturannya ada di Pengaturan › Jadwal & Sholat.",
+      "prayerHint": "Waktu sholat dihitung otomatis. Aturannya ada di Pengaturan › Produktif.",
       "chooseAnchor": "Pilih jadwal utama",
       "noAnchor": "Belum ada jadwal utama",
       "noAnchorDescription": "Rangkaian dihitung mundur dari jadwal lain, mis. Kuliah. Buat jadwal rutin dulu."
@@ -443,7 +447,7 @@
         "normal": "HP dibiarkan seperti biasa selama jadwal ini.",
         "vibrate": "HP bergetar selama jadwal ini, lalu kembali seperti semula.",
         "silent": "HP senyap selama jadwal ini, lalu kembali seperti semula.",
-        "off": "Berlaku setelah Senyap otomatis dinyalakan di Penjaga."
+        "off": "Berlaku setelah Senyap saat ada jadwal dinyalakan di Alarm & Kunci."
       },
       "marks": {
         "alarm": "Ada alarm"
@@ -581,9 +585,7 @@
       "mark": "Tandai {{title}}"
     },
     "settings": {
-      "title": "Jadwal & Sholat",
       "link": "Atur jadwal & sholat",
-      "cardDescription": "Waktu sholat, koreksi menit, check-in sholat, dan tidur sehat.",
       "prayer": {
         "title": "Sholat",
         "description": "Dihitung otomatis dari lokasimu mengikuti aturan Kemenag RI.",
@@ -592,7 +594,7 @@
         "adjustmentFor": "Koreksi {{prayer}}",
         "duration": "Durasi sholat (menit)",
         "durationHint": "Sholat dianggap bentrok hanya jika tidak ada celah sepanjang ini di jendelanya.",
-        "guardMode": "Mode Penjaga saat sholat",
+        "guardMode": "Kunci aplikasi saat sholat",
         "checkins": "Tanya check-in sholat",
         "noLocation": "Pilih kota dulu supaya waktu sholat bisa dihitung."
       },
@@ -782,8 +784,16 @@
         "estimate": "Estimasi harus bilangan bulat lebih dari 0.",
         "due": "Tanggal dan jam tenggat tidak valid."
       },
-      "whiteboard": "Tautan papan tulis",
-      "openWhiteboard": "Buka papan tulis"
+      "openWhiteboard": "Buka papan tulis",
+      "design": {
+        "title": "Gambar rancangan",
+        "hint": "Tampilkan bagian papan tulis sebagai sampul kartu ini.",
+        "noBoards": "Belum ada papan tulis di ruang ini.",
+        "pick": "Pilih gambar",
+        "change": "Ganti",
+        "detach": "Lepas",
+        "removed": "Bingkainya sudah dihapus dari papan, jadi kartu ini tampil tanpa gambar."
+      }
     },
     "due": {
       "overdue": "Terlambat · {{date}}",
@@ -884,9 +894,10 @@
     },
     "views": {
       "label": "Bagian Produktif",
+      "schedule": "Jadwal",
       "log": "Fokus",
       "boards": "Tugas",
-      "whiteboards": "Papan tulis",
+      "books": "Buku",
       "team": "Tim"
     },
     "log": {
@@ -939,8 +950,7 @@
     },
     "settings": {
       "title": "Produktif",
-      "cardDescription": "Target harian, jenis aktivitas, dan target per jenis.",
-      "link": "Atur jenis & target",
+      "link": "Atur fokus",
       "dailyTarget": "Target harian (menit)",
       "dailyTargetHint": "Menit produktif yang ingin kamu capai setiap hari.",
       "typesTitle": "Jenis aktivitas",
@@ -1034,7 +1044,7 @@
       "dayTable": "Menit produktif per hari minggu ini",
       "met": "target tercapai",
       "goalsTitle": "Target per jenis",
-      "noGoals": "Belum ada target per jenis. Atur di Pengaturan › Produktif.",
+      "noGoals": "Belum ada target per jenis. Atur di Pengaturan › Perkembangan.",
       "goalProgress": "{{done}} dari {{target}}",
       "heatmapTitle": "12 minggu terakhir",
       "heatLess": "Sedikit",
@@ -1079,10 +1089,16 @@
       "due": "Tenggat terdekat {{date}}",
       "late": "Lewat tenggat {{date}}",
       "noDue": "Belum ada tenggat"
+    },
+    "teamSchedule": {
+      "hint": "Tenggat tugas tim ini. Jadwal pribadimu ada di",
+      "mine": "Ruang Pribadi",
+      "late": "Terlambat",
+      "unassigned": "Belum ada yang mengerjakan",
+      "empty": "Belum ada tugas bertenggat di tim ini."
     }
   },
   "workspace": {
-    "emptyTitle": "Belum ada papan tulis",
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
     "action": "Buat papan tulis",
     "editorTitle": "Editor papan tulis",
@@ -1195,7 +1211,7 @@
       "retry": "Coba lagi",
       "reloaded": "Isi diperbarui dari perangkat lain.",
       "linkedTo": "Ditautkan ke kartu",
-      "welcome": "Mulai menggambar: pilih alat di atas, atau sisipkan Tabel."
+      "welcome": "Mulai menggambar: pilih alat di atas, atau sisipkan Tabel, Rumus, dan Rancang."
     },
     "table": {
       "button": "Tabel",
@@ -1212,6 +1228,101 @@
       "note": "Menambah baris atau kolom membuat ulang tabel; isi sel tetap dipertahankan.",
       "dropped": "{{count}} sel berisi akan terhapus karena berada di luar ukuran baru.",
       "invalid": "Baris 1–30, kolom 1–12, lebar 40–600, tinggi 24–400 (bilangan bulat)."
+    },
+    "formula": {
+      "button": "Rumus",
+      "edit": "Ubah rumus",
+      "title": "Sisipkan rumus",
+      "editTitle": "Ubah rumus",
+      "note": "Ketuk tombolnya, atau ketik akar, ^2, dan / di keyboard.",
+      "field": "Rumus",
+      "loading": "Menyiapkan papan ketik rumus…",
+      "loadError": "Papan ketik rumus belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.",
+      "insert": "Sisipkan",
+      "apply": "Terapkan",
+      "upper": "Huruf besar",
+      "tabsLabel": "Kelompok tombol",
+      "tabs": {
+        "basic": "Dasar",
+        "symbols": "Simbol",
+        "calculus": "Kalkulus",
+        "letters": "Huruf"
+      },
+      "commands": {
+        "moveToPreviousChar": "Geser kursor ke kiri",
+        "moveToNextChar": "Geser kursor ke kanan",
+        "undo": "Urungkan",
+        "deleteBackward": "Hapus"
+      },
+      "issues": {
+        "placeholder": "Isi dulu kotak yang masih kosong.",
+        "too-long": "Rumusnya terlalu panjang. Bagi menjadi beberapa rumus.",
+        "invalid": "Rumus ini belum bisa digambar. Periksa lagi penulisannya."
+      },
+      "keys": {
+        "divide": "Bagi",
+        "fraction": "Pecahan",
+        "sqrt": "Akar",
+        "times": "Kali",
+        "square": "Pangkat dua",
+        "power": "Pangkat",
+        "minus": "Kurang",
+        "root": "Akar pangkat n",
+        "subscript": "Indeks bawah",
+        "comma": "Koma",
+        "equals": "Sama dengan",
+        "plus": "Tambah",
+        "parentheses": "Kurung",
+        "absolute": "Nilai mutlak",
+        "plusMinus": "Kurang lebih",
+        "notEqual": "Tidak sama dengan",
+        "approx": "Mendekati",
+        "less": "Kurang dari",
+        "greater": "Lebih dari",
+        "infinity": "Tak hingga",
+        "lessEqual": "Kurang dari atau sama dengan",
+        "greaterEqual": "Lebih dari atau sama dengan",
+        "dot": "Titik kali",
+        "percent": "Persen",
+        "degree": "Derajat",
+        "angle": "Sudut",
+        "arrow": "Menuju",
+        "implies": "Maka",
+        "iff": "Jika dan hanya jika",
+        "therefore": "Jadi",
+        "forall": "Untuk semua",
+        "exists": "Ada",
+        "in": "Anggota dari",
+        "notIn": "Bukan anggota dari",
+        "subset": "Himpunan bagian",
+        "union": "Gabungan",
+        "intersection": "Irisan",
+        "emptySet": "Himpunan kosong",
+        "integral": "Integral",
+        "definiteIntegral": "Integral dengan batas",
+        "derivative": "Turunan",
+        "partial": "Turunan parsial",
+        "limit": "Limit",
+        "sum": "Jumlah deret",
+        "product": "Hasil kali deret",
+        "log": "Logaritma",
+        "logBase": "Logaritma basis n",
+        "ln": "Logaritma natural",
+        "euler": "Eksponensial",
+        "function": "Fungsi",
+        "sin": "Sinus",
+        "cos": "Kosinus",
+        "tan": "Tangen",
+        "vector": "Vektor",
+        "mean": "Rata-rata",
+        "matrix": "Matriks 2×2",
+        "doubleIntegral": "Integral ganda",
+        "prime": "Aksen turunan",
+        "gradient": "Nabla",
+        "determinant": "Determinan 2×2",
+        "binomial": "Kombinasi",
+        "cases": "Sistem persamaan"
+      }
     },
     "exportSheet": {
       "button": "Ekspor",
@@ -1248,16 +1359,51 @@
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "emptyHighlights": [
-      "Mulai dari template: catatan kuliah, rencana mingguan, mind map",
-      "Teks, kotak, panah, tabel, dan gambar",
-      "Tersimpan otomatis, tetap bisa dipakai tanpa internet"
-    ],
     "heading": "Papan tulis",
-    "more": "Urutkan & impor"
+    "more": "Urutkan & impor",
+    "showMore_one": "Tampilkan {{count}} papan lagi",
+    "showMore_other": "Tampilkan {{count}} papan lagi",
+    "frames": {
+      "title": "Pilih gambar rancangan",
+      "hint": "Gambarnya jadi sampul kartu dan ikut berubah saat papannya diubah.",
+      "board": "Papan tulis",
+      "part": "Bagian yang ditampilkan",
+      "wholeBoard": "Seluruh papan",
+      "untitled": "Bingkai {{number}}",
+      "attach": "Pasang",
+      "attaching": "Memasang…",
+      "empty": "Papan ini belum punya bingkai. Buat dengan alat Bingkai di papan tulis untuk menampilkan satu bagian saja.",
+      "loadError": "Isi papan belum bisa dimuat. Papannya tetap bisa ditautkan, tetapi tanpa gambar."
+    },
+    "insert": "Sisipkan",
+    "design": {
+      "button": "Rancang",
+      "title": "Rancang",
+      "frames": "Bingkai baru",
+      "components": "Komponen",
+      "hintDrag": "Tarik ke papan, atau klik untuk menaruhnya di bingkai yang dipilih.",
+      "hintTap": "Ketuk untuk menaruhnya di bingkai yang dipilih.",
+      "items": {
+        "phone": "HP",
+        "laptop": "Laptop",
+        "button": "Tombol",
+        "input": "Isian",
+        "card": "Kartu",
+        "list": "Daftar",
+        "image": "Gambar",
+        "topbar": "Menu atas"
+      },
+      "labels": {
+        "button": "Tombol",
+        "input": "Nama isian",
+        "placeholder": "Tulis di sini",
+        "card": "Judul kartu",
+        "topbar": "Judul",
+        "menu": "Menu"
+      }
+    }
   },
   "books": {
-    "title": "Buku",
     "emptyTitle": "Belum ada buku",
     "emptyDescription": "Buku yang ditambahkan admin akan muncul di sini.",
     "action": "Unggah buku",
@@ -1267,13 +1413,6 @@
       "title": "Lanjutkan membaca",
       "percent": "{{percent}}% dibaca",
       "open": "Lanjutkan"
-    },
-    "views": {
-      "label": "Tampilan",
-      "books": "Buku",
-      "note": "Catatan",
-      "highlight": "Highlight",
-      "bookmark": "Bookmark"
     },
     "shelves": {
       "label": "Rak",
@@ -1479,7 +1618,9 @@
         "bookmark": "Belum ada bookmark."
       },
       "forPosition": "Posisi ini ({{place}})",
-      "jumpPosition": "Ke posisi ini"
+      "jumpPosition": "Ke posisi ini",
+      "open": "Catatan",
+      "label": "Jenis catatan"
     },
     "admin": {
       "upload": {
@@ -1524,16 +1665,16 @@
       "manage": "Kelola katalog",
       "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
     },
-    "subtitle": "Lanjutkan bacaan, catatan, dan highlight-mu.",
     "emptyHighlights": [
       "Baca PDF dan EPUB, lanjut dari halaman terakhir",
       "Highlight, catatan, dan bookmark tersimpan di akunmu",
       "Waktu membaca otomatis masuk ke catatan produktif"
-    ]
+    ],
+    "reading": "Bacaan"
   },
   "guard": {
-    "title": "Penjaga",
-    "action": "Atur Penjaga",
+    "title": "Alarm & Kunci",
+    "action": "Atur kunci aplikasi",
     "appsTitle": "Aplikasi dibatasi",
     "interrupted": {
       "title": "Sesi dihentikan",
@@ -1541,7 +1682,7 @@
       "resume": "Lanjutkan sesi",
       "dismiss": "Tutup"
     },
-    "webTitle": "Penjaga bekerja di aplikasi Lazybreaker",
+    "webTitle": "Alarm dan kunci berjalan di aplikasi Lazybreaker",
     "webNote": "Semua bisa kamu atur dari sini. Alarm dan senyap otomatis jalan di HP Android, kunci aplikasi di Android dan Windows.",
     "category": {
       "game": "Game",
@@ -1578,7 +1719,7 @@
         "penalty_sleep_violation": "Penalti main lewat jam tidur",
         "penalty_overuse": "Penalti pemakaian darurat",
         "penalty_missed_event": "Penalti jadwal penting terlewat",
-        "penalty_guard_off": "Penalti Penjaga dimatikan"
+        "penalty_guard_off": "Penalti kunci aplikasi dimatikan"
       }
     },
     "lazyLock": {
@@ -1590,14 +1731,14 @@
       "progress": "Produktif hari ini {{progress}} dari {{required}} menit."
     },
     "permissionLost": {
-      "description": "Tanpa izin Akses Penggunaan dan Tampil di Atas, Penjaga tidak bisa memblokir.",
+      "description": "Tanpa izin Akses Penggunaan dan Tampil di Atas, aplikasi tidak bisa dikunci.",
       "action": "Perbaiki izin"
     },
     "apps": {
       "edit": "Ubah daftar",
       "description": "Batas harian opsional per aplikasi; kosong berarti hanya ikut Waktu Santai.",
       "emptyTitle": "Belum ada aplikasi dibatasi",
-      "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur Penjaga.",
+      "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur kunci aplikasi.",
       "emptyOther": "Pilih aplikasi dari aplikasi Lazybreaker di HP Android.",
       "unknownDevice": "Perangkat lain",
       "thisDevice": "(HP ini)",
@@ -1610,7 +1751,7 @@
       "total": "Total main",
       "blocked": "Diblokir",
       "emergencies": "Darurat",
-      "uptime": "Penjaga menyala",
+      "uptime": "Kunci menyala",
       "perDay": "Menit per hari",
       "dayTooltip": "{{day}}: {{minutes}} menit",
       "byCategory": "Per kategori",
@@ -1620,7 +1761,7 @@
       "appDetail_other": "{{time}} · {{count}} blokir"
     },
     "setup": {
-      "title": "Atur Penjaga",
+      "title": "Atur kunci aplikasi",
       "progress": "Langkah {{current}} dari {{total}}",
       "start": "Mulai",
       "next": "Lanjut",
@@ -1629,15 +1770,15 @@
       "granted": "Izin sudah diberikan.",
       "returnHint": "Setelah memberi izin, kembali ke sini.",
       "intro": {
-        "title": "Cara kerja Penjaga",
+        "title": "Cara kerja kunci aplikasi",
         "body": "Kamu memilih aplikasi yang ingin dibatasi. Setiap hari ada Waktu Santai untuk aplikasi itu, dan bertambah saat kamu produktif. Kalau habis, aplikasinya diblokir sampai besok.",
-        "privacy": "Penjaga hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
+        "privacy": "Lazybreaker hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
         "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazybreaker tidak pernah diblokir.",
         "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, Phone Link, Peta, aplikasi pilihanmu, dan Lazybreaker tidak pernah diblokir."
       },
       "usageAccess": {
         "title": "Izin Akses Penggunaan",
-        "why": "Supaya Penjaga tahu aplikasi mana yang sedang terbuka dan berapa lama.",
+        "why": "Supaya Lazybreaker tahu aplikasi mana yang sedang terbuka dan berapa lama.",
         "points": {
           "1": "Dipakai untuk menghitung Waktu Santai yang terpakai.",
           "2": "Data tetap di HP-mu dan disinkronkan hanya sebagai total menit per aplikasi.",
@@ -1658,14 +1799,14 @@
         "title": "Izin Notifikasi",
         "why": "Untuk menampilkan sisa Waktu Santai dan peringatan sebelum habis.",
         "points": {
-          "1": "Android mewajibkan notifikasi tetap selama Penjaga berjalan.",
+          "1": "Android mewajibkan notifikasi tetap selama kunci aplikasi berjalan.",
           "2": "Boleh dilewati, tapi kamu tidak akan melihat peringatan."
         },
         "open": "Izinkan notifikasi"
       },
       "battery": {
-        "title": "Pastikan Penjaga tetap menyala",
-        "why": "Beberapa HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kalau Penjaga dihentikan, pemblokiran berhenti dan ada penalti Penjaga mati.",
+        "title": "Pastikan kunci aplikasi tetap menyala",
+        "why": "Beberapa HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kalau Lazybreaker dihentikan, aplikasi tidak lagi terkunci dan ada penalti kunci mati.",
         "open": "Matikan optimasi baterai",
         "appDetails": "Buka info aplikasi",
         "oemTitle": "Panduan untuk {{brand}}",
@@ -1704,14 +1845,13 @@
         "why": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul dan tertutup sendiri.",
         "run": "Coba blokir",
         "missing": "Izin Akses Penggunaan dan Tampil di Atas belum diberikan. Kembali ke langkah izin.",
-        "failed": "Penjaga belum bisa dinyalakan. Periksa izin, lalu coba lagi.",
+        "failed": "Kunci aplikasi belum bisa dinyalakan. Periksa izin, lalu coba lagi.",
         "whyDesktop": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul di atasnya dan tertutup sendiri."
       }
     },
     "settings": {
-      "title": "Penjaga",
+      "title": "Alarm & Kunci",
       "description": "Waktu Santai, Lazy Lock, buka darurat, dan alarm.",
-      "cardDescription": "Waktu Santai, Lazy Lock, dan buka darurat.",
       "cancel": "Batal",
       "quotaTitle": "Waktu Santai",
       "quotaHint": "Jatah dasar menyesuaikan pencapaian target minggu lalu bila adaptif aktif.",
@@ -1736,12 +1876,12 @@
       "emergencyEnabled": "Izinkan buka darurat",
       "emergencyMax": "Maksimal per hari",
       "emergencyWait": "Waktu tunggu",
-      "serviceTitle": "Penjaga di HP ini",
-      "serviceOn": "Penjaga sedang berjalan.",
-      "serviceOff": "Penjaga sedang mati.",
-      "start": "Nyalakan Penjaga",
-      "stop": "Matikan Penjaga",
-      "stopTitle": "Matikan Penjaga?",
+      "serviceTitle": "Kunci aplikasi di HP ini",
+      "serviceOn": "Kunci aplikasi sedang berjalan.",
+      "serviceOff": "Kunci aplikasi sedang mati.",
+      "start": "Nyalakan kunci aplikasi",
+      "stop": "Matikan kunci aplikasi",
+      "stopTitle": "Matikan kunci aplikasi?",
       "stopDescription": "Selama mati, aplikasi tidak diblokir dan Waktu Santai besok dikurangi.",
       "stopConfirm": "Matikan",
       "allowedTitle": "Selalu diizinkan",
@@ -1751,11 +1891,11 @@
       "allowedAdd": "Tambah aplikasi",
       "allowedPick": "Pilih aplikasi…",
       "allowedAddButton": "Tambah",
-      "serviceStalled": "Penjaga aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan Penjaga, lalu periksa pengaturan baterai.",
-      "open": "Pengaturan Penjaga"
+      "serviceStalled": "Kunci aplikasi aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan kunci aplikasi, lalu periksa pengaturan baterai.",
+      "open": "Pengaturan Alarm & Kunci"
     },
     "block": {
-      "label": "Layar blokir Penjaga",
+      "label": "Layar aplikasi terkunci",
       "title": {
         "quota_exhausted": "Waktu Santai hari ini habis",
         "schedule": "Sekarang waktunya fokus",
@@ -1804,30 +1944,15 @@
     },
     "desktopTitle": "Alarm dan senyap otomatis jalan di HP Android",
     "desktopNote": "Kamu tetap bisa mengaturnya dari sini. Kunci aplikasi berjalan di komputer ini.",
-    "leisure": {
-      "title": "Sisa Waktu Santai",
-      "used": "{{used}} dari {{granted}} menit terpakai",
-      "minutes_one": "{{count}} menit",
-      "minutes_other": "{{count}} menit",
-      "none": "Belum dihitung hari ini. Lihat cara kerjanya.",
-      "locked": "Lazy Lock aktif: game dan media sosial terkunci."
-    },
     "during": {
-      "title": "Saat ada jadwal",
-      "apps": "Kunci aplikasi",
-      "appsCount_one": "{{count}} aplikasi dibatasi",
-      "appsCount_other": "{{count}} aplikasi dibatasi",
-      "appsNone": "Belum ada aplikasi yang dipilih",
-      "next": "Berikutnya",
-      "nextNone": "Tidak ada dalam dua hari ke depan",
       "locks": "Mengunci aplikasi",
       "silent": "HP senyap",
       "vibrate": "HP bergetar"
     },
     "silence": {
-      "title": "Senyap otomatis",
-      "toggle": "Nyalakan senyap otomatis",
-      "off": "HP senyap sendiri saat kuliah, kerja, atau tidur",
+      "title": "Senyap saat ada jadwal",
+      "toggle": "Nyalakan senyap saat ada jadwal",
+      "off": "HP senyap sendiri selama jadwalmu berjalan",
       "empty": "Belum ada yang dipilih",
       "more_one": "{{names}}, dan {{count}} lainnya",
       "more_other": "{{names}}, dan {{count}} lainnya",
@@ -1857,14 +1982,35 @@
       "accessBody": "Android meminta izin khusus supaya Lazybreaker bisa menyenyapkan HP saat jadwalmu berjalan.",
       "accessSteps": [
         "Di layar berikutnya, cari Lazybreaker lalu nyalakan.",
-        "Kembali ke sini. Senyap otomatis langsung menyala.",
+        "Kembali ke sini. Pilihannya langsung menyala.",
         "Isi notifikasimu tidak dibaca. Izin bisa dicabut kapan saja."
       ],
       "accessOpen": "Buka pengaturan",
       "accessLater": "Nanti saja",
       "accessLost": "Izin Jangan Ganggu belum ada, jadi HP ini tidak akan senyap sendiri.",
       "accessFix": "Beri izin",
-      "prayer": "Sholat"
+      "prayer": "Sholat",
+      "noSchedule": "Belum ada jadwal",
+      "addSchedule": "Tambah jadwal",
+      "noneYet": "Belum ada jadwal yang disenyapkan.",
+      "pickHint": "Diambil dari jadwal yang kamu punya.",
+      "count_one": "{{count}} jadwal",
+      "count_other": "{{count}} jadwal",
+      "prayerCount_one": "{{count}} waktu",
+      "prayerCount_other": "{{count}} waktu",
+      "section": "HP senyap"
+    },
+    "lock": {
+      "title": "Kunci aplikasi",
+      "leisure": "{{minutes}} menit Waktu Santai",
+      "leisureNone": "Waktu Santai",
+      "used": "Terpakai {{used}} dari {{granted}} menit",
+      "none": "Belum dihitung hari ini. Lihat cara kerjanya.",
+      "locked": "Lazy Lock aktif: game dan media sosial terkunci.",
+      "apps": "Aplikasi yang dibatasi",
+      "appsCount_one": "{{count}} aplikasi",
+      "appsCount_other": "{{count}} aplikasi",
+      "appsNone": "Belum ada aplikasi yang dipilih"
     }
   },
   "wakeup": {
@@ -1884,7 +2030,7 @@
     "permissionsMissing": "Izin belum lengkap: alarm bisa terlambat atau tidak muncul saat layar terkunci.",
     "fixPermissions": "Lengkapi izin",
     "cameraMissing": "Izin kamera belum ada: tantangan kamera diganti matematika.",
-    "needsLocation": "Atur lokasi di Pengaturan → Jadwal & Sholat agar alarm sholat bisa dihitung.",
+    "needsLocation": "Atur lokasi di Pengaturan › Produktif agar alarm sholat bisa dihitung.",
     "missingEvent": "Jadwal tertautnya sudah dihapus, alarm ini dimatikan.",
     "repeat": {
       "once": "Sekali",
@@ -2031,7 +2177,7 @@
       },
       "camera": {
         "title": "Kamera",
-        "why": "Untuk tantangan wajah, benda, pose, dan dance. Gambar diproses di HP saja: tidak disimpan dan tidak dikirim ke mana pun. Tanpa izin ini, tantangan diganti matematika."
+        "why": "Untuk mematikan alarm dengan wajah. Gambar diproses di HP saja: tidak disimpan dan tidak dikirim ke mana pun. Tanpa izin ini, tantangannya diganti matematika."
       }
     },
     "stats": {
@@ -2115,14 +2261,13 @@
       "note": "Bisa dimatikan kapan saja. Laporan lama tetap tersimpan di akunmu."
     },
     "settings": {
-      "title": "Pengaturan Coach",
+      "title": "AI Coach",
       "enabled": "Coach aktif",
       "shareAppNames": "Sertakan nama aplikasi",
       "includeFinance": "Sertakan ringkasan keuangan (persen per pos)",
       "day": "Hari laporan",
       "time": "Jam laporan",
-      "hint": "Laporan dibuat otomatis setiap minggu pada hari & jam ini (zona waktumu).",
-      "cardDescription": "Laporan mingguan AI, data yang dikirim, hari & jam"
+      "hint": "Laporan dibuat otomatis setiap minggu pada hari & jam ini (zona waktumu)."
     },
     "days": {
       "1": "Senin",
@@ -2308,9 +2453,9 @@
       "title": "Begini cara kerjanya",
       "description": "Tiga langkah yang kamu ulang setiap hari.",
       "submit": "Mulai pakai Lazybreaker",
-      "guardHint": "Mau membatasi game & media sosial? Penjaga bisa diatur sekarang atau nanti dari menu Penjaga.",
-      "guard": "Atur Penjaga sekarang",
-      "wakeHint": "Susah bangun pagi? Penjaga membuat alarm yang baru mati setelah kamu benar-benar bangun.",
+      "guardHint": "Mau membatasi game & media sosial? Atur sekarang, atau nanti dari menu Alarm.",
+      "guard": "Atur kunci aplikasi sekarang",
+      "wakeHint": "Susah bangun pagi? Buat alarm yang baru mati setelah kamu benar-benar bangun.",
       "wake": "Atur alarm sekarang",
       "loop": {
         "plan": {
@@ -2331,18 +2476,15 @@
   },
   "settings": {
     "title": "Pengaturan",
-    "subtitle": "Tampilan, akun, dan pengaturan tiap fitur.",
-    "featuresTitle": "Pengaturan fitur",
-    "appearance": "Tampilan",
+    "featuresTitle": "Fitur",
+    "appearance": "Tampilan dan bahasa",
     "theme": "Tema",
-    "themeSystem": "Ikuti sistem",
+    "themeSystem": "Ikut perangkat",
     "themeLight": "Terang",
     "themeDark": "Gelap",
     "language": "Bahasa",
     "languageId": "Bahasa Indonesia",
     "languageEn": "English",
-    "otherTitle": "Pengaturan lain",
-    "otherDescription": "Akun, sinkronisasi, notifikasi, dan perangkat hadir bersama fiturnya.",
     "account": {
       "title": "Akun",
       "signOut": "Keluar",
@@ -2350,7 +2492,95 @@
       "pendingWarning_one": "{{count}} perubahan belum terkirim ke server dan akan hilang jika kamu keluar sekarang.",
       "pendingWarning_other": "{{count}} perubahan belum terkirim ke server dan akan hilang jika kamu keluar sekarang.",
       "confirmSignOut": "Keluar dan hapus data perangkat",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "signOutTitle": "Keluar dari perangkat ini"
+    },
+    "appTitle": "Aplikasi",
+    "features": {
+      "focus": "Jadwal, sholat, dan fokus",
+      "finance": "Pengingat dan jatah harian",
+      "guard": "Waktu Santai, buka darurat, dan alarm",
+      "stats": "Target dan AI Coach"
+    },
+    "productive": {
+      "label": "Bagian pengaturan Produktif",
+      "schedule": "Jadwal & sholat",
+      "focus": "Fokus"
+    },
+    "sync": {
+      "saved": "Tersimpan, {{when}}",
+      "rejected_one": "{{count}} perubahan ditolak server",
+      "rejected_other": "{{count}} perubahan ditolak server"
+    },
+    "reminders": {
+      "title": "Pengingat",
+      "note": "Jadwal, sholat, keuangan, dan laporan",
+      "places": "Atur isi pengingat",
+      "items": {
+        "schedule": {
+          "title": "Jadwal",
+          "note": "Berapa menit sebelumnya, dipilih di tiap jadwal"
+        },
+        "prayer": {
+          "title": "Sholat",
+          "note": "Kota dan sholat yang diingatkan"
+        },
+        "finance": {
+          "title": "Keuangan",
+          "note": "Gajian, tagihan, dan catat pengeluaran"
+        },
+        "report": {
+          "title": "Laporan mingguan",
+          "note": "Hari dan jam laporan AI Coach"
+        }
+      }
+    },
+    "permissions": {
+      "title": "Izin di HP ini",
+      "description": "Semua izin yang dipakai Lazybreaker dan gunanya. Bisa dicabut kapan saja lewat pengaturan Android.",
+      "count": "{{granted}} dari {{total}} diberikan",
+      "granted": "Diberikan",
+      "allow": "Izinkan",
+      "allowNamed": "Izinkan {{name}}",
+      "groups": {
+        "alarm": "Pengingat dan alarm",
+        "lock": "Kunci aplikasi",
+        "silence": "Senyap otomatis"
+      },
+      "items": {
+        "notifications": {
+          "title": "Notifikasi",
+          "why": "Untuk pengingat jadwal, layar alarm, dan sisa Waktu Santai."
+        },
+        "exactAlarm": {
+          "title": "Alarm tepat waktu",
+          "why": "Tanpa ini, Android boleh menunda alarm dan pengingat beberapa menit."
+        },
+        "fullScreenIntent": {
+          "title": "Tampil penuh saat terkunci",
+          "why": "Supaya layar alarm langsung muncul di atas layar kunci."
+        },
+        "camera": {
+          "title": "Kamera",
+          "why": "Untuk mematikan alarm dengan wajah. Gambar diproses di HP ini, tidak disimpan, dan tidak dikirim. Tanpa izin ini, tantangannya diganti hitungan."
+        },
+        "usageAccess": {
+          "title": "Akses penggunaan",
+          "why": "Supaya Lazybreaker tahu aplikasi mana yang terbuka dan berapa lama. Isi aplikasinya tidak dibaca."
+        },
+        "overlay": {
+          "title": "Tampil di atas aplikasi lain",
+          "why": "Supaya layar kunci muncul saat Waktu Santai habis."
+        },
+        "battery": {
+          "title": "Berjalan di latar belakang",
+          "why": "Beberapa HP menghentikan aplikasi untuk menghemat baterai, sehingga kunci dan alarm ikut mati."
+        },
+        "doNotDisturb": {
+          "title": "Jangan Ganggu",
+          "why": "Supaya HP senyap sendiri selama jadwalmu berjalan. Isi notifikasimu tidak dibaca."
+        }
+      }
     }
   },
   "auth": {
@@ -2429,7 +2659,7 @@
     "secretKey": "Kunci yang diisi adalah kunci rahasia (service_role / secret). Kunci itu bisa melewati semua pengaman data, jadi aplikasi menolaknya. Ganti dengan Publishable key atau anon key."
   },
   "sync": {
-    "title": "Sinkronisasi",
+    "title": "Data dan sinkron",
     "statusTitle": "Status",
     "state": {
       "idle": "Tersinkron",
@@ -2461,8 +2691,7 @@
       "label": "Status koneksi",
       "text": "Offline. Perubahan tersimpan di perangkat dan dikirim saat online."
     },
-    "settingsLink": "Lihat status sinkronisasi",
-    "settingsDescription": "Status kirim-terima data antar perangkat dan perubahan yang tertahan."
+    "settingsLink": "Lihat status sinkronisasi"
   },
   "spaces": {
     "title": "Ruang",
@@ -2578,7 +2807,7 @@
       "consentTitle": "Sebelum bergabung",
       "consentWhat": "Yang dicatat: waktu kerja pada kartu ruang ini saat kamu menyalakan timer, status langsung saat timer berjalan, dan waktu tanpa aktivitas.",
       "consentWho": "Yang melihat: Pemilik & Admin melihat laporan semua anggota; Editor & Pembaca hanya laporannya sendiri.",
-      "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, Penjaga, alarm, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
+      "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, alarm, kunci aplikasi, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
       "consentStop": "Cara berhenti: jeda timer kapan saja, atau keluar dari ruang lewat pengaturan ruang.",
       "agree": "Saya mengerti dan setuju",
       "join": "Bergabung",
@@ -2947,7 +3176,6 @@
     },
     "settings": {
       "title": "Keuangan",
-      "cardDescription": "Pengingat gajian, tagihan, dan catat pengeluaran",
       "description": "Pengingat dan cara menghitung jatah harian.",
       "reminders": "Pengingat",
       "remindersHint": "Muncul sebagai notifikasi biasa, bukan acara di jadwal.",
@@ -3011,11 +3239,12 @@
       "whiteboard": "Papan tulis",
       "book": "Buku",
       "finance": "Keuangan"
-    }
+    },
+    "cancel": "Batal"
   },
   "account": {
     "title": "Akun",
-    "description": "Nama, foto, email, kata sandi, dan salinan datamu.",
+    "description": "Nama, foto, email, dan kata sandi.",
     "profile": "Profil",
     "photo": {
       "choose": "Pilih foto profil",
@@ -3067,11 +3296,11 @@
       },
       "prayer": {
         "q": "Waktu sholat tidak muncul atau kurang pas?",
-        "a": "Pilih kotamu di Pengaturan › Jadwal & Sholat. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
+        "a": "Pilih kotamu di Pengaturan › Produktif. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
       },
       "reminder": {
         "q": "Kenapa pengingat tidak berbunyi?",
-        "a": "Izinkan notifikasi di Pengaturan › Jadwal & Sholat. Di web, pengingat hanya muncul selama tab Lazybreaker terbuka."
+        "a": "Izinkan notifikasi di Pengaturan › Pengingat. Di web, pengingat hanya muncul selama tab Lazybreaker terbuka."
       },
       "relax": {
         "q": "Apa itu Waktu Santai?",
@@ -3083,7 +3312,7 @@
       },
       "privacy": {
         "q": "Bagaimana cara mengambil salinan dataku?",
-        "a": "Buka Pengaturan › Akun lalu tekan Unduh data."
+        "a": "Buka Pengaturan › Data dan sinkron, lalu tekan Unduh data."
       }
     }
   }

@@ -86,7 +86,7 @@ object WakeScheduler {
         )
     }
 
-    /** Ketukan ikon alarm di status bar → halaman Penjaga. */
+    /** Ketukan ikon alarm di status bar → halaman Alarm & Kunci. */
     private fun showIntent(context: Context): PendingIntent =
         PendingIntent.getActivity(
             context,

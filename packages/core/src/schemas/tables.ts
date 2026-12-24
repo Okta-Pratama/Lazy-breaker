@@ -239,6 +239,8 @@ export const cardsRowSchema = z.object({
   position: z.number(),
   completed_at: nullable(timestamp),
   linked_whiteboard_id: nullable(uuid),
+  // Baris lokal dari sebelum migration papan rancangan belum punya kolom ini.
+  linked_whiteboard_frame_id: nullable(uuid).default(null),
   linked_book_id: nullable(uuid),
   assignee_id: nullable(uuid),
 });
@@ -320,6 +322,21 @@ export const whiteboardFilesRowSchema = z.object({
   storage_path: z.string().min(1),
   mime_type: z.string().min(1),
   size_bytes: nullable(z.number().int().min(0)),
+});
+
+/** Bingkai papan tulis yang tampil sebagai sampul kartu; gambarnya di bucket whiteboard-files. */
+export const whiteboardFramesRowSchema = z.object({
+  ...inSpace,
+  whiteboard_id: uuid,
+  element_id: z.string().min(1).max(100),
+  name: z.string().max(200),
+  width: z.number().int().min(0),
+  height: z.number().int().min(0),
+  image_path: nullable(z.string()),
+  image_dark_path: nullable(z.string()),
+  content_hash: z.string(),
+  scene_version: z.number().int().min(0),
+  removed_at: nullable(timestamp),
 });
 
 // ---------- Lazy Guard ----------
@@ -550,6 +567,7 @@ export const rowSchemas = {
   book_annotations: bookAnnotationsRowSchema,
   whiteboards: whiteboardsRowSchema,
   whiteboard_files: whiteboardFilesRowSchema,
+  whiteboard_frames: whiteboardFramesRowSchema,
   boards: boardsRowSchema,
   board_columns: boardColumnsRowSchema,
   cards: cardsRowSchema,

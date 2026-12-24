@@ -26,7 +26,7 @@ Susunan sejak About #163 (gaya di [gaya-desain.md](../gaya-desain.md)):
 - **Bentrok** di bawah kalender, hanya bila ada: 7 hari terdekat dengan tombol "Ubah jadwal", sisanya dilipat.
 
 ### 3.2 Membuat jadwal (wizard singkat)
-1. **"Jadwal apa?"** Lima kartu: Rutin · Berkala · Rangkaian Rutinitas · Sekali · Tidur. Sholat diatur di Pengaturan, tidak lewat wizard ini.
+1. **"Jadwal apa?"** Lima kartu: Rutin · Berkala · Rangkaian Rutinitas · Sekali · Tidur. Sholat diatur di Pengaturan › Produktif › Jadwal & sholat, tidak lewat wizard ini.
 2. Isi detail. Pengulangan memakai pemilih ramah ("Setiap [3] [minggu] pada [Sabtu]"), lalu dikonversi ke RRULE.
 3. **Prioritas:** Wajib (3) / Penting (2) / Fleksibel (1).
 4. **Mode Guard selama event:** Tidak ada / Fokus / Ketat. Default diambil dari kategori: kuliah dan kerja = Fokus, tidur = Ketat.
@@ -106,7 +106,9 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 - **Wake Up:** `resolveAlarmTimes()` memakai occurrence dari modul ini (sleep end, langkah pertama rangkaian, Subuh).
 - **Skor:** check-in event wajib, sholat, dan tidur dipakai skor harian (05).
 
-- **Suara HP (About #169):** tiap jadwal bisa Ikut kategori, Biasa, Getar, atau Senyap, mengalahkan pilihan kategorinya di Penjaga. Disimpan di `user_settings.guard.autoSilence.events`. Jadwal menampilkan tanda kecil bila mengunci aplikasi, menyenyapkan HP, atau punya alarm.
+- **Suara HP (About #169):** tiap jadwal bisa Ikut kategori, Biasa, Getar, atau Senyap, mengalahkan pilihan kategorinya di Alarm & Kunci. Disimpan di `user_settings.guard.autoSilence.events`. Jadwal menampilkan tanda kecil bila mengunci aplikasi, menyenyapkan HP, atau punya alarm.
+
+- **Letak (About #172):** Jadwal adalah tab pertama di Produktif. Di Ruang Pribadi isinya kalender pribadi; di ruang tim isinya tenggat tugas tim itu, dan jadwal pribadi tidak pernah tampil di sana.
 
 ## 8. Kasus Tepi (wajib dites)
 - Event melewati tengah malam (tidur 22:30–05:30), termasuk di batas hari lokal 04:00.

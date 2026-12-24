@@ -35,3 +35,29 @@
 .excalidraw [data-testid='lib-dropdown--remove'] {
   display: none;
 }
+
+/* Kolom rumus (MathLive) mengikuti warna aplikasi; papan ketik dan menunya diganti milik sendiri. */
+.lb-formula-field {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1.5rem;
+  --caret-color: var(--foreground);
+  --placeholder-color: var(--muted-foreground);
+  /* Bawaannya hampir putih, sehingga menutupi rumus di tema gelap. */
+  --contains-highlight-background-color: transparent;
+  --selection-background-color: color-mix(in srgb, var(--ring) 35%, transparent);
+  --selection-color: var(--foreground);
+}
+.lb-formula-field::part(virtual-keyboard-toggle),
+.lb-formula-field::part(menu-toggle) {
+  display: none;
+}
+
+/* Petunjuk bawaan untuk gambar ("ketuk dua kali untuk memotong") tidak berlaku untuk rumus. */
+.lb-formula-selected .excalidraw .HintViewer {
+  display: none;
+}

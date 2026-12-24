@@ -2,13 +2,18 @@ import { newId, type RowOf, type SpaceRole } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { useActiveSpaceStore } from '@/features/spaces';
 import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { createBoard, createCard } from './lib/board-actions';
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const TS = '2026-12-01T00:00:00.000Z';
+
+afterEach(() => {
+  useActiveSpaceStore.setState({ activeSpaceId: null });
+});
 
 /** Ruang tim tempat TEST_USER menjadi anggota dengan `role`, pemiliknya Rina (OTHER). */
 async function seedTeam(db: LazyBreakerDb, role: SpaceRole) {
@@ -63,10 +68,39 @@ async function seedTeamBoard(db: LazyBreakerDb) {
   return { board, card };
 }
 
+describe('Jadwal di ruang tim (About #172)', () => {
+  it('berisi tenggat tugas tim; /schedule tetap membuka jadwal milikku', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp('/focus');
+    profiles(app);
+    await seedTeam(app.db, 'editor');
+    const { board, card } = await seedTeamBoard(app.db);
+    await app.db.rows('cards').update(card.id, {
+      due_at: new Date(Date.now() + 26 * 3_600_000).toISOString(),
+      assignee_id: OTHER,
+    });
+    expect(await screen.findByText('Belum ada jadwal')).toBeVisible();
+
+    await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
+    await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
+    expect(await screen.findByRole('link', { name: 'Bab 2' })).toHaveAttribute(
+      'href',
+      `/focus/boards/${board.id}?card=${card.id}`,
+    );
+    expect(await screen.findByText('Rina, Papan Tim')).toBeVisible();
+    expect(screen.queryByText('Belum ada jadwal')).toBeNull();
+
+    // Tautan jadwal (notifikasi, "Lihat jadwal") berarti jadwal milikku.
+    await app.router.navigate('/schedule');
+    expect(await screen.findByText('Belum ada jadwal')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Bab 2' })).toBeNull();
+  });
+});
+
 describe('kartu ruang tim', () => {
   it('menugaskan kartu, avatar tampil, dan komentar menyebut anggota', async () => {
     const user = userEvent.setup();
-    const app = await renderApp('/focus');
+    const app = await renderApp('/focus?view=log');
     profiles(app);
     await seedTeam(app.db, 'editor');
     const { board, card } = await seedTeamBoard(app.db);
@@ -118,7 +152,7 @@ describe('kartu ruang tim', () => {
   }, 20_000);
 
   it('Pembaca melihat kartu tanpa tombol simpan; Hari Ini menampilkan tugas untukku', async () => {
-    const app = await renderApp('/focus');
+    const app = await renderApp('/focus?view=log');
     profiles(app);
     await seedTeam(app.db, 'viewer');
     const { board, card } = await seedTeamBoard(app.db);

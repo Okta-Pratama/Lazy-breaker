@@ -23,7 +23,7 @@ interface Element {
   isDeleted?: boolean;
   x: number;
   text?: string;
-  customData?: { lbTable?: unknown };
+  customData?: { lbTable?: unknown; lbFormula?: { latex?: string } };
   [key: string]: unknown;
 }
 interface Blb {
@@ -122,6 +122,24 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
   await page.keyboard.type('Catatan E2E');
   await page.keyboard.press('Escape');
 
+  // Rumus lewat papan ketiknya (MathLive), digambar MathJax, lalu diubah dengan Enter.
+  await page.getByRole('button', { name: 'Rumus' }).click();
+  const formula = page.getByRole('dialog', { name: 'Sisipkan rumus' });
+  await expect(formula.locator('math-field')).toBeVisible();
+  await formula.getByRole('button', { name: 'Akar', exact: true }).click();
+  await formula.getByRole('button', { name: 'Sisipkan' }).click();
+  await expect(formula.getByRole('alert')).toHaveText('Isi dulu kotak yang masih kosong.');
+  await formula.getByRole('button', { name: '9', exact: true }).click();
+  await formula.getByRole('button', { name: 'Sisipkan' }).click();
+  await expect(formula).toBeHidden();
+  await page.getByRole('button', { name: 'Ubah rumus' }).click();
+  const editFormula = page.getByRole('dialog', { name: 'Ubah rumus' });
+  await expect(editFormula.locator('math-field')).toBeFocused();
+  await page.keyboard.press('End');
+  await page.keyboard.type('+1/2', { delay: 50 });
+  await page.keyboard.press('Enter');
+  await expect(editFormula).toBeHidden();
+
   // 3. Keluar dari editor = simpan ke server → .blb berisi tabel & teks.
   await page.getByRole('link', { name: 'Kembali ke daftar papan tulis' }).click();
   await expect
@@ -133,11 +151,17 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
           path: board.scene_path?.startsWith(`${userId}/${boardId}/scene-v`) ?? false,
           table: elements.some((e) => e.customData?.lbTable !== undefined),
           text: elements.some((e) => e.type === 'text' && e.text === 'Catatan E2E'),
+          formula: elements
+            .filter((e) => e.type === 'image')
+            .map((e) => e.customData?.lbFormula?.latex),
         };
       },
       { timeout: 45_000 },
     )
-    .toEqual({ path: true, table: true, text: true });
+    .toEqual({ path: true, table: true, text: true, formula: ['\\sqrt9+\\frac12'] });
+  // Gambar rumusnya ikut terunggah, supaya tampil di perangkat lain.
+  const stored = await other.storage.from(BUCKET).list(`${userId}/${boardId}`);
+  expect(stored.data?.some((f) => f.name.endsWith('.svg'))).toBe(true);
 
   // 4. Elemen berbeda: perangkat lain menambah persegi, peramban (offline) juga menambah satu.
   await page.goto(`/workspace/${boardId}`);

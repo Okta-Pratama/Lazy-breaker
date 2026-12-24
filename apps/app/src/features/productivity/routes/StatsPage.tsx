@@ -59,7 +59,7 @@ export function Component() {
             label: t('focus.statsAction'),
             onClick: () => {
               requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false });
-              void navigate('/focus');
+              void navigate('/focus?view=log');
             },
           }}
         />

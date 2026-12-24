@@ -6,7 +6,7 @@ import { useGuardSettings } from '@/app/data/guard-settings';
 
 export type Mark = 'locks' | 'silent' | 'vibrate' | 'alarm';
 
-/** Apa yang dilakukan Penjaga pada satu kejadian: mengunci aplikasi, menyenyapkan HP, atau alarm. */
+/** Apa yang terjadi di HP pada satu kejadian: mengunci aplikasi, menyenyapkan HP, atau alarm. */
 export function useOccurrenceMarks(): (o: Occurrence) => Mark[] {
   const { db } = useData();
   const silence = useGuardSettings()?.autoSilence;

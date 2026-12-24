@@ -1,150 +1,130 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
+import { useLiveRows } from '@lazy-breaker/db';
 import {
-  CalendarClock,
-  ChevronRight,
+  AlarmClock,
+  Bell,
+  ChartColumn,
   CircleHelp,
   CircleUserRound,
+  Palette,
   RefreshCw,
-  ShieldCheck,
-  Sparkles,
+  Smartphone,
   Target,
   Wallet,
-  type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { useUiStore, type LanguagePreference, type ThemePreference } from '@/app/stores/ui-store';
-import { ChoiceGroup, type ChoiceOption } from '@/shared/ChoiceGroup';
+import { useData } from '@/app/data/data-context';
+import { useProfile, useSyncStatus } from '@/app/data/hooks';
+import { useUiStore } from '@/app/stores/ui-store';
+import { useNow } from '@/features/schedule';
+import { LinkRows, type LinkRowItem } from '@/shared/LinkRows';
 import { Page } from '@/shared/Page';
-import { AccountCard } from '../components/AccountCard';
+import { LANGUAGE_OPTIONS, THEME_OPTIONS } from '../lib/appearance';
+import { formatRelative } from '../lib/format-relative';
+import { usePhonePermissions } from '../lib/use-phone-permissions';
 
-const themeOptions: ChoiceOption<ThemePreference>[] = [
-  { value: 'system', labelKey: 'settings.themeSystem' },
-  { value: 'light', labelKey: 'settings.themeLight' },
-  { value: 'dark', labelKey: 'settings.themeDark' },
-];
+/** Keadaan sinkron dalam satu baris; yang ditolak server didahulukan karena perlu ditangani. */
+function useSyncNote(): string {
+  const { t, i18n } = useTranslation();
+  const { db } = useData();
+  const { state, lastSyncedAt } = useSyncStatus();
+  const rejected = useLiveRows(() => db.outbox_dead.count(), [db]) ?? 0;
+  useNow(); // "2 menit yang lalu" ikut bertambah selama halaman terbuka.
+  if (rejected > 0) return t('settings.sync.rejected', { count: rejected });
+  if (state !== 'idle') return t(`sync.state.${state}`);
+  if (!lastSyncedAt) return t('sync.state.never');
+  return t('settings.sync.saved', { when: formatRelative(lastSyncedAt, i18n.language) });
+}
 
-const languageOptions: ChoiceOption<LanguagePreference>[] = [
-  { value: 'id', labelKey: 'settings.languageId' },
-  { value: 'en', labelKey: 'settings.languageEn' },
-];
-
-/** Pengaturan per fitur: satu baris per halaman, seperti daftar pengaturan di HP. */
-const SECTIONS: { to: string; icon: LucideIcon; title: string; description: string }[] = [
-  {
-    to: '/settings/account',
-    icon: CircleUserRound,
-    title: 'account.title',
-    description: 'account.description',
-  },
-  {
-    to: '/settings/schedule',
-    icon: CalendarClock,
-    title: 'schedule.settings.title',
-    description: 'schedule.settings.cardDescription',
-  },
-  {
-    to: '/settings/productivity',
-    icon: Target,
-    title: 'focus.settings.title',
-    description: 'focus.settings.cardDescription',
-  },
-  {
-    to: '/settings/guard',
-    icon: ShieldCheck,
-    title: 'guard.settings.title',
-    description: 'guard.settings.cardDescription',
-  },
-  {
-    to: '/settings/finance',
-    icon: Wallet,
-    title: 'finance.settings.title',
-    description: 'finance.settings.cardDescription',
-  },
-  {
-    to: '/settings/coach',
-    icon: Sparkles,
-    title: 'coach.settings.title',
-    description: 'coach.settings.cardDescription',
-  },
-  {
-    to: '/settings/sync',
-    icon: RefreshCw,
-    title: 'sync.title',
-    description: 'sync.settingsDescription',
-  },
-  {
-    to: '/settings/help',
-    icon: CircleHelp,
-    title: 'help.title',
-    description: 'help.description',
-  },
-];
-
+/** Pengaturan: akun, tiap fitur, lalu aplikasinya. Isinya ada di halaman masing-masing. */
 export function Component() {
   const { t } = useTranslation();
+  const { session } = useData();
+  const profile = useProfile();
   const theme = useUiStore((s) => s.theme);
-  const setTheme = useUiStore((s) => s.setTheme);
   const language = useUiStore((s) => s.language);
-  const setLanguage = useUiStore((s) => s.setLanguage);
+  const syncNote = useSyncNote();
+  const { supported, permissions } = usePhonePermissions();
+
+  const feature = (key: string) => ({
+    title: t(`nav.${key}`),
+    note: t(`settings.features.${key}`),
+  });
+  const labelOf = (options: readonly { value: string; labelKey?: string }[], value: string) =>
+    t(options.find((o) => o.value === value)?.labelKey ?? '');
+
+  const permissionRow: LinkRowItem[] = supported
+    ? [
+        {
+          to: '/settings/permissions',
+          icon: Smartphone,
+          title: t('settings.permissions.title'),
+          note: permissions
+            ? t('settings.permissions.count', {
+                granted: permissions.count,
+                total: permissions.total,
+              })
+            : undefined,
+        },
+      ]
+    : [];
 
   return (
-    <Page title={t('settings.title')} description={t('settings.subtitle')}>
+    <Page title={t('settings.title')}>
       {/* PC: dua kolom supaya tidak menyisakan ruang kosong lebar di kanan. */}
-      <div className="grid items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('settings.appearance')}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-6">
-            <ChoiceGroup
-              name="theme"
-              legend={t('settings.theme')}
-              options={themeOptions}
-              value={theme}
-              onChange={setTheme}
-            />
-            <ChoiceGroup
-              name="language"
-              legend={t('settings.language')}
-              options={languageOptions}
-              value={language}
-              onChange={setLanguage}
-            />
-          </CardContent>
-        </Card>
-
-        <nav
-          aria-label={t('settings.featuresTitle')}
-          className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        >
-          <h2 className="sr-only">{t('settings.featuresTitle')}</h2>
-          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-            {SECTIONS.map(({ to, icon: Icon, title, description }) => (
-              <li key={to}>
-                <Link
-                  to={to}
-                  className="flex min-h-[68px] items-center gap-3.5 px-5 py-3.5 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary">
-                    <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">{t(title)}</span>
-                    <span className="block text-sm text-muted-foreground">{t(description)}</span>
-                  </span>
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground"
-                    strokeWidth={1.75}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <AccountCard />
+      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-8">
+          <LinkRows
+            id="settings-account"
+            title={t('settings.account.title')}
+            back="/settings"
+            items={[
+              {
+                to: '/settings/account',
+                icon: CircleUserRound,
+                title: profile?.display_name || t('account.title'),
+                note: session?.email,
+              },
+              {
+                to: '/settings/sync',
+                icon: RefreshCw,
+                title: t('sync.title'),
+                note: syncNote,
+              },
+            ]}
+          />
+          <LinkRows
+            id="settings-features"
+            title={t('settings.featuresTitle')}
+            back="/settings"
+            items={[
+              { to: '/settings/schedule', icon: Target, ...feature('focus') },
+              { to: '/settings/finance', icon: Wallet, ...feature('finance') },
+              { to: '/settings/guard', icon: AlarmClock, ...feature('guard') },
+              { to: '/settings/coach', icon: ChartColumn, ...feature('stats') },
+            ]}
+          />
+        </div>
+        <LinkRows
+          id="settings-app"
+          title={t('settings.appTitle')}
+          back="/settings"
+          items={[
+            {
+              to: '/settings/reminders',
+              icon: Bell,
+              title: t('settings.reminders.title'),
+              note: t('settings.reminders.note'),
+            },
+            ...permissionRow,
+            {
+              to: '/settings/appearance',
+              icon: Palette,
+              title: t('settings.appearance'),
+              note: `${labelOf(THEME_OPTIONS, theme)}, ${labelOf(LANGUAGE_OPTIONS, language)}`,
+            },
+            { to: '/settings/help', icon: CircleHelp, title: t('help.title') },
+          ]}
+        />
       </div>
     </Page>
   );

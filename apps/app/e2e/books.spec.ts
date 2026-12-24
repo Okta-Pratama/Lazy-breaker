@@ -91,7 +91,7 @@ test.describe.serial('Buku: katalog admin → pembaca', () => {
     // Tutup lalu buka lagi: kembali ke halaman 5.
     await pageInput(page);
     await page.getByRole('link', { name: 'Kembali', exact: true }).click();
-    await expect(page).toHaveURL(/\/books$/);
+    await expect(page).toHaveURL(/\/focus\?view=books$/);
     await page.goto(detailUrl);
     // Setelah ada progres, tombolnya menjadi "Lanjutkan membaca" (5 dari 8 halaman).
     await expect(page.getByRole('progressbar', { name: '63% dibaca' })).toBeVisible();

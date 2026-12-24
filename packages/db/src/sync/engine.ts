@@ -396,6 +396,7 @@ export class SyncEngine {
       this.db.whiteboard_drafts,
       this.db.whiteboard_scene_cache,
       this.db.whiteboard_file_cache,
+      this.db.whiteboard_frame_cache,
     ];
     return this.db.transaction('rw', [...tables, ...local], async () => {
       let dropped = 0;
@@ -410,6 +411,9 @@ export class SyncEngine {
         dropped += queued.length;
         await this.db.outbox.bulkDelete(queued);
         await store.bulkDelete(ids);
+        if (table === 'whiteboard_frames') {
+          await this.db.whiteboard_frame_cache.where('frameId').anyOf(ids).delete();
+        }
         if (table === 'whiteboards') {
           await this.db.whiteboard_drafts.bulkDelete(ids);
           await this.db.whiteboard_scene_cache.bulkDelete(ids);

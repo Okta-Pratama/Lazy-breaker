@@ -984,6 +984,8 @@ Struktur data Insbook belum diketahui. Saat audit Fase 0, Claude Code mencatat d
 | `handle_new_user()` | Membuat Ruang Pribadi dulu, lalu "Papan Utama" di dalamnya |
 | RLS | Fungsi `space_role()` / `is_space_member()`; isi ruang: baca = anggota, ubah = editor+; sesi: milik sendiri atau owner/admin ruang |
 
+**Tambahan 2026-12-25 (About #176):** tabel `whiteboard_frames` (`space_id`, `whiteboard_id`, `element_id` dengan `*` = seluruh papan, `name`, `width`, `height`, `image_path`, `image_dark_path`, `content_hash`, `scene_version`, `removed_at`; unik per papan dan bingkai; baca = anggota, ubah = editor+) dan `cards.linked_whiteboard_frame_id`. Berkas papan di Storage bisa dibaca anggota ruangnya, dan `save_whiteboard_file` menerima Editor, bukan hanya pembuat papan.
+
 ### 9.2 Ruang Tim (Fase 5B)
 `space_invites` (token **hash**, kedaluwarsa, cabut), `card_comments`, `space_activity` (hanya ditambah, ditulis trigger), RPC `accept_space_invite(token)` dan `acquire_whiteboard_lock(id)`.
 

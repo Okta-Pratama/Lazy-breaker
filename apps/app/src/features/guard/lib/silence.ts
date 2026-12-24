@@ -1,4 +1,9 @@
-import type { AutoSilenceSettings, QuietMode, RowOf } from '@lazy-breaker/core';
+import {
+  toLocalDay,
+  type AutoSilenceSettings,
+  type QuietMode,
+  type RowOf,
+} from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
 
 /** Urutan tampil: yang paling sering perlu tenang lebih dulu. `sholat` bukan kategori jadwal. */
@@ -12,6 +17,38 @@ export const SILENCE_CATEGORIES = [
   'olahraga',
   'pribadi',
 ] as const;
+
+export type SilenceCategory = (typeof SILENCE_CATEGORIES)[number];
+
+export interface SilenceChoice {
+  category: SilenceCategory;
+  /** Banyaknya jadwal; untuk `sholat` banyaknya waktu sholat. */
+  count: number;
+}
+
+/** Jadwal yang masih akan terjadi. Langkah rutinitas ikut jadwal induknya. */
+export function upcomingEvents(events: readonly RowOf<'events'>[], now: Date): RowOf<'events'>[] {
+  return events.filter((e) => {
+    if (!e.is_active || e.kind === 'step') return false;
+    const last = e.rrule === null ? e.start_date : e.until_date;
+    return last === null || last >= toLocalDay(now, e.timezone);
+  });
+}
+
+/** Kategori yang benar-benar punya jadwal; memilih yang lain tidak akan berpengaruh apa pun. */
+export function silenceChoices(
+  upcoming: readonly RowOf<'events'>[],
+  prayers: number,
+): SilenceChoice[] {
+  return SILENCE_CATEGORIES.map((category) => ({
+    category,
+    count:
+      category === 'sholat'
+        ? prayers
+        : // Jadwal sepanjang hari tidak ikut kategorinya (`soundModeFor`).
+          upcoming.filter((e) => e.category === category && !e.all_day).length,
+  })).filter((choice) => choice.count > 0);
+}
 
 export function categoryName(category: string, t: TFunction): string {
   return category === 'sholat' ? t('guard.silence.prayer') : t(`schedule.categories.${category}`);
@@ -29,11 +66,13 @@ export function silencedEvents(
 export function silenceSummary(
   settings: AutoSilenceSettings,
   events: readonly RowOf<'events'>[],
+  choices: readonly SilenceChoice[],
   locale: string,
   t: TFunction,
 ): string {
+  const shown = choices.map((c) => c.category).filter((c) => settings.categories[c]);
   const names = [
-    ...SILENCE_CATEGORIES.filter((c) => settings.categories[c]).map((c, i) => {
+    ...shown.map((c, i) => {
       const name = categoryName(c, t);
       return i === 0 ? name : name.toLocaleLowerCase(locale);
     }),

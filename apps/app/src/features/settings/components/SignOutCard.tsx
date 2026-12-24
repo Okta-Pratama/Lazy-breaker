@@ -14,12 +14,12 @@ import { useData } from '@/app/data/data-context';
 import { useLiveRows } from '@lazy-breaker/db';
 
 /**
- * Akun & keluar. Keluar menghapus semua data di perangkat ini; jika masih ada perubahan yang
+ * Keluar dari akun. Keluar menghapus semua data di perangkat ini; jika masih ada perubahan yang
  * belum terkirim, pengguna diberi tahu dulu karena perubahan itu akan hilang.
  */
-export function AccountCard() {
+export function SignOutCard() {
   const { t } = useTranslation();
-  const { db, session, signOut } = useData();
+  const { db, signOut } = useData();
   // Antrean gagal (outbox_dead) juga hilang saat keluar, jadi ikut dihitung.
   const countPending = useCallback(
     async () => (await db.outbox.count()) + (await db.outbox_dead.count()),
@@ -41,8 +41,8 @@ export function AccountCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.account.title')}</CardTitle>
-        <CardDescription>{session?.email ?? ''}</CardDescription>
+        <CardTitle>{t('settings.account.signOutTitle')}</CardTitle>
+        <CardDescription>{t('settings.account.signOutHint')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {confirming ? (
@@ -82,7 +82,6 @@ export function AccountCard() {
             {t('settings.account.signOut')}
           </Button>
         )}
-        <p className="text-xs text-muted-foreground">{t('settings.account.signOutHint')}</p>
       </CardContent>
     </Card>
   );

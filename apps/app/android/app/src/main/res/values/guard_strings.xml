@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Teks Lazy Guard (bahasa Indonesia = bawaan). Versi Inggris: values-en/guard_strings.xml. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="guard_channel_status">Status Lazy Guard</string>
-    <string name="guard_channel_alerts">Peringatan Lazy Guard</string>
-    <string name="guard_status_title">Lazy Guard aktif</string>
-    <string name="guard_status_starting">Menyiapkan Guard…</string>
+    <string name="guard_channel_status">Status kunci aplikasi</string>
+    <string name="guard_channel_alerts">Peringatan kunci aplikasi</string>
+    <string name="guard_status_title">Kunci aplikasi menyala</string>
+    <string name="guard_status_starting">Menyiapkan kunci aplikasi…</string>
     <string name="guard_status_exhausted">Waktu Santai hari ini habis</string>
     <string name="guard_status_lazy_lock">Lazy Lock aktif: fokus dulu untuk membuka</string>
     <plurals name="guard_status_remaining">
@@ -16,10 +16,10 @@
         <item quantity="one">Tinggal %d menit. Siapkan diri untuk berhenti.</item>
         <item quantity="other">Tinggal %d menit. Siapkan diri untuk berhenti.</item>
     </plurals>
-    <string name="guard_permission_title">Izin Guard dicabut</string>
-    <string name="guard_permission_text">Guard tidak bisa memblokir sampai izin Akses Penggunaan dan Tampil di Atas diberikan lagi. Ketuk untuk memperbaiki.</string>
-    <string name="guard_stopped_title">Lazy Guard berhenti</string>
-    <string name="guard_stopped_text">HP menghentikan Guard. Buka Lazybreaker untuk menyalakannya lagi.</string>
+    <string name="guard_permission_title">Izin kunci aplikasi dicabut</string>
+    <string name="guard_permission_text">Aplikasi tidak bisa dikunci sampai izin Akses Penggunaan dan Tampil di Atas diberikan lagi. Ketuk untuk memperbaiki.</string>
+    <string name="guard_stopped_title">Kunci aplikasi berhenti</string>
+    <string name="guard_stopped_text">HP menghentikan Lazybreaker di latar belakang. Buka aplikasinya untuk menyalakannya lagi.</string>
     <string name="guard_overlay_message">Kembali ke beranda dulu, lalu buka Lazybreaker untuk pilihan lain.</string>
 
     <string name="block_title_quota">Waktu Santai hari ini habis</string>

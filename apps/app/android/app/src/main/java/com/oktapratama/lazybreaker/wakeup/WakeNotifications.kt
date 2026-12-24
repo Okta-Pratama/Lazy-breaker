@@ -81,7 +81,7 @@ object WakeNotifications {
             .build()
     }
 
-    /** Yang tertinggal setelah alarm dibungkam lewat; ketukannya membuka Penjaga. */
+    /** Yang tertinggal setelah alarm dibungkam lewat; ketukannya membuka Alarm & Kunci. */
     fun mutedDone(context: Context, label: String) = info(
         context,
         MUTED_ID,

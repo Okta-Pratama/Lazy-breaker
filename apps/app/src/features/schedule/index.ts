@@ -1,4 +1,6 @@
-import type { RouteObject } from 'react-router';
+import { lazy } from 'react';
+import { redirect, type RouteObject } from 'react-router';
+import { useActiveSpaceStore } from '@/features/spaces';
 
 export { ReminderSync } from './components/ReminderSync';
 export { Note } from './components/Note';
@@ -7,10 +9,29 @@ export { TodayNotes } from './components/TodayNotes';
 export { TodayNow } from './components/TodayNow';
 export { useTodaySchedule } from './lib/use-today';
 
+/** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
+export const SchedulePanel = lazy(async () => ({
+  default: (await import('./components/SchedulePanel')).SchedulePanel,
+}));
+
+/** Izin notifikasi beserta keadaannya, untuk Pengaturan › Pengingat. */
+export const ReminderCard = lazy(async () => ({
+  default: (await import('./components/ReminderCard')).ReminderCard,
+}));
+
 const subpages = () => import('./routes/ScheduleSubpages');
 
 export const scheduleRoutes: RouteObject[] = [
-  { path: 'schedule', lazy: () => import('./routes/SchedulePage') },
+  {
+    // Kini tab pertama di Produktif (About #172). Alamat ini berarti jadwal milikku, jadi ruang tim
+    // yang sedang dipilih dilepas dulu.
+    path: 'schedule',
+    loader: ({ request }) => {
+      useActiveSpaceStore.getState().setActiveSpace(null);
+      const view = new URL(request.url).searchParams.get('view');
+      return redirect(view === 'agenda' || view === 'month' ? `/focus?show=${view}` : '/focus');
+    },
+  },
   { path: 'schedule/new', lazy: () => subpages().then((m) => ({ Component: m.NewSchedulePage })) },
   {
     path: 'schedule/routine/:anchorId',
@@ -33,8 +54,8 @@ export {
   type ScheduleContext,
 } from './lib/hooks';
 export { currentLocalDay, dayRange, formatClock, formatDay, formatWallClock } from './lib/time';
-// Penjaga: memilih kategori dan jadwal yang disenyapkan.
-export { describeRepeat } from './lib/describe';
+// Alarm & Kunci: memilih jadwal yang disenyapkan. Cari: keterangan di bawah judulnya.
+export { describeWhen } from './lib/describe';
 export { CATEGORIES } from './lib/draft';
 // Onboarding: jam tidur langsung menjadi jadwal tidur.
 export { sleepEventFields } from './lib/draft';

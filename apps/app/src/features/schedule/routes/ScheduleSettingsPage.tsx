@@ -14,7 +14,8 @@ import { useProfile, useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { LocationPicker, type PickedLocation } from '@/shared/LocationPicker';
 import { Page, PAGE_CLASS } from '@/shared/Page';
-import { ReminderCard } from '../components/ReminderCard';
+import { ProductiveSettingsTabs } from '@/shared/ProductiveSettingsTabs';
+import { useBackTo } from '@/shared/use-back-to';
 import { Toggle } from '../components/Toggle';
 import {
   useScheduleContext,
@@ -27,9 +28,10 @@ function clampInt(value: string, min: number, max: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
 }
 
-/** Pengaturan › Jadwal & Sholat: sholat, check-in sholat, lokasi, dan tidur sehat (03 §4–5). */
+/** Pengaturan › Produktif › Jadwal & sholat: sholat, check-in sholat, lokasi, dan tidur sehat (03 §4–5). */
 export function Component() {
   const { t } = useTranslation();
+  const backTo = useBackTo('/schedule');
   const ctx = useScheduleContext();
   const profile = useProfile();
   const profileRepo = useRepository('profiles');
@@ -58,12 +60,9 @@ export function Component() {
   }
 
   return (
-    <Page title={t('schedule.settings.title')} backTo="/schedule">
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="lg:col-span-2">
-          <ReminderCard />
-        </div>
-
+    <Page title={t('focus.settings.title')} backTo={backTo}>
+      <ProductiveSettingsTabs value="schedule" />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{t('schedule.settings.prayer.title')}</CardTitle>

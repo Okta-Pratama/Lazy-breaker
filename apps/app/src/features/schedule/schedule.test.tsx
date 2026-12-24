@@ -316,6 +316,8 @@ describe('Mengubah jadwal berulang', () => {
     const group = await screen.findByRole('group', { name: 'Suara HP' });
     await user.click(within(group).getByRole('radio', { name: 'Getar' }));
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    // Formulirnya juga memuat "Suara HP" dan "Getar"; tunggu sampai ia tertutup.
+    await waitFor(() => expect(screen.queryByLabelText('Nama jadwal')).toBeNull());
     expect(await screen.findByText('Suara HP')).toBeInTheDocument();
     expect(await screen.findByText('Getar')).toBeInTheDocument();
     const guard = (await db.rows('user_settings').get(TEST_USER))?.guard as {
@@ -459,6 +461,19 @@ describe('Halaman Jadwal', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Hari ini' }));
     expect(screen.getByRole('region', { name: 'Senin, 7 Desember' })).toBeInTheDocument();
+  });
+
+  it('tampilan diganti lewat daftar pilihan dan tersimpan di alamatnya', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/schedule');
+    await db.rows('events').put(eventRow({ title: 'Kuliah' }));
+    const select = await screen.findByRole('combobox', { name: 'Tampilan' });
+    await user.selectOptions(select, 'Bulan');
+    expect(await screen.findByText('Desember 2026')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?show=month');
+    await user.selectOptions(select, 'Hari');
+    expect(await screen.findByRole('region', { name: 'Senin, 7 Desember' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
   });
 
   it('agenda dibuka sepekan demi sepekan, sholat sehari jadi satu baris', async () => {

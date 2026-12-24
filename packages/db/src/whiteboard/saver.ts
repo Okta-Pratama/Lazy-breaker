@@ -1,4 +1,5 @@
 import type { LazyBreakerDb, WhiteboardDraft } from '../local/database';
+import { hasPending } from '../local/outbox';
 import {
   scenePath,
   WhiteboardRemoteError,
@@ -45,6 +46,13 @@ export interface WhiteboardSaverDeps {
   };
   /** PNG kecil untuk daftar whiteboard; null/error = simpan tanpa thumbnail baru. */
   thumbnail?: (scene: unknown) => Promise<Blob | null>;
+  /**
+   * Kirim antrean baris (sync) sekarang. Papan baru harus ada di server sebelum berkasnya:
+   * tanpa ini berkasnya ditolak dan baru berhasil setelah sync berkala, puluhan detik kemudian.
+   */
+  pushRows?: () => Promise<unknown>;
+  /** Isi papan sudah tersimpan di server (mis. gambar ulang sampul kartu). Tidak ditunggu. */
+  onSaved?: (id: string) => void;
 }
 
 export type FlushResult =
@@ -214,12 +222,18 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
     return path;
   }
 
+  /** Belum pernah tersimpan di server dan barisnya masih antre. */
+  async function isUnsent(row: BoardRow) {
+    return row.version === 1 && row.scene_path === null && hasPending(db, 'whiteboards', row.id);
+  }
+
   async function flushNow(id: string): Promise<FlushResult> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       const draft = await db.whiteboard_drafts.get(id);
       if (!draft) return { status: 'clean' };
       const row = await boards.get(id);
       if (!row) return { status: 'pending' };
+      if (attempt === 0 && deps.pushRows && (await isUnsent(row))) await deps.pushRows();
 
       const path = scenePath(deps.userId(), id, draft.baseVersion + 1, deps.nonce());
       let uploaded = false;
@@ -240,6 +254,7 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
         });
         const previous = await markSaved(id, draft, version, path, thumb);
         if (previous.length > 0) await removeQuietly(previous);
+        deps.onSaved?.(id);
         return { status: 'saved', version };
       } catch (error) {
         if (uploaded || thumb) await removeQuietly([uploaded ? path : null, thumb]);

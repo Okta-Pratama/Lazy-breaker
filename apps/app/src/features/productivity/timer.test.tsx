@@ -81,7 +81,7 @@ async function seedFinished(
 describe('timer global', () => {
   it('mulai dari bar catatan waktu, jeda, lanjut, lalu selesai dengan catatan dan rating', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
 
     await quickStart(user, coding.id, 'Bab 3');
@@ -137,7 +137,7 @@ describe('timer global', () => {
 
   it('▶ lanjutkan entri saat ada sesi berjalan meminta mengakhiri sesi sebelumnya', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
     const earlier = await seedFinished(db, {
       typeId: study.id,
@@ -166,7 +166,7 @@ describe('timer global', () => {
 
   it('catatan waktu per hari: ubah jam sesi dan hapus sesi', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
     const morning = await seedFinished(db, {
       typeId: coding.id,
@@ -223,7 +223,7 @@ describe('timer global', () => {
 
   it('menolak catatan manual di masa depan lalu menyimpan yang valid', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus');
+    const { db } = await renderApp('/focus?view=log');
     const { coding } = await seedTypes(db);
 
     await user.click(await screen.findByRole('button', { name: 'Catat manual' }));
@@ -258,9 +258,9 @@ describe('timer global', () => {
 });
 
 describe('pengaturan Produktif', () => {
-  it('menambah jenis aktivitas dan target per jenis', async () => {
+  it('menambah jenis aktivitas; target per jenis ada di Perkembangan', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db, router } = await renderApp('/settings/productivity');
     await seedTypes(db);
 
     expect(await screen.findByRole('heading', { name: 'Produktif', level: 1 })).toBeInTheDocument();
@@ -272,7 +272,9 @@ describe('pengaturan Produktif', () => {
       ).toMatchObject({ slug: 'desain-ui', weight: 1, is_productive: true, position: 2 }),
     );
 
-    await user.click(screen.getByRole('button', { name: 'Tambah target' }));
+    expect(screen.queryByRole('button', { name: 'Tambah target' })).toBeNull();
+    await router.navigate('/settings/coach');
+    await user.click(await screen.findByRole('button', { name: 'Tambah target' }));
     await waitFor(async () => expect(await db.rows('goals').count()).toBe(1));
     const [goal] = await db.rows('goals').toArray();
     expect(goal).toMatchObject({ is_active: true });

@@ -12,9 +12,9 @@ import { createRepository, type RepositoryDeps } from '../repo/repository';
 
 type BoardRow = RowOf<'whiteboards'>;
 
-/** Path gambar di Storage: folder papan milik pemilik papan (06 §5). */
-export const imagePath = (ownerId: string, boardId: string, fileId: string, mimeType: string) =>
-  `${ownerId}/${boardId}/${storageFileName(fileId, mimeType)}`;
+/** Path gambar di Storage: folder pengunggahnya, karena Storage menolak menulis di folder lain (06 §5). */
+export const imagePath = (uploaderId: string, boardId: string, fileId: string, mimeType: string) =>
+  `${uploaderId}/${boardId}/${storageFileName(fileId, mimeType)}`;
 
 const cacheKey = (boardId: string, fileId: string) => `${boardId}:${fileId}`;
 
@@ -71,7 +71,7 @@ export function createWhiteboardImages(
       for (const file of plan.upload) {
         const dataURL = file.dataURL ?? '';
         const blob = await dataUrlToBlob(dataURL);
-        const path = imagePath(board.user_id, board.id, file.id, file.mimeType);
+        const path = imagePath(deps.userId(), board.id, file.id, file.mimeType);
         await remote.uploadFile(path, blob, file.mimeType);
         await files.create({
           space_id: board.space_id,

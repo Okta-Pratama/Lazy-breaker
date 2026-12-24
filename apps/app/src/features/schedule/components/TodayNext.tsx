@@ -1,6 +1,5 @@
 import type { Occurrence } from '@lazy-breaker/core';
 import { Button, Section } from '@lazy-breaker/ui';
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -51,17 +50,20 @@ export function TodayNext({ today }: { today: TodaySchedule }) {
       id="next-title"
       title={t('today.next')}
       action={
-        <Button asChild variant="link" size="link" className="lg:hidden">
-          <Link to="/schedule/new" aria-label={t('schedule.add')}>
-            <Plus aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
-            {t('schedule.addShort')}
-          </Link>
+        <Button asChild variant="link" size="link">
+          <Link to="/schedule">{t('today.seeSchedule')}</Link>
         </Button>
       }
     >
       {upcoming.length === 0 ? (
         <p className="py-4 text-sm text-muted-foreground lg:py-3">
-          {t(past.length > 0 ? 'today.allPast' : 'today.addFirst')}
+          {t(past.length > 0 ? 'today.allPast' : 'today.addFirst')}{' '}
+          <Link
+            to="/schedule/new"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            {t('schedule.add')}
+          </Link>
         </p>
       ) : (
         <ul className="divide-y">{upcoming.slice(0, upcoming.length - hidden).map(row)}</ul>

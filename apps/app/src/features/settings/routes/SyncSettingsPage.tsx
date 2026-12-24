@@ -6,9 +6,10 @@ import { useData } from '@/app/data/data-context';
 import { useSyncStatus } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
 import { DeadItem } from '../components/DeadItem';
+import { ExportSection } from '../components/ExportSection';
 import { formatRelative } from '../lib/format-relative';
 
-/** Pengaturan › Sinkronisasi: status, waktu sync terakhir, antrean, dan perubahan yang ditolak. */
+/** Pengaturan › Data dan sinkron: status, antrean, perubahan yang ditolak, dan salinan data. */
 export function Component() {
   const { t, i18n } = useTranslation();
   const { db, engine } = useData();
@@ -83,6 +84,8 @@ export function Component() {
             )}
           </CardContent>
         </Card>
+
+        <ExportSection />
       </div>
     </Page>
   );

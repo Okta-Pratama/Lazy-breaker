@@ -36,7 +36,7 @@ test('Offline: tab baru terbuka tanpa internet, perubahan terkirim saat online',
   // Halaman yang belum pernah dibuka saat online.
   for (const [url, heading] of [
     ['/finance', 'Keuangan'],
-    ['/books', 'Buku'],
+    ['/books', 'Produktif'],
     ['/focus/stats', 'Perkembangan'],
     ['/settings/help', 'Bantuan'],
   ] as const) {

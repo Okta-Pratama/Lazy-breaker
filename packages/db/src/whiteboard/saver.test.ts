@@ -1,6 +1,7 @@
 import { newId } from '@lazy-breaker/core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LazyBreakerDb } from '../local/database';
+import { enqueue } from '../local/outbox';
 import { createRepository } from '../repo/repository';
 import { FakeWhiteboardRemote } from '../testing';
 import { createWhiteboardSaver, type WhiteboardSaver, type WhiteboardSaverDeps } from './saver';
@@ -164,6 +165,41 @@ describe('simpan ke server', () => {
     expect(await saver.flush(id)).toEqual({ status: 'pending' });
     expect(remote.files.size).toBe(0);
     expect(await db.whiteboard_drafts.get(id)).toBeDefined();
+  });
+
+  it('papan baru: barisnya dikirim dulu, baru berkasnya, jadi langsung tersimpan', async () => {
+    const id = await createBoard(false);
+    const order: string[] = [];
+    const upload = remote.uploadScene.bind(remote);
+    remote.uploadScene = (path, body) => {
+      order.push('berkas');
+      return upload(path, body);
+    };
+    saver = createWhiteboardSaver({
+      ...deps(),
+      pushRows: () => {
+        order.push('baris');
+        remote.rows.set(id, { version: 1, scenePath: null });
+        return Promise.resolve();
+      },
+    });
+    await enqueue(db, 'whiteboards', id, clock);
+    await saver.saveDraft(id, scene({ id: 'a', version: 1 }));
+    expect(await saver.flush(id)).toEqual({ status: 'saved', version: 2 });
+    expect(order).toEqual(['baris', 'berkas']);
+  });
+
+  it('papan yang sudah ada di server tidak memicu pengiriman baris', async () => {
+    const id = await createBoard();
+    const pushRows = vi.fn(() => Promise.resolve());
+    saver = createWhiteboardSaver({ ...deps(), pushRows });
+    await saver.saveDraft(id, scene({ id: 'a', version: 1 }));
+    await saver.flush(id);
+    // Judul diubah: antre biasa, tidak menahan simpan isi.
+    await enqueue(db, 'whiteboards', id, clock);
+    await saver.saveDraft(id, scene({ id: 'a', version: 2 }));
+    await saver.flush(id);
+    expect(pushRows).not.toHaveBeenCalled();
   });
 
   it('draf berubah selama simpan: draf disimpan ulang dengan base versi baru', async () => {

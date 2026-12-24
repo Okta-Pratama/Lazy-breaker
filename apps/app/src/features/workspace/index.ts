@@ -2,7 +2,16 @@ import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 import type { RouteHandle } from '@/app/layout/AppShell';
 
-export { useWhiteboardSaver } from './lib/hooks';
+export { FrameCover } from './components/FrameCover';
+export type { FramePick } from './components/FramePicker';
+export { useRefreshFrames, useWhiteboardSaver } from './lib/hooks';
+
+export { frameLink, useLinkedFrame } from './lib/linked-frame';
+
+/** Dimuat saat dibuka: menggambar pratinjau butuh bundel Excalidraw. */
+export const FramePicker = lazy(async () => ({
+  default: (await import('./components/FramePicker')).FramePicker,
+}));
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const WhiteboardsPanel = lazy(async () => ({
@@ -12,7 +21,7 @@ export const WhiteboardsPanel = lazy(async () => ({
 const fullscreen: RouteHandle = { fullscreen: true };
 
 export const workspaceRoutes: RouteObject[] = [
-  // Daftarnya kini tab di Produktif (About #166); alamat lama tetap berlaku.
-  { path: 'workspace', loader: () => redirect('/focus?view=whiteboards') },
+  // Daftarnya kini di tab Buku, Produktif (About #166, #172); alamat lama tetap berlaku.
+  { path: 'workspace', loader: () => redirect('/focus?view=books') },
   { path: 'workspace/:id', handle: fullscreen, lazy: () => import('./routes/EditorPage') },
 ];

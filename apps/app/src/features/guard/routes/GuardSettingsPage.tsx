@@ -11,6 +11,7 @@ import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { WakeExtras } from '@/features/wakeup';
 import { Page } from '@/shared/Page';
+import { useBackTo } from '@/shared/use-back-to';
 import {
   AlwaysAllowedCard,
   NumberRow,
@@ -26,16 +27,17 @@ import {
 } from '@/app/data/guard-settings';
 import { GUARD_CHANGED } from '../lib/use-guard-sync';
 
-/** Pengaturan › Lazy Guard (04 §2): kuota, Lazy Lock, darurat, peringatan, rollover. */
+/** Pengaturan › Alarm & Kunci (04 §2): kuota, Lazy Lock, darurat, peringatan, rollover. */
 export function Component() {
   const { t } = useTranslation();
+  const backTo = useBackTo('/guard');
   const settings = useGuardSettings();
   const { db, session } = useData();
   const repo = useRepository('user_settings');
 
   if (!settings) {
     return (
-      <Page title={t('guard.settings.title')} backTo="/guard">
+      <Page title={t('guard.settings.title')} backTo={backTo}>
         <Skeleton className="h-64 w-full max-w-2xl" />
       </Page>
     );
@@ -54,7 +56,7 @@ export function Component() {
     <Page
       title={t('guard.settings.title')}
       description={t('guard.settings.description')}
-      backTo="/guard"
+      backTo={backTo}
     >
       <div className="flex max-w-2xl flex-col gap-4">
         <ServiceCard />
