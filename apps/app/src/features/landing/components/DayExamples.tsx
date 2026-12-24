@@ -40,7 +40,7 @@ function WakeExample() {
   const solved = useDayTime((m) => m >= clock(6));
   return (
     <div>
-      <p className="flex items-center gap-3 text-[min(2.5rem,9.7vw)] leading-none font-bold whitespace-nowrap tabular-nums lg:gap-4 lg:text-[4rem]">
+      <p className="flex items-center gap-3 text-[min(2.25rem,9vw)] leading-none font-bold whitespace-nowrap tabular-nums lg:gap-4 lg:text-[3rem]">
         {SUM[0]} + {SUM[1]} =
         <span className="inline-flex h-[1.4em] w-[1.9em] items-center justify-center rounded-md border-2 border-foreground bg-card lg:h-[1.25em]">
           {ANSWER.slice(0, typed)}
@@ -227,7 +227,7 @@ function FocusExample() {
         <span className={cn('size-2.5 rounded-full', running ? 'bg-sky' : 'bg-tick-off')} />
         {t('landing.examples.task')}
       </p>
-      <p className="mt-2 mb-5 text-[min(3.25rem,15vw)] leading-none font-bold tabular-nums lg:text-[5.5rem]">
+      <p className="mt-2 mb-5 text-[min(3rem,14vw)] leading-none font-bold tabular-nums lg:text-[4rem]">
         {timerText(seconds)}
       </p>
       <Ruler

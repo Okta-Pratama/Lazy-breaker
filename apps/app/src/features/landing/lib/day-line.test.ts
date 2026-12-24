@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockText, DAY_END, leftToday, minutesAt, STOPS, stopRows } from './day-line';
+import { clockText, DAY_END, leftToday, measureFrom, minutesAt, STOPS, stopRows } from './day-line';
 
 describe('leftToday', () => {
   it('menghitung sisa hari menurut jam dinding pengunjung', () => {
@@ -25,6 +25,24 @@ describe('clockText', () => {
 
   it('ujung hari tidak melompat ke 00.00', () => {
     expect(clockText(1440, 'id')).toBe('23.59');
+  });
+});
+
+describe('measureFrom', () => {
+  const now = 16 * 60 + 26;
+
+  it('membaca garis terdekat dan jaraknya dari sekarang', () => {
+    expect(measureFrom(19 * 60 + 32, now)).toEqual({ at: 19 * 60 + 30, away: 184 });
+    expect(measureFrom(14 * 60 + 8, now)).toEqual({ at: 14 * 60 + 10, away: -136 });
+  });
+
+  it('di atas jarumnya sendiri jaraknya nol, bukan sisa pembulatan', () => {
+    expect(measureFrom(now + 2, now)).toEqual({ at: now, away: 0 });
+  });
+
+  it('tidak keluar dari hari', () => {
+    expect(measureFrom(1439, now)).toEqual({ at: 1440, away: 454 });
+    expect(measureFrom(-3, now)).toEqual({ at: 0, away: -now });
   });
 });
 

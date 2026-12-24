@@ -62,6 +62,16 @@ export function clockText(minutes: number, locale: string): string {
   return format.format(Math.min(Math.floor(minutes), DAY_MINUTES - 1) * MINUTE);
 }
 
+/** Satu garis di hari pengunjung. */
+export const DAY_STEP = 10;
+
+/** Garis yang ditunjuk kursor di hari pengunjung, dan jaraknya dari sekarang (minus = sudah lewat). */
+export function measureFrom(minute: number, now: number): { at: number; away: number } {
+  if (Math.abs(minute - now) < DAY_STEP / 2) return { at: now, away: 0 };
+  const at = Math.min(Math.max(Math.round(minute / DAY_STEP) * DAY_STEP, 0), DAY_MINUTES);
+  return { at, away: at - now };
+}
+
 export interface Segment {
   /** Letaknya di garis, dalam piksel. */
   top: number;

@@ -27,7 +27,10 @@
     "now": {
       "clock": "Sekarang {{time}}.",
       "left": "Harimu tinggal {{left}}.",
-      "scale": "Satu garis, {{count}} menit"
+      "scale": "Satu garis, {{count}} menit",
+      "ahead": "{{span}} lagi",
+      "ago": "{{span}} lalu",
+      "same": "sekarang"
     },
     "day": {
       "title": "Satu hari, dari alarm sampai tidur",

@@ -101,7 +101,7 @@ export function GuardDemo() {
       <h4
         ref={heading}
         tabIndex={-1}
-        className="text-[1.625rem] leading-tight font-bold text-balance outline-none lg:text-4xl"
+        className="text-[1.625rem] leading-tight font-bold text-balance outline-none lg:text-[2rem]"
       >
         {copy.title}
       </h4>

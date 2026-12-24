@@ -1,5 +1,5 @@
-import { Button, cn } from '@lazy-breaker/ui';
-import { ArrowRight, Download } from 'lucide-react';
+import { Button, ButtonCap, cn } from '@lazy-breaker/ui';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNow } from '@/features/schedule';
@@ -65,8 +65,10 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
           href ? (
             <Button asChild size="lg" variant="outline" className="lg:min-w-44">
               <a href={href} rel="noopener" download>
-                <Download aria-hidden="true" className="size-5" />
                 {t(`landing.download.${key}.action`)}
+                <ButtonCap move="down">
+                  <ArrowDown strokeWidth={2} />
+                </ButtonCap>
               </a>
             </Button>
           ) : (
@@ -115,16 +117,18 @@ export function Closing({ label, onOpen }: { label: string; onOpen: () => void }
       <div className={WRAP}>
         <h2
           id="closing-title"
-          className="text-[min(10.5vw,2.75rem)] leading-[1.06] font-extrabold tracking-tight text-balance sm:text-[min(6.4vw,5.25rem)] sm:leading-none"
+          className="text-[2rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
         >
           {t('landing.closing.title', { left: formatMinutes(left, tLanding) })}
         </h2>
-        <p className="mt-5 text-lg text-muted-foreground lg:mt-8 lg:text-xl">
+        <p className="mt-4 text-[17px] text-muted-foreground lg:mt-5 lg:text-lg">
           {t('landing.closing.body', { count: read })}
         </p>
-        <Button size="lg" className="mt-8" onClick={onOpen}>
+        <Button size="lg" className="mt-8 max-sm:w-full" onClick={onOpen}>
           {label}
-          <ArrowRight aria-hidden="true" className="size-5" />
+          <ButtonCap>
+            <ArrowRight strokeWidth={2} />
+          </ButtonCap>
         </Button>
       </div>
     </section>

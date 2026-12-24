@@ -31,7 +31,7 @@ function StopText({ stop }: { stop: Topic }) {
   const soon = stop === 'wakeup' || stop === 'guard' ? SOON[stop] : null;
   return (
     <div>
-      <h3 className="text-[1.375rem] leading-[1.25] font-bold tracking-tight text-balance lg:text-[1.75rem]">
+      <h3 className="text-[1.375rem] leading-[1.25] font-bold tracking-tight text-balance lg:text-[1.625rem]">
         {t(`landing.day.stops.${stop}.title`, {
           start: clockText(7 * 60, i18n.language),
           lecture: clockText(8 * 60, i18n.language),

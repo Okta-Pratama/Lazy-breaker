@@ -27,7 +27,10 @@
     "now": {
       "clock": "It is {{time}}.",
       "left": "You have {{left}} left today.",
-      "scale": "One line, {{count}} minutes"
+      "scale": "One line, {{count}} minutes",
+      "ahead": "{{span}} from now",
+      "ago": "{{span}} ago",
+      "same": "now"
     },
     "day": {
       "title": "One day, from alarm to sleep",
