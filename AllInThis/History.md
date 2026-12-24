@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Contoh ketiga: satu aturan tampilan di semua halaman (branch lokal `usulan/landing`)
+**Dibuat/diubah (hanya di branch contoh):**
+- Huruf: Plus Jakarta Sans saja (Barlow batal), di aplikasi ukuran 12/14/16/24 ditambah 30 untuk skor, paling tebal 600 dan hanya untuk judul dan angka utama
+- Sudut: 8 px untuk tombol, isian, dan pilihan; 10 px untuk kartu, panel, dan dialog
+- `button.tsx`, `switch.tsx`, `ChoiceGroup.tsx`: kapsul, `ButtonCap`, dan `subtabs` dihapus; satu bentuk untuk semuanya
+- Sidebar, menu bawah, dan tab: penanda abu yang sama, tetap meluncur
+- Lebar isi dan tepi kiri disamakan di Wake Up, Lazy Guard, Buku, Ruang, papan tugas, dan Catat pengeluaran
+**Commit:**
+- `a98d9bc` refactor(ui): satu huruf, satu bentuk tombol, dan tepi yang sama di semua halaman
+- docs: commit dokumen ini sendiri (di `feat/ux-awam`)
+**Catatan:** Contoh kedua ditolak pemilik (terlalu ramai dan memaksa). Menunggu persetujuan; `feat/ux-awam` tidak berubah. Aplikasi 358/358, core, db, platform, ui, typecheck, ESLint, Prettier, E2E produksi + CSP 9/9, dan E2E tanpa internet lulus. Dilihat di Chromium: 18 halaman di HP (terang, gelap) dan PC (terang). HP fisik, Safari, Firefox, dan PC gelap belum.
+
 ## 2026-12-25 · Fase 10 · Contoh kedua: judul lebih kecil, tombol kapsul, menu yang meluncur (branch lokal `usulan/landing`)
 **Dibuat/diubah (hanya di branch contoh):**
 - `packages/ui/src/components/button.tsx`: tombol berbentuk kapsul, `ButtonCap` (ujung bulat berisi ikon yang bergerak saat ditunjuk), tautan dengan garis yang terisi dari kiri
