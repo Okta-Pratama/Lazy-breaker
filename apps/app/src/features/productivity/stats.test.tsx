@@ -1,11 +1,9 @@
 import { newId } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
-
-configure({ asyncUtilTimeout: 4000 });
 
 // Rabu, 9 Des 2026 pukul 10:00 WIB.
 const NOW = new Date('2026-12-09T10:00:00+07:00');

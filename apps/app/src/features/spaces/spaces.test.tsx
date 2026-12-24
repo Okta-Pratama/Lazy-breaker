@@ -1,15 +1,12 @@
 import type { RowOf, SpaceRole } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPlatform } from '@lazy-breaker/platform';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { NOTIFIED_KEY } from './components/SpaceNotifier';
 import { useActiveSpaceStore } from './lib/active-space-store';
-
-// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
 const OTHER = '22222222-2222-4222-8222-222222222222';

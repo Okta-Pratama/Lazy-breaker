@@ -1,6 +1,6 @@
 import { newId, type RowOf } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
@@ -11,9 +11,6 @@ import {
   updateColumn,
   type BoardRepos,
 } from './lib/board-actions';
-
-// Rute dimuat lazy; transform pertama di vitest bisa lebih dari 1 detik.
-configure({ asyncUtilTimeout: 4000 });
 
 // Rabu, 9 Des 2026 pukul 10:00 WIB.
 const NOW = new Date('2026-12-09T10:00:00+07:00');

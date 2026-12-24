@@ -4,8 +4,12 @@ import { afterEach } from 'vitest';
 
 // Sebagian tes (mis. aturan ESLint) berjalan di environment node tanpa DOM.
 if (typeof window !== 'undefined') {
-  const { cleanup } = await import('@testing-library/react');
+  const { cleanup, configure } = await import('@testing-library/react');
   await import('@/i18n');
+
+  // Halaman dimuat belakangan (lazy), jadi render pertamanya bisa lewat dari 1 detik bawaan saat
+  // komputer sibuk. Yang benar-benar tidak pernah muncul tetap gagal, hanya lebih lambat.
+  configure({ asyncUtilTimeout: 4_000 });
 
   afterEach(() => {
     cleanup();
