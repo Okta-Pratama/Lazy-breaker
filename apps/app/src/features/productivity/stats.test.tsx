@@ -142,6 +142,8 @@ describe('Statistik', () => {
     const card = await screen.findByRole('region', { name: 'Sejauh ini' });
     expect(await within(card).findByText(/^Skor hari ini 50/)).toBeInTheDocument();
     await user.click(within(card).getByRole('link', { name: 'Perkembangan' }));
-    expect(await screen.findByRole('heading', { name: 'Perkembangan', level: 1 })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Perkembangan', level: 1 }),
+    ).toBeInTheDocument();
   }, 20_000);
 });
