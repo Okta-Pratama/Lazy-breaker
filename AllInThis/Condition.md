@@ -26,6 +26,7 @@
 - [x] Lazy Guard + Wake Up jadi satu halaman (sekarang "Alarm & Kunci"), dengan alarm darurat dan HP senyap otomatis (About #169); uji di HP: `docs/manual-tests/penjaga.md`
 - [ ] Ide pemilik 2026-12-25: **anggaran tim**. Keuangan pribadi tetap tertutup; uang pribadi yang disisihkan muncul di tim sebagai setoran. **Diskusi dulu**: menunggu pemilik membenarkan pemahaman ini dan memutuskan siapa yang boleh memakai uang tim. Mengubah blueprint 12 (keuangan tim tadinya di luar cakupan)
 - [ ] Revisi sembilan poin (Cari, Produktif + buku sendiri + rapat tim, senyap ikut jadwal, Hari Ini & Pengaturan, Keuangan tidak tetap, profil, nama Penjaga, rumus, halaman buku tetap): delapan tahap di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` (About #170–#174). **Tahap 1 sampai 3 selesai** (About #172–#174): menu tinggal 6, tab Jadwal · Fokus · Tugas · Buku · Tim, Pengaturan tiga kelompok, rumus di papan tulis. Tahap 4–8 menunggu persetujuan
+- [ ] Ide pemilik 2026-12-25: **papan tulis untuk merancang**, bagiannya tampil di kartu tugas. Rencana di `docs/superpowers/plans/2026-12-25-papan-rancangan.md` (About #175), **menunggu persetujuan pemilik**
 - [ ] Revisi per halaman bersama pemilik, satu per satu; landing page paling akhir
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
 - [ ] Agentic AI dengan DeepSeek: usulan tahap pertama ada di rencana yang sama (diskusi dulu)
@@ -194,7 +195,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 7. Info yang Ditunggu dari Pemilik
 - **Tahap 4 sampai 8 dari rencana sembilan poin** disetujui atau diubah. Untuk itu juga perlu izin mengunduh editor (tahap 6).
-- **Papan baru lambat tersimpan ke server** (ditemukan 2026-12-25, bukan karena rumus): berkas papan dikirim sebelum barisnya sampai di server, ditolak `WHITEBOARD_NOT_FOUND` (500), lalu baru berhasil di percobaan ulang, sekitar 35 detik di uji lokal. Data tetap aman di perangkat. Belum diperbaiki.
+- **Rencana papan rancangan** disetujui atau diubah: tampilan contohnya, dan boleh tidaknya mulai dari bagian A dan B.
+- **Papan baru lambat tersimpan ke server** (ditemukan 2026-12-25, bukan karena rumus): berkas papan dikirim sebelum barisnya sampai di server, ditolak `WHITEBOARD_NOT_FOUND` (500), lalu baru berhasil di percobaan ulang, sekitar 35 detik di uji lokal. Data tetap aman di perangkat. Belum diperbaiki; jadi bagian A di rencana papan rancangan.
 - **Revisi per halaman:** halaman mana yang dikerjakan lebih dulu dan apa yang mengganggu di sana.
 - Diketahui: tes `onboarding.test.tsx` ("menyimpan zona waktu…") kadang gagal, 1 dari 12 putaran juga di `feat/ux-awam`. Penyebabnya belum dicari.
 - **Rencana kata motivasi** disetujui atau diubah, lalu `DEEPSEEK_API_KEY` dipasang pemilik sendiri di Supabase secrets.

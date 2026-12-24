@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Rencana papan tulis untuk merancang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-papan-rancangan.md`: bingkai papan jadi sampul kartu, panel Rancang
+- `docs/gaya-desain/rancangan-{hp,pc}.png`: contoh gambar
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 3 selesai: rumus di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/formula.ts`: data rumus, ukuran SVG, letak rumus baru, ganti isi di tempatnya
