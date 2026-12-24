@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 1 selesai, tahap 2 separuh jalan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Tahap 1: Penjaga jadi Alarm & Kunci, senyap hanya dari jadwal yang ada, Cari jadi lembar (`SearchSheet`)
+- Tahap 2: tab Jadwal, Fokus, Tugas, Buku, Tim di `FocusPage`; `SchedulePanel`, `ReadingPanel`, `LogPanel`, `BoardsPanel`, `TeamSchedule`; halaman `/books/notes`; `SchedulePage`, `LibraryPage`, `SearchPage` dihapus, alamat lamanya dialihkan
+- Menu tinggal 6; menu bawah HP: Hari Ini, Produktif, Keuangan, Alarm, Lainnya
+**Commit:**
+- `343d0ff` feat(guard): Penjaga jadi Alarm & Kunci, dan senyap hanya dari jadwal yang ada
+- `6081825` feat(search): Cari jadi lembar di atas halaman
+- `2090cea` feat(productivity): Jadwal dan Buku jadi tab di Produktif, menu tinggal enam
+**Catatan:** Belum: Pengaturan dikelompokkan, E2E, Android (sync + gradle), cek layar 320px dan bahasa Inggris, blueprint, README, Tech.
+
 ## 2026-12-25 · Fase 10 · Rencana revisi bertambah: profil, nama Penjaga, rumus, halaman buku (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md`: poin 6 sampai 9, tahap menjadi delapan
