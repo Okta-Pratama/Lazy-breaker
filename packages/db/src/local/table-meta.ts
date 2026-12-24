@@ -53,6 +53,7 @@ const naturalKeys: Partial<Record<SyncTableName, NonNullable<TableMeta['naturalK
   reading_progress: (r) => [r.user_id, r.book_id],
   event_exceptions: (r) => [r.event_id, r.occurrence_date],
   whiteboard_files: (r) => [r.whiteboard_id, r.excalidraw_file_id],
+  whiteboard_frames: (r) => [r.whiteboard_id, r.element_id],
   guard_apps: (r) => [r.device_id, r.app_id],
   app_usage_daily: (r) => [r.device_id, r.usage_date, r.app_id],
   checkins: (r) =>

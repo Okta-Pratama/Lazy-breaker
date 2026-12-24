@@ -172,6 +172,19 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     mime_type: 'image/png',
     size_bytes: 2048,
   },
+  whiteboard_frames: {
+    ...inSpace,
+    whiteboard_id: REF,
+    element_id: 'el-1',
+    name: 'Halaman Masuk',
+    width: 390,
+    height: 844,
+    image_path: `${U}/${REF}/frame-a.png`,
+    image_dark_path: null,
+    content_hash: '3-abc',
+    scene_version: 2,
+    removed_at: null,
+  },
   boards: {
     ...inSpace,
     title: 'Papan Utama',
@@ -203,6 +216,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     position: 1.5,
     completed_at: null,
     linked_whiteboard_id: null,
+    linked_whiteboard_frame_id: null,
     linked_book_id: null,
     assignee_id: null,
   },
@@ -368,8 +382,8 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 
 describe('skema baris tabel', () => {
   it('mencakup tepat 33 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(33);
-    expect(new Set(syncTableNames).size).toBe(33);
+    expect(syncTableNames).toHaveLength(34);
+    expect(new Set(syncTableNames).size).toBe(34);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 

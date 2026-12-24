@@ -13,6 +13,7 @@ const laterTables = new Set<SyncTableName>([
   'finance_incomes',
   'finance_expenses',
   'finance_transfers',
+  'whiteboard_frames',
 ]);
 /** Tabel isi ruang yang sudah ada di versi 1 dan mendapat index space_id di versi 2. */
 const v2InSpaceTables: readonly SyncTableName[] = [
@@ -26,6 +27,7 @@ const v2InSpaceTables: readonly SyncTableName[] = [
 /** Tabel isi ruang (punya kolom space_id). */
 export const inSpaceTables = new Set<SyncTableName>([
   ...v2InSpaceTables,
+  'whiteboard_frames',
   'card_comments',
   'space_activity',
 ]);
@@ -91,6 +93,16 @@ export interface WhiteboardFileCache {
   cachedAt: string;
 }
 
+/** Gambar bingkai (sampul kartu) untuk tampil offline; satu entri per bingkai & tema. */
+export interface WhiteboardFrameCache {
+  /** `{frameId}:light` / `{frameId}:dark`. */
+  key: string;
+  frameId: string;
+  hash: string;
+  sceneVersion: number;
+  blob: Blob;
+}
+
 export interface KvEntry {
   key: string;
   value: unknown;
@@ -108,6 +120,7 @@ export class LazyBreakerDb extends Dexie {
   whiteboard_drafts!: Table<WhiteboardDraft, string>;
   whiteboard_scene_cache!: Table<WhiteboardSceneCache, string>;
   whiteboard_file_cache!: Table<WhiteboardFileCache, string>;
+  whiteboard_frame_cache!: Table<WhiteboardFrameCache, string>;
 
   constructor(name = 'lazy-breaker') {
     super(name);
@@ -148,6 +161,11 @@ export class LazyBreakerDb extends Dexie {
       finance_incomes: 'id, updated_at, user_id, period_start',
       finance_expenses: 'id, updated_at, user_id, pocket_id, spent_at',
       finance_transfers: 'id, updated_at, user_id, period_start',
+    });
+    // Versi 6 (About #176): bingkai papan tulis sebagai sampul kartu.
+    this.version(6).stores({
+      whiteboard_frames: 'id, updated_at, user_id, space_id, whiteboard_id',
+      whiteboard_frame_cache: 'key, frameId',
     });
   }
 

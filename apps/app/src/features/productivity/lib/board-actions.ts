@@ -145,6 +145,7 @@ export async function createCard(
     position: lastPosition(cards.filter((c) => c.column_id === column.id)) + 1,
     completed_at: column.is_done_column ? now.toISOString() : null,
     linked_whiteboard_id: null,
+    linked_whiteboard_frame_id: null,
     linked_book_id: null,
     assignee_id: null,
   };

@@ -7,6 +7,7 @@ export {
   type SyncCursor,
   type WhiteboardDraft,
   type WhiteboardFileCache,
+  type WhiteboardFrameCache,
   type WhiteboardSceneCache,
 } from './local/database';
 export { enqueue, hasPending } from './local/outbox';
@@ -91,6 +92,12 @@ export {
   imagePath,
   type WhiteboardImages,
 } from './whiteboard/images';
+export {
+  createWhiteboardFrames,
+  frameCacheKey,
+  type FrameTheme,
+  type WhiteboardFrames,
+} from './whiteboard/frames';
 export {
   classifySpacesError,
   SpacesRemoteError,

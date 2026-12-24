@@ -562,6 +562,7 @@ export type Database = {
           id: string;
           labels: string[];
           linked_book_id: string | null;
+          linked_whiteboard_frame_id: string | null;
           linked_whiteboard_id: string | null;
           position: number;
           priority: number;
@@ -586,6 +587,7 @@ export type Database = {
           id?: string;
           labels?: string[];
           linked_book_id?: string | null;
+          linked_whiteboard_frame_id?: string | null;
           linked_whiteboard_id?: string | null;
           position?: number;
           priority?: number;
@@ -609,6 +611,7 @@ export type Database = {
           id?: string;
           labels?: string[];
           linked_book_id?: string | null;
+          linked_whiteboard_frame_id?: string | null;
           linked_whiteboard_id?: string | null;
           position?: number;
           priority?: number;
@@ -652,6 +655,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'books';
             referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'cards_linked_whiteboard_frame_space_fkey';
+            columns: ['linked_whiteboard_frame_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'whiteboard_frames';
+            referencedColumns: ['id', 'space_id'];
           },
           {
             foreignKeyName: 'cards_linked_whiteboard_space_fkey';
@@ -1947,6 +1957,79 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'whiteboard_files_whiteboard_space_fkey';
+            columns: ['whiteboard_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'whiteboards';
+            referencedColumns: ['id', 'space_id'];
+          },
+        ];
+      };
+      whiteboard_frames: {
+        Row: {
+          content_hash: string;
+          created_at: string;
+          deleted_at: string | null;
+          element_id: string;
+          height: number;
+          id: string;
+          image_dark_path: string | null;
+          image_path: string | null;
+          name: string;
+          removed_at: string | null;
+          scene_version: number;
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+          whiteboard_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_hash?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          element_id: string;
+          height?: number;
+          id?: string;
+          image_dark_path?: string | null;
+          image_path?: string | null;
+          name?: string;
+          removed_at?: string | null;
+          scene_version?: number;
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+          whiteboard_id: string;
+          width?: number;
+        };
+        Update: {
+          content_hash?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          element_id?: string;
+          height?: number;
+          id?: string;
+          image_dark_path?: string | null;
+          image_path?: string | null;
+          name?: string;
+          removed_at?: string | null;
+          scene_version?: number;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          whiteboard_id?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'whiteboard_frames_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'whiteboard_frames_whiteboard_id_space_id_fkey';
             columns: ['whiteboard_id', 'space_id'];
             isOneToOne: false;
             referencedRelation: 'whiteboards';

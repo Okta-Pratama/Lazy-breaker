@@ -80,6 +80,8 @@ begin
   insert into public.whiteboards (id, user_id) values (v_wb, p_user);
   insert into public.whiteboard_files (user_id, whiteboard_id, excalidraw_file_id, storage_path, mime_type)
     values (p_user, v_wb, 'f1', p_user || '/wb/f1.png', 'image/png');
+  insert into public.whiteboard_frames (user_id, space_id, whiteboard_id, element_id)
+    values (p_user, (select space_id from public.whiteboards where id = v_wb), v_wb, 'el-1');
   insert into public.cards (user_id, board_id, column_id, title) values (p_user, v_board, v_column, 'Kartu');
   insert into public.activity_sessions (user_id, activity_type_id, started_at, ended_at)
     values (p_user, v_type, now() - interval '1 hour', now());

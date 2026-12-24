@@ -51,6 +51,8 @@ export interface WhiteboardSaverDeps {
    * tanpa ini berkasnya ditolak dan baru berhasil setelah sync berkala, puluhan detik kemudian.
    */
   pushRows?: () => Promise<unknown>;
+  /** Isi papan sudah tersimpan di server (mis. gambar ulang sampul kartu). Tidak ditunggu. */
+  onSaved?: (id: string) => void;
 }
 
 export type FlushResult =
@@ -252,6 +254,7 @@ export function createWhiteboardSaver(deps: WhiteboardSaverDeps): WhiteboardSave
         });
         const previous = await markSaved(id, draft, version, path, thumb);
         if (previous.length > 0) await removeQuietly(previous);
+        deps.onSaved?.(id);
         return { status: 'saved', version };
       } catch (error) {
         if (uploaded || thumb) await removeQuietly([uploaded ? path : null, thumb]);
