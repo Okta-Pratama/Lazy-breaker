@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Contoh landing page baru, belum dipasang (branch lokal `usulan/landing`)
+**Dibuat/diubah (hanya di branch contoh):**
+- `features/landing/components/`: `TodayLine` (garis hari selebar layar, jarumnya jam pengunjung), `DayWalk` + `DayExamples` (satu hari dari 05.30 sampai tidur, contohnya bergerak saat digulir), `GuardDemo` (panel Lazy Guard yang bisa dicoba)
+- `features/landing/lib/`: `day-line.ts` dan `guard-demo.ts` (hitungan murni, tes dulu), `day-clock.ts`, `layout.ts`; `use-landing-motion.ts` tinggal gulir halus dan satu sapuan jarum
+- `PhonePreview.tsx` dihapus, teks `landing.*` ditulis ulang di `id.json` dan `en.json`
+**Commit:**
+- `2d07bfa` feat(ui): hitungan garis hari dan contoh Lazy Guard untuk landing
+- `5d5a38e` feat(ui): usulan landing page "Satu hari, diukur"
+- docs: Condition, gaya desain, commit dokumen ini sendiri (di `feat/ux-awam`)
+**Catatan:** Menunggu persetujuan pemilik; landing di `feat/ux-awam` tidak berubah. Di branch contoh: tes aplikasi 350/350, typecheck, ESLint, Prettier, dan build web lolos. Dilihat di Chromium pada lebar 320, 390, 820, 1280, 1440, dan 1920 px, terang dan gelap, Indonesia dan Inggris: tidak ada yang meluber. HP fisik, Safari, dan Firefox belum.
+
 ## 2026-12-24 · Fase 10 · Sudut tegas dan sidebar yang melebar saat ditunjuk (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/ui/src/styles/theme.css`: sudut 2/4/6/8 px, varian `can-hover:` untuk perangkat bermouse
