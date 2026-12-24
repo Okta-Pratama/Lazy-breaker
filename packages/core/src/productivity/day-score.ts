@@ -50,7 +50,8 @@ export function scheduleScoreParts(input: ScheduleScoreInput): ScheduleScorePart
   const { occurrences, checkins, now } = input;
   const nowMs = now.getTime();
   const mandatory = occurrences.filter(
-    (o) => o.priority === 3 && o.kind !== 'sleep' && o.kind !== 'prayer',
+    // Rapat tim tidak di-check-in, jadi tidak boleh terhitung "terlewat".
+    (o) => !o.meeting && o.priority === 3 && o.kind !== 'sleep' && o.kind !== 'prayer',
   );
   const prayers = input.prayerCheckins ? occurrences.filter((o) => o.kind === 'prayer') : [];
   return {

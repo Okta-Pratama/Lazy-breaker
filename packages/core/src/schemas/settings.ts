@@ -190,6 +190,11 @@ export const wakeupSettingsSchema = z
       .nullable()
       .catch(null)
       .default(null),
+    /**
+     * Alarm rapat tim: id rapat → menit sebelum mulai (About #180). Di sini, bukan di baris
+     * rapatnya, karena pilihan ini pribadi dan tidak boleh terlihat tim.
+     */
+    meetingAlarms: z.record(z.string(), minutes(120)).catch({}).default({}),
   })
   .prefault({});
 

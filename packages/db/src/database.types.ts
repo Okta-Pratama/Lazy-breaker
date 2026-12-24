@@ -1642,6 +1642,118 @@ export type Database = {
           },
         ];
       };
+      space_meeting_replies: {
+        Row: {
+          answer: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          meeting_id: string;
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          meeting_id: string;
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          answer?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          meeting_id?: string;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_meeting_replies_meeting_id_space_id_fkey';
+            columns: ['meeting_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'space_meetings';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'space_meeting_replies_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      space_meetings: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          duration_minutes: number;
+          id: string;
+          link: string | null;
+          location: string | null;
+          rrule: string | null;
+          space_id: string;
+          start_date: string;
+          start_time: string;
+          timezone: string;
+          title: string;
+          until_date: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          duration_minutes?: number;
+          id?: string;
+          link?: string | null;
+          location?: string | null;
+          rrule?: string | null;
+          space_id: string;
+          start_date: string;
+          start_time: string;
+          timezone?: string;
+          title: string;
+          until_date?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          duration_minutes?: number;
+          id?: string;
+          link?: string | null;
+          location?: string | null;
+          rrule?: string | null;
+          space_id?: string;
+          start_date?: string;
+          start_time?: string;
+          timezone?: string;
+          title?: string;
+          until_date?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_meetings_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       space_members: {
         Row: {
           consented_at: string | null;

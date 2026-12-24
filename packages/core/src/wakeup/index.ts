@@ -6,6 +6,7 @@ export {
 } from './alarm-times';
 export {
   buildWakeNativeConfig,
+  MEETING_ALARM_PREFIX,
   WAKE_CONFIG_VERSION,
   WAKE_HORIZON_DAYS,
   wakeNativeConfigSchema,

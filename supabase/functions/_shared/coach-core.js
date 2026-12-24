@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 1dbd08a59237b67d
+// source-hash: bc3c4fc20716ad18
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5973,7 +5973,12 @@ var wakeupSettingsSchema = object({
 	alarmMute: object({
 		until: datetime({ offset: true }).nullable(),
 		mode: quietModeSchema
-	}).nullable().catch(null).default(null)
+	}).nullable().catch(null).default(null),
+	/**
+	* Alarm rapat tim: id rapat → menit sebelum mulai (About #180). Di sini, bukan di baris
+	* rapatnya, karena pilihan ini pribadi dan tidak boleh terlihat tim.
+	*/
+	meetingAlarms: record(string(), minutes$1(120)).catch({}).default({})
 }).prefault({});
 var coachSettingsSchema = object({
 	enabled: boolean().default(false),
@@ -6260,6 +6265,30 @@ var cardCommentsRowSchema = object({
 	card_id: uuid,
 	body: string().min(1).max(4e3),
 	mentions: array(uuid)
+});
+/** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
+var spaceMeetingsRowSchema = object({
+	...inSpace,
+	title: string().min(1).max(120),
+	timezone: string().min(1),
+	start_date: date,
+	start_time: time,
+	duration_minutes: number().int().min(1).max(1440),
+	rrule: nullable(string()),
+	until_date: nullable(date),
+	location: nullable(string()),
+	link: nullable(string())
+});
+var meetingAnswerSchema = _enum([
+	"yes",
+	"maybe",
+	"no"
+]);
+/** Jawaban satu anggota, berlaku untuk seluruh pengulangan rapatnya. */
+var spaceMeetingRepliesRowSchema = object({
+	...inSpace,
+	meeting_id: uuid,
+	answer: meetingAnswerSchema
 });
 var spaceActivityKindSchema = _enum([
 	"card_created",
@@ -6644,6 +6673,8 @@ var rowSchemas$1 = {
 	card_comments: cardCommentsRowSchema,
 	space_activity: spaceActivityRowSchema,
 	activity_sessions: activitySessionsRowSchema,
+	space_meetings: spaceMeetingsRowSchema,
+	space_meeting_replies: spaceMeetingRepliesRowSchema,
 	guard_apps: guardAppsRowSchema,
 	app_usage_daily: appUsageDailyRowSchema,
 	quota_ledger: quotaLedgerRowSchema,

@@ -177,6 +177,30 @@ export const cardCommentsRowSchema = z.object({
   mentions: z.array(uuid),
 });
 
+/** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
+export const spaceMeetingsRowSchema = z.object({
+  ...inSpace,
+  title: z.string().min(1).max(120),
+  timezone: z.string().min(1),
+  start_date: date,
+  start_time: time,
+  duration_minutes: z.number().int().min(1).max(1440),
+  rrule: nullable(z.string()),
+  until_date: nullable(date),
+  location: nullable(z.string()),
+  link: nullable(z.string()),
+});
+
+export const meetingAnswerSchema = z.enum(['yes', 'maybe', 'no']);
+export type MeetingAnswer = z.infer<typeof meetingAnswerSchema>;
+
+/** Jawaban satu anggota, berlaku untuk seluruh pengulangan rapatnya. */
+export const spaceMeetingRepliesRowSchema = z.object({
+  ...inSpace,
+  meeting_id: uuid,
+  answer: meetingAnswerSchema,
+});
+
 export const spaceActivityKindSchema = z.enum([
   'card_created',
   'card_moved',
@@ -583,6 +607,8 @@ export const rowSchemas = {
   card_comments: cardCommentsRowSchema,
   space_activity: spaceActivityRowSchema,
   activity_sessions: activitySessionsRowSchema,
+  space_meetings: spaceMeetingsRowSchema,
+  space_meeting_replies: spaceMeetingRepliesRowSchema,
   guard_apps: guardAppsRowSchema,
   app_usage_daily: appUsageDailyRowSchema,
   quota_ledger: quotaLedgerRowSchema,
