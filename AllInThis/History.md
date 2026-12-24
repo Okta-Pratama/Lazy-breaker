@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Rencana revisi lima poin (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md`: rencana enam tahap
+- `docs/gaya-desain/revisi-*.png`: gambar contoh HP dan PC
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana, kode aplikasi belum diubah. Menunggu persetujuan pemilik.
+
 ## 2026-12-25 · Fase 10 · Menu Penjaga: alarm darurat dan HP senyap otomatis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/guard`: `GuardPage` satu halaman (Waktu Santai, Alarm, Saat ada jadwal), `SilenceSheet`, `SilencePicker`, `DuringSchedule`, `use-sound-sync`
