@@ -2,7 +2,7 @@ import type { AutoSilenceSettings, RowOf } from '@lazy-breaker/core';
 import { Button, Card, SheetDescription } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { describeRepeat, formatDay, formatWallClock } from '@/features/schedule';
+import { describeWhen } from '@/features/schedule';
 import { SearchField } from '@/shared/ListControls';
 import { categoryName, type SilenceChoice } from '../lib/silence';
 
@@ -46,12 +46,6 @@ export function SilencePicker({
   const shown = upcoming
     .filter((e) => e.title.toLocaleLowerCase(locale).includes(needle))
     .sort((a, b) => a.title.localeCompare(b.title, locale));
-  const when = (e: RowOf<'events'>) =>
-    [
-      e.rrule ? describeRepeat(e, t) : formatDay(e.start_date, locale),
-      ...(e.start_time ? [formatWallClock(e.start_time, locale)] : []),
-    ].join(', ');
-
   // Yang tersimpan tetapi sedang tidak punya jadwal tidak dihitung: angkanya harus cocok dengan layar.
   const picked =
     choices.filter((c) => categories.has(c.category)).length +
@@ -111,7 +105,9 @@ export function SilencePicker({
                         <span className="block leading-snug font-medium text-pretty">
                           {e.title}
                         </span>
-                        <span className="block text-sm text-muted-foreground">{when(e)}</span>
+                        <span className="block text-sm text-muted-foreground">
+                          {describeWhen(e, locale, t)}
+                        </span>
                       </span>
                     </label>
                   </li>

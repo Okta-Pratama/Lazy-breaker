@@ -1,6 +1,6 @@
 import { newId } from '@lazy-breaker/core';
 import { createRepository } from '@lazy-breaker/db';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
@@ -17,10 +17,10 @@ describe('matchScore', () => {
   });
 });
 
-describe('halaman Cari', () => {
+describe('lembar Cari', () => {
   it('menemukan papan dan melewatkan yang sudah dihapus', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/search');
+    const { db, router } = await renderApp('/finance');
     const boards = createRepository(db, 'boards', {
       now: Date.now,
       newId,
@@ -31,6 +31,8 @@ describe('halaman Cari', () => {
     const old = await boards.create({ ...row, title: 'Skripsi lama', space_id: TEST_SPACE });
     await boards.softDelete(old.id);
 
+    await screen.findByRole('heading', { level: 1 });
+    await user.keyboard('{Control>}k{/Control}');
     await user.type(await screen.findByRole('searchbox', { name: 'Cari di semua fitur' }), 'skr');
     expect(await screen.findByRole('link', { name: 'Skripsi' })).toHaveAttribute(
       'href',
@@ -39,5 +41,41 @@ describe('halaman Cari', () => {
     expect(screen.queryByRole('link', { name: 'Skripsi lama' })).toBeNull();
     await user.type(screen.getByRole('searchbox'), 'zzz');
     expect(await screen.findByText('Tidak ada hasil untuk "skrzzz"')).toBeInTheDocument();
+    // Lembar menutup dan halaman di belakangnya tetap sama.
+    await user.click(screen.getByRole('button', { name: 'Batal' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(router.state.location.pathname).toBe('/finance');
+  });
+
+  it('Enter membuka hasil teratas', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/');
+    const board = await createRepository(db, 'boards', {
+      now: Date.now,
+      newId,
+      userId: () => TEST_USER,
+    }).create({
+      description: null,
+      color: null,
+      position: 0,
+      is_archived: false,
+      title: 'Skripsi',
+      space_id: TEST_SPACE,
+    });
+    const [button] = await screen.findAllByRole('button', { name: 'Cari' });
+    if (!button) throw new Error('tombol Cari tidak ada');
+    await user.click(button);
+    await user.type(await screen.findByRole('searchbox'), 'skr');
+    await screen.findByRole('link', { name: 'Skripsi' });
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/focus/boards/${board.id}`));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('alamat lama membuka lembarnya di Hari Ini, lengkap dengan kata kuncinya', async () => {
+    const { router } = await renderApp('/search?q=skripsi');
+    expect(await screen.findByRole('searchbox')).toHaveValue('skripsi');
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(router.state.location.pathname).toBe('/');
   });
 });

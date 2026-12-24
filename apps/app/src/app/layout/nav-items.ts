@@ -5,7 +5,6 @@ import {
   CalendarDays,
   ChartColumn,
   House,
-  Search,
   Settings,
   Target,
   Wallet,
@@ -77,8 +76,6 @@ export const navItems: readonly NavItem[] = [
     labelKey: 'nav.stats',
     mobile: 'more',
   },
-  // Di sidebar tampil paling atas (Sidebar.tsx), di HP ada di Lainnya.
-  { key: 'search', path: '/search', icon: Search, labelKey: 'nav.search', mobile: 'more' },
   { key: 'settings', path: '/settings', icon: Settings, labelKey: 'nav.settings', mobile: 'more' },
 ];
 

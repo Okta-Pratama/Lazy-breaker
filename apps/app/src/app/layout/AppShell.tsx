@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
 import { TimerHost } from '@/features/productivity';
+import { SearchHost } from '@/features/search';
 import { MotionProvider, PageTransition } from '@/shared/motion';
 import { BottomNav } from './BottomNav';
 import { OfflineBanner } from './OfflineBanner';
@@ -44,6 +45,7 @@ export function AppShell() {
           </PageTransition>
         </main>
         <BottomNav />
+        <SearchHost />
         <UndoToast />
         <ScrollRestoration />
       </div>

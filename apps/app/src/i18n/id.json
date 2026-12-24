@@ -3018,7 +3018,8 @@
       "whiteboard": "Papan tulis",
       "book": "Buku",
       "finance": "Keuangan"
-    }
+    },
+    "cancel": "Batal"
   },
   "account": {
     "title": "Akun",

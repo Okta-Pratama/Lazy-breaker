@@ -1,5 +1,6 @@
 import { parseRRule, type RowOf } from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
+import { formatDay, formatWallClock } from './time';
 
 /** "Setiap 3 minggu: Sab", "Setiap bulan: Jum ke-2, Jum ke-4", sampai tanggal …. */
 export function describeRepeat(
@@ -33,4 +34,14 @@ export function describeRepeat(
     }
   }
   return row.until_date ? t('schedule.repeat.until', { text, date: row.until_date }) : text;
+}
+
+/** "Setiap pekan: Sen, 08.00" atau "Jumat, 25 Desember, 09.30": kapan jadwal ini terjadi. */
+export function describeWhen(
+  row: Pick<RowOf<'events'>, 'rrule' | 'until_date' | 'start_date' | 'start_time'>,
+  locale: string,
+  t: TFunction,
+): string {
+  const day = row.rrule ? describeRepeat(row, t) : formatDay(row.start_date, locale);
+  return row.start_time ? `${day}, ${formatWallClock(row.start_time, locale)}` : day;
 }

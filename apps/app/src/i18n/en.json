@@ -3018,7 +3018,8 @@
       "whiteboard": "Whiteboards",
       "book": "Books",
       "finance": "Finance"
-    }
+    },
+    "cancel": "Cancel"
   },
   "account": {
     "title": "Account",

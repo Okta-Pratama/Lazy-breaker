@@ -1,6 +1,8 @@
 import { cn } from '@lazy-breaker/ui';
+import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
+import { openSearch } from '@/features/search';
 import { Logo } from '@/shared/Logo';
 import { useGlide } from '@/shared/use-glide';
 import { usePlatform } from '../use-platform';
@@ -8,15 +10,18 @@ import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from '.
 
 /** Awal kelompok: alat pendukung dan Pengaturan dipisah jarak dari menu harian. */
 const GROUP_STARTS: readonly string[] = ['guard', 'settings'];
-const TOP_KEY = 'search';
-const SIDEBAR_ITEMS = [
-  ...navItems.filter((item) => item.key === TOP_KEY),
-  ...navItems.filter((item) => item.key !== TOP_KEY),
-];
 
 /** Tulisan yang baru terlihat saat sidebar melebar; letaknya tetap, jadi ikonnya tidak bergeser. */
 const REVEAL =
   'can-hover:opacity-0 can-hover:transition-opacity can-hover:delay-150 can-hover:duration-150 can-hover:group-hover/side:opacity-100 can-hover:group-hover/side:delay-100 can-hover:group-has-focus-visible/side:opacity-100';
+
+const LABEL = cn(
+  'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-sm can-hover:whitespace-nowrap',
+  REVEAL,
+);
+const ITEM =
+  'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar can-hover:min-h-11 can-hover:flex-row can-hover:justify-start can-hover:gap-3.5 can-hover:px-3 can-hover:py-0';
+const IDLE = 'text-muted-foreground hover:bg-secondary hover:text-foreground';
 
 /**
  * Sidebar ≥640px. Dengan mouse hanya ikon yang tampil, lalu melebar selama ditunjuk (About #164).
@@ -54,7 +59,19 @@ export function Sidebar() {
               className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-secondary opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
             />
             <ul>
-              {SIDEBAR_ITEMS.map((item) => (
+              <li className="mb-4">
+                <button
+                  type="button"
+                  onClick={openSearch}
+                  aria-keyshortcuts="Control+K Meta+K"
+                  data-glide-item
+                  className={cn(ITEM, IDLE, 'w-full')}
+                >
+                  <Search aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+                  <span className={LABEL}>{t('nav.search')}</span>
+                </button>
+              </li>
+              {navItems.map((item) => (
                 <li key={item.key} className={cn(GROUP_STARTS.includes(item.key) && 'mt-4')}>
                   <SidebarLink item={item} active={item.key === activeKey} />
                 </li>
@@ -78,23 +95,10 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
       aria-current={active ? 'page' : undefined}
       data-glide-item
       data-glide={active ? '' : undefined}
-      className={cn(
-        'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
-        'can-hover:min-h-11 can-hover:flex-row can-hover:justify-start can-hover:gap-3.5 can-hover:px-3 can-hover:py-0',
-        active
-          ? 'font-medium text-foreground'
-          : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-      )}
+      className={cn(ITEM, active ? 'font-medium text-foreground' : IDLE)}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-      <span
-        className={cn(
-          'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-sm can-hover:whitespace-nowrap',
-          REVEAL,
-        )}
-      >
-        {t(item.labelKey)}
-      </span>
+      <span className={LABEL}>{t(item.labelKey)}</span>
       {/* Keterangan "Aplikasi/Android" cukup untuk pembaca layar; halamannya sendiri menjelaskan. */}
       {badgeKey ? <span className="sr-only">({t(badgeKey)})</span> : null}
     </Link>

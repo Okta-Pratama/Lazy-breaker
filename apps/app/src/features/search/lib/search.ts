@@ -1,3 +1,4 @@
+import type { RowOf } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
 
 export type SearchKind = 'schedule' | 'card' | 'board' | 'whiteboard' | 'book' | 'finance';
@@ -30,7 +31,10 @@ export function matchScore(query: string, title: string, extra: string | null): 
 export async function searchAll(
   db: LazyBreakerDb,
   query: string,
-  labels: { formatAmount: (amount: number) => string },
+  labels: {
+    formatAmount: (amount: number) => string;
+    describeEvent: (event: RowOf<'events'>) => string;
+  },
 ): Promise<SearchHit[]> {
   if (query.trim().length < MIN_QUERY) return [];
   const live = <T extends { deleted_at: string | null }>(rows: T[]) =>
@@ -54,7 +58,7 @@ export async function searchAll(
         key: e.id,
         kind: 'schedule' as const,
         title: e.title,
-        detail: e.location,
+        detail: [labels.describeEvent(e), e.location].filter(Boolean).join(', '),
         extra: [e.location, e.description].filter(Boolean).join(' '),
         href: `/schedule/${e.id}`,
       })),

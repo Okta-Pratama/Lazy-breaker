@@ -1,5 +1,5 @@
 import { Button, Section, Skeleton } from '@lazy-breaker/ui';
-import { Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
@@ -7,6 +7,7 @@ import { TodayFinance } from '@/features/finance';
 import { TodayLeisure } from '@/features/guard';
 import { AssignedCards, DueCards, StartFocusButton, TodayProgress } from '@/features/productivity';
 import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
+import { openSearch } from '@/features/search';
 import { TeamPresenceCards } from '@/features/spaces';
 import { TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
@@ -41,13 +42,26 @@ export function Component() {
             {name ? t('today.greeting.withName', { greeting, name }) : greeting}
           </>
         }
+        compact
         actions={
-          <Button asChild variant="outline" size="lg" className="max-lg:hidden">
-            <Link to="/schedule/new">
-              <Plus aria-hidden="true" strokeWidth={1.75} />
-              {t('schedule.add')}
-            </Link>
-          </Button>
+          <>
+            {/* Di layar lebih lebar Cari ada di sidebar. */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-mr-3 self-start sm:hidden"
+              aria-label={t('nav.search')}
+              onClick={openSearch}
+            >
+              <Search aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+            <Button asChild variant="outline" size="lg" className="max-lg:hidden">
+              <Link to="/schedule/new">
+                <Plus aria-hidden="true" strokeWidth={1.75} />
+                {t('schedule.add')}
+              </Link>
+            </Button>
+          </>
         }
       />
       <div className="mt-6 flex flex-col gap-10">
