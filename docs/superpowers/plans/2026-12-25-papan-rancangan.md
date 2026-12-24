@@ -1,6 +1,6 @@
 # Rencana: papan tulis untuk merancang, bagiannya tampil di kartu tugas
 
-> **Status:** ide pemilik 2026-12-25, maksudnya sudah dibenarkan pemilik. Disetujui 2026-12-25. **Bagian A dan B selesai (About #176); bagian C menunggu pemilik mencoba B.**
+> **Status:** ide pemilik 2026-12-25, maksudnya sudah dibenarkan pemilik. Disetujui 2026-12-25. **Bagian A, B, dan C selesai (About #176, #177).**
 > Contoh gambar: [HP](../../gaya-desain/rancangan-hp.png) · [PC](../../gaya-desain/rancangan-pc.png)
 
 ## Idenya

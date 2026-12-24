@@ -40,6 +40,13 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - `/workspace/{id}?frame={element_id}` membuka papan tepat di bingkai itu.
 - Sampul dimuat saat kartunya hampir terlihat, dan disimpan di perangkat (`whiteboard_frame_cache`) untuk offline.
 
+### 4.3 Panel **Rancang** (About #177)
+- Tombol "Rancang" membuka panel di kanan (layar ≥ 1024 px) atau lembar dari bawah. Di HP, Rancang, Tabel, dan Rumus digabung di tombol **Sisipkan** (+).
+- Bingkai siap pakai: HP 390 × 844 dan laptop 1366 × 768. Bingkai baru berjajar di kanan yang sudah ada dan diberi nama yang belum dipakai ("HP 2").
+- Komponen: tombol, isian, kartu, daftar, gambar, menu atas. Isinya bentuk Excalidraw biasa yang dikelompokkan, bergaris lurus dengan huruf Nunito, jadi teks dan warnanya bisa diubah.
+- Diketuk: masuk ke bingkai yang dipilih (atau yang ada di tengah layar), di bawah isi yang sudah ada. Ditarik dengan mouse: ditaruh di tempat dilepas.
+- Bentuk dan letaknya dihitung di `packages/core/src/workspace/design.ts`.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -72,6 +79,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
+- [x] Panel Rancang (§4.3), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Papan rancangan bagian C: panel Rancang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/design.ts`, `placement.ts`: bingkai HP/laptop, enam komponen, mencari tempat kosong
+- `features/workspace`: `DesignPanel`, `lib/design-items`; `WhiteboardEditor` (klik, tarik, tombol Sisipkan di HP); `fit-text-to-font` memuat Nunito
+- E2E panel Rancang; blueprint 06, README, Tech, `docs/manual-tests/papan-rancangan.md`
+**Commit:**
+- `15ccb67` feat(core): bingkai layar dan komponen siap pakai untuk papan tulis
+- `e50f7d5` feat(workspace): panel Rancang dan tombol Sisipkan di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 758, platform 56, db 101, ui 55, app 402; E2E 11/11, offline 1/1, CSP 3/3; build Android berhasil. Database tidak berubah. Belum diuji di HP fisik. Belum di-push.
+
 ## 2026-12-25 · Fase 10 · Papan rancangan bagian A dan B: bingkai jadi sampul kartu (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/db/src/whiteboard/`: `saver` mengirim baris papan baru sebelum berkasnya; `frames` menggambar, menyimpan, dan memuat gambar bingkai

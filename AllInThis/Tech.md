@@ -96,7 +96,7 @@ lazy-breaker/
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail,
-│       │                           FramePicker, FrameCover, BlobImage), lib/ (saver, hooks, actions, linked-frame,
+│       │                           FramePicker, FrameCover, BlobImage, DesignPanel), lib/ (design-items, saver, hooks, actions, linked-frame,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets,
 │       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx

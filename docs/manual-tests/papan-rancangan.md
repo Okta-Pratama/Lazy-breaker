@@ -13,3 +13,10 @@ Belum pernah dicoba di HP fisik. Yang perlu dirasakan langsung: membuat dan memb
 9. Nyalakan mode pesawat dan buka lagi papan tugasnya. Sampulnya tetap tampil.
 10. Hapus bingkainya dari papan. Kartunya tetap ada tanpa sampul, dan detail kartu menulis sebabnya.
 11. Di ruang tim, minta anggota lain membuka papan itu dan mengubahnya. Dulu anggota lain tidak bisa.
+
+## Panel Rancang
+
+12. Di HP ketuk **+ › Rancang › HP**. Lembarnya tertutup dan bingkainya tampil utuh.
+13. Tambahkan Menu atas, Isian, dan Tombol. Ketiganya harus tersusun ke bawah di dalam bingkai.
+14. Ketuk dua kali tulisan di tombol dan ganti teksnya.
+15. Di laptop buka **Rancang**, lalu tarik **Gambar** ke dalam bingkai.
