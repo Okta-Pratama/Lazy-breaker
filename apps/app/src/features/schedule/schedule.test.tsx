@@ -316,6 +316,8 @@ describe('Mengubah jadwal berulang', () => {
     const group = await screen.findByRole('group', { name: 'Suara HP' });
     await user.click(within(group).getByRole('radio', { name: 'Getar' }));
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    // Formulirnya juga memuat "Suara HP" dan "Getar"; tunggu sampai ia tertutup.
+    await waitFor(() => expect(screen.queryByLabelText('Nama jadwal')).toBeNull());
     expect(await screen.findByText('Suara HP')).toBeInTheDocument();
     expect(await screen.findByText('Getar')).toBeInTheDocument();
     const guard = (await db.rows('user_settings').get(TEST_USER))?.guard as {
