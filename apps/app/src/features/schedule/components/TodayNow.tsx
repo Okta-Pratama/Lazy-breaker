@@ -109,12 +109,19 @@ function NowActions({
     });
   }
   const mark = (status: CheckinStatus) => () => main && run(save(main, status));
+  const open = main !== null && !checkin;
 
   if (!main && !action) return null;
   return (
     <>
-      <div className="flex flex-wrap gap-4 max-lg:order-2 max-lg:mt-6 max-lg:*:flex-[1_1_7.5rem] max-lg:*:px-2 lg:justify-end">
-        {main && !checkin ? (
+      <div
+        className={cn(
+          'flex flex-wrap gap-4 max-lg:order-2 max-lg:mt-6 max-lg:*:flex-[1_1_7.5rem] max-lg:*:px-2 lg:justify-end',
+          // Tanpa "…" kolomnya kosong; tombol tetap rata dengan ujung garis di bawahnya.
+          !open && 'lg:col-span-2',
+        )}
+      >
+        {open ? (
           <Button
             size="lg"
             className="lg:order-last"
@@ -130,7 +137,7 @@ function NowActions({
           </Button>
         ) : null}
         {action}
-        {main && !checkin && more
+        {open && more
           ? (['late', 'skipped'] as const).map((status) => (
               <Button
                 key={status}
@@ -144,7 +151,7 @@ function NowActions({
             ))
           : null}
       </div>
-      {main && !checkin ? (
+      {open ? (
         // Telat & Lewati jarang dipakai, jadi disembunyikan di "…". Di HP menempel di pojok
         // supaya judul memakai lebar penuh.
         <Button
@@ -153,7 +160,7 @@ function NowActions({
           className="max-lg:absolute max-lg:top-3 max-lg:right-3 lg:mt-0.5 lg:-mr-2"
           aria-expanded={more}
           aria-label={t('schedule.checkin.more', { title: main.title })}
-          onClick={() => setMore((open) => !open)}
+          onClick={() => setMore((shown) => !shown)}
         >
           <Ellipsis aria-hidden="true" strokeWidth={1.75} />
         </Button>
