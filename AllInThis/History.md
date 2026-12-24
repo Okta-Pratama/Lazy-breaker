@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Catatan kekurangan tampilan dan usulan gaya desain (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/kekurangan-tampilan.md` (baru): 83 butir, termasuk bagian khusus teks terpotong dan ruang bernafas, lengkap dengan letak kodenya
+- `docs/gaya-desain.md` + `docs/gaya-desain/` (baru): usulan gaya "Garis Ukur" dengan 5 contoh gambar
+- `docs/kesiapan-publikasi.md`: A4 dan A9 disesuaikan dengan kondisi sekarang
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Hanya dokumen, tidak ada kode aplikasi yang diubah. Diperiksa di Chromium dengan akun contoh di Supabase lokal. HP fisik, Safari, Firefox, dan Windows belum. Blueprint 09 dan Log Keputusan baru diperbarui setelah pemilik menyetujui gayanya.
+
 ## 2026-12-24 · Fase 10 · Tema gelap abu netral (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/ui/src/styles/theme.css`: di tema gelap, tombol & progres `#b8b8b8`, menu aktif `#404040`, kartu sorotan `#2e2e2e`; krem dan cokelat dihapus

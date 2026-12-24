@@ -1,7 +1,7 @@
 # 🚦 Condition — Kondisi Saat Ini
 
 > Selalu ditulis ulang agar mencerminkan **kondisi terkini** (lihat `CLAUDE.md` §3.4).
-> **Terakhir diperbarui:** 2026-12-24 (audit bagian C, D, E selesai di branch `feat/ux-awam`, belum di-push, About #158). Sebelumnya: 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
+> **Terakhir diperbarui:** 2026-12-24 (catatan kekurangan tampilan dan usulan gaya desain, baru dokumen, menunggu persetujuan pemilik). Sebelumnya: 2026-12-24 (audit bagian C, D, E selesai di branch `feat/ux-awam`, belum di-push, About #158). Sebelumnya: 2026-12-23 (logo baru di header dan semua ikon, About #156; audit kesiapan publikasi, `docs/kesiapan-publikasi.md`). Sebelumnya: 2026-12-21 (revisi pemilik 1 & 2: UX pengguna awam dan UI lega bermotif di branch `feat/ux-awam`, About #154–#155). Sebelumnya: 2026-12-22 (**Fase 10: polish tanpa build rilis**; polish pertama di `main` (PR #6), perbaikan temuan di `main` (PR #7), lanjutan di `main` (PR #8), perbaikan CI di `main` (PR #9), pembersih file yatim di `main` (PR #10), Realtime pribadi di branch `feat/personal-realtime`; build rilis ditunda sampai pemilik menyatakan aplikasi final, About #138). Riwayat lengkap tiap fase ada di `History.md`; rincian progres fase lama dipadatkan menjadi tabel di §1.
 
 ## 1. Fase Aktif
 **Fase 10 (Polish & Rilis), bagian polish.** Polish pertama sudah di `main` (PR #6); perbaikan temuan sudah di `main` (PR #7); lanjutan sudah di `main` (PR #8); perbaikan CI di `main` (PR #9); pembersih file yatim di `main` (PR #10); Realtime Ruang Pribadi di branch lokal `feat/personal-realtime` (**belum di-push**). Pemilik masih punya banyak ide dan revisi, jadi **build rilis (APK/AAB, installer, keystore, versi 1.0.0, tag) ditunda** (About #138).
@@ -17,6 +17,8 @@
 - [x] Revisi pemilik 1: UX untuk pengguna awam (About #154), branch `feat/ux-awam`
 - [x] Revisi pemilik 2: UI lega, kartu bermotif, palet charcoal + sand + biru langit, landing di web (About #155), branch `feat/ux-awam`
 - [x] Audit bagian C, D, E (About #158); sisanya menunggu pemilik, lihat §7
+- [x] Catatan kekurangan tampilan (83 butir) dan usulan gaya desain "Garis Ukur"; **belum ada yang diterapkan**
+- [ ] Terapkan gaya desain dan perbaikan T1–T83 (menunggu pemilik)
 - [ ] Revisi pemilik 3: catatan seperti buku di Workspace (diskusi dulu)
 - [ ] Revisi pemilik 4: fitur saling terhubung (diskusi dulu)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
@@ -151,6 +153,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
+- **Tampilan:** [`docs/kekurangan-tampilan.md`](../docs/kekurangan-tampilan.md) (T1–T83, urutan di bagian akhir) dan [`docs/gaya-desain.md`](../docs/gaya-desain.md) (usulan "Garis Ukur" beserta contoh gambar). T1–T6, T8–T13 tidak bergantung pada gaya desain, sisanya menunggu persetujuan.
+
 0. **Daftar lengkap kekurangan sebelum publikasi:** [`docs/kesiapan-publikasi.md`](../docs/kesiapan-publikasi.md) (audit 2026-12-23, urutan pengerjaan di bagian akhir). Paling mendesak: email pendaftaran (SMTP), hapus akun, kebijakan privasi, izin lokasi Android, papan tugas meluber di HP. Menunggu pemilik memilih mulai dari mana. Logo & ikon (A8) sudah selesai; ikon Windows belum dilihat di Windows sungguhan. Nama aplikasi sudah disamakan menjadi "Lazybreaker" (About #157); prompt Coach ikut berubah dan terbawa saat `coach-weekly` di-deploy.
 1. Push branch `feat/ux-awam` → PR → merge (bila pemilik mau); Vercel ikut memperbarui website. Uji manual: buka website tanpa masuk (harus landing), Coba via web → daftar; di PC cek halaman masuk terbagi; di HP cek Hari Ini, Produktif (timer berjalan), dan tema gelap.
 2. **Diskusi poin 3** (catatan ala buku di Workspace) dan **poin 4** (fitur saling terhubung) sebelum ada kode. Ide terkait dari poin 2: timer yang berjalan bisa tampil di kartu Sekarang di Hari Ini.
@@ -161,6 +165,8 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 7. Setelah aplikasi final: build rilis (keystore, AAB/APK, installer di CI, versi, tag, screenshot README).
 
 ## 7. Info yang Ditunggu dari Pemilik
+- **Gaya desain:** setuju "Garis Ukur" atau tidak (`docs/gaya-desain.md`). Jawabannya sekaligus menjawab T7, T60, T63, dan T65.
+- **Keputusan tampilan lain:** T35, T36, T79, T82, T83 di `docs/kekurangan-tampilan.md`.
 - **Keputusan audit:** E7 (push web). D9 (jumlah menu) ditunda pemilik, dibahas nanti.
 - **Akun/berkas:** Google OAuth (E4), cara rilis untuk pemberitahuan versi (E6), audio adzan beserta izinnya (E9), `VITE_SUPPORT_EMAIL` (opsional).
 - **Langkah manual:** tempel `supabase/templates/*.html` di Supabase › Authentication › Email Templates.
