@@ -2,6 +2,7 @@ import {
   allocate,
   deterministicId,
   diffRollovers,
+  irregularShares,
   periodAllocated,
   periodOf,
   salaryPeriodStart,
@@ -126,10 +127,21 @@ export const STARTER_POCKETS: readonly PocketTemplate[] = [
   { key: 'charity', rule: 'percent', value: 1000 },
 ];
 
+/** Pembagian awal penghasilan tidak tetap (12 §12); `capital` = bagian modal dagang (basis poin). */
+export const irregularTemplate = (capital: number): PocketTemplate[] =>
+  irregularShares(capital).map(({ key, value }) => ({
+    key,
+    rule: 'percent',
+    value,
+    isDaily: key === 'needs',
+  }));
+
 /** Warna mengikuti urutan slot tetap (needs=1, savings=2, …), tidak pernah diputar ulang. */
 const COLORS: Record<string, string> = {
   needs: 'blue',
   savings: 'orange',
+  buffer: 'orange',
+  capital: 'magenta',
   wants: 'aqua',
   charity: 'yellow',
 };
@@ -138,9 +150,10 @@ export async function createStarterPockets(
   repo: Repository<'finance_pockets'>,
   userId: string,
   nameOf: (key: string) => string,
-): Promise<void> {
+  template: readonly PocketTemplate[],
+): Promise<ReadonlyMap<string, string>> {
   const ids = new Map<string, string>();
-  for (const [index, t] of STARTER_POCKETS.entries()) {
+  for (const [index, t] of template.entries()) {
     const row = await repo.create(
       {
         parent_id: t.parent ? (ids.get(t.parent) ?? null) : null,
@@ -160,4 +173,5 @@ export async function createStarterPockets(
     );
     ids.set(t.key, row.id);
   }
+  return ids;
 }

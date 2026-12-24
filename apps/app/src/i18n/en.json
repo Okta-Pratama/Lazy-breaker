@@ -2955,29 +2955,32 @@
   },
   "finance": {
     "title": "Finance",
-    "subtitle": "Your salary is split into pockets automatically, so you always know what is left.",
+    "subtitle": "All money coming in is split into pockets, so you always know what is safe to spend.",
     "disclaimer": "Finance is a tracking and budgeting tool, not investment or financial advice.",
     "optional": "Optional",
     "cancel": "Cancel",
     "saved": "Saved.",
     "nav": {
       "label": "Finance menu",
-      "income": "Income",
+      "income": "Money in",
       "rules": "Rules",
       "goals": "Goals",
       "report": "Report"
     },
     "setup": {
-      "title": "Set up Finance",
-      "description": "Two things first: your payday and usual salary. You can change everything later.",
       "payday": "Payday",
       "paydayHint": "1–31. Shorter months use their last day.",
       "paydayError": "Enter a day from 1 to 31.",
       "salary": "Monthly salary",
       "salaryHint": "Optional. Used for the quick \"Record salary\" button.",
-      "templateTitle": "Starter pockets (change them in Rules)",
+      "templateTitle": "All money coming in is split into",
       "templateHint": "Needs is split further into Food, Transport and Bills.",
-      "start": "Start using Finance"
+      "start": "Start",
+      "templateHintIrregular": "This is just a starting point. Change it any time in the rules.",
+      "trading": "I run a shop or trade",
+      "tradingHint": "Set capital aside before splitting",
+      "capital": "Capital share of money in (%)",
+      "capitalError": "Enter more than 0 and less than 100."
     },
     "starter": {
       "needs": "Needs",
@@ -2986,21 +2989,30 @@
       "bills": "Bills",
       "savings": "Savings",
       "wants": "Wants",
-      "charity": "Charity"
+      "charity": "Charity",
+      "buffer": "Slow month savings",
+      "capital": "Capital"
     },
     "home": {
-      "remaining": "Money left this period",
-      "incomeSpent": "In {{income}} · spent {{spent}}",
+      "remaining": "Money left",
+      "incomeSpent": "In {{income}}, spent {{spent}}",
       "general": "not in a pocket {{amount}}",
-      "allocationTitle": "How income is split into pockets",
-      "noIncome": "No income this period yet. Record your salary or other income to split it into pockets.",
-      "pockets": "Pockets",
+      "noIncome": "No money in yet this period. Record it to split it into pockets",
       "daysLeft_one": "{{count}} day until payday",
       "daysLeft_other": "{{count}} days until payday",
       "spentOf": "Spent {{spent}} of {{plan}}",
       "over": "Over by {{amount}}",
       "perDay": "±{{amount}}/day",
-      "recordHere": "Record an expense in this pocket"
+      "recordHere": "Record an expense in this pocket",
+      "safe": "Safe to spend per day",
+      "safeCover_one": "For {{names}}, to last the next {{count}} day",
+      "safeCover_other": "For {{names}}, to last the next {{count}} days",
+      "safeUntilPayday_one": "For {{names}}, to last until payday in {{count}} day",
+      "safeUntilPayday_other": "For {{names}}, to last until payday in {{count}} days",
+      "cover_one": "For the next {{count}} day",
+      "cover_other": "For the next {{count}} days",
+      "out": "Money out",
+      "in": "Money in"
     },
     "why": {
       "title": "Why is {{name}} this amount?",
@@ -3030,17 +3042,27 @@
       "backspace": "Delete last digit",
       "pocket": "From pocket",
       "note": "Note",
-      "preview": "{{after}} left after this, ±{{perDay}}/day until payday.",
       "previewOver": "This pocket will be over by {{amount}}. You can still save; the shortfall carries into the next period.",
       "amountError": "Enter an amount above Rp0.",
       "pocketError": "Choose a pocket for this expense.",
-      "save": "Save expense"
+      "save": "Save expense",
+      "editTitle": "Edit expense",
+      "missing": "This expense was deleted or has not synced yet.",
+      "date": "Date",
+      "dateError": "Pick a date up to today, at most a year ago.",
+      "saveEdit": "Save changes",
+      "delete": "Delete expense",
+      "deleteTitle": "Delete this expense?",
+      "deleteDescription": "The money goes back to its pocket.",
+      "entry": "Expense",
+      "preview_one": "{{after}} left after this, ±{{perDay}} a day for {{count}} day.",
+      "preview_other": "{{after}} left after this, ±{{perDay}} a day for {{count}} days."
     },
     "income": {
-      "title": "Income",
-      "description": "Every income is split into pockets right away, following your rules.",
-      "newTitle": "Record income",
-      "listTitle": "Income this period",
+      "title": "Money in",
+      "description": "All money coming in is split into pockets by your rules.",
+      "newTitle": "Record money in",
+      "listTitle": "Money in this period",
       "salaryTitle": "Monthly salary",
       "kind": "Type",
       "salary": "Salary",
@@ -3056,7 +3078,7 @@
       "replaceSalary": "Salary for the period starting {{period}} is already recorded; saving will replace it.",
       "saved": "Income saved and split into pockets.",
       "save": "Save income",
-      "empty": "No income this period yet.",
+      "empty": "No money in yet this period.",
       "delete": "Delete income {{amount}}",
       "deleteTitle": "Delete this income?",
       "deleteDescription": "The pocket shares from this income go away too. You can record it again any time.",
@@ -3162,9 +3184,10 @@
       "trend_one": "{{count}}-period trend",
       "trend_other": "{{count}}-period trend",
       "overTitle": "Pockets that go over most often",
-      "overNone": "No pocket has gone over yet. Nice.",
+      "overNone": "No pocket went over budget in a finished period.",
       "overCount_one": "{{count}} period",
-      "overCount_other": "{{count}} periods"
+      "overCount_other": "{{count}} periods",
+      "overPending": "Counted once a period has finished."
     },
     "today": {
       "title": "Money this month",
@@ -3176,7 +3199,7 @@
     },
     "settings": {
       "title": "Finance",
-      "description": "Reminders and how the daily allowance is calculated.",
+      "description": "Type of income, reminders, and daily allowance.",
       "reminders": "Reminders",
       "remindersHint": "Shown as regular notifications, not schedule events.",
       "payday": "Payday reminder (day {{day}})",
@@ -3186,7 +3209,12 @@
       "eveningTime": "Evening reminder time",
       "daily": "Daily allowance",
       "roundTo": "Round down to the nearest",
-      "salaryLink": "Payday and monthly salary are set in"
+      "salaryLink": "Payday and monthly salary are set in",
+      "open": "Finance settings",
+      "buffer": "Slow month savings pocket",
+      "bufferNone": "None",
+      "bufferHint": "When daily money runs low, the app offers to take from this pocket.",
+      "historyNote": "Change it any time. Older records stay the same."
     },
     "reminders": {
       "paydayTitle": "Payday",
@@ -3195,6 +3223,45 @@
       "billToday": "Bill due today.",
       "eveningTitle": "Finance",
       "eveningBody": "Recorded today’s expenses?"
+    },
+    "incomeType": {
+      "legend": "How does your money come in?",
+      "fixed": "Regular",
+      "fixedHint": "A monthly salary, extras are fine",
+      "irregular": "Irregular",
+      "irregularHint": "Freelance, trading, allowance, or projects",
+      "cover": "The money has to last",
+      "days": {
+        "7": "1 week",
+        "14": "2 weeks",
+        "30": "1 month"
+      }
+    },
+    "buffer": {
+      "message": "{{names}} is down to {{remaining}}. You have {{available}} in {{buffer}}.",
+      "use": "Use savings",
+      "title": "Use your savings?",
+      "to": "For pocket",
+      "howMuch": "How much?",
+      "other": "Other",
+      "amount": "Amount",
+      "amountError": "Enter an amount up to {{amount}}.",
+      "after_one": "That makes {{amount}} a day, enough for {{count}} day.",
+      "after_other": "That makes {{amount}} a day, enough for {{count}} days.",
+      "move": "Move {{amount}}",
+      "moveEmpty": "Move",
+      "later": "Not now",
+      "note": "For months with little income"
+    },
+    "expenses": {
+      "title": "Money out",
+      "total": "Total {{amount}}",
+      "recent": "Latest money out",
+      "all": "See all",
+      "see": "See money out",
+      "allPockets": "All pockets",
+      "empty": "No money out here yet.",
+      "edit": "Edit {{name}} {{amount}}"
     }
   },
   "device": {

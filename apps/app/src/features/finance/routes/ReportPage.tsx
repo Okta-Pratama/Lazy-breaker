@@ -7,7 +7,7 @@ import { Navigate } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
 import { SelectField } from '../components/Fields';
-import { formatDay, formatRupiah } from '../lib/format';
+import { formatPeriod, formatRupiah } from '../lib/format';
 import { useFinance } from '../lib/use-finance';
 
 const PERIODS = 6;
@@ -21,7 +21,7 @@ export function Component() {
     () =>
       state
         ? financeReport(state.rows, {
-            payday: state.settings.payday,
+            payday: state.payday,
             today: state.today,
             timeZone: state.timeZone,
             activeGoalIds: new Set(state.goals.map((g) => g.goal.id)),
@@ -40,8 +40,6 @@ export function Component() {
     );
   }
 
-  const label = (start: string, end: string) =>
-    `${formatDay(start, i18n.language)} – ${formatDay(end, i18n.language)}`;
   const selected =
     report.periods.find((p) => p.period.start === chosen) ??
     report.periods[report.periods.length - 1];
@@ -93,7 +91,7 @@ export function Component() {
             >
               {[...report.periods].reverse().map((p) => (
                 <option key={p.period.start} value={p.period.start}>
-                  {label(p.period.start, p.period.end)}
+                  {formatPeriod(p.period, i18n.language)}
                 </option>
               ))}
             </SelectField>
@@ -197,7 +195,7 @@ export function Component() {
                 {report.periods.map((p) => (
                   <tr key={p.period.start} className="border-t">
                     <th scope="row" className="py-2 text-left font-normal">
-                      {label(p.period.start, p.period.end)}
+                      {formatPeriod(p.period, i18n.language)}
                     </th>
                     <td className="py-2 text-right tabular-nums">{formatRupiah(p.income)}</td>
                     <td className="py-2 text-right tabular-nums">{formatRupiah(p.spent)}</td>
@@ -223,7 +221,14 @@ export function Component() {
               {t('finance.report.overTitle')}
             </h2>
             {report.overruns.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">{t('finance.report.overNone')}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t(
+                  // Periode berjalan belum dihitung: minusnya masih bisa tertutup.
+                  report.periods.some((p) => p.period.start < state.period.start)
+                    ? 'finance.report.overNone'
+                    : 'finance.report.overPending',
+                )}
+              </p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {report.overruns.map((o) => (

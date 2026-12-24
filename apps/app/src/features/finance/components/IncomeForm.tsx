@@ -41,7 +41,7 @@ export function IncomeForm({
         amount,
         receivedOn: day,
         kind,
-        payday: state.settings.payday,
+        payday: state.payday,
         pockets: state.rows.pockets,
         incomes: state.rows.incomes,
       });
@@ -69,7 +69,7 @@ export function IncomeForm({
       receivedOn: day,
       kind,
       note: note.trim() === '' ? null : note.trim().slice(0, 200),
-      payday: state.settings.payday,
+      payday: state.payday,
       pockets: state.rows.pockets,
       incomes: state.rows.incomes,
     });
@@ -80,19 +80,21 @@ export function IncomeForm({
 
   return (
     <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4" noValidate>
-      <ChoiceGroup
-        name="income-kind"
-        legend={t('finance.income.kind')}
-        value={kind}
-        onChange={(v) => {
-          setKind(v);
-          setSaved(false);
-        }}
-        options={[
-          { value: 'salary', labelKey: 'finance.income.salary' },
-          { value: 'other', labelKey: 'finance.income.other' },
-        ]}
-      />
+      {state.settings.incomeType === 'fixed' ? (
+        <ChoiceGroup
+          name="income-kind"
+          legend={t('finance.income.kind')}
+          value={kind}
+          onChange={(v) => {
+            setKind(v);
+            setSaved(false);
+          }}
+          options={[
+            { value: 'salary', labelKey: 'finance.income.salary' },
+            { value: 'other', labelKey: 'finance.income.other' },
+          ]}
+        />
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label={t('finance.income.amount')}

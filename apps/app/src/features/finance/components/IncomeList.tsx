@@ -31,9 +31,15 @@ export function IncomeList({ state }: { state: FinanceState }) {
               <div>
                 <p className="font-medium tabular-nums">{formatRupiah(income.amount)}</p>
                 <p className="text-xs text-muted-foreground">
-                  {t(`finance.income.${income.kind}`)} ·{' '}
-                  {formatDay(income.received_on, i18n.language)}
-                  {income.note ? ` · ${income.note}` : ''}
+                  {[
+                    state.settings.incomeType === 'fixed'
+                      ? t(`finance.income.${income.kind}`)
+                      : null,
+                    formatDay(income.received_on, i18n.language),
+                    income.note,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
                 </p>
               </div>
               <Button

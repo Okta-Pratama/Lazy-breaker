@@ -2955,29 +2955,32 @@
   },
   "finance": {
     "title": "Keuangan",
-    "subtitle": "Gaji dibagi otomatis ke pos-pos, jadi kamu selalu tahu sisa jatahmu.",
+    "subtitle": "Setiap uang masuk dibagi ke pos, jadi kamu selalu tahu berapa yang aman dipakai.",
     "disclaimer": "Keuangan adalah alat pencatat dan anggaran, bukan saran investasi atau keuangan.",
     "optional": "Opsional",
     "cancel": "Batal",
     "saved": "Tersimpan.",
     "nav": {
       "label": "Menu Keuangan",
-      "income": "Pemasukan",
+      "income": "Uang masuk",
       "rules": "Atur aturan",
       "goals": "Target",
       "report": "Laporan"
     },
     "setup": {
-      "title": "Atur Keuangan",
-      "description": "Dua hal dulu: tanggal gajian dan gaji biasanya. Sisanya bisa diubah kapan saja.",
       "payday": "Tanggal gajian",
       "paydayHint": "1–31. Bulan yang lebih pendek memakai hari terakhir.",
       "paydayError": "Isi tanggal 1 sampai 31.",
       "salary": "Gaji per bulan",
       "salaryHint": "Opsional. Dipakai untuk tombol cepat \"Catat gaji\".",
-      "templateTitle": "Pos awal (bisa diubah di Atur aturan)",
+      "templateTitle": "Setiap uang masuk dibagi ke",
       "templateHint": "Kebutuhan dibagi lagi ke Makan, Transport, dan Tagihan.",
-      "start": "Mulai pakai Keuangan"
+      "start": "Mulai",
+      "templateHintIrregular": "Ini hanya contoh awal. Bisa diubah kapan saja di Atur aturan.",
+      "trading": "Saya berdagang",
+      "tradingHint": "Sisihkan modal dulu sebelum dibagi",
+      "capital": "Bagian modal dari uang masuk (%)",
+      "capitalError": "Isi lebih dari 0 dan kurang dari 100."
     },
     "starter": {
       "needs": "Kebutuhan",
@@ -2986,21 +2989,30 @@
       "bills": "Tagihan",
       "savings": "Tabungan",
       "wants": "Keinginan",
-      "charity": "Sedekah"
+      "charity": "Sedekah",
+      "buffer": "Simpanan bulan sepi",
+      "capital": "Modal"
     },
     "home": {
-      "remaining": "Sisa uang periode ini",
-      "incomeSpent": "Masuk {{income}} · terpakai {{spent}}",
+      "remaining": "Sisa uang",
+      "incomeSpent": "Masuk {{income}}, terpakai {{spent}}",
       "general": "belum masuk pos {{amount}}",
-      "allocationTitle": "Pembagian pemasukan ke pos",
-      "noIncome": "Belum ada pemasukan di periode ini. Catat gaji atau pemasukan lain supaya terbagi ke pos.",
-      "pockets": "Pos",
+      "noIncome": "Belum ada uang masuk di periode ini. Catat supaya terbagi ke pos",
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
       "daysLeft_other": "{{count}} hari lagi sampai gajian",
       "spentOf": "Terpakai {{spent}} dari {{plan}}",
       "over": "Lewat batas {{amount}}",
       "perDay": "±{{amount}}/hari",
-      "recordHere": "Catat pengeluaran di pos ini"
+      "recordHere": "Catat pengeluaran di pos ini",
+      "safe": "Aman dipakai per hari",
+      "safeCover_one": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
+      "safeCover_other": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
+      "safeUntilPayday_one": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
+      "safeUntilPayday_other": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
+      "cover_one": "Untuk {{count}} hari ke depan",
+      "cover_other": "Untuk {{count}} hari ke depan",
+      "out": "Uang keluar",
+      "in": "Uang masuk"
     },
     "why": {
       "title": "Kenapa jatah {{name}} segini?",
@@ -3030,17 +3042,27 @@
       "backspace": "Hapus angka terakhir",
       "pocket": "Dari pos",
       "note": "Catatan",
-      "preview": "Sisa setelah ini {{after}}, ±{{perDay}}/hari sampai gajian.",
       "previewOver": "Pos ini akan lewat batas {{amount}}. Tetap bisa disimpan; kekurangannya terbawa ke periode berikutnya.",
       "amountError": "Isi nominal lebih dari Rp0.",
       "pocketError": "Pilih pos pengeluaran ini.",
-      "save": "Simpan pengeluaran"
+      "save": "Simpan pengeluaran",
+      "editTitle": "Ubah pengeluaran",
+      "missing": "Pengeluaran ini sudah dihapus atau belum tersinkron.",
+      "date": "Tanggal",
+      "dateError": "Pilih tanggal sampai hari ini, paling lama setahun lalu.",
+      "saveEdit": "Simpan perubahan",
+      "delete": "Hapus pengeluaran",
+      "deleteTitle": "Hapus pengeluaran ini?",
+      "deleteDescription": "Uangnya kembali ke pos asalnya.",
+      "entry": "Pengeluaran",
+      "preview_one": "Sisa setelah ini {{after}}, ±{{perDay}} per hari untuk {{count}} hari.",
+      "preview_other": "Sisa setelah ini {{after}}, ±{{perDay}} per hari untuk {{count}} hari."
     },
     "income": {
-      "title": "Pemasukan",
-      "description": "Setiap pemasukan langsung dibagi ke pos sesuai aturanmu.",
-      "newTitle": "Catat pemasukan",
-      "listTitle": "Pemasukan periode ini",
+      "title": "Uang masuk",
+      "description": "Setiap uang masuk langsung dibagi ke pos sesuai aturanmu.",
+      "newTitle": "Catat uang masuk",
+      "listTitle": "Uang masuk periode ini",
       "salaryTitle": "Gaji bulanan",
       "kind": "Jenis",
       "salary": "Gaji",
@@ -3056,7 +3078,7 @@
       "replaceSalary": "Gaji periode mulai {{period}} sudah tercatat; menyimpan akan menggantinya.",
       "saved": "Pemasukan tersimpan dan sudah dibagi ke pos.",
       "save": "Simpan pemasukan",
-      "empty": "Belum ada pemasukan di periode ini.",
+      "empty": "Belum ada uang masuk di periode ini.",
       "delete": "Hapus pemasukan {{amount}}",
       "deleteTitle": "Hapus pemasukan ini?",
       "deleteDescription": "Jatah pos dari pemasukan ini ikut hilang. Bisa dicatat lagi kapan saja.",
@@ -3162,9 +3184,10 @@
       "trend_one": "Tren {{count}} periode",
       "trend_other": "Tren {{count}} periode",
       "overTitle": "Pos yang paling sering lewat batas",
-      "overNone": "Belum ada pos yang lewat batas. Bagus.",
+      "overNone": "Belum ada pos yang lewat batas di periode yang sudah selesai.",
       "overCount_one": "{{count}} periode",
-      "overCount_other": "{{count}} periode"
+      "overCount_other": "{{count}} periode",
+      "overPending": "Dihitung setelah satu periode selesai."
     },
     "today": {
       "title": "Uang bulan ini",
@@ -3176,7 +3199,7 @@
     },
     "settings": {
       "title": "Keuangan",
-      "description": "Pengingat dan cara menghitung jatah harian.",
+      "description": "Jenis penghasilan, pengingat, dan jatah harian.",
       "reminders": "Pengingat",
       "remindersHint": "Muncul sebagai notifikasi biasa, bukan acara di jadwal.",
       "payday": "Pengingat tanggal gajian (tanggal {{day}})",
@@ -3186,7 +3209,12 @@
       "eveningTime": "Jam pengingat malam",
       "daily": "Jatah harian",
       "roundTo": "Bulatkan ke bawah per",
-      "salaryLink": "Tanggal gajian dan gaji bulanan diatur di"
+      "salaryLink": "Tanggal gajian dan gaji bulanan diatur di",
+      "open": "Pengaturan Keuangan",
+      "buffer": "Pos simpanan bulan sepi",
+      "bufferNone": "Tidak ada",
+      "bufferHint": "Saat uang harian menipis, aplikasi menawarkan mengambil dari pos ini.",
+      "historyNote": "Bisa diganti kapan saja. Catatan lama tidak berubah."
     },
     "reminders": {
       "paydayTitle": "Hari gajian",
@@ -3195,6 +3223,45 @@
       "billToday": "Tagihan jatuh tempo hari ini.",
       "eveningTitle": "Keuangan",
       "eveningBody": "Sudah catat pengeluaran hari ini?"
+    },
+    "incomeType": {
+      "legend": "Uangmu masuk seperti apa?",
+      "fixed": "Tetap",
+      "fixedHint": "Gaji tiap bulan, boleh ada tambahan lain",
+      "irregular": "Tidak tetap",
+      "irregularHint": "Freelance, dagang, uang saku, atau proyek",
+      "cover": "Uangnya harus cukup untuk",
+      "days": {
+        "7": "1 minggu",
+        "14": "2 minggu",
+        "30": "1 bulan"
+      }
+    },
+    "buffer": {
+      "message": "Uang {{names}} tinggal {{remaining}}. Kamu punya {{available}} di {{buffer}}.",
+      "use": "Pakai simpanan",
+      "title": "Pakai simpanan?",
+      "to": "Untuk pos",
+      "howMuch": "Ambil berapa?",
+      "other": "Lainnya",
+      "amount": "Nominal",
+      "amountError": "Isi nominal sampai {{amount}}.",
+      "after_one": "Jadi {{amount}} per hari, cukup untuk {{count}} hari.",
+      "after_other": "Jadi {{amount}} per hari, cukup untuk {{count}} hari.",
+      "move": "Pindahkan {{amount}}",
+      "moveEmpty": "Pindahkan",
+      "later": "Nanti saja",
+      "note": "Dipakai saat uang masuk sedikit"
+    },
+    "expenses": {
+      "title": "Uang keluar",
+      "total": "Total {{amount}}",
+      "recent": "Uang keluar terakhir",
+      "all": "Lihat semua",
+      "see": "Lihat uang keluar",
+      "allPockets": "Semua pos",
+      "empty": "Belum ada uang keluar di sini.",
+      "edit": "Ubah {{name}} {{amount}}"
     }
   },
   "device": {

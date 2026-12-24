@@ -1,9 +1,11 @@
 import {
-  daysLeftInPeriod,
+  dailyAllowance,
+  daysToCover,
   alignToPayday,
   financeTimeline,
   goalSaved,
   periodBalances,
+  periodPayday,
   toLocalDay,
   type FinanceGoalRow,
   type FinanceIncomeRow,
@@ -60,14 +62,31 @@ export interface FinanceState {
   rows: FinanceRows;
   timeZone: string;
   today: string;
+  /** Tanggal awal periode yang berlaku (tanggal 1 bila penghasilan tidak tetap). */
+  payday: number;
   period: FinancePeriod;
+  /** Berapa hari uangnya harus cukup: sampai gajian, atau pilihan pengguna. */
   daysLeft: number;
   /** Penutupan periode yang seharusnya ada (ditulis oleh FinanceSync). */
   timeline: FinanceTimeline;
   balances: PeriodBalances;
   /** Pos aktif, urut tingkat atas lalu anak, menurut prioritas. */
   activePockets: FinancePocketRow[];
+  daily: DailyMoney;
+  /** Pos Simpanan bulan sepi; hanya untuk penghasilan tidak tetap. */
+  buffer: FinancePocketRow | undefined;
   goals: { goal: FinanceGoalRow; saved: number }[];
+}
+
+/** Uang untuk belanja sehari-hari (pos yang ditandai harian). */
+export interface DailyMoney {
+  /** Pos harian teratas: anak harian di bawah induk harian sudah termasuk induknya. */
+  pockets: FinancePocketRow[];
+  /** Pos harian beserta sub-posnya, untuk menghitung kebiasaan belanja. */
+  spendIds: ReadonlySet<string>;
+  remaining: number;
+  /** Aman dipakai per hari. */
+  perDay: number;
 }
 
 const MINUTE = 60_000;
@@ -84,6 +103,27 @@ export function sortPockets(pockets: readonly FinancePocketRow[]): FinancePocket
   ]);
 }
 
+function dailyMoney(
+  active: readonly FinancePocketRow[],
+  balances: PeriodBalances,
+  days: number,
+  roundTo: number,
+): DailyMoney {
+  const ids = new Set(active.filter((p) => p.is_daily).map((p) => p.id));
+  const pockets = active.filter(
+    (p) => p.is_daily && (p.parent_id === null || !ids.has(p.parent_id)),
+  );
+  const totals = pockets.map((p) => balances.pockets[p.id]?.total ?? 0);
+  return {
+    pockets,
+    spendIds: new Set(
+      active.filter((p) => ids.has(p.id) || ids.has(p.parent_id ?? '')).map((p) => p.id),
+    ),
+    remaining: totals.reduce((sum, n) => sum + n, 0),
+    perDay: totals.reduce((sum, n) => sum + dailyAllowance(n, days, roundTo), 0),
+  };
+}
+
 /**
  * Keadaan Keuangan periode berjalan. Penutupan periode dihitung di sini dari data (bukan dibaca
  * dari baris tersimpan), jadi tampilan sudah benar sebelum FinanceSync menulisnya.
@@ -96,10 +136,11 @@ export function computeFinance(
 ): FinanceState {
   const today = toLocalDay(now, timeZone);
   // Baris lama dipetakan ke periode tanggal gajian sekarang (tanggal gajian bisa diubah).
-  rows = alignToPayday(rows, settings.payday);
+  const payday = periodPayday(settings);
+  rows = alignToPayday(rows, payday);
   const activeGoals = rows.goals.filter((g) => g.deleted_at === null);
   const timeline = financeTimeline(rows, {
-    payday: settings.payday,
+    payday,
     today,
     timeZone,
     activeGoalIds: new Set(activeGoals.map((g) => g.id)),
@@ -111,16 +152,24 @@ export function computeFinance(
   const balances = periodBalances({ ...rows, transfers }, timeline.current, timeZone, {
     generalCarried: timeline.generalCarried,
   });
+  const daysLeft = daysToCover(settings, today);
+  const activePockets = sortPockets(rows.pockets.filter(isActivePocket));
   return {
     settings,
     rows,
     timeZone,
     today,
+    payday,
     period: timeline.current,
-    daysLeft: daysLeftInPeriod(today, settings.payday),
+    daysLeft,
     timeline,
     balances,
-    activePockets: sortPockets(rows.pockets.filter(isActivePocket)),
+    activePockets,
+    daily: dailyMoney(activePockets, balances, daysLeft, settings.dailyRoundTo),
+    buffer:
+      settings.incomeType === 'irregular'
+        ? activePockets.find((p) => p.id === settings.bufferPocketId)
+        : undefined,
     goals: activeGoals.map((goal) => ({ goal, saved: goalSaved(goal.id, transfers) })),
   };
 }

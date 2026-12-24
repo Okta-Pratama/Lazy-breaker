@@ -4,7 +4,6 @@ import { AlertTriangle, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { pocketColor } from '../lib/colors';
 import { formatRupiah } from '../lib/format';
 import type { FinanceState } from '../lib/use-finance';
 
@@ -14,9 +13,9 @@ const planOf = (b: PocketBalance) => b.allocated + b.carried + b.transferIn - b.
 export function PocketList({ state }: { state: FinanceState }) {
   const top = state.activePockets.filter((p) => p.parent_id === null);
   return (
-    <ul className="mt-3 flex flex-col gap-2">
-      {top.map((pocket, index) => (
-        <PocketItem key={pocket.id} pocket={pocket} index={index} state={state} />
+    <ul className="mt-3 divide-y overflow-hidden rounded-lg border bg-card">
+      {top.map((pocket) => (
+        <PocketItem key={pocket.id} pocket={pocket} state={state} />
       ))}
     </ul>
   );
@@ -33,41 +32,29 @@ function totals(state: FinanceState, pocket: FinancePocketRow) {
   return { own, children, plan, spent, remaining: own?.total ?? 0 };
 }
 
-function PocketItem({
-  pocket,
-  index,
-  state,
-}: {
-  pocket: FinancePocketRow;
-  index: number;
-  state: FinanceState;
-}) {
+function PocketItem({ pocket, state }: { pocket: FinancePocketRow; state: FinanceState }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { own, children, plan, spent, remaining } = totals(state, pocket);
-  const color = pocketColor(pocket.color, index);
   const detailsId = `pocket-${pocket.id}`;
   return (
-    <li className="rounded-lg border bg-card">
+    <li>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-start gap-3 rounded-lg p-3 text-left outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-150 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <span
-          aria-hidden="true"
-          className="mt-1.5 size-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: color }}
-        />
         <span className="min-w-0 flex-1">
           <PocketSummary
             name={pocket.name}
             plan={plan}
             spent={spent}
             remaining={remaining}
-            color={color}
+            note={
+              pocket.id === state.buffer?.id && spent === 0 ? t('finance.buffer.note') : undefined
+            }
             daily={
               pocket.is_daily
                 ? dailyAllowance(remaining, state.daysLeft, state.settings.dailyRoundTo)
@@ -85,7 +72,7 @@ function PocketItem({
         />
       </button>
       {open ? (
-        <div id={detailsId} className="border-t px-3 pb-3 pt-2">
+        <div id={detailsId} className="border-t px-4 py-4">
           {children.length > 0 ? (
             <ul className="mb-3 flex flex-col gap-3 border-l-2 pl-3">
               {children.map((child) => {
@@ -98,7 +85,6 @@ function PocketItem({
                       plan={planOf(b)}
                       spent={b.spent}
                       remaining={b.total}
-                      color={color}
                       daily={
                         child.is_daily
                           ? dailyAllowance(b.total, state.daysLeft, state.settings.dailyRoundTo)
@@ -116,11 +102,16 @@ function PocketItem({
           <p className="mt-2 text-xs text-muted-foreground">
             {t(`finance.rollover.${pocket.rollover}`)}
           </p>
-          <Button asChild size="sm" variant="outline" className="mt-3">
-            <Link to={`/finance/expense/new?pocket=${children[0]?.id ?? pocket.id}`}>
-              {t('finance.home.recordHere')}
-            </Link>
-          </Button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to={`/finance/expense/new?pocket=${children[0]?.id ?? pocket.id}`}>
+                {t('finance.home.recordHere')}
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link to={`/finance/expenses?pocket=${pocket.id}`}>{t('finance.expenses.see')}</Link>
+            </Button>
+          </div>
         </div>
       ) : null}
     </li>
@@ -132,15 +123,16 @@ export function PocketSummary({
   plan,
   spent,
   remaining,
-  color,
   daily,
+  note,
 }: {
   name: string;
   plan: number;
   spent: number;
   remaining: number;
-  color: string;
   daily: number | null;
+  /** Pengganti "Terpakai … dari …". */
+  note?: string;
 }) {
   const { t } = useTranslation();
   const over = remaining < 0;
@@ -161,12 +153,16 @@ export function PocketSummary({
       >
         <span
           className="block h-full"
-          style={{ width: `${used * 100}%`, backgroundColor: over ? 'var(--destructive)' : color }}
+          style={{
+            width: `${used * 100}%`,
+            backgroundColor: over ? 'var(--destructive)' : 'var(--primary)',
+          }}
         />
       </span>
       <span className="mt-1 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
         <span>
-          {t('finance.home.spentOf', { spent: formatRupiah(spent), plan: formatRupiah(plan) })}
+          {note ??
+            t('finance.home.spentOf', { spent: formatRupiah(spent), plan: formatRupiah(plan) })}
         </span>
         {over ? (
           <span className="flex items-center gap-1 font-medium text-destructive">
