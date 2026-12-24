@@ -104,6 +104,7 @@ export {
   SupabaseSpacesRemote,
   type CreateInviteInput,
   type MemberProfile,
+  type MemberProfileDetail,
   type SpacesRemote,
   type SpacesRemoteErrorCode,
 } from './remote/spaces-remote';

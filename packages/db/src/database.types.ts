@@ -1381,44 +1381,56 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null;
+          bio: string | null;
           city: string | null;
+          cover: string;
           created_at: string;
           day_start_time: string;
           display_name: string | null;
+          headline: string | null;
           id: string;
           latitude: number | null;
           locale: string;
           longitude: number | null;
           onboarding_completed: boolean;
+          show_stats: boolean;
           timezone: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           avatar_path?: string | null;
+          bio?: string | null;
           city?: string | null;
+          cover?: string;
           created_at?: string;
           day_start_time?: string;
           display_name?: string | null;
+          headline?: string | null;
           id: string;
           latitude?: number | null;
           locale?: string;
           longitude?: number | null;
           onboarding_completed?: boolean;
+          show_stats?: boolean;
           timezone?: string;
           updated_at?: string;
         };
         Update: {
           avatar_path?: string | null;
+          bio?: string | null;
           city?: string | null;
+          cover?: string;
           created_at?: string;
           day_start_time?: string;
           display_name?: string | null;
+          headline?: string | null;
           id?: string;
           latitude?: number | null;
           locale?: string;
           longitude?: number | null;
           onboarding_completed?: boolean;
+          show_stats?: boolean;
           timezone?: string;
           updated_at?: string;
         };
@@ -2136,6 +2148,7 @@ export type Database = {
     Functions: {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
+      can_see_avatar: { Args: { p_path: string }; Returns: boolean };
       catalog_object_active: { Args: { object_name: string }; Returns: boolean };
       coach_weekly_tick: { Args: Record<PropertyKey, never>; Returns: number };
       create_space_invite: {
@@ -2200,6 +2213,19 @@ export type Database = {
           p_title: string;
         };
         Returns: number;
+      };
+      space_member_profile: {
+        Args: { p_space: string; p_user: string };
+        Returns: {
+          avatar_path: string;
+          bio: string;
+          cover: string;
+          display_name: string;
+          focus_seconds: number;
+          headline: string;
+          tasks_done: number;
+          user_id: string;
+        }[];
       };
       space_member_profiles: {
         Args: { p_space: string };

@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: adc8cfe1efe4f084
+// source-hash: 1dbd08a59237b67d
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6101,10 +6101,21 @@ var syncable = {
 	...owned,
 	deleted_at: nullable(timestamp$1)
 };
+/** Motif sampul profil dan buku sendiri. */
+var COVERS = [
+	"charcoal",
+	"paper",
+	"sky",
+	"slate"
+];
 var profilesRowSchema = object({
 	id: uuid,
 	display_name: nullable(string().max(60)),
 	avatar_path: nullable(string()),
+	headline: nullable(string().max(60)).default(null),
+	bio: nullable(string().max(240)).default(null),
+	cover: _enum(COVERS).default("charcoal"),
+	show_stats: boolean().default(false),
 	timezone: string().min(1),
 	locale: _enum(["id", "en"]),
 	day_start_time: time,
@@ -6757,6 +6768,16 @@ object({
 	user_id: uuid$1(),
 	display_name: string(),
 	avatar_path: string().nullable()
+});
+object({
+	user_id: uuid$1(),
+	display_name: string(),
+	avatar_path: string().nullable(),
+	headline: string().nullable(),
+	bio: string().nullable(),
+	cover: _enum(COVERS).catch("charcoal"),
+	focus_seconds: number().int().nullable(),
+	tasks_done: number().int().nullable()
 });
 object({
 	user_id: uuid$1(),

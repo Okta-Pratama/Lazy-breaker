@@ -14,6 +14,7 @@ import {
   SpacesRemoteError,
   type CreateInviteInput,
   type MemberProfile,
+  type MemberProfileDetail,
   type SpacesRemote,
 } from './remote/spaces-remote';
 import type {
@@ -307,6 +308,8 @@ export class FakeSpacesRemote implements SpacesRemote {
   mine: MyInvite[] = [];
   readonly invites = new Map<string, SpaceInviteRow[]>();
   readonly profiles = new Map<string, MemberProfile[]>();
+  /** Kunci: `spaceId/userId`. */
+  readonly profileDetails = new Map<string, MemberProfileDetail>();
   /** Dipanggil saat undangan diterima (mis. menulis baris anggota di FakeGateway). */
   onJoin: ((spaceId: string) => void) | undefined;
   private seq = 0;
@@ -379,6 +382,10 @@ export class FakeSpacesRemote implements SpacesRemote {
   memberProfiles(spaceId: string): Promise<MemberProfile[]> {
     this.record('memberProfiles', [spaceId]);
     return Promise.resolve(this.profiles.get(spaceId) ?? []);
+  }
+  memberProfile(spaceId: string, userId: string): Promise<MemberProfileDetail | null> {
+    this.record('memberProfile', [spaceId, userId]);
+    return Promise.resolve(this.profileDetails.get(`${spaceId}/${userId}`) ?? null);
   }
 }
 

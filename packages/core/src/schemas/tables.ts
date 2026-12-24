@@ -29,10 +29,19 @@ const owned = {
 const syncable = { ...owned, deleted_at: nullable(timestamp) };
 
 // ---------- Inti ----------
+/** Motif sampul profil dan buku sendiri. */
+export const COVERS = ['charcoal', 'paper', 'sky', 'slate'] as const;
+export type Cover = (typeof COVERS)[number];
+
 export const profilesRowSchema = z.object({
   id: uuid, // = auth.users.id
   display_name: nullable(z.string().max(60)),
   avatar_path: nullable(z.string()),
+  // Baris di perangkat dari versi lama belum punya kolom-kolom ini.
+  headline: nullable(z.string().max(60)).default(null),
+  bio: nullable(z.string().max(240)).default(null),
+  cover: z.enum(COVERS).default('charcoal'),
+  show_stats: z.boolean().default(false),
   timezone: z.string().min(1),
   locale: z.enum(['id', 'en']),
   day_start_time: time,
