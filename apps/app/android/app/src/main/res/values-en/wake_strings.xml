@@ -4,6 +4,8 @@
     <string name="wake_channel_info">Wake Up info</string>
     <string name="wake_ring_title">Time to wake up</string>
     <string name="wake_ring_text">Complete the challenge to stop the alarm.</string>
+    <string name="wake_ring_text_button">Tap to turn off the alarm.</string>
+    <string name="wake_missed_text_button">The alarm “%1$s” stopped by itself without being turned off.</string>
     <string name="wake_missed_title">You missed an alarm</string>
     <string name="wake_missed_text">Alarm “%1$s” stopped by itself without being dismissed. No wake bonus today.</string>
     <string name="wake_failed_title">Alarm failed to ring</string>

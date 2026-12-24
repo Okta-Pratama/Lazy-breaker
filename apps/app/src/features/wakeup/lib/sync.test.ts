@@ -147,4 +147,12 @@ describe('runWakeSync', () => {
     const logs = await db.rows('wake_logs').toArray();
     expect(logs.map((l) => l.alarm_id)).toEqual([null]);
   });
+
+  it('alarm rapat tidak masuk riwayat bangun maupun check-in', async () => {
+    const meeting = log({ alarmId: `meeting:${ALARM}`, dismissedBy: 'button' });
+    const { wake } = fakeWake([{ logs: [meeting], cursor: 'c2' }]);
+    await runWakeSync(context(wake));
+    expect(await db.rows('wake_logs').count()).toBe(0);
+    expect(await db.rows('checkins').count()).toBe(0);
+  });
 });

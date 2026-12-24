@@ -39,7 +39,7 @@ object WakeNotifications {
      * Notifikasi kategori alarm dengan full-screen intent: saat layar terkunci, [AlarmActivity]
      * langsung tampil; saat HP sedang dipakai, muncul sebagai heads-up yang bisa diketuk.
      */
-    fun ringing(context: Context, label: String): Notification {
+    fun ringing(context: Context, label: String, buttonOnly: Boolean = false): Notification {
         ensureChannels(context)
         val open = PendingIntent.getActivity(
             context,
@@ -50,7 +50,7 @@ object WakeNotifications {
         return NotificationCompat.Builder(context, RING_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_lb)
             .setContentTitle(label.ifBlank { context.getString(R.string.wake_ring_title) })
-            .setContentText(context.getString(R.string.wake_ring_text))
+            .setContentText(context.getString(if (buttonOnly) R.string.wake_ring_text_button else R.string.wake_ring_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -91,11 +91,11 @@ object WakeNotifications {
     )
 
     /** 08 §6: lewat `maxRingMinutes` → "Kamu melewatkan alarm". */
-    fun missed(context: Context, label: String) = info(
+    fun missed(context: Context, label: String, buttonOnly: Boolean = false) = info(
         context,
         MISSED_ID,
         context.getString(R.string.wake_missed_title),
-        context.getString(R.string.wake_missed_text, label),
+        context.getString(if (buttonOnly) R.string.wake_missed_text_button else R.string.wake_missed_text, label),
     )
 
     fun ringFailed(context: Context) = info(

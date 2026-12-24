@@ -1,14 +1,16 @@
 import type { WakePermissions } from '@lazy-breaker/platform';
 import { useEffect, useState } from 'react';
+import { useMeetingAlarms } from '@/app/data/meeting-alarms';
 import { usePlatform } from '@/app/use-platform';
 import { needsCamera } from '../lib/alarm-draft';
 import { useWakeAlarms } from '../lib/hooks';
 import { PermissionBanner } from './WakePanels';
 
-/** Peringatan izin alarm di atas halaman Alarm & Kunci; hanya di HP dan hanya bila ada alarm menyala. */
+/** Peringatan izin alarm di atas halaman Alarm & Kunci; hanya di HP dan hanya bila ada alarm menyala, termasuk alarm rapat. */
 export function WakePermissionNotice() {
   const { wakeAlarm } = usePlatform();
   const alarms = useWakeAlarms();
+  const meetings = Object.keys(useMeetingAlarms() ?? {}).length;
   const [permissions, setPermissions] = useState<WakePermissions | null>(null);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function WakePermissionNotice() {
   }, [wakeAlarm]);
 
   const active = alarms?.filter((a) => a.is_enabled) ?? [];
-  if (!permissions || active.length === 0) return null;
+  if (!permissions || active.length + meetings === 0) return null;
   return (
     <PermissionBanner
       permissions={permissions}

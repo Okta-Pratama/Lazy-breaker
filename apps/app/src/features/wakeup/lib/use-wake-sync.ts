@@ -20,6 +20,8 @@ const WATCHED: SyncTableName[] = [
   'event_exceptions',
   'user_settings',
   'profiles',
+  'space_meetings',
+  'space_meeting_replies',
 ];
 
 /**

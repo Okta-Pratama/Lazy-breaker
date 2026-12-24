@@ -5,6 +5,8 @@
     <string name="wake_channel_info">Info Wake Up</string>
     <string name="wake_ring_title">Waktunya bangun</string>
     <string name="wake_ring_text">Selesaikan tantangan untuk mematikan alarm.</string>
+    <string name="wake_ring_text_button">Ketuk untuk mematikan alarm.</string>
+    <string name="wake_missed_text_button">Alarm “%1$s” berhenti sendiri tanpa dimatikan.</string>
     <string name="wake_missed_title">Kamu melewatkan alarm</string>
     <string name="wake_missed_text">Alarm “%1$s” berhenti sendiri tanpa dimatikan. Tidak ada bonus bangun hari ini.</string>
     <string name="wake_failed_title">Alarm gagal berbunyi</string>
