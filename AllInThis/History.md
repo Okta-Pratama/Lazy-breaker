@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Tes aplikasi tidak lagi gagal palsu saat komputer sibuk (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/test/setup.ts`: batas tunggu 4 detik untuk semua tes, menggantikan pengaturan yang sama di 9 berkas
+**Commit:**
+- `0fafb05` test(app): batas tunggu halaman lazy diatur sekali untuk semua tes
+- docs: Condition, commit dokumen ini sendiri
+**Catatan:** Lima tes gagal bergantian saat komputer sibuk (dua proses tes sekaligus, sebagian bersama ESLint); semuanya menunggu halaman lazy lebih dari 1 detik. Setelah diubah, 334/334 lulus dengan beban yang lebih berat. Pengecekan ulang branch: core 703, db 89, platform 55, ui 51, E2E tanpa internet 1/1, E2E build produksi + CSP 9/9.
+
 ## 2026-12-24 · Fase 10 · Contoh landing page baru, belum dipasang (branch lokal `usulan/landing`)
 **Dibuat/diubah (hanya di branch contoh):**
 - `features/landing/components/`: `TodayLine` (garis hari selebar layar, jarumnya jam pengunjung), `DayWalk` + `DayExamples` (satu hari dari 05.30 sampai tidur, contohnya bergerak saat digulir), `GuardDemo` (panel Lazy Guard yang bisa dicoba)

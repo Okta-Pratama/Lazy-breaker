@@ -99,7 +99,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - SmartScreen/antivirus bisa memperingatkan installer (belum ditandatangani, Fase 10).
   - Pemakaian Windows dihitung tiap 1 detik dari jendela depan; jendela kecil di monitor kedua tidak dihitung bila tidak di depan.
   - Paket Play: penjelasan `specialUse` di manifest akan direview Google; bila ditolak, varian `sideload` tetap bisa dipasang langsung.
-- **Tes yang kadang gagal saat mesin sibuk:** `auth.test.tsx` (tombol Keluar, dan "sudah masuk tetapi belum onboarding") pernah gagal sekali di Windows, lulus saat diulang. Bila muncul lagi, ukur dulu waktunya sebelum menaikkan batas (cara di History, Fase 6).
+- **Tes yang kadang gagal saat mesin sibuk:** `auth.test.tsx` (tombol Keluar, dan "sudah masuk tetapi belum onboarding") pernah gagal sekali di Windows, lulus saat diulang. Sejak 2026-12-24 semua tes aplikasi menunggu sampai 4 detik (`apps/app/src/test/setup.ts`), karena 5 tes lain gagal di batas bawaan 1 detik saat komputer sibuk. Bila muncul lagi, ukur dulu waktunya sebelum menaikkan batas (cara di History, Fase 6).
 - **Buku (Fase 2):**
   - File di Storage tidak langsung terhapus saat buku dihapus (soft delete); pembersih mingguan `storage-cleanup` menghapusnya 30 hari kemudian **setelah dideploy dan mode uji coba dimatikan** (About #151, `docs/manual-tests/pembersih-file-yatim.md`).
   - Buku katalog tidak bisa diganti filenya; hapus lalu unggah ulang.
