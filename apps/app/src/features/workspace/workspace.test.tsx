@@ -395,7 +395,9 @@ describe('editor whiteboard', () => {
       .map((e) => e.textContent);
     expect(items).toEqual(['SearchMenu', 'ClearCanvas', 'ChangeCanvasBackground']);
     expect(
-      screen.getByText('Mulai menggambar: pilih alat di atas, atau sisipkan Tabel dan Rumus.'),
+      screen.getByText(
+        'Mulai menggambar: pilih alat di atas, atau sisipkan Tabel, Rumus, dan Rancang.',
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/excalidraw/i)).toBeNull();
   });
@@ -603,6 +605,33 @@ describe('editor whiteboard', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Sisipkan' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('belum bisa digambar');
     expect(canvasIds()).toHaveLength(0);
+  });
+
+  it('Rancang: bingkai HP lalu komponen masuk ke bingkai itu', async () => {
+    const user = userEvent.setup();
+    await openEditor();
+    await user.click(screen.getByRole('button', { name: 'Rancang' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Rancang' })).getByRole('button', {
+        name: 'HP',
+      }),
+    );
+    await waitFor(() => expect(canvasIds()).toHaveLength(1));
+    const [frame] = canvasIds();
+    // Di layar kecil lembarnya tertutup sendiri supaya hasilnya terlihat.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    // Di HP ketiga alat berada di balik satu tombol.
+    await user.click(screen.getByRole('button', { name: 'Sisipkan' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Rancang' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Rancang' })).getByRole('button', {
+        name: 'Isian',
+      }),
+    );
+    // Isi bingkai berada sebelum bingkainya.
+    await waitFor(() => expect(canvasIds()).toHaveLength(4));
+    expect(canvasIds().at(-1)).toBe(frame);
   });
 
   it('papan yang tidak ada', async () => {

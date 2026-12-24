@@ -1211,7 +1211,7 @@
       "retry": "Try again",
       "reloaded": "Updated with changes from another device.",
       "linkedTo": "Linked to card",
-      "welcome": "Start drawing: pick a tool above, or insert a Table or Formula."
+      "welcome": "Start drawing: pick a tool above, or insert a Table, Formula, or Design part."
     },
     "table": {
       "button": "Table",
@@ -1374,6 +1374,33 @@
       "attaching": "Attaching…",
       "empty": "This board has no frames yet. Use the Frame tool on the whiteboard to show just one part.",
       "loadError": "The board can't be loaded yet. You can still link it, but without a picture."
+    },
+    "insert": "Insert",
+    "design": {
+      "button": "Design",
+      "title": "Design",
+      "frames": "New frame",
+      "components": "Components",
+      "hintDrag": "Drag onto the board, or click to place it in the selected frame.",
+      "hintTap": "Tap to place it in the selected frame.",
+      "items": {
+        "phone": "Phone",
+        "laptop": "Laptop",
+        "button": "Button",
+        "input": "Field",
+        "card": "Card",
+        "list": "List",
+        "image": "Image",
+        "topbar": "Top bar"
+      },
+      "labels": {
+        "button": "Button",
+        "input": "Field name",
+        "placeholder": "Type here",
+        "card": "Card title",
+        "topbar": "Title",
+        "menu": "Menu"
+      }
     }
   },
   "books": {

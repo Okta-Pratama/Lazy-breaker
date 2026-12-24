@@ -1211,7 +1211,7 @@
       "retry": "Coba lagi",
       "reloaded": "Isi diperbarui dari perangkat lain.",
       "linkedTo": "Ditautkan ke kartu",
-      "welcome": "Mulai menggambar: pilih alat di atas, atau sisipkan Tabel dan Rumus."
+      "welcome": "Mulai menggambar: pilih alat di atas, atau sisipkan Tabel, Rumus, dan Rancang."
     },
     "table": {
       "button": "Tabel",
@@ -1374,6 +1374,33 @@
       "attaching": "Memasang…",
       "empty": "Papan ini belum punya bingkai. Buat dengan alat Bingkai di papan tulis untuk menampilkan satu bagian saja.",
       "loadError": "Isi papan belum bisa dimuat. Papannya tetap bisa ditautkan, tetapi tanpa gambar."
+    },
+    "insert": "Sisipkan",
+    "design": {
+      "button": "Rancang",
+      "title": "Rancang",
+      "frames": "Bingkai baru",
+      "components": "Komponen",
+      "hintDrag": "Tarik ke papan, atau klik untuk menaruhnya di bingkai yang dipilih.",
+      "hintTap": "Ketuk untuk menaruhnya di bingkai yang dipilih.",
+      "items": {
+        "phone": "HP",
+        "laptop": "Laptop",
+        "button": "Tombol",
+        "input": "Isian",
+        "card": "Kartu",
+        "list": "Daftar",
+        "image": "Gambar",
+        "topbar": "Menu atas"
+      },
+      "labels": {
+        "button": "Tombol",
+        "input": "Nama isian",
+        "placeholder": "Tulis di sini",
+        "card": "Judul kartu",
+        "topbar": "Judul",
+        "menu": "Menu"
+      }
     }
   },
   "books": {

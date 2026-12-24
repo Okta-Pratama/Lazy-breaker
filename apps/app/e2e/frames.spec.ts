@@ -182,3 +182,62 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
   await pageA.getByRole('button', { name: 'Buka kartu Halaman masuk' }).click();
   await expect(pageA.getByText(/Bingkainya sudah dihapus dari papan/)).toBeVisible();
 });
+
+test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingkainya', async ({
+  page,
+}) => {
+  const a = await newUser('design');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Buat papan tulis' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]{36}$/);
+  const id = page.url().split('/').pop() ?? '';
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Rancang' }).click();
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  await panel.getByRole('button', { name: 'HP' }).click();
+  await panel.getByRole('button', { name: 'Tombol' }).click();
+  // Kanvas langsung menerima keyboard: yang baru disisipkan bisa dihapus, lalu diurungkan.
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('ControlOrMeta+z');
+  const canvas = page.locator('.excalidraw canvas').last();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('kanvas tidak terlihat');
+  // Bingkainya dipusatkan di antara panel gaya (232 px) dan panel Rancang.
+  await panel.getByRole('button', { name: 'Kartu' }).dragTo(canvas, {
+    targetPosition: { x: 232 + (box.width - 232) / 2, y: box.height * 0.6 },
+  });
+
+  interface Saved {
+    id: string;
+    type: string;
+    name?: string;
+    text?: string;
+    frameId?: string | null;
+    isDeleted?: boolean;
+  }
+  const contents = async () => {
+    const row = await a.client.from('whiteboards').select('scene_path').eq('id', id).maybeSingle();
+    if (!row.data?.scene_path) return null;
+    const file = await a.client.storage.from('whiteboard-files').download(row.data.scene_path);
+    if (file.error) return null;
+    const { elements } = JSON.parse(await file.data.text()) as { elements: Saved[] };
+    const live = elements.filter((e) => !e.isDeleted);
+    const frame = live.find((e) => e.type === 'frame');
+    return {
+      frame: frame?.name,
+      texts: live
+        .flatMap((e) => (e.type === 'text' && e.frameId === frame?.id ? [e.text] : []))
+        // Urungkan menggeser urutan lapisan; di sini hanya isinya yang diperiksa.
+        .sort(),
+      outside: live.filter((e) => e.type !== 'frame' && e.frameId !== frame?.id).length,
+    };
+  };
+  await expect
+    .poll(contents, { timeout: 45_000 })
+    .toEqual({ frame: 'HP', texts: ['Judul kartu', 'Tombol'], outside: 0 });
+});

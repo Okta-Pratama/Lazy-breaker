@@ -1,5 +1,9 @@
+import { DESIGN_FONT } from '@lazy-breaker/core';
+
 /** Nama keluarga font tulisan tangan bawaan Excalidraw (teks template & teks baru). */
 const HAND_FONT = 'Excalifont';
+/** Huruf komponen Rancang; hanya dimuat bila dipakai. */
+const DESIGN_FAMILY = 'Nunito';
 const WAIT_MS = 4_000;
 
 interface TextLike {
@@ -8,6 +12,7 @@ interface TextLike {
   width: number;
   height: number;
   isDeleted?: boolean;
+  fontFamily?: number;
 }
 
 /**
@@ -27,7 +32,10 @@ export async function fitTextToFont<T extends TextLike>(
   fonts: FontFaceSet | undefined = typeof document === 'undefined' ? undefined : document.fonts,
 ): Promise<boolean> {
   if (!fonts) return false;
-  await waitForHandFont(fonts);
+  await loadFamily(fonts, HAND_FONT);
+  if (elements().some((e) => e.fontFamily === DESIGN_FONT && !e.isDeleted)) {
+    await loadFamily(fonts, DESIGN_FAMILY);
+  }
   const current = elements();
   if (!current.some((e) => e.type === 'text' && !e.isDeleted)) return false;
   const next = remeasure(current);
@@ -49,10 +57,10 @@ export async function fitTextToFont<T extends TextLike>(
 }
 
 /** Excalidraw mendaftarkan font-nya sendiri setelah dipasang: tunggu sampai ada lalu muat. */
-async function waitForHandFont(fonts: FontFaceSet): Promise<void> {
+async function loadFamily(fonts: FontFaceSet, family: string): Promise<void> {
   const deadline = Date.now() + WAIT_MS;
   for (;;) {
-    const faces = [...fonts].filter((f) => f.family.replace(/["']/g, '') === HAND_FONT);
+    const faces = [...fonts].filter((f) => f.family.replace(/["']/g, '') === family);
     if (faces.length > 0) {
       await Promise.allSettled(faces.map((f) => f.load()));
       return;
@@ -60,4 +68,10 @@ async function waitForHandFont(fonts: FontFaceSet): Promise<void> {
     if (Date.now() > deadline) return;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
+}
+
+/** Dipanggil sebelum menyisipkan komponen Rancang, supaya lebar teksnya langsung benar. */
+export async function loadDesignFont(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document)) return;
+  await loadFamily(document.fonts, DESIGN_FAMILY);
 }
