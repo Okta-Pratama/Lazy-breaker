@@ -40,7 +40,7 @@ import { Button, cn } from '@lazy-breaker/ui';
 import { ArrowLeft, Download, Link2, Pencil, Sigma, Table2, TableProperties } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useTeamContext } from '@/features/spaces';
@@ -90,6 +90,9 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const { t, i18n } = useTranslation();
   const dark = useIsDark();
   const narrow = useMediaQuery('(max-width: 359px)');
+  const [params] = useSearchParams();
+  /** Dibuka dari kartu: langsung ke bingkai itu, bukan ke seluruh papan. */
+  const focusFrame = params.get('frame');
   const repo = useRepository('whiteboards');
   const templateLabels = useTemplateLabels();
   const api = useRef<ExcalidrawImperativeAPI | null>(null);
@@ -420,7 +423,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               to={`/focus/boards/${card.board_id}?card=${card.id}`}
               className="rounded font-medium underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {card.title}
+              {card.frame ? `${card.title} (${card.frame})` : card.title}
             </Link>
           ))}
         </p>
@@ -510,11 +513,14 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
               if (initialData.elements?.length) {
                 const fit = () =>
-                  instance.scrollToContent(undefined, {
-                    fitToContent: true,
-                    viewportZoomFactor: 0.9,
-                    animate: false,
-                  });
+                  instance.scrollToContent(
+                    instance.getSceneElements().find((e) => e.id === focusFrame),
+                    {
+                      fitToContent: true,
+                      viewportZoomFactor: 0.9,
+                      animate: false,
+                    },
+                  );
                 window.setTimeout(fit);
                 // Teks diukur ulang setelah Excalifont termuat agar tidak terpotong.
                 void fitTextToFont(

@@ -1,9 +1,10 @@
 import type { RowOf } from '@lazy-breaker/core';
-import { useLiveRows, type WhiteboardSaver } from '@lazy-breaker/db';
-import { useMemo } from 'react';
+import { useLiveRows, type WhiteboardFrames, type WhiteboardSaver } from '@lazy-breaker/db';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
-import { whiteboardSaver } from './saver';
+import { useOnline } from '@/shared/use-online';
+import { whiteboardServices } from './saver';
 
 export type WhiteboardRow = RowOf<'whiteboards'>;
 
@@ -40,13 +41,24 @@ export function useWhiteboard(id: string | undefined): WhiteboardRow | null | un
 /** Kartu yang menautkan whiteboard ini (06 §8: "Ditautkan ke kartu X"). */
 export function useLinkedCards(
   whiteboard: Pick<WhiteboardRow, 'id' | 'space_id'>,
-): Pick<RowOf<'cards'>, 'id' | 'title' | 'board_id'>[] | undefined {
+): (Pick<RowOf<'cards'>, 'id' | 'title' | 'board_id'> & { frame: string })[] | undefined {
   const { db } = useData();
   return useLiveRows(async () => {
     const cards = await db.rows('cards').where('space_id').equals(whiteboard.space_id).toArray();
+    const frames = await db
+      .rows('whiteboard_frames')
+      .where('whiteboard_id')
+      .equals(whiteboard.id)
+      .toArray();
+    const names = new Map(frames.map((f) => [f.id, f.name]));
     return cards
       .filter((c) => c.linked_whiteboard_id === whiteboard.id && c.deleted_at === null)
-      .map(({ id, title, board_id }) => ({ id, title, board_id }));
+      .map(({ id, title, board_id, linked_whiteboard_frame_id: frame }) => ({
+        id,
+        title,
+        board_id,
+        frame: (frame && names.get(frame)) ?? '',
+      }));
   }, [db, whiteboard.id, whiteboard.space_id]);
 }
 
@@ -64,7 +76,7 @@ export function useConflictLabel(): (nowMs: number) => string {
   }, [t, i18n.language]);
 }
 
-export function useWhiteboardSaver(): WhiteboardSaver | null {
+function useWhiteboardServices(): ReturnType<typeof whiteboardServices> | null {
   const { db, engine, whiteboards, session } = useData();
   const { t } = useTranslation();
   const conflictLabel = useConflictLabel();
@@ -72,7 +84,7 @@ export function useWhiteboardSaver(): WhiteboardSaver | null {
   return useMemo(
     () =>
       userId
-        ? whiteboardSaver({
+        ? whiteboardServices({
             db,
             remote: whiteboards,
             userId,
@@ -83,4 +95,29 @@ export function useWhiteboardSaver(): WhiteboardSaver | null {
         : null,
     [db, engine, whiteboards, userId, conflictLabel, t],
   );
+}
+
+export function useWhiteboardSaver(): WhiteboardSaver | null {
+  return useWhiteboardServices()?.saver ?? null;
+}
+
+export function useWhiteboardFrames(): WhiteboardFrames | null {
+  return useWhiteboardServices()?.frames ?? null;
+}
+
+/**
+ * Sampul yang belum sempat terkirim (offline, atau aplikasi ditutup tepat setelah menyimpan)
+ * dicoba lagi saat papan tugasnya dibuka. Pembaca tidak menulis apa pun.
+ */
+export function useRefreshFrames(spaceId: string | undefined, enabled: boolean): void {
+  const { db } = useData();
+  const frames = useWhiteboardFrames();
+  const online = useOnline();
+  useEffect(() => {
+    if (!spaceId || !enabled || !online || !frames) return;
+    void (async () => {
+      const rows = await db.rows('whiteboard_frames').where('space_id').equals(spaceId).toArray();
+      for (const id of new Set(rows.map((r) => r.whiteboard_id))) await frames.refresh(id);
+    })().catch((error: unknown) => console.error('Sampul kartu gagal diperbarui', error));
+  }, [db, enabled, frames, online, spaceId]);
 }

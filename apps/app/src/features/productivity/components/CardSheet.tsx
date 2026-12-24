@@ -16,15 +16,15 @@ import {
   SheetHeader,
   TextField,
 } from '@lazy-breaker/ui';
-import { PenLine, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import Markdown from 'react-markdown';
 import { CardComments } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { formatDate, fromDateTimeInput, parseLabels, toDateTimeInput } from '../lib/format';
 import { formatSpent } from '../lib/spent';
+import { CardDesign } from './CardDesign';
 
 type Card = RowOf<'cards'>;
 
@@ -101,7 +101,10 @@ function CardForm({
   );
   const [activityTypeId, setActivityTypeId] = useState(card.activity_type_id ?? '');
   const [bookId, setBookId] = useState(card.linked_book_id ?? '');
-  const [whiteboardId, setWhiteboardId] = useState(card.linked_whiteboard_id ?? '');
+  const [design, setDesign] = useState({
+    whiteboardId: card.linked_whiteboard_id,
+    frameId: card.linked_whiteboard_frame_id,
+  });
   const [columnId, setColumnId] = useState(card.column_id);
   const [assigneeId, setAssigneeId] = useState(card.assignee_id ?? '');
   const readOnly = team?.readOnly ?? false;
@@ -143,7 +146,8 @@ function CardForm({
           estimate_minutes: estimateValue,
           activity_type_id: activityTypeId || null,
           linked_book_id: bookId || null,
-          linked_whiteboard_id: whiteboardId || null,
+          linked_whiteboard_id: design.whiteboardId,
+          linked_whiteboard_frame_id: design.frameId,
           ...(team ? { assignee_id: assigneeId || null } : {}),
         },
         columnId,
@@ -162,6 +166,14 @@ function CardForm({
         maxLength={200}
         onChange={(e) => setTitle(e.target.value)}
         error={errors.includes('title') ? t('focus.card.errors.title') : null}
+      />
+
+      <CardDesign
+        whiteboards={whiteboards}
+        whiteboardId={design.whiteboardId}
+        frameId={design.frameId}
+        readOnly={readOnly}
+        onChange={(pick) => setDesign(pick ?? { whiteboardId: null, frameId: null })}
       />
 
       {card.completed_at ? (
@@ -344,28 +356,6 @@ function CardForm({
           </option>
         ))}
       </SelectField>
-
-      <SelectField
-        label={t('focus.card.whiteboard')}
-        value={whiteboardId}
-        onChange={setWhiteboardId}
-      >
-        <option value="">{t('focus.card.none')}</option>
-        {whiteboards.map((board) => (
-          <option key={board.id} value={board.id}>
-            {board.title}
-          </option>
-        ))}
-      </SelectField>
-      {whiteboardId && whiteboards.some((b) => b.id === whiteboardId) ? (
-        <Link
-          to={`/workspace/${whiteboardId}`}
-          className="inline-flex items-center gap-2 self-start rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <PenLine aria-hidden="true" strokeWidth={1.75} className="size-4" />
-          {t('focus.card.openWhiteboard')}
-        </Link>
-      ) : null}
 
       <CardTimeHistory sessions={sessions} types={activityTypes} timeZone={options.timeZone} />
 

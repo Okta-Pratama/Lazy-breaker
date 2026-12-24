@@ -1,4 +1,11 @@
-import { THUMBNAIL_MAX_SIDE, type Scene } from '@lazy-breaker/core';
+import {
+  FRAME_IMAGE_MAX_SIDE,
+  frameScene,
+  inspectFrame,
+  THUMBNAIL_MAX_SIDE,
+  WHOLE_BOARD,
+  type Scene,
+} from '@lazy-breaker/core';
 import './excalidraw-assets';
 
 interface ExportOptions {
@@ -6,6 +13,8 @@ interface ExportOptions {
   appState: Record<string, unknown>;
   files: Record<string, unknown>;
   exportPadding: number;
+  /** Hanya daerah bingkai ini yang digambar, tanpa garis dan namanya. */
+  exportingFrame?: unknown;
 }
 
 /**
@@ -42,6 +51,32 @@ export async function renderPng(scene: Scene, maxWidthOrHeight?: number): Promis
     ...options(scene, maxWidthOrHeight ? 16 : 24),
     mimeType: 'image/png',
     ...(maxWidthOrHeight ? { maxWidthOrHeight } : {}),
+  });
+}
+
+/** Satu bingkai (atau seluruh papan) sebagai gambar sampul kartu, terang atau gelap. */
+export async function renderFrame(
+  scene: Scene,
+  elementId: string,
+  theme: 'light' | 'dark',
+): Promise<Blob> {
+  const { exportToBlob } = await loadExcalidraw();
+  const part = frameScene(scene, elementId);
+  const whole = elementId === WHOLE_BOARD;
+  const base = options(part, whole ? 24 : 0);
+  const info = inspectFrame(scene, elementId);
+  const longest = Math.max(info?.width ?? 0, info?.height ?? 0, 1);
+  return exportToBlob({
+    ...base,
+    appState: {
+      ...base.appState,
+      exportWithDarkMode: theme === 'dark',
+      // Bingkai kecil digambar dua kali lipat supaya tetap tajam di layar HP.
+      exportScale: Math.min(2, FRAME_IMAGE_MAX_SIDE / longest),
+    },
+    ...(whole ? {} : { exportingFrame: part.elements.find((e) => e.id === elementId) }),
+    mimeType: 'image/png',
+    maxWidthOrHeight: FRAME_IMAGE_MAX_SIDE,
   });
 }
 

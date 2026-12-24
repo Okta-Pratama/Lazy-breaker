@@ -419,6 +419,7 @@ describe('editor whiteboard', () => {
         position: 1,
         completed_at: null,
         linked_whiteboard_id: row.id,
+        linked_whiteboard_frame_id: null,
         linked_book_id: null,
         assignee_id: null,
       });

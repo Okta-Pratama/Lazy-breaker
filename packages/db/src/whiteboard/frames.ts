@@ -26,8 +26,11 @@ export interface WhiteboardFramesDeps extends RepositoryDeps {
 export interface WhiteboardFrames {
   /** Pakai satu bingkai untuk kartu: catat barisnya, lalu gambar. Offline = gambarnya menyusul. */
   attach(boardId: string, elementId: string): Promise<FrameRow | null>;
-  /** Gambar ulang bingkai yang dipakai kartu dan isinya berubah. Aman dipanggil berulang. */
-  refresh(boardId: string): Promise<void>;
+  /**
+   * Gambar ulang bingkai yang dipakai kartu dan isinya berubah. Aman dipanggil berulang.
+   * `true` = ada baris yang berubah dan perlu dikirim.
+   */
+  refresh(boardId: string): Promise<boolean>;
   /** Gambar untuk ditampilkan: salinan di perangkat, atau diunduh lalu disimpan. */
   image(row: FrameRow, theme: FrameTheme): Promise<Blob | null>;
 }
@@ -144,11 +147,12 @@ export function createWhiteboardFrames(deps: WhiteboardFramesDeps): WhiteboardFr
     refresh: (boardId) =>
       inOrder(boardId, async () => {
         const rows = await usedFrames(boardId);
-        if (rows.length === 0) return;
+        if (rows.length === 0) return false;
         const board = await db.rows('whiteboards').get(boardId);
         const cache = await db.whiteboard_scene_cache.get(boardId);
         // Hanya dari isi yang sama dengan server: perangkat yang tertinggal tidak menimpa gambar baru.
-        if (!board || cache?.version !== board.version) return;
+        if (!board || cache?.version !== board.version) return false;
+        let changed = false;
         let scene: unknown;
         for (const row of rows) {
           if (cache.version <= row.scene_version) continue;
@@ -156,12 +160,14 @@ export function createWhiteboardFrames(deps: WhiteboardFramesDeps): WhiteboardFr
           if (!info) {
             if (!row.removed_at) {
               await frames.update(row.id, { removed_at: new Date(deps.now()).toISOString() });
+              changed = true;
             }
             continue;
           }
           if (row.image_path && info.hash === row.content_hash) {
             if (row.removed_at || row.name !== info.name) {
               await frames.update(row.id, { removed_at: null, name: info.name });
+              changed = true;
             }
             continue;
           }
@@ -171,7 +177,9 @@ export function createWhiteboardFrames(deps: WhiteboardFramesDeps): WhiteboardFr
           // Ada draf yang lebih baru: digambar setelah draf itu tersimpan.
           if (current?.hash !== info.hash) continue;
           await draw(row, info, scene, cache.version);
+          changed = true;
         }
+        return changed;
       }),
 
     async image(row, theme) {

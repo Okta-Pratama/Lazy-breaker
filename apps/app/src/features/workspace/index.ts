@@ -2,7 +2,16 @@ import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 import type { RouteHandle } from '@/app/layout/AppShell';
 
-export { useWhiteboardSaver } from './lib/hooks';
+export { FrameCover } from './components/FrameCover';
+export type { FramePick } from './components/FramePicker';
+export { useRefreshFrames, useWhiteboardSaver } from './lib/hooks';
+
+export { frameLink, useLinkedFrame } from './lib/linked-frame';
+
+/** Dimuat saat dibuka: menggambar pratinjau butuh bundel Excalidraw. */
+export const FramePicker = lazy(async () => ({
+  default: (await import('./components/FramePicker')).FramePicker,
+}));
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const WhiteboardsPanel = lazy(async () => ({

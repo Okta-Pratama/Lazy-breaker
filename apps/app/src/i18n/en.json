@@ -784,8 +784,16 @@
         "estimate": "Estimate must be a whole number above 0.",
         "due": "Invalid due date or time."
       },
-      "whiteboard": "Linked whiteboard",
-      "openWhiteboard": "Open whiteboard"
+      "openWhiteboard": "Open whiteboard",
+      "design": {
+        "title": "Design picture",
+        "hint": "Show part of a whiteboard as this card's cover.",
+        "noBoards": "There are no whiteboards in this space yet.",
+        "pick": "Choose picture",
+        "change": "Change",
+        "detach": "Remove",
+        "removed": "The frame was deleted from the board, so this card has no picture."
+      }
     },
     "due": {
       "overdue": "Overdue · {{date}}",
@@ -1354,7 +1362,19 @@
     "heading": "Whiteboards",
     "more": "Sort & import",
     "showMore_one": "Show {{count}} more whiteboard",
-    "showMore_other": "Show {{count}} more whiteboards"
+    "showMore_other": "Show {{count}} more whiteboards",
+    "frames": {
+      "title": "Choose a design picture",
+      "hint": "It becomes the card cover and updates when the board changes.",
+      "board": "Whiteboard",
+      "part": "Part to show",
+      "wholeBoard": "Whole board",
+      "untitled": "Frame {{number}}",
+      "attach": "Attach",
+      "attaching": "Attaching…",
+      "empty": "This board has no frames yet. Use the Frame tool on the whiteboard to show just one part.",
+      "loadError": "The board can't be loaded yet. You can still link it, but without a picture."
+    }
   },
   "books": {
     "emptyTitle": "No books yet",

@@ -7,6 +7,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTeamContext } from '@/features/spaces';
+import { useRefreshFrames } from '@/features/workspace';
 import { Page } from '@/shared/Page';
 import { CardPeopleContext } from '../lib/card-people';
 import { useTimerStore } from '../lib/timer-store';
@@ -55,6 +56,7 @@ export function Component() {
   const books = useBooks();
   const whiteboards = useSpaceWhiteboards(data?.board.space_id);
   const team = useTeamContext(data?.board.space_id);
+  useRefreshFrames(data?.board.space_id, !team?.readOnly);
   const now = useNow();
   const [filter, setFilter] = useState<CardFilter>({});
   const [columnId, setColumnId] = useState<string | null>(null);

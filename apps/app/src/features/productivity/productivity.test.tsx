@@ -174,10 +174,13 @@ describe('layar Produktif', () => {
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
     await user.click(await within(todo).findByRole('button', { name: 'Buka kartu Rangkum Bab 2' }));
-    const select = await screen.findByLabelText('Tautan papan tulis');
-    await waitFor(() => expect(within(select).getByText('Peta Konsep')).toBeInTheDocument());
-    await user.selectOptions(select, 'Peta Konsep');
-    expect(screen.getByRole('link', { name: 'Buka papan tulis' })).toHaveAttribute(
+    // Papan yang masih kosong belum punya gambar, tetapi tetap bisa ditautkan.
+    await user.click(await screen.findByRole('button', { name: 'Pilih gambar' }));
+    const picker = await screen.findByRole('dialog', { name: 'Pilih gambar rancangan' });
+    expect(within(picker).getByLabelText('Papan tulis')).toHaveDisplayValue('Peta Konsep');
+    expect(await within(picker).findByRole('radio', { name: 'Seluruh papan' })).toBeChecked();
+    await user.click(within(picker).getByRole('button', { name: 'Pasang' }));
+    expect(await screen.findByRole('link', { name: /Peta Konsep/ })).toHaveAttribute(
       'href',
       `/workspace/${whiteboard.id}`,
     );

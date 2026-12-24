@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 7bce73b410803244
+// source-hash: 405bd6e441ed4b0c
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6305,6 +6305,7 @@ var cardsRowSchema = object({
 	position: number(),
 	completed_at: nullable(timestamp$1),
 	linked_whiteboard_id: nullable(uuid),
+	linked_whiteboard_frame_id: nullable(uuid).default(null),
 	linked_book_id: nullable(uuid),
 	assignee_id: nullable(uuid)
 });
@@ -6394,6 +6395,20 @@ var whiteboardFilesRowSchema = object({
 	storage_path: string().min(1),
 	mime_type: string().min(1),
 	size_bytes: nullable(number().int().min(0))
+});
+/** Bingkai papan tulis yang tampil sebagai sampul kartu; gambarnya di bucket whiteboard-files. */
+var whiteboardFramesRowSchema = object({
+	...inSpace,
+	whiteboard_id: uuid,
+	element_id: string().min(1).max(100),
+	name: string().max(200),
+	width: number().int().min(0),
+	height: number().int().min(0),
+	image_path: nullable(string()),
+	image_dark_path: nullable(string()),
+	content_hash: string(),
+	scene_version: number().int().min(0),
+	removed_at: nullable(timestamp$1)
 });
 var guardAppsRowSchema = object({
 	...syncable,
@@ -6603,6 +6618,7 @@ var rowSchemas$1 = {
 	book_annotations: bookAnnotationsRowSchema,
 	whiteboards: whiteboardsRowSchema,
 	whiteboard_files: whiteboardFilesRowSchema,
+	whiteboard_frames: whiteboardFramesRowSchema,
 	boards: boardsRowSchema,
 	board_columns: boardColumnsRowSchema,
 	cards: cardsRowSchema,

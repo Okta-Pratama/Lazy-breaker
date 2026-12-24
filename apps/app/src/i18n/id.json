@@ -784,8 +784,16 @@
         "estimate": "Estimasi harus bilangan bulat lebih dari 0.",
         "due": "Tanggal dan jam tenggat tidak valid."
       },
-      "whiteboard": "Tautan papan tulis",
-      "openWhiteboard": "Buka papan tulis"
+      "openWhiteboard": "Buka papan tulis",
+      "design": {
+        "title": "Gambar rancangan",
+        "hint": "Tampilkan bagian papan tulis sebagai sampul kartu ini.",
+        "noBoards": "Belum ada papan tulis di ruang ini.",
+        "pick": "Pilih gambar",
+        "change": "Ganti",
+        "detach": "Lepas",
+        "removed": "Bingkainya sudah dihapus dari papan, jadi kartu ini tampil tanpa gambar."
+      }
     },
     "due": {
       "overdue": "Terlambat · {{date}}",
@@ -1354,7 +1362,19 @@
     "heading": "Papan tulis",
     "more": "Urutkan & impor",
     "showMore_one": "Tampilkan {{count}} papan lagi",
-    "showMore_other": "Tampilkan {{count}} papan lagi"
+    "showMore_other": "Tampilkan {{count}} papan lagi",
+    "frames": {
+      "title": "Pilih gambar rancangan",
+      "hint": "Gambarnya jadi sampul kartu dan ikut berubah saat papannya diubah.",
+      "board": "Papan tulis",
+      "part": "Bagian yang ditampilkan",
+      "wholeBoard": "Seluruh papan",
+      "untitled": "Bingkai {{number}}",
+      "attach": "Pasang",
+      "attaching": "Memasang…",
+      "empty": "Papan ini belum punya bingkai. Buat dengan alat Bingkai di papan tulis untuk menampilkan satu bagian saja.",
+      "loadError": "Isi papan belum bisa dimuat. Papannya tetap bisa ditautkan, tetapi tanpa gambar."
+    }
   },
   "books": {
     "emptyTitle": "Belum ada buku",
