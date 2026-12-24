@@ -138,7 +138,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system (theme.css: palet charcoal + abu netral + biru langit, sand di tema gelap (About #161); warna seri `--series-*`; motif-rings/motif-dots; Card tone + motif, About #155)
+│   └── ui/               komponen design system (theme.css: palet charcoal + abu netral + biru langit, sand hanya aksen di tema terang (About #161, #162); warna seri `--series-*`; motif-rings/motif-dots; Card tone + motif, About #155)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)

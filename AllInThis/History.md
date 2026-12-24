@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Tema gelap abu netral (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: di tema gelap, tombol & progres `#b8b8b8`, menu aktif `#404040`, kartu sorotan `#2e2e2e`; krem dan cokelat dihapus
+**Commit:**
+- `3fccc0d` feat(ui): tema gelap memakai abu netral tanpa krem dan cokelat
+- docs: About #162, blueprint 09, Tech, commit dokumen ini sendiri
+**Catatan:** `pnpm verify`, Gradle, E2E 8/8, dan E2E tanpa internet lolos. Tujuh halaman dilihat di browser PC. Belum dilihat di HP fisik.
+
 ## 2026-12-24 · Fase 10 · Charcoal menggantikan krem di tema terang, warna grafik redup (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/ui/src/styles/theme.css`: tema terang memakai abu netral + charcoal; `--series-*` diredupkan di dua tema, tambah `--series-neutral`
