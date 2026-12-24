@@ -62,7 +62,6 @@ export type QuietMode = z.infer<typeof quietModeSchema>;
 const QUIET_CATEGORIES: Record<string, QuietMode> = {
   kuliah: 'silent',
   kerja: 'vibrate',
-  ibadah: 'silent',
   sholat: 'silent',
   tidur: 'silent',
 };

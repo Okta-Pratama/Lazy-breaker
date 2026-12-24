@@ -70,6 +70,13 @@ describe('soundWindows', () => {
     ]);
   });
 
+  it('jam mulai tidak bergeser saat separuh gabungannya sudah lewat', () => {
+    const list = [occ(), occ({ eventId: 'e2', start: at('10:00'), end: at('11:00') })];
+    expect(soundWindows(list, settings(), at('10:30'))).toEqual([
+      { start: at('08:00'), end: at('11:00'), mode: 'silent' },
+    ]);
+  });
+
   it('yang sudah lewat dibuang, yang sedang berjalan tetap dengan jam mulai aslinya', () => {
     const list = [occ({ start: at('05:00'), end: at('06:00') }), occ({ start: at('06:30') })];
     expect(soundWindows(list, settings(), now)).toEqual([

@@ -39,14 +39,18 @@ export function soundModeFor(
   return settings.categories[occurrence.category] ?? null;
 }
 
-/** Jam senyap yang belum lewat, urut, tanpa tumpang tindih; yang paling senyap menang. */
+/**
+ * Jam senyap yang belum lewat, urut, tanpa tumpang tindih; yang paling senyap menang. Sertakan juga
+ * kejadian yang baru saja selesai: jam mulai gabungannya tidak boleh bergeser, karena native mengenali
+ * jam senyap yang sedang berjalan dari situ.
+ */
 export function soundWindows(
   occurrences: readonly Occurrence[],
   settings: AutoSilenceSettings,
   now: Date,
 ): SoundWindow[] {
   const quiet = occurrences.flatMap((o) => {
-    const mode = o.end > now && o.end > o.start ? soundModeFor(o, settings) : null;
+    const mode = o.end > o.start ? soundModeFor(o, settings) : null;
     return mode ? [{ start: o.start.getTime(), end: o.end.getTime(), mode }] : [];
   });
   const edges = [...new Set(quiet.flatMap((q) => [q.start, q.end]))].sort((a, b) => a - b);

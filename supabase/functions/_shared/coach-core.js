@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 59970b315745bb96
+// source-hash: 917b994973908c91
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5873,6 +5873,29 @@ var scheduleSettingsSchema = object({
 	conflictLookaheadDays: number().int().min(1).max(365).default(90),
 	notificationHorizonDays: number().int().min(1).max(60).default(14)
 }).prefault({});
+/** Suara HP saat jadwal berlangsung (About #167). */
+var quietModeSchema = _enum(["vibrate", "silent"]);
+var autoSilenceSchema = object({
+	/** Mati sampai pengguna memberi izin Jangan Ganggu. */
+	enabled: boolean().default(false),
+	categories: record(string(), quietModeSchema).default({
+		kuliah: "silent",
+		kerja: "vibrate",
+		sholat: "silent",
+		tidur: "silent"
+	}),
+	/**
+	* Pilihan per jadwal (id event). Disimpan di sini, bukan kolom baru di `events`, supaya jadwal
+	* tetap bisa disimpan ke server yang belum menerima migration.
+	*/
+	events: record(string(), _enum([
+		"normal",
+		"vibrate",
+		"silent"
+	])).default({}),
+	allowStarredCalls: boolean().default(true),
+	allowRepeatCallers: boolean().default(true)
+}).prefault({});
 var guardSettingsSchema = object({
 	enabled: boolean().default(true),
 	baseDailyMinutes: minutes$1().default(60),
@@ -5913,6 +5936,7 @@ var guardSettingsSchema = object({
 		enabled: boolean().default(false),
 		maxMinutes: minutes$1().default(30)
 	}).prefault({}),
+	autoSilence: autoSilenceSchema,
 	alwaysAllowed: array(string().min(1)).default(["com.android.dialer", "com.google.android.apps.maps"])
 }).prefault({});
 var productivitySettingsSchema = object({
@@ -5944,7 +5968,12 @@ var wakeupSettingsSchema = object({
 	headphoneVolumeCapPercent: number().int().min(10).max(100).default(40),
 	morningScreen: boolean().default(true),
 	/** Mode Sakit (08 §4): sampai kapan tantangan kamera diganti matematika; null = mati. */
-	sickModeUntil: datetime({ offset: true }).nullable().catch(null).default(null)
+	sickModeUntil: datetime({ offset: true }).nullable().catch(null).default(null),
+	/** Semua alarm dibungkam (About #167); `until: null` = sampai dinyalakan lagi. */
+	alarmMute: object({
+		until: datetime({ offset: true }).nullable(),
+		mode: quietModeSchema
+	}).nullable().catch(null).default(null)
 }).prefault({});
 var coachSettingsSchema = object({
 	enabled: boolean().default(false),
@@ -6551,7 +6580,8 @@ var wakeLogsRowSchema = object({
 		"challenge",
 		"fallback",
 		"timeout",
-		"cancelled"
+		"cancelled",
+		"emergency"
 	])),
 	snooze_count: number().int().min(0),
 	challenge_results: array(unknown())
@@ -6733,7 +6763,8 @@ object({
 		"challenge",
 		"fallback",
 		"timeout",
-		"cancelled"
+		"cancelled",
+		"emergency"
 	]).nullable(),
 	snoozeCount: number().int().min(0),
 	challengeResults: array(challengeResultSchema)
@@ -6743,6 +6774,14 @@ function secondsToWake(log) {
 	const rang = Date.parse(log.rang_at ?? log.scheduled_for);
 	return (Date.parse(log.dismissed_at) - rang) / 1e3;
 }
+var UNCOUNTED = [
+	null,
+	"cancelled",
+	"emergency"
+];
+function isFinished(log) {
+	return !UNCOUNTED.includes(log.dismissed_by);
+}
 function isWakeOnTime(log) {
 	if (log.dismissed_by !== "challenge" || log.snooze_count > 0) return false;
 	const seconds = secondsToWake(log);
@@ -6750,7 +6789,7 @@ function isWakeOnTime(log) {
 }
 /** Statistik Wake Up (08 §8). */
 function wakeStats(logs) {
-	const finished = logs.filter((l) => l.dismissed_by !== null && l.dismissed_by !== "cancelled");
+	const finished = logs.filter(isFinished);
 	const onTime = finished.filter(isWakeOnTime).length;
 	const durations = finished.filter((l) => l.dismissed_by !== "timeout").map(secondsToWake).filter((s) => s !== null);
 	const perType = /* @__PURE__ */ new Map();
@@ -6779,7 +6818,8 @@ function wakeStats(logs) {
 		onTime,
 		onTimeRatio: finished.length > 0 ? onTime / finished.length : null,
 		averageSecondsToWake: durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : null,
-		hardestChallenge: hardest
+		hardestChallenge: hardest,
+		emergencies: logs.filter((l) => l.dismissed_by === "emergency").length
 	};
 }
 // ../../packages/core/src/guard/history.ts
