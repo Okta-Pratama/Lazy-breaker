@@ -231,13 +231,13 @@ export function WhiteboardsPanel() {
                           {/* Bidang tautannya seluruh kartu; tombol menu berada di atasnya. */}
                           <Link
                             to={`/workspace/${row.id}`}
-                            className="truncate rounded-sm outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                            className="line-clamp-2 min-w-0 rounded-sm wrap-break-word outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
                           >
                             {row.title}
                           </Link>
                         </span>
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <span className="truncate">
+                          <span className="min-w-0">
                             {t('workspace.updated', {
                               when: dateFormat.format(new Date(row.updated_at)),
                             })}

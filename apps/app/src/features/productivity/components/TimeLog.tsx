@@ -57,10 +57,10 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
         <span aria-hidden="true" className="size-2.5 shrink-0 animate-pulse rounded-full bg-sky" />
         <ActivityIcon icon={type?.icon ?? null} color={type?.color} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">
+          <span className="line-clamp-2 text-sm font-medium wrap-break-word">
             {running.note ?? card?.title ?? type?.name}
           </span>
-          <span className="block truncate text-sm text-muted-foreground">
+          <span className="line-clamp-2 text-sm wrap-break-word text-muted-foreground">
             {/* Tanpa catatan/kartu, judulnya sudah nama jenis: jangan diulang di baris kedua. */}
             {running.note || card
               ? [type?.name, running.note ? card?.title : null].filter(Boolean).join(' · ')
@@ -106,12 +106,12 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
         onChange={(e) => setNote(e.target.value)}
         className="h-11 w-full min-w-0 shrink-0 rounded-md border sm:w-auto sm:flex-1 border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15"
       />
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-[374px]:flex-wrap">
         <select
           aria-label={t('focus.timer.type')}
           value={chosen}
           onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:w-44 sm:flex-none"
+          className="h-11 min-w-0 flex-1 max-[374px]:basis-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:w-44 sm:flex-none"
         >
           {types.map((type) => (
             <option key={type.id} value={type.id}>
@@ -140,7 +140,7 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
         >
           <TimerReset aria-hidden="true" strokeWidth={1.75} />
         </Button>
-        <Button type="submit" className="h-11" disabled={!chosen}>
+        <Button type="submit" className="h-11 max-[374px]:flex-1" disabled={!chosen}>
           <Play aria-hidden="true" strokeWidth={1.75} />
           {t('focus.timer.go')}
         </Button>
@@ -316,8 +316,10 @@ function LogEntry({
       >
         <ActivityIcon icon={type?.icon ?? null} color={type?.color} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{title}</span>
-          <span className="block truncate text-xs text-muted-foreground">{meta.join(' · ')}</span>
+          <span className="line-clamp-2 text-sm font-medium wrap-break-word">{title}</span>
+          <span className="line-clamp-2 text-xs wrap-break-word text-muted-foreground">
+            {meta.join(' · ')}
+          </span>
         </span>
         <span className="flex shrink-0 flex-col items-end">
           <span className="text-sm font-medium tabular-nums">

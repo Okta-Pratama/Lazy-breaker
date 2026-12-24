@@ -1,4 +1,5 @@
 import { cn } from '@lazy-breaker/ui';
+import { BookOpen } from 'lucide-react';
 import { useState } from 'react';
 import { useCoverUrl } from '../lib/hooks';
 
@@ -32,7 +33,7 @@ export function BookCover({
   return (
     <div
       className={cn(
-        'relative aspect-[2/3] w-full overflow-hidden rounded-md border bg-secondary shadow-sm',
+        '@container relative aspect-[2/3] w-full overflow-hidden rounded-md border bg-secondary shadow-sm',
         className,
       )}
     >
@@ -55,10 +56,14 @@ export function BookCover({
       ) : (
         <div
           aria-hidden="true"
-          className="flex size-full items-end p-2 text-white"
+          // Sampul sekecil di daftar tidak muat judul; judulnya sudah ada di sebelahnya.
+          className="flex size-full items-end p-2 text-white @max-[5rem]:items-center @max-[5rem]:justify-center"
           style={{ backgroundColor: colorFor(title) }}
         >
-          <span className="line-clamp-4 text-xs leading-snug font-semibold">{title}</span>
+          <BookOpen className="hidden size-5 @max-[5rem]:block" strokeWidth={1.5} />
+          <span className="line-clamp-4 text-xs leading-snug font-semibold @max-[5rem]:hidden">
+            {title}
+          </span>
         </div>
       )}
     </div>

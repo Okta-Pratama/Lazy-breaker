@@ -115,8 +115,14 @@ export function SchedulePanel({ actions }: { actions: HTMLElement | null }) {
       { replace: true },
     );
   const controls = (
-    <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-      <SelectField hideLabel label={t('schedule.viewLabel')} value={view} onChange={showView}>
+    <div className="flex shrink-0 items-center gap-2 max-[339px]:w-full lg:gap-3">
+      <SelectField
+        hideLabel
+        className="max-[339px]:flex-1"
+        label={t('schedule.viewLabel')}
+        value={view}
+        onChange={showView}
+      >
         {VIEWS.map((v) => (
           <option key={v} value={v}>
             {t(`schedule.views.${v === 'week' && !wide ? 'day' : v}`)}
@@ -158,7 +164,8 @@ export function SchedulePanel({ actions }: { actions: HTMLElement | null }) {
   return (
     <div>
       {wide && actions ? createPortal(controls, actions) : null}
-      <div className="mb-3 flex items-center justify-between gap-2 lg:mb-4">
+      {/* Layar 320px tidak muat sebaris: tanggal di atas, pilihan tampilan di bawahnya. */}
+      <div className="mb-3 flex items-center justify-between gap-2 max-[339px]:flex-wrap lg:mb-4">
         {nav}
         {wide ? null : controls}
       </div>
