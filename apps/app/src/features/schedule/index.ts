@@ -14,6 +14,11 @@ export const SchedulePanel = lazy(async () => ({
   default: (await import('./components/SchedulePanel')).SchedulePanel,
 }));
 
+/** Izin notifikasi beserta keadaannya, untuk Pengaturan › Pengingat. */
+export const ReminderCard = lazy(async () => ({
+  default: (await import('./components/ReminderCard')).ReminderCard,
+}));
+
 const subpages = () => import('./routes/ScheduleSubpages');
 
 export const scheduleRoutes: RouteObject[] = [

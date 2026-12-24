@@ -222,7 +222,7 @@ describe('sinkron pengingat', () => {
       replacePlan: vi.fn().mockResolvedValue(undefined),
       onAction: () => () => undefined,
     });
-    await renderApp('/settings/schedule', { platform });
+    await renderApp('/settings/reminders', { platform });
     expect(await screen.findByText(/perlu izin notifikasi/)).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Izinkan notifikasi' }));

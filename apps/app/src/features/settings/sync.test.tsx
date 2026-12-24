@@ -10,7 +10,7 @@ describe('Pengaturan › Sinkronisasi', () => {
   it('menampilkan status, waktu sync terakhir, dan tombol sinkron manual', async () => {
     const { gateway, db } = await renderApp('/settings/sync');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Sinkronisasi' }),
+      await screen.findByRole('heading', { level: 1, name: 'Data dan sinkron' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Tersinkron')).toBeInTheDocument();
     expect(screen.getByText(/Terakhir sinkron/)).toBeInTheDocument();

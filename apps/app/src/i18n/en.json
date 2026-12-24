@@ -375,7 +375,7 @@
     },
     "wizard": {
       "chooseTitle": "What kind of schedule?",
-      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Schedule & Prayer.",
+      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Productive.",
       "chooseAnchor": "Choose the main schedule",
       "noAnchor": "No main schedule yet",
       "noAnchorDescription": "A chain counts back from another schedule, e.g. a class. Create a routine first."
@@ -585,9 +585,7 @@
       "mark": "Mark {{title}}"
     },
     "settings": {
-      "title": "Schedule & Prayer",
       "link": "Schedule & prayer settings",
-      "cardDescription": "Prayer times, minute corrections, prayer check-ins, and healthy sleep.",
       "prayer": {
         "title": "Prayer",
         "description": "Calculated from your location using the Indonesian Ministry of Religious Affairs rules.",
@@ -944,8 +942,7 @@
     },
     "settings": {
       "title": "Productive",
-      "cardDescription": "Daily target, activity types and per-type targets.",
-      "link": "Manage types & targets",
+      "link": "Focus settings",
       "dailyTarget": "Daily target (minutes)",
       "dailyTargetHint": "Weighted minutes per day for the target ring, streak and score.",
       "typesTitle": "Activity types",
@@ -1039,7 +1036,7 @@
       "dayTable": "Productive minutes per day this week",
       "met": "target met",
       "goalsTitle": "Per-type targets",
-      "noGoals": "No per-type targets yet. Set them in Settings › Productive.",
+      "noGoals": "No per-type targets yet. Set them in Settings › Progress.",
       "goalProgress": "{{done}} of {{target}}",
       "heatmapTitle": "Last 12 weeks",
       "heatLess": "Less",
@@ -1713,7 +1710,6 @@
     "settings": {
       "title": "Alarms & Lock",
       "description": "Free time, Lazy Lock, emergency unlock, and alarms.",
-      "cardDescription": "Free Time, Lazy Lock and emergency unlock.",
       "cancel": "Cancel",
       "quotaTitle": "Free Time",
       "quotaHint": "The base adapts to last week’s target when adaptive is on.",
@@ -1892,7 +1888,7 @@
     "permissionsMissing": "Permissions incomplete: alarms may be late or not appear on the lock screen.",
     "fixPermissions": "Complete permissions",
     "cameraMissing": "No camera permission: camera challenges are replaced with math.",
-    "needsLocation": "Set your location in Settings → Schedule & Prayer so prayer alarms can be calculated.",
+    "needsLocation": "Set your location in Settings › Productive so prayer alarms can be calculated.",
     "missingEvent": "The linked schedule was deleted, so this alarm is off.",
     "repeat": {
       "once": "Once",
@@ -2039,7 +2035,7 @@
       },
       "camera": {
         "title": "Camera",
-        "why": "For the face, object, pose and dance challenges. Frames are processed on the phone only: never stored or sent anywhere. Without it, challenges become math."
+        "why": "To turn off an alarm with your face. Images are processed on the phone only: never stored or sent anywhere. Without it, the challenge becomes math."
       }
     },
     "stats": {
@@ -2123,14 +2119,13 @@
       "note": "You can turn it off any time. Past reports stay in your account."
     },
     "settings": {
-      "title": "Coach settings",
+      "title": "AI Coach",
       "enabled": "Coach on",
       "shareAppNames": "Include app names",
       "includeFinance": "Include finance summary (percent per pocket)",
       "day": "Report day",
       "time": "Report time",
-      "hint": "A report is created automatically every week on this day & time (your time zone).",
-      "cardDescription": "Weekly AI report, shared data, day & time"
+      "hint": "A report is created automatically every week on this day & time (your time zone)."
     },
     "days": {
       "1": "Monday",
@@ -2339,18 +2334,15 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Appearance, account, and settings for each feature.",
-    "featuresTitle": "Feature settings",
-    "appearance": "Appearance",
+    "featuresTitle": "Features",
+    "appearance": "Appearance and language",
     "theme": "Theme",
-    "themeSystem": "Match system",
+    "themeSystem": "Match device",
     "themeLight": "Light",
     "themeDark": "Dark",
     "language": "Language",
     "languageId": "Bahasa Indonesia",
     "languageEn": "English",
-    "otherTitle": "Other settings",
-    "otherDescription": "Account, sync, notifications, and devices arrive with their features.",
     "account": {
       "title": "Account",
       "signOut": "Sign out",
@@ -2358,7 +2350,95 @@
       "pendingWarning_one": "{{count}} change has not reached the server and will be lost if you sign out now.",
       "pendingWarning_other": "{{count}} changes have not reached the server and will be lost if you sign out now.",
       "confirmSignOut": "Sign out and erase device data",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "signOutTitle": "Sign out of this device"
+    },
+    "appTitle": "App",
+    "features": {
+      "focus": "Schedule, prayer, and focus",
+      "finance": "Reminders and daily allowance",
+      "guard": "Free Time, emergency unlock, and alarms",
+      "stats": "Targets and AI Coach"
+    },
+    "productive": {
+      "label": "Productive settings sections",
+      "schedule": "Schedule & prayer",
+      "focus": "Focus"
+    },
+    "sync": {
+      "saved": "Saved, {{when}}",
+      "rejected_one": "{{count}} change rejected by the server",
+      "rejected_other": "{{count}} changes rejected by the server"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "note": "Schedule, prayer, finance, and reports",
+      "places": "Choose what to be reminded of",
+      "items": {
+        "schedule": {
+          "title": "Schedule",
+          "note": "How many minutes before, chosen in each schedule"
+        },
+        "prayer": {
+          "title": "Prayer",
+          "note": "Your city and which prayers to announce"
+        },
+        "finance": {
+          "title": "Finance",
+          "note": "Payday, bills, and logging expenses"
+        },
+        "report": {
+          "title": "Weekly report",
+          "note": "Day and time of the AI Coach report"
+        }
+      }
+    },
+    "permissions": {
+      "title": "Permissions on this phone",
+      "description": "Every permission Lazybreaker uses and why. You can remove them anytime in Android settings.",
+      "count": "{{granted}} of {{total}} allowed",
+      "granted": "Allowed",
+      "allow": "Allow",
+      "allowNamed": "Allow {{name}}",
+      "groups": {
+        "alarm": "Reminders and alarms",
+        "lock": "App lock",
+        "silence": "Automatic silence"
+      },
+      "items": {
+        "notifications": {
+          "title": "Notifications",
+          "why": "For schedule reminders, the alarm screen, and your remaining Free Time."
+        },
+        "exactAlarm": {
+          "title": "Exact alarms",
+          "why": "Without this, Android may delay alarms and reminders by a few minutes."
+        },
+        "fullScreenIntent": {
+          "title": "Full screen when locked",
+          "why": "So the alarm screen appears over the lock screen right away."
+        },
+        "camera": {
+          "title": "Camera",
+          "why": "To turn off an alarm with your face. Images are processed on this phone, never stored or sent. Without it, you solve a sum instead."
+        },
+        "usageAccess": {
+          "title": "Usage access",
+          "why": "So Lazybreaker knows which app is open and for how long. It never reads what is inside."
+        },
+        "overlay": {
+          "title": "Display over other apps",
+          "why": "So the lock screen can appear when your Free Time runs out."
+        },
+        "battery": {
+          "title": "Run in the background",
+          "why": "Some phones stop apps to save battery, which also stops the lock and alarms."
+        },
+        "doNotDisturb": {
+          "title": "Do Not Disturb",
+          "why": "So your phone goes silent while a schedule runs. Your notifications are never read."
+        }
+      }
     }
   },
   "auth": {
@@ -2437,7 +2517,7 @@
     "secretKey": "The key you entered is a secret key (service_role / secret). It bypasses all data protection, so the app refuses it. Use the Publishable key or anon key instead."
   },
   "sync": {
-    "title": "Sync",
+    "title": "Data and sync",
     "statusTitle": "Status",
     "state": {
       "idle": "Synced",
@@ -2469,8 +2549,7 @@
       "label": "Connection status",
       "text": "Offline. Changes are saved on this device and sent when online."
     },
-    "settingsLink": "View sync status",
-    "settingsDescription": "How data moves between your devices, and any changes that are stuck."
+    "settingsLink": "View sync status"
   },
   "spaces": {
     "title": "Spaces",
@@ -2955,7 +3034,6 @@
     },
     "settings": {
       "title": "Finance",
-      "cardDescription": "Payday, bill, and expense reminders",
       "description": "Reminders and how the daily allowance is calculated.",
       "reminders": "Reminders",
       "remindersHint": "Shown as regular notifications, not schedule events.",
@@ -3024,7 +3102,7 @@
   },
   "account": {
     "title": "Account",
-    "description": "Your name, photo, email, password, and a copy of your data.",
+    "description": "Your name, photo, email, and password.",
     "profile": "Profile",
     "photo": {
       "choose": "Choose a profile photo",
@@ -3076,11 +3154,11 @@
       },
       "prayer": {
         "q": "Prayer times missing or slightly off?",
-        "a": "Choose your city in Settings › Schedule & Prayer. You can also shift each time by a few minutes to match your local mosque."
+        "a": "Choose your city in Settings › Productive. You can also shift each time by a few minutes to match your local mosque."
       },
       "reminder": {
         "q": "Why is there no reminder?",
-        "a": "Allow notifications in Settings › Schedule & Prayer. On the web, reminders only show while a Lazybreaker tab is open."
+        "a": "Allow notifications in Settings › Reminders. On the web, reminders only show while a Lazybreaker tab is open."
       },
       "relax": {
         "q": "What is Free Time?",
@@ -3092,7 +3170,7 @@
       },
       "privacy": {
         "q": "How do I get a copy of my data?",
-        "a": "Open Settings › Account and press Download data."
+        "a": "Open Settings › Data and sync, then press Download data."
       }
     }
   }

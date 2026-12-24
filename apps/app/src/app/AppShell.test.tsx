@@ -181,6 +181,11 @@ describe('AppShell dan rute', () => {
     '/settings',
     '/settings/sync',
     '/settings/productivity',
+    '/settings/schedule',
+    '/settings/reminders',
+    '/settings/permissions',
+    '/settings/appearance',
+    '/settings/coach',
     '/onboarding',
   ])(
     'memuat rute %s dari blueprint tanpa jatuh ke 404',

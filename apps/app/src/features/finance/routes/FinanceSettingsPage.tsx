@@ -13,6 +13,7 @@ import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
+import { useBackTo } from '@/shared/use-back-to';
 import { CheckField, SelectField } from '../components/Fields';
 import { formatRupiah } from '../lib/format';
 import {
@@ -24,6 +25,7 @@ import {
 /** Pengaturan Keuangan: pengingat gajian/tagihan/malam dan pembulatan jatah harian (12 §6, §8). */
 export function Component() {
   const { t } = useTranslation();
+  const backTo = useBackTo('/settings');
   const { db, session } = useData();
   const repo = useRepository('user_settings');
   const settings = useFinanceSettings();
@@ -35,7 +37,7 @@ export function Component() {
     <Page
       title={t('finance.settings.title')}
       description={t('finance.settings.description')}
-      backTo="/settings"
+      backTo={backTo}
     >
       {settings ? (
         <div className="flex max-w-2xl flex-col gap-4">

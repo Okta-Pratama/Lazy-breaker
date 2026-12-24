@@ -1,25 +1,28 @@
 import { Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Page, PAGE_CLASS } from '@/shared/Page';
+import { ProductiveSettingsTabs } from '@/shared/ProductiveSettingsTabs';
+import { useBackTo } from '@/shared/use-back-to';
 import {
   AddType,
-  DailyTarget,
   IdleLimit,
-  Goals,
   TypeRow,
   WorkspaceCountsAs,
 } from '../components/ProductivitySettingsSections';
-import { useActivityTypes, useGoals } from '../lib/hooks';
+import { useActivityTypes } from '../lib/hooks';
 import { useProductivitySettings } from '../lib/settings';
 
-/** Pengaturan › Produktif: target harian, jenis aktivitas, target per jenis (05 §4), waktu menyunting whiteboard (06 §8). */
+/**
+ * Pengaturan › Produktif › Fokus: jenis aktivitas (05 §4), batas diam timer, dan waktu menyunting
+ * whiteboard (06 §8). Targetnya ada di Pengaturan › Perkembangan.
+ */
 export function Component() {
   const { t } = useTranslation();
+  const backTo = useBackTo('/focus?view=log');
   const types = useActivityTypes();
   const settings = useProductivitySettings();
-  const goals = useGoals();
 
-  if (!types || !settings || !goals) {
+  if (!types || !settings) {
     return (
       <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-8 w-48" />
@@ -29,11 +32,10 @@ export function Component() {
   }
 
   return (
-    <Page title={t('focus.settings.title')} backTo="/focus">
-      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
+    <Page title={t('focus.settings.title')} backTo={backTo}>
+      <ProductiveSettingsTabs value="focus" />
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
         <div className="flex flex-col gap-8">
-          <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
-          <Goals goals={goals} types={types} />
           <IdleLimit key={settings.idleAutoPauseMinutes} value={settings.idleAutoPauseMinutes} />
           <WorkspaceCountsAs value={settings.workspaceCountsAs} types={types} />
         </div>

@@ -33,7 +33,7 @@ export function DailyTarget({ value }: { value: number }) {
   const valid = Number.isInteger(parsed) && parsed >= 5 && parsed <= 1440;
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
+      className="flex flex-col items-start gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid || !repo || !session) return;
@@ -69,7 +69,7 @@ export function IdleLimit({ value }: { value: number }) {
   const valid = Number.isInteger(parsed) && parsed >= 0 && parsed <= 120;
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
+      className="flex flex-col items-start gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid || !repo || !session) return;
