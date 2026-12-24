@@ -34,9 +34,9 @@ export function AppShell() {
         <Sidebar />
         {/*
         Android 15+ memaksa edge-to-edge: konten digambar di bawah status bar dan bar navigasi.
-        pt = tinggi status bar; pb = bottom nav (5rem) + bar gestur/tombol di HP.
+        pt = tinggi status bar; pb = menu bawah yang melayang (5,75rem) + bar gestur/tombol di HP.
       */}
-        <main className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]">
+        <main className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]">
           <OfflineBanner />
           <TimerHost />
           <PageTransition id={pathname}>

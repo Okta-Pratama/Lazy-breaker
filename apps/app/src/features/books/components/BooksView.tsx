@@ -108,7 +108,7 @@ export function BooksView({
         <ChoiceGroup<Shelf>
           name="books-shelf"
           legend={t('books.shelves.label')}
-          variant="tabs"
+          variant="subtabs"
           value={shelf}
           onChange={setShelf}
           options={[
