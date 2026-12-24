@@ -10,8 +10,15 @@ describe('item navigasi aktif', () => {
 
   it('di HP, Statistik menyorot Produktif; menu "Lainnya" lain tetap dirinya', () => {
     expect(findActiveNavKey('/focus/stats')).toBe('stats');
-    expect(findActiveNavKey('/workspace/abc')).toBe('workspace');
     expect(findActiveNavKey('/tidak-ada')).toBeUndefined();
+  });
+
+  it('papan tulis, ruang tim, dan undangan menyorot Produktif (About #166)', () => {
+    expect(findActiveNavKey('/workspace/abc')).toBe('focus');
+    expect(findActiveNavKey('/spaces/abc/tracking')).toBe('focus');
+    expect(findActiveNavKey('/invite/abc')).toBe('focus');
+    expect(navItems.map((i) => i.key)).not.toContain('workspace');
+    expect(navItems.map((i) => i.key)).not.toContain('spaces');
   });
 
   it('bottom nav sejak Fase 5D: Hari Ini · Jadwal · Produktif · Keuangan (+ Lainnya); Buku di Lainnya', () => {

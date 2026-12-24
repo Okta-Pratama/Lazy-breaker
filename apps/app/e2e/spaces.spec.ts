@@ -22,7 +22,10 @@ async function newUser(role: string) {
 async function openTeamBoard(page: Page, team: string, board: string) {
   await page.goto('/focus?view=boards');
   await page.getByRole('button', { name: /^Ruang aktif:/ }).click();
-  await page.getByRole('button', { name: new RegExp(team) }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: new RegExp(team) })
+    .click();
   await page.getByRole('link', { name: new RegExp(board) }).click();
 }
 
@@ -41,14 +44,15 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await signIn(pageA, a.email, a.password);
   await finishOnboarding(pageA);
   await pageA.goto('/spaces');
-  await pageA.getByRole('button', { name: 'Buat ruang tim' }).first().click();
+  await pageA.getByRole('button', { name: 'Buat ruang tim' }).click();
   await pageA.getByLabel('Nama ruang').fill('Tim E2E');
   await pageA.getByRole('button', { name: 'Buat', exact: true }).click();
-  await expect(pageA.getByRole('heading', { level: 1, name: 'Tim E2E' })).toBeVisible();
+  await expect(pageA.getByRole('button', { name: 'Ruang aktif: Tim E2E' })).toBeVisible();
   const members = pageA.getByRole('region', { name: 'Anggota' });
   await expect(members.getByText('Kamu')).toBeVisible();
 
   // 2. A membuat tautan undangan (Editor).
+  await pageA.getByRole('button', { name: 'Undang', exact: true }).click();
   const invite = pageA.getByRole('region', { name: 'Undang anggota' });
   await invite.getByRole('button', { name: 'Buat undangan' }).click();
   const link = await invite.getByLabel('Tautan undangan').inputValue();
@@ -56,9 +60,7 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
 
   // 3. A membuat board di ruang tim + satu kartu.
   await pageA.goto('/focus?view=boards');
-  await pageA.getByRole('button', { name: /^Ruang aktif:/ }).click();
-  await pageA.getByRole('button', { name: /Tim E2E/ }).click();
-  await pageA.getByRole('button', { name: 'Papan tugas baru' }).click();
+  await pageA.getByRole('button', { name: 'Buat papan tugas pertama' }).click();
   await pageA.getByLabel('Nama papan tugas').fill('Papan Tim');
   await pageA.getByRole('button', { name: 'Buat', exact: true }).click();
   const todoA = pageA.getByRole('region', { name: 'Akan Dikerjakan' });
@@ -86,7 +88,8 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await expect(join).toBeDisabled();
   await pageB.getByLabel('Saya mengerti dan setuju').check();
   await join.click();
-  await expect(pageB.getByRole('heading', { level: 1, name: 'Tim E2E' })).toBeVisible();
+  await expect(pageB.getByRole('button', { name: 'Ruang aktif: Tim E2E' })).toBeVisible();
+  await expect(pageB.getByRole('region', { name: 'Anggota' })).toBeVisible();
 
   // 5. B memindah kartu ke "Sedang Dikerjakan" lewat detail kartu.
   await openTeamBoard(pageB, 'Tim E2E', 'Papan Tim');

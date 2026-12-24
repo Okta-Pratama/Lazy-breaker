@@ -191,7 +191,6 @@
     "today": "Today",
     "schedule": "Schedule",
     "focus": "Focus",
-    "workspace": "Workspace",
     "books": "Books",
     "guard": "Lazy Guard",
     "wakeup": "Wake Up",
@@ -204,7 +203,6 @@
     "appOnly": "App",
     "androidOnly": "Android",
     "finance": "Finance",
-    "spaces": "Teams",
     "search": "Search"
   },
   "common": {
@@ -691,12 +689,9 @@
     "cancel": "Cancel",
     "save": "Save",
     "saving": "Saving…",
-    "openStats": "Statistics",
     "archivedBoards": "Archived",
     "cardsCount_one": "{{count}} card",
     "cardsCount_other": "{{count}} cards",
-    "openCount_one": "{{count}} open",
-    "openCount_other": "{{count}} open",
     "defaultColumns": {
       "todo": "To Do",
       "doing": "Doing",
@@ -873,9 +868,11 @@
       "prompt": "Forgot to start the timer?"
     },
     "views": {
-      "label": "Productive view",
-      "log": "Time log",
-      "boards": "Task boards"
+      "label": "Productive sections",
+      "log": "Focus",
+      "boards": "Tasks",
+      "whiteboards": "Whiteboards",
+      "team": "Team"
     },
     "log": {
       "quickStart": "Start tracking time",
@@ -905,7 +902,7 @@
       "deleteTitle": "Delete this session?",
       "deleteBody": "Its time is removed from the time log, stats and score.",
       "saved": "Session updated.",
-      "boardTime": "⏱ {{time}}",
+      "boardTime": "{{time}} worked",
       "cardTime": "Time spent {{time}}",
       "runningCard": "Timer running",
       "columnTime": "Column time spent {{time}}",
@@ -922,7 +919,8 @@
         "Forgot? Log it manually afterwards",
         "Focused minutes add Free Time and raise your daily score"
       ],
-      "entry": "Time entry"
+      "entry": "Time entry",
+      "ownOnly": "This is your own time log, from every space."
     },
     "settings": {
       "title": "Productivity",
@@ -968,7 +966,9 @@
       "idleLimit": "Ask when idle (minutes)",
       "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit.",
       "counted": "Counts as productive",
-      "notCounted": "Does not count as productive"
+      "notCounted": "Does not count as productive",
+      "menu": "Settings",
+      "ofSpace": "{{name}} settings"
     },
     "icons": {
       "book-open": "Book",
@@ -1053,21 +1053,20 @@
       "todayStreak_one": "{{count}}-day streak",
       "todayStreak_other": "{{count}}-day streak"
     },
-    "subtitle": "Manage tasks on boards and track your focus time.",
-    "teamNav": {
-      "label": "Team space sections",
-      "board": "Board",
-      "whiteboard": "Whiteboard",
-      "tracking": "Tracking"
-    },
     "emptyHighlights": [
       "To do, Doing, and Done columns",
       "Start a timer straight from a card",
       "See how long each task really took"
-    ]
+    ],
+    "boardRow": {
+      "progress": "{{done}} of {{total}} done",
+      "noCards": "No tasks yet",
+      "due": "Next due {{date}}",
+      "late": "Overdue since {{date}}",
+      "noDue": "No due date yet"
+    }
   },
   "workspace": {
-    "title": "Workspace",
     "emptyTitle": "No whiteboards yet",
     "emptyDescription": "A canvas for ideas, notes, and plans.",
     "action": "Create whiteboard",
@@ -1228,19 +1227,19 @@
       "empty": "The board is empty, nothing to export yet."
     },
     "importFile": {
-      "button": "Import",
       "label": "Import a whiteboard file (.blb or .excalidraw)",
       "working": "Importing…",
       "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
       "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
-    "subtitle": "Whiteboards for notes, mind maps, and plans.",
     "emptyHighlights": [
       "Start from a template: lecture notes, weekly plan, mind map",
       "Text, shapes, arrows, tables, and images",
       "Saved automatically, works offline too"
-    ]
+    ],
+    "heading": "Whiteboards",
+    "more": "Sort & import"
   },
   "books": {
     "title": "Books",
@@ -2364,14 +2363,11 @@
   },
   "spaces": {
     "title": "Spaces",
-    "subtitle": "Your Personal Space and team spaces that hold boards & whiteboards.",
     "personal": "Personal Space",
     "switcher": {
       "label": "Active space: {{name}}",
       "title": "Choose a space",
-      "description": "Boards and whiteboards shown follow the active space.",
-      "manage": "Manage spaces",
-      "current": "Active"
+      "onlyYou": "Only you"
     },
     "roles": {
       "owner": "Owner",
@@ -2387,16 +2383,13 @@
     },
     "readOnly": "You are a Viewer in this space: you can view and comment, not edit.",
     "list": {
-      "mine": "Your spaces",
       "memberCount_one": "{{count}} member",
       "memberCount_other": "{{count}} members",
-      "yourRole": "Your role: {{role}}",
       "invitesTitle": "Invitations for you",
       "invitedBy": "{{inviter}} invited you as {{role}}",
       "review": "View invitation",
       "decline": "Decline",
-      "declined": "Invitation declined.",
-      "invitesOffline": "Invitations for you appear when you are online."
+      "declined": "Invitation declined."
     },
     "create": {
       "action": "Create team space",
@@ -2409,14 +2402,14 @@
       "cancel": "Cancel"
     },
     "join": {
-      "title": "Have an invite link?",
       "label": "Paste the invite link",
       "submit": "Open",
-      "invalid": "That invite link was not recognized."
+      "invalid": "That invite link was not recognized.",
+      "action": "Join with a link"
     },
     "detail": {
       "notFound": "Space not found, or you are no longer a member.",
-      "back": "Back to spaces",
+      "back": "Open Productive",
       "members": "Members",
       "you": "You",
       "unknownMember": "Member",
@@ -2483,7 +2476,7 @@
       "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
       "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
       "consentNever": "Never shared: schedule, prayers, sleep, Lazy Guard, Wake Up, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
-      "consentStop": "How to stop: pause the timer any time, or leave the space from the space page.",
+      "consentStop": "How to stop: pause the timer any time, or leave the space in the space settings.",
       "agree": "I understand and agree",
       "join": "Join",
       "joining": "Joining…",
@@ -2576,9 +2569,7 @@
       "channelDescription": "When you are assigned, mentioned, or your assigned card is done"
     },
     "tracking": {
-      "open": "Team tracking",
-      "title": "Tracking",
-      "titleOf": "Tracking · {{name}}",
+      "titleOf": "{{name}} report",
       "privacy": "Recorded only while a member runs a timer on a card in this space. No screenshots, keylogging, or location.",
       "liveTitle": "Right now",
       "live": "Live status",
@@ -2622,6 +2613,12 @@
       "noCard": "(no card)",
       "onlineCount": "{{count}} online",
       "todayTitle": "{{name}} · {{count}} online"
+    },
+    "team": {
+      "invite": "Invite",
+      "workingOn": "Working on {{card}}",
+      "weekTitle": "Focus time this week",
+      "fullReport": "Full report"
     }
   },
   "finance": {

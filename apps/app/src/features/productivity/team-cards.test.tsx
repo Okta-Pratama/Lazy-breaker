@@ -66,7 +66,7 @@ async function seedTeamBoard(db: LazyBreakerDb) {
 describe('kartu ruang tim', () => {
   it('menugaskan kartu, avatar tampil, dan komentar menyebut anggota', async () => {
     const user = userEvent.setup();
-    const app = await renderApp('/spaces');
+    const app = await renderApp('/focus');
     profiles(app);
     await seedTeam(app.db, 'editor');
     const { board, card } = await seedTeamBoard(app.db);
@@ -118,7 +118,7 @@ describe('kartu ruang tim', () => {
   }, 20_000);
 
   it('Pembaca melihat kartu tanpa tombol simpan; Hari Ini menampilkan tugas untukku', async () => {
-    const app = await renderApp('/spaces');
+    const app = await renderApp('/focus');
     profiles(app);
     await seedTeam(app.db, 'viewer');
     const { board, card } = await seedTeamBoard(app.db);

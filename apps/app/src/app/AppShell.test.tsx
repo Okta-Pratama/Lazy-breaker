@@ -162,6 +162,7 @@ describe('AppShell dan rute', () => {
     '/focus/boards/b1',
     '/focus/stats',
     '/workspace',
+    '/spaces',
     '/books',
     '/guard/apps',
     '/wakeup',

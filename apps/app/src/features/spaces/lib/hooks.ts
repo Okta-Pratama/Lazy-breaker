@@ -57,6 +57,18 @@ export function useMySpaces(): MySpace[] | undefined {
   }, [db, userId]);
 }
 
+/** Jumlah anggota aktif per ruang (dari sync). */
+export function useMemberCounts(): Map<string, number> | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    const counts = new Map<string, number>();
+    for (const m of await db.rows('space_members').toArray()) {
+      if (m.deleted_at === null) counts.set(m.space_id, (counts.get(m.space_id) ?? 0) + 1);
+    }
+    return counts;
+  }, [db]);
+}
+
 export interface ActiveSpace extends MySpace {
   setActive: (spaceId: string) => void;
 }

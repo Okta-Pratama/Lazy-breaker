@@ -1,17 +1,29 @@
-import { Button, Skeleton } from '@lazy-breaker/ui';
-import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
-import { PAGE_CLASS, PageHeader } from '@/shared/Page';
-import { SpaceDetail } from '../components/SpaceDetail';
+import { Skeleton } from '@lazy-breaker/ui';
+import { useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { PAGE_CLASS } from '@/shared/Page';
+import { SpaceNotFound } from '../components/SpaceNotFound';
+import { useActiveSpaceStore } from '../lib/active-space-store';
 import { useMySpace } from '../lib/hooks';
 
-/** `/spaces/:id`: anggota & peran, undangan, pengaturan, keluar, pindah kepemilikan, hapus. */
+/**
+ * `/spaces/:id`: jadikan ruang ini aktif lalu buka tab Tim di Produktif. Dipertahankan untuk tautan
+ * yang sudah beredar, notifikasi, dan selesai menerima undangan (About #166).
+ */
 export function Component() {
-  const { t } = useTranslation();
   const { spaceId } = useParams();
+  const navigate = useNavigate();
   const mine = useMySpace(spaceId);
+  const setActiveSpace = useActiveSpaceStore((s) => s.setActiveSpace);
+  const teamId = mine?.kind === 'team' ? mine.space.id : undefined;
 
-  if (mine === undefined) {
+  useEffect(() => {
+    if (!teamId) return;
+    setActiveSpace(teamId);
+    void navigate('/focus?view=team', { replace: true });
+  }, [teamId, setActiveSpace, navigate]);
+
+  if (mine === undefined || teamId) {
     return (
       <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-10 w-48" />
@@ -19,18 +31,5 @@ export function Component() {
       </div>
     );
   }
-  if (mine === null || mine.kind === 'personal') {
-    return (
-      <div className={PAGE_CLASS}>
-        <PageHeader title={t('spaces.title')} backTo="/spaces" />
-        <p role="alert" className="mt-5">
-          {t('spaces.detail.notFound')}
-        </p>
-        <Button asChild variant="outline" className="mt-3">
-          <Link to="/spaces">{t('spaces.detail.back')}</Link>
-        </Button>
-      </div>
-    );
-  }
-  return <SpaceDetail mine={mine} />;
+  return <SpaceNotFound />;
 }

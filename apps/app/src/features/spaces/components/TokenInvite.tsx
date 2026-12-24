@@ -60,7 +60,7 @@ export function TokenInvite({ token }: { token: string }) {
       role={data.role}
       busy={join.busy}
       error={error}
-      onLater={() => void navigate('/spaces')}
+      onLater={() => void navigate('/focus')}
       onJoin={() => {
         setError(null);
         void join

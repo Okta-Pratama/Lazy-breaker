@@ -224,7 +224,7 @@ describe('halaman tracking', () => {
     const save = vi.spyOn(app.platform.fileExport, 'save').mockResolvedValue('saved');
     await app.router.navigate(`/spaces/${TEAM}/tracking`);
 
-    expect(await screen.findByRole('heading', { name: 'Tracking · Tim Desain' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Laporan Tim Desain' })).toBeVisible();
     app.realtime.emitPresence(TEAM, [
       {
         user_id: OTHER,

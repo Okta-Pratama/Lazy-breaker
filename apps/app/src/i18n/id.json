@@ -191,7 +191,6 @@
     "today": "Hari Ini",
     "schedule": "Jadwal",
     "focus": "Produktif",
-    "workspace": "Workspace",
     "books": "Buku",
     "guard": "Lazy Guard",
     "wakeup": "Wake Up",
@@ -204,7 +203,6 @@
     "appOnly": "Aplikasi",
     "androidOnly": "Android",
     "finance": "Keuangan",
-    "spaces": "Ruang Tim",
     "search": "Cari"
   },
   "common": {
@@ -685,18 +683,15 @@
     "statsEmptyDescription": "Statistik muncul setelah sesi fokus pertamamu selesai.",
     "statsAction": "Mulai fokus",
     "boards": "Papan tugas",
-    "newBoard": "Papan tugas baru",
+    "newBoard": "Buat papan",
     "boardName": "Nama papan tugas",
     "create": "Buat",
     "cancel": "Batal",
     "save": "Simpan",
     "saving": "Menyimpan…",
-    "openStats": "Statistik",
     "archivedBoards": "Diarsipkan",
     "cardsCount_one": "{{count}} kartu",
     "cardsCount_other": "{{count}} kartu",
-    "openCount_one": "{{count}} belum selesai",
-    "openCount_other": "{{count}} belum selesai",
     "defaultColumns": {
       "todo": "Akan Dikerjakan",
       "doing": "Sedang Dikerjakan",
@@ -873,9 +868,11 @@
       "prompt": "Lupa menyalakan timer?"
     },
     "views": {
-      "label": "Tampilan Produktif",
-      "log": "Catatan waktu",
-      "boards": "Papan tugas"
+      "label": "Bagian Produktif",
+      "log": "Fokus",
+      "boards": "Tugas",
+      "whiteboards": "Papan tulis",
+      "team": "Tim"
     },
     "log": {
       "quickStart": "Mulai catat waktu",
@@ -905,7 +902,7 @@
       "deleteTitle": "Hapus sesi ini?",
       "deleteBody": "Waktu sesi ini dihapus dari catatan waktu, statistik, dan skor.",
       "saved": "Sesi diperbarui.",
-      "boardTime": "⏱ {{time}}",
+      "boardTime": "{{time}} dikerjakan",
       "cardTime": "Waktu kerja {{time}}",
       "runningCard": "Timer sedang berjalan",
       "columnTime": "Waktu kerja kolom {{time}}",
@@ -922,7 +919,8 @@
         "Lupa menyalakan? Catat manual setelahnya",
         "Menit fokus menambah Waktu Santai dan skor harianmu"
       ],
-      "entry": "Catatan waktu"
+      "entry": "Catatan waktu",
+      "ownOnly": "Ini catatan waktumu sendiri, dari semua ruang."
     },
     "settings": {
       "title": "Produktif",
@@ -968,7 +966,9 @@
       "idleLimit": "Tanya kalau tidak ada aktivitas (menit)",
       "idleLimitHint": "Timer bertanya apakah kamu masih bekerja setelah selama ini tidak ada aktivitas. 0 = tidak pernah bertanya.",
       "counted": "Dihitung produktif",
-      "notCounted": "Tidak dihitung produktif"
+      "notCounted": "Tidak dihitung produktif",
+      "menu": "Pengaturan",
+      "ofSpace": "Pengaturan {{name}}"
     },
     "icons": {
       "book-open": "Buku",
@@ -1053,21 +1053,20 @@
       "todayStreak_one": "streak {{count}} hari",
       "todayStreak_other": "streak {{count}} hari"
     },
-    "subtitle": "Kelola tugas di papan tugas dan catat waktu fokusmu.",
-    "teamNav": {
-      "label": "Bagian ruang tim",
-      "board": "Papan tugas",
-      "whiteboard": "Papan tulis",
-      "tracking": "Tracking"
-    },
     "emptyHighlights": [
       "Kolom Akan Dikerjakan, Sedang, dan Selesai",
       "Jalankan timer langsung dari kartu",
       "Lihat berapa lama tiap tugas benar-benar dikerjakan"
-    ]
+    ],
+    "boardRow": {
+      "progress": "{{done}} dari {{total}} selesai",
+      "noCards": "Belum ada tugas",
+      "due": "Tenggat terdekat {{date}}",
+      "late": "Lewat tenggat {{date}}",
+      "noDue": "Belum ada tenggat"
+    }
   },
   "workspace": {
-    "title": "Workspace",
     "emptyTitle": "Belum ada papan tulis",
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
     "action": "Buat papan tulis",
@@ -1228,19 +1227,19 @@
       "empty": "Papan masih kosong, belum ada yang bisa diekspor."
     },
     "importFile": {
-      "button": "Impor",
       "label": "Impor file papan tulis (.blb atau .excalidraw)",
       "working": "Mengimpor…",
       "invalid": "File ini bukan file papan tulis (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "subtitle": "Papan tulis untuk catatan, mind map, dan rencana.",
     "emptyHighlights": [
       "Mulai dari template: catatan kuliah, rencana mingguan, mind map",
       "Teks, kotak, panah, tabel, dan gambar",
       "Tersimpan otomatis, tetap bisa dipakai tanpa internet"
-    ]
+    ],
+    "heading": "Papan tulis",
+    "more": "Urutkan & impor"
   },
   "books": {
     "title": "Buku",
@@ -2364,14 +2363,11 @@
   },
   "spaces": {
     "title": "Ruang",
-    "subtitle": "Ruang Pribadi dan ruang tim tempat papan tugas & papan tulis berada.",
     "personal": "Ruang Pribadi",
     "switcher": {
       "label": "Ruang aktif: {{name}}",
       "title": "Pilih ruang",
-      "description": "Papan tugas dan papan tulis yang tampil mengikuti ruang aktif.",
-      "manage": "Kelola ruang",
-      "current": "Aktif"
+      "onlyYou": "Hanya kamu"
     },
     "roles": {
       "owner": "Pemilik",
@@ -2387,16 +2383,13 @@
     },
     "readOnly": "Kamu Pembaca di ruang ini: bisa melihat dan berkomentar, tidak bisa mengubah.",
     "list": {
-      "mine": "Ruangmu",
       "memberCount_one": "{{count}} anggota",
       "memberCount_other": "{{count}} anggota",
-      "yourRole": "Peranmu: {{role}}",
       "invitesTitle": "Undangan untukmu",
       "invitedBy": "{{inviter}} mengundangmu sebagai {{role}}",
       "review": "Lihat undangan",
       "decline": "Tolak",
-      "declined": "Undangan ditolak.",
-      "invitesOffline": "Undangan untukmu akan tampil saat online."
+      "declined": "Undangan ditolak."
     },
     "create": {
       "action": "Buat ruang tim",
@@ -2409,14 +2402,14 @@
       "cancel": "Batal"
     },
     "join": {
-      "title": "Punya tautan undangan?",
       "label": "Tempel tautan undangan",
       "submit": "Buka",
-      "invalid": "Tautan undangan tidak dikenali."
+      "invalid": "Tautan undangan tidak dikenali.",
+      "action": "Gabung lewat tautan"
     },
     "detail": {
       "notFound": "Ruang tidak ditemukan atau kamu bukan anggotanya lagi.",
-      "back": "Kembali ke daftar ruang",
+      "back": "Buka Produktif",
       "members": "Anggota",
       "you": "Kamu",
       "unknownMember": "Anggota",
@@ -2483,7 +2476,7 @@
       "consentWhat": "Yang dicatat: waktu kerja pada kartu ruang ini saat kamu menyalakan timer, status langsung saat timer berjalan, dan waktu tanpa aktivitas.",
       "consentWho": "Yang melihat: Pemilik & Admin melihat laporan semua anggota; Editor & Pembaca hanya laporannya sendiri.",
       "consentNever": "Tidak pernah dibagikan: jadwal, sholat, tidur, Lazy Guard, Wake Up, AI Coach, keuangan, buku, dan isi Ruang Pribadimu. Tidak ada tangkapan layar, perekaman keyboard, daftar aplikasi, atau lokasi.",
-      "consentStop": "Cara berhenti: jeda timer kapan saja, atau keluar dari ruang di halaman ruang.",
+      "consentStop": "Cara berhenti: jeda timer kapan saja, atau keluar dari ruang lewat pengaturan ruang.",
       "agree": "Saya mengerti dan setuju",
       "join": "Bergabung",
       "joining": "Bergabung…",
@@ -2576,9 +2569,7 @@
       "channelDescription": "Saat kamu ditugaskan, disebut, atau kartu tugasmu selesai"
     },
     "tracking": {
-      "open": "Tracking tim",
-      "title": "Tracking",
-      "titleOf": "Tracking · {{name}}",
+      "titleOf": "Laporan {{name}}",
       "privacy": "Dicatat hanya saat anggota menyalakan timer pada kartu ruang ini. Tanpa screenshot, keylogger, atau lokasi.",
       "liveTitle": "Sedang apa sekarang",
       "live": "Status langsung",
@@ -2622,6 +2613,12 @@
       "noCard": "(tanpa kartu)",
       "onlineCount": "{{count}} online",
       "todayTitle": "{{name}} · {{count}} online"
+    },
+    "team": {
+      "invite": "Undang",
+      "workingOn": "Mengerjakan {{card}}",
+      "weekTitle": "Waktu fokus pekan ini",
+      "fullReport": "Laporan lengkap"
     }
   },
   "finance": {

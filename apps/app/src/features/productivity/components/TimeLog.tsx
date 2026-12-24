@@ -10,7 +10,7 @@ import {
 } from '@lazy-breaker/core';
 import { Button, EmptyState, cn } from '@lazy-breaker/ui';
 import { History, Play, Square, TimerReset } from 'lucide-react';
-import { useMemo, useState, type SyntheticEvent } from 'react';
+import { Fragment, useMemo, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatClockDuration } from '../lib/duration';
 import { formatSpent } from '../lib/spent';
@@ -155,12 +155,18 @@ export function TimeLogList({
   types,
   cards,
   options,
+  ownOnly = false,
+  afterFirst,
   onEdit,
 }: {
   sessions: Session[];
   types: ActivityType[];
   cards: Card[];
   options: DayOptions;
+  /** Ruang tim sedang aktif: jelaskan bahwa ini bukan catatan tim. */
+  ownOnly?: boolean;
+  /** Ajakan mencatat manual: di bawah hari terbaru, bukan di ujung daftar yang panjang. */
+  afterFirst?: ReactNode;
   onEdit: (session: Session) => void;
 }) {
   const { t } = useTranslation();
@@ -172,27 +178,35 @@ export function TimeLogList({
 
   if (groups.length === 0) {
     return (
-      <EmptyState
-        icon={History}
-        title={t('focus.log.emptyTitle')}
-        description={t('focus.log.emptyDescription')}
-        highlights={emptyHighlights}
-      />
+      <>
+        <EmptyState
+          icon={History}
+          title={t('focus.log.emptyTitle')}
+          description={t('focus.log.emptyDescription')}
+          highlights={emptyHighlights}
+        />
+        <div className="mt-4">{afterFirst}</div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      {shown.map((group) => (
-        <DayGroup
-          key={group.day}
-          group={group}
-          types={types}
-          cards={cards}
-          options={options}
-          now={now}
-          onEdit={onEdit}
-        />
+    <div className="flex flex-col gap-8">
+      {ownOnly ? (
+        <p className="-mb-4 text-sm text-muted-foreground">{t('focus.log.ownOnly')}</p>
+      ) : null}
+      {shown.map((group, i) => (
+        <Fragment key={group.day}>
+          <DayGroup
+            group={group}
+            types={types}
+            cards={cards}
+            options={options}
+            now={now}
+            onEdit={onEdit}
+          />
+          {i === 0 ? <div className="-mt-4">{afterFirst}</div> : null}
+        </Fragment>
       ))}
       {groups.length > days ? (
         <Button
@@ -233,20 +247,20 @@ function DayGroup({
   const headingId = `log-${group.day}`;
   return (
     <section aria-labelledby={headingId}>
-      <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-        <h3 id={headingId} className="text-sm font-semibold">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h2 id={headingId} className="text-base font-semibold tracking-tight">
           {label}
           {group.day === today || group.day === addDays(today, -1) ? (
-            <span className="ml-2 font-normal text-muted-foreground">
+            <span className="ml-2 text-sm font-normal tracking-normal text-muted-foreground">
               {weekdayLabel(group.day, i18n.language, 'long')}
             </span>
           ) : null}
-        </h3>
+        </h2>
         <span className="text-sm tabular-nums text-muted-foreground">
           {t('focus.log.dayTotal', { time: formatSpent(group.seconds, t) })}
         </span>
       </div>
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
         {group.entries.map((s) => (
           <LogEntry
             key={s.id}
