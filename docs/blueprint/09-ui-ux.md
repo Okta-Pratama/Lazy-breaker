@@ -9,20 +9,28 @@
 4. **Selalu bisa dijelaskan.** Setiap angka (kuota, skor) punya tautan "Kenapa?" yang menampilkan rinciannya.
 5. **Offline itu normal.** Tidak ada spinner tanpa akhir. Data lokal langsung tampil, lalu sync berjalan diam-diam.
 
-## 2. Gaya Visual
-| Token | Nilai awal (bisa disesuaikan) |
+## 2. Gaya Visual: Garis Ukur
+Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan letak kodenya ada di [gaya-desain.md](../gaya-desain.md). Hari Ini, Jadwal, menu, tab, dan jendela formulir sudah mengikutinya; halaman lain menyusul.
+
+| Token | Nilai |
 |---|---|
-| Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri); angka timer memakai `font-variant-numeric: tabular-nums` |
-| Warna (sejak About #84 → #155 → #161 → #162) | **Charcoal #343434** (tombol utama, progres; di tema terang juga menu aktif, pilihan terpilih, lencana) + **abu netral** (latar, kartu sorotan) + **Sand #E9DCBE** (hanya aksen kecil di atas charcoal di tema terang), sedikit **Biru langit #2A6AA3** sebagai tanda (sedang berjalan, tautan, fokus isian, tidur), sisanya hitam/putih/abu. Tidak ada warna lain di antarmuka |
-| Status | Biru langit = selesai/tidur, kuning tua = peringatan, merah = hapus/bentrok berat. Warna milik pengguna (kategori, highlight buku, pos keuangan) tetap |
-| Kartu | Putih bergaris tipis untuk isi biasa. Kartu sorotan memakai nada **lembut** (sekarang/timer: abu lembut di kedua tema), **charcoal** (progres), atau **langit muda**, dengan motif tipis: **lingkaran konsentris** (fokus) atau **grid titik**. Daftar = baris bergaris, bukan kotak bertumpuk |
+| Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri), spasi antarkata +0,07 em, judul dirapatkan paling banyak 0,01 em; angka memakai `font-variant-numeric: tabular-nums` |
+| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang", menu dan tab aktif, serta cincin fokus. Warna grafik redup hanya untuk data, koral hanya di logo, krem tidak dipakai lagi |
+| Status | Biru langit = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai cukup charcoal. Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
+| Panel & daftar | Paling banyak **satu panel charcoal** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak |
+| Garis ukur | Deretan garis tipis yang selalu mewakili data dan selalu punya angka tertulis: tegas = terpakai atau tercapai, pudar = sisa, merah = lewat, jarum biru = sekarang. Bukan hiasan latar |
 | Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama abu `#B8B8B8` dengan teks hitam, tanpa krem dan cokelat |
-| Radius / jarak | Lencana 6 · tombol & isian 10 · kartu 16 · dialog & sheet 20 px; jarak antar bagian 32 px; teks paling kecil 12–13 px |
-| Tata letak PC | Halaman memakai lebar sampai 1200 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
+| Radius (About #164) | Tegas: lencana 2 · tombol & isian 4 · kartu 6 · panel, dialog & sheet 8 px. Lingkaran penuh hanya untuk titik penanda; tanpa pil dan ikon bulat |
+| Jarak | Hanya enam: 4 · 8 · 16 · 24 · 40 (antarbagian) · 56 px (tepi dan antarkolom PC). Tepi layar HP 20 px |
+| Teks | Judul boleh turun sampai tiga baris, tidak dipotong "…"; angka dan satuannya selalu sebaris; paling banyak 70 huruf per baris; paling kecil 12 px |
+| Jendela formulir | HP: dari bawah. PC: isian pendek di tengah layar, detail dan ubah di panel kanan. Panel setinggi layar selalu punya tombol tutup |
+| Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
 | Gerak | 150–250 ms, ease-out; hormati `prefers-reduced-motion` |
 | Ikon | lucide-react, garis 1,75 |
 
 ## 3. Navigasi
+Menu yang aktif: tulisan tebal dengan garis biru, di PC ditambah latar abu lembut. Tab: tulisan dengan garis biru di bawahnya.
+
 **Android (bottom nav, 5 item):**
 `Hari Ini · Jadwal · Produktif · Buku · Lainnya` (sampai Fase 5D)
 
@@ -33,7 +41,7 @@
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Workspace dan Reader tampil layar penuh (bottom nav disembunyikan).
 
-**Windows & Web (sidebar kiri, bisa diciutkan):**
+**Windows & Web (sidebar kiri, selebar ikon, melebar selama ditunjuk; About #164):**
 `Hari Ini · Jadwal · Produktif · Workspace · Ruang · Keuangan · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
 - Windows punya **ikon tray**: sisa Waktu Santai, sesi berjalan, buka aplikasi, jeda Guard.
 - Di Web, menu yang tidak didukung diberi badge "Aplikasi" dan membuka halaman ajakan unduh.
@@ -72,27 +80,34 @@
 ```
 
 ## 4. Layar Hari Ini (Beranda)
+Susunan sejak About #163. Di HP berurutan ke bawah:
 ```
 ┌────────────────────────────────────────┐
-│ Selamat pagi, Okta 👋        Sen, 7 Des │
-├────────────────────────────────────────┤
-│ ▸ BERIKUTNYA                            │
-│   Kuliah Algoritma · 08:00 (48 mnt)     │
-│   🔒 Mode Fokus aktif selama kuliah     │
-├──────────────────┬─────────────────────┤
-│ 🕌 Dzuhur  11:52  │ ⏳ Waktu Santai      │
-│   celah 12:00 ✓  │   45 / 75 mnt  Kenapa?│
-├──────────────────┴─────────────────────┤
-│ 🎯 Produktif hari ini  1j 20m / 3j      │
-│ ████████░░░░░░░░░░  44%   Skor 62       │
-├────────────────────────────────────────┤
-│ ☑ Rangkaian pagi: Mandi ✓ Sarapan ◻ …  │
-│ 📌 Kartu tenggat hari ini (2)           │
-├────────────────────────────────────────┤
-│ [ ▶ Mulai fokus ] [ + Jadwal ] [ ✎ Catat ]│
+│ Kamis, 24 Desember                      │
+│ Selamat malam, Raka                     │
+│ ┌────────────────────────────────────┐ │
+│ │ Sekarang                         … │ │ ← panel charcoal
+│ │ Futsal                             │ │
+│ │ Sampai 21.00, sisa 1 jam 1 mnt     │ │
+│ │              19.59                 │ │
+│ │ ı ı ı ı ┃┃┃┃ ı ┃┃┃┃┃ ı ı ı ┃●┃ ı ┃ │ │ ← isi hari ini
+│ │ 04   08   12   16   20   24        │ │
+│ │ [ Tandai selesai ] [ Mulai fokus ] │ │
+│ └────────────────────────────────────┘ │
+│ Berikutnya                    + Tambah  │
+│ 21.00  Ngaji bareng             45 mnt  │
+│ 22.30  Tidur                     7 jam  │
+│ 7 sudah lewat                        ⌄  │
+│ Tugas bertenggat                 Papan  │
+│ Ditugaskan ke saya (bila ada)           │
+│ Sejauh ini                   Statistik  │
+│ Produktif · Waktu Santai · Uang bulan ini│
 └────────────────────────────────────────┘
 ```
-Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kartu "Lengkapi setup" muncul selama ada langkah onboarding yang dilewati.
+- **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Tugas bertenggat dan Ditugaskan ke saya · Sejauh ini dan ruang tim. Garis harinya diberi nama kegiatan.
+- **Sejauh ini** memakai takaran kecil: angkanya tertulis, garisnya merah bila lewat batas. Catatan di bawah panel hanya muncul bila ada yang perlu dijawab atau diketahui (kehadiran jadwal wajib, izin pengingat, tidur kurang).
+- Sholat berikutnya tampil di **Berikutnya** seperti kegiatan lain.
+- Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82) dan tombol cepat "Catat" (T83).
 
 ## 5. Onboarding (pertama kali)
 1. **Selamat datang** (3 slide: masalah → cara kerja → janji privasi)
@@ -106,7 +121,7 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 
 **Sejak About #154 (UX untuk pengguna awam):**
 - Hari Ini menyapa ("Selamat siang, Okta") dan, untuk akun baru, menampilkan **Mulai di sini**: buat jadwal pertama, jalankan timer pertama, atur keuangan. Tercentang otomatis dari data, hilang setelah selesai atau ditutup.
-- Sidebar ciut (640–1024 px) menampilkan nama menu kecil di bawah ikon (tablet tidak punya hover untuk tooltip).
+- Perangkat tanpa mouse (tablet) menampilkan nama menu kecil di bawah ikon sidebar, karena tidak punya hover untuk melebarkannya.
 - Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
 - Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu **Ruang Tim** ada di sidebar dan Lainnya.
 - Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
@@ -116,7 +131,7 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 |---|---|
 | Auth | Masuk, Daftar, Lupa sandi |
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
-| Jadwal | Hari/Minggu/Agenda/Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
+| Jadwal | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
 | Workspace | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
@@ -153,4 +168,4 @@ Urutan kartu bisa diubah dan disembunyikan (`user_settings.ui.todayCards`). Kart
 - Tidak mengandalkan warna saja: status juga memakai ikon atau teks.
 
 ## 10. Responsif
-Lebar 360–1440 px tanpa scroll horizontal. Breakpoint: `< 640` mobile (bottom nav), `640–1024` tablet (sidebar ciut), `> 1024` desktop (sidebar penuh, Board multi-kolom, Minggu 7 kolom).
+Lebar 360–1440 px tanpa scroll horizontal. Breakpoint: `< 640` mobile (bottom nav), `640–1024` tablet, `> 1024` desktop (Board multi-kolom, Pekan 7 kolom). Sidebar mulai 640 px: dengan mouse 72 px dan melebar ke 236 px selama ditunjuk, tanpa mouse 88 px dengan nama menu di bawah ikon.

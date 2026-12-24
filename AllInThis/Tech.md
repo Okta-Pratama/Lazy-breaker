@@ -65,12 +65,16 @@ lazy-breaker/
 │       │   ├── data/               services (env + Supabase), AuthService, DataProvider (sync terjadwal),
 │       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), device
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
-│       │   ├── stores/ui-store.ts  tema, bahasa, sidebar (Zustand + persist "lb-ui")
+│       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
-│       ├── features/schedule/      routes/ (SchedulePage: Minggu/Agenda/Bulan + bentrok; Subpages: wizard, detail, rangkaian;
-│       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodaySchedule, OccurrenceItem,
-│       │                           CalendarViews, ConflictList, EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks,
-│       │                           settings, draft, actions, describe, links, time, use-checkin); `today` memakai TodaySchedule (+ slot `intro`); features/today/components/GettingStarted (Mulai di sini)
+│       ├── features/schedule/      routes/ (SchedulePage: Hari/Pekan, Agenda, Bulan + bentrok; Subpages: wizard, detail, rangkaian;
+│       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodayNow = panel "Sekarang" + DayRuler,
+│       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
+│       │                           EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks, use-today, settings, draft, actions, describe,
+│       │                           links, time, use-checkin)
+│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
+│       │                           TodayProgress, DueCards, AssignedCards), guard (TodayLeisure), finance (TodayFinance), spaces
+│       │                           (TeamPresenceCards) + components/GettingStarted (Mulai di sini)
 │       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
@@ -101,14 +105,15 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Page + PageHeader + PAGE_CLASS (maks. 1200 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
+│       ├── shared/                 Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
 │       └── test/                   setup, renderApp (auth & server palsu), FakeAuth, fake-books (Storage & katalog palsu)
 └── packages/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
-    │                               sholat, bentrok, RRULE, rangkaian, edit berulang, rencana notifikasi), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
+    │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
+    │                               ruler/ (gauge, dayRuler, placeNames: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
@@ -118,7 +123,8 @@ lazy-breaker/
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files, block-screen), adapters/{web,android,desktop}
     │                               (desktop: tauri, guard, idle, block-screen)
-    └── ui/src/                     components/{button,card,badge,sheet,tooltip,separator,skeleton,empty-state,text-field,confirm-dialog}, styles/theme.css
+    └── ui/src/                     components/{panel,section (Section + ListRow),button,card,badge,sheet (SheetContent `desktop`, SheetHeader),
+                                    tooltip,separator,skeleton,empty-state,text-field,choice-dialog,confirm-dialog}, styles/theme.css
 ```
 Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.
 
@@ -138,7 +144,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system (theme.css: palet charcoal + abu netral + biru langit, sand hanya aksen di tema terang (About #161, #162); warna seri `--series-*`; motif-rings/motif-dots; Card tone + motif, About #155)
+│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet charcoal + putih + abu netral + biru langit, token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 2/4/6/8 px; varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)

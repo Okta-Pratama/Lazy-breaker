@@ -23,7 +23,7 @@
 | A6 | **Uji manual belum ada satu pun yang dilaporkan selesai**, termasuk alarm Wake Up dan pemblokiran Guard, dua fitur yang paling merugikan kalau gagal | `docs/manual-tests/` (12 checklist) | 👤 |
 | A7 | **Database cloud tertinggal 5 migration dan 2 fungsi.** AI Coach gagal bila tombolnya ditekan, realtime pribadi mati, pembersih file belum jalan | `Condition.md` §1 & §4 | 🤝 |
 | A8 | ✅ **Selesai 2026-12-23 (About #156).** Dulu: ikon dan splash Android masih gambar bawaan Capacitor, ikon Windows masih logo oranye lama | `mipmap-*`, `drawable-*/splash.png`, `src-tauri/icons` | 🤖 |
-| A9 | **Papan tugas rusak di HP.** Halaman selebar 686 px di layar 375 px; formulir "Tambah kolom" terpotong | Diukur ulang 2026-12-24: masih meluber 312 px. Dua halaman lain juga meluber, lihat T6 di [kekurangan-tampilan.md](kekurangan-tampilan.md) | 🤖 |
+| A9 | **Papan tugas rusak di HP.** Halaman selebar 686 px di layar 375 px; formulir "Tambah kolom" terpotong | Diukur ulang 2026-12-24: masih meluber 312 px. Dua halaman lain yang dulu ikut meluber (T6 di [kekurangan-tampilan.md](kekurangan-tampilan.md)) sudah beres | 🤖 |
 | A10 | **Menu Buku kosong untuk pengguna umum.** Buku hanya bisa ditambah admin, dan pengguna tidak bisa mengunggah buku sendiri. Isi dulu dengan buku domain publik/berizin, atau izinkan unggah pribadi, atau sembunyikan menunya | Teks "Buku yang ditambahkan admin akan muncul di sini" | 👤 lalu 🤖 |
 
 ## B. Aturan toko & hukum
@@ -117,7 +117,7 @@ Jangan dibongkar tanpa alasan:
 
 ## Urutan yang disarankan
 
-Kekurangan tampilan dicatat terpisah di [kekurangan-tampilan.md](kekurangan-tampilan.md) (T1–T83), dan usulan gayanya di [gaya-desain.md](gaya-desain.md).
+Kekurangan tampilan dicatat terpisah di [kekurangan-tampilan.md](kekurangan-tampilan.md) (T1–T85), dan gayanya di [gaya-desain.md](gaya-desain.md) (disetujui, About #163).
 
 1. **Perbaikan cepat:** A4, A5, A9, C1–C4, D5, D6.
 2. **Syarat akun & legal:** A2, A3, E1, E3, F4, F6, F11.

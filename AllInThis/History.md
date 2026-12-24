@@ -5,6 +5,37 @@
 
 ---
 
+## 2026-12-24 · Fase 10 · Sudut tegas dan sidebar yang melebar saat ditunjuk (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: sudut 2/4/6/8 px, varian `can-hover:` untuk perangkat bermouse
+- 27 komponen di semua fitur: pil, ikon bulat, dan bilah berujung bulat ditegaskan; sama di tombol layar blokir Android dan template email
+- `apps/app/src/app/layout/Sidebar.tsx`: selebar ikon, melebar selama ditunjuk; tombol ciutkan dan `sidebarCollapsed` dihapus
+- `apps/app/src/shared/Page.tsx`: lebar halaman maksimum 1280 px
+- `apps/app/e2e/sidebar.spec.ts` (baru): lebar, isi yang tidak bergeser, klik menu, dan keyboard
+- `features/schedule/components/TodayNow.tsx`: tombol rata dengan ujung garis bila tidak ada menu titik tiga
+**Commit:**
+- `4ab4303` feat(ui): sudut tegas 2/4/6/8, tanpa pil dan ikon bulat
+- `3938798` feat(ui): sidebar PC melebar hanya saat ditunjuk
+- `99ab030` fix(schedule): tombol panel Sekarang rata dengan ujung garis
+- `b1aaddb` fix(supabase): template email ikut abu netral dan sudut tegas
+- `6c156ac` feat(android): sudut tombol layar blokir 4dp, sama dengan web
+- docs: About #163–#164, blueprint 03 & 09, gaya desain, Tech, Condition, commit dokumen ini sendiri
+**Catatan:** Tes aplikasi 334/334 dan bagian bersama 51/51, E2E 9/9, Android 30/30 plus build debug. 45 layar dilihat di PC dan HP, terang dan gelap, di Chromium. Layar blokir di HP fisik dan email di kotak masuk sungguhan belum dilihat.
+
+## 2026-12-24 · Fase 10 · Gaya Garis Ukur dipasang di bagian bersama, Hari Ini, dan Jadwal (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/ruler/` (baru): hitungan garis ukur; `schedule`: bentrok dekat dan nanti, langkah persiapan digabung
+- `packages/ui`: token jarak, spasi kata, warna garis, `Panel`, `Section`, `ListRow`, jendela formulir (tengah atau kanan di PC)
+- `apps/app/src/shared`: `Ruler`, `Gauge`, `Fold`, `Page`, `ChoiceGroup`; menu dan tab bergaris biru
+- `features/schedule`: Hari Ini dengan panel "Sekarang" dan garis hari, Jadwal per hari di HP dan per pekan di PC
+**Commit:**
+- `960de63` feat(core): hitungan garis ukur, bentrok dekat/nanti, dan langkah persiapan
+- `4b88778` feat(ui): token dan komponen gaya Garis Ukur
+- `30093de` feat(ui): menu, tab, dan bagian halaman mengikuti gaya Garis Ukur
+- `82d895b` feat(ui): jendela formulir berjarak lega, simpan di kanan
+- `38768e5` feat(schedule): Hari Ini dan Jadwal bergaya Garis Ukur
+**Catatan:** `pnpm verify` lolos (1233 tes), E2E 8/8, E2E tanpa internet 1/1. Diuji dengan judul 60 huruf, Rp125.750.000, lebar 320 px, dan huruf 130%. HP fisik, Safari, Firefox, Windows, dan huruf 200% belum.
+
 ## 2026-12-24 · Fase 10 · Catatan kekurangan tampilan dan usulan gaya desain (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/kekurangan-tampilan.md` (baru): 83 butir, termasuk bagian khusus teks terpotong dan ruang bernafas, lengkap dengan letak kodenya

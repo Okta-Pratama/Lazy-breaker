@@ -1,8 +1,9 @@
 # Gaya Desain: Garis Ukur
 
-> **Status: usulan, menunggu persetujuan pemilik** (2026-12-24). Belum ada tampilan aplikasi yang diubah, dan `docs/blueprint/09-ui-ux.md` belum disentuh.
-> Gambar di halaman ini adalah contoh rancangan dengan data contoh, bukan aplikasi yang sudah jadi. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
-> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T83 dijelaskan.
+> **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), **Hari Ini**, dan **Jadwal**. Halaman lain sudah ikut bagian bersamanya, sedangkan susunan isinya menyusul (lihat "Urutan pengerjaan").
+> Gambar di halaman ini adalah contoh rancangan yang disetujui, bukan tangkapan aplikasi. "Sekarang" di gambar berarti tampilan sebelum gaya ini. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
+> **Sesudah gambar ini dibuat, dua hal berubah** atas permintaan pemilik (About #164): sudutnya jauh lebih tegas daripada di gambar, dan sidebar PC hanya selebar ikon lalu melebar saat ditunjuk.
+> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T85 dijelaskan.
 
 ## Ringkasnya
 
@@ -99,17 +100,25 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 - Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
+- Bila tombol di jendela lebih dari satu, simpan di kanan dan hapus di kiri. Bila hanya satu, selebar jendelanya. Panel setinggi layar punya judul dan tombol tutup yang tetap terlihat saat isinya digulir (T84).
 - Isian dan tombol di sampingnya sejajar dan sama tinggi, penjelasannya di bawah (T26).
 - Bagian yang bisa dilipat memakai satu bentuk panah di seluruh aplikasi (T70).
-- Panah kembali sejajar baris pertama judul, dan judul rata dengan isi (T25, T68).
+- Sudut tegas: lencana 2 px, tombol dan isian 4 px, kartu 6 px, panel dan jendela 8 px. Bilah kemajuan 1 px. Lingkaran penuh hanya untuk titik penanda; pil dan ikon di dalam lingkaran tidak dipakai (About #164).
+- Judul selalu rata dengan isi di bawahnya. Panah kembali di PC menggantung di kiri judul, sejajar baris pertamanya. Di HP panah punya baris sendiri di atas judul, karena tepi layarnya terlalu sempit (T25, T68).
 
-### 6. Gerak
+### 6. Sidebar PC
+
+- Selebar ikon saja (72 px), lalu melebar (236 px) selama ditunjuk dan mengecil lagi begitu kursor keluar. Tidak ada tombol untuk menciutkan (About #164).
+- Saat melebar ia melayang di atas halaman, jadi isi halaman tidak bergeser. Ada jeda 0,1 detik supaya tidak terbuka karena kursor hanya lewat.
+- Pindah menu dengan keyboard juga melebarkannya. Tablet tidak punya kursor, jadi di sana nama menu selalu tertulis di bawah ikon.
+
+### 7. Gerak
 
 Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke tempatnya, paling lama 250 ms. Tidak ada gerak bila pengguna memilih "kurangi gerakan".
 
-## Yang berubah dari sekarang
+## Yang berubah
 
-| Bagian | Sekarang | Usulan |
+| Bagian | Sebelumnya | Garis Ukur |
 |---|---|---|
 | Hiasan kartu | Lingkaran dan titik tanpa arti | Garis ukur yang berisi data |
 | Kartu | Hampir semua isi memakai kotak putih bergaris | Satu panel utama, sisanya daftar polos |
@@ -118,6 +127,8 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 | Judul panjang | Dipotong "…" | Turun ke baris berikutnya |
 | Sholat di Jadwal | Satu kotak per waktu sholat | Satu baris tipis |
 | Judul Hari Ini | "Hari Ini" dengan sapaan kecil | Sapaan jadi judul, tanggal di atasnya |
+| Sudut | Melengkung 6 sampai 20 px, ditambah pil dan ikon bulat | Tegas, 2 sampai 8 px |
+| Sidebar PC | Selalu lebar, diciutkan lewat tombol | Selebar ikon, melebar saat ditunjuk |
 
 ## Gaya lain yang dipertimbangkan
 
@@ -134,11 +145,31 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 - Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan belum digambar. Aturannya sama, gambarnya dibuat sebelum halaman itu dikerjakan.
 - Contoh ini belum dicoba di HP sungguhan dan belum dinilai pengguna lain.
 
-## Kalau disetujui
+## Urutan pengerjaan
 
-1. Spasi kata dan enam jarak baku di tema.
-2. Bagian yang dipakai bersama: panel, baris daftar, garis ukur, tab, menu, dan jendela formulir.
-3. Hari Ini dan Jadwal, lalu Keuangan, Produktif, dan Lazy Guard, kemudian halaman lain. Tiap halaman ditunjukkan sebelum dan sesudahnya.
-4. Blueprint 09 dan Log Keputusan diperbarui.
+- [x] Spasi kata dan jarak baku di tema.
+- [x] Bagian yang dipakai bersama: panel, baris daftar, garis ukur, tab, menu, dan jendela formulir.
+- [x] Hari Ini dan Jadwal.
+- [x] Blueprint 09 dan Log Keputusan (About #163).
+- [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
+- [ ] Landing page dengan ciri khas sendiri. Contoh gambarnya dulu, dipasang setelah disetujui.
+- [ ] Keuangan, Produktif, dan Lazy Guard. Contoh gambarnya sudah disetujui di atas.
+- [ ] Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan. Gambarnya dibuat dulu.
 
-Gaya ini sekaligus menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70.
+Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70. Yang sudah beres ditandai di [kekurangan-tampilan.md](kekurangan-tampilan.md).
+
+## Bagian yang dipakai di kode
+
+Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
+
+| Bagian | Nama | Letak |
+|---|---|---|
+| Warna, spasi kata, sudut | token dan aturan dasar | `packages/ui/src/styles/theme.css` |
+| Panel charcoal | `Panel` | `packages/ui/src/components/panel.tsx` |
+| Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
+| Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
+| Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
+| Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
+| Kepala halaman | `Page`, `PageHeader` | `apps/app/src/shared/Page.tsx` |
+| Tab dan pilihan | `ChoiceGroup` | `apps/app/src/shared/ChoiceGroup.tsx` |
+| Angka dengan satuannya | `formatMinutes` (spasinya tidak bisa pecah) | `apps/app/src/shared/format-minutes.ts` |
