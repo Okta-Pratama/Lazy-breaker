@@ -23,10 +23,12 @@ export {
   groupPrayerConflicts,
   sleepDebtMinutes,
   sleepWarnings,
+  splitConflicts,
   suggestSlot,
   type Conflict,
   type ConflictParty,
   type ConflictSeverity,
+  type FoundConflicts,
   type PrayerConflict,
   type PrayerConflictGroup,
   type SleepWarning,
@@ -64,3 +66,4 @@ export {
   type NotificationPlanItem,
 } from './notifications';
 export { CITIES, nearestCity, type City } from './cities';
+export { groupSteps, type ScheduleItem } from './group-steps';
