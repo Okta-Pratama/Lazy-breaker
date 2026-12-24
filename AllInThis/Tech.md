@@ -67,36 +67,40 @@ lazy-breaker/
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
-│       ├── features/schedule/      routes/ (SchedulePage: Hari/Pekan, Agenda, Bulan + bentrok; Subpages: wizard, detail, rangkaian;
-│       │                           ScheduleSettingsPage = /settings/schedule), components/ (TodayNow = panel "Sekarang" + DayRuler,
+│       ├── features/schedule/      routes/ (Subpages: wizard, detail, rangkaian; /schedule dialihkan ke tab Jadwal;
+│       │                           ScheduleSettingsPage = /settings/schedule), components/ (SchedulePanel = tab Jadwal, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
 │       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
 │       │                           EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks, use-today, settings, draft, actions, describe,
 │       │                           links, time, use-checkin)
 │       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
 │       │                           TodayProgress, DueCards, AssignedCards), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted (Mulai di sini)
-│       ├── features/books/         routes/ (Library, BookDetail, Reader), components/ (BooksView,
+│       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Fokus, Tugas, Buku, Tim lewat ?view=; BoardPage, StatsPage,
+│       │                           ProductivitySettingsPage), components/ (LogPanel, BoardsPanel, TeamSchedule = tenggat tim,
+│       │                           TargetSettings = target di /settings/coach, TimeLog, …), lib/ (views, deadlines, hooks, settings, …)
+│       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
 │       │                           OutlinePanel (PDF), TocPanel (EPUB), SearchPanel, SelectionPopup),
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
-│       ├── features/search/        routes/SearchPage (/search), lib/search (cari di Dexie, tanpa server)
-│       ├── features/settings/      routes/ (Settings, Account, Help, …), components/ (ProfileSection, LoginSection, ExportSection)
+│       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
+│       ├── features/settings/      routes/ (Settings = tiga kelompok, Account, Sync, Reminders, Permissions, Appearance, Help), components/ (ProfileSection,
+│       │                           LoginSection, SignOutCard, ExportSection, DeadItem), lib/ (use-phone-permissions = 8 izin Android, appearance)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
-│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = tab Papan tulis, WhiteboardEditor, NewWhiteboardSheet,
+│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
 │       ├── features/finance/       **5D:** routes/ (FinancePage, ExpenseNewPage, IncomePage, RulesPage, GoalsPage, ReportPage,
 │       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinanceCard, Keypad,
 │       │                           AllocationBar, PocketList, RulesEditor, …), lib/ (format rupiah, use-finance, actions, rules-draft)
-│       ├── features/guard/         routes/ (GuardPage = halaman Penjaga: Waktu Santai, AlarmSection dari wakeup, DuringSchedule + SilenceSheet; GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
+│       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: Waktu Santai, AlarmSection dari wakeup, DuringSchedule + SilenceSheet; GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
 │       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
 │       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields, BlockRoot + BlockScreenView = layar blokir
 │       │                           Windows di /block), lib/ (sync, use-guard-sync, use-sound-sync, use-guard-data, silence, summary, apps,
@@ -105,7 +109,7 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
+│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), ProductiveSettingsTabs, Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts

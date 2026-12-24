@@ -164,12 +164,13 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 - **Pengaturan:** semua angka di `user_settings.guard`, dengan penjelasan efeknya.
 - Web: hanya ringkasan & statistik (tanpa kontrol perangkat), plus ajakan memasang aplikasi.
 
-### 6.1 Halaman Penjaga (About #169, menggantikan halaman Lazy Guard dan Wake Up yang terpisah)
+### 6.1 Halaman Alarm & Kunci (About #169 dan #172, menggantikan halaman Lazy Guard dan Wake Up yang terpisah; sempat bernama Penjaga)
 Satu halaman tanpa tab di `/guard`: Sisa Waktu Santai → Alarm → Saat ada jadwal (kunci aplikasi, senyap otomatis, jadwal berikutnya). Lazy Lock, Mode Sakit, uji bunyi, dan riwayat alarm ada di tombol pengaturan.
 
 ### 6.2 Senyap otomatis (Android)
 - Mati sampai dinyalakan pengguna; layar penjelasan tampil sebelum izin Jangan Ganggu.
-- Kategori, Sholat, dan jadwal tertentu dipilih bebas, masing-masing getar atau senyap. Jadwal bertumpuk: yang paling senyap menang.
+- Kategori hanya tampil bila punya jadwal yang masih berlaku, lengkap dengan jumlahnya; Sholat hanya bila waktu sholat dinyalakan (About #172). Pilihan lama tetap disimpan bila jadwalnya dihapus.
+- Kategori yang tampil, Sholat, dan jadwal tertentu dipilih bebas, masing-masing getar atau senyap. Jadwal bertumpuk: yang paling senyap menang.
 - Suara kembali seperti semula saat jadwal selesai. Perubahan suara oleh pengguna di tengah jadwal dihormati. Alarm tetap berbunyi.
 - Telepon dari kontak berbintang dan yang menelepon dua kali boleh masuk bila diizinkan.
 

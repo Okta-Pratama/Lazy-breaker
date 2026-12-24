@@ -7,6 +7,7 @@
 Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks bebas, kotak, panah, garis, gambar tangan, gambar/foto, dan **tabel**.
 
 ## 2. Teknologi
+- **Letak (About #172):** daftar papan tulis ada di tab Buku di Produktif, di atas daftar bacaan; editornya layar penuh.
 - Komponen React **`@excalidraw/excalidraw`**, dibungkus `features/workspace/WhiteboardEditor.tsx`.
 - **Rute di-lazy-load** karena bundelnya besar, supaya start aplikasi tidak melambat.
 - **Aset & font di-host sendiri:** salin aset Excalidraw ke `apps/app/public/excalidraw-assets/` lalu set `window.EXCALIDRAW_ASSET_PATH`. Tanpa ini, font diambil dari CDN dan **gagal saat offline** (Android/Windows).
@@ -44,7 +45,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 
 ## 8. Integrasi
 - Kartu Board bisa menautkan whiteboard, dan whiteboard menampilkan "Ditautkan ke kartu X".
-- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Produktif (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
+- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Produktif › Fokus (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
 - Pilihan whiteboard di kartu hanya dari ruang yang sama dengan board-nya.
 
 ## 9. Bukan Cakupan v1

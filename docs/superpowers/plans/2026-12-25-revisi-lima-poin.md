@@ -1,6 +1,6 @@
 # Revisi Sembilan Poin · Rencana
 
-> **Status:** tahap 1 dan 2 disetujui pemilik 2026-12-25 dengan nama "Alarm". Tahap 1 selesai; tahap 2 tinggal Pengaturan. Tahap 3–8 menunggu persetujuan.
+> **Status:** tahap 1 dan 2 disetujui pemilik 2026-12-25 dengan nama "Alarm". Tahap 1 dan 2 selesai. Tahap 3–8 menunggu persetujuan.
 > Gambar contoh: `docs/gaya-desain/revisi-hp-1.png`, `revisi-hp-2.png`, `revisi-keuangan.png`, `revisi-pc.png`, `revisi-profil.png`, `revisi-nama.png`, `revisi-buku-hp.png`, `revisi-laptop.png`.
 > Sumber: tiga pesan pemilik 2026-12-25 (poin 1–4, lalu poin 5, lalu poin 6–9). Gambar lama masih menulis "Penjaga"; namanya ikut poin 7.
 

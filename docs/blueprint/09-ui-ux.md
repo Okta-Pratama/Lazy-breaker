@@ -38,33 +38,34 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 **Sejak Fase 5D (blueprint 1.1):** `Hari Ini · Jadwal · Produktif · Keuangan · Lainnya`
 - **Buku pindah ke Lainnya.** Tim tidak mendapat tab sendiri: pemilih ruang ada di kanan atas layar Produktif, dengan chip *Board · Whiteboard · Tracking*.
 - **Sejak About #166:** Produktif menampung Workspace dan Ruang Tim sebagai tab *Fokus · Tugas · Papan tulis · Tim* (Tim hanya saat ruang tim aktif). Pemilih ruang selalu tampil; membuat dan bergabung ke ruang tim juga dari sana.
-- *Lainnya* berisi Buku, Lazy Guard, Wake Up, Statistik, AI Coach, Pengaturan.
+- **Sejak About #172:** `Hari Ini · Produktif · Keuangan · Alarm · Lainnya`. Jadwal dan Buku menjadi tab Produktif: *Jadwal · Fokus · Tugas · Buku · Tim* (papan tulis ada di tab Buku; Tim hanya saat ruang tim aktif). *Lainnya* berisi Perkembangan dan Pengaturan. Cari adalah lembar yang dibuka dari Hari Ini, tanpa halaman sendiri.
 - Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Editor papan tulis dan Reader tampil layar penuh (bottom nav disembunyikan).
 
 **Windows & Web (sidebar kiri, selebar ikon, melebar selama ditunjuk; About #164):**
-`Hari Ini · Jadwal · Produktif · Keuangan · Buku · Lazy Guard · Wake Up · Statistik · Coach · Pengaturan`
+`Cari · Hari Ini · Produktif · Keuangan · Alarm & Kunci · Perkembangan · Pengaturan` (sejak About #172; Cari juga lewat Ctrl/⌘ K)
 - Windows punya **ikon tray**: sisa Waktu Santai, sesi berjalan, buka aplikasi, jeda Guard.
 - Di Web, menu yang tidak didukung diberi badge "Aplikasi" dan membuka halaman ajakan unduh.
 
 **Rute (React Router, mode SPA):**
 ```
 /                    → Hari Ini
-/schedule            → Jadwal (?view=day|week|agenda|month)
+/schedule            → dialihkan ke /focus (Ruang Pribadi, tab Jadwal)
 /schedule/new        → Wizard jadwal
 /schedule/:id        → Detail/ubah
 /schedule/routine/:anchorId → Editor Rangkaian Rutinitas
-/focus               → Produktif: Fokus (?view=boards|whiteboards|team untuk tab lain)
+/focus               → Produktif: tab Jadwal (?show=agenda|month); ?view=log|boards|books|team untuk tab lain
 /focus/boards/:id    → Board
-/focus/stats         → Statistik produktif
-/workspace           → dialihkan ke /focus?view=whiteboards
+/focus/stats         → Perkembangan: statistik dan ringkasan AI Coach
+/workspace           → dialihkan ke /focus?view=books
 /workspace/:id       → Editor (layar penuh)
-/books               → Perpustakaan
+/books               → dialihkan ke /focus?view=books
+/books/notes         → Catatan, highlight, dan bookmark semua buku
 /books/:id/read      → Reader (layar penuh)
-/guard               → Ringkasan Lazy Guard
+/guard               → Alarm & Kunci: Waktu Santai, alarm, saat ada jadwal
 /guard/apps          → Aplikasi dibatasi
-/wakeup              → Daftar alarm
+/wakeup              → dialihkan ke /guard
 /wakeup/morning      → Layar pagi
 /coach               → Laporan AI Coach
 /spaces              → dialihkan ke Produktif, pemilih ruang terbuka [5B]
@@ -78,9 +79,22 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /finance/income      → Pemasukan                             [5D]
 /finance/goals       → Target tabungan                       [5D]
 /finance/report      → Laporan keuangan                      [5D]
-/settings/*          → Pengaturan (akun, jadwal, guard, produktif, wakeup, coach, sinkronisasi, tentang)
+/settings            → Pengaturan: Akun, Fitur, Aplikasi (§3.1)
+/settings/*          → account, sync, schedule, productivity, finance, guard, coach, reminders, permissions, appearance, help
 /onboarding/*        → Onboarding
 ```
+
+### 3.1 Pengaturan (About #172, #173)
+Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya, supaya tidak perlu dibuka hanya untuk melihat.
+
+| Kelompok | Baris |
+|---|---|
+| Akun | Profil, email, kata sandi, dan keluar · Data dan sinkron (termasuk unduh data) |
+| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target dan AI Coach) |
+| Aplikasi | Pengingat · Izin di HP ini (hanya Android) · Tampilan dan bahasa · Bantuan |
+
+- **Izin di HP ini:** delapan izin Android menurut fitur yang memerlukannya, dengan guna, status, dan tombol Izinkan. Layar penjelasan sebelum izin di tiap fitur tetap ada.
+- Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
 Susunan sejak About #163. Di HP berurutan ke bawah:
@@ -127,7 +141,7 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 - Perangkat tanpa mouse (tablet) menampilkan nama menu kecil di bawah ikon sidebar, karena tidak punya hover untuk melebarkannya.
 - Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
 - ~~Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu Ruang Tim ada di sidebar dan Lainnya.~~ Diganti About #166: pemilih ruang selalu tampil di Produktif, dan tidak ada menu Ruang Tim.
-- **Menu tinggal 9 (About #166, #168, #169):** Statistik dan AI Coach jadi Perkembangan; Lazy Guard dan Wake Up jadi Penjaga. Alamat lama tetap jalan.
+- **Menu tinggal 6 (About #166, #168, #169, #172):** Statistik dan AI Coach jadi Perkembangan; Lazy Guard dan Wake Up jadi Alarm & Kunci (sempat bernama Penjaga); Jadwal, Buku, Workspace, dan Ruang Tim jadi tab Produktif. Alamat lama tetap jalan.
 - Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
 
 ## 6. Inventaris Layar (minimal)
@@ -135,16 +149,16 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 |---|---|
 | Auth | Masuk, Daftar, Lupa sandi |
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
-| Jadwal | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
+| Jadwal (tab Produktif) | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
-| Papan tulis (tab Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
-| Buku | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
-| Lazy Guard | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
-| Wake Up | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
-| Coach | Laporan mingguan, Riwayat laporan |
+| Papan tulis (tab Buku di Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
+| Buku (tab Produktif) | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
+| Alarm & Kunci: kunci aplikasi | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
+| Alarm & Kunci: alarm | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
+| Perkembangan | Statistik, Laporan mingguan, Riwayat laporan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
-| Pengaturan | Akun, Perangkat, Notifikasi, Sinkronisasi (status + antrean gagal), Tampilan, Bahasa, Tentang, Hapus akun |
+| Pengaturan | Akun, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)
 - **Kosong:** ilustrasi sederhana + satu tombol aksi ("Belum ada jadwal. **Buat jadwal pertama**").

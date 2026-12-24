@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 2 selesai: Pengaturan dikelompokkan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/settings`: `SettingsPage` tiga kelompok; halaman baru `RemindersPage`, `PermissionsPage`, `AppearancePage`; `use-phone-permissions`; `AccountCard` jadi `SignOutCard` di Akun; Unduh data pindah ke Data dan sinkron
+- `shared/`: `LinkRows`, `use-back-to`, `ProductiveSettingsTabs`
+- Target pindah ke Pengaturan › Perkembangan (`TargetSettings`)
+- Layar kecil: sampul buku tanpa gambar memakai ikon, judul papan tulis dan catatan waktu boleh dua baris, bar tanggal dan form Fokus tidak lagi bertabrakan di 320 px
+- Blueprint 03–06, 08, 09, README, Tech, `docs/manual-tests/penjaga.md` mengikuti nama dan letak baru
+**Commit:**
+- `d89ff53` fix(ui): judul, tanggal, dan pilihan tidak lagi terpotong di layar kecil
+- `ea341ce` feat(settings): Pengaturan dikelompokkan jadi Akun, Fitur, dan Aplikasi
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 718, platform 56, db 89, ui 55, app 399; E2E 9/9, offline 1/1; build Android berhasil. Belum diuji di HP fisik. Belum di-push.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 1 selesai, tahap 2 separuh jalan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - Tahap 1: Penjaga jadi Alarm & Kunci, senyap hanya dari jadwal yang ada, Cari jadi lembar (`SearchSheet`)
