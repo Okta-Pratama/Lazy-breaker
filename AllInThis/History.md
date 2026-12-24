@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 3 selesai: rumus di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/formula.ts`: data rumus, ukuran SVG, letak rumus baru, ganti isi di tempatnya
+- `features/workspace`: `FormulaSheet`, `lib/formula-engine` (MathLive + MathJax), `lib/formula-keys`; tombol Rumus dan Ubah rumus di `WhiteboardEditor`
+- Tes Jadwal yang kadang gagal diperbaiki (kelemahan tes, bukan aplikasi)
+- Blueprint 06, README, Tech, `docs/manual-tests/rumus.md`
+**Commit:**
+- `d2846ea` test(schedule): tunggu formulir tertutup sebelum mengecek tanda suara HP
+- `2f1a6ef` feat(core): rumus papan tulis disimpan bersama tulisan aslinya
+- `d244ad4` feat(workspace): tombol Rumus dengan papan ketik matematika di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 734, platform 56, db 89, ui 55, app 401; E2E 9/9, offline 1/1, CSP Workspace 1/1; build Android berhasil. Belum diuji di HP fisik. Belum di-push.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 2 selesai: Pengaturan dikelompokkan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/settings`: `SettingsPage` tiga kelompok; halaman baru `RemindersPage`, `PermissionsPage`, `AppearancePage`; `use-phone-permissions`; `AccountCard` jadi `SignOutCard` di Akun; Unduh data pindah ke Data dan sinkron

@@ -23,6 +23,7 @@
 | Grafik | Recharts | 3.11.3 |
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
+| Rumus | mathlive · mathjax | 0.111.4 (MIT) · 3.2.2 (Apache-2.0); dimuat saat lembar Rumus dibuka, tersedia offline |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); **Wake Up (Fase 8):** CameraX 1.7.0, ML Kit face-detection 16.1.7 (model bundled); `abiFilters` arm64-v8a + armeabi-v7a _(ML Kit pose, MediaPipe, dan model EfficientDet dihapus 2026-12-21, About #132)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-autostart 2.7.0, @tauri-apps/cli, @tauri-apps/api); Guard: crate `windows` 0.62.2 (Win32, hanya Windows), chrono 0.4.46 + chrono-tz 0.10.4, uuid 1.29 (v4), tempfile (tes) | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0, Rust edition 2024 (rust-version 1.92) |
@@ -94,9 +95,10 @@ lazy-breaker/
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, NewWhiteboardSheet,
-│       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
+│       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
-│       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
+│       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets,
+│       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx
 │       ├── features/finance/       **5D:** routes/ (FinancePage, ExpenseNewPage, IncomePage, RulesPage, GoalsPage, ReportPage,
 │       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinanceCard, Keypad,
 │       │                           AllocationBar, PocketList, RulesEditor, …), lib/ (format rupiah, use-finance, actions, rules-draft)

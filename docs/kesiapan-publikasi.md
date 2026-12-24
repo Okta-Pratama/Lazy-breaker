@@ -37,7 +37,7 @@
 | B5 | Tanda tangan rilis Android (keystore) belum dibuat. Wajib dicadangkan di dua tempat | 👤 |
 | B6 | Installer Windows belum ditandatangani, jadi SmartScreen akan memperingatkan pengguna | 👤 |
 | B7 | **Pendaftaran PSE Komdigi:** perlu dicek apakah aplikasi ini memenuhi kriteria wajib daftar. Saya tidak menemukan jawaban pasti untuk aplikasi perorangan | 👤 |
-| B8 | Halaman lisensi pihak ketiga belum ada di aplikasi (Excalidraw, foliate-js, PDF.js, font). Repo GitHub publik tetapi tanpa file `LICENSE` | 🤝 |
+| B8 | Halaman lisensi pihak ketiga belum ada di aplikasi (Excalidraw, foliate-js, PDF.js, MathLive, MathJax, font). Repo GitHub publik tetapi tanpa file `LICENSE` | 🤝 |
 
 ## C. Kurang sesuai (bug & salah perilaku)
 

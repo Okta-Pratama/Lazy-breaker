@@ -25,6 +25,13 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - **Batasan yang perlu dijelaskan di UI:** setelah dimasukkan, menambah baris atau kolom = buat ulang tabel (tombol "Ubah ukuran tabel" di header editor, muncul saat grup yang dikenali lewat `customData.lbTable` dipilih; menu konteks Excalidraw tidak bisa ditambah item, About #81). Isi sel tetap bisa diedit langsung.
 - Simpan metadata di `customData` elemen: `{ lbTable: { id, rows, cols, row, col } }`.
 
+### 4.1 Tool **Rumus** (About #174)
+- Tombol "Rumus" (Σ) di sebelah Tabel → lembar berisi kolom ketik (MathLive) dan papan ketik sendiri: Dasar, Simbol, Kalkulus, Huruf. Di laptop `akar`, `^2`, dan `/` langsung berubah bentuk. Papan ketik bawaan MathLive tidak dipakai karena menutupi layar HP.
+- Rumus digambar MathJax menjadi SVG dan disimpan sebagai elemen gambar; tulisan aslinya di `customData.lbFormula: { latex, width, height }`. Berkasnya diunggah seperti gambar biasa.
+- Ubah lewat tombol "Ubah rumus", Enter, atau ketuk dua kali. Perbesaran dan letaknya dipertahankan.
+- Rumus baru turun ke bawah isi yang sudah ada, dan diperkecil (paling kecil setengah) bila lebih lebar dari layar.
+- Aplikasi hanya menampilkan rumus, tidak menghitung. Warnanya mengikuti tema, belum bisa dipilih.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -56,6 +63,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 ## 10. Definition of Done (Fase 5)
 - [x] Daftar whiteboard + 6 template + editor Excalidraw (lazy-loaded, aset self-host)
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
+- [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail
 - [x] Ekspor PNG/SVG/.excalidraw (+ `.blb`), impor .excalidraw (+ `.blb`)
