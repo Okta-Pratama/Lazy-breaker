@@ -21,7 +21,7 @@
 | A4 | **Waktu sholat di Android belum bisa memakai lokasi.** Aplikasi tidak mendeklarasikan izin lokasi. Pilihan kota manual sudah ada di onboarding dan Pengaturan, jadi pengguna tidak lagi buntu | `AndroidManifest.xml` tanpa `ACCESS_*_LOCATION` | 🤖 |
 | A5 | **Tautan konfirmasi & reset email dari aplikasi Android/Windows salah alamat.** Tautannya mengarah ke alamat internal aplikasi, bukan website atau aplikasi | `auth-service.ts`: `redirectBase` = `window.location.origin`; deep link belum dipasang | 🤖 |
 | A6 | **Uji manual belum ada satu pun yang dilaporkan selesai**, termasuk alarm Wake Up dan pemblokiran Guard, dua fitur yang paling merugikan kalau gagal | `docs/manual-tests/` (12 checklist) | 👤 |
-| A7 | **Database cloud tertinggal 5 migration dan 2 fungsi.** AI Coach gagal bila tombolnya ditekan, realtime pribadi mati, pembersih file belum jalan | `Condition.md` §1 & §4 | 🤝 |
+| A7 | **Database cloud tertinggal 6 migration dan 2 fungsi.** AI Coach gagal bila tombolnya ditekan, realtime pribadi mati, pembersih file belum jalan | `Condition.md` §1 & §4 | 🤝 |
 | A8 | ✅ **Selesai 2026-12-23 (About #156).** Dulu: ikon dan splash Android masih gambar bawaan Capacitor, ikon Windows masih logo oranye lama | `mipmap-*`, `drawable-*/splash.png`, `src-tauri/icons` | 🤖 |
 | A9 | **Papan tugas rusak di HP.** Halaman selebar 686 px di layar 375 px; formulir "Tambah kolom" terpotong | Diukur ulang 2026-12-24: masih meluber 312 px. Sudah diperbaiki 2026-12-25 (`137b977`). Dua halaman lain yang dulu ikut meluber (T6 di [kekurangan-tampilan.md](kekurangan-tampilan.md)) sudah beres | 🤖 |
 | A10 | **Menu Buku kosong untuk pengguna umum.** Buku hanya bisa ditambah admin, dan pengguna tidak bisa mengunggah buku sendiri. Isi dulu dengan buku domain publik/berizin, atau izinkan unggah pribadi, atau sembunyikan menunya | Teks "Buku yang ditambahkan admin akan muncul di sini" | 👤 lalu 🤖 |
@@ -69,7 +69,7 @@
 | D6 | Kata sandi tidak bisa ditampilkan (ikon mata) saat mengetik di HP | ✅ |
 | D7 | _(Selesai untuk aksi hapus yang ada; tempat sampah tidak dibuat, dan pengeluaran memang belum bisa dihapus dari layar.)_ Tidak ada **Urungkan** setelah menghapus jadwal, kartu, transaksi, atau whiteboard, dan tidak ada tempat sampah. (Urungkan baru ada untuk check-in dan coretan whiteboard) | ✅ |
 | D8 | Guard dan Wake Up tampil penuh di web padahal tidak berfungsi di sana; pengguna baru bisa merasa aplikasinya rusak | ✅ |
-| D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama. Pilihan: tanya "mau pakai apa dulu?" saat onboarding | 🚧 dikerjakan lewat penggabungan menu (About #166): Produktif selesai, 13 → 11 menu; berikutnya Perkembangan dan Penjaga, jadi 9 |
+| D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama | ✅ digabung (About #166, #168, #169): 13 → 9 menu |
 | D10 | Menu Statistik dibuka dari "Lainnya", tetapi yang menyala di navigasi bawah adalah Produktif | ✅ |
 | D11 | Pengaturan Produktif dan Aturan Keuangan sangat panjang di HP (±3.100 px dan ±4.400 px); perlu dipecah atau dilipat | ✅ |
 

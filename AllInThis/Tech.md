@@ -96,10 +96,10 @@ lazy-breaker/
 │       ├── features/finance/       **5D:** routes/ (FinancePage, ExpenseNewPage, IncomePage, RulesPage, GoalsPage, ReportPage,
 │       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinanceCard, Keypad,
 │       │                           AllocationBar, PocketList, RulesEditor, …), lib/ (format rupiah, use-finance, actions, rules-draft)
-│       ├── features/guard/         routes/ (GuardPage ringkasan, GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
+│       ├── features/guard/         routes/ (GuardPage = halaman Penjaga: Waktu Santai, AlarmSection dari wakeup, DuringSchedule + SilenceSheet; GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
 │       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
 │       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields, BlockRoot + BlockScreenView = layar blokir
-│       │                           Windows di /block), lib/ (sync, use-guard-sync, use-guard-data, summary, apps, settings,
+│       │                           Windows di /block), lib/ (sync, use-guard-sync, use-sound-sync, use-guard-data, silence, summary, apps,
 │       │                           ui-store, block)
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
@@ -218,6 +218,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261222000002_catalog_files_hidden_when_deleted.sql` | **(BELUM di cloud):** `public.catalog_object_active(name)` (security definer, tanpa anon); policy `lb_catalog_objects_select` = admin atau baris katalog aktif sesuai nama file (About #148) |
 | `20261223000001_storage_cleanup.sql` | **(BELUM di cloud):** `public.storage_orphans(grace, limit)` (service role saja), `public.storage_cleanup_tick()` (Vault `storage_cleanup_function_url` / `storage_cleanup_cron_secret`), job `storage-cleanup` `15 3 * * 0` (About #151) |
 | `20261224000001_personal_realtime.sql` | **(BELUM di cloud):** 19 tabel pribadi masuk publication `supabase_realtime` (events, event_exceptions, checkins, activity_types, goals, books, reading_progress, book_annotations, whiteboards, finance_* ×5, user_settings, wake_alarms, quota_ledger, coach_reports, profiles); `devices` & log tidak (About #153) |
+| `20261225000001_wake_emergency.sql` | **(BELUM di cloud):** `wake_logs.dismissed_by` menerima `emergency` (About #169) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 23 file, 261 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
@@ -263,6 +264,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - CSP produksi & dev di `tauri.conf.json` (`app.security`); diuji dengan `pnpm test:e2e:csp` (About #122).
 
 - `WakeAlarmPort` (`packages/platform/src/ports/wake-alarm.ts`, About #125): `isSupported`, `getPermissionStatus` → `{exactAlarm, fullScreenIntent, notifications, camera}`, `openPermissionSettings(type)`, `applyConfig(config)` (konfigurasi `WAKE_CONFIG_VERSION = 1` dari `buildWakeNativeConfig`), `getStatus` → `{configGeneratedAt, next}`, `testRing({alarmId?, seconds})`, `pullLogs(since)` → `{logs, cursor}` (divalidasi `wakeLogRecordSchema`), event `onDismissed({logId})`. Adapter Android: plugin Capacitor **`WakeAlarm`** (`openPermissionSettings({type})`, `applyConfig({config})`, `pullLogs({since})`, listener `wakeDismissed`). Web/Windows: tidak didukung (daftar alarm tetap bisa diedit).
+- `SoundModePort` (`ports/sound-mode.ts`, About #169, Android saja): `isSupported`, `hasAccess`, `openAccessSettings`, `applyConfig(config)` (`SOUND_CONFIG_VERSION = 1` dari `buildSoundConfig`, 7 hari). Kotlin `.../sound/`: `SoundModePlugin` (nama Capacitor `SoundMode`), `SoundController` (aturan Jangan Ganggu sendiri; mode dering untuk getar), `SoundReceiver` (awal/akhir jadwal, boot), `SoundStore`, `SoundPlan` (keputusan murni, JUnit). Izin `ACCESS_NOTIFICATION_POLICY`. Kunci `kv`: `sound-config-applied`.
+- `user_settings.guard.autoSilence` = `{enabled, categories, events, allowStarredCalls, allowRepeatCallers}`; `user_settings.wakeup.alarmMute` = `{until, mode}` atau `null`.
 - Kunci Dexie `kv` Wake Up: `wake-config-applied` (sidik konfigurasi terakhir), `wake-pull-cursor`.
 
 - Kotlin `android/app/src/main/java/.../wakeup/` (About #130): `WakeAlarmPlugin` (nama Capacitor `WakeAlarm`, izin runtime `camera` & `notifications`), `WakeScheduler` (`setAlarmClock`, aksi `com.oktapratama.lazybreaker.wakeup.RING`, URI `lazybreaker://wake/<id>[/snooze]`), `AlarmReceiver`, `WakeBootReceiver` (boot, `MY_PACKAGE_REPLACED`, `TIMEZONE_CHANGED`, `TIME_SET`, `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`), `RingService` (FGS `mediaPlayback`, notifikasi 4310 kanal `wake_ring` dengan full-screen intent), `AlarmActivity` (di atas layar kunci), `WakeStore` (`<files>/wake.json`), logika murni `WakeConfig`, `AlarmPlanner`, `WakeLogBook`, `RingPolicy`, `MathChallenge`, `ChallengePlan`, `ToneSynth`. Tag log: `adb logcat -s LazyWake:*`.

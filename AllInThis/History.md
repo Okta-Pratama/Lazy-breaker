@@ -5,6 +5,32 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Menu Penjaga: alarm darurat dan HP senyap otomatis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/guard`: `GuardPage` satu halaman (Waktu Santai, Alarm, Saat ada jadwal), `SilenceSheet`, `SilencePicker`, `DuringSchedule`, `use-sound-sync`
+- `features/wakeup`: `AlarmSection`, `MuteSheet`, `TodayMuted`, `WakeExtras`; `WakeUpPage` dan `AlarmCard` dihapus, `/wakeup` dialihkan ke `/guard`
+- Jadwal: pilihan "Suara HP" di formulir, tanda kecil (mengunci, senyap, getar, ada alarm)
+- `packages/core`: `sound/`, `wakeup/mute.ts`; `packages/platform`: `SoundModePort`
+- Android: paket `sound/`, bungkam dan tombol Darurat di `RingService`/`AlarmActivity`
+- `supabase/migrations/20261225000001_wake_emergency.sql`
+**Commit:**
+- `b1406d4` feat(core): bungkam alarm, catatan darurat, dan jam senyap otomatis
+- `b2a815b` feat(supabase): catat alarm yang dihentikan darurat
+- `787b5d7` feat(android): alarm bisa dibungkam atau dihentikan darurat, HP senyap saat ada jadwal
+- `7f2e021` fix(core): jam mulai senyap tidak bergeser saat jadwal pertamanya lewat
+- `107ccbb` feat(platform): port suara HP untuk senyap otomatis
+- `d0aca15` feat(guard): Lazy Guard dan Wake Up jadi satu halaman Penjaga, dengan senyap otomatis
+- `1665cd8` fix(android): tombol Darurat tetap terlihat saat soal dan keyboard terbuka
+- docs: commit dokumen ini sendiri
+**Catatan:** Core 718, aplikasi 372, ui 55, db 89, platform 56, pgTAP 286, JUnit + lint Android, E2E produksi + CSP 9/9, E2E tanpa internet 1/1. Emulator Android 17: senyap dan getar menyala lalu kembali normal, alarm dibungkam hanya bergetar. **Belum terbukti:** menahan tombol Darurat (koneksi emulator putus) dan semuanya di HP fisik.
+
+## 2026-12-25 · Fase 10 · Statistik dan AI Coach jadi "Perkembangan" (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `StatsPage.tsx` memuat `CoachSummary`; menu Coach dihapus, `/coach` tetap jalan
+**Commit:**
+- `2eb47b9` feat(coach): Statistik dan AI Coach jadi satu halaman Perkembangan
+- `403e400` test(productivity): rapikan format tes Perkembangan
+
 ## 2026-12-25 · Fase 10 · Produktif, Workspace, dan Ruang Tim jadi satu menu (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `FocusPage.tsx`: tab Fokus · Tugas · Papan tulis · Tim; `BoardList.tsx` jadi daftar dengan tenggat terdekat dan kemajuan

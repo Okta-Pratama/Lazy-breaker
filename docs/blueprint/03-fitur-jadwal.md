@@ -106,6 +106,8 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 - **Wake Up:** `resolveAlarmTimes()` memakai occurrence dari modul ini (sleep end, langkah pertama rangkaian, Subuh).
 - **Skor:** check-in event wajib, sholat, dan tidur dipakai skor harian (05).
 
+- **Suara HP (About #169):** tiap jadwal bisa Ikut kategori, Biasa, Getar, atau Senyap, mengalahkan pilihan kategorinya di Penjaga. Disimpan di `user_settings.guard.autoSilence.events`. Jadwal menampilkan tanda kecil bila mengunci aplikasi, menyenyapkan HP, atau punya alarm.
+
 ## 8. Kasus Tepi (wajib dites)
 - Event melewati tengah malam (tidur 22:30–05:30), termasuk di batas hari lokal 04:00.
 - `INTERVAL=3` minggu dengan `start_date` di masa lalu: ekspansi harus mulai dari kejadian yang benar.

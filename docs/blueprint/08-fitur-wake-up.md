@@ -69,6 +69,10 @@ UI tantangan: instruksi besar, pratinjau kamera, bilah progres, penghitung repet
 | Lewat `max_ring_minutes` | Bunyi berhenti (`dismissed_by = 'timeout'`), notifikasi "Kamu melewatkan alarm", tanpa bonus |
 | Snooze (jika diaktifkan) | Hanya bisa setelah lulus tantangan **wajah**. Memakai snooze menghilangkan bonus bangun |
 
+### 6.1 Darurat dan tempat tenang (About #169)
+- **Sebelum berbunyi:** "Jangan bunyikan alarm" untuk semua alarm: 8 jam, sampai besok 12.00, atau sampai dinyalakan lagi; getar saja atau diam total. Pemberitahuan tetap muncul, dan keadaannya terlihat di Penjaga dan Hari Ini.
+- **Saat berbunyi:** tombol "Darurat" ditahan 3 detik, selalu terlihat juga di atas keyboard. Berhenti tanpa tantangan, tanpa bonus, tercatat `emergency`, lalu aplikasi menawarkan membungkam alarm lain. Tidak ada batas pemakaian.
+
 ## 7. Setelah Bangun: Layar Pagi
 Sapaan, sholat berikutnya (mis. "Subuh sampai 05:40"), 3 jadwal pertama hari ini, langkah pertama Rangkaian Rutinitas, dan tombol "Mulai hari". Check-in `wake` dibuat otomatis (`done` jika ≤ 5 menit tanpa snooze, selain itu `late`).
 
@@ -78,7 +82,7 @@ Sapaan, sholat berikutnya (mis. "Subuh sampai 05:40"), 3 jadwal pertama hari ini
 - Statistik: rasio tepat waktu, rata-rata detik sampai bangun, tantangan tersulit.
 
 ## 9. Platform Lain
-Windows dan Web: menu Wake Up menampilkan daftar alarm (bisa diedit, sinkron ke Android) dan keterangan *"Alarm berbunyi di HP Android kamu"*. Tidak ada alarm desktop di v1.
+Windows dan Web: menu Penjaga menampilkan daftar alarm (bisa diedit, sinkron ke Android) dan keterangan *"Alarm berbunyi di HP Android kamu"*. Tidak ada alarm desktop di v1.
 
 ## 10. Definition of Done (Fase 8)
 - [x] CRUD alarm (3 mode waktu) + onboarding izin + uji bunyi
