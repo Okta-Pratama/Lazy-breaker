@@ -1,20 +1,23 @@
-import {
-  can,
-  elapsedSeconds,
-  reportRange,
-  spaceInitials,
-  teamReport,
-  type MemberLiveStatus,
-} from '@lazy-breaker/core';
+import { can, reportRange, teamReport } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
-import { Button, Sheet, SheetContent, SheetHeader, Skeleton, cn } from '@lazy-breaker/ui';
+import {
+  Button,
+  cn,
+  ROW_LINK_CLASS,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  Skeleton,
+} from '@lazy-breaker/ui';
 import { UserPlus } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { formatMinutes } from '@/shared/format-minutes';
+import { ProfilePhoto } from '@/shared/ProfilePhoto';
+import type { BackState } from '@/shared/use-back-to';
 import {
   useMemberNames,
   useMemberProfiles,
@@ -22,6 +25,7 @@ import {
   useSpaceMembers,
   type MySpace,
 } from '../lib/hooks';
+import { useMinute, useStatusText } from '../lib/use-status-text';
 import { InviteSection } from './InviteSection';
 
 /** Tab "Tim" di Produktif: siapa saja anggotanya, sedang apa, dan jam fokus pekan ini. */
@@ -61,26 +65,13 @@ function Members({
   onInvite: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
-  const { db } = useData();
+  const { session } = useData();
   const spaceId = mine.space.id;
   const members = useSpaceMembers(spaceId);
   const nameOf = useMemberNames(spaceId);
   const profiles = useMemberProfiles(spaceId);
   const { statuses } = useSpaceLive(spaceId);
-  const cards = useLiveRows(
-    () => db.rows('cards').where('space_id').equals(spaceId).toArray(),
-    [db, spaceId],
-  );
-
-  const statusText = (s: MemberLiveStatus | undefined): string => {
-    if (!s) return t('spaces.tracking.status.offline');
-    if (s.status !== 'working') return t(`spaces.tracking.status.${s.status}`);
-    const card = cards?.find((c) => c.id === s.cardId)?.title;
-    const doing = card ? t('spaces.team.workingOn', { card }) : t('spaces.tracking.status.working');
-    if (!s.startedAt) return doing;
-    const seconds = elapsedSeconds({ started_at: s.startedAt, ended_at: null }, now);
-    return `${doing}, ${formatMinutes(seconds / 60, t)}`;
-  };
+  const statusText = useStatusText(spaceId, now);
 
   return (
     <section aria-labelledby="team-members" className="min-w-0">
@@ -101,17 +92,29 @@ function Members({
         <ul className="divide-y rounded-lg border bg-card">
           {members.map((m) => {
             const status = statuses?.find((s) => s.userId === m.user_id);
-            const fullName = profiles.find((p) => p.userId === m.user_id)?.displayName;
+            const profile = profiles.find((p) => p.userId === m.user_id);
             return (
-              <li key={m.id} className="flex items-center gap-3.5 px-4 py-3.5 sm:px-5">
-                <span
-                  aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-xs font-medium"
-                >
-                  {spaceInitials(fullName || nameOf(m.user_id))}
-                </span>
+              <li
+                key={m.id}
+                className="relative flex items-center gap-3.5 px-4 py-3.5 transition-colors duration-150 hover:bg-secondary sm:px-5"
+              >
+                <ProfilePhoto
+                  path={profile?.avatarPath ?? null}
+                  name={profile?.displayName || nameOf(m.user_id)}
+                  className="size-9 text-xs"
+                />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{nameOf(m.user_id)}</span>
+                  <Link
+                    to={
+                      m.user_id === session?.userId
+                        ? '/profile'
+                        : `/spaces/${spaceId}/members/${m.user_id}`
+                    }
+                    state={{ back: '/focus?view=team' } satisfies BackState}
+                    className={cn('block truncate text-sm font-medium', ROW_LINK_CLASS)}
+                  >
+                    {nameOf(m.user_id)}
+                  </Link>
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <span
                       aria-hidden="true"
@@ -206,14 +209,4 @@ function WeekHours({ mine, now }: { mine: MySpace; now: Date }) {
       )}
     </section>
   );
-}
-
-/** Sesi yang masih berjalan dihitung sampai "sekarang"; cukup diperbarui tiap menit. */
-function useMinute(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }

@@ -13,8 +13,11 @@ describe('Pengaturan dikelompokkan (About #172)', () => {
     const account = await screen.findByRole('region', { name: 'Akun' });
     expect(await within(account).findByRole('link', { name: /Okta/ })).toHaveAttribute(
       'href',
-      '/settings/account',
+      '/profile',
     );
+    expect(
+      within(account).getByRole('link', { name: /Email dan kata sandi.*okta@test.local/ }),
+    ).toHaveAttribute('href', '/settings/account');
     expect(
       await within(account).findByRole('link', { name: /Data dan sinkron.*Tersimpan/ }),
     ).toBeVisible();

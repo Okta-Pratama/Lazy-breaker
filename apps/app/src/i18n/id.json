@@ -3310,9 +3310,8 @@
     "cancel": "Batal"
   },
   "account": {
-    "title": "Akun",
-    "description": "Nama, foto, email, dan kata sandi.",
-    "profile": "Profil",
+    "title": "Email dan kata sandi",
+    "description": "Cara masuk ke akunmu, dan keluar dari perangkat ini.",
     "photo": {
       "choose": "Pilih foto profil",
       "add": "Tambah foto",
@@ -3322,8 +3321,6 @@
       "removed": "Foto dihapus.",
       "failed": "Foto belum bisa disimpan. Periksa koneksi atau coba gambar lain."
     },
-    "saveName": "Simpan nama",
-    "nameSaved": "Nama disimpan.",
     "login": "Email & kata sandi",
     "emailHint": "Berlaku setelah kamu menekan tautan di email lama dan email baru.",
     "changeEmail": "Ganti email",
@@ -3382,5 +3379,42 @@
         "a": "Buka Pengaturan › Data dan sinkron, lalu tekan Unduh data."
       }
     }
+  },
+  "profile": {
+    "title": "Profil",
+    "settingsNote": "Foto, sampul, dan tentang kamu",
+    "edit": "Ubah profil",
+    "save": "Simpan",
+    "saveFailed": "Profil belum bisa disimpan. Coba lagi.",
+    "cover": "Sampul",
+    "covers": {
+      "charcoal": "Arang, garis miring",
+      "paper": "Kertas, kotak-kotak",
+      "sky": "Biru, garis miring",
+      "slate": "Abu, bergaris"
+    },
+    "name": "Nama",
+    "headline": "Kesibukan",
+    "headlineHint": "Misalnya: Mahasiswa Informatika",
+    "bio": "Tentang",
+    "bioLeft": "Sisa {{count}} huruf",
+    "showStats": "Tampilkan angka ke tim",
+    "showStatsHint": "Jam fokus dan tugas selesai",
+    "addAbout": "Tambahkan kesibukan dan sedikit tentang kamu.",
+    "numbers": "Bulan ini",
+    "focus": "fokus bulan ini",
+    "tasks": "selesai bulan ini",
+    "tasksCount_one": "{{count}} tugas",
+    "tasksCount_other": "{{count}} tugas",
+    "teams": "Tim",
+    "teamNote_one": "{{role}}, {{count}} anggota",
+    "teamNote_other": "{{role}}, {{count}} anggota",
+    "noTeams": "Belum ada tim. Buat atau gabung dari Produktif.",
+    "tasksIn": "Tugas di {{space}}",
+    "taskDone": "Selesai",
+    "noTasks": "Belum ada tugas untuknya di tim ini.",
+    "privacy": "Kamu hanya melihat hal yang memang dibagikan ke tim. Jadwal, keuangan, dan buku pribadi tidak pernah terlihat.",
+    "offline": "Profil lengkapnya butuh internet.",
+    "gone": "Orang ini tidak ada di tim ini lagi."
   }
 }

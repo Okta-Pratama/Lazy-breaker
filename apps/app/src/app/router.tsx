@@ -7,6 +7,7 @@ import { guardRoutes } from '@/features/guard';
 import { landingRoutes } from '@/features/landing';
 import { onboardingRoutes } from '@/features/onboarding';
 import { productivityRoutes } from '@/features/productivity';
+import { profileRoutes } from '@/features/profile';
 import { scheduleRoutes } from '@/features/schedule';
 import { searchRoutes } from '@/features/search';
 import { settingsRoutes } from '@/features/settings';
@@ -39,6 +40,7 @@ const protectedRoutes = withErrorBoundary([
   coachRoutes,
   searchRoutes,
   settingsRoutes,
+  profileRoutes,
 ]);
 
 export const routes: RouteObject[] = [

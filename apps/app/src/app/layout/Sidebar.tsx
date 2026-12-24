@@ -2,8 +2,10 @@ import { cn } from '@lazy-breaker/ui';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
+import { useProfile } from '@/app/data/hooks';
 import { openSearch } from '@/features/search';
 import { Logo } from '@/shared/Logo';
+import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { useGlide } from '@/shared/use-glide';
 import { usePlatform } from '../use-platform';
 import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from './nav-items';
@@ -79,8 +81,39 @@ export function Sidebar() {
             </ul>
           </div>
         </nav>
+        <div className="shrink-0 px-1.5 pt-2 pb-4 can-hover:px-3.5">
+          <ProfileLink active={pathname === '/profile'} />
+        </div>
       </aside>
     </div>
+  );
+}
+
+function ProfileLink({ active }: { active: boolean }) {
+  const { t } = useTranslation();
+  const profile = useProfile();
+  const name = profile?.display_name?.trim() ?? '';
+  return (
+    <Link
+      to="/profile"
+      aria-label={t('profile.title')}
+      aria-current={active ? 'page' : undefined}
+      // Fotonya sedikit lebih besar dari ikon menu, jadi jarak kirinya dikurangi supaya tetap sumbu.
+      className={cn(
+        ITEM,
+        'can-hover:gap-2.5 can-hover:px-2',
+        active ? 'bg-secondary font-medium text-foreground' : IDLE,
+      )}
+    >
+      <ProfilePhoto
+        path={profile?.avatar_path ?? null}
+        name={name}
+        className="size-7 text-[0.6875rem]"
+      />
+      <span className={cn(LABEL, 'can-hover:min-w-0 can-hover:truncate')}>
+        {name || t('profile.title')}
+      </span>
+    </Link>
   );
 }
 

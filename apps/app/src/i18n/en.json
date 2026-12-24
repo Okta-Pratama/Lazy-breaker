@@ -3310,9 +3310,8 @@
     "cancel": "Cancel"
   },
   "account": {
-    "title": "Account",
-    "description": "Your name, photo, email, and password.",
-    "profile": "Profile",
+    "title": "Email and password",
+    "description": "How you sign in, and signing out of this device.",
     "photo": {
       "choose": "Choose a profile photo",
       "add": "Add photo",
@@ -3322,8 +3321,6 @@
       "removed": "Photo removed.",
       "failed": "Could not save the photo. Check your connection or try another image."
     },
-    "saveName": "Save name",
-    "nameSaved": "Name saved.",
     "login": "Email & password",
     "emailHint": "Takes effect after you open the links sent to your old and new email.",
     "changeEmail": "Change email",
@@ -3382,5 +3379,42 @@
         "a": "Open Settings › Data and sync, then press Download data."
       }
     }
+  },
+  "profile": {
+    "title": "Profile",
+    "settingsNote": "Photo, cover, and about you",
+    "edit": "Edit profile",
+    "save": "Save",
+    "saveFailed": "Your profile couldn't be saved. Try again.",
+    "cover": "Cover",
+    "covers": {
+      "charcoal": "Charcoal, diagonal lines",
+      "paper": "Paper, grid",
+      "sky": "Blue, diagonal lines",
+      "slate": "Gray, ruled lines"
+    },
+    "name": "Name",
+    "headline": "What you do",
+    "headlineHint": "For example: Computer science student",
+    "bio": "About",
+    "bioLeft": "{{count}} characters left",
+    "showStats": "Show numbers to teams",
+    "showStatsHint": "Focus hours and finished tasks",
+    "addAbout": "Add what you do and a little about yourself.",
+    "numbers": "This month",
+    "focus": "focused this month",
+    "tasks": "finished this month",
+    "tasksCount_one": "{{count}} task",
+    "tasksCount_other": "{{count}} tasks",
+    "teams": "Teams",
+    "teamNote_one": "{{role}}, {{count}} member",
+    "teamNote_other": "{{role}}, {{count}} members",
+    "noTeams": "No teams yet. Create or join one from Productive.",
+    "tasksIn": "Tasks in {{space}}",
+    "taskDone": "Done",
+    "noTasks": "No tasks for them in this team yet.",
+    "privacy": "You only see what is shared with the team. Schedules, finances, and private books are never visible.",
+    "offline": "The full profile needs an internet connection.",
+    "gone": "This person is no longer in this team."
   }
 }

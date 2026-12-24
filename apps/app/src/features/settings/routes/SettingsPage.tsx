@@ -5,6 +5,7 @@ import {
   ChartColumn,
   CircleHelp,
   CircleUserRound,
+  KeyRound,
   Palette,
   RefreshCw,
   Smartphone,
@@ -79,9 +80,15 @@ export function Component() {
             back="/settings"
             items={[
               {
-                to: '/settings/account',
+                to: '/profile',
                 icon: CircleUserRound,
-                title: profile?.display_name || t('account.title'),
+                title: profile?.display_name || t('profile.title'),
+                note: t('profile.settingsNote'),
+              },
+              {
+                to: '/settings/account',
+                icon: KeyRound,
+                title: t('account.title'),
                 note: session?.email,
               },
               {

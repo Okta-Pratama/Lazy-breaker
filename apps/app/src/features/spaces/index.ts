@@ -7,6 +7,7 @@ export const spacesRoutes: RouteObject[] = [
   { path: 'spaces', loader: () => redirect('/focus?spaces=1') },
   { path: 'spaces/:spaceId', lazy: () => import('./routes/SpacePage') },
   { path: 'spaces/:spaceId/settings', lazy: () => import('./routes/SpaceSettingsPage') },
+  { path: 'spaces/:spaceId/members/:userId', lazy: () => import('./routes/MemberPage') },
   { path: 'spaces/:spaceId/tracking', lazy: () => import('./routes/TrackingPage') },
   { path: 'invite/by-id/:inviteId', lazy: () => import('./routes/InviteByIdPage') },
 ];
@@ -32,6 +33,7 @@ export { PendingInviteRedirect } from './components/PendingInviteRedirect';
 export { useActiveSpaceStore } from './lib/active-space-store';
 export {
   useActiveSpace,
+  useMemberCounts,
   useSpaceLive,
   useMemberNames,
   useMySpace,
