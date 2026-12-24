@@ -13,7 +13,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetTitle,
+  SheetHeader,
   TextField,
 } from '@lazy-breaker/ui';
 import { PenLine, Trash2, X } from 'lucide-react';
@@ -59,16 +59,8 @@ export function CardSheet(props: CardSheetProps) {
   const { t } = useTranslation();
   return (
     <Sheet open={card !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent
-        side="right"
-        className="w-full overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))] sm:w-[30rem] sm:max-w-[30rem]"
-      >
-        <div className="flex items-center justify-between">
-          <SheetTitle>{t('focus.card.details')}</SheetTitle>
-          <Button variant="ghost" size="icon" aria-label={t('common.back')} onClick={onClose}>
-            <X aria-hidden="true" strokeWidth={1.75} />
-          </Button>
-        </div>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:w-[30rem] sm:max-w-[30rem]">
+        <SheetHeader closeLabel={t('common.close')}>{t('focus.card.details')}</SheetHeader>
         <SheetDescription className="sr-only">{card?.title}</SheetDescription>
         {card ? <CardForm key={card.id} {...props} card={card} /> : null}
         {card && props.team ? (
@@ -488,7 +480,7 @@ function SelectField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium">
+    <label className="flex flex-col gap-2 text-sm font-medium">
       {label}
       <select
         value={value}

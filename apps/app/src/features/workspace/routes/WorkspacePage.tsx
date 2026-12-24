@@ -90,7 +90,7 @@ export function Component() {
 
   if (!rows) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-4 py-6" aria-busy="true">
+      <div className={PAGE_CLASS} aria-busy="true">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="mt-4 h-32 w-full" />
       </div>
@@ -192,7 +192,10 @@ export function Component() {
             >
               {visible.map((row) => {
                 return (
-                  <li key={row.id} className="flex flex-col rounded-xl border bg-card shadow-sm">
+                  <li
+                    key={row.id}
+                    className="flex min-w-0 flex-col rounded-xl border bg-card shadow-sm"
+                  >
                     <Link
                       to={`/workspace/${row.id}`}
                       className="flex flex-1 flex-col gap-2 rounded-t-xl p-4 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"

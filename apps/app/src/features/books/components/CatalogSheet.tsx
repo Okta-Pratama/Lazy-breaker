@@ -43,10 +43,10 @@ export function CatalogSheet({
   const online = useOnline();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('books.catalog.manage')}</SheetTitle>
         <SheetDescription>{t('books.catalog.description')}</SheetDescription>
-        <div className="mt-3">
+        <div>
           {online ? (
             <CatalogPanel />
           ) : (

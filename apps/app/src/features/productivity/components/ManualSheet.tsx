@@ -42,7 +42,7 @@ export function ManualSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('focus.manual.title')}</SheetTitle>
         <SheetDescription>{t('focus.manual.capHint', { cap: capMinutes })}</SheetDescription>
         {open ? <ManualForm types={types} options={options} onSave={onSave} /> : null}
@@ -80,7 +80,7 @@ function ManualForm({
 
   return (
     <form
-      className="flex flex-col gap-4 py-2"
+      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         let startedAt: Date;
@@ -106,7 +106,7 @@ function ManualForm({
         }).finally(() => setBusy(false));
       }}
     >
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         {t('focus.timer.type')}
         <select
           value={typeId}
@@ -120,7 +120,7 @@ function ManualForm({
           ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <TextField
           label={t('focus.manual.date')}
           type="date"
@@ -143,7 +143,7 @@ function ManualForm({
         value={duration}
         onChange={(e) => setDuration(e.target.value)}
       />
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         {t('focus.timer.note')}
         <textarea
           value={note}

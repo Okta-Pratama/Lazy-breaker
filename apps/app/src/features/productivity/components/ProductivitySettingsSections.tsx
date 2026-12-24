@@ -162,7 +162,7 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
           maxLength={40}
           onChange={(e) => setName(e.target.value)}
         />
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.settings.icon')}
           <select
             value={icon}
@@ -176,7 +176,7 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.settings.color')}
           <input
             type="color"
@@ -345,7 +345,7 @@ export function Goals({
           });
         }}
       >
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.timer.type')}
           <select
             value={typeId}
@@ -359,7 +359,7 @@ export function Goals({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           {t('focus.settings.period')}
           <select
             value={period}

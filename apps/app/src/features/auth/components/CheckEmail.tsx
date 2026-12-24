@@ -35,7 +35,7 @@ export function CheckEmail({ email, onWrongEmail }: { email: string; onWrongEmai
 
   return (
     <div className="flex flex-col gap-5">
-      <span className="flex size-12 items-center justify-center rounded-lg bg-sand-soft">
+      <span className="flex size-12 items-center justify-center rounded-lg bg-secondary">
         <MailCheck aria-hidden="true" className="size-6" strokeWidth={1.75} />
       </span>
       <div className="flex flex-col gap-2">

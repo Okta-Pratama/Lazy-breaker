@@ -146,6 +146,7 @@
   },
   "common": {
     "back": "Kembali",
+    "close": "Tutup",
     "comingInPhase": "Hadir di Fase {{phase}}",
     "clearSearch": "Hapus pencarian",
     "settings": "Pengaturan"

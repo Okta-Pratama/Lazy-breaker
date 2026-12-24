@@ -128,7 +128,7 @@ export function Component() {
                   to={to}
                   className="flex min-h-[68px] items-center gap-3.5 px-5 py-3.5 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-sand-soft">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary">
                     <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
                   </span>
                   <span className="min-w-0 flex-1">

@@ -37,7 +37,7 @@ export function ColumnSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={column !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('focus.column.settings', { title: column?.title ?? '' })}</SheetTitle>
         <SheetDescription className="sr-only">{column?.title}</SheetDescription>
         {column ? (
@@ -85,7 +85,7 @@ function ColumnForm({
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4 py-2">
+    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-6">
       <TextField
         label={t('focus.column.title')}
         value={title}
@@ -116,7 +116,7 @@ function ColumnForm({
           </span>
         </span>
       </label>
-      <div className="flex flex-wrap justify-between gap-2">
+      <div className="flex flex-wrap justify-between gap-4">
         <Button
           type="button"
           variant="ghost"
@@ -126,7 +126,7 @@ function ColumnForm({
           <Trash2 aria-hidden="true" strokeWidth={1.75} />
           {t('focus.column.delete')}
         </Button>
-        <Button type="submit" disabled={titleError || wipError}>
+        <Button type="submit" className="ml-auto" disabled={titleError || wipError}>
           {t('focus.save')}
         </Button>
       </div>

@@ -30,10 +30,10 @@ export function SpaceSwitcher() {
         <ChevronsUpDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="mx-auto w-full max-w-lg">
+        <SheetContent>
           <SheetTitle>{t('spaces.switcher.title')}</SheetTitle>
           <SheetDescription>{t('spaces.switcher.description')}</SheetDescription>
-          <ul className="mt-2 flex flex-col gap-1">
+          <ul className="flex flex-col gap-1">
             {spaces.map((s) => {
               const current = s.space.id === active.space.id;
               return (

@@ -41,7 +41,7 @@ export function SalaryPrompt({ state }: { state: FinanceState }) {
   };
 
   return (
-    <section className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border bg-sand-soft p-3">
+    <section className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border bg-card p-6">
       <Banknote aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
       <p className="min-w-0 flex-1 text-sm">{t('finance.salary.prompt')}</p>
       <div className="flex flex-wrap gap-2">

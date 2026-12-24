@@ -52,13 +52,9 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
     return (
       <section
         aria-label={t('focus.log.runningLabel')}
-        // Timer berjalan = kartu sorotan sand bermotif (About #155).
-        className="motif-rings flex items-center gap-3 rounded-lg bg-sand-soft p-5 sm:gap-4 sm:p-6"
+        className="flex items-center gap-4 rounded-lg border bg-card p-6"
       >
-        <span
-          aria-hidden="true"
-          className="size-2.5 shrink-0 animate-pulse rounded-full bg-sky shadow-[0_0_0_4px_var(--sky-soft)]"
-        />
+        <span aria-hidden="true" className="size-2.5 shrink-0 animate-pulse rounded-full bg-sky" />
         <ActivityIcon icon={type?.icon ?? null} color={type?.color} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold">
@@ -100,7 +96,7 @@ export function QuickStartBar({ types, cards }: { types: ActivityType[]; cards: 
     <form
       onSubmit={submit}
       aria-label={t('focus.log.quickStart')}
-      className="motif-dots flex flex-col gap-2 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:p-5"
+      className="flex flex-col gap-4 rounded-lg border bg-card p-6 sm:flex-row sm:items-center"
     >
       <input
         aria-label={t('focus.log.whatLabel')}

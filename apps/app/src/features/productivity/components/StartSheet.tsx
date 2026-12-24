@@ -27,7 +27,7 @@ export function StartSheet(props: {
   const { t } = useTranslation();
   return (
     <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto">
+      <SheetContent>
         <SheetTitle>{t('focus.timer.startTitle')}</SheetTitle>
         <SheetDescription>
           {props.card
@@ -52,7 +52,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
 
   return (
     <form
-      className="flex flex-col gap-4 py-2"
+      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!typeId) return;
@@ -96,7 +96,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
                 onChange={() => setTypeId(type.id)}
                 className="sr-only"
               />
-              {/* Terpilih = ikon ikut warna teks: warna jenis tidak terbaca di atas charcoal. */}
+              {/* Terpilih = ikon ikut warna teks, supaya jelas mana yang dipilih tanpa warna. */}
               <ActivityIcon icon={type.icon} color={typeId === type.id ? null : type.color} />
               <span className="truncate">{type.name}</span>
             </label>

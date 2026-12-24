@@ -146,6 +146,7 @@
   },
   "common": {
     "back": "Back",
+    "close": "Close",
     "comingInPhase": "Coming in Phase {{phase}}",
     "clearSearch": "Clear search",
     "settings": "Settings"

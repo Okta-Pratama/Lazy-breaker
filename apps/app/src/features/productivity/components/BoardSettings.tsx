@@ -34,11 +34,11 @@ export function BoardSettings({
   const valid = title.trim().length > 0 && title.trim().length <= 80;
   return (
     <Sheet open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
-      <SheetContent className="mx-auto w-full max-w-lg">
+      <SheetContent>
         <SheetTitle>{t('focus.board.settings')}</SheetTitle>
         <SheetDescription className="sr-only">{board.title}</SheetDescription>
         <form
-          className="flex flex-col gap-4 py-2"
+          className="flex flex-col gap-6"
           onSubmit={(e) => {
             e.preventDefault();
             if (!valid) return;
@@ -52,8 +52,8 @@ export function BoardSettings({
             maxLength={80}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <div className="flex flex-wrap justify-between gap-2">
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-between gap-4">
+            <div className="flex flex-wrap gap-4">
               <Button
                 type="button"
                 variant="outline"
@@ -75,7 +75,7 @@ export function BoardSettings({
                 {t('focus.board.delete')}
               </Button>
             </div>
-            <Button type="submit" disabled={!valid}>
+            <Button type="submit" className="ml-auto" disabled={!valid}>
               {t('focus.save')}
             </Button>
           </div>

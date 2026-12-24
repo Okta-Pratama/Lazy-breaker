@@ -6,7 +6,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetTitle,
+  SheetHeader,
 } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
@@ -72,11 +72,8 @@ export function NotesPanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-[min(24rem,100vw)] overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))]"
-      >
-        <SheetTitle>{t('books.notes.title')}</SheetTitle>
+      <SheetContent side="right" className="w-[min(24rem,100vw)] overflow-y-auto">
+        <SheetHeader closeLabel={t('common.close')}>{t('books.notes.title')}</SheetHeader>
         <SheetDescription className="sr-only">{t('books.notes.title')}</SheetDescription>
         <ChoiceGroup<Kind>
           name="notes-tab"

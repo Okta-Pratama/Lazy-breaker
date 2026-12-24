@@ -96,12 +96,12 @@ export function CreateSpaceSheet({
 
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <SheetContent className="mx-auto w-full max-w-lg">
+      <SheetContent>
         <SheetTitle>{t('spaces.create.title')}</SheetTitle>
         <SheetDescription>{t('spaces.create.description')}</SheetDescription>
-        <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
+        <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-6">
           <SpaceFields name={name} color={color} onName={setName} onColor={setColor} />
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-4">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t('spaces.create.cancel')}
             </Button>

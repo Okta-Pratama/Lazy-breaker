@@ -26,7 +26,7 @@ export function NewWhiteboardSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <SheetContent className="mx-auto max-h-[90dvh] w-full max-w-2xl overflow-y-auto">
+      <SheetContent className="sm:max-w-2xl">
         <SheetTitle>{t('workspace.newTitle')}</SheetTitle>
         <SheetDescription className="sr-only">{t('workspace.chooseTemplate')}</SheetDescription>
         {open ? <NewForm onClose={onClose} onCreate={onCreate} /> : null}
@@ -59,7 +59,7 @@ function NewForm({
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
+    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-6">
       <TextField
         label={t('workspace.nameLabel')}
         value={title}
@@ -105,7 +105,7 @@ function NewForm({
           })}
         </div>
       </fieldset>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-4">
         <Button type="button" variant="ghost" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>

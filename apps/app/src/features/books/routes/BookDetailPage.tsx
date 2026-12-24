@@ -245,7 +245,7 @@ export function Component() {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CloudOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <CloudOff aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
               {t('books.detail.offlineNotAvailable')}
             </p>
             <Button
