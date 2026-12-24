@@ -24,7 +24,8 @@
 - [x] Produktif, Workspace, dan Ruang Tim jadi satu menu bertab (About #166)
 - [ ] Statistik + AI Coach jadi "Perkembangan" (disetujui, berikutnya)
 - [ ] Lazy Guard + Wake Up jadi "Penjaga" (disetujui, sesudahnya)
-- [ ] Permintaan pemilik 2026-12-25, sudah dicek **belum ada**, usulannya **menunggu persetujuan**: (1) alarm bisa dibungkam saat darurat atau di tempat yang melarang bunyi; (2) HP senyap otomatis selama jadwal tertentu, bisa diatur, lalu kembali seperti semula
+- [ ] Permintaan pemilik 2026-12-25, sudah dicek **belum ada**, disetujui masuk paket Penjaga (About #167); rencana dan gambarnya **menunggu persetujuan** di `docs/superpowers/plans/2026-12-25-penjaga.md`: (1) alarm bisa dibungkam saat darurat atau di tempat yang melarang bunyi; (2) HP senyap otomatis selama jadwal tertentu, bisa diatur, lalu kembali seperti semula
+- [ ] Ide pemilik 2026-12-25: **anggaran tim**. Keuangan pribadi tetap tertutup; uang pribadi yang disisihkan muncul di tim sebagai setoran. **Diskusi dulu**: menunggu pemilik membenarkan pemahaman ini dan memutuskan siapa yang boleh memakai uang tim. Mengubah blueprint 12 (keuangan tim tadinya di luar cakupan)
 - [ ] Revisi per halaman bersama pemilik, satu per satu; landing page paling akhir
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
 - [ ] Agentic AI dengan DeepSeek: usulan tahap pertama ada di rencana yang sama (diskusi dulu)
