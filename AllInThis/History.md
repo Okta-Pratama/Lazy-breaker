@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Produktif, Workspace, dan Ruang Tim jadi satu menu (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `FocusPage.tsx`: tab Fokus · Tugas · Papan tulis · Tim; `BoardList.tsx` jadi daftar dengan tenggat terdekat dan kemajuan
+- `SpaceSwitcher.tsx`: selalu tampil, sekaligus tempat membuat dan bergabung ke ruang tim; `TeamPanel.tsx`, `MyInvites.tsx`, `SpaceSettingsPage.tsx` baru
+- `WhiteboardsPanel.tsx` (dulu `WorkspacePage.tsx`); `SpacesPage.tsx` dihapus, isinya pindah ke pemilih ruang
+- Alamat lama `/workspace`, `/spaces`, `/spaces/:id` dialihkan; menu 13 → 11
+- `packages/ui`: komponen `Menu`
+- `index.html`: alamat ikon tab diberi versi karena browser masih menyimpan ikon "LB" lama
+**Commit:**
+- `8476a7b` fix(app): browser mengambil ikon tab yang baru, bukan ikon LB lama yang tersimpan
+- `220e23d` feat(ui): menu titik tiga untuk aksi yang jarang dipakai
+- `4e054ca` feat(productivity): Produktif, Workspace, dan Ruang Tim jadi satu menu bertab
+- docs: commit dokumen ini sendiri
+**Catatan:** Aplikasi 364/364, core 703, ui 55, typecheck, ESLint, Prettier, E2E produksi + CSP 9/9, E2E tanpa internet 1/1. Dilihat di Chromium (HP terang/gelap, PC terang); HP fisik, Safari, dan Windows belum. Database tidak berubah.
+
 ## 2026-12-25 · Fase 10 · Tampilan yang disamakan dipasang (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - Isi `usulan/landing` (contoh ketiga) digabung ke `feat/ux-awam`

@@ -86,10 +86,10 @@ lazy-breaker/
 │       ├── features/settings/      routes/ (Settings, Account, Help, …), components/ (ProfileSection, LoginSection, ExportSection)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
-│       ├── features/spaces/        routes/ (SpacesPage, SpacePage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
+│       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
-│       ├── features/workspace/     routes/ (WorkspacePage daftar, EditorPage), components/ (WhiteboardEditor, NewWhiteboardSheet,
+│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = tab Papan tulis, WhiteboardEditor, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail), lib/ (saver, hooks, actions,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets), workspace.test.tsx
@@ -123,7 +123,7 @@ lazy-breaker/
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)
     ├── platform/src/               detect, capabilities, create-platform, ports/* (+ book-files, block-screen), adapters/{web,android,desktop}
     │                               (desktop: tauri, guard, idle, block-screen)
-    └── ui/src/                     components/{panel,section (Section + ListRow),button,card,badge,sheet (SheetContent `desktop`, SheetHeader),
+    └── ui/src/                     components/{menu (titik tiga),panel,section (Section + ListRow),button,card,badge,sheet (SheetContent `desktop`, SheetHeader),
                                     tooltip,separator,skeleton,empty-state,text-field,choice-dialog,confirm-dialog}, styles/theme.css
 ```
 Paket internal diekspor sebagai **source TypeScript** (`"exports": "./src/index.ts"`), tanpa langkah build.

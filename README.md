@@ -187,32 +187,32 @@ Lalu buka **Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB), dan masukkan
 
 **Produktif:**
 1. **Produktif → Catatan waktu** (tab bawaan): tulis yang sedang dikerjakan, pilih jenis, tekan **Mulai**. Sesi selesai tampil per hari dengan total; ketuk sesi untuk mengubah jenis, catatan, tanggal, jam, atau menghapusnya; ▶ melanjutkan pekerjaan yang sama.
-2. **Produktif → Papan → Board baru**: board langsung punya kolom Akan Dikerjakan · Sedang Dikerjakan · Selesai. Tambah kartu di bawah kolom, geser kartu antarkolom; kartu di kolom Selesai otomatis ditandai selesai.
+2. **Produktif → Tugas → Buat papan**: board langsung punya kolom Akan Dikerjakan · Sedang Dikerjakan · Selesai. Tambah kartu di bawah kolom, geser kartu antarkolom; kartu di kolom Selesai otomatis ditandai selesai.
 3. Ketuk kartu untuk detail (deskripsi Markdown, checklist, label, prioritas, tenggat, jenis aktivitas). Kartu bertenggat hari ini/terlambat muncul di **Hari Ini**.
 4. **Mulai** di bar catatan waktu (atau ▶ di kartu; tombol jam untuk pilihan lain) → pilih jenis aktivitas, centang Pomodoro bila perlu → **Mulai**. Bar timer tampil di atas semua layar: **Jeda**, **Lanjut**, ⏹ **Selesaikan sesi** (ubah jenis, catatan, rating fokus 1–5, atau buang sesi).
 5. Lupa mencatat? **Catat manual**: tanggal, jam mulai, durasi (sampai 30 hari ke belakang).
 6. **Pengaturan → Produktif**: target harian, jenis aktivitas (tambah, ikon, warna, bobot 0–2), dan target per jenis harian/mingguan.
-7. **Produktif → Statistik**: progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
+7. **Statistik** (menu sendiri): progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
 
 **Workspace:**
-1. **Workspace → Whiteboard baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+1. **Produktif → Papan tulis → Buat papan tulis** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
 2. Sisipkan gambar lewat toolbar editor atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
 3. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazybreaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
-4. Tombol **Impor** di daftar whiteboard membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
+4. Menu titik tiga di tab Papan tulis → **Impor** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
 5. Di detail kartu board, pilih **Tautan whiteboard**; editor whiteboard lalu menampilkan "Ditautkan ke kartu …". **Pengaturan → Produktif → Waktu menyunting whiteboard**: pilih jenis aktivitas agar waktu menyunting masuk catatan waktu.
 
 **Ruang Tim:**
-1. **Produktif** → tombol ruang di kanan atas → **Kelola ruang** → **Buat ruang tim** (nama + warna).
-2. Di halaman ruang: **Undang anggota** → pilih peran → **Buat undangan** → salin/bagikan tautan (tampil sekali). Isi email bila undangan hanya untuk satu akun; penerima melihatnya di **Undangan untukmu**.
+1. **Produktif** → tombol ruang di kanan atas → **Buat ruang tim** (nama + warna). Punya tautan undangan? **Gabung lewat tautan** ada di tempat yang sama.
+2. Tab **Tim** → **Undang** → pilih peran → **Buat undangan** → salin/bagikan tautan (tampil sekali). Isi email bila undangan hanya untuk satu akun; penerima melihatnya di atas halaman **Produktif**.
 3. Penerima membuka tautan → masuk → baca layar persetujuan → centang → **Bergabung**.
 4. Pilih ruang tim di pemilih ruang: board & whiteboard yang tampil dan yang dibuat mengikuti ruang aktif. Di detail kartu: **Ditugaskan ke** dan **Komentar** (ketik `@` untuk menyebut anggota).
-5. Halaman ruang: atur peran, cabut undangan, riwayat ruang, pengaturan (termasuk **batas idle**), pindah kepemilikan, keluar, atau hapus ruang.
+5. Tombol pengaturan di kanan atas → **Pengaturan (nama ruang)**: atur peran, **batas idle**, pindah kepemilikan, keluar, atau hapus ruang. Riwayat ruang ada di **Laporan lengkap**.
 
 **Tracking Tim:**
 1. Di board ruang tim, tekan ▶ pada kartu → pilih jenis → **Mulai**. Timer ruang tim selalu terhubung ke kartu.
 2. Tinggalkan perangkat melewati batas idle (bawaan 5 menit). Saat kembali muncul dialog: **Buang, lanjut kerja** · **Tetap hitung** · **Buang dan hentikan timer**.
-3. **Produktif** (ruang tim aktif) → chip **Tracking**, atau halaman ruang → **Tracking tim**: daftar "Sedang apa sekarang" dan **Laporan jam** (rentang + kelompok) → **Ekspor CSV**.
-4. **Hari Ini** menampilkan "Tim X · N online"; ketuk untuk membuka Tracking.
+3. **Produktif** (ruang tim aktif) → tab **Tim** → **Laporan lengkap**: daftar "Sedang apa sekarang" dan **Laporan jam** (rentang + kelompok) → **Ekspor CSV**.
+4. **Hari Ini** menampilkan "Tim X · N online"; ketuk untuk membuka tab Tim.
 
 **Keuangan:**
 1. **Keuangan** (navigasi bawah) → isi tanggal gajian dan gaji biasanya → **Mulai pakai Keuangan**. Pos awal: Kebutuhan 50% (Makan, Transport, Tagihan), Tabungan 20%, Keinginan 20%, Sedekah 10%.

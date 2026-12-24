@@ -69,7 +69,7 @@
 | D6 | Kata sandi tidak bisa ditampilkan (ikon mata) saat mengetik di HP | ✅ |
 | D7 | _(Selesai untuk aksi hapus yang ada; tempat sampah tidak dibuat, dan pengeluaran memang belum bisa dihapus dari layar.)_ Tidak ada **Urungkan** setelah menghapus jadwal, kartu, transaksi, atau whiteboard, dan tidak ada tempat sampah. (Urungkan baru ada untuk check-in dan coretan whiteboard) | ✅ |
 | D8 | Guard dan Wake Up tampil penuh di web padahal tidak berfungsi di sana; pengguna baru bisa merasa aplikasinya rusak | ✅ |
-| D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama. Pilihan: tanya "mau pakai apa dulu?" saat onboarding | 👤 ditunda pemilik |
+| D9 | Menu terlalu banyak untuk orang baru: 11 menu + Pengaturan sejak hari pertama. Pilihan: tanya "mau pakai apa dulu?" saat onboarding | 🚧 dikerjakan lewat penggabungan menu (About #166): Produktif selesai, 13 → 11 menu; berikutnya Perkembangan dan Penjaga, jadi 9 |
 | D10 | Menu Statistik dibuka dari "Lainnya", tetapi yang menyala di navigasi bawah adalah Produktif | ✅ |
 | D11 | Pengaturan Produktif dan Aturan Keuangan sangat panjang di HP (±3.100 px dan ±4.400 px); perlu dipecah atau dilipat | ✅ |
 
