@@ -137,6 +137,41 @@ vi.mock('@excalidraw/excalidraw', () => {
   };
 });
 
+/** MathLive dan MathJax butuh peramban asli (dicek lewat E2E); di sini kolom teks biasa. */
+vi.mock('./lib/formula-engine', () => ({
+  loadMathJax: () => Promise.resolve(),
+  formulaMarkup: (latex: string) => latex,
+  createFormulaField: (options: {
+    latex: string;
+    label: string;
+    onInput: (latex: string) => void;
+  }) => {
+    const element = document.createElement('input');
+    element.setAttribute('aria-label', options.label);
+    element.value = options.latex;
+    element.addEventListener('input', () => options.onInput(element.value));
+    return {
+      element,
+      value: () => element.value,
+      insert: (latex: string) => {
+        element.value += latex.replaceAll('#?', '\\placeholder{}');
+        options.onInput(element.value);
+      },
+      run: () => undefined,
+      focus: () => element.focus(),
+    };
+  },
+  renderFormula: (latex: string) =>
+    latex.includes('rusak')
+      ? Promise.reject(new Error('merror'))
+      : Promise.resolve({
+          latex,
+          dataURL: 'data:image/svg+xml;base64,',
+          width: 60,
+          height: 40,
+        }),
+}));
+
 const repo = (db: LazyBreakerDb) =>
   createRepository(db, 'whiteboards', { now: Date.now, newId, userId: () => TEST_USER });
 
@@ -360,7 +395,7 @@ describe('editor whiteboard', () => {
       .map((e) => e.textContent);
     expect(items).toEqual(['SearchMenu', 'ClearCanvas', 'ChangeCanvasBackground']);
     expect(
-      screen.getByText('Mulai menggambar: pilih alat di atas, atau sisipkan Tabel.'),
+      screen.getByText('Mulai menggambar: pilih alat di atas, atau sisipkan Tabel dan Rumus.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/excalidraw/i)).toBeNull();
   });
@@ -521,6 +556,52 @@ describe('editor whiteboard', () => {
     await user.clear(within(dialog).getByLabelText('Baris'));
     await user.type(within(dialog).getByLabelText('Baris'), '99');
     expect(within(dialog).getByRole('button', { name: 'Sisipkan' })).toBeDisabled();
+  });
+
+  it('Rumus: sisipkan, lalu ubah di tempatnya', async () => {
+    const user = userEvent.setup();
+    await openEditor();
+    await user.click(screen.getByRole('button', { name: 'Rumus' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sisipkan rumus' });
+    const field = await within(dialog).findByLabelText('Rumus');
+    const insert = within(dialog).getByRole('button', { name: 'Sisipkan' });
+    expect(insert).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: '7' }));
+    expect(field).toHaveValue('7');
+    await user.click(insert);
+    await waitFor(() => expect(canvasIds()).toHaveLength(1));
+    const [id] = canvasIds();
+
+    await user.click(await screen.findByRole('button', { name: 'Ubah rumus' }));
+    const edit = await screen.findByRole('dialog', { name: 'Ubah rumus' });
+    const again = await within(edit).findByLabelText('Rumus');
+    expect(again).toHaveValue('7');
+    await user.type(again, '8');
+    await user.click(within(edit).getByRole('button', { name: 'Terapkan' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(canvasIds()).toEqual([id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Ubah rumus' }));
+    expect(await screen.findByLabelText('Rumus', { selector: 'input' })).toHaveValue('78');
+  });
+
+  it('Rumus: kotak kosong dan rumus yang gagal digambar diberi pesan, tidak disisipkan', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    await openEditor();
+    await user.click(screen.getByRole('button', { name: 'Rumus' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sisipkan rumus' });
+    const field = await within(dialog).findByLabelText('Rumus');
+    await user.click(within(dialog).getByRole('radio', { name: 'Kalkulus' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Logaritma' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Sisipkan' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('kotak yang masih kosong');
+    await user.clear(field);
+    await user.type(field, 'rusak');
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Sisipkan' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('belum bisa digambar');
+    expect(canvasIds()).toHaveLength(0);
   });
 
   it('papan yang tidak ada', async () => {

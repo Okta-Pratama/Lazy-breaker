@@ -18,10 +18,13 @@ import type {
 import {
   buildTemplate,
   cleanScene,
+  createFormula,
   createTable,
+  formulaOfSelection,
   isTemplateId,
   newId,
   readTable,
+  replaceFormula,
   resizeTable,
   TEMPLATE_LABEL_KEYS,
   tableIdOfSelection,
@@ -33,9 +36,9 @@ import {
   type TemplateId,
   type TemplateLabels,
 } from '@lazy-breaker/core';
-import { Button } from '@lazy-breaker/ui';
-import { ArrowLeft, Download, Link2, Table2, TableProperties } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Button, cn } from '@lazy-breaker/ui';
+import { ArrowLeft, Download, Link2, Pencil, Sigma, Table2, TableProperties } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
@@ -47,12 +50,14 @@ import '../lib/excalidraw-assets';
 import { buildExport, type ExportFormat } from '../lib/export';
 import { renderPng, renderSvg } from '../lib/render';
 import { fitTextToFont } from '../lib/fit-text-to-font';
+import type { FormulaImage } from '../lib/formula-engine';
 import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
 import { useEditingSession } from '../lib/use-editing-session';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
 import { ExportSheet } from './ExportSheet';
+import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { SaveIndicator } from './SaveIndicator';
 import { TableSheet, type TableSheetMode } from './TableSheet';
 
@@ -91,10 +96,16 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const [title, setTitle] = useState(row.title);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [tableMode, setTableMode] = useState<TableSheetMode | null>(null);
+  const [selectedFormula, setSelectedFormula] = useState<{ id: string; latex: string } | null>(
+    null,
+  );
+  const [formulaMode, setFormulaMode] = useState<FormulaSheetMode | null>(null);
   const platform = usePlatform();
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const latest = useRef<SceneInput | null>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
 
   // Objek stabil; fungsi di dalamnya membaca API Excalidraw saat dipanggil, bukan saat render.
   const handle = useMemo<SceneHandle>(
@@ -164,6 +175,9 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     const selected = scene.elements.filter((e) => appState.selectedElementIds[e.id]);
     const table = tableIdOfSelection(selected, scene.elements);
     if (table !== selectedTable) setSelectedTable(table);
+    const formula = formulaOfSelection(selected);
+    if (formula?.id !== selectedFormula?.id || formula?.latex !== selectedFormula?.latex)
+      setSelectedFormula(formula);
   };
 
   const saveTitle = () => {
@@ -208,6 +222,65 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     });
   };
+
+  const applyFormula = (image: FormulaImage) => {
+    const excalidraw = api.current;
+    if (!excalidraw || !formulaMode) return;
+    const { dataURL, ...formula } = image;
+    // Berkas baru tiap perubahan: isi berkas dengan id yang sama dianggap tidak berubah.
+    const rendered = { ...formula, fileId: elementId() };
+    const file = {
+      id: rendered.fileId,
+      mimeType: 'image/svg+xml',
+      dataURL,
+      created: Date.now(),
+    };
+    excalidraw.addFiles([file] as unknown as Parameters<typeof excalidraw.addFiles>[0]);
+    const all = excalidraw.getSceneElementsIncludingDeleted();
+    if (formulaMode.kind === 'edit') {
+      const stamp = { nonce: Math.floor(Math.random() * 2 ** 31), now: Date.now() };
+      excalidraw.updateScene({
+        elements: asSceneElements(all).map((e) =>
+          e.id === formulaMode.id ? (replaceFormula(e, rendered, stamp) ?? e) : e,
+        ) as unknown as ExcalidrawElement[],
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      });
+      return;
+    }
+    const state = excalidraw.getAppState();
+    const zoom = state.zoom.value;
+    const view = {
+      x: -state.scrollX,
+      y: -state.scrollY,
+      width: state.width / zoom,
+      height: state.height / zoom,
+    };
+    const skeleton = createFormula(rendered, asSceneElements(all), view, elementId);
+    const added = convertToExcalidrawElements(
+      [skeleton] as unknown as Parameters<typeof convertToExcalidrawElements>[0],
+      { regenerateIds: false },
+    );
+    excalidraw.updateScene({
+      elements: [...all, ...added],
+      appState: { selectedElementIds: { [skeleton.id]: true } },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+
+  // Enter pada rumus terpilih = ubah rumus. Excalidraw memakainya untuk memotong gambar, dan
+  // mendengarkannya di document, jadi harus dicegat lebih dulu.
+  useEffect(() => {
+    if (!selectedFormula || formulaMode || readOnly) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (e.key !== 'Enter' || target?.closest('input, textarea, button, a, [role=dialog]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setFormulaMode({ kind: 'edit', ...selectedFormula });
+    };
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+  }, [selectedFormula, formulaMode, readOnly]);
 
   const openResize = () => {
     const excalidraw = api.current;
@@ -283,6 +356,19 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             </span>
           </Button>
         ) : null}
+        {selectedFormula ? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={t('workspace.formula.edit')}
+            onClick={() => setFormulaMode({ kind: 'edit', ...selectedFormula })}
+          >
+            <Pencil aria-hidden="true" strokeWidth={1.75} />
+            <span aria-hidden="true" className="hidden sm:inline">
+              {t('workspace.formula.edit')}
+            </span>
+          </Button>
+        ) : null}
         <Button
           variant="outline"
           size="sm"
@@ -299,12 +385,27 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           variant="outline"
           size="sm"
           aria-label={t('workspace.table.button')}
+          // Di HP tempatnya diberikan ke tombol "Ubah", supaya judul papan tetap terlihat. Tombol
+          // Rumus dibiarkan, karena beberapa rumus biasa ditulis berurutan.
+          className={cn((selectedTable ?? selectedFormula) && 'max-sm:hidden')}
           disabled={session.load.kind !== 'ready'}
           onClick={() => setTableMode({ kind: 'insert' })}
         >
           <Table2 aria-hidden="true" strokeWidth={1.75} />
           <span aria-hidden="true" className="hidden sm:inline">
             {t('workspace.table.button')}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('workspace.formula.button')}
+          disabled={session.load.kind !== 'ready' || readOnly}
+          onClick={() => setFormulaMode({ kind: 'insert' })}
+        >
+          <Sigma aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden sm:inline">
+            {t('workspace.formula.button')}
           </span>
         </Button>
       </header>
@@ -365,7 +466,29 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </p>
       ) : null}
 
-      <div className="relative min-h-0 flex-1">
+      <div
+        ref={canvas}
+        className={cn('relative min-h-0 flex-1', selectedFormula && 'lb-formula-selected')}
+        // Excalidraw menahan `dblclick` dari sentuhan, jadi ketukan ganda di HP dihitung sendiri.
+        onPointerUpCapture={(e) => {
+          if (e.pointerType !== 'touch') return;
+          const previous = lastTap.current;
+          lastTap.current = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+          const twice =
+            previous !== null &&
+            e.timeStamp - previous.at < 350 &&
+            Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < 24;
+          if (!twice || !selectedFormula || !(e.target instanceof HTMLCanvasElement)) return;
+          lastTap.current = null;
+          setFormulaMode({ kind: 'edit', ...selectedFormula });
+        }}
+        // Ketuk dua kali pada rumus = ubah rumusnya, bukan memotong gambarnya.
+        onDoubleClickCapture={(e) => {
+          if (!selectedFormula || !(e.target instanceof HTMLCanvasElement)) return;
+          e.stopPropagation();
+          setFormulaMode({ kind: 'edit', ...selectedFormula });
+        }}
+      >
         {session.load.kind === 'loading' ? (
           <p className="p-4 text-sm text-muted-foreground" aria-busy="true">
             {t('workspace.editor.loading')}
@@ -460,6 +583,18 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         open={exporting}
         onClose={() => setExporting(false)}
         onExport={(format) => void exportAs(format)}
+      />
+      <FormulaSheet
+        mode={formulaMode}
+        onClose={() => setFormulaMode(null)}
+        // Ke kanvas, bukan ke tombol: salin, hapus, dan urungkan hanya didengar saat kanvas fokus.
+        onClosed={() =>
+          canvas.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus()
+        }
+        onSubmit={(image) => {
+          applyFormula(image);
+          setFormulaMode(null);
+        }}
       />
       <TableSheet
         mode={tableMode}
