@@ -1,27 +1,19 @@
 import { formatMinutes } from '@/shared/format-minutes';
-import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 
 interface TargetRingProps {
   /** Menit berbobot hari ini. */
   minutes: number;
   targetMinutes: number;
-  size?: number;
-  /** `onDark`: di atas kartu charcoal (progres Hari Ini). */
-  tone?: 'default' | 'onDark';
 }
 
+const SIZE = 132;
+const STROKE = 11;
+
 /** Cincin target harian (05 §6). Lebih dari target tetap penuh; angkanya yang bercerita. */
-export function TargetRing({
-  minutes,
-  targetMinutes,
-  size = 132,
-  tone = 'default',
-}: TargetRingProps) {
-  const onDark = tone === 'onDark';
+export function TargetRing({ minutes, targetMinutes }: TargetRingProps) {
   const { t } = useTranslation();
-  const stroke = Math.max(8, Math.round(size / 12));
-  const radius = (size - stroke) / 2;
+  const radius = (SIZE - STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
   const ratio = targetMinutes > 0 ? Math.min(1, minutes / targetMinutes) : 0;
   const done = Math.floor(minutes);
@@ -30,31 +22,28 @@ export function TargetRing({
       role="img"
       aria-label={t('focus.stats.ringLabel', { done, target: targetMinutes })}
       className="relative shrink-0"
-      style={{ width: size, height: size }}
+      style={{ width: SIZE, height: SIZE }}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          cx={SIZE / 2}
+          cy={SIZE / 2}
           r={radius}
           fill="none"
-          strokeWidth={stroke}
-          className={onDark ? 'stroke-white/15' : 'stroke-secondary'}
+          strokeWidth={STROKE}
+          className="stroke-secondary"
         />
         {ratio > 0 ? (
           <circle
-            cx={size / 2}
-            cy={size / 2}
+            cx={SIZE / 2}
+            cy={SIZE / 2}
             r={radius}
             fill="none"
-            strokeWidth={stroke}
+            strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={`${ratio * circumference} ${circumference}`}
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            className={cn(
-              'transition-[stroke-dasharray] duration-500',
-              onDark ? 'stroke-sand' : 'stroke-primary',
-            )}
+            transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+            className="stroke-primary transition-[stroke-dasharray] duration-500"
           />
         ) : null}
       </svg>

@@ -1,6 +1,5 @@
 import { PRAYER_ORDER, type PrayerName } from '@lazy-breaker/core';
 import {
-  Button,
   Card,
   CardContent,
   CardDescription,
@@ -10,13 +9,11 @@ import {
   Skeleton,
   TextField,
 } from '@lazy-breaker/ui';
-import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { LocationPicker, type PickedLocation } from '@/shared/LocationPicker';
-import { PAGE_CLASS } from '@/shared/Page';
+import { Page, PAGE_CLASS } from '@/shared/Page';
 import { ReminderCard } from '../components/ReminderCard';
 import { Toggle } from '../components/Toggle';
 import {
@@ -61,16 +58,8 @@ export function Component() {
   }
 
   return (
-    <div className={PAGE_CLASS}>
-      <Button asChild variant="ghost" className="-ml-3 mb-2">
-        <Link to="/schedule">
-          <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-          {t('schedule.backToSchedule')}
-        </Link>
-      </Button>
-      <h1 className="text-2xl font-bold tracking-tight">{t('schedule.settings.title')}</h1>
-
-      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
+    <Page title={t('schedule.settings.title')} backTo="/schedule">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="lg:col-span-2">
           <ReminderCard />
         </div>
@@ -80,7 +69,7 @@ export function Component() {
             <CardTitle>{t('schedule.settings.prayer.title')}</CardTitle>
             <CardDescription>{t('schedule.settings.prayer.description')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-6">
             <LocationPicker
               value={ctx.location ? { ...ctx.location, city: ctx.city } : null}
               onPick={saveLocation}
@@ -107,7 +96,7 @@ export function Component() {
               {PRAYER_ORDER.map((name: PrayerName) => (
                 <div
                   key={name}
-                  className="flex items-center justify-between gap-3 border-b py-1 last:border-b-0"
+                  className="flex items-center justify-between gap-4 border-b py-1 last:border-b-0"
                 >
                   <Toggle
                     checked={prayer.enabledPrayers.includes(name)}
@@ -145,7 +134,8 @@ export function Component() {
             </fieldset>
 
             <TextField
-              className="w-40"
+              // Penjelasannya selebar kartu, hanya isiannya yang pendek (T18).
+              inputClassName="w-28"
               type="number"
               min={5}
               max={120}
@@ -179,7 +169,7 @@ export function Component() {
             <CardTitle>{t('schedule.settings.sleep.title')}</CardTitle>
             <CardDescription>{t('schedule.settings.sleep.description')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-4">
+          <CardContent className="flex flex-wrap gap-6">
             <TextField
               className="w-44"
               type="number"
@@ -217,7 +207,7 @@ export function Component() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </Page>
   );
 }
 

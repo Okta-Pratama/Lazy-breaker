@@ -1,7 +1,10 @@
 import type { RouteObject } from 'react-router';
 
 export { ReminderSync } from './components/ReminderSync';
-export { TodaySchedule } from './components/TodaySchedule';
+export { TodayNext } from './components/TodayNext';
+export { TodayNotes } from './components/TodayNotes';
+export { TodayNow } from './components/TodayNow';
+export { useTodaySchedule } from './lib/use-today';
 
 const subpages = () => import('./routes/ScheduleSubpages');
 
@@ -28,7 +31,7 @@ export {
   useScheduleRows,
   type ScheduleContext,
 } from './lib/hooks';
-export { currentLocalDay, dayRange } from './lib/time';
+export { currentLocalDay, dayRange, formatDay } from './lib/time';
 // Onboarding: jam tidur langsung menjadi jadwal tidur.
 export { sleepEventFields } from './lib/draft';
 // AI Coach: saran "tambah jadwal" membuka form jadwal baru yang sudah terisi.

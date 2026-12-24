@@ -64,6 +64,18 @@ describe('Lazy Guard di web', () => {
     expect(screen.getByText('-15 mnt')).toBeInTheDocument();
   });
 
+  it('Hari Ini ikut menampilkan sisa Waktu Santai begitu ada datanya', async () => {
+    const { db } = await renderApp('/');
+    const section = await screen.findByRole('region', { name: 'Sejauh ini' });
+    expect(within(section).queryByText('Waktu Santai')).toBeNull();
+    await seedLedger(db, today());
+    expect(await within(section).findByRole('link', { name: 'Waktu Santai' })).toHaveAttribute(
+      'href',
+      '/guard',
+    );
+    expect(await within(section).findByText('Sisa 50 mnt')).toBeInTheDocument();
+  });
+
   it('statistik menghitung menit dan blokir', async () => {
     const { db } = await renderApp('/guard/stats');
     await seedLedger(db, today());

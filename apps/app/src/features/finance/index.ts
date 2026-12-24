@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 export { FinanceSync } from './components/FinanceSync';
-export { TodayFinanceCard } from './components/TodayFinanceCard';
+export { TodayFinance } from './components/TodayFinance';
 export { useFinanceRows } from './lib/use-finance';
 export { useFinanceSettings } from './lib/settings';
 

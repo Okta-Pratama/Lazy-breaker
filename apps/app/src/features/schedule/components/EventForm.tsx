@@ -1,10 +1,10 @@
 import { formatMinutes } from '@/shared/format-minutes';
 import { dayOfWeek, WEEKDAYS, type RepeatSpec, type Weekday } from '@lazy-breaker/core';
-import { cn, TextField } from '@lazy-breaker/ui';
-import { ChevronDown } from 'lucide-react';
+import { Button, cn, TextField } from '@lazy-breaker/ui';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { Fold } from '@/shared/Fold';
 import {
   CATEGORIES,
   categoryDefaults,
@@ -18,7 +18,7 @@ const REMINDER_OPTIONS = [0, 5, 10, 15, 30, 60, 120, 1440] as const;
 /** Pilihan cepat durasi; angka lain tetap bisa diketik. */
 const DURATION_PRESETS = [30, 60, 90, 120] as const;
 const SELECT_CLASS =
-  'h-11 min-w-32 rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
+  'h-11 min-w-32 max-w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
 
 function Select({
   label,
@@ -33,7 +33,7 @@ function Select({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -61,7 +61,7 @@ function ToggleChip({
   return (
     <label
       className={cn(
-        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
         checked ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
       )}
     >
@@ -116,12 +116,12 @@ function RepeatPicker({
   }
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset className="flex flex-col gap-4">
       <legend className="mb-2 text-sm font-medium">
         {simple ? t('schedule.repeat.weeklyOn') : t('schedule.form.repeat')}
       </legend>
       {simple ? null : (
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-4">
           <TextField
             label={t('schedule.repeat.every')}
             type="number"
@@ -171,7 +171,7 @@ function RepeatPicker({
             ))}
           </div>
           {error ? (
-            <p role="alert" className="text-xs font-medium text-destructive">
+            <p role="alert" className="text-sm font-medium text-destructive">
               {t('schedule.form.errors.days')}
             </p>
           ) : null}
@@ -206,13 +206,15 @@ function RepeatPicker({
         />
       ) : null}
       {simple ? (
-        <button
+        <Button
           type="button"
-          className="self-start text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          variant="link"
+          size="link"
+          className="self-start"
           onClick={() => setShowPattern(true)}
         >
           {t('schedule.repeat.changePattern')}
-        </button>
+        </Button>
       ) : null}
     </fieldset>
   );
@@ -240,7 +242,7 @@ export function EventForm({
   const moreId = useId();
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <TextField
         label={t('schedule.form.title')}
         value={draft.title}
@@ -263,7 +265,7 @@ export function EventForm({
         </Select>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <TextField
           label={repeating ? t('schedule.form.startDate') : t('schedule.form.date')}
           type="date"
@@ -288,7 +290,7 @@ export function EventForm({
       </div>
 
       {isSleep ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <TextField
             label={t('schedule.form.wakeTime')}
             type="time"
@@ -298,7 +300,7 @@ export function EventForm({
               set({ durationMinutes: sleepDuration(draft.startTime, e.target.value) })
             }
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('schedule.form.sleepDurationHint', { hours, minutes })}
           </p>
         </div>
@@ -341,18 +343,17 @@ export function EventForm({
         />
       ) : null}
 
-      <div className="flex flex-col gap-5 rounded-lg border">
-        <button
-          type="button"
-          aria-expanded={showMore}
-          aria-controls={moreId}
-          onClick={() => setMoreOpen((open) => !open)}
-          className="flex min-h-12 items-center justify-between gap-3 rounded-lg px-4 text-left hover:bg-secondary"
+      <div className="border-y">
+        <Fold
+          open={showMore}
+          controls={moreId}
+          onToggle={() => setMoreOpen((open) => !open)}
+          className="py-3"
         >
           <span className="flex flex-col">
-            <span className="text-sm font-medium">{t('schedule.form.more')}</span>
+            <span className="font-semibold text-foreground">{t('schedule.form.more')}</span>
             {showMore ? null : (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm">
                 {t('schedule.form.moreSummary', {
                   priority: t(`schedule.form.priorities.${String(draft.priority)}`),
                   guard: t(`schedule.form.guardModes.${draft.guardMode}`),
@@ -362,13 +363,9 @@ export function EventForm({
               </span>
             )}
           </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-4 shrink-0 transition-transform', showMore && 'rotate-180')}
-          />
-        </button>
+        </Fold>
         {showMore ? (
-          <div id={moreId} className="flex flex-col gap-5 px-4 pb-4">
+          <div id={moreId} className="flex flex-col gap-6 pt-3 pb-6">
             {repeating ? (
               <TextField
                 label={t('schedule.form.until')}
@@ -390,7 +387,7 @@ export function EventForm({
                 labelKey: `schedule.form.priorities.${p}`,
               }))}
             />
-            <p className="-mt-3 text-xs text-muted-foreground">
+            <p className="-mt-4 text-sm text-muted-foreground">
               {t(`schedule.form.priorityHints.${String(draft.priority)}`)}
             </p>
 
@@ -404,7 +401,7 @@ export function EventForm({
                 labelKey: `schedule.form.guardModes.${m}`,
               }))}
             />
-            <p className="-mt-3 text-xs text-muted-foreground">
+            <p className="-mt-4 text-sm text-muted-foreground">
               {t(`schedule.form.guardHints.${draft.guardMode}`)}
             </p>
 

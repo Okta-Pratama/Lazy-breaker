@@ -95,10 +95,10 @@ describe('Statistik', () => {
     expect(within(week).getByText(/Target tercapai 1 dari 7 hari/)).toBeInTheDocument();
     const table = within(week).getByRole('table');
     expect(
-      within(table).getByRole('row', { name: /Selasa 3 jam target tercapai/ }),
+      within(table).getByRole('row', { name: /Selasa 3\sjam target tercapai/ }),
     ).toBeInTheDocument();
     expect(
-      within(table).getByRole('row', { name: /Rabu \(Hari ini\) 1 jam 30 mnt/ }),
+      within(table).getByRole('row', { name: /Rabu \(Hari ini\) 1\sjam\s30\smnt/ }),
     ).toBeInTheDocument();
 
     const goals = screen.getByRole('region', { name: 'Target per jenis' });
@@ -137,13 +137,13 @@ describe('Statistik', () => {
     expect(lines[2]).toBe(`2026-12-09,08:00,09:30,Ngoding,timer,90,0,"'=SUM(A1), ""rapi""",4`);
   }, 20_000);
 
-  it('Hari Ini menampilkan kartu ringkas skor & progres yang membuka statistik', async () => {
+  it('Hari Ini menampilkan menit produktif dan skor, lalu membuka statistik', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     await seed(db);
-    const card = await screen.findByRole('region', { name: 'Progres produktif' });
-    expect(await within(card).findByText('Skor hari ini 50')).toBeInTheDocument();
-    await user.click(within(card).getByRole('link'));
+    const card = await screen.findByRole('region', { name: 'Sejauh ini' });
+    expect(await within(card).findByText(/^Skor hari ini 50/)).toBeInTheDocument();
+    await user.click(within(card).getByRole('link', { name: 'Statistik' }));
     expect(await screen.findByRole('heading', { name: 'Statistik', level: 1 })).toBeInTheDocument();
   }, 20_000);
 });

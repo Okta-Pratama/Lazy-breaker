@@ -1,9 +1,11 @@
 import {
   addDays,
+  dayOfWeek,
   localTimeOf,
   parseClock,
   zonedDateTimeToInstant,
   type LocalDay,
+  type Occurrence,
   type Range,
 } from '@lazy-breaker/core';
 
@@ -52,6 +54,33 @@ export function formatClock(instant: Date, timeZone: string, locale: string): st
   }).format(instant);
 }
 
+/** Jam dinding tanpa tanggal (`08:00[:00]`), ditulis sama dengan di daftar: "08.00". */
+export function formatWallClock(clock: string, locale: string): string {
+  return formatClock(new Date(`2000-01-01T${shortClock(clock)}:00Z`), 'UTC', locale);
+}
+
+function zoneName(timeZone: string, locale: string): string {
+  return (
+    new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' })
+      .formatToParts(new Date())
+      .find((part) => part.type === 'timeZoneName')?.value ?? timeZone
+  );
+}
+
+/**
+ * Jadwal yang dibuat di zona lain (mis. WITA saat pengguna di WIB) tampil di zona pengguna,
+ * ditambah jam aslinya: "07.00 WITA" (03 §8).
+ */
+export function otherZoneClock(
+  occurrence: Pick<Occurrence, 'start' | 'allDay' | 'timeZone'>,
+  timeZone: string,
+  locale: string,
+): string | null {
+  const { start, allDay, timeZone: own } = occurrence;
+  if (allDay || !own || own === timeZone) return null;
+  return `${formatClock(start, own, locale)} ${zoneName(own, locale)}`;
+}
+
 export function formatDay(
   day: LocalDay,
   locale: string,
@@ -66,6 +95,36 @@ export function formatDay(
         ? { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }
         : { weekday: 'short', timeZone: 'UTC' };
   return new Intl.DateTimeFormat(locale, options).format(date);
+}
+
+/** Senin pada pekan yang memuat `day`. */
+export function mondayOf(day: LocalDay): LocalDay {
+  return addDays(day, -((dayOfWeek(day) + 6) % 7));
+}
+
+/** Tanggal 1 bulan sebelum atau sesudah bulan `day`. */
+export function shiftMonth(day: LocalDay, delta: number): LocalDay {
+  const date = new Date(`${day.slice(0, 7)}-01T12:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  return date.toISOString().slice(0, 10);
+}
+
+/** "21–27 Desember", atau "28 Desember – 3 Januari" bila berganti bulan. */
+export function formatDayRange(first: LocalDay, last: LocalDay, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).formatRange(new Date(`${first}T12:00:00Z`), new Date(`${last}T12:00:00Z`));
+}
+
+/** "Desember 2026". */
+export function formatMonth(day: LocalDay, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T12:00:00Z`));
 }
 
 /** Menit antara dua instan, dibulatkan ke atas (hitung mundur "18 menit lagi"). */

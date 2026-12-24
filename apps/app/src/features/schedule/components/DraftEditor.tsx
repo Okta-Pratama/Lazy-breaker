@@ -1,4 +1,4 @@
-import { Button } from '@lazy-breaker/ui';
+import { Button, Section } from '@lazy-breaker/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -72,7 +72,7 @@ export function DraftEditor({
   return (
     <form
       noValidate
-      className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
+      className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -80,43 +80,44 @@ export function DraftEditor({
     >
       <EventForm draft={draft} onChange={setDraft} errors={errors} />
 
-      {/* PC: bentrok & tombol simpan di samping form; HP: di bawahnya. */}
-      <div className="flex flex-col gap-6 lg:sticky lg:top-8">
-        {conflicts && conflicts.conflicts.length + conflicts.prayers.length > 0 ? (
-          <section aria-labelledby="draft-conflicts" className="flex flex-col gap-2">
-            <h2 id="draft-conflicts" className="text-sm font-semibold">
-              {t('schedule.conflicts.draftTitle')}
-            </h2>
-            <ConflictList
-              conflicts={conflicts.conflicts}
-              prayers={conflicts.prayers}
-              timeZone={ctx.timeZone}
-            />
-            {conflicts.hasHard ? (
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={confirmHard}
-                  onChange={(e) => setConfirmHard(e.target.checked)}
-                />
-                {t('schedule.conflicts.confirmHard')}
-              </label>
-            ) : null}
-          </section>
-        ) : null}
+      {/* PC: bentrok di samping formulir; HP: di antara isian dan tombol simpan. */}
+      {conflicts && conflicts.conflicts.length + conflicts.prayers.length > 0 ? (
+        <Section
+          id="draft-conflicts"
+          title={t('schedule.conflicts.draftTitle')}
+          className="lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
+          <ConflictList
+            conflicts={conflicts.conflicts}
+            prayers={conflicts.prayers}
+            timeZone={ctx.timeZone}
+          />
+          {conflicts.hasHard ? (
+            <label className="flex min-h-11 items-center gap-4 border-t py-4 text-[15px]">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={confirmHard}
+                onChange={(e) => setConfirmHard(e.target.checked)}
+              />
+              {t('schedule.conflicts.confirmHard')}
+            </label>
+          ) : null}
+        </Section>
+      ) : null}
 
+      <div className="flex flex-col gap-4 lg:col-start-1">
         {failed ? (
           <p role="alert" className="text-sm font-medium text-destructive">
             {t('schedule.form.saveFailed')}
           </p>
         ) : null}
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy || blocked}>
+        <div className="flex flex-wrap gap-4">
+          <Button type="submit" size="lg" disabled={busy || blocked}>
             {busy ? t('schedule.form.saving') : submitLabel}
           </Button>
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" size="lg" variant="ghost" onClick={onCancel}>
             {t('schedule.form.cancel')}
           </Button>
         </div>

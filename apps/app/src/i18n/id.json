@@ -178,25 +178,16 @@
   },
   "today": {
     "title": "Hari Ini",
-    "emptyTitle": "Belum ada rencana hari ini",
-    "emptyDescription": "Jadwal, sesi fokus, dan Waktu Santai akan terkumpul di sini.",
-    "action": "Buat jadwal pertama",
     "now": "Sekarang",
-    "nowUntil": "sampai {{time}}",
-    "nowLine": "sekarang",
-    "free": "Tidak ada jadwal yang sedang berjalan.",
+    "free": "Waktu luang",
     "next": "Berikutnya",
-    "inHours": "{{hours}} jam {{minutes}} menit lagi",
-    "prayerGap": "ada celah {{start}}–{{end}} ✓",
+    "prayerGap": "ada celah {{start}}–{{end}}",
     "prayerNoGap": "tidak ada celah",
     "noLocation": "Atur lokasi agar waktu sholat muncul",
     "askTitle": "Konfirmasi kehadiran",
     "sleepShort": "Tidur terjadwal {{hours}} jam, di bawah batas sehat {{min}} jam.",
     "sleepDraft": "Jam tidurmu {{sleep}}–{{wake}} belum ada di Jadwal.",
     "sleepDraftYes": "Jadikan jadwal tidur",
-    "timeline": "Rencana hari ini",
-    "inMinutes_one": "{{count}} menit lagi",
-    "inMinutes_other": "{{count}} menit lagi",
     "greeting": {
       "morning": "Selamat pagi",
       "afternoon": "Selamat siang",
@@ -228,7 +219,16 @@
     "past_one": "{{count}} sudah lewat",
     "past_other": "{{count}} sudah lewat",
     "pastOpen_one": "{{count}} belum ditandai",
-    "pastOpen_other": "{{count}} belum ditandai"
+    "pastOpen_other": "{{count}} belum ditandai",
+    "until": "Sampai {{time}}, sisa {{left}}",
+    "nothingLeft": "Tidak ada jadwal lagi hari ini.",
+    "empty": "Belum ada rencana hari ini.",
+    "addFirst": "Tambahkan kuliah, kerja, atau acara pertamamu.",
+    "allPast": "Semuanya sudah lewat.",
+    "tomorrow": "besok",
+    "showMore_one": "Tampilkan {{count}} lagi",
+    "showMore_other": "Tampilkan {{count}} lagi",
+    "soFar": "Sejauh ini"
   },
   "schedule": {
     "title": "Jadwal",
@@ -239,23 +239,17 @@
     "detailTitle": "Detail jadwal",
     "routineTitle": "Rangkaian rutinitas",
     "add": "Tambah jadwal",
-    "backToSchedule": "Kembali ke jadwal",
     "allDay": "Sepanjang hari",
     "noEvents": "Tidak ada jadwal.",
     "agendaEmpty": "Tidak ada jadwal dalam {{days}} hari ke depan.",
     "viewLabel": "Tampilan",
     "views": {
-      "week": "Minggu",
+      "week": "Pekan",
       "agenda": "Agenda",
-      "month": "Bulan"
+      "month": "Bulan",
+      "day": "Hari"
     },
     "todayButton": "Hari ini",
-    "prevDay": "Hari sebelumnya",
-    "nextDay": "Hari berikutnya",
-    "prevWeek": "Minggu sebelumnya",
-    "nextWeek": "Minggu berikutnya",
-    "prevMonth": "Bulan sebelumnya",
-    "nextMonth": "Bulan berikutnya",
     "monthCell": "{{date}}, {{count}} jadwal",
     "weekdays": {
       "MO": "Sen",
@@ -422,7 +416,6 @@
     "conflicts": {
       "title": "Bentrok",
       "draftTitle": "Bentrok dengan jadwal lain",
-      "none": "Tidak ada bentrok dalam {{days}} hari ke depan.",
       "severity": {
         "hard": "Bentrok berat",
         "warning": "Peringatan",
@@ -430,16 +423,21 @@
         "sleep": "Mengurangi tidur",
         "prayer": "Sholat"
       },
-      "prayerNoGap": "Tidak ada celah untuk {{prayer}} pada {{dates}} (tertutup {{blockers}}).",
+      "prayerNoGap": "Tidak ada celah untuk {{prayer}}",
       "suggest": "Saran: pindahkan {{title}} ke {{start}}–{{end}}.",
       "more": "dan {{count}} lainnya",
       "confirmHard": "Saya tetap ingin menyimpan walau bentrok berat.",
-      "pair_one": "{{a}} bentrok dengan {{b}} pada {{count}} tanggal: {{dates}}",
-      "pair_other": "{{a}} bentrok dengan {{b}} pada {{count}} tanggal: {{dates}}",
-      "sleepPair_one": "{{a}} mengurangi tidur {{minutes}} menit pada {{count}} tanggal: {{dates}}",
-      "sleepPair_other": "{{a}} mengurangi tidur {{minutes}} menit pada {{count}} tanggal: {{dates}}",
-      "prayerSleep": "{{prayer}} masuk di jam tidurmu ({{dates}}). Majukan jam bangun supaya sempat.",
-      "mark": "Bentrok dengan jadwal lain"
+      "prayerSleep": "{{prayer}} masuk di jam tidurmu",
+      "mark": "Bentrok",
+      "change": "Ubah jadwal",
+      "pair": "{{a}} bentrok dengan {{b}}",
+      "sleepPair": "{{a}} mengurangi tidur {{time}}",
+      "sleepTotal": "{{a}} mengurangi tidur total {{time}}",
+      "blockedBy": "Waktunya tertutup {{blockers}}.",
+      "wakeEarlier": "Majukan jam bangun supaya sempat.",
+      "none": "Tidak ada dalam {{days}} hari ke depan.",
+      "later_one": "{{count}} bentrok lagi sesudah {{days}} hari ke depan",
+      "later_other": "{{count}} bentrok lagi sesudah {{days}} hari ke depan"
     },
     "scope": {
       "editTitle": "Ubah jadwal berulang",
@@ -463,8 +461,7 @@
       "routine": "Rangkaian rutinitas",
       "addRoutine": "Tambah rangkaian rutinitas",
       "partOf": "Bagian dari rangkaian {{title}}",
-      "minutes_one": "{{count}} menit",
-      "minutes_other": "{{count}} menit"
+      "location": "Lokasi"
     },
     "routine": {
       "anchor": "Jadwal utama: {{title}} pukul {{time}}",
@@ -502,7 +499,10 @@
       "yes": "Hadir",
       "no": "Tidak",
       "failed": "Check-in gagal disimpan. Coba lagi.",
-      "more": "Pilihan lain untuk {{title}}"
+      "more": "Pilihan lain untuk {{title}}",
+      "markDone": "Tandai selesai",
+      "marked": "Ditandai {{status}}",
+      "mark": "Tandai {{title}}"
     },
     "settings": {
       "title": "Jadwal & Sholat",
@@ -580,13 +580,36 @@
       },
       "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
-    "otherZone": "{{time}} {{zone}}",
-    "subtitle": "Kuliah, kerja, rutinitas, dan waktu sholat dalam satu kalender.",
     "emptyHighlights": [
       "Kuliah, kerja, atau acara sekali saja",
       "Pengingat sebelum mulai, bentrok langsung ketahuan",
       "Waktu sholat muncul otomatis di sela jadwalmu"
-    ]
+    ],
+    "addShort": "Tambah",
+    "now": "sekarang",
+    "until": "sampai {{time}}",
+    "mandatory": "wajib",
+    "loadMore": "Muat {{days}} hari lagi",
+    "steps": {
+      "title": "Persiapan",
+      "count_one": "{{count}} langkah",
+      "count_other": "{{count}} langkah"
+    },
+    "legend": {
+      "mandatory": "Wajib hadir",
+      "normal": "Biasa",
+      "now": "Sekarang"
+    },
+    "prev": {
+      "day": "Hari sebelumnya",
+      "week": "Pekan sebelumnya",
+      "month": "Bulan sebelumnya"
+    },
+    "nextUnit": {
+      "day": "Hari berikutnya",
+      "week": "Pekan berikutnya",
+      "month": "Bulan berikutnya"
+    }
   },
   "focus": {
     "title": "Produktif",
@@ -719,8 +742,12 @@
       "handleColumn": "Pindahkan kolom {{title}}"
     },
     "dueToday": {
-      "title": "Kartu bertenggat",
-      "openBoard": "Buka papan tugas {{board}}"
+      "title": "Tugas bertenggat",
+      "openBoard": "Buka papan tugas {{board}}",
+      "boards": "Papan",
+      "none": "Tidak ada yang mendekati tenggat.",
+      "late": "Terlambat sejak {{since}}",
+      "today": "Hari ini, {{time}}"
     },
     "timer": {
       "region": "Sesi berjalan",
@@ -959,11 +986,9 @@
         "note": "Catatan",
         "rating": "Rating fokus"
       },
-      "todayCard": {
-        "title": "Progres produktif",
-        "score": "Skor hari ini {{score}}",
-        "open": "Lihat statistik"
-      }
+      "todayScore": "Skor hari ini {{score}}",
+      "todayStreak_one": "streak {{count}} hari",
+      "todayStreak_other": "streak {{count}} hari"
     },
     "subtitle": "Kelola tugas di papan tugas dan catat waktu fokusmu.",
     "teamNav": {
@@ -1705,6 +1730,11 @@
         "Setiap kamu fokus (timer Produktif, membaca buku), jatahnya bertambah.",
         "Jatah habis? Aplikasi yang dibatasi terkunci. Telepon, SMS, maps, dan bank tidak pernah dikunci."
       ]
+    },
+    "today": {
+      "title": "Waktu Santai",
+      "left": "Sisa {{time}}",
+      "over": "Lewat {{time}}"
     }
   },
   "wakeup": {
@@ -2745,10 +2775,12 @@
       "overCount_other": "{{count}} periode"
     },
     "today": {
-      "title": "Keuangan hari ini",
-      "daily": "Jatah hari ini untuk {{names}}",
-      "remaining_one": "Sisa uang, {{count}} hari lagi sampai gajian",
-      "remaining_other": "Sisa uang, {{count}} hari lagi sampai gajian"
+      "title": "Uang bulan ini",
+      "daily": "Jatah hari ini {{amount}} untuk {{names}}",
+      "left": "Sisa {{amount}}",
+      "over": "Lewat {{amount}}",
+      "daysLeft_one": "{{count}} hari lagi sampai gajian",
+      "daysLeft_other": "{{count}} hari lagi sampai gajian"
     },
     "settings": {
       "title": "Keuangan",

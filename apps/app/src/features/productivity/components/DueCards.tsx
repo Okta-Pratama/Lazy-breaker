@@ -1,76 +1,79 @@
-import { dueStatus } from '@lazy-breaker/core';
-import { cn } from '@lazy-breaker/ui';
-import { CalendarClock } from 'lucide-react';
-import { useMemo } from 'react';
+import { addDays, localTimeOf } from '@lazy-breaker/core';
+import { Button, ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { formatDue } from '../lib/format';
-import { useAllCards, useBoards, useDayOptions } from '../lib/hooks';
+import { formatDueParts } from '../lib/format';
+import { useDayOptions } from '../lib/hooks';
+import { useDueCards } from '../lib/use-due-cards';
 import { useNow } from '../lib/use-now';
 
-/** Kartu bertenggat hari ini atau terlambat, untuk layar Hari Ini (05 §2). Kosong = tidak tampil. */
+/** Kartu terlambat, hari ini, dan pekan ini untuk layar Hari Ini (05 §2). */
 export function DueCards() {
   const { t, i18n } = useTranslation();
-  const cards = useAllCards();
-  const boards = useBoards();
+  const due = useDueCards();
   const options = useDayOptions();
   const now = useNow();
 
-  const due = useMemo(() => {
-    if (!cards || !boards || !options) return [];
-    const active = new Map(boards.filter((b) => !b.is_archived).map((b) => [b.id, b]));
-    return cards
-      .filter((c) => c.completed_at === null && active.has(c.board_id))
-      .map((card) => ({
-        card,
-        board: active.get(card.board_id),
-        status: dueStatus(card.due_at, now, options),
-      }))
-      .filter((x) => x.status === 'overdue' || x.status === 'today')
-      .sort((a, b) => (a.card.due_at ?? '').localeCompare(b.card.due_at ?? ''));
-  }, [cards, boards, options, now]);
-
-  if (due.length === 0 || !options) return null;
+  if (!due || !options) return null;
+  const { timeZone } = options;
+  const today = localTimeOf(now, timeZone).day;
 
   return (
-    <section aria-labelledby="due-cards-title" className="mt-6">
-      <h2 id="due-cards-title" className="text-[17px] font-semibold tracking-tight">
-        {t('focus.dueToday.title')}
-      </h2>
-      <ul className="mt-2 flex flex-col gap-2">
-        {due.map(({ card, board, status }) => (
-          <li key={card.id}>
-            <Link
-              to={`/focus/boards/${card.board_id}?card=${card.id}`}
-              aria-label={`${card.title} · ${t('focus.dueToday.openBoard', { board: board?.title ?? '' })}`}
-              className="flex min-h-11 items-center gap-3 rounded-lg border bg-card px-3 py-2 text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <CalendarClock
-                aria-hidden="true"
-                className={cn(
-                  'size-4 shrink-0',
-                  status === 'overdue' ? 'text-destructive' : 'text-primary',
-                )}
-                strokeWidth={1.75}
+    <Section
+      id="due-cards-title"
+      title={t('focus.dueToday.title')}
+      // Di PC kolomnya tetap ada supaya susunan halaman tidak bergeser; di HP cukup hilang.
+      className={due.length === 0 ? 'max-lg:hidden' : undefined}
+      action={
+        <Button asChild variant="link" size="link">
+          <Link to="/focus?view=boards" aria-label={t('focus.views.boards')}>
+            {t('focus.dueToday.boards')}
+          </Link>
+        </Button>
+      }
+    >
+      {due.length === 0 ? (
+        <p className="py-3 text-[15px] text-muted-foreground">{t('focus.dueToday.none')}</p>
+      ) : (
+        <ul className="divide-y">
+          {due.map(({ card, board, status }) => {
+            const { day, weekday, date, time } = formatDueParts(
+              card.due_at ?? '',
+              timeZone,
+              i18n.language,
+            );
+            // Lebih dari sepekan lalu, nama harinya saja sudah tidak jelas.
+            const recent = day > addDays(today, -7);
+            const late = status === 'overdue';
+            return (
+              <ListRow
+                key={card.id}
+                lead={weekday}
+                title={
+                  <Link
+                    to={`/focus/boards/${card.board_id}?card=${card.id}`}
+                    aria-label={`${card.title}, ${t('focus.dueToday.openBoard', { board: board?.title ?? '' })}`}
+                    className={ROW_LINK_CLASS}
+                  >
+                    {card.title}
+                  </Link>
+                }
+                note={
+                  late ? (
+                    <span className="font-semibold text-destructive">
+                      {t('focus.dueToday.late', { since: recent ? time : date })}
+                    </span>
+                  ) : status === 'today' ? (
+                    t('focus.dueToday.today', { time })
+                  ) : (
+                    `${date}, ${time}`
+                  )
+                }
               />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{card.title}</span>
-                <span
-                  className={cn(
-                    'text-xs',
-                    status === 'overdue' ? 'text-destructive' : 'text-muted-foreground',
-                  )}
-                >
-                  {t(`focus.due.${status ?? 'later'}`, {
-                    date: formatDue(card.due_at ?? '', options.timeZone, i18n.language),
-                  })}{' '}
-                  · {board?.title}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+            );
+          })}
+        </ul>
+      )}
+    </Section>
   );
 }

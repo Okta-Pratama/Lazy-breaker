@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 
 export { BlockRoot } from './components/BlockRoot';
 export { GuardSync } from './components/GuardSync';
+export { TodayLeisure } from './components/TodayLeisure';
 
 export const guardRoutes: RouteObject[] = [
   { path: 'guard', lazy: () => import('./routes/GuardPage') },

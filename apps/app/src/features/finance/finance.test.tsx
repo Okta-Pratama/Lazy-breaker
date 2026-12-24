@@ -93,6 +93,28 @@ describe('Keuangan', () => {
     expect(await screen.findByText('Terpakai Rp25.000 dari Rp1.000.000')).toBeInTheDocument();
   });
 
+  it('Hari Ini menampilkan sisa uang bulan ini dan tautan catat pengeluaran', async () => {
+    const { db } = await renderApp('/');
+    const section = await screen.findByRole('region', { name: 'Sejauh ini' });
+    expect(within(section).queryByText('Uang bulan ini')).toBeNull();
+    await enableFinance(db);
+    const makan = await seedPocket(db, 'Makan');
+    await createRepository(db, 'finance_incomes', deps()).create({
+      amount: 1_000_000,
+      received_on: todayLocal(),
+      period_start: periodOf(todayLocal(), 25).start,
+      kind: 'other',
+      note: null,
+      allocation: { [makan.id]: 1_000_000 },
+    });
+    expect(await within(section).findByText('Uang bulan ini')).toBeInTheDocument();
+    expect(await within(section).findByText('Sisa Rp1.000.000')).toBeInTheDocument();
+    expect(within(section).getByRole('link', { name: 'Catat pengeluaran' })).toHaveAttribute(
+      'href',
+      '/finance/expense/new',
+    );
+  });
+
   it('pengeluaran tanpa nominal atau pos ditolak dengan pesan', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/finance/expense/new');

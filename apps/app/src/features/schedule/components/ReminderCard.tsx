@@ -6,10 +6,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@lazy-breaker/ui';
-import { BellRing } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReminderStatus } from '../lib/use-reminders';
+import { Note } from './Note';
 
 const WEB_DISMISS_KEY = 'lb-reminder-web-banner-dismissed';
 
@@ -75,29 +75,31 @@ export function ReminderCard({ compact = false }: { compact?: boolean }) {
     setDismissed(true);
   };
 
+  const button = action ? (
+    <Button variant="outline" disabled={busy} onClick={action.onClick}>
+      {action.label}
+    </Button>
+  ) : null;
+
+  if (compact) {
+    return (
+      <Note role="status" text={message}>
+        {button}
+        {kind === 'web' && status.state === 'granted' ? (
+          <Button variant="outline" onClick={dismissWeb}>
+            {t('schedule.reminders.card.dismiss')}
+          </Button>
+        ) : null}
+      </Note>
+    );
+  }
   return (
-    <Card role={compact ? 'status' : undefined}>
+    <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <BellRing aria-hidden="true" className="size-5" strokeWidth={1.75} />
-          {t('schedule.reminders.card.title')}
-        </CardTitle>
-        <CardDescription>{message}</CardDescription>
+        <CardTitle>{t('schedule.reminders.card.title')}</CardTitle>
+        <CardDescription className="max-w-[70ch]">{message}</CardDescription>
       </CardHeader>
-      {action || (compact && kind === 'web' && status.state === 'granted') ? (
-        <CardContent className="flex flex-wrap gap-2">
-          {action ? (
-            <Button size="sm" disabled={busy} onClick={action.onClick}>
-              {action.label}
-            </Button>
-          ) : null}
-          {compact && kind === 'web' && status.state === 'granted' ? (
-            <Button size="sm" variant="ghost" onClick={dismissWeb}>
-              {t('schedule.reminders.card.dismiss')}
-            </Button>
-          ) : null}
-        </CardContent>
-      ) : null}
+      {button ? <CardContent>{button}</CardContent> : null}
     </Card>
   );
 }

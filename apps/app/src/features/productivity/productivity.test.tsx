@@ -295,8 +295,9 @@ describe('layar Produktif', () => {
     const later = await createCard(r, todo, 'Bulan depan', await liveCards(db), NOW);
     await r.cards.update(later.id, { due_at: '2027-01-09T10:00:00.000Z' });
 
-    const section = await screen.findByRole('region', { name: 'Kartu bertenggat' });
-    expect(within(section).getByText('Laporan')).toBeInTheDocument();
+    const section = await screen.findByRole('region', { name: 'Tugas bertenggat' });
+    expect(await within(section).findByText('Laporan')).toBeInTheDocument();
+    expect(within(section).getByText(/^Terlambat sejak 17[.:]00$/)).toBeInTheDocument();
     expect(within(section).queryByText('Sudah beres')).toBeNull();
     expect(within(section).queryByText('Bulan depan')).toBeNull();
     await user.click(within(section).getByRole('link', { name: /Laporan/ }));

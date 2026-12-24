@@ -32,7 +32,7 @@ afterEach(() => {
 describe('fitur khusus Android di aplikasi Windows', () => {
   it('memberi Wake Up badge "Android", bukan "Aplikasi", dan Lazy Guard tanpa badge', async () => {
     await renderAt('/', 'desktop');
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     const nav = mainNav();
     const wakeUp = within(nav).getByRole('link', { name: /Wake Up/ });
     expect(wakeUp).toHaveTextContent('Android');
@@ -95,7 +95,7 @@ describe('error di rute layar penuh', () => {
 describe('AppShell dan rute', () => {
   it('membuka Hari Ini di / dengan navigasi ke Jadwal', async () => {
     await renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
     expect(within(mainNav()).getByRole('link', { name: /Jadwal/ })).toHaveAttribute(
       'href',
       '/schedule',
@@ -144,7 +144,7 @@ describe('AppShell dan rute', () => {
 
   it('mengganti label navigasi saat bahasa diubah ke English', async () => {
     await renderAt('/');
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
     act(() => useUiStore.getState().setLanguage('en'));
     await screen.findAllByRole('navigation', { name: 'Main navigation' });
     expect(

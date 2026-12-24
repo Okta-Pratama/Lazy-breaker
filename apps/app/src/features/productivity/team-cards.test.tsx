@@ -136,5 +136,11 @@ describe('kartu ruang tim', () => {
     await app.router.navigate('/');
     const section = await screen.findByRole('region', { name: 'Ditugaskan ke saya' });
     expect(within(section).getByText('Bab 2')).toBeVisible();
+
+    // Begitu tenggatnya dekat, ia pindah ke daftar tenggat dan tidak disebut dua kali.
+    await app.db.rows('cards').update(card.id, { due_at: new Date().toISOString() });
+    const due = await screen.findByRole('region', { name: 'Tugas bertenggat' });
+    expect(await within(due).findByText('Bab 2')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Ditugaskan ke saya' })).toBeNull();
   });
 });

@@ -1,178 +1,198 @@
 import type { Occurrence, RowOf } from '@lazy-breaker/core';
-import { Badge, Button, cn } from '@lazy-breaker/ui';
-import { BedDouble, Ellipsis, Footprints, Lock, MoonStar, ShieldAlert } from 'lucide-react';
+import { Button, cn, ListRow, ROW_LINK_CLASS } from '@lazy-breaker/ui';
+import { Ellipsis } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { formatMinutes } from '@/shared/format-minutes';
 import type { CheckinStatus } from '../lib/actions';
 import { detailHref } from '../lib/links';
-import { formatClock } from '../lib/time';
+import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useCheckin } from '../lib/use-checkin';
 
-const STATUS_VARIANT: Record<CheckinStatus, 'default' | 'secondary' | 'outline'> = {
-  done: 'default',
-  late: 'secondary',
-  skipped: 'outline',
-  missed: 'outline',
-};
-
-function KindIcon({ kind }: { kind: Occurrence['kind'] }) {
-  const props = { 'aria-hidden': true, className: 'size-4 shrink-0', strokeWidth: 1.75 } as const;
-  if (kind === 'prayer') return <MoonStar {...props} />;
-  if (kind === 'sleep') return <BedDouble {...props} />;
-  if (kind === 'step') return <Footprints {...props} />;
-  return null;
-}
-
 /**
- * Satu kejadian di linimasa/agenda: jam, judul, mode Guard, dan check-in.
+ * Satu kejadian di daftar: jam, judul utuh, keterangan kecil, dan check-in.
  * Tombol check-in muncul setelah kejadian dimulai (03 §3.5); sholat bisa dimatikan di pengaturan.
  */
-function zoneName(timeZone: string, locale: string): string {
-  return (
-    new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' })
-      .formatToParts(new Date())
-      .find((part) => part.type === 'timeZoneName')?.value ?? timeZone
-  );
-}
-
 export function OccurrenceItem({
   occurrence,
   checkin,
   now,
   timeZone,
   showCheckin,
-  current,
+  view,
+  conflict = false,
+  notes = [],
 }: {
   occurrence: Occurrence;
   checkin: RowOf<'checkins'> | undefined;
   now: Date;
   timeZone: string;
   showCheckin: boolean;
-  current?: boolean;
+  /** `today`: daftar Hari Ini, lamanya di kanan. `day`: halaman Jadwal, "sampai jam …" di bawah. */
+  view: 'today' | 'day';
+  /** Bertabrakan dengan jadwal lain. */
+  conflict?: boolean;
+  /** Keterangan tambahan, huruf kecil: digabung menjadi satu kalimat. */
+  notes?: readonly string[];
 }) {
   const { t, i18n } = useTranslation();
   const { save, undo } = useCheckin();
   const [failed, setFailed] = useState(false);
   const [more, setMore] = useState(false);
-  const href = detailHref(occurrence);
-  const time = occurrence.allDay
-    ? t('schedule.allDay')
-    : `${formatClock(occurrence.start, timeZone, i18n.language)}–${formatClock(occurrence.end, timeZone, i18n.language)}`;
-  const started = occurrence.start <= now;
-  // Jadwal dibuat di zona lain (mis. WITA saat pengguna di WIB): tampil di zona pengguna,
-  // ditambah label jam aslinya (03 §8).
-  const otherZone =
-    !occurrence.allDay && occurrence.timeZone && occurrence.timeZone !== timeZone
-      ? t('schedule.otherZone', {
-          time: formatClock(occurrence.start, occurrence.timeZone, i18n.language),
-          zone: zoneName(occurrence.timeZone, i18n.language),
-        })
-      : null;
+  const locale = i18n.language;
+  const { kind, allDay, start, end, title } = occurrence;
 
-  function run(action: Promise<void>) {
+  const started = start <= now;
+  const past = !allDay && end <= now;
+  const current = !allDay && started && !past;
+  const daily = kind === 'prayer' || kind === 'sleep';
+  // Sholat dan tidur ada tiap hari, jadi di kalender cukup satu baris tipis.
+  const quiet = view === 'day' && daily && !current;
+  const checkable = showCheckin && started;
+  // Di kalender, tombol langsung hanya untuk yang sedang berjalan; yang lewat ditandai lewat "…".
+  const quickDone = checkable && !checkin && (view === 'today' || current);
+
+  function run(result: Promise<void>) {
     setFailed(false);
-    action.catch((error: unknown) => {
+    result.catch((error: unknown) => {
       console.error('Check-in gagal', error);
       setFailed(true);
     });
   }
+  const mark = (status: CheckinStatus) => () => {
+    run(save(occurrence, status));
+    // Baris tetap terbuka supaya "Batalkan check-in" langsung ada bila salah tekan.
+    setMore(true);
+  };
 
-  const checkinButton = (status: 'done' | 'late' | 'skipped') => (
+  const until = t('schedule.until', { time: formatClock(end, timeZone, locale) });
+  const zone = otherZoneClock(occurrence, timeZone, locale);
+  const note = sentence(
+    [
+      ...(current ? [t('schedule.now')] : []),
+      ...(allDay ? [t('schedule.allDay').toLocaleLowerCase(locale)] : []),
+      // Waktu sholat bukan kegiatan yang berlangsung sampai jam tertentu.
+      ...(!allDay && kind !== 'prayer' && (current || (view === 'day' && !quiet)) ? [until] : []),
+      // Tidur selalu Wajib: menuliskannya tidak menambah informasi.
+      ...(occurrence.priority === 3 && !daily ? [t('schedule.mandatory')] : []),
+      ...(zone ? [zone] : []),
+      ...notes,
+      ...(checkin
+        ? [t(`schedule.checkin.status.${checkin.status}`).toLocaleLowerCase(locale)]
+        : []),
+    ],
+    locale,
+  );
+
+  const button = (status: 'done' | 'late' | 'skipped') => (
     <Button
       size="sm"
       variant="outline"
-      aria-label={t(`schedule.checkin.label.${status}`, { title: occurrence.title })}
-      onClick={() => run(save(occurrence, status))}
+      className="relative"
+      aria-label={t(`schedule.checkin.label.${status}`, { title })}
+      onClick={mark(status)}
     >
       {t(`schedule.checkin.${status}`)}
     </Button>
   );
-
-  const title = (
-    <span className="flex min-w-0 items-center gap-2">
-      <KindIcon kind={occurrence.kind} />
-      <span className="truncate text-[15px] font-medium">{occurrence.title}</span>
-    </span>
+  const moreButton = (
+    <Button
+      size="icon"
+      variant="ghost"
+      className="relative"
+      aria-expanded={more}
+      aria-label={t(quickDone || checkin ? 'schedule.checkin.more' : 'schedule.checkin.mark', {
+        title,
+      })}
+      onClick={() => setMore((open) => !open)}
+    >
+      <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+    </Button>
   );
+  const href = detailHref(occurrence);
+  const duration =
+    view === 'today' && !started && !allDay && kind !== 'prayer'
+      ? formatMinutes(minutesUntil(start, end), t)
+      : null;
 
   return (
-    <li
-      className={cn(
-        // Baris bergaris tipis (bukan kotak bertumpuk); yang sedang berjalan disorot biru langit.
-        'relative flex flex-col gap-2 border-b px-2 py-3.5 last:border-b-0',
-        current &&
-          'rounded-md border-transparent bg-gradient-to-r from-sky-soft to-transparent before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-sky',
-      )}
-      aria-current={current ? 'true' : undefined}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p
-            className={cn(
-              'text-[13px] tabular-nums text-muted-foreground',
-              current && 'font-semibold text-sky',
-            )}
-          >
-            {time}
-            {otherZone ? <span className="ml-1.5 rounded bg-muted px-1">{otherZone}</span> : null}
-          </p>
+    <ListRow
+      lead={
+        allDay ? (
+          ''
+        ) : (
+          <span className={cn(current && 'font-bold text-foreground')}>
+            {formatClock(start, timeZone, locale)}
+          </span>
+        )
+      }
+      title={
+        <span
+          className={cn(
+            (past || quiet) && 'text-muted-foreground',
+            quiet && 'text-[15px] font-normal',
+          )}
+        >
           {href ? (
-            <Link to={href} className="hover:underline">
+            <Link to={href} className={ROW_LINK_CLASS}>
               {title}
             </Link>
           ) : (
             title
           )}
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-          {/* Tidur selalu Wajib: lencananya tidak menambah informasi. */}
-          {occurrence.priority === 3 &&
-          occurrence.kind !== 'prayer' &&
-          occurrence.kind !== 'sleep' ? (
-            <Badge variant="outline">
-              <ShieldAlert aria-hidden="true" className="size-3" />
-              {t('schedule.form.priorities.3')}
-            </Badge>
-          ) : null}
-          {occurrence.guardMode !== 'none' ? (
-            <Badge variant="secondary">
-              <Lock aria-hidden="true" className="size-3" />
-              {t(`schedule.form.guardModes.${occurrence.guardMode}`)}
-            </Badge>
-          ) : null}
+        </span>
+      }
+      note={
+        note || conflict ? (
+          <>
+            {note ? <p className={cn(current && 'font-semibold text-sky')}>{note}</p> : null}
+            {conflict ? (
+              <p className="font-semibold text-destructive">{t('schedule.conflicts.mark')}</p>
+            ) : null}
+          </>
+        ) : null
+      }
+      trailing={
+        checkable ? (
+          <div className={cn('flex', !quickDone && '-my-3')}>
+            {quickDone ? button('done') : null}
+            {/* Baris yang sedang berjalan cukup satu tombol; pilihan lainnya ada di panel Hari Ini. */}
+            {current && !checkin ? null : moreButton}
+          </div>
+        ) : (
+          duration
+        )
+      }
+      align={current ? 'center' : 'baseline'}
+      className={cn(
+        view === 'day' && (quiet ? 'py-2 lg:py-2' : 'py-3'),
+        current &&
+          'py-4 before:absolute before:inset-y-2 before:-left-5 before:w-1 before:rounded-r-full before:bg-sky sm:before:-left-4 sm:before:rounded-full lg:py-4',
+      )}
+      aria-current={current ? 'true' : undefined}
+    >
+      {checkable && more ? (
+        <div className="flex flex-wrap gap-2">
           {checkin ? (
-            <Badge variant={STATUS_VARIANT[checkin.status]}>
-              {t(`schedule.checkin.status.${checkin.status}`)}
-            </Badge>
-          ) : null}
-          {/* Satu tombol per baris; Telat & Lewati jarang dipakai, jadi disembunyikan di "…". */}
-          {showCheckin && started ? (
-            checkin ? (
-              <Button size="sm" variant="ghost" onClick={() => run(undo(checkin))}>
-                {t('schedule.checkin.undo')}
-              </Button>
-            ) : (
-              <>
-                {checkinButton('done')}
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-expanded={more}
-                  aria-label={t('schedule.checkin.more', { title: occurrence.title })}
-                  onClick={() => setMore((open) => !open)}
-                >
-                  <Ellipsis aria-hidden="true" strokeWidth={1.75} />
-                </Button>
-              </>
-            )
-          ) : null}
-        </div>
-      </div>
-      {showCheckin && started && !checkin && more ? (
-        <div className="flex justify-end gap-2">
-          {checkinButton('late')}
-          {checkinButton('skipped')}
+            <Button
+              size="sm"
+              variant="outline"
+              className="relative"
+              onClick={() => {
+                run(undo(checkin));
+                setMore(false);
+              }}
+            >
+              {t('schedule.checkin.undo')}
+            </Button>
+          ) : (
+            <>
+              {quickDone ? null : button('done')}
+              {button('late')}
+              {button('skipped')}
+            </>
+          )}
         </div>
       ) : null}
       {failed ? (
@@ -180,6 +200,12 @@ export function OccurrenceItem({
           {t('schedule.checkin.failed')}
         </p>
       ) : null}
-    </li>
+    </ListRow>
   );
+}
+
+/** ["sampai 12.30", "wajib"] → "Sampai 12.30, wajib". */
+function sentence(parts: readonly string[], locale: string): string {
+  const text = parts.join(', ');
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }

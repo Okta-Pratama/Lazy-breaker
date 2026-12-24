@@ -59,7 +59,8 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
     .getByRole('button', { name: 'Tetap hitung' })
     .click();
   await bar.getByRole('button', { name: 'Selesaikan sesi' }).click();
-  await expect(page.getByText(/Waktu aktif: 30 mnt/)).toBeVisible();
+  // `\s`: angka dan satuannya disambung spasi yang tidak bisa pecah.
+  await expect(page.getByText(/Waktu aktif: 30\smnt/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();
   await page.getByRole('button', { name: 'Simpan sesi' }).click();
   await expect(bar).toBeHidden();
@@ -76,9 +77,7 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
 
   // 5. Hari Ini menampilkan skor yang sama.
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Progres produktif' })).toContainText(
-    'Skor hari ini 17',
-  );
+  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText('Skor hari ini 17');
 
   // 6. Server: satu sesi selesai, tertaut ke kartu, di Ruang Pribadi.
   await expect

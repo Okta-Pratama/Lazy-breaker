@@ -178,25 +178,16 @@
   },
   "today": {
     "title": "Today",
-    "emptyTitle": "Nothing planned today",
-    "emptyDescription": "Schedules, focus sessions, and Free Time will gather here.",
-    "action": "Create your first schedule",
     "now": "Now",
-    "nowUntil": "until {{time}}",
-    "nowLine": "now",
-    "free": "Nothing is running right now.",
+    "free": "Nothing scheduled",
     "next": "Next",
-    "inHours": "in {{hours}} h {{minutes}} min",
-    "prayerGap": "free {{start}}–{{end}} ✓",
+    "prayerGap": "free {{start}}–{{end}}",
     "prayerNoGap": "no free gap",
     "noLocation": "Set your location to see prayer times",
     "askTitle": "Confirm attendance",
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
     "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
-    "timeline": "Today's plan",
-    "inMinutes_one": "in {{count}} minute",
-    "inMinutes_other": "in {{count}} minutes",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
@@ -228,7 +219,16 @@
     "past_one": "{{count}} earlier",
     "past_other": "{{count}} earlier",
     "pastOpen_one": "{{count}} not marked",
-    "pastOpen_other": "{{count}} not marked"
+    "pastOpen_other": "{{count}} not marked",
+    "until": "Until {{time}}, {{left}} left",
+    "nothingLeft": "Nothing else scheduled today.",
+    "empty": "Nothing planned today.",
+    "addFirst": "Add your first class, shift, or event.",
+    "allPast": "Everything is over.",
+    "tomorrow": "tomorrow",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more",
+    "soFar": "So far"
   },
   "schedule": {
     "title": "Schedule",
@@ -239,7 +239,6 @@
     "detailTitle": "Schedule details",
     "routineTitle": "Routine chain",
     "add": "Add schedule",
-    "backToSchedule": "Back to schedule",
     "allDay": "All day",
     "noEvents": "No schedules.",
     "agendaEmpty": "Nothing scheduled in the next {{days}} days.",
@@ -247,15 +246,10 @@
     "views": {
       "week": "Week",
       "agenda": "Agenda",
-      "month": "Month"
+      "month": "Month",
+      "day": "Day"
     },
     "todayButton": "Today",
-    "prevDay": "Previous day",
-    "nextDay": "Next day",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
     "monthCell": "{{date}}, {{count}} schedules",
     "weekdays": {
       "MO": "Mon",
@@ -422,7 +416,6 @@
     "conflicts": {
       "title": "Conflicts",
       "draftTitle": "Conflicts with other schedules",
-      "none": "No conflicts in the next {{days}} days.",
       "severity": {
         "hard": "Hard conflict",
         "warning": "Warning",
@@ -430,16 +423,21 @@
         "sleep": "Cuts into sleep",
         "prayer": "Prayer"
       },
-      "pair_one": "{{a}} overlaps {{b}} on {{count}} date: {{dates}}",
-      "pair_other": "{{a}} overlaps {{b}} on {{count}} dates: {{dates}}",
-      "sleepPair_one": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} date: {{dates}}",
-      "sleepPair_other": "{{a}} cuts {{minutes}} minutes of sleep on {{count}} dates: {{dates}}",
-      "prayerNoGap": "No gap for {{prayer}} on {{dates}} (blocked by {{blockers}}).",
+      "prayerNoGap": "No gap for {{prayer}}",
       "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
       "more": "and {{count}} more",
       "confirmHard": "Save anyway despite the hard conflict.",
-      "prayerSleep": "{{prayer}} falls in your sleep time ({{dates}}). Wake up earlier to make it.",
-      "mark": "Conflicts with another item"
+      "prayerSleep": "{{prayer}} falls in your sleep time",
+      "mark": "Conflict",
+      "change": "Change schedule",
+      "pair": "{{a}} overlaps {{b}}",
+      "sleepPair": "{{a}} cuts {{time}} of sleep",
+      "sleepTotal": "{{a}} cuts {{time}} of sleep in total",
+      "blockedBy": "Blocked by {{blockers}}.",
+      "wakeEarlier": "Wake up earlier to make it.",
+      "none": "None in the next {{days}} days.",
+      "later_one": "{{count}} more conflict after the next {{days}} days",
+      "later_other": "{{count}} more conflicts after the next {{days}} days"
     },
     "scope": {
       "editTitle": "Edit recurring schedule",
@@ -456,15 +454,14 @@
       "occurrenceOn": "Occurrence on {{date}}",
       "kind": "Type",
       "time": "Time",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete {{title}}?",
       "deleteDescription": "The schedule and its chain steps will be removed from all devices.",
       "routine": "Routine chain",
       "addRoutine": "Add routine chain",
-      "partOf": "Part of the {{title}} chain"
+      "partOf": "Part of the {{title}} chain",
+      "location": "Location"
     },
     "routine": {
       "anchor": "Main schedule: {{title}} at {{time}}",
@@ -502,7 +499,10 @@
       "yes": "Yes",
       "no": "No",
       "failed": "Could not save the check-in. Try again.",
-      "more": "More options for {{title}}"
+      "more": "More options for {{title}}",
+      "markDone": "Mark done",
+      "marked": "Marked {{status}}",
+      "mark": "Mark {{title}}"
     },
     "settings": {
       "title": "Schedule & Prayer",
@@ -580,13 +580,36 @@
       },
       "cardDue": "Due {{clock}} · in 1 hour"
     },
-    "otherZone": "{{time}} {{zone}}",
-    "subtitle": "Classes, work, routines, and prayer times in one calendar.",
     "emptyHighlights": [
       "Classes, work, or one-off events",
       "A reminder before it starts; clashes show up right away",
       "Prayer times appear automatically between your plans"
-    ]
+    ],
+    "addShort": "Add",
+    "now": "now",
+    "until": "until {{time}}",
+    "mandatory": "required",
+    "loadMore": "Load {{days}} more days",
+    "steps": {
+      "title": "Getting ready",
+      "count_one": "{{count}} step",
+      "count_other": "{{count}} steps"
+    },
+    "legend": {
+      "mandatory": "Required",
+      "normal": "Other",
+      "now": "Now"
+    },
+    "prev": {
+      "day": "Previous day",
+      "week": "Previous week",
+      "month": "Previous month"
+    },
+    "nextUnit": {
+      "day": "Next day",
+      "week": "Next week",
+      "month": "Next month"
+    }
   },
   "focus": {
     "title": "Focus",
@@ -719,8 +742,12 @@
       "handleColumn": "Move column {{title}}"
     },
     "dueToday": {
-      "title": "Cards due",
-      "openBoard": "Open board {{board}}"
+      "title": "Tasks due",
+      "openBoard": "Open board {{board}}",
+      "boards": "Boards",
+      "none": "Nothing due soon.",
+      "late": "Late since {{since}}",
+      "today": "Today, {{time}}"
     },
     "timer": {
       "region": "Running session",
@@ -959,11 +986,9 @@
         "note": "Note",
         "rating": "Focus rating"
       },
-      "todayCard": {
-        "title": "Productive progress",
-        "score": "Today's score {{score}}",
-        "open": "View statistics"
-      }
+      "todayScore": "Today's score {{score}}",
+      "todayStreak_one": "{{count}}-day streak",
+      "todayStreak_other": "{{count}}-day streak"
     },
     "subtitle": "Manage tasks on boards and track your focus time.",
     "teamNav": {
@@ -1705,6 +1730,11 @@
         "Whenever you focus (Productive timer, reading), the allowance grows.",
         "Out of time? Limited apps lock. Calls, SMS, maps, and banking never lock."
       ]
+    },
+    "today": {
+      "title": "Free Time",
+      "left": "{{time}} left",
+      "over": "{{time}} over"
     }
   },
   "wakeup": {
@@ -2745,10 +2775,12 @@
       "overCount_other": "{{count}} periods"
     },
     "today": {
-      "title": "Money today",
-      "daily": "Today’s allowance for {{names}}",
-      "remaining_one": "Money left, {{count}} day until payday",
-      "remaining_other": "Money left, {{count}} days until payday"
+      "title": "Money this month",
+      "daily": "{{amount}} today for {{names}}",
+      "left": "{{amount}} left",
+      "over": "{{amount}} over",
+      "daysLeft_one": "{{count}} day until payday",
+      "daysLeft_other": "{{count}} days until payday"
     },
     "settings": {
       "title": "Finance",

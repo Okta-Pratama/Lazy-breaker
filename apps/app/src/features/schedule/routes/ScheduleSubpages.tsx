@@ -1,3 +1,4 @@
+import { formatMinutes } from '@/shared/format-minutes';
 import { useUndoable } from '@/shared/use-undoable';
 import {
   buildChainSteps,
@@ -12,16 +13,15 @@ import {
 } from '@lazy-breaker/core';
 import {
   Button,
-  Card,
-  CardContent,
   ConfirmDialog,
   EmptyState,
+  ListRow,
+  ROW_LINK_CLASS,
   Skeleton,
   TextField,
 } from '@lazy-breaker/ui';
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
   BedDouble,
   CalendarClock,
@@ -32,10 +32,10 @@ import {
   Repeat,
   Trash2,
 } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { PAGE_CLASS } from '@/shared/Page';
+import { Page, PAGE_CLASS } from '@/shared/Page';
 import { prefillFromParams } from '../lib/prefill';
 import { useRepository } from '@/app/data/hooks';
 import { DraftEditor } from '../components/DraftEditor';
@@ -50,7 +50,7 @@ import {
 } from '../lib/draft';
 import { useNow, useScheduleContext, useScheduleRows } from '../lib/hooks';
 import { describeRepeat } from '../lib/describe';
-import { currentLocalDay, formatDay, shortClock } from '../lib/time';
+import { currentLocalDay, formatDay, formatWallClock, shortClock } from '../lib/time';
 
 function useScheduleRepos(): ScheduleRepos | null {
   const events = useRepository('events');
@@ -61,26 +61,10 @@ function useScheduleRepos(): ScheduleRepos | null {
   );
 }
 
-function Shell({ title, back, children }: { title: string; back: string; children: ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    <div className={PAGE_CLASS}>
-      <Button asChild variant="ghost" className="-ml-3 mb-2">
-        <Link to={back}>
-          <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-          {t('schedule.backToSchedule')}
-        </Link>
-      </Button>
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      <div className="mt-6">{children}</div>
-    </div>
-  );
-}
-
 function Loading() {
   return (
     <div className={PAGE_CLASS} aria-busy="true">
-      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-9 w-48" />
       <Skeleton className="mt-6 h-64 w-full" />
     </div>
   );
@@ -98,7 +82,7 @@ const WIZARD_KINDS: Array<{ kind: WizardKind; icon: typeof Repeat }> = [
 
 /** Wizard singkat: "Jadwal apa?" → detail → cek bentrok → simpan (03 §3.2). */
 export function NewSchedulePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
@@ -112,14 +96,14 @@ export function NewSchedulePage() {
 
   if (kind === null) {
     return (
-      <Shell title={t('schedule.wizard.chooseTitle')} back="/schedule">
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <Page title={t('schedule.wizard.chooseTitle')} backTo="/schedule">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {WIZARD_KINDS.map(({ kind: k, icon: Icon }) => (
             <li key={k}>
               <button
                 type="button"
                 onClick={() => setParams({ kind: k })}
-                className="flex min-h-24 w-full items-start gap-3 rounded-lg border bg-card p-5 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-full w-full items-start gap-4 rounded-lg border bg-card p-6 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Icon
                   aria-hidden="true"
@@ -128,7 +112,7 @@ export function NewSchedulePage() {
                 />
                 <span>
                   <span className="block font-semibold">{t(`schedule.kinds.${k}.title`)}</span>
-                  <span className="block text-sm text-muted-foreground">
+                  <span className="mt-1 block text-sm text-muted-foreground">
                     {t(`schedule.kinds.${k}.description`)}
                   </span>
                 </span>
@@ -136,8 +120,10 @@ export function NewSchedulePage() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-muted-foreground">{t('schedule.wizard.prayerHint')}</p>
-      </Shell>
+        <p className="mt-6 max-w-[70ch] text-sm text-muted-foreground">
+          {t('schedule.wizard.prayerHint')}
+        </p>
+      </Page>
     );
   }
 
@@ -146,7 +132,7 @@ export function NewSchedulePage() {
       (e) => e.is_active && e.kind !== 'step' && e.kind !== 'sleep' && !e.all_day,
     );
     return (
-      <Shell title={t('schedule.wizard.chooseAnchor')} back="/schedule/new">
+      <Page title={t('schedule.wizard.chooseAnchor')} backTo="/schedule/new">
         {anchors.length === 0 ? (
           <EmptyState
             icon={Footprints}
@@ -158,23 +144,21 @@ export function NewSchedulePage() {
             }}
           />
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="max-w-2xl divide-y">
             {anchors.map((e) => (
-              <li key={e.id}>
-                <Link
-                  to={`/schedule/routine/${e.id}`}
-                  className="flex min-h-11 items-center justify-between rounded-lg border bg-card p-4 hover:bg-secondary"
-                >
-                  <span className="font-medium">{e.title}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {e.start_time ? shortClock(e.start_time) : ''}
-                  </span>
-                </Link>
-              </li>
+              <ListRow
+                key={e.id}
+                lead={e.start_time ? formatWallClock(e.start_time, i18n.language) : ''}
+                title={
+                  <Link to={`/schedule/routine/${e.id}`} className={ROW_LINK_CLASS}>
+                    {e.title}
+                  </Link>
+                }
+              />
             ))}
           </ul>
         )}
-      </Shell>
+      </Page>
     );
   }
 
@@ -196,7 +180,7 @@ export function NewSchedulePage() {
   }
 
   return (
-    <Shell title={t(`schedule.kinds.${kind}.title`)} back="/schedule/new">
+    <Page title={t(`schedule.kinds.${kind}.title`)} backTo="/schedule/new">
       <DraftEditor
         initial={initial}
         rows={rows}
@@ -205,7 +189,7 @@ export function NewSchedulePage() {
         onSubmit={create}
         onCancel={() => void navigate('/schedule')}
       />
-    </Shell>
+    </Page>
   );
 }
 
@@ -224,11 +208,22 @@ export function ScheduleDetailPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
   const repos = useScheduleRepos();
-  const [editing, setEditing] = useState(false);
+  // Di alamatnya, supaya tombol "Ubah jadwal" di daftar bentrok bisa langsung membuka formulirnya.
+  const editing = params.get('edit') === '1';
+  const setEditing = (on: boolean) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (on) next.set('edit', '1');
+        else next.delete('edit');
+        return next;
+      },
+      { replace: true },
+    );
   const [pending, setPending] = useState<{ mode: 'edit' | 'delete'; patch?: EventPatch } | null>(
     null,
   );
@@ -240,9 +235,9 @@ export function ScheduleDetailPage() {
   const event = rows.events.find((e) => e.id === id);
   if (!event) {
     return (
-      <Shell title={t('schedule.detailTitle')} back="/schedule">
+      <Page title={t('schedule.detailTitle')} backTo="/schedule">
         <EmptyState icon={CalendarRange} title={t('schedule.detail.notFound')} />
-      </Shell>
+      </Page>
     );
   }
   const date = params.get('date') ?? event.start_date;
@@ -320,7 +315,7 @@ export function ScheduleDetailPage() {
 
   if (editing) {
     return (
-      <Shell title={t('schedule.detail.editTitle')} back={`/schedule/${event.id}?date=${date}`}>
+      <Page title={t('schedule.detail.editTitle')} backTo={`/schedule/${event.id}?date=${date}`}>
         <DraftEditor
           initial={eventToDraft(event)}
           rows={rows}
@@ -338,11 +333,11 @@ export function ScheduleDetailPage() {
           onClose={() => setPending(null)}
         />
         {failed ? (
-          <p role="alert" className="mt-3 text-sm text-destructive">
+          <p role="alert" className="mt-4 text-sm text-destructive">
             {t('schedule.form.saveFailed')}
           </p>
         ) : null}
-      </Shell>
+      </Page>
     );
   }
 
@@ -356,8 +351,8 @@ export function ScheduleDetailPage() {
       event.all_day
         ? t('schedule.allDay')
         : event.start_time
-          ? `${shortClock(event.start_time)} · ${t('schedule.detail.minutes', { count: event.duration_minutes })}`
-          : t('schedule.detail.minutes', { count: event.duration_minutes }),
+          ? `${formatWallClock(event.start_time, i18n.language)}, ${formatMinutes(event.duration_minutes, t)}`
+          : formatMinutes(event.duration_minutes, t),
     ],
     [t('schedule.form.repeat'), describeRepeat(event, t)],
     [t('schedule.form.priority'), t(`schedule.form.priorities.${String(event.priority)}`)],
@@ -371,40 +366,39 @@ export function ScheduleDetailPage() {
             .join(', '),
     ],
   ];
-  if (event.location) info.push([t('schedule.form.location'), event.location]);
+  if (event.location) info.push([t('schedule.detail.location'), event.location]);
 
   return (
-    <Shell title={event.title} back="/schedule">
-      <p className="-mt-4 mb-4 text-sm text-muted-foreground">
-        {t('schedule.detail.occurrenceOn', { date: formatDay(date, i18n.language) })}
-      </p>
-      <Card>
-        <CardContent className="pt-6">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            {info.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
+    <Page
+      title={event.title}
+      backTo="/schedule"
+      description={t('schedule.detail.occurrenceOn', { date: formatDay(date, i18n.language) })}
+    >
+      <dl className="max-w-2xl divide-y border-y">
+        {info.map(([k, v]) => (
+          <div key={k} className="flex flex-wrap gap-x-4 gap-y-1 py-4 lg:py-3">
+            <dt className="w-full shrink-0 text-muted-foreground sm:w-56">{k}</dt>
+            <dd className="min-w-0 flex-[1_1_10rem] font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
 
       {anchor ? (
-        <p className="mt-4 text-sm">
-          <Link className="underline" to={`/schedule/routine/${anchor.id}`}>
+        <Button asChild variant="link" size="link" className="mt-4 max-w-full whitespace-normal">
+          <Link to={`/schedule/routine/${anchor.id}`}>
             {t('schedule.detail.partOf', { title: anchor.title })}
           </Link>
-        </p>
+        </Button>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-6 flex flex-wrap gap-4">
         {event.kind !== 'step' ? (
-          <Button onClick={() => setEditing(true)}>{t('schedule.detail.edit')}</Button>
+          <Button size="lg" onClick={() => setEditing(true)}>
+            {t('schedule.detail.edit')}
+          </Button>
         ) : null}
         {event.kind !== 'step' && event.kind !== 'sleep' && !event.all_day ? (
-          <Button asChild variant="outline">
+          <Button asChild size="lg" variant="outline">
             <Link to={`/schedule/routine/${event.id}`}>
               <Footprints aria-hidden="true" strokeWidth={1.75} />
               {ownSteps.length > 0 ? t('schedule.detail.routine') : t('schedule.detail.addRoutine')}
@@ -412,6 +406,7 @@ export function ScheduleDetailPage() {
           </Button>
         ) : null}
         <Button
+          size="lg"
           variant="ghost"
           className="text-destructive"
           onClick={() => (recurring ? setPending({ mode: 'delete' }) : setConfirmDelete(true))}
@@ -421,7 +416,7 @@ export function ScheduleDetailPage() {
         </Button>
       </div>
       {failed ? (
-        <p role="alert" className="mt-3 text-sm text-destructive">
+        <p role="alert" className="mt-4 text-sm text-destructive">
           {t('schedule.form.saveFailed')}
         </p>
       ) : null}
@@ -456,7 +451,7 @@ export function ScheduleDetailPage() {
           }
         }}
       />
-    </Shell>
+    </Page>
   );
 }
 
@@ -480,9 +475,9 @@ export function RoutinePage() {
   if (!rows) return <Loading />;
   if (!anchor || anchor.kind === 'step') {
     return (
-      <Shell title={t('schedule.routineTitle')} back="/schedule">
+      <Page title={t('schedule.routineTitle')} backTo="/schedule">
         <EmptyState icon={Footprints} title={t('schedule.detail.notFound')} />
-      </Shell>
+      </Page>
     );
   }
   const steps = rows.events
@@ -493,7 +488,7 @@ export function RoutinePage() {
 }
 
 function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowOf<'events'>[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const repo = useRepository('events');
   const [items, setItems] = useState<StepDraft[]>(() =>
@@ -508,6 +503,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
   );
   const offsets = validItems ? computeChainOffsets(items) : [];
   const anchorClock = anchor.start_time ? shortClock(anchor.start_time) : '00:00';
+  const anchorTime = formatWallClock(anchorClock, i18n.language);
 
   function update(index: number, patch: Partial<StepDraft>) {
     setSaved(false);
@@ -559,14 +555,15 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
   }
 
   return (
-    <Shell title={t('schedule.routineTitle')} back={`/schedule/${anchor.id}`}>
-      <p className="-mt-4 mb-4 text-sm text-muted-foreground">
-        {t('schedule.routine.anchor', { title: anchor.title, time: anchorClock })}
-      </p>
-      <ol className="flex flex-col gap-3">
+    <Page
+      title={t('schedule.routineTitle')}
+      backTo={`/schedule/${anchor.id}`}
+      description={t('schedule.routine.anchor', { title: anchor.title, time: anchorTime })}
+    >
+      <ol className="max-w-2xl divide-y border-y empty:hidden">
         {items.map((item, i) => (
-          <li key={item.key} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-            <div className="flex flex-wrap items-end gap-2">
+          <li key={item.key} className="flex flex-col gap-2 py-6">
+            <div className="flex flex-wrap items-end gap-4">
               <TextField
                 className="min-w-40 flex-1"
                 label={t('schedule.routine.stepTitle', { n: i + 1 })}
@@ -588,7 +585,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
               <p className="text-sm text-muted-foreground">
                 {offsets[i] !== undefined
                   ? t('schedule.routine.startsAt', {
-                      time: clockPlus(anchorClock, offsets[i]),
+                      time: formatWallClock(clockPlus(anchorClock, offsets[i]), i18n.language),
                       offset: offsets[i],
                     })
                   : '—'}
@@ -628,8 +625,8 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-sm font-medium">
-        {t('schedule.routine.arrive', { time: anchorClock, title: anchor.title })}
+      <p className="mt-6 font-semibold">
+        {t('schedule.routine.arrive', { time: anchorTime, title: anchor.title })}
       </p>
       <Button
         variant="outline"
@@ -649,36 +646,36 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
         <Plus aria-hidden="true" />
         {t('schedule.routine.add')}
       </Button>
-      <label className="mt-6 flex min-h-11 items-center gap-3 text-sm text-muted-foreground">
+      <label className="mt-6 flex min-h-11 items-center gap-4 text-[15px] text-muted-foreground">
         <input type="checkbox" className="size-5" disabled />
         <span>
           {t('schedule.routine.alarm')}{' '}
-          <span className="block text-xs">{t('schedule.routine.alarmLater')}</span>
+          <span className="block text-sm">{t('schedule.routine.alarmLater')}</span>
         </span>
       </label>
       {!validItems ? (
-        <p role="alert" className="mt-3 text-sm text-destructive">
+        <p role="alert" className="mt-4 text-sm text-destructive">
           {t('schedule.routine.invalid')}
         </p>
       ) : null}
       {failed ? (
-        <p role="alert" className="mt-3 text-sm text-destructive">
+        <p role="alert" className="mt-4 text-sm text-destructive">
           {t('schedule.form.saveFailed')}
         </p>
       ) : null}
       {saved ? (
-        <p role="status" className="mt-3 text-sm font-medium">
+        <p role="status" className="mt-4 text-sm font-semibold">
           {t('schedule.routine.saved')}
         </p>
       ) : null}
-      <div className="mt-6 flex gap-2">
-        <Button disabled={busy || !validItems} onClick={() => void save()}>
+      <div className="mt-6 flex flex-wrap gap-4">
+        <Button size="lg" disabled={busy || !validItems} onClick={() => void save()}>
           {busy ? t('schedule.form.saving') : t('schedule.routine.save')}
         </Button>
-        <Button variant="ghost" onClick={() => void navigate(`/schedule/${anchor.id}`)}>
+        <Button size="lg" variant="ghost" onClick={() => void navigate(`/schedule/${anchor.id}`)}>
           {t('schedule.form.cancel')}
         </Button>
       </div>
-    </Shell>
+    </Page>
   );
 }

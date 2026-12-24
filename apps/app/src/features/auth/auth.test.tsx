@@ -25,7 +25,7 @@ describe('gerbang auth', () => {
 
   it('sudah masuk dan selesai onboarding → Hari Ini tampil', async () => {
     await renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
   });
 
   it('secret key di env → layar petunjuk yang menyebut kunci rahasia', () => {
@@ -208,12 +208,12 @@ describe('akun lain masuk tanpa Keluar', () => {
   it('akun yang sama masuk lagi: data lokalnya tetap', async () => {
     const { db, auth, gateway } = await renderApp('/');
     gateway.setOnline(false);
-    await screen.findByRole('heading', { level: 1, name: 'Hari Ini' });
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
 
     auth.setSession(null);
     auth.setSession({ userId: TEST_USER, email: 'okta@test.local' });
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hari Ini' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ })).toBeInTheDocument();
     expect(await db.rows('profiles').get(TEST_USER)).toBeDefined();
   });
 });
