@@ -291,7 +291,8 @@
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
     "soFar": "Sejauh ini",
-    "seeSchedule": "Lihat jadwal"
+    "seeSchedule": "Lihat jadwal",
+    "continue": "Lanjutkan"
   },
   "schedule": {
     "title": "Jadwal",
@@ -2239,7 +2240,8 @@
       "today": "Alarm dibungkam sampai {{time}}.",
       "todayManual": "Alarm dibungkam sampai kamu menyalakannya lagi.",
       "done": "Alarm berhenti. Kalau masih di tempat yang sama, bungkam juga alarm lainnya."
-    }
+    },
+    "nextAlarm": "Alarm berikutnya"
   },
   "coach": {
     "title": "AI Coach",

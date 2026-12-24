@@ -2,6 +2,8 @@ import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 import type { RouteHandle } from '@/app/layout/AppShell';
 
+export { TodayReading } from './components/TodayReading';
+
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const ReadingPanel = lazy(async () => ({
   default: (await import('./components/ReadingPanel')).ReadingPanel,

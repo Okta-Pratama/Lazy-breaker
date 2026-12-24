@@ -1,6 +1,7 @@
 import { redirect, type RouteObject } from 'react-router';
 
 export { AlarmSection } from './components/AlarmSection';
+export { TodayAlarm } from './components/TodayAlarm';
 export { TodayMuted } from './components/TodayMuted';
 export { WakeExtras } from './components/WakeExtras';
 export { WakePermissionNotice } from './components/WakePermissionNotice';

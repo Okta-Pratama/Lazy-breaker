@@ -3,13 +3,14 @@ import { Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
+import { TodayReading } from '@/features/books';
 import { TodayFinance } from '@/features/finance';
 import { TodayLeisure } from '@/features/guard';
 import { AssignedCards, DueCards, StartFocusButton, TodayProgress } from '@/features/productivity';
 import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
 import { openSearch } from '@/features/search';
 import { TeamPresenceCards } from '@/features/spaces';
-import { TodayMuted } from '@/features/wakeup';
+import { TodayAlarm, TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { GettingStarted } from '../components/GettingStarted';
@@ -100,10 +101,12 @@ export function Component() {
         <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_290px]">
           {today ? <TodayNext today={today} /> : null}
           <div className="flex flex-col gap-10 max-lg:contents">
+            <TodayReading />
             <DueCards />
             <AssignedCards />
           </div>
           <div className="flex flex-col gap-10 max-lg:contents lg:max-xl:col-span-2">
+            <TeamPresenceCards />
             <Section
               id="so-far-title"
               title={t('today.soFar')}
@@ -117,9 +120,9 @@ export function Component() {
                 <TodayProgress />
                 <TodayLeisure />
                 <TodayFinance />
+                <TodayAlarm />
               </div>
             </Section>
-            <TeamPresenceCards />
           </div>
         </div>
       </div>

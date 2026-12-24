@@ -291,7 +291,8 @@
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
     "soFar": "So far",
-    "seeSchedule": "See schedule"
+    "seeSchedule": "See schedule",
+    "continue": "Continue"
   },
   "schedule": {
     "title": "Schedule",
@@ -2239,7 +2240,8 @@
       "today": "Alarms are muted until {{time}}.",
       "todayManual": "Alarms are muted until you turn them back on.",
       "done": "The alarm stopped. If you are still in the same place, mute the other alarms too."
-    }
+    },
+    "nextAlarm": "Next alarm"
   },
   "coach": {
     "title": "AI Coach",
