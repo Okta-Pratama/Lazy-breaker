@@ -2,11 +2,20 @@ import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { MoreSheet } from './MoreSheet';
-import { NavIcon } from './NavIcon';
 import { findActiveNavKey, navItems } from './nav-items';
 
 const itemClass =
-  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'relative flex min-h-[75px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-md text-[12.5px] leading-[1.3] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-[22px] [&_svg]:shrink-0';
+/** Aktif: tulisan tebal dan garis biru di tepi atas (gaya-desain: tanpa kotak charcoal). */
+const activeClass =
+  'font-bold text-foreground before:absolute before:-top-px before:h-[3px] before:w-7 before:rounded-b-xs before:bg-sky';
+
+/**
+ * Lebar dasar yang sama membuat kolomnya rata. Tulisan yang dibesarkan pengguna boleh memakai ruang
+ * kosong tetangganya, dan baru dipotong bila seluruh menu sudah penuh.
+ */
+const labelClass = 'max-w-full min-w-[16.5vw] truncate text-center';
+const cellClass = 'min-w-0 flex-auto';
 
 /** Bottom nav <640px: 4 item utama + "Lainnya" (09 §3). */
 export function BottomNav() {
@@ -19,28 +28,29 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
-      <ul className="flex px-1 pt-1">
+      <ul className="flex">
         {primary.map((item) => {
           const active = item.key === activeKey;
+          const Icon = item.icon;
           return (
-            <li key={item.key} className="flex flex-1">
+            <li key={item.key} className={cellClass}>
               <Link
                 to={item.path}
                 aria-current={active ? 'page' : undefined}
-                className={cn(itemClass, active && 'font-semibold text-foreground')}
+                className={cn(itemClass, active && activeClass)}
               >
-                <NavIcon icon={item.icon} active={active} />
-                <span className="max-w-full truncate px-1">{t(item.labelKey)}</span>
+                <Icon aria-hidden="true" strokeWidth={1.75} />
+                <span className={labelClass}>{t(item.labelKey)}</span>
               </Link>
             </li>
           );
         })}
-        <li className="flex flex-1">
+        <li className={cellClass}>
           <MoreSheet
-            active={moreActive}
-            triggerClassName={cn(itemClass, moreActive && 'font-semibold text-foreground')}
+            triggerClassName={cn(itemClass, moreActive && activeClass)}
+            labelClassName={labelClass}
           />
         </li>
       </ul>

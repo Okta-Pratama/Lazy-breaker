@@ -1,4 +1,4 @@
-import { Badge, Button, EmptyState } from '@lazy-breaker/ui';
+import { Badge, Button, cn, EmptyState } from '@lazy-breaker/ui';
 import { ArrowLeft, Construction, MonitorSmartphone, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,11 +8,12 @@ import { isAndroidOnly } from './is-android-only';
 
 /** Lebar & jarak halaman yang sama di semua layar utama. */
 // PC: memakai lebar layar (maks. 1200px) dengan jarak lega, bukan kolom sempit ala HP (About #155).
-export const PAGE_CLASS =
-  'mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10';
+export const PAGE_CLASS = 'mx-auto w-full max-w-[1200px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14';
 
 export interface PageHeaderProps {
-  title: string;
+  title: ReactNode;
+  /** Baris kecil di atas judul, mis. tanggal. */
+  above?: ReactNode;
   /** Satu kalimat penjelas di bawah judul. */
   description?: ReactNode;
   /** Sub-halaman: tombol kembali ke halaman induk. */
@@ -21,29 +22,44 @@ export interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-/** Header halaman yang seragam: (kembali) + judul + penjelas, aksi di kanan. */
-export function PageHeader({ title, description, backTo, actions }: PageHeaderProps) {
+/**
+ * Header halaman yang seragam: (kembali) + judul + penjelas, aksi di kanan. Judul selalu rata dengan
+ * isi di bawahnya (T25): di PC panah kembali menggantung di tepi halaman, di HP tepinya terlalu
+ * sempit sehingga panah punya baris sendiri di atas judul, bersama tombol aksi.
+ */
+export function PageHeader({ title, above, description, backTo, actions }: PageHeaderProps) {
   const { t } = useTranslation();
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-      <div className="flex min-w-0 items-center gap-1">
-        {backTo ? (
-          <Button asChild variant="ghost" size="icon" className="-ml-3 shrink-0">
-            <Link to={backTo} aria-label={t('common.back')}>
-              <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-            </Link>
-          </Button>
+    <header
+      className={cn(
+        'relative flex flex-wrap justify-between gap-4',
+        description ? 'items-start' : 'items-center',
+      )}
+    >
+      {backTo ? (
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="-ml-3 lg:absolute lg:-top-1 lg:-left-12 lg:ml-0"
+        >
+          <Link to={backTo} aria-label={t('common.back')}>
+            <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
+          </Link>
+        </Button>
+      ) : null}
+      <div
+        className={cn('max-w-full min-w-0', backTo && 'max-lg:order-1 max-lg:-mt-3 max-lg:w-full')}
+      >
+        {above ? <p className="mb-1 text-[15px] text-muted-foreground">{above}</p> : null}
+        <h1 className="text-[28px] leading-[1.2] font-bold tracking-tight text-balance sm:text-[30px]">
+          {title}
+        </h1>
+        {description ? (
+          <p className="mt-1 max-w-[70ch] text-[15px] text-muted-foreground">{description}</p>
         ) : null}
-        <div className="min-w-0">
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-balance sm:text-[28px]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-1 max-w-[70ch] text-[15px] text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2 sm:gap-4">{actions}</div> : null}
     </header>
   );
 }
@@ -53,7 +69,7 @@ export function Page({ children, ...header }: PageHeaderProps & { children: Reac
   return (
     <div className={PAGE_CLASS}>
       <PageHeader {...header} />
-      <div className="mt-8">{children}</div>
+      <div className="mt-6">{children}</div>
     </div>
   );
 }

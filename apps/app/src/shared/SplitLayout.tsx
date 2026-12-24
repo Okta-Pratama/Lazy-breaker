@@ -12,14 +12,14 @@ const LOOP = [
 
 /**
  * Kerangka layar di luar aplikasi (masuk, daftar, onboarding). Di HP satu kolom; di layar
- * ≥1024px terbagi: panel merek bermotif di kiri, isi di kanan, supaya PC tidak terasa seperti
+ * ≥1024px terbagi: panel merek di kiri, isi di kanan, supaya PC tidak terasa seperti
  * membuka layar HP di tengah (About #155).
  */
 export function SplitLayout({ children, className }: { children: ReactNode; className?: string }) {
   const { t } = useTranslation();
   return (
     <div className="flex min-h-dvh">
-      <aside className="motif-rings sticky top-0 hidden h-dvh w-[44%] max-w-[640px] shrink-0 flex-col justify-between bg-ink-panel p-12 text-ink-panel-foreground [--motif:rgb(233_220_190/0.09)] lg:flex">
+      <aside className="ink-panel sticky top-0 hidden h-dvh w-[44%] max-w-[640px] shrink-0 flex-col justify-between p-14 lg:flex">
         <Logo className="h-10 self-start" />
         <div>
           <p className="max-w-md text-4xl font-bold leading-tight tracking-tight text-balance">
@@ -28,12 +28,12 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
           <ul className="mt-10 flex max-w-md flex-col gap-5">
             {LOOP.map(({ key, icon: Icon }) => (
               <li key={key} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-white/10 text-sand">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary">
                   <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
                 </span>
                 <div>
                   <p className="font-semibold">{t(`onboarding.done.loop.${key}.title`)}</p>
-                  <p className="mt-0.5 text-sm text-ink-panel-foreground/75">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {t(`onboarding.done.loop.${key}.body`)}
                   </p>
                 </div>
@@ -41,7 +41,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
             ))}
           </ul>
         </div>
-        <p className="text-sm text-ink-panel-foreground/75">{t('landing.hero.note')}</p>
+        <p className="text-sm text-muted-foreground">{t('landing.hero.note')}</p>
       </aside>
       <div className="flex min-w-0 flex-1 justify-center lg:items-center">
         <div

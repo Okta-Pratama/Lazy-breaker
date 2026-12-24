@@ -8,9 +8,8 @@ import { usePlatform } from '../use-platform';
 import { useUiStore } from '../stores/ui-store';
 import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from './nav-items';
 
-/** Alat pendukung dipisah sedikit dari menu harian; Pengaturan ditaruh di bawah (About #155). */
-const TOOLS_START = 'guard';
-const BOTTOM_KEY = 'settings';
+/** Awal kelompok: alat pendukung dan Pengaturan dipisah jarak dari menu harian. */
+const GROUP_STARTS: readonly string[] = ['guard', 'settings'];
 const TOP_KEY = 'search';
 const SIDEBAR_ITEMS = [
   ...navItems.filter((item) => item.key === TOP_KEY),
@@ -34,43 +33,28 @@ export function Sidebar() {
     <aside
       className={cn(
         'sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 ease-out sm:flex',
-        expanded ? 'w-64' : 'w-[88px]',
+        expanded ? 'w-[236px]' : 'w-[88px]',
       )}
     >
-      <div
-        className={cn('flex h-16 items-center gap-2.5 px-5', !expanded && 'justify-center px-0')}
-      >
-        {expanded ? <Logo className="h-7" /> : <Logo variant="mark" className="h-8" />}
+      <div className={cn('flex shrink-0 pt-6 pb-6', expanded ? 'pl-[26px]' : 'justify-center')}>
+        {expanded ? <Logo className="h-[26px]" /> : <Logo variant="mark" className="h-8" />}
       </div>
 
       <nav
         aria-label={t('nav.main')}
-        className={cn('flex-1 overflow-y-auto py-2', expanded ? 'px-3' : 'px-1.5')}
+        className={cn('scroll-shadow flex-1 overflow-y-auto pb-4', expanded ? 'px-4' : 'px-1.5')}
       >
-        <ul className="flex flex-col gap-0.5">
-          {SIDEBAR_ITEMS.filter((item) => item.key !== BOTTOM_KEY).map((item) => (
-            <li key={item.key} className={cn(item.key === TOOLS_START && 'mt-4')}>
+        <ul>
+          {SIDEBAR_ITEMS.map((item) => (
+            <li key={item.key} className={cn(GROUP_STARTS.includes(item.key) && 'mt-4')}>
               <SidebarLink item={item} active={item.key === activeKey} expanded={expanded} />
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className={cn('flex flex-col gap-1 py-3', expanded ? 'px-3' : 'px-1.5')}>
-        {navItems
-          .filter((item) => item.key === BOTTOM_KEY)
-          .map((item) => (
-            <SidebarLink
-              key={item.key}
-              item={item}
-              active={item.key === activeKey}
-              expanded={expanded}
-            />
-          ))}
-      </div>
-
       {isDesktop ? (
-        <div className={cn('border-t p-3', !expanded && 'flex justify-center')}>
+        <div className={cn('flex shrink-0 px-4 py-2', !expanded && 'justify-center')}>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -114,9 +98,11 @@ function SidebarLink({
       to={item.path}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex min-h-10 items-center gap-3 rounded-md px-3 text-[14.5px] font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-        active && 'bg-accent font-semibold text-accent-foreground hover:bg-accent',
-        !expanded && 'min-h-14 flex-col justify-center gap-1 px-0.5 py-1.5',
+        'relative flex min-h-[42px] items-center gap-3 rounded-md px-3.5 text-[15px] text-muted-foreground outline-none transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        !expanded && 'min-h-14 flex-col justify-center gap-1 px-0.5 py-2',
+        // Aktif: abu lembut, tulisan tebal, dan garis biru di tepi kiri.
+        active &&
+          'bg-accent font-bold text-accent-foreground before:absolute before:left-0 before:h-5 before:w-[3px] before:rounded-full before:bg-sky',
       )}
     >
       <Icon aria-hidden="true" className="size-[19px] shrink-0" strokeWidth={1.75} />

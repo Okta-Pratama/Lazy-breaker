@@ -21,7 +21,9 @@ export function SelectField({
   hideLabel?: boolean;
 }) {
   return (
-    <label className={`flex flex-col gap-1.5 text-sm font-medium ${className ?? ''}`}>
+    <label
+      className={`flex max-w-full min-w-0 flex-col gap-2 text-sm font-medium ${className ?? ''}`}
+    >
       <span className={hideLabel ? 'sr-only' : undefined}>{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT_CLASS}>
         {children}
