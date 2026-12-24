@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 4: Keuangan untuk penghasilan tidak tetap (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/finance/irregular.ts`: jatah harian dari hari ini, bagian modal, tawaran simpanan; `report.ts` memuat sub-pos di induknya
+- `features/finance`: pengaturan awal baru, `BufferOffer`, `ExpensesPage`, `ExpenseForm` (ubah, hapus, tanggal); warna-warni pos dihapus
+- Blueprint 12 §12, README, `docs/manual-tests/keuangan-tidak-tetap.md`; T2 dan T3 selesai
+**Commit:**
+- `f156488` feat(core): keuangan untuk penghasilan tidak tetap, laporan pos induk memuat sub-pos
+- `fd81da4` feat(finance): penghasilan tidak tetap, simpanan bulan sepi, dan daftar uang keluar yang bisa diubah
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 779, platform 56, db 101, ui 55, app 405; E2E 11/11; build Android berhasil. Database tidak berubah.
+
 ## 2026-12-25 · Fase 10 · Papan rancangan bagian C: panel Rancang (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/design.ts`, `placement.ts`: bingkai HP/laptop, enam komponen, mencari tempat kosong
