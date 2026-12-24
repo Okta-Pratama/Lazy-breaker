@@ -66,7 +66,7 @@ export function Component() {
                   <section key={kind} aria-labelledby={`search-${kind}`}>
                     <h2
                       id={`search-${kind}`}
-                      className="mb-2 px-1 text-[13px] font-semibold text-muted-foreground"
+                      className="mb-2 px-1 text-base font-semibold text-muted-foreground"
                     >
                       {t(`search.kinds.${kind}`)}
                     </h2>
@@ -85,7 +85,7 @@ export function Component() {
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium">{hit.title}</span>
                               {hit.detail ? (
-                                <span className="block truncate text-[13px] text-muted-foreground">
+                                <span className="block truncate text-sm text-muted-foreground">
                                   {hit.detail}
                                 </span>
                               ) : null}

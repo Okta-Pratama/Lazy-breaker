@@ -90,14 +90,14 @@ export function TodayLine({ className }: { className?: string }) {
             {/* Digeser sebanding letaknya, jadi tidak pernah keluar dari tepi layar. */}
             <span
               ref={nowText}
-              className="absolute bottom-[calc(100%+0.75rem)] left-0 translate-x-[calc(var(--at)*-100%)] px-1 text-2xl leading-none font-bold text-sky tabular-nums transition-opacity duration-200 group-data-probe-near/line:opacity-0"
+              className="absolute bottom-[calc(100%+0.75rem)] left-0 translate-x-[calc(var(--at)*-100%)] px-1 text-lg leading-none font-semibold text-sky tabular-nums transition-opacity duration-200 group-data-probe-near/line:opacity-0"
             >
               {clockText(minutes, locale)}
             </span>
           </span>
           <span className="absolute inset-y-0 left-[calc(var(--probe)*(100%-2px))] w-0.5 bg-foreground opacity-0 transition-opacity duration-200 group-data-probe/line:opacity-100">
             <span className="absolute bottom-[calc(100%+0.75rem)] left-0 flex translate-x-[calc(var(--probe)*-100%)] items-baseline gap-2 bg-background px-1 leading-none whitespace-nowrap">
-              <span ref={probeTime} className="text-2xl leading-none font-bold tabular-nums" />
+              <span ref={probeTime} className="text-lg leading-none font-semibold tabular-nums" />
               <span ref={probeAway} className="text-sm leading-none text-muted-foreground" />
             </span>
           </span>
@@ -117,7 +117,7 @@ export function TodayLine({ className }: { className?: string }) {
       <div
         className={cn(WRAP, 'mt-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1')}
       >
-        <p className="text-xl leading-snug font-bold tracking-tight lg:text-2xl">
+        <p className="text-lg leading-snug font-semibold tracking-tight">
           <span className="sr-only">
             {t('landing.now.clock', { time: clockText(minutes, locale) })}{' '}
           </span>

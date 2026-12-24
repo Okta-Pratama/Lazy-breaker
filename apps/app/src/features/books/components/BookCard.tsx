@@ -23,7 +23,7 @@ export function BookCard({ item, book }: { item: LibraryItem; book: RowOf<'books
           className="transition-transform duration-150 group-hover:-translate-y-0.5"
         />
         <div className="flex flex-col gap-1">
-          <span className="line-clamp-2 text-sm leading-snug font-semibold">{item.title}</span>
+          <span className="line-clamp-2 text-sm leading-snug font-medium">{item.title}</span>
           <span className="line-clamp-1 text-xs text-muted-foreground">
             {item.author ?? t('books.card.noAuthor')}
           </span>

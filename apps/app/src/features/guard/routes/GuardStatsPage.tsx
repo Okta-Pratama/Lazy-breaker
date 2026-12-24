@@ -20,7 +20,7 @@ export function Component() {
   if (!rows || !day) {
     return (
       <Page title={t('guard.stats.title')} backTo="/guard">
-        <Skeleton className="h-64 w-full max-w-3xl" />
+        <Skeleton className="h-64 w-full" />
       </Page>
     );
   }
@@ -52,7 +52,7 @@ export function Component() {
       description={t('guard.stats.description', { days: DAYS })}
       backTo="/guard"
     >
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Tile
             label={t('guard.stats.total')}

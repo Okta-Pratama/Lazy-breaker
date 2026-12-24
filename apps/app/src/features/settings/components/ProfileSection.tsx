@@ -22,7 +22,7 @@ function Photo({ path, name }: { path: string | null; name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-xl font-semibold"
+      className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-base font-semibold"
     >
       {url ? (
         <img src={url} alt="" className="size-full object-cover" />

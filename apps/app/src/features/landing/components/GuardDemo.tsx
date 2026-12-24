@@ -101,7 +101,7 @@ export function GuardDemo() {
       <h4
         ref={heading}
         tabIndex={-1}
-        className="text-[1.625rem] leading-tight font-bold text-balance outline-none lg:text-[2rem]"
+        className="text-2xl leading-tight font-semibold text-balance outline-none"
       >
         {copy.title}
       </h4>
@@ -137,7 +137,7 @@ export function GuardDemo() {
         ) : null}
         {state.step === 'waiting' ? (
           <>
-            <label className="flex min-h-11 items-start gap-3 text-[15px] leading-snug">
+            <label className="flex min-h-11 items-start gap-3 text-sm leading-snug">
               <input
                 type="checkbox"
                 className="mt-0.5 size-4"

@@ -72,7 +72,7 @@ export function Component() {
   if (!alarms || !logs || !settings || !scheduleRows || !rings) {
     return (
       <Page title={t('wakeup.title')} description={t('wakeup.description')}>
-        <Skeleton className="h-48 w-full max-w-3xl" />
+        <Skeleton className="h-48 w-full" />
       </Page>
     );
   }
@@ -103,7 +103,7 @@ export function Component() {
       description={t('wakeup.description')}
       actions={alarms.length > 0 ? add : null}
     >
-      <div className="flex max-w-4xl flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {native ? (
           permissions ? (
             <PermissionBanner permissions={permissions} cameraNeeded={cameraNeeded} />

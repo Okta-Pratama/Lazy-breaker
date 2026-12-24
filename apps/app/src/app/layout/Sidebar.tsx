@@ -49,10 +49,9 @@ export function Sidebar() {
           className="scroll-shadow flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-4 [scrollbar-width:none] can-hover:px-3.5"
         >
           <div ref={glide} className="group/glide relative">
-            {/* Selebar menunya: lingkaran saat sidebar kecil, memanjang jadi kapsul saat melebar. */}
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-[22px] bg-selected opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
+              className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-secondary opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
             />
             <ul>
               {SIDEBAR_ITEMS.map((item) => (
@@ -80,17 +79,17 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
       data-glide-item
       data-glide={active ? '' : undefined}
       className={cn(
-        'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[22px] px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
+        'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
         'can-hover:min-h-11 can-hover:flex-row can-hover:justify-start can-hover:gap-3.5 can-hover:px-3 can-hover:py-0',
         active
-          ? 'font-semibold text-selected-foreground'
+          ? 'font-medium text-foreground'
           : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
       )}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
       <span
         className={cn(
-          'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-[15px] can-hover:whitespace-nowrap',
+          'w-full text-center text-xs leading-tight can-hover:w-auto can-hover:text-left can-hover:text-sm can-hover:whitespace-nowrap',
           REVEAL,
         )}
       >

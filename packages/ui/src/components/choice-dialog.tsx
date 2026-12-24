@@ -29,7 +29,7 @@ export function ChoiceDialog({ open, title, description, options }: ChoiceDialog
           onEscapeKeyDown={(e) => e.preventDefault()}
           className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-1 rounded-xl border bg-popover p-6 shadow-lg data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
-          <AlertDialog.Title className="text-lg leading-snug font-bold tracking-tight">
+          <AlertDialog.Title className="text-base leading-snug font-semibold tracking-tight">
             {title}
           </AlertDialog.Title>
           {description ? (

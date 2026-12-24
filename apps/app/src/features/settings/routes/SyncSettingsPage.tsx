@@ -27,7 +27,7 @@ export function Component() {
             <CardTitle>{t('sync.statusTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <p className="text-lg font-semibold" aria-live="polite">
+            <p className="text-base font-semibold" aria-live="polite">
               {stateLabel(status.state)}
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

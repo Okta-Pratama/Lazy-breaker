@@ -81,7 +81,7 @@ export function Component() {
 
       {invites.data && invites.data.length > 0 ? (
         <section aria-labelledby="my-invites" className="mt-6">
-          <h2 id="my-invites" className="text-[17px] font-semibold tracking-tight">
+          <h2 id="my-invites" className="text-base font-semibold tracking-tight">
             {t('spaces.list.invitesTitle')}
           </h2>
           <ul className="mt-2 flex flex-col gap-2">
@@ -116,7 +116,7 @@ export function Component() {
       ) : null}
 
       <section aria-labelledby="my-spaces" className="mt-6">
-        <h2 id="my-spaces" className="text-[17px] font-semibold tracking-tight">
+        <h2 id="my-spaces" className="text-base font-semibold tracking-tight">
           {t('spaces.list.mine')}
         </h2>
         <ul className="mt-2 flex flex-col gap-2">
@@ -158,7 +158,7 @@ export function Component() {
       </section>
 
       <section aria-labelledby="join-link" className="mt-8">
-        <h2 id="join-link" className="text-[17px] font-semibold tracking-tight">
+        <h2 id="join-link" className="text-base font-semibold tracking-tight">
           {t('spaces.join.title')}
         </h2>
         <form onSubmit={openLink} className="mt-2 flex flex-wrap items-end gap-2">

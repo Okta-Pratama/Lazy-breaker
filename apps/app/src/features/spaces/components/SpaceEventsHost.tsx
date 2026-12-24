@@ -45,7 +45,7 @@ export function SpaceEventsHost() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-start gap-2 rounded-xl border bg-background p-3 text-sm shadow-lg md:bottom-6"
+      className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-start gap-2 rounded-xl border bg-background p-3 text-sm shadow-lg md:bottom-6"
     >
       <p className="flex-1">{message}</p>
       <Button

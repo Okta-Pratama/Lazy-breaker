@@ -61,7 +61,7 @@ function ToggleChip({
   return (
     <label
       className={cn(
-        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-input px-4 text-sm font-medium transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-input px-4 text-sm font-medium transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
         checked ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
       )}
     >
@@ -351,7 +351,7 @@ export function EventForm({
           className="py-3"
         >
           <span className="flex flex-col">
-            <span className="font-semibold text-foreground">{t('schedule.form.more')}</span>
+            <span className="font-medium text-foreground">{t('schedule.form.more')}</span>
             {showMore ? null : (
               <span className="text-sm">
                 {t('schedule.form.moreSummary', {

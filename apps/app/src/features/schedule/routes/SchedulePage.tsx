@@ -6,7 +6,7 @@ import {
   type LocalDay,
   type Occurrence,
 } from '@lazy-breaker/core';
-import { Button, ButtonCap, EmptyState, Skeleton } from '@lazy-breaker/ui';
+import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { CalendarDays, Plus, Settings2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -140,10 +140,8 @@ export function Component() {
             </Button>
             <Button asChild size="lg">
               <Link to="/schedule/new" aria-label={t('schedule.add')}>
+                <Plus aria-hidden="true" strokeWidth={1.75} />
                 {t(wide ? 'schedule.add' : 'schedule.addShort')}
-                <ButtonCap move="turn">
-                  <Plus strokeWidth={2} />
-                </ButtonCap>
               </Link>
             </Button>
           </div>

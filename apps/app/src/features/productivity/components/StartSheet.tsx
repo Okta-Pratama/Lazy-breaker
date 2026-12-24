@@ -82,7 +82,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
             <label
               key={type.id}
               className={cn(
-                'flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-4 text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-4 text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                 typeId === type.id
                   ? 'border-primary bg-accent text-accent-foreground'
                   : 'hover:bg-secondary',

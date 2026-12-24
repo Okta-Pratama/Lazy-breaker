@@ -1,4 +1,4 @@
-import { Button, ButtonCap, Section, Skeleton } from '@lazy-breaker/ui';
+import { Button, Section, Skeleton } from '@lazy-breaker/ui';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -43,10 +43,8 @@ export function Component() {
         actions={
           <Button asChild variant="outline" size="lg" className="max-lg:hidden">
             <Link to="/schedule/new">
+              <Plus aria-hidden="true" strokeWidth={1.75} />
               {t('schedule.add')}
-              <ButtonCap move="turn">
-                <Plus strokeWidth={2} />
-              </ButtonCap>
             </Link>
           </Button>
         }

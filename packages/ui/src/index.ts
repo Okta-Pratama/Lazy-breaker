@@ -1,5 +1,5 @@
 export { cn } from './lib/cn';
-export { Button, ButtonCap, buttonVariants, type ButtonProps } from './components/button';
+export { Button, buttonVariants, type ButtonProps } from './components/button';
 export { Switch, type SwitchProps } from './components/switch';
 export {
   Card,

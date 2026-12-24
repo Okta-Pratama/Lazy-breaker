@@ -13,7 +13,7 @@
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
 
 :root {
-  --radius: 6px; /* kartu */
+  --radius: 10px; /* kartu, panel, dialog */
   --background: #f5f5f5;
   --foreground: #262626;
   --card: #ffffff;
@@ -44,14 +44,7 @@
   --sky: #2a6aa3; /* Biru langit: hanya "sekarang" */
   --sky-foreground: #ffffff;
   --sky-soft: #e3f0fa;
-  /* Menu dan tab yang sedang dibuka: kapsul yang meluncur. */
-  --selected: #343434;
-  --selected-foreground: #ffffff;
-  /* Titik jarum di ujung tombol charcoal, saat ditunjuk. */
-  --needle: #8ec5e8;
-  --needle-foreground: #262626;
   --switch-knob: #ffffff;
-  --switch-needle: #2a6aa3;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
   /* Berhasil cukup charcoal: biru sudah berarti "sekarang". */
@@ -104,13 +97,7 @@
   --sky: #8ec5e8;
   --sky-foreground: #1c1c1c;
   --sky-soft: #1f2d38;
-  /* Lebih redup daripada tombol utama: kapsul menu selalu tampil, jadi tidak boleh silau. */
-  --selected: #414141;
-  --selected-foreground: #f3f3f3;
-  --needle: #8ec5e8;
-  --needle-foreground: #1c1c1c;
   --switch-knob: #f3f3f3;
-  --switch-needle: #2a6aa3;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;
   --destructive-foreground: #1c1c1c;
@@ -162,17 +149,14 @@
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sky-soft: var(--sky-soft);
-  --color-selected: var(--selected);
-  --color-selected-foreground: var(--selected-foreground);
   --color-switch-knob: var(--switch-knob);
-  --color-switch-needle: var(--switch-needle);
-  /* Yang menampung isi bersudut tegas (About #164): lencana 2 · isian 4 · kartu 6 · panel, dialog &
-     sheet 8. Yang ditekan (tombol, tab, menu, sakelar) berbentuk kapsul. */
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  /* Hanya dua sudut di seluruh aplikasi: 8 untuk yang ditekan dan diisi, 10 untuk yang menampung isi.
+     Lencana dan batang kecil mengikuti ukurannya. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
   --radius-lg: var(--radius);
-  --radius-xl: 8px;
+  --radius-xl: var(--radius);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* Judul tidak dirapatkan lebih dari ini, dan teks kecil tetap berjarak baris 1,5 (T13, T24). */
   --tracking-tight: -0.01em;

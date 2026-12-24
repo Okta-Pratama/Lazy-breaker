@@ -94,7 +94,7 @@ export function InviteSection({
 
   return (
     <section aria-labelledby="invite-title" className="rounded-lg border bg-card p-5">
-      <h2 id="invite-title" className="text-[17px] font-semibold tracking-tight">
+      <h2 id="invite-title" className="text-base font-semibold tracking-tight">
         {t('spaces.invite.title')}
       </h2>
       <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-wrap items-end gap-3">

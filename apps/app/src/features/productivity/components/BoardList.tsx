@@ -91,7 +91,7 @@ export function BoardList({
       ) : null}
 
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">
+        <h2 className="text-base font-semibold text-muted-foreground">
           {showArchived ? t('focus.archivedBoards') : t('focus.boards')}
         </h2>
         {readOnly ? null : (
@@ -121,7 +121,7 @@ export function BoardList({
                   to={`/focus/boards/${board.id}`}
                   className="flex min-h-20 flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm transition-colors duration-150 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="font-semibold">{board.title}</span>
+                  <span className="font-medium">{board.title}</span>
                   <span className="flex justify-between gap-2 text-xs text-muted-foreground">
                     <span>{t('focus.openCount', { count: s?.open ?? 0 })}</span>
                     {s && s.seconds >= 60 ? (

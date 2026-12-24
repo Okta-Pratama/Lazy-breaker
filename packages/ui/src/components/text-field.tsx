@@ -38,7 +38,7 @@ export function TextField({
           aria-describedby={describedBy || undefined}
           className={cn(
             // `w-full`: tanpa ini lebar bawaan isian mendorong baris melebihi layar sempit (T6).
-            'h-11 w-full rounded-md border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-[15px]',
+            'h-11 w-full rounded-md border border-input bg-card px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm',
             trailing ? 'pr-12' : null,
             error &&
               'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15',
@@ -49,12 +49,12 @@ export function TextField({
         {trailing ? <div className="absolute inset-y-0 right-0">{trailing}</div> : null}
       </div>
       {hint && !error ? (
-        <p id={`${id}-hint`} className="text-[13px] text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-[13px] font-medium text-destructive">
+        <p id={`${id}-error`} className="text-sm font-medium text-destructive">
           {error}
         </p>
       ) : null}

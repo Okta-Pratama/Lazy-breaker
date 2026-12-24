@@ -21,7 +21,7 @@ type Topic = StopRow['key'] | 'coach';
 const LINE_LEFT = '-left-5 sm:-left-8 lg:left-0';
 const CONTENT_LEFT = 'pl-[4.25rem] sm:pl-16 lg:pl-44';
 /** Jam perhentian dan jam jarum menempati kolom yang sama, jadi jarum menutup jam yang dilewatinya. */
-const TIME = 'text-sm leading-none tabular-nums sm:text-[15px] lg:text-lg lg:leading-none';
+const TIME = 'text-sm leading-none tabular-nums sm:text-sm lg:text-lg lg:leading-none';
 /** Sebaris dengan baris pertama judul, yang titik tengahnya duduk di garis jamnya. */
 const ON_LINE = 'relative -top-3.5 lg:-top-[1.1rem]';
 const COLUMNS = 'lg:grid lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-14';
@@ -31,20 +31,20 @@ function StopText({ stop }: { stop: Topic }) {
   const soon = stop === 'wakeup' || stop === 'guard' ? SOON[stop] : null;
   return (
     <div>
-      <h3 className="text-[1.375rem] leading-[1.25] font-bold tracking-tight text-balance lg:text-[1.625rem]">
+      <h3 className="text-lg leading-[1.25] font-semibold tracking-tight text-balance">
         {t(`landing.day.stops.${stop}.title`, {
           start: clockText(7 * 60, i18n.language),
           lecture: clockText(8 * 60, i18n.language),
         })}
       </h3>
-      <p className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-3 lg:text-[17px]">
+      <p className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-3 lg:text-base">
         {t(`landing.day.stops.${stop}.body`, {
           focus: earn.blockMinutes,
           reward: earn.rewardMinutes,
           hours: 7,
         })}
       </p>
-      {soon ? <p className="mt-2 text-sm font-semibold">{t(`landing.day.${soon}`)}</p> : null}
+      {soon ? <p className="mt-2 text-sm font-medium">{t(`landing.day.${soon}`)}</p> : null}
     </div>
   );
 }
@@ -146,7 +146,7 @@ export function DayWalk() {
                   <span
                     className={cn(
                       TIME,
-                      'absolute top-0 left-3.5 -translate-y-1/2 font-semibold text-muted-foreground sm:left-2.5 lg:left-[4.75rem]',
+                      'absolute top-0 left-3.5 -translate-y-1/2 font-medium text-muted-foreground sm:left-2.5 lg:left-[4.75rem]',
                     )}
                   >
                     {clockText(row.from, i18n.language)}
@@ -175,7 +175,7 @@ export function DayWalk() {
                 <span
                   className={cn(
                     TIME,
-                    'absolute left-[2.125rem] -translate-y-1/2 bg-background py-1 pr-1 font-bold text-sky sm:left-[2.625rem] lg:left-[4.75rem]',
+                    'absolute left-[2.125rem] -translate-y-1/2 bg-background py-1 pr-1 font-semibold text-sky sm:left-[2.625rem] lg:left-[4.75rem]',
                   )}
                 >
                   <NeedleTime />

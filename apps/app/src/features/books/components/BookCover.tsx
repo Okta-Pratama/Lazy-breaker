@@ -58,7 +58,7 @@ export function BookCover({
           className="flex size-full items-end p-2 text-white"
           style={{ backgroundColor: colorFor(title) }}
         >
-          <span className="line-clamp-4 text-xs leading-snug font-bold">{title}</span>
+          <span className="line-clamp-4 text-xs leading-snug font-semibold">{title}</span>
         </div>
       )}
     </div>

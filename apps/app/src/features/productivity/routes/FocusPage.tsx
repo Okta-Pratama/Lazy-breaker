@@ -150,19 +150,19 @@ export function Component() {
         <nav aria-label={t('focus.teamNav.label')} className="mt-4 flex flex-wrap gap-2">
           <span
             aria-current="page"
-            className="flex min-h-11 items-center rounded-full bg-selected px-5 text-sm font-semibold text-selected-foreground"
+            className="flex min-h-11 items-center rounded-md border border-primary bg-accent px-5 text-sm font-medium text-accent-foreground"
           >
             {t('focus.teamNav.board')}
           </span>
           <Link
             to="/workspace"
-            className="flex min-h-11 items-center rounded-full border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-11 items-center rounded-md border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.whiteboard')}
           </Link>
           <Link
             to={`/spaces/${active.space.id}/tracking`}
-            className="flex min-h-11 items-center rounded-full border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex min-h-11 items-center rounded-md border border-input px-5 text-sm font-medium transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.tracking')}
           </Link>

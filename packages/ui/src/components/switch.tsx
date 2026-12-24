@@ -6,13 +6,12 @@ export type SwitchProps = Omit<ComponentProps<'input'>, 'type' | 'role' | 'onCha
 };
 
 /**
- * Sakelar hidup/mati. Kepalanya membawa garis seperti jarum: biru saat hidup, rebah dan pudar saat
- * mati, jadi keadaannya terbaca dari bentuk juga, bukan hanya dari warna. Bidang sentuhnya 44px;
+ * Sakelar hidup/mati; letak kepalanya ikut menunjukkan keadaannya. Bidang sentuhnya 44px;
  * namanya dari `aria-label` atau `<label>` di sekitarnya.
  */
 export function Switch({ className, onCheckedChange, ...props }: SwitchProps) {
   return (
-    <span className={cn('relative inline-flex h-11 w-[52px] shrink-0 items-center', className)}>
+    <span className={cn('relative inline-flex h-11 w-12 shrink-0 items-center', className)}>
       <input
         type="checkbox"
         role="switch"
@@ -23,14 +22,11 @@ export function Switch({ className, onCheckedChange, ...props }: SwitchProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'relative h-[30px] w-full rounded-full bg-tick-off transition-colors duration-300 ease-out',
+          'relative h-7 w-full rounded-full bg-tick-off transition-colors duration-300 ease-out',
           'peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50',
           // Kepalanya: memanjang selama ditekan, lalu meluncur ke sisi lain.
-          'before:absolute before:top-[3px] before:left-[3px] before:h-6 before:w-6 before:rounded-full before:bg-switch-knob before:transition-[translate,width] before:duration-300 before:ease-out',
-          'peer-checked:before:translate-x-[22px] peer-active:before:w-7 peer-checked:peer-active:before:translate-x-[18px]',
-          // Garis jarumnya.
-          'after:absolute after:top-[9px] after:left-[14px] after:h-3 after:w-0.5 after:rotate-90 after:bg-tick-off after:transition-[translate,rotate,background-color] after:duration-300 after:ease-out',
-          'peer-checked:after:translate-x-[22px] peer-checked:after:rotate-0 peer-checked:after:bg-switch-needle peer-active:after:translate-x-0.5 peer-checked:peer-active:after:translate-x-5',
+          'before:absolute before:top-[3px] before:left-[3px] before:size-[22px] before:rounded-full before:bg-switch-knob before:transition-[translate,width] before:duration-300 before:ease-out',
+          'peer-checked:before:translate-x-5 peer-active:before:w-[26px] peer-checked:peer-active:before:translate-x-4',
         )}
       />
     </span>

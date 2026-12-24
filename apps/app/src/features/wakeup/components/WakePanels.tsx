@@ -101,13 +101,13 @@ export function WakeStatsCard({ logs, now }: { logs: RowOf<'wake_logs'>[]; now: 
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
             <div>
               <dt className="text-muted-foreground">{t('wakeup.stats.onTime')}</dt>
-              <dd className="text-lg font-semibold">
+              <dd className="text-base font-semibold">
                 {t('wakeup.stats.onTimeValue', { done: stats.onTime, total: stats.total })}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t('wakeup.stats.average')}</dt>
-              <dd className="text-lg font-semibold">
+              <dd className="text-base font-semibold">
                 {stats.averageSecondsToWake === null
                   ? '–'
                   : formatDuration(stats.averageSecondsToWake, t)}
@@ -115,7 +115,7 @@ export function WakeStatsCard({ logs, now }: { logs: RowOf<'wake_logs'>[]; now: 
             </div>
             <div>
               <dt className="text-muted-foreground">{t('wakeup.stats.hardest')}</dt>
-              <dd className="text-lg font-semibold">
+              <dd className="text-base font-semibold">
                 {stats.hardestChallenge ? t(`wakeup.challenge.${stats.hardestChallenge}`) : '–'}
               </dd>
             </div>

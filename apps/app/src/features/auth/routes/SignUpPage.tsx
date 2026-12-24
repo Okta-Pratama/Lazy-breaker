@@ -56,7 +56,7 @@ export function Component() {
           {t('auth.signUp.haveAccount')}{' '}
           <Link
             to="/auth/sign-in"
-            className="font-semibold text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             {t('auth.signIn.submit')}
           </Link>

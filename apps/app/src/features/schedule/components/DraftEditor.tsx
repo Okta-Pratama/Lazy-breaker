@@ -93,7 +93,7 @@ export function DraftEditor({
             timeZone={ctx.timeZone}
           />
           {conflicts.hasHard ? (
-            <label className="flex min-h-11 items-center gap-4 border-t py-4 text-[15px]">
+            <label className="flex min-h-11 items-center gap-4 border-t py-4 text-sm">
               <input
                 type="checkbox"
                 className="size-5"

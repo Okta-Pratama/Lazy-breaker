@@ -201,7 +201,7 @@ export function Component() {
                       className="flex flex-1 flex-col gap-2 rounded-t-xl p-4 outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <WhiteboardThumbnail row={row} />
-                      <span className="flex items-center gap-1.5 font-semibold">
+                      <span className="flex items-center gap-1.5 font-medium">
                         {row.is_pinned ? (
                           <Pin
                             aria-label={t('workspace.pinned')}

@@ -104,7 +104,7 @@ export function Component() {
           </div>
 
           <section aria-labelledby="report-pockets">
-            <h2 id="report-pockets" className="text-[17px] font-semibold tracking-tight">
+            <h2 id="report-pockets" className="text-base font-semibold tracking-tight">
               {t('finance.report.planVsActual')}
             </h2>
             <div className="mt-2 overflow-x-auto">
@@ -152,7 +152,7 @@ export function Component() {
                           <td
                             className={cn(
                               'py-2 text-right tabular-nums',
-                              over && 'font-semibold text-destructive',
+                              over && 'font-medium text-destructive',
                             )}
                           >
                             {over ? (
@@ -173,7 +173,7 @@ export function Component() {
           </section>
 
           <section aria-labelledby="report-trend">
-            <h2 id="report-trend" className="text-[17px] font-semibold tracking-tight">
+            <h2 id="report-trend" className="text-base font-semibold tracking-tight">
               {t('finance.report.trend', { count: report.periods.length })}
             </h2>
             <table className="mt-2 w-full text-sm">
@@ -219,7 +219,7 @@ export function Component() {
           </section>
 
           <section aria-labelledby="report-over">
-            <h2 id="report-over" className="text-[17px] font-semibold tracking-tight">
+            <h2 id="report-over" className="text-base font-semibold tracking-tight">
               {t('finance.report.overTitle')}
             </h2>
             {report.overruns.length === 0 ? (

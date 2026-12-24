@@ -10,7 +10,7 @@ const OPTIONS = [
   { value: 'month', label: 'Bulan' },
 ];
 
-function Views({ variant }: { variant: 'tabs' | 'subtabs' }) {
+function Views() {
   const [value, setValue] = useState('day');
   return (
     <ChoiceGroup
@@ -19,7 +19,7 @@ function Views({ variant }: { variant: 'tabs' | 'subtabs' }) {
       options={OPTIONS}
       value={value}
       onChange={setValue}
-      variant={variant}
+      variant="tabs"
     />
   );
 }
@@ -27,9 +27,9 @@ function Views({ variant }: { variant: 'tabs' | 'subtabs' }) {
 /** Tulisan pilihan yang sedang ditempati kapsul. */
 const markedLabel = () => document.querySelector('[data-glide]')?.textContent;
 
-describe.each(['tabs', 'subtabs'] as const)('ChoiceGroup %s', (variant) => {
+describe('ChoiceGroup tabs', () => {
   it('tetap pilihan radio dengan judul grup, dan kapsulnya ikut yang dipilih', async () => {
-    render(<Views variant={variant} />);
+    render(<Views />);
     const group = screen.getByRole('group', { name: 'Tampilan' });
     expect(within(group).getAllByRole('radio')).toHaveLength(3);
     expect(within(group).getByRole('radio', { name: 'Hari' })).toBeChecked();
@@ -41,7 +41,7 @@ describe.each(['tabs', 'subtabs'] as const)('ChoiceGroup %s', (variant) => {
   });
 
   it('bisa dipindah dengan panah keyboard', async () => {
-    render(<Views variant={variant} />);
+    render(<Views />);
     await userEvent.tab();
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('radio', { name: 'Agenda' })).toBeChecked();

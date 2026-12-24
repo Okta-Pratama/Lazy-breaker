@@ -1,4 +1,4 @@
-import { Button, ButtonCap, cn } from '@lazy-breaker/ui';
+import { Button, cn } from '@lazy-breaker/ui';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,10 +25,10 @@ export function Privacy() {
               key={key}
               className="py-6 lg:grid lg:grid-cols-2 lg:items-baseline lg:gap-14 lg:py-8"
             >
-              <dt className="text-xl leading-snug font-bold lg:text-2xl">
+              <dt className="text-lg leading-snug font-semibold">
                 {t(`landing.privacy.items.${key}.title`)}
               </dt>
-              <dd className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-[17px]">
+              <dd className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-base">
                 {t(`landing.privacy.items.${key}.body`)}
               </dd>
             </div>
@@ -42,8 +42,8 @@ export function Privacy() {
 function DownloadRow({ title, body, action }: { title: string; body: string; action: ReactNode }) {
   return (
     <li className="py-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_auto] lg:items-center lg:gap-14 lg:py-8">
-      <h3 className="text-xl leading-snug font-bold lg:text-2xl">{title}</h3>
-      <p className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-[17px]">
+      <h3 className="text-lg leading-snug font-semibold">{title}</h3>
+      <p className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-base">
         {body}
       </p>
       <div className="mt-5 lg:mt-0">{action}</div>
@@ -66,9 +66,7 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
             <Button asChild size="lg" variant="outline" className="lg:min-w-44">
               <a href={href} rel="noopener" download>
                 {t(`landing.download.${key}.action`)}
-                <ButtonCap move="down">
-                  <ArrowDown strokeWidth={2} />
-                </ButtonCap>
+                <ArrowDown aria-hidden="true" strokeWidth={1.75} />
               </a>
             </Button>
           ) : (
@@ -117,18 +115,16 @@ export function Closing({ label, onOpen }: { label: string; onOpen: () => void }
       <div className={WRAP}>
         <h2
           id="closing-title"
-          className="text-[2rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
+          className="text-2xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl"
         >
           {t('landing.closing.title', { left: formatMinutes(left, tLanding) })}
         </h2>
-        <p className="mt-4 text-[17px] text-muted-foreground lg:mt-5 lg:text-lg">
+        <p className="mt-4 text-base text-muted-foreground lg:mt-5 lg:text-lg">
           {t('landing.closing.body', { count: read })}
         </p>
         <Button size="lg" className="mt-8 max-sm:w-full" onClick={onOpen}>
           {label}
-          <ButtonCap>
-            <ArrowRight strokeWidth={2} />
-          </ButtonCap>
+          <ArrowRight aria-hidden="true" strokeWidth={1.75} />
         </Button>
       </div>
     </section>

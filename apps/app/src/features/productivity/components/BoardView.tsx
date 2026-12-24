@@ -203,7 +203,7 @@ export function BoardView(props: BoardViewProps) {
         {activeCard ? (
           <CardTile card={activeCard} now={now} options={options} dragging />
         ) : activeColumn ? (
-          <div className="w-72 rounded-xl border bg-secondary p-3 text-sm font-semibold shadow-lg">
+          <div className="w-72 rounded-xl border bg-secondary p-3 text-sm font-medium shadow-lg">
             {activeColumn.title}
           </div>
         ) : null}
@@ -273,14 +273,14 @@ function SortableColumn({
         >
           <GripVertical aria-hidden="true" className="size-4" strokeWidth={1.75} />
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{column.title}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{column.title}</h2>
         {column.is_done_column ? (
           <Badge variant="outline">{t('focus.column.doneBadge')}</Badge>
         ) : null}
         <span
           className={cn(
             'px-1 text-xs tabular-nums text-muted-foreground',
-            overLimit && 'font-semibold text-destructive',
+            overLimit && 'font-medium text-destructive',
           )}
           title={
             overLimit

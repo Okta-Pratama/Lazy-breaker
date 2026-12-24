@@ -89,7 +89,7 @@ export function BooksView({
             >
               {t('books.continue.title')}
             </h2>
-            <p className="truncate font-semibold">{current.title}</p>
+            <p className="truncate font-medium">{current.title}</p>
             <ProgressBar
               percent={current.percent}
               label={t('books.continue.percent', { percent: Math.round(current.percent) })}
@@ -108,7 +108,7 @@ export function BooksView({
         <ChoiceGroup<Shelf>
           name="books-shelf"
           legend={t('books.shelves.label')}
-          variant="subtabs"
+          variant="tabs"
           value={shelf}
           onChange={setShelf}
           options={[

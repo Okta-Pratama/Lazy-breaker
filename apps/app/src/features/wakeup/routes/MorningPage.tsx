@@ -93,7 +93,7 @@ export function Component() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="flex items-center gap-3 lg:col-span-2">
           <Sun aria-hidden="true" className="size-8 text-amber-500" strokeWidth={1.75} />
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {t(morning ? 'wakeup.morning.greeting.morning' : 'wakeup.morning.greeting.day')}
           </h1>
         </div>

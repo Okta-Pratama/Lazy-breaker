@@ -122,17 +122,14 @@ export function OccurrenceItem({
         allDay ? (
           ''
         ) : (
-          <span className={cn(current && 'font-bold text-foreground')}>
+          <span className={cn(current && 'font-semibold text-foreground')}>
             {formatClock(start, timeZone, locale)}
           </span>
         )
       }
       title={
         <span
-          className={cn(
-            (past || quiet) && 'text-muted-foreground',
-            quiet && 'text-[15px] font-normal',
-          )}
+          className={cn((past || quiet) && 'text-muted-foreground', quiet && 'text-sm font-normal')}
         >
           {href ? (
             <Link to={href} className={ROW_LINK_CLASS}>
@@ -146,9 +143,9 @@ export function OccurrenceItem({
       note={
         note || conflict ? (
           <>
-            {note ? <p className={cn(current && 'font-semibold text-sky')}>{note}</p> : null}
+            {note ? <p className={cn(current && 'font-medium text-sky')}>{note}</p> : null}
             {conflict ? (
-              <p className="font-semibold text-destructive">{t('schedule.conflicts.mark')}</p>
+              <p className="font-medium text-destructive">{t('schedule.conflicts.mark')}</p>
             ) : null}
           </>
         ) : null

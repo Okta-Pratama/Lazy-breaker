@@ -27,7 +27,7 @@ export function StepLayout({
   const total = onboardingSteps.length;
   return (
     <SplitLayout className="min-h-dvh lg:min-h-[min(720px,100dvh)] lg:py-12">
-      <p className="text-[13px] font-semibold text-muted-foreground">
+      <p className="text-sm font-medium text-muted-foreground">
         {t('onboarding.progress', { n, total })}
       </p>
       <div
@@ -40,10 +40,8 @@ export function StepLayout({
       >
         <div className="h-full bg-primary" style={{ width: `${String((n / total) * 100)}%` }} />
       </div>
-      <h1 className="mt-8 text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
-      {description ? (
-        <p className="mt-1.5 text-[15px] text-muted-foreground">{description}</p>
-      ) : null}
+      <h1 className="mt-8 text-2xl font-semibold leading-tight tracking-tight">{title}</h1>
+      {description ? <p className="mt-1.5 text-sm text-muted-foreground">{description}</p> : null}
       <form
         noValidate
         className="mt-8 flex flex-1 flex-col gap-6"

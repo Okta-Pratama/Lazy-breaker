@@ -52,12 +52,12 @@ export function PageHeader({ title, above, description, backTo, actions }: PageH
       <div
         className={cn('max-w-full min-w-0', backTo && 'max-lg:order-1 max-lg:-mt-3 max-lg:w-full')}
       >
-        {above ? <p className="mb-1 text-[15px] text-muted-foreground">{above}</p> : null}
-        <h1 className="text-[28px] leading-[1.2] font-bold tracking-tight text-balance sm:text-[30px]">
+        {above ? <p className="mb-1 text-sm text-muted-foreground">{above}</p> : null}
+        <h1 className="text-2xl leading-[1.2] font-semibold tracking-tight text-balance">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1 max-w-[70ch] text-[15px] text-muted-foreground">{description}</p>
+          <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2 sm:gap-4">{actions}</div> : null}
@@ -138,7 +138,7 @@ export function FullscreenPage({
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>
-        <h1 className="truncate text-base font-semibold">{title}</h1>
+        <h1 className="truncate text-2xl font-semibold">{title}</h1>
       </header>
       <div className="flex flex-1 items-center justify-center">
         <EmptyState

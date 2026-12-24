@@ -22,7 +22,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
       <aside className="ink-panel sticky top-0 hidden h-dvh w-[44%] max-w-[640px] shrink-0 flex-col justify-between p-14 lg:flex">
         <Logo className="h-10 self-start" />
         <div>
-          <p className="max-w-md text-4xl font-bold leading-tight tracking-tight text-balance">
+          <p className="max-w-md text-3xl font-semibold leading-tight tracking-tight text-balance">
             {t('app.tagline')}
           </p>
           <ul className="mt-10 flex max-w-md flex-col gap-5">
@@ -32,7 +32,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
                   <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
                 </span>
                 <div>
-                  <p className="font-semibold">{t(`onboarding.done.loop.${key}.title`)}</p>
+                  <p className="font-medium">{t(`onboarding.done.loop.${key}.title`)}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {t(`onboarding.done.loop.${key}.body`)}
                   </p>

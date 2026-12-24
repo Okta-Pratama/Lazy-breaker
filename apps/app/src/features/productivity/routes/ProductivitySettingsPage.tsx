@@ -38,7 +38,7 @@ export function Component() {
           <WorkspaceCountsAs value={settings.workspaceCountsAs} types={types} />
         </div>
         <section aria-labelledby="types-title" className="flex flex-col gap-3">
-          <h2 id="types-title" className="text-[17px] font-semibold tracking-tight">
+          <h2 id="types-title" className="text-base font-semibold tracking-tight">
             {t('focus.settings.typesTitle')}
           </h2>
           <p className="text-sm text-muted-foreground">{t('focus.settings.typesHint')}</p>

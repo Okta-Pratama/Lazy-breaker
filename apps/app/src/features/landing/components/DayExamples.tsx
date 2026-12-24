@@ -40,13 +40,13 @@ function WakeExample() {
   const solved = useDayTime((m) => m >= clock(6));
   return (
     <div>
-      <p className="flex items-center gap-3 text-[min(2.25rem,9vw)] leading-none font-bold whitespace-nowrap tabular-nums lg:gap-4 lg:text-[3rem]">
+      <p className="flex items-center gap-3 text-2xl leading-none font-semibold whitespace-nowrap tabular-nums lg:gap-4 lg:text-3xl">
         {SUM[0]} + {SUM[1]} =
         <span className="inline-flex h-[1.4em] w-[1.9em] items-center justify-center rounded-md border-2 border-foreground bg-card lg:h-[1.25em]">
           {ANSWER.slice(0, typed)}
         </span>
       </p>
-      <p className="mt-5 flex items-center gap-3 text-[15px] text-muted-foreground">
+      <p className="mt-5 flex items-center gap-3 text-sm text-muted-foreground">
         <Count on={solved ? QUESTIONS : QUESTIONS - 1} total={QUESTIONS} />
         {solved
           ? t('landing.examples.alarmOff')
@@ -78,12 +78,12 @@ function RoutineExample() {
         }))}
       />
       <div
-        className="mt-3 grid text-[15px]"
+        className="mt-3 grid text-sm"
         style={{ gridTemplateColumns: ROUTINE.map((item) => `${item.minutes}fr`).join(' ') }}
       >
         {ROUTINE.map((item) => (
           <div key={item.key} className="min-w-0">
-            <p className="font-semibold">{t(`landing.examples.${item.key}`)}</p>
+            <p className="font-medium">{t(`landing.examples.${item.key}`)}</p>
             <p className="text-sm text-muted-foreground">{formatMinutes(item.minutes, t)}</p>
           </div>
         ))}
@@ -107,10 +107,10 @@ function WorkspaceExample() {
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)');
   const drawn = useDayTime((m) => Math.round(clamp((m - clock(9)) / 70, 1) * 120) / 20);
   return (
-    <div className="rounded-sm border bg-card text-[15px] leading-snug">
-      <p className="border-b px-4 py-3 font-semibold">{t('landing.examples.noteTitle')}</p>
+    <div className="rounded-sm border bg-card text-sm leading-snug">
+      <p className="border-b px-4 py-3 font-medium">{t('landing.examples.noteTitle')}</p>
       <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]">
-        <p className="border-r px-4 py-4 font-semibold">{t('landing.examples.noteCue')}</p>
+        <p className="border-r px-4 py-4 font-medium">{t('landing.examples.noteCue')}</p>
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3 px-4 py-4">
           <p className="min-w-0 flex-[1_1_9rem] text-muted-foreground">
             {t('landing.examples.noteBody')}
@@ -150,7 +150,7 @@ function Row({ time, title, children }: { time: string; title: string; children?
     <div className="flex gap-4 py-3">
       <span className="w-11 shrink-0 text-muted-foreground tabular-nums">{time}</span>
       <div className="min-w-0">
-        <p className="font-semibold">{title}</p>
+        <p className="font-medium">{title}</p>
         {children}
       </div>
     </div>
@@ -163,7 +163,7 @@ function ScheduleExample() {
   const guidance = t('landing.examples.guidance');
   const meeting = t('landing.examples.meeting');
   return (
-    <div className="divide-y border-y text-[15px] leading-snug">
+    <div className="divide-y border-y text-sm leading-snug">
       <Row time={time(10, 30)} title={guidance} />
       <Row time={time(11)} title={meeting}>
         <p className="mt-1 text-sm text-destructive">
@@ -223,11 +223,11 @@ function FocusExample() {
   const earned = Math.floor(minutes / FOCUS.block) * FOCUS.reward;
   return (
     <div>
-      <p className="flex items-center gap-2.5 text-[15px] font-semibold">
+      <p className="flex items-center gap-2.5 text-sm font-medium">
         <span className={cn('size-2.5 rounded-full', running ? 'bg-sky' : 'bg-tick-off')} />
         {t('landing.examples.task')}
       </p>
-      <p className="mt-2 mb-5 text-[min(3rem,14vw)] leading-none font-bold tabular-nums lg:text-[4rem]">
+      <p className="mt-2 mb-5 text-3xl leading-none font-semibold tabular-nums">
         {timerText(seconds)}
       </p>
       <Ruler
@@ -241,8 +241,8 @@ function FocusExample() {
       />
       <p
         className={cn(
-          'mt-3 text-[15px] text-muted-foreground tabular-nums',
-          earned > 0 && 'font-semibold text-foreground',
+          'mt-3 text-sm text-muted-foreground tabular-nums',
+          earned > 0 && 'font-medium text-foreground',
         )}
       >
         {t('landing.examples.earned', { count: earned })}
@@ -260,10 +260,10 @@ function TeamExample() {
     { name: 'Dewi', task: 'sponsor', note: t('landing.examples.notStarted'), running: false },
   ];
   return (
-    <div className="divide-y border-y text-[15px] leading-snug">
+    <div className="divide-y border-y text-sm leading-snug">
       {people.map((person) => (
         <div key={person.name} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3">
-          <span className="w-12 shrink-0 font-semibold">{person.name}</span>
+          <span className="w-12 shrink-0 font-medium">{person.name}</span>
           <span className="min-w-0 flex-[1_1_7rem]">{t(`landing.examples.${person.task}`)}</span>
           <span className="text-muted-foreground tabular-nums">
             {person.running ? (
@@ -287,12 +287,12 @@ function BookExample() {
   );
   return (
     <div>
-      <p className="text-xl leading-relaxed text-pretty lg:text-2xl lg:leading-relaxed">
+      <p className="text-lg leading-relaxed text-pretty">
         {t('landing.examples.quote')}{' '}
         <span
           className={cn(
             // Margin negatif menebus padding, supaya baris yang disorot tetap rata kiri.
-            '-mx-0.5 box-decoration-clone bg-linear-to-r from-foreground/14 to-foreground/14 bg-no-repeat px-0.5 font-semibold transition-[background-size] duration-250 ease-out',
+            '-mx-0.5 box-decoration-clone bg-linear-to-r from-foreground/14 to-foreground/14 bg-no-repeat px-0.5 font-medium transition-[background-size] duration-250 ease-out',
             marked ? 'bg-size-[100%_100%]' : 'bg-size-[0%_100%]',
           )}
         >
@@ -348,16 +348,16 @@ function CoachExample() {
                 <span key={block} className="h-7 w-0.5 bg-tick" />
               ))}
             </div>
-            <p className="mt-2 text-[13px] text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               {weekday.format(MONDAY + i * DAY_MS)}
             </p>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-[15px] font-semibold">
+      <p className="mt-4 text-sm font-medium">
         {t('landing.examples.week', { total: formatMinutes(total, t) })}
       </p>
-      <p className="mt-1 text-[15px] text-muted-foreground">{t('landing.examples.advice')}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t('landing.examples.advice')}</p>
     </div>
   );
 }

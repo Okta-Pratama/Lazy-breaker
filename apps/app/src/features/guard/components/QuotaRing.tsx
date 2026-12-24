@@ -46,7 +46,7 @@ export function QuotaRing({
         ) : null}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-3xl font-bold tabular-nums">{remaining}</span>
+        <span className="text-2xl font-semibold tabular-nums">{remaining}</span>
         <span className="text-xs text-muted-foreground">
           {t('guard.summary.ringUnit', { granted })}
         </span>

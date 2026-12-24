@@ -42,7 +42,7 @@ export function CalendarNav({
       >
         <ChevronLeft aria-hidden="true" className="size-[22px]" strokeWidth={1.75} />
       </Button>
-      <p className="px-1 text-center font-semibold" aria-live="polite">
+      <p className="px-1 text-center font-medium" aria-live="polite">
         {label}
       </p>
       <Button

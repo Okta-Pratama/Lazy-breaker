@@ -129,7 +129,7 @@ export function TypeRow({ type }: { type: RowOf<'activity_types'> }) {
         <ActivityIcon icon={type.icon} color={type.color} className="size-5" />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{type.name}</span>
-          <span className="block text-[13px] text-muted-foreground">
+          <span className="block text-sm text-muted-foreground">
             {t(type.is_productive ? 'focus.settings.counted' : 'focus.settings.notCounted')}
           </span>
         </span>
@@ -298,7 +298,7 @@ export function Goals({
 
   return (
     <section aria-labelledby="goals-title" className="flex flex-col gap-3">
-      <h2 id="goals-title" className="text-[17px] font-semibold tracking-tight">
+      <h2 id="goals-title" className="text-base font-semibold tracking-tight">
         {t('focus.settings.goalsTitle')}
       </h2>
       {goals.length === 0 ? (
@@ -404,7 +404,7 @@ export function WorkspaceCountsAs({
   const known = types.some((type) => type.slug === value);
   return (
     <section aria-labelledby="workspace-title" className="flex flex-col gap-2">
-      <h2 id="workspace-title" className="text-[17px] font-semibold tracking-tight">
+      <h2 id="workspace-title" className="text-base font-semibold tracking-tight">
         {t('focus.settings.workspaceTitle')}
       </h2>
       <label className="flex max-w-sm flex-col gap-1.5 text-sm font-medium">

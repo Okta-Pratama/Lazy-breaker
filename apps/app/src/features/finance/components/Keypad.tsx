@@ -25,7 +25,7 @@ export function Keypad({ value, onChange }: { value: number; onChange: (value: n
           type="button"
           onClick={() => press(key)}
           aria-label={key === 'back' ? t('finance.expense.backspace') : undefined}
-          className="flex h-12 items-center justify-center rounded-lg border bg-card text-lg font-medium tabular-nums outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring active:bg-secondary"
+          className="flex h-12 items-center justify-center rounded-lg border bg-card text-base font-medium tabular-nums outline-none transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring active:bg-secondary"
         >
           {key === 'back' ? (
             <Delete aria-hidden="true" className="size-5" strokeWidth={1.75} />

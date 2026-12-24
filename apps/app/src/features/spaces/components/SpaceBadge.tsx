@@ -10,7 +10,7 @@ export function SpaceBadge({
   space: Pick<SpaceRow, 'id' | 'name' | 'color' | 'kind'>;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const box = { sm: 'size-6 text-[10px]', md: 'size-8 text-xs', lg: 'size-12 text-base' }[size];
+  const box = { sm: 'size-6 text-xs', md: 'size-8 text-xs', lg: 'size-12 text-base' }[size];
   if (space.kind === 'personal') {
     return (
       <span
@@ -24,7 +24,7 @@ export function SpaceBadge({
   return (
     <span
       aria-hidden="true"
-      className={cn('grid shrink-0 place-items-center rounded-md font-semibold text-white', box)}
+      className={cn('grid shrink-0 place-items-center rounded-md font-medium text-white', box)}
       style={{ backgroundColor: space.color ?? defaultSpaceColor(space.id) }}
     >
       {spaceInitials(space.name)}
