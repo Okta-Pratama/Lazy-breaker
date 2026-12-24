@@ -9,6 +9,14 @@ export {
   type CardProps,
 } from './components/card';
 export { Badge, type BadgeProps } from './components/badge';
+export { Panel } from './components/panel';
+export {
+  ListRow,
+  ROW_LINK_CLASS,
+  Section,
+  type ListRowProps,
+  type SectionProps,
+} from './components/section';
 export { Separator } from './components/separator';
 export { Skeleton } from './components/skeleton';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip';
@@ -17,6 +25,7 @@ export {
   SheetClose,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from './components/sheet';

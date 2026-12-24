@@ -11,15 +11,20 @@ export const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-foreground/80 hover:bg-secondary hover:text-secondary-foreground',
-        outline: 'border border-input bg-card hover:bg-secondary',
+        outline: 'border-[1.5px] border-input text-foreground hover:bg-secondary',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        /** Tautan di kanan judul bagian ("Papan", "+ Tambah"). */
+        link: 'text-foreground underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'h-9 px-3.5 text-[13.5px]',
-        // 44px: target sentuh minimum (09 §9)
-        default: 'h-11 px-[18px]',
-        lg: 'h-12 px-6 text-base',
+        // 44px: target sentuh minimum (09 §9), termasuk yang paling kecil.
+        sm: 'h-11 px-4',
+        default: 'h-11 px-5',
+        // Tombol utama halaman.
+        lg: 'h-12 px-5 text-[15px]',
         icon: 'size-11',
+        // Tinggi sentuhnya 44px tanpa menambah tinggi barisnya.
+        link: '-my-2 h-11 gap-1.5 text-[15px]',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },
