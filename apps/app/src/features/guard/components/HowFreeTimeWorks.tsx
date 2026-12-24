@@ -18,7 +18,7 @@ export function HowFreeTimeWorks() {
         <ol className="flex flex-col gap-3">
           {steps.map((step, index) => (
             <li key={step} className="flex items-start gap-3 text-sm">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-accent text-xs font-semibold text-accent-foreground">
                 {index + 1}
               </span>
               <span className="pt-0.5">{step}</span>

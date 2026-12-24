@@ -31,7 +31,7 @@ export function StepLayout({
         {t('onboarding.progress', { n, total })}
       </p>
       <div
-        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+        className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-secondary"
         role="progressbar"
         aria-valuemin={1}
         aria-valuemax={total}

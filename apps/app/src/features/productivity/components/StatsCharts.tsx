@@ -92,7 +92,7 @@ export function WeekChart({ days, types, today }: WeekChartProps) {
                 stroke="var(--card)"
                 strokeWidth={2}
                 maxBarSize={36}
-                radius={i === used.length - 1 ? [4, 4, 0, 0] : 0}
+                radius={i === used.length - 1 ? [2, 2, 0, 0] : 0}
                 isAnimationActive={false}
               />
             ))}
@@ -177,7 +177,7 @@ export function HourChart({ hourly }: { hourly: number[] }) {
             <Bar
               dataKey="minutes"
               fill="var(--primary)"
-              radius={[4, 4, 0, 0]}
+              radius={[2, 2, 0, 0]}
               maxBarSize={16}
               isAnimationActive={false}
             />
@@ -232,7 +232,7 @@ export function Heatmap({ weeks }: { weeks: (HeatmapCell | null)[][] }) {
                     date: dateLabel(cell.day, i18n.language),
                     count: cell.minutes,
                   })}
-                  className={cn('size-3 rounded-[3px]', LEVEL_CLASS[cell.level])}
+                  className={cn('size-3 rounded-xs', LEVEL_CLASS[cell.level])}
                 />
               ) : (
                 <li key={`empty-${String(d)}`} className="size-3" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function Heatmap({ weeks }: { weeks: (HeatmapCell | null)[][] }) {
       >
         {t('focus.stats.heatLess')}
         {([0, 1, 2, 3, 4] as const).map((level) => (
-          <span key={level} className={cn('size-3 rounded-[3px]', LEVEL_CLASS[level])} />
+          <span key={level} className={cn('size-3 rounded-xs', LEVEL_CLASS[level])} />
         ))}
         {t('focus.stats.heatMore')}
       </div>

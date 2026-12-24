@@ -36,9 +36,9 @@ export function RankCard({
                   <span className="truncate">{item.label}</span>
                   <span className="shrink-0 text-muted-foreground tabular-nums">{item.detail}</span>
                 </div>
-                <span aria-hidden="true" className="h-2 rounded-full bg-secondary">
+                <span aria-hidden="true" className="h-2 rounded-xs bg-secondary">
                   <span
-                    className="block h-2 rounded-full bg-primary"
+                    className="block h-2 rounded-xs bg-primary"
                     style={{ width: `${String((item.value / max) * 100)}%` }}
                   />
                 </span>

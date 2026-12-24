@@ -12,10 +12,10 @@ export function PhonePreview() {
     <div
       role="img"
       aria-label={t('landing.preview.label')}
-      className="relative mx-auto w-[17rem] rounded-[2.5rem] border-[6px] border-foreground/10 bg-background p-3 shadow-2xl shadow-primary/10 sm:w-[18.5rem]"
+      className="relative mx-auto w-[17rem] rounded-xl border-[6px] border-foreground/10 bg-background p-3 shadow-2xl shadow-primary/10 sm:w-[18.5rem]"
     >
       <div aria-hidden="true" className="flex flex-col gap-3">
-        <div className="mx-auto h-1.5 w-16 rounded-full bg-foreground/15" />
+        <div className="mx-auto h-1.5 w-16 rounded-xs bg-foreground/15" />
         <div className="px-1">
           <p className="text-[11px] text-muted-foreground">{t('landing.preview.date')}</p>
           <p className="text-lg font-bold">{t('landing.preview.title')}</p>
@@ -38,8 +38,8 @@ export function PhonePreview() {
               <span className="text-base font-bold">90</span> / 120 {t('landing.preview.minutes')}
             </p>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+          <div className="mt-2 h-2 overflow-hidden rounded-xs bg-secondary">
+            <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">{t('landing.preview.relax')}</p>
         </div>

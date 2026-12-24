@@ -19,7 +19,7 @@ export function StepFrame({
   return (
     <section aria-labelledby="guard-step-title" className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
           <Icon aria-hidden="true" className="size-5" />
         </span>
         <h2 id="guard-step-title" className="text-xl font-semibold text-balance">

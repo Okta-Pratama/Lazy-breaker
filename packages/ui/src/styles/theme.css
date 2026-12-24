@@ -11,7 +11,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --radius: 16px; /* kartu */
+  --radius: 6px; /* kartu */
   --background: #f5f5f5;
   --foreground: #262626;
   --card: #ffffff;
@@ -145,11 +145,13 @@
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sky-soft: var(--sky-soft);
-  /* Sudut bertingkat: lencana 6 · tombol & isian 12 · kartu 16 · panel, dialog & sheet 20. */
-  --radius-sm: 6px;
-  --radius-md: 12px;
+  /* Sudut tegas (About #164): lencana 2 · tombol & isian 4 · kartu 6 · panel, dialog & sheet 8.
+     Lingkaran penuh hanya untuk titik penanda; pil dan ikon bulat tidak dipakai. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
   --radius-lg: var(--radius);
-  --radius-xl: 20px;
+  --radius-xl: 8px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* Judul tidak dirapatkan lebih dari ini, dan teks kecil tetap berjarak baris 1,5 (T13, T24). */
   --tracking-tight: -0.01em;

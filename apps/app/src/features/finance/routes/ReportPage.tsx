@@ -202,10 +202,10 @@ export function Component() {
                     <td className="py-2 text-right tabular-nums">{formatRupiah(p.income)}</td>
                     <td className="py-2 text-right tabular-nums">{formatRupiah(p.spent)}</td>
                     <td className="hidden py-2 pl-4 sm:table-cell" aria-hidden="true">
-                      <div className="h-2 rounded-full bg-secondary">
+                      <div className="h-2 overflow-hidden rounded-xs bg-secondary">
                         <div
                           className={cn(
-                            'h-full rounded-full',
+                            'h-full',
                             p.spent > p.income ? 'bg-destructive' : 'bg-primary',
                           )}
                           style={{ width: `${Math.min(100, (p.spent / maxIncome) * 100)}%` }}

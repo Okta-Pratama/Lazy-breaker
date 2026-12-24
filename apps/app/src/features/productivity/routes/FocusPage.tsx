@@ -149,19 +149,19 @@ export function Component() {
         <nav aria-label={t('focus.teamNav.label')} className="mt-4 flex flex-wrap gap-2">
           <span
             aria-current="page"
-            className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
           >
             {t('focus.teamNav.board')}
           </span>
           <Link
             to="/workspace"
-            className="rounded-full border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="rounded-md border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.whiteboard')}
           </Link>
           <Link
             to={`/spaces/${active.space.id}/tracking`}
-            className="rounded-full border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="rounded-md border px-3 py-1.5 text-sm hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t('focus.teamNav.tracking')}
           </Link>

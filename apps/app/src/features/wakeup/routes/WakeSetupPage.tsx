@@ -72,7 +72,7 @@ export function Component() {
           <p className="text-sm text-muted-foreground">
             {t('wakeup.setup.progress', { current: index + 1, total: STEPS.length })}
           </p>
-          <div className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          <div className="flex size-12 items-center justify-center rounded-md bg-accent text-accent-foreground">
             <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
           </div>
           <h2 className="text-xl font-semibold">{t(`wakeup.setup.${step.type}.title`)}</h2>

@@ -87,7 +87,7 @@ export function Component() {
                   <span className="text-xs text-muted-foreground tabular-nums">{d.minutes}</span>
                   <span
                     title={t('guard.stats.dayTooltip', { day: d.day, minutes: d.minutes })}
-                    className="w-full max-w-10 rounded-t bg-primary group-hover:opacity-80"
+                    className="w-full max-w-10 rounded-t-xs bg-primary group-hover:opacity-80"
                     style={{
                       height: `${String(Math.max(d.minutes > 0 ? 4 : 0, (d.minutes / maxDay) * 100))}%`,
                     }}

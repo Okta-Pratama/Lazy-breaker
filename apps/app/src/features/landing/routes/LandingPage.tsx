@@ -106,7 +106,7 @@ export function Component() {
             <div>
               <p
                 data-hero-item
-                className="inline-flex rounded-full border bg-card px-3 py-1 text-xs font-semibold text-primary"
+                className="inline-flex rounded-md border bg-card px-3 py-1 text-xs font-semibold text-primary"
               >
                 {t('landing.hero.eyebrow')}
               </p>
@@ -157,7 +157,7 @@ export function Component() {
                     </span>
                     <h3 className="font-semibold">{t(`landing.features.items.${key}.title`)}</h3>
                     {badge ? (
-                      <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      <span className="ml-auto rounded-sm bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                         {t(`landing.features.items.${key}.badge`)}
                       </span>
                     ) : null}
@@ -177,7 +177,7 @@ export function Component() {
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {STEPS.map((key, i) => (
               <li data-reveal key={key} className="relative rounded-xl border bg-card p-5">
-                <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                <span className="flex size-9 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
                   {i + 1}
                 </span>
                 <h3 className="mt-4 font-semibold">{t(`landing.steps.items.${key}.title`)}</h3>

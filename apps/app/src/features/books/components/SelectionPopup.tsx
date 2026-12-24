@@ -28,7 +28,7 @@ export function SelectionPopup({
     <div
       role="toolbar"
       aria-label={t('books.reader.highlight.colors')}
-      className="fixed z-50 flex items-center gap-1 rounded-full border bg-background p-1 shadow-lg"
+      className="fixed z-50 flex items-center gap-1 rounded-lg border bg-background p-1 shadow-lg"
       style={{ left, top, width: WIDTH }}
       onPointerDown={(e) => e.preventDefault()}
     >
@@ -41,7 +41,7 @@ export function SelectionPopup({
             type="button"
             aria-label={custom ? `${name}: ${custom}` : name}
             title={custom ?? name}
-            className="size-11 rounded-full border-2 border-background ring-1 ring-border transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring"
+            className="size-11 rounded-md border-2 border-background ring-1 ring-border transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring"
             style={{ backgroundColor: color.value }}
             onClick={() => onPick(color.value)}
           />

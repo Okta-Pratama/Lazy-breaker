@@ -118,7 +118,7 @@ export function CardTile({
             >
               <span
                 aria-hidden="true"
-                className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
+                className="grid size-5 place-items-center rounded-sm bg-primary text-[10px] font-semibold text-primary-foreground"
               >
                 {spaceInitials(assignee)}
               </span>

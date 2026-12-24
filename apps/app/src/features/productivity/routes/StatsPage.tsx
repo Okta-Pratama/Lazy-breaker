@@ -192,7 +192,7 @@ export function Component() {
                     </span>
                   </div>
                   <div
-                    className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"
+                    className="mt-1 h-1.5 overflow-hidden rounded-xs bg-secondary"
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={100}
@@ -203,10 +203,7 @@ export function Component() {
                         : t('focus.settings.allTypes')
                     }
                   >
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${g.ratio * 100}%` }}
-                    />
+                    <div className="h-full bg-primary" style={{ width: `${g.ratio * 100}%` }} />
                   </div>
                 </li>
               ))}

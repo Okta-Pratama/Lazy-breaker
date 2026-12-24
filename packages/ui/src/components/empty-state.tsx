@@ -40,7 +40,7 @@ export function EmptyState({
       )}
     >
       {Icon ? (
-        <div className="flex size-14 items-center justify-center rounded-full bg-secondary">
+        <div className="flex size-14 items-center justify-center rounded-lg bg-secondary">
           <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
         </div>
       ) : null}

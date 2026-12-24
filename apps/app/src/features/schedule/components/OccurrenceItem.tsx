@@ -168,7 +168,7 @@ export function OccurrenceItem({
       className={cn(
         view === 'day' && (quiet ? 'py-2 lg:py-2' : 'py-3'),
         current &&
-          'py-4 before:absolute before:inset-y-2 before:-left-5 before:w-1 before:rounded-r-full before:bg-sky sm:before:-left-4 sm:before:rounded-full lg:py-4',
+          'py-4 before:absolute before:inset-y-2 before:-left-5 before:w-1 before:bg-sky sm:before:-left-4 lg:py-4',
       )}
       aria-current={current ? 'true' : undefined}
     >

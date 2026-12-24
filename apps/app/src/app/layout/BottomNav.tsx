@@ -8,7 +8,7 @@ const itemClass =
   'relative flex min-h-[75px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-md text-[12.5px] leading-[1.3] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-[22px] [&_svg]:shrink-0';
 /** Aktif: tulisan tebal dan garis biru di tepi atas (gaya-desain: tanpa kotak charcoal). */
 const activeClass =
-  'font-bold text-foreground before:absolute before:-top-px before:h-[3px] before:w-7 before:rounded-b-xs before:bg-sky';
+  'font-bold text-foreground before:absolute before:-top-px before:h-[3px] before:w-7 before:bg-sky';
 
 /**
  * Lebar dasar yang sama membuat kolomnya rata. Tulisan yang dibesarkan pengguna boleh memakai ruang

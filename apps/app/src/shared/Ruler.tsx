@@ -47,7 +47,7 @@ export function Ruler({
         {ticks.map((tick, i) => (
           <span
             key={i}
-            className={cn('w-0.5 shrink-0 animate-tick rounded-full', tick.className)}
+            className={cn('w-0.5 shrink-0 animate-tick', tick.className)}
             style={{
               height: tick.height,
               animationDelay: `${Math.round((i / ticks.length) * FILL_MS)}ms`,
@@ -56,7 +56,7 @@ export function Ruler({
         ))}
         {limit === null ? null : (
           <span
-            className="absolute -inset-y-[5px] w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+            className="absolute -inset-y-[5px] w-0.5 -translate-x-1/2 bg-foreground"
             style={{ left: position(limit) }}
           />
         )}
@@ -65,7 +65,7 @@ export function Ruler({
             className="absolute -top-3 -bottom-0.5 w-[3px] -translate-x-1/2"
             style={{ left: position(needle) }}
           >
-            <span className="absolute inset-0 animate-needle rounded-full bg-sky before:absolute before:top-0 before:left-1/2 before:size-2.5 before:-translate-1/2 before:rounded-full before:bg-sky">
+            <span className="absolute inset-0 animate-needle bg-sky before:absolute before:top-0 before:left-1/2 before:size-2.5 before:-translate-1/2 before:rounded-full before:bg-sky">
               {needleLabel ? (
                 <span className="absolute bottom-[calc(100%+0.6875rem)] left-1/2 -translate-x-1/2 text-sm leading-none font-bold whitespace-nowrap text-sky tabular-nums">
                   {needleLabel}

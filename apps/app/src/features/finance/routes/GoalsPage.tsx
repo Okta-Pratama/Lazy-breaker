@@ -77,17 +77,14 @@ export function Component() {
                       </div>
                     </div>
                     <div
-                      className="mt-2 h-2 overflow-hidden rounded-full bg-secondary"
+                      className="mt-2 h-2 overflow-hidden rounded-xs bg-secondary"
                       role="progressbar"
                       aria-label={goal.name}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={pct}
                     >
-                      <div
-                        className="h-full rounded-full bg-success"
-                        style={{ width: `${pct}%` }}
-                      />
+                      <div className="h-full bg-success" style={{ width: `${pct}%` }} />
                     </div>
                   </li>
                 );

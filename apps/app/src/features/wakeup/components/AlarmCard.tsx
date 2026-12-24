@@ -37,7 +37,7 @@ export function AlarmCard({
       >
         <div
           className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-full',
+            'flex size-10 shrink-0 items-center justify-center rounded-md',
             alarm.is_enabled
               ? 'bg-accent text-accent-foreground'
               : 'bg-secondary text-muted-foreground',
@@ -69,7 +69,7 @@ export function AlarmCard({
         />
         <span
           aria-hidden="true"
-          className="relative h-6 w-11 rounded-full bg-secondary transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-background after:shadow after:transition-transform peer-checked:after:translate-x-5"
+          className="relative h-6 w-11 rounded-md bg-secondary transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-sm after:bg-background after:shadow after:transition-transform peer-checked:after:translate-x-5"
         />
       </label>
     </Card>

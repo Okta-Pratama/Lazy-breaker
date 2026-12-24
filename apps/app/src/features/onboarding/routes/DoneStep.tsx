@@ -59,7 +59,7 @@ export function Component() {
         <ol className="flex flex-col gap-3">
           {LOOP.map(({ key, icon: Icon }, index) => (
             <li key={key} className="flex items-start gap-4 rounded-xl border bg-card p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
                 <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
               </span>
               <div className="flex flex-col gap-1">

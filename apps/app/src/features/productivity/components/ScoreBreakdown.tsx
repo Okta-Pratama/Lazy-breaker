@@ -26,13 +26,10 @@ export function ScoreBreakdown({ score }: { score: DailyScore }) {
                 </span>
               </div>
               <div
-                className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"
+                className="mt-1 h-1.5 overflow-hidden rounded-xs bg-secondary"
                 aria-hidden="true"
               >
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{ width: `${c.ratio * 100}%` }}
-                />
+                <div className="h-full bg-primary" style={{ width: `${c.ratio * 100}%` }} />
               </div>
             </li>
           ))}
