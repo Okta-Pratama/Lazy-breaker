@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nama aturan di pengaturan Jangan Ganggu Android. -->
+<resources>
+    <string name="sound_rule_name">Lazybreaker: during scheduled time</string>
+</resources>

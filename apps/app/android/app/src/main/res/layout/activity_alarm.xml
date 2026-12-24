@@ -143,5 +143,20 @@
                 android:layout_marginTop="8dp"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/alarm_emergency"
+            style="@style/GuardButton"
+            android:layout_marginTop="40dp"
+            android:text="@string/wake_emergency" />
+
+        <ProgressBar
+            android:id="@+id/alarm_emergency_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="8dp"
+            android:max="100"
+            android:visibility="invisible" />
     </LinearLayout>
 </ScrollView>

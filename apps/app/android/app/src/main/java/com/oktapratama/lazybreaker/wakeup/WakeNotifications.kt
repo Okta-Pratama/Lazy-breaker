@@ -15,6 +15,7 @@ import com.oktapratama.lazybreaker.guard.GuardPlugin
 object WakeNotifications {
     const val RING_ID = 4310
     private const val MISSED_ID = 4311
+    private const val MUTED_ID = 4312
     private const val RING_CHANNEL = "wake_ring"
     private const val INFO_CHANNEL = "wake_info"
 
@@ -60,6 +61,35 @@ object WakeNotifications {
             .build()
     }
 
+    /** Selama alarm dibungkam bergetar: tanpa full-screen intent, dengan tombol untuk menghentikannya. */
+    fun muted(context: Context, label: String, vibrating: Boolean): Notification {
+        ensureChannels(context)
+        val stop = PendingIntent.getService(
+            context,
+            MUTED_ID,
+            Intent(context, RingService::class.java).setAction(RingService.ACTION_STOP_MUTED),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(context, RING_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_lb)
+            .setContentTitle(context.getString(R.string.wake_muted_title, label))
+            .setContentText(context.getString(R.string.wake_muted_text))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .apply { if (vibrating) addAction(0, context.getString(R.string.wake_muted_stop), stop) }
+            .build()
+    }
+
+    /** Yang tertinggal setelah alarm dibungkam lewat; ketukannya membuka Penjaga. */
+    fun mutedDone(context: Context, label: String) = info(
+        context,
+        MUTED_ID,
+        context.getString(R.string.wake_muted_title, label),
+        context.getString(R.string.wake_muted_text),
+        silent = true,
+    )
+
     /** 08 §6: lewat `maxRingMinutes` → "Kamu melewatkan alarm". */
     fun missed(context: Context, label: String) = info(
         context,
@@ -75,7 +105,7 @@ object WakeNotifications {
         context.getString(R.string.wake_failed_text),
     )
 
-    private fun info(context: Context, id: Int, title: String, text: String) {
+    private fun info(context: Context, id: Int, title: String, text: String, silent: Boolean = false) {
         ensureChannels(context)
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
@@ -84,7 +114,7 @@ object WakeNotifications {
             id,
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(GuardPlugin.EXTRA_ROUTE, "/wakeup"),
+                .putExtra(GuardPlugin.EXTRA_ROUTE, "/guard"),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         try {
@@ -94,6 +124,7 @@ object WakeNotifications {
                     .setSmallIcon(R.drawable.ic_stat_lb)
                     .setContentTitle(title)
                     .setContentText(text)
+                    .setSilent(silent)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                     .setAutoCancel(true)
                     .setContentIntent(open)
