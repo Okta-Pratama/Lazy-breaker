@@ -1,6 +1,7 @@
 import { emptyScene, type Scene } from '@lazy-breaker/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearDraftRescue, draftRescue } from './draft-rescue';
+import { draftRescue } from './draft-rescue';
+import { clearRescueNotes } from './rescue-store';
 
 const image = (id: string): Scene => ({
   elements: [
@@ -47,7 +48,8 @@ describe('draftRescue', () => {
     localStorage.setItem('lb-ui', 'gelap');
     draftRescue('okta').write('satu', note(emptyScene()));
     draftRescue('okta').write('dua', note(emptyScene()));
-    clearDraftRescue();
+    localStorage.setItem('lb:book-page:okta:satu', '{}');
+    clearRescueNotes();
     expect(Object.keys(localStorage)).toEqual(['lb-ui']);
   });
 });

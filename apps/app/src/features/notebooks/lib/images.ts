@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useSyncStatus } from '@/app/data/hooks';
 import { useOnline } from '@/shared/use-online';
+import { usePagesRestored } from './page-rescue';
 
 /** Cukup tajam untuk dicetak A5, tanpa menyimpan foto kamera 5 MB utuh. */
 const MAX_SIDE = 1400;
@@ -70,8 +71,12 @@ export async function uploadPendingImages(
   }
 }
 
-/** Kirim gambar yang tertunda setiap kali sinkron selesai, walau bukunya sudah ditutup. */
-export function NotebookImageSync(): null {
+/**
+ * Yang berjalan walau tidak ada buku yang dibuka: mengirim gambar tertunda setiap kali sinkron
+ * selesai, dan menggabungkan tulisan yang tertinggal saat aplikasinya ditutup.
+ */
+export function NotebookSync(): null {
+  usePagesRestored();
   const { db, notebookFiles } = useData();
   const online = useOnline();
   const { state } = useSyncStatus();

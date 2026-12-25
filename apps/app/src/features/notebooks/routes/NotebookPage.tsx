@@ -6,6 +6,7 @@ import { useRepository } from '@/app/data/hooks';
 import { useMySpace } from '@/features/spaces';
 import { BookEditor } from '../components/BookEditor';
 import { useNotebook, usePages } from '../lib/hooks';
+import { usePagesRestored } from '../lib/page-rescue';
 import { useDeviceKey } from '../lib/use-device-key';
 
 export function Component() {
@@ -19,6 +20,7 @@ export function Component() {
   const space = useMySpace(book?.space_id);
   const repo = useRepository('notebook_pages');
   const device = useDeviceKey();
+  const restored = usePagesRestored();
 
   if (book === null || (book && space === null)) {
     return (
@@ -36,7 +38,7 @@ export function Component() {
     );
   }
   // Halaman pertama bisa tiba sesaat setelah bukunya saat sinkron.
-  if (book?.id !== id || !pages?.length || !space || !repo || !device) {
+  if (book?.id !== id || !pages?.length || !space || !repo || !device || !restored) {
     return (
       <div className="p-4" aria-busy="true">
         <Skeleton className="mx-auto h-[70dvh] max-w-lg" />
