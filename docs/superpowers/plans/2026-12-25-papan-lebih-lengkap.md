@@ -1,6 +1,7 @@
 # Rencana: papan tulis lebih lengkap seperti Figma
 
 > **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). **Belum disetujui, belum ada kode.** Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
+> Contoh gambar bagian D: [PC](../../gaya-desain/lapisan-pc.png) · [HP](../../gaya-desain/lapisan-hp.png)
 
 ## Yang sudah ada
 - Bawaan Excalidraw 0.18.1: bentuk, garis, pena, teks, gambar, bingkai, grup, kunci, urutan depan dan belakang, perataan, jarak merata, potong gambar, cari. Sebagian tersembunyi di menu klik kanan atau pintasan keyboard.
@@ -13,6 +14,7 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Ketuk di daftar = terpilih di kanvas, dan sebaliknya.
 - Ganti nama, sembunyikan, kunci, cari, dan geser untuk mengubah urutan atau memindahkan ke bingkai lain.
 - PC: panel di kiri yang bisa ditutup. HP: lembar dari bawah; urutan juga bisa diubah dengan tombol naik dan turun.
+- Panel gaya bawaan Excalidraw pindah dari kiri ke kanan supaya tidak berebut tempat dengan Lapisan. Panel Rancang dan panel gaya sama-sama di kanan, jadi letaknya harus diatur saat keduanya terbuka.
 - Nama disimpan di `customData`. Excalidraw tidak mengenal "sembunyi", jadi elemennya dibuat tembus pandang dan terkunci, dan nilai aslinya disimpan untuk dikembalikan.
 
 ## Bagian E: panel Ukuran dan Gaya
@@ -37,7 +39,7 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 Pena vektor dengan titik kurva seperti Figma, gabung dan potong bentuk, gradasi, serta sudut berbeda di tiap pojok. Itu butuh mesin kanvas lain, dan mengganti mesin berarti memindahkan semua papan lama. Tidak disarankan.
 
 ## Urutan yang disarankan
-D → E → F, masing-masing diuji dan dicoba pemilik sebelum lanjut. Contoh gambar dibuat dulu sebelum bagian D dikerjakan.
+D → E → F, masing-masing diuji dan dicoba pemilik sebelum lanjut.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.
