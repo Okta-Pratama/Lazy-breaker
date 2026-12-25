@@ -52,7 +52,7 @@ Event utama: Kuliah Algoritma (Sen, Rab 08:00)
 Pilihan: **Hanya kejadian ini** (`event_exceptions`, `reschedule`/`skip`) · **Ini dan berikutnya** (event lama diberi `until_date`, lalu dibuat event baru) · **Semua kejadian**.
 
 ### 3.5 Check-in
-Bisa dari notifikasi (§6) dan dari daftar jadwal: tombol **Selesai**, dengan **Telat** dan **Lewati** di menu titik tiga. Di halaman Jadwal tombolnya langsung tampil untuk yang sedang berjalan; yang sudah lewat ditandai lewat titik tiga. Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini ("Kuliah tadi hadir?"). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
+Bisa dari notifikasi (§6) dan dari daftar jadwal: tombol **Selesai**, dengan **Telat** dan **Lewati** di menu titik tiga. Di halaman Jadwal tombolnya langsung tampil untuk yang sedang berjalan; yang sudah lewat ditandai lewat titik tiga. Di Hari Ini yang sudah lewat ditandai dengan lingkaran, satu per satu atau semua sekaligus (About #201). Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini (kotak "Sudah selesai?", jawabannya Selesai atau Tidak). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
 
 ## 4. Sholat
 - Dihitung dengan library `adhan` dari koordinat `profiles.latitude/longitude` dan zona waktu.

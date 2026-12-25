@@ -34,7 +34,7 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] Pemilih ruang di **Produktif** dan **Workspace**: ganti ke ruang tim → hanya board/whiteboard ruang itu yang tampil; board/whiteboard baru dibuat di ruang yang sedang aktif.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).
 - [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak masuk antrean gagal di Pengaturan › Sinkronisasi).
-- [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul lingkaran inisial B; di HP B kartu itu muncul di **Hari Ini › Ditugaskan ke saya**.
+- [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul lingkaran inisial B; di HP B kartu itu muncul di **Hari Ini › Tugas**.
 - [ ] **Komentar**: ketik `@` lalu awal nama anggota → saran nama muncul → pilih → kirim. Ubah dan hapus komentar sendiri; komentar orang lain tidak punya tombol ubah/hapus.
 - [ ] Halaman ruang › **Riwayat**: kartu dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat dengan nama yang benar.
 - [ ] Whiteboard tim disunting A dan B bergantian (juga satu offline lalu online lagi) → coretan keduanya tergabung; bila bentrok di elemen yang sama muncul salinan konflik.

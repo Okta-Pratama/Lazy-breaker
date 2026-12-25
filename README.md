@@ -178,7 +178,7 @@ pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 **Jadwal & pengingat:**
 1. **Pengaturan → Produktif → Jadwal & sholat → Perbarui lokasi** agar waktu sholat muncul (bisa juga mengatur koreksi menit, sholat aktif, durasi, mode Guard, dan jam tidur sehat).
 2. **Produktif → Jadwal → Tambah** → pilih jenis (Rutin, Berkala, Rangkaian, Sekali, Tidur). Jika bertabrakan dengan jadwal lain, bentrok tampil sebelum disimpan; bentrok berat (dua jadwal Wajib) harus dikonfirmasi.
-3. **Hari Ini** menampilkan kegiatan sekarang & berikutnya, sholat berikutnya, tombol check-in, dan **Mulai fokus** untuk menyalakan timer. Kartu **Pengingat** menjelaskan lalu meminta izin notifikasi; di Android 12+ juga izin "Alarm & pengingat" agar tepat waktu.
+3. **Hari Ini** menampilkan kegiatan sekarang & berikutnya, **Mulai fokus** untuk menyalakan timer, dan **Tugas** dengan yang paling mendesak di atas. Yang sudah lewat ditandai dengan satu ketukan pada lingkarannya, atau **Tandai semua selesai**; semuanya bisa diurungkan. Kartu **Pengingat** menjelaskan lalu meminta izin notifikasi; di Android 12+ juga izin "Alarm & pengingat" agar tepat waktu.
 4. Jadwal berulang bisa diubah atau dihapus untuk satu kejadian, kejadian ini & berikutnya, atau semuanya.
 
 **Buku (katalog admin):** jadikan akunmu admin lewat SQL Editor Supabase, ganti `<uuid>` dengan id akun dari Authentication → Users:
@@ -192,7 +192,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 **Produktif:**
 1. **Produktif → Fokus**: tulis yang sedang dikerjakan, pilih jenis, tekan **Mulai**. Sesi selesai tampil per hari dengan total; ketuk sesi untuk mengubah jenis, catatan, tanggal, jam, atau menghapusnya; ▶ melanjutkan pekerjaan yang sama.
 2. **Produktif → Tugas → Buat papan**: board langsung punya kolom Akan Dikerjakan · Sedang Dikerjakan · Selesai. Tambah kartu di bawah kolom, geser kartu antarkolom; kartu di kolom Selesai otomatis ditandai selesai.
-3. Ketuk kartu untuk detail (deskripsi Markdown, checklist, label, prioritas, tenggat, jenis aktivitas). Kartu bertenggat hari ini/terlambat muncul di **Hari Ini**.
+3. Ketuk kartu untuk detail (deskripsi Markdown, checklist, label, prioritas, tenggat, jenis aktivitas). Kartu yang terlambat atau mendekati tenggat, dan kartu tim yang ditugaskan kepadamu, muncul di **Hari Ini**; tekan lingkarannya untuk menyelesaikan.
 4. **Mulai** di bar catatan waktu (atau ▶ di kartu; tombol jam untuk pilihan lain) → pilih jenis aktivitas, centang Pomodoro bila perlu → **Mulai**. Bar timer tampil di atas semua layar: **Jeda**, **Lanjut**, ⏹ **Selesaikan sesi** (ubah jenis, catatan, rating fokus 1–5, atau buang sesi).
 5. Lupa mencatat? **Catat manual**: tanggal, jam mulai, durasi (sampai 30 hari ke belakang).
 6. **Pengaturan → Produktif → Fokus**: jenis aktivitas (tambah, ikon, warna, bobot 0–2) dan batas diam timer. Target harian dan target per jenis ada di **Pengaturan → Perkembangan**.

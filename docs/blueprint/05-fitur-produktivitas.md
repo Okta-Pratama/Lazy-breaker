@@ -16,7 +16,7 @@
 - **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku.
 - Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi.
 - **Batas WIP** per kolom (opsional): peringatan visual bila terlampaui.
-- **Filter:** label, prioritas, tenggat (hari ini, minggu ini, terlambat). Tampilan "Hari Ini" menampilkan kartu bertenggat hari ini di Beranda.
+- **Filter:** label, prioritas, tenggat (hari ini, minggu ini, terlambat). Halaman Hari Ini menampilkan tugasku: yang terlambat, bertenggat sampai pekan ini, dan yang ditugaskan ke saya; lingkarannya memindahkan kartu ke kolom selesai (About #200).
 - Kartu bertenggat ikut dijadwalkan sebagai pengingat (1 jam sebelum) oleh perencana notifikasi Jadwal.
 - Tombol **▶ Mulai** di kartu memulai sesi dengan `card_id` dan jenis aktivitas kartu.
 

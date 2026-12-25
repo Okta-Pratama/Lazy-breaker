@@ -33,7 +33,9 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] Di HP: bar "Sedang mengerjakan apa?" tidak terpotong, tombol header muat satu baris (Statistik & Pengaturan cukup ikon).
 
 ## Layar lain
-- [ ] **Hari Ini** di desktop: panel "Sekarang" selebar halaman, lalu tiga kolom (Berikutnya, Tugas bertenggat, Sejauh ini). Di HP satu kolom.
+- [ ] **Hari Ini** di desktop: panel "Sekarang" selebar halaman, lalu tiga kolom (Berikutnya, Tugas, Sejauh ini). Di HP satu kolom.
+- [ ] **Hari Ini** di HP: tekan lingkaran di kiri tugas → tercoret, lalu hilang, dan muncul **Urungkan**. Buka "… sudah lewat" → **Tandai semua selesai** → Urungkan.
+- [ ] Dari Hari Ini buka satu jadwal, satu tugas, buku, dan **Catat pengeluaran** → panah kembali di tiap halaman pulang ke Hari Ini.
 - [ ] Hari tanpa jadwal: hanya satu ajakan "Tambah jadwal", bukan dua.
 - [ ] **Jadwal** di HP: tombol Pengaturan cukup ikon, tombol header muat satu baris.
 - [ ] **Pengaturan**: Tampilan (tema, bahasa) → daftar **Pengaturan fitur** (Jadwal & Sholat, Produktif, Sinkronisasi; ketuk → halamannya) → Akun.

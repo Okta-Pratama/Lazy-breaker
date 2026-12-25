@@ -100,7 +100,7 @@ Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
-Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang). Di HP berurutan ke bawah:
+Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang), lalu dirapikan sesudah uji pemakaian (About #200 sampai #202, `docs/uji-pemakaian.md`). Di HP berurutan ke bawah:
 ```
 ┌────────────────────────────────────────┐
 │ Kamis, 24 Desember                      │
@@ -118,18 +118,22 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 │ 21.00  Ngaji bareng             45 mnt  │
 │ 22.30  Tidur                     7 jam  │
 │ 7 sudah lewat                        ⌄  │
+│ Lihat jadwal                         ›  │
 │ Lanjutkan (bacaan terakhir, bila ada)   │
-│ Tugas bertenggat                 Papan  │
-│ Ditugaskan ke saya (bila ada)           │
-│ Sedang apa sekarang (ruang tim)         │
+│ Tugas                            Papan  │
+│ ○ Laporan praktikum 6                   │
+│   Terlambat sejak kemarin               │
 │ Sejauh ini                Perkembangan  │
 │ Produktif · Waktu Santai · Uang bulan ini│
 │ · Alarm berikutnya                      │
+│ Timmu sekarang (bila ada yang online)   │
 └────────────────────────────────────────┘
 ```
-- **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Tugas bertenggat dan Ditugaskan ke saya · Sejauh ini dan ruang tim. Garis harinya diberi nama kegiatan.
-- **Sejauh ini** memakai takaran kecil: angkanya tertulis, garisnya merah bila lewat batas. Catatan di bawah panel hanya muncul bila ada yang perlu dijawab atau diketahui (kehadiran jadwal wajib, izin pengingat, tidur kurang).
+- **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Lanjutkan dan Tugas · Sejauh ini dan Timmu sekarang. Garis harinya diberi nama kegiatan.
+- **Sejauh ini** memakai takaran kecil: angkanya tertulis, garisnya merah bila lewat batas. Catatan di bawah panel hanya muncul bila ada yang perlu dijawab atau diketahui ("Sudah selesai?" untuk jadwal wajib, izin pengingat, tidur kurang).
 - Sholat berikutnya tampil di **Berikutnya** seperti kegiatan lain.
+- Panel Sekarang hanya menulis "Mengunci aplikasi" atau "HP senyap" di perangkat yang benar-benar melakukannya. Saat rapat, tombol utamanya tautan rapat.
+- **Mulai di sini** (pengguna baru) memuat langkah yang tersisa: di atas panel selama belum ada yang selesai, sesudahnya di bawah.
 - Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82) dan tombol cepat "Catat" (T83).
 
 ## 5. Onboarding (pertama kali)

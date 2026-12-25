@@ -65,7 +65,7 @@ lazy-breaker/
 │       ├── app/                    AppRoot (layar "Server belum dikonfigurasi"), Providers, router, RequireAuth, FirstSync, PersonalLiveHost (bel Realtime pribadi → sync), layout/nav-items (+ Ruang Tim),
 │       │   │                       PlatformProvider + use-platform, RouteErrorFallback
 │       │   ├── data/               services (env + Supabase), AuthService, DataProvider (sync terjadwal),
-│       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), device
+│       │   │                       hooks (useSession, useRepository, useProfile, useSyncStatus), ui-settings, push-soon (kirim 2 detik setelah berubah), device
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
@@ -75,8 +75,8 @@ lazy-breaker/
 │       │                           EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks, use-today, settings, draft, actions, describe,
 │       │                           links, time, use-checkin)
 │       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
-│       │                           TodayProgress, DueCards, AssignedCards), guard (TodayLeisure), finance (TodayFinance), spaces
-│       │                           (TeamPresenceCards) + components/GettingStarted (Mulai di sini)
+│       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
+│       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Fokus, Tugas, Buku, Tim lewat ?view=; BoardPage, StatsPage,
 │       │                           ProductivitySettingsPage), components/ (LogPanel, BoardsPanel, TeamSchedule = tenggat tim,
 │       │                           TargetSettings = target di /settings/coach, TimeLog, …), lib/ (views, deadlines, hooks, settings, …)

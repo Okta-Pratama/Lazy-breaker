@@ -5,6 +5,33 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Hari Ini (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/uji-pemakaian.md`: catatan uji per halaman, dilihat dari pengguna gaptek, profesional, dan kritikus
+- `packages/core/src/productivity/cards.ts`, `spaces/meta.ts`: tenggat dalam kata sehari-hari, urutan tugas, nama panggilan
+- `features/today`, `features/schedule`, `features/productivity`: satu daftar "Tugas" yang bisa dicentang, jadwal lewat ditandai sekali ketuk dan bisa diurungkan, panduan memulai hanya memuat langkah yang tersisa (About #200 sampai #202)
+- `apps/app/src/shared/`: `use-back-to.ts` pulang ke halaman asal, `use-document-title.ts` judul tab per halaman, `DoneToggle.tsx` lingkaran selesai (About #203)
+- `AppShell.tsx`: tautan "Lewati ke isi" untuk pengguna keyboard
+- `packages/ui/src/components/section.tsx`: judul bagian dan baris daftar turun baris saat hurufnya besar
+**Commit:**
+- `11ceb69` feat(core): tenggat dalam kata sehari-hari, urutan tugas hari ini, dan nama panggilan
+- `2630106` feat(ui): judul bagian dan baris daftar turun baris saat hurufnya besar
+- `bf23392` refactor(app): pengaturan tampilan pindah dari fitur buku ke app/data
+- `99042d8` feat(app): panah kembali ke halaman asal, judul tab per halaman, dan pintasan lewati ke isi
+- `8c1cdbd` feat(today): Hari Ini lebih pendek, tugas bisa dicentang, dan jadwal lewat ditandai sekali ketuk
+- docs: commit dokumen ini sendiri
+**Catatan:** Halaman Sari di HP turun dari 3.393 ke 2.374 px. Belum diuji di HP fisik.
+
+## 2026-12-25 · Fase 10 · Perubahan terkirim segera, perangkat baru menunggu data lengkap (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/db/src/sync/`: unduhan pertama per batch dan beberapa tabel sekaligus, perubahan bisa dikirim tanpa mengunduh ulang
+- `apps/app/src/app/`: perubahan dikirim sesaat setelah dibuat dan saat aplikasi ditinggalkan, layar "Menyiapkan data akunmu" menunggu data utama (About #199)
+**Commit:**
+- `2618e8d` perf(db): unduhan pertama per batch dan beberapa tabel sekaligus, perubahan bisa dikirim tanpa mengunduh
+- `f92870c` fix(platform): perubahan terkirim segera, perangkat baru menunggu data lengkap
+- docs: commit dokumen ini sendiri
+**Catatan:** Diukur di laptop: perubahan tiba di server 2,1 detik setelah dibuat (tadinya sekitar 30 detik), akun padat siap dalam 1,6 detik.
+
 ## 2026-12-25 · Fase 10 · Perubahan papan tidak hilang saat halaman dimuat ulang (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/{draft-note,merge,files,blb}.ts`: bentuk catatan darurat, dan kanvas yang mengikuti hasil gabungan
