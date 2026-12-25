@@ -204,7 +204,8 @@
     "descriptions": {
       "stats": "Statistics and AI Coach tips",
       "settings": "Account, features, and app"
-    }
+    },
+    "skip": "Skip to content"
   },
   "common": {
     "back": "Back",

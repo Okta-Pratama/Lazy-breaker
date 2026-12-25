@@ -9,6 +9,7 @@ import { MyInvites, SpaceSwitcher, TeamPanel, useActiveSpace } from '@/features/
 import { WhiteboardsPanel } from '@/features/workspace';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { PAGE_CLASS } from '@/shared/Page';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { BoardsPanel } from '../components/BoardsPanel';
 import { FocusSettingsButton } from '../components/FocusSettingsButton';
 import { LogPanel } from '../components/LogPanel';
@@ -22,6 +23,7 @@ import { focusViewOf, focusViews, type FocusView } from '../lib/views';
  */
 export function Component() {
   const { t } = useTranslation();
+  useDocumentTitle(t('focus.title'));
   const [params, setParams] = useSearchParams();
   const active = useActiveSpace();
   const team = active?.kind === 'team';

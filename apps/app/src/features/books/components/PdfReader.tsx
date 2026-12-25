@@ -32,6 +32,7 @@ import { Document, Page } from 'react-pdf';
 import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { useUiSettings } from '@/app/data/ui-settings';
+import { useBackTo } from '@/shared/use-back-to';
 import { pdfDocumentOptions } from '../lib/pdfjs';
 import { setFinished, type ResumeOffer } from '../lib/progress-store';
 import { createPdfSearch } from '../lib/reader-search';
@@ -88,11 +89,12 @@ const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min)
 
 function PdfError() {
   const { t } = useTranslation();
+  const backTo = useBackTo('/books');
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/books" aria-label={t('common.back')}>
+          <Link to={backTo} aria-label={t('common.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

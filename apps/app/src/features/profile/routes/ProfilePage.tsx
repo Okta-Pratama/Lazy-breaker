@@ -12,6 +12,7 @@ import { PAGE_CLASS } from '@/shared/Page';
 import { ProfileHeader } from '@/shared/ProfileHeader';
 import { ProfileNumbers } from '@/shared/ProfileNumbers';
 import { useBackTo } from '@/shared/use-back-to';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { EditProfileSheet } from '../components/EditProfileSheet';
 import { useMyNumbers } from '../lib/use-my-numbers';
 
@@ -22,6 +23,7 @@ export function Component() {
   const { t } = useTranslation();
   const profile = useProfile();
   const backTo = useBackTo('/');
+  useDocumentTitle(t('profile.title'));
   const numbers = useMyNumbers(profile?.timezone);
   const teams = useMySpaces()?.filter((s) => s.kind === 'team');
   const counts = useMemberCounts();

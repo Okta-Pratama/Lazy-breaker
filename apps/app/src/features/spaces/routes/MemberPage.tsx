@@ -9,6 +9,7 @@ import { PAGE_CLASS } from '@/shared/Page';
 import { ProfileHeader } from '@/shared/ProfileHeader';
 import { ProfileNumbers } from '@/shared/ProfileNumbers';
 import { useBackTo } from '@/shared/use-back-to';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { useMemberProfiles, useMySpace, useSpaceLive, useSpaceMembers } from '../lib/hooks';
 import { useMinute, useStatusText } from '../lib/use-status-text';
@@ -24,6 +25,7 @@ export function Component() {
   const members = useSpaceMembers(spaceId);
   const basic = useMemberProfiles(spaceId).find((p) => p.userId === userId);
   const backTo = useBackTo('/focus?view=team');
+  useDocumentTitle(basic?.displayName);
   const now = useMinute();
   const statusText = useStatusText(spaceId, now);
   const status = useSpaceLive(spaceId).statuses?.find((s) => s.userId === userId);

@@ -16,6 +16,7 @@ import { usePlatform } from '@/app/use-platform';
 import { useMemberNames, useMySpace, useSpaceMembers } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Page, PAGE_CLASS } from '@/shared/Page';
+import { useBackState, useBackTo } from '@/shared/use-back-to';
 import { useUndoable } from '@/shared/use-undoable';
 import { ConflictList } from '../components/ConflictList';
 import { MeetingForm } from '../components/MeetingForm';
@@ -45,8 +46,9 @@ function Loading() {
 
 function NotFound() {
   const { t } = useTranslation();
+  const home = useBackTo('/focus');
   return (
-    <Page title={t('meetings.title')} backTo="/focus">
+    <Page title={t('meetings.title')} backTo={home}>
       <EmptyState icon={CalendarRange} title={t('meetings.notFound')} />
     </Page>
   );
@@ -57,6 +59,8 @@ export function NewMeetingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const origin = useBackState();
+  const home = origin?.back ?? '/focus';
   const mine = useMySpace(params.get('space') ?? undefined);
   const ctx = useScheduleContext();
   const meetings = useRepository('space_meetings');
@@ -71,20 +75,20 @@ export function NewMeetingPage() {
     const row = await meetings.create({ space_id: spaceId, ...meetingFields(draft, ctx.timeZone) });
     // Yang mengundang tentu datang; masih bisa diubah.
     await replies.create({ space_id: spaceId, meeting_id: row.id, answer: 'yes' });
-    void navigate(`/schedule/meeting/${row.id}`, { replace: true });
+    void navigate(`/schedule/meeting/${row.id}`, { replace: true, state: origin });
   }
 
   return (
     <Page
       title={t('meetings.create')}
-      backTo="/focus"
+      backTo={home}
       description={t('meetings.createFor', { space: mine.space.name })}
     >
       <MeetingForm
         initial={newMeetingDraft(currentLocalDay(new Date(), ctx.timeZone, ctx.dayStart))}
         submitLabel={t('meetings.create')}
         onSubmit={create}
-        onCancel={() => void navigate('/focus')}
+        onCancel={() => void navigate(home)}
       />
     </Page>
   );
@@ -103,14 +107,27 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
   const locale = i18n.language;
   const { meeting, spaceName, answer } = entry;
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const origin = useBackState();
+  const home = origin?.back ?? '/focus';
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
   const now = useNow(60_000);
   const mine = useMySpace(meeting.space_id);
   const meetings = useRepository('space_meetings');
   const undoable = useUndoable();
-  const [editing, setEditing] = useState(false);
+  // Di alamatnya, supaya tombol Kembali di formulir benar-benar menutup formulirnya.
+  const editing = params.get('edit') === '1';
+  const setEditing = (on: boolean) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (on) next.set('edit', '1');
+        else next.delete('edit');
+        return next;
+      },
+      { replace: true, state: origin },
+    );
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   /** Kejadian yang dibuka (`?date=`), atau yang berikutnya. */
@@ -138,9 +155,13 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
   if (!ctx || mine === undefined) return <Loading />;
   const editor = can(mine?.role, 'edit_content');
 
-  if (editing) {
+  if (editing && editor) {
     return (
-      <Page title={t('meetings.edit')} backTo={`/schedule/meeting/${meeting.id}`}>
+      <Page
+        title={t('meetings.edit')}
+        backTo={`/schedule/meeting/${meeting.id}`}
+        backState={origin}
+      >
         <MeetingForm
           initial={meetingToDraft(meeting)}
           submitLabel={t('schedule.form.save')}
@@ -171,7 +192,7 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
   return (
     <Page
       title={meeting.title}
-      backTo="/focus"
+      backTo={home}
       description={[
         spaceName,
         occurrence
@@ -237,7 +258,7 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
           setConfirmDelete(false);
           if (!meetings) return;
           undoable(meeting.title, ['space_meetings'], () => meetings.softDelete(meeting.id))
-            .then(() => navigate('/focus', { replace: true }))
+            .then(() => navigate(home, { replace: true }))
             .catch((error: unknown) => console.error('Rapat gagal dihapus', error));
         }}
       />

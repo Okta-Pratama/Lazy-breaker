@@ -34,8 +34,9 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Page, PAGE_CLASS } from '@/shared/Page';
+import { useBackState } from '@/shared/use-back-to';
 import { prefillFromParams } from '../lib/prefill';
 import { useGuardSettings, useSaveEventSound, type EventSound } from '@/app/data/guard-settings';
 import { useRepository } from '@/app/data/hooks';
@@ -92,19 +93,27 @@ export function NewSchedulePage() {
   const now = useNow(60_000);
   const [params, setParams] = useSearchParams();
   const kind = WIZARD_KINDS.find((k) => k.kind === params.get('kind'))?.kind ?? null;
+  const origin = useBackState();
+  const home = origin?.back ?? '/schedule';
+  // Formulirnya juga bisa dibuka langsung dari Hari Ini atau AI Coach. Kembali ke pilihan jenis
+  // hanya bila memang datang dari sana.
+  const state: unknown = useLocation().state;
+  const chosen = typeof state === 'object' && state !== null && 'chosen' in state;
+  const choose = (next: WizardKind) =>
+    setParams({ kind: next }, { state: { ...origin, chosen: true } });
 
   if (!rows || !ctx) return <Loading />;
   const today = currentLocalDay(now, ctx.timeZone, ctx.dayStart);
 
   if (kind === null) {
     return (
-      <Page title={t('schedule.wizard.chooseTitle')} backTo="/schedule">
+      <Page title={t('schedule.wizard.chooseTitle')} backTo={home}>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {WIZARD_KINDS.map(({ kind: k, icon: Icon }) => (
             <li key={k}>
               <button
                 type="button"
-                onClick={() => setParams({ kind: k })}
+                onClick={() => choose(k)}
                 className="flex h-full w-full items-start gap-4 rounded-lg border bg-card p-6 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Icon
@@ -134,7 +143,11 @@ export function NewSchedulePage() {
       (e) => e.is_active && e.kind !== 'step' && e.kind !== 'sleep' && !e.all_day,
     );
     return (
-      <Page title={t('schedule.wizard.chooseAnchor')} backTo="/schedule/new">
+      <Page
+        title={t('schedule.wizard.chooseAnchor')}
+        backTo={chosen ? '/schedule/new' : home}
+        backState={chosen ? origin : undefined}
+      >
         {anchors.length === 0 ? (
           <EmptyState
             icon={Footprints}
@@ -142,7 +155,7 @@ export function NewSchedulePage() {
             description={t('schedule.wizard.noAnchorDescription')}
             action={{
               label: t('schedule.kinds.routine.title'),
-              onClick: () => setParams({ kind: 'routine' }),
+              onClick: () => choose('routine'),
             }}
           />
         ) : (
@@ -152,7 +165,7 @@ export function NewSchedulePage() {
                 key={e.id}
                 lead={e.start_time ? formatWallClock(e.start_time, i18n.language) : ''}
                 title={
-                  <Link to={`/schedule/routine/${e.id}`} className={ROW_LINK_CLASS}>
+                  <Link to={`/schedule/routine/${e.id}`} state={origin} className={ROW_LINK_CLASS}>
                     {e.title}
                   </Link>
                 }
@@ -179,18 +192,22 @@ export function NewSchedulePage() {
     if (!repos) return;
     const row = await repos.events.create(fields);
     if (sound !== 'auto') await saveSound([row.id], sound);
-    void navigate(`/schedule/${row.id}?date=${row.start_date}`, { replace: true });
+    void navigate(`/schedule/${row.id}?date=${row.start_date}`, { replace: true, state: origin });
   }
 
   return (
-    <Page title={t(`schedule.kinds.${kind}.title`)} backTo="/schedule/new">
+    <Page
+      title={t(`schedule.kinds.${kind}.title`)}
+      backTo={chosen ? '/schedule/new' : home}
+      backState={chosen ? origin : undefined}
+    >
       <DraftEditor
         initial={initial}
         rows={rows}
         ctx={ctx}
         submitLabel={t('schedule.form.save')}
         onSubmit={create}
-        onCancel={() => void navigate('/schedule')}
+        onCancel={() => void navigate(home)}
       />
     </Page>
   );
@@ -217,6 +234,8 @@ export function ScheduleDetailPage() {
   const saveSound = useSaveEventSound();
   const guardSettings = useGuardSettings();
   const repos = useScheduleRepos();
+  const origin = useBackState();
+  const home = origin?.back ?? '/schedule';
   // Di alamatnya, supaya tombol "Ubah jadwal" di daftar bentrok bisa langsung membuka formulirnya.
   const editing = params.get('edit') === '1';
   const setEditing = (on: boolean) =>
@@ -227,7 +246,7 @@ export function ScheduleDetailPage() {
         else next.delete('edit');
         return next;
       },
-      { replace: true },
+      { replace: true, state: origin },
     );
   const [pending, setPending] = useState<{
     mode: 'edit' | 'delete';
@@ -242,7 +261,7 @@ export function ScheduleDetailPage() {
   const event = rows.events.find((e) => e.id === id);
   if (!event) {
     return (
-      <Page title={t('schedule.detailTitle')} backTo="/schedule">
+      <Page title={t('schedule.detailTitle')} backTo={home}>
         <EmptyState icon={CalendarRange} title={t('schedule.detail.notFound')} />
       </Page>
     );
@@ -321,7 +340,7 @@ export function ScheduleDetailPage() {
             applyDeletePlan(repos, plan, steps),
           ),
         () => {
-          if (plan.deleteIds.length > 0) void navigate('/schedule', { replace: true });
+          if (plan.deleteIds.length > 0) void navigate(home, { replace: true });
         },
       );
     }
@@ -335,7 +354,11 @@ export function ScheduleDetailPage() {
 
   if (editing) {
     return (
-      <Page title={t('schedule.detail.editTitle')} backTo={`/schedule/${event.id}?date=${date}`}>
+      <Page
+        title={t('schedule.detail.editTitle')}
+        backTo={`/schedule/${event.id}?date=${date}`}
+        backState={origin}
+      >
         <DraftEditor
           initial={eventToDraft(event, eventSound)}
           rows={rows}
@@ -392,7 +415,7 @@ export function ScheduleDetailPage() {
   return (
     <Page
       title={event.title}
-      backTo="/schedule"
+      backTo={home}
       description={t('schedule.detail.occurrenceOn', { date: formatDay(date, i18n.language) })}
     >
       <dl className="max-w-2xl divide-y border-y">
@@ -406,7 +429,7 @@ export function ScheduleDetailPage() {
 
       {anchor ? (
         <Button asChild variant="link" size="link" className="mt-4 max-w-full whitespace-normal">
-          <Link to={`/schedule/routine/${anchor.id}`}>
+          <Link to={`/schedule/routine/${anchor.id}`} state={origin}>
             {t('schedule.detail.partOf', { title: anchor.title })}
           </Link>
         </Button>
@@ -420,7 +443,7 @@ export function ScheduleDetailPage() {
         ) : null}
         {event.kind !== 'step' && event.kind !== 'sleep' && !event.all_day ? (
           <Button asChild size="lg" variant="outline">
-            <Link to={`/schedule/routine/${event.id}`}>
+            <Link to={`/schedule/routine/${event.id}`} state={origin}>
               <Footprints aria-hidden="true" strokeWidth={1.75} />
               {ownSteps.length > 0 ? t('schedule.detail.routine') : t('schedule.detail.addRoutine')}
             </Link>
@@ -466,7 +489,7 @@ export function ScheduleDetailPage() {
                   applyDeletePlan(repos, planRecurringDelete(event, date, 'all'), steps),
                 ),
               () => {
-                void navigate('/schedule', { replace: true });
+                void navigate(home, { replace: true });
               },
             );
           }
@@ -511,6 +534,7 @@ export function RoutinePage() {
 function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowOf<'events'>[] }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const origin = useBackState();
   const repo = useRepository('events');
   const [items, setItems] = useState<StepDraft[]>(() =>
     steps.map((s) => ({ key: s.id, title: s.title, durationMinutes: s.duration_minutes })),
@@ -579,6 +603,7 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
     <Page
       title={t('schedule.routineTitle')}
       backTo={`/schedule/${anchor.id}`}
+      backState={origin}
       description={t('schedule.routine.anchor', { title: anchor.title, time: anchorTime })}
     >
       <ol className="max-w-2xl divide-y border-y empty:hidden">
@@ -693,7 +718,11 @@ function RoutineEditor({ anchor, steps }: { anchor: RowOf<'events'>; steps: RowO
         <Button size="lg" disabled={busy || !validItems} onClick={() => void save()}>
           {busy ? t('schedule.form.saving') : t('schedule.routine.save')}
         </Button>
-        <Button size="lg" variant="ghost" onClick={() => void navigate(`/schedule/${anchor.id}`)}>
+        <Button
+          size="lg"
+          variant="ghost"
+          onClick={() => void navigate(`/schedule/${anchor.id}`, { state: origin })}
+        >
           {t('schedule.form.cancel')}
         </Button>
       </div>

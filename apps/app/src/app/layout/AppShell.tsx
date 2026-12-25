@@ -1,3 +1,5 @@
+import { cn } from '@lazy-breaker/ui';
+import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
 import { TimerHost } from '@/features/productivity';
 import { SearchHost } from '@/features/search';
@@ -17,6 +19,29 @@ function useFullscreen(): boolean | 'phone' {
   return modes.includes(true) || (modes.includes('phone') && 'phone');
 }
 
+const MAIN_ID = 'main';
+const MAIN_CLASS = 'min-w-0 flex-1 outline-none';
+
+/**
+ * Perhentian pertama tombol Tab: melompati sidebar langsung ke isi halaman (T76). Fokusnya dipindah
+ * lewat kode, karena alamat `#main` akan dibaca router sebagai pindah halaman.
+ */
+function SkipLink() {
+  const { t } = useTranslation();
+  return (
+    <a
+      href={`#${MAIN_ID}`}
+      className="fixed top-3 left-3 z-50 -translate-y-20 rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground outline-none focus-visible:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      onClick={(event) => {
+        event.preventDefault();
+        document.getElementById(MAIN_ID)?.focus();
+      }}
+    >
+      {t('nav.skip')}
+    </a>
+  );
+}
+
 export function AppShell() {
   const fullscreen = useFullscreen();
   const { pathname } = useLocation();
@@ -25,10 +50,11 @@ export function AppShell() {
     return (
       <MotionProvider>
         <div className="flex min-h-dvh">
+          <SkipLink />
           <div className="max-lg:hidden">
             <Sidebar />
           </div>
-          <main className="min-w-0 flex-1">
+          <main id={MAIN_ID} tabIndex={-1} className={MAIN_CLASS}>
             <Outlet />
           </main>
           <SearchHost />
@@ -53,12 +79,20 @@ export function AppShell() {
   return (
     <MotionProvider>
       <div className="flex min-h-dvh">
+        <SkipLink />
         <Sidebar />
         {/*
         Android 15+ memaksa edge-to-edge: konten digambar di bawah status bar dan bar navigasi.
         pt = tinggi status bar; pb = menu bawah yang melayang (5,75rem) + bar gestur/tombol di HP.
       */}
-        <main className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]">
+        <main
+          id={MAIN_ID}
+          tabIndex={-1}
+          className={cn(
+            MAIN_CLASS,
+            'pt-[env(safe-area-inset-top)] pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]',
+          )}
+        >
           <OfflineBanner />
           <TimerHost />
           <PageTransition id={pathname}>

@@ -6,12 +6,12 @@ import { MoreSheet } from './MoreSheet';
 import { findActiveNavKey, navItems } from './nav-items';
 
 const itemClass =
-  'relative flex min-h-[52px] w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-md text-xs leading-[1.3] font-medium text-muted-foreground outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-[22px] [&_svg]:shrink-0';
+  'relative flex min-h-[52px] w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-md text-[min(0.75rem,3.9vw)] leading-[1.3] font-medium text-muted-foreground outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-[22px] [&_svg]:shrink-0';
 const activeClass = 'font-medium text-foreground';
 
 /**
  * Lebar dasar yang sama membuat kolomnya rata. Tulisan yang dibesarkan pengguna boleh memakai ruang
- * kosong tetangganya, dan baru dipotong bila seluruh menu sudah penuh.
+ * kosong tetangganya, dan berhenti membesar (`3.9vw`) saat seluruh menu sudah penuh.
  */
 const labelClass = 'max-w-full min-w-[15vw] truncate px-0.5 text-center';
 const cellClass = 'min-w-0 flex-auto';

@@ -19,6 +19,7 @@ import { currentDeviceId } from '@/app/data/device';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useOnline } from '@/shared/use-online';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { BookCover, ProgressBar } from '../components/BookCover';
 import { Stat } from '../components/Stat';
 import { loadBookFile } from '../lib/book-file';
@@ -60,6 +61,7 @@ export function Component() {
   const progressRepo = useRepository('reading_progress');
   const offline = useOfflineAvailable(id);
   const minutes = useReadingMinutes(id, profile?.timezone ?? 'Asia/Jakarta');
+  useDocumentTitle(data?.book?.title);
   const [actionFailed, setActionFailed] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadFailed, setDownloadFailed] = useState(false);

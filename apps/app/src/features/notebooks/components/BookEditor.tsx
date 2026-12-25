@@ -62,6 +62,7 @@ import { formatDay } from '@/features/schedule';
 import type { MySpace } from '@/features/spaces';
 import { FormulaSheet, FramePicker, type FormulaSheetMode } from '@/features/workspace';
 import { useBackTo } from '@/shared/use-back-to';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { useOnline } from '@/shared/use-online';
 import { useUndoable } from '@/shared/use-undoable';
@@ -128,6 +129,7 @@ export function BookEditor({
   const timeZone = useProfile()?.timezone;
   const undoable = useUndoable();
   const backTo = useBackTo('/focus?view=books');
+  useDocumentTitle(row.title);
   const wide = useMediaQuery('(min-width: 1024px)');
   const touch = useMediaQuery('(pointer: coarse)');
   const canWrite = can(space.role, 'edit_content', space.kind);
@@ -671,7 +673,7 @@ export function BookEditor({
   return (
     <BookContext value={value}>
       <div
-        className="fixed inset-x-0 z-30 flex bg-background lg:left-[88px] lg:can-hover:left-[72px]"
+        className="fixed inset-x-0 z-30 flex bg-background lg:left-[104px] lg:can-hover:left-[72px]"
         style={style}
       >
         {wide ? (

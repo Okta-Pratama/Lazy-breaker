@@ -22,6 +22,7 @@ import { guardEpubContent } from '../lib/epub-sanitize';
 import { paginatorAttributes, READER_THEMES, readerCss } from '../lib/epub-style';
 import { HIGHLIGHT_COLORS } from '../lib/highlight-colors';
 import { useUiSettings, useUpdateUiSettings } from '@/app/data/ui-settings';
+import { useBackTo } from '@/shared/use-back-to';
 import { setFinished, type ResumeOffer } from '../lib/progress-store';
 import { createEpubSearch } from '../lib/reader-search';
 import { useAutoHide, useFullscreen } from '../lib/use-reader-chrome';
@@ -186,11 +187,12 @@ function sectionLabels(view: View): (index: number) => string | null {
 
 function EpubError() {
   const { t } = useTranslation();
+  const backTo = useBackTo('/books');
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/books" aria-label={t('common.back')}>
+          <Link to={backTo} aria-label={t('common.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

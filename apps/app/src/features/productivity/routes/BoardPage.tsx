@@ -9,6 +9,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTeamContext } from '@/features/spaces';
 import { useRefreshFrames } from '@/features/workspace';
 import { Page } from '@/shared/Page';
+import { useBackState } from '@/shared/use-back-to';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { CardPeopleContext } from '../lib/card-people';
 import { useTimerStore } from '../lib/timer-store';
 import { useCardSeconds } from '../lib/use-card-seconds';
@@ -68,6 +70,10 @@ export function Component() {
   const sessions = useMySessions();
   const running = useRunningSession();
 
+  const origin = useBackState();
+  const backTo = origin?.back ?? BOARDS_PATH;
+  useDocumentTitle(data?.board.title);
+
   const openCardId = params.get('card');
   const setOpenCard = (cardId: string | null) =>
     setParams(
@@ -77,7 +83,7 @@ export function Component() {
         else next.delete('card');
         return next;
       },
-      { replace: true },
+      { replace: true, state: origin },
     );
 
   const filtered = useMemo(
@@ -161,7 +167,7 @@ export function Component() {
     <div className="flex w-full flex-col px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="ghost" size="icon" className="-ml-3 lg:-ml-12">
-          <Link to={BOARDS_PATH} aria-label={t('focus.board.back')}>
+          <Link to={backTo} aria-label={t(origin ? 'common.back' : 'focus.board.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

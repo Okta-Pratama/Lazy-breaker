@@ -204,7 +204,8 @@
     "descriptions": {
       "stats": "Statistik dan saran AI Coach",
       "settings": "Akun, fitur, dan aplikasi"
-    }
+    },
+    "skip": "Lewati ke isi"
   },
   "common": {
     "back": "Kembali",
