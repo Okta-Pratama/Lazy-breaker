@@ -36,6 +36,8 @@ export function memberStatuses(input: {
   members: readonly string[];
   presence: readonly PresencePayload[];
   runningSessions: readonly RunningSessionLite[];
+  /** Yang sedang melihat daftarnya: pasti sedang membuka aplikasi walau Realtime belum tersambung. */
+  selfId?: string | undefined;
 }): MemberLiveStatus[] {
   const live = new Map<string, PresencePayload>();
   for (const p of input.presence) {
@@ -64,6 +66,12 @@ export function memberStatuses(input: {
           startedAt: running.started_at,
           source: 'sync',
         }
-      : { userId, status: 'offline', cardId: null, startedAt: null, source: 'sync' };
+      : {
+          userId,
+          status: userId === input.selfId ? 'online' : 'offline',
+          cardId: null,
+          startedAt: null,
+          source: 'sync',
+        };
   });
 }

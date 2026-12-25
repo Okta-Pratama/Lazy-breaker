@@ -57,6 +57,18 @@ describe('describeActivity', () => {
     expect(view.params).toEqual({ actor: 'Budi', title: 'Laporan', assignee: 'Sari' });
   });
 
+  it('menugaskan diri sendiri = mengambil tugas, bukan "Budi menugaskan ke Budi"', () => {
+    const view = describeActivity(
+      row('card_assigned', BUDI, { title: 'Laporan', board_id: BOARD, assignee_id: BUDI }),
+      nameOf,
+    );
+    expect(view).toMatchObject({
+      key: 'spaces.activity.card_taken',
+      params: { actor: 'Budi', title: 'Laporan' },
+      cardId: CARD,
+    });
+  });
+
   it('komentar membawa cuplikan', () => {
     const view = describeActivity(
       row('comment_added', SARI, { title: 'Laporan', board_id: BOARD, excerpt: 'Siap!' }),
@@ -107,8 +119,8 @@ describe('describeActivity', () => {
       describeActivity(
         row('session_finished', BUDI, { title: 'Desain', active_seconds: 5400 }),
         nameOf,
-      ).params,
-    ).toEqual({ actor: 'Budi', title: 'Desain', duration: '01:30' });
+      ),
+    ).toMatchObject({ params: { actor: 'Budi', title: 'Desain' }, durationSeconds: 5400 });
     expect(
       describeActivity(row('idle_discarded', BUDI, { title: 'Desain', idle_seconds: 600 }), nameOf)
         .params,

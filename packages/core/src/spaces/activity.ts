@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { SpaceActivityRow } from '../schemas';
-import { formatHhMm } from '../teamtrack/csv';
 
 /**
  * Riwayat ruang tim → teks yang bisa diterjemahkan, dan kejadian yang perlu notifikasi lokal
@@ -41,6 +40,8 @@ export interface ActivityView {
   params: Record<string, string>;
   cardId: string | null;
   boardId: string | null;
+  /** Lama kerja sesi yang selesai; UI yang menuliskannya ("1 jam 5 mnt"). */
+  durationSeconds?: number;
 }
 
 /** `nameOf` dipanggil untuk pelaku & anggota (null = sistem); UI mengembalikan "Kamu" untuk diri sendiri. */
@@ -65,7 +66,9 @@ export function describeActivity(
     case 'card_moved':
       return view({ actor, title, from: p.from ?? '', to: p.to ?? '' });
     case 'card_assigned':
-      return view({ actor, title, assignee: nameOf(p.assignee_id ?? null) });
+      return p.assignee_id !== undefined && p.assignee_id === row.user_id
+        ? { ...view({ actor, title }), key: 'spaces.activity.card_taken' }
+        : view({ actor, title, assignee: nameOf(p.assignee_id ?? null) });
     case 'comment_added':
       return view({ actor, title, excerpt: p.excerpt ?? '' });
     case 'member_joined':
@@ -83,7 +86,7 @@ export function describeActivity(
     case 'session_started':
       return view({ actor, title });
     case 'session_finished':
-      return view({ actor, title, duration: formatHhMm(p.active_seconds ?? 0) });
+      return { ...view({ actor, title }), durationSeconds: p.active_seconds ?? 0 };
     case 'idle_discarded':
       return view({ actor, title, minutes: String(Math.round((p.idle_seconds ?? 0) / 60)) });
     case 'idle_kept':

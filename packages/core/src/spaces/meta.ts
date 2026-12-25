@@ -54,6 +54,15 @@ export function inviteLink(origin: string, token: string): string {
   return `${origin.replace(/\/+$/, '')}/invite/${token}`;
 }
 
+/** Undangan yang masih bisa dipakai: belum lewat dan belum habis (sekali pakai = sudah diterima). */
+export function isInviteWaiting(
+  invite: { expires_at: string; max_uses: number | null; used_count: number },
+  now: Date,
+): boolean {
+  if (new Date(invite.expires_at) <= now) return false;
+  return invite.max_uses === null || invite.used_count < invite.max_uses;
+}
+
 const TOKEN = /^[0-9a-f]{48}$/;
 
 /** Token undangan dari token mentah atau tautan `/invite/{token}` (mis. ditempel dari WhatsApp). */
