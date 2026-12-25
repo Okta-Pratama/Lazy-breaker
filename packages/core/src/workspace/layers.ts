@@ -14,6 +14,7 @@ import {
   type Elements,
   type HiddenMark,
 } from './element';
+import { isVector } from './vector';
 
 /**
  * Daftar lapisan papan tulis (06 §4.4). Excalidraw hanya mengenal urutan elemen, `frameId`, dan
@@ -105,7 +106,7 @@ export function readLayers(elements: Elements): Layer[] {
     return {
       id: e.id,
       kind: 'element',
-      type: formula ? 'formula' : e.type,
+      type: formula ? 'formula' : isVector(e) ? 'vector' : e.type,
       name: str(customOf(e).lbName),
       text: [e, ...texts].map((t) => str(t.text).trim()).find(Boolean) ?? '',
       ...flags(elementIds),

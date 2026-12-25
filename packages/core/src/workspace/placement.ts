@@ -1,5 +1,6 @@
 import type { SceneElement } from './blb';
 import { isEffect } from './effects';
+import { pointsOffset } from './element';
 
 export interface Box {
   x: number;
@@ -10,20 +11,6 @@ export interface Box {
 
 /** Jarak antarisi yang disisipkan berurutan. */
 export const GAP = 16;
-
-/** Titik garis relatif terhadap titik pertamanya, jadi bisa berada di atas atau di kiri `x`/`y`. */
-function pointsOffset(points: unknown): { x: number; y: number } {
-  const pairs = Array.isArray(points)
-    ? points.filter(
-        (p): p is [number, number] =>
-          Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number',
-      )
-    : [];
-  return {
-    x: Math.min(0, ...pairs.map((p) => p[0])),
-    y: Math.min(0, ...pairs.map((p) => p[1])),
-  };
-}
 
 export function boxOf(element: SceneElement): Box | null {
   const { x, y, width, height } = element;

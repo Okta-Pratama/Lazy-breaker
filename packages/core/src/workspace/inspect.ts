@@ -23,6 +23,7 @@ import {
 } from './element';
 import { findLayer, readLayers, type Layer } from './layers';
 import { boxOf, type Box } from './placement';
+import { isVector } from './vector';
 
 /**
  * Panel Gaya (06 §4.5): membaca dan mengubah ukuran, letak, dan gaya benda terpilih. Pilihan
@@ -96,7 +97,7 @@ const NO_ARROWHEAD = 'none';
 const round = (value: number) => Math.round(value * 1000) / 1000 + 0;
 const isText = (e: SceneElement) => e.type === 'text';
 const isShape = (e: SceneElement) =>
-  e.type === 'rectangle' || e.type === 'ellipse' || e.type === 'diamond';
+  e.type === 'rectangle' || e.type === 'ellipse' || e.type === 'diamond' || isVector(e);
 const isPath = (e: SceneElement) =>
   e.type === 'line' || e.type === 'arrow' || e.type === 'freedraw';
 const isLinear = (e: SceneElement) => e.type === 'line' || e.type === 'arrow';
@@ -256,11 +257,11 @@ export function inspect(elements: Elements, ids: readonly string[]): Inspection 
       textColor: read(texts, (e) => str(e.strokeColor)),
       strokeWidth: read(main, (e) => num(e.strokeWidth, 1)),
       strokeStyle: read(
-        main.filter((e) => e.type !== 'freedraw'),
+        main.filter((e) => e.type !== 'freedraw' || isVector(e)),
         (e) => str(e.strokeStyle) || 'solid',
       ),
       fillStyle: read(
-        main.filter((e) => e.type !== 'arrow'),
+        main.filter((e) => e.type !== 'arrow' && !isVector(e)),
         (e) => str(e.fillStyle) || 'solid',
       ),
       roughness: read(

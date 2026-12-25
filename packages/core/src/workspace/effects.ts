@@ -5,12 +5,14 @@ import {
   edited,
   isRecord,
   num,
+  pointsOffset,
   str,
   withCustom,
   type Custom,
   type EditStamp,
   type Elements,
 } from './element';
+import { isVector, mapLoops, pathData, readPath } from './vector';
 
 /**
  * Gradasi, bayangan, dan sudut per pojok (06 §4.6). Excalidraw tidak bisa menggambarnya, jadi
@@ -53,7 +55,7 @@ export const isEffect = (e: SceneElement) => typeof customOf(e).lbFxOf === 'stri
 export const isEffectFile = (fileId: string) => fileId.startsWith(EFFECT_PREFIX);
 
 const isShape = (e: SceneElement) =>
-  e.type === 'rectangle' || e.type === 'ellipse' || e.type === 'diamond';
+  e.type === 'rectangle' || e.type === 'ellipse' || e.type === 'diamond' || isVector(e);
 
 export function effectsOf(e: SceneElement): Effects {
   if (!isShape(e) && e.type !== 'frame') return {};
@@ -77,9 +79,10 @@ function paintOf(e: SceneElement, fx: Effects): Custom {
   if (!isShape(e)) return {};
   const fill = realColor(e.backgroundColor);
   const stroke = realColor(e.strokeColor);
+  const vector = isVector(e);
   return {
-    backgroundColor: fx.gradient || fx.corners ? ghostColor(fill) : fill,
-    strokeColor: fx.corners ? ghostColor(stroke) : stroke,
+    backgroundColor: fx.gradient || fx.corners || vector ? ghostColor(fill) : fill,
+    strokeColor: fx.corners || vector ? ghostColor(stroke) : stroke,
   };
 }
 
@@ -116,6 +119,24 @@ export function fitCorners([a, b, c, d]: Corners, w: number, h: number): Corners
 
 /** Garis tepi yang sama persis dengan yang digambar Excalidraw, kecuali sudut per pojok. */
 function outline(e: SceneElement, fx: Effects, w: number, h: number): string {
+  if (isVector(e)) {
+    const loops = readPath(e);
+    // Sesudah dibalik, titiknya berada di kiri atau di atas `x`/`y`; gambarnya mulai dari nol.
+    const { x: left, y: top } = pointsOffset(e.points);
+    if (loops)
+      return pathData(
+        mapLoops(
+          loops,
+          (p) => ({ x: p.x - left, y: p.y - top }),
+          (p) => p,
+        ),
+      );
+    // Titiknya diubah aplikasi lain: garis kasarnya tetap terlihat.
+    const points = (Array.isArray(e.points) ? (e.points as unknown[]) : []).filter(Array.isArray);
+    return points
+      .map(([x, y], i) => `${i ? 'L' : 'M'}${text(num(x) - left)} ${text(num(y) - top)}`)
+      .join('');
+  }
   if (e.type === 'ellipse') {
     const [rx, ry] = [w / 2, h / 2];
     return join(
@@ -253,20 +274,29 @@ export interface EffectImage {
 export function effectImage(e: SceneElement): EffectImage | null {
   const fx = effectsOf(e);
   const [w, h] = [num(e.width), num(e.height)];
-  if (w <= 0 || h <= 0 || Object.keys(fx).length === 0) return null;
+  const vector = isVector(e);
+  // Garis pena yang lurus mendatar tidak punya tinggi, tetapi tetap harus terlihat.
+  if (!vector && (w <= 0 || h <= 0 || Object.keys(fx).length === 0)) return null;
   const frame = e.type === 'frame';
   const fill = (frame ? fx.fill : realColor(e.backgroundColor)) || 'transparent';
   const stroke = realColor(e.strokeColor);
   const strokeWidth = frame ? 0 : num(e.strokeWidth, 1);
   // Isi bingkai dipotong di tepinya, jadi bayangan bingkai tidak akan terlihat.
   const shadow = frame ? undefined : fx.shadow;
-  const drawsFill = fill !== 'transparent' && (frame || fx.gradient || fx.corners);
-  const drawsStroke = Boolean(fx.corners) && !frame && stroke !== 'transparent' && strokeWidth > 0;
+  const open = vector && !readPath(e)?.some((loop) => loop.closed);
+  const drawsFill =
+    fill !== 'transparent' && !open && (frame || vector || fx.gradient || fx.corners);
+  const drawsStroke =
+    (vector || Boolean(fx.corners)) && !frame && stroke !== 'transparent' && strokeWidth > 0;
   if (!drawsFill && !drawsStroke && !shadow) return null;
 
   const spread = shadow ? shadow.blur * 1.5 + Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) : 0;
-  const margin = shadow || drawsStroke ? Math.ceil(spread + strokeWidth / 2) : 0;
+  // Ukuran bentuk pena dihitung dari potongan lurusnya; puncak lengkungnya sedikit lebih luar.
+  const bulge = vector ? 1 + Math.max(w, h) * 0.003 : 0;
+  const margin = shadow || drawsStroke || vector ? Math.ceil(spread + strokeWidth / 2 + bulge) : 0;
   const path = outline(e, fx, w, h);
+  /** Garis tepi di dalam garis tepi adalah lubang. */
+  const rule = vector ? 'fill-rule="evenodd" ' : '';
   const [fullWidth, fullHeight] = [w + margin * 2, h + margin * 2];
   const area = `x="${text(-margin)}" y="${text(-margin)}" width="${text(fullWidth)}" height="${text(fullHeight)}"`;
   const defs: string[] = [];
@@ -276,13 +306,15 @@ export function effectImage(e: SceneElement): EffectImage | null {
       `<filter id="s" filterUnits="userSpaceOnUse" ${area}><feGaussianBlur stdDeviation="${text(shadow.blur / 2)}"/></filter>`,
     );
     // Tanpa isi, bayangannya akan terlihat di dalam kotak; di CSS pun tidak begitu.
-    const hollow = fill === 'transparent';
+    const hollow = fill === 'transparent' && !vector;
+    // Bentuk pena tanpa isi hanya berupa garis, jadi bayangannya juga garis.
+    const line = vector && !drawsFill;
     if (hollow) {
       defs.push(
         `<mask id="m" maskUnits="userSpaceOnUse" ${area}><rect ${area} fill="#fff"/><path d="${path}" fill="#000"/></mask>`,
       );
     }
-    const drop = `<path d="${path}" transform="translate(${text(shadow.x)} ${text(shadow.y)})" fill="${shadow.color}" fill-opacity="${text(shadow.opacity / 100)}" filter="url(#s)"/>`;
+    const drop = `<path d="${path}" transform="translate(${text(shadow.x)} ${text(shadow.y)})" ${line ? `fill="none" stroke="${shadow.color}" stroke-width="${text(strokeWidth)}" stroke-opacity` : `${rule}fill="${shadow.color}" fill-opacity`}="${text(shadow.opacity / 100)}" filter="url(#s)"/>`;
     body.push(hollow ? `<g mask="url(#m)">${drop}</g>` : drop);
   }
   if (drawsFill) {
@@ -291,11 +323,11 @@ export function effectImage(e: SceneElement): EffectImage | null {
         `<linearGradient id="g" gradientUnits="userSpaceOnUse" ${gradientLine(fx.gradient.angle, w, h)}><stop offset="0" stop-color="${fill}"/><stop offset="1" stop-color="${fx.gradient.to}"/></linearGradient>`,
       );
     }
-    body.push(`<path d="${path}" fill="${fx.gradient ? 'url(#g)' : fill}"/>`);
+    body.push(`<path d="${path}" ${rule}fill="${fx.gradient ? 'url(#g)' : fill}"/>`);
   }
   if (drawsStroke) {
     body.push(
-      `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="${text(strokeWidth)}"${dashes(e, strokeWidth)}/>`,
+      `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="${text(strokeWidth)}"${dashes(e, strokeWidth)}${vector ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}/>`,
     );
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${text(fullWidth)}" height="${text(fullHeight)}" viewBox="${text(-margin)} ${text(-margin)} ${text(fullWidth)} ${text(fullHeight)}"><defs>${defs.join('')}</defs>${body.join('')}</svg>`;
@@ -435,9 +467,10 @@ export function syncEffects(
     if (!usable && !reuse) return current ?? null;
     const fresh = usable && !(moving && reuse && reuse.fileId !== image.fileId);
     const margin = fresh ? image.margin : num(customOf(reuse ?? host).lbFxMargin);
+    const offset = pointsOffset(host.points);
     const wanted: Custom = {
-      x: num(host.x) - margin,
-      y: num(host.y) - margin,
+      x: num(host.x) + offset.x - margin,
+      y: num(host.y) + offset.y - margin,
       width: num(host.width) + margin * 2,
       height: num(host.height) + margin * 2,
       angle: num(host.angle),

@@ -18,6 +18,20 @@ export const customOf = (e: SceneElement): Custom => (isRecord(e.customData) ? e
 export const groupsOf = (e: SceneElement): string[] =>
   Array.isArray(e.groupIds) ? e.groupIds.filter((g): g is string => typeof g === 'string') : [];
 
+/** Titik garis relatif terhadap titik pertamanya, jadi bisa berada di atas atau di kiri `x`/`y`. */
+export function pointsOffset(points: unknown): { x: number; y: number } {
+  const pairs = Array.isArray(points)
+    ? points.filter(
+        (p): p is [number, number] =>
+          Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number',
+      )
+    : [];
+  return {
+    x: Math.min(0, ...pairs.map((p) => p[0])),
+    y: Math.min(0, ...pairs.map((p) => p[1])),
+  };
+}
+
 export const withCustom = (e: SceneElement, key: string, value: unknown): Custom => {
   const custom = Object.fromEntries(Object.entries(customOf(e)).filter(([k]) => k !== key));
   if (value !== undefined) custom[key] = value;

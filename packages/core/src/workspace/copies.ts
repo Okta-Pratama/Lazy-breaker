@@ -8,6 +8,7 @@ import {
   hiddenMark,
   isRecord,
   num,
+  pointsOffset,
   str,
   withCustom,
   type Custom,
@@ -17,6 +18,7 @@ import {
 import { unionBox } from './inspect';
 import { findLayer, readLayers, type Layer } from './layers';
 import { boxesOf, spotFor, type PlaceTarget } from './placement';
+import { isVector } from './vector';
 
 /**
  * Komponen induk dan salinannya (06 §4.10). Yang diubah di induk ikut berubah di semua salinan,
@@ -106,7 +108,12 @@ function shareOf(e: SceneElement): Point {
 }
 const anchorOf = (e: SceneElement): Point => {
   const share = shareOf(e);
-  return { x: num(e.x) + num(e.width) * share.x, y: num(e.y) + num(e.height) * share.y };
+  // Garis yang dibalik menyimpan titiknya di kiri `x`; yang dibandingkan tempatnya yang terlihat.
+  const from = pointsOffset(e.points);
+  return {
+    x: num(e.x) + from.x + num(e.width) * share.x,
+    y: num(e.y) + from.y + num(e.height) * share.y,
+  };
 };
 
 /**
@@ -119,7 +126,8 @@ function travelled(kept: { e: SceneElement; was: SceneElement }[]): Point {
     const [first = 0, ...rest] = steps.map((s) => s[axis]);
     if (rest.every((s) => Math.abs(s - first) < 0.1)) return first;
     if ([first, ...rest].some((s) => Math.abs(s) < 0.1)) return 0;
-    const corner = (list: SceneElement[]) => Math.min(...list.map((e) => num(e[axis])));
+    const corner = (list: SceneElement[]) =>
+      Math.min(...list.map((e) => num(e[axis]) + pointsOffset(e.points)[axis]));
     return corner(kept.map((k) => k.e)) - corner(kept.map((k) => k.was));
   };
   return { x: along('x'), y: along('y') };
@@ -384,6 +392,16 @@ function followed(
     }
   }
 
+  // Titik dan kurva bentuk pena satu kesatuan; ukuran salinan yang sudah lain tetap dipakai.
+  if (isVector(now) && customOf(custom).lbPath !== mine.lbPath) {
+    const scale = (key: 'width' | 'height') =>
+      num(old[key]) > 0 ? num(part[key]) / num(old[key]) : 1;
+    const [sx, sy] = [scale('width'), scale('height')];
+    patch.points = (now.points as [number, number][]).map(([x, y]) => [x * sx, y * sy]);
+    patch.width = num(now.width) * sx;
+    patch.height = num(now.height) * sy;
+  }
+
   const hidden = [hiddenMark(old), hiddenMark(now)];
   if (!same(hidden[0], hidden[1])) {
     if (
@@ -428,8 +446,9 @@ function followed(
   const step = near(minus(mineAt, anchorOf(old)), offset) ? moved : { x: 0, y: 0 };
   const grown = { ...part, ...patch };
   const share = shareOf(grown);
-  const x = mineAt.x + step.x - num(grown.width) * share.x;
-  const y = mineAt.y + step.y - num(grown.height) * share.y;
+  const inset = pointsOffset(grown.points);
+  const x = mineAt.x + step.x - inset.x - num(grown.width) * share.x;
+  const y = mineAt.y + step.y - inset.y - num(grown.height) * share.y;
   if (!near({ x, y }, { x: num(part.x), y: num(part.y) })) Object.assign(patch, { x, y });
   return patch;
 }
@@ -636,7 +655,7 @@ function rootMark(
 const layerOf = (elements: Elements, id: string) => findLayer(readLayers(elements), id)?.layer;
 
 /** Bisa dijadikan induk: satu kelompok selain tabel, atau satu bentuk atau gambar. */
-const SINGLES = new Set(['rectangle', 'ellipse', 'diamond', 'image', 'formula']);
+const SINGLES = new Set(['rectangle', 'ellipse', 'diamond', 'vector', 'image', 'formula']);
 const canBeMain = (layer: Layer) =>
   layer.kind === 'group' ? layer.type !== 'table' : SINGLES.has(layer.type);
 

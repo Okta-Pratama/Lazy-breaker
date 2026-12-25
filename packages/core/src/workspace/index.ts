@@ -47,3 +47,15 @@ export {
   usesCopies,
   type ComponentReading,
 } from './copies';
+export { type CombineOp } from './combine';
+export * from './path-edit';
+export {
+  combineShapes,
+  createPath,
+  readShapes,
+  setPath,
+  shapePath,
+  type PathStyle,
+  type ShapeReading,
+} from './shapes';
+export { isVector, pathData, type PathLoop, type PathNode } from './vector';

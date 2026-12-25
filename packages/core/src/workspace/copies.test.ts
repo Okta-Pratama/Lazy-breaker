@@ -391,4 +391,42 @@ describe('komponen induk', () => {
       }
     }
   });
+
+  it('garis yang dibalik di induk ikut terbalik di tempat yang sama pada salinannya', () => {
+    const line = el('garis', {
+      type: 'freedraw',
+      x: 10,
+      width: 60,
+      height: 20,
+      points: [
+        [0, 0],
+        [60, 20],
+      ],
+      groupIds: ['g'],
+    });
+    const main = settle(
+      must(makeMain([el('kotak', { groupIds: ['g'] }), line], 'group:g:', stamp(), newId)),
+      null,
+    );
+    const board = settle(duplicate(main, 'g', 'k', 300), main);
+    const points = [
+      [0, 0],
+      [-60, 20],
+    ];
+    const next = settle(change(board, 'garis', { x: 70, points }), board);
+    expect(get(next, 'garis-k')).toMatchObject({ x: 370, points });
+    expect(get(next, 'kotak-k').x).toBe(300);
+    // Hanya garisnya yang dipilih sebagai komponen: tempatnya juga tidak bergeser.
+    const alone = settle(
+      must(
+        makeMain([{ ...line, groupIds: [], customData: { lbPath: {} } }], 'garis', stamp(), newId),
+      ),
+      null,
+    );
+    const pair = settle([...alone, { ...must(alone[0]), id: 'salinan', x: 210 }], alone);
+    expect(get(settle(change(pair, 'garis', { x: 70, points }), pair), 'salinan')).toMatchObject({
+      x: 270,
+      points,
+    });
+  });
 });
