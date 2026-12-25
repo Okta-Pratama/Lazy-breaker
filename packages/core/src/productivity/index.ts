@@ -44,13 +44,17 @@ export {
 export {
   CARD_REMINDER_MINUTES,
   completionPatch,
+  describeDue,
   dueStatus,
   filterCards,
   parseChecklist,
   planCardReminders,
+  tasksForToday,
   type CardFilter,
   type DueStatus,
+  type DueText,
   type FilterableCard,
+  type TodayTask,
 } from './cards';
 export { monthNumbers, type MonthNumbers } from './month-numbers';
 export { slugFromName } from './activity-types';

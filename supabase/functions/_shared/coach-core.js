@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: e2a46bdeb9751033
+// source-hash: c8b0546b4051cd43
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6083,6 +6083,9 @@ var userSettingsSchema = object({
 		reader: readerSettingsSchema,
 		/** Urutan & visibilitas kartu Hari Ini (09 §4); kosong = urutan bawaan. */
 		todayCards: array(string()).default([]),
+		/** Petunjuk di Hari Ini yang sudah ditutup pengguna. */
+		gettingStartedDismissed: boolean().default(false),
+		prayerHintDismissed: boolean().default(false),
 		/** Draf onboarding: jam tidur/bangun sebelum event `sleep` dibuat di Fase 3. */
 		onboardingDraft: object({
 			sleepTime: clock$1.optional(),

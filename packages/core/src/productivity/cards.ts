@@ -1,7 +1,7 @@
 /** Logika kartu board (05 §2): tenggat, filter, kolom selesai, dan pengingat tenggat. */
 import { checklistItemSchema, type ChecklistItem, type RowOf } from '../schemas';
 import { notificationId, type NotificationPlanItem } from '../schedule/notifications';
-import { addDays, zonedDateTimeToInstant } from '../time';
+import { addDays, daysBetween, localTimeOf, zonedDateTimeToInstant } from '../time';
 import { productiveDay, weekStart, type DayOptions } from './aggregate';
 
 export type DueStatus = 'overdue' | 'today' | 'week' | 'later';
@@ -19,6 +19,57 @@ export function dueStatus(dueAt: string | null, now: Date, options: DayOptions):
   if (due < dayBoundary(addDays(today, 1), options)) return 'today';
   if (due < dayBoundary(addDays(weekStart(today), 7), options)) return 'week';
   return 'later';
+}
+
+export type DueText = (
+  | { kind: 'lateToday' | 'lateYesterday' | 'lateLong' }
+  | { kind: 'lateDays'; days: number }
+  | { kind: 'today' | 'tomorrow' | 'weekday' | 'date' }
+) & {
+  /** `false` untuk 23.59: artinya sampai akhir hari itu, jamnya tidak perlu ditulis. */
+  timed: boolean;
+};
+
+/** Lebih lama dari ini, tanggalnya lebih jelas daripada jumlah harinya. */
+const LATE_DAYS_MAX = 13;
+
+/** Cara menyebut tenggat seperti orang bicara: "sejak kemarin", "besok", "Rabu". */
+export function describeDue(dueAt: string, now: Date, options: DayOptions): DueText {
+  const due = new Date(dueAt);
+  const timed = localTimeOf(due, options.timeZone).minutes !== 23 * 60 + 59;
+  const apart = daysBetween(productiveDay(now, options), productiveDay(due, options));
+  if (due < now) {
+    if (apart === 0) return { kind: 'lateToday', timed };
+    if (apart === -1) return { kind: 'lateYesterday', timed };
+    return -apart <= LATE_DAYS_MAX
+      ? { kind: 'lateDays', days: -apart, timed }
+      : { kind: 'lateLong', timed };
+  }
+  if (apart === 0) return { kind: 'today', timed };
+  if (apart === 1) return { kind: 'tomorrow', timed };
+  return { kind: apart < 7 ? 'weekday' : 'date', timed };
+}
+
+export interface TodayTask<T> {
+  card: T;
+  status: DueStatus | null;
+}
+
+/**
+ * Tugasku untuk Hari Ini, paling mendesak dulu: yang bertenggat sampai pekan ini, ditambah semua
+ * yang ditugaskan ke saya. Kartu tim yang belum ditugaskan hanya milik pembuatnya; kalau tidak,
+ * pekerjaan orang lain ikut tampil di daftar semua anggota.
+ */
+export function tasksForToday<
+  T extends Pick<RowOf<'cards'>, 'user_id' | 'assignee_id' | 'due_at' | 'completed_at'>,
+>(cards: readonly T[], me: string, now: Date, options: DayOptions): TodayTask<T>[] {
+  return cards
+    .filter((c) => c.completed_at === null && (c.assignee_id ?? c.user_id) === me)
+    .map((card) => ({ card, status: dueStatus(card.due_at, now, options) }))
+    .filter(({ card, status }) =>
+      status === null || status === 'later' ? card.assignee_id === me : true,
+    )
+    .sort((a, b) => (a.card.due_at ?? '9999').localeCompare(b.card.due_at ?? '9999'));
 }
 
 /** `cards.checklist` dari server/perangkat lain divalidasi; butir rusak dibuang, bukan error. */

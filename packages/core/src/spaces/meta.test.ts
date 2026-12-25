@@ -7,10 +7,23 @@ import {
   normalizeSpaceName,
   parseInviteToken,
   spaceErrorCode,
+  callName,
   spaceInitials,
 } from './meta';
 
 const TOKEN = 'a'.repeat(24) + '0123456789abcdef01234567';
+
+describe('callName', () => {
+  it('kata pertama; gelar dan inisial membawa kata sesudahnya', () => {
+    expect(callName('Sari Wulandari Kusumaningtyas')).toBe('Sari');
+    expect(callName('Raka')).toBe('Raka');
+    expect(callName('M. Rizki Ramadhan')).toBe('M. Rizki');
+    expect(callName('Dr. H. Budi Santoso')).toBe('Dr. H. Budi');
+    expect(callName('Al Ghazali')).toBe('Al Ghazali');
+    expect(callName('  Bo Li ')).toBe('Bo Li');
+    expect(callName('')).toBe('');
+  });
+});
 
 describe('spaceInitials', () => {
   it('dua huruf pertama dari dua kata pertama', () => {

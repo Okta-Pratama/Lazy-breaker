@@ -27,6 +27,16 @@ export function spaceInitials(name: string): string {
   return letters.toLocaleUpperCase('id');
 }
 
+/**
+ * Nama untuk menyapa seseorang: kata pertamanya, atau lebih bila awalnya hanya gelar atau inisial
+ * ("M. Rizki Ramadhan" → "M. Rizki").
+ */
+export function callName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const real = words.findIndex((w) => !w.endsWith('.') && w.length > 2);
+  return (real < 0 ? words : words.slice(0, real + 1)).join(' ');
+}
+
 /** Warna bawaan yang stabil per ruang (hash sederhana dari id). */
 export function defaultSpaceColor(spaceId: string): string {
   let hash = 0;

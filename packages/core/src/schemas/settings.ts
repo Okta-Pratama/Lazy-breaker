@@ -306,6 +306,9 @@ export const uiSettingsSchema = z
     reader: readerSettingsSchema,
     /** Urutan & visibilitas kartu Hari Ini (09 §4); kosong = urutan bawaan. */
     todayCards: z.array(z.string()).default([]),
+    /** Petunjuk di Hari Ini yang sudah ditutup pengguna. */
+    gettingStartedDismissed: z.boolean().default(false),
+    prayerHintDismissed: z.boolean().default(false),
     /** Draf onboarding: jam tidur/bangun sebelum event `sleep` dibuat di Fase 3. */
     onboardingDraft: z
       .object({ sleepTime: clock.optional(), wakeTime: clock.optional() })
