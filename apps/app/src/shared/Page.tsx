@@ -53,7 +53,8 @@ export function PageHeader({
       className={cn(
         'relative flex justify-between gap-4',
         !compact && 'flex-wrap',
-        description ? 'items-start' : 'items-center',
+        // Di PC panahnya sebaris dengan judul, jadi judulnya tidak boleh turun mengikuti tombol aksi.
+        description ? 'items-start' : backTo ? 'items-center lg:items-start' : 'items-center',
       )}
     >
       {backTo ? (
@@ -82,7 +83,7 @@ export function PageHeader({
       {actions ? (
         <div
           className={cn(
-            'flex items-center gap-2 sm:gap-4',
+            'flex max-w-full items-center gap-2 sm:gap-4',
             compact ? 'shrink-0 self-start' : 'flex-wrap',
           )}
         >

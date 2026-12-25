@@ -42,7 +42,11 @@ export function SearchField({
         value={value}
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-md border border-input bg-card pl-9 pr-10 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
+        className={cn(
+          'h-11 w-full rounded-md border border-input bg-card pl-9 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden',
+          // Ruang tombol hapus hanya saat tombolnya ada, supaya contoh isiannya tidak terpotong.
+          value ? 'pr-10' : 'pr-2',
+        )}
       />
       {value ? (
         <button

@@ -24,7 +24,7 @@ export function UndoToast() {
     <div
       // aria-live tanpa role="status": wadahnya selalu ada supaya isinya diumumkan saat muncul.
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 sm:bottom-6"
+      className="pointer-events-none fixed inset-x-0 bottom-[max(4.75rem+env(safe-area-inset-bottom),var(--save-bar,0px)+0.75rem)] z-50 flex justify-center px-4 sm:bottom-[max(1.5rem,var(--save-bar,0px)+0.75rem)] lg:bottom-6"
     >
       {current ? (
         <div

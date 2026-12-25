@@ -1,5 +1,5 @@
 import { cn } from '@lazy-breaker/ui';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 /**
  * Untuk `<form>` yang memakai `SaveBar`: isinya satu pembungkus, lalu `SaveBar`. Di layar kecil
@@ -26,8 +26,25 @@ export function SaveBar({
   children: ReactNode;
   className?: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Tingginya berubah saat ada keterangan di atas tombol; pesan "Urungkan" memakainya supaya
+  // tampil di atas bilah ini, bukan menutupi keterangannya.
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() =>
+      root.style.setProperty('--save-bar', `${String(bar.offsetHeight)}px`),
+    );
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--save-bar');
+    };
+  }, []);
   return (
     <div
+      ref={ref}
       data-save-bar
       className={cn(
         'z-20 lg:sticky lg:top-10 max-lg:sticky max-lg:bottom-0 max-lg:-mx-5 max-lg:mt-auto max-lg:border-t max-lg:bg-background max-lg:px-5 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:max-lg:-mx-10 sm:max-lg:px-10',
