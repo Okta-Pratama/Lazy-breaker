@@ -1,19 +1,12 @@
-import {
-  parseLocation,
-  uiSettingsSchema,
-  type LibraryItem,
-  type RowOf,
-  type UiSettings,
-} from '@lazy-breaker/core';
+import { parseLocation, type LibraryItem, type RowOf } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useOnline } from '@/shared/use-online';
 import { syncCatalogToLibrary } from './add-book';
-import { updateUiSettings, type UiSettingsUpdate } from './ui-settings';
 
 type BookRow = RowOf<'books'>;
 type ProgressRow = RowOf<'reading_progress'>;
@@ -122,39 +115,6 @@ function sortKey(row: AnnotationRow): number {
   if (location?.kind === 'book') return 0;
   if (location?.kind === 'page' || location?.kind === 'pdf-highlight') return location.page;
   return Number.MAX_SAFE_INTEGER;
-}
-
-/** Pengaturan UI tersinkron (label highlight, dsb.) dengan default lengkap. */
-export function useUiSettings(): { ui: UiSettings; row: RowOf<'user_settings'> | null } {
-  const { db, session } = useData();
-  const userId = session?.userId;
-  const row = useLiveRows(
-    async () => (userId ? ((await db.rows('user_settings').get(userId)) ?? null) : null),
-    [db, userId],
-  );
-  // Di-memo per baris: objek baru di setiap render membuat efek yang bergantung pada `ui.reader`
-  // berjalan ulang walau nilainya sama.
-  const ui = useMemo(() => {
-    const parsed = uiSettingsSchema.safeParse(row?.ui ?? {});
-    return parsed.success ? parsed.data : uiSettingsSchema.parse({});
-  }, [row]);
-  return { ui, row: row ?? null };
-}
-
-/** Mengubah `user_settings.ui` lewat antrean (lihat `updateUiSettings`); aman untuk klik beruntun. */
-export function useUpdateUiSettings(): (update: UiSettingsUpdate) => void {
-  const { db, session } = useData();
-  const repo = useRepository('user_settings');
-  const userId = session?.userId;
-  return useCallback(
-    (update: UiSettingsUpdate) => {
-      if (!repo || !userId) return;
-      updateUiSettings(db, repo, userId, update).catch((error: unknown) => {
-        console.warn('Pengaturan gagal disimpan', error);
-      });
-    },
-    [db, repo, userId],
-  );
 }
 
 /** Menit Membaca dari productivity settings (`readerIdlePauseMinutes`). */

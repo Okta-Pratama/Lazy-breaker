@@ -31,7 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { Document, Page } from 'react-pdf';
 import { Link } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
-import { useUiSettings } from '../lib/hooks';
+import { useUiSettings } from '@/app/data/ui-settings';
 import { pdfDocumentOptions } from '../lib/pdfjs';
 import { setFinished, type ResumeOffer } from '../lib/progress-store';
 import { createPdfSearch } from '../lib/reader-search';

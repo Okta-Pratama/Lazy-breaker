@@ -21,7 +21,7 @@ import { createZipLoader } from '../lib/epub-loader';
 import { guardEpubContent } from '../lib/epub-sanitize';
 import { paginatorAttributes, READER_THEMES, readerCss } from '../lib/epub-style';
 import { HIGHLIGHT_COLORS } from '../lib/highlight-colors';
-import { useUiSettings, useUpdateUiSettings } from '../lib/hooks';
+import { useUiSettings, useUpdateUiSettings } from '@/app/data/ui-settings';
 import { setFinished, type ResumeOffer } from '../lib/progress-store';
 import { createEpubSearch } from '../lib/reader-search';
 import { useAutoHide, useFullscreen } from '../lib/use-reader-chrome';
