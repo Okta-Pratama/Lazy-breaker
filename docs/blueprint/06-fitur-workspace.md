@@ -54,14 +54,24 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Urutan diubah dengan menarik pegangan atau tombol panah (laptop), atau lewat titik tiga (HP). Isi kelompok tetap di kelompoknya, dan bingkai tidak masuk ke bingkai lain. Yang pindah bingkai digeser supaya tetap terlihat.
 - Nama elemen di `customData.lbName`, nama kelompok di `customData.lbGroupNames`, nama bingkai di `name` bawaan Excalidraw.
 - Sembunyi = opasitas 0 dan terkunci; nilai asli di `customData.lbHidden: { by, opacity, locked }`. Bingkai yang disembunyikan tetap tergambar di sampul kartu.
-- Panel gaya bawaan Excalidraw dipindah ke kanan kanvas.
 - Logikanya di `packages/core/src/workspace/layers.ts`.
+
+### 4.5 Panel **Gaya** (About #190)
+- Panel Rancang di kanan punya dua tab: **Gaya** dan **Komponen**. Di laptop (≥ 1024 px) terbuka sejak awal. Di layar lebih kecil, Gaya jadi lembar yang menutup separuh bawah kanvas dengan tab Ukuran, Warna, serta Garis dan teks; dibuka lewat tombol palet Excalidraw atau **+ › Gaya**.
+- Kotak gaya bawaan Excalidraw disembunyikan. Semua setelannya ada di panel ini; yang jarang dipakai di "Pengaturan lain".
+- Posisi dihitung dari pojok kiri atas bingkainya; benda di luar bingkai memakai koordinat papan. Angka diterapkan saat Enter atau pindah isian; panah atas dan bawah mengubah 1, dengan Shift 10.
+- Satu kelompok = satu benda. Isi, garis, dan sudut mengenai kotak terbesarnya; warna teks mengenai semua teksnya; tembus pandang mengenai semuanya. Nilai yang berbeda ditulis "Campuran".
+- Mengubah ukuran tidak mengubah ukuran huruf. Teks di dalam bentuk dihitung ulang barisnya, dan wadahnya meninggi bila tidak muat. Gambar menjaga perbandingannya. Panah yang menempel ikut ujungnya.
+- Satu benda diratakan ke bingkainya, beberapa benda satu sama lain. Jarak bisa disamakan mulai dari tiga benda.
+- Tanpa pilihan, panel mengatur gaya untuk benda yang digambar berikutnya.
+- **Warna proyek:** paling banyak 24 warna per papan di `appState.lbColors`, dipakai untuk baris warna yang terakhir disentuh. Saat dua perangkat bertemu, yang berubah menang atas yang tidak.
+- Logikanya di `packages/core/src/workspace/inspect.ts`; mengukur huruf di `lib/measure-text.ts` karena butuh kanvas.
 
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
 - **Konflik** (`WHITEBOARD_VERSION_CONFLICT`): jangan menimpa. Simpan versi lokal sebagai whiteboard **baru** "Judul (salinan konflik, 7 Des 14:20)", muat versi server di editor, lalu tampilkan toast yang menjelaskan apa yang terjadi.
-- **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `gridStep`, `gridModeEnabled`). `theme` **tidak** disimpan karena tema editor mengikuti tema aplikasi di tiap perangkat (About #80). Jangan simpan seluruh `appState`.
+- **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `gridStep`, `gridModeEnabled`, `lbColors`). `theme` **tidak** disimpan karena tema editor mengikuti tema aplikasi di tiap perangkat (About #80). Jangan simpan seluruh `appState`.
 - **File/gambar:** Excalidraw menyimpan gambar sebagai dataURL di `files`. Saat menyimpan (sebelum `.blb`): unggah ke bucket `whiteboard-files/{user_id}/{whiteboard_id}/img-{fileId}.{ext}`, catat di `whiteboard_files` (id deterministik), dan **hapus dataURL dari payload server**. Saat memuat: cache Dexie `whiteboard_file_cache` dulu, bila tidak ada unduh dari Storage lalu simpan ke cache. Batas 10 MB per gambar. Kompres tidak dibuat sendiri: Excalidraw 0.18 sudah memperkecil gambar sisipan ke 1440 px dan menolak > 4 MB (About #88).
 - **Thumbnail:** `exportToBlob` ukuran kecil (maks 480 px) setiap kali menyimpan ke server, diunggah ke `whiteboard-files/{user_id}/{whiteboard_id}/thumb-v{n}-{acak}.png` (nama berversi agar cache signed URL tidak basi; yang lama dihapus, About #88).
 
@@ -90,6 +100,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4) dan Gaya (§4.5), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

@@ -1,6 +1,6 @@
 # Rencana: papan tulis lebih lengkap seperti Figma
 
-> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). **Bagian D selesai** (About #186); bagian E sampai J belum disetujui. Diperluas 2026-12-25 setelah pemilik minta "fitur design di figma ada disini biar jadi 1" (About #188). Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
+> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). Diperluas 2026-12-25 ("fitur design di figma ada disini biar jadi 1", About #188), lalu **semua bagian disetujui pemilik 2026-12-25** ("semua yang ada di figma terapkan disini", About #189), termasuk pena vektor dan gabung bentuk yang tadinya tidak dikerjakan. **Selesai: D, E.** Dikerjakan berurutan dan di-push per bagian. Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
 > Contoh gambar bagian D: [PC](../../gaya-desain/lapisan-pc.png) · [HP](../../gaya-desain/lapisan-hp.png)
 
 ## Yang sudah ada
@@ -17,15 +17,15 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Panel gaya bawaan Excalidraw pindah dari kiri ke kanan supaya tidak berebut tempat dengan Lapisan. Panel Rancang dan panel gaya sama-sama di kanan, jadi letaknya harus diatur saat keduanya terbuka.
 - Nama disimpan di `customData`. Excalidraw tidak mengenal "sembunyi", jadi elemennya dibuat tembus pandang dan terkunci, dan nilai aslinya disimpan untuk dikembalikan.
 
-## Bagian E: panel Ukuran dan Gaya
+## Bagian E: panel Ukuran dan Gaya ✅
 - Angka pasti untuk posisi, lebar, tinggi, putaran, dan sudut.
 - Tombol perataan dan jarak merata yang langsung terlihat, tidak lagi di menu klik kanan.
 - Warna proyek: simpan beberapa warna lalu pakai lagi di semua elemen.
-- Contoh gambar: [PC](../../gaya-desain/ukuran-gaya-pc.png) · [HP](../../gaya-desain/ukuran-gaya-hp.png). **Menunggu persetujuan pemilik.**
-- Usulan tata letak: Gaya dan Komponen jadi satu panel di kanan dengan dua tab, menggantikan kotak gaya melayang bawaan Excalidraw. HP: lembar dari bawah dengan tab Ukuran, Warna, dan Garis.
+- Contoh gambar: [PC](../../gaya-desain/ukuran-gaya-pc.png) · [HP](../../gaya-desain/ukuran-gaya-hp.png).
+- Tata letak: Gaya dan Komponen jadi satu panel di kanan dengan dua tab, menggantikan kotak gaya melayang bawaan Excalidraw. HP: lembar dari bawah dengan tab Ukuran, Warna, dan Garis.
 - Satu benda di dalam bingkai diratakan ke bingkainya; beberapa benda diratakan satu sama lain, dan jaraknya bisa disamakan.
 - Setelan yang jarang dipakai (gaya coretan, pola isian, jenis huruf) masuk "Pengaturan lain".
-- Usulan: warna proyek disimpan per papan, tanpa perubahan database.
+- Warna proyek disimpan per papan di berkas `.blb` (`appState.lbColors`), tanpa perubahan database.
 - Batas Excalidraw: sudut paling besar seperempat sisi terpendek, sama untuk keempat pojok. Bagian G menghapus batas ini.
 
 ## Bagian F: alat dan komponen tambahan
@@ -53,19 +53,20 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 
 Contoh gambar G, H, dan I: [PC](../../gaya-desain/desain-lengkap-pc.png). Gambar HP dibuat sebelum bagiannya dikerjakan.
 
-## Tidak dikerjakan
-Pena vektor dengan titik kurva, serta gabung dan potong bentuk. Keduanya butuh editor bentuk tersendiri; lebih cocok menyisipkan berkas SVG yang sudah jadi.
+## Bagian K: pena vektor, gabung dan potong bentuk
+- Pena dengan titik dan kurva, dan titiknya bisa diubah lagi.
+- Dua bentuk atau lebih digabung, dipotong, atau diambil irisannya. Butuh pustaka hitung bentuk; mengunduhnya perlu izin pemilik dulu.
+
+## Tidak termasuk
+Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), plugin, Dev Mode, dan AI milik Figma.
 
 ## Mengapa tetap di papan yang sama
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E → G → F → H → I → J. Masing-masing diuji dan dicoba pemilik sebelum lanjut.
+D ✅ → E ✅ → G → F → H → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.
 - Mengubah urutan harus tetap tergabung benar dengan perangkat lain; diuji di logika penggabungan dulu.
 - HP sempit: panel tidak boleh menutupi kanvas.
-
-## Yang perlu diputuskan pemilik
-1. Setuju dengan urutan di atas, dimulai dari bagian E?

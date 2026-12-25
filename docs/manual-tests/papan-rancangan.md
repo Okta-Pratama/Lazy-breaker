@@ -30,3 +30,13 @@ Yang perlu dirasakan langsung: apakah barisnya mudah diketuk, dan apakah papan d
 19. Titik tiga › **Sembunyikan**, lalu **Tampilkan**. Benda itu kembali persis seperti semula.
 20. Di laptop, tarik ikon titik-titik di satu baris ke atas atau ke bawah. Urutan di papan ikut berubah, dan Ctrl/Cmd+Z mengurungkannya.
 21. Klik dua kali satu baris untuk mengganti namanya. Muat ulang: nama dan urutannya tetap.
+
+## Panel Gaya
+Yang perlu dirasakan langsung: apakah angka dan warnanya enak diketuk dengan jari, dan apakah papan ketik HP tidak menutupi isian.
+
+22. Di HP pilih satu tombol di dalam bingkai, lalu ketuk ikon palet di bilah bawah. Lembar **Gaya** terbuka, bendanya tetap terlihat di atasnya.
+23. Ubah **L** jadi 200, lalu ketuk **Tengah datar**. Tombolnya mengecil dan pindah ke tengah bingkai, tulisannya tetap di tengah.
+24. Tab **Warna**: ketuk kotak warna di baris Isi dan geser pilihannya. Warna di papan ikut berubah, dan satu kali Urungkan mengembalikannya.
+25. Ketuk **+** di Warna proyek, tunggu "Tersimpan", muat ulang. Warnanya masih ada.
+26. Di laptop, pilih tiga benda (tahan Shift) dan klik **Jarak tegak**. Jaraknya jadi sama.
+27. Klik tempat kosong, pilih warna garis, lalu gambar kotak baru. Kotaknya memakai warna itu.

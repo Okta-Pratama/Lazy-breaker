@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Panel Gaya di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/inspect.ts`: ukuran, letak, putaran, sudut, rata, jarak, warna, dan panah yang mengikuti
+- `packages/core/src/workspace/element.ts`: alat bantu elemen yang dipakai bersama Lapisan
+- `StylePanel.tsx`, `StyleFields.tsx`, `DesignPanel.tsx`: tab Gaya di laptop, lembar Gaya di HP
+- `lib/measure-text.ts`, `lib/new-item-style.ts`: ukur ulang teks, gaya benda berikutnya
+- `blb.ts`, `merge.ts`: warna proyek ikut berkas papan
+**Commit:**
+- `825987b` feat(core): baca dan ubah ukuran, rata, dan gaya benda di papan tulis
+- `d288f93` feat(workspace): panel Gaya di papan tulis, laptop dan HP
+- docs: commit dokumen ini sendiri
+**Catatan:** Diuji di peramban (laptop terang dan gelap, HP 375 px) dan E2E; belum di HP fisik. Tes menemukan panel yang muncul terlambat membuat isi papan tidak di tengah; tempatnya kini disediakan sejak awal.
+
 ## 2026-12-25 · Fase 10 · Rencana fitur desain ala Figma (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`: bagian G sampai J
