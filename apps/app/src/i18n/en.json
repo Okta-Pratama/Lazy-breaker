@@ -1561,6 +1561,35 @@
         "size": "Size",
         "color": "Color",
         "line": "Stroke and text"
+      },
+      "gradientTo": "End",
+      "shadowColor": "Shadow color",
+      "addGradient": "Make gradient",
+      "removeGradient": "Remove gradient",
+      "direction": "Angle",
+      "gradientAngle": "Gradient angle",
+      "eachCorner": "Set each corner",
+      "corners": {
+        "topLeft": "Top left corner",
+        "topRight": "Top right corner",
+        "bottomLeft": "Bottom left corner",
+        "bottomRight": "Bottom right corner"
+      },
+      "shadow": "Shadow",
+      "addShadow": "Add shadow",
+      "sameShadow": "Use one shadow",
+      "removeShadow": "Remove shadow",
+      "shadows": {
+        "y": "Down",
+        "blur": "Blur",
+        "x": "Side",
+        "opacity": "Alpha"
+      },
+      "shadowLabels": {
+        "y": "Shadow down",
+        "blur": "Shadow blur",
+        "x": "Shadow side",
+        "opacity": "Shadow strength"
       }
     },
     "new": "New board"

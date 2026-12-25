@@ -75,6 +75,7 @@ export function NumberField({
   min,
   disabled = false,
   tall = false,
+  trailing,
   onChange,
 }: {
   value: Reading<number>;
@@ -84,6 +85,8 @@ export function NumberField({
   min?: number;
   disabled?: boolean;
   tall?: boolean;
+  /** Tombol kecil di ujung kanan. */
+  trailing?: ReactNode;
   onChange: (value: number) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -96,7 +99,15 @@ export function NumberField({
       : '';
   const set = (next: number) => onChange(min === undefined ? next : Math.max(min, next));
   return (
-    <div className={cn(BOX, 'gap-2 px-2.5', tall ? 'h-11' : 'h-9', disabled && 'opacity-60')}>
+    <div
+      className={cn(
+        BOX,
+        'gap-2 px-2.5',
+        tall ? 'h-11' : 'h-9',
+        disabled && 'opacity-60',
+        trailing && 'pr-1',
+      )}
+    >
       <span
         aria-hidden="true"
         className="shrink-0 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:stroke-[1.75]"
@@ -127,11 +138,16 @@ export function NumberField({
           {suffix}
         </span>
       ) : null}
+      {trailing}
     </div>
   );
 }
 
-/** `change` bawaan peramban datang saat selesai memilih; React hanya menyediakan yang terus-menerus. */
+/**
+ * `change` bawaan peramban datang saat selesai memilih; React hanya menyediakan yang terus-menerus.
+ * Selama dipilih, nilainya disimpan di sini: `value` dari papan menyusul belakangan, dan React
+ * akan menimpa isiannya dengan nilai lama itu tepat sebelum `change` dibaca.
+ */
 export function LiveInput({
   type,
   value,
@@ -153,13 +169,25 @@ export function LiveInput({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const latest = useRef(onChange);
+  const typed = useRef<string | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [seen, setSeen] = useState(value);
+  const [picking, setPicking] = useState(false);
+  if (value !== seen) {
+    setSeen(value);
+    if (!picking) setDraft(null);
+  }
   useEffect(() => {
     latest.current = onChange;
   });
   useEffect(() => {
     const element = input.current;
     if (!element) return;
-    const done = () => latest.current(element.value, false);
+    const done = () => {
+      latest.current(typed.current ?? element.value, false);
+      typed.current = null;
+      setPicking(false);
+    };
     element.addEventListener('change', done);
     return () => element.removeEventListener('change', done);
   }, []);
@@ -168,8 +196,13 @@ export function LiveInput({
       ref={input}
       type={type}
       aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value, true)}
+      value={draft ?? value}
+      onChange={(e) => {
+        typed.current = e.target.value;
+        setDraft(e.target.value);
+        setPicking(true);
+        onChange(e.target.value, true);
+      }}
       onFocus={onFocus}
       className={className}
       {...range}
@@ -185,6 +218,9 @@ export function ColorField({
   label,
   active,
   clearable = false,
+  clearLabel,
+  swatch,
+  trailing,
   tall = false,
   onChange,
   onActivate,
@@ -194,6 +230,10 @@ export function ColorField({
   active: boolean;
   /** Boleh "tidak ada" (isi dan garis). */
   clearable?: boolean;
+  clearLabel?: string | undefined;
+  /** Latar kotak warna bila bukan satu warna. */
+  swatch?: string | undefined;
+  trailing?: ReactNode;
   tall?: boolean;
   onChange: (color: string, live: boolean) => void;
   onActivate: () => void;
@@ -216,7 +256,7 @@ export function ColorField({
             'bg-[repeating-linear-gradient(135deg,#fff_0_4px,#d4d4d4_4px_6px)] dark:filter-none',
           mixed && 'bg-[linear-gradient(135deg,#fff_50%,#343434_50%)]',
         )}
-        style={color ? { backgroundColor: color } : undefined}
+        style={color ? { background: swatch ?? color } : undefined}
       >
         <LiveInput
           type="color"
@@ -239,25 +279,50 @@ export function ColorField({
       />
       <span
         aria-hidden="true"
-        className={cn('text-sm text-muted-foreground', !clearable && 'pr-2')}
+        className={cn('text-sm text-muted-foreground', !clearable && !trailing && 'pr-2')}
       >
         {label}
       </span>
+      {trailing}
       {clearable ? (
-        <button
-          type="button"
-          aria-label={t('workspace.style.clear', { name: label })}
-          aria-pressed={none}
+        <FieldButton
+          label={clearLabel ?? t('workspace.style.clear', { name: label })}
+          pressed={none}
           onClick={() => {
             onActivate();
             onChange('transparent', false);
           }}
-          className="grid size-7 shrink-0 place-items-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-secondary aria-pressed:text-foreground"
         >
-          <Ban aria-hidden="true" strokeWidth={1.75} className="size-4" />
-        </button>
+          <Ban aria-hidden="true" />
+        </FieldButton>
       ) : null}
     </div>
+  );
+}
+
+/** Tombol ikon kecil di dalam isian. */
+export function FieldButton({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string;
+  pressed: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className="grid size-7 shrink-0 place-items-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-secondary aria-pressed:text-foreground [&_svg]:size-4 [&_svg]:stroke-[1.75]"
+    >
+      {children}
+    </button>
   );
 }
 

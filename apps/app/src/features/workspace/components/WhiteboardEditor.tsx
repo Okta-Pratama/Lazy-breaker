@@ -32,6 +32,7 @@ import {
   frameForDesign,
   hideLayer,
   inspect,
+  isPreload,
   isTemplateId,
   lockLayer,
   moveLayer,
@@ -46,12 +47,14 @@ import {
   rotateSelection,
   selectedLayerIds,
   styleSelection,
+  syncEffects,
   tableIdOfSelection,
   type EditStamp,
   type ElementSkeleton,
   type Inspection,
   type Layer,
   type Scene,
+  type SceneFile,
   type SceneElement,
   type SceneInput,
   type TableOptions,
@@ -85,6 +88,7 @@ import { renderPng, renderSvg } from '../lib/render';
 import { fitTextToFont, loadTextFont } from '../lib/fit-text-to-font';
 import type { FormulaImage } from '../lib/formula-engine';
 import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
+import { boardElements, isBusy, loadEffects } from '../lib/effect-loader';
 import { layerName } from '../lib/layer-view';
 import { refitTexts } from '../lib/measure-text';
 import { newItemPatch, readNewItemStyle, type NewItemStyle } from '../lib/new-item-style';
@@ -111,6 +115,11 @@ const elementId = () => newId(Date.now());
 /** Elemen Excalidraw adalah objek JSON biasa; core hanya membaca kolom umumnya. */
 const asSceneElements = (elements: readonly ExcalidrawElement[]) =>
   elements as unknown as SceneElement[];
+
+const editStamp = (): EditStamp => ({
+  nonce: Math.floor(Math.random() * 2 ** 31),
+  now: Date.now(),
+});
 
 /** Bagian kanvas yang terlihat, dalam koordinat kanvas. */
 const viewOf = (state: AppState) => ({
@@ -169,8 +178,12 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   /** Warna proyek yang tersimpan; disalin ke state hanya untuk ditampilkan. */
   const savedColors = useRef<string[] | undefined>(undefined);
   const [colors, setColors] = useState<string[] | undefined>(undefined);
-  /** Ada perubahan "sambil digeser" yang belum dicatat sebagai satu langkah urungkan. */
-  const uncaptured = useRef(false);
+  /** Isi papan sebelum geseran yang belum dicatat untuk urungkan; `null` = tidak ada. */
+  const beforeDrag = useRef<SceneElement[] | null>(null);
+  /** Gambar efek yang sudah dimuat Excalidraw, dan perubahan yang menunggu pemuatannya. */
+  const readyEffects = useRef(new Set<string>());
+  const loadingEffects = useRef(false);
+  const waitingEdits = useRef<{ live: boolean; run: () => void }[]>([]);
   /** Nama bingkai digambar Excalidraw sebagai teks HTML, jadi tidak ikut tembus pandang. */
   const [hiddenFrames, setHiddenFrames] = useState('');
   /** Cukup lebar untuk panel di samping kanvas; selain itu panelnya jadi lembar. */
@@ -196,6 +209,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         if (images.length > 0) {
           excalidraw.addFiles(images as unknown as Parameters<typeof excalidraw.addFiles>[0]);
         }
+        beforeDrag.current = null;
         savedColors.current = scene.appState.lbColors;
         setColors(scene.appState.lbColors ?? DEFAULT_PROJECT_COLORS);
         excalidraw.updateScene({
@@ -292,6 +306,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       .join(' ');
     if (frames !== hiddenFrames) setHiddenFrames(frames);
     if (readOnly) return;
+    settleEffects(appState);
     if (layering || tab === 'style') refreshView();
     // Tombol palet di HP: panel bawaannya diganti lembar Gaya.
     if (appState.openMenu === 'shape')
@@ -303,7 +318,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         openTab('style');
       });
     const scene = {
-      elements: asSceneElements(elements),
+      elements: asSceneElements(elements).filter((e) => !isPreload(e)),
       appState: { ...appState, lbColors: savedColors.current } as Record<string, unknown>,
       files: files as unknown as Scene['files'],
     };
@@ -405,20 +420,82 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const focusCanvas = () =>
     canvas.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus();
 
+  const waitForEffects = (
+    excalidraw: ExcalidrawImperativeAPI,
+    files: SceneFile[],
+    then: () => void,
+  ) => {
+    loadingEffects.current = true;
+    void loadEffects(excalidraw, files, readyEffects.current).then(() => {
+      loadingEffects.current = false;
+      if (api.current !== excalidraw) return;
+      then();
+      const queue = waitingEdits.current;
+      waitingEdits.current = [];
+      for (const edit of queue) edit.run();
+    });
+  };
+
+  /** Gambar gradasi dan bayangan mengikuti bendanya, apa pun yang mengubahnya (juga urungkan). */
+  const settleEffects = (state: AppState) => {
+    const excalidraw = api.current;
+    if (!excalidraw || loadingEffects.current) return;
+    const { elements, missing } = syncEffects(boardElements(excalidraw), editStamp(), {
+      ready: (id) => readyEffects.current.has(id),
+      moving: isBusy(state),
+    });
+    const preloading = asSceneElements(excalidraw.getSceneElements()).some(isPreload);
+    if (elements || preloading) {
+      excalidraw.updateScene({
+        elements: (elements ?? boardElements(excalidraw)) as unknown as ExcalidrawElement[],
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+    }
+    if (missing.length > 0)
+      waitForEffects(excalidraw, missing, () => settleEffects(excalidraw.getAppState()));
+  };
+
   const editScene = (
     change: (elements: SceneElement[], stamp: EditStamp) => SceneElement[] | null,
     { deselect = false, live = false } = {},
   ) => {
     const excalidraw = api.current;
     if (!excalidraw) return;
-    const all = asSceneElements(excalidraw.getSceneElementsIncludingDeleted());
-    const stamp = { nonce: Math.floor(Math.random() * 2 ** 31), now: Date.now() };
+    const again = () => editScene(change, { deselect, live });
+    if (loadingEffects.current) {
+      const queue = waitingEdits.current;
+      // Geseran yang belum sempat tampil diganti yang terbaru.
+      if (live && queue.at(-1)?.live) queue.pop();
+      queue.push({ live, run: again });
+      return;
+    }
+    const all = boardElements(excalidraw);
+    const stamp = editStamp();
     const next = change(all, stamp);
     // Dilepas tanpa perubahan lagi: hasil geserannya tetap harus dicatat untuk urungkan.
-    if (!next && (live || !uncaptured.current)) return;
-    uncaptured.current = live;
+    const before = beforeDrag.current;
+    if (!next && (live || !before)) return;
+    const fitted = next ? refitTexts(all, next, stamp) : all;
+    const synced = syncEffects(fitted, stamp, {
+      ready: (id) => readyEffects.current.has(id),
+      moving: false,
+    });
+    if (synced.missing.length > 0) {
+      waitForEffects(excalidraw, synced.missing, again);
+      return;
+    }
+    if (live) beforeDrag.current ??= all;
+    else if (before) {
+      // Excalidraw tidak mencatat benda yang sudah berubah tanpa dicatat. Papan dikembalikan
+      // sesaat, supaya seluruh geseran tercatat sebagai satu langkah dari keadaan awalnya.
+      excalidraw.updateScene({
+        elements: before as unknown as ExcalidrawElement[],
+        captureUpdate: CaptureUpdateAction.EVENTUALLY,
+      });
+      beforeDrag.current = null;
+    }
     excalidraw.updateScene({
-      elements: (next ? refitTexts(all, next, stamp) : all) as unknown as ExcalidrawElement[],
+      elements: (synced.elements ?? fitted) as unknown as ExcalidrawElement[],
       ...(deselect ? { appState: NOTHING_SELECTED } : {}),
       captureUpdate: live ? CaptureUpdateAction.EVENTUALLY : CaptureUpdateAction.IMMEDIATELY,
     });
@@ -948,7 +1025,9 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
                 savedColors.current = initialColors;
                 // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
                 if (initialData.elements?.length) {
-                  const fit = () =>
+                  const fit = () => {
+                    // StrictMode membuat dua instans; yang pertama tidak pernah dipasang.
+                    if (api.current !== instance) return;
                     instance.scrollToContent(
                       instance.getSceneElements().find((e) => e.id === focusFrame),
                       {
@@ -959,6 +1038,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
                         canvasOffsets: { top: docked ? 112 : 72, bottom: 72 },
                       },
                     );
+                  };
                   window.setTimeout(fit);
                   // Teks diukur ulang setelah Excalifont termuat agar tidak terpotong.
                   void fitTextToFont(

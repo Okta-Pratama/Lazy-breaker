@@ -3,7 +3,10 @@ import {
   toggleProjectColor,
   type AlignEdge,
   type Axis,
+  type Corners,
+  type Gradient,
   type Inspection,
+  type Shadow,
   type StylePatch,
 } from '@lazy-breaker/core';
 import { Button, cn } from '@lazy-breaker/ui';
@@ -16,10 +19,12 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
+  Blend,
   ChevronDown,
   Minus,
   Plus,
   RotateCw,
+  Scan,
   SquareRoundCorner,
   TextAlignCenter,
   TextAlignEnd,
@@ -27,7 +32,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NewItemStyle } from '../lib/new-item-style';
 import {
@@ -35,6 +40,7 @@ import {
   Choices,
   ColorField,
   Field,
+  FieldButton,
   LiveInput,
   NumberField,
   StrokeSample,
@@ -67,8 +73,20 @@ const FONTS: [number, 'hand' | 'neat' | 'code', string][] = [
 ];
 const SKETCHES: (0 | 1 | 2)[] = [0, 1, 2];
 const ARROWHEADS = ['none', 'arrow', 'triangle', 'circle', 'bar'] as const;
-const TARGETS = ['fill', 'stroke', 'textColor'] as const;
+const TARGETS = ['fill', 'gradientTo', 'stroke', 'textColor', 'shadowColor'] as const;
 type Target = (typeof TARGETS)[number];
+
+/** Awal gradasi untuk benda yang belum berwarna. */
+const SKY = '#e3f0fa';
+const NEW_GRADIENT: Gradient = { to: '#8ec5e8', angle: 135 };
+const NEW_SHADOW: Shadow = { x: 0, y: 4, blur: 12, color: '#000000', opacity: 20 };
+/** Urutan tampil, letaknya di `Corners`, dan arah ikonnya. */
+const CORNERS = [
+  ['topLeft', 0, '-rotate-90'],
+  ['topRight', 1, ''],
+  ['bottomLeft', 3, 'rotate-180'],
+  ['bottomRight', 2, 'rotate-90'],
+] as const;
 
 export interface StylePanelProps {
   /** `null` = tidak ada yang dipilih; yang diatur gaya untuk benda berikutnya. */
@@ -89,15 +107,39 @@ function useSections({
   const { t } = useTranslation();
   const [picked, setPicked] = useState<Target>('fill');
   const style = inspection?.style ?? newItem.style;
+  const [split, setSplit] = useState(false);
   const label = (key: Target) => t(`workspace.style.${key}`);
   const set = (patch: StylePatch, live = false) => edits.style(patch, live);
 
-  const targets = TARGETS.filter((key) => style[key] !== null);
+  const gradient = inspection?.gradient ?? null;
+  const shadow = inspection?.shadow ?? null;
+  const corners = inspection?.corners ?? null;
+  const fades = gradient !== null && gradient !== 'none' && gradient !== 'mixed';
+  const drops = shadow !== null && shadow !== 'none' && shadow !== 'mixed';
+  const values: Record<Target, string | null> = {
+    fill: style.fill,
+    gradientTo: fades ? gradient.to : null,
+    stroke: style.stroke,
+    textColor: style.textColor,
+    shadowColor: drops ? shadow.color : null,
+  };
+  const paintWith = (key: Target, value: string, live = false) => {
+    const off = value === 'transparent';
+    if (key === 'gradientTo') {
+      if (fades) set({ gradient: off ? null : { ...gradient, to: value } }, live);
+    } else if (key === 'shadowColor') {
+      if (drops) set({ shadow: off ? null : { ...shadow, color: value } }, live);
+    } else set({ [key]: value }, live);
+  };
+  const targets = TARGETS.filter((key) => values[key] !== null);
   const target = targets.includes(picked) ? picked : targets[0];
-  const current = target ? style[target] : null;
+  const current = target ? values[target] : null;
   const color = current && current !== 'mixed' ? (parseColor(current) ?? null) : null;
   const saved = color !== null && colors.includes(color);
 
+  const each = corners === 'mixed' ? null : corners;
+  /** Sudut yang sudah berbeda selalu dirinci; angkanya tidak bisa diwakili satu isian. */
+  const showCorners = each !== null && (split || inspection?.radius === 'mixed');
   const geometry = inspection ? (
     <Field
       title={t('workspace.style.geometry')}
@@ -147,9 +189,37 @@ function useSections({
             prefix={<SquareRoundCorner />}
             label={t('workspace.style.radius')}
             value={inspection.radius}
+            trailing={
+              each !== null && inspection.radius !== 'mixed' ? (
+                <FieldButton
+                  label={t('workspace.style.eachCorner')}
+                  pressed={showCorners}
+                  onClick={() => setSplit(!showCorners)}
+                >
+                  <Scan aria-hidden="true" />
+                </FieldButton>
+              ) : undefined
+            }
             onChange={(radius) => set({ radius })}
           />
         ) : null}
+        {showCorners
+          ? CORNERS.map(([key, at, turn]) => (
+              <NumberField
+                key={key}
+                tall={tall}
+                min={0}
+                prefix={<SquareRoundCorner className={turn} />}
+                label={t(`workspace.style.corners.${key}`)}
+                value={each[at]}
+                onChange={(value) => {
+                  const next: Corners = [...each];
+                  next[at] = value;
+                  set({ corners: next });
+                }}
+              />
+            ))
+          : null}
       </div>
     </Field>
   ) : null;
@@ -203,18 +273,58 @@ function useSections({
     targets.length > 0 ? (
       <>
         <Field title={t('workspace.style.color')}>
-          {targets.map((key) => (
-            <ColorField
-              key={key}
-              tall={tall}
-              label={label(key)}
-              value={style[key]}
-              active={key === target}
-              clearable={key !== 'textColor'}
-              onActivate={() => setPicked(key)}
-              onChange={(value, live) => set({ [key]: value }, live)}
-            />
-          ))}
+          {targets
+            .filter((key) => key !== 'shadowColor')
+            .map((key) => (
+              <Fragment key={key}>
+                <ColorField
+                  tall={tall}
+                  label={label(key)}
+                  value={values[key]}
+                  active={key === target}
+                  clearable={key !== 'textColor'}
+                  clearLabel={
+                    key === 'gradientTo' ? t('workspace.style.removeGradient') : undefined
+                  }
+                  swatch={
+                    key === 'fill' && fades && style.fill
+                      ? `linear-gradient(${String(gradient.angle)}deg, ${style.fill}, ${gradient.to})`
+                      : undefined
+                  }
+                  trailing={
+                    key === 'fill' && gradient !== null && !fades ? (
+                      <FieldButton
+                        label={t('workspace.style.addGradient')}
+                        pressed={false}
+                        onClick={() => {
+                          setPicked('gradientTo');
+                          set({
+                            gradient: NEW_GRADIENT,
+                            ...(style.fill === 'transparent' ? { fill: SKY } : {}),
+                          });
+                        }}
+                      >
+                        <Blend aria-hidden="true" />
+                      </FieldButton>
+                    ) : undefined
+                  }
+                  onActivate={() => setPicked(key)}
+                  onChange={(value, live) => paintWith(key, value, live)}
+                />
+                {key === 'gradientTo' && fades ? (
+                  <NumberField
+                    tall={tall}
+                    prefix={t('workspace.style.direction')}
+                    suffix="°"
+                    label={t('workspace.style.gradientAngle')}
+                    value={gradient.angle}
+                    onChange={(angle) =>
+                      set({ gradient: { ...gradient, angle: ((angle % 360) + 360) % 360 } })
+                    }
+                  />
+                ) : null}
+              </Fragment>
+            ))}
         </Field>
         <Field
           title={t('workspace.style.palette')}
@@ -231,7 +341,7 @@ function useSections({
                 type="button"
                 aria-label={t('workspace.style.use', { color: value.slice(1).toUpperCase() })}
                 aria-pressed={value === color}
-                onClick={() => target && set({ [target]: value })}
+                onClick={() => target && paintWith(target, value)}
                 className={cn(
                   'rounded-md outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-ring',
                   tall ? 'size-9' : 'size-7',
@@ -303,6 +413,57 @@ function useSections({
             />
           ) : null}
         </div>
+      </Field>
+    ) : null;
+
+  const shade =
+    shadow !== null ? (
+      <Field title={t('workspace.style.shadow')}>
+        {drops ? (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              {(['y', 'blur', 'x', 'opacity'] as const).map((key) => (
+                <NumberField
+                  key={key}
+                  tall={tall}
+                  {...(key === 'blur' || key === 'opacity' ? { min: 0 } : {})}
+                  {...(key === 'opacity' ? { suffix: '%' } : {})}
+                  prefix={t(`workspace.style.shadows.${key}`)}
+                  label={t(`workspace.style.shadowLabels.${key}`)}
+                  value={shadow[key]}
+                  onChange={(value) =>
+                    set({
+                      shadow: {
+                        ...shadow,
+                        [key]: key === 'opacity' ? Math.min(100, value) : value,
+                      },
+                    })
+                  }
+                />
+              ))}
+            </div>
+            <ColorField
+              tall={tall}
+              label={t('workspace.style.shadowColor')}
+              value={shadow.color}
+              active={target === 'shadowColor'}
+              clearable
+              clearLabel={t('workspace.style.removeShadow')}
+              onActivate={() => setPicked('shadowColor')}
+              onChange={(value, live) => paintWith('shadowColor', value, live)}
+            />
+          </>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn('font-normal', tall ? 'h-11' : 'h-9')}
+            onClick={() => set({ shadow: NEW_SHADOW })}
+          >
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            {t(shadow === 'mixed' ? 'workspace.style.sameShadow' : 'workspace.style.addShadow')}
+          </Button>
+        )}
       </Field>
     ) : null;
 
@@ -432,7 +593,7 @@ function useSections({
       </Field>
     ) : null;
 
-  const corners = inspection ? null : (
+  const newCorners = inspection ? null : (
     <Field title={t('workspace.style.radius')}>
       <Choices
         tall={tall}
@@ -490,10 +651,11 @@ function useSections({
     align,
     paint,
     stroke,
+    shade,
     opacity,
     text,
     arrow,
-    corners,
+    corners: newCorners,
     sketch: hasSketch ? sketch : null,
     textFirst,
     arrowFirst,
@@ -525,6 +687,7 @@ export function StylePanel(props: StylePanelProps) {
       {s.arrowFirst ? s.arrow : null}
       {s.paint}
       {s.stroke}
+      {s.shade}
       {s.opacity}
       {rest.length > 0 ? (
         <div className="border-t pt-2">
@@ -581,18 +744,20 @@ export function StyleSheet({
       s.paint || s.opacity ? (
         <>
           {s.paint}
+          {s.shade}
           {s.opacity}
         </>
       ) : null,
-    line: (
-      <>
-        {s.text}
-        {s.stroke}
-        {s.arrow}
-        {s.corners}
-        {s.sketch}
-      </>
-    ),
+    line:
+      s.text || s.stroke || s.arrow || s.corners || s.sketch ? (
+        <>
+          {s.text}
+          {s.stroke}
+          {s.arrow}
+          {s.corners}
+          {s.sketch}
+        </>
+      ) : null,
   };
   const tabs = TABS.filter((key) => contents[key] !== null);
   const shown = tabs.includes(tab) ? tab : (tabs[0] ?? 'line');

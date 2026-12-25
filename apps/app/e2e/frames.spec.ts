@@ -364,3 +364,90 @@ test('Gaya: ukuran, warna, rata, dan warna proyek berlaku, bisa diurungkan, dan 
   await expect(field('Sudut')).toHaveValue('6');
   await expect(field('Kode warna Isi')).toHaveValue('2F9E44');
 });
+
+test('Efek: gradasi, bayangan, dan latar bingkai ikut bendanya, sekali urungkan, dan tidak diunggah', async ({
+  page,
+}) => {
+  const a = await newUser('effects');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  const id = page.url().split('/').at(-1) ?? '';
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  const press = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  const field = (name: string) => panel.getByRole('textbox', { name, exact: true });
+  await press('Komponen');
+  for (const name of ['HP', 'Kartu']) {
+    await panel.getByRole('button', { name }).click();
+    await page.waitForTimeout(700);
+  }
+  await press('Gaya');
+  await press('Jadikan gradasi');
+  await expect(field('Kode warna Isi')).toHaveValue('E3F0FA');
+  await press('Tambah bayangan');
+  await expect(field('Bayangan kabur')).toHaveValue('12');
+
+  // Menggeser warna = satu langkah urungkan, dan warna terakhir yang terpakai.
+  await panel.getByLabel('Pilih warna Akhir', { exact: true }).evaluate(async (el) => {
+    const input = el as HTMLInputElement;
+    // Lewat setter aslinya, supaya React melihatnya sebagai ketikan.
+    const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    for (const red of ['10', '40', '70', 'a0']) {
+      native?.set?.call(input, `#${red}40a0`);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((done) => setTimeout(done, 30));
+    }
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(field('Kode warna Akhir')).toHaveValue('A040A0');
+  await page.locator('.excalidraw-container').focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(field('Kode warna Akhir')).toHaveValue('8EC5E8');
+
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  const layers = page.getByRole('complementary', { name: 'Lapisan' });
+  // Gambar efeknya bukan lapisan sendiri.
+  await expect(layers.getByRole('listitem')).toHaveCount(2);
+  await layers.getByRole('button', { name: 'HP', exact: true }).click();
+  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Rancang' }).click();
+  await expect(field('Tinggi')).toHaveValue('844');
+  await press('Pakai warna E9ECEF');
+  await expect(field('Kode warna Isi')).toHaveValue('E9ECEF');
+
+  interface Saved {
+    id: string;
+    x: number;
+    width: number;
+    isDeleted?: boolean;
+    frameId?: string | null;
+    customData?: { lbFxOf?: string; lbFxMargin?: number };
+  }
+  const effects = async () => {
+    const row = await a.client.from('whiteboards').select('scene_path').eq('id', id).maybeSingle();
+    if (!row.data?.scene_path) return null;
+    const file = await a.client.storage.from('whiteboard-files').download(row.data.scene_path);
+    if (file.error) return null;
+    const { elements } = JSON.parse(await file.data.text()) as { elements: Saved[] };
+    return elements.flatMap((e) => {
+      const host = elements.find((h) => h.id === e.customData?.lbFxOf);
+      if (e.isDeleted || !host) return [];
+      return [{ offset: e.x - host.x + (e.customData?.lbFxMargin ?? 0), framed: !!e.frameId }];
+    });
+  };
+  await expect.poll(effects, { timeout: 45_000 }).toEqual([
+    { offset: 0, framed: true },
+    { offset: 0, framed: true },
+  ]);
+  const files = await a.client.from('whiteboard_files').select('id').eq('whiteboard_id', id);
+  expect(files.data).toEqual([]);
+
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  await layers.getByRole('button', { name: 'Isi HP', exact: true }).click();
+  await layers.getByRole('button', { name: 'Judul kartu', exact: true }).click();
+  await expect(field('Kode warna Akhir')).toHaveValue('8EC5E8');
+});

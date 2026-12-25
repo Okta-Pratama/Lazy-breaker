@@ -133,11 +133,63 @@ describe('StylePanel', () => {
     expect(edits.style).toHaveBeenLastCalledWith({ endArrowhead: 'none' }, false);
   });
 
+  it('gradasi dan bayangan: dipasang, diatur, lalu dilepas', async () => {
+    const { edits, props, user } = setup(inspected([box('a')], ['a']));
+    const view = render(<StylePanel {...props} />);
+    await user.click(screen.getByRole('button', { name: 'Jadikan gradasi' }));
+    const gradient = { to: '#8ec5e8', angle: 135 };
+    expect(edits.style).toHaveBeenLastCalledWith({ gradient }, false);
+    await user.click(screen.getByRole('button', { name: 'Tambah bayangan' }));
+    const shadow = { x: 0, y: 4, blur: 12, color: '#000000', opacity: 20 };
+    expect(edits.style).toHaveBeenLastCalledWith({ shadow }, false);
+
+    const lbFx = { gradient, shadow };
+    const fancy = box('a', { backgroundColor: '#e3f0fa01', customData: { lbFx } });
+    view.rerender(<StylePanel {...props} inspection={inspected([fancy], ['a'])} />);
+    // Warna aslinya yang tampil, bukan yang hampir tembus pandang.
+    expect(screen.getByRole('textbox', { name: 'Kode warna Isi' })).toHaveValue('E3F0FA');
+    const angle = screen.getByRole('textbox', { name: 'Arah gradasi' });
+    await user.clear(angle);
+    await user.type(angle, '-90{Enter}');
+    expect(edits.style).toHaveBeenLastCalledWith({ gradient: { ...gradient, angle: 270 } }, false);
+    await user.click(screen.getByRole('button', { name: 'Lepas gradasi' }));
+    expect(edits.style).toHaveBeenLastCalledWith({ gradient: null }, false);
+    await user.click(screen.getByRole('button', { name: 'Hapus bayangan' }));
+    expect(edits.style).toHaveBeenLastCalledWith({ shadow: null }, false);
+  });
+
+  it('warna yang dipilih terakhir tetap terpakai walau papan belum menyusul', () => {
+    const { edits, props } = setup(inspected([box('a', { backgroundColor: '#ffffff' })], ['a']));
+    render(<StylePanel {...props} />);
+    const picker = screen.getByLabelText('Pilih warna Isi');
+    fireEvent.input(picker, { target: { value: '#112233' } });
+    fireEvent.input(picker, { target: { value: '#2c40a0' } });
+    expect(edits.style).toHaveBeenLastCalledWith({ fill: '#2c40a0' }, true);
+    expect(picker).toHaveValue('#2c40a0');
+    picker.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(edits.style).toHaveBeenLastCalledWith({ fill: '#2c40a0' }, false);
+  });
+
+  it('sudut per pojok dibuka dari isian Sudut, dan langsung tampil bila sudah berbeda', async () => {
+    const { edits, props, user } = setup(inspected([box('a')], ['a']));
+    const view = render(<StylePanel {...props} />);
+    expect(screen.queryByRole('textbox', { name: 'Sudut kiri atas' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Atur sudut per pojok' }));
+    const corner = screen.getByRole('textbox', { name: 'Sudut kiri bawah' });
+    await user.clear(corner);
+    await user.type(corner, '16{Enter}');
+    expect(edits.style).toHaveBeenLastCalledWith({ corners: [0, 0, 0, 16] }, false);
+    await user.click(screen.getByRole('button', { name: 'Atur sudut per pojok' }));
+    const uneven = box('a', { customData: { lbFx: { corners: [8, 0, 0, 0] } } });
+    view.rerender(<StylePanel {...props} inspection={inspected([uneven], ['a'])} />);
+    expect(screen.getByRole('textbox', { name: 'Sudut kiri atas' })).toHaveValue('8');
+  });
+
   it('lembar di HP: tab yang tidak berlaku tidak ditampilkan', async () => {
     const frame = box('F', { type: 'frame', name: 'HP' });
     const { props, user } = setup(inspected([frame], ['F']));
     const view = render(<StyleSheet {...props} name="HP" onClose={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: 'Warna' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Garis dan teks' })).toBeNull();
     view.rerender(
       <StyleSheet
         {...props}

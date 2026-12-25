@@ -1561,6 +1561,35 @@
         "size": "Ukuran",
         "color": "Warna",
         "line": "Garis dan teks"
+      },
+      "gradientTo": "Akhir",
+      "shadowColor": "Warna bayangan",
+      "addGradient": "Jadikan gradasi",
+      "removeGradient": "Lepas gradasi",
+      "direction": "Arah",
+      "gradientAngle": "Arah gradasi",
+      "eachCorner": "Atur sudut per pojok",
+      "corners": {
+        "topLeft": "Sudut kiri atas",
+        "topRight": "Sudut kanan atas",
+        "bottomLeft": "Sudut kiri bawah",
+        "bottomRight": "Sudut kanan bawah"
+      },
+      "shadow": "Bayangan",
+      "addShadow": "Tambah bayangan",
+      "sameShadow": "Samakan bayangan",
+      "removeShadow": "Hapus bayangan",
+      "shadows": {
+        "y": "Turun",
+        "blur": "Kabur",
+        "x": "Geser",
+        "opacity": "Pekat"
+      },
+      "shadowLabels": {
+        "y": "Bayangan turun",
+        "blur": "Bayangan kabur",
+        "x": "Bayangan geser",
+        "opacity": "Pekat bayangan"
       }
     },
     "new": "Papan baru"
