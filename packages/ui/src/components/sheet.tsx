@@ -26,10 +26,21 @@ const desktopClasses = {
     'sm:inset-y-0 sm:right-0 sm:h-full sm:max-h-none sm:w-[28rem] sm:rounded-l-xl sm:border-l sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right',
 };
 
+/**
+ * Di layar sentuh, isian pertama yang langsung terpilih memunculkan papan ketik yang menutupi separuh
+ * lembar. Isian yang memang harus segera diketik (cari, nama papan baru) memakai `autoFocus`.
+ */
+function focusPanelOnTouch(event: Event) {
+  if (!window.matchMedia('(pointer: coarse)').matches) return;
+  event.preventDefault();
+  (event.currentTarget as HTMLElement | null)?.focus();
+}
+
 export function SheetContent({
   className,
   side = 'bottom',
   desktop = 'center',
+  onOpenAutoFocus = focusPanelOnTouch,
   children,
   ...props
 }: ComponentProps<typeof SheetPrimitive.Content> & {
@@ -44,8 +55,9 @@ export function SheetContent({
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
       <SheetPrimitive.Content
+        onOpenAutoFocus={onOpenAutoFocus}
         className={cn(
-          'fixed z-50 flex flex-col gap-6 bg-popover p-5 shadow-lg duration-200 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out sm:p-6',
+          'fixed z-50 flex flex-col gap-6 bg-popover p-5 shadow-lg outline-none duration-200 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out sm:p-6',
           // Jarak atasnya dipegang `SheetHeader`, supaya ia menempel tepat di tepi saat isi digulir.
           'has-[>[data-slot=sheet-header]]:pt-0',
           sideClasses[side],

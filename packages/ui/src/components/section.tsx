@@ -60,6 +60,11 @@ export interface ListRowProps {
   align?: 'baseline' | 'center' | 'start';
   /** Baris pelengkap (mis. yang sudah lewat): huruf kecil, rapat, dan `trailing` tidak turun. */
   compact?: boolean;
+  /**
+   * Angka di kanan dibaca menurun (mis. lamanya tiap catatan), jadi judul boleh lebih sempit dulu
+   * sebelum angkanya turun ke bawahnya.
+   */
+  column?: boolean;
   /** Isi tambahan di bawah judul (pilihan lain, pesan gagal). */
   children?: ReactNode;
   className?: string;
@@ -78,6 +83,7 @@ export function ListRow({
   control,
   align = 'baseline',
   compact = false,
+  column = false,
   children,
   className,
   ...props
@@ -94,7 +100,12 @@ export function ListRow({
         </span>
       )}
       <div className={cn('flex min-w-0 flex-1 gap-x-4 gap-y-2', !compact && 'flex-wrap', items)}>
-        <div className={cn('min-w-0', compact ? 'flex-1' : 'flex-[1_1_10rem]')}>
+        <div
+          className={cn(
+            'min-w-0',
+            compact ? 'flex-1' : column ? 'flex-[1_1_6.25rem]' : 'flex-[1_1_10rem]',
+          )}
+        >
           <div
             className={cn(
               'leading-snug text-pretty',

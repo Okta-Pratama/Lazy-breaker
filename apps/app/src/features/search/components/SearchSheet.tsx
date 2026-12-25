@@ -81,7 +81,7 @@ export function SearchSheet() {
           data-slot="sheet-header"
           className="sticky top-0 z-10 -mx-5 -mb-4 flex items-center gap-1 bg-popover pt-[max(1rem,env(safe-area-inset-top))] pr-2 pb-2 pl-5 sm:-mx-6 sm:pr-3 sm:pl-6"
         >
-          <SearchField label={t('search.label')} value={text ?? ''} onChange={setQuery} />
+          <SearchField autoFocus label={t('search.label')} value={text ?? ''} onChange={setQuery} />
           <SheetClose asChild>
             <Button variant="ghost" className="px-3">
               {t('search.cancel')}
