@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Template papan tulis dan tombol buku (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/templates.ts`: enam template digambar ulang, setiap kotak berisi petunjuk
+- `TemplatePreview.tsx`: gambar isi template di pilihan papan baru
+- Tab Buku: tombol **Buku baru** dan **Papan baru** terpisah; jenis buku diberi penjelasan singkat
+- `TextBox.tsx`: fokus pindah seketika saat tulisan lanjut ke halaman berikutnya
+**Commit:**
+- `792c1d0` fix(workspace): huruf hilang saat tulisan buku pindah halaman
+- `8a1446a` feat(workspace): template papan tulis digambar ulang dengan pratinjau, tombol Buku baru dan Papan baru dipisah
+- docs: commit dokumen ini sendiri
+**Catatan:** Core 824, app 430, E2E 12 alur lolos (satu gagal di putaran pertama karena huruf hilang; penyebabnya diperbaiki lalu diulang: buku dan papan 4/4, di bawah CSP 2/2). Situs yang tayang masih berisi `main` tanpa buku sendiri.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 6 selesai: buku sendiri (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `apps/app/src/features/notebooks/`: tab Buku, layar buku (HP satu halaman, laptop dua), tulis di mana saja, rumus, tabel, gambar, papan sisipan, coretan, Urungkan, bagikan, cetak/PDF

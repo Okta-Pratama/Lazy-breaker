@@ -3,7 +3,7 @@
 Butuh HP Android (versi terbaru hasil `pnpm android:sync` + pasang APK) dan laptop, masuk dengan akun yang sama. Yang sudah diuji otomatis di browser: menulis, pindah halaman sendiri, rumus, gambar, papan sisipan, coretan, geser, zoom dua jari, gabungan dua perangkat, Cari, salin ke tim, dan PDF dari laptop.
 
 ## 1. Menulis di HP
-1. **Produktif → Buku → Buat baru → Catatan kuliah**, beri judul, **Buat**.
+1. **Produktif → Buku → Buku baru → Catatan kuliah**, beri judul, **Buat**.
 2. Ketuk "Tulis di sini" dan ketik beberapa baris. ☐ Tulisan duduk di garis buku. ☐ Alat tulis tepat di atas papan ketik, tidak tertutup.
 3. Terus tekan Enter dan mengetik **sampai melewati bawah halaman** dengan papan ketik biasa (Gboard, termasuk saran kata). ☐ Tulisan lanjut di halaman 2, papan ketik tetap terbuka, tidak ada huruf hilang atau dobel.
 4. Ketuk tempat kosong di kanan. ☐ Bisa langsung menulis di situ.

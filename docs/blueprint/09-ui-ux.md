@@ -148,7 +148,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 - Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
 - ~~Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu Ruang Tim ada di sidebar dan Lainnya.~~ Diganti About #166: pemilih ruang selalu tampil di Produktif, dan tidak ada menu Ruang Tim.
 - **Menu tinggal 6 (About #166, #168, #169, #172):** Statistik dan AI Coach jadi Perkembangan; Lazy Guard dan Wake Up jadi Alarm & Kunci (sempat bernama Penjaga); Jadwal, Buku, Workspace, dan Ruang Tim jadi tab Produktif. Alamat lama tetap jalan.
-- **Buku sendiri (About #182, #183):** selayar penuh di HP (alat di bawah, di atas papan ketik), sidebar tetap ada di PC (dua halaman berdampingan, daftar halaman di kiri). Papan tulis dan buku dibuat dari satu tombol **Buat baru** di tab Buku.
+- **Buku sendiri (About #182, #183):** selayar penuh di HP (alat di bawah, di atas papan ketik), sidebar tetap ada di PC (dua halaman berdampingan, daftar halaman di kiri). Tab Buku punya tombol sendiri untuk tiap bagian: **Buku baru** dan **Papan baru** (About #184).
 - Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
 
 ## 6. Inventaris Layar (minimal)

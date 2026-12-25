@@ -77,7 +77,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - APK Android sudah pernah terbangun (di Windows) tetapi **belum pernah dipasang di HP fisik**.
 - Job CI & E2E baru terpicu oleh pull request/push ke `main`; status CI GitHub setelah merge 2026-12-14 belum dicek.
 - Project cloud: **belum ada akun dan admin katalog**, pengaturan Auth (Site URL & Redirect URLs) belum dipastikan (§6).
-- Hosting web **sudah tayang** di https://lazy-breaker.vercel.app (dicek 2026-12-23, isi = `main` PR #11). Belum ada header keamanan, metadata pratinjau, dan domain sendiri.
+- Hosting web **sudah tayang** di https://lazy-breaker.vercel.app (dicek 2026-12-25, isi = `main` PR #14: tab Buku di sana baru berisi papan tulis; buku sendiri masih di `feat/ux-awam`). Sebelum digabung, 11 migration harus dikirim ke cloud dulu. Belum ada header keamanan, metadata pratinjau, dan domain sendiri.
 - Login Google (opsional) belum. Wake Up belum pernah berbunyi di HP fisik.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` (konfirmasi/reset email di Android & Windows) belum dipasang; di web sudah jalan.
 - Idle Android (layar mati) untuk Tracking Tim belum dibuat; `IdlePort` Android masih adapter web.

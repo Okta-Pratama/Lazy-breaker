@@ -199,14 +199,14 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 7. **Perkembangan** (menu sendiri, bersama ringkasan AI Coach): progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
 
 **Buku sendiri:**
-1. **Produktif → Buku → Buat baru**, pilih jenis dan sampul, beri judul.
+1. **Produktif → Buku → Buku baru**, pilih jenis dan sampul, beri judul.
 2. Ketuk garis mana pun dan tulis. Tulisan yang tidak muat pindah sendiri ke halaman berikutnya.
 3. Pindahkan kotak: di HP tahan lalu geser, di laptop tarik pegangan di kirinya.
 4. **⋯ → Ubah buku → Tautkan ke jadwal**: selama jadwalnya berjalan, Hari Ini menampilkan **Buka catatan**.
 5. **Bagikan**: cetak atau simpan PDF, atau salin ke ruang tim.
 
 **Workspace:**
-1. **Produktif → Buku → Buat baru → Papan tulis** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+1. **Produktif → Buku → Papan baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
 2. Sisipkan gambar lewat toolbar editor atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
 3. Tombol **Rumus** (Σ) di editor: ketuk papan ketiknya, atau ketik `akar`, `^2`, dan `/`. Ketuk dua kali pada rumus untuk mengubahnya.
 4. Tombol **Rancang** (di HP: **+ → Rancang**): pilih bingkai HP atau laptop, lalu tambahkan tombol, isian, kartu, daftar, gambar, atau menu atas. Di laptop komponennya juga bisa ditarik ke papan.
