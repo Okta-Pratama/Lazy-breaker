@@ -119,6 +119,20 @@ describe('urutan & bagian lain scene', () => {
     expect(r.scene.elements.map((e) => e.id)).toEqual(['N0', 'a', 'L', 'b', 'S']);
   });
 
+  it('warna proyek: yang hanya diubah di server tidak tertimpa salinan lama', () => {
+    const at = (lbColors?: string[]) => ({
+      elements: [],
+      files: {},
+      appState: lbColors ? { lbColors } : {},
+    });
+    const colors = (...[b, l, s]: Parameters<typeof mergeScenes>) =>
+      mergeScenes(b, l, s).scene.appState.lbColors;
+    expect(colors(at(['#a']), at(['#a']), at(['#a', '#b']))).toEqual(['#a', '#b']);
+    expect(colors(at(['#a']), at([]), at(['#a', '#b']))).toEqual([]);
+    expect(colors(at(), at(), at(['#b']))).toEqual(['#b']);
+    expect(colors(null, at(['#a']), at(['#b']))).toEqual(['#a']);
+  });
+
   it('file digabung (lokal menang untuk id sama), appState dari lokal', () => {
     const f = (id: string, created: number) => ({ id, mimeType: 'image/png', created });
     const local = scene([], {

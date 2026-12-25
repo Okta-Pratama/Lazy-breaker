@@ -1,11 +1,14 @@
 export * from './blb';
 export * from './design';
 export * from './editing-time';
+export type { EditStamp } from './element';
 export * from './files';
 export * from './formula';
 export * from './frames';
+export * from './inspect';
 export * from './layers';
 export * from './merge';
+export type { Box } from './placement';
 export * from './skeleton';
 export * from './table';
 export * from './templates';

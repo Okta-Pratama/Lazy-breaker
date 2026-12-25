@@ -26,6 +26,9 @@ export const sceneFileSchema = z.looseObject({
 });
 export type SceneFile = z.infer<typeof sceneFileSchema>;
 
+/** Lebih dari ini susah dicari dan bukan lagi palet. */
+export const PROJECT_COLORS_MAX = 24;
+
 /**
  * appState yang ikut disimpan: hanya pengaturan kanvas. Zoom, gulir, pilihan, dan tema
  * bergantung perangkat (tema mengikuti aplikasi), jadi tidak disimpan.
@@ -35,6 +38,8 @@ const sceneAppStateSchema = z.object({
   gridSize: z.number().nullable().optional(),
   gridStep: z.number().optional(),
   gridModeEnabled: z.boolean().optional(),
+  /** Warna proyek (06 §4.5): milik Lazy Breaker; Excalidraw mengabaikannya. */
+  lbColors: z.array(z.string().max(32)).max(PROJECT_COLORS_MAX).optional(),
 });
 export type SceneAppState = z.infer<typeof sceneAppStateSchema>;
 const APP_STATE_KEYS = Object.keys(sceneAppStateSchema.shape) as (keyof SceneAppState)[];

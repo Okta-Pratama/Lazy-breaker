@@ -62,11 +62,18 @@ export function mergeScenes(base: Scene | null, local: Scene, server: Scene): Me
   return {
     scene: {
       elements: order(picked, local, server),
-      appState: { ...local.appState },
+      appState: { ...local.appState, ...mergeColors(base, local, server) },
       files: { ...server.files, ...local.files },
     },
     conflicts: conflicts.sort(),
   };
+}
+
+/** Warna proyek yang hanya diubah di server tidak boleh tertimpa salinan lama di sini. */
+function mergeColors(base: Scene | null, local: Scene, server: Scene): Scene['appState'] {
+  const [b, l, s] = [base, local, server].map((scene) => scene?.appState.lbColors);
+  const lbColors = l === undefined || (base && JSON.stringify(l) === JSON.stringify(b)) ? s : l;
+  return lbColors ? { lbColors } : {};
 }
 
 function order(picked: Map<string, SceneElement>, local: Scene, server: Scene): SceneElement[] {
