@@ -93,6 +93,15 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Satu tingkat per susunan. Menu atas, Menu bawah, dan Dialog berisi baris di dalam baris, jadi paling baik disusun sebagai satu benda utuh di dalam bingkai. Tabel, rumus, dan ikon tidak bisa disusun.
 - Disimpan di `customData`: `lbLayouts[<id kelompok>]` di setiap anggota, `lbLayout` di bingkai, dan `lbOn` di benda yang menumpang.
 
+### 4.9 Prototipe (About #194)
+- Tab **Prototipe** di panel kanan (di HP: tombol tambah, lalu **Prototipe**). Satu benda, satu kelompok, atau satu bingkai utuh diberi **Saat diketuk**: Tidak ada, Buka halaman, atau Kembali ke sebelumnya. Hanya yang berada di dalam bingkai yang bisa disambungkan, dan tidak ke bingkainya sendiri.
+- Selama tab ini terbuka, sambungan digambar sebagai panah biru di atas kanvas, dan **titik biru** di sisi kanan pilihan bisa ditarik ke bingkai tujuan. Panahnya bukan elemen papan, jadi tidak ikut diekspor.
+- **Gerakan**: Langsung, Memudar, atau geser ke empat arah. Kembali memakai gerakan kebalikannya. Pengaturan "kurangi gerakan" di perangkat dihormati.
+- **Halaman pertama** bisa dipilih; tanpa pilihan, bingkai paling kiri.
+- **Coba prototipe** membuka halaman setinggi layar. Ketukan di luar benda yang tersambung menyorot sebentar apa saja yang bisa diketuk. Tombol **Coba** juga ada di atas papan bila ada sambungan, termasuk untuk anggota tim yang hanya bisa melihat.
+- Halaman tujuan yang dihapus: sambungannya tidak berlaku lagi dan panel menyebutnya. Komponen saya yang disisipkan di papan lain melepas sambungan ke halaman yang tidak ada di sana.
+- Disimpan di `customData`: `lbLinks[<id kelompok> atau self]` = `{to, move}` di benda asalnya, dan `lbStart` di bingkai pertama.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -126,7 +135,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
-- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), serta Susun otomatis (§4.8), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), Susun otomatis (§4.8), serta Prototipe (§4.9), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

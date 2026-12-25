@@ -45,9 +45,10 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Dihitung sendiri di `packages/core`, lalu posisinya ditulis ke elemen biasa. Mulai dari satu tingkat dulu, belum kelompok di dalam kelompok.
 - Hasilnya (About #193): berlaku untuk bingkai, kelompok, atau beberapa benda sekaligus, dan susunan di dalam susunan sudah ikut dirapikan. Urutannya tidak disimpan, tetapi dibaca dari susunan terakhir, supaya Urungkan mengembalikan semuanya persis. Belum ada: jarak tepi berbeda per sisi, isi yang melebar mengisi ruang, dan baris yang melipat.
 
-## Bagian I: prototipe
+## Bagian I: prototipe ✅
 - Benda disambungkan ke bingkai tujuan, lalu **Coba prototipe** membuka rancangan layar penuh yang bisa diketuk, juga di HP.
 - Sambungan disimpan di `customData` benda asalnya.
+- Hasilnya (About #194): benda, kelompok, atau bingkai utuh bisa disambungkan; tujuannya halaman lain atau **Kembali ke sebelumnya**; enam gerakan. Belum ada: gulir di dalam halaman, lapisan yang muncul di atas halaman (dialog), pemicu selain ketukan, dan tautan prototipe untuk dibagikan.
 
 ## Bagian J: komponen induk
 - Ubah satu induk, semua salinannya ikut. Teks di tiap salinan boleh berbeda.
@@ -66,7 +67,7 @@ Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), p
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
+D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I ✅ → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.

@@ -70,3 +70,13 @@ Yang diperiksa: menarik dengan jari terasa pas, dan dua perangkat berakhir denga
 43. Hapus Kartu. Tombolnya naik menutup celahnya.
 44. Pilih Tombol lalu kunci lewat **Lapisan**. Tombol tetap di tempatnya saat yang lain diurutkan.
 45. Tunggu "Tersimpan", buka papan yang sama di laptop. Susunannya sama, dan sakelarnya masih menyala.
+
+## Prototipe
+Yang diperiksa: menarik titik biru dengan jari terasa pas, dan gerakannya mulus di HP sungguhan.
+
+46. Buat dua bingkai **HP**. Isi yang pertama dengan Tombol, yang kedua dengan Kartu.
+47. Ketuk Tombol, lalu tombol tambah, **Prototipe**. Pilih **Buka halaman**, tujuan "HP 2", gerakan **Geser ke kiri**.
+48. Perkecil kanvas sampai kedua bingkai terlihat, lalu tarik titik biru dari Kartu ke bingkai pertama. Panahnya muncul.
+49. Ketuk **Coba prototipe**. Ketuk tempat kosong: Tombolnya menyala sebentar. Ketuk Tombol: halaman kedua bergeser masuk dengan mulus.
+50. Selama prototipe terbuka, tekan tombol kembali Android dan catat apa yang terjadi. Ini belum diatur khusus; yang pasti menutup prototipe adalah tombol silang di kiri atas.
+51. Buka papan yang sama sebagai anggota tim yang hanya bisa melihat. Tombol **Coba** (gambar segitiga) ada di atas dan bisa dipakai.

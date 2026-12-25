@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Papan tulis: prototipe (bagian I) (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/prototype.ts` + tes: sambungan, halaman pertama, dan daerah ketuk per halaman
+- `apps/app/src/features/workspace/components/{PrototypePanel,PrototypeLinks,PrototypePlayer}.tsx`: tab Prototipe, panah dan titik biru di kanvas, dan layar untuk mencobanya
+- `apps/app/src/features/workspace/components/{DesignPanel,StylePanel,WhiteboardEditor}.tsx`: tab ketiga, lembar HP yang dipakai bersama, tombol Coba di atas papan
+- `packages/core/src/workspace/saved.ts`: Komponen saya melepas sambungan ke halaman yang tidak ada di papan tujuan
+- `apps/app/e2e/frames.spec.ts`: tarik titik biru, urungkan, muat ulang, coba, kembali
+**Commit:**
+- `d24d3c0` feat(core): sambungan prototipe antar bingkai
+- `6dc07dc` feat(workspace): prototipe yang bisa diketuk di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** E2E 18/18; semua tes unit, lint, tipe, dan build lulus. Tanpa perubahan database. Tombol kembali Android belum diatur khusus; belum diuji di HP fisik (langkah 46 sampai 51 di `docs/manual-tests/papan-rancangan.md`).
+
 ## 2026-12-25 · Fase 10 · Papan tulis: susun otomatis (bagian H) (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/arrange.ts` + tes: arah, jarak, tepi, perataan; kotak di belakang ikut membesar; yang menumpang di atas kotak ikut kotaknya
