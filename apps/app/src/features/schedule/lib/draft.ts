@@ -7,18 +7,19 @@ import {
   parseRRule,
   WEEKDAYS,
   type Conflict,
+  type EventPatch,
   type LocalDay,
   type Occurrence,
   type PrayerConflict,
   type Range,
   type RepeatSpec,
   type RowOf,
+  type Weekday,
 } from '@lazy-breaker/core';
 import type { EventSound } from '@/app/data/guard-settings';
 import { computeAll, type ScheduleContext, type ScheduleRows } from './hooks';
-import { shortClock } from './time';
+import { clockPlus, shortClock } from './time';
 
-export type DraftKind = 'routine' | 'recurring' | 'once' | 'sleep';
 export type GuardModeValue = RowOf<'events'>['guard_mode'];
 
 export const CATEGORIES = [
@@ -33,7 +34,8 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 
 export interface EventDraft {
-  kind: DraftKind;
+  /** Jam tidur punya formulir sendiri. Jenis lainnya ditentukan pengulangannya saat disimpan. */
+  sleep: boolean;
   title: string;
   category: string;
   startDate: LocalDay;
@@ -42,6 +44,8 @@ export interface EventDraft {
   durationMinutes: number;
   allDay: boolean;
   repeat: RepeatSpec | null;
+  /** Memilih "Atur sendiri": polanya tetap terbuka walau isinya kebetulan sama dengan pilihan jadi. */
+  ownPattern: boolean;
   /** RRULE asli yang tidak bisa ditampilkan pemilih ramah; dipertahankan apa adanya. */
   customRule: string | null;
   untilDate: LocalDay | null;
@@ -63,50 +67,114 @@ export function categoryDefaults(category: string): {
   return { guardMode: 'none', priority: 2 };
 }
 
-function weekdayOf(day: LocalDay): (typeof WEEKDAYS)[number] {
+export function weekdayOf(day: LocalDay): Weekday {
   // dayOfWeek: 0 = Minggu; WEEKDAYS mulai Senin.
   return WEEKDAYS[(dayOfWeek(day) + 6) % 7] ?? 'MO';
 }
 
-export function newDraft(kind: DraftKind, today: LocalDay, defaultReminders: number[]): EventDraft {
-  const category = kind === 'sleep' ? 'tidur' : kind === 'routine' ? 'kuliah' : 'pribadi';
-  const defaults = categoryDefaults(category);
-  const repeat: RepeatSpec | null =
-    kind === 'sleep'
-      ? { freq: 'daily', interval: 1 }
-      : kind === 'routine'
-        ? { freq: 'weekly', interval: 1, days: [weekdayOf(today)] }
-        : kind === 'recurring'
-          ? { freq: 'weekly', interval: 2, days: [weekdayOf(today)] }
-          : null;
+/** Isian awal jadwal biasa; mulainya dari `suggestedStart`. */
+export function newDraft(
+  start: { day: LocalDay; time: string },
+  reminders: readonly number[],
+): EventDraft {
   return {
-    kind,
+    sleep: false,
     title: '',
-    category,
-    startDate: today,
-    startTime: kind === 'sleep' ? '22:30' : '08:00',
-    durationMinutes: kind === 'sleep' ? 420 : 60,
+    category: 'pribadi',
+    startDate: start.day,
+    startTime: start.time,
+    durationMinutes: 60,
     allDay: false,
-    repeat,
+    repeat: null,
+    ownPattern: false,
     customRule: null,
     untilDate: null,
-    priority: defaults.priority,
-    guardMode: defaults.guardMode,
-    reminderOffsets: kind === 'sleep' ? [30] : [...defaultReminders],
+    ...categoryDefaults('pribadi'),
+    reminderOffsets: [...reminders],
     location: '',
     sound: 'auto',
   };
 }
 
-/** Durasi tidur dari jam tidur & bangun, melewati tengah malam. */
-export function sleepDuration(sleepTime: string, wakeTime: string): number {
-  const minutes = (parseClock(wakeTime) - parseClock(sleepTime) + 1440) % 1440;
+export function newSleepDraft(input: {
+  title: string;
+  today: LocalDay;
+  sleepTime?: string;
+  wakeTime?: string;
+}): EventDraft {
+  const { title, today, sleepTime = '22:30', wakeTime = '05:30' } = input;
+  return {
+    ...newDraft({ day: today, time: sleepTime }, [30]),
+    sleep: true,
+    title,
+    category: 'tidur',
+    durationMinutes: minutesBetween(sleepTime, wakeTime),
+    repeat: { freq: 'daily', interval: 1 },
+    ...categoryDefaults('tidur'),
+  };
+}
+
+export const isRepeating = (draft: EventDraft) =>
+  draft.repeat !== null || draft.customRule !== null;
+
+/** Pilihan "Berulang". `rule`: aturan lama yang tidak bisa ditampilkan sebagai pilihan. */
+export type RepeatChoice = 'none' | 'daily' | 'weekly' | 'monthly' | 'other' | 'rule';
+
+export function repeatChoice({ repeat, ownPattern, customRule }: EventDraft): RepeatChoice {
+  if (repeat === null) return customRule === null ? 'none' : 'rule';
+  return ownPattern || repeat.interval > 1 || repeat.freq === 'yearly' ? 'other' : repeat.freq;
+}
+
+const dayOfMonth = (day: LocalDay) => Number(day.slice(8, 10));
+
+/** `day`: kejadian yang sedang dibuka, satu-satunya yang tersisa bila tidak lagi berulang. */
+export function chooseRepeat(draft: EventDraft, choice: RepeatChoice, day?: LocalDay): EventDraft {
+  const next = { ...draft, customRule: null, ownPattern: choice === 'other' };
+  const { startDate } = draft;
+  switch (choice) {
+    case 'rule':
+      return draft;
+    case 'none':
+      return { ...next, repeat: null, untilDate: null, startDate: day ?? startDate };
+    case 'daily':
+      return { ...next, repeat: { freq: 'daily', interval: 1 } };
+    case 'monthly':
+      return { ...next, repeat: { freq: 'monthly', interval: 1, monthDay: dayOfMonth(startDate) } };
+    case 'weekly':
+    case 'other':
+      return {
+        ...next,
+        repeat: {
+          freq: 'weekly',
+          interval: choice === 'other' ? 2 : 1,
+          days: draft.repeat?.freq === 'weekly' ? draft.repeat.days : [weekdayOf(startDate)],
+        },
+      };
+  }
+}
+
+/** Ganti tanggal mulai. Hari atau tanggal yang tadi ikut tanggal lamanya ikut pindah. */
+export function moveStart(draft: EventDraft, day: LocalDay): EventDraft {
+  const { repeat, startDate } = draft;
+  const next = { ...draft, startDate: day };
+  if (repeat?.freq === 'weekly' && repeat.days.join() === weekdayOf(startDate)) {
+    return { ...next, repeat: { ...repeat, days: [weekdayOf(day)] } };
+  }
+  if (repeat && 'monthDay' in repeat && repeat.monthDay === dayOfMonth(startDate)) {
+    return { ...next, repeat: { ...repeat, monthDay: dayOfMonth(day) } };
+  }
+  return next;
+}
+
+/** Lamanya dari jam mulai ke jam selesai; yang lebih awal dari mulainya berarti besok. */
+export function minutesBetween(start: string, end: string): number {
+  const minutes = (parseClock(end) - parseClock(start) + 1440) % 1440;
   return minutes === 0 ? 1440 : minutes;
 }
 
-export function wakeTimeOf(draft: Pick<EventDraft, 'startTime' | 'durationMinutes'>): string {
-  const total = (parseClock(draft.startTime) + draft.durationMinutes) % 1440;
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+/** Jam selesai, atau jam bangun. */
+export function endTimeOf(draft: Pick<EventDraft, 'startTime' | 'durationMinutes'>): string {
+  return clockPlus(draft.startTime, draft.durationMinutes);
 }
 
 export type EventFields = Omit<
@@ -114,9 +182,16 @@ export type EventFields = Omit<
   'id' | 'user_id' | 'created_at' | 'updated_at' | 'deleted_at'
 >;
 
+function kindOf(draft: EventDraft): RowOf<'events'>['kind'] {
+  if (draft.sleep) return 'sleep';
+  const { repeat } = draft;
+  if (repeat === null) return draft.customRule === null ? 'once' : 'recurring';
+  return repeat.freq === 'weekly' && repeat.interval === 1 ? 'routine' : 'recurring';
+}
+
 export function draftToFields(draft: EventDraft, timeZone: string): EventFields {
   return {
-    kind: draft.kind,
+    kind: kindOf(draft),
     title: draft.title.trim(),
     description: null,
     category: draft.category,
@@ -151,26 +226,23 @@ export function sleepEventFields(input: {
   timeZone: string;
   title: string;
 }): EventFields {
-  const draft = newDraft('sleep', input.today, []);
-  draft.title = input.title;
-  draft.startTime = input.sleepTime;
-  draft.durationMinutes = sleepDuration(input.sleepTime, input.wakeTime);
-  return draftToFields(draft, input.timeZone);
+  return draftToFields({ ...newSleepDraft(input), reminderOffsets: [] }, input.timeZone);
 }
 
 export function eventToDraft(row: RowOf<'events'>, sound: EventSound = 'auto'): EventDraft {
-  const kind: DraftKind = row.kind === 'step' ? 'once' : row.kind;
+  const repeat = row.rrule ? parseRRule(row.rrule) : null;
   const priority = row.priority <= 1 ? 1 : row.priority >= 3 ? 3 : 2;
   return {
-    kind,
+    sleep: row.kind === 'sleep',
     title: row.title,
     category: row.category,
     startDate: row.start_date,
     startTime: row.start_time ? shortClock(row.start_time) : '08:00',
     durationMinutes: row.duration_minutes,
     allDay: row.all_day,
-    repeat: row.rrule ? parseRRule(row.rrule) : null,
-    customRule: row.rrule && !parseRRule(row.rrule) ? row.rrule : null,
+    repeat,
+    ownPattern: false,
+    customRule: row.rrule && !repeat ? row.rrule : null,
     untilDate: row.until_date,
     priority,
     guardMode: row.guard_mode,
@@ -231,5 +303,18 @@ export function draftConflicts(
   return { conflicts, prayers, hasHard: conflicts.some((c) => c.severity === 'hard') };
 }
 
-/** Pilihan cepat lamanya kegiatan (menit). */
-export const DURATION_PRESETS = [30, 60, 90, 120] as const;
+/**
+ * Yang diubah pengguna di formulir. Dibandingkan dengan isian awalnya, bukan dengan barisnya, supaya
+ * yang tidak tampil di formulir (warna, zona waktu asal) tidak ikut tertimpa.
+ */
+export function changedFields(before: EventDraft, after: EventDraft): EventPatch {
+  const [old, next] = [draftToFields(before, ''), draftToFields(after, '')];
+  const patch = Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) => JSON.stringify(value) !== JSON.stringify(old[key as keyof EventFields]),
+    ),
+  ) as EventPatch;
+  // Jenis di baris lama bisa berbeda dari hasil hitungan; tidak ada artinya bila polanya sama.
+  if (!('rrule' in patch)) delete patch.kind;
+  return patch;
+}

@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 import { useActiveSpaceStore } from '@/features/spaces';
+import { readCalendar, writeCalendar } from './lib/calendar-address';
 
 export { ReminderSync } from './components/ReminderSync';
 export { Note } from './components/Note';
@@ -29,8 +30,12 @@ export const scheduleRoutes: RouteObject[] = [
     path: 'schedule',
     loader: ({ request }) => {
       useActiveSpaceStore.getState().setActiveSpace(null);
-      const view = new URL(request.url).searchParams.get('view');
-      return redirect(view === 'agenda' || view === 'month' ? `/focus?show=${view}` : '/focus');
+      const params = new URL(request.url).searchParams;
+      // Nama lamanya, masih ada di tautan yang tersimpan.
+      const view = params.get('view');
+      if (view) params.set('show', view);
+      const query = writeCalendar(new URLSearchParams(), readCalendar(params)).toString();
+      return redirect(query ? `/focus?${query}` : '/focus');
     },
   },
   {

@@ -80,7 +80,7 @@ describe('rapat tim', () => {
     await waitFor(async () => expect(await myAnswer(db)).toBe('maybe'));
 
     const alarm = screen.getByRole('group', { name: 'Alarm untukku' });
-    await user.click(within(alarm).getByRole('radio', { name: /10 menit/ }));
+    await user.click(within(alarm).getByRole('radio', { name: /^10\smnt sebelumnya$/ }));
     await waitFor(async () => {
       const row = await db.rows('user_settings').get(TEST_USER);
       expect(wakeupSettingsSchema.parse(row?.wakeup).meetingAlarms).toEqual({ [MEETING]: 10 });

@@ -296,12 +296,7 @@
   },
   "schedule": {
     "title": "Schedule",
-    "emptyTitle": "No schedules yet",
-    "emptyDescription": "One place for all your plans.",
-    "action": "Create your first schedule",
     "newTitle": "New schedule",
-    "detailTitle": "Schedule details",
-    "routineTitle": "Routine chain",
     "add": "Add schedule",
     "allDay": "All day",
     "noEvents": "No schedules.",
@@ -350,92 +345,51 @@
       "tidur": "Sleep",
       "rapat": "Team meetings"
     },
-    "kinds": {
-      "routine": {
-        "title": "Routine",
-        "description": "Classes or work on certain days every week."
-      },
-      "recurring": {
-        "title": "Periodic",
-        "description": "Repeats every few weeks or months, e.g. exercise every 3 weeks."
-      },
-      "chain": {
-        "title": "Routine chain",
-        "description": "Shower → breakfast → leave, counted back from a main schedule."
-      },
-      "once": {
-        "title": "One-off",
-        "description": "A seminar, appointment, or single event."
-      },
-      "sleep": {
-        "title": "Sleep",
-        "description": "Bedtime and wake time every day."
-      },
-      "step": {
-        "title": "Chain step"
-      }
-    },
-    "wizard": {
-      "chooseTitle": "What kind of schedule?",
-      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Productive.",
-      "chooseAnchor": "Choose the main schedule",
-      "noAnchor": "No main schedule yet",
-      "noAnchorDescription": "A chain counts back from another schedule, e.g. a class. Create a routine first."
-    },
     "form": {
       "title": "Name",
       "category": "Category",
       "date": "Date",
       "startDate": "Starts on",
       "time": "Start time",
-      "duration": "Duration (minutes)",
       "allDay": "All day",
       "sleepTime": "Bedtime",
       "wakeTime": "Wake time",
-      "sleepDurationHint": "Sleep {{hours}} h {{minutes}} min",
-      "repeat": "Repeat",
-      "until": "Ends on (optional)",
+      "repeat": "Repeats",
+      "until": "Until (optional)",
       "priority": "How important is it?",
       "priorities": {
         "1": "Flexible",
         "2": "Important",
         "3": "Required"
       },
-      "guard": "Limit your phone during this schedule",
+      "guard": "Lock apps",
       "guardModes": {
-        "none": "No limits",
-        "focus": "Focus",
-        "strict": "Strict"
+        "none": "Nothing",
+        "focus": "Games and social",
+        "strict": "Almost everything"
       },
       "reminders": "Reminders",
       "reminderAtStart": "At start",
-      "reminderMinutes_one": "{{count}} minute before",
-      "reminderMinutes_other": "{{count}} minutes before",
-      "reminderHours_one": "{{count}} hour before",
-      "reminderHours_other": "{{count}} hours before",
       "location": "Location (optional)",
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
       "saveFailed": "Could not save the schedule. Try again.",
       "errors": {
-        "title": "Enter a name (max 120 characters).",
+        "title": "Name this schedule.",
         "days": "Pick at least one day.",
-        "duration": "Duration must be 1–1440 minutes.",
         "until": "End date must be after the start date."
       },
       "more": "More options",
-      "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} reminder",
-      "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} reminders",
       "priorityHints": {
         "3": "Must attend, like classes or work.",
         "2": "Better to attend.",
         "1": "Can move if something more important comes up."
       },
       "guardHints": {
-        "none": "Your phone is free to use during this schedule.",
-        "focus": "Games & social media lock; other apps still open.",
-        "strict": "Only calls, SMS, maps, and essential apps can open."
+        "none": "Your phone stays unlocked during this schedule.",
+        "focus": "Other apps still open as usual.",
+        "strict": "Only calls, SMS, maps, and important apps still open."
       },
       "sound": "Phone sound",
       "soundModes": {
@@ -453,7 +407,15 @@
       },
       "marks": {
         "alarm": "Has an alarm"
-      }
+      },
+      "endTime": "End time",
+      "sleepLength": "{{time}} of sleep",
+      "overnight": "{{time}}, ends tomorrow",
+      "reminderBefore": "{{time}} before",
+      "reminderDays_one": "{{count}} day",
+      "reminderDays_other": "{{count}} days",
+      "noReminder": "No reminder",
+      "remindedAt": "Reminds you {{when}}"
     },
     "repeat": {
       "none": "Does not repeat",
@@ -492,34 +454,41 @@
         "monthly": "Every month",
         "yearly": "Every year"
       },
-      "weeklyOn": "Every week, on",
-      "changePattern": "Change the pattern (e.g. every 2 weeks or monthly)"
+      "choices": {
+        "none": "Does not repeat",
+        "daily": "Every day",
+        "weekly": "Every week",
+        "monthly": "Every month",
+        "other": "Custom",
+        "rule": "Special rule"
+      }
     },
     "conflicts": {
       "title": "Conflicts",
       "draftTitle": "Conflicts with other schedules",
-      "severity": {
-        "hard": "Hard conflict",
-        "warning": "Warning",
-        "info": "Info",
-        "sleep": "Cuts into sleep",
-        "prayer": "Prayer"
-      },
       "prayerNoGap": "No gap for {{prayer}}",
       "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
       "more": "and {{count}} more",
-      "confirmHard": "Save anyway despite the hard conflict.",
+      "confirmHard": "Save anyway, even though they clash",
       "prayerSleep": "{{prayer}} falls in your sleep time",
       "mark": "Conflict",
       "change": "Change schedule",
       "pair": "{{a}} overlaps {{b}}",
-      "sleepPair": "{{a}} cuts {{time}} of sleep",
-      "sleepTotal": "{{a}} cuts {{time}} of sleep in total",
       "blockedBy": "Blocked by {{blockers}}.",
       "wakeEarlier": "Wake up earlier to make it.",
       "none": "None in the next {{days}} days.",
       "later_one": "{{count}} more conflict after the next {{days}} days",
-      "later_other": "{{count}} more conflicts after the next {{days}} days"
+      "later_other": "{{count}} more conflicts after the next {{days}} days",
+      "severity": {
+        "hard": "Both are must-attend",
+        "warning": "One is must-attend"
+      },
+      "sleepOnce": "{{a}} cuts your sleep by {{time}}",
+      "sleepEach": "{{a}} cuts your sleep by {{time}} a night",
+      "twoSleeps": "Two sleep times overlap",
+      "confirmFirst": "Tick this first if you really want to save.",
+      "found_one": "{{count}} conflict found",
+      "found_other": "{{count}} conflicts found"
     },
     "scope": {
       "editTitle": "Edit recurring schedule",
@@ -533,33 +502,20 @@
     "detail": {
       "notFound": "Schedule not found",
       "editTitle": "Edit schedule",
-      "occurrenceOn": "Occurrence on {{date}}",
-      "kind": "Type",
       "time": "Time",
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete {{title}}?",
-      "deleteDescription": "The schedule and its chain steps will be removed from all devices.",
-      "routine": "Routine chain",
-      "addRoutine": "Add routine chain",
-      "partOf": "Part of the {{title}} chain",
-      "location": "Location"
-    },
-    "routine": {
-      "anchor": "Main schedule: {{title}} at {{time}}",
-      "stepTitle": "Step {{n}}",
-      "minutes": "Minutes",
-      "startsAt": "starts {{time}} ({{offset}} min)",
-      "arrive": "Arrive {{time}} for {{title}}",
-      "add": "Add step",
-      "moveUp": "Move {{title}} up",
-      "moveDown": "Move {{title}} down",
-      "remove": "Remove {{title}}",
-      "alarm": "Set a alarm at the first step",
-      "alarmLater": "alarms arrive in Phase 8.",
-      "invalid": "Each step needs a name and a duration of 1–1440 minutes.",
-      "save": "Save chain",
-      "saved": "Chain saved."
+      "deleteDescription": "This schedule will be deleted from all your devices.",
+      "partOf": "Preparation for {{title}}",
+      "hours": "{{start}} to {{end}}",
+      "tomorrow": "{{time}} tomorrow",
+      "mark": "Mark this schedule",
+      "unmark": "Clear mark",
+      "alarm": "Set an alarm for {{time}}",
+      "wakeAlarm": "Set a wake-up alarm for {{time}}",
+      "deleteWithSteps": "This schedule and its preparation will be deleted from all your devices.",
+      "deleteFailed": "Could not delete the schedule. Try again."
     },
     "checkin": {
       "done": "Done",
@@ -632,8 +588,8 @@
           "description": "Prayer time reminders"
         },
         "rangkaian": {
-          "name": "Routine chain",
-          "description": "Sequential routine steps (high priority)"
+          "name": "Preparation",
+          "description": "Preparation steps before your schedule, one by one"
         },
         "coach": {
           "name": "AI Coach",
@@ -648,7 +604,7 @@
       },
       "card": {
         "title": "Reminders",
-        "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and routine steps on time. Notifications are created on this device; no data is sent.",
+        "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and preparation steps on time. Notifications are created on this device; no data is sent.",
         "allow": "Allow notifications",
         "denied": "Notifications are blocked. Enable them in your device or browser settings to get reminders.",
         "exactAlarm": "So reminders are not a few minutes late, allow \"Alarms & reminders\" for Lazybreaker.",
@@ -660,11 +616,6 @@
       },
       "cardDue": "Due {{clock}} · in 1 hour"
     },
-    "emptyHighlights": [
-      "Classes, work, or one-off events",
-      "A reminder before it starts; clashes show up right away",
-      "Prayer times appear automatically between your plans"
-    ],
     "addShort": "Add",
     "now": "now",
     "until": "until {{time}}",
@@ -673,7 +624,31 @@
     "steps": {
       "title": "Getting ready",
       "count_one": "{{count}} step",
-      "count_other": "{{count}} steps"
+      "count_other": "{{count}} steps",
+      "before": "Preparation before a schedule",
+      "explain": "Shower, breakfast, leave: counted back from the start time.",
+      "create": "Add preparation",
+      "from": "Preparation starts at {{time}}",
+      "for": "Before {{title}}, {{time}}",
+      "choose": "Prepare for which schedule?",
+      "noAnchor": "Nothing to prepare for yet",
+      "noAnchorHint": "Create the schedule first, for example Class at 08:00.",
+      "name": "Step {{n}}",
+      "minutes": "Minutes",
+      "nameMissing": "Name this step.",
+      "minutesMissing": "1 to 1440.",
+      "startsAt": "Starts at {{time}}, {{before}} before",
+      "arrive": "{{time}} {{title}} starts",
+      "add": "Add step",
+      "moveUp": "Move {{title}} up",
+      "moveDown": "Move {{title}} down",
+      "remove": "Remove {{title}}",
+      "saved": "Preparation saved",
+      "examples": {
+        "shower": "Shower",
+        "breakfast": "Breakfast",
+        "leave": "Leave"
+      }
     },
     "legend": {
       "mandatory": "Required",
@@ -689,6 +664,39 @@
       "day": "Next day",
       "week": "Next week",
       "month": "Next month"
+    },
+    "sleepTitle": "Sleep times",
+    "sleepSaved": "Sleep times saved",
+    "changed": "Changes saved",
+    "addedToday": "Added to today",
+    "addedTo": "Added to {{day}}",
+    "others": "Adding something else?",
+    "first": {
+      "title": "Create your first schedule",
+      "body": "Tap an example, then change what you like.",
+      "own": "Start from scratch",
+      "examples": {
+        "class": {
+          "title": "Class",
+          "when": "Every Monday and Wednesday, 08:00"
+        },
+        "sport": {
+          "title": "Exercise",
+          "when": "Every Saturday, 06:00"
+        },
+        "visit": {
+          "title": "Appointment",
+          "when": "Tomorrow, 10:00"
+        }
+      }
+    },
+    "effects": {
+      "must": "Must attend",
+      "flexible": "Can be moved",
+      "focus": "Games and social media locked",
+      "strict": "Almost all apps locked",
+      "silent": "Phone on silent",
+      "vibrate": "Phone on vibrate"
     }
   },
   "focus": {
@@ -2457,7 +2465,7 @@
       "repeatHint": "No days selected = rings once.",
       "event": "Schedule",
       "eventPlaceholder": "Choose a schedule",
-      "noEvents": "No sleep or routine schedule to link yet.",
+      "noEvents": "No schedule to link yet.",
       "anchor": "Anchor",
       "anchors": {
         "start": "When it starts",
@@ -2574,7 +2582,7 @@
       "prayerTitle": "Prayer",
       "scheduleTitle": "First things today",
       "noSchedule": "Nothing else scheduled today.",
-      "routineTitle": "First routine step",
+      "routineTitle": "First preparation step",
       "start": "Start the day"
     },
     "emptyHighlights": [
@@ -3854,7 +3862,6 @@
     "deleteDescription": "This meeting disappears from every member's schedule.",
     "form": {
       "title": "Meeting name",
-      "repeating": "Repeats",
       "link": "Link (optional)",
       "linkError": "Enter a web address, for example https://meet.google.com/abc",
       "location": "Place (optional)",

@@ -1,4 +1,4 @@
-import { soundModeFor, type Occurrence } from '@lazy-breaker/core';
+import { soundModeFor, type Occurrence, type RowOf } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback } from 'react';
 import { useData } from '@/app/data/data-context';
@@ -7,15 +7,26 @@ import { useMeetingAlarms } from '@/app/data/meeting-alarms';
 
 export type Mark = 'locks' | 'silent' | 'vibrate' | 'alarm';
 
-/** Apa yang terjadi di HP pada satu kejadian: mengunci aplikasi, menyenyapkan HP, atau alarm. */
-export function useOccurrenceMarks(): (o: Occurrence) => Mark[] {
+/** Alarm yang menyala. `undefined` = memuat. */
+function useActiveAlarms(): RowOf<'wake_alarms'>[] | undefined {
   const { db } = useData();
-  const silence = useGuardSettings()?.autoSilence;
-  const meetingAlarms = useMeetingAlarms();
-  const alarms = useLiveRows(async () => {
+  return useLiveRows(async () => {
     const rows = await db.rows('wake_alarms').toArray();
     return rows.filter((a) => a.is_enabled && a.deleted_at === null);
   }, [db]);
+}
+
+/** Alarm yang mengikuti jadwal ini; `null` = belum ada. */
+export function useEventAlarm(eventId: string): RowOf<'wake_alarms'> | null | undefined {
+  const alarms = useActiveAlarms();
+  return alarms && (alarms.find((a) => a.linked_event_id === eventId) ?? null);
+}
+
+/** Apa yang terjadi di HP pada satu kejadian: mengunci aplikasi, menyenyapkan HP, atau alarm. */
+export function useOccurrenceMarks(): (o: Occurrence) => Mark[] {
+  const silence = useGuardSettings()?.autoSilence;
+  const meetingAlarms = useMeetingAlarms();
+  const alarms = useActiveAlarms();
   return useCallback(
     (o) => {
       const sound = silence?.enabled ? soundModeFor(o, silence) : null;

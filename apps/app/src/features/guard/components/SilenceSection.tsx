@@ -4,9 +4,12 @@ import { VolumeX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import type { BackState } from '@/shared/use-back-to';
 import { silenceChoices, silenceSummary, upcomingEvents, upcomingMeetings } from '../lib/silence';
 import { SettingRow } from './SettingRow';
 import { SilenceSheet, type SilenceView } from './SilenceSheet';
+
+const BACK: BackState = { back: '/guard' };
 
 /** HP senyap selama jadwal berjalan. Yang bisa dipilih hanya yang memang ada di jadwal (About #172). */
 export function SilenceSection({
@@ -54,7 +57,9 @@ export function SilenceSection({
               note={t('guard.silence.noSchedule')}
             >
               <Button asChild variant="outline">
-                <Link to="/schedule/new">{t('guard.silence.addSchedule')}</Link>
+                <Link to="/schedule/new" state={BACK}>
+                  {t('guard.silence.addSchedule')}
+                </Link>
               </Button>
             </SettingRow>
           ) : (

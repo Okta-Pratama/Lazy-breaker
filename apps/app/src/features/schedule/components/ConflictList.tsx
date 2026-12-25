@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatMinutes } from '@/shared/format-minutes';
+import type { BackState } from '@/shared/use-back-to';
 import { editHref } from '../lib/links';
 import { formatClock, formatDay } from '../lib/time';
 
@@ -30,12 +31,29 @@ export function ConflictList({
 }: {
   conflicts: readonly Conflict[];
   prayers: readonly PrayerConflict[];
-  resolve?: { busy: readonly Occurrence[]; dayOf: (occurrence: Occurrence) => Range };
+  resolve?: {
+    busy: readonly Occurrence[];
+    dayOf: (occurrence: Occurrence) => Range;
+    /** Alamat halaman ini, tujuan setelah jadwalnya diubah. */
+    back: string;
+  };
   timeZone: string;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const more = (count: number) => t('schedule.conflicts.more', { count });
+  const state: BackState | undefined = resolve && { back: resolve.back };
+
+  /** Kalimatnya menyebut akibatnya: jam tidur yang hilang tiap malam, bukan jumlah semua malam. */
+  function headline(c: Conflict): string {
+    const { a, b, dates, overlapMinutes, severity } = c;
+    if (severity !== 'sleep') return t('schedule.conflicts.pair', { a: a.title, b: b.title });
+    if (a.kind === 'sleep' && b.kind === 'sleep') return t('schedule.conflicts.twoSleeps');
+    return t(dates.length > 1 ? 'schedule.conflicts.sleepEach' : 'schedule.conflicts.sleepOnce', {
+      a: a.kind === 'sleep' ? b.title : a.title,
+      time: formatMinutes(Math.round(overlapMinutes / dates.length), t),
+    });
+  }
 
   return (
     <ul className="divide-y">
@@ -45,27 +63,19 @@ export function ConflictList({
         const movable = first ? (first.a.priority <= first.b.priority ? first.a : first.b) : null;
         const slot =
           movable && resolve ? suggestSlot(movable, resolve.busy, resolve.dayOf(movable)) : null;
-        const [who, sleep] = c.a.kind === 'sleep' ? [c.b, c.a] : [c.a, c.b];
         return (
           <ConflictRow
             key={c.pairKey}
-            title={
-              c.severity === 'sleep'
-                ? t(
-                    c.dates.length > 1
-                      ? 'schedule.conflicts.sleepTotal'
-                      : 'schedule.conflicts.sleepPair',
-                    {
-                      a: who.title,
-                      time: formatMinutes(c.overlapMinutes, t),
-                    },
-                  )
-                : t('schedule.conflicts.pair', { a: who.title, b: sleep.title })
+            title={headline(c)}
+            label={
+              c.severity === 'hard' || c.severity === 'warning'
+                ? t(`schedule.conflicts.severity.${c.severity}`)
+                : null
             }
-            label={t(`schedule.conflicts.severity.${c.severity}`)}
             serious={c.severity === 'hard'}
             dates={datesText(c.dates, locale, more)}
             href={movable && resolve ? editHref(movable) : null}
+            state={state}
           >
             {slot && movable
               ? t('schedule.conflicts.suggest', {
@@ -86,9 +96,9 @@ export function ConflictList({
               p.sleepOnly ? 'schedule.conflicts.prayerSleep' : 'schedule.conflicts.prayerNoGap',
               { prayer: t(`schedule.prayers.${p.prayer.prayer ?? 'dzuhur'}`) },
             )}
-            label={t('schedule.conflicts.severity.prayer')}
             dates={datesText(p.dates, locale, more)}
             href={blocker && resolve ? editHref(blocker) : null}
+            state={state}
           >
             {p.sleepOnly
               ? t('schedule.conflicts.wakeEarlier')
@@ -102,17 +112,20 @@ export function ConflictList({
 
 function ConflictRow({
   title,
-  label,
+  label = null,
   serious = false,
   dates,
   href,
+  state,
   children,
 }: {
   title: string;
-  label: string;
+  /** Kenapa penting, mis. "Keduanya wajib". */
+  label?: string | null;
   serious?: boolean;
   dates: string;
   href: string | null;
+  state: BackState | undefined;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -124,16 +137,20 @@ function ConflictRow({
           {title}
         </p>
         <p>
-          <span className={cn('font-medium', serious ? 'text-destructive' : 'text-foreground')}>
-            {label}
-          </span>{' '}
+          {label ? (
+            <span className={cn('font-medium', serious ? 'text-destructive' : 'text-foreground')}>
+              {label}:{' '}
+            </span>
+          ) : null}
           {dates}
         </p>
         {children ? <p className="max-w-[70ch]">{children}</p> : null}
       </div>
       {href ? (
         <Button asChild variant="outline">
-          <Link to={href}>{t('schedule.conflicts.change')}</Link>
+          <Link to={href} state={state}>
+            {t('schedule.conflicts.change')}
+          </Link>
         </Button>
       ) : null}
     </li>

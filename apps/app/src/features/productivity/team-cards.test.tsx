@@ -79,7 +79,7 @@ describe('Jadwal di ruang tim (About #172)', () => {
       due_at: new Date(Date.now() + 26 * 3_600_000).toISOString(),
       assignee_id: OTHER,
     });
-    expect(await screen.findByText('Belum ada jadwal')).toBeVisible();
+    expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
 
     await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
     await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
@@ -88,11 +88,11 @@ describe('Jadwal di ruang tim (About #172)', () => {
       `/focus/boards/${board.id}?card=${card.id}`,
     );
     expect(await screen.findByText('Rina, Papan Tim')).toBeVisible();
-    expect(screen.queryByText('Belum ada jadwal')).toBeNull();
+    expect(screen.queryByText('Buat jadwal pertamamu')).toBeNull();
 
     // Tautan jadwal (notifikasi, "Lihat jadwal") berarti jadwal milikku.
     await app.router.navigate('/schedule');
-    expect(await screen.findByText('Belum ada jadwal')).toBeVisible();
+    expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Bab 2' })).toBeNull();
   });
 });

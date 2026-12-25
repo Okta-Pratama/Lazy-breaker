@@ -2,15 +2,17 @@ import { Button, ConfirmDialog, Skeleton } from '@lazy-breaker/ui';
 import { Camera } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useScheduleContext, useScheduleRows } from '@/features/schedule';
 import { Page } from '@/shared/Page';
+import { useBackState } from '@/shared/use-back-to';
 import { AlarmForm } from '../components/AlarmForm';
 import {
   CAMERA_CHALLENGES,
   defaultDraft,
+  draftFromLink,
   draftFromRow,
   draftToRow,
   validateDraft,
@@ -25,6 +27,11 @@ export function Component() {
   const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const origin = useBackState();
+  // Bisa dibuka dari halaman sebuah jadwal; pulangnya ke sana lagi.
+  const home = origin?.back ?? '/guard';
+  const leave = () => void navigate(home, { state: origin?.origin });
   const platform = usePlatform();
   const native = platform.wakeAlarm.isSupported();
   const alarms = useWakeAlarms();
@@ -40,10 +47,10 @@ export function Component() {
 
   // Isi awal sekali setelah data siap; ketikan pengguna tidak ditimpa pembaruan sinkron.
   const initial = useMemo(() => {
-    if (!settings || !alarms) return null;
-    if (!id) return defaultDraft(settings);
+    if (!settings || !alarms || !scheduleRows) return null;
+    if (!id) return draftFromLink(params, defaultDraft(settings), scheduleRows.events);
     return existing ? draftFromRow(existing, settings) : null;
-  }, [settings, alarms, id, existing]);
+  }, [settings, alarms, id, existing, params, scheduleRows]);
   const current = draft ?? initial;
 
   useEffect(() => {
@@ -66,7 +73,7 @@ export function Component() {
   if (!current || !ctx || !repo) {
     const missing = id && alarms && settings && !existing;
     return (
-      <Page title={title} backTo="/guard">
+      <Page title={title} backTo={home} backState={origin?.origin}>
         {missing ? (
           <p className="text-sm text-muted-foreground">{t('wakeup.form.notFound')}</p>
         ) : (
@@ -97,20 +104,20 @@ export function Component() {
       await repo.create(row);
     }
     notifyWakeChanged();
-    void navigate('/guard');
+    leave();
   };
 
   const remove = async () => {
     if (!existing) return;
     await repo.softDelete(existing.id);
     notifyWakeChanged();
-    void navigate('/guard');
+    leave();
   };
 
   const wantsCamera = current.challenges.some((c) => CAMERA_CHALLENGES.has(c));
 
   return (
-    <Page title={title} backTo="/guard">
+    <Page title={title} backTo={home} backState={origin?.origin}>
       <form
         className="flex max-w-2xl flex-col gap-6"
         noValidate
@@ -146,7 +153,9 @@ export function Component() {
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit">{t('wakeup.form.save')}</Button>
           <Button asChild variant="ghost">
-            <Link to="/guard">{t('wakeup.form.cancel')}</Link>
+            <Link to={home} state={origin?.origin}>
+              {t('wakeup.form.cancel')}
+            </Link>
           </Button>
           {existing ? (
             <Button

@@ -1,10 +1,18 @@
-import { parseRRule, type RowOf } from '@lazy-breaker/core';
+import {
+  parseRRule,
+  toLocalDay,
+  type Occurrence,
+  type QuietMode,
+  type RowOf,
+} from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
-import { formatDay, formatWallClock } from './time';
+import { formatMinutes } from '@/shared/format-minutes';
+import { formatClock, formatDay, formatWallClock, otherZoneClock } from './time';
 
 /** "Setiap 3 minggu: Sab", "Setiap bulan: Jum ke-2, Jum ke-4", sampai tanggal …. */
 export function describeRepeat(
   row: Pick<RowOf<'events'>, 'rrule' | 'until_date'>,
+  locale: string,
   t: TFunction,
 ): string {
   if (!row.rrule) return t('schedule.repeat.none');
@@ -33,7 +41,9 @@ export function describeRepeat(
       text = every;
     }
   }
-  return row.until_date ? t('schedule.repeat.until', { text, date: row.until_date }) : text;
+  return row.until_date
+    ? t('schedule.repeat.until', { text, date: formatDay(row.until_date, locale, 'date') })
+    : text;
 }
 
 /** "Setiap pekan: Sen, 08.00" atau "Jumat, 25 Desember, 09.30": kapan jadwal ini terjadi. */
@@ -42,6 +52,73 @@ export function describeWhen(
   locale: string,
   t: TFunction,
 ): string {
-  const day = row.rrule ? describeRepeat(row, t) : formatDay(row.start_date, locale);
+  const day = row.rrule ? describeRepeat(row, locale, t) : formatDay(row.start_date, locale);
   return row.start_time ? `${day}, ${formatWallClock(row.start_time, locale)}` : day;
+}
+
+/** "Senin, 28 Desember, 22.30 sampai besok 05.30". */
+export function describeOccurrence(
+  occurrence: Occurrence,
+  timeZone: string,
+  locale: string,
+  t: TFunction,
+): string {
+  const { allDay, date, start, end } = occurrence;
+  if (allDay) {
+    return `${formatDay(date, locale)}, ${t('schedule.allDay').toLocaleLowerCase(locale)}`;
+  }
+  const day = toLocalDay(start, timeZone);
+  const until = formatClock(end, timeZone, locale);
+  const hours = t('schedule.detail.hours', {
+    start: formatClock(start, timeZone, locale),
+    end: toLocalDay(end, timeZone) > day ? t('schedule.detail.tomorrow', { time: until }) : until,
+  });
+  const zone = otherZoneClock(occurrence, timeZone, locale);
+  return `${formatDay(day, locale)}, ${hours}${zone ? ` (${zone})` : ''}`;
+}
+
+/** "10 menit sebelumnya", "1 jam sebelumnya", "saat mulai". */
+export function describeReminder(minutes: number, t: TFunction): string {
+  if (minutes === 0) return t('schedule.form.reminderAtStart').toLocaleLowerCase();
+  return t('schedule.form.reminderBefore', { time: reminderLength(minutes, t) });
+}
+
+/** Tulisan tombol pilihan pengingat: "10 mnt", "1 jam", "1 hari". */
+export function reminderLength(minutes: number, t: TFunction): string {
+  return minutes > 0 && minutes % 1440 === 0
+    ? t('schedule.form.reminderDays', { count: minutes / 1440 })
+    : formatMinutes(minutes, t);
+}
+
+export function describeReminders(
+  offsets: readonly number[],
+  locale: string,
+  t: TFunction,
+): string {
+  if (offsets.length === 0) return t('schedule.form.noReminder');
+  const list = [...offsets].sort((a, b) => b - a).map((m) => describeReminder(m, t));
+  return t('schedule.form.remindedAt', {
+    when: new Intl.ListFormat(locale, { type: 'conjunction' }).format(list),
+  });
+}
+
+export interface Effect {
+  kind: 'must' | 'flexible' | 'locks' | 'silent' | 'vibrate';
+  text: string;
+}
+
+/** Yang berbeda dari jadwal biasa: wajib, mengunci aplikasi, menyenyapkan HP. */
+export function describeEffects(
+  row: { priority: number; guard: RowOf<'events'>['guard_mode']; sound: QuietMode | null },
+  t: TFunction,
+): Effect[] {
+  const { priority, guard, sound } = row;
+  const effects: Effect[] = [];
+  if (priority !== 2) {
+    const kind = priority === 3 ? 'must' : 'flexible';
+    effects.push({ kind, text: t(`schedule.effects.${kind}`) });
+  }
+  if (guard !== 'none') effects.push({ kind: 'locks', text: t(`schedule.effects.${guard}`) });
+  if (sound) effects.push({ kind: sound, text: t(`schedule.effects.${sound}`) });
+  return effects;
 }

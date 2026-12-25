@@ -1,13 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { finishOnboarding, signIn } from './support/app';
 import { newEmail, newPassword, serviceClient } from './support/test-data';
 
 /**
- * Alur emas Fase 3: buat jadwal Rutin → muncul di Hari Ini & Agenda → jadwal kedua di jam yang
+ * Alur emas Fase 3: buat jadwal mingguan → muncul di Hari Ini & Agenda → jadwal kedua di jam yang
  * sama terdeteksi bentrok berat (butuh konfirmasi) → check-in dari linimasa → tersimpan di server.
  *
- * Jam peramban dipasang ke "kemarin 10:00 WIB" (tetap berjalan): jadwal bawaan wizard 08:00–09:00
- * sudah lewat sehingga tombol check-in muncul, dan hasilnya tidak bergantung jam tes dijalankan.
+ * Jam peramban dipasang ke "kemarin 10:00 WIB" (tetap berjalan): jadwal 08:00–09:00 sudah lewat
+ * sehingga tombol check-in muncul, dan hasilnya tidak bergantung jam tes dijalankan.
  * Waktu di masa lalu aman untuk sesi Supabase (token dianggap belum kedaluwarsa).
  */
 function yesterdayAtTenWib(): { at: Date; day: string } {
@@ -15,6 +15,16 @@ function yesterdayAtTenWib(): { at: Date; day: string } {
   const at = new Date(`${todayWib}T10:00:00+07:00`);
   at.setUTCDate(at.getUTCDate() - 1);
   return { at, day: new Date(at.getTime() + 7 * 3_600_000).toISOString().slice(0, 10) };
+}
+
+/** Kuliah mingguan 08:00 sampai 09:00 hari ini, lewat satu-satunya formulir jadwal. */
+async function fillLecture(page: Page, title: string) {
+  await page.goto('/schedule/new');
+  await page.getByLabel('Nama jadwal').fill(title);
+  await page.getByLabel('Kategori').selectOption('Kuliah');
+  await page.getByLabel('Jam mulai').fill('08:00');
+  await page.getByLabel('Jam selesai').fill('09:00');
+  await page.getByLabel('Berulang').selectOption('Setiap minggu');
 }
 
 test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', async ({ page }) => {
@@ -36,22 +46,21 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
   await signIn(page, email, password);
   await finishOnboarding(page);
 
-  // 1. Jadwal Rutin pertama (kategori bawaan Kuliah = Wajib, 08:00, 60 menit, hari ini).
-  await page.goto('/schedule/new');
-  await page.getByRole('button', { name: /^Rutin/ }).click();
-  await page.getByLabel('Nama jadwal').fill('Kuliah E2E');
+  // 1. Jadwal mingguan pertama (kategori Kuliah = Wajib); pulangnya ke kalender.
+  await fillLecture(page, 'Kuliah E2E');
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page).toHaveURL(/\/schedule\/[0-9a-f-]{36}/);
+  await expect(page).toHaveURL(/\/focus$/);
+  await expect(page.getByText('Ditambahkan ke hari ini')).toBeVisible();
 
-  // 2. Jadwal kedua di jam yang sama: bentrok berat, Simpan baru aktif setelah konfirmasi.
-  await page.goto('/schedule/new?kind=routine');
-  await page.getByLabel('Nama jadwal').fill('Praktikum E2E');
-  await expect(page.getByText('Bentrok berat').first()).toBeVisible();
+  // 2. Jadwal kedua di jam yang sama: bentrok berat, baru tersimpan setelah dicentang.
+  await fillLecture(page, 'Praktikum E2E');
+  await expect(page.getByText(/Keduanya wajib/).first()).toBeVisible();
   const save = page.getByRole('button', { name: 'Simpan' });
-  await expect(save).toBeDisabled();
-  await page.getByRole('checkbox', { name: /tetap ingin menyimpan/ }).check();
   await save.click();
-  await expect(page).toHaveURL(/\/schedule\/[0-9a-f-]{36}/);
+  await expect(page.getByText('Centang dulu kalau memang mau disimpan.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Tetap simpan walaupun bentrok' }).check();
+  await save.click();
+  await expect(page).toHaveURL(/\/focus$/);
 
   // 3. Hari Ini: kedua jadwal di linimasa, check-in Selesai.
   await page.goto('/');

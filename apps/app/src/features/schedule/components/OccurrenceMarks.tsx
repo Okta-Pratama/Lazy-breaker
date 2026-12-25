@@ -8,6 +8,7 @@ const MARKS: Record<Mark, { icon: LucideIcon; labelKey: string }> = {
   vibrate: { icon: Vibrate, labelKey: 'guard.during.vibrate' },
   alarm: { icon: AlarmClock, labelKey: 'schedule.form.marks.alarm' },
 };
+const ORDER = Object.keys(MARKS) as Mark[];
 
 export function OccurrenceMarks({ marks }: { marks: readonly Mark[] }) {
   const { t } = useTranslation();
@@ -30,5 +31,25 @@ export function OccurrenceMarks({ marks }: { marks: readonly Mark[] }) {
         })}
       </span>
     </>
+  );
+}
+
+/** Arti ikon yang sedang tampil. Tanpa ini artinya hanya diketahui pembaca layar. */
+export function MarkLegend({ marks }: { marks: Iterable<Mark> }) {
+  const { t } = useTranslation();
+  const shown = new Set(marks);
+  if (shown.size === 0) return null;
+  return (
+    <ul aria-hidden="true" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+      {ORDER.filter((mark) => shown.has(mark)).map((mark) => {
+        const { icon: Icon, labelKey } = MARKS[mark];
+        return (
+          <li key={mark} className="flex items-center gap-2">
+            <Icon className="size-3.5" strokeWidth={1.75} />
+            {t(labelKey)}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

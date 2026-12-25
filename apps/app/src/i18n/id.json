@@ -296,12 +296,7 @@
   },
   "schedule": {
     "title": "Jadwal",
-    "emptyTitle": "Belum ada jadwal",
-    "emptyDescription": "Satu tempat untuk semua rencanamu.",
-    "action": "Buat jadwal pertama",
     "newTitle": "Jadwal baru",
-    "detailTitle": "Detail jadwal",
-    "routineTitle": "Rangkaian rutinitas",
     "add": "Tambah jadwal",
     "allDay": "Sepanjang hari",
     "noEvents": "Tidak ada jadwal.",
@@ -350,62 +345,28 @@
       "tidur": "Tidur",
       "rapat": "Rapat tim"
     },
-    "kinds": {
-      "routine": {
-        "title": "Rutin",
-        "description": "Kuliah atau kerja di hari-hari tertentu setiap minggu."
-      },
-      "recurring": {
-        "title": "Berkala",
-        "description": "Berulang tiap beberapa minggu atau bulan, mis. olahraga tiap 3 minggu."
-      },
-      "chain": {
-        "title": "Rangkaian Rutinitas",
-        "description": "Mandi → sarapan → berangkat, dihitung mundur dari jadwal utama."
-      },
-      "once": {
-        "title": "Sekali",
-        "description": "Seminar, janji temu, atau acara satu kali."
-      },
-      "sleep": {
-        "title": "Tidur",
-        "description": "Jam tidur dan bangun setiap hari."
-      },
-      "step": {
-        "title": "Langkah rangkaian"
-      }
-    },
-    "wizard": {
-      "chooseTitle": "Jadwal apa?",
-      "prayerHint": "Waktu sholat dihitung otomatis. Aturannya ada di Pengaturan › Produktif.",
-      "chooseAnchor": "Pilih jadwal utama",
-      "noAnchor": "Belum ada jadwal utama",
-      "noAnchorDescription": "Rangkaian dihitung mundur dari jadwal lain, mis. Kuliah. Buat jadwal rutin dulu."
-    },
     "form": {
       "title": "Nama jadwal",
       "category": "Kategori",
       "date": "Tanggal",
       "startDate": "Mulai tanggal",
       "time": "Jam mulai",
-      "duration": "Durasi (menit)",
       "allDay": "Sepanjang hari",
       "sleepTime": "Jam tidur",
       "wakeTime": "Jam bangun",
-      "sleepDurationHint": "Tidur {{hours}} jam {{minutes}} menit",
-      "repeat": "Pengulangan",
-      "until": "Berakhir pada (opsional)",
+      "repeat": "Berulang",
+      "until": "Sampai (opsional)",
       "priority": "Seberapa penting?",
       "priorities": {
         "1": "Fleksibel",
         "2": "Penting",
         "3": "Wajib"
       },
-      "guard": "Batasi HP selama jadwal ini",
+      "guard": "Kunci aplikasi",
       "guardModes": {
-        "none": "Tidak dibatasi",
-        "focus": "Fokus",
-        "strict": "Ketat"
+        "none": "Tidak dikunci",
+        "focus": "Game dan sosmed",
+        "strict": "Hampir semua"
       },
       "reminders": "Pengingat",
       "reminderAtStart": "Saat mulai",
@@ -415,18 +376,11 @@
       "cancel": "Batal",
       "saveFailed": "Gagal menyimpan jadwal. Coba lagi.",
       "errors": {
-        "title": "Isi nama jadwal (maks. 120 karakter).",
+        "title": "Isi nama jadwalnya.",
         "days": "Pilih minimal satu hari.",
-        "duration": "Durasi 1–1440 menit.",
         "until": "Tanggal berakhir harus setelah tanggal mulai."
       },
-      "reminderMinutes_one": "{{count}} menit sebelum",
-      "reminderMinutes_other": "{{count}} menit sebelum",
-      "reminderHours_one": "{{count}} jam sebelum",
-      "reminderHours_other": "{{count}} jam sebelum",
       "more": "Opsi lainnya",
-      "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} pengingat",
-      "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} pengingat",
       "priorityHints": {
         "3": "Harus dihadiri, seperti kuliah atau kerja.",
         "2": "Sebaiknya dihadiri.",
@@ -434,8 +388,8 @@
       },
       "guardHints": {
         "none": "HP bebas dipakai selama jadwal ini.",
-        "focus": "Game & sosmed dikunci; aplikasi lain tetap bisa dibuka.",
-        "strict": "Hanya telepon, SMS, maps, dan aplikasi penting yang bisa dibuka."
+        "focus": "Aplikasi lain tetap bisa dibuka.",
+        "strict": "Hanya telepon, SMS, peta, dan aplikasi penting yang bisa dibuka."
       },
       "sound": "Suara HP",
       "soundModes": {
@@ -453,7 +407,15 @@
       },
       "marks": {
         "alarm": "Ada alarm"
-      }
+      },
+      "endTime": "Jam selesai",
+      "sleepLength": "Tidur {{time}}",
+      "overnight": "{{time}}, selesai besok",
+      "reminderBefore": "{{time}} sebelumnya",
+      "reminderDays_one": "{{count}} hari",
+      "reminderDays_other": "{{count}} hari",
+      "noReminder": "Tanpa pengingat",
+      "remindedAt": "Diingatkan {{when}}"
     },
     "repeat": {
       "none": "Tidak berulang",
@@ -492,34 +454,41 @@
         "monthly": "Setiap bulan",
         "yearly": "Setiap tahun"
       },
-      "weeklyOn": "Setiap minggu, pada hari",
-      "changePattern": "Ubah pola (mis. tiap 2 minggu atau bulanan)"
+      "choices": {
+        "none": "Tidak berulang",
+        "daily": "Setiap hari",
+        "weekly": "Setiap minggu",
+        "monthly": "Setiap bulan",
+        "other": "Atur sendiri",
+        "rule": "Aturan khusus"
+      }
     },
     "conflicts": {
       "title": "Bentrok",
       "draftTitle": "Bentrok dengan jadwal lain",
-      "severity": {
-        "hard": "Bentrok berat",
-        "warning": "Peringatan",
-        "info": "Info",
-        "sleep": "Mengurangi tidur",
-        "prayer": "Sholat"
-      },
       "prayerNoGap": "Tidak ada celah untuk {{prayer}}",
       "suggest": "Saran: pindahkan {{title}} ke {{start}}–{{end}}.",
       "more": "dan {{count}} lainnya",
-      "confirmHard": "Saya tetap ingin menyimpan walau bentrok berat.",
+      "confirmHard": "Tetap simpan walaupun bentrok",
       "prayerSleep": "{{prayer}} masuk di jam tidurmu",
       "mark": "Bentrok",
       "change": "Ubah jadwal",
       "pair": "{{a}} bentrok dengan {{b}}",
-      "sleepPair": "{{a}} mengurangi tidur {{time}}",
-      "sleepTotal": "{{a}} mengurangi tidur total {{time}}",
       "blockedBy": "Waktunya tertutup {{blockers}}.",
       "wakeEarlier": "Majukan jam bangun supaya sempat.",
       "none": "Tidak ada dalam {{days}} hari ke depan.",
       "later_one": "{{count}} bentrok lagi sesudah {{days}} hari ke depan",
-      "later_other": "{{count}} bentrok lagi sesudah {{days}} hari ke depan"
+      "later_other": "{{count}} bentrok lagi sesudah {{days}} hari ke depan",
+      "severity": {
+        "hard": "Keduanya wajib",
+        "warning": "Salah satunya wajib"
+      },
+      "sleepOnce": "{{a}} mengurangi tidur {{time}}",
+      "sleepEach": "{{a}} mengurangi tidur {{time}} per malam",
+      "twoSleeps": "Ada dua jam tidur di waktu yang sama",
+      "confirmFirst": "Centang dulu kalau memang mau disimpan.",
+      "found_one": "Ada {{count}} bentrok",
+      "found_other": "Ada {{count}} bentrok"
     },
     "scope": {
       "editTitle": "Ubah jadwal berulang",
@@ -533,33 +502,20 @@
     "detail": {
       "notFound": "Jadwal tidak ditemukan",
       "editTitle": "Ubah jadwal",
-      "occurrenceOn": "Kejadian {{date}}",
-      "kind": "Jenis",
       "time": "Waktu",
       "edit": "Ubah",
       "delete": "Hapus",
       "deleteTitle": "Hapus {{title}}?",
-      "deleteDescription": "Jadwal dan langkah rangkaiannya akan dihapus dari semua perangkat.",
-      "routine": "Rangkaian rutinitas",
-      "addRoutine": "Tambah rangkaian rutinitas",
-      "partOf": "Bagian dari rangkaian {{title}}",
-      "location": "Lokasi"
-    },
-    "routine": {
-      "anchor": "Jadwal utama: {{title}} pukul {{time}}",
-      "stepTitle": "Langkah {{n}}",
-      "minutes": "Menit",
-      "startsAt": "mulai {{time}} ({{offset}} menit)",
-      "arrive": "Tiba {{time}} untuk {{title}}",
-      "add": "Tambah langkah",
-      "moveUp": "Naikkan {{title}}",
-      "moveDown": "Turunkan {{title}}",
-      "remove": "Hapus {{title}}",
-      "alarm": "Pasang alarm di langkah pertama",
-      "alarmLater": "Alarm hadir di Fase 8.",
-      "invalid": "Setiap langkah butuh nama dan durasi 1–1440 menit.",
-      "save": "Simpan rangkaian",
-      "saved": "Rangkaian tersimpan."
+      "deleteDescription": "Jadwal ini dihapus dari semua perangkatmu.",
+      "partOf": "Persiapan sebelum {{title}}",
+      "hours": "{{start}} sampai {{end}}",
+      "tomorrow": "besok {{time}}",
+      "mark": "Tandai jadwal ini",
+      "unmark": "Hapus tanda",
+      "alarm": "Pasang alarm pukul {{time}}",
+      "wakeAlarm": "Pasang alarm bangun pukul {{time}}",
+      "deleteWithSteps": "Jadwal ini dan persiapannya dihapus dari semua perangkatmu.",
+      "deleteFailed": "Jadwal gagal dihapus. Coba lagi."
     },
     "checkin": {
       "done": "Selesai",
@@ -632,8 +588,8 @@
           "description": "Pengingat waktu sholat"
         },
         "rangkaian": {
-          "name": "Rangkaian Rutinitas",
-          "description": "Langkah rutinitas berurutan (prioritas tinggi)"
+          "name": "Persiapan",
+          "description": "Langkah persiapan sebelum jadwalmu, satu per satu"
         },
         "coach": {
           "name": "AI Coach",
@@ -648,7 +604,7 @@
       },
       "card": {
         "title": "Pengingat",
-        "explain": "Lazybreaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah rutinitas tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
+        "explain": "Lazybreaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah persiapan tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
         "allow": "Izinkan notifikasi",
         "denied": "Notifikasi diblokir. Aktifkan lewat pengaturan perangkat atau browser untuk menerima pengingat.",
         "exactAlarm": "Agar pengingat tidak telat beberapa menit, izinkan \"Alarm & pengingat\" untuk Lazybreaker.",
@@ -660,11 +616,6 @@
       },
       "cardDue": "Tenggat {{clock}} · 1 jam lagi"
     },
-    "emptyHighlights": [
-      "Kuliah, kerja, atau acara sekali saja",
-      "Pengingat sebelum mulai, bentrok langsung ketahuan",
-      "Waktu sholat muncul otomatis di sela jadwalmu"
-    ],
     "addShort": "Tambah",
     "now": "sekarang",
     "until": "sampai {{time}}",
@@ -673,7 +624,31 @@
     "steps": {
       "title": "Persiapan",
       "count_one": "{{count}} langkah",
-      "count_other": "{{count}} langkah"
+      "count_other": "{{count}} langkah",
+      "before": "Persiapan sebelum jadwal",
+      "explain": "Mandi, sarapan, berangkat: dihitung mundur dari jam mulainya.",
+      "create": "Buat persiapan",
+      "from": "Persiapan mulai {{time}}",
+      "for": "Sebelum {{title}}, {{time}}",
+      "choose": "Persiapan sebelum jadwal apa?",
+      "noAnchor": "Belum ada jadwal yang bisa disiapkan",
+      "noAnchorHint": "Buat jadwalnya dulu, misalnya Kuliah jam 08.00.",
+      "name": "Langkah {{n}}",
+      "minutes": "Menit",
+      "nameMissing": "Isi nama langkahnya.",
+      "minutesMissing": "1 sampai 1440.",
+      "startsAt": "Mulai {{time}}, {{before}} sebelumnya",
+      "arrive": "{{time}} {{title}} mulai",
+      "add": "Tambah langkah",
+      "moveUp": "Naikkan {{title}}",
+      "moveDown": "Turunkan {{title}}",
+      "remove": "Hapus {{title}}",
+      "saved": "Persiapan disimpan",
+      "examples": {
+        "shower": "Mandi",
+        "breakfast": "Sarapan",
+        "leave": "Berangkat"
+      }
     },
     "legend": {
       "mandatory": "Wajib hadir",
@@ -689,6 +664,39 @@
       "day": "Hari berikutnya",
       "week": "Pekan berikutnya",
       "month": "Bulan berikutnya"
+    },
+    "sleepTitle": "Jam tidur",
+    "sleepSaved": "Jam tidur disimpan",
+    "changed": "Perubahan disimpan",
+    "addedToday": "Ditambahkan ke hari ini",
+    "addedTo": "Ditambahkan ke {{day}}",
+    "others": "Membuat yang lain?",
+    "first": {
+      "title": "Buat jadwal pertamamu",
+      "body": "Ketuk salah satu contoh, lalu ubah sesukamu.",
+      "own": "Buat sendiri",
+      "examples": {
+        "class": {
+          "title": "Kuliah",
+          "when": "Setiap Senin dan Rabu, 08.00"
+        },
+        "sport": {
+          "title": "Olahraga",
+          "when": "Setiap Sabtu, 06.00"
+        },
+        "visit": {
+          "title": "Janji temu",
+          "when": "Besok, 10.00"
+        }
+      }
+    },
+    "effects": {
+      "must": "Wajib dihadiri",
+      "flexible": "Boleh digeser",
+      "focus": "Game dan sosmed dikunci",
+      "strict": "Hampir semua aplikasi dikunci",
+      "silent": "HP senyap",
+      "vibrate": "HP bergetar"
     }
   },
   "focus": {
@@ -2457,7 +2465,7 @@
       "repeatHint": "Tanpa hari dipilih = berbunyi sekali saja.",
       "event": "Jadwal",
       "eventPlaceholder": "Pilih jadwal",
-      "noEvents": "Belum ada jadwal tidur atau rutinitas untuk ditautkan.",
+      "noEvents": "Belum ada jadwal untuk ditautkan.",
       "anchor": "Patokan",
       "anchors": {
         "start": "Saat mulai",
@@ -2574,7 +2582,7 @@
       "prayerTitle": "Sholat",
       "scheduleTitle": "Jadwal pertama hari ini",
       "noSchedule": "Belum ada jadwal lagi hari ini.",
-      "routineTitle": "Langkah pertama rutinitas",
+      "routineTitle": "Persiapan pertama",
       "start": "Mulai hari"
     },
     "emptyHighlights": [
@@ -3854,7 +3862,6 @@
     "deleteDescription": "Rapat ini hilang dari jadwal semua anggota.",
     "form": {
       "title": "Nama rapat",
-      "repeating": "Berulang",
       "link": "Tautan (opsional)",
       "linkError": "Isi alamat web, misalnya https://meet.google.com/abc",
       "location": "Tempat (opsional)",

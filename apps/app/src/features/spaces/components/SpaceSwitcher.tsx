@@ -49,13 +49,26 @@ export function SpaceSwitcher({ className }: { className?: string }) {
     <>
       <Button
         variant="outline"
-        className={cn('justify-start sm:max-w-72', className)}
+        className={cn(
+          'justify-start sm:max-w-72',
+          // HP: tulisan kecil di bawah judul, bukan kotak selebar layar. `after`: bidang sentuh 44px.
+          'max-sm:h-auto max-sm:max-w-full max-sm:gap-1 max-sm:justify-self-start max-sm:rounded-sm max-sm:border-0 max-sm:p-0 max-sm:whitespace-normal max-sm:text-muted-foreground max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-3 max-sm:hover:bg-transparent',
+          className,
+        )}
         aria-label={t('spaces.switcher.label', { name: nameOf(active) })}
         onClick={() => setOpened(true)}
       >
-        <SpaceBadge space={active.space} size="sm" />
-        <span className="min-w-0 flex-1 truncate text-left">{nameOf(active)}</span>
-        <ChevronsUpDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
+        <span className="contents max-sm:hidden">
+          <SpaceBadge space={active.space} size="sm" />
+        </span>
+        <span className="min-w-0 text-left max-sm:wrap-break-word sm:flex-1 sm:truncate">
+          {nameOf(active)}
+        </span>
+        <ChevronsUpDown
+          aria-hidden="true"
+          className="opacity-60 max-sm:size-4"
+          strokeWidth={1.75}
+        />
       </Button>
       <Sheet open={open} onOpenChange={(next) => (next ? setOpened(true) : close())}>
         <SheetContent aria-describedby={undefined}>

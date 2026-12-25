@@ -2,6 +2,7 @@ import { wakeAlarmsRowSchema, wakeupSettingsSchema } from '@lazy-breaker/core';
 import { describe, expect, it } from 'vitest';
 import {
   defaultDraft,
+  draftFromLink,
   draftFromRow,
   draftToRow,
   needsCamera,
@@ -71,6 +72,21 @@ describe('draft alarm', () => {
       ],
     });
     expect(draftFromRow(row, settings).challenges).toEqual(['face']);
+  });
+
+  it('dibuka dari sebuah jadwal: nama, jadwal, dan jamnya sudah terisi', () => {
+    const base = defaultDraft(settings);
+    const events = [{ id: 'e1', title: 'Kuliah' }];
+    const open = (query: string) => draftFromLink(new URLSearchParams(query), base, events);
+    expect(open('event=e1&anchor=start&offset=-65')).toMatchObject({
+      label: 'Kuliah',
+      timeMode: 'linked_event',
+      linkedEventId: 'e1',
+      linkedAnchor: 'start',
+      offsetMinutes: -65,
+    });
+    expect(open('event=e1&anchor=end&offset=999').offsetMinutes).toBe(base.offsetMinutes);
+    expect(open('event=lain&offset=-65')).toBe(base);
   });
 
   it('kamera dibutuhkan kecuali hanya matematika', () => {

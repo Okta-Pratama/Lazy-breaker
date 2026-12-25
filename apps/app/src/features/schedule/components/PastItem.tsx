@@ -9,15 +9,13 @@ import {
   ROW_LINK_CLASS,
 } from '@lazy-breaker/ui';
 import { Ellipsis } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { DoneToggle } from '@/shared/DoneToggle';
 import type { BackState } from '@/shared/use-back-to';
-import type { CheckinStatus } from '../lib/actions';
 import { detailHref } from '../lib/links';
 import { formatClock } from '../lib/time';
-import { useCheckin } from '../lib/use-checkin';
+import { useMarking } from '../lib/use-marking';
 
 const BACK: BackState = { back: '/' };
 
@@ -37,21 +35,9 @@ export function PastItem({
   checkable: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { save, undo } = useCheckin();
-  const [failed, setFailed] = useState(false);
+  const { failed, status, done, skipped, mark, clear, toggle } = useMarking(occurrence, checkin);
   const { title, start } = occurrence;
   const href = detailHref(occurrence);
-  const status = checkin?.status;
-  const done = status === 'done' || status === 'late';
-
-  function run(result: Promise<void>) {
-    setFailed(false);
-    result.catch((error: unknown) => {
-      console.error('Check-in gagal', error);
-      setFailed(true);
-    });
-  }
-  const mark = (next: CheckinStatus) => () => run(save(occurrence, next));
 
   return (
     <ListRow
@@ -94,23 +80,21 @@ export function PastItem({
                 {(['late', 'skipped'] as const)
                   .filter((option) => option !== status)
                   .map((option) => (
-                    <MenuItem key={option} onSelect={mark(option)}>
+                    <MenuItem key={option} onSelect={() => mark(option)}>
                       {t(`schedule.checkin.${option}`)}
                     </MenuItem>
                   ))}
                 {checkin ? (
-                  <MenuItem onSelect={() => run(undo(checkin))}>
-                    {t('schedule.checkin.undo')}
-                  </MenuItem>
+                  <MenuItem onSelect={clear}>{t('schedule.checkin.undo')}</MenuItem>
                 ) : null}
               </MenuContent>
             </Menu>
             <DoneToggle
               done={done}
-              skipped={status !== undefined && !done}
+              skipped={skipped}
               label={t('schedule.checkin.label.done', { title })}
               className="my-0 ml-0"
-              onToggle={() => (checkin && done ? run(undo(checkin)) : mark('done')())}
+              onToggle={toggle}
             />
           </div>
         ) : null

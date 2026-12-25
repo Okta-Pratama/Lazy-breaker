@@ -1,14 +1,15 @@
+import type { LocalDay } from '@lazy-breaker/core';
 import { Button, Section } from '@lazy-breaker/ui';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EventSound } from '@/app/data/guard-settings';
+import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
+import { useFocusError } from '@/shared/use-focus-error';
 import {
   draftConflicts,
   draftToFields,
   validateDraft,
   type DraftError,
   type EventDraft,
-  type EventFields,
 } from '../lib/draft';
 import { useNow, type ScheduleContext, type ScheduleRows } from '../lib/hooks';
 import { currentLocalDay, daysRange } from '../lib/time';
@@ -24,44 +25,60 @@ export function DraftEditor({
   rows,
   ctx,
   replacesId,
-  submitLabel,
+  day,
+  onSleep,
   onSubmit,
   onCancel,
+  children,
 }: {
   initial: EventDraft;
   rows: ScheduleRows;
   ctx: ScheduleContext;
   replacesId?: string;
-  submitLabel: string;
-  onSubmit: (fields: EventFields, sound: EventSound) => Promise<void>;
+  /** Kejadian yang sedang diubah. */
+  day?: LocalDay;
+  onSleep?: () => void;
+  /** `before`: isian saat formulirnya dibuka, untuk mencari apa yang diubah. */
+  onSubmit: (draft: EventDraft, before: EventDraft) => Promise<void>;
   onCancel: () => void;
+  /** Di bawah isian, mis. tautan ke formulir lain. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const [before] = useState(initial);
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<DraftError[]>([]);
-  const [confirmHard, setConfirmHard] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [unanswered, setUnanswered] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const form = useFocusError(errors);
+  const agree = useRef<HTMLInputElement>(null);
 
   const now = useNow(60_000);
   const valid = validateDraft(draft).length === 0;
-  const conflicts = useMemo(() => {
+  const found = useMemo(() => {
     if (!valid) return null;
     const today = currentLocalDay(now, ctx.timeZone, ctx.dayStart);
     const range = daysRange(today, ctx.settings.conflictLookaheadDays, ctx.timeZone, ctx.dayStart);
     return draftConflicts(draftToFields(draft, ctx.timeZone), rows, ctx, range, replacesId);
   }, [draft, rows, ctx, replacesId, valid, now]);
-
-  const blocked = conflicts?.hasHard === true && !confirmHard;
+  const count = found ? found.conflicts.length + found.prayers.length : 0;
+  const blocked = found?.hasHard === true && !agreed;
 
   async function submit() {
-    const found = validateDraft(draft);
-    setErrors(found);
-    if (found.length > 0 || blocked) return;
+    const problems = validateDraft(draft);
+    setErrors(problems);
+    if (problems.length > 0) return;
+    if (blocked) {
+      setUnanswered(true);
+      agree.current?.focus();
+      return;
+    }
     setBusy(true);
     setFailed(false);
     try {
-      await onSubmit(draftToFields(draft, ctx.timeZone), draft.sound);
+      await onSubmit(draft, before);
     } catch (error) {
       console.error('Jadwal gagal disimpan', error);
       setFailed(true);
@@ -72,56 +89,84 @@ export function DraftEditor({
 
   return (
     <form
+      ref={form}
       noValidate
-      className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]"
+      className={SAVE_FORM_CLASS}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
-      <EventForm draft={draft} onChange={setDraft} errors={errors} />
+      <div className="flex min-w-0 flex-col gap-6">
+        <EventForm draft={draft} onChange={setDraft} errors={errors} day={day} onSleep={onSleep} />
+        {children}
+      </div>
 
-      {/* PC: bentrok di samping formulir; HP: di antara isian dan tombol simpan. */}
-      {conflicts && conflicts.conflicts.length + conflicts.prayers.length > 0 ? (
-        <Section
-          id="draft-conflicts"
-          title={t('schedule.conflicts.draftTitle')}
-          className="lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        >
-          <ConflictList
-            conflicts={conflicts.conflicts}
-            prayers={conflicts.prayers}
-            timeZone={ctx.timeZone}
-          />
-          {conflicts.hasHard ? (
-            <label className="flex min-h-11 items-center gap-4 border-t py-4 text-sm">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={confirmHard}
-                onChange={(e) => setConfirmHard(e.target.checked)}
-              />
-              {t('schedule.conflicts.confirmHard')}
-            </label>
-          ) : null}
-        </Section>
-      ) : null}
-
-      <div className="flex flex-col gap-4 lg:col-start-1">
-        {failed ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {t('schedule.form.saveFailed')}
-          </p>
+      <div className="max-lg:contents lg:sticky lg:top-10 lg:flex lg:flex-col lg:gap-6">
+        {found && count > 0 ? (
+          <Section id="draft-conflicts" title={t('schedule.conflicts.draftTitle')}>
+            <ConflictList
+              conflicts={found.conflicts}
+              prayers={found.prayers}
+              timeZone={ctx.timeZone}
+            />
+            {found.hasHard ? (
+              <div className="border-t py-2">
+                <label className="flex min-h-11 cursor-pointer items-center gap-4 text-sm">
+                  <input
+                    ref={agree}
+                    type="checkbox"
+                    className="size-5 shrink-0"
+                    checked={agreed}
+                    aria-describedby={unanswered && !agreed ? 'agree-error' : undefined}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                  />
+                  {t('schedule.conflicts.confirmHard')}
+                </label>
+                {unanswered && !agreed ? (
+                  <p
+                    id="agree-error"
+                    role="alert"
+                    className="pb-2 text-sm font-medium text-destructive"
+                  >
+                    {t('schedule.conflicts.confirmFirst')}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </Section>
         ) : null}
 
-        <div className="flex flex-wrap gap-4">
-          <Button type="submit" size="lg" disabled={busy || blocked}>
-            {busy ? t('schedule.form.saving') : submitLabel}
-          </Button>
+        <SaveBar
+          note={
+            count > 0 ? (
+              // Bagian bentroknya bisa masih di luar layar.
+              <button
+                type="button"
+                className="-my-2 flex min-h-11 items-center text-left text-sm font-medium text-destructive underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() =>
+                  document
+                    .getElementById('draft-conflicts')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+              >
+                {t('schedule.conflicts.found', { count })}
+              </button>
+            ) : null
+          }
+        >
+          {failed ? (
+            <p role="alert" className="w-full text-sm font-medium text-destructive">
+              {t('schedule.form.saveFailed')}
+            </p>
+          ) : null}
           <Button type="button" size="lg" variant="ghost" onClick={onCancel}>
             {t('schedule.form.cancel')}
           </Button>
-        </div>
+          <Button type="submit" size="lg" disabled={busy}>
+            {busy ? t('schedule.form.saving') : t('schedule.form.save')}
+          </Button>
+        </SaveBar>
       </div>
     </form>
   );

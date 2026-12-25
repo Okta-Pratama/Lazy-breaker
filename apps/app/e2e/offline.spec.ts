@@ -44,10 +44,10 @@ test('Offline: tab baru terbuka tanpa internet, perubahan terkirim saat online',
     await expect(offline.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
   }
 
-  await offline.goto('/schedule/new?kind=routine');
+  await offline.goto('/schedule/new');
   await offline.getByLabel('Nama jadwal').fill('Jadwal Offline');
   await offline.getByRole('button', { name: 'Simpan' }).click();
-  await expect(offline).toHaveURL(/\/schedule\/[0-9a-f-]{36}/);
+  await expect(offline).toHaveURL(/\/focus/);
 
   await context.setOffline(false);
   await expect

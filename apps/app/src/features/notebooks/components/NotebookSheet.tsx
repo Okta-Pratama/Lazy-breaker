@@ -27,6 +27,9 @@ const ICONS: Record<NotebookTemplate, LucideIcon> = {
   blank: BookOpen,
 };
 
+/** Jadwal yang dicatati orang; tidur dan langkah persiapan tidak. */
+const NOTED_KINDS: readonly string[] = ['once', 'routine', 'recurring'];
+
 /** Buat buku baru atau ubah judul, sampul, dan jadwalnya. */
 export function NotebookSheet({
   open,
@@ -85,10 +88,7 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
         .filter((m) => m.deleted_at === null)
         .map((m) => ({ value: `meeting:${m.id}`, label: `${m.title} (${when(m)})` })),
       ...events
-        .filter(
-          (e) =>
-            e.deleted_at === null && e.is_active && (e.kind === 'once' || e.kind === 'routine'),
-        )
+        .filter((e) => e.deleted_at === null && e.is_active && NOTED_KINDS.includes(e.kind))
         .map((e) => ({ value: `event:${e.id}`, label: `${e.title} (${when(e)})` })),
     ].sort((a, b) => a.label.localeCompare(b.label));
   }, [db, space.id, space.kind, i18n.language, t]);

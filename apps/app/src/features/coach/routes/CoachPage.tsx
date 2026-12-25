@@ -8,6 +8,7 @@ import { useData } from '@/app/data/data-context';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { newScheduleLink } from '@/features/schedule';
 import { Page } from '@/shared/Page';
+import type { BackState } from '@/shared/use-back-to';
 import { useOnline } from '@/shared/use-online';
 import { CoachSettingsCard } from '../components/CoachSettingsCard';
 import { OptInCard } from '../components/OptInCard';
@@ -111,7 +112,8 @@ export function Component() {
       void act(async (ctx) => {
         await applySuggestion(ctx, current, suggestion);
         if (suggestion.action?.type === 'add_event') {
-          void navigate(newScheduleLink(suggestion.action.payload));
+          const state: BackState = { back: '/coach' };
+          void navigate(newScheduleLink(suggestion.action.payload), { state });
         }
       }),
     onDismiss: (suggestion: StoredSuggestion) =>

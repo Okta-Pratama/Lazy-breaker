@@ -71,6 +71,26 @@ export function defaultDraft(settings: WakeupSettings): AlarmDraft {
   };
 }
 
+/** Tautan `/wakeup/new?event=&anchor=&offset=` dari halaman jadwal; yang tidak sah diabaikan. */
+export function draftFromLink(
+  params: URLSearchParams,
+  draft: AlarmDraft,
+  events: ReadonlyArray<{ id: string; title: string }>,
+): AlarmDraft {
+  const event = events.find((e) => e.id === params.get('event'));
+  if (!event) return draft;
+  const offset = Number(params.get('offset') ?? NaN);
+  return {
+    ...draft,
+    label: event.title.slice(0, 60),
+    timeMode: 'linked_event',
+    linkedEventId: event.id,
+    linkedAnchor: params.get('anchor') === 'end' ? 'end' : 'start',
+    offsetMinutes:
+      Number.isInteger(offset) && Math.abs(offset) <= 240 ? offset : draft.offsetMinutes,
+  };
+}
+
 function challengeFor(type: ChallengeType): Challenge {
   switch (type) {
     case 'face':
