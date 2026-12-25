@@ -1,22 +1,26 @@
 import { Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { Page } from '@/shared/Page';
-import { RulesEditor } from '../components/RulesEditor';
+import { useBackTo } from '@/shared/use-back-to';
+import { SharingForm } from '../components/SharingForm';
 import { useFinance } from '../lib/use-finance';
 
+/** Pembagian uang (12 §3): berapa bagian tiap pos dari uang yang masuk. */
 export function Component() {
   const { t } = useTranslation();
+  const [params] = useSearchParams();
   const state = useFinance();
+  const backTo = useBackTo('/finance');
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
   return (
     <Page
       title={t('finance.rules.title')}
       description={t('finance.rules.description')}
-      backTo="/finance"
+      backTo={backTo}
     >
       {state ? (
-        <RulesEditor pockets={state.activePockets} goals={state.goals.map((g) => g.goal)} />
+        <SharingForm state={state} initialPocket={params.get('pocket')} backTo={backTo} />
       ) : (
         <Skeleton className="h-40 w-full" />
       )}

@@ -18,6 +18,12 @@ export function useFinanceSettings(): FinanceSettings | undefined {
   return useMemo(() => (row === undefined ? undefined : parseFinance(row?.finance)), [row]);
 }
 
+/** Tanggal gajian dari isian; `null` = bukan tanggal 1 sampai 31. */
+export function parsePayday(text: string): number | null {
+  const day = Number(text);
+  return text !== '' && Number.isInteger(day) && day >= 1 && day <= 31 ? day : null;
+}
+
 export type FinanceSettingsPatch = Partial<Omit<FinanceSettings, 'eveningReminder'>> & {
   eveningReminder?: Partial<FinanceSettings['eveningReminder']>;
 };

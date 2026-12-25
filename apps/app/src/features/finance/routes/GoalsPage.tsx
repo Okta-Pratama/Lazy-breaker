@@ -1,132 +1,105 @@
-import { useUndoable } from '@/shared/use-undoable';
-import { Button, ConfirmDialog, Skeleton } from '@lazy-breaker/ui';
-import { CheckCircle2, Trash2 } from 'lucide-react';
+import { Button, EmptyState, ROW_LINK_CLASS, Skeleton } from '@lazy-breaker/ui';
+import { Plus, Target } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
-import { useRepository } from '@/app/data/hooks';
+import { Fold } from '@/shared/Fold';
 import { Page } from '@/shared/Page';
-import { NewGoalForm, SaveToGoalForm } from '../components/GoalForms';
-import { formatDay, formatRupiah } from '../lib/format';
+import { useBackTo } from '@/shared/use-back-to';
+import { GoalItem } from '../components/GoalItem';
+import { GoalSheet, type GoalChoice } from '../components/GoalSheet';
+import { MoveSheet, type MoveIntent } from '../components/MoveSheet';
+import { formatRupiah } from '../lib/format';
+import { sortGoals } from '../lib/goals';
 import { useFinance } from '../lib/use-finance';
 
-/** Target tabungan + progres (12 §5). Terkumpul = Σ transfer masuk. */
+/** Target tabungan (12 §5): terkumpul dari uang yang disisihkan dan sisa pos di akhir bulan. */
 export function Component() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const state = useFinance();
-  const repo = useRepository('finance_goals');
-  const [removing, setRemoving] = useState<string | null>(null);
-  const undoable = useUndoable();
+  const backTo = useBackTo('/finance');
+  const [choice, setChoice] = useState<GoalChoice>(null);
+  const [move, setMove] = useState<MoveIntent | null>(null);
+  const [showDone, setShowDone] = useState(false);
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
+  const goals = sortGoals(state?.goals ?? []);
+  const active = goals.filter((g) => !g.goal.is_done);
+  const done = goals.filter((g) => g.goal.is_done);
 
   return (
     <Page
       title={t('finance.goals.title')}
       description={t('finance.goals.description')}
-      backTo="/finance"
+      backTo={backTo}
+      actions={
+        goals.length > 0 ? (
+          <Button onClick={() => setChoice('new')}>
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            {t('finance.goals.add')}
+          </Button>
+        ) : null
+      }
     >
-      {state ? (
-        <div className="flex flex-col gap-8">
-          {state.goals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('finance.goals.empty')}</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {state.goals.map(({ goal, saved }) => {
-                const pct = Math.min(100, Math.round((saved / goal.target_amount) * 100));
-                return (
-                  <li key={goal.id} className="rounded-lg border bg-card p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-medium">
-                          {goal.is_done ? (
-                            <CheckCircle2
-                              aria-hidden="true"
-                              className="size-4 text-success"
-                              strokeWidth={1.75}
-                            />
-                          ) : null}
-                          {goal.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {t('finance.goals.progress', {
-                            saved: formatRupiah(saved),
-                            target: formatRupiah(goal.target_amount),
-                            percent: pct,
-                          })}
-                          {goal.due_date
-                            ? ` · ${t('finance.goals.dueOn', { date: formatDay(goal.due_date, i18n.language) })}`
-                            : ''}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => void repo?.update(goal.id, { is_done: !goal.is_done })}
-                        >
-                          {goal.is_done ? t('finance.goals.reopen') : t('finance.goals.markDone')}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t('finance.goals.delete', { name: goal.name })}
-                          onClick={() => setRemoving(goal.id)}
-                        >
-                          <Trash2 aria-hidden="true" strokeWidth={1.75} />
-                        </Button>
-                      </div>
-                    </div>
-                    <div
-                      className="mt-2 h-2 overflow-hidden rounded-xs bg-secondary"
-                      role="progressbar"
-                      aria-label={goal.name}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={pct}
-                    >
-                      <div className="h-full bg-success" style={{ width: `${pct}%` }} />
-                    </div>
-                  </li>
-                );
-              })}
+      {!state ? (
+        <Skeleton className="h-40 w-full" />
+      ) : goals.length === 0 ? (
+        <EmptyState
+          icon={Target}
+          title={t('finance.goals.emptyTitle')}
+          description={t('finance.goals.emptyBody')}
+          action={{ label: t('finance.goals.add'), onClick: () => setChoice('new') }}
+        />
+      ) : (
+        <div className="flex flex-col gap-10">
+          {active.length > 0 ? (
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-14 border-t max-lg:divide-y lg:grid-cols-2">
+              {active.map((g) => (
+                <GoalItem
+                  key={g.goal.id}
+                  state={state}
+                  goal={g}
+                  onEdit={() => setChoice(g)}
+                  onMove={setMove}
+                />
+              ))}
             </ul>
-          )}
-          <section aria-labelledby="goal-new">
-            <h2 id="goal-new" className="mb-3 text-base font-semibold">
-              {t('finance.goals.newTitle')}
-            </h2>
-            <NewGoalForm />
-          </section>
-          {state.goals.length > 0 ? (
-            <section aria-labelledby="goal-save">
-              <h2 id="goal-save" className="mb-3 text-base font-semibold">
-                {t('finance.goals.saveTitle')}
-              </h2>
-              <SaveToGoalForm state={state} />
-            </section>
+          ) : null}
+          {done.length > 0 ? (
+            <div className="border-y">
+              <Fold open={showDone} onToggle={() => setShowDone((v) => !v)}>
+                {t('finance.goals.doneCount', { count: done.length })}
+              </Fold>
+              {showDone ? (
+                <ul className="divide-y border-t text-sm">
+                  {done.map((g) => (
+                    <li
+                      key={g.goal.id}
+                      className="relative flex flex-wrap items-center justify-between gap-x-4 py-3"
+                    >
+                      <button
+                        type="button"
+                        className={`min-w-0 flex-[1_1_8rem] text-left wrap-break-word ${ROW_LINK_CLASS}`}
+                        onClick={() => setChoice(g)}
+                      >
+                        {g.goal.name}
+                      </button>
+                      <span className="text-muted-foreground tabular-nums">
+                        {formatRupiah(g.saved)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : null}
         </div>
-      ) : (
-        <Skeleton className="h-40 w-full" />
       )}
-      <ConfirmDialog
-        open={removing !== null}
-        onOpenChange={(open) => {
-          if (!open) setRemoving(null);
-        }}
-        title={t('finance.goals.deleteTitle')}
-        description={t('finance.goals.deleteDescription')}
-        confirmLabel={t('finance.goals.deleteConfirm')}
-        cancelLabel={t('finance.cancel')}
-        destructive
-        onConfirm={() => {
-          if (removing && repo)
-            void undoable(t('finance.goals.entry'), ['finance_goals'], () =>
-              repo.softDelete(removing),
-            );
-          setRemoving(null);
-        }}
-      />
+      {state ? (
+        <>
+          <GoalSheet state={state} choice={choice} onClose={() => setChoice(null)} />
+          <MoveSheet state={state} intent={move} onClose={() => setMove(null)} />
+        </>
+      ) : null}
     </Page>
   );
 }

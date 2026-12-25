@@ -44,7 +44,7 @@ export function TodayFinance() {
       <Button asChild variant="link" size="link" className="relative my-0 px-0">
         <Link to="/finance/expense/new" state={{ back: '/' } satisfies BackState}>
           <Plus aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
-          {t('finance.expense.cta')}
+          {t('finance.expense.title')}
         </Link>
       </Button>
     </Gauge>

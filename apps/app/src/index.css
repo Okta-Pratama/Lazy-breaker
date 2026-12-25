@@ -46,6 +46,15 @@
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 12px);
 }
 
+/*
+ * Angka utama tidak dipotong dan tidak turun baris: di huruf yang sangat besar ia mengecil seperlunya
+ * supaya muat di wadahnya (`@container`). Namanya tidak berawalan `text-` supaya `cn()` tidak
+ * menganggapnya warna teks.
+ */
+@utility main-figure {
+  font-size: min(1.5rem, 12.5cqi);
+}
+
 /* Isian yang mendapat fokus lewat keyboard tidak boleh berhenti di balik `SaveBar` yang menempel. */
 @media (width < 64rem) {
   html:has([data-save-bar]) {

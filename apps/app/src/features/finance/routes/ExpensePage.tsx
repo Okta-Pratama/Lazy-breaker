@@ -5,7 +5,7 @@ import { useBackTo } from '@/shared/use-back-to';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { useFinance } from '../lib/use-finance';
 
-/** Catat pengeluaran baru, atau ubah dan hapus yang sudah ada (`/finance/expense/:id`, T2). */
+/** Catat uang keluar baru, atau ubah dan hapus yang sudah ada (`/finance/expense/:id`, T2). */
 export function Component() {
   const { t } = useTranslation();
   const { id } = useParams();
@@ -28,7 +28,7 @@ export function Component() {
   if (id && !expense) {
     return (
       <Page title={title} backTo={backTo}>
-        <p className="text-sm text-muted-foreground">{t('finance.expense.missing')}</p>
+        <p className="text-sm text-muted-foreground">{t('finance.missing')}</p>
       </Page>
     );
   }

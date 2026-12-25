@@ -3,6 +3,7 @@ import {
   daysToCover,
   alignToPayday,
   financeTimeline,
+  goalIds,
   goalSaved,
   periodBalances,
   periodPayday,
@@ -22,6 +23,7 @@ import { useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { useNow } from '@/features/productivity';
+import { isActivePocket, sortPockets } from './pockets';
 import { useFinanceSettings } from './settings';
 
 export interface FinanceRows {
@@ -75,7 +77,14 @@ export interface FinanceState {
   daily: DailyMoney;
   /** Pos Simpanan bulan sepi; hanya untuk penghasilan tidak tetap. */
   buffer: FinancePocketRow | undefined;
-  goals: { goal: FinanceGoalRow; saved: number }[];
+  goals: FinanceGoal[];
+  /** Uang masuk yang sudah dicatat untuk periode berikutnya (mis. gaji yang cair lebih awal). */
+  upcoming: FinanceIncomeRow[];
+}
+
+export interface FinanceGoal {
+  goal: FinanceGoalRow;
+  saved: number;
 }
 
 /** Uang untuk belanja sehari-hari (pos yang ditandai harian). */
@@ -90,18 +99,6 @@ export interface DailyMoney {
 }
 
 const MINUTE = 60_000;
-
-export const isActivePocket = (p: FinancePocketRow) => p.deleted_at === null && !p.is_archived;
-
-export function sortPockets(pockets: readonly FinancePocketRow[]): FinancePocketRow[] {
-  const order = (a: FinancePocketRow, b: FinancePocketRow) =>
-    a.priority - b.priority || a.name.localeCompare(b.name);
-  const top = pockets.filter((p) => p.parent_id === null).sort(order);
-  return top.flatMap((parent) => [
-    parent,
-    ...pockets.filter((p) => p.parent_id === parent.id).sort(order),
-  ]);
-}
 
 function dailyMoney(
   active: readonly FinancePocketRow[],
@@ -138,12 +135,11 @@ export function computeFinance(
   // Baris lama dipetakan ke periode tanggal gajian sekarang (tanggal gajian bisa diubah).
   const payday = periodPayday(settings);
   rows = alignToPayday(rows, payday);
-  const activeGoals = rows.goals.filter((g) => g.deleted_at === null);
   const timeline = financeTimeline(rows, {
     payday,
     today,
     timeZone,
-    activeGoalIds: new Set(activeGoals.map((g) => g.id)),
+    ...goalIds(rows.goals),
   });
   const transfers = [
     ...rows.transfers.filter((t) => t.kind !== 'rollover'),
@@ -170,9 +166,18 @@ export function computeFinance(
       settings.incomeType === 'irregular'
         ? activePockets.find((p) => p.id === settings.bufferPocketId)
         : undefined,
-    goals: activeGoals.map((goal) => ({ goal, saved: goalSaved(goal.id, transfers) })),
+    goals: rows.goals
+      .filter((g) => g.deleted_at === null)
+      .map((goal) => ({ goal, saved: goalSaved(goal.id, transfers) })),
+    upcoming: rows.incomes.filter(
+      (i) => i.deleted_at === null && i.period_start > timeline.current.start,
+    ),
   };
 }
+
+/** Belum ada uang sama sekali: yang perlu ditanyakan uang masuknya, bukan menampilkan Rp0. */
+export const isWaiting = ({ balances }: FinanceState) =>
+  balances.income === 0 && balances.remaining <= 0;
 
 export function useFinance(): FinanceState | undefined {
   const settings = useFinanceSettings();

@@ -1,20 +1,37 @@
-import type { RouteObject } from 'react-router';
+import { redirect, type RouteObject } from 'react-router';
 
 export { FinanceSync } from './components/FinanceSync';
 export { TodayFinance } from './components/TodayFinance';
 export { useFinanceRows } from './lib/use-finance';
 export { useFinanceSettings } from './lib/settings';
 
+const search = (request: Request) => new URL(request.url).search;
+
 export const financeRoutes: RouteObject[] = [
   { path: 'finance', lazy: () => import('./routes/FinancePage') },
-  { path: 'finance/expenses', lazy: () => import('./routes/ExpensesPage') },
+  { path: 'finance/history', lazy: () => import('./routes/HistoryPage') },
   { path: 'finance/expense/new', lazy: () => import('./routes/ExpensePage') },
   { path: 'finance/expense/:id', lazy: () => import('./routes/ExpensePage') },
+  { path: 'finance/income/new', lazy: () => import('./routes/IncomePage') },
+  { path: 'finance/income/:id', lazy: () => import('./routes/IncomePage') },
   { path: 'finance/rules', lazy: () => import('./routes/RulesPage') },
-  { path: 'finance/income', lazy: () => import('./routes/IncomePage') },
   { path: 'finance/goals', lazy: () => import('./routes/GoalsPage') },
   { path: 'finance/report', lazy: () => import('./routes/ReportPage') },
   { path: 'settings/finance', lazy: () => import('./routes/FinanceSettingsPage') },
+  // Alamat lama: daftar uang keluar dan masuk sekarang satu Riwayat.
+  {
+    path: 'finance/expenses',
+    loader: ({ request }) => redirect(`/finance/history${search(request)}`),
+  },
+  {
+    path: 'finance/income',
+    loader: ({ request }) =>
+      redirect(
+        search(request).includes('kind=')
+          ? `/finance/income/new${search(request)}`
+          : '/finance/history?view=in',
+      ),
+  },
 ];
 
 export { formatRupiah } from './lib/format';
