@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Panel Lapisan di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/layers.ts`: susunan lapisan, urutan, pindah bingkai, nama, sembunyi, kunci
+- `LayersPanel.tsx`, `LayerActions.tsx`, `lib/layer-view.ts`: panel di laptop dan HP
+- `WhiteboardEditor.tsx`, `editor-chrome.css`: tombol Lapisan, panel gaya pindah ke kanan
+- `lib/use-whiteboard-session.ts`: papan yang digambar tanpa jeda tetap disimpan
+**Commit:**
+- `169bfc2` docs: contoh gambar panel Lapisan
+- `59e183b` feat(core): logika lapisan papan tulis (urutan, bingkai, nama, sembunyi, kunci)
+- `4fd3446` fix(workspace): papan yang digambar tanpa jeda tetap disimpan, status Tersimpan jadi jujur
+- `b924dae` feat(workspace): panel Lapisan di papan tulis, panel gaya pindah ke kanan
+- docs: commit dokumen ini sendiri
+**Catatan:** Core 848, app 436, E2E 13 alur lolos. Tidak ada perubahan database. Belum diuji di HP fisik: `docs/manual-tests/papan-rancangan.md`.
+
 ## 2026-12-25 · Fase 10 · Template papan tulis dan tombol buku (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/templates.ts`: enam template digambar ulang, setiap kotak berisi petunjuk

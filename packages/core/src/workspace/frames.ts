@@ -1,4 +1,5 @@
 import type { Scene, SceneElement } from './blb';
+import { revealHiddenBy } from './layers';
 
 /** Bingkai (frame) di papan tulis yang bisa tampil sebagai sampul kartu (06 §4.2). */
 export interface FrameInfo {
@@ -77,8 +78,8 @@ export function listFrames(scene: Scene): FrameInfo[] {
     .filter((f) => f !== null);
 }
 
-/** Isi yang digambar untuk satu bingkai. */
+/** Isi yang digambar untuk satu bingkai; tetap terlihat walau bingkainya disembunyikan di papan. */
 export const frameScene = (scene: Scene, elementId: string): Scene => ({
   ...scene,
-  elements: membersOf(scene, elementId),
+  elements: revealHiddenBy(membersOf(scene, elementId), elementId),
 });

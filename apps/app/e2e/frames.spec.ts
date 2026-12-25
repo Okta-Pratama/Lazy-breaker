@@ -207,9 +207,9 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   const canvas = page.locator('.excalidraw canvas').last();
   const box = await canvas.boundingBox();
   if (!box) throw new Error('kanvas tidak terlihat');
-  // Bingkainya dipusatkan di antara panel gaya (232 px) dan panel Rancang.
+  // Bingkainya dipusatkan di kiri panel gaya (232 px).
   await panel.getByRole('button', { name: 'Kartu' }).dragTo(canvas, {
-    targetPosition: { x: 232 + (box.width - 232) / 2, y: box.height * 0.6 },
+    targetPosition: { x: (box.width - 232) / 2, y: box.height * 0.6 },
   });
 
   interface Saved {
@@ -240,4 +240,73 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   await expect
     .poll(contents, { timeout: 45_000 })
     .toEqual({ frame: 'HP', texts: ['Judul kartu', 'Tombol'], outside: 0 });
+});
+
+test('Lapisan: urutan, sembunyi, kunci, dan nama tersimpan; pindah bingkai dengan menarik', async ({
+  page,
+}) => {
+  const a = await newUser('layers');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Rancang' }).click();
+  const design = page.getByRole('complementary', { name: 'Rancang' });
+  for (const name of ['HP', 'Isian', 'Tombol', 'Laptop']) {
+    await design.getByRole('button', { name }).click();
+    await page.waitForTimeout(600);
+  }
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  const layers = page.getByRole('complementary', { name: 'Lapisan' });
+  const names = () => layers.getByRole('listitem').allInnerTexts();
+  await expect.poll(names).toEqual(['Laptop', 'HP']);
+  await layers.getByRole('button', { name: 'Isi HP', exact: true }).click();
+  await expect.poll(names).toEqual(['Laptop', 'HP', 'Tombol', 'Nama isian']);
+
+  // Ke bingkai lain dengan menarik pegangannya, lalu diurungkan dari kanvas.
+  const row = (name: string) => layers.getByRole('button', { name, exact: true });
+  await row('Tombol').click();
+  const drag = async (name: string, to: string) => {
+    const from = await layers.getByRole('button', { name: `Geser ${name},` }).boundingBox();
+    const over = await row(to).boundingBox();
+    if (!from || !over) throw new Error('baris tidak terlihat');
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(over.x + 40, over.y + over.height / 2, { steps: 8 });
+    await page.mouse.up();
+  };
+  await drag('Tombol', 'Laptop');
+  await expect.poll(names).toEqual(['Laptop', 'Tombol', 'HP', 'Nama isian']);
+  await page.locator('.excalidraw-container').focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(names).toEqual(['Laptop', 'HP', 'Tombol', 'Nama isian']);
+
+  // Papan ketik: satu langkah ke bawah.
+  await layers.getByRole('button', { name: 'Geser Tombol,' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(names).toEqual(['Laptop', 'HP', 'Nama isian', 'Tombol']);
+
+  await row('Tombol').dblclick();
+  await layers.getByRole('textbox', { name: 'Nama lapisan' }).fill('Tombol Masuk');
+  await page.keyboard.press('Enter');
+  await row('Tombol Masuk').click();
+  await layers.getByRole('button', { name: 'Kunci Tombol Masuk' }).click();
+  await row('Laptop').hover();
+  await layers.getByRole('button', { name: 'Sembunyikan Laptop' }).click();
+  // Nama bingkai digambar terpisah dari kanvas, jadi harus ikut hilang.
+  await expect(page.locator('[id*="-frame-name-"]:visible')).toHaveCount(1);
+
+  await expect(page.getByText('Tersimpan', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await expect(page.locator('[id*="-frame-name-"]:visible')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  await layers.getByRole('button', { name: 'Isi HP', exact: true }).click();
+  await expect.poll(names).toEqual(['Laptop', 'HP', 'Nama isian', 'Tombol Masuk']);
+  await expect(layers.getByRole('button', { name: 'Buka kunci Tombol Masuk' })).toBeVisible();
+  await layers.getByRole('button', { name: 'Tampilkan Laptop' }).click();
+  await expect(page.locator('[id*="-frame-name-"]:visible')).toHaveCount(2);
 });

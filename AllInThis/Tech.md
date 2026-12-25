@@ -97,7 +97,7 @@ lazy-breaker/
 │       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
-│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, NewWhiteboardSheet,
+│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, LayersPanel + LayerActions, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail,
 │       │                           FramePicker, FrameCover, BlobImage, DesignPanel), lib/ (design-items, saver, hooks, actions, linked-frame,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
@@ -127,7 +127,7 @@ lazy-breaker/
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
-    │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel)
+    │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel, lapisan)
     ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache, frames: sampul kartu dari bingkai),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
     │                               testing.ts (FakeGateway); test/integration/ (uji Supabase lokal)

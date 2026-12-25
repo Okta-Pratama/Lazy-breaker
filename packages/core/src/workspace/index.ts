@@ -4,6 +4,7 @@ export * from './editing-time';
 export * from './files';
 export * from './formula';
 export * from './frames';
+export * from './layers';
 export * from './merge';
 export * from './skeleton';
 export * from './table';

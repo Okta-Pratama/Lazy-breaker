@@ -1,6 +1,6 @@
 # Rencana: papan tulis lebih lengkap seperti Figma
 
-> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). **Belum disetujui, belum ada kode.** Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
+> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). **Bagian D selesai** (About #186); bagian E dan F belum disetujui. Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
 > Contoh gambar bagian D: [PC](../../gaya-desain/lapisan-pc.png) · [HP](../../gaya-desain/lapisan-hp.png)
 
 ## Yang sudah ada
@@ -9,7 +9,7 @@
 
 Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data elemen yang sudah ada. Tidak perlu pustaka baru atau perubahan database.
 
-## Bagian D: panel Lapisan
+## Bagian D: panel Lapisan ✅
 - Daftar bertingkat: bingkai → grup → elemen. Yang paling depan di atas.
 - Ketuk di daftar = terpilih di kanvas, dan sebaliknya.
 - Ganti nama, sembunyikan, kunci, cari, dan geser untuk mengubah urutan atau memindahkan ke bingkai lain.
@@ -47,5 +47,5 @@ D → E → F, masing-masing diuji dan dicoba pemilik sebelum lanjut.
 - HP sempit: panel tidak boleh menutupi kanvas.
 
 ## Yang perlu diputuskan pemilik
-1. Mulai dari panel Lapisan?
+1. Lanjut ke bagian E?
 2. Dari tabel "besar" di atas, mana yang paling dibutuhkan?
