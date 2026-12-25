@@ -37,7 +37,13 @@ vi.mock('@excalidraw/excalidraw', () => {
   function Excalidraw(props: Props) {
     const [elements, setElements] = useState<SceneElement[]>(props.initialData?.elements ?? []);
     const ref = useRef(elements);
-    const { onChange, excalidrawAPI } = props;
+    const { excalidrawAPI } = props;
+    // Seperti Excalidraw: selalu memanggil onChange dari render terakhir.
+    const latest = useRef(props.onChange);
+    useEffect(() => {
+      latest.current = props.onChange;
+    });
+    const onChange: Props['onChange'] = (...args) => latest.current(...args);
     useEffect(() => {
       excalidrawAPI?.({
         updateScene: ({
@@ -630,6 +636,78 @@ describe('editor whiteboard', () => {
     // Isi bingkai berada sebelum bingkainya.
     await waitFor(() => expect(canvasIds()).toHaveLength(4));
     expect(canvasIds().at(-1)).toBe(frame);
+  });
+
+  it('menggambar tanpa jeda tetap disimpan, dan tidak tertulis Tersimpan sebelum disimpan', async () => {
+    const { db, row } = await openEditor();
+    const draw = screen.getByRole('button', { name: 'gambar kotak' });
+    fireEvent.click(draw);
+    expect(await screen.findByText('Menyimpan…')).toBeInTheDocument();
+    // Selalu lebih cepat dari jeda simpan 1,5 detik.
+    for (let i = 0; i < 6; i += 1) {
+      await act(() => new Promise((resolve) => setTimeout(resolve, 1_000)));
+      fireEvent.click(draw);
+    }
+    expect(await db.whiteboard_drafts.get(row.id)).toBeDefined();
+  });
+
+  it('Lapisan di HP: pindah bingkai, sembunyikan, ganti nama, cari, dan hapus', async () => {
+    const user = userEvent.setup();
+    await openEditor();
+    const insert = async (tool: string, item?: string) => {
+      await user.click(screen.getByRole('button', { name: 'Sisipkan' }));
+      await user.click(await screen.findByRole('menuitem', { name: tool }));
+      if (!item) return;
+      const count = canvasIds().length;
+      await user.click(
+        within(await screen.findByRole('dialog', { name: tool })).getByRole('button', {
+          name: item,
+        }),
+      );
+      await waitFor(() => expect(canvasIds().length).toBeGreaterThan(count));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    };
+    await insert('Rancang', 'HP');
+    await insert('Rancang', 'Isian');
+    await insert('Rancang', 'Laptop');
+    await insert('Lapisan');
+    const panel = await screen.findByRole('complementary', { name: 'Lapisan' });
+    const names = () =>
+      within(panel)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent);
+    expect(names()).toEqual(['Laptop', 'HP']);
+
+    await user.click(within(panel).getByRole('button', { name: 'Isi HP' }));
+    expect(names()).toEqual(['Laptop', 'HP', 'Nama isian']);
+    const act = async (layer: string, ...actions: string[]) => {
+      await user.click(within(panel).getByRole('button', { name: `Pilihan ${layer}` }));
+      for (const name of actions) {
+        await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name }));
+      }
+    };
+    await act('Nama isian', 'Pindah ke bingkai lain', 'Laptop');
+    await waitFor(() => expect(names()).toEqual(['Laptop', 'Nama isian', 'HP']));
+
+    await act('Laptop', 'Sembunyikan');
+    expect(await within(panel).findByLabelText('Tersembunyi')).toBeInTheDocument();
+    await act('Laptop', 'Tampilkan');
+    await waitFor(() => expect(within(panel).queryByLabelText('Tersembunyi')).toBeNull());
+
+    await act('HP', 'Ganti nama');
+    const field = await screen.findByRole('textbox', { name: 'Nama lapisan' });
+    await user.clear(field);
+    await user.type(field, 'Halaman Masuk{Enter}');
+    await waitFor(() => expect(names()).toContain('Halaman Masuk'));
+
+    await user.click(within(panel).getByRole('button', { name: 'Cari lapisan' }));
+    await user.type(within(panel).getByRole('searchbox'), 'isian');
+    // Kelompoknya, dan tulisan di dalamnya.
+    expect(names()).toEqual(['Laptop', 'Nama isian', 'Nama isian']);
+    await user.clear(within(panel).getByRole('searchbox'));
+
+    await act('Laptop', 'Hapus beserta isinya');
+    await waitFor(() => expect(names()).toEqual(['Halaman Masuk']));
   });
 
   it('papan yang tidak ada', async () => {

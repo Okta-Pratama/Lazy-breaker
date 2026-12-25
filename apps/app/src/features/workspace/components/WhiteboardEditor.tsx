@@ -22,16 +22,25 @@ import {
   createDesignFrame,
   createFormula,
   createTable,
+  deleteLayer,
   formulaOfSelection,
   frameAt,
   frameForDesign,
+  hideLayer,
   isTemplateId,
+  lockLayer,
+  moveLayer,
   newId,
+  readLayers,
   readTable,
+  renameLayer,
   replaceFormula,
   resizeTable,
+  selectedLayerIds,
   tableIdOfSelection,
+  type EditStamp,
   type ElementSkeleton,
+  type Layer,
   type Scene,
   type SceneElement,
   type SceneInput,
@@ -42,6 +51,7 @@ import {
   ArrowLeft,
   Component,
   Download,
+  Layers,
   Link2,
   Pencil,
   Plus,
@@ -71,6 +81,7 @@ import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-se
 import { DesignPanel } from './DesignPanel';
 import { ExportSheet } from './ExportSheet';
 import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
+import { LayersPanel, type LayerEdits } from './LayersPanel';
 import { SaveIndicator } from './SaveIndicator';
 import { TableSheet, type TableSheetMode } from './TableSheet';
 import { useTemplateLabels } from '../lib/use-template-labels';
@@ -94,6 +105,23 @@ const viewOf = (state: AppState) => ({
   height: state.height / state.zoom.value,
 });
 
+/** Panel gaya Excalidraw di kanan kanvas, termasuk jaraknya. */
+const STYLE_PANEL_WIDTH = 232;
+/** Bagian kanvas yang tertutup lembar Lapisan di HP. */
+const LAYER_SHEET_SHARE = 0.54;
+const NOTHING_SELECTED = { selectedElementIds: {}, selectedGroupIds: {}, editingGroupId: null };
+
+interface LayerView {
+  layers: Layer[];
+  selected: string[];
+}
+
+const readLayerView = (elements: readonly ExcalidrawElement[], state: AppState): LayerView => {
+  const layers = readLayers(asSceneElements(elements));
+  const ids = Object.keys(state.selectedElementIds).filter((id) => state.selectedElementIds[id]);
+  return { layers, selected: selectedLayerIds(layers, new Set(ids)) };
+};
+
 export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const { t, i18n } = useTranslation();
   const dark = useIsDark();
@@ -112,8 +140,15 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   );
   const [formulaMode, setFormulaMode] = useState<FormulaSheetMode | null>(null);
   const [designing, setDesigning] = useState(false);
+  const [layering, setLayering] = useState(false);
+  const [layerView, setLayerView] = useState<LayerView>({ layers: [], selected: [] });
+  const layerTimer = useRef<number | undefined>(undefined);
+  /** Nama bingkai digambar Excalidraw sebagai teks HTML, jadi tidak ikut tembus pandang. */
+  const [hiddenFrames, setHiddenFrames] = useState('');
   /** Cukup lebar untuk panel di samping kanvas; selain itu panelnya jadi lembar. */
   const docked = useMediaQuery('(min-width: 1024px)');
+  /** Dua panel sekaligus masih menyisakan kanvas yang cukup untuk tata letak laptop Excalidraw. */
+  const roomy = useMediaQuery('(min-width: 1280px)');
   const platform = usePlatform();
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
@@ -174,12 +209,49 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.load.kind]);
 
+  /** Dipanggil setiap kanvas berubah (juga selama menggeser), jadi dibaca paling sering tiap 80 ms. */
+  const refreshLayers = () => {
+    if (layerTimer.current !== undefined) return;
+    layerTimer.current = window.setTimeout(() => {
+      layerTimer.current = undefined;
+      const excalidraw = api.current;
+      if (!excalidraw) return;
+      const next = readLayerView(excalidraw.getSceneElements(), excalidraw.getAppState());
+      setLayerView((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+    }, 80);
+  };
+  useEffect(
+    () => () => {
+      window.clearTimeout(layerTimer.current);
+      layerTimer.current = undefined;
+    },
+    [],
+  );
+
+  const toggleLayers = () => {
+    const excalidraw = api.current;
+    if (!layering && excalidraw)
+      setLayerView(readLayerView(excalidraw.getSceneElements(), excalidraw.getAppState()));
+    if (!layering && !roomy) setDesigning(false);
+    setLayering(!layering);
+  };
+  const toggleDesign = () => {
+    if (!designing && !roomy) setLayering(false);
+    setDesigning(!designing);
+  };
+
   const onChange = (
     elements: readonly ExcalidrawElement[],
     appState: AppState,
     files: BinaryFiles,
   ) => {
+    const frames = asSceneElements(elements)
+      .filter((e) => e.type === 'frame' && e.opacity === 0 && !e.isDeleted)
+      .map((e) => e.id)
+      .join(' ');
+    if (frames !== hiddenFrames) setHiddenFrames(frames);
     if (readOnly) return;
+    if (layering) refreshLayers();
     const scene = {
       elements: asSceneElements(elements),
       appState: appState as unknown as Record<string, unknown>,
@@ -283,6 +355,69 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const focusCanvas = () =>
     canvas.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus();
 
+  const editLayers = (
+    change: (elements: SceneElement[], stamp: EditStamp) => SceneElement[] | null,
+    deselect = false,
+  ) => {
+    const excalidraw = api.current;
+    if (!excalidraw) return;
+    const next = change(asSceneElements(excalidraw.getSceneElementsIncludingDeleted()), {
+      nonce: Math.floor(Math.random() * 2 ** 31),
+      now: Date.now(),
+    });
+    if (!next) return;
+    excalidraw.updateScene({
+      elements: next as unknown as ExcalidrawElement[],
+      ...(deselect ? { appState: NOTHING_SELECTED } : {}),
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+  };
+  const layerEdits: LayerEdits = {
+    select: (layer, parent, byPointer) => {
+      const excalidraw = api.current;
+      if (!excalidraw) return;
+      const state = excalidraw.getAppState();
+      // Yang terkunci tidak dipilih: tombol panah atau Hapus akan tetap mengubahnya.
+      const usable = !layer.locked && !layer.hidden;
+      excalidraw.updateScene({
+        appState: usable
+          ? {
+              selectedElementIds: Object.fromEntries(layer.selectIds.map((id) => [id, true])),
+              selectedGroupIds: layer.groupId ? { [layer.groupId]: true } : {},
+              editingGroupId: parent?.groupId ?? null,
+            }
+          : NOTHING_SELECTED,
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+      const ids = new Set(layer.elementIds);
+      const target = excalidraw.getSceneElements().filter((e) => ids.has(e.id));
+      const view = viewOf(state);
+      const covered = docked ? 0 : view.height * LAYER_SHEET_SHARE;
+      const visible = target.every(
+        (e) =>
+          e.x >= view.x &&
+          e.y >= view.y &&
+          e.x + e.width <= view.x + view.width &&
+          e.y + e.height <= view.y + view.height - covered,
+      );
+      if (!visible)
+        excalidraw.scrollToContent(target, {
+          fitToContent: true,
+          viewportZoomFactor: 0.9,
+          animate: true,
+          canvasOffsets: docked
+            ? { right: STYLE_PANEL_WIDTH, top: 72 }
+            : { top: 72, bottom: state.height * LAYER_SHEET_SHARE },
+        });
+      if (docked && byPointer) focusCanvas();
+    },
+    rename: (id, name) => editLayers((els, stamp) => renameLayer(els, id, name, stamp)),
+    hide: (id, hidden) => editLayers((els, stamp) => hideLayer(els, id, hidden, stamp), hidden),
+    lock: (id, locked) => editLayers((els, stamp) => lockLayer(els, id, locked, stamp), locked),
+    move: (id, target) => editLayers((els, stamp) => moveLayer(els, id, target, stamp)),
+    remove: (id) => editLayers((els, stamp) => deleteLayer(els, id, stamp), true),
+  };
+
   /** `drop` = dilepas di titik layar itu; tanpa itu, letaknya dicarikan. */
   const insertDesign = async (item: DesignItem, drop?: { clientX: number; clientY: number }) => {
     // Komponen berisi teks: tanpa hurufnya, lebar teks salah ukur.
@@ -321,8 +456,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         fitToContent: true,
         viewportZoomFactor: 0.95,
         animate: true,
-        // Bagian kanvas yang tertutup alat Excalidraw: panel gaya di kiri, atau bar atas dan bawah.
-        canvasOffsets: docked ? { left: 232, top: 72 } : { top: 72, bottom: 72 },
+        // Bagian kanvas yang tertutup alat Excalidraw: panel gaya di kanan, atau bar atas dan bawah.
+        canvasOffsets: docked ? { right: STYLE_PANEL_WIDTH, top: 72 } : { top: 72, bottom: 72 },
       });
       return;
     }
@@ -468,6 +603,20 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         <Button
           variant="outline"
           size="sm"
+          aria-label={t('workspace.layers.button')}
+          aria-expanded={layering}
+          className="aria-expanded:bg-secondary max-sm:hidden"
+          disabled={!canInsert}
+          onClick={toggleLayers}
+        >
+          <Layers aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden lg:inline">
+            {t('workspace.layers.button')}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           aria-label={t('workspace.exportSheet.button')}
           disabled={session.load.kind !== 'ready'}
           onClick={() => setExporting(true)}
@@ -510,14 +659,14 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           aria-expanded={designing}
           className="aria-expanded:bg-secondary max-sm:hidden"
           disabled={!canInsert}
-          onClick={() => setDesigning((open) => !open)}
+          onClick={toggleDesign}
         >
           <Component aria-hidden="true" strokeWidth={1.75} />
           <span aria-hidden="true" className="hidden lg:inline">
             {t('workspace.design.button')}
           </span>
         </Button>
-        {/* Di HP ketiganya digabung, supaya judul papan tetap terbaca. */}
+        {/* Di HP semuanya digabung, supaya judul papan tetap terbaca. */}
         <Menu>
           <MenuTrigger asChild>
             <Button
@@ -531,6 +680,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             </Button>
           </MenuTrigger>
           <MenuContent>
+            <MenuItem onSelect={toggleLayers}>
+              <Layers aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.layers.button')}
+            </MenuItem>
             <MenuItem onSelect={() => setDesigning(true)}>
               <Component aria-hidden="true" strokeWidth={1.75} />
               {t('workspace.design.button')}
@@ -603,7 +756,27 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </p>
       ) : null}
 
-      <div className="flex min-h-0 flex-1">
+      {hiddenFrames ? (
+        <style>
+          {hiddenFrames
+            .split(' ')
+            .map(
+              (id) => `.lb-whiteboard [id$=${JSON.stringify(`-frame-name-${id}`)}]{display:none}`,
+            )
+            .join('')}
+        </style>
+      ) : null}
+      <div className="relative flex min-h-0 flex-1">
+        {layering && canInsert ? (
+          <LayersPanel
+            key={docked ? 'docked' : 'sheet'}
+            layers={layerView.layers}
+            selected={layerView.selected}
+            docked={docked}
+            edits={layerEdits}
+            onClose={() => setLayering(false)}
+          />
+        ) : null}
         <div
           ref={canvas}
           onDragOverCapture={(e) => {

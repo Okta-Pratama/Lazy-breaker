@@ -152,7 +152,8 @@ export function readLayers(elements: Elements): Layer[] {
         kind: 'group',
         type: members.some((m) => customOf(m).lbTable) ? 'table' : 'group',
         name: groupName(members, groupId),
-        text: children.map((c) => c.text).find(Boolean) ?? '',
+        // Yang digambar lebih dulu biasanya judulnya.
+        text: children.map((c) => c.text).findLast(Boolean) ?? '',
         ...flags(elementIds),
         elementIds,
         selectIds: children.flatMap((c) => c.selectIds),

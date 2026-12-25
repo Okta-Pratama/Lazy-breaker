@@ -29,6 +29,9 @@ if (typeof window !== 'undefined') {
     }),
   });
 
+  // jsdom tidak menggulir apa pun, jadi fungsinya tidak ada.
+  Element.prototype.scrollIntoView = () => undefined;
+
   // Radix memakai ResizeObserver (tooltip, sheet); jsdom tidak menyediakannya.
   class ResizeObserverStub {
     observe() {}

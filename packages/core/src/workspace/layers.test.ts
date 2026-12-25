@@ -89,6 +89,14 @@ describe('readLayers', () => {
     expect(outline(readLayers(elements))).toBe('d group:out:(c group:in:(b a))');
   });
 
+  it('nama bawaan kelompok memakai tulisan yang digambar lebih dulu', () => {
+    const elements = [
+      el('judul', { type: 'text', text: 'Email', groupIds: ['g'] }),
+      el('isi', { type: 'text', text: 'Tulis di sini', groupIds: ['g'] }),
+    ];
+    expect(readLayers(elements)[0]?.text).toBe('Email');
+  });
+
   it('tabel dan rumus dikenali jenisnya', () => {
     const lbTable = { id: 't', rows: 1, cols: 2 };
     const elements = [

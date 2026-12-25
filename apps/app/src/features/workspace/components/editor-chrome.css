@@ -61,3 +61,10 @@
 .lb-formula-selected .excalidraw .HintViewer {
   display: none;
 }
+
+/* Panel gaya (garis, isi, tembus pandang) di kanan: sisi kiri dipakai panel Lapisan. */
+.lb-whiteboard .excalidraw .App-menu_top__left .App-menu__left {
+  right: 0;
+  /* Di bawah petunjuk alat, yang memanjang dari tengah. */
+  margin-top: 1.5rem;
+}
