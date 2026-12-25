@@ -1519,6 +1519,7 @@
         "arrow": "Arrow",
         "line": "Line",
         "freedraw": "Drawing",
+        "vector": "Pen shape",
         "image": "Image",
         "other": "Object"
       },
@@ -1701,6 +1702,15 @@
         "show": "Show main",
         "release": "Detach",
         "match": "Match the main component"
+      },
+      "shape": {
+        "title": "Combine shapes",
+        "edit": "Edit points",
+        "union": "Unite",
+        "subtract": "Subtract",
+        "intersect": "Intersect",
+        "exclude": "Exclude",
+        "nothing": "The shapes were not changed, because nothing would be left."
       }
     },
     "new": "New board",
@@ -1738,6 +1748,24 @@
       "empty": "There is no frame to try yet.",
       "closePanel": "Close prototype panel",
       "try": "Try"
+    },
+    "pen": {
+      "button": "Pen",
+      "start": "Tap to add a point, or drag to curve.",
+      "next": "Tap the first point to close the shape.",
+      "edit": "Drag a point to move it. Tap the line to add one.",
+      "editNode": "Drag the point or its handles. Double-tap to curve it.",
+      "back": "Remove last point",
+      "cancel": "Cancel",
+      "done": "Done",
+      "bend": "Curve point",
+      "straighten": "Straighten point",
+      "remove": "Delete point",
+      "node": "Point {{n}}",
+      "handle": {
+        "in": "Incoming handle",
+        "out": "Outgoing handle"
+      }
     }
   },
   "books": {

@@ -67,3 +67,19 @@
 .lb-whiteboard .excalidraw .App-mobile-menu {
   display: none;
 }
+
+/* Selama alat Pena aktif, bilahnya sendiri menggantikan bilah alat Excalidraw. */
+.lb-pen
+  .excalidraw
+  :is(
+    .App-menu_top,
+    .App-top-bar,
+    .App-toolbar-container,
+    .App-toolbar-content,
+    .mobile-misc-tools-container,
+    .HintViewer,
+    .welcome-screen-center,
+    .welcome-screen-decor
+  ) {
+  visibility: hidden;
+}

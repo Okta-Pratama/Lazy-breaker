@@ -18,6 +18,13 @@ import type {
 import {
   alignSelection,
   buildTemplate,
+  combineShapes,
+  createPath,
+  isVector,
+  pathData,
+  readShapes,
+  setPath,
+  shapePath,
   cleanScene,
   createDesignComponent,
   createDesignFrame,
@@ -78,11 +85,13 @@ import {
   type Layer,
   type LayoutReading,
   type ComponentReading,
+  type PathLoop,
   type PrototypeReading,
   type Scene,
   type SceneFile,
   type SceneElement,
   type SceneInput,
+  type ShapeReading,
   type TableOptions,
 } from '@lazy-breaker/core';
 import { Button, cn, Menu, MenuContent, MenuItem, MenuTrigger } from '@lazy-breaker/ui';
@@ -93,6 +102,7 @@ import {
   Layers,
   Link2,
   Pencil,
+  PenTool,
   Play,
   Plus,
   Sigma,
@@ -129,6 +139,7 @@ import { DesignPanel, type DesignTab } from './DesignPanel';
 import { ExportSheet } from './ExportSheet';
 import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { LayersPanel, type LayerEdits } from './LayersPanel';
+import { PathEdit, PenDraw } from './PenOverlay';
 import { PrototypeLinks } from './PrototypeLinks';
 import { PrototypePlayer } from './PrototypePlayer';
 import { SaveIndicator } from './SaveIndicator';
@@ -207,6 +218,7 @@ interface PanelView {
   arranged: boolean;
   component: ComponentReading | null | undefined;
   components: ReturnType<typeof componentRoots>;
+  shapes: (ShapeReading & { vector: boolean }) | null;
   newItem: NewItemStyle;
   board: BoardAids;
   prototype: PrototypeReading;
@@ -224,6 +236,7 @@ const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
   const layers = readLayers(elements);
   const ids = Object.keys(state.selectedElementIds).filter((id) => state.selectedElementIds[id]);
   const selected = selectedLayerIds(layers, new Set(ids));
+  const shapes = readShapes(elements, selected);
   return {
     layers,
     selected,
@@ -232,6 +245,10 @@ const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
     arranged: isArranged(elements, selected),
     component: readComponent(elements, selected),
     components: componentRoots(elements),
+    shapes: shapes && {
+      ...shapes,
+      vector: elements.some((e) => e.id === shapes.path && isVector(e)),
+    },
     newItem: readNewItemStyle(state),
     board: { grid: state.gridModeEnabled, guides: state.objectsSnapModeEnabled },
     prototype: inspectPrototype(elements, selected),
@@ -284,6 +301,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const [linked, setLinked] = useState(false);
   const [playing, setPlaying] = useState<Scene | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  /** Alat Pena sedang dipakai: menggambar, atau mengubah titik satu bentuk. */
+  const [pen, setPen] = useState<'draw' | { id: string; loops: PathLoop[] } | null>(null);
   const latest = useRef<SceneInput | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
@@ -414,6 +433,13 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     setLinked(asSceneElements(elements).some((e) => !e.isDeleted && hasLink(e)));
     if (readOnly) return;
     settleEffects(appState);
+    if (pen && pen !== 'draw') {
+      // Diurungkan atau diubah dari perangkat lain: titik yang tampil ikut.
+      const shape = asSceneElements(elements).find((e) => e.id === pen.id && !e.isDeleted);
+      const loops = shape && shapePath(shape);
+      if (!loops) setPen(null);
+      else if (pathData(loops) !== pathData(pen.loops)) setPen({ id: pen.id, loops });
+    }
     if (layering || tab) refreshView();
     // Tombol palet di HP: panel bawaannya diganti lembar Gaya.
     if (appState.openMenu === 'shape')
@@ -543,6 +569,13 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     });
   };
 
+  /** Sesudah perubahan yang masih menunggu gambarnya; kalau tidak, urungkan mendahuluinya. */
+  const whenSettled = (run: () => void) => {
+    if (loadingEffects.current)
+      waitingEdits.current.push({ live: false, run: () => whenSettled(run) });
+    else requestAnimationFrame(run);
+  };
+
   const rememberSettled = (elements: SceneElement[]) => {
     settled.current = {
       version: boardVersion(elements),
@@ -658,6 +691,71 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     });
   };
 
+  const release = (excalidraw: ExcalidrawImperativeAPI) => {
+    excalidraw.setActiveTool({ type: 'selection' });
+    excalidraw.updateScene({
+      appState: NOTHING_SELECTED,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+    // Lembarnya menutup separuh kanvas, padahal di situlah bentuknya digambar.
+    if (!docked) {
+      setTab(null);
+      setLayering(false);
+    }
+    focusCanvas();
+  };
+  const startPen = () => {
+    if (!api.current) return;
+    release(api.current);
+    setPen('draw');
+  };
+  const drawPath = (loop: PathLoop | null) => {
+    const excalidraw = api.current;
+    setPen(null);
+    const [first] = loop?.nodes ?? [];
+    if (!excalidraw || !loop || !first) return;
+    const state = excalidraw.getAppState();
+    const frame = frameAt(asSceneElements(excalidraw.getSceneElements()), first);
+    const style = {
+      stroke: state.currentItemStrokeColor,
+      fill: state.currentItemBackgroundColor,
+      strokeWidth: state.currentItemStrokeWidth,
+      strokeStyle: state.currentItemStrokeStyle,
+      opacity: state.currentItemOpacity,
+    };
+    const drawn = createPath([loop], style, frame?.id ?? null, elementId);
+    putDesign(
+      excalidraw,
+      restoreElements([drawn] as unknown as ExcalidrawElement[], null),
+      frame ?? null,
+    );
+    focusCanvas();
+  };
+  const editPath = (id: string) => {
+    const excalidraw = api.current;
+    const shape = excalidraw && boardElements(excalidraw).find((e) => e.id === id);
+    const loops = shape && shapePath(shape);
+    if (!excalidraw || !loops) return;
+    release(excalidraw);
+    reveal(excalidraw.getSceneElements().filter((e) => e.id === id));
+    setPen({ id, loops });
+  };
+  const closePath = () => {
+    if (pen && pen !== 'draw')
+      api.current?.updateScene({
+        appState: { selectedElementIds: { [pen.id]: true } },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+    setPen(null);
+    focusCanvas();
+  };
+  /** Ketuk dua kali pada bentuk pena = ubah titiknya. */
+  const pathOfSelection = (): string | null => {
+    if (!api.current || readOnly || pen) return null;
+    const { shapes } = readPanelView(api.current);
+    return shapes?.vector ? shapes.path : null;
+  };
+
   const layerEdits: LayerEdits = {
     select: (layer, parent, byPointer) => {
       const excalidraw = api.current;
@@ -724,6 +822,19 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         if (place) layerEdits.select(place.layer, place.parent, false);
       }
     },
+    combine: (op) => {
+      const excalidraw = api.current;
+      if (!excalidraw) return;
+      const { selected } = readPanelView(excalidraw);
+      const result = combineShapes(boardElements(excalidraw), selected, op, editStamp());
+      if (!result) {
+        setExportNotice(t('workspace.style.shape.nothing'));
+        return;
+      }
+      setExportNotice(null);
+      editScene((els, stamp) => combineShapes(els, selected, op, stamp));
+    },
+    editPath: (id) => editPath(id),
     distribute: (axis) =>
       editSelection((els, ids, stamp) => distributeSelection(els, ids, axis, stamp)),
     style: (patch, live) => {
@@ -1079,6 +1190,20 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         <Button
           variant="outline"
           size="sm"
+          aria-label={t('workspace.pen.button')}
+          aria-pressed={pen !== null}
+          className="aria-pressed:bg-secondary max-sm:hidden"
+          disabled={!canInsert}
+          onClick={() => (pen ? closePath() : startPen())}
+        >
+          <PenTool aria-hidden="true" strokeWidth={1.75} />
+          <span aria-hidden="true" className="hidden lg:inline">
+            {t('workspace.pen.button')}
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           aria-label={t('workspace.design.button')}
           aria-expanded={tab !== null}
           className="aria-expanded:bg-secondary max-sm:hidden"
@@ -1119,6 +1244,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             <MenuItem onSelect={() => openTab('prototype')}>
               <Play aria-hidden="true" strokeWidth={1.75} />
               {t('workspace.prototype.title')}
+            </MenuItem>
+            <MenuItem onSelect={startPen}>
+              <PenTool aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.pen.button')}
             </MenuItem>
             <MenuItem onSelect={() => setTableMode({ kind: 'insert' })}>
               <Table2 aria-hidden="true" strokeWidth={1.75} />
@@ -1225,7 +1354,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             e.stopPropagation();
             void insertDesign(item, { clientX: e.clientX, clientY: e.clientY }).then(focusCanvas);
           }}
-          className={cn('relative min-w-0 flex-1', selectedFormula && 'lb-formula-selected')}
+          className={cn(
+            'relative min-w-0 flex-1',
+            selectedFormula && 'lb-formula-selected',
+            pen && 'lb-pen',
+          )}
+          // Ketukan kedua di bentuk pena: Excalidraw akan membuat teks begitu jarinya menyentuh.
+          onTouchStartCapture={(e) => {
+            const touch = e.touches.item(0);
+            const previous = lastTap.current;
+            if (!touch || !previous || !(e.target instanceof HTMLCanvasElement)) return;
+            const again =
+              e.timeStamp - previous.at < 350 &&
+              Math.hypot(touch.clientX - previous.x, touch.clientY - previous.y) < 24;
+            if (again && !selectedFormula && pathOfSelection()) e.stopPropagation();
+          }}
           // Excalidraw menahan `dblclick` dari sentuhan, jadi ketukan ganda di HP dihitung sendiri.
           onPointerUpCapture={(e) => {
             if (e.pointerType !== 'touch') return;
@@ -1235,15 +1378,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               previous !== null &&
               e.timeStamp - previous.at < 350 &&
               Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < 24;
-            if (!twice || !selectedFormula || !(e.target instanceof HTMLCanvasElement)) return;
+            if (!twice || !(e.target instanceof HTMLCanvasElement)) return;
+            const path = selectedFormula ? null : pathOfSelection();
+            if (!selectedFormula && !path) return;
             lastTap.current = null;
-            setFormulaMode({ kind: 'edit', ...selectedFormula });
+            if (selectedFormula) setFormulaMode({ kind: 'edit', ...selectedFormula });
+            else if (path) editPath(path);
           }}
           // Ketuk dua kali pada rumus = ubah rumusnya, bukan memotong gambarnya.
           onDoubleClickCapture={(e) => {
-            if (!selectedFormula || !(e.target instanceof HTMLCanvasElement)) return;
+            if (!(e.target instanceof HTMLCanvasElement)) return;
+            const path = selectedFormula ? null : pathOfSelection();
+            if (!selectedFormula && !path) return;
             e.stopPropagation();
-            setFormulaMode({ kind: 'edit', ...selectedFormula });
+            if (selectedFormula) setFormulaMode({ kind: 'edit', ...selectedFormula });
+            else if (path) editPath(path);
           }}
         >
           {session.load.kind === 'loading' ? (
@@ -1343,7 +1492,26 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               </WelcomeScreen>
             </Excalidraw>
           ) : null}
-          {tab === 'prototype' && view ? (
+          {pen === 'draw' ? <PenDraw api={api} onDone={drawPath} /> : null}
+          {pen && pen !== 'draw' ? (
+            <PathEdit
+              key={pen.id}
+              api={api}
+              loops={pen.loops}
+              onChange={(loops) =>
+                editScene((els, stamp) => setPath(els, pen.id, loops, stamp, elementId))
+              }
+              onUndo={(e) =>
+                whenSettled(() =>
+                  document
+                    .querySelector('.lb-pen .excalidraw-container')
+                    ?.dispatchEvent(new KeyboardEvent('keydown', e)),
+                )
+              }
+              onClose={closePath}
+            />
+          ) : null}
+          {tab === 'prototype' && view && !pen ? (
             <PrototypeLinks
               api={api}
               reading={view.prototype}
@@ -1362,6 +1530,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
                 layout: view.layout,
                 arranged: view.arranged,
                 component: view.component,
+                shapes: view.shapes,
                 newItem: view.newItem,
                 board: view.board,
                 onBoard: setAids,

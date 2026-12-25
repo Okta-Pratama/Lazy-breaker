@@ -52,6 +52,8 @@ const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) =
     distribute: vi.fn(),
     arrange: vi.fn(),
     component: vi.fn(),
+    combine: vi.fn(),
+    editPath: vi.fn(),
     style: vi.fn(),
     colors: vi.fn(),
   };
@@ -61,6 +63,7 @@ const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) =
     layout: null,
     arranged: false,
     component: undefined,
+    shapes: null,
     newItem,
     colors,
     edits,
@@ -276,5 +279,29 @@ describe('StylePanel', () => {
       await user.click(screen.getByRole('button', { name }));
       expect(edits.component).toHaveBeenLastCalledWith(action);
     }
+  });
+
+  it('beberapa bentuk bisa digabung; satu bentuk bisa diubah titiknya', async () => {
+    const { props, edits, user } = setup(inspected([box('a')], ['a']));
+    const { rerender } = render(
+      <StylePanel {...props} shapes={{ path: null, combine: true, vector: false }} />,
+    );
+    for (const [name, op] of [
+      ['Satukan', 'union'],
+      ['Potong', 'subtract'],
+      ['Irisan', 'intersect'],
+      ['Kecualikan', 'exclude'],
+    ] as const) {
+      await user.click(screen.getByRole('button', { name }));
+      expect(edits.combine).toHaveBeenLastCalledWith(op);
+    }
+    // Bentuk biasa: jarang diubah titiknya, jadi tombolnya di dalam Pengaturan lain.
+    rerender(<StylePanel {...props} shapes={{ path: 'a', combine: false, vector: false }} />);
+    expect(screen.queryByRole('button', { name: 'Ubah titik' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Pengaturan lain' }));
+    await user.click(screen.getByRole('button', { name: 'Ubah titik' }));
+    expect(edits.editPath).toHaveBeenLastCalledWith('a');
+    rerender(<StylePanel {...props} shapes={{ path: 'a', combine: false, vector: true }} />);
+    expect(screen.getAllByRole('button', { name: 'Ubah titik' })).toHaveLength(1);
   });
 });

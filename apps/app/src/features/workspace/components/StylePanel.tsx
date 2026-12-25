@@ -5,12 +5,14 @@ import {
   type AlignEdge,
   type ComponentReading,
   type Axis,
+  type CombineOp,
   type Corners,
   type Gradient,
   type Inspection,
   type Layout,
   type LayoutReading,
   type Shadow,
+  type ShapeReading,
   type StylePatch,
 } from '@lazy-breaker/core';
 import { Button, cn, Switch } from '@lazy-breaker/ui';
@@ -28,10 +30,15 @@ import {
   Blend,
   ChevronDown,
   Minus,
+  PenTool,
   Plus,
   RotateCw,
   Scan,
   SquareRoundCorner,
+  SquaresExclude,
+  SquaresIntersect,
+  SquaresSubtract,
+  SquaresUnite,
   TextAlignCenter,
   TextAlignEnd,
   TextAlignStart,
@@ -62,6 +69,8 @@ export interface StyleEdits {
   arrange: (patch: Partial<Layout> | null) => void;
   /** Komponen induk dan salinannya; `null` = lepas atau matikan. */
   component: (action: 'make' | 'add' | 'show' | 'match' | null) => void;
+  combine: (op: CombineOp) => void;
+  editPath: (id: string) => void;
   /** `live` = masih digeser; satu langkah urungkan baru dicatat saat dilepas. */
   style: (patch: StylePatch, live: boolean) => void;
   colors: (next: string[]) => void;
@@ -87,6 +96,12 @@ const LAYOUT_ALIGNS: Record<Layout['dir'], [Layout['align'], LucideIcon][]> = {
     ['end', AlignEndVertical],
   ],
 };
+const COMBINES: [CombineOp, LucideIcon][] = [
+  ['union', SquaresUnite],
+  ['subtract', SquaresSubtract],
+  ['intersect', SquaresIntersect],
+  ['exclude', SquaresExclude],
+];
 /** Tulisan tangan, rapi, dan kode: id huruf Excalidraw. */
 const FONTS: [number, 'hand' | 'neat' | 'code', string][] = [
   [5, 'hand', 'Excalifont'],
@@ -124,6 +139,7 @@ export interface StylePanelProps {
   arranged: boolean;
   /** `null` = bukan komponen; `undefined` = tidak bisa dijadikan komponen. */
   component: ComponentReading | null | undefined;
+  shapes: (ShapeReading & { vector: boolean }) | null;
   newItem: NewItemStyle;
   colors: string[];
   edits: StyleEdits;
@@ -137,6 +153,7 @@ function useSections({
   layout,
   arranged,
   component,
+  shapes,
   newItem,
   colors,
   edits,
@@ -369,6 +386,37 @@ function useSections({
           <p className="text-xs text-muted-foreground">{t('workspace.style.arrange.locked')}</p>
         </>
       ) : null}
+    </Field>
+  ) : null;
+
+  const pathId = shapes?.path;
+  const points = pathId ? (
+    <Button
+      variant="outline"
+      size="sm"
+      className={cn('w-full px-2 font-normal', tall ? 'h-11' : 'h-9')}
+      onClick={() => edits.editPath(pathId)}
+    >
+      <PenTool aria-hidden="true" strokeWidth={1.75} />
+      {t('workspace.style.shape.edit')}
+    </Button>
+  ) : null;
+  const combine = shapes?.combine ? (
+    <Field title={t('workspace.style.shape.title')}>
+      <div className="grid grid-cols-2 gap-2">
+        {COMBINES.map(([op, Icon]) => (
+          <Button
+            key={op}
+            variant="outline"
+            size="sm"
+            className={cn('justify-start px-2 font-normal', tall ? 'h-11' : 'h-9')}
+            onClick={() => edits.combine(op)}
+          >
+            <Icon aria-hidden="true" strokeWidth={1.75} />
+            {t(`workspace.style.shape.${op}`)}
+          </Button>
+        ))}
+      </div>
     </Field>
   ) : null;
 
@@ -832,6 +880,9 @@ function useSections({
     align,
     arrange,
     master,
+    combine,
+    points,
+    pathFirst: shapes?.vector === true,
     paint,
     stroke,
     shade,
@@ -861,12 +912,15 @@ export function StylePanel(props: StylePanelProps) {
     s.arrowFirst ? null : s.arrow,
     s.corners,
     s.sketch,
+    s.pathFirst ? null : s.points,
   ].filter(Boolean);
   return (
     <div className="flex flex-col gap-4">
       {props.inspection ? null : <Intro />}
       {s.geometry}
+      {s.pathFirst ? s.points : null}
       {s.align}
+      {s.combine}
       {s.arrange}
       {s.master}
       {s.textFirst ? s.text : null}
@@ -900,6 +954,7 @@ export function StylePanel(props: StylePanelProps) {
               {s.arrowFirst ? null : s.arrow}
               {s.corners}
               {s.sketch}
+              {s.pathFirst ? null : s.points}
             </div>
           ) : null}
         </div>
@@ -924,9 +979,12 @@ export function StyleSheet({
       s.geometry || s.align ? (
         <>
           {s.geometry}
+          {s.pathFirst ? s.points : null}
           {s.align}
+          {s.combine}
           {s.arrange}
           {s.master}
+          {s.pathFirst ? null : s.points}
         </>
       ) : (
         s.aids

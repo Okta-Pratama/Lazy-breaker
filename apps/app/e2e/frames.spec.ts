@@ -816,3 +816,89 @@ test('Komponen induk: salinannya ikut berubah, yang dibuat berbeda tetap, dan bi
   await expect(copies).toHaveCount(2);
   await expect(row('Judul kartu, komponen induk')).toHaveCount(1);
 });
+
+test('Pena: menggambar bentuk, mengubah titiknya, lalu menggabungkannya; bisa diurungkan dan tersimpan', async ({
+  page,
+}) => {
+  const a = await newUser('pen');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await page.waitForTimeout(800);
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  const size = (name: string) => panel.getByRole('textbox', { name, exact: true });
+  const bar = page.getByRole('toolbar', { name: 'Pena' });
+  const nodes = page.getByRole('button', { name: /^Titik \d+$/ });
+  const canvas = page.locator('.excalidraw-container');
+  const area = await canvas.boundingBox();
+  if (!area) throw new Error('kanvas tidak terlihat');
+  const at = (x: number, y: number) => [area.x + 200 + x, area.y + 200 + y] as const;
+
+  // Tiga ketukan lalu titik pertama lagi = bentuk tertutup.
+  await page.getByRole('button', { name: 'Pena', exact: true }).click();
+  await expect(bar).toBeVisible();
+  for (const [x, y] of [
+    [0, 0],
+    [120, 0],
+    [120, 80],
+    [0, 0],
+  ] as const)
+    await page.mouse.click(...at(x, y));
+  await expect(bar).toBeHidden();
+  await panel.getByRole('button', { name: 'Gaya', exact: true }).click();
+  await expect(size('Lebar')).toHaveValue('120');
+  await expect(size('Tinggi')).toHaveValue('80');
+
+  // Ketuk dua kali membuka titiknya; menariknya mengubah bentuk, sekali urungkan mengembalikan.
+  // Bentuk tanpa isi dikenali Excalidraw dari garisnya.
+  await page.mouse.dblclick(...at(60, 0));
+  await expect(nodes).toHaveCount(3);
+  const drag = async () => {
+    await page.mouse.move(...at(120, 80));
+    await page.mouse.down();
+    await page.mouse.move(...at(140, 110), { steps: 4 });
+    await page.mouse.move(...at(160, 140), { steps: 4 });
+    await page.mouse.up();
+  };
+  await drag();
+  await page.getByRole('button', { name: 'Lengkungkan titik' }).click();
+  await expect(page.getByRole('button', { name: 'Luruskan titik' })).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(page.getByRole('button', { name: 'Lengkungkan titik' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bar).toBeHidden();
+  await expect(size('Lebar')).toHaveValue('160');
+  await expect(size('Tinggi')).toHaveValue('140');
+
+  // Kotak di sebelahnya disatukan: tinggal satu benda, dan urungkan memisahkannya lagi.
+  await canvas.focus();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('r');
+  await page.mouse.move(...at(100, 20));
+  await page.mouse.down();
+  await page.mouse.move(...at(240, 60), { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.press('ControlOrMeta+a');
+  await expect(panel.getByText('2 benda dipilih')).toBeVisible();
+  await panel.getByRole('button', { name: 'Satukan' }).click();
+  await expect(panel.getByText('2 benda dipilih')).toBeHidden();
+  await expect(size('Lebar')).toHaveValue('240');
+  await canvas.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(panel.getByText('2 benda dipilih')).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(panel.getByText('2 benda dipilih')).toBeHidden();
+
+  await expect(page.getByText(/^Tersimpan/)).toBeVisible({ timeout: 20_000 });
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await canvas.focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await panel.getByRole('button', { name: 'Gaya', exact: true }).click();
+  await expect(size('Lebar')).toHaveValue('240');
+  await expect(panel.getByRole('button', { name: 'Ubah titik' })).toBeVisible();
+});

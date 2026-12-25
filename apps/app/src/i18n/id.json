@@ -1519,6 +1519,7 @@
         "arrow": "Panah",
         "line": "Garis",
         "freedraw": "Coretan",
+        "vector": "Bentuk pena",
         "image": "Gambar",
         "other": "Benda"
       },
@@ -1701,6 +1702,15 @@
         "show": "Lihat induk",
         "release": "Lepas",
         "match": "Samakan dengan induk"
+      },
+      "shape": {
+        "title": "Gabung bentuk",
+        "edit": "Ubah titik",
+        "union": "Satukan",
+        "subtract": "Potong",
+        "intersect": "Irisan",
+        "exclude": "Kecualikan",
+        "nothing": "Bentuknya tidak diubah, karena tidak ada bagian yang tersisa."
       }
     },
     "new": "Papan baru",
@@ -1738,6 +1748,24 @@
       "empty": "Belum ada bingkai untuk dicoba.",
       "closePanel": "Tutup panel prototipe",
       "try": "Coba"
+    },
+    "pen": {
+      "button": "Pena",
+      "start": "Ketuk untuk membuat titik, atau tarik untuk melengkung.",
+      "next": "Ketuk titik pertama untuk menutup bentuknya.",
+      "edit": "Tarik titik untuk memindah. Ketuk garisnya untuk menambah titik.",
+      "editNode": "Tarik titik atau pegangannya. Ketuk dua kali untuk melengkungkan.",
+      "back": "Hapus titik terakhir",
+      "cancel": "Batal",
+      "done": "Selesai",
+      "bend": "Lengkungkan titik",
+      "straighten": "Luruskan titik",
+      "remove": "Hapus titik",
+      "node": "Titik {{n}}",
+      "handle": {
+        "in": "Pegangan masuk",
+        "out": "Pegangan keluar"
+      }
     }
   },
   "books": {

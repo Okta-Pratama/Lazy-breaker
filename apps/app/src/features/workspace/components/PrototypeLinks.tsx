@@ -1,37 +1,8 @@
 import { frameAt, type PrototypeReading } from '@lazy-breaker/core';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import {
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type PointerEvent,
-  type RefObject,
-} from 'react';
+import { useId, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-
-interface Point {
-  x: number;
-  y: number;
-}
-interface Camera {
-  x: number;
-  y: number;
-  zoom: number;
-}
-
-/** Geser dan perbesaran kanvas; panahnya harus ikut di gambar yang sama, bukan menyusul. */
-function useCamera(api: RefObject<ExcalidrawImperativeAPI | null>): Camera {
-  const key = useSyncExternalStore(
-    (notify) => api.current?.onScrollChange(notify) ?? (() => undefined),
-    () => {
-      const state = api.current?.getAppState();
-      return state ? [state.scrollX, state.scrollY, state.zoom.value].join(' ') : '0 0 1';
-    },
-  );
-  const [x = 0, y = 0, zoom = 1] = key.split(' ').map(Number);
-  return { x, y, zoom };
-}
+import { toBoard, toScreen, useCamera, type Point } from '../lib/use-camera';
 
 /** Lengkung mendatar di kedua ujungnya, seperti gambar yang disetujui. */
 const curve = (from: Point, to: Point, way: 1 | -1) => {
@@ -55,12 +26,8 @@ export function PrototypeLinks({
   const camera = useCamera(api);
   const [pull, setPull] = useState<{ at: Point; over: string | null } | null>(null);
 
-  const onScreen = (p: Point): Point => ({
-    x: (p.x + camera.x) * camera.zoom,
-    y: (p.y + camera.y) * camera.zoom,
-  });
   const place = (box: { x: number; y: number; width: number; height: number }) => ({
-    ...onScreen(box),
+    ...toScreen(box, camera),
     width: box.width * camera.zoom,
     height: box.height * camera.zoom,
   });
@@ -75,11 +42,7 @@ export function PrototypeLinks({
     const bounds = root.current?.getBoundingClientRect();
     if (!bounds || !source) return null;
     const at = { x: e.clientX - bounds.left, y: e.clientY - bounds.top };
-    const frame =
-      frameAt(api.current?.getSceneElements() ?? [], {
-        x: at.x / camera.zoom - camera.x,
-        y: at.y / camera.zoom - camera.y,
-      })?.id ?? null;
+    const frame = frameAt(api.current?.getSceneElements() ?? [], toBoard(at, camera))?.id ?? null;
     return { at, over: frame === source.frame ? null : frame };
   };
 

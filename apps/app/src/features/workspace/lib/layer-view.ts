@@ -9,6 +9,7 @@ import {
   Image,
   Minus,
   Pencil,
+  PenTool,
   Sigma,
   Square,
   Table2,
@@ -28,6 +29,7 @@ const TYPES = {
   arrow: ArrowUpRight,
   line: Minus,
   freedraw: Pencil,
+  vector: PenTool,
   image: Image,
   other: Component,
 } satisfies Record<string, LucideIcon>;
