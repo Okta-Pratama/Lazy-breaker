@@ -99,6 +99,18 @@ Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya
 - **Izin di HP ini:** delapan izin Android menurut fitur yang memerlukannya, dengan guna, status, dan tombol Izinkan. Layar penjelasan sebelum izin di tiap fitur tetap ada.
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
+### 3.1 Pengaturan (About #172, #173)
+Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya, supaya tidak perlu dibuka hanya untuk melihat.
+
+| Kelompok | Baris |
+|---|---|
+| Akun | Profil, email, kata sandi, dan keluar · Data dan sinkron (termasuk unduh data) |
+| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target dan AI Coach) |
+| Aplikasi | Pengingat · Izin di HP ini (hanya Android) · Tampilan dan bahasa · Bantuan |
+
+- **Izin di HP ini:** delapan izin Android menurut fitur yang memerlukannya, dengan guna, status, dan tombol Izinkan. Layar penjelasan sebelum izin di tiap fitur tetap ada.
+- Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
+
 ## 4. Layar Hari Ini (Beranda)
 Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang). Di HP berurutan ke bawah:
 ```

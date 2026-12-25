@@ -110,6 +110,8 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 
 - **Letak (About #172):** Jadwal adalah tab pertama di Produktif. Di Ruang Pribadi isinya kalender pribadi; di ruang tim isinya tenggat tugas tim itu, dan jadwal pribadi tidak pernah tampil di sana.
 
+- **Letak (About #172):** Jadwal adalah tab pertama di Produktif. Di Ruang Pribadi isinya kalender pribadi; di ruang tim isinya tenggat tugas tim itu, dan jadwal pribadi tidak pernah tampil di sana.
+
 ## 8. Kasus Tepi (wajib dites)
 - Event melewati tengah malam (tidur 22:30–05:30), termasuk di batas hari lokal 04:00.
 - `INTERVAL=3` minggu dengan `start_date` di masa lalu: ekspansi harus mulai dari kejadian yang benar.
