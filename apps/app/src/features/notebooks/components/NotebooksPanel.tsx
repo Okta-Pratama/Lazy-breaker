@@ -1,0 +1,154 @@
+import { can } from '@lazy-breaker/core';
+import {
+  Button,
+  ConfirmDialog,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  Skeleton,
+} from '@lazy-breaker/ui';
+import { Ellipsis, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useRepository } from '@/app/data/hooks';
+import { useActiveSpace } from '@/features/spaces';
+import { Fold } from '@/shared/Fold';
+import type { BackState } from '@/shared/use-back-to';
+import { useUndoable } from '@/shared/use-undoable';
+import { createNotebook, type NotebookInput } from '../lib/actions';
+import { useNotebooks, type NotebookRow } from '../lib/hooks';
+import { useDeviceKey } from '../lib/use-device-key';
+import { NotebookGrid } from './NotebookGrid';
+import { NotebookSheet } from './NotebookSheet';
+
+const BACK = '/focus?view=books';
+/** Dua baris di laptop; sisanya dibuka dengan satu ketukan. */
+const SHORT_LIST = 10;
+
+/** Bagian "Buku saya" di tab Buku, Produktif: buku sendiri di ruang aktif. */
+export function NotebooksPanel({ onNewBoard }: { onNewBoard: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const active = useActiveSpace();
+  const spaceId = active?.space.id;
+  const rows = useNotebooks({ spaceId });
+  // Hasil kueri ruang sebelumnya masih terpakai sesaat setelah berganti ruang: saring lagi.
+  const items = useMemo(() => rows?.filter((i) => i.row.space_id === spaceId), [rows, spaceId]);
+  const notebooks = useRepository('notebooks');
+  const pages = useRepository('notebook_pages');
+  const device = useDeviceKey();
+  const undoable = useUndoable();
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<NotebookRow | null>(null);
+  const [deleting, setDeleting] = useState<NotebookRow | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  if (!active || !items) return <Skeleton className="h-40 w-full" aria-busy="true" />;
+  const canWrite = can(active.role, 'edit_content', active.kind);
+  const space = { id: active.space.id, kind: active.kind };
+  const open = showAll || items.length <= SHORT_LIST;
+
+  async function create(input: NotebookInput) {
+    if (!notebooks || !pages || !device) return;
+    const book = await createNotebook({ notebooks, pages }, space.id, input, device, t);
+    const state: BackState = { back: BACK };
+    void navigate(`/notebooks/${book.id}`, { state });
+  }
+
+  return (
+    <section aria-labelledby="notebooks-title">
+      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+        <h2 id="notebooks-title" className="text-base font-semibold tracking-tight">
+          {t(active.kind === 'team' ? 'notebooks.team' : 'notebooks.mine')}
+        </h2>
+        {canWrite ? (
+          <Button variant="outline" disabled={!device} onClick={() => setCreating(true)}>
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            {t('notebooks.new')}
+          </Button>
+        ) : null}
+      </div>
+      {items.length === 0 ? (
+        <p className="py-3 text-sm text-muted-foreground">
+          {t(canWrite ? 'notebooks.empty' : 'notebooks.emptyReader')}
+        </p>
+      ) : (
+        <NotebookGrid
+          items={open ? items : items.slice(0, SHORT_LIST)}
+          back={BACK}
+          className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-5"
+          menu={
+            canWrite
+              ? ({ row }) => (
+                  <Menu>
+                    <MenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('workspace.options', { title: row.title })}
+                      >
+                        <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+                      </Button>
+                    </MenuTrigger>
+                    <MenuContent>
+                      <MenuItem onSelect={() => setEditing(row)}>
+                        <Pencil aria-hidden="true" strokeWidth={1.75} />
+                        {t('notebooks.edit')}
+                      </MenuItem>
+                      <MenuItem destructive onSelect={() => setDeleting(row)}>
+                        <Trash2 aria-hidden="true" strokeWidth={1.75} />
+                        {t('workspace.delete')}
+                      </MenuItem>
+                    </MenuContent>
+                  </Menu>
+                )
+              : undefined
+          }
+        />
+      )}
+      {open ? null : (
+        <div className="mt-4">
+          <Fold open={false} onToggle={() => setShowAll(true)}>
+            {t('notebooks.showMore', { count: items.length - SHORT_LIST })}
+          </Fold>
+        </div>
+      )}
+      <NotebookSheet
+        open={creating}
+        space={space}
+        onClose={() => setCreating(false)}
+        onSave={create}
+        onNewBoard={() => {
+          setCreating(false);
+          onNewBoard();
+        }}
+      />
+      <NotebookSheet
+        open={editing !== null}
+        book={editing ?? undefined}
+        space={space}
+        onClose={() => setEditing(null)}
+        onSave={async (input) => {
+          if (editing) await notebooks?.update(editing.id, input);
+          setEditing(null);
+        }}
+      />
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(next) => (next ? undefined : setDeleting(null))}
+        title={t('notebooks.deleteTitle')}
+        description={t('workspace.deleteDescription', { title: deleting?.title ?? '' })}
+        confirmLabel={t('workspace.delete')}
+        cancelLabel={t('workspace.cancel')}
+        destructive
+        onConfirm={() => {
+          if (deleting && notebooks)
+            void undoable(deleting.title, ['notebooks'], () => notebooks.softDelete(deleting.id));
+          setDeleting(null);
+        }}
+      />
+    </section>
+  );
+}

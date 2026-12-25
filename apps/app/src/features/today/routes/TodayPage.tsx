@@ -2,10 +2,12 @@ import { Button, Section, Skeleton } from '@lazy-breaker/ui';
 import { Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { TodayReading } from '@/features/books';
 import { TodayFinance } from '@/features/finance';
 import { TodayLeisure } from '@/features/guard';
+import { OpenNotesButton, RecentNotebook, useNotebooks } from '@/features/notebooks';
 import { AssignedCards, DueCards, StartFocusButton, TodayProgress } from '@/features/productivity';
 import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
 import { openSearch } from '@/features/search';
@@ -31,6 +33,7 @@ export function Component() {
   const { t, i18n } = useTranslation();
   const profile = useProfile();
   const name = profile?.display_name?.trim();
+  const written = useNotebooks({ writtenBy: useData().session?.userId })?.[0];
   const today = useTodaySchedule();
   const greeting = t(`today.greeting.${greetingKey(new Date().getHours())}`);
   const main = today?.main ?? null;
@@ -86,10 +89,13 @@ export function Component() {
             today={today}
             action={
               main?.kind === 'sleep' ? null : (
-                <StartFocusButton
-                  note={main?.title ?? null}
-                  variant={main ? 'outline' : 'default'}
-                />
+                <>
+                  <OpenNotesButton occurrence={main} />
+                  <StartFocusButton
+                    note={main?.title ?? null}
+                    variant={main ? 'outline' : 'default'}
+                  />
+                </>
               )
             }
           />
@@ -101,7 +107,7 @@ export function Component() {
         <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_290px]">
           {today ? <TodayNext today={today} /> : null}
           <div className="flex flex-col gap-10 max-lg:contents">
-            <TodayReading />
+            <TodayReading writing={written ? <RecentNotebook item={written} /> : null} />
             <DueCards />
             <AssignedCards />
           </div>

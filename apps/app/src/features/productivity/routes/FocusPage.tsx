@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ReadingPanel } from '@/features/books';
+import { NotebooksPanel } from '@/features/notebooks';
 import { SchedulePanel } from '@/features/schedule';
 import { MyInvites, SpaceSwitcher, TeamPanel, useActiveSpace } from '@/features/spaces';
 import { WhiteboardsPanel } from '@/features/workspace';
@@ -25,6 +26,8 @@ export function Component() {
   const active = useActiveSpace();
   const team = active?.kind === 'team';
   const view = focusViewOf(params, team);
+  // Papan tulis dibuat dari tombol yang sama dengan buku.
+  const [newBoard, setNewBoard] = useState(false);
   // Di PC tombol milik isi tab duduk sebaris dengan tabnya; isinya diisi lewat portal.
   const [actions, setActions] = useState<HTMLElement | null>(null);
 
@@ -75,7 +78,8 @@ export function Component() {
             {view === 'boards' ? <BoardsPanel active={active} /> : null}
             {view === 'books' ? (
               <div className="flex flex-col gap-10 sm:gap-12">
-                <WhiteboardsPanel />
+                <NotebooksPanel onNewBoard={() => setNewBoard(true)} />
+                <WhiteboardsPanel creating={newBoard} onCreatingChange={setNewBoard} />
                 <ReadingPanel />
               </div>
             ) : null}

@@ -8,18 +8,36 @@ import { Sidebar } from './Sidebar';
 import { UndoToast } from './UndoToast';
 
 export interface RouteHandle {
-  /** Reader dan editor whiteboard tampil tanpa navigasi (09 §3). */
-  fullscreen?: boolean;
+  /** Reader dan editor whiteboard tampil tanpa navigasi (09 §3); 'phone' = sidebar tetap ada di PC. */
+  fullscreen?: boolean | 'phone';
 }
 
-function useIsFullscreen(): boolean {
-  return useMatches().some((m) => (m.handle as RouteHandle | undefined)?.fullscreen === true);
+function useFullscreen(): boolean | 'phone' {
+  const modes = useMatches().map((m) => (m.handle as RouteHandle | undefined)?.fullscreen);
+  return modes.includes(true) || (modes.includes('phone') && 'phone');
 }
 
 export function AppShell() {
-  const fullscreen = useIsFullscreen();
+  const fullscreen = useFullscreen();
   const { pathname } = useLocation();
 
+  if (fullscreen === 'phone') {
+    return (
+      <MotionProvider>
+        <div className="flex min-h-dvh">
+          <div className="max-lg:hidden">
+            <Sidebar />
+          </div>
+          <main className="min-w-0 flex-1">
+            <Outlet />
+          </main>
+          <SearchHost />
+          <UndoToast />
+          <ScrollRestoration />
+        </div>
+      </MotionProvider>
+    );
+  }
   if (fullscreen) {
     return (
       <main>

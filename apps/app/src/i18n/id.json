@@ -1102,7 +1102,6 @@
   },
   "workspace": {
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
-    "action": "Buat papan tulis",
     "editorTitle": "Editor papan tulis",
     "untitled": "Tanpa judul",
     "conflictLabel": "salinan konflik, {{time}}",
@@ -1406,8 +1405,8 @@
     }
   },
   "books": {
-    "emptyTitle": "Belum ada buku",
-    "emptyDescription": "Buku yang ditambahkan admin akan muncul di sini.",
+    "emptyTitle": "Belum ada bacaan",
+    "emptyDescription": "Bacaan yang ditambahkan admin akan muncul di sini.",
     "action": "Unggah buku",
     "readerTitle": "Pembaca",
     "loadingLabel": "Memuat buku",
@@ -3299,7 +3298,7 @@
   "search": {
     "title": "Cari",
     "label": "Cari di semua fitur",
-    "hint": "Ketik minimal 2 huruf. Jadwal, rapat, tugas, papan tulis, buku, dan catatan keuangan.",
+    "hint": "Ketik minimal 2 huruf. Jadwal, rapat, tugas, papan tulis, buku beserta isi catatanmu, dan keuangan.",
     "emptyTitle": "Tidak ada hasil untuk \"{{query}}\"",
     "emptyDescription": "Coba kata lain atau lebih pendek.",
     "kinds": {
@@ -3309,7 +3308,8 @@
       "whiteboard": "Papan tulis",
       "book": "Buku",
       "finance": "Keuangan",
-      "meeting": "Rapat tim"
+      "meeting": "Rapat tim",
+      "notebook": "Buku saya"
     },
     "cancel": "Batal"
   },
@@ -3403,7 +3403,7 @@
     "bio": "Tentang",
     "bioLeft": "Sisa {{count}} huruf",
     "showStats": "Tampilkan angka ke tim",
-    "showStatsHint": "Jam fokus dan tugas selesai",
+    "showStatsHint": "Jam fokus, tugas selesai, dan jumlah buku yang ditulis",
     "addAbout": "Tambahkan kesibukan dan sedikit tentang kamu.",
     "numbers": "Bulan ini",
     "focus": "fokus bulan ini",
@@ -3419,7 +3419,11 @@
     "noTasks": "Belum ada tugas untuknya di tim ini.",
     "privacy": "Kamu hanya melihat hal yang memang dibagikan ke tim. Jadwal, keuangan, dan buku pribadi tidak pernah terlihat.",
     "offline": "Profil lengkapnya butuh internet.",
-    "gone": "Orang ini tidak ada di tim ini lagi."
+    "gone": "Orang ini tidak ada di tim ini lagi.",
+    "booksCount_one": "{{count}} buku",
+    "booksCount_other": "{{count}} buku",
+    "books": "ditulis sendiri",
+    "allBooks": "Lihat semua"
   },
   "meetings": {
     "title": "Rapat tim",
@@ -3481,5 +3485,135 @@
       "reach": "Rapat sampai ke HP anggota saat mereka membuka aplikasinya dengan internet."
     },
     "place": "Tempat"
+  },
+  "notebooks": {
+    "mine": "Buku saya",
+    "team": "Buku tim",
+    "new": "Buat baru",
+    "create": "Buat baru",
+    "createHint": "Pilih jenis buku lalu beri judul",
+    "edit": "Ubah buku",
+    "kind": "Jenis",
+    "title": "Judul",
+    "link": "Tautkan ke jadwal",
+    "noLink": "Tidak ditautkan",
+    "linkHint": "Selama jadwalnya berlangsung, buku ini bisa dibuka dari Hari Ini.",
+    "templates": {
+      "lecture": "Catatan kuliah",
+      "prd": "PRD",
+      "meeting": "Catatan rapat",
+      "blank": "Kosong"
+    },
+    "prd": {
+      "problem": "Masalah",
+      "goal": "Tujuan",
+      "users": "Pengguna",
+      "features": "Fitur",
+      "measure": "Ukuran berhasil",
+      "outside": "Di luar cakupan"
+    },
+    "meeting": {
+      "people": "Peserta",
+      "topics": "Bahasan",
+      "decisions": "Keputusan",
+      "next": "Tindak lanjut"
+    },
+    "empty": "Belum ada buku. Buat untuk catatan kuliah, rapat, atau rencana kerja.",
+    "emptyReader": "Belum ada buku di tim ini.",
+    "pageCount_one": "{{count}} halaman",
+    "pageCount_other": "{{count}} halaman",
+    "showMore_one": "Tampilkan {{count}} buku lagi",
+    "showMore_other": "Tampilkan {{count}} buku lagi",
+    "deleteTitle": "Hapus buku?",
+    "notFound": "Buku tidak ditemukan",
+    "notFoundText": "Mungkin sudah dihapus, atau kamu tidak punya akses.",
+    "backToList": "Ke daftar buku",
+    "openNotes": "Buka catatan",
+    "pages": "Daftar halaman",
+    "pageLabel": "Halaman {{number}}",
+    "position": "{{number}} dari {{total}}",
+    "positions": "Halaman {{first}} dan {{second}} dari {{total}}",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya",
+    "newPage": "Halaman baru",
+    "arrange": "Atur halaman",
+    "chapter": "Bab",
+    "chapterHint": "Halaman sesudahnya ikut bab ini sampai ada bab baru.",
+    "moveEarlier": "Majukan",
+    "moveLater": "Mundurkan",
+    "removePage": "Hapus halaman",
+    "removePageTitle": "Hapus halaman?",
+    "removePageText": "Halaman {{number}} akan dihapus dari semua perangkat.",
+    "mainText": "Tulisan",
+    "boxText": "Kotak tulisan",
+    "writeHere": "Tulis di sini",
+    "pageTitle": "Judul halaman",
+    "titleOf": "Judul halaman {{number}}",
+    "formulaLabel": "Rumus {{latex}}",
+    "taskLabel": "Tandai selesai: {{text}}",
+    "image": "Gambar di halaman",
+    "imageOffline": "Gambar tampil saat ada internet",
+    "saved": "Tersimpan",
+    "savedHere": "Tersimpan di perangkat ini",
+    "saving": "Menyimpan",
+    "saveFailed": "Belum tersimpan",
+    "readOnly": "Hanya baca",
+    "more": "Menu buku",
+    "notices": {
+      "full": "Halaman ini sudah penuh. Lanjutkan di halaman baru.",
+      "image": "Gambar tidak bisa dipasang. Coba gambar lain."
+    },
+    "noBoards": "Belum ada papan tulis di ruang ini. Buat dulu dari tab Buku.",
+    "box": {
+      "select": "Pilih kotak",
+      "actions": "Menu kotak",
+      "move": "Geser",
+      "copy": "Salin",
+      "color": "Ganti warna",
+      "openBoard": "Buka papan tulis",
+      "remove": "Hapus"
+    },
+    "tools": {
+      "label": "Alat tulis",
+      "undo": "Urungkan",
+      "pen": "Coret dengan pena",
+      "ink": "Hitam",
+      "sky": "Biru",
+      "erase": "Penghapus",
+      "done": "Selesai",
+      "style": "Gaya tulisan",
+      "bold": "Tebal",
+      "checklist": "Daftar centang",
+      "table": "Tabel",
+      "editTable": "Ubah tabel",
+      "formula": "Rumus",
+      "image": "Gambar",
+      "pickImage": "Pilih gambar",
+      "board": "Papan tulis"
+    },
+    "styles": {
+      "text": "Teks biasa",
+      "h1": "Judul",
+      "h2": "Subjudul",
+      "bullets": "Daftar titik",
+      "numbers": "Daftar nomor",
+      "code": "Kode"
+    },
+    "table": {
+      "addRow": "Tambah baris",
+      "addColumn": "Tambah kolom",
+      "removeRow": "Hapus baris",
+      "removeColumn": "Hapus kolom",
+      "removeTable": "Hapus tabel"
+    },
+    "share": "Bagikan",
+    "sharedWith": "Semua anggota {{name}} bisa membuka buku ini. Penyunting dan pemilik juga bisa menulis.",
+    "private": "Hanya kamu yang bisa membuka buku ini.",
+    "copyTo": "Salin ke tim",
+    "copyHint": "Bukumu tetap pribadi. Papan tulis yang disisipkan tidak ikut.",
+    "copyToTeam": "Salin ke {{name}}",
+    "copy": "Salin",
+    "copyFailed": "Buku belum bisa disalin. Bila ada gambarnya, coba lagi saat ada internet.",
+    "print": "Cetak atau simpan PDF"
   }
 }

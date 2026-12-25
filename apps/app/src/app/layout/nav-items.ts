@@ -33,7 +33,7 @@ export const navItems: readonly NavItem[] = [
   {
     key: 'focus',
     path: '/focus',
-    alsoAt: ['/schedule', '/books', '/workspace', '/spaces', '/invite'],
+    alsoAt: ['/schedule', '/books', '/notebooks', '/workspace', '/spaces', '/invite'],
     icon: Target,
     labelKey: 'nav.focus',
     mobile: 'primary',

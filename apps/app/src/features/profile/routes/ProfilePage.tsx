@@ -2,7 +2,10 @@ import { Button, Skeleton } from '@lazy-breaker/ui';
 import { Pencil, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
+import { NotebookGrid, useNotebooks } from '@/features/notebooks';
 import { useMemberCounts, useMySpaces } from '@/features/spaces';
 import { LinkRows } from '@/shared/LinkRows';
 import { PAGE_CLASS } from '@/shared/Page';
@@ -12,6 +15,8 @@ import { useBackTo } from '@/shared/use-back-to';
 import { EditProfileSheet } from '../components/EditProfileSheet';
 import { useMyNumbers } from '../lib/use-my-numbers';
 
+const BOOKS_SHOWN = 6;
+
 /** Profil saya: siapa saya, angka bulan ini, dan tim yang saya ikuti (About #179). */
 export function Component() {
   const { t } = useTranslation();
@@ -20,6 +25,7 @@ export function Component() {
   const numbers = useMyNumbers(profile?.timezone);
   const teams = useMySpaces()?.filter((s) => s.kind === 'team');
   const counts = useMemberCounts();
+  const written = useNotebooks({ writtenBy: useData().session?.userId });
   const [editing, setEditing] = useState(false);
 
   if (!profile) {
@@ -79,6 +85,23 @@ export function Component() {
           />
         )}
       </div>
+      {written && written.length > 0 ? (
+        <section aria-labelledby="profile-books" className="mt-8 sm:px-6">
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <h2 id="profile-books" className="text-sm text-muted-foreground">
+              {t('notebooks.mine')}
+            </h2>
+            <Button asChild variant="link" size="link">
+              <Link to="/focus?view=books">{t('profile.allBooks')}</Link>
+            </Button>
+          </div>
+          <NotebookGrid
+            items={written.slice(0, BOOKS_SHOWN)}
+            back="/profile"
+            className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-6"
+          />
+        </section>
+      ) : null}
       <EditProfileSheet profile={profile} open={editing} onOpenChange={setEditing} />
     </div>
   );

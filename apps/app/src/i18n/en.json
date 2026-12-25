@@ -1102,7 +1102,6 @@
   },
   "workspace": {
     "emptyDescription": "A canvas for ideas, notes, and plans.",
-    "action": "Create whiteboard",
     "editorTitle": "Whiteboard editor",
     "untitled": "Untitled",
     "conflictLabel": "conflict copy, {{time}}",
@@ -1406,7 +1405,7 @@
     }
   },
   "books": {
-    "emptyTitle": "No books yet",
+    "emptyTitle": "Nothing to read yet",
     "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
     "readerTitle": "Reader",
@@ -3299,7 +3298,7 @@
   "search": {
     "title": "Search",
     "label": "Search every feature",
-    "hint": "Type at least 2 letters. Schedule, meetings, tasks, whiteboards, books, and finance notes.",
+    "hint": "Type at least 2 letters. Schedule, meetings, tasks, whiteboards, books, your notes, and finances.",
     "emptyTitle": "No results for \"{{query}}\"",
     "emptyDescription": "Try another or shorter word.",
     "kinds": {
@@ -3309,7 +3308,8 @@
       "whiteboard": "Whiteboards",
       "book": "Books",
       "finance": "Finance",
-      "meeting": "Team meetings"
+      "meeting": "Team meetings",
+      "notebook": "My notebooks"
     },
     "cancel": "Cancel"
   },
@@ -3403,7 +3403,7 @@
     "bio": "About",
     "bioLeft": "{{count}} characters left",
     "showStats": "Show numbers to teams",
-    "showStatsHint": "Focus hours and finished tasks",
+    "showStatsHint": "Focus hours, finished tasks, and notebooks written",
     "addAbout": "Add what you do and a little about yourself.",
     "numbers": "This month",
     "focus": "focused this month",
@@ -3419,7 +3419,11 @@
     "noTasks": "No tasks for them in this team yet.",
     "privacy": "You only see what is shared with the team. Schedules, finances, and private books are never visible.",
     "offline": "The full profile needs an internet connection.",
-    "gone": "This person is no longer in this team."
+    "gone": "This person is no longer in this team.",
+    "booksCount_one": "{{count}} notebook",
+    "booksCount_other": "{{count}} notebooks",
+    "books": "written",
+    "allBooks": "See all"
   },
   "meetings": {
     "title": "Team meeting",
@@ -3481,5 +3485,135 @@
       "reach": "The meeting reaches members when they open the app with internet."
     },
     "place": "Place"
+  },
+  "notebooks": {
+    "mine": "My notebooks",
+    "team": "Team notebooks",
+    "new": "New",
+    "create": "New",
+    "createHint": "Pick a type, then give it a title",
+    "edit": "Edit notebook",
+    "kind": "Type",
+    "title": "Title",
+    "link": "Link to a schedule",
+    "noLink": "Not linked",
+    "linkHint": "While that schedule is running, you can open this notebook from Today.",
+    "templates": {
+      "lecture": "Lecture notes",
+      "prd": "PRD",
+      "meeting": "Meeting notes",
+      "blank": "Blank"
+    },
+    "prd": {
+      "problem": "Problem",
+      "goal": "Goal",
+      "users": "Users",
+      "features": "Features",
+      "measure": "Success measures",
+      "outside": "Out of scope"
+    },
+    "meeting": {
+      "people": "Attendees",
+      "topics": "Topics",
+      "decisions": "Decisions",
+      "next": "Next steps"
+    },
+    "empty": "No notebooks yet. Create one for lectures, meetings, or plans.",
+    "emptyReader": "This team has no notebooks yet.",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "showMore_one": "Show {{count}} more notebook",
+    "showMore_other": "Show {{count}} more notebooks",
+    "deleteTitle": "Delete notebook?",
+    "notFound": "Notebook not found",
+    "notFoundText": "It may have been deleted, or you don't have access.",
+    "backToList": "Go to notebooks",
+    "openNotes": "Open notes",
+    "pages": "Pages",
+    "pageLabel": "Page {{number}}",
+    "position": "{{number}} of {{total}}",
+    "positions": "Pages {{first}} and {{second}} of {{total}}",
+    "previous": "Previous pages",
+    "next": "Next pages",
+    "newPage": "New page",
+    "arrange": "Arrange page",
+    "chapter": "Chapter",
+    "chapterHint": "Pages after this one stay in this chapter until a new one starts.",
+    "moveEarlier": "Move earlier",
+    "moveLater": "Move later",
+    "removePage": "Delete page",
+    "removePageTitle": "Delete page?",
+    "removePageText": "Page {{number}} will be deleted from all devices.",
+    "mainText": "Writing",
+    "boxText": "Text box",
+    "writeHere": "Write here",
+    "pageTitle": "Page title",
+    "titleOf": "Title of page {{number}}",
+    "formulaLabel": "Formula {{latex}}",
+    "taskLabel": "Mark done: {{text}}",
+    "image": "Image on the page",
+    "imageOffline": "The image appears once you're online",
+    "saved": "Saved",
+    "savedHere": "Saved on this device",
+    "saving": "Saving",
+    "saveFailed": "Not saved yet",
+    "readOnly": "Read only",
+    "more": "Notebook menu",
+    "notices": {
+      "full": "This page is full. Continue on a new page.",
+      "image": "That image can't be added. Try another one."
+    },
+    "noBoards": "There are no whiteboards in this space. Create one from the Books tab first.",
+    "box": {
+      "select": "Select box",
+      "actions": "Box menu",
+      "move": "Move",
+      "copy": "Duplicate",
+      "color": "Change color",
+      "openBoard": "Open whiteboard",
+      "remove": "Delete"
+    },
+    "tools": {
+      "label": "Writing tools",
+      "undo": "Undo",
+      "pen": "Draw with a pen",
+      "ink": "Black",
+      "sky": "Blue",
+      "erase": "Eraser",
+      "done": "Done",
+      "style": "Text style",
+      "bold": "Bold",
+      "checklist": "Checklist",
+      "table": "Table",
+      "editTable": "Edit table",
+      "formula": "Formula",
+      "image": "Image",
+      "pickImage": "Choose an image",
+      "board": "Whiteboard"
+    },
+    "styles": {
+      "text": "Plain text",
+      "h1": "Heading",
+      "h2": "Subheading",
+      "bullets": "Bulleted list",
+      "numbers": "Numbered list",
+      "code": "Code"
+    },
+    "table": {
+      "addRow": "Add row",
+      "addColumn": "Add column",
+      "removeRow": "Delete row",
+      "removeColumn": "Delete column",
+      "removeTable": "Delete table"
+    },
+    "share": "Share",
+    "sharedWith": "Everyone in {{name}} can open this notebook. Editors and owners can write in it too.",
+    "private": "Only you can open this notebook.",
+    "copyTo": "Copy to a team",
+    "copyHint": "Your notebook stays private. Embedded whiteboards are not copied.",
+    "copyToTeam": "Copy to {{name}}",
+    "copy": "Copy",
+    "copyFailed": "The notebook can't be copied yet. If it has images, try again once you're online.",
+    "print": "Print or save as PDF"
   }
 }

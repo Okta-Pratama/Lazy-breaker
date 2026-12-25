@@ -2,7 +2,7 @@ import type { RowOf } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
 
 export type SearchKind =
-  'schedule' | 'meeting' | 'card' | 'board' | 'whiteboard' | 'book' | 'finance';
+  'schedule' | 'meeting' | 'card' | 'board' | 'whiteboard' | 'notebook' | 'book' | 'finance';
 
 export interface SearchHit {
   key: string;
@@ -40,20 +40,40 @@ export async function searchAll(
   if (query.trim().length < MIN_QUERY) return [];
   const live = <T extends { deleted_at: string | null }>(rows: T[]) =>
     rows.filter((row) => row.deleted_at === null);
-  const [events, cards, boards, whiteboards, books, expenses, incomes, goals, meetings, spaces] =
-    await Promise.all([
-      db.rows('events').toArray().then(live),
-      db.rows('cards').toArray().then(live),
-      db.rows('boards').toArray().then(live),
-      db.rows('whiteboards').toArray().then(live),
-      db.rows('books').toArray().then(live),
-      db.rows('finance_expenses').toArray().then(live),
-      db.rows('finance_incomes').toArray().then(live),
-      db.rows('finance_goals').toArray().then(live),
-      db.rows('space_meetings').toArray().then(live),
-      db.rows('spaces').toArray().then(live),
-    ]);
+  const [
+    events,
+    cards,
+    boards,
+    whiteboards,
+    books,
+    expenses,
+    incomes,
+    goals,
+    meetings,
+    spaces,
+    notebooks,
+    pages,
+  ] = await Promise.all([
+    db.rows('events').toArray().then(live),
+    db.rows('cards').toArray().then(live),
+    db.rows('boards').toArray().then(live),
+    db.rows('whiteboards').toArray().then(live),
+    db.rows('books').toArray().then(live),
+    db.rows('finance_expenses').toArray().then(live),
+    db.rows('finance_incomes').toArray().then(live),
+    db.rows('finance_goals').toArray().then(live),
+    db.rows('space_meetings').toArray().then(live),
+    db.rows('spaces').toArray().then(live),
+    db.rows('notebooks').toArray().then(live),
+    db.rows('notebook_pages').toArray().then(live),
+  ]);
   const spaceName = new Map(spaces.map((s) => [s.id, s.name]));
+  const pagesOf = Map.groupBy(
+    pages.sort((a, b) => a.position - b.position),
+    (p) => p.notebook_id,
+  );
+  const pageText = (p: RowOf<'notebook_pages'>) =>
+    [p.title, p.plain_text].filter(Boolean).join(' ');
   const boardTitle = new Map(boards.map((b) => [b.id, b.title]));
 
   const candidates: (SearchHit & { extra: string | null })[] = [
@@ -99,6 +119,19 @@ export async function searchAll(
       extra: null,
       href: `/workspace/${b.id}`,
     })),
+    ...notebooks.map((n) => {
+      const own = pagesOf.get(n.id) ?? [];
+      // Langsung ke halaman yang memuat katanya.
+      const page = own.find((p) => matchScore(query, pageText(p), null) > 0);
+      return {
+        key: n.id,
+        kind: 'notebook' as const,
+        title: n.title,
+        detail: page?.title ?? null,
+        extra: own.map(pageText).join(' '),
+        href: page ? `/notebooks/${n.id}?page=${page.id}` : `/notebooks/${n.id}`,
+      };
+    }),
     ...books.map((b) => ({
       key: b.id,
       kind: 'book' as const,

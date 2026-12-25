@@ -183,9 +183,9 @@ describe('daftar whiteboard', () => {
   it('buat dari template → editor terbuka berisi template, tersimpan di Ruang Pribadi', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/workspace');
-    const [create] = await screen.findAllByRole('button', { name: 'Buat papan tulis' });
-    if (!create) throw new Error('tombol buat tidak ada');
-    await user.click(create);
+    // Satu tombol untuk buku dan papan tulis (About #182).
+    await user.click(await screen.findByRole('button', { name: 'Buat baru' }));
+    await user.click(await screen.findByRole('button', { name: 'Papan tulis' }));
     const sheet = await screen.findByRole('dialog', { name: 'Papan tulis baru' });
     await user.click(within(sheet).getByText('Sketsa Kanban'));
     await user.click(within(sheet).getByRole('button', { name: 'Buat' }));

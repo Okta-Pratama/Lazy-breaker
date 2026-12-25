@@ -1,0 +1,216 @@
+/*
+ * Kertas buku. Ukuran dalam piksel = satuan halaman (480 x 679), lalu diperbesar lewat `transform`,
+ * supaya patahan baris sama persis di semua layar (About #182).
+ */
+.nb-sheet {
+  position: relative;
+  width: 480px;
+  height: 679px;
+  transform-origin: 0 0;
+  /* Pengali untuk melawan ukuran huruf sistem Android, yang akan menggeser semua tulisan. */
+  font-size: calc(18px / var(--nb-text-scale, 1));
+  line-height: 28px;
+  background: var(--card);
+}
+
+/* Garisnya selalu setebal satu piksel layar, sekecil apa pun halamannya; gradien bisa menghilang. */
+.nb-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  shape-rendering: crispEdges;
+}
+.nb-lines path {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.nb-lines path:last-child {
+  stroke: color-mix(in srgb, var(--sky) 45%, transparent);
+}
+
+.nb-text {
+  position: relative;
+  min-height: 28px;
+}
+.nb-text .tiptap {
+  position: relative;
+  outline: none;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+}
+.nb-text h1 {
+  font-size: 1.3em;
+  font-weight: 600;
+}
+.nb-text h2 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+.nb-text strong {
+  font-weight: 600;
+}
+.nb-text a {
+  color: var(--sky);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nb-text ul:not([data-type='taskList']) {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.nb-text ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.nb-text ul[data-type='taskList'] li {
+  display: flex;
+  gap: 0.6em;
+}
+.nb-text ul[data-type='taskList'] li > label {
+  position: relative;
+  display: flex;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  user-select: none;
+}
+/* Bidang sentuh lebih besar dari kotaknya, tanpa menggeser tulisan. */
+.nb-text ul[data-type='taskList'] li > label::before {
+  position: absolute;
+  inset: -4px -8px -4px -16px;
+  content: '';
+}
+.nb-text ul[data-type='taskList'] li > label span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.nb-text ul[data-type='taskList'] input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+.nb-text ul[data-type='taskList'] li > div {
+  min-width: 0;
+  flex: 1;
+}
+.nb-text ul[data-type='taskList'] li[data-checked='true'] > div > p {
+  color: var(--muted-foreground);
+}
+.nb-text pre,
+.nb-text code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8em;
+  background: var(--secondary);
+}
+.nb-text pre {
+  padding: 0 10px;
+  border-radius: 4px;
+  line-height: 28px;
+  white-space: pre-wrap;
+}
+.nb-text pre code {
+  font-size: 1em;
+}
+.nb-text :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.nb-text blockquote {
+  padding-left: 12px;
+  box-shadow: inset 2px 0 var(--tick-off);
+}
+.nb-text hr {
+  height: 28px;
+  border: 0;
+  background: linear-gradient(var(--input), var(--input)) center / 100% 1px no-repeat;
+}
+/* Garis tabel digambar sebagai bayangan supaya tinggi barisnya tetap 28. */
+.nb-text table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--card);
+}
+.nb-text :is(td, th) {
+  position: relative;
+  padding: 0 8px;
+  text-align: left;
+  vertical-align: top;
+  box-shadow:
+    inset 0 0 0 0.5px var(--input),
+    0 0 0 0.5px var(--input);
+}
+.nb-text th {
+  font-weight: 600;
+  background: var(--secondary);
+}
+.nb-text .selectedCell {
+  background: var(--sky-soft);
+}
+
+.nb-formula {
+  display: inline;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.nb-formula svg {
+  display: inline;
+}
+.nb-formula-tall {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.nb-formula.ProseMirror-selectednode {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+/* Cetak dan PDF: hanya lembar bukunya, satu halaman per kertas A5, selalu dalam warna terang. */
+.nb-print {
+  display: none;
+}
+@media print {
+  @page {
+    size: A5;
+    margin: 0;
+  }
+  /* Tema gelap: tanpa ini tepi kertasnya ikut gelap. */
+  html:has(.nb-print),
+  body:has(> .nb-print) {
+    background: #ffffff;
+  }
+  body:has(> .nb-print) > :not(.nb-print) {
+    display: none !important;
+  }
+  .nb-print {
+    --card: #ffffff;
+    --foreground: #262626;
+    --muted-foreground: #5f5f5f;
+    --border: #e2e2e2;
+    --input: #cccccc;
+    --secondary: #f1f1f1;
+    --sky: #2a6aa3;
+    --primary: #343434;
+    display: block;
+    color: #262626;
+    print-color-adjust: exact;
+  }
+  .nb-print .nb-page {
+    width: 148mm !important;
+    height: 209.5mm !important;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    break-after: page;
+  }
+  .nb-print .nb-sheet {
+    transform: scale(1.1653) !important;
+  }
+}

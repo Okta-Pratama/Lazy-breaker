@@ -12,6 +12,7 @@ import {
   BookOpen,
   CalendarDays,
   Kanban,
+  NotebookPen,
   Shapes,
   SquareCheck,
   Users,
@@ -34,6 +35,7 @@ const KINDS: { kind: SearchKind; icon: LucideIcon }[] = [
   { kind: 'card', icon: SquareCheck },
   { kind: 'board', icon: Kanban },
   { kind: 'whiteboard', icon: Shapes },
+  { kind: 'notebook', icon: NotebookPen },
   { kind: 'book', icon: BookOpen },
   { kind: 'finance', icon: Wallet },
 ];

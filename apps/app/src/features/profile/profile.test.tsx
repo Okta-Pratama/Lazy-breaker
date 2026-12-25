@@ -112,7 +112,7 @@ describe('Profil teman setim', () => {
   });
 
   it('menampilkan angkanya bila dibagikan', async () => {
-    const numbers = { focusSeconds: 5400, tasksDone: 3 };
+    const numbers = { focusSeconds: 5400, tasksDone: 3, booksWritten: 4 };
     const app = await renderApp(`/spaces/${TEAM}/members/${MATE}`, {
       setupSpaces: (spaces) => spaces.profileDetails.set(`${TEAM}/${MATE}`, { ...mate, numbers }),
     });
