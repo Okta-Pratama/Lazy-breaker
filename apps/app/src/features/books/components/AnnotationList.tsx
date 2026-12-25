@@ -10,7 +10,7 @@ type Kind = RowOf<'book_annotations'>['kind'];
 
 const icons = { note: NotebookPen, highlight: Highlighter, bookmark: Bookmark } as const;
 
-/** Tab lintas buku: semua catatan / highlight / bookmark, dikelompokkan per buku (paritas Insbook). */
+/** Semua catatan, sorotan, atau penanda dari semua buku, dikelompokkan per buku. */
 export function AnnotationList({ kind }: { kind: Kind }) {
   const { t } = useTranslation();
   const groups = useAllAnnotations(kind);
@@ -25,7 +25,13 @@ export function AnnotationList({ kind }: { kind: Kind }) {
     );
   }
   if (groups.length === 0) {
-    return <EmptyState icon={icons[kind]} title={t(`books.annotations.empty.${kind}`)} />;
+    return (
+      <EmptyState
+        icon={icons[kind]}
+        title={t(`books.annotations.empty.${kind}`)}
+        description={t(`books.annotations.emptyHint.${kind}`)}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-6">
@@ -34,12 +40,12 @@ export function AnnotationList({ kind }: { kind: Kind }) {
           <h2 id={`ann-${book.id}`} className="mb-2 text-base font-semibold">
             {book.title}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y">
             {items.map((item) => (
               <li key={item.id}>
                 <Link
                   to={readerHref(book.id, item.location)}
-                  className="flex gap-3 rounded-md border p-3 text-sm transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="-mx-3 flex gap-3 rounded-md px-3 py-3 text-sm transition-colors duration-150 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {item.color ? (
                     <span

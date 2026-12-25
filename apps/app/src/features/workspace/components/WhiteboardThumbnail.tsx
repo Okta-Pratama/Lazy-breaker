@@ -37,7 +37,8 @@ export function WhiteboardThumbnail({ row }: { row: WhiteboardRow }) {
           alt=""
           loading="lazy"
           onError={() => setFailed(url)}
-          className="size-full bg-white object-contain"
+          // Papannya sendiri membalik warna di tema gelap; gambar kecilnya mengikuti (T61).
+          className="size-full bg-white object-contain dark:hue-rotate-180 dark:invert-[0.93]"
         />
       ) : (
         <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 sm:size-8" />

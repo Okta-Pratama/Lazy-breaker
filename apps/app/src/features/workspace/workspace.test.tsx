@@ -231,7 +231,7 @@ describe('daftar whiteboard', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     await user.clear(search);
 
-    await user.click(screen.getByRole('button', { name: 'Urutkan & impor' }));
+    await user.click(screen.getByRole('button', { name: 'Urutkan dan impor' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Judul (A–Z)' }));
     expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Aljabar');
   });
@@ -827,7 +827,7 @@ describe('editor whiteboard', () => {
 
 /** Input file tersembunyi di balik tombol Impor. */
 async function importInput(): Promise<HTMLInputElement> {
-  await screen.findByRole('button', { name: 'Urutkan & impor' });
+  await screen.findByRole('button', { name: 'Urutkan dan impor' });
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('input impor tidak ada');
   return input;

@@ -77,6 +77,8 @@ interface PageHighlight {
 type Panel = 'notes' | 'outline' | 'search' | null;
 
 const GAP = 12;
+/** Tinggi bilah alat ditambah jaraknya: tepi atas halaman selalu mulai di bawahnya (T8). */
+const TOP_SPACE = 61;
 const SIDE_PADDING = 16;
 /** Lebar maksimum "pas lebar" di layar lebar, supaya baris teks tidak terlalu panjang. */
 const MAX_FIT_WIDTH = 960;
@@ -89,7 +91,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min)
 
 function PdfError() {
   const { t } = useTranslation();
-  const backTo = useBackTo('/books');
+  const backTo = useBackTo('/focus?view=books');
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
@@ -225,7 +227,8 @@ function ReaderView({
     getScrollElement: () => scrollRef.current,
     estimateSize: (index) => Math.round(sizeOf(index + 1).height * scale) + GAP,
     overscan: 2,
-    paddingStart: 8,
+    paddingStart: TOP_SPACE,
+    scrollPaddingStart: TOP_SPACE,
     paddingEnd: 48,
   });
 
@@ -526,7 +529,7 @@ function ReaderView({
         aria-label={book.title}
         // Bisa difokus supaya PageUp/PageDown/Spasi menggulir halaman.
         tabIndex={0}
-        className="h-full overflow-auto overscroll-contain focus:outline-none"
+        className="h-full overflow-auto overscroll-contain pt-[env(safe-area-inset-top)] focus:outline-none"
         onScroll={onScroll}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -552,7 +555,8 @@ function ReaderView({
               >
                 <div
                   data-reader-page={pageNumber}
-                  className="relative overflow-hidden bg-white shadow-md"
+                  // Kertas putih di layar gelap menyilaukan; warnanya tetap, hanya diredupkan.
+                  className="relative overflow-hidden bg-white shadow-md dark:brightness-[0.82]"
                   style={{
                     width: Math.round(size.width * scale),
                     height: Math.round(size.height * scale),

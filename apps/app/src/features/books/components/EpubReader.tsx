@@ -19,10 +19,17 @@ import '@/vendor/foliate-js/view.js';
 import type { RelocateDetail, View, ViewEventMap } from '@/vendor/foliate-js/view.js';
 import { createZipLoader } from '../lib/epub-loader';
 import { guardEpubContent } from '../lib/epub-sanitize';
-import { paginatorAttributes, READER_THEMES, readerCss } from '../lib/epub-style';
+import {
+  paginatorAttributes,
+  READER_THEMES,
+  readerCss,
+  withAppTheme,
+  type ReaderLook,
+} from '../lib/epub-style';
 import { HIGHLIGHT_COLORS } from '../lib/highlight-colors';
 import { useUiSettings, useUpdateUiSettings } from '@/app/data/ui-settings';
 import { useBackTo } from '@/shared/use-back-to';
+import { useIsDark } from '@/shared/use-is-dark';
 import { setFinished, type ResumeOffer } from '../lib/progress-store';
 import { createEpubSearch } from '../lib/reader-search';
 import { useAutoHide, useFullscreen } from '../lib/use-reader-chrome';
@@ -126,7 +133,7 @@ const appliedSettings = new WeakMap<View, string>();
  * menata ulang bab, dan di mode gulir posisi bisa melompat ke jangkar lama (perilaku upstream),
  * jadi render ulang React (mis. setelah highlight disimpan) tidak boleh memicunya.
  */
-function applySettings(view: View, settings: ReaderSettings): void {
+function applySettings(view: View, settings: ReaderLook): void {
   const key = JSON.stringify(settings);
   if (appliedSettings.get(view) === key) return;
   appliedSettings.set(view, key);
@@ -187,7 +194,7 @@ function sectionLabels(view: View): (index: number) => string | null {
 
 function EpubError() {
   const { t } = useTranslation();
-  const backTo = useBackTo('/books');
+  const backTo = useBackTo('/focus?view=books');
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
@@ -215,10 +222,12 @@ export default function EpubReader(props: EpubReaderProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [opened, setOpened] = useState<Opened>({ status: 'loading' });
   const { ui } = useUiSettings();
-  const settingsRef = useRef(ui.reader);
+  const dark = useIsDark();
+  const settings = useMemo(() => withAppTheme(ui.reader, dark), [ui.reader, dark]);
+  const settingsRef = useRef(settings);
   useEffect(() => {
-    settingsRef.current = ui.reader;
-  }, [ui.reader]);
+    settingsRef.current = settings;
+  }, [settings]);
   const startRef = useRef(startLocation);
 
   useEffect(() => {
@@ -261,12 +270,12 @@ export default function EpubReader(props: EpubReaderProps) {
   }, [file]);
 
   if (opened.status === 'error') return <EpubError />;
-  const theme = READER_THEMES[ui.reader.theme];
+  const theme = READER_THEMES[settings.theme];
   return (
     <div className="fixed inset-0" style={{ background: theme.background }}>
-      <div ref={hostRef} className="absolute inset-0" />
+      <div ref={hostRef} className="absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0" />
       {opened.status === 'ready' ? (
-        <ReaderView {...props} view={opened.view} settings={ui.reader} />
+        <ReaderView {...props} view={opened.view} settings={settings} />
       ) : (
         <div className="absolute inset-0 bg-background">
           <ReaderSpinner />
@@ -284,7 +293,7 @@ function ReaderView({
   progress,
   startLocation,
   offer,
-}: EpubReaderProps & { view: View; settings: ReaderSettings }) {
+}: EpubReaderProps & { view: View; settings: ReaderLook }) {
   const { t, i18n } = useTranslation();
   const progressRepo = useRepository('reading_progress');
   const annotationRepo = useRepository('book_annotations');

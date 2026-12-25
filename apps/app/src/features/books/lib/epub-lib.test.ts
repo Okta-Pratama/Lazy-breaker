@@ -9,7 +9,7 @@ import {
   safeResourceType,
   sanitizeEpubMarkup,
 } from './epub-sanitize';
-import { paginatorAttributes, readerCss } from './epub-style';
+import { paginatorAttributes, readerCss, withAppTheme } from './epub-style';
 
 const XHTML = 'application/xhtml+xml';
 
@@ -168,7 +168,13 @@ describe('guardEpubContent', () => {
 });
 
 describe('readerCss & paginatorAttributes (pengaturan baca)', () => {
-  const defaults = readerSettingsSchema.parse({});
+  const saved = readerSettingsSchema.parse({});
+  const defaults = withAppTheme(saved, false);
+
+  it('tema mengikuti aplikasi sampai pembaca memilih sendiri', () => {
+    expect(withAppTheme(saved, true).theme).toBe('dark');
+    expect(withAppTheme({ ...saved, theme: 'light' }, true).theme).toBe('light');
+  });
 
   it('default: ukuran 100%, font penerbit tidak diganti, warna penerbit dibiarkan', () => {
     const css = readerCss(defaults);
@@ -187,7 +193,7 @@ describe('readerCss & paginatorAttributes (pengaturan baca)', () => {
       lineHeight: 1.8,
     });
     expect(css).toContain('color-scheme: dark');
-    expect(css).toContain('background: #18181b !important');
+    expect(css).toContain('background: #1c1c1c !important');
     expect(css).toContain('color: inherit !important');
     expect(css).toMatch(/font-family: Georgia[^;]*!important/);
     expect(css).toContain('font-size: 130% !important');

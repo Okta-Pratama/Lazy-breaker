@@ -79,9 +79,11 @@ export function Component() {
             {view === 'log' ? <LogPanel inTeam={team} /> : null}
             {view === 'boards' ? <TasksPanel key={active.space.id} active={active} /> : null}
             {view === 'books' ? (
-              <div className="flex flex-col gap-10 sm:gap-12">
-                <NotebooksPanel />
-                <WhiteboardsPanel />
+              <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
+                <div className="flex min-w-0 flex-col gap-10">
+                  <NotebooksPanel />
+                  <WhiteboardsPanel />
+                </div>
                 <ReadingPanel />
               </div>
             ) : null}

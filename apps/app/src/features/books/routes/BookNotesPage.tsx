@@ -13,7 +13,7 @@ export function Component() {
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find((k) => k === params.get('view')) ?? 'note';
   return (
-    <Page title={t('books.notes.title')} backTo="/books">
+    <Page title={t('books.notes.title')} backTo="/focus?view=books">
       <ChoiceGroup<Kind>
         name="notes-kind"
         legend={t('books.notes.label')}

@@ -8,6 +8,7 @@ import {
 } from '@lazy-breaker/ui';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SheetActions } from '@/shared/SheetActions';
 import { TITLE_MAX } from '../lib/actions';
 import type { WhiteboardRow } from '../lib/hooks';
 
@@ -45,8 +46,10 @@ function RenameForm({
 }) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(board.title);
+  const [checked, setChecked] = useState(false);
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault();
+    setChecked(true);
     if (!title.trim()) return;
     await onSave(board, title.trim());
   };
@@ -57,16 +60,15 @@ function RenameForm({
         value={title}
         maxLength={TITLE_MAX}
         autoFocus
+        error={checked && !title.trim() ? t('workspace.nameMissing') : undefined}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="ghost" onClick={onClose}>
+      <SheetActions>
+        <Button type="button" variant="outline" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>
-        <Button type="submit" disabled={!title.trim()}>
-          {t('workspace.save')}
-        </Button>
-      </div>
+        <Button type="submit">{t('workspace.save')}</Button>
+      </SheetActions>
     </form>
   );
 }

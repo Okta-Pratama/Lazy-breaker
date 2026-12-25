@@ -66,7 +66,7 @@ async function resolveStart(input: {
 
 export function FullscreenMessage({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const backTo = useBackTo('/books');
+  const backTo = useBackTo('/focus?view=books');
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">

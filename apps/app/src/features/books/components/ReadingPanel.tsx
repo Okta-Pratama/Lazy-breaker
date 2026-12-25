@@ -1,5 +1,16 @@
-import { Button, Section } from '@lazy-breaker/ui';
-import { Upload } from 'lucide-react';
+import type { LibrarySort } from '@lazy-breaker/core';
+import {
+  Button,
+  Menu,
+  MenuContent,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+  Section,
+  Skeleton,
+} from '@lazy-breaker/ui';
+import { Ellipsis } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -7,6 +18,8 @@ import { useCatalogLibrary, useHasAnnotations, useIsCatalogAdmin, useLibrary } f
 import { useReplayPendingProgress } from '../lib/pending-progress';
 import { BooksView } from './BooksView';
 import { CatalogSheet } from './CatalogSheet';
+
+const SORTS: readonly LibrarySort[] = ['recent', 'title', 'progress'];
 
 /** Bagian "Bacaan" di tab Buku: katalog dari admin beserta catatan yang dibuat saat membaca. */
 export function ReadingPanel() {
@@ -17,6 +30,8 @@ export function ReadingPanel() {
   const isAdmin = useIsCatalogAdmin();
   const hasNotes = useHasAnnotations();
   const [managing, setManaging] = useState(false);
+  const [sort, setSort] = useState<LibrarySort>('recent');
+  const count = library?.items.length ?? 0;
 
   return (
     <Section
@@ -33,23 +48,62 @@ export function ReadingPanel() {
           {/* Pembaca tidak menambah bacaan sendiri: katalog langsung tampil di sini (About #66). */}
           {isAdmin ? (
             <Button
-              variant="outline"
-              className="max-sm:w-11 max-sm:px-0"
+              variant="link"
+              size="link"
               aria-label={t('books.catalog.manage')}
               onClick={() => setManaging(true)}
             >
-              <Upload aria-hidden="true" strokeWidth={1.75} />
-              <span className="max-sm:hidden">{t('books.catalog.manage')}</span>
+              {t('books.catalog.open')}
             </Button>
+          ) : null}
+          {count > 2 ? (
+            <Menu>
+              <MenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="-mr-3 -ml-2"
+                  aria-label={t('books.sort.label')}
+                >
+                  <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+                </Button>
+              </MenuTrigger>
+              <MenuContent>
+                <MenuLabel>{t('books.sort.label')}</MenuLabel>
+                <MenuRadioGroup
+                  value={sort}
+                  onValueChange={(value) => setSort(SORTS.find((s) => s === value) ?? 'recent')}
+                >
+                  {SORTS.map((value) => (
+                    <MenuRadioItem key={value} value={value}>
+                      {t(`books.sort.${value}`)}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuContent>
+            </Menu>
           ) : null}
         </div>
       }
     >
-      <BooksView
-        library={library}
-        online={catalog.online}
-        onManage={isAdmin ? () => setManaging(true) : undefined}
-      />
+      {library === undefined ? (
+        <Skeleton aria-busy="true" aria-label={t('books.loadingLabel')} className="h-40 w-full" />
+      ) : count === 0 ? (
+        <div className="py-3 text-sm text-muted-foreground">
+          <p>
+            {t(
+              isAdmin ? 'books.emptyAdmin' : catalog.online ? 'books.empty' : 'books.emptyOffline',
+            )}
+          </p>
+          {isAdmin ? (
+            <Button className="mt-4" onClick={() => setManaging(true)}>
+              {t('books.action')}
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <BooksView library={library} sort={sort} />
+      )}
       {isAdmin ? <CatalogSheet open={managing} onOpenChange={setManaging} /> : null}
     </Section>
   );

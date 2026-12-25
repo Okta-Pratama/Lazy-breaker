@@ -1,10 +1,20 @@
 import type { ReaderSettings } from '@lazy-breaker/core';
 
+/** Pengaturan yang benar-benar tampil: temanya sudah pasti, bukan lagi "ikut aplikasi". */
+export type ReaderLook = Omit<ReaderSettings, 'theme'> & {
+  theme: Exclude<ReaderSettings['theme'], 'auto'>;
+};
+
+export function withAppTheme(settings: ReaderSettings, dark: boolean): ReaderLook {
+  const { theme } = settings;
+  return { ...settings, theme: theme === 'auto' ? (dark ? 'dark' : 'light') : theme };
+}
+
 export const READER_THEMES = {
-  light: { background: '#ffffff', color: '#1f2328', link: '#5c4a2a' },
-  sepia: { background: '#f4ecd8', color: '#433422', link: '#9a3412' },
-  dark: { background: '#18181b', color: '#e4e4e7', link: '#fdba74' },
-} as const satisfies Record<ReaderSettings['theme'], Record<string, string>>;
+  light: { background: '#ffffff', color: '#262626', link: '#2f6f94' },
+  sepia: { background: '#f4ecd8', color: '#433422', link: '#7a4a1e' },
+  dark: { background: '#1c1c1c', color: '#e2e2e2', link: '#9cc9e3' },
+} as const satisfies Record<ReaderLook['theme'], Record<string, string>>;
 
 const FONT_STACKS: Record<Exclude<ReaderSettings['fontFamily'], 'publisher'>, string> = {
   serif: "Georgia, 'Times New Roman', 'Noto Serif', serif",
@@ -23,7 +33,7 @@ const GAPS: Record<ReaderSettings['margin'], string> = {
  * dan ukuran sendiri, jadi pengaturan pengguna memakai `!important`. Di tema terang warna
  * penerbit dibiarkan; di sepia/gelap warna teks dipaksa agar tetap terbaca.
  */
-export function readerCss(settings: ReaderSettings): string {
+export function readerCss(settings: ReaderLook): string {
   const theme = READER_THEMES[settings.theme];
   const forceColors = settings.theme !== 'light';
   const font =
@@ -76,7 +86,8 @@ export function paginatorAttributes(settings: ReaderSettings): Record<string, st
   return {
     flow: settings.flow,
     gap: GAPS[settings.margin],
-    margin: '48px',
+    // Lebih tinggi dari bilah alat, supaya baris pertama tidak tertutup (T8).
+    margin: '60px',
     'max-inline-size': '720px',
     'max-column-count': '2',
   };

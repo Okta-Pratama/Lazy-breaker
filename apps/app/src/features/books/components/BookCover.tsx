@@ -1,20 +1,20 @@
 import { cn } from '@lazy-breaker/ui';
-import { BookOpen } from 'lucide-react';
 import { useState } from 'react';
+import { COVER_CLASS } from '@/shared/cover';
 import { useCoverUrl } from '../lib/hooks';
 
-// Nada tanah yang kalem (tema minimalis, About #84); teks putih tetap ≥ 4,5:1 di semuanya.
-const palette = ['#343434', '#5c5a55', '#6b5e4a', '#4a5a56', '#5a4b4b', '#4b5262'];
+// Motif yang sama dengan sampul buku sendiri. Yang biru tidak dipakai: biru berarti "sekarang".
+const PATTERNS = [COVER_CLASS.charcoal, COVER_CLASS.paper, COVER_CLASS.slate];
 
-function colorFor(title: string): string {
+function patternFor(title: string): string {
   let hash = 0;
-  for (const char of title) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
-  return palette[hash % palette.length] ?? '#343434';
+  for (const char of title) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
+  return PATTERNS[(hash >>> 16) % PATTERNS.length] ?? COVER_CLASS.charcoal;
 }
 
 /**
- * Sampul dari Storage (sekali diekstrak saat ditambahkan). Tanpa sampul / offline: kotak warna
- * dengan judul, supaya kartu tetap bisa dikenali dan tidak ada gambar rusak.
+ * Sampul dari Storage (sekali diekstrak saat ditambahkan). Tanpa sampul / offline: motif polos,
+ * supaya tidak ada gambar rusak. Judulnya tidak ditulis di sini karena selalu ada di sebelahnya.
  */
 export function BookCover({
   title,
@@ -26,14 +26,15 @@ export function BookCover({
   className?: string;
 }) {
   const { url, refresh } = useCoverUrl(coverPath);
-  // Disimpan per URL: URL baru (diperbarui atau diminta ulang) dicoba lagi, bukan placeholder selamanya.
+  // Disimpan per URL: URL baru (diperbarui atau diminta ulang) dicoba lagi, bukan motif selamanya.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [retried, setRetried] = useState(false);
   const failed = url !== null && url === failedUrl;
   return (
     <div
+      aria-hidden="true"
       className={cn(
-        '@container relative aspect-[2/3] w-full overflow-hidden rounded-md border bg-secondary shadow-sm',
+        'aspect-[2/3] shrink-0 overflow-hidden rounded-sm border bg-secondary',
         className,
       )}
     >
@@ -46,7 +47,7 @@ export function BookCover({
           className="size-full object-cover"
           onError={() => {
             setFailedUrl(url);
-            // Sekali minta URL baru (yang lama mungkin kedaluwarsa); gagal lagi = kotak warna.
+            // Sekali minta URL baru (yang lama mungkin kedaluwarsa); gagal lagi = motif.
             if (!retried) {
               setRetried(true);
               refresh();
@@ -55,16 +56,11 @@ export function BookCover({
         />
       ) : (
         <div
-          aria-hidden="true"
-          // Sampul sekecil di daftar tidak muat judul; judulnya sudah ada di sebelahnya.
-          className="flex size-full items-end p-2 text-white @max-[5rem]:items-center @max-[5rem]:justify-center"
-          style={{ backgroundColor: colorFor(title) }}
-        >
-          <BookOpen className="hidden size-5 @max-[5rem]:block" strokeWidth={1.5} />
-          <span className="line-clamp-4 text-xs leading-snug font-semibold @max-[5rem]:hidden">
-            {title}
-          </span>
-        </div>
+          className={cn(
+            'relative size-full before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-black/10',
+            patternFor(title),
+          )}
+        />
       )}
     </div>
   );
@@ -79,7 +75,7 @@ export function ProgressBar({ percent, label }: { percent: number; label: string
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value}
-      className="h-1.5 w-full overflow-hidden rounded-xs bg-secondary"
+      className="h-1 w-full overflow-hidden rounded-[2px] bg-secondary"
     >
       <div className="h-full bg-primary" style={{ width: `${String(value)}%` }} />
     </div>

@@ -1129,7 +1129,6 @@
   },
   "workspace": {
     "emptyDescription": "A canvas for ideas, notes, and plans.",
-    "editorTitle": "Whiteboard editor",
     "untitled": "Untitled",
     "conflictLabel": "conflict copy, {{time}}",
     "search": "Search whiteboards",
@@ -1145,7 +1144,7 @@
     "nameLabel": "Title",
     "create": "Create",
     "cancel": "Cancel",
-    "chooseTemplate": "Choose a template",
+    "chooseTemplate": "Start from",
     "pin": "Pin",
     "unpin": "Unpin",
     "pinned": "Pinned",
@@ -1161,7 +1160,8 @@
     "templates": {
       "blank": {
         "name": "Blank",
-        "description": "Start with a clean board"
+        "description": "Start with a clean board",
+        "example": "Example: Home page sketch"
       },
       "cornell": {
         "name": "Study summary",
@@ -1174,7 +1174,8 @@
           "notesHint": "Double-tap, then write the explanation",
           "summary": "Summary",
           "summaryHint": "The main point in two or three sentences"
-        }
+        },
+        "example": "Example: Database normalisation"
       },
       "mindmap": {
         "name": "Mind map",
@@ -1185,7 +1186,8 @@
           "branch2": "Part 2",
           "branch3": "Part 3",
           "branch4": "Part 4"
-        }
+        },
+        "example": "Example: Thesis ideas"
       },
       "weekly": {
         "name": "Weekly plan",
@@ -1199,7 +1201,8 @@
           "fri": "Friday",
           "sat": "Saturday",
           "sun": "Sunday"
-        }
+        },
+        "example": "Example: First week of January"
       },
       "brainstorm": {
         "name": "Collect ideas",
@@ -1211,7 +1214,8 @@
           "idea": "One idea",
           "pick": "3. Pick the best",
           "picked": "Drag your chosen ideas here"
-        }
+        },
+        "example": "Example: New product name"
       },
       "kanban": {
         "name": "Task flow",
@@ -1223,7 +1227,8 @@
           "card": "Write one task here",
           "cardDoing": "Drag here when you start",
           "cardDone": "Drag here when finished"
-        }
+        },
+        "example": "Example: Group project"
       }
     },
     "editor": {
@@ -1391,14 +1396,14 @@
       "empty": "The board is empty, nothing to export yet."
     },
     "importFile": {
-      "label": "Import a whiteboard file (.blb or .excalidraw)",
+      "label": "Import from a file (.blb, .excalidraw)",
       "working": "Importing…",
       "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
       "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
     "heading": "Whiteboards",
-    "more": "Sort & import",
+    "more": "Sort and import",
     "showMore_one": "Show {{count}} more whiteboard",
     "showMore_other": "Show {{count}} more whiteboards",
     "frames": {
@@ -1794,18 +1799,16 @@
         "in": "Incoming handle",
         "out": "Outgoing handle"
       }
-    }
+    },
+    "nameMissing": "Write a title first."
   },
   "books": {
-    "emptyTitle": "Nothing to read yet",
-    "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
     "readerTitle": "Reader",
     "loadingLabel": "Loading books",
     "continue": {
-      "title": "Continue reading",
-      "percent": "{{percent}}% read",
-      "open": "Continue"
+      "title": "Reading now",
+      "open": "Continue reading"
     },
     "shelves": {
       "label": "Shelf",
@@ -1815,31 +1818,36 @@
     },
     "search": {
       "label": "Search books",
-      "placeholder": "Title or author"
+      "placeholder": "Search"
     },
     "sort": {
       "label": "Sort by",
       "recent": "Last read",
       "title": "Title",
-      "progress": "Progress"
+      "progress": "Most read"
     },
     "noResults": "No matching books.",
     "shelfEmpty": {
       "reading": "No books in progress yet.",
-      "finished": "No finished books yet.",
-      "all": "No books yet."
+      "finished": "No finished books yet."
     },
     "card": {
       "progress": "{{percent}}% read",
       "unread": "Not started",
       "finished": "Finished",
-      "noAuthor": "Unknown author"
+      "noAuthor": "Unknown author",
+      "percent": "{{percent}}%"
     },
     "annotations": {
       "empty": {
-        "note": "No notes yet. Add them from the Notes panel while reading.",
-        "highlight": "No highlights yet. Select text while reading to mark it.",
-        "bookmark": "No bookmarks yet."
+        "note": "No notes yet",
+        "highlight": "No highlights yet",
+        "bookmark": "No bookmarks yet"
+      },
+      "emptyHint": {
+        "note": "Open the Notes menu while reading to write one.",
+        "highlight": "Select text while reading to mark it.",
+        "bookmark": "Tap the bookmark icon while reading to save the page."
       },
       "general": "General note",
       "page": "P. {{page}}",
@@ -1868,35 +1876,31 @@
       "markFinished": "Mark as finished",
       "markUnfinished": "Mark as not finished",
       "finishedOn": "Finished on {{date}}",
-      "notFound": "Book not found or already deleted.",
-      "backToLibrary": "Back to library",
-      "offlineAvailable": "Available offline ({{size}})",
-      "offlineNotAvailable": "Not available offline yet. Download it to read the whole book without internet.",
-      "clearCache": "Remove from device",
-      "info": {
-        "title": "Info",
-        "format": "Format",
-        "pages": "Pages",
-        "source": "Source",
-        "size": "Size"
-      },
-      "source": {
-        "catalog": "Catalog"
-      },
+      "notFound": "Book not found",
+      "backToLibrary": "Go to the reading list",
+      "offlineNotAvailable": "Not saved on this device yet",
+      "clearCache": "Remove from this device",
+      "actionFailed": "Could not save the change. Try again.",
+      "download": "Download",
+      "downloading": "Downloading…",
+      "downloadFailed": "Download failed. Check your internet and try again.",
+      "notFoundHint": "It may have been removed from the reading list.",
+      "info": "About this book",
+      "file": "File",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
       "stats": {
         "title": "Reading time",
-        "today": "Today",
-        "week": "Last 7 days"
+        "value": "Today {{today}}, last 7 days {{week}}"
       },
-      "actionFailed": "Could not save the change. Try again.",
-      "download": "Download to device",
-      "downloading": "Downloading…",
-      "downloadFailed": "Download failed. Make sure you are online and try again."
+      "offline": "Read without internet",
+      "offlineReady": "Saved on this device",
+      "clear": "Remove"
     },
     "reader": {
       "loading": "Opening book…",
       "errors": {
-        "offline": "This book isn't available offline yet. Connect to the internet once to download it.",
+        "offline": "This book is not saved on this device yet. Go online once to download it.",
         "not-found": "The book file wasn't found on the server.",
         "fetch-failed": "Couldn't download the book file. The link may no longer work.",
         "pdf": "This PDF can't be opened.",
@@ -1914,9 +1918,9 @@
       "bookmarkRemove": "Remove bookmark",
       "highlightsShow": "Show highlights",
       "highlightsHide": "Hide highlights",
-      "notes": "Notes & highlights",
-      "zen": "Zen mode (lock navigation)",
-      "unlock": "Unlock navigation",
+      "notes": "Notes and highlights",
+      "zen": "Lock the reading screen",
+      "unlock": "Unlock the reading screen",
       "outline": "Table of contents",
       "noOutline": "This book has no table of contents.",
       "search": "Search in book",
@@ -1934,15 +1938,15 @@
       "finishLater": "Not now",
       "pageLabel": "Page {{page}}",
       "session": {
-        "running": "Reading session running",
-        "paused": "Reading session paused",
-        "conflictTitle": "Another session is running",
-        "conflictDescription": "Replace it with a Reading session for this book, or keep the previous session running.",
-        "replace": "Replace with Reading session",
-        "keep": "Keep the previous session"
+        "running": "Reading time is being recorded",
+        "paused": "Recording is paused",
+        "conflictTitle": "Another timer is running",
+        "conflictDescription": "Switch to a reading timer for this book, or keep the other timer running.",
+        "replace": "Switch to reading",
+        "keep": "Keep the other timer"
       },
       "highlight": {
-        "colors": "Choose highlight color",
+        "colors": "Pick a highlight colour",
         "cancel": "Cancel",
         "yellow": "Yellow",
         "green": "Green",
@@ -1985,7 +1989,7 @@
       }
     },
     "notes": {
-      "title": "Notes & highlights",
+      "title": "Notes and highlights",
       "tabs": {
         "note": "Notes",
         "highlight": "Highlights",
@@ -1998,7 +2002,7 @@
       "scope": "Note for",
       "save": "Save note",
       "delete": "Delete",
-      "deleteTitle": "Delete this item?",
+      "deleteTitle": "Delete this one?",
       "deleteYes": "Yes, delete",
       "cancel": "Cancel",
       "jump": "Go to this page",
@@ -2052,18 +2056,17 @@
         "notAdmin": "Rejected by the server: this account is not a catalog admin."
       }
     },
-    "emptyOffline": "Connect to the internet once to load the book list.",
-    "emptyAdmin": "Upload the first book to the catalog; every reader sees it right away.",
+    "emptyOffline": "Go online once to load the reading list.",
+    "emptyAdmin": "Nothing to read yet. Upload the first one and every reader sees it right away.",
     "catalog": {
       "manage": "Manage catalog",
-      "description": "Upload, edit, or delete books. Every reader sees the changes right away."
+      "description": "Upload, edit, or delete books. Every reader sees the changes right away.",
+      "open": "Manage"
     },
-    "emptyHighlights": [
-      "Read PDF and EPUB, continue from where you left off",
-      "Highlights, notes, and bookmarks saved to your account",
-      "Reading time is logged as productive time automatically"
-    ],
-    "reading": "Reading"
+    "reading": "Reading",
+    "empty": "Nothing to read yet. Books added by the admin show up here.",
+    "showMore_one": "Show {{count}} more book",
+    "showMore_other": "Show {{count}} more books"
   },
   "guard": {
     "title": "Alarms & Lock",
@@ -3891,7 +3894,7 @@
   "notebooks": {
     "mine": "My notebooks",
     "team": "Team notebooks",
-    "new": "New book",
+    "new": "New notebook",
     "create": "New book",
     "createHint": "Pick a type, then give it a title",
     "edit": "Edit notebook",
@@ -3902,7 +3905,7 @@
     "linkHint": "While that schedule is running, you can open this notebook from Today.",
     "templates": {
       "lecture": "Lecture notes",
-      "prd": "PRD",
+      "prd": "Product plan (PRD)",
       "meeting": "Meeting notes",
       "blank": "Blank"
     },
@@ -4019,9 +4022,21 @@
     "print": "Print or save as PDF",
     "about": {
       "lecture": "Lessons and exercises",
-      "prd": "An outline for a product plan",
+      "prd": "Problem, goal, and features",
       "meeting": "People, topics, and decisions",
       "blank": "Write anything"
+    },
+    "untitled": {
+      "lecture": "Lecture notes",
+      "prd": "Product plan",
+      "meeting": "Meeting notes",
+      "blank": "Untitled book"
+    },
+    "example": {
+      "lecture": "Example: Databases",
+      "prd": "Example: Cashier app",
+      "meeting": "Example: Committee meeting",
+      "blank": "Example: Daily journal"
     }
   }
 }

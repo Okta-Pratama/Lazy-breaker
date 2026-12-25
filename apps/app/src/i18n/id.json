@@ -1129,7 +1129,6 @@
   },
   "workspace": {
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
-    "editorTitle": "Editor papan tulis",
     "untitled": "Tanpa judul",
     "conflictLabel": "salinan konflik, {{time}}",
     "search": "Cari papan tulis",
@@ -1145,7 +1144,7 @@
     "nameLabel": "Judul",
     "create": "Buat",
     "cancel": "Batal",
-    "chooseTemplate": "Pilih template",
+    "chooseTemplate": "Mulai dari",
     "pin": "Sematkan",
     "unpin": "Lepas sematan",
     "pinned": "Disematkan",
@@ -1161,7 +1160,8 @@
     "templates": {
       "blank": {
         "name": "Kosong",
-        "description": "Mulai dari papan yang bersih"
+        "description": "Mulai dari papan yang bersih",
+        "example": "Contoh: Sketsa halaman depan"
       },
       "cornell": {
         "name": "Rangkuman materi",
@@ -1174,7 +1174,8 @@
           "notesHint": "Ketuk dua kali lalu tulis penjelasannya",
           "summary": "Ringkasan",
           "summaryHint": "Inti materinya dalam dua atau tiga kalimat"
-        }
+        },
+        "example": "Contoh: Normalisasi basis data"
       },
       "mindmap": {
         "name": "Peta pikiran",
@@ -1185,7 +1186,8 @@
           "branch2": "Bagian 2",
           "branch3": "Bagian 3",
           "branch4": "Bagian 4"
-        }
+        },
+        "example": "Contoh: Ide skripsi"
       },
       "weekly": {
         "name": "Rencana mingguan",
@@ -1199,7 +1201,8 @@
           "fri": "Jumat",
           "sat": "Sabtu",
           "sun": "Minggu"
-        }
+        },
+        "example": "Contoh: Minggu pertama Januari"
       },
       "brainstorm": {
         "name": "Kumpulkan ide",
@@ -1211,7 +1214,8 @@
           "idea": "Satu ide",
           "pick": "3. Pilih yang terbaik",
           "picked": "Geser ide pilihanmu ke sini"
-        }
+        },
+        "example": "Contoh: Nama produk baru"
       },
       "kanban": {
         "name": "Alur tugas",
@@ -1223,7 +1227,8 @@
           "card": "Tulis satu tugas di sini",
           "cardDoing": "Geser ke sini saat dikerjakan",
           "cardDone": "Geser ke sini saat beres"
-        }
+        },
+        "example": "Contoh: Tugas kelompok"
       }
     },
     "editor": {
@@ -1391,14 +1396,14 @@
       "empty": "Papan masih kosong, belum ada yang bisa diekspor."
     },
     "importFile": {
-      "label": "Impor file papan tulis (.blb atau .excalidraw)",
+      "label": "Impor dari file (.blb, .excalidraw)",
       "working": "Mengimpor…",
       "invalid": "File ini bukan file papan tulis (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
     "heading": "Papan tulis",
-    "more": "Urutkan & impor",
+    "more": "Urutkan dan impor",
     "showMore_one": "Tampilkan {{count}} papan lagi",
     "showMore_other": "Tampilkan {{count}} papan lagi",
     "frames": {
@@ -1794,52 +1799,55 @@
         "in": "Pegangan masuk",
         "out": "Pegangan keluar"
       }
-    }
+    },
+    "nameMissing": "Tulis judulnya dulu."
   },
   "books": {
-    "emptyTitle": "Belum ada bacaan",
-    "emptyDescription": "Bacaan yang ditambahkan admin akan muncul di sini.",
     "action": "Unggah buku",
     "readerTitle": "Pembaca",
     "loadingLabel": "Memuat buku",
     "continue": {
-      "title": "Lanjutkan membaca",
-      "percent": "{{percent}}% dibaca",
-      "open": "Lanjutkan"
+      "title": "Sedang dibaca",
+      "open": "Lanjutkan membaca"
     },
     "shelves": {
       "label": "Rak",
-      "reading": "Sedang Dibaca",
+      "reading": "Sedang dibaca",
       "finished": "Selesai",
       "all": "Semua"
     },
     "search": {
       "label": "Cari buku",
-      "placeholder": "Judul atau penulis"
+      "placeholder": "Cari"
     },
     "sort": {
       "label": "Urutkan",
       "recent": "Terakhir dibaca",
       "title": "Judul",
-      "progress": "Progres"
+      "progress": "Paling banyak dibaca"
     },
     "noResults": "Tidak ada buku yang cocok.",
     "shelfEmpty": {
       "reading": "Belum ada buku yang sedang dibaca.",
-      "finished": "Belum ada buku yang selesai dibaca.",
-      "all": "Belum ada buku."
+      "finished": "Belum ada buku yang selesai dibaca."
     },
     "card": {
       "progress": "{{percent}}% dibaca",
       "unread": "Belum dibaca",
       "finished": "Selesai",
-      "noAuthor": "Penulis tidak diketahui"
+      "noAuthor": "Penulis tidak diketahui",
+      "percent": "{{percent}}%"
     },
     "annotations": {
       "empty": {
-        "note": "Belum ada catatan. Tambahkan dari panel Catatan saat membaca.",
-        "highlight": "Belum ada highlight. Pilih teks saat membaca untuk menandainya.",
-        "bookmark": "Belum ada bookmark."
+        "note": "Belum ada catatan",
+        "highlight": "Belum ada sorotan",
+        "bookmark": "Belum ada penanda"
+      },
+      "emptyHint": {
+        "note": "Buka menu Catatan saat membaca untuk menulisnya.",
+        "highlight": "Pilih teks saat membaca untuk menandainya.",
+        "bookmark": "Ketuk ikon penanda saat membaca untuk menyimpan halamannya."
       },
       "general": "Catatan umum",
       "page": "Hal. {{page}}",
@@ -1868,35 +1876,31 @@
       "markFinished": "Tandai selesai",
       "markUnfinished": "Tandai belum selesai",
       "finishedOn": "Selesai dibaca {{date}}",
-      "notFound": "Buku tidak ditemukan atau sudah dihapus.",
-      "backToLibrary": "Kembali ke perpustakaan",
-      "offlineAvailable": "Tersedia offline ({{size}})",
-      "offlineNotAvailable": "Belum tersedia offline. Unduh dulu agar bisa dibaca penuh tanpa internet.",
+      "notFound": "Buku tidak ditemukan",
+      "backToLibrary": "Ke daftar bacaan",
+      "offlineNotAvailable": "Belum tersimpan di perangkat ini",
       "clearCache": "Hapus dari perangkat",
-      "info": {
-        "title": "Info",
-        "format": "Format",
-        "pages": "Halaman",
-        "source": "Sumber",
-        "size": "Ukuran"
-      },
-      "source": {
-        "catalog": "Katalog"
-      },
+      "actionFailed": "Gagal menyimpan perubahan. Coba lagi.",
+      "download": "Unduh",
+      "downloading": "Mengunduh…",
+      "downloadFailed": "Unduhan gagal. Periksa internetmu lalu coba lagi.",
+      "notFoundHint": "Mungkin sudah dihapus dari daftar bacaan.",
+      "info": "Keterangan buku",
+      "file": "File",
+      "pages_one": "{{count}} halaman",
+      "pages_other": "{{count}} halaman",
       "stats": {
         "title": "Waktu membaca",
-        "today": "Hari ini",
-        "week": "7 hari terakhir"
+        "value": "Hari ini {{today}}, 7 hari terakhir {{week}}"
       },
-      "actionFailed": "Gagal menyimpan perubahan. Coba lagi.",
-      "download": "Unduh ke perangkat",
-      "downloading": "Mengunduh…",
-      "downloadFailed": "Unduhan gagal. Pastikan online lalu coba lagi."
+      "offline": "Baca tanpa internet",
+      "offlineReady": "Sudah tersimpan di perangkat ini",
+      "clear": "Hapus"
     },
     "reader": {
       "loading": "Membuka buku…",
       "errors": {
-        "offline": "Buku ini belum tersedia offline. Sambungkan internet sekali untuk mengunduhnya.",
+        "offline": "Buku ini belum tersimpan di perangkat. Sambungkan internet sekali untuk mengunduhnya.",
         "not-found": "File buku tidak ditemukan di server.",
         "fetch-failed": "File buku gagal diunduh. Tautannya mungkin sudah tidak aktif.",
         "pdf": "PDF ini tidak bisa dibuka.",
@@ -1910,13 +1914,13 @@
       "zoomOut": "Perkecil",
       "fullscreen": "Layar penuh",
       "exitFullscreen": "Keluar layar penuh",
-      "bookmarkAdd": "Bookmark halaman ini",
-      "bookmarkRemove": "Hapus bookmark",
-      "highlightsShow": "Tampilkan highlight",
-      "highlightsHide": "Sembunyikan highlight",
-      "notes": "Catatan & highlight",
-      "zen": "Mode Zen (kunci navigasi)",
-      "unlock": "Buka kunci navigasi",
+      "bookmarkAdd": "Tandai halaman ini",
+      "bookmarkRemove": "Hapus penanda",
+      "highlightsShow": "Tampilkan sorotan",
+      "highlightsHide": "Sembunyikan sorotan",
+      "notes": "Catatan dan sorotan",
+      "zen": "Kunci layar baca",
+      "unlock": "Buka kunci layar baca",
       "outline": "Daftar isi",
       "noOutline": "Buku ini tidak punya daftar isi.",
       "search": "Cari di buku",
@@ -1934,15 +1938,15 @@
       "finishLater": "Nanti saja",
       "pageLabel": "Halaman {{page}}",
       "session": {
-        "running": "Sesi membaca berjalan",
-        "paused": "Sesi membaca dijeda",
-        "conflictTitle": "Ada sesi lain yang sedang berjalan",
-        "conflictDescription": "Ganti dengan sesi Membaca untuk buku ini, atau biarkan sesi sebelumnya tetap berjalan.",
-        "replace": "Ganti dengan sesi Membaca",
-        "keep": "Tetap lanjutkan sesi sebelumnya"
+        "running": "Waktu membaca sedang dicatat",
+        "paused": "Pencatatan waktu dijeda",
+        "conflictTitle": "Timer lain sedang berjalan",
+        "conflictDescription": "Ganti ke timer membaca buku ini, atau biarkan timer tadi tetap berjalan.",
+        "replace": "Ganti ke membaca",
+        "keep": "Biarkan timer tadi"
       },
       "highlight": {
-        "colors": "Pilih warna highlight",
+        "colors": "Pilih warna sorotan",
         "cancel": "Batal",
         "yellow": "Kuning",
         "green": "Hijau",
@@ -1985,11 +1989,11 @@
       }
     },
     "notes": {
-      "title": "Catatan & highlight",
+      "title": "Catatan dan sorotan",
       "tabs": {
         "note": "Catatan",
-        "highlight": "Highlight",
-        "bookmark": "Bookmark"
+        "highlight": "Sorotan",
+        "bookmark": "Penanda"
       },
       "newLabel": "Catatan baru",
       "placeholder": "Tulis catatanmu…",
@@ -1998,7 +2002,7 @@
       "scope": "Catatan untuk",
       "save": "Simpan catatan",
       "delete": "Hapus",
-      "deleteTitle": "Hapus item ini?",
+      "deleteTitle": "Hapus yang ini?",
       "deleteYes": "Ya, hapus",
       "cancel": "Batal",
       "jump": "Ke halaman ini",
@@ -2007,8 +2011,8 @@
       "labelFor": "Label untuk warna {{color}}",
       "empty": {
         "note": "Belum ada catatan untuk buku ini.",
-        "highlight": "Belum ada highlight. Pilih teks untuk menandainya.",
-        "bookmark": "Belum ada bookmark."
+        "highlight": "Belum ada sorotan. Pilih teks untuk menandainya.",
+        "bookmark": "Belum ada penanda halaman."
       },
       "forPosition": "Posisi ini ({{place}})",
       "jumpPosition": "Ke posisi ini",
@@ -2052,18 +2056,17 @@
         "notAdmin": "Server menolak: akun ini bukan admin katalog."
       }
     },
-    "emptyOffline": "Sambungkan ke internet sekali untuk memuat daftar buku.",
-    "emptyAdmin": "Unggah buku pertama ke katalog; semua pembaca langsung melihatnya.",
+    "emptyOffline": "Sambungkan ke internet sekali untuk memuat daftar bacaan.",
+    "emptyAdmin": "Belum ada bacaan. Unggah yang pertama, semua pembaca langsung melihatnya.",
     "catalog": {
       "manage": "Kelola katalog",
-      "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya."
+      "description": "Unggah, ubah, atau hapus buku. Semua pembaca langsung melihat perubahannya.",
+      "open": "Kelola"
     },
-    "emptyHighlights": [
-      "Baca PDF dan EPUB, lanjut dari halaman terakhir",
-      "Highlight, catatan, dan bookmark tersimpan di akunmu",
-      "Waktu membaca otomatis masuk ke catatan produktif"
-    ],
-    "reading": "Bacaan"
+    "reading": "Bacaan",
+    "empty": "Belum ada bacaan. Yang ditambahkan admin akan muncul di sini.",
+    "showMore_one": "Tampilkan {{count}} bacaan lagi",
+    "showMore_other": "Tampilkan {{count}} bacaan lagi"
   },
   "guard": {
     "title": "Alarm & Kunci",
@@ -3902,7 +3905,7 @@
     "linkHint": "Selama jadwalnya berlangsung, buku ini bisa dibuka dari Hari Ini.",
     "templates": {
       "lecture": "Catatan kuliah",
-      "prd": "PRD",
+      "prd": "Rencana produk (PRD)",
       "meeting": "Catatan rapat",
       "blank": "Kosong"
     },
@@ -4019,9 +4022,21 @@
     "print": "Cetak atau simpan PDF",
     "about": {
       "lecture": "Materi dan latihan tiap pertemuan",
-      "prd": "Kerangka rencana produk",
+      "prd": "Masalah, tujuan, dan fiturnya",
       "meeting": "Peserta, bahasan, dan keputusan",
       "blank": "Tulis apa saja"
+    },
+    "untitled": {
+      "lecture": "Catatan kuliah",
+      "prd": "Rencana produk",
+      "meeting": "Catatan rapat",
+      "blank": "Buku tanpa judul"
+    },
+    "example": {
+      "lecture": "Contoh: Basis Data",
+      "prd": "Contoh: Aplikasi kasir",
+      "meeting": "Contoh: Rapat panitia",
+      "blank": "Contoh: Jurnal harian"
     }
   }
 }

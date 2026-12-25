@@ -10,6 +10,7 @@ import {
 } from '@lazy-breaker/ui';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SheetActions } from '@/shared/SheetActions';
 import { TITLE_MAX } from '../lib/actions';
 import { TemplatePreview } from './TemplatePreview';
 
@@ -51,7 +52,9 @@ function NewForm({
     e.preventDefault();
     setBusy(true);
     try {
-      const name = title.trim() || t(`workspace.templates.${template}.name`);
+      const name =
+        title.trim() ||
+        t(template === 'blank' ? 'workspace.untitled' : `workspace.templates.${template}.name`);
       await onCreate({ title: name, template });
     } finally {
       setBusy(false);
@@ -64,18 +67,19 @@ function NewForm({
         label={t('workspace.nameLabel')}
         value={title}
         maxLength={TITLE_MAX}
-        placeholder={t(`workspace.templates.${template}.name`)}
+        placeholder={t(`workspace.templates.${template}.example`)}
         onChange={(e) => setTitle(e.target.value)}
       />
       <fieldset>
         <legend className="mb-2 text-sm font-medium">{t('workspace.chooseTemplate')}</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-2 sm:grid-cols-3">
           {TEMPLATE_IDS.map((id) => {
             return (
               <label
                 key={id}
                 className={cn(
-                  'flex cursor-pointer flex-col gap-1 rounded-lg border bg-card p-2.5 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                  // Di HP sebaris dengan gambar kecil, supaya tombol Buat tetap terlihat.
+                  'flex min-h-12 cursor-pointer gap-3 rounded-md border bg-card p-1.5 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring max-sm:items-center sm:flex-col sm:gap-1 sm:p-2.5',
                   template === id
                     ? 'border-primary bg-accent text-accent-foreground'
                     : 'hover:bg-secondary',
@@ -89,11 +93,15 @@ function NewForm({
                   onChange={() => setTemplate(id)}
                   className="sr-only"
                 />
-                <TemplatePreview id={id} />
-                <span className="mt-1.5 font-medium">{t(`workspace.templates.${id}.name`)}</span>
+                <span className="max-sm:w-12 max-sm:shrink-0">
+                  <TemplatePreview id={id} />
+                </span>
+                <span className="min-w-0 leading-snug font-medium sm:mt-1.5">
+                  {t(`workspace.templates.${id}.name`)}
+                </span>
                 <span
                   className={cn(
-                    'text-xs',
+                    'text-xs max-sm:hidden',
                     template === id ? 'opacity-80' : 'text-muted-foreground',
                   )}
                 >
@@ -104,14 +112,14 @@ function NewForm({
           })}
         </div>
       </fieldset>
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="ghost" onClick={onClose}>
+      <SheetActions>
+        <Button type="button" variant="outline" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>
         <Button type="submit" disabled={busy}>
           {t('workspace.create')}
         </Button>
-      </div>
+      </SheetActions>
     </form>
   );
 }

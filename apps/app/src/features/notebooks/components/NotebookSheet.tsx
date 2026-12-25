@@ -16,6 +16,7 @@ import { useData } from '@/app/data/data-context';
 import { describeWhen } from '@/features/schedule';
 import { COVER_CLASS } from '@/shared/cover';
 import { SelectField } from '@/shared/SelectField';
+import { SheetActions } from '@/shared/SheetActions';
 import { TITLE_MAX, type NotebookInput } from '../lib/actions';
 import type { NotebookRow } from '../lib/hooks';
 import { TEMPLATE_COVER, TEMPLATES, type NotebookTemplate } from '../lib/templates';
@@ -99,7 +100,7 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
     const [kind, id] = link.split(':');
     try {
       await onSave({
-        title: title.trim() || t(`notebooks.templates.${template}`),
+        title: title.trim() || t(`notebooks.untitled.${template}`),
         template,
         cover,
         linked_event_id: kind === 'event' && id ? id : null,
@@ -117,7 +118,8 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
       {book ? null : (
         <fieldset>
           <legend className="mb-2 text-sm font-medium">{t('notebooks.kind')}</legend>
-          <div className="grid grid-cols-2 gap-2">
+          {/* Dalam rem: di layar sempit atau huruf besar ubinnya jadi satu kolom, bukan terpotong. */}
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-2">
             {TEMPLATES.map((id) => {
               const Icon = ICONS[id];
               return (
@@ -146,7 +148,7 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
         label={t('notebooks.title')}
         value={title}
         maxLength={TITLE_MAX}
-        placeholder={t(`notebooks.templates.${template}`)}
+        placeholder={t(`notebooks.example.${template}`)}
         onChange={(e) => setTitle(e.target.value)}
       />
       {canLink && choices && choices.length > 0 ? (
@@ -185,14 +187,14 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
           ))}
         </div>
       </fieldset>
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="ghost" onClick={onClose}>
+      <SheetActions>
+        <Button type="button" variant="outline" onClick={onClose}>
           {t('workspace.cancel')}
         </Button>
         <Button type="submit" disabled={busy}>
           {t(book ? 'workspace.save' : 'workspace.create')}
         </Button>
-      </div>
+      </SheetActions>
     </form>
   );
 }

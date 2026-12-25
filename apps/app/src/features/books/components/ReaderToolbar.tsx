@@ -84,7 +84,7 @@ interface Action {
  */
 export function ReaderToolbar(props: ReaderToolbarProps) {
   const { t, i18n } = useTranslation();
-  const backTo = useBackTo('/books');
+  const backTo = useBackTo('/focus?view=books');
   useDocumentTitle(props.title);
   const [menuOpen, setMenuOpenState] = useState(false);
   const setMenuOpen = (open: boolean) => {
