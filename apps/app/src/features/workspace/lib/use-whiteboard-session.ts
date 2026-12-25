@@ -7,6 +7,8 @@ import { sceneSignature } from './scene-signature';
 
 /** 06 §5: autosave lokal 1,5 detik; simpan ke server tiap 10 detik bila ada perubahan. */
 export const DRAFT_DEBOUNCE_MS = 1_500;
+/** Menggambar tanpa jeda tetap disimpan paling lambat selama ini. */
+export const DRAFT_MAX_WAIT_MS = 5_000;
 export const SERVER_INTERVAL_MS = 10_000;
 
 export type SaveStatus = 'saved' | 'saving' | 'local' | 'offline' | 'pending' | 'error';
@@ -49,6 +51,8 @@ export function useWhiteboardSession(
   // Perubahan terakhir yang belum masuk draf + timer debounce-nya.
   const pending = useRef<SceneInput | null>(null);
   const debounce = useRef<number | undefined>(undefined);
+  const pendingSince = useRef(0);
+  const isWaiting = () => debounce.current !== undefined;
   // Ada draf yang belum dikirim ke server.
   const unsent = useRef(false);
   // Versi server yang sedang ditampilkan editor.
@@ -96,7 +100,8 @@ export function useWhiteboardSession(
     pending.current = null;
     await saver.saveDraft(id, cleanScene(scene));
     unsent.current = true;
-    setStatus((s) => (s === 'saving' ? s : 'local'));
+    // Perubahan baru yang masuk selagi draf ditulis memasang timer lagi.
+    setStatus(isWaiting() ? 'saving' : 'local');
   }, [id, saver]);
 
   const applyServerScene = useCallback(
@@ -122,7 +127,7 @@ export function useWhiteboardSession(
         case 'saved':
           if (result.status === 'saved') shownVersion.current = result.version;
           unsent.current = (await db.whiteboard_drafts.get(id)) !== undefined;
-          setStatus(unsent.current ? 'local' : 'saved');
+          setStatus(pending.current ? 'saving' : unsent.current ? 'local' : 'saved');
           return;
         case 'conflict-copy': {
           const copy = await db.rows('whiteboards').get(result.copyId);
@@ -166,10 +171,15 @@ export function useWhiteboardSession(
       if (signature === lastSignature.current) return;
       lastSignature.current = signature;
       onEditRef.current?.();
+      const now = performance.now();
+      if (!pending.current) pendingSince.current = now;
       pending.current = scene;
       setReloaded(false);
+      // Belum tersimpan di mana pun: jangan tetap tertulis "Tersimpan".
+      setStatus('saving');
       window.clearTimeout(debounce.current);
-      debounce.current = window.setTimeout(() => void writeDraft(), DRAFT_DEBOUNCE_MS);
+      const wait = Math.min(DRAFT_DEBOUNCE_MS, pendingSince.current + DRAFT_MAX_WAIT_MS - now);
+      debounce.current = window.setTimeout(() => void writeDraft(), Math.max(0, wait));
     },
     [writeDraft],
   );
