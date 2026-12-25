@@ -256,6 +256,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 
 **Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
+- Papan tulis: perubahan yang belum jadi draf saat halaman mati dicatat di localStorage `lb:board-draft:{akun}:{papan}` (`packages/core/src/workspace/draft-note.ts`), dipulihkan `saver.open`/`restore`, dan dihapus saat keluar dari akun (About #197).
 - Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
 
 **Fase 5C (idle & Realtime):**

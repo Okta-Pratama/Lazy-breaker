@@ -96,3 +96,10 @@ Yang diperiksa: titik dan pegangannya mudah ditarik dengan jari, dan jari kedua 
 57. Ketuk dua kali garisnya. Tarik satu titik, lalu tarik pegangan titik yang melengkung. Ketuk garisnya untuk menambah titik, lalu **Selesai**.
 58. Gambar kotak dan lingkaran yang bertumpuk, pilih keduanya, buka **Gaya**, lalu coba **Satukan**, **Potong**, **Irisan**, dan **Kecualikan**, dengan Urungkan di antaranya.
 59. Beri hasilnya warna dan bayangan, lalu **Ekspor** ke PNG: gambarnya sama dengan di papan.
+
+## Perubahan yang belum sempat tersimpan
+Yang diperiksa: menutup aplikasi dengan paksa tidak menghilangkan gambar terakhir, dan dua perangkat yang membuka papan yang sama tidak saling menghapus.
+
+60. Di HP: gambar kotak, lalu **langsung** tutup aplikasinya dari daftar aplikasi terakhir (geser ke atas). Buka lagi papannya: kotaknya ada.
+61. Ulangi sambil mengetik tulisan yang belum selesai, dan sesudah menyisipkan foto dari galeri.
+62. Buka papan yang sama di HP dan laptop. Matikan internet HP, gambar satu kotak di HP dan satu lingkaran di laptop. Nyalakan internet HP dan tunggu sekitar 10 detik: lingkarannya muncul di HP. Gambar satu lagi di HP, lalu pastikan ketiganya ada di laptop.

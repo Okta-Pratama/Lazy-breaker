@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Perubahan papan tidak hilang saat halaman dimuat ulang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/{draft-note,merge,files,blb}.ts`: bentuk catatan darurat, dan kanvas yang mengikuti hasil gabungan
+- `packages/db/src/whiteboard/saver.ts`: `keep`/`restore`/`open`, draf tab lain digabung, versi dasar mengikuti yang tampil
+- `apps/app/src/app/data/draft-rescue.ts`: catatan di `localStorage`, dihapus saat keluar dari akun
+- `use-whiteboard-session.ts`, `use-pending-flush.ts`, `SaveIndicator.tsx`: mencatat saat halaman mati, menampilkan hasil gabungan, dan status "Belum tersimpan, dicoba lagi"
+- `apps/app/e2e/{frames,workspace}.spec.ts`: E2E muat ulang seketika, dan dua perangkat dengan papan terbuka
+- `packages/core/src/workspace/element.ts`: Urungkan bekerja untuk data tambahan pertama sebuah benda (sambungan prototipe dan sejenisnya, About #198)
+**Commit:**
+- `576dc4a` feat(core): catatan darurat papan dan kanvas yang mengikuti hasil gabungan
+- `00e6c6c` fix(db): simpanan papan tidak menghapus benda dari perangkat atau tab lain
+- `c3c1e82` fix(workspace): perubahan papan tidak hilang saat halaman dimuat ulang atau ditutup
+- `c3c97a8` fix(workspace): urungkan bekerja untuk data tambahan pertama sebuah benda
+- docs: commit dokumen ini sendiri
+**Catatan:** Bug yang sama ada di buku sendiri (0,6 detik terakhir) dan belum diperbaiki. Belum diuji di HP fisik; langkahnya di `docs/manual-tests/papan-rancangan.md` nomor 60 sampai 62.
+
 ## 2026-12-25 · Fase 10 · Pena dan gabung bentuk di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/{vector,path-edit,shapes,combine}.ts`: titik dan kurva, ubah titik, bentuk biasa jadi bentuk pena, satukan/potong/irisan/kecualikan
