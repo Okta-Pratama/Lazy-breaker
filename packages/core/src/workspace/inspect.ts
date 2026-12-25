@@ -1,5 +1,16 @@
 import { PROJECT_COLORS_MAX, type SceneElement } from './blb';
 import {
+  drawnRadius,
+  effectsOf,
+  fitCorners,
+  realColor,
+  withEffects,
+  type Corners,
+  type Effects,
+  type Gradient,
+  type Shadow,
+} from './effects';
+import {
   edited,
   hiddenMark,
   isRecord,
@@ -36,7 +47,15 @@ export interface StyleValues {
   startArrowhead: string;
   endArrowhead: string;
 }
-export type StylePatch = Partial<StyleValues & { radius: number }>;
+export type StylePatch = Partial<
+  StyleValues & {
+    radius: number;
+    /** `null` melepas efeknya. */
+    corners: Corners;
+    gradient: Gradient | null;
+    shadow: Shadow | null;
+  }
+>;
 
 export interface Inspection {
   count: number;
@@ -45,7 +64,12 @@ export interface Inspection {
   box: Box;
   /** Derajat, 0 sampai 359. */
   angle: Reading<number>;
+  /** Campuran bila sudutnya berbeda; rinciannya di `corners`. */
   radius: Reading<number>;
+  corners: Reading<Corners>;
+  /** `none` = bisa dipasang tetapi belum ada. */
+  gradient: Reading<Gradient | 'none'>;
+  shadow: Reading<Shadow | 'none'>;
   sizable: { width: boolean; height: boolean };
   /** `null` = tidak berlaku untuk pilihan ini. */
   style: { [K in keyof StyleValues]: Reading<StyleValues[K]> };
@@ -66,9 +90,6 @@ interface Unit {
 
 /** Jarak teks ke tepi wadahnya di Excalidraw. */
 const TEXT_PADDING = 5;
-/** Excalidraw menggambar sudut paling besar seperempat sisi terpendek. */
-const RADIUS_SHARE = 0.25;
-const DEFAULT_RADIUS = 32;
 const NO_ARROWHEAD = 'none';
 
 /** `+ 0` membuang minus nol. */
@@ -154,21 +175,26 @@ function mainOf({ layer, members }: Unit): SceneElement[] {
     ? shapes.filter((e) => area(e) >= largest * 0.99)
     : members.filter(isPath);
 }
+const framesOf = (units: Unit[]) =>
+  units.flatMap((u) => (u.layer.kind === 'frame' ? u.members.slice(0, 1) : []));
 const paintedOf = (units: Unit[]) =>
   units.flatMap((u) => (u.layer.kind === 'frame' ? [] : u.members));
+
+const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 function read<T>(elements: SceneElement[], value: (e: SceneElement) => T): Reading<T> {
   const [first, ...rest] = elements.map(value);
   if (first === undefined) return null;
-  return rest.every((v) => v === first) ? first : 'mixed';
+  return rest.every((v) => same(v, first)) ? first : 'mixed';
 }
 
-function radiusOf(e: SceneElement): number {
-  const { roundness } = e;
-  if (!isRecord(roundness)) return 0;
-  const most = Math.min(num(e.width), num(e.height)) * RADIUS_SHARE;
-  const radius = roundness.type === 3 ? Math.min(num(roundness.value, DEFAULT_RADIUS), most) : most;
-  return Math.round(radius * 100) / 100;
+/** Sudut yang tampil, dari kiri atas searah jarum jam. */
+function cornersOf(e: SceneElement): Corners {
+  const { corners } = effectsOf(e);
+  const radius = drawnRadius(e);
+  if (!corners || e.type !== 'rectangle') return [radius, radius, radius, radius];
+  const fitted = fitCorners(corners, num(e.width), num(e.height));
+  return fitted.map((r) => Math.round(r * 100) / 100) as Corners;
 }
 
 const toDegrees = (radians: number) => {
@@ -195,6 +221,10 @@ export function inspect(elements: Elements, ids: readonly string[]): Inspection 
   const main = units.flatMap(mainOf);
   const painted = paintedOf(units);
   const texts = painted.filter(isText);
+  const boxes = main.filter(hasRadius);
+  const frames = framesOf(units);
+  /** Yang punya bidang isi; garis tertutup juga punya, tetapi tidak bisa bergradasi. */
+  const filled = [...main.filter(isShape), ...frames];
   const lines = main.filter(isLinear);
   const arrows = main.filter((e) => e.type === 'arrow');
   const solid = painted.some((e) => !isText(e)) || units.some((u) => u.layer.kind === 'frame');
@@ -205,14 +235,24 @@ export function inspect(elements: Elements, ids: readonly string[]): Inspection 
     angle: units.some((u) => u.layer.kind === 'frame')
       ? null
       : read(painted, (e) => toDegrees(num(e.angle))),
-    radius: read(main.filter(hasRadius), radiusOf),
+    radius: read(boxes, (e) => {
+      const [first, ...others] = cornersOf(e);
+      return others.every((r) => r === first) ? first : 'mixed';
+    }),
+    corners: read(
+      boxes.filter((e) => e.type === 'rectangle'),
+      cornersOf,
+    ),
+    gradient: read(filled, (e) => effectsOf(e).gradient ?? 'none'),
+    shadow: read(main.filter(isShape), (e) => effectsOf(e).shadow ?? 'none'),
     sizable: { width: solid || texts.length === 1, height: solid },
     style: {
       fill: read(
-        main.filter((e) => e.type !== 'arrow'),
-        (e) => str(e.backgroundColor) || 'transparent',
+        [...main.filter((e) => e.type !== 'arrow'), ...frames],
+        (e) =>
+          (e.type === 'frame' ? effectsOf(e).fill : realColor(e.backgroundColor)) || 'transparent',
       ),
-      stroke: read(main, (e) => str(e.strokeColor)),
+      stroke: read(main, (e) => realColor(e.strokeColor)),
       textColor: read(texts, (e) => str(e.strokeColor)),
       strokeWidth: read(main, (e) => num(e.strokeWidth, 1)),
       strokeStyle: read(
@@ -240,8 +280,6 @@ export function inspect(elements: Elements, ids: readonly string[]): Inspection 
     },
   };
 }
-
-const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /** Terapkan perubahan per elemen; `null` = tidak ada yang berubah. */
 function apply(
@@ -600,7 +638,7 @@ export function styleSelection(
   const texts = painted.filter(isText);
   const arrows = main.filter((e) => e.type === 'arrow');
   const { fill, stroke, textColor, opacity, radius, curved, fontFamily } = style;
-  const { startArrowhead, endArrowhead } = style;
+  const { startArrowhead, endArrowhead, corners, gradient, shadow } = style;
   if (fill !== undefined)
     set(
       main.filter((e) => e.type !== 'arrow'),
@@ -620,6 +658,25 @@ export function styleSelection(
     set(main.filter(hasRadius), () => ({
       roundness: radius > 0 ? { type: 3, value: radius } : null,
     }));
+  const effects = (e: SceneElement): Effects => {
+    const next: Effects = { ...effectsOf(e) };
+    if (e.type === 'frame') {
+      if (fill !== undefined) next.fill = parseColor(fill) ?? undefined;
+    } else if (shadow !== undefined) next.shadow = shadow ?? undefined;
+    if (gradient !== undefined) next.gradient = gradient ?? undefined;
+    if (fill === 'transparent') next.gradient = undefined;
+    if (e.type === 'rectangle' && (corners ?? radius) !== undefined) {
+      const share = Math.min(num(e.width), num(e.height)) / 4;
+      const each = radius ?? 0;
+      // Sampai seperempat sisi, Excalidraw bisa menggambarnya sendiri.
+      next.corners = corners ?? (each > share ? [each, each, each, each] : undefined);
+    }
+    return next;
+  };
+  if ([fill, stroke, radius, corners, gradient, shadow].some((value) => value !== undefined))
+    set([...main.filter(isShape), ...framesOf(units)], (e) =>
+      withEffects({ ...e, ...patches.get(e.id) }, effects(e)),
+    );
   if (curved !== undefined)
     set(
       main.filter((e) => isLinear(e) && e.elbowed !== true),

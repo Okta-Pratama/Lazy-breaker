@@ -1,4 +1,5 @@
 import type { SceneElement } from './blb';
+import { isEffect } from './effects';
 import {
   customOf,
   edited,
@@ -68,7 +69,8 @@ function groupName(members: Elements, groupId: string): string {
 }
 
 export function readLayers(elements: Elements): Layer[] {
-  const alive = elements.filter((e) => !e.isDeleted);
+  // Gambar efek bagian dari bendanya, bukan lapisan sendiri.
+  const alive = elements.filter((e) => !e.isDeleted && !isEffect(e));
   const byId = new Map(alive.map((e) => [e.id, e]));
   const position = new Map(alive.map((e, i) => [e.id, i]));
   const bound = new Map<string, SceneElement[]>();

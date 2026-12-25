@@ -1,4 +1,5 @@
 import type { Scene, SceneElement } from './blb';
+import { EFFECT_PREFIX, isEffect } from './effects';
 
 export interface MergeResult {
   scene: Scene;
@@ -10,8 +11,9 @@ export interface MergeResult {
 const signature = (e: SceneElement | undefined) =>
   e ? `${String(e.version)}:${String(e.versionNonce)}` : undefined;
 
+/** Gambar efek mengikuti bendanya, jadi digabung belakangan. */
 const live = (scene: Scene) =>
-  new Map(scene.elements.filter((e) => !e.isDeleted).map((e) => [e.id, e]));
+  new Map(scene.elements.filter((e) => !e.isDeleted && !isEffect(e)).map((e) => [e.id, e]));
 
 /**
  * Gabung tiga arah per elemen (About #79), seperti `git merge` tetapi satuannya elemen
@@ -57,6 +59,18 @@ export function mergeScenes(base: Scene | null, local: Scene, server: Scene): Me
     }
 
     if (result) picked.set(id, result);
+  }
+
+  // Gambar efek diambil dari sisi yang bendanya terpakai; yang kurang dibuat lagi oleh editor.
+  for (const [scene, elements] of [
+    [server, s],
+    [local, l],
+  ] as const) {
+    for (const e of scene.elements) {
+      const host = picked.get(e.id.slice(EFFECT_PREFIX.length));
+      if (isEffect(e) && !e.isDeleted && host && elements.get(host.id) === host)
+        picked.set(e.id, e);
+    }
   }
 
   return {

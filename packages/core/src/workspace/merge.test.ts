@@ -119,6 +119,33 @@ describe('urutan & bagian lain scene', () => {
     expect(r.scene.elements.map((e) => e.id)).toEqual(['N0', 'a', 'L', 'b', 'S']);
   });
 
+  it('gambar efek ikut sisi yang bendanya terpakai dan tidak pernah bentrok', () => {
+    const item = (id: string, version: number, nonce: number, extra = {}) => ({
+      id,
+      type: 'rectangle',
+      version,
+      versionNonce: nonce,
+      isDeleted: false,
+      ...extra,
+    });
+    const at = (host: [number, number], fx: [number, number] | null, other: [number, number]) => ({
+      elements: [
+        ...(fx ? [item('fx-a', ...fx, { customData: { lbFxOf: 'a' } })] : []),
+        item('a', ...host),
+        item('b', ...other),
+      ],
+      files: {},
+      appState: {},
+    });
+    const base = at([1, 1], [1, 1], [1, 1]);
+    const merged = mergeScenes(base, at([2, 5], [2, 6], [1, 1]), at([1, 1], [2, 9], [2, 7]));
+    expect(merged.conflicts).toEqual([]);
+    const nonces = merged.scene.elements.map((e) => [e.id, e.versionNonce]);
+    expect(Object.fromEntries(nonces)).toEqual({ 'fx-a': 6, a: 5, b: 7 });
+    const deleted = { elements: [item('b', 1, 1)], files: {}, appState: {} };
+    expect(mergeScenes(base, base, deleted).scene.elements.map((e) => e.id)).toEqual(['b']);
+  });
+
   it('warna proyek: yang hanya diubah di server tidak tertimpa salinan lama', () => {
     const at = (lbColors?: string[]) => ({
       elements: [],

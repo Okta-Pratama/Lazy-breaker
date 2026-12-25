@@ -1,4 +1,5 @@
 import { cleanScene, type Scene, type SceneFile } from './blb';
+import { isEffectFile } from './effects';
 
 /**
  * Gambar whiteboard di Storage (06 §5). Excalidraw 0.18 sudah memperkecil gambar yang
@@ -30,7 +31,8 @@ export interface UploadPlan {
 export function filesToUpload(scene: Scene, uploaded: ReadonlySet<string>): UploadPlan {
   const plan: UploadPlan = { upload: [], tooLarge: [] };
   for (const file of Object.values(cleanScene(scene).files)) {
-    if (!file.dataURL || uploaded.has(file.id)) continue;
+    // Gambar efek dibuat lagi dari bendanya saat memuat.
+    if (!file.dataURL || uploaded.has(file.id) || isEffectFile(file.id)) continue;
     if (dataUrlBytes(file.dataURL) > IMAGE_UPLOAD_MAX_BYTES) plan.tooLarge.push(file);
     else plan.upload.push(file);
   }

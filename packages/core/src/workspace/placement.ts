@@ -1,4 +1,5 @@
 import type { SceneElement } from './blb';
+import { isEffect } from './effects';
 
 export interface Box {
   x: number;
@@ -36,7 +37,7 @@ export function boxOf(element: SceneElement): Box | null {
 }
 
 export const boxesOf = (elements: readonly SceneElement[]): Box[] =>
-  elements.flatMap((e) => (e.isDeleted ? [] : (boxOf(e) ?? [])));
+  elements.flatMap((e) => (e.isDeleted || isEffect(e) ? [] : (boxOf(e) ?? [])));
 
 /** Turunkan kotak sampai tidak menimpa isi lain; null bila tempatnya sudah melewati `bottom`. */
 export function firstFreeY(

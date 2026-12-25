@@ -143,7 +143,7 @@ describe('inspect', () => {
       box: { x: 1000, y: 100, width: 390, height: 844 },
       angle: null,
       radius: null,
-      style: { fill: null, stroke: null, textColor: null },
+      style: { fill: 'transparent', stroke: null, textColor: null },
     });
   });
 
@@ -388,6 +388,61 @@ describe('styleSelection', () => {
     const next = styleSelection(scene, ['group:g:'], { opacity: 50 }, stamp);
     expect(one(next, 'a')).toMatchObject({ opacity: 0, customData: { lbHidden: { opacity: 50 } } });
     expect(one(next, 'b').opacity).toBe(50);
+  });
+});
+
+describe('efek', () => {
+  const gradient = { to: '#2a6aa3', angle: 90 };
+  const shadow = { x: 0, y: 4, blur: 8, color: '#000000', opacity: 20 };
+
+  it('gradasi dan bayangan mengenai kotak utamanya, dan terbaca lagi', () => {
+    const next = styleSelection(board(), [CARD], { fill: '#e3f0fa', gradient, shadow }, stamp);
+    expect(one(next, 'card')).toMatchObject({
+      backgroundColor: '#e3f0fa01',
+      customData: { lbFx: { gradient, shadow } },
+    });
+    expect(one(next, 'bar').customData).toBeUndefined();
+    expect(inspect(next ?? [], [CARD])).toMatchObject({
+      gradient,
+      shadow,
+      style: { fill: '#e3f0fa', stroke: '#1e1e1e' },
+    });
+    expect(inspect(board(), [CARD])).toMatchObject({ gradient: 'none', shadow: 'none' });
+  });
+
+  it('tanpa isi berarti tanpa gradasi; melepas semua efek mengembalikan bentuk biasa', () => {
+    const styled = styleSelection(board(), ['btn'], { gradient }, stamp) ?? [];
+    const none = styleSelection(styled, ['btn'], { fill: 'transparent' }, stamp);
+    expect(one(none, 'btn')).toMatchObject({ backgroundColor: 'transparent' });
+    expect(one(none, 'btn').customData).toBeUndefined();
+    const plain = styleSelection(styled, ['btn'], { gradient: null }, stamp);
+    expect(one(plain, 'btn').backgroundColor).toBe('#1e1e1e');
+  });
+
+  it('sudut di atas seperempat sisi digambar sendiri, jadi tombol bisa berbentuk pil', () => {
+    const pill = styleSelection(board(), ['btn'], { radius: 24 }, stamp) ?? [];
+    expect(one(pill, 'btn')).toMatchObject({ strokeColor: '#1e1e1e01' });
+    expect(inspect(pill, ['btn'])).toMatchObject({ radius: 24, corners: [24, 24, 24, 24] });
+    const small = styleSelection(pill, ['btn'], { radius: 8 }, stamp);
+    expect(one(small, 'btn')).toMatchObject({ strokeColor: '#1e1e1e', roundness: { value: 8 } });
+    expect(one(small, 'btn').customData).toBeUndefined();
+  });
+
+  it('sudut per pojok', () => {
+    const next = styleSelection(board(), ['btn'], { corners: [24, 24, 0, 0] }, stamp) ?? [];
+    expect(inspect(next, ['btn'])).toMatchObject({ radius: 'mixed', corners: [24, 24, 0, 0] });
+  });
+
+  it('bingkai punya latar, tetapi tidak punya garis atau bayangan', () => {
+    const next = styleSelection(board(), ['F'], { fill: '#f1f3f5', shadow }, stamp) ?? [];
+    expect(one(next, 'F').customData).toEqual({ lbFx: { fill: '#f1f3f5' } });
+    expect(inspect(next, ['F'])).toMatchObject({
+      gradient: 'none',
+      shadow: null,
+      style: { fill: '#f1f3f5', stroke: null },
+    });
+    const clear = styleSelection(next, ['F'], { fill: 'transparent' }, stamp);
+    expect(one(clear, 'F').customData).toBeUndefined();
   });
 });
 

@@ -1,6 +1,17 @@
 export * from './blb';
 export * from './design';
 export * from './editing-time';
+export {
+  effectFiles,
+  effectPreload,
+  isEffect,
+  isPreload,
+  realColor,
+  syncEffects,
+  type Corners,
+  type Gradient,
+  type Shadow,
+} from './effects';
 export type { EditStamp } from './element';
 export * from './files';
 export * from './formula';
