@@ -85,6 +85,14 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Yang disisipkan adalah salinan: mengubah yang tersimpan tidak mengubah papan lama.
 - **Papan** (tab Gaya saat tidak ada yang dipilih): sakelar **Kisi** dan **Garis bantu**. Keduanya menarik benda ke tempat yang berbeda, jadi hanya satu yang menyala. Kisi disimpan bersama papannya; Garis bantu mengikuti perangkat dan menyala sejak awal.
 
+### 4.8 Susun otomatis (About #193)
+- Sakelar **Susun otomatis** di Gaya, untuk satu bingkai, satu kelompok, atau beberapa benda yang dipilih (dijadikan satu kelompok). Setelan awalnya ditebak dari letak sekarang, jadi menyalakannya hampir tidak menggeser apa pun.
+- Setelan: arah (ke samping atau ke bawah), perataan isi, **Jarak** antarbenda, dan **Tepi** (hanya bila ada bingkai atau kotak di belakang isinya). Kotak di belakang ikut membesar dan mengecil; ukuran bingkai tetap.
+- Isi yang berubah ukuran, dihapus, atau ditambah membuat yang lain menyesuaikan. Menarik benda melewati tengah tetangganya mengubah urutannya. Posisi X, Y, dan Ratakan disembunyikan untuk benda di dalamnya.
+- Tidak ikut berbaris: yang dikunci atau disembunyikan, panah yang menempel ke benda lain, dan benda yang menutupi seluruh bingkai. Yang menumpang di atas sebuah kotak (mis. tulisan di dalam isian) ikut kotaknya.
+- Satu tingkat per susunan. Menu atas, Menu bawah, dan Dialog berisi baris di dalam baris, jadi paling baik disusun sebagai satu benda utuh di dalam bingkai. Tabel, rumus, dan ikon tidak bisa disusun.
+- Disimpan di `customData`: `lbLayouts[<id kelompok>]` di setiap anggota, `lbLayout` di bingkai, dan `lbOn` di benda yang menumpang.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -118,7 +126,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
-- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), serta ikon dan Komponen saya (§4.7), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), serta Susun otomatis (§4.8), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

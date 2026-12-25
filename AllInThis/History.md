@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Papan tulis: susun otomatis (bagian H) (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/arrange.ts` + tes: arah, jarak, tepi, perataan; kotak di belakang ikut membesar; yang menumpang di atas kotak ikut kotaknya
+- `apps/app/src/features/workspace/components/{StylePanel,StyleFields,WhiteboardEditor}.tsx`: sakelar dan setelannya, dirapikan setelah menarik, menghapus, menempel, dan Urungkan
+- `apps/app/src/features/workspace/components/LayersPanel.tsx`: sorotan baris hilang saat pilihannya dilepas di kanvas
+- `apps/app/e2e/frames.spec.ts`: tarik untuk mengubah urutan, urungkan, muat ulang, hapus
+**Commit:**
+- `696c825` feat(core): susun otomatis untuk bingkai dan kelompok
+- `22545ca` feat(workspace): sakelar Susun otomatis di panel Gaya
+- docs: commit dokumen ini sendiri
+**Catatan:** Unit core 936, ui 55, platform 56, db 101, app 449; E2E 17/17. Tanpa perubahan database. Belum diuji di HP fisik (langkah 40 sampai 45 di `docs/manual-tests/papan-rancangan.md`).
+
 ## 2026-12-25 · Fase 10 · Papan tulis: ikon, komponen tambahan, dan Komponen saya (bagian F) (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261225000007_design_components.sql` + pgTAP: tabel pribadi untuk Komponen saya

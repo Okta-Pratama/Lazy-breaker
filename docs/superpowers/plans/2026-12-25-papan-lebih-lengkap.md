@@ -40,9 +40,10 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - **Sudah diuji di editor 2026-12-25:** SVG berisi gradasi, bayangan, dan sudut berbeda tampil benar, tersimpan ke server, muncul lagi setelah dimuat ulang, dan tetap tajam di 250%.
 - Hasilnya (About #191): bendanya tetap bentuk biasa dan efeknya digambar di elemen gambar terkunci di bawahnya. Jadi kotak pilihannya tidak melebar, sudutnya digambar ulang saat ukuran berubah, dan gambarnya tidak pernah diunggah sehingga tidak ada berkas lama yang perlu dibersihkan.
 
-## Bagian H: susun otomatis (auto layout)
+## Bagian H: susun otomatis (auto layout) ✅
 - Sebuah kelompok punya arah (datar atau tegak), jarak antarbenda, dan jarak tepi. Isi berubah, susunannya ikut rapi.
 - Dihitung sendiri di `packages/core`, lalu posisinya ditulis ke elemen biasa. Mulai dari satu tingkat dulu, belum kelompok di dalam kelompok.
+- Hasilnya (About #193): berlaku untuk bingkai, kelompok, atau beberapa benda sekaligus, dan susunan di dalam susunan sudah ikut dirapikan. Urutannya tidak disimpan, tetapi dibaca dari susunan terakhir, supaya Urungkan mengembalikan semuanya persis. Belum ada: jarak tepi berbeda per sisi, isi yang melebar mengisi ruang, dan baris yang melipat.
 
 ## Bagian I: prototipe
 - Benda disambungkan ke bingkai tujuan, lalu **Coba prototipe** membuka rancangan layar penuh yang bisa diketuk, juga di HP.
@@ -65,7 +66,7 @@ Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), p
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E ✅ → G ✅ → F ✅ → H → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
+D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.

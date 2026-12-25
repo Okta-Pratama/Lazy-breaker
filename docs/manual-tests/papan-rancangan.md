@@ -60,3 +60,13 @@ Yang diperiksa: komponen yang disimpan di satu perangkat muncul di perangkat lai
 37. Buka papan lain di laptop dengan akun yang sama. Komponennya ada di **Komponen saya**; klik, dan ia menempel lagi di tepi bawah bingkai.
 38. Matikan internet HP, sisipkan komponen itu ke papan baru. Tetap bisa.
 39. Tanpa memilih apa pun, nyalakan **Kisi** di bagian Papan. **Garis bantu** mati sendiri, dan benda yang ditarik menempel ke kotak-kotaknya.
+
+## Susun otomatis
+Yang diperiksa: menarik dengan jari terasa pas, dan dua perangkat berakhir dengan susunan yang sama.
+
+40. Buat bingkai **HP** berisi Isian, Kartu, dan Tombol. Pilih bingkainya (ketuk tulisan "HP"), buka **Gaya**, nyalakan **Susun otomatis**. Hampir tidak ada yang bergeser.
+41. Ubah **Jarak** jadi 24. Semua jarak antarbendanya jadi sama.
+42. Tarik Isian dengan jari ke bawah Kartu, lalu lepas. Kartu naik dan urutannya berganti. Urungkan mengembalikan semuanya.
+43. Hapus Kartu. Tombolnya naik menutup celahnya.
+44. Pilih Tombol lalu kunci lewat **Lapisan**. Tombol tetap di tempatnya saat yang lain diurutkan.
+45. Tunggu "Tersimpan", buka papan yang sama di laptop. Susunannya sama, dan sakelarnya masih menyala.
