@@ -1,6 +1,11 @@
-import { rowSchemas, type RowOf, type SyncTableName } from '@lazy-breaker/core';
-import { inSpaceTables, type LazyBreakerDb, type OutboxEntry } from '../local/database';
-import { enqueue, hasPending } from '../local/outbox';
+import { rowSchemas, type SyncTableName } from '@lazy-breaker/core';
+import {
+  inSpaceTables,
+  markPulledOnce,
+  type LazyBreakerDb,
+  type OutboxEntry,
+} from '../local/database';
+import { enqueue } from '../local/outbox';
 import { pushOrder, tableMeta } from '../local/table-meta';
 import { GatewayNetworkError, type PushResult, type RemoteGateway, type Row } from './gateway';
 
@@ -59,6 +64,13 @@ export const FK_RETRY_LIMIT = 10;
 /** Jendela tumpang-tindih pull untuk transaksi yang commit terlambat. */
 const PULL_OVERLAP_MS = 30_000;
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+/**
+ * Tabel yang diunduh bersamaan. Satu per satu membuat perangkat baru menunggu puluhan kali
+ * bolak-balik ke server; lebih banyak dari ini tidak menambah cepat di jaringan HP.
+ */
+const PULL_AT_ONCE = 6;
+/** Bel Realtime untuk baris yang baru dikirim perangkat ini datang dalam rentang ini. */
+const ECHO_MS = 10_000;
 
 /**
  * Sinkronisasi offline-first (01-arsitektur §4): PUSH outbox → PULL per tabel → merge LWW.
@@ -81,6 +93,8 @@ export class SyncEngine {
   private readonly listeners = new Set<(s: SyncStatus) => void>();
   private readonly spaceListeners = new Set<(e: SpaceEvent) => void>();
   private readonly userId: (() => string | null) | undefined;
+  /** `tabel:id` yang baru terkirim dari perangkat ini → kapan. */
+  private readonly sent = new Map<string, number>();
 
   constructor(options: SyncEngineOptions) {
     this.db = options.db;
@@ -116,7 +130,30 @@ export class SyncEngine {
         });
       return this.followUp;
     }
-    this.running = this.runOnce().finally(() => {
+    return this.start({ pull: true });
+  }
+
+  /**
+   * Kirim perubahan baru tanpa mengunduh apa pun: dipakai sesaat setelah pengguna mengubah
+   * sesuatu dan saat aplikasi ditinggalkan (About #199). Yang pernah gagal menunggu `syncNow`.
+   */
+  async pushNow(): Promise<void> {
+    const fresh = await this.db.outbox.filter((e) => e.attempts === 0).count();
+    if (this.running) await this.syncNow();
+    else if (fresh > 0) await this.start({ pull: false });
+  }
+
+  /**
+   * Baris ini baru saja dikirim perangkat ini? Bel Realtime juga berbunyi untuk kiriman sendiri;
+   * tanpa pembeda ini setiap ketukan memicu unduhan semua tabel.
+   */
+  justSent(table: string, id: string): boolean {
+    const at = this.sent.get(`${table}:${id}`);
+    return at !== undefined && this.now() - at < ECHO_MS;
+  }
+
+  private start(options: { pull: boolean }): Promise<SyncReport> {
+    this.running = this.runOnce(options).finally(() => {
       this.running = null;
     });
     return this.running;
@@ -138,18 +175,21 @@ export class SyncEngine {
     });
   }
 
-  private async runOnce(): Promise<SyncReport> {
+  private async runOnce({ pull }: { pull: boolean }): Promise<SyncReport> {
     this.setStatus({ state: 'syncing' });
     const report: SyncReport = { pushed: 0, pulled: 0, dead: 0, offline: false, error: null };
     try {
-      const pushed = await this.push();
+      const pushed = await this.push({ freshOnly: !pull });
       report.pushed = pushed.pushed;
       report.dead = pushed.dead;
-      report.pulled = await this.pull();
-      report.pulled += await this.reconcileSpaces();
+      if (pull) {
+        report.pulled = await this.pull();
+        report.pulled += await this.reconcileSpaces();
+        await markPulledOnce(this.db);
+        this.setStatus({ lastSyncedAt: new Date(this.now()).toISOString() });
+      }
       this.setStatus({
         state: pushed.transient > 0 ? 'error' : 'idle',
-        lastSyncedAt: new Date(this.now()).toISOString(),
         lastError: pushed.transient > 0 ? 'Sebagian perubahan akan dicoba lagi.' : null,
       });
     } catch (error) {
@@ -165,11 +205,13 @@ export class SyncEngine {
     return report;
   }
 
-  /** Kirim semua isi outbox, tabel induk lebih dulu. */
-  async push(): Promise<PushOutcome> {
+  /** Kirim isi outbox, tabel induk lebih dulu. `freshOnly` = lewati yang pernah gagal. */
+  async push({ freshOnly = false }: { freshOnly?: boolean } = {}): Promise<PushOutcome> {
     const total: PushOutcome = { pushed: 0, dead: 0, transient: 0 };
+    const cutoff = this.now() - ECHO_MS;
+    for (const [key, at] of this.sent) if (at < cutoff) this.sent.delete(key);
     for (const table of pushOrder) {
-      const outcome = await this.pushTable(table);
+      const outcome = await this.pushTable(table, { freshOnly });
       total.pushed += outcome.pushed;
       total.dead += outcome.dead;
       total.transient += outcome.transient;
@@ -177,9 +219,13 @@ export class SyncEngine {
     return total;
   }
 
-  private async pushTable(table: SyncTableName, isRetry = false): Promise<PushOutcome> {
+  private async pushTable(
+    table: SyncTableName,
+    { freshOnly = false, isRetry = false }: { freshOnly?: boolean; isRetry?: boolean } = {},
+  ): Promise<PushOutcome> {
     const outcome: PushOutcome = { pushed: 0, dead: 0, transient: 0 };
-    const entries = await this.db.outbox.where('table').equals(table).sortBy('seq');
+    const queued = await this.db.outbox.where('table').equals(table).sortBy('seq');
+    const entries = freshOnly ? queued.filter((e) => e.attempts === 0) : queued;
     if (entries.length === 0) return outcome;
 
     const meta = tableMeta[table];
@@ -223,6 +269,7 @@ export class SyncEngine {
       const result: PushResult | undefined = byId.get(entry.rowId);
       if (result?.ok) {
         await this.removeEntry(entry, entry.revision);
+        this.sent.set(`${table}:${entry.rowId}`, this.now());
         outcome.pushed += 1;
       } else if (
         result &&
@@ -249,7 +296,7 @@ export class SyncEngine {
 
     if (runningConflict) {
       await this.resolveRunningSessions();
-      const retry = await this.pushTable(table, true);
+      const retry = await this.pushTable(table, { freshOnly, isRetry: true });
       outcome.pushed += retry.pushed;
       outcome.dead += retry.dead;
       outcome.transient += retry.transient;
@@ -280,8 +327,27 @@ export class SyncEngine {
 
   /** Tarik perubahan semua tabel sejak cursor terakhir. Mengembalikan jumlah baris yang diterapkan. */
   async pull(): Promise<number> {
+    return this.pullTables(pushOrder);
+  }
+
+  private async pullTables(tables: Iterable<SyncTableName>, spaceId?: string): Promise<number> {
+    const queue = [...tables];
     let applied = 0;
-    for (const table of pushOrder) applied += await this.pullTable(table);
+    const workers = Array.from({ length: PULL_AT_ONCE }, async () => {
+      for (let table = queue.shift(); table; table = queue.shift()) {
+        try {
+          const count = await this.pullTable(table, spaceId);
+          applied += count;
+        } catch (error) {
+          queue.length = 0;
+          throw error;
+        }
+      }
+    });
+    // Tunggu semuanya berhenti sebelum melapor gagal: tidak boleh ada tulisan yang menyusul saat
+    // sync sudah dianggap selesai (mis. database sedang dihapus karena akun berganti).
+    await Promise.allSettled(workers);
+    await Promise.all(workers);
     return applied;
   }
 
@@ -291,8 +357,6 @@ export class SyncEngine {
    */
   private async pullTable(table: SyncTableName, spaceId?: string): Promise<number> {
     const meta = tableMeta[table];
-    const schema = rowSchemas[table];
-    const store = this.db.rows(table);
     let cursorRow = spaceId ? undefined : await this.db.sync_cursors.get(table);
     // updated_at diisi now() saat transaksi MULAI, tetapi baris baru terlihat saat COMMIT. Transaksi
     // lambat bisa muncul dengan updated_at di belakang cursor. Mulai sedikit lebih awal (jendela
@@ -314,20 +378,7 @@ export class SyncEngine {
         meta,
         spaceId ? { spaceId } : undefined,
       );
-      for (const raw of rows) {
-        const parsed = schema.safeParse(raw);
-        if (!parsed.success) continue; // baris rusak dari server tidak boleh merusak data lokal
-        const row = parsed.data as RowOf<typeof table>;
-        const id = String((row as Record<string, unknown>)[meta.pk]);
-        // Edit lokal yang belum terkirim menang; ia akan dikirim di push berikutnya (LWW).
-        // Cek + tulis dalam SATU transaksi: edit lokal tidak bisa menyelip di antaranya.
-        const written = await this.db.transaction('rw', [store, this.db.outbox], async () => {
-          if (await hasPending(this.db, table, id)) return false;
-          await store.put(row);
-          return true;
-        });
-        if (written) applied += 1;
-      }
+      applied += await this.applyRows(table, rows);
       const last = rows.at(-1);
       if (last) {
         cursor = { updatedAt: String(last.updated_at), id: String(last[meta.pk]) };
@@ -339,6 +390,35 @@ export class SyncEngine {
       if (rows.length < this.pullBatchSize) break;
     }
     return applied;
+  }
+
+  /**
+   * Tulis satu batch dari server. Cek antrean + tulis dalam SATU transaksi: edit lokal tidak bisa
+   * menyelip di antaranya. Mengembalikan jumlah baris yang benar-benar berubah.
+   */
+  private async applyRows(table: SyncTableName, raws: readonly Row[]): Promise<number> {
+    if (raws.length === 0) return 0;
+    const { pk } = tableMeta[table];
+    const store = this.db.rows(table);
+    // Baris rusak dari server tidak boleh merusak data lokal.
+    const rows = raws.flatMap((raw) => {
+      const parsed = rowSchemas[table].safeParse(raw);
+      return parsed.success ? [parsed.data] : [];
+    });
+    const ids = rows.map((row) => String((row as Record<string, unknown>)[pk]));
+    return this.db.transaction('rw', [store, this.db.outbox], async () => {
+      // Edit lokal yang belum terkirim menang; ia akan dikirim di push berikutnya (LWW).
+      const queued = await this.db.outbox.where('table').equals(table).toArray();
+      const waiting = new Set(queued.map((e) => e.rowId));
+      const local = await store.bulkGet(ids);
+      const changed = rows.filter((row, i) => {
+        // Jendela tumpang-tindih mengirim ulang baris yang sama; menulisnya lagi hanya membuat
+        // semua layar menghitung ulang.
+        return !waiting.has(ids[i] ?? '') && JSON.stringify(local[i]) !== JSON.stringify(row);
+      });
+      await store.bulkPut(changed);
+      return changed.length;
+    });
   }
 
   /**
@@ -370,9 +450,7 @@ export class SyncEngine {
 
     for (const spaceId of active) {
       if (known.has(spaceId)) continue;
-      for (const table of ['spaces', 'space_members', ...inSpaceTables] as const) {
-        pulled += await this.pullTable(table, spaceId);
-      }
+      pulled += await this.pullTables(['spaces', 'space_members', ...inSpaceTables], spaceId);
       known.add(spaceId);
       await this.db.kv.put({ key: KNOWN_SPACES_KEY, value: [...known] });
       this.emitSpace({ type: 'joined', spaceId });

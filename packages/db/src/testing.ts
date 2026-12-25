@@ -19,6 +19,7 @@ import {
   type SpacesRemote,
 } from './remote/spaces-remote';
 import type {
+  ChangedRow,
   OwnChangeHandlers,
   SpaceLive,
   SpaceLiveHandlers,
@@ -433,9 +434,9 @@ export class FakeSpaceRealtime implements SpaceRealtime {
     return (this.own.get(userId)?.size ?? 0) > 0;
   }
 
-  /** Perangkat lain mengubah baris milik `userId`. */
-  emitOwnChange(userId: string): void {
-    for (const h of this.own.get(userId) ?? []) h.onChange();
+  /** Baris milik `userId` berubah di server: dari perangkat lain, atau gema kiriman sendiri. */
+  emitOwnChange(userId: string, row?: ChangedRow): void {
+    for (const h of this.own.get(userId) ?? []) h.onChange(row);
   }
 
   joined(spaceId: string): boolean {
@@ -447,8 +448,8 @@ export class FakeSpaceRealtime implements SpaceRealtime {
     this.broadcast(spaceId);
   }
 
-  emitChange(spaceId: string): void {
-    for (const h of this.rooms.get(spaceId) ?? []) h.onChange();
+  emitChange(spaceId: string, row?: ChangedRow): void {
+    for (const h of this.rooms.get(spaceId) ?? []) h.onChange(row);
   }
 
   private broadcast(spaceId: string): void {

@@ -126,6 +126,21 @@ export interface KvEntry {
   value: unknown;
 }
 
+/** Ada setelah semua tabel pernah selesai diunduh di perangkat ini. */
+const PULLED_ONCE_KEY = 'sync.pulled-once';
+
+/**
+ * Data akun sudah lengkap di perangkat ini? Sebelum itu angka di layar masih salah (mis. "Sisa
+ * Rp0"), jadi layar menunggu dulu (About #199).
+ */
+export async function hasPulledOnce(db: LazyBreakerDb): Promise<boolean> {
+  return (await db.kv.get(PULLED_ONCE_KEY)) !== undefined;
+}
+
+export async function markPulledOnce(db: LazyBreakerDb): Promise<void> {
+  if (!(await hasPulledOnce(db))) await db.kv.put({ key: PULLED_ONCE_KEY, value: true });
+}
+
 /**
  * Database lokal (IndexedDB lewat Dexie). Analoginya: cache tabel Supabase di perangkat,
  * ditambah antrean perubahan (outbox) seperti job queue di Laravel.
@@ -200,6 +215,15 @@ export class LazyBreakerDb extends Dexie {
     this.version(9).stores({ notebook_files: 'path, notebookId, pending' });
     // Versi 10 (About #192): Komponen saya.
     this.version(10).stores({ design_components: 'id, updated_at, user_id' });
+    // Versi 11 (About #199): perangkat yang datanya sudah ada sebelum penanda ini dianggap sudah
+    // lengkap, supaya tetap bisa dibuka tanpa internet.
+    this.version(11)
+      .stores({})
+      .upgrade(async (tx) => {
+        if ((await tx.table('profiles').count()) > 0) {
+          await tx.table('kv').put({ key: PULLED_ONCE_KEY, value: true });
+        }
+      });
   }
 
   /** Akses bertipe ke tabel data yang disinkronkan. */
