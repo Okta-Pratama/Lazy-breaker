@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Contoh gambar panel Ukuran dan Gaya (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/gaya-desain/ukuran-gaya-{pc,hp}.png` dan usulan tata letak di `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`
+**Commit:**
+- `ac30f8b` docs: contoh gambar panel Ukuran dan Gaya
+**Catatan:** Baru gambar, belum ada kode. Menunggu persetujuan pemilik.
+
 ## 2026-12-25 · Fase 10 · Panel Lapisan di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/layers.ts`: susunan lapisan, urutan, pindah bingkai, nama, sembunyi, kunci
