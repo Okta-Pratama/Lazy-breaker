@@ -86,7 +86,9 @@ export {
 } from './remote/whiteboard-remote';
 export {
   createWhiteboardSaver,
+  type DraftRescue,
   type FlushResult,
+  type MergedScene,
   type SceneMergeResult,
   type WhiteboardSaver,
   type WhiteboardSaverDeps,
