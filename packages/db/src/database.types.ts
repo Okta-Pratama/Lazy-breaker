@@ -2460,6 +2460,7 @@ export type Database = {
         Returns: {
           avatar_path: string;
           bio: string;
+          books_written: number;
           cover: string;
           display_name: string;
           focus_seconds: number;

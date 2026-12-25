@@ -111,6 +111,15 @@ export interface WhiteboardFrameCache {
   blob: Blob;
 }
 
+/** Gambar buku sendiri. `pending` = dibuat di perangkat ini dan belum sampai ke server. */
+export interface NotebookFileCache {
+  /** Path di bucket `notebook-files`. */
+  path: string;
+  notebookId: string;
+  blob: Blob;
+  pending: 0 | 1;
+}
+
 export interface KvEntry {
   key: string;
   value: unknown;
@@ -129,6 +138,7 @@ export class LazyBreakerDb extends Dexie {
   whiteboard_scene_cache!: Table<WhiteboardSceneCache, string>;
   whiteboard_file_cache!: Table<WhiteboardFileCache, string>;
   whiteboard_frame_cache!: Table<WhiteboardFrameCache, string>;
+  notebook_files!: Table<NotebookFileCache, string>;
 
   constructor(name = 'lazy-breaker') {
     super(name);
@@ -185,6 +195,8 @@ export class LazyBreakerDb extends Dexie {
       notebooks: 'id, updated_at, user_id, space_id',
       notebook_pages: 'id, updated_at, user_id, space_id, notebook_id',
     });
+    // Versi 9 (About #182): gambar buku sendiri, supaya bisa ditambah dan dilihat tanpa internet.
+    this.version(9).stores({ notebook_files: 'path, notebookId, pending' });
   }
 
   /** Akses bertipe ke tabel data yang disinkronkan. */

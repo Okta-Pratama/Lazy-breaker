@@ -1,6 +1,6 @@
 -- Profil akun (About #179): teman satu tim membaca lewat fungsi, orang luar tidak.
 begin;
-select plan(17);
+select plan(18);
 -- A pemilik · B anggota · C bukan anggota.
 select tests.create_user('7b000000-0000-4000-8000-000000000001', 'pa@test.local');
 select tests.create_user('7b000000-0000-4000-8000-000000000002', 'pb@test.local');
@@ -28,6 +28,10 @@ lateral (values
   ('7b000000-0000-4000-8000-0000000000e2', b.m, 0),
   ('7b000000-0000-4000-8000-0000000000e1', b.m - interval '1 day', 0)) as t(id, at, paused);
 
+insert into public.notebooks (user_id, space_id, title, deleted_at)
+select '7b000000-0000-4000-8000-000000000001', public.personal_space_id('7b000000-0000-4000-8000-000000000001'), t.title, t.gone
+from (values ('Basis Data', null::timestamptz), ('Terhapus', now())) as t(title, gone);
+
 -- ---------- Pemilik ----------
 select tests.act_as('7b000000-0000-4000-8000-000000000001');
 select lives_ok($$ update public.profiles set headline = 'Desainer senior', cover = 'slate' $$, 'pemilik mengubah profilnya');
@@ -40,9 +44,9 @@ select tests.act_as('7b000000-0000-4000-8000-000000000002');
 select is((select count(*) from public.profiles where id = '7b000000-0000-4000-8000-000000000001'), 0::bigint,
   'baris profil (kota, koordinat) tetap tertutup');
 select results_eq(
-  $$ select display_name, headline, bio, cover, focus_seconds, tasks_done
+  $$ select display_name, headline, bio, cover, focus_seconds, tasks_done, books_written
      from public.space_member_profile('7b000000-0000-4000-8000-0000000000a0', '7b000000-0000-4000-8000-000000000001') $$,
-  $$ values ('Ayu'::text, 'Desainer senior'::text, 'Halo'::text, 'slate'::text, null::integer, null::integer) $$,
+  $$ values ('Ayu'::text, 'Desainer senior'::text, 'Halo'::text, 'slate'::text, null::integer, null::integer, null::integer) $$,
   'teman membaca profil tanpa angka');
 select is((select array_agg(name) from storage.objects where bucket_id = 'avatars'),
   array['7b000000-0000-4000-8000-000000000001/baru.jpg'], 'teman membuka foto yang dipakai, bukan foto lama');
@@ -59,6 +63,8 @@ select is((select focus_seconds from public.space_member_profile('7b000000-0000-
   6, 'fokus: hanya sesi produktif bulan ini, dikurangi jeda');
 select is((select tasks_done from public.space_member_profile('7b000000-0000-4000-8000-0000000000a0', '7b000000-0000-4000-8000-000000000001')),
   0, 'tugas selesai bulan ini');
+select is((select books_written from public.space_member_profile('7b000000-0000-4000-8000-0000000000a0', '7b000000-0000-4000-8000-000000000001')),
+  1, 'jumlah buku yang ditulis sendiri, tanpa yang terhapus');
 
 -- ---------- Bukan anggota ----------
 select tests.act_as('7b000000-0000-4000-8000-000000000003');

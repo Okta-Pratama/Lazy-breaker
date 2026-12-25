@@ -26,6 +26,7 @@ const run = (over: Partial<Parameters<typeof monthNumbers>[0]>) =>
       { id: 'main', is_productive: false },
     ],
     cards: [],
+    notebooks: [],
     now,
     timeZone: 'Asia/Jakarta',
     ...over,
@@ -52,5 +53,10 @@ describe('monthNumbers', () => {
       card(null),
     ];
     expect(run({ cards }).tasksDone).toBe(2);
+  });
+
+  it('buku: semua yang kutulis sendiri, bukan milik anggota lain', () => {
+    const notebooks = [{ user_id: 'a' }, { user_id: 'a' }, { user_id: 'b' }];
+    expect(run({ notebooks }).booksWritten).toBe(2);
   });
 });

@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 287572ac597c6eb3
+// source-hash: 4129f6e95bf7367b
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6850,7 +6850,8 @@ object({
 	bio: string().nullable(),
 	cover: _enum(COVERS).catch("charcoal"),
 	focus_seconds: number().int().nullable(),
-	tasks_done: number().int().nullable()
+	tasks_done: number().int().nullable(),
+	books_written: number().int().nullable()
 });
 object({
 	user_id: uuid$1(),

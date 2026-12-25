@@ -140,6 +140,7 @@ export const spaceMemberProfileSchema = z.array(
     cover: z.enum(COVERS).catch('charcoal'),
     focus_seconds: z.number().int().nullable(),
     tasks_done: z.number().int().nullable(),
+    books_written: z.number().int().nullable(),
   }),
 );
 /** Id ruang yang dikembalikan RPC terima undangan. */

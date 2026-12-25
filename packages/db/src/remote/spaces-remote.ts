@@ -214,9 +214,13 @@ export class SupabaseSpacesRemote implements SpacesRemote {
       bio: p.bio,
       cover: p.cover,
       numbers:
-        p.focus_seconds === null || p.tasks_done === null
+        p.focus_seconds === null || p.tasks_done === null || p.books_written === null
           ? null
-          : { focusSeconds: p.focus_seconds, tasksDone: p.tasks_done },
+          : {
+              focusSeconds: p.focus_seconds,
+              tasksDone: p.tasks_done,
+              booksWritten: p.books_written,
+            },
     };
   }
 }

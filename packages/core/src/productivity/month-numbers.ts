@@ -5,6 +5,8 @@ import { activeSeconds, type SessionCounters } from './session';
 export interface MonthNumbers {
   focusSeconds: number;
   tasksDone: number;
+  /** Buku yang ditulis sendiri, sejak awal. */
+  booksWritten: number;
 }
 
 export interface MonthNumbersInput {
@@ -12,6 +14,7 @@ export interface MonthNumbersInput {
   sessions: readonly (SessionCounters & { user_id: string; activity_type_id: string })[];
   types: readonly { id: string; is_productive: boolean }[];
   cards: readonly { user_id: string; assignee_id: string | null; completed_at: string | null }[];
+  notebooks: readonly { user_id: string }[];
   now: Date;
   timeZone: string;
 }
@@ -41,5 +44,6 @@ export function monthNumbers(input: MonthNumbersInput): MonthNumbers {
         c.completed_at !== null &&
         inMonth(c.completed_at),
     ).length,
+    booksWritten: input.notebooks.filter((n) => n.user_id === userId).length,
   };
 }

@@ -1,4 +1,5 @@
 import type { AvatarStorage } from './remote/avatar-storage';
+import type { NotebookFileStorage } from './remote/notebook-files';
 import type {
   CreatedInvite,
   InvitePreview,
@@ -488,5 +489,21 @@ export class FakeAvatarStorage implements AvatarStorage {
   remove(path: string): Promise<void> {
     this.files.delete(path);
     return Promise.resolve();
+  }
+}
+
+/** Gambar buku palsu; `online = false` meniru perangkat tanpa internet. */
+export class FakeNotebookFiles implements NotebookFileStorage {
+  files = new Map<string, Blob>();
+  online = true;
+
+  upload(path: string, file: Blob): Promise<void> {
+    if (!this.online) return Promise.reject(new Error('offline'));
+    this.files.set(path, file);
+    return Promise.resolve();
+  }
+  download(path: string): Promise<Blob> {
+    const file = this.online ? this.files.get(path) : undefined;
+    return file ? Promise.resolve(file) : Promise.reject(new Error('tidak ada'));
   }
 }
