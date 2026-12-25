@@ -21,6 +21,7 @@ import {
   cleanScene,
   createDesignComponent,
   createDesignFrame,
+  createDesignIcon,
   createFormula,
   createTable,
   DEFAULT_PROJECT_COLORS,
@@ -49,6 +50,11 @@ import {
   styleSelection,
   syncEffects,
   tableIdOfSelection,
+  packDesign,
+  placeDesign,
+  SAVED_MAX_BYTES,
+  savedDesignSchema,
+  type DesignLabels,
   type EditStamp,
   type ElementSkeleton,
   type Inspection,
@@ -77,6 +83,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
+import { useUiStore } from '@/app/stores/ui-store';
 import { usePlatform } from '@/app/use-platform';
 import { useTeamContext } from '@/features/spaces';
 import { useMediaQuery } from '@/shared/use-media-query';
@@ -89,6 +96,7 @@ import { fitTextToFont, loadTextFont } from '../lib/fit-text-to-font';
 import type { FormulaImage } from '../lib/formula-engine';
 import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
 import { boardElements, isBusy, loadEffects } from '../lib/effect-loader';
+import { designIcons, iconStrokes } from '../lib/icons';
 import { layerName } from '../lib/layer-view';
 import { refitTexts } from '../lib/measure-text';
 import { newItemPatch, readNewItemStyle, type NewItemStyle } from '../lib/new-item-style';
@@ -101,7 +109,7 @@ import { ExportSheet } from './ExportSheet';
 import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { LayersPanel, type LayerEdits } from './LayersPanel';
 import { SaveIndicator } from './SaveIndicator';
-import type { StyleEdits } from './StylePanel';
+import type { BoardAids, StyleEdits } from './StylePanel';
 import { TableSheet, type TableSheetMode } from './TableSheet';
 import { useTemplateLabels } from '../lib/use-template-labels';
 
@@ -129,6 +137,40 @@ const viewOf = (state: AppState) => ({
   height: state.height / state.zoom.value,
 });
 
+/** Bingkai tujuan benda baru: tempat dilepasnya, yang dipilih, atau yang paling terlihat. */
+const designTarget = (excalidraw: ExcalidrawImperativeAPI, at?: { x: number; y: number }) => {
+  const state = excalidraw.getAppState();
+  const scene = asSceneElements(excalidraw.getSceneElementsIncludingDeleted());
+  const view = viewOf(state);
+  const selected = Object.keys(state.selectedElementIds).filter(
+    (id) => state.selectedElementIds[id],
+  );
+  const frame = at ? frameAt(scene, at) : frameForDesign(scene, selected, view);
+  return { frame, view, ...(at ? { at } : {}) };
+};
+
+const putDesign = (
+  excalidraw: ExcalidrawImperativeAPI,
+  added: readonly ExcalidrawElement[],
+  frame: SceneElement | null,
+) => {
+  const all = excalidraw.getSceneElementsIncludingDeleted();
+  // Isi bingkai diletakkan sebelum bingkainya, seperti yang dilakukan Excalidraw sendiri.
+  const index = frame ? all.findIndex((e) => e.id === frame.id) : all.length;
+  // Memilih bingkai sudah berarti memilih isinya.
+  const frames = added.filter((e) => e.type === 'frame');
+  const chosen = frames.length > 0 ? frames : added;
+  const group = chosen[0]?.groupIds.at(-1);
+  excalidraw.updateScene({
+    elements: [...all.slice(0, index), ...added, ...all.slice(index)],
+    appState: {
+      selectedElementIds: Object.fromEntries(chosen.map((e) => [e.id, true])),
+      selectedGroupIds: group ? { [group]: true } : {},
+    },
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  });
+};
+
 /** Bagian kanvas yang tertutup lembar Lapisan atau Gaya di HP. */
 const SHEET_SHARE = 0.54;
 const NOTHING_SELECTED = { selectedElementIds: {}, selectedGroupIds: {}, editingGroupId: null };
@@ -139,6 +181,7 @@ interface PanelView {
   selected: string[];
   inspection: Inspection | null;
   newItem: NewItemStyle;
+  board: BoardAids;
 }
 
 const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
@@ -152,6 +195,7 @@ const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
     selected,
     inspection: inspect(elements, selected),
     newItem: readNewItemStyle(state),
+    board: { grid: state.gridModeEnabled, guides: state.objectsSnapModeEnabled },
   };
 };
 
@@ -192,6 +236,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const roomy = useMediaQuery('(min-width: 1280px)');
   const [tab, setTab] = useState<DesignTab | null>(docked ? 'style' : null);
   const platform = usePlatform();
+  const guides = useUiStore((s) => s.boardGuides);
+  const rememberGuides = useUiStore((s) => s.setBoardGuides);
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const latest = useRef<SceneInput | null>(null);
@@ -251,7 +297,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         : (initial.elements as unknown as ExcalidrawElement[]);
     return {
       elements,
-      appState: { ...initial.appState } as ExcalidrawInitialDataState['appState'],
+      appState: {
+        ...initial.appState,
+        objectsSnapModeEnabled: guides && !initial.appState.gridModeEnabled,
+      } as ExcalidrawInitialDataState['appState'],
       files: initial.files as unknown as BinaryFiles,
       scrollToContent: true,
     };
@@ -295,6 +344,19 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     reveal(api.current.getSceneElements().filter((e) => ids[e.id]));
   };
 
+  /** Kisi dan garis bantu sama-sama menarik benda ke tempatnya, jadi hanya satu yang menyala. */
+  const setAids = (patch: Partial<BoardAids>) => {
+    const excalidraw = api.current;
+    if (!excalidraw) return;
+    if (patch.guides !== undefined) rememberGuides(patch.guides);
+    const wanted = patch.guides ?? guides;
+    const grid = patch.grid ?? (patch.guides ? false : excalidraw.getAppState().gridModeEnabled);
+    excalidraw.updateScene({
+      appState: { gridModeEnabled: grid, objectsSnapModeEnabled: wanted && !grid },
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  };
+
   const onChange = (
     elements: readonly ExcalidrawElement[],
     appState: AppState,
@@ -307,7 +369,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     if (frames !== hiddenFrames) setHiddenFrames(frames);
     if (readOnly) return;
     settleEffects(appState);
-    if (layering || tab === 'style') refreshView();
+    if (layering || tab) refreshView();
     // Tombol palet di HP: panel bawaannya diganti lembar Gaya.
     if (appState.openMenu === 'shape')
       window.setTimeout(() => {
@@ -605,6 +667,56 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       ? t('workspace.style.selected', { count: selectedLayers.length })
       : layerName(onlyLayer, (type) => t(`workspace.layers.types.${type}`));
 
+  const savedDesigns = useRepository('design_components');
+  const saveDesign = async (name: string): Promise<string | null> => {
+    const excalidraw = api.current;
+    if (!excalidraw || !savedDesigns) return t('workspace.design.saved.nothing');
+    const content = packDesign(
+      boardElements(excalidraw),
+      readPanelView(excalidraw).selected,
+      excalidraw.getFiles(),
+    );
+    if (!content) return t('workspace.design.saved.nothing');
+    if (new Blob([JSON.stringify(content)]).size > SAVED_MAX_BYTES)
+      return t('workspace.design.saved.tooLarge');
+    await savedDesigns.create({ name, content: { ...content } });
+    return null;
+  };
+
+  const insertSaved = async (id: string, at?: { x: number; y: number }) => {
+    const row = await savedDesigns?.get(id);
+    const saved = savedDesignSchema.safeParse(row?.content);
+    const excalidraw = api.current;
+    if (!excalidraw || !row || !saved.success) return;
+    const target = designTarget(excalidraw, at);
+    const placed = placeDesign(
+      saved.data,
+      row.name,
+      asSceneElements(excalidraw.getSceneElementsIncludingDeleted()),
+      target,
+      elementId,
+      editStamp(),
+    );
+    const added = restoreElements(placed as unknown as ExcalidrawElement[], null);
+    const hasFrame = added.some((e) => e.type === 'frame');
+    putDesign(excalidraw, added, hasFrame ? null : target.frame);
+    // Sesudah bendanya ada di papan: Excalidraw hanya menggambar ulang benda yang sudah ada.
+    excalidraw.addFiles(
+      Object.values(saved.data.files) as unknown as Parameters<typeof excalidraw.addFiles>[0],
+    );
+    if (hasFrame && !at) showFrame(excalidraw, added);
+  };
+
+  const showFrame = (excalidraw: ExcalidrawImperativeAPI, added: readonly ExcalidrawElement[]) => {
+    excalidraw.scrollToContent(added, {
+      fitToContent: true,
+      viewportZoomFactor: 0.95,
+      animate: true,
+      // Bagian kanvas yang tertutup alat Excalidraw.
+      canvasOffsets: { top: 72, bottom: docked ? 0 : 72 },
+    });
+  };
+
   /** `drop` = dilepas di titik layar itu; tanpa itu, letaknya dicarikan. */
   const insertDesign = async (item: DesignItem, drop?: { clientX: number; clientY: number }) => {
     // Komponen berisi teks: tanpa hurufnya, lebar teks salah ukur.
@@ -620,6 +732,11 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       y: (drop.clientY - state.offsetTop) / state.zoom.value - state.scrollY,
     };
 
+    if (item.type === 'saved') {
+      await insertSaved(item.kind, at);
+      return;
+    }
+
     if (item.type === 'frame') {
       const name = t(`workspace.design.items.${item.kind}`);
       const { children, ...skeleton } = createDesignFrame(
@@ -634,55 +751,59 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         regenerateIds: false,
         // Excalidraw menghitung ulang letak bingkai kosong yang kebetulan berada di titik 0.
       }).map((e) => ({ ...e, ...skeleton }));
-      excalidraw.updateScene({
-        elements: [...all, ...added],
-        appState: { selectedElementIds: { [skeleton.id]: true }, selectedGroupIds: {} },
-        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
-      });
-      excalidraw.scrollToContent(added, {
-        fitToContent: true,
-        viewportZoomFactor: 0.95,
-        animate: true,
-        // Bagian kanvas yang tertutup alat Excalidraw.
-        canvasOffsets: { top: 72, bottom: docked ? 0 : 72 },
-      });
+      putDesign(excalidraw, added, null);
+      showFrame(excalidraw, added);
+      // Ukurannya belum tentu cocok: isian lebar dan tingginya langsung ditampilkan.
+      if (item.kind === 'custom') openTab('style');
       return;
     }
 
-    const frame = at
-      ? frameAt(scene, at)
-      : frameForDesign(
-          scene,
-          Object.keys(state.selectedElementIds).filter((id) => state.selectedElementIds[id]),
-          view,
-        );
-    const labels = {
+    const labels: DesignLabels = {
       button: t('workspace.design.labels.button'),
       input: t('workspace.design.labels.input'),
       placeholder: t('workspace.design.labels.placeholder'),
       card: t('workspace.design.labels.card'),
       topbar: t('workspace.design.labels.topbar'),
       menu: t('workspace.design.labels.menu'),
+      navbar: [
+        t('workspace.design.labels.navHome'),
+        t('workspace.design.labels.navSearch'),
+        t('workspace.design.labels.navNews'),
+        t('workspace.design.labels.navAccount'),
+      ],
+      tabs: [
+        t('workspace.design.labels.tabAll'),
+        t('workspace.design.labels.tabActive'),
+        t('workspace.design.labels.tabDone'),
+      ],
+      dialog: t('workspace.design.labels.dialog'),
+      dialogText: t('workspace.design.labels.dialogText'),
+      cancel: t('workspace.design.labels.cancel'),
+      confirm: t('workspace.design.labels.confirm'),
+      setting: t('workspace.design.labels.setting'),
+      option: t('workspace.design.labels.option'),
+      avatar: t('workspace.design.items.avatar'),
     };
-    const skeletons = createDesignComponent(
-      item.kind,
-      labels,
-      scene,
-      { frame, view, ...(at ? { at } : {}) },
-      elementId,
-    );
-    const group = skeletons[0]?.groupIds?.[0];
-    const added = toElements(skeletons).map((e) => ({ ...e, frameId: frame?.id ?? null }));
-    // Isi bingkai diletakkan sebelum bingkainya, seperti yang dilakukan Excalidraw sendiri.
-    const index = frame ? all.findIndex((e) => e.id === frame.id) : all.length;
-    excalidraw.updateScene({
-      elements: [...all.slice(0, index), ...added, ...all.slice(index)],
-      appState: {
-        selectedElementIds: Object.fromEntries(added.map((e) => [e.id, true])),
-        selectedGroupIds: group ? { [group]: true } : {},
-      },
-      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
-    });
+    const target = designTarget(excalidraw, at);
+    const skeletons =
+      item.type === 'icon'
+        ? createDesignIcon(
+            iconStrokes(item.kind),
+            t(`workspace.design.iconNames.${item.kind}`),
+            scene,
+            target,
+            elementId,
+          )
+        : createDesignComponent(
+            item.kind,
+            labels,
+            scene,
+            target,
+            designIcons(item.kind),
+            elementId,
+          );
+    const added = toElements(skeletons).map((e) => ({ ...e, frameId: target.frame?.id ?? null }));
+    putDesign(excalidraw, added, target.frame);
   };
 
   // Enter pada rumus terpilih = ubah rumus. Excalidraw memakainya untuk memotong gambar, dan
@@ -1111,11 +1232,14 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               view && {
                 inspection: view.inspection,
                 newItem: view.newItem,
+                board: view.board,
+                onBoard: setAids,
                 colors: colors ?? initialColors ?? DEFAULT_PROJECT_COLORS,
                 edits: styleEdits,
               }
             }
             onTab={openTab}
+            onSave={saveDesign}
             onPick={(item, byPointer) => {
               // Lembarnya menutupi kanvas: ditutup supaya hasilnya langsung terlihat.
               if (!docked) setTab(null);

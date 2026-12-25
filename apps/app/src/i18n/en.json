@@ -1401,7 +1401,15 @@
         "card": "Card",
         "list": "List",
         "image": "Image",
-        "topbar": "Top bar"
+        "topbar": "Top bar",
+        "tablet": "Tablet",
+        "custom": "Custom size",
+        "navbar": "Bottom menu",
+        "tabs": "Tabs",
+        "dialog": "Dialog",
+        "switch": "Switch",
+        "checkbox": "Checkbox",
+        "avatar": "Profile photo"
       },
       "labels": {
         "button": "Button",
@@ -1409,7 +1417,64 @@
         "placeholder": "Type here",
         "card": "Card title",
         "topbar": "Title",
-        "menu": "Menu"
+        "menu": "Menu",
+        "navHome": "Home",
+        "navSearch": "Search",
+        "navNews": "News",
+        "navAccount": "Account",
+        "tabAll": "All",
+        "tabActive": "Active",
+        "tabDone": "Done",
+        "dialog": "Save changes?",
+        "dialogText": "Everyone will see this change.",
+        "cancel": "Cancel",
+        "confirm": "Save",
+        "setting": "Reminders",
+        "option": "Remember me"
+      },
+      "icons": "Icons",
+      "iconNames": {
+        "home": "Home",
+        "search": "Search",
+        "user": "Person",
+        "users": "People",
+        "settings": "Settings",
+        "bell": "Bell",
+        "heart": "Heart",
+        "star": "Star",
+        "mail": "Mail",
+        "chat": "Chat",
+        "phone": "Phone",
+        "calendar": "Calendar",
+        "clock": "Clock",
+        "location": "Location",
+        "camera": "Camera",
+        "image": "Photo",
+        "play": "Play",
+        "cart": "Cart",
+        "payment": "Bank card",
+        "book": "Book",
+        "plus": "Add",
+        "check": "Check mark",
+        "close": "Close",
+        "menu": "Menu",
+        "back": "Back",
+        "next": "Next",
+        "down": "Down",
+        "share": "Share",
+        "edit": "Pencil",
+        "trash": "Delete"
+      },
+      "saved": {
+        "title": "My components",
+        "add": "Save selection",
+        "empty": "Select something on the board, then save it here. You can use it again on any of your boards.",
+        "name": "Component name",
+        "menu": "{{name}} menu",
+        "nothing": "Select what you want to save first.",
+        "tooLarge": "Too large to save. Use fewer or smaller images.",
+        "deleteTitle": "Delete component?",
+        "deleteText": "\"{{name}}\" is removed from this list. Copies already on your boards stay."
       }
     },
     "layers": {
@@ -1590,6 +1655,11 @@
         "blur": "Shadow blur",
         "x": "Shadow side",
         "opacity": "Shadow strength"
+      },
+      "board": "Board",
+      "aids": {
+        "grid": "Grid",
+        "guides": "Guides"
       }
     },
     "new": "New board"

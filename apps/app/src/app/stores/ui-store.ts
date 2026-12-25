@@ -7,8 +7,11 @@ export type LanguagePreference = 'id' | 'en';
 interface UiState {
   theme: ThemePreference;
   language: LanguagePreference;
+  /** Garis bantu di papan tulis: benda menempel ke benda lain saat ditarik. */
+  boardGuides: boolean;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: LanguagePreference) => void;
+  setBoardGuides: (on: boolean) => void;
 }
 
 /** Kunci yang juga dibaca skrip inline di index.html untuk mencegah kilatan tema. */
@@ -45,13 +48,15 @@ export const useUiStore = create<UiState>()(
     (set) => ({
       theme: 'system',
       language: 'id',
+      boardGuides: true,
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
+      setBoardGuides: (boardGuides) => set({ boardGuides }),
     }),
     {
       name: UI_STORE_KEY,
       storage: createJSONStorage(() => safeLocalStorage),
-      partialize: ({ theme, language }) => ({ theme, language }),
+      partialize: ({ theme, language, boardGuides }) => ({ theme, language, boardGuides }),
     },
   ),
 );

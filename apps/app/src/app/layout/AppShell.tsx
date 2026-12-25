@@ -40,10 +40,13 @@ export function AppShell() {
   }
   if (fullscreen) {
     return (
-      <main>
-        <Outlet />
-        <ScrollRestoration />
-      </main>
+      <>
+        <main>
+          <Outlet />
+          <ScrollRestoration />
+        </main>
+        <UndoToast />
+      </>
     );
   }
 

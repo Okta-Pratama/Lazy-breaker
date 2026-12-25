@@ -1401,7 +1401,15 @@
         "card": "Kartu",
         "list": "Daftar",
         "image": "Gambar",
-        "topbar": "Menu atas"
+        "topbar": "Menu atas",
+        "tablet": "Tablet",
+        "custom": "Ukuran bebas",
+        "navbar": "Menu bawah",
+        "tabs": "Tab",
+        "dialog": "Dialog",
+        "switch": "Sakelar",
+        "checkbox": "Centang",
+        "avatar": "Foto profil"
       },
       "labels": {
         "button": "Tombol",
@@ -1409,7 +1417,64 @@
         "placeholder": "Tulis di sini",
         "card": "Judul kartu",
         "topbar": "Judul",
-        "menu": "Menu"
+        "menu": "Menu",
+        "navHome": "Beranda",
+        "navSearch": "Cari",
+        "navNews": "Kabar",
+        "navAccount": "Akun",
+        "tabAll": "Semua",
+        "tabActive": "Aktif",
+        "tabDone": "Selesai",
+        "dialog": "Simpan perubahan?",
+        "dialogText": "Perubahan ini terlihat semua orang.",
+        "cancel": "Batal",
+        "confirm": "Simpan",
+        "setting": "Pengingat",
+        "option": "Ingat saya"
+      },
+      "icons": "Ikon",
+      "iconNames": {
+        "home": "Rumah",
+        "search": "Cari",
+        "user": "Orang",
+        "users": "Kelompok orang",
+        "settings": "Pengaturan",
+        "bell": "Lonceng",
+        "heart": "Hati",
+        "star": "Bintang",
+        "mail": "Surat",
+        "chat": "Obrolan",
+        "phone": "Telepon",
+        "calendar": "Kalender",
+        "clock": "Jam",
+        "location": "Lokasi",
+        "camera": "Kamera",
+        "image": "Foto",
+        "play": "Putar",
+        "cart": "Keranjang",
+        "payment": "Kartu bank",
+        "book": "Buku",
+        "plus": "Tambah",
+        "check": "Tanda centang",
+        "close": "Tutup",
+        "menu": "Menu",
+        "back": "Kembali",
+        "next": "Lanjut",
+        "down": "Ke bawah",
+        "share": "Bagikan",
+        "edit": "Pensil",
+        "trash": "Hapus"
+      },
+      "saved": {
+        "title": "Komponen saya",
+        "add": "Simpan pilihan",
+        "empty": "Pilih benda di papan, lalu simpan di sini. Bisa dipakai lagi di semua papanmu.",
+        "name": "Nama komponen",
+        "menu": "Menu {{name}}",
+        "nothing": "Pilih dulu benda yang mau disimpan.",
+        "tooLarge": "Terlalu besar untuk disimpan. Kurangi atau perkecil gambarnya.",
+        "deleteTitle": "Hapus komponen?",
+        "deleteText": "\"{{name}}\" dihapus dari daftar ini. Yang sudah dipakai di papan tetap ada."
       }
     },
     "layers": {
@@ -1590,6 +1655,11 @@
         "blur": "Bayangan kabur",
         "x": "Bayangan geser",
         "opacity": "Pekat bayangan"
+      },
+      "board": "Papan",
+      "aids": {
+        "grid": "Kisi",
+        "guides": "Garis bantu"
       }
     },
     "new": "Papan baru"

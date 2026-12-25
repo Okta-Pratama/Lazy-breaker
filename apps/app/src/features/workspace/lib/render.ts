@@ -1,9 +1,12 @@
 import {
+  effectFiles,
   FRAME_IMAGE_MAX_SIDE,
   frameScene,
   inspectFrame,
+  syncEffects,
   THUMBNAIL_MAX_SIDE,
   WHOLE_BOARD,
+  type SavedDesign,
   type Scene,
 } from '@lazy-breaker/core';
 import './excalidraw-assets';
@@ -90,4 +93,21 @@ export async function renderThumbnail(value: unknown): Promise<Blob | null> {
   const scene = value as Scene;
   if (scene.elements.length === 0) return null;
   return renderPng(scene, THUMBNAIL_MAX_SIDE);
+}
+
+const PREVIEW_MAX_SIDE = 320;
+
+/** Gambar kecil Komponen saya; gambar gradasi dan bayangannya dibuat di sini, tidak ikut disimpan. */
+export async function renderPreview(saved: SavedDesign, theme: 'light' | 'dark'): Promise<Blob> {
+  const { exportToBlob } = await loadExcalidraw();
+  const stamp = { nonce: 1, now: 0 };
+  const synced = syncEffects(saved.elements, stamp, { ready: () => true, moving: false });
+  return exportToBlob({
+    elements: synced.elements ?? saved.elements,
+    appState: { exportBackground: false, exportWithDarkMode: theme === 'dark' },
+    files: { ...saved.files, ...effectFiles(saved.elements) },
+    exportPadding: 8,
+    mimeType: 'image/png',
+    maxWidthOrHeight: PREVIEW_MAX_SIDE,
+  });
 }

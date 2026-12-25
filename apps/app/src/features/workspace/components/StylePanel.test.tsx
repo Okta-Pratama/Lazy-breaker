@@ -53,7 +53,9 @@ const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) =
     style: vi.fn(),
     colors: vi.fn(),
   };
-  return { edits, props: { inspection, newItem, colors, edits }, user: userEvent.setup() };
+  const board = { grid: false, guides: true };
+  const props = { inspection, newItem, colors, edits, board, onBoard: vi.fn() };
+  return { edits, props, user: userEvent.setup() };
 };
 
 beforeAll(async () => {
@@ -183,6 +185,14 @@ describe('StylePanel', () => {
     const uneven = box('a', { customData: { lbFx: { corners: [8, 0, 0, 0] } } });
     view.rerender(<StylePanel {...props} inspection={inspected([uneven], ['a'])} />);
     expect(screen.getByRole('textbox', { name: 'Sudut kiri atas' })).toHaveValue('8');
+  });
+
+  it('tanpa pilihan: kisi dan garis bantu bisa dinyalakan', async () => {
+    const { props, user } = setup(null);
+    render(<StylePanel {...props} />);
+    expect(screen.getByRole('switch', { name: 'Garis bantu' })).toBeChecked();
+    await user.click(screen.getByRole('switch', { name: 'Kisi' }));
+    expect(props.onBoard).toHaveBeenCalledWith({ grid: true });
   });
 
   it('lembar di HP: tab yang tidak berlaku tidak ditampilkan', async () => {

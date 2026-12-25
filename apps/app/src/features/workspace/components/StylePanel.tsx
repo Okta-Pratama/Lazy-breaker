@@ -9,7 +9,7 @@ import {
   type Shadow,
   type StylePatch,
 } from '@lazy-breaker/core';
-import { Button, cn } from '@lazy-breaker/ui';
+import { Button, cn, Switch } from '@lazy-breaker/ui';
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -88,12 +88,19 @@ const CORNERS = [
   ['bottomRight', 2, 'rotate-90'],
 ] as const;
 
+export interface BoardAids {
+  grid: boolean;
+  guides: boolean;
+}
+
 export interface StylePanelProps {
   /** `null` = tidak ada yang dipilih; yang diatur gaya untuk benda berikutnya. */
   inspection: Inspection | null;
   newItem: NewItemStyle;
   colors: string[];
   edits: StyleEdits;
+  board: BoardAids;
+  onBoard: (patch: Partial<BoardAids>) => void;
 }
 
 /** Bagian-bagian panel Gaya; di laptop tampil berurutan, di HP dibagi tiga tab. */
@@ -102,6 +109,8 @@ function useSections({
   newItem,
   colors,
   edits,
+  board,
+  onBoard,
   tall,
 }: StylePanelProps & { tall: boolean }) {
   const { t } = useTranslation();
@@ -642,6 +651,18 @@ function useSections({
       ) : null}
     </>
   );
+  const aids = inspection ? null : (
+    <Field title={t('workspace.style.board')}>
+      <div className="flex flex-col">
+        {(['grid', 'guides'] as const).map((key) => (
+          <label key={key} className="flex items-center justify-between gap-3 text-sm">
+            {t(`workspace.style.aids.${key}`)}
+            <Switch checked={board[key]} onCheckedChange={(on) => onBoard({ [key]: on })} />
+          </label>
+        ))}
+      </div>
+    </Field>
+  );
   const hasSketch = style.roughness !== null || style.fillStyle !== null;
   /** Hanya teks atau hanya panah: setelannya langsung terlihat, tidak masuk "Pengaturan lain". */
   const textFirst = inspection !== null && style.strokeWidth === null;
@@ -656,6 +677,7 @@ function useSections({
     text,
     arrow,
     corners: newCorners,
+    aids,
     sketch: hasSketch ? sketch : null,
     textFirst,
     arrowFirst,
@@ -689,6 +711,7 @@ export function StylePanel(props: StylePanelProps) {
       {s.stroke}
       {s.shade}
       {s.opacity}
+      {s.aids}
       {rest.length > 0 ? (
         <div className="border-t pt-2">
           <button
@@ -739,7 +762,9 @@ export function StyleSheet({
           {s.geometry}
           {s.align}
         </>
-      ) : null,
+      ) : (
+        s.aids
+      ),
     color:
       s.paint || s.opacity ? (
         <>
@@ -782,7 +807,12 @@ export function StyleSheet({
       </div>
       <PanelTabs
         value={shown}
-        tabs={tabs.map((key) => ({ key, label: t(`workspace.style.tabs.${key}`) }))}
+        tabs={tabs.map((key) => ({
+          key,
+          label: t(
+            key === 'size' && s.aids ? 'workspace.style.board' : `workspace.style.tabs.${key}`,
+          ),
+        }))}
         onChange={setTab}
       />
       <div className="-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">

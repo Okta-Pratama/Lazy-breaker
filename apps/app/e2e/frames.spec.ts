@@ -208,7 +208,7 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   const canvas = page.locator('.excalidraw canvas').last();
   const box = await canvas.boundingBox();
   if (!box) throw new Error('kanvas tidak terlihat');
-  await panel.getByRole('button', { name: 'Kartu' }).dragTo(canvas, {
+  await panel.getByRole('button', { name: 'Kartu', exact: true }).dragTo(canvas, {
     targetPosition: { x: box.width / 2, y: box.height * 0.6 },
   });
 
@@ -324,7 +324,7 @@ test('Gaya: ukuran, warna, rata, dan warna proyek berlaku, bisa diurungkan, dan 
   const panel = page.getByRole('complementary', { name: 'Rancang' });
   await panel.getByRole('button', { name: 'Komponen' }).click();
   for (const name of ['HP', 'Tombol']) {
-    await panel.getByRole('button', { name }).click();
+    await panel.getByRole('button', { name, exact: true }).click();
     await page.waitForTimeout(700);
   }
   await panel.getByRole('button', { name: 'Gaya' }).click();
@@ -381,7 +381,7 @@ test('Efek: gradasi, bayangan, dan latar bingkai ikut bendanya, sekali urungkan,
   const field = (name: string) => panel.getByRole('textbox', { name, exact: true });
   await press('Komponen');
   for (const name of ['HP', 'Kartu']) {
-    await panel.getByRole('button', { name }).click();
+    await panel.getByRole('button', { name, exact: true }).click();
     await page.waitForTimeout(700);
   }
   await press('Gaya');
@@ -450,4 +450,95 @@ test('Efek: gradasi, bayangan, dan latar bingkai ikut bendanya, sekali urungkan,
   await layers.getByRole('button', { name: 'Isi HP', exact: true }).click();
   await layers.getByRole('button', { name: 'Judul kartu', exact: true }).click();
   await expect(field('Kode warna Akhir')).toHaveValue('8EC5E8');
+});
+
+test('Komponen saya: disimpan dari satu papan, dipakai di papan lain, ganti nama, hapus, dan urungkan', async ({
+  page,
+}) => {
+  const a = await newUser('saved');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  const press = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  const layers = page.getByRole('complementary', { name: 'Lapisan' });
+  const newBoard = async () => {
+    await page.goto('/workspace');
+    await page.getByRole('button', { name: 'Papan baru' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+    await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  };
+
+  await newBoard();
+  // Kisi dan garis bantu bergantian: keduanya menarik benda ke tempat yang berbeda.
+  await expect(panel.getByRole('switch', { name: 'Garis bantu' })).toBeChecked();
+  await panel.getByRole('switch', { name: 'Kisi' }).click();
+  await expect(panel.getByRole('switch', { name: 'Garis bantu' })).not.toBeChecked();
+  await panel.getByRole('switch', { name: 'Garis bantu' }).click();
+  await expect(panel.getByRole('switch', { name: 'Kisi' })).not.toBeChecked();
+
+  await press('Komponen');
+  await expect(panel.getByRole('button', { name: 'Simpan pilihan' })).toBeDisabled();
+  await press('HP');
+  await page.waitForTimeout(700);
+  await press('Menu bawah');
+  await press('Simpan pilihan');
+  await panel.getByLabel('Nama komponen').fill('Menu toko');
+  await press('Simpan');
+  await expect(panel.getByRole('button', { name: 'Menu Menu toko' })).toBeVisible();
+
+  await newBoard();
+  const id = page.url().split('/').at(-1) ?? '';
+  await press('Komponen');
+  for (const name of ['HP', 'Menu toko', 'Lonceng']) {
+    await press(name);
+    await page.waitForTimeout(700);
+  }
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  // Bingkainya terbuka sendiri, karena yang dipilih ada di dalamnya.
+  await expect(layers.getByRole('button', { name: 'Menu toko', exact: true })).toBeVisible();
+  await expect(layers.getByRole('button', { name: 'Lonceng', exact: true })).toBeVisible();
+
+  interface Saved {
+    type: string;
+    y: number;
+    height: number;
+    frameId: string | null;
+  }
+  // Menu bawah kembali menempel di tepi bawah bingkai, dan ikut tersimpan di dalamnya.
+  await expect
+    .poll(
+      async () => {
+        const row = await a.client.from('whiteboards').select('scene_path').eq('id', id).single();
+        const path = row.data?.scene_path;
+        const file = path ? await a.client.storage.from('whiteboard-files').download(path) : null;
+        if (!file?.data) return null;
+        const { elements } = JSON.parse(await file.data.text()) as { elements: Saved[] };
+        const frame = elements.find((e) => e.type === 'frame');
+        if (!frame) return null;
+        const inside = elements.filter((e) => e.frameId !== null);
+        const bottom = Math.max(...inside.map((e) => e.y + e.height));
+        return Math.round(frame.y + frame.height - bottom);
+      },
+      { timeout: 45_000 },
+    )
+    .toBe(0);
+
+  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Rancang' }).click();
+  await press('Komponen');
+  await press('Menu Menu toko');
+  await page.getByRole('menuitem', { name: 'Ganti nama' }).click();
+  await expect(panel.getByLabel('Nama komponen')).toBeFocused();
+  await expect(page.getByRole('menu')).toBeHidden();
+  await panel.getByLabel('Nama komponen').fill('Menu lama');
+  await press('Simpan');
+  await expect(panel.getByLabel('Nama komponen')).toBeHidden();
+  await press('Menu Menu lama');
+  await page.getByRole('menuitem', { name: 'Hapus' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Hapus', exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Menu Menu lama' })).toBeHidden();
+  await page.getByText('"Menu lama" dihapus').locator('..').getByRole('button').click();
+  await expect(panel.getByRole('button', { name: 'Menu Menu lama' })).toBeVisible();
+  await expect
+    .poll(async () => (await a.client.from('design_components').select('name, deleted_at')).data)
+    .toEqual([{ name: 'Menu lama', deleted_at: null }]);
 });
