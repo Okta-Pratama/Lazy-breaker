@@ -55,7 +55,7 @@ Dibuka jam 06.50, 08.30, 09.00, 10.15, 11.15, 12.10, 19.15, 21.35, dan 23.10. Se
 | H14 | "Skor hari ini 44" tidak menjelaskan 44 dari berapa dan dari mana (T12) | "44 dari 100", bisa ditekan untuk melihat rinciannya | ✅ |
 | H15 | Tim: "1 online" ternyata diri sendiri, dan judul "Sedang apa sekarang" tidak jelas siapa | "Timmu sekarang" dengan nama orangnya, tanpa menghitung diri sendiri. Tidak tampil bila tidak ada yang online | ✅ |
 | H16 | Saat timer berjalan, panel Sekarang menyisakan ruang kosong di bawah garis hari | Tidak ada ruang kosong | ✅ |
-| H17 | Lembar "Mulai sesi" mengulang kalimat yang sama sebagai judul dan contoh isian, ikonnya warna-warni | Dirapikan bersama Produktif | 📝 Produktif |
+| H17 | Lembar "Mulai sesi" mengulang kalimat yang sama sebagai judul dan contoh isian, ikonnya warna-warni | Satu lembar "Mulai fokus" dengan contoh isian yang nyata, dan ikonnya abu | ✅ |
 | H18 | Jadwal baru dibuka jam 19.20 tetapi jam mulainya terisi 08.00 hari itu, jadi langsung lewat. Setelah disimpan mendarat di halaman rincian, bukan di tempat asal | Jam terisi yang akan datang, dan kembali ke asal | ✅ |
 | H19 | Urutan kartu belum bisa diubah atau disembunyikan (T82), tombol cepat "Catat" belum ada (T83) | Menunggu arahan | 👤 |
 
@@ -108,6 +108,7 @@ Kelima tab (Jadwal, Fokus, Tugas, Buku, Tim) dan 32 formulir serta sub-halamanny
 | **Semua tab** | | | |
 | P1 | Di HP ada empat baris tombol sebelum isi. "Ruang Pribadi" selebar layar tidak berarti apa-apa bagi yang tidak punya tim | Pemilih ruang jadi satu baris kecil di bawah judul | ✅ |
 | P2 | Panah kembali dari jadwal yang dibuka lewat Agenda, Bulan, atau hari lain selalu pulang ke hari ini. Dari pengaturan selalu pulang ke Fokus | Pulang ke tampilan dan tanggal yang tadi dilihat | ✅ |
+| P33 | Huruf 200%, atau huruf 130% di layar 320 px: tombol lebih lebar dari layar sehingga seluruh halaman mengecil, tanggal tertimpa pilihan tampilan, dan tab yang dipilih tertinggal di luar layar | Tombol dan baris turun sendiri saat sempit, dan tab yang dipilih selalu terlihat | ✅ |
 | **Jadwal** | | | |
 | P3 | Pengguna baru hanya melihat "22.30 Tidur" bergembok dan ruang kosong | Ajakan membuat jadwal pertama, dengan contoh yang tinggal diketuk | ✅ |
 | P4 | Jadwal lewat ditandai lewat "…" di sini, tetapi lingkaran di Hari Ini | Lingkaran yang sama di semua halaman | ✅ |
@@ -120,28 +121,34 @@ Kelima tab (Jadwal, Fokus, Tugas, Buku, Tim) dan 32 formulir serta sub-halamanny
 | P11 | Persiapan sebelum jadwal: daftarnya tidak urut jam, "mulai 07.00 (-60 menit)", dan "Alarm Wake Up hadir di Fase 8" padahal sudah ada (T9) | Urut jam, "1 jam sebelumnya", dan tautan ke alarm | ✅ |
 | P12 | "Tidur mengurangi tidur 37800 menit", dan jadwal tidur kedua bisa dibuat (T4) | Langsung membuka jadwal tidur yang sudah ada, dampaknya ditulis per malam | ✅ |
 | **Fokus** | | | |
-| P13 | Baris tanpa nama menulis jenisnya dua kali ("Bekerja / Bekerja"), ikonnya biru, oranye, merah muda, dan hijau (T40) | Sekali saja, ikon abu | ⏳ |
-| P14 | Catatan Sari 3.237 px di HP. Di PC nama dan lamanya terpisah 700 px kosong (T27) | Hari ini dan kemarin terbuka, hari lain satu baris. Di PC dua kolom | ⏳ |
-| P15 | Tombol jam tanpa tulisan di samping Mulai membuka lembar lain dengan kalimat yang sama dua kali, "Sesi bebas, tanpa kartu", dan "Pomodoro 25/5 menit" (T34, T38) | Satu saklar di bawah isian: "Ingatkan istirahat, tiap 25 menit" | ⏳ |
-| P16 | Timer yang sama tampil dua kali dengan detik berbeda (00.03 dan 00.02). Bilah atas menulis "Membaca", bukan "Revisi bab 2" (T43). Tombol berhenti di HP hanya kotak | Sekali di tab ini, bilah memuat nama pekerjaannya, tombolnya bertulisan | ⏳ |
-| P17 | Catatan manual dibuka dengan paragraf aturan Waktu Santai, dan mengubah sesi lama ditanya "Sedang mengerjakan apa?" | "Tadi mengerjakan apa?", aturannya cukup satu kalimat di bawah | ⏳ |
+| P13 | Baris tanpa nama menulis jenisnya dua kali ("Bekerja / Bekerja"), ikonnya biru, oranye, merah muda, dan hijau (T40) | Sekali saja, ikon abu | ✅ |
+| P14 | Catatan Sari 3.237 px di HP. Di PC nama dan lamanya terpisah 700 px kosong (T27) | Hari ini dan kemarin terbuka, hari lain satu baris. Di PC dua kolom | ✅ |
+| P15 | Tombol jam tanpa tulisan di samping Mulai membuka lembar lain dengan kalimat yang sama dua kali, "Sesi bebas, tanpa kartu", dan "Pomodoro 25/5 menit" (T34, T38) | Satu saklar di bawah isian: "Ingatkan istirahat, tiap 25 menit" | ✅ |
+| P16 | Timer yang sama tampil dua kali dengan detik berbeda (00.03 dan 00.02). Bilah atas menulis "Membaca", bukan "Revisi bab 2" (T43). Tombol berhenti di HP hanya kotak | Sekali di tab ini, bilah memuat nama pekerjaannya, tombolnya bertulisan | ✅ |
+| P17 | Catatan manual dibuka dengan paragraf aturan Waktu Santai, dan mengubah sesi lama ditanya "Sedang mengerjakan apa?" | "Tadi mengerjakan apa?", aturannya cukup satu kalimat di bawah | ✅ |
+| P34 | Pomodoro hanya menghitung mundur di layar dan tidak pernah mengingatkan. Istirahatnya malah memicu "Kamu sempat tidak aktif", dan waktunya bisa terpotong dua kali | Pengingat sungguhan saat waktunya istirahat dan saat mulai lagi. Istirahat tidak dianggap diam | ✅ |
 | **Tugas** | | | |
-| P18 | Isinya hanya satu baris "Papan Utama" dan ruang kosong. Menambah satu tugas dari Hari Ini butuh empat ketukan | Tugasku tampil langsung, dengan isian tambah di atasnya. Papan di sampingnya | ⏳ |
-| P19 | Kartu hanya bisa diselesaikan dengan digeser | Lingkaran di kartu, sama seperti di Hari Ini | ⏳ |
-| P20 | Saringan papan memakan empat baris (T23), formulir tambah kolom selalu terbuka di bawah papan, kepala kolom menulis "Selesai [Selesai] 4" (T58), kartu terbawah terpotong (T28) | Satu tombol Saring, tambah kolom di samping kolom terakhir, ikon centang, tepi yang memudar | ⏳ |
-| P21 | Rincian kartu mendahulukan "Gambar rancangan: Belum ada papan tulis di ruang ini", sedangkan tenggat ada di 942 px dari 1.644 px (T51). "Mendukung Markdown" istilah teknis | Judul, tenggat, prioritas, dan orangnya dulu. Yang jarang dipakai dilipat | ⏳ |
-| P22 | "Buat" pada papan baru pudar tanpa alasan (T67) | Bisa ditekan, lalu memberi tahu apa yang kurang | ⏳ |
+| P18 | Isinya hanya satu baris "Papan Utama" dan ruang kosong. Menambah satu tugas dari Hari Ini butuh empat ketukan | Tugasku tampil langsung, dengan isian tambah di atasnya. Papan di sampingnya | ✅ |
+| P19 | Kartu hanya bisa diselesaikan dengan digeser | Lingkaran di kartu, sama seperti di Hari Ini | ✅ |
+| P20 | Saringan papan memakan empat baris (T23), formulir tambah kolom selalu terbuka di bawah papan, kepala kolom menulis "Selesai [Selesai] 4" (T58), kartu terbawah terpotong (T28) | Satu tombol Saring, tambah kolom di samping kolom terakhir, ikon centang, tepi yang memudar | ✅ |
+| P21 | Rincian kartu mendahulukan "Gambar rancangan: Belum ada papan tulis di ruang ini", sedangkan tenggat ada di 942 px dari 1.644 px (T51). "Mendukung Markdown" istilah teknis | Judul, tenggat, prioritas, dan orangnya dulu. Yang jarang dipakai dilipat | ✅ |
+| P22 | "Buat" pada papan baru pudar tanpa alasan (T67) | Bisa ditekan, lalu memberi tahu apa yang kurang | ✅ |
+| P35 | Menutup rincian kartu dengan X, Esc, atau ketukan di luar membuang perubahan tanpa bertanya | Tersimpan saat ditutup, dengan Urungkan | ✅ |
+| P36 | Tenggat yang hanya berisi tanggal hilang diam-diam. Menyimpan satu perubahan ikut menimpa isian lain, termasuk yang baru diubah teman satu tim | Jamnya boleh kosong, dan hanya yang diubah yang disimpan | ✅ |
+| P37 | Pembaca di ruang tim melihat tombol atur papan, lalu bisa membuka ganti nama dan hapus | Tidak tampil untuk Pembaca | ✅ |
 | **Buku** | | | |
 | P23 | **Tulisan terakhir di buku sendiri hilang** bila halaman dimuat ulang atau ditutup sebelum 0,6 detik. Dicoba di HP dan PC: kalimat kedua hilang di keduanya | Selamat, seperti papan tulis | ✅ |
-| P24 | Baris pertama halaman 1 PDF tertutup bilah alat (T8) | Terlihat | ⏳ |
-| P25 | "Lanjutkan membaca" memotong judul menjadi "Pengantar …", lalu buku yang sama muncul lagi di bawahnya. Sampulnya cokelat dan judulnya tertulis dua kali (T75) | Judul utuh, tidak berulang, sampul abu tanpa judul | ⏳ |
-| P26 | Contoh judul papan tulis "Kosong" (T38), jenis buku "PRD" tanpa penjelasan | Contoh yang nyata, "Rencana produk (PRD)" | ⏳ |
-| P27 | Kotak cari menutupi tab "Semua" di 1024 px (T16), "Terakhir dibac" terpotong (T17), panah menembus tulisan di templat peta pikiran (T66), PDF dan gambar papan putih terang di tema gelap (T61) | Muat, utuh, dan redup | ⏳ |
+| P24 | Baris pertama halaman 1 PDF tertutup bilah alat (T8) | Terlihat | ✅ |
+| P25 | "Lanjutkan membaca" memotong judul menjadi "Pengantar …", lalu buku yang sama muncul lagi di bawahnya. Sampulnya cokelat dan judulnya tertulis dua kali (T75) | Judul utuh, tidak berulang, sampul abu tanpa judul | ✅ |
+| P26 | Contoh judul papan tulis "Kosong" (T38), jenis buku "PRD" tanpa penjelasan | Contoh yang nyata, "Rencana produk (PRD)" | ✅ |
+| P27 | Kotak cari menutupi tab "Semua" di 1024 px (T16), "Terakhir dibac" terpotong (T17), panah menembus tulisan di templat peta pikiran (T66), PDF dan gambar papan putih terang di tema gelap (T61) | Muat, utuh, dan redup | ✅ |
+| P38 | Buku EPUB putih terang di tema gelap, dan tombol di rincian buku keluar dari layar 320 px | Warna bacaan ikut tema aplikasi sampai pembaca memilih sendiri, dan tombolnya muat | ✅ |
 | **Tim** | | | |
-| P28 | Titikku abu padahal "Online", dan grafik berisi 0 mnt untuk semua orang | Titik biru, satu kalimat bila belum ada datanya | ⏳ |
-| P29 | Pengaturan tim melompat ke bawah saat dibuka karena kolom nama mengambil fokus (T5), "bergabung 26 / Des 2026" terbelah (T19) | Diam di atas, tanggalnya utuh | ⏳ |
-| P30 | Riwayat satu baris per kejadian dengan tanggal lengkap (T48), dan "Tanpa screenshot, keylogger, atau lokasi" | Dikelompokkan per hari, kalimat biasa | ⏳ |
-| P31 | Undangan yang sudah diterima tetap tampil di "Undangan aktif" | Hanya yang masih menunggu | ⏳ |
+| P28 | Titikku abu padahal "Online", dan grafik berisi 0 mnt untuk semua orang | Titik biru, satu kalimat bila belum ada datanya | ✅ |
+| P29 | Pengaturan tim melompat ke bawah saat dibuka karena kolom nama mengambil fokus (T5), "bergabung 26 / Des 2026" terbelah (T19) | Diam di atas, tanggalnya utuh | ✅ |
+| P30 | Riwayat satu baris per kejadian dengan tanggal lengkap (T48), dan "Tanpa screenshot, keylogger, atau lokasi" | Dikelompokkan per hari, kalimat biasa | ✅ |
+| P31 | Undangan yang sudah diterima tetap tampil di "Undangan aktif" | Hanya yang masih menunggu | ✅ |
+| P39 | "Kamu menugaskan "Susun bab 1" ke Kamu", dan di pengaturan ruang tidak ada warna yang bertanda terpilih | "Kamu mengambil tugas "Susun bab 1"", dan warna yang dipakai selalu bertanda | ✅ |
 | P32 | Warna ruang dan sampul buku masih cokelat dan zaitun (T63) | Menunggu arahan | 👤 |
 
 ### Dari kacamata tiga pengguna
@@ -166,3 +173,20 @@ Kelima tab (Jadwal, Fokus, Tugas, Buku, Tim) dan 32 formulir serta sub-halamanny
 - "Tidur mengurangi tidur 37800 menit" membuatnya ragu semua angka lain juga salah.
 - Dua penghitung waktu yang berbeda satu detik di layar yang sama.
 - Ikon warna-warni dan sampul cokelat tidak seirama dengan halaman lain yang sudah rapi.
+
+### Sesudah diperbaiki
+
+Dicoba ulang dengan akun, jam, dan ukuran layar yang sama. "Ketukan" dihitung sampai pekerjaannya selesai.
+
+| Yang diukur | Sebelum | Sesudah |
+|---|---|---|
+| Menambah satu tugas dari Hari Ini | 4 ketukan | 3 ketukan |
+| Menambah jadwal jam 19.20 | terisi 08.00 yang sudah lewat, 3 ketukan, berakhir di rincian | terisi 19.30, 2 ketukan, kembali ke Hari Ini |
+| Menambah jadwal saat melihat Rabu | terisi Senin, 4 ketukan | terisi Rabu, 3 ketukan |
+| Letak tombol Ubah di rincian jadwal, HP 812 px | 799 px, di balik menu bawah | 24 px |
+| Letak Tenggat di rincian tugas | 942 dari 1.644 px | 231 px |
+| Tinggi tab Fokus Sari di HP | 3.237 px | 1.828 px |
+| Tinggi tab Fokus Sari di PC | 3.109 px | 1.145 px |
+| Penghitung waktu untuk satu timer | dua, detiknya berbeda | satu |
+| Halaman pertama PDF di HP | baris pertama tertutup bilah alat | mulai di 61 px, bilahnya berakhir di 53 px |
+| Isi yang keluar dari layar, huruf 200% | sampai 177 px | tidak ada |

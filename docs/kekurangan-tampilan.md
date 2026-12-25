@@ -14,27 +14,33 @@ Semua nomor bisa dikerjakan Claude. Tanda 👤 berarti perlu keputusan pemilik d
 
 ## Status
 
-Diperbarui 2026-12-24, setelah gaya [Garis Ukur](gaya-desain.md) disetujui dan dipasang di bagian bersama, Hari Ini, dan Jadwal (About #163). Diukur ulang di 45 layar, HP dan PC.
+Diperbarui 2026-12-26 (Hari Ini dan Produktif). Dimulai 2026-12-24, setelah gaya [Garis Ukur](gaya-desain.md) disetujui dan dipasang di bagian bersama, Hari Ini, dan Jadwal (About #163). Diukur ulang di 45 layar, HP dan PC.
 
-**✅ Selesai (22):** T1, T2, T3 (2026-12-25, revisi tahap 4), T6, T7, T12, T13, T15, T25, T37, T44, T46, T47, T54, T57, T59, T60, T62, T65, T76, T77, T84. T1, T12, T76, dan T77 selesai 2026-12-25 bersama uji pemakaian halaman Hari Ini.
+**✅ Selesai (41):** T1, T2, T3 (2026-12-25, revisi tahap 4), T4, T5, T6, T7, T8, T9, T12, T13, T15, T16, T23, T25, T27, T28, T36, T37, T38, T40, T41, T43, T44, T45, T46, T47, T48, T54, T57, T58, T59, T60, T61, T62, T65, T66, T75, T76, T77, T84. T1, T12, T76, dan T77 selesai 2026-12-25 bersama uji pemakaian halaman Hari Ini. T4, T5, T8, T9, T16, T23, T27, T28, T36, T38, T40, T41, T43, T45, T48, T58, T61, T66, dan T75 selesai 2026-12-26 bersama uji pemakaian halaman Produktif.
 
-**🔶 Sebagian (15):**
+**🔶 Sebagian (21):**
 
 | No | Sudah | Belum |
 |---|---|---|
-| T11 | Aman sampai huruf 130%, menu bawah tidak lagi melebar. Hari Ini aman sampai 200% (2026-12-25) | 200% di halaman lain, diperiksa satu per satu di [uji-pemakaian.md](uji-pemakaian.md) |
-| T14 | Hari Ini dan Jadwal: judul tampil utuh | Produktif, Wake Up, Lazy Guard |
-| T17 | Semua kotak pilih di PC | Atur aturan dan Produktif di lebar sempit |
+| T11 | Aman sampai huruf 130%, menu bawah tidak lagi melebar. Hari Ini dan Produktif aman sampai 200% (2026-12-26) | 200% di halaman lain, diperiksa satu per satu di [uji-pemakaian.md](uji-pemakaian.md) |
+| T14 | Hari Ini dan Produktif: judul tampil utuh | Wake Up, Lazy Guard |
+| T17 | Semua kotak pilih di PC dan di Produktif | Atur aturan di lebar sempit |
 | T18 | Durasi sholat | Mode Sakit, Atur aturan, Target |
-| T21, T22 | Hari Ini, Jadwal, dan semua jendela formulir | Halaman lain |
-| T23 | Jadwal | Papan tugas dan Produktif |
-| T24 | Bentrok, Tracking, dan jarak baris semua teks kecil | Pemasukan dan Atur aturan |
+| T19 | Ruang tim: "Bergabung 26 Des 2026" utuh | Coach |
+| T21, T22 | Hari Ini, Produktif, dan semua jendela formulir | Halaman lain |
+| T24 | Bentrok, Laporan tim, dan jarak baris semua teks kecil | Pemasukan dan Atur aturan |
+| T26 | Undang anggota dan pengaturan ruang | Pengaturan Produktif, Target baru |
 | T29 | Hari Ini: "1 jam 58 mnt dari 3 jam" | Cincin yang sama di Statistik |
-| T32 | Jadwal | Wake Up dan riwayat ruang |
-| T41 | Label "Lokasi" | Tanggal lama bila dibuka dari Cari |
-| T49 | Tombol bersama kini 44 px, baris di Hari Ini dan Jadwal bisa diketuk selebar barisnya | Papan tugas, riwayat ruang, "Catat manual", "Dari mana angka ini?" |
-| T68 | Jadwal | Detail Buku dan papan tugas |
-| T70 | Jadwal dan semua kotak pilih | Lazy Guard, Wake Up, Keuangan, Bantuan |
+| T32 | Jadwal dan riwayat ruang | Wake Up |
+| T34 | "Batas WIP" jadi "Batas tugas", "Pomodoro" jadi "Ingatkan istirahat", dan "sesi" jadi "catatan waktu" di Produktif | Halaman lain |
+| T49 | Tombol bersama kini 44 px, dan semua baris di Hari Ini dan Produktif bisa diketuk selebar barisnya | "Dari mana angka ini?" |
+| T50 | Label tugas 12 px | Grafik 12 minggu, contoh HP di halaman depan |
+| T51 | Rincian tugas: yang jarang dipakai dilipat | Atur aturan |
+| T67 | Produktif: tombolnya selalu bisa ditekan, lalu menyebut yang kurang | Halaman lain |
+| T68 | Jadwal, detail buku, dan papan tugas | Halaman lain |
+| T70 | Produktif dan semua kotak pilih | Lazy Guard, Wake Up, Keuangan, Bantuan |
+| T72 | Jadwal, buku, papan, dan ruang: penjelasan dan tombol pulang | Halaman lain |
+| T73 | Buku | Wake Up |
 | T83 | "Mulai fokus" dan Waktu Santai ada di Hari Ini | Tombol "Catat" (dibahas bersama E11) |
 
 Sisanya belum dikerjakan. Saat memasang gaya ini ditemukan dua hal baru, T84 dan T85.
@@ -55,18 +61,18 @@ Sesudah itu yang paling terasa adalah **tulisan yang terpotong dan jarak yang ra
 
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
-| T1 | Setelah masuk di perangkat baru | Aplikasi terbuka sebelum data selesai diunduh, tanpa tanda memuat. Hari Ini menawarkan "Jadikan jadwal tidur", Keuangan menampilkan pengaturan awal lalu "Gaji periode ini sudah masuk?". Kalau ditekan, jadwal atau gaji berisiko tercatat dobel (belum dicoba). Lamanya ±1,5 detik di jaringan lokal dan ±11 detik saat tiap permintaan ditunda 0,3 detik | Tahan di layar "Menyiapkan data akunmu…" sampai data pertama selesai masuk, dan unduh beberapa tabel sekaligus | Rusak |
-| T2 | Keuangan | Pengeluaran yang sudah dicatat tidak ditampilkan di layar mana pun, jadi salah ketik nominal tidak bisa diperbaiki atau dihapus (D7 baru menyinggung hapusnya). Tanggalnya selalu "sekarang". Hasil Cari untuk pengeluaran membuka halaman Keuangan yang tidak menampilkan pengeluaran itu | Daftar pengeluaran per pos dengan ubah dan hapus, plus isian tanggal | Rusak |
-| T3 | Laporan Keuangan | Pos induk "Kebutuhan" tertulis Rp0, padahal di halaman Keuangan jatahnya Rp1.600.000 dan sisanya −Rp54.000. Di bawahnya tertulis "Belum ada pos yang lewat batas. Bagus.", padahal Transport dan Tagihan sudah minus | Jumlahkan sub-pos ke induknya. Sebutkan bahwa hitungan "lewat batas" hanya untuk periode yang sudah selesai | Rusak |
-| T4 | Form Tidur dan daftar Bentrok | Kalau sudah punya jadwal tidur, form Tidur baru menulis "Tidur mengurangi tidur 37800 menit pada 90 tanggal". Itu jumlah 90 hari, bukan per malam, dan jadwal tidur kedua tetap bisa dibuat | Arahkan ke jadwal tidur yang sudah ada. Tulis dampak per malam dalam jam | Rusak |
-| T5 | Detail Ruang tim | Halaman langsung melompat ke bawah (576 px di HP, 477 px di PC) karena kolom "Nama ruang" mengambil fokus sendiri. Di HP sungguhan papan ketik kemungkinan ikut muncul | Fokus otomatis hanya saat membuat ruang baru | Rusak |
+| T1 ✅ | Setelah masuk di perangkat baru | Aplikasi terbuka sebelum data selesai diunduh, tanpa tanda memuat. Hari Ini menawarkan "Jadikan jadwal tidur", Keuangan menampilkan pengaturan awal lalu "Gaji periode ini sudah masuk?". Kalau ditekan, jadwal atau gaji berisiko tercatat dobel (belum dicoba). Lamanya ±1,5 detik di jaringan lokal dan ±11 detik saat tiap permintaan ditunda 0,3 detik | Tahan di layar "Menyiapkan data akunmu…" sampai data pertama selesai masuk, dan unduh beberapa tabel sekaligus | Rusak |
+| T2 ✅ | Keuangan | Pengeluaran yang sudah dicatat tidak ditampilkan di layar mana pun, jadi salah ketik nominal tidak bisa diperbaiki atau dihapus (D7 baru menyinggung hapusnya). Tanggalnya selalu "sekarang". Hasil Cari untuk pengeluaran membuka halaman Keuangan yang tidak menampilkan pengeluaran itu | Daftar pengeluaran per pos dengan ubah dan hapus, plus isian tanggal | Rusak |
+| T3 ✅ | Laporan Keuangan | Pos induk "Kebutuhan" tertulis Rp0, padahal di halaman Keuangan jatahnya Rp1.600.000 dan sisanya −Rp54.000. Di bawahnya tertulis "Belum ada pos yang lewat batas. Bagus.", padahal Transport dan Tagihan sudah minus | Jumlahkan sub-pos ke induknya. Sebutkan bahwa hitungan "lewat batas" hanya untuk periode yang sudah selesai | Rusak |
+| T4 ✅ | Form Tidur dan daftar Bentrok | Kalau sudah punya jadwal tidur, form Tidur baru menulis "Tidur mengurangi tidur 37800 menit pada 90 tanggal". Itu jumlah 90 hari, bukan per malam, dan jadwal tidur kedua tetap bisa dibuat | Arahkan ke jadwal tidur yang sudah ada. Tulis dampak per malam dalam jam | Rusak |
+| T5 ✅ | Detail Ruang tim | Halaman langsung melompat ke bawah (576 px di HP, 477 px di PC) karena kolom "Nama ruang" mengambil fokus sendiri. Di HP sungguhan papan ketik kemungkinan ikut muncul | Fokus otomatis hanya saat membuat ruang baru | Rusak |
 | T6 ✅ | HP: detail Ruang tim dan Atur aturan | Meluber ke kanan 91 px (kotak pilih Peran berisi kalimat panjang) dan 70 px (baris pos). Papan tugas masih meluber 312 px, sudah tercatat di A9 | Batasi lebar kotak pilih, pindahkan tombol pos ke baris baru | Rusak |
 | T7 ✅ | PC: semua panel formulir | Mulai sesi, Catat manual, Atur kolom, Papan tulis baru, Ruang tim baru, dan lainnya menempel di tepi bawah jendela seperti di HP | 👤 Pilih: jendela di tengah layar atau panel di sisi kanan | Kurang nyaman |
-| T8 | HP: pembaca PDF | Bagian atas halaman 1 tertutup bilah alat dan tidak bisa digulir lebih ke atas. Baris pertama baru terbaca setelah bilahnya disembunyikan dengan ketukan | Beri jarak atas setinggi bilah | Rusak |
-| T9 | Rangkaian rutinitas | Masih tertulis "Alarm Wake Up hadir di Fase 8" dengan kotak centang mati, padahal Wake Up sudah ada | Sambungkan ke alarm, atau hapus barisnya | Rusak |
+| T8 ✅ | HP: pembaca PDF | Bagian atas halaman 1 tertutup bilah alat dan tidak bisa digulir lebih ke atas. Baris pertama baru terbaca setelah bilahnya disembunyikan dengan ketukan | Beri jarak atas setinggi bilah | Rusak |
+| T9 ✅ | Rangkaian rutinitas | Masih tertulis "Alarm Wake Up hadir di Fase 8" dengan kotak centang mati, padahal Wake Up sudah ada | Sambungkan ke alarm, atau hapus barisnya | Rusak |
 | T10 | Pengaturan Sinkronisasi | Saat internet mati, statusnya tetap "Tersinkron" di bawah pita "Offline". Setelah halaman dimuat ulang sempat tertulis "Terakhir sinkron: Belum pernah". Kartu "Perubahan yang ditolak server" tampil walau kosong dan terdengar seperti ada masalah | Ikuti status koneksi, simpan waktu sinkron terakhir, sembunyikan kartu yang kosong | Rusak |
 | T11 🔶 | HP dengan huruf besar | Huruf 130% aman. Pada 200%, menu bawah melebar sampai 500 px sehingga "Lainnya" keluar layar, Hari Ini meluber 104 px, dan Pengaturan 121 px. Blueprint menjanjikan aman sampai 200%. Ini simulasi, belum di HP sungguhan | Menu bawah hanya ikon saat huruf sangat besar, dan izinkan baris turun | Rusak |
-| T12 | Skor harian | Keterangannya "Yang belum ada datanya hari ini tidak mengurangi skor", tetapi kegiatan yang belum ditandai dihitung 0 ("0/15 poin") sehingga skornya turun | Perjelas kalimatnya: yang belum ditandai dihitung 0 | Rusak |
+| T12 ✅ | Skor harian | Keterangannya "Yang belum ada datanya hari ini tidak mengurangi skor", tetapi kegiatan yang belum ditandai dihitung 0 ("0/15 poin") sehingga skornya turun | Perjelas kalimatnya: yang belum ditandai dihitung 0 | Rusak |
 
 ## 2. Teks terpotong dan ruang bernafas
 
@@ -77,19 +83,19 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | T13 ✅ | Semua tulisan | Spasi antarkata di huruf aplikasi hanya 0,17 em (Arial 0,28 em), dan judul dirapatkan lagi. "Hari Ini" terbaca "HariIni", "Rencana hari ini" terbaca "Rencana hariini", "2 jam 9 mnt" terbaca "2jam9mnt" | Longgarkan spasi kata 0,07 em dan kendurkan judul. Satu tempat di tema. Sudah dicoba di Hari Ini dan Produktif, tidak ada yang meluber | Kurang nyaman |
 | T14 🔶 | Daftar di HP: Jadwal, Produktif, Wake Up, Lazy Guard | Judul dipaksa satu baris lalu dipotong karena lencana, durasi, dan tombol memakan tempat di sampingnya. "Kuliah Algoritma dan…" hanya terlihat 55% di 375 px dan 36% di 320 px. Sama untuk "Kerja paruh waktu di …", "Revisi halaman chec…", "Mobile Legends: B…", dan "90 menit sebelum Awal K…" | Judul boleh turun sampai tiga baris. Lencana dan durasi pindah ke baris di bawahnya | Kurang nyaman |
 | T15 ✅ | PC: Jadwal, tampilan Minggu | Judul hanya mendapat 104 px di layar 1366 px dan 55 px di 1024 px: "Berang…", "Kuliah B…", "Kerja pa…". Beberapa kegiatan tidak bisa dikenali | Judul sampai tiga baris, sholat diringkas jadi satu baris tipis supaya ada tempat | Kurang nyaman |
-| T16 | Buku di lebar ±1024 px | Kotak cari menutupi tab "Semua" | Kotak cari turun ke baris kedua bila tidak muat | Rusak |
+| T16 ✅ | Buku di lebar ±1024 px | Kotak cari menutupi tab "Semua" | Kotak cari turun ke baris kedua bila tidak muat | Rusak |
 | T17 🔶 | PC: kotak pilih | Tulisannya terpotong: "Persen dari sis", "Sisa pembagi", "Terakhir dibac", "Terakhir diuba" | Lebar mengikuti isi | Rusak |
 | T18 🔶 | Mode Sakit, durasi sholat, Atur aturan, Target | Penjelasan terjepit di kolom sempit padahal di sebelahnya kosong: Mode Sakit 6 baris, durasi sholat 4 baris (di PC juga), "Pilihan lain · Sisa: …" 3–4 baris, "Rp0 dari / Rp9.000.000 (0%)" | Penjelasan selebar kartunya, tombol turun ke bawah teks | Kurang nyaman |
-| T19 | Coach dan Ruang tim di HP | Angka terpisah dari satuannya: "15 jam 40 / mnt", "9 jam 40 mnt / dari 10 jam / 20 mnt", "bergabung 24 / Des 2026". Tinggi kotaknya jadi tidak sama | Angka dan satuannya selalu sebaris, angka pembanding ditulis kecil di bawahnya | Kurang nyaman |
+| T19 🔶 | Coach dan Ruang tim di HP | Angka terpisah dari satuannya: "15 jam 40 / mnt", "9 jam 40 mnt / dari 10 jam / 20 mnt", "bergabung 24 / Des 2026". Tinggi kotaknya jadi tidak sama | Angka dan satuannya selalu sebaris, angka pembanding ditulis kecil di bawahnya | Kurang nyaman |
 | T20 | Pemasukan dan Keuangan | Tulisan menempel: "Rp640.000 Sedekah" berjarak 2 px, dan urutan posnya berbeda dari halaman Keuangan. Di keterangan warna, nama pos dan nominalnya berjarak 6 px, lalu di HP pecah tidak rata (1, 2, lalu 1 pos per baris) | Nominal rata kanan di kolomnya sendiri, urutan disamakan | Kurang nyaman |
 | T21 🔶 | Jarak antarbagian | Halaman yang paling sering dibuka justru paling rapat: Jadwal, Produktif, Workspace, Buku, dan Keuangan 16–24 px, sedangkan halaman lain 32 px | Satu jarak antarbagian di semua halaman | Kurang nyaman |
 | T22 🔶 | Jarak di dalam kartu | Tidak ada patokan: 6 ukuran jarak tepi (8 sampai 28 px) dan 13 ukuran jarak antarunsur. Yang dipakai 6 dari 10 kali adalah 8 dan 12 px, jadi yang sekelompok dan yang tidak tampak sama dekatnya | Pakai enam jarak baku saja | Kurang nyaman |
-| T23 🔶 | Papan tugas, kalender Bulan, Produktif, Jadwal Minggu | Terlalu banyak yang tampil sekaligus. Hitungan kasar teks, ikon, dan tombol di layar pertama HP: papan tugas 142, Bulan 116, Produktif 73, sedangkan Hari Ini 44. Saringan papan memakan tiga baris sebelum kartu pertama | Saringan dilipat jadi satu tombol, sisanya dimunculkan saat dibutuhkan | Kurang nyaman |
+| T23 ✅ | Papan tugas, kalender Bulan, Produktif, Jadwal Minggu | Terlalu banyak yang tampil sekaligus. Hitungan kasar teks, ikon, dan tombol di layar pertama HP: papan tugas 142, Bulan 116, Produktif 73, sedangkan Hari Ini 44. Saringan papan memakan tiga baris sebelum kartu pertama | Saringan dilipat jadi satu tombol, sisanya dimunculkan saat dibutuhkan | Kurang nyaman |
 | T24 🔶 | PC: kalimat panjang | Satu baris berisi 104–129 huruf di Bentrok, Pemasukan, dan Tracking (nyamannya 60–80). Di HP, jarak baris teks 12 px hanya 1,33 | Paling banyak 70 huruf per baris, jarak baris 1,5 | Kurang nyaman |
 | T25 ✅ | Kepala halaman | Panah kembali melayang di tengah bila judul atau penjelasannya beberapa baris (Tracking, Atur aturan), dan judulnya bergeser 36 px dari isi di bawahnya | Panah sejajar baris pertama, judul rata dengan isi | Kurang nyaman |
-| T26 | Pengaturan Produktif, Target baru, Undang anggota | Isian dan tombol tidak sejajar. "Simpan" mengikuti baris terakhir penjelasan, bukan kolom isiannya, jadi letaknya naik turun | Ratakan dengan kolom isian, penjelasan di bawahnya | Kurang nyaman |
-| T27 | PC: Produktif dan Ruang tim | Nama di ujung kiri, durasi atau peran di ujung kanan, dengan ±700 px kosong di antaranya, jadi mata sulit mengikuti barisnya | Batasi lebar daftar atau bagi dua kolom | Kurang nyaman |
-| T28 | Papan tugas | Kartu terbawah terpotong tepat di atas isian "Tambah kartu" tanpa tanda masih ada lanjutannya | Bayangan tipis di tepi bawah kolom | Kurang nyaman |
+| T26 🔶 | Pengaturan Produktif, Target baru, Undang anggota | Isian dan tombol tidak sejajar. "Simpan" mengikuti baris terakhir penjelasan, bukan kolom isiannya, jadi letaknya naik turun | Ratakan dengan kolom isian, penjelasan di bawahnya | Kurang nyaman |
+| T27 ✅ | PC: Produktif dan Ruang tim | Nama di ujung kiri, durasi atau peran di ujung kanan, dengan ±700 px kosong di antaranya, jadi mata sulit mengikuti barisnya | Batasi lebar daftar atau bagi dua kolom | Kurang nyaman |
+| T28 ✅ | Papan tugas | Kartu terbawah terpotong tepat di atas isian "Tambah kartu" tanpa tanda masih ada lanjutannya | Bayangan tipis di tepi bawah kolom | Kurang nyaman |
 
 ## 3. Angka, istilah, dan bahasa
 
@@ -100,29 +106,29 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | T31 | Statistik dan Coach | Angka pecahan memakai titik ("29.6/45 poin", "4.1/5"), padahal di Rupiah titik berarti ribuan | Pakai koma, ikut bahasa aplikasi | Rusak |
 | T32 🔶 | Banyak halaman | Jam ditulis dengan dua gaya, "08.00" dan "08:00". Riwayat ruang menulis lama kerja "(01:05)" yang terbaca seperti jam | Satu gaya jam. Lama kerja ditulis "1 jam 5 mnt" | Kurang nyaman |
 | T33 | Pengaturan Lazy Guard di web | Aplikasi yang diizinkan tampil sebagai "com.android.dialer" dan "com.google.android.apps.maps". "Peringatan sebelum habis" harus diketik "5, 1" | Tulis Telepon dan Google Maps. Ganti ketikan dengan pilihan | Kurang nyaman |
-| T34 | Banyak halaman | Masih ada istilah sulit (lanjutan D3): "WIP", "Pomodoro", "Rasio aktif", "Nilai 0–2, 1 = dihitung penuh", "tidak ada celah sepanjang ini di jendelanya", dan lencana "Wajib / Fokus / Ketat" tanpa penjelasan | Ganti dengan kata sehari-hari, beri penjelasan singkat pada lencana | Kurang nyaman |
+| T34 🔶 | Banyak halaman | Masih ada istilah sulit (lanjutan D3): "WIP", "Pomodoro", "Rasio aktif", "Nilai 0–2, 1 = dihitung penuh", "tidak ada celah sepanjang ini di jendelanya", dan lencana "Wajib / Fokus / Ketat" tanpa penjelasan | Ganti dengan kata sehari-hari, beri penjelasan singkat pada lencana | Kurang nyaman |
 | T35 | Banyak halaman | Campuran Inggris: Workspace, Coach, Lazy Guard, Wake Up, Streak, Highlight, Bookmark, Tracking | 👤 Pilih mana yang nama fitur, mana yang diterjemahkan | Selera |
-| T36 | Jadwal baru | "Rutin", "Berkala", dan "Rangkaian Rutinitas" sulit dibedakan karena ketiganya terdengar seperti jadwal berulang | 👤 Misalnya "Setiap minggu", "Beberapa minggu sekali", dan "Persiapan sebelum jadwal" | Kurang nyaman |
+| T36 ✅ | Jadwal baru | "Rutin", "Berkala", dan "Rangkaian Rutinitas" sulit dibedakan karena ketiganya terdengar seperti jadwal berulang | 👤 Misalnya "Setiap minggu", "Beberapa minggu sekali", dan "Persiapan sebelum jadwal" | Kurang nyaman |
 | T37 ✅ | Jadwal | Tab "Minggu" hanya menampilkan satu hari di HP dan di lebar 820 px. "Minggu" juga nama hari | "Harian" di layar kecil, "Pekan" di PC | Kurang nyaman |
-| T38 | Produktif dan Papan tulis baru | Label dan contoh isian sama persis ("Sedang mengerjakan apa?"), dan dipakai juga saat mencatat sesi yang sudah lewat. Contoh judul papan tulis adalah "Kosong" | Contoh nyata seperti "Revisi bab 2". Untuk sesi lewat: "Tadi mengerjakan apa?" | Kurang nyaman |
+| T38 ✅ | Produktif dan Papan tulis baru | Label dan contoh isian sama persis ("Sedang mengerjakan apa?"), dan dipakai juga saat mencatat sesi yang sudah lewat. Contoh judul papan tulis adalah "Kosong" | Contoh nyata seperti "Revisi bab 2". Untuk sesi lewat: "Tadi mengerjakan apa?" | Kurang nyaman |
 | T39 | Menu dan judul halaman | Menu "Ruang Tim" membuka halaman "Ruang", menu "Coach" membuka "AI Coach". Pengaturan Produktif, Keuangan, dan Lazy Guard berjudul sama dengan halaman utamanya | Samakan nama. Tulis "Pengaturan Keuangan" dan seterusnya | Kurang nyaman |
-| T40 | Produktif | Sesi tanpa nama menampilkan jenisnya dua kali ("Bekerja / Bekerja") | Tampilkan sekali saja | Kurang nyaman |
-| T41 🔶 | Detail jadwal | Tertulis "Lokasi (opsional)" padahal sedang dibaca, bukan diisi. Kalau dibuka dari Cari, yang tampil tanggal mulai lama ("Kejadian Kamis, 26 November"), bukan kejadian berikutnya | "Lokasi", dan buka kejadian terdekat | Rusak |
+| T40 ✅ | Produktif | Sesi tanpa nama menampilkan jenisnya dua kali ("Bekerja / Bekerja") | Tampilkan sekali saja | Kurang nyaman |
+| T41 ✅ | Detail jadwal | Tertulis "Lokasi (opsional)" padahal sedang dibaca, bukan diisi. Kalau dibuka dari Cari, yang tampil tanggal mulai lama ("Kejadian Kamis, 26 November"), bukan kejadian berikutnya | "Lokasi", dan buka kejadian terdekat | Rusak |
 | T42 | Hapus pemasukan, target tabungan, target per jenis | Pesan Urungkan menyebut jenis datanya, bukan isinya ("Target per jenis" dihapus) | Sebut nama atau nominalnya | Kurang nyaman |
-| T43 | Bilah timer | Hanya menulis jenisnya ("Membaca"), bukan pekerjaannya ("Revisi bab 2"). Di Produktif, timer yang sama tampil dua kali: di bilah dan di kartu | Tampilkan nama pekerjaan, sembunyikan bilah di halaman Produktif | Kurang nyaman |
+| T43 ✅ | Bilah timer | Hanya menulis jenisnya ("Membaca"), bukan pekerjaannya ("Revisi bab 2"). Di Produktif, timer yang sama tampil dua kali: di bilah dan di kartu | Tampilkan nama pekerjaan, sembunyikan bilah di halaman Produktif | Kurang nyaman |
 
 ## 4. Tata letak di HP
 
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
 | T44 ✅ | Jadwal, tampilan Agenda (juga di PC) | 30 hari tampil sekaligus: ±20.500 px atau sekitar 25 layar dengan data contoh, sebagian besar baris sholat yang berulang | Tampilkan 7 hari dengan tombol "Muat lagi", ringkas sholat jadi satu baris | Kurang nyaman |
-| T45 | Kepala halaman Produktif dan Workspace | Tombolnya memakan 3 baris dan 2 baris. Tombol pengaturan sendirian di baris ketiga, tanpa tulisan | Satu baris, sisanya masuk menu titik tiga | Kurang nyaman |
+| T45 ✅ | Kepala halaman Produktif dan Workspace | Tombolnya memakan 3 baris dan 2 baris. Tombol pengaturan sendirian di baris ketiga, tanpa tulisan | Satu baris, sisanya masuk menu titik tiga | Kurang nyaman |
 | T46 ✅ | Kotak centang | Mengecil bila tulisan di sampingnya panjang, jadi ukurannya tidak sama dalam satu daftar (aplikasi dibatasi, tantangan alarm, Sesuaikan tiap minggu). Ikon awan di detail Buku menyusut sampai hampir tidak terlihat | Kunci ukurannya | Rusak |
 | T47 ✅ | Jadwal, bagian Bentrok | Kalimat panjang berisi tanggal sampai yang masih jauh ("19 Mar … dan 86 lainnya") tanpa tombol untuk membereskan. Judul "Bentrok" tampil walau tidak ada yang bentrok | Tampilkan 7 hari terdekat dan tombol "Ubah jadwal". Sembunyikan bila kosong | Kurang nyaman |
-| T48 | Detail Ruang tim | Panjangnya 3.315 px. Riwayat menulis satu baris per sesi (sampai 20 baris) tanpa dikelompokkan, sehingga Undang anggota jauh di bawah | Pisahkan jadi tab Anggota, Riwayat, dan Pengaturan | Kurang nyaman |
+| T48 ✅ | Detail Ruang tim | Panjangnya 3.315 px. Riwayat menulis satu baris per sesi (sampai 20 baris) tanpa dikelompokkan, sehingga Undang anggota jauh di bawah | Pisahkan jadi tab Anggota, Riwayat, dan Pengaturan | Kurang nyaman |
 | T49 🔶 | Tombol kecil | Blueprint menetapkan minimal 44 px. Yang lebih kecil: papan tugas 34 tombol, Ruang tim 27, Jadwal 9, Hari Ini 7, Buku 7. "Tambah jadwal", "Selesai", dan "Catat pengeluaran" 36 px, tautan judul jadwal 23 px, "Dari mana angka ini?" 20 px | Perbesar area sentuhnya, bentuknya boleh tetap | Kurang nyaman |
-| T50 | Teks kecil | 10–11 px pada label kartu tugas, nama hari di grafik 12 minggu, dan contoh HP di halaman depan. Blueprint menetapkan minimal 12 px | Naikkan ke 12 px | Kurang nyaman |
-| T51 | Atur aturan dan Detail kartu tugas | Masih panjang: 3.006 px (lanjutan D11, dulu ±4.400) dan 1.617 px. Semua pos terbuka sekaligus | Pos dilipat, dibuka satu per satu | Kurang nyaman |
+| T50 🔶 | Teks kecil | 10–11 px pada label kartu tugas, nama hari di grafik 12 minggu, dan contoh HP di halaman depan. Blueprint menetapkan minimal 12 px | Naikkan ke 12 px | Kurang nyaman |
+| T51 🔶 | Atur aturan dan Detail kartu tugas | Masih panjang: 3.006 px (lanjutan D11, dulu ±4.400) dan 1.617 px. Semua pos terbuka sekaligus | Pos dilipat, dibuka satu per satu | Kurang nyaman |
 | T52 | Laporan Keuangan | Kolom "Sisa", yang paling penting, terpotong di kanan pada 320 dan 375 px tanpa tanda bisa digeser | Di HP susun sebagai kartu per pos | Rusak |
 
 ## 5. Tata letak di PC
@@ -134,7 +140,7 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | T55 | Pengaturan | Ada celah kosong antara kartu Tampilan dan Akun. Grup "Pengaturan fitur" berisi Akun, Sinkronisasi, dan Bantuan yang bukan fitur. Akun muncul dua kali, tetapi tombol Keluar tidak ada di halaman Akun | Kelompokkan ulang: Akun, Tampilan, Fitur, Bantuan | Kurang nyaman |
 | T56 | Lebar isi antarhalaman | Tidak sama: penuh (Hari Ini, Jadwal), rata kiri (Lazy Guard, Wake Up, pengaturan), di tengah (detail buku, Catat pengeluaran). Form alarm menyisakan separuh kanan kosong, kolom kanan Jadwal & Sholat hampir kosong, dan beberapa kartu Statistik kosong di separuh bawahnya | Tetapkan dua lebar baku dan isi kolom kanan dengan ringkasan | Kurang nyaman |
 | T57 ✅ | Sidebar di layar pendek | Pada tinggi 620 px menu terpotong di tengah ("Wake Up" setengah terlihat) tanpa tanda bisa digulir | Bayangan tipis di tepi bawah | Kurang nyaman |
-| T58 | Papan tugas | Kepala kolom terakhir menulis "Selesai [Selesai] 4". Formulir tambah kolom ada di bawah papan, bukan di samping kolom terakhir | Lencana jadi ikon centang, pindahkan formulirnya | Kurang nyaman |
+| T58 ✅ | Papan tugas | Kepala kolom terakhir menulis "Selesai [Selesai] 4". Formulir tambah kolom ada di bawah papan, bukan di samping kolom terakhir | Lencana jadi ikon centang, pindahkan formulirnya | Kurang nyaman |
 | T59 ✅ | Jadwal, tampilan Minggu | Semua kegiatan berwarna abu-abu sama kecuali Tidur, jadi yang wajib tidak terlihat beda dari yang biasa | Garis tipis di kiri: tebal untuk yang wajib | Kurang nyaman |
 
 ## 6. Warna dan tema
@@ -142,13 +148,13 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
 | T60 ✅ | Tema terang | Krem masih tersisa di cincin dan tautan kartu Skor, di panel kiri halaman masuk, dan samar di kartu Bentrok. Dulu sengaja disisakan sebagai aksen kecil di atas charcoal | 👤 Biarkan, atau ganti putih dan abu | Selera |
-| T61 | Tema gelap | Halaman PDF dan gambar pratinjau papan tulis tetap putih terang di tengah layar gelap | Pilihan "redupkan halaman" di pembaca, pratinjau ikut tema | Kurang nyaman |
+| T61 ✅ | Tema gelap | Halaman PDF dan gambar pratinjau papan tulis tetap putih terang di tengah layar gelap | Pilihan "redupkan halaman" di pembaca, pratinjau ikut tema | Kurang nyaman |
 | T62 ✅ | Jadwal, tampilan Bulan | Titik kategori masih berwarna cerah tanpa keterangan, belum ikut diredupkan seperti grafik (C5). Di tema gelap, tanggal di luar bulan hampir hilang (kontras 2,8) | Pakai warna redup yang sama dan beri keterangan | Kurang nyaman |
 | T63 | Warna ruang dan sampul buku | Pilihannya masih cokelat dan zaitun | 👤 Ganti ke palet redup yang sama dengan grafik | Selera |
 | T64 | Sakelar yang mati | Abu muda di atas putih, kontras 1,2 (anjuran minimal 3), jadi hampir tidak terlihat | Beri garis tepi abu | Kurang nyaman |
 | T65 ✅ | Pilihan yang terpilih | Tampil persis seperti tombol utama. Contoh: di Selesaikan sesi, "Lewati" sama kuatnya dengan "Simpan sesi" | 👤 Yang terpilih memakai garis tebal dan abu lembut, charcoal penuh hanya untuk tombol utama | Selera |
-| T66 | Templat Mind Map | Panahnya menembus tulisan di semua gelembung | Panah berhenti di tepi gelembung | Rusak |
-| T67 | Tombol yang belum bisa ditekan | Hanya dipudarkan (kontras 2,7–4,4) tanpa alasan kenapa belum bisa ditekan | Tambah keterangan singkat, misalnya "Isi nama dulu" | Kurang nyaman |
+| T66 ✅ | Templat Mind Map | Panahnya menembus tulisan di semua gelembung | Panah berhenti di tepi gelembung | Rusak |
+| T67 🔶 | Tombol yang belum bisa ditekan | Hanya dipudarkan (kontras 2,7–4,4) tanpa alasan kenapa belum bisa ditekan | Tambah keterangan singkat, misalnya "Isi nama dulu" | Kurang nyaman |
 
 ## 7. Tidak seragam antarhalaman
 
@@ -158,10 +164,10 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | T69 | Statistik | Ada di menu, tetapi punya tombol kembali. "Ekspor CSV" sendirian di satu baris. Tombol Statistik dan Pengaturan di Produktif berbeda gaya dengan di Lazy Guard | Samakan letak dan gayanya | Kurang nyaman |
 | T70 🔶 | Bagian yang bisa dilipat | Sebagian memakai segitiga bawaan browser, sebagian memakai panah aplikasi | Pakai panah aplikasi | Selera |
 | T71 | Cara menyimpan pengaturan | Lazy Guard tersimpan sendiri tanpa pesan, Produktif harus menekan "Simpan" di tiap isian | Simpan otomatis di semua halaman, dengan pesan "Tersimpan" | Kurang nyaman |
-| T72 | Halaman "tidak ditemukan" | Undangan yang salah hanya teks polos tanpa tombol. Jadwal yang sudah dihapus hanya judul tanpa penjelasan | Penjelasan singkat dan tombol kembali | Kurang nyaman |
-| T73 | Layar kosong | Tab di Buku memakai kalimat panjang sebagai judul. Wake Up mengulang kalimat yang sama dua kali | Judul pendek, penjelasan di bawahnya | Kurang nyaman |
+| T72 🔶 | Halaman "tidak ditemukan" | Undangan yang salah hanya teks polos tanpa tombol. Jadwal yang sudah dihapus hanya judul tanpa penjelasan | Penjelasan singkat dan tombol kembali | Kurang nyaman |
+| T73 🔶 | Layar kosong | Tab di Buku memakai kalimat panjang sebagai judul. Wake Up mengulang kalimat yang sama dua kali | Judul pendek, penjelasan di bawahnya | Kurang nyaman |
 | T74 | Coach | Kartu pengaturan yang sama muncul di bawah halaman Coach dan di Pengaturan | Cukup satu, sisanya tautan | Selera |
-| T75 | Buku | Judul tampil di sampul lalu diulang di bawahnya, dan ada dua baris tab | Sampul tanpa judul, satu baris tab | Selera |
+| T75 ✅ | Buku | Judul tampil di sampul lalu diulang di bawahnya, dan ada dua baris tab | Sampul tanpa judul, satu baris tab | Selera |
 | T84 ✅ | HP: panel pembaca buku (daftar isi, cari, catatan, pengaturan baca) dan detail kartu tugas | Panelnya menutup seluruh layar tetapi tidak punya tombol tutup | Judul dan tombol tutup yang tetap terlihat di atas panel | Rusak |
 | T85 | Halaman pagi Wake Up | Gambar mataharinya oranye, satu-satunya warna di luar palet | Ganti charcoal atau biru langit | Selera |
 
@@ -169,8 +175,8 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
-| T76 | Semua halaman di PC | Tidak ada "Lewati ke isi" (hanya ada di halaman depan), jadi perlu 14 kali Tab melewati menu | Tambahkan tautan yang sama di dalam aplikasi | Kurang nyaman |
-| T77 | Tab browser | Judul tab selalu "Lazybreaker" di semua halaman, sulit dibedakan bila membuka beberapa tab | "Keuangan · Lazybreaker" dan seterusnya | Kurang nyaman |
+| T76 ✅ | Semua halaman di PC | Tidak ada "Lewati ke isi" (hanya ada di halaman depan), jadi perlu 14 kali Tab melewati menu | Tambahkan tautan yang sama di dalam aplikasi | Kurang nyaman |
+| T77 ✅ | Tab browser | Judul tab selalu "Lazybreaker" di semua halaman, sulit dibedakan bila membuka beberapa tab | "Keuangan · Lazybreaker" dan seterusnya | Kurang nyaman |
 | T78 | Lazy Guard, Wake Up, Pengaturan | Urutan judul melompati satu tingkat (h1 ke h3), membingungkan pembaca layar | Judul kartu jadi h2 | Kurang nyaman |
 
 ## 9. Halaman depan website
@@ -212,7 +218,7 @@ HP Android dan iPhone sungguhan, Safari, Firefox, Windows, website produksi, pem
 7. **T60–T75:** warna dan keseragaman, setelah pemilik memilih yang bertanda 👤.
 8. **T76–T83:** keyboard, halaman depan, dan janji blueprint.
 
-**Keputusan yang ditunggu dari pemilik (👤):** T35, T36, T79, T82, dan sisa T83. T7, T60, T63, dan T65 sudah dijawab dengan menyetujui [gaya-desain.md](gaya-desain.md); T63 dikerjakan bersama halaman Ruang tim dan Buku. Tidak ada yang menghalangi pengerjaan T1–T5, T8–T10, dan T12.
+**Keputusan yang ditunggu dari pemilik (👤):** T35, T63, T79, T82, dan sisa T83. T7, T60, T63, dan T65 sudah dijawab dengan menyetujui [gaya-desain.md](gaya-desain.md); T63 dikerjakan bersama halaman Ruang tim dan Buku. Tidak ada yang menghalangi pengerjaan T1–T5, T8–T10, dan T12.
 
 ## Letak di kode
 

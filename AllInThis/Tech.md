@@ -69,19 +69,19 @@ lazy-breaker/
 │       │   ├── layout/             AppShell, Sidebar, BottomNav, MoreSheet, OfflineBanner, nav-items
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
-│       ├── features/schedule/      routes/ (Subpages: wizard, detail, rangkaian; /schedule dialihkan ke tab Jadwal;
+│       ├── features/schedule/      routes/ (Subpages: jadwal baru, rincian, ubah; MeetingPages; /schedule dialihkan ke tab Jadwal;
 │       │                           ScheduleSettingsPage = /settings/schedule), components/ (SchedulePanel = tab Jadwal, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
 │       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
-│       │                           EventForm, DraftEditor, ScopeSheet, Toggle), lib/ (hooks, use-today, settings, draft, actions, describe,
-│       │                           links, time, use-checkin)
+│       │                           NewSchedule, EditSchedule, DraftEditor + WhenFields = satu formulir, FirstSchedule = contoh jadwal pertama, MarkOccurrence, ScopeSheet),
+│       │                           lib/ (hooks, use-today, settings, draft, prefill = isian awal, calendar-address = tampilan & tanggal di alamat, actions, describe, links, time, use-checkin)
 │       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Fokus, Tugas, Buku, Tim lewat ?view=; BoardPage, StatsPage,
-│       │                           ProductivitySettingsPage), components/ (LogPanel, BoardsPanel, TeamSchedule = tenggat tim,
-│       │                           TargetSettings = target di /settings/coach, TimeLog, …), lib/ (views, deadlines, hooks, settings, …)
+│       │                           ProductivitySettingsPage), components/ (Fokus: LogPanel, StartForm, BreakSwitch, RunningPanel, TimeLog, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, BoardList,
+│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · TargetSettings = target di /settings/coach), lib/ (timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
 │       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
-│       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCard, BookCover, AnnotationList, CatalogForm, ReaderLoader,
+│       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
 │       │                           OutlinePanel (PDF), TocPanel (EPUB), SearchPanel, SelectionPopup),
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
@@ -94,7 +94,7 @@ lazy-breaker/
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
 │       │                           NotebooksPanel = tab Buku, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
-│       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
+│       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, LayersPanel + LayerActions, StylePanel + StyleFields, PenOverlay, NewWhiteboardSheet,
@@ -115,7 +115,7 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), ProductiveSettingsTabs, Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect),
+│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), ProductiveSettingsTabs, Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark,
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts

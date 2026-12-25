@@ -5,6 +5,34 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Produktif, kelima tab (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule`: satu formulir untuk semua jadwal, tampilan dan tanggal kalender di alamat, lingkaran selesai, persiapan sebelum jadwal (About #205, #206)
+- `features/productivity`: tab Fokus dengan satu timer dan pengingat istirahat, tab Tugas mulai dari tugasku, rincian tugas terbuka di tempat dan tersimpan saat ditutup (About #207, #208)
+- `features/books`, `features/notebooks`, `features/workspace`: tab Buku dua kolom, bacaan jadi daftar, warna bacaan ikut tema, contoh isi untuk buku dan papan baru; tulisan terakhir buku sendiri tidak hilang (About #204, #209)
+- `features/spaces`: status di baris anggota, laporan yang terbaca di HP, riwayat per hari, undangan siap kirim (About #210)
+- `packages/core`: giliran fokus dan istirahat, tugasku dari semua ruang, tenggat cepat, saran jam mulai, status diri sendiri di tim
+- `apps/app/src/shared/`, `packages/ui`: tombol Simpan yang selalu terlihat, isian salah disorot, tombol dan baris yang turun saat huruf besar (About #211)
+- `docs/`: hasil uji, daftar kekurangan, blueprint, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `fa49433` fix(books): tulisan di buku sendiri tidak hilang saat halaman ditutup atau dimuat ulang
+- `8701b81` feat(core): saran jam mulai jadwal baru, dan mengubah seri tanpa tanggal akhir tidak lagi gagal
+- `5874f0c` feat(app): tombol Simpan formulir panjang selalu terlihat, isian yang salah disorot, dan asal halaman berantai
+- `d74db6e` feat(schedule): jadwal baru satu formulir, tandai selesai dengan lingkaran, dan pulang ke hari yang tadi dilihat
+- `dda52dd` feat(core): giliran fokus dan istirahat untuk pengingat, dan istirahat tidak terpotong dua kali saat diam
+- `1bdc039` feat(ui): papan ketik HP tidak langsung menutupi lembar, dan angka di kanan daftar tetap satu kolom
+- `77ff582` feat(productivity): tab Fokus dengan satu timer, catatan waktu per hari, dan pengingat istirahat sungguhan
+- `dbeba7c` feat(core): semua tugasku yang belum selesai, dan tenggat cepat (hari ini, besok, pekan ini)
+- `570e4c8` feat(productivity): tab Tugas mulai dari tugasku, dan rincian tugas terbuka di tempat
+- `eeee92c` feat(core): tema baca EPUB ikut tema aplikasi sampai pembaca memilih sendiri
+- `5b8312e` refactor(app): useIsDark dipakai bersama, bukan milik papan tulis saja
+- `ec4d337` feat(books): tab Buku dua kolom di PC, bacaan jadi daftar, dan halaman buku tidak tertutup bilah alat
+- `70dc040` feat(core): status diri sendiri di tim, lama kerja di riwayat, dan undangan yang masih berlaku
+- `a555988` feat(spaces): tab Tim dengan status yang jelas, laporan jadi daftar, dan pengaturan tanpa zona berbahaya
+- `d1ea41f` fix(ui): huruf besar tidak membuat halaman kelebaran, dan tab yang dipilih selalu terlihat
+- docs: commit dokumen ini sendiri
+**Catatan:** 39 temuan, 38 selesai; satu menunggu keputusan pemilik (P32). Tes unit 1.816 dan tes browser 21 lulus. Belum diuji di HP fisik, terutama pengingat istirahat saat layar terkunci.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Hari Ini (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/uji-pemakaian.md`: catatan uji per halaman, dilihat dari pengguna gaptek, profesional, dan kritikus

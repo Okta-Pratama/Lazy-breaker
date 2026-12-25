@@ -19,40 +19,45 @@ Menjadi **pengingat, pengatur waktu, dan manajer waktu**: tahu apa yang harus di
 ### 3.1 Tampilan
 Susunan sejak About #163 (gaya di [gaya-desain.md](../gaya-desain.md)):
 - **Hari Ini** (di Beranda): panel "Sekarang" berisi kegiatan yang berjalan, sisa waktunya, garis hari dengan jarum jam, dan tombol check-in. Di bawahnya daftar **Berikutnya** (termasuk sholat berikutnya), lalu yang sudah lewat dalam lipatan. Gambar susunannya di [09 §4](09-ui-ux.md).
-- **Hari** (HP dan layar < 1024 px): satu hari, digeser per hari. **Pekan** (PC): 7 kolom. Keduanya tab yang sama (`?view=week`).
+- **Hari** (HP dan layar < 1024 px): satu hari, digeser per hari. **Pekan** (PC): 7 kolom. Keduanya pilihan yang sama di alamat (`/focus?show=week`).
 - **Agenda:** 7 hari ke depan, dikelompokkan per hari, dengan tombol "Muat 7 hari lagi".
 - **Bulan:** satu titik per kegiatan, gelap = wajib hadir dan pudar = biasa, dengan keterangan di bawahnya. Sholat dan tidur tidak diberi titik. Ketuk tanggal untuk melihat isinya.
+- Tampilan dan tanggalnya tersimpan di alamat (`show`, `day`, `days`), jadi panah kembali dan muat ulang pulang ke hari yang tadi dilihat (About #206).
+- Arti ikon (alarm, kunci, senyap) ditulis di bawah daftar, hanya untuk ikon yang sedang tampil.
 - Judul tampil utuh (sampai tiga baris). Sholat dan tidur cukup satu baris tipis. Langkah rangkaian digabung jadi satu baris **Persiapan** di Pekan.
 - **Bentrok** di bawah kalender, hanya bila ada: 7 hari terdekat dengan tombol "Ubah jadwal", sisanya dilipat.
 
-### 3.2 Membuat jadwal (wizard singkat)
-1. **"Jadwal apa?"** Lima kartu: Rutin · Berkala · Rangkaian Rutinitas · Sekali · Tidur. Sholat diatur di Pengaturan › Produktif › Jadwal & sholat, tidak lewat wizard ini.
-2. Isi detail. Pengulangan memakai pemilih ramah ("Setiap [3] [minggu] pada [Sabtu]"), lalu dikonversi ke RRULE.
-3. **Prioritas:** Wajib (3) / Penting (2) / Fleksibel (1).
-4. **Mode Guard selama event:** Tidak ada / Fokus / Ketat. Default diambil dari kategori: kuliah dan kerja = Fokus, tidur = Ketat.
-5. **Pengingat:** default 10 menit sebelum, bisa ditambah (mis. 60 dan 10 menit).
-6. **Pemeriksaan bentrok otomatis** sebelum disimpan (lihat §5).
+### 3.2 Membuat jadwal (satu formulir, About #205)
+Sejak uji pemakaian 2026-12-26 tidak ada lagi langkah "Jadwal apa?". Semua jenis di §2 kecuali tidur dan persiapan dibuat dari formulir yang sama; bedanya hanya di pilihan **Berulang**.
+1. Nama, tanggal, kategori, jam mulai dan jam selesai. Tanggalnya hari yang sedang dilihat, jamnya waktu terdekat yang belum lewat.
+2. **Berulang:** Tidak berulang · Setiap hari · Setiap minggu (pilih harinya) · Setiap bulan · Atur sendiri ("Setiap 3 minggu"), lalu dikonversi ke RRULE. Yang tidak berulang disimpan `once`, "Setiap minggu" `routine`, selebihnya `recurring`.
+3. **Opsi lainnya** (dilipat, ringkasannya berupa kalimat): seberapa penting (Wajib 3, Penting 2, Fleksibel 1), kunci aplikasi (Tidak dikunci, Game dan sosmed, Hampir semua; bawaannya dari kategori), suara HP, pengingat (bawaan 10 menit sebelumnya), dan lokasi.
+4. **Pemeriksaan bentrok otomatis** sebelum disimpan (lihat §5). Dua jadwal wajib yang bertabrakan perlu dicentang "Tetap simpan walaupun bentrok" dulu.
+5. Setelah disimpan pulang ke halaman asal, tepat di hari jadwal itu, dengan Urungkan. Rapat tim yang baru tetap membuka halaman rapatnya.
 
-### 3.3 Rangkaian Rutinitas (editor)
-```
-Event utama: Kuliah Algoritma (Sen, Rab 08:00)
+**Jam tidur** punya formulir sendiri yang hanya berisi dua jam. Kalau sudah ada, yang dibuka adalah jadwal tidur yang itu, bukan jadwal tidur kedua. Sholat diatur di Pengaturan › Produktif › Jadwal & sholat. Pengguna yang belum punya jadwal melihat tiga contoh yang tinggal diketuk.
 
-  Mandi         [ 15] mnt   mulai 06:55   (offset −65)
-  Sarapan       [ 20] mnt   mulai 07:10   (offset −50)   ← dihitung mundur otomatis
-  Berangkat     [ 30] mnt   mulai 07:30   (offset −30)
-  ───────────── tiba 08:00 ─────────────
-  [+ Tambah langkah]   ☐ Pasang alarm Wake Up di langkah pertama
+### 3.3 Persiapan sebelum jadwal (dulu Rangkaian Rutinitas)
 ```
+Sebelum Kuliah Algoritma, 08.00
+
+  Mandi         [ 15] mnt   Mulai 06.55, 1 jam 5 mnt sebelumnya
+  Sarapan       [ 20] mnt   Mulai 07.10, 50 mnt sebelumnya   ← dihitung mundur otomatis
+  Berangkat     [ 30] mnt   Mulai 07.30, 30 mnt sebelumnya
+  ───────────── 08.00 Kuliah Algoritma mulai ─────────────
+  [+ Tambah langkah]
+```
+- Dibuka dari rincian jadwalnya, atau dari tautan di bawah formulir jadwal baru. Tiga langkah pertama sudah terisi sebagai contoh.
 - Setiap langkah disimpan sebagai `events.kind = 'step'`, dengan `anchor_offset_minutes` dihitung dari total durasi langkah sesudahnya (negatif).
 - Jika event utama punya jam berbeda per hari, langkah ikut menyesuaikan di setiap kejadian.
-- Pilihan "Pasang alarm" membuat `wake_alarms` dengan `time_mode = 'linked_event'` ke event utama dan `offset_minutes` = offset langkah pertama.
+- Alarmnya dipasang dari rincian jadwal ("Pasang alarm pukul 06.45"), yang membuka alarm baru dengan jam yang sudah terisi.
 - Notifikasi berurutan: "Waktunya Mandi (15 menit) → berikutnya Sarapan".
 
 ### 3.4 Mengubah jadwal berulang
 Pilihan: **Hanya kejadian ini** (`event_exceptions`, `reschedule`/`skip`) · **Ini dan berikutnya** (event lama diberi `until_date`, lalu dibuat event baru) · **Semua kejadian**.
 
 ### 3.5 Check-in
-Bisa dari notifikasi (§6) dan dari daftar jadwal: tombol **Selesai**, dengan **Telat** dan **Lewati** di menu titik tiga. Di halaman Jadwal tombolnya langsung tampil untuk yang sedang berjalan; yang sudah lewat ditandai lewat titik tiga. Di Hari Ini yang sudah lewat ditandai dengan lingkaran, satu per satu atau semua sekaligus (About #201). Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini (kotak "Sudah selesai?", jawabannya Selesai atau Tidak). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
+Bisa dari notifikasi (§6) dan dari daftar jadwal. Di Hari Ini dan di Jadwal lingkarannya sama: satu ketukan berarti selesai, dan bisa diurungkan (About #201, #206). **Telat** dan **Lewati** ada di rincian jadwalnya. Hari Ini juga punya "Tandai semua selesai". Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini (kotak "Sudah selesai?", jawabannya Selesai atau Tidak). **Tidak** otomatis dianggap bolos. Check-in sholat bersifat opsional (bisa dimatikan).
 
 ## 4. Sholat
 - Dihitung dengan library `adhan` dari koordinat `profiles.latitude/longitude` dan zona waktu.

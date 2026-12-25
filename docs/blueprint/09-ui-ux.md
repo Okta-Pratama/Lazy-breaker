@@ -71,7 +71,7 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /spaces              → dialihkan ke Produktif, pemilih ruang terbuka [5B]
 /spaces/:id          → jadikan ruang aktif, buka tab Tim     [5B]
 /spaces/:id/settings → Peran, nama ruang, keluar, hapus      [5B]
-/spaces/:id/tracking → Status langsung + laporan jam + riwayat [5C]
+/spaces/:id/tracking → Laporan jam + riwayat (status langsung ada di tab Tim) [5C]
 /invite/:token       → Terima undangan (+ persetujuan)       [5B]
 /finance             → Keuangan: sisa uang & pos             [5D]
 /finance/expense/new → Catat pengeluaran                     [5D]

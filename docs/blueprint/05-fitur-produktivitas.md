@@ -13,42 +13,45 @@
 - **Ruang:** setiap board milik satu ruang (`space_id`). Fase 4 hanya memakai Ruang Pribadi, tetapi kode dan query sudah menyertakan `space_id` agar Fase 5B tinggal menambah ruang tim. Pemilih ruang di kanan atas layar Produktif muncul mulai Fase 5B.
 - **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
   - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
-- **Kartu:** judul, deskripsi (Markdown), checklist, label, prioritas, tenggat, estimasi menit, jenis aktivitas, gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku.
-- Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi.
-- **Batas WIP** per kolom (opsional): peringatan visual bila terlampaui.
-- **Filter:** label, prioritas, tenggat (hari ini, minggu ini, terlambat). Halaman Hari Ini menampilkan tugasku: yang terlambat, bertenggat sampai pekan ini, dan yang ditugaskan ke saya; lingkarannya memindahkan kartu ke kolom selesai (About #200).
+- **Di layar namanya "tugas", bukan "kartu"** (About #208). Tab Tugas dibuka dengan **Tugasku** dan satu isian "Tulis tugas baru", papannya di samping (PC) atau di bawahnya (HP). Ruang Pribadi memuat tugasku dari semua ruang; ruang tim hanya tugas di tim itu, dan tugas yang ditambah dari sana langsung menjadi tugasku. Tugas pertama membuat "Papan Utama" bila belum ada papan.
+- **Isi tugas:** judul, tenggat (jamnya boleh kosong, dianggap 23.59), prioritas, penanggung jawab, checklist, label, catatan (Markdown), dan di dalam lipatan: gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku, jenis aktivitas, dan perkiraan menit.
+- **Rinciannya terbuka di tempat** (panel kanan di PC, selayar penuh di HP), dari Hari Ini, tab Tugas, atau papan. Ditutup dengan cara apa pun tetap tersimpan, hanya isian yang diubah, dan bisa diurungkan.
+- Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi. **Lingkaran** di tugas melakukan hal yang sama tanpa menggeser.
+- **Batas tugas** per kolom (opsional, dulu "Batas WIP"): peringatan visual bila terlampaui.
+- **Saring** (satu tombol): label, prioritas, tenggat (hari ini, minggu ini, terlambat). Halaman Hari Ini menampilkan tugasku: yang terlambat, bertenggat sampai pekan ini, dan yang ditugaskan ke saya; lingkarannya memindahkan kartu ke kolom selesai (About #200).
 - Kartu bertenggat ikut dijadwalkan sebagai pengingat (1 jam sebelum) oleh perencana notifikasi Jadwal.
 - Tombol **▶ Mulai** di kartu memulai sesi dengan `card_id` dan jenis aktivitas kartu.
 
 ```
-┌ Papan Utama ──────────────────────────────────────────────┐
-│ Akan Dikerjakan (4)   │ Sedang Dikerjakan (2/3) │ Selesai │
+┌ Papan Utama                                      [Saring] ┐
+│ Akan Dikerjakan  4    │ Sedang Dikerjakan  2/3  │ Selesai ✓│
 │ ┌───────────────────┐ │ ┌─────────────────────┐ │ ...     │
-│ │ Tugas Basis Data  │ │ │ Fitur login app     │ │         │
-│ │ 🏷 kuliah ⏰ Kam   │ │ │ 💻 Ngoding ▶ 00:23  │ │         │
-│ │ ☑ 2/5   ▶ Mulai   │ │ └─────────────────────┘ │         │
-│ └───────────────────┘ │                         │         │
+│ │ ○ Tugas Basis Data│ │ │ ○ Fitur login app   │ │         │
+│ │   kuliah          │ │ │   Sedang dikerjakan │ │         │
+│ │   Kamis, 20.00  ▶ │ │ └─────────────────────┘ │         │
+│ └───────────────────┘ │ Tambah tugas            │         │
+│ Tambah tugas          │                         │         │
 └───────────────────────────────────────────────────────────┘
 ```
 
 ## 3. Timer & Sesi Aktivitas
-- **Bar timer global** selalu terlihat saat sesi berjalan: `● Ngoding 00:23:11  [⏸] [⏹]`.
+- **Bar timer global** selalu terlihat saat sesi berjalan, memuat nama pekerjaannya: `Revisi bab 2 23.11  [Jeda] [Selesai]`. Di tab Fokus bar itu tidak tampil karena panelnya sendiri sudah ada di sana (About #207).
 - **Hanya satu sesi berjalan** (dijaga index unik di database). Memulai sesi baru menawarkan "Akhiri sesi sebelumnya?".
 - **Durasi tidak bergantung pada timer yang terus jalan.** Yang disimpan hanya `started_at`, jeda, dan `ended_at`, sehingga sesi tetap akurat walaupun aplikasi ditutup, HP restart, atau sesi dilanjutkan di perangkat lain.
 - **Jeda/lanjut:** `paused_at` disimpan lokal, lalu akumulasi masuk ke `paused_seconds`.
 - **Idle (Windows):** tidak ada input selama `idleAutoPauseMinutes` (default 5 menit) memicu jeda otomatis yang dihitung mundur sejak input terakhir. Saat kembali muncul pilihan: *"Kamu idle 12 menit. Tetap hitung atau buang?"*. Sejak blueprint 1.1, idle juga dideteksi di web (aktivitas tab) dan Android (layar mati/terkunci), dan hasilnya disimpan di `idle_seconds`/`idle_kept_seconds` (11 §5.3).
 - **Pengaman lupa matikan:** sesi lebih dari `maxSessionHours` (default 4 jam) memunculkan konfirmasi "Masih jalan?". Tanpa jawaban sampai 1 jam berikutnya, sesi dihentikan pada waktu interaksi terakhir yang diketahui.
 - **Selesai:** konfirmasi jenis aktivitas, catatan, dan rating fokus 1–5 (opsional). `active_seconds = durasi − jeda − idle`.
-- **Pomodoro** (opsional): 25/5, istirahat panjang 15 menit setiap 4 siklus. Istirahat **tidak** dihitung produktif.
+- **Ingatkan istirahat** (opsional, dulu "Pomodoro"): satu saklar di bawah isian, 25/5, istirahat panjang 15 menit setiap 4 giliran. Pengingatnya notifikasi sungguhan saat waktunya istirahat dan saat mulai lagi: lewat sistem di Android dan Windows, di web hanya selama tabnya terbuka. Istirahat **tidak** dihitung produktif, dan tidak dianggap diam.
 - **Kunci fokus:** selama sesi berjalan, aplikasi terbatas dikunci (default aktif, lihat 04 §2.7).
 - **Sumber sesi:** `timer` · `pomodoro` · `manual` · `reader` (otomatis dari Buku) · `workspace` (opsional dari Workspace) · `auto` (cadangan untuk deteksi otomatis di masa depan).
 
 ### Catat Manual
-Formulir: jenis, tanggal, jam mulai, durasi, catatan. Contoh: "Olahraga 45 menit tadi pagi". Untuk penghitungan kuota, menit manual dibatasi `manualCountCapMinutes` (default 120 per hari) agar tetap jujur. Statistik tetap menampilkan semuanya.
+Formulir "Tadi mengerjakan apa?": nama, jenis, tanggal, jam mulai dan jam selesai. Contoh: "Olahraga 45 menit tadi pagi". Untuk penghitungan kuota, menit manual dibatasi `manualCountCapMinutes` (default 120 per hari) agar tetap jujur. Statistik tetap menampilkan semuanya.
 
 ### Catatan Waktu (ala Clockify, About #86)
-- Layar Produktif punya tab *Jadwal · Fokus · Tugas · Buku · Tim* (About #172; Tim hanya di ruang tim). Tab **Fokus** berisi catatan waktu; di atasnya ada bar timer: *"Sedang mengerjakan apa?"* (disimpan di `note`) + jenis + ▶ Mulai; tombol pilihan lain membuka lembar mulai lengkap (pomodoro). Saat sesi berjalan, bar menampilkan sesi itu.
-- Daftar sesi selesai dikelompokkan per **hari produktif** (batas hari pengguna) dengan total harian; tiap entri punya ▶ **lanjutkan** (mulai lagi dengan jenis, kartu, dan catatan yang sama).
+- Layar Produktif punya tab *Jadwal · Fokus · Tugas · Buku · Tim* (About #172; Tim hanya di ruang tim). Tab **Fokus** berisi catatan waktu; di atasnya satu isian *"Sedang mengerjakan apa?"* (disimpan di `note`), jenis, **Mulai**, dan saklar "Ingatkan istirahat". Saat timer berjalan, tempat itu menjadi panel "Sedang dikerjakan" dengan Selesai dan Jeda.
+- Daftar sesi selesai dikelompokkan per **hari produktif** (batas hari pengguna) dengan total harian. Hari ini dan kemarin terbuka, hari lain satu baris yang bisa dibuka; tiap entri punya ▶ **lanjutkan** (mulai lagi dengan jenis, kartu, dan catatan yang sama).
 - **Ubah sesi:** jenis, catatan, tanggal, jam mulai & selesai (`packages/core/src/productivity/time-log.ts`). Waktu aktif dihitung ulang = durasi − jeda − idle yang dibuang (jeda dipangkas bila lebih panjang dari durasi baru). Ditolak: selesai ≤ mulai, selesai di masa depan, lebih dari 24 jam. Sesi berjalan hanya bisa diubah jenis & catatannya. **Hapus** = soft delete dengan konfirmasi. Statistik & skor ikut menyesuaikan.
 - **Waktu di kartu:** total waktu kerja per kartu (termasuk sesi berjalan), penanda "Timer sedang berjalan", total per kolom dan per board, serta riwayat waktu di detail kartu.
 

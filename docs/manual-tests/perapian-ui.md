@@ -21,16 +21,16 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] Berpindah menu (Hari Ini → Jadwal → Produktif …): isi halaman muncul halus (pudar + naik sedikit), tidak terasa lambat.
 - [ ] Nyalakan **kurangi animasi** (Windows: Pengaturan → Aksesibilitas → Efek visual → Efek animasi **mati**; Android: Aksesibilitas → Hapus animasi). Isi halaman hanya memudar tanpa bergerak, landing tanpa animasi gulir.
 
-## Produktif ala Trello + Clockify
-- [ ] **Produktif** terbuka di tab **Catatan waktu**. Tulis "Baca bab 3", pilih jenis, tekan **Mulai** → bar timer muncul di atas, bagian "Sedang dikerjakan" tampil di layar ini.
-- [ ] **Selesai** → sesi tampil di hari ini dengan total hari itu.
-- [ ] Ketuk sesi → ubah jam mulai/selesai → **Simpan**: durasi dan total berubah. Jam selesai lebih kecil dari jam mulai dianggap hari berikutnya.
-- [ ] Coba jam selesai di masa depan → ditolak dengan pesan jelas.
-- [ ] **Hapus** sesi → konfirmasi → sesi hilang dan total turun. Cek di perangkat lain setelah sinkron.
-- [ ] ▶ di sesi lama → timer mulai dengan catatan & jenis yang sama.
-- [ ] Tombol jam di sebelah **Mulai** → lembar lengkap (pomodoro, kartu).
-- [ ] Tab **Papan** → daftar board dengan waktu kerja. Buka board, jalankan timer dari ▶ kartu: kartu menandai "timer berjalan"; setelah selesai, kartu & kolom menampilkan waktu kerja, detail kartu berisi **Riwayat waktu**. Tombol kembali membawa ke tab Papan.
-- [ ] Di HP: bar "Sedang mengerjakan apa?" tidak terpotong, tombol header muat satu baris (Statistik & Pengaturan cukup ikon).
+## Produktif (kelima tab, About #205 sampai #210)
+- [ ] **Jadwal** di HP: geser ke Rabu, tekan **+** → tanggalnya sudah Rabu. **Simpan** → kembali ke hari Rabu, bukan ke hari ini.
+- [ ] **Jadwal**: tekan lingkaran di jadwal yang lewat → selesai, ada **Urungkan**. Arti ikon tertulis di bawah daftar.
+- [ ] **Fokus**: tulis "Baca bab 3", pilih jenis, tekan **Mulai** → panel "Sedang dikerjakan" muncul di tempat isiannya. Pindah ke halaman lain: barnya memuat "Baca bab 3".
+- [ ] **Selesai** → catatannya tampil di Hari ini dengan total hari itu. Ketuk → ubah jam mulai/selesai → **Simpan**: lamanya dan totalnya berubah. Jam selesai di masa depan ditolak dengan pesan jelas.
+- [ ] ▶ di catatan lama → timer mulai dengan nama & jenis yang sama.
+- [ ] **Tugas**: di PC, Tugasku di kiri dan papan di kanan. Buka satu tugas → panel di kanan, isinya tidak bergeser. Di HP selayar penuh.
+- [ ] Papan di HP: geser antar kolom dengan jari terasa halus, kolomnya berhenti rapi di tepi, dan tepi yang memudar menandakan masih ada lanjutannya.
+- [ ] **Buku**: halaman 1 PDF terlihat utuh di bawah bilah alat. Di tema gelap EPUB ikut gelap, dan pratinjau papan tulis tidak menyilaukan.
+- [ ] **Tim**: titik biru di baris sendiri. **Undang** → tautannya bisa langsung disalin atau dibagikan.
 
 ## Layar lain
 - [ ] **Hari Ini** di desktop: panel "Sekarang" selebar halaman, lalu tiga kolom (Berikutnya, Tugas, Sejauh ini). Di HP satu kolom.

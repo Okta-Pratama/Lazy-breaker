@@ -25,7 +25,7 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 
 ## 3. Fitur Target Modul Buku
 ### 3.1 Perpustakaan
-- Rak "Sedang Dibaca", "Selesai", "Semua". Sampul, judul, penulis, progres %.
+- "Sedang dibaca" paling atas dengan tombol **Lanjutkan membaca**, lalu daftar bersampul kecil: judul, penulis, progres %. Kotak cari dan pilihan rak (Sedang dibaca, Selesai, Semua) muncul mulai tujuh buku (About #209).
 - **Pustaka = katalog** (About #66): semua buku di katalog admin **langsung tampil** di pustaka setiap pengguna; pembaca tidak menambah atau menghapus buku. Admin mengunggah EPUB/PDF (maks **50 MB**, About #63) lewat tombol **"Kelola katalog"** (hanya terlihat oleh admin); unggah, ubah, dan hapus katalog meminta **password akun admin** sekali per 15 menit (About #64). Unggah pribadi dan tautan ditiadakan (About #62).
 - Metadata EPUB (judul, penulis, sampul) diekstrak otomatis saat upload.
 - Cari dan urutkan (terakhir dibaca, judul, progres).
@@ -33,9 +33,9 @@ Claude Code **berhenti dan melapor** setelah audit, lalu menunggu persetujuan se
 ### 3.2 Reader
 - **EPUB:** `foliate-js` atau `epub.js`. **Jika Insbook sudah memakai salah satunya, pertahankan.** Lokasi disimpan sebagai **CFI**.
 - **PDF:** `pdfjs-dist`. Lokasi = nomor halaman.
-- **Pengaturan baca:** ukuran font, jenis font, spasi baris, margin, tema (terang/sepia/gelap), mode halaman atau gulir.
-- Daftar isi, pencarian dalam buku, bookmark, **highlight** (warna), **catatan** pada highlight.
-- **Mode Fokus Baca:** layar penuh, sembunyikan UI. Di Android, Guard mengunci aplikasi terbatas selama mode ini (lewat sesi produktif yang berjalan).
+- **Pengaturan baca:** ukuran font, jenis font, spasi baris, margin, tema (terang/sepia/gelap), mode halaman atau gulir. Temanya mengikuti tema aplikasi sampai pembaca memilih sendiri (About #209).
+- Daftar isi, pencarian dalam buku, **penanda** halaman, **sorotan** (warna), **catatan** pada sorotan.
+- **Kunci layar baca** (dulu Mode Fokus Baca): layar penuh, sembunyikan UI. Di Android, Guard mengunci aplikasi terbatas selama mode ini (lewat sesi produktif yang berjalan).
 
 ### 3.3 Progres & Sinkronisasi
 - `reading_progress` diperbarui (debounce 5 detik) setiap ganti halaman/posisi. Sinkron lintas perangkat, dengan tawaran "Lanjutkan dari halaman 120 (dibaca di Windows)".
@@ -69,9 +69,10 @@ Modul Buku hanya menampilkan buku dari katalog yang diunggah admin: buku milik a
 
 ## 8. Buku Sendiri (revisi 2026-12-25, About #172, #182, #183)
 Selain bacaan dari admin, pengguna menulis bukunya sendiri di tab Buku.
-- **Jenis:** Catatan kuliah, PRD, Catatan rapat, Kosong. PRD mengisi kerangka di halaman pertama; Catatan rapat di setiap halaman baru.
+- **Jenis:** Catatan kuliah, PRD, Catatan rapat, Kosong. Di layar PRD ditulis "Rencana produk (PRD)", dan tiap pilihan disertai contoh isinya. PRD mengisi kerangka di halaman pertama; Catatan rapat di setiap halaman baru.
 - **Halaman tetap 480 × 679 satuan** (A5): letak dan patahan baris sama di semua perangkat, yang berbeda hanya pembesarannya. HP satu halaman selebar layar, laptop dua halaman berdampingan.
 - **Isi halaman = kotak:** tulisan utama, kotak tulisan yang ditaruh bebas, gambar, papan tulis sisipan, dan goresan pena. Tulisan yang tidak muat pindah ke halaman berikutnya.
+- **Tidak hilang saat ditutup:** halaman yang belum sempat tersimpan dicatat darurat di perangkat lalu dipulihkan saat bukunya dibuka lagi (About #204).
 - **Ruang:** Ruang Pribadi atau ruang tim. Penyunting ke atas menulis, Pembaca membaca. Digabung per kotak; kotak yang sama diubah bersamaan menjadi salinan. Tidak ada kursor bersama secara langsung.
 - **Terhubung ke:** jadwal dan rapat ("Buka catatan"), Cari (isi halaman), Hari Ini (Lanjutkan), dan profil.
 - **Privasi:** isi buku tidak dikirim ke AI Coach. Teman satu tim hanya melihat jumlah buku, itu pun bila diizinkan.
