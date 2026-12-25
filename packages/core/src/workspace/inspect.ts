@@ -132,7 +132,7 @@ export function unionBox(boxes: readonly Box[]): Box {
 }
 
 /** Ruang yang ditempati setelah diputar. */
-function outerBox(e: SceneElement): Box {
+export function outerBox(e: SceneElement): Box {
   const box = boxed(e);
   const angle = num(e.angle);
   if (angle === 0) return box;
@@ -282,7 +282,7 @@ export function inspect(elements: Elements, ids: readonly string[]): Inspection 
 }
 
 /** Terapkan perubahan per elemen; `null` = tidak ada yang berubah. */
-function apply(
+export function apply(
   elements: Elements,
   patches: ReadonlyMap<string, Custom>,
   stamp: EditStamp,
@@ -431,7 +431,7 @@ function squareUp(from: Point[], moved: Point[], head: Point, tail: Point): Poin
 }
 
 /** Penutup setiap perubahan letak dan ukuran. */
-function finish(before: Elements, after: SceneElement[] | null, stamp: EditStamp) {
+export function finish(before: Elements, after: SceneElement[] | null, stamp: EditStamp) {
   return after && followArrows(before, settleTexts(before, after, stamp), stamp);
 }
 

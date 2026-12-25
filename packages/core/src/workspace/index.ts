@@ -1,3 +1,13 @@
+export {
+  isArranged,
+  LAYOUT_MAX,
+  readLayout,
+  setLayout,
+  settleLayouts,
+  usesLayouts,
+  type Layout,
+  type LayoutReading,
+} from './arrange';
 export * from './blb';
 export * from './design';
 export * from './editing-time';
