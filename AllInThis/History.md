@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Rencana fitur desain ala Figma (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`: bagian G sampai J
+- `docs/gaya-desain/desain-lengkap-pc.png`: contoh panel Gaya lengkap dan Prototipe
+**Commit:**
+- `57cdb5c` docs: rencana fitur desain ala Figma di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana dan gambar. Gradasi, bayangan, dan sudut berbeda diuji lewat SVG di editor, belum ada kode aplikasi.
+
 ## 2026-12-25 · Fase 10 · Contoh gambar panel Ukuran dan Gaya (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `docs/gaya-desain/ukuran-gaya-{pc,hp}.png` dan usulan tata letak di `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`

@@ -28,7 +28,7 @@
 - [x] Revisi sembilan poin (Cari, Produktif + buku sendiri + rapat tim, senyap ikut jadwal, Hari Ini & Pengaturan, Keuangan tidak tetap, profil, nama Penjaga, rumus, halaman buku tetap): delapan tahap di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` (About #170–#174). **Semua tahap selesai** (About #172–#174, #178–#183), menunggu review pemilik. Buku sendiri belum diuji di HP fisik: `docs/manual-tests/buku-sendiri.md`. Hasilnya: menu tinggal 6, tab Jadwal · Fokus · Tugas · Buku · Tim, Pengaturan tiga kelompok, rumus di papan tulis
 - [x] **Papan tulis untuk merancang, bagian A sampai C** (About #176, #177): papan baru cepat tersimpan, bingkai papan jadi sampul kartu, panel Rancang, papan tim bisa dibuka dan disunting anggota. Belum diuji di HP fisik: `docs/manual-tests/papan-rancangan.md`
 - [x] **Panel Lapisan di papan tulis** (About #186), bagian D dari rencana `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`. Belum diuji di HP fisik: `docs/manual-tests/papan-rancangan.md`
-- [ ] Papan tulis lebih lengkap, bagian E (Ukuran dan Gaya) dan F (alat dan komponen), di rencana yang sama: **menunggu persetujuan**; contoh gambar bagian E sudah ada
+- [ ] Papan tulis lebih lengkap, bagian E sampai J (ukuran dan gaya, gradasi dan bayangan, alat dan komponen, susun otomatis, prototipe, komponen induk), di rencana yang sama (About #188): **menunggu persetujuan**; contoh gambar sudah ada
 - [ ] Revisi per halaman bersama pemilik, satu per satu; landing page paling akhir
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
 - [ ] Agentic AI dengan DeepSeek: usulan tahap pertama ada di rencana yang sama (diskusi dulu)
