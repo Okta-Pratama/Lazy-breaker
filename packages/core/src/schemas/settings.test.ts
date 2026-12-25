@@ -100,11 +100,11 @@ describe('ui.reader: pengaturan baca EPUB (07 §3.2)', () => {
     fontFamily: 'publisher',
     lineHeight: 1.5,
     margin: 'normal',
-    theme: 'light',
+    theme: 'auto',
     flow: 'paginated',
   };
 
-  it('default: ukuran 100%, font penerbit, spasi 1,5, margin normal, tema terang, mode halaman', () => {
+  it('default: ukuran 100%, font penerbit, spasi 1,5, margin normal, tema ikut aplikasi, mode halaman', () => {
     expect(defaultUserSettings().ui.reader).toEqual(defaults);
   });
 

@@ -250,7 +250,7 @@ const READER_DEFAULTS = {
   fontFamily: 'publisher',
   lineHeight: 1.5,
   margin: 'normal',
-  theme: 'light',
+  theme: 'auto',
   flow: 'paginated',
 } as const;
 
@@ -284,8 +284,9 @@ export const readerSettingsSchema = z
       .enum(['narrow', 'normal', 'wide'])
       .default(READER_DEFAULTS.margin)
       .catch(READER_DEFAULTS.margin),
+    /** `auto` = ikut tema aplikasi, sampai pembaca memilih sendiri. */
     theme: z
-      .enum(['light', 'sepia', 'dark'])
+      .enum(['auto', 'light', 'sepia', 'dark'])
       .default(READER_DEFAULTS.theme)
       .catch(READER_DEFAULTS.theme),
     /** Mode halaman (kolom) atau gulir. */

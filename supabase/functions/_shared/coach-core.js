@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: a40ce904aa0cb956
+// source-hash: 4aa89dc243210c25
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6040,7 +6040,7 @@ var READER_DEFAULTS = {
 	fontFamily: "publisher",
 	lineHeight: 1.5,
 	margin: "normal",
-	theme: "light",
+	theme: "auto",
 	flow: "paginated"
 };
 /**
@@ -6063,7 +6063,9 @@ var readerSettingsSchema = object({
 		"normal",
 		"wide"
 	]).default(READER_DEFAULTS.margin).catch(READER_DEFAULTS.margin),
+	/** `auto` = ikut tema aplikasi, sampai pembaca memilih sendiri. */
 	theme: _enum([
+		"auto",
 		"light",
 		"sepia",
 		"dark"
