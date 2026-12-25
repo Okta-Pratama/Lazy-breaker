@@ -49,6 +49,11 @@ export interface ListRowProps {
    */
   trailing?: ReactNode;
   /**
+   * Satu tombol di ujung kanan, mis. lingkaran selesai. Selalu di tengah tinggi barisnya dan tidak
+   * pernah turun ke bawah judul.
+   */
+  control?: ReactNode;
+  /**
    * `center` bila tombol di kanan perlu sejajar tengah dengan dua baris tulisannya, `start` bila
    * kolom kirinya lingkaran yang harus sejajar dengan baris pertama judul.
    */
@@ -70,6 +75,7 @@ export function ListRow({
   title,
   note,
   trailing,
+  control,
   align = 'baseline',
   compact = false,
   children,
@@ -108,6 +114,7 @@ export function ListRow({
         ) : null}
         {children ? <div className="w-full">{children}</div> : null}
       </div>
+      {control ? <div className="flex shrink-0 self-center">{control}</div> : null}
     </li>
   );
 }
