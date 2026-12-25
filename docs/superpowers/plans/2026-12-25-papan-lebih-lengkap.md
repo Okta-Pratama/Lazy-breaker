@@ -50,9 +50,10 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Sambungan disimpan di `customData` benda asalnya.
 - Hasilnya (About #194): benda, kelompok, atau bingkai utuh bisa disambungkan; tujuannya halaman lain atau **Kembali ke sebelumnya**; enam gerakan. Belum ada: gulir di dalam halaman, lapisan yang muncul di atas halaman (dialog), pemicu selain ketukan, dan tautan prototipe untuk dibagikan.
 
-## Bagian J: komponen induk
+## Bagian J: komponen induk ✅
 - Ubah satu induk, semua salinannya ikut. Teks di tiap salinan boleh berbeda.
-- Paling berisiko: harus tetap benar saat dua perangkat mengubah papan yang sama. Dikerjakan paling akhir.
+- Paling berisiko: harus tetap benar saat dua perangkat mengubah papan yang sama.
+- Hasilnya (About #195): satu kelompok atau satu bentuk bisa dijadikan induk; salinannya dibuat dengan tombol, Ctrl+D, atau salin dan tempel. Belum ada: varian (misalnya tombol biasa dan tombol mati dalam satu induk), dan induk yang dipakai lintas papan.
 
 Contoh gambar G, H, dan I: [PC](../../gaya-desain/desain-lengkap-pc.png). Gambar HP dibuat sebelum bagiannya dikerjakan.
 
@@ -67,7 +68,7 @@ Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), p
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I ✅ → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
+D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I ✅ → J ✅ → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.

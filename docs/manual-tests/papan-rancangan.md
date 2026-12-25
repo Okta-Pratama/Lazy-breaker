@@ -80,3 +80,11 @@ Yang diperiksa: menarik titik biru dengan jari terasa pas, dan gerakannya mulus 
 49. Ketuk **Coba prototipe**. Ketuk tempat kosong: Tombolnya menyala sebentar. Ketuk Tombol: halaman kedua bergeser masuk dengan mulus.
 50. Selama prototipe terbuka, tekan tombol kembali Android dan catat apa yang terjadi. Ini belum diatur khusus; yang pasti menutup prototipe adalah tombol silang di kiri atas.
 51. Buka papan yang sama sebagai anggota tim yang hanya bisa melihat. Tombol **Coba** (gambar segitiga) ada di atas dan bisa dipakai.
+
+## Komponen induk
+Yang diperiksa: panelnya mudah dipakai dengan jari, dan dua perangkat yang mengubah papan yang sama tetap cocok.
+
+52. Di HP: sisipkan bingkai **HP**, lalu **Kartu**. Ketuk Kartu, tombol tambah, **Gaya**, lalu nyalakan **Komponen induk**.
+53. Ketuk **Tambah salinan** dua kali. Ketuk **Lihat induk**, lalu ganti warna isinya: ketiga kartu berubah bersamaan.
+54. Ketuk dua kali tulisan di salah satu salinan dan ganti. Ubah lagi warna induknya: warnanya ikut, tulisannya tetap.
+55. Buka papan yang sama di laptop. Matikan internet HP, ganti tulisan induk di HP, lalu ganti warna induk di laptop. Nyalakan internet HP: semua kartu mendapat tulisan dan warna yang baru.

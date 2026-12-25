@@ -102,6 +102,18 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Halaman tujuan yang dihapus: sambungannya tidak berlaku lagi dan panel menyebutnya. Komponen saya yang disisipkan di papan lain melepas sambungan ke halaman yang tidak ada di sana.
 - Disimpan di `customData`: `lbLinks[<id kelompok> atau self]` = `{to, move}` di benda asalnya, dan `lbStart` di bingkai pertama.
 
+### 4.10 Komponen induk (About #195)
+- Tab **Gaya**, sakelar **Komponen induk**. Berlaku untuk satu kelompok (selain tabel) atau satu kotak, elips, belah ketupat, gambar, atau rumus. Bingkai, garis, dan teks sendirian tidak bisa.
+- Salinannya dibuat dengan **Tambah salinan**, Ctrl+D, atau salin dan tempel. Menyalin sebuah salinan juga menghasilkan salinan dari induk yang sama.
+- Yang diubah di induk (ukuran, warna, teks, efek, susunan, urutan tumpukan, bagian yang ditambah atau dihapus) ikut berubah di semua salinan. Letak salinan tidak ikut bergeser.
+- **Yang dibuat berbeda di satu salinan tidak ditimpa**, per sifat: tulisan boleh lain sementara warnanya tetap mengikuti. **Samakan dengan induk** membuang semua perbedaannya kecuali nama lapisan dan sambungan prototipe; tombolnya hanya muncul bila memang ada bedanya.
+- **Lihat induk** memilih induknya di kanvas. **Lepas** membuat satu salinan berdiri sendiri. Mematikan sakelar di induk melepas semua salinannya.
+- Komponen boleh berada di dalam komponen lain.
+- Induk yang dihapus: salinannya tetap ada dan bisa diubah sendiri. Kalau penghapusannya diurungkan, salinannya mengikuti lagi.
+- Panel Lapisan memberi lambang berbeda untuk induk dan salinannya.
+- Induk dan salinannya harus di papan yang sama. Komponen saya (§4.7) berdiri sendiri: yang disisipkan tidak mengikuti papan asalnya.
+- Disimpan di `customData.lbCopies[<id komponen>]` setiap elemen, tanpa tabel baru. Perubahannya selalu dihitung dari papan sebelum dan sesudahnya, jadi hanya perangkat yang mengubah induk yang menulis salinannya, dan penggabungan dua perangkat (§5) tetap per elemen.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -135,7 +147,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
-- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), Susun otomatis (§4.8), serta Prototipe (§4.9), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), Susun otomatis (§4.8), Prototipe (§4.9), serta Komponen induk (§4.10), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

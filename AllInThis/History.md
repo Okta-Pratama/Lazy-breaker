@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Komponen induk di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/copies.ts`: tanda induk dan salinan, penerusan perubahan, samakan, lepas, dan salinan baru
+- `packages/core/src/workspace/arrange.ts`: benda baru di depan susunan tanpa kotak yang diurungkan kini kembali persis
+- `packages/core/src/workspace/saved.ts`: Komponen saya tidak membawa ikatan ke papan asalnya
+- `StylePanel.tsx`, `LayersPanel.tsx`, `WhiteboardEditor.tsx`: bagian Komponen induk di Gaya, lambangnya di Lapisan
+- `apps/app/e2e/frames.spec.ts`: E2E komponen induk
+**Commit:**
+- `3e55ae8` fix(core): urungkan benda baru di depan susunan tanpa kotak
+- `01ff6c8` feat(core): komponen induk yang salinannya ikut berubah
+- `ac1aec7` feat(workspace): komponen induk di panel Gaya dan Lapisan
+- docs: commit dokumen ini sendiri
+**Catatan:** Diperiksa: core 965, ui 55, platform 56, db 101, app 456, lint, typecheck, build, dan E2E 19/19. Papan 1.000 elemen dengan 200 salinan: 14 ms per perubahan. Dua perangkat diuji di logika penggabungan, belum dengan HP fisik. Android belum dibangun ulang. Database tidak berubah.
+
 ## 2026-12-25 · Fase 10 · Papan tulis: prototipe (bagian I) (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/prototype.ts` + tes: sambungan, halaman pertama, dan daerah ketuk per halaman
