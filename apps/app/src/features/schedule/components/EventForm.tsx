@@ -8,7 +8,7 @@ import { Fold } from '@/shared/Fold';
 import { SelectField } from '@/shared/SelectField';
 import { describeEffects, describeReminders, reminderLength } from '../lib/describe';
 import { CATEGORIES, categoryDefaults, type DraftError, type EventDraft } from '../lib/draft';
-import { ToggleChip } from './ToggleChip';
+import { ToggleChip } from '@/shared/ToggleChip';
 import { WhenFields } from './WhenFields';
 
 const REMINDER_OPTIONS = [0, 5, 10, 15, 30, 60, 120, 1440] as const;

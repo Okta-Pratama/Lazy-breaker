@@ -36,9 +36,9 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   await page.goto('/focus?view=boards');
   await page.getByRole('link', { name: /Papan Utama/ }).click();
   const todo = page.getByRole('region', { name: 'Akan Dikerjakan' });
-  await todo.getByLabel('Judul kartu baru').fill('Tugas E2E');
-  await todo.getByLabel('Judul kartu baru').press('Enter');
-  await expect(todo.getByRole('button', { name: 'Buka kartu Tugas E2E' })).toBeVisible();
+  await todo.getByLabel('Tugas baru di Akan Dikerjakan').fill('Tugas E2E');
+  await todo.getByLabel('Tugas baru di Akan Dikerjakan').press('Enter');
+  await expect(todo.getByRole('button', { name: 'Buka tugas Tugas E2E' })).toBeVisible();
 
   // 2. ▶ dari kartu tanpa jenis → pilih Ngoding → bar timer muncul.
   await todo.getByRole('button', { name: 'Mulai fokus: Tugas E2E' }).click();

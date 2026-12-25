@@ -10,9 +10,9 @@ import { WhiteboardsPanel } from '@/features/workspace';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { PAGE_CLASS } from '@/shared/Page';
 import { useDocumentTitle } from '@/shared/use-document-title';
-import { BoardsPanel } from '../components/BoardsPanel';
 import { FocusSettingsButton } from '../components/FocusSettingsButton';
 import { LogPanel } from '../components/LogPanel';
+import { TasksPanel } from '../components/TasksPanel';
 import { TeamSchedule } from '../components/TeamSchedule';
 import { useTimerStore } from '../lib/timer-store';
 import { focusViewOf, focusViews, type FocusView } from '../lib/views';
@@ -77,7 +77,7 @@ export function Component() {
               <TeamSchedule key={active.space.id} active={active} actions={actions} />
             ) : null}
             {view === 'log' ? <LogPanel inTeam={team} /> : null}
-            {view === 'boards' ? <BoardsPanel active={active} /> : null}
+            {view === 'boards' ? <TasksPanel key={active.space.id} active={active} /> : null}
             {view === 'books' ? (
               <div className="flex flex-col gap-10 sm:gap-12">
                 <NotebooksPanel />

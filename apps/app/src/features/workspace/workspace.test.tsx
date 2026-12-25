@@ -433,7 +433,7 @@ describe('editor whiteboard', () => {
       });
       cardId = card.id;
     });
-    expect(await screen.findByText('Ditautkan ke kartu')).toBeInTheDocument();
+    expect(await screen.findByText('Ditautkan ke tugas')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Rangkum Bab 2' });
     expect(link).toHaveAttribute('href', `/focus/boards/${boardId}?card=${cardId}`);
     expect(router.state.location.pathname).toMatch(/^\/workspace\//);

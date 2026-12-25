@@ -701,9 +701,6 @@
   },
   "focus": {
     "title": "Productive",
-    "emptyTitle": "No boards yet",
-    "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
-    "action": "Create your first board",
     "boardTitle": "Board",
     "statsTitle": "Progress",
     "statsEmptyTitle": "No productivity data yet",
@@ -715,95 +712,105 @@
     "create": "Create",
     "cancel": "Cancel",
     "save": "Save",
-    "saving": "Saving…",
-    "archivedBoards": "Archived",
-    "cardsCount_one": "{{count}} card",
-    "cardsCount_other": "{{count}} cards",
     "defaultColumns": {
       "todo": "To Do",
       "doing": "Doing",
       "done": "Done"
     },
     "board": {
-      "back": "All boards",
+      "back": "All tasks",
       "notFoundTitle": "Board not found",
-      "notFoundDescription": "This board was deleted or has not synced to this device yet.",
+      "notFoundDescription": "This board was deleted, or has not reached this device yet.",
       "settings": "Board settings",
-      "archive": "Archive board",
+      "archive": "Archive",
       "unarchive": "Unarchive",
-      "archived": "This board is archived",
+      "archived": "This board is archived. Its tasks do not show in Today.",
       "delete": "Delete board",
       "deleteConfirmTitle": "Delete this board?",
-      "deleteConfirmBody": "All its columns and cards are deleted too.",
+      "deleteConfirmBody": "All its columns and tasks are deleted too.",
       "addColumn": "Add column",
       "columnName": "Column name",
-      "noColumns": "No columns yet. Add the first column."
+      "noColumns": "No columns yet. Add the first one.",
+      "nameMissing": "Write the board name first.",
+      "archiveHint": "Archived boards are kept aside, and their tasks do not show in Today.",
+      "unarchiveHint": "Unarchive it to show its tasks in Today again.",
+      "columnMissing": "Write the column name first."
     },
     "column": {
       "settings": "Column settings {{title}}",
       "title": "Column name",
-      "wipLimit": "WIP limit (optional)",
-      "wipHint": "The column is flagged when it holds more cards than the limit.",
-      "wipExceeded": "Over WIP limit ({{count}}/{{limit}})",
       "isDone": "Done column",
-      "isDoneHint": "Cards moved here count as done. One done column per board.",
+      "isDoneHint": "Tasks moved here count as done. Only one column per board.",
       "delete": "Delete column",
       "deleteConfirmTitle": "Delete this column?",
-      "deleteConfirmBody_one": "{{count}} card in it is deleted too.",
-      "deleteConfirmBody_other": "{{count}} cards in it are deleted too.",
-      "addCard": "Add card",
-      "cardTitle": "New card title",
-      "empty": "No cards yet",
-      "doneBadge": "Done"
+      "deleteConfirmBody_one": "{{count}} task in it is deleted too.",
+      "deleteConfirmBody_other": "{{count}} tasks in it are deleted too.",
+      "addCard": "Add a task",
+      "cardTitle": "New task in {{column}}",
+      "empty": "No tasks yet",
+      "doneBadge": "Done column",
+      "limit": "Task limit (optional)",
+      "limitHint": "The column is flagged when it holds more tasks than this.",
+      "limitError": "Enter a whole number above 0, or leave it empty.",
+      "overLimit_one": "Over the limit of {{count}} task",
+      "overLimit_other": "Over the limit of {{count}} tasks",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "deleteConfirmEmpty": "This column is empty."
     },
     "card": {
-      "open": "Open card {{title}}",
-      "details": "Card details",
+      "open": "Open task {{title}}",
+      "details": "Task details",
       "title": "Title",
-      "description": "Description",
-      "descriptionHint": "Supports Markdown: **bold**, _italic_, lists and links.",
-      "preview": "Preview",
-      "edit": "Write",
-      "noDescription": "No description yet.",
+      "description": "Notes",
+      "descriptionHint": "You can use **bold**, _italic_, lists with a - sign, and links.",
+      "preview": "See the result",
+      "edit": "Edit",
       "checklist": "Checklist",
-      "checklistAdd": "Add",
-      "checklistItem": "New checklist item",
+      "checklistItem": "New item",
       "checklistRemove": "Remove item {{text}}",
-      "checklistProgress": "Checklist {{done}} of {{total}}",
+      "checklistProgress": "{{done}} of {{total}}",
       "labels": "Labels",
-      "labelsHint": "Separate with commas, e.g. college, work",
       "priority": "Priority",
       "priorities": {
         "1": "Low",
         "2": "Medium",
         "3": "High"
       },
-      "priorityShort": "Priority {{priority}}",
       "due": "Due",
       "estimate": "Estimate (minutes)",
       "activityType": "Activity type",
-      "book": "Linked book",
+      "book": "Book",
       "none": "None",
       "column": "Column",
-      "delete": "Delete card",
-      "deleteConfirmTitle": "Delete this card?",
-      "deleteConfirmBody": "The card is removed from the board.",
+      "delete": "Delete",
+      "deleteConfirmTitle": "Delete this task?",
+      "deleteConfirmBody": "The task is removed from its board. Time already logged stays.",
       "completedAt": "Done {{date}}",
       "errors": {
-        "title": "Title is required (up to 200 characters).",
-        "estimate": "Estimate must be a whole number above 0.",
-        "due": "Invalid due date or time."
+        "title": "Write the title first.",
+        "estimate": "Enter a whole number above 0, or leave it empty.",
+        "due": "Choose the date too."
       },
       "openWhiteboard": "Open whiteboard",
       "design": {
         "title": "Design picture",
-        "hint": "Show part of a whiteboard as this card's cover.",
+        "hint": "Show part of a whiteboard as the cover of this task.",
         "noBoards": "There are no whiteboards in this space yet.",
         "pick": "Choose picture",
         "change": "Change",
         "detach": "Remove",
-        "removed": "The frame was deleted from the board, so this card has no picture."
-      }
+        "removed": "The frame was deleted from the board, so this task has no picture."
+      },
+      "checklistExample": "Example: Find sources",
+      "checklistLabel": "Checklist {{done}} of {{total}}",
+      "labelNew": "New label",
+      "labelExample": "Example: college",
+      "dueTime": "Time (optional)",
+      "askType": "Ask when starting",
+      "more": "Picture, book, and time estimate",
+      "spentOf": "{{spent}} of {{estimate}}",
+      "estimated": "about {{time}}"
     },
     "due": {
       "lateSince": "Late since {{since}}",
@@ -818,13 +825,14 @@
       "labels": "Labels",
       "priority": "Priority",
       "due": "Due",
-      "all": "All",
       "overdue": "Overdue",
       "today": "Today",
       "week": "This week",
       "clear": "Clear filters",
-      "dragDisabled": "Dragging is off while filters are active.",
-      "noMatch": "No cards match the filters."
+      "dragDisabled": "Tasks cannot be dragged while filtering.",
+      "noMatch": "No tasks match.",
+      "match": "{{shown}} of {{total}} tasks match.",
+      "noneHere": "No match here"
     },
     "dnd": {
       "instructions": "To move, focus the handle and press Space or Enter. Use the arrow keys to move, Space or Enter to drop, Escape to cancel.",
@@ -833,16 +841,19 @@
       "overNone": "{{title}} is not over a drop area.",
       "dropped": "Dropped {{title}}.",
       "cancelled": "Moving {{title}} was cancelled.",
-      "handleCard": "Move card {{title}}",
+      "handleCard": "Move task {{title}}",
       "handleColumn": "Move column {{title}}"
     },
     "tasks": {
       "title": "Tasks",
-      "openBoard": "Open board {{board}}",
-      "boards": "Boards",
       "none": "No tasks due soon.",
       "complete": "Mark {{title}} done",
-      "failed": "Could not complete the task. Try again."
+      "failed": "Could not complete the task. Try again.",
+      "all": "All tasks",
+      "mine": "My tasks",
+      "empty": "No tasks yet. Write the first one above.",
+      "emptyReader": "No tasks for you in this space yet.",
+      "allDone": "All your tasks are done."
     },
     "breaks": {
       "label": "Remind me to take breaks",
@@ -946,9 +957,7 @@
       "boardTime": "{{time}} worked",
       "cardTime": "Time spent {{time}}",
       "runningCard": "Timer running",
-      "columnTime": "Column time spent {{time}}",
       "cardHistory": "Time history",
-      "cardHistoryEmpty": "No time entries for this task yet.",
       "errors": {
         "order": "End time must be after start time.",
         "future": "The end time has not passed yet.",
@@ -1088,17 +1097,11 @@
       "todayStreak_other": "Target met {{count}} days in a row",
       "openStats": "Open Progress"
     },
-    "emptyHighlights": [
-      "To do, Doing, and Done columns",
-      "Start a timer straight from a card",
-      "See how long each task really took"
-    ],
     "boardRow": {
       "progress": "{{done}} of {{total}} done",
       "noCards": "No tasks yet",
-      "due": "Next due {{date}}",
-      "late": "Overdue since {{date}}",
-      "noDue": "No due date yet"
+      "late_one": "{{count}} late",
+      "late_other": "{{count}} late"
     },
     "teamSchedule": {
       "hint": "Meetings and task deadlines for this team. Your own schedule is in",
@@ -1106,6 +1109,22 @@
       "late": "Overdue",
       "unassigned": "Not assigned yet",
       "empty": "No meetings or task deadlines in this team yet."
+    },
+    "newBoardHint": "It starts with three columns: To Do, Doing, and Done. You can change them all.",
+    "boardNameExample": "Example: Thesis",
+    "boardsEmpty": "A board groups tasks by stage: To Do, Doing, then Done.",
+    "archivedBoards_one": "Archived ({{count}})",
+    "archivedBoards_other": "Archived ({{count}})",
+    "defaultBoard": "Main Board",
+    "quick": {
+      "label": "New task",
+      "placeholder": "Write a new task",
+      "due": "Due",
+      "noDue": "No due date",
+      "board": "Board",
+      "add": "Add",
+      "empty": "Write the task first.",
+      "failed": "Could not save the task. Try again."
     }
   },
   "workspace": {
@@ -1229,7 +1248,7 @@
       "loadError": "The whiteboard could not be loaded. Check your connection and try again.",
       "retry": "Try again",
       "reloaded": "Updated with changes from another device.",
-      "linkedTo": "Linked to card",
+      "linkedTo": "Linked to task",
       "welcome": "Start drawing: pick a tool above, or insert a Table, Formula, or Design part."
     },
     "table": {
@@ -1384,7 +1403,7 @@
     "showMore_other": "Show {{count}} more whiteboards",
     "frames": {
       "title": "Choose a design picture",
-      "hint": "It becomes the card cover and updates when the board changes.",
+      "hint": "It becomes the task cover and updates when the board changes.",
       "board": "Whiteboard",
       "part": "Part to show",
       "wholeBoard": "Whole board",
@@ -2629,7 +2648,7 @@
         "checkins": "Check-in counts, on-time wake-ups, Lazy Lock, and emergency unlocks"
       },
       "neverTitle": "What is never sent",
-      "never": "Card titles, notes, book content, location, photos/camera, and transaction lists.",
+      "never": "Task titles, notes, book content, location, photos/camera, and transaction lists.",
       "shareAppNames": "Include app names (e.g. \"Instagram 120 minutes\")",
       "includeFinance": "Include a finance summary: percent used per pocket, no amounts",
       "enable": "Turn on Coach",
@@ -3089,7 +3108,7 @@
     "roleHints": {
       "owner": "Full access, including deleting the space",
       "admin": "Invites & manages members",
-      "editor": "Creates & edits cards and whiteboards",
+      "editor": "Creates & edits tasks and whiteboards",
       "viewer": "Views & comments"
     },
     "readOnly": "You are a Viewer in this space: you can view and comment, not edit.",
@@ -3184,7 +3203,7 @@
       "summary": "{{inviter}} invited you to {{space}} as {{role}}.",
       "summaryNoInviter": "You are invited to {{space}} as {{role}}.",
       "consentTitle": "Before you join",
-      "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
+      "consentWhat": "What is recorded: work time on this space's tasks while your timer runs, live status while the timer runs, and idle time.",
       "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
       "consentNever": "Never shared: schedule, prayers, sleep, alarms, app lock, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
       "consentStop": "How to stop: pause the timer any time, or leave the space in the space settings.",
@@ -3223,7 +3242,7 @@
       "SPACE_DELETE_OWNER_ONLY": "Only the Owner can delete the space.",
       "SPACE_NEW_OWNER_INVALID": "The new owner must be an active member of this space.",
       "OWNER_MUST_TRANSFER": "Transfer ownership before leaving.",
-      "CARD_ASSIGNEE_NOT_MEMBER": "Cards can only be assigned to space members."
+      "CARD_ASSIGNEE_NOT_MEMBER": "Tasks can only be assigned to space members."
     },
     "events": {
       "joined": "You joined {{name}}.",
@@ -3237,7 +3256,7 @@
       "title": "Activity",
       "empty": "No activity yet.",
       "more": "Show more",
-      "card_created": "{{actor}} created the card \"{{title}}\"",
+      "card_created": "{{actor}} created the task \"{{title}}\"",
       "card_moved": "{{actor}} moved \"{{title}}\" from {{from}} to {{to}}",
       "card_completed": "{{actor}} completed \"{{title}}\"",
       "card_assigned": "{{actor}} assigned \"{{title}}\" to {{assignee}}",
@@ -3276,11 +3295,11 @@
       "mentioned": "{{actor}} mentioned you on \"{{title}}\"",
       "my_card_done": "{{actor}} completed \"{{title}}\"",
       "channelName": "Team spaces",
-      "channelDescription": "When you are assigned, mentioned, or your assigned card is done"
+      "channelDescription": "When you are assigned, mentioned, or your assigned task is done"
     },
     "tracking": {
       "titleOf": "{{name}} report",
-      "privacy": "Recorded only while a member runs a timer on a card in this space. No screenshots, keylogging, or location.",
+      "privacy": "Recorded only while a member runs a timer on a task in this space. No screenshots, keylogging, or location.",
       "liveTitle": "Right now",
       "live": "Live status",
       "delayed": "Not connected live yet; status updates on each sync (about 30 seconds).",
@@ -3303,7 +3322,7 @@
       "groupBy": "Group by",
       "group": {
         "member": "Member",
-        "card": "Card",
+        "card": "Task",
         "day": "Day"
       },
       "col": {
@@ -3320,7 +3339,7 @@
       "empty": "No sessions in this range yet.",
       "ownOnly": "You are seeing your own report. Reports for all members are for Owners and Admins only.",
       "viewerNoReport": "Viewers see live status only, not time reports.",
-      "noCard": "(no card)",
+      "noCard": "(no task)",
       "todayTeam": "Your team now",
       "onlineNow": "{{names}} online",
       "moreMembers_one": "{{count}} more",
@@ -3675,7 +3694,9 @@
     "action": "Undo",
     "completed": "\"{{name}}\" done",
     "markedDone_one": "{{count}} schedule marked done",
-    "markedDone_other": "{{count}} schedules marked done"
+    "markedDone_other": "{{count}} schedules marked done",
+    "saved": "\"{{name}}\" saved",
+    "reopened": "\"{{name}}\" moved to {{column}}"
   },
   "search": {
     "title": "Search",
@@ -3758,7 +3779,7 @@
       },
       "team": {
         "q": "What can my team see?",
-        "a": "Only the team space and the time you log on its cards. Your schedule, prayers, finances, and Personal Space are never visible."
+        "a": "Only the team space and the time you log on its tasks. Your schedule, prayers, finances, and Personal Space are never visible."
       },
       "privacy": {
         "q": "How do I get a copy of my data?",

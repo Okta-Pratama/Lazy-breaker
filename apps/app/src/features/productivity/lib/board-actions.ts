@@ -129,6 +129,7 @@ export async function createCard(
   title: string,
   cards: readonly Card[],
   now: Date,
+  extra: Partial<Pick<CreateInput<'cards'>, 'due_at' | 'assignee_id'>> = {},
 ): Promise<Card> {
   const input: CreateInput<'cards'> = {
     space_id: column.space_id,
@@ -148,6 +149,7 @@ export async function createCard(
     linked_whiteboard_frame_id: null,
     linked_book_id: null,
     assignee_id: null,
+    ...extra,
   };
   return repos.cards.create(input);
 }

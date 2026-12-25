@@ -17,7 +17,7 @@ import {
   type RepeatChoice,
 } from '../lib/draft';
 import { Toggle } from './Toggle';
-import { ToggleChip } from './ToggleChip';
+import { ToggleChip } from '@/shared/ToggleChip';
 
 /** Dua isian berdampingan; di layar 320px satu kolom karena tanggalnya tidak muat. */
 const PAIR = 'grid items-start gap-4 min-[360px]:grid-cols-2';

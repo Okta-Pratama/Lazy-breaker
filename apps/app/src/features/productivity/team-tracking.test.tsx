@@ -290,7 +290,7 @@ describe('halaman tracking', () => {
     expect(screen.queryByRole('table')).toBeNull();
 
     await app.router.navigate(`/focus/boards/${board.id}`);
-    await screen.findByRole('button', { name: 'Buka kartu Logo' });
+    await screen.findByRole('button', { name: 'Buka tugas Logo' });
     expect(screen.queryByRole('button', { name: 'Mulai fokus: Logo' })).toBeNull();
   }, 20_000);
 

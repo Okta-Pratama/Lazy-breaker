@@ -128,7 +128,8 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
 
   // A memasangnya di kartu.
   await pageA.goto(boardUrl);
-  await pageA.getByRole('button', { name: 'Buka kartu Halaman masuk' }).click();
+  await pageA.getByRole('button', { name: 'Buka tugas Halaman masuk' }).click();
+  await pageA.getByRole('button', { name: 'Gambar, buku, dan perkiraan waktu' }).click();
   await pageA.getByRole('button', { name: 'Pilih gambar' }).click();
   const picker = pageA.getByRole('dialog', { name: 'Pilih gambar rancangan' });
   await expect(picker.getByRole('radio', { name: 'Bingkai 1' })).toBeChecked();
@@ -158,7 +159,7 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
   expect(
     await coverB.evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth)),
   ).toBeGreaterThan(100);
-  await pageB.getByRole('button', { name: 'Buka kartu Halaman masuk' }).click();
+  await pageB.getByRole('button', { name: 'Buka tugas Halaman masuk' }).click();
   await pageB.getByRole('link', { name: /Rancangan/ }).click();
   await expect(pageB).toHaveURL(/\?frame=/);
   await expect(pageB.locator('.excalidraw canvas').first()).toBeVisible();
@@ -179,7 +180,7 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
   await pageB.keyboard.press('ControlOrMeta+a');
   await pageB.keyboard.press('Delete');
   await expect(coverA).toBeHidden({ timeout: 60_000 });
-  await pageA.getByRole('button', { name: 'Buka kartu Halaman masuk' }).click();
+  await pageA.getByRole('button', { name: 'Buka tugas Halaman masuk' }).click();
   await expect(pageA.getByText(/Bingkainya sudah dihapus dari papan/)).toBeVisible();
 });
 

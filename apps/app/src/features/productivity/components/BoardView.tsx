@@ -25,11 +25,12 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { DayOptions, RowOf } from '@lazy-breaker/core';
-import { Badge, Button, cn } from '@lazy-breaker/ui';
-import { GripVertical, Plus, Settings2 } from 'lucide-react';
+import { Button, cn } from '@lazy-breaker/ui';
+import { CircleCheck, GripVertical, Plus, Settings2 } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatSpent } from '../lib/spent';
+import { AddColumn } from './AddColumn';
 import { CardTile } from './CardTile';
 
 type Card = RowOf<'cards'>;
@@ -38,17 +39,21 @@ type Containers = Record<string, string[]>;
 
 export interface BoardViewProps {
   columns: Column[];
-  /** Kartu yang ditampilkan (sudah difilter), urut posisi. */
+  /** Kartu yang ditampilkan (sudah disaring), urut posisi. */
   cards: Card[];
-  /** Jumlah semua kartu per kolom (untuk WIP), tidak terpengaruh filter. */
+  /** Jumlah semua kartu per kolom (untuk batasnya), tidak terpengaruh saringan. */
   totals: Record<string, number>;
   now: Date;
   options: DayOptions;
-  /** Filter aktif: geser kartu dimatikan agar indeks tidak salah hitung. */
+  /** Sedang disaring: geser kartu dimatikan agar indeks tidak salah hitung. */
   cardDragDisabled: boolean;
   onOpenCard: (card: Card) => void;
+  /** Kolom tujuan lingkaran di kartu; `undefined` = kartunya tanpa lingkaran. */
+  toggleTarget: (card: Card) => Column | undefined;
+  onToggleCard: (card: Card, target: Column) => void;
   onStartCard: (card: Card) => void;
   onOpenColumn: (column: Column) => void;
+  onAddColumn: (title: string) => Promise<void>;
   onAddCard: (column: Column, title: string) => Promise<void>;
   onMoveCard: (card: Card, toColumn: Column, toIndex: number) => Promise<void>;
   onMoveColumn: (column: Column, toIndex: number) => Promise<void>;
@@ -59,6 +64,18 @@ export interface BoardViewProps {
   /** Pembaca di ruang tim: tanpa tambah kartu & pengaturan kolom. */
   readOnly?: boolean;
 }
+
+/**
+ * Pegangan untuk keyboard. Mouse dan sentuh menggeser dari mana saja, jadi pegangannya baru terlihat
+ * saat difokus dan tidak pernah menghalangi yang di bawahnya.
+ */
+const HANDLE_CLASS =
+  'pointer-events-none absolute top-1 right-1 z-20 grid size-9 place-items-center rounded-md border bg-card text-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring';
+
+// dnd-kit mengetik listener sebagai `Function`; bentuk aslinya handler event React biasa.
+type Handlers = Partial<
+  Record<'onMouseDown' | 'onTouchStart' | 'onKeyDown', (event: SyntheticEvent) => void>
+>;
 
 function groupCards(columns: Column[], cards: Card[]): Containers {
   const out: Containers = Object.fromEntries(columns.map((c) => [c.id, []]));
@@ -187,7 +204,7 @@ export function BoardView(props: BoardViewProps) {
     >
       <SortableContext items={columns.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
         {/* `relative`: label tersembunyi di kolom yang belum tergeser ikut terpotong, tidak melebarkan halaman. */}
-        <div className="relative flex snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-4 sm:snap-none">
+        <div className="relative -mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-4 overflow-x-auto px-5 pb-4 sm:-mx-10 sm:snap-none sm:px-10 lg:-mx-14 lg:px-14">
           {columns.map((column) => (
             <SortableColumn
               key={column.id}
@@ -197,13 +214,14 @@ export function BoardView(props: BoardViewProps) {
               {...props}
             />
           ))}
+          {props.readOnly ? null : <AddColumn onAdd={props.onAddColumn} />}
         </div>
       </SortableContext>
       <DragOverlay>
         {activeCard ? (
           <CardTile card={activeCard} now={now} options={options} dragging />
         ) : activeColumn ? (
-          <div className="w-72 rounded-xl border bg-secondary p-3 text-sm font-medium shadow-lg">
+          <div className="w-72 rounded-lg border bg-secondary px-4 py-3 text-base font-semibold shadow-lg">
             {activeColumn.title}
           </div>
         ) : null}
@@ -221,6 +239,8 @@ function SortableColumn({
   options,
   cardDragDisabled,
   onOpenCard,
+  toggleTarget,
+  onToggleCard,
   onStartCard,
   onOpenColumn,
   onAddCard,
@@ -239,9 +259,11 @@ function SortableColumn({
     transition,
     isDragging,
   } = useSortable({ id: column.id, data: { type: 'column' }, disabled: readOnly });
+  const handlers = (readOnly ? {} : (listeners ?? {})) as Handlers;
   const [draft, setDraft] = useState('');
   const count = totals[column.id] ?? 0;
-  const overLimit = column.wip_limit !== null && count > column.wip_limit;
+  const limit = column.wip_limit;
+  const overLimit = limit !== null && count > limit;
 
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault();
@@ -257,66 +279,80 @@ function SortableColumn({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       aria-label={column.title}
       className={cn(
-        'flex max-h-[calc(100dvh-14rem)] w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-xl border bg-secondary/60 sm:w-72',
-        overLimit && 'border-destructive',
+        // Bilah menu bawah HP, judul halaman, dan jaraknya dikurangi dari tinggi layar, supaya isian
+        // "Tambah tugas" di kaki kolom tidak pernah di bawah layar.
+        'flex max-h-[calc(100dvh-14.5rem)] min-h-40 w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-lg bg-secondary/60 sm:max-h-[calc(100dvh-10rem)] sm:w-72',
         isDragging && 'opacity-40',
       )}
     >
-      <header className="flex items-center gap-1 px-2 pt-2">
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          aria-label={t('focus.dnd.handleColumn', { title: column.title })}
-          className="flex size-9 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <GripVertical aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        </button>
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{column.title}</h2>
-        {column.is_done_column ? (
-          <Badge variant="outline">{t('focus.column.doneBadge')}</Badge>
-        ) : null}
-        <span
-          className={cn(
-            'px-1 text-xs tabular-nums text-muted-foreground',
-            overLimit && 'font-medium text-destructive',
-          )}
-          title={
-            overLimit
-              ? t('focus.column.wipExceeded', { count, limit: column.wip_limit })
-              : undefined
-          }
-        >
-          {column.wip_limit !== null ? `${count}/${column.wip_limit}` : count}
-          {overLimit ? (
-            <span className="sr-only">
-              {t('focus.column.wipExceeded', { count, limit: column.wip_limit })}
-            </span>
-          ) : null}
-        </span>
-        {readOnly ? null : (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-9"
-            aria-label={t('focus.column.settings', { title: column.title })}
-            onClick={() => onOpenColumn(column)}
+      <header
+        onMouseDown={handlers.onMouseDown}
+        onTouchStart={handlers.onTouchStart}
+        className={cn('relative px-4 pt-1 pb-2', !readOnly && 'cursor-grab')}
+      >
+        <div className="flex items-start gap-2">
+          <h2 className="min-w-0 flex-1 py-2.5 text-base leading-snug font-semibold break-words">
+            {column.title}
+            {column.is_done_column ? (
+              <CircleCheck
+                role="img"
+                aria-label={t('focus.column.doneBadge')}
+                className="ml-2 inline size-4 align-[-0.125rem] text-muted-foreground"
+                strokeWidth={1.75}
+              />
+            ) : null}
+          </h2>
+          <span
+            className={cn(
+              'py-3 text-sm text-muted-foreground tabular-nums',
+              overLimit && 'font-medium text-destructive',
+            )}
           >
-            <Settings2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          </Button>
+            {limit !== null ? `${String(count)}/${String(limit)}` : count}
+          </span>
+          {readOnly ? null : (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-mr-3 text-muted-foreground hover:text-foreground"
+              aria-label={t('focus.column.settings', { title: column.title })}
+              onClick={() => onOpenColumn(column)}
+            >
+              <Settings2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </Button>
+          )}
+        </div>
+        {overLimit ? (
+          <p className="text-xs font-medium text-destructive">
+            {t('focus.column.overLimit', { count: limit })}
+          </p>
+        ) : null}
+        {columnSeconds >= 60 ? (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {t('focus.log.boardTime', { time: formatSpent(columnSeconds, t) })}
+          </p>
+        ) : null}
+        {readOnly ? null : (
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            onKeyDown={handlers.onKeyDown}
+            aria-label={t('focus.dnd.handleColumn', { title: column.title })}
+            className={HANDLE_CLASS}
+          >
+            <GripVertical aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </button>
         )}
       </header>
-      {columnSeconds >= 60 ? (
-        <p className="px-4 text-xs tabular-nums text-muted-foreground">
-          {t('focus.log.columnTime', { time: formatSpent(columnSeconds, t) })}
-        </p>
-      ) : null}
       <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
-        <ul className="flex min-h-12 flex-col gap-2 overflow-y-auto px-2 py-2">
+        {/* Tepi bawahnya memudar selama masih ada kartu di bawahnya (T28). */}
+        <ul className="flex min-h-12 flex-col gap-2 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-1.25rem),transparent)] px-2 pt-0.5 pb-5">
           {cardIds.map((id) => {
             const card = cardById.get(id);
-            return card ? (
+            if (!card) return null;
+            const target = toggleTarget(card);
+            return (
               <SortableCard
                 key={id}
                 card={card}
@@ -326,39 +362,35 @@ function SortableColumn({
                 spentSeconds={cardSeconds.get(card.id) ?? 0}
                 running={runningCardId === card.id}
                 onOpen={() => onOpenCard(card)}
+                onToggle={target ? () => onToggleCard(card, target) : undefined}
                 // Pembaca tidak memakai timer ruang (11 §3.1).
                 onStart={readOnly ? undefined : () => onStartCard(card)}
               />
-            ) : null;
+            );
           })}
           {cardIds.length === 0 ? (
-            <li className="px-2 py-3 text-center text-xs text-muted-foreground">
-              {t('focus.column.empty')}
+            <li className="px-2 py-2 text-sm text-muted-foreground">
+              {t(count > 0 ? 'focus.filter.noneHere' : 'focus.column.empty')}
             </li>
           ) : null}
         </ul>
       </SortableContext>
       {readOnly ? null : (
-        <form onSubmit={(e) => void submit(e)} className="flex gap-1 border-t p-2">
-          <label className="sr-only" htmlFor={`add-${column.id}`}>
-            {t('focus.column.cardTitle')}
-          </label>
+        <form onSubmit={(e) => void submit(e)} className="flex shrink-0 gap-2 px-2 pb-2">
           <input
-            id={`add-${column.id}`}
+            aria-label={t('focus.column.cardTitle', { column: column.title })}
             value={draft}
             maxLength={200}
+            enterKeyHint="done"
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t('focus.column.addCard')}
-            className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
+            className="h-11 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-3 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground hover:bg-card focus-visible:border-ring focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
           />
-          <Button
-            type="submit"
-            size="icon"
-            variant="secondary"
-            aria-label={t('focus.column.addCard')}
-          >
-            <Plus aria-hidden="true" strokeWidth={1.75} />
-          </Button>
+          {draft.trim() === '' ? null : (
+            <Button type="submit" size="icon" aria-label={t('focus.quick.add')}>
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+          )}
         </form>
       )}
     </section>
@@ -373,6 +405,7 @@ function SortableCard({
   spentSeconds,
   running,
   onOpen,
+  onToggle,
   onStart,
 }: {
   card: Card;
@@ -382,7 +415,8 @@ function SortableCard({
   spentSeconds: number;
   running: boolean;
   onOpen: () => void;
-  onStart?: () => void;
+  onToggle: (() => void) | undefined;
+  onStart: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const {
@@ -396,18 +430,14 @@ function SortableCard({
   } = useSortable({ id: card.id, data: { type: 'card' }, disabled });
   // Mouse/sentuh bisa menggeser dari seluruh kartu; keyboard hanya dari pegangan, supaya Enter
   // pada kartu tetap membuka detail.
-  // dnd-kit mengetik listener sebagai `Function`; bentuk aslinya handler event React biasa.
-  const handlers = (disabled ? {} : (listeners ?? {})) as Partial<
-    Record<'onMouseDown' | 'onTouchStart' | 'onKeyDown', (event: SyntheticEvent) => void>
-  >;
-  const pointer = { onMouseDown: handlers.onMouseDown, onTouchStart: handlers.onTouchStart };
-  const keyboard = { onKeyDown: handlers.onKeyDown };
+  const handlers = (disabled ? {} : (listeners ?? {})) as Handlers;
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(isDragging && 'opacity-40')}
-      {...pointer}
+      onMouseDown={handlers.onMouseDown}
+      onTouchStart={handlers.onTouchStart}
     >
       <CardTile
         card={card}
@@ -416,6 +446,7 @@ function SortableCard({
         spentSeconds={spentSeconds}
         running={running}
         onOpen={onOpen}
+        onToggle={onToggle}
         onStart={onStart}
         handle={
           disabled ? null : (
@@ -423,9 +454,9 @@ function SortableCard({
               type="button"
               ref={setActivatorNodeRef}
               {...attributes}
-              {...keyboard}
+              onKeyDown={handlers.onKeyDown}
               aria-label={t('focus.dnd.handleCard', { title: card.title })}
-              className="flex size-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground opacity-60 outline-none group-hover:opacity-100 hover:bg-secondary focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+              className={HANDLE_CLASS}
             >
               <GripVertical aria-hidden="true" className="size-4" strokeWidth={1.75} />
             </button>

@@ -1,97 +1,77 @@
 import type { CardFilter } from '@lazy-breaker/core';
-import { Button, cn } from '@lazy-breaker/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ToggleChip } from '@/shared/ToggleChip';
 
 const DUE = ['overdue', 'today', 'week'] as const;
 const PRIORITIES = [3, 2, 1] as const;
 
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'min-h-9 rounded-md border border-input px-3.5 text-xs font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 const toggle = <T,>(list: readonly T[] | undefined, value: T): T[] =>
   list?.includes(value) ? list.filter((v) => v !== value) : [...(list ?? []), value];
 
-/** Filter label/prioritas/tenggat sebagai chip (aria-pressed). */
+function Group({ legend, children }: { legend: string; children: ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-xs text-muted-foreground">{legend}</legend>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  );
+}
+
+/** Isi tombol "Saring": tenggat, prioritas, dan label. */
 export function BoardFilters({
+  id,
   labels,
   filter,
   onChange,
 }: {
+  id: string;
   labels: string[];
   filter: CardFilter;
   onChange: (filter: CardFilter) => void;
 }) {
   const { t } = useTranslation();
-  const active = Boolean(filter.labels?.length || filter.priorities?.length || filter.due);
   return (
     <div
+      id={id}
       role="group"
       aria-label={t('focus.filter.title')}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2"
+      className="flex flex-wrap gap-x-6 gap-y-4"
     >
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-muted-foreground">{t('focus.filter.due')}</span>
+      <Group legend={t('focus.filter.due')}>
         {DUE.map((d) => (
-          <Chip
+          <ToggleChip
             key={d}
-            active={filter.due === d}
-            onClick={() => onChange({ ...filter, due: filter.due === d ? undefined : d })}
+            checked={filter.due === d}
+            onChange={(on) => onChange({ ...filter, due: on ? d : undefined })}
           >
             {t(`focus.filter.${d}`)}
-          </Chip>
+          </ToggleChip>
         ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-muted-foreground">{t('focus.filter.priority')}</span>
+      </Group>
+      <Group legend={t('focus.filter.priority')}>
         {PRIORITIES.map((p) => (
-          <Chip
+          <ToggleChip
             key={p}
-            active={filter.priorities?.includes(p) ?? false}
-            onClick={() => onChange({ ...filter, priorities: toggle(filter.priorities, p) })}
+            checked={filter.priorities?.includes(p) ?? false}
+            onChange={() => onChange({ ...filter, priorities: toggle(filter.priorities, p) })}
           >
             {t(`focus.card.priorities.${p}`)}
-          </Chip>
+          </ToggleChip>
         ))}
-      </div>
+      </Group>
       {labels.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">{t('focus.filter.labels')}</span>
+        <Group legend={t('focus.filter.labels')}>
           {labels.map((l) => (
-            <Chip
+            <ToggleChip
               key={l}
-              active={filter.labels?.includes(l) ?? false}
-              onClick={() => onChange({ ...filter, labels: toggle(filter.labels, l) })}
+              checked={filter.labels?.includes(l) ?? false}
+              onChange={() => onChange({ ...filter, labels: toggle(filter.labels, l) })}
             >
               {l}
-            </Chip>
+            </ToggleChip>
           ))}
-        </div>
-      ) : null}
-      {active ? (
-        <Button variant="ghost" size="sm" onClick={() => onChange({})}>
-          {t('focus.filter.clear')}
-        </Button>
+        </Group>
       ) : null}
     </div>
   );

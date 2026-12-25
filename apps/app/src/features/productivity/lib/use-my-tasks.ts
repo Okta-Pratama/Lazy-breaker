@@ -1,4 +1,4 @@
-import { can, tasksForToday, type DueStatus, type RowOf } from '@lazy-breaker/core';
+import { can, myOpenTasks, tasksForToday, type DueStatus, type RowOf } from '@lazy-breaker/core';
 import { useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useMySpaces } from '@/features/spaces';
@@ -8,16 +8,28 @@ import { useNow } from './use-now';
 export interface MyTask {
   card: RowOf<'cards'>;
   board: RowOf<'boards'>;
+  /** Nama ruang timnya; `null` = Ruang Pribadi. */
+  team: string | null;
   status: DueStatus | null;
   /** Kolom "selesai" papannya; `null` = tidak ada, atau saya hanya boleh melihat ruang itu. */
   doneColumn: RowOf<'board_columns'> | null;
 }
 
+export interface MyTasksOptions {
+  /** `today` = yang mendesak dan yang ditugaskan ke saya, `open` = semua yang belum selesai. */
+  pick: 'today' | 'open';
+  /** Hanya dari ruang ini; tanpa ini dari semua ruang. */
+  spaceId?: string | undefined;
+}
+
 /**
- * Tugasku untuk Hari Ini, paling mendesak dulu. `null` = masih memuat. Kartu di `keep` tetap ada di
- * tempatnya walau sudah selesai, supaya tandanya sempat terlihat sebelum barisnya hilang.
+ * Tugasku, paling mendesak dulu. `null` = masih memuat. Kartu di `keep` tetap ada di tempatnya walau
+ * sudah selesai, supaya tandanya sempat terlihat sebelum barisnya hilang.
  */
-export function useMyTasks(keep: ReadonlySet<string>): MyTask[] | null {
+export function useMyTasks(
+  keep: ReadonlySet<string>,
+  { pick, spaceId }: MyTasksOptions,
+): MyTask[] | null {
   const { session } = useData();
   const me = session?.userId;
   const cards = useAllCards();
@@ -29,19 +41,29 @@ export function useMyTasks(keep: ReadonlySet<string>): MyTask[] | null {
   return useMemo(() => {
     if (!me || !cards || !boards || !doneColumns || !spaces || !options) return null;
     const active = new Map(boards.filter((b) => !b.is_archived).map((b) => [b.id, b]));
-    const editable = new Set(
-      spaces.filter((s) => can(s.role, 'edit_content', s.kind)).map((s) => s.space.id),
-    );
-    const open = cards.map((card) => ({
-      ...card,
-      card,
-      completed_at: keep.has(card.id) ? null : card.completed_at,
-    }));
-    return tasksForToday(open, me, now, options).flatMap(({ card: { card }, status }) => {
+    const spaceOf = new Map(spaces.map((s) => [s.space.id, s]));
+    const open = cards
+      .filter((card) => !spaceId || card.space_id === spaceId)
+      .map((card) => ({
+        ...card,
+        card,
+        completed_at: keep.has(card.id) ? null : card.completed_at,
+      }));
+    const choose = pick === 'today' ? tasksForToday : myOpenTasks;
+    return choose(open, me, now, options).flatMap(({ card: { card }, status }) => {
       const board = active.get(card.board_id);
+      const space = spaceOf.get(card.space_id);
       if (!board) return [];
-      const doneColumn = editable.has(card.space_id) ? doneColumns.get(board.id) : undefined;
-      return [{ card, board, status, doneColumn: doneColumn ?? null }];
+      const editable = space && can(space.role, 'edit_content', space.kind);
+      return [
+        {
+          card,
+          board,
+          team: space?.kind === 'team' ? space.space.name : null,
+          status,
+          doneColumn: (editable && doneColumns.get(board.id)) || null,
+        },
+      ];
     });
-  }, [me, cards, boards, doneColumns, spaces, options, now, keep]);
+  }, [me, cards, boards, doneColumns, spaces, options, now, keep, pick, spaceId]);
 }

@@ -161,8 +161,9 @@ describe('kartu ruang tim', () => {
     await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
     expect(await screen.findByLabelText('Komentar baru')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Simpan' })).toBeNull();
-    expect(screen.queryByPlaceholderText('Tambah kartu')).toBeNull();
-    expect(screen.queryByLabelText('Nama kolom')).toBeNull();
+    expect(screen.queryByPlaceholderText('Tambah tugas')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tambah kolom' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Atur papan' })).toBeNull();
 
     await app.router.navigate('/');
     // Yang ditugaskan ke saya tampil walau tanpa tenggat; papannya disebut sebagai gantinya.

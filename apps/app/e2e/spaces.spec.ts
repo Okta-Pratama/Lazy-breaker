@@ -60,13 +60,13 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
 
   // 3. A membuat board di ruang tim + satu kartu.
   await pageA.goto('/focus?view=boards');
-  await pageA.getByRole('button', { name: 'Buat papan tugas pertama' }).click();
-  await pageA.getByLabel('Nama papan tugas').fill('Papan Tim');
+  await pageA.getByRole('button', { name: 'Papan baru' }).click();
+  await pageA.getByLabel('Nama papan').fill('Papan Tim');
   await pageA.getByRole('button', { name: 'Buat', exact: true }).click();
   const todoA = pageA.getByRole('region', { name: 'Akan Dikerjakan' });
-  await todoA.getByLabel('Judul kartu baru').fill('Bab 2');
-  await todoA.getByLabel('Judul kartu baru').press('Enter');
-  await expect(todoA.getByRole('button', { name: 'Buka kartu Bab 2' })).toBeVisible();
+  await todoA.getByLabel('Tugas baru di Akan Dikerjakan').fill('Bab 2');
+  await todoA.getByLabel('Tugas baru di Akan Dikerjakan').press('Enter');
+  await expect(todoA.getByRole('button', { name: 'Buka tugas Bab 2' })).toBeVisible();
   // Pastikan board & kartu sudah terkirim sebelum B bergabung.
   const service = serviceClient();
   await expect
@@ -93,7 +93,7 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
 
   // 5. B memindah kartu ke "Sedang Dikerjakan" lewat detail kartu.
   await openTeamBoard(pageB, 'Tim E2E', 'Papan Tim');
-  await pageB.getByRole('button', { name: 'Buka kartu Bab 2' }).click();
+  await pageB.getByRole('button', { name: 'Buka tugas Bab 2' }).click();
   await pageB
     .getByRole('combobox', { name: 'Kolom', exact: true })
     .selectOption({ label: 'Sedang Dikerjakan' });
@@ -118,7 +118,7 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await expect(async () => {
     await pageA.reload();
     const doing = pageA.getByRole('region', { name: 'Sedang Dikerjakan' });
-    await expect(doing.getByRole('button', { name: 'Buka kartu Bab 2' })).toBeVisible({
+    await expect(doing.getByRole('button', { name: 'Buka tugas Bab 2' })).toBeVisible({
       timeout: 5_000,
     });
   }).toPass({ timeout: 30_000 });

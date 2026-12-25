@@ -8,89 +8,103 @@ import {
   SheetTitle,
   TextField,
 } from '@lazy-breaker/ui';
-import { Archive, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
+import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SheetActions } from '@/shared/SheetActions';
 
-/** Pengaturan board: ganti nama, arsipkan, hapus. */
-export function BoardSettings({
-  open,
-  board,
-  onClose,
-  onRename,
-  onArchive,
-  onDelete,
-}: {
+interface BoardSettingsProps {
   open: boolean;
   board: RowOf<'boards'>;
   onClose: () => void;
   onRename: (title: string) => void;
   onArchive: () => void;
   onDelete: () => void;
-}) {
+}
+
+/** Pengaturan papan: ganti nama, arsipkan, hapus. */
+export function BoardSettings(props: BoardSettingsProps) {
   const { t } = useTranslation();
-  const [title, setTitle] = useState(board.title);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const valid = title.trim().length > 0 && title.trim().length <= 80;
   return (
-    <Sheet open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
+    <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
       <SheetContent>
         <SheetTitle>{t('focus.board.settings')}</SheetTitle>
-        <SheetDescription className="sr-only">{board.title}</SheetDescription>
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!valid) return;
-            onRename(title.trim());
+        <SheetDescription className="sr-only">{props.board.title}</SheetDescription>
+        {props.open ? <SettingsForm {...props} /> : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function SettingsForm({ board, onClose, onRename, onArchive, onDelete }: BoardSettingsProps) {
+  const { t } = useTranslation();
+  const [title, setTitle] = useState(board.title);
+  const [missing, setMissing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const Icon = board.is_archived ? ArchiveRestore : Archive;
+
+  const submit = (e: SyntheticEvent) => {
+    e.preventDefault();
+    const name = title.trim();
+    setMissing(name === '');
+    if (name === '') return;
+    if (name !== board.title) onRename(name);
+    onClose();
+  };
+
+  return (
+    <form className="flex flex-col gap-6" onSubmit={submit}>
+      <TextField
+        label={t('focus.boardName')}
+        value={title}
+        maxLength={80}
+        error={missing ? t('focus.board.nameMissing') : null}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          setMissing(false);
+        }}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y py-4">
+        <p className="min-w-0 flex-[1_1_14rem] text-sm text-muted-foreground">
+          {t(board.is_archived ? 'focus.board.unarchiveHint' : 'focus.board.archiveHint')}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onArchive();
             onClose();
           }}
         >
-          <TextField
-            label={t('focus.boardName')}
-            value={title}
-            maxLength={80}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <div className="flex flex-wrap justify-between gap-4">
-            <div className="flex flex-wrap gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  onArchive();
-                  onClose();
-                }}
-              >
-                <Archive aria-hidden="true" strokeWidth={1.75} />
-                {board.is_archived ? t('focus.board.unarchive') : t('focus.board.archive')}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive"
-                onClick={() => setConfirmDelete(true)}
-              >
-                <Trash2 aria-hidden="true" strokeWidth={1.75} />
-                {t('focus.board.delete')}
-              </Button>
-            </div>
-            <Button type="submit" className="ml-auto" disabled={!valid}>
-              {t('focus.save')}
-            </Button>
-          </div>
-        </form>
-        <ConfirmDialog
-          open={confirmDelete}
-          onOpenChange={setConfirmDelete}
-          title={t('focus.board.deleteConfirmTitle')}
-          description={t('focus.board.deleteConfirmBody')}
-          confirmLabel={t('focus.board.delete')}
-          cancelLabel={t('focus.cancel')}
-          destructive
-          onConfirm={onDelete}
-        />
-      </SheetContent>
-    </Sheet>
+          <Icon aria-hidden="true" strokeWidth={1.75} />
+          {t(board.is_archived ? 'focus.board.unarchive' : 'focus.board.archive')}
+        </Button>
+      </div>
+      <SheetActions
+        danger={
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() => setConfirmDelete(true)}
+          >
+            <Trash2 aria-hidden="true" strokeWidth={1.75} />
+            {t('focus.board.delete')}
+          </Button>
+        }
+      >
+        <Button type="submit">{t('focus.save')}</Button>
+      </SheetActions>
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={t('focus.board.deleteConfirmTitle')}
+        description={t('focus.board.deleteConfirmBody')}
+        confirmLabel={t('focus.board.delete')}
+        cancelLabel={t('focus.cancel')}
+        destructive
+        onConfirm={onDelete}
+      />
+    </form>
   );
 }

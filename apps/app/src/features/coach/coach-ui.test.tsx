@@ -111,7 +111,7 @@ describe('AI Coach', () => {
     expect(
       await screen.findByText('Yang dikirim ke AI (hanya angka ringkasan)'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Judul kartu, catatan, isi buku/)).toBeInTheDocument();
+    expect(screen.getByText(/Judul tugas, catatan, isi buku/)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Buat laporan minggu ini' }),
     ).not.toBeInTheDocument();
