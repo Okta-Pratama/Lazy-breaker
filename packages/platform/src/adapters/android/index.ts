@@ -3,6 +3,7 @@ import { createWebAdapters } from '../web';
 import { createAndroidFileExport } from './file-export';
 import { createAndroidGuard } from './guard';
 import { createAndroidNotifications } from './notifications';
+import { createAndroidPrint } from './print';
 import { createAndroidSoundMode } from './sound-mode';
 import { createAndroidWakeAlarm } from './wake-alarm';
 
@@ -15,5 +16,6 @@ export function createAndroidAdapters(): PlatformAdapters {
     guard: createAndroidGuard(),
     wakeAlarm: createAndroidWakeAlarm(),
     soundMode: createAndroidSoundMode(),
+    print: createAndroidPrint(),
   };
 }

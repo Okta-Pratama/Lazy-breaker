@@ -10,6 +10,7 @@ import type {
   GuardPort,
   IdlePort,
   NotificationsPort,
+  PrintPort,
   SecureStoragePort,
   SoundModePort,
   WakeAlarmPort,
@@ -25,6 +26,7 @@ export interface PlatformAdapters {
   secureStorage: SecureStoragePort;
   bookFiles: BookFilesPort;
   fileExport: FileExportPort;
+  print: PrintPort;
   blockScreen: BlockScreenPort;
 }
 
