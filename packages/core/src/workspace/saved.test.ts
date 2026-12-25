@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SceneElement } from './blb';
+import { makeMain, usesCopies } from './copies';
 import { readLayers } from './layers';
 import { packDesign, placeDesign } from './saved';
 
@@ -148,5 +149,14 @@ describe('Komponen saya', () => {
     expect(start?.customData).toBeUndefined();
     expect(place(['a'], board)[0]?.customData).toMatchObject(link('f2').customData);
     expect(place(['a'], [])[0]?.customData).toEqual({ lbName: 'Alur' });
+  });
+
+  it('yang disimpan dari komponen induk tidak ikut berubah bersama induknya', () => {
+    const [main] = makeMain([el('a')], 'a', stamp, () => 'k') ?? [];
+    const saved = packDesign(main ? [main] : [], ['a'], {});
+    if (!saved) throw new Error('kosong');
+    const placed = placeDesign(saved, 'Kotak', [], { frame: null, view }, ids(), stamp);
+    expect(placed).toHaveLength(1);
+    expect(usesCopies(placed)).toBe(false);
   });
 });

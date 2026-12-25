@@ -36,3 +36,14 @@ export * from './skeleton';
 export * from './table';
 export * from './templates';
 export { ICON_GRID, simplifyStroke, type Stroke } from './strokes';
+export {
+  componentRoots,
+  copyOf,
+  makeMain,
+  matchMain,
+  readComponent,
+  releaseCopies,
+  syncCopies,
+  usesCopies,
+  type ComponentReading,
+} from './copies';

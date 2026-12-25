@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { sceneElementSchema, sceneFileSchema, type Scene, type SceneElement } from './blb';
+import { withoutCopyMarks } from './copies';
 import { isEffect } from './effects';
 import { groupsOf, isRecord, str, type EditStamp, type Elements } from './element';
 import { unionBox, unitsOf } from './inspect';
@@ -127,8 +128,9 @@ export function placeDesign(
       ? spotBeside(saved, elements, target.view)
       : spotFor(saved, saved.spot ?? 'flow', elements, place);
   const frameId = hasFrame ? null : (target.frame?.id ?? null);
+  // Komponen saya berdiri sendiri: tidak mengikuti induk di papan asalnya.
   const copies = withoutStrayLinks(
-    saved.elements.map((e) => ({
+    withoutCopyMarks(saved.elements).map((e) => ({
       ...(withNewIds(e, ids, frameId ?? '') as SceneElement),
       x: Number(e.x) + at.x,
       y: Number(e.y) + at.y,
