@@ -64,11 +64,7 @@ export function SpaceSwitcher({ className }: { className?: string }) {
         <span className="min-w-0 text-left max-sm:wrap-break-word sm:flex-1 sm:truncate">
           {nameOf(active)}
         </span>
-        <ChevronsUpDown
-          aria-hidden="true"
-          className="opacity-60 max-sm:size-4"
-          strokeWidth={1.75}
-        />
+        <ChevronsUpDown aria-hidden="true" className="size-4 opacity-60" strokeWidth={1.75} />
       </Button>
       <Sheet open={open} onOpenChange={(next) => (next ? setOpened(true) : close())}>
         <SheetContent aria-describedby={undefined}>
