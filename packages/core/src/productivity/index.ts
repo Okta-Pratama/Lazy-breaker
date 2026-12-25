@@ -27,17 +27,20 @@ export {
 } from './score';
 export {
   activeSeconds,
+  breakSecondsBetween,
   capManualSeconds,
   checkLongSession,
   elapsedSeconds,
   finishSessionPatch,
   pausedSecondsAt,
   pomodoroState,
+  pomodoroTurns,
   validateManualEntry,
   type LongSessionCheck,
   type ManualEntryError,
   type PomodoroConfig,
   type PomodoroState,
+  type PomodoroTurn,
   type SessionCounters,
   type SessionTimes,
 } from './session';

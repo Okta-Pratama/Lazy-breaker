@@ -48,12 +48,19 @@ export type IdlePatch = { idle_seconds: number; idle_kept_seconds: number } | { 
  */
 export function resolveIdle(
   session: { idle_seconds: number; idle_kept_seconds: number },
-  input: { idleFrom: Instant; returnedAt: Instant; choice: IdleChoice },
+  input: {
+    idleFrom: Instant;
+    returnedAt: Instant;
+    choice: IdleChoice;
+    /** Istirahat di dalam rentang itu: sudah tidak dihitung, jadi bukan bagian dari diamnya. */
+    breakSeconds?: number;
+  },
 ): IdlePatch {
   if (input.choice === 'discard_stop') {
     return { ended_at: new Date(ms(input.idleFrom)).toISOString() };
   }
-  const idle = Math.max(0, Math.floor((ms(input.returnedAt) - ms(input.idleFrom)) / 1000));
+  const away = Math.floor((ms(input.returnedAt) - ms(input.idleFrom)) / 1000);
+  const idle = Math.max(0, away - (input.breakSeconds ?? 0));
   return {
     idle_seconds: session.idle_seconds + idle,
     idle_kept_seconds: session.idle_kept_seconds + (input.choice === 'keep' ? idle : 0),

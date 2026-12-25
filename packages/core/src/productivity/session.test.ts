@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeSeconds,
+  breakSecondsBetween,
   capManualSeconds,
   checkLongSession,
   elapsedSeconds,
   finishSessionPatch,
   pausedSecondsAt,
   pomodoroState,
+  pomodoroTurns,
   validateManualEntry,
 } from './session';
 
@@ -115,11 +117,51 @@ describe('pengaman lupa matikan (maxSessionHours)', () => {
   });
 });
 
+describe('giliran fokus dan istirahat, untuk pengingatnya', () => {
+  const session = { started_at: t('08:00'), paused_seconds: 0 };
+  const clock = (turns: ReturnType<typeof pomodoroTurns>) =>
+    turns.map((x) => `${x.at.toISOString().slice(11, 16)} ${x.phase} ${String(x.minutes)}`);
+
+  it('bergantian sejak mulai, istirahat panjang setelah fokus keempat', () => {
+    expect(clock(pomodoroTurns(session, POMO, 2.5))).toEqual([
+      '08:25 shortBreak 5',
+      '08:30 focus 25',
+      '08:55 shortBreak 5',
+      '09:00 focus 25',
+      '09:25 shortBreak 5',
+      '09:30 focus 25',
+      '09:55 longBreak 15',
+      '10:10 focus 25',
+    ]);
+  });
+
+  it('jeda menggeser semua giliran', () => {
+    expect(clock(pomodoroTurns({ ...session, paused_seconds: 600 }, POMO, 0.7))).toEqual([
+      '08:35 shortBreak 5',
+      '08:40 focus 25',
+    ]);
+  });
+
+  it('cocok dengan fase yang tampil di layar', () => {
+    for (const turn of pomodoroTurns(session, POMO, 5)) {
+      const running = (turn.at.getTime() - session.started_at.getTime()) / 1000;
+      expect(pomodoroState(running, POMO)).toMatchObject({
+        phase: turn.phase,
+        startSeconds: running,
+        remainingSeconds: turn.minutes * 60,
+      });
+      // Tetap sama sampai fasenya berganti.
+      expect(pomodoroState(running + turn.minutes * 60 - 1, POMO).startSeconds).toBe(running);
+    }
+  });
+});
+
 describe('pomodoro 25/5, istirahat panjang 15 setiap 4 siklus', () => {
   it('fokus pertama', () => {
     expect(pomodoroState(0, POMO)).toEqual({
       phase: 'focus',
       cycle: 1,
+      startSeconds: 0,
       remainingSeconds: 1500,
       focusSeconds: 0,
       breakSeconds: 0,
@@ -167,6 +209,23 @@ describe('pomodoro 25/5, istirahat panjang 15 setiap 4 siklus', () => {
     const s = pomodoroState(2 * 3600, POMO);
     expect(s.focusSeconds + s.breakSeconds).toBe(7200);
     expect(s.breakSeconds).toBeGreaterThan(0);
+  });
+});
+
+describe('istirahat di dalam rentang diam', () => {
+  const session = { started_at: t('08:00'), ended_at: null, paused_seconds: 0 };
+
+  it('hanya bagian yang memang istirahat', () => {
+    // Fokus 08.00–08.25, istirahat 08.25–08.30.
+    expect(breakSecondsBetween(session, t('08:20'), t('08:31'), POMO)).toBe(300);
+    expect(breakSecondsBetween(session, t('08:20'), t('08:27'), POMO)).toBe(120);
+    expect(breakSecondsBetween(session, t('08:05'), t('08:20'), POMO)).toBe(0);
+  });
+
+  it('jeda sebelumnya menggeser istirahatnya', () => {
+    const paused = { ...session, paused_seconds: 600 };
+    expect(breakSecondsBetween(paused, t('08:20'), t('08:31'), POMO)).toBe(0);
+    expect(breakSecondsBetween(paused, t('08:30'), t('08:41'), POMO)).toBe(300);
   });
 });
 

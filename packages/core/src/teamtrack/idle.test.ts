@@ -80,6 +80,17 @@ describe('resolveIdle', () => {
     expect(activeSeconds(kept, now)).toBe(90 * 60);
   });
 
+  it('istirahat di tengah diam tidak ikut dibuang: waktunya memang sudah tidak dihitung', () => {
+    expect(
+      resolveIdle(base, {
+        idleFrom,
+        returnedAt,
+        breakSeconds: 300,
+        choice: 'discard_continue',
+      }),
+    ).toEqual({ idle_seconds: 900, idle_kept_seconds: 0 });
+  });
+
   it('kembali sebelum idle mulai (jam mundur) → tanpa perubahan', () => {
     expect(
       resolveIdle(base, { idleFrom: returnedAt, returnedAt: idleFrom, choice: 'keep' }),
