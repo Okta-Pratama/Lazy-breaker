@@ -76,6 +76,15 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Di tema gelap Excalidraw membalik warna, jadi bayangan hitam terlihat sebagai pendar terang. Hasil ekspor memakai warna aslinya.
 - Logikanya di `packages/core/src/workspace/effects.ts`.
 
+### 4.7 Ikon, komponen tambahan, dan Komponen saya (About #192)
+- **Bingkai:** HP, Tablet (820×1180), Laptop, dan Ukuran bebas. Yang terakhir membuka tab Gaya supaya lebar dan tingginya langsung bisa diisi.
+- **Komponen:** Tombol, Isian, Kartu, Daftar, Gambar, Menu atas, Menu bawah, Tab, Dialog, Sakelar, Centang, Foto profil. Menu bawah menempel di tepi bawah bingkai, Dialog di tengahnya.
+- **Ikon:** 30 ikon berupa garis biasa (bukan gambar), jadi warna dan tebalnya diatur di Gaya.
+- **Komponen saya:** pilih benda, lalu **Simpan pilihan**. Bisa disisipkan di semua papan, diganti nama, dan dihapus (bisa diurungkan). Yang semula menempel di atas, di bawah, atau di tengah bingkai kembali ke tempat itu.
+- Disimpan di tabel `design_components` (pribadi, ikut sinkron, bisa dipakai tanpa internet). Gambar ikut disimpan di dalamnya, paling besar 480 KB per komponen; lebih dari itu ditolak dengan pesan.
+- Yang disisipkan adalah salinan: mengubah yang tersimpan tidak mengubah papan lama.
+- **Papan** (tab Gaya saat tidak ada yang dipilih): sakelar **Kisi** dan **Garis bantu**. Keduanya menarik benda ke tempat yang berbeda, jadi hanya satu yang menyala. Kisi disimpan bersama papannya; Garis bantu mengikuti perangkat dan menyala sejak awal.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -109,7 +118,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
-- [x] Panel Lapisan (§4.4) Gaya (§4.5), dan efeknya (§4.6), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), serta ikon dan Komponen saya (§4.7), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

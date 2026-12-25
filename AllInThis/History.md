@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Papan tulis: ikon, komponen tambahan, dan Komponen saya (bagian F) (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000007_design_components.sql` + pgTAP: tabel pribadi untuk Komponen saya
+- `packages/core/src/workspace/{design,strokes,saved,placement}.ts`: bingkai Tablet dan Ukuran bebas, enam komponen baru, ikon sebagai garis, simpan dan pakai ulang pilihan
+- `apps/app/src/features/workspace/components/{DesignPanel,SavedDesigns,StylePanel,WhiteboardEditor}.tsx`, `lib/icons.ts`: panel Rancang, bagian Komponen saya, sakelar Kisi dan Garis bantu
+- `apps/app/src/app/layout/AppShell.tsx`: pesan Urungkan juga muncul di halaman papan
+- `apps/app/e2e/frames.spec.ts`: simpan di satu papan, pakai di papan lain, ganti nama, hapus, urungkan
+**Commit:**
+- `e2db7cc` feat(db): tabel design_components untuk Komponen saya
+- `a878ff1` feat(core): bingkai tablet, komponen baru, ikon, dan simpan-pakai ulang rancangan
+- `ef98a1e` feat(workspace): ikon, Komponen saya, serta sakelar Kisi dan Garis bantu di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Unit core 921, ui 55, platform 56, db 101, app 448; pgTAP 384 (33 file); E2E 15 dari 16, lalu tes Rancang lulus setelah pencarian tombolnya diperjelas. Migration belum dikirim ke cloud. Belum diuji di HP fisik (langkah 34 sampai 39 di `docs/manual-tests/papan-rancangan.md`).
+
 ## 2026-12-25 · Fase 10 · Gradasi, bayangan, dan sudut di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/effects.ts`: gambar pendamping (SVG) untuk gradasi, bayangan, sudut per pojok, dan latar bingkai

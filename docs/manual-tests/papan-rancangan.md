@@ -50,3 +50,13 @@ Yang diperiksa: efek mengikuti bendanya di HP sungguhan, termasuk saat dua peran
 31. Tarik kartunya dengan jari, lalu perbesar dari pojoknya. Gradasi dan bayangannya ikut, dan rapi lagi setelah dilepas.
 32. Buka **Lapisan**, pilih bingkainya, lalu ketuk satu warna. Latar bingkainya berubah.
 33. Tunggu "Tersimpan", buka papan yang sama di laptop. Tampilannya sama persis, begitu juga di hasil **Ekspor PNG**.
+
+## Ikon dan Komponen saya
+Yang diperiksa: komponen yang disimpan di satu perangkat muncul di perangkat lain.
+
+34. Buat bingkai **HP**, lalu taruh **Menu bawah**, **Dialog**, dan ikon **Lonceng**. Menu bawah menempel di tepi bawah, dialog di tengah.
+35. Pilih ikon loncengnya dan ganti warna **Garis**. Ikonnya ikut berubah.
+36. Pilih menu bawahnya, buka **Komponen**, ketuk **Simpan pilihan**, beri nama. Kotaknya muncul dengan gambar kecil.
+37. Buka papan lain di laptop dengan akun yang sama. Komponennya ada di **Komponen saya**; klik, dan ia menempel lagi di tepi bawah bingkai.
+38. Matikan internet HP, sisipkan komponen itu ke papan baru. Tetap bisa.
+39. Tanpa memilih apa pun, nyalakan **Kisi** di bagian Papan. **Garis bantu** mati sendiri, dan benda yang ditarik menempel ke kotak-kotaknya.

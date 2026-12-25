@@ -28,11 +28,12 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Warna proyek disimpan per papan di berkas `.blb` (`appState.lbColors`), tanpa perubahan database.
 - Batas Excalidraw: sudut paling besar seperempat sisi terpendek, sama untuk keempat pojok. Bagian G menghapus batas ini.
 
-## Bagian F: alat dan komponen tambahan
+## Bagian F: alat dan komponen tambahan ✅
 - Bingkai tablet dan ukuran bebas.
 - Komponen: ikon, tab, dialog, sakelar, kotak centang, menu bawah, foto profil.
 - **Komponen saya:** simpan pilihan sendiri lalu pakai di papan lain.
 - Kisi dan garis bantu yang mudah dinyalakan.
+- Hasilnya (About #192): ikon berupa garis biasa sehingga warnanya bisa diatur seperti benda lain. Komponen saya bersifat pribadi, disimpan di tabel baru `design_components`, dan salinannya di papan tidak ikut berubah bila yang tersimpan diganti nama atau dihapus (itu tugas bagian J).
 
 ## Bagian G: gradasi, bayangan, dan sudut per pojok ✅
 - Excalidraw tidak bisa menggambarnya, tetapi bisa menampilkan gambar SVG. Caranya sama dengan Rumus: kotaknya dibuat sebagai SVG, setelannya disimpan di `customData` supaya bisa diubah lagi.
@@ -64,7 +65,7 @@ Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), p
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E ✅ → G ✅ → F → H → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
+D ✅ → E ✅ → G ✅ → F ✅ → H → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.
