@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allocate, validateRules, type AllocPocket } from './allocate';
+import { allocate, balanceShares, validateRules, type AllocPocket } from './allocate';
 
 const p = (
   id: string,
@@ -127,5 +127,51 @@ describe('allocate (12 §3)', () => {
   it('nominal harus bilangan bulat positif', () => {
     expect(() => allocate(0, demo)).toThrow(RangeError);
     expect(() => allocate(10.5, demo)).toThrow(RangeError);
+  });
+});
+
+describe('balanceShares ("Sesuaikan yang lain")', () => {
+  const shares = (values: Record<string, number>) =>
+    Object.entries(values).map(([id, value]) => ({ id, value }));
+
+  it('yang baru diubah tetap, sisanya mengecil sebanding sampai tepat 100%', () => {
+    expect(
+      balanceShares(shares({ butuh: 7000, tabung: 2000, ingin: 2000, sedekah: 1000 }), 'butuh'),
+    ).toEqual({ butuh: 7000, tabung: 1200, ingin: 1200, sedekah: 600 });
+  });
+
+  it('kurang dari 100%: yang lain membesar', () => {
+    expect(balanceShares(shares({ a: 4000, b: 2000, c: 2000 }), 'a')).toEqual({
+      a: 4000,
+      b: 3000,
+      c: 3000,
+    });
+  });
+
+  it('hasilnya persen bulat, dan jumlahnya selalu tepat', () => {
+    const result = balanceShares(shares({ a: 5000, b: 1000, c: 1000, d: 1000 }), 'a');
+    expect(Object.values(result).reduce((x, y) => x + y, 0)).toBe(10_000);
+    expect(result).toEqual({ a: 5000, b: 1700, c: 1700, d: 1600 });
+    const half = balanceShares(shares({ a: 1250, b: 5000, c: 5000 }), 'a');
+    expect(half.a).toBe(1250);
+    expect(Object.values(half).reduce((x, y) => x + y, 0)).toBe(10_000);
+  });
+
+  it('yang lain masih kosong: dibagi rata; pos 0% di antara yang berisi tetap 0%', () => {
+    expect(balanceShares(shares({ a: 4000, b: 0, c: 0 }), 'a')).toEqual({
+      a: 4000,
+      b: 3000,
+      c: 3000,
+    });
+    expect(balanceShares(shares({ a: 4000, b: 5000, c: 0 }), 'a')).toEqual({
+      a: 4000,
+      b: 6000,
+      c: 0,
+    });
+  });
+
+  it('melebihi 100% sendirian, atau satu-satunya pos', () => {
+    expect(balanceShares(shares({ a: 12_000, b: 5000 }), 'a')).toEqual({ a: 10_000, b: 0 });
+    expect(balanceShares(shares({ a: 4000 }), 'a')).toEqual({ a: 10_000 });
   });
 });

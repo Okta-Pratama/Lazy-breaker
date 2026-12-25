@@ -1,4 +1,21 @@
 /** Target tabungan (12 §5): sisa yang perlu dikumpulkan dan kira-kira berapa per bulan. */
+import type { FinanceGoalRow } from '../schemas';
+
+/**
+ * Target yang masih menerima uang, dan target yang uangnya tetap di sana. Target tercapai berarti
+ * uangnya sudah dipakai (laptopnya sudah dibeli): tidak diisi lagi, dan menghapusnya tidak
+ * mengembalikan uang. Menghapus yang belum tercapai mengembalikannya ke pos asal.
+ */
+export function goalIds(goals: readonly Pick<FinanceGoalRow, 'id' | 'is_done' | 'deleted_at'>[]): {
+  activeGoalIds: Set<string>;
+  keptGoalIds: Set<string>;
+} {
+  const ids = (list: typeof goals) => new Set(list.map((g) => g.id));
+  return {
+    activeGoalIds: ids(goals.filter((g) => g.deleted_at === null && !g.is_done)),
+    keptGoalIds: ids(goals.filter((g) => g.deleted_at === null || g.is_done)),
+  };
+}
 
 export interface GoalPace {
   left: number;

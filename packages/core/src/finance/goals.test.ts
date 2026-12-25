@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalPace } from './goals';
+import { goalIds, goalPace } from './goals';
 
 const at = (extra: Partial<Parameters<typeof goalPace>[0]> = {}) =>
   goalPace({
@@ -41,5 +41,24 @@ describe('goalPace (berapa per bulan supaya target tercapai)', () => {
       perMonth: null,
       late: false,
     });
+  });
+});
+
+describe('goalIds', () => {
+  const goal = (id: string, is_done: boolean, deleted: boolean) => ({
+    id,
+    is_done,
+    deleted_at: deleted ? '2026-12-01T00:00:00Z' : null,
+  });
+
+  it('yang tercapai tidak menerima uang baru, tetapi uang di dalamnya tidak kembali', () => {
+    const ids = goalIds([
+      goal('jalan', false, false),
+      goal('tercapai', true, false),
+      goal('tercapai lalu dihapus', true, true),
+      goal('batal', false, true),
+    ]);
+    expect([...ids.activeGoalIds]).toEqual(['jalan']);
+    expect([...ids.keptGoalIds]).toEqual(['jalan', 'tercapai', 'tercapai lalu dihapus']);
   });
 });

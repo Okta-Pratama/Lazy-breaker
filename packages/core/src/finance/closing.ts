@@ -26,6 +26,16 @@ export type RolloverRow = Pick<
   'from_pocket_id' | 'to_pocket_id' | 'to_goal_id' | 'amount' | 'kind' | 'period_start' | 'note'
 >;
 
+export interface ClosingOptions {
+  payday: number;
+  today: string;
+  timeZone: string;
+  /** Target yang masih menerima sisa pos. */
+  activeGoalIds: ReadonlySet<string>;
+  /** Target yang uangnya sudah masuk dan tetap di sana (lihat `goalIds`). */
+  keptGoalIds?: ReadonlySet<string>;
+}
+
 export interface FinanceTimeline {
   current: FinancePeriod;
   /** Semua baris penutupan yang seharusnya ada sampai awal periode berjalan. */
@@ -47,8 +57,14 @@ function firstPeriodStart(data: FinanceData, payday: number, timeZone: string): 
   return starts.length === 0 ? null : starts.reduce((a, b) => (a < b ? a : b));
 }
 
-/** Ke mana sisa sebuah pos pergi: menurut penutupan yang tersimpan, atau aturan posnya sekarang. */
 type Destination = Pick<ClosingPocket, 'rollover' | 'rollover_goal_id'>;
+
+/** Ke mana sisa pos pergi: penutupan yang sudah tersimpan didahulukan, lalu aturan posnya sekarang. */
+interface Destinations {
+  closed: ReadonlyMap<string, Destination>;
+  activeGoalIds: ReadonlySet<string>;
+  keptGoalIds: ReadonlySet<string>;
+}
 
 const closingKey = (r: Pick<RolloverRow, 'from_pocket_id' | 'period_start'>) =>
   `${r.from_pocket_id ?? ''}|${r.period_start}`;
@@ -70,8 +86,7 @@ function closingRows(
   pockets: readonly ClosingPocket[],
   own: (id: string) => number | undefined,
   nextStart: string,
-  activeGoalIds: ReadonlySet<string>,
-  closed: ReadonlyMap<string, Destination>,
+  { closed, activeGoalIds, keptGoalIds }: Destinations,
 ): RolloverRow[] {
   const rows: RolloverRow[] = [];
   for (const pocket of pockets) {
@@ -84,14 +99,15 @@ function closingRows(
       period_start: nextStart,
       note: null,
     };
-    const { rollover, rollover_goal_id: goalId } = closed.get(closingKey(base)) ?? pocket;
+    const old = closed.get(closingKey(base));
+    const { rollover, rollover_goal_id: goalId } = old ?? pocket;
     if (rollover === 'reset') {
       rows.push({ ...base, to_pocket_id: null, to_goal_id: null });
     } else if (
       rollover === 'to_goal' &&
       amount > 0 &&
       goalId !== null &&
-      activeGoalIds.has(goalId)
+      (old ? keptGoalIds : activeGoalIds).has(goalId)
     ) {
       rows.push({ ...base, to_pocket_id: null, to_goal_id: goalId });
     } else {
@@ -103,14 +119,18 @@ function closingRows(
 
 export function financeTimeline(
   data: FinanceData & { pockets: readonly ClosingPocket[] },
-  opts: { payday: number; today: string; timeZone: string; activeGoalIds: ReadonlySet<string> },
+  opts: ClosingOptions,
 ): FinanceTimeline {
   const current = periodOf(opts.today, opts.payday);
   data = alignToPayday(data, opts.payday);
   const first = firstPeriodStart(data, opts.payday, opts.timeZone);
   // Baris penutupan lama diganti hasil hitungan ulang; transfer manual tetap.
   const manual = data.transfers.filter((t) => t.kind !== 'rollover');
-  const closed = closedDestinations(data.transfers);
+  const destinations: Destinations = {
+    closed: closedDestinations(data.transfers),
+    activeGoalIds: opts.activeGoalIds,
+    keptGoalIds: opts.keptGoalIds ?? opts.activeGoalIds,
+  };
   const rollovers: RolloverRow[] = [];
   let generalCarried = 0;
   if (first === null || first >= current.start) return { current, rollovers, generalCarried };
@@ -126,13 +146,7 @@ export function financeTimeline(
       generalCarried,
     });
     rollovers.push(
-      ...closingRows(
-        data.pockets,
-        (id) => balances.pockets[id]?.own,
-        period.next,
-        opts.activeGoalIds,
-        closed,
-      ),
+      ...closingRows(data.pockets, (id) => balances.pockets[id]?.own, period.next, destinations),
     );
     generalCarried = balances.general;
     period = periodOf(period.next, opts.payday);

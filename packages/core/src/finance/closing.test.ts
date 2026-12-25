@@ -226,6 +226,19 @@ describe('aturan akhir periode diganti kemudian (uji pemakaian K36)', () => {
     ]);
   });
 
+  it('target yang sudah tercapai: uang lama tetap di sana, sisa baru tetap di posnya', () => {
+    const before = financeTimeline({ ...monthly, pockets: toGoal }, at('2026-11-10')).rollovers;
+    const after = financeTimeline(
+      { ...monthly, pockets: toGoal, transfers: saved(before) },
+      { ...at('2026-12-10', []), keptGoalIds: new Set(['laptop']) },
+    ).rollovers;
+    expect(to(after)).toEqual([
+      ['2026-10-01', 'laptop', 100_000],
+      ['2026-11-01', 'laptop', 100_000],
+      ['2026-12-01', 'makan', 100_000],
+    ]);
+  });
+
   it('target yang dihapus: uang yang sudah masuk ke sana kembali ke posnya', () => {
     const before = financeTimeline({ ...monthly, pockets: toGoal }, at('2026-12-10')).rollovers;
     const after = financeTimeline(

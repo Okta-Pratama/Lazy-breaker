@@ -6,7 +6,7 @@ import type { FinanceExpenseRow } from '../schemas';
 import { csvCell } from '../teamtrack/csv';
 import { localTimeOf } from '../time';
 import { periodBalances, type FinanceData } from './balance';
-import { financeTimeline, type ClosingPocket } from './closing';
+import { financeTimeline, type ClosingOptions, type ClosingPocket } from './closing';
 import { periodOf, previousPeriodStart, type FinancePeriod } from './period';
 
 export interface PocketReport {
@@ -30,13 +30,7 @@ export interface FinanceReport {
 
 export function financeReport(
   data: FinanceData & { pockets: readonly ClosingPocket[] },
-  opts: {
-    payday: number;
-    today: string;
-    timeZone: string;
-    activeGoalIds: ReadonlySet<string>;
-    periods: number;
-  },
+  opts: ClosingOptions & { periods: number },
 ): FinanceReport {
   const timeline = financeTimeline(data, opts);
   const transfers = [
