@@ -190,3 +190,101 @@ Dicoba ulang dengan akun, jam, dan ukuran layar yang sama. "Ketukan" dihitung sa
 | Penghitung waktu untuk satu timer | dua, detiknya berbeda | satu |
 | Halaman pertama PDF di HP | baris pertama tertutup bilah alat | mulai di 61 px, bilahnya berakhir di 53 px |
 | Isi yang keluar dari layar, huruf 200% | sampai 177 px | tidak ada |
+
+---
+
+## 3. Keuangan
+
+### Yang dicoba
+Halaman utama dan delapan halaman di bawahnya dibuka dengan tiga akun di HP dan PC: catat uang keluar, daftar uang keluar, uang masuk, target, atur aturan, laporan, pengaturan, dan layar mulai untuk pengguna baru. Yati menjalankan urutan yang wajar di hari pertama: mulai, catat gaji, catat belanja, lalu mengubah pembagiannya. Raka menyisihkan uang lalu menghapus targetnya. Sari mencatat gaji yang cair beberapa hari lebih awal. Salah isi, tema gelap, bahasa Inggris, huruf besar, dan panah kembali ikut dicoba.
+
+**Sudah baik:** pertanyaan "Uangmu masuk seperti apa?" di awal, angka "Aman dipakai per hari", hitungannya selalu genap sampai rupiah terakhir, tanggal yang belum terjadi ditolak, uang keluar yang salah bisa dibuka dan diubah, dan tidak ada pesan galat.
+
+### Kesalahan dan seharusnya
+
+| # | Yang ditemukan | Seharusnya | Status |
+|---|---|---|---|
+| **Semua halaman** | | | |
+| K1 | Dua nama untuk hal yang sama: "Uang keluar", "Catat pengeluaran", "Uang masuk", "Simpan pemasukan" | Satu pasang kata: uang keluar dan uang masuk | ✅ |
+| K2 | Menyimpan tidak pernah memberi kabar. Salah tekan "Catat Rp3.000.000" harus dicari sendiri lalu dihapus, dan yang dihapus hanya disebut "Pengeluaran" (T42) | Pesan singkat yang menyebut namanya, dengan Urungkan | ✅ |
+| K3 | Huruf 200%: enam dari delapan halaman bergeser ke samping 14 sampai 281 px. Di layar 320 px dengan huruf biasa pun halaman Target bergeser 50 px | Tidak ada yang keluar dari layar | ✅ |
+| **Keuangan** | | | |
+| K4 | Belum serupa dengan Hari Ini dan Produktif: tujuh kotak bertumpuk, dengan tiga menu berkotak di bawah | Satu panel utama, sisanya daftar biasa | ✅ |
+| K5 | Hari pertama: empat kali "Terpakai Rp0 dari Rp0", "Aman dipakai per hari Rp0", dan dua tombol gelap yang sama kuat | Satu pertanyaan di panel utama: gajinya sudah masuk? | ✅ |
+| K6 | Kebutuhan milik Sari tampak aman (Rp39.971.500), padahal Tagihan di dalamnya minus Rp2.215.000. Baru terlihat setelah dibuka | Tertulis di baris induknya | ✅ |
+| K7 | Pos yang lewat batas hanya diberi warna merah. Tidak ada cara menutupnya dari pos lain | "Pindahkan uang" dari pos yang masih berisi | ✅ |
+| K8 | Pos yang dibuka berisi segitiga bawaan peramban "Kenapa jatah … segini?" (T70), kalimat akhir periode yang selalu sama, dan tombol "Catat pengeluaran di pos ini" yang diam-diam memilih sub-pos pertama | Lembar pos: sisanya, hitungannya, catatan terakhirnya, dan tombol yang jelas tujuannya | ✅ |
+| K9 | Target tabungan tidak terlihat di halaman utama | Tampil bersama kemajuannya | ✅ |
+| **Catat uang keluar** | | | |
+| K10 | Tombol Simpan ada di 1.156 px pada layar 812 px. Setiap belanja kecil butuh dua kali menggulir | Selalu terlihat | ✅ |
+| K11 | Di PC ada 12 tombol angka besar, sedangkan mengetik angka langsung tidak berbuat apa-apa (T53) | Langsung bisa diketik. Tombol angka hanya di HP | ✅ |
+| K12 | Simpan tanpa isi hanya memunculkan satu kalimat di bawah, satu per satu, tanpa menandai kolomnya | Semua yang kurang ditandai, layar menuju yang pertama | ✅ |
+| K13 | Dibuka dari daftar uang keluar, tetapi pulangnya ke Keuangan | Pulang ke tempat asal | ✅ |
+| **Uang keluar dan uang masuk** | | | |
+| K14 | Satu kotak per hari: 26 catatan memakan 3.185 px, 40 catatan 4.314 px. Di PC separuh kanan kosong | Baris rapat, dan di PC ada ringkasan per pos | ✅ |
+| K15 | Tidak bisa dicari, dan dua saringan selebar layar memakan 170 px sebelum isi | Kotak cari, saringan sebaris | ✅ |
+| K16 | Uang yang disisihkan atau dipindah tidak tercatat di layar mana pun, jadi salah pindah tidak bisa dibatalkan | Satu Riwayat berisi uang keluar, masuk, dan pindah, seperti mutasi rekening | ✅ |
+| K17 | Uang masuk yang salah nominal hanya bisa dihapus lalu dicatat ulang, dan uang masuk bulan lalu tidak bisa dilihat | Bisa dibuka dan diubah, bulan lain bisa dipilih | ✅ |
+| K18 | Gaji yang cair 28 Desember untuk gajian tanggal 1 tertulis "sudah dibagi ke pos", lalu tidak tampil di mana pun | Tertulis untuk periode mana, dan terlihat di Riwayat | ✅ |
+| K19 | Pembagian di tiap uang masuk urutannya acak dan hurufnya 12 px (T20) | Urut seperti pos di halaman utama | ✅ |
+| K20 | Tanggal gajian dan gaji bulanan ada di bawah halaman Uang masuk, sedangkan halaman Pengaturan hanya menunjuk ke sana | Di Pengaturan Keuangan | ✅ |
+| **Target** | | | |
+| K21 | **Menghapus target ikut menghilangkan uangnya.** Rp500.000 yang sudah disisihkan tidak kembali ke pos mana pun, dan sisa uang tetap berkurang | Kembali ke pos asalnya, dan ditulis sebelum dihapus | ✅ |
+| K22 | Menyisihkan Rp500.000 langsung diterima dari Kebutuhan, padahal jatah harian turun dari Rp18.500 menjadi Rp2.000. Boleh lebih besar dari isi posnya, dan pos Sari tertulis "Kebutuhan (Rp0)" | Dari pos yang bukan harian dulu, paling banyak sebesar isinya, dan akibatnya ditulis sebelum disimpan | ✅ |
+| K23 | Nama dan angkanya terjepit di kolom 120 px: "Rp0 dari / Rp9.000.000 / (0%) · target 16 Jul", tanpa tahun (T24) | Nama selebar baris, tahun ditulis bila bukan tahun ini | ✅ |
+| K24 | Dua formulir selalu terbuka, dan target yang salah ketik tidak bisa diubah | "Sisihkan" di tiap target. Tambah dan ubah di lembar | ✅ |
+| K25 | Tidak menjawab "sebulan harus berapa?" | "Rp9.000.000 lagi, sekitar Rp1.286.000 per bulan" | ✅ |
+| **Atur aturan** | | | |
+| K26 | 3.155 px di HP: semua isian dari semua pos selalu terbuka (T51) | Satu baris per pos berisi nama dan bagiannya. Sisanya di lembar pos | ✅ |
+| K27 | Menaikkan satu persen membuat totalnya 120%, dan itu baru diberitahukan setelah menekan Simpan di paling bawah. Persennya tanpa rupiah | Kelebihan atau kekurangannya terlihat sambil mengubah, dan tiap persen ditulis rupiahnya | ✅ |
+| K28 | Sesudah diubah menjadi 70/10/10/10, halaman utama tetap 50/20/20/10. Penjelasannya di kalimat kecil paling bawah | Ditanya: dipakai mulai uang masuk berikutnya, atau uang bulan ini dibagi ulang | ✅ |
+| K29 | Mengarsipkan pos langsung terjadi, tidak bisa dikembalikan, dan uangnya menjadi "belum masuk pos Rp165.000" yang tidak bisa dipakai | Uangnya dipindah ke pos pilihan, dan pos arsip bisa dikembalikan | ✅ |
+| K30 | Keluar tanpa menyimpan membuang semua perubahan tanpa bertanya | Ditanya dulu | ✅ |
+| K31 | Istilah pembuat aplikasi: "Atur aturan", "Persen dari sisa", "Sisa pembagian", "sub-pos", "Naikkan prioritas" | "Pembagian uang", "Persen", "Jumlah tetap", "Semua sisanya" | ✅ |
+| **Laporan** | | | |
+| K32 | Kolom Sisa, yang paling dicari, terpotong di layar 375 dan 320 px (T52) | Terbaca utuh | ✅ |
+| K33 | Tidak menjawab "uangku habis ke mana?". Grafiknya hanya ada di PC, dan judulnya "Rencana vs realisasi" serta "Tren 1 periode" | Urut dari yang paling banyak, dengan grafik di HP juga | ✅ |
+| **Pengaturan dan data** | | | |
+| K34 | Judulnya "Keuangan", sama dengan halaman utamanya. Pengingatnya kotak centang, sedangkan pengaturan lain saklar | Judul yang berbeda dan saklar | ✅ |
+| K35 | Uang dari pos beraturan "Kembalikan ke sisa uang" menumpuk sebagai "belum masuk pos" dan tidak bisa dipindah ke pos. Database menolak pemindahan yang tidak berasal dari sebuah pos | Butuh satu perubahan kecil di database | 👤 |
+| K36 | Mengganti aturan akhir bulan sebuah pos ikut memindahkan uang bulan-bulan yang sudah lewat | Hanya berlaku untuk bulan yang belum selesai | ✅ |
+
+### Dari kacamata tiga pengguna
+
+**Gaptek (Yati, gaji Rp3.000.000 tiap bulan)**
+- Mengisi gaji, menekan Mulai, lalu semuanya Rp0. Ia mengira isiannya gagal sampai membaca pertanyaan di atasnya.
+- Mencatat beli makan Rp20.000: menekan angka, menggulir mencari Makan, menggulir lagi mencari Simpan. Sesudahnya tidak ada tanda berhasil.
+- Ingin Kebutuhan 70%. Setelah disimpan muncul "Total persen pos utama 120%; harus tepat 100% (atau tambahkan pos "Sisa pembagian")". Ia harus menghitung sendiri tiga pos lain.
+- Begitu berhasil, angka di halaman utama tidak berubah. Ia mengulang dari awal.
+- Tidak tahu apa beda "Atur aturan" dengan ikon pengaturan di kanan atas.
+
+**Profesional (Sari, gaji Rp125.750.000, tujuh pos)**
+- Gajinya cair 28 Desember. Dicatat, "sudah dibagi ke pos", lalu tidak ada di daftar dan tidak ada di halaman utama. Ia hampir mencatatnya dua kali.
+- Tagihan sudah lewat Rp2.215.000, tetapi halaman utama tidak mengatakannya.
+- Mencari satu pembayaran di 40 catatan berarti menggulir lima layar.
+- Di Laporan ia mencari kolom Sisa dan tidak menemukannya. Tabelnya ternyata bisa digeser.
+- Mengubah satu persen dari tujuh pos berarti menggulir empat layar formulir.
+
+**Kritikus (Raka, uang tidak tetap)**
+- Target dihapus, uangnya ikut hilang. Untuk aplikasi pencatat uang, ini kesalahan yang tidak bisa dimaafkan.
+- Menyisihkan Rp500.000 dari uang makan tanpa satu kalimat pun, lalu di halaman utama ditawari memakai simpanan karena uangnya menipis.
+- Keinginan lewat batas Rp82.500, Sedekah masih Rp165.000. Tidak ada tombol untuk memindahkannya.
+- Pos yang diarsipkan tidak bisa kembali. Tombolnya bahkan tidak bertanya.
+- "Rencana vs realisasi" dan "Tren 1 periode" terdengar seperti laporan kantor yang belum jadi.
+
+### Sesudah diperbaiki
+
+Dicoba ulang dengan akun, jam, dan ukuran layar yang sama. "Ketukan" tidak menghitung angka nominalnya.
+
+| Yang diukur | Sebelum | Sesudah |
+|---|---|---|
+| Letak tombol Simpan saat mencatat uang keluar, HP 812 px | 1.156 px | 752 px, selalu terlihat |
+| Mencatat beli makan Rp20.000 | 3 ketukan dan 2 kali menggulir, tanpa kabar | 3 ketukan tanpa menggulir, lalu "Rp20.000 keluar dari Makan" dengan Urungkan |
+| Memperbaiki nominal uang masuk | hapus, lalu catat ulang | buka, ubah, simpan |
+| Menutup Keinginan yang lewat Rp82.500 | tidak bisa | 3 ketukan |
+| Menghapus target berisi Rp500.000 | uangnya hilang | kembali ke pos asalnya, dan ditulis sebelum dihapus |
+| Kebutuhan jadi 70% | menghitung sendiri tiga pos lain, lalu halaman utama tidak berubah | "Sesuaikan yang lain", lalu "Bagi ulang bulan ini" |
+| Tinggi Pembagian uang Sari, HP dan PC | 3.155 dan 1.523 px | 837 dan 768 px |
+| Tinggi daftar uang keluar Sari di HP | 4.314 px, tidak bisa dicari | 3.744 px, bisa dicari |
+| Tinggi halaman utama di HP | 1.351 sampai 1.387 px | 1.674 sampai 1.696 px, karena sub-pos, riwayat, dan target sekarang terlihat |
+| Isi yang keluar dari layar, huruf 200% | sampai 281 px | tidak ada |

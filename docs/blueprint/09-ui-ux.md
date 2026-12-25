@@ -73,10 +73,11 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /spaces/:id/settings → Peran, nama ruang, keluar, hapus      [5B]
 /spaces/:id/tracking → Laporan jam + riwayat (status langsung ada di tab Tim) [5C]
 /invite/:token       → Terima undangan (+ persetujuan)       [5B]
-/finance             → Keuangan: sisa uang & pos             [5D]
-/finance/expense/new → Catat pengeluaran                     [5D]
-/finance/rules       → Atur pos & aturan alokasi             [5D]
-/finance/income      → Pemasukan                             [5D]
+/finance             → Keuangan: uang harian, pos, target (?pocket= membuka lembar pos) [5D]
+/finance/history     → Riwayat: uang keluar, masuk, dan pindah [5D]
+/finance/expense/new, /finance/expense/:id → Catat dan ubah uang keluar [5D]
+/finance/income/new, /finance/income/:id   → Catat dan ubah uang masuk  [5D]
+/finance/rules       → Pembagian uang                        [5D]
 /finance/goals       → Target tabungan                       [5D]
 /finance/report      → Laporan keuangan                      [5D]
 /profile             → Profil saya (About #179); foto di Hari Ini (HP) dan di bawah sidebar (PC)
@@ -169,7 +170,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 | Alarm & Kunci: alarm | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Perkembangan | Statistik, Laporan mingguan, Riwayat laporan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
-| Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
+| Keuangan | Ringkasan, Lembar pos, Catat uang keluar, Catat uang masuk, Pindahkan uang, Riwayat, Pembagian uang, Target, Laporan |
 | Pengaturan | Profil, Email dan kata sandi, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)

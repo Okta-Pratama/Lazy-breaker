@@ -53,7 +53,7 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 5. **Bangun pagi yang benar-benar bangun.** Alarm keras yang hanya mati setelah tantangan fisik.
 6. **Offline-first.** Alarm, pengingat, dan pembatas aplikasi tetap bekerja tanpa internet.
 7. **Kerja tim yang tercatat jujur.** Board dan whiteboard bisa dibagikan ke tim. Siapa mengerjakan apa, berapa lama, dan sedang apa terlihat, dengan deteksi idle dan persetujuan anggota (Fase 5B–5C).
-8. **Uang tidak bocor diam-diam.** Gaji langsung dibagi otomatis ke pos sesuai aturan, sisa jatah selalu terlihat, dan mencatat pengeluaran cukup 2 ketukan (Fase 5D).
+8. **Uang tidak bocor diam-diam.** Gaji langsung dibagi otomatis ke pos sesuai aturan, sisa jatah selalu terlihat, dan mencatat uang keluar cukup nominal, pos, Simpan (Fase 5D).
 
 ### Non-Goal (tidak dikerjakan di v1)
 - iOS, macOS, dan Linux. Arsitekturnya memungkinkan nanti, tetapi tidak dikerjakan sekarang.

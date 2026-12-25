@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Keuangan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/finance`: halaman utama satu panel dengan lembar pos, satu Riwayat, lembar Pindahkan uang, Pembagian uang, Target, Laporan, dan Pengaturan Keuangan (About #212 sampai #217)
+- `packages/core/src/finance`: riwayat gabungan, membagi ulang satu bulan, hitungan per bulan untuk target, menyesuaikan persen, dan penutupan bulan lalu yang tidak ikut berubah saat aturannya diganti
+- `apps/app/src/shared/`: judul sejajar panah kembali di PC, pesan Urungkan di atas tombol Simpan, contoh isian kotak cari tidak terpotong
+- `docs/`: hasil uji, daftar kekurangan, blueprint 12, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `88ce840` feat(core): riwayat gabungan, bagi ulang satu periode, dan hitungan per bulan untuk target
+- `bc67c54` feat(core): persen pembagian bisa disesuaikan otomatis, dan bulan yang sudah lewat tidak ikut berubah saat aturannya diganti
+- `1f72314` fix(app): judul sejajar dengan panah kembali di PC, dan pesan Urungkan tampil di atas tombol Simpan
+- `a7aa1d0` feat(finance): Keuangan dengan satu panel, satu Riwayat, pindah uang, dan pembagian yang mudah diatur
+- docs: commit dokumen ini sendiri
+**Catatan:** 36 temuan, 35 selesai; satu menunggu keputusan pemilik (K35, perlu migration kecil). Tes unit 1.859 dan tes browser 21 lulus. Belum diuji di HP fisik dan di dua perangkat.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Produktif, kelima tab (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/schedule`: satu formulir untuk semua jadwal, tampilan dan tanggal kalender di alamat, lingkaran selesai, persiapan sebelum jadwal (About #205, #206)

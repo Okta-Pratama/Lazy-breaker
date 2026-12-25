@@ -4,6 +4,6 @@
 2. Buka **Keuangan**. Tulisan "sampai gajian" dan pertanyaan gaji tidak ada lagi.
 3. Ketuk **Uang masuk**, isi nominal, dan cek pembagiannya sebelum disimpan.
 4. Catat uang keluar sampai uang harian hampir habis. Muncul tawaran **Pakai simpanan**.
-5. Pilih nominalnya, lalu **Pindahkan**. Angka "Aman dipakai per hari" naik.
-6. Di **Uang keluar terakhir**, ketuk satu catatan. Ubah nominal atau tanggalnya, lalu coba hapus dan **Urungkan**.
+5. Pilih nominalnya. Tertulis "Aman dipakai per hari: dari … jadi …". Tekan **Pindahkan**, angkanya naik, dan pemindahannya ada di Riwayat.
+6. Di **Riwayat**, ketuk satu catatan. Ubah nominal atau tanggalnya, lalu coba hapus dan **Urungkan**.
 7. Kembalikan ke **Tetap**. Gaji dan catatan lama harus masih ada.

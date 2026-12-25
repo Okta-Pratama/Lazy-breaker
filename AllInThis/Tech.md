@@ -103,9 +103,10 @@ lazy-breaker/
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets,
 │       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx
-│       ├── features/finance/       **5D:** routes/ (FinancePage, ExpenseNewPage, IncomePage, RulesPage, GoalsPage, ReportPage,
-│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinanceCard, Keypad,
-│       │                           AllocationBar, PocketList, RulesEditor, …), lib/ (format rupiah, use-finance, actions, rules-draft)
+│       ├── features/finance/       **5D:** routes/ (FinancePage, HistoryPage, ExpensePage, IncomePage, RulesPage = Pembagian uang, GoalsPage, ReportPage,
+│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketRows, PocketSheet, MoveSheet = semua pemindahan uang,
+│       │                           HistoryRows, ExpenseForm, IncomeForm, AmountField + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, …),
+│       │                           lib/ (format rupiah, use-finance, pockets, goals, entry-text, actions, rules-draft); data uji di src/test/finance-data.ts
 │       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: Waktu Santai, AlarmSection dari wakeup, DuringSchedule + SilenceSheet; GuardSetupPage, GuardAppsPage, GuardStatsPage, GuardSettingsPage
 │       │                           = /settings/guard), components/ (GuardSync + dialog Lanjutkan sesi, GuardSetup, SetupSteps,
 │       │                           SummaryCards, QuotaRing, AppRow, StatsParts, SettingsFields, BlockRoot + BlockScreenView = layar blokir

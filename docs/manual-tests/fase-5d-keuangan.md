@@ -1,52 +1,59 @@
 # Uji Manual Fase 5D — Keuangan
 
-> Spesifikasi: `docs/blueprint/12-fitur-keuangan.md`. Cukup **satu akun**; bagian 6 butuh **dua perangkat/peramban** dengan akun yang sama.
-> Cloud: migration `20261214000001_finance.sql` harus sudah dikirim dulu. Lokal: Supabase lokal menyala.
+> Spesifikasi: `docs/blueprint/12-fitur-keuangan.md`. Cukup **satu akun**; bagian 6 dan 7 butuh **dua perangkat/peramban** dengan akun yang sama.
+> Layarnya diperbarui 2026-12-26 (`docs/uji-pemakaian.md` §3). Lokal: Supabase lokal menyala.
 
 ## 1. Pertama kali
-1. Navigasi bawah (HP) → **Keuangan**.
-   - ✅ Urutan bawah: Hari Ini · Jadwal · Produktif · Keuangan · Lainnya. **Buku** ada di Lainnya.
-2. Isi **Tanggal gajian** (mis. 25) dan **Gaji per bulan** (mis. 8000000) → **Mulai pakai Keuangan**.
-   - ✅ Muncul "Gaji periode ini sudah masuk?" dengan tombol **Catat Rp8.000.000**.
-3. Tekan **Catat Rp8.000.000**.
-   - ✅ Sisa uang Rp8.000.000; batang pembagian Kebutuhan Rp4.000.000 · Tabungan Rp1.600.000 · Keinginan Rp1.600.000 · Sedekah Rp800.000.
-   - ✅ Buka **Kebutuhan**: Makan Rp2.400.000, Transport Rp800.000, Tagihan Rp800.000; Makan & Transport menampilkan ±Rp…/hari.
+1. Menu bawah (HP) → **Keuangan**. Pilih **Tetap**, isi **Tanggal gajian** (mis. 25) dan **Gaji per bulan** (mis. 8000000) → **Mulai**.
+   - ✅ Panel bertanya "Gaji bulan ini sudah masuk?". Di bawahnya tertulis bagian tiap pos (50%, 20%, 20%, 10%), bukan Rp0.
+2. Tekan **Catat Rp8.000.000**.
+   - ✅ Pesan "Rp8.000.000 masuk dan sudah dibagi ke pos" dengan **Urungkan**.
+   - ✅ Sisa uang Rp8.000.000. Kebutuhan Rp4.000.000 (Makan Rp2.400.000, Transport Rp800.000, Tagihan Rp800.000), Tabungan Rp1.600.000, Keinginan Rp1.600.000, Sedekah Rp800.000.
 
-## 2. Catat pengeluaran
-1. **Catat pengeluaran** → keypad `2`, `5`, `000` → pilih **Makan**.
-   - ✅ Pratinjau "Sisa setelah ini …, ±…/hari sampai gajian".
-2. **Simpan pengeluaran** → ✅ kembali ke Keuangan; Makan "Terpakai Rp25.000 dari Rp2.400.000".
-3. Catat pengeluaran yang melebihi sisa pos → ✅ peringatan "akan lewat batas", tetap bisa disimpan; pos menampilkan "Lewat batas …".
-4. Pos → **Kenapa segini?** → ✅ rincian jatah, bawaan, transfer, terpakai, sisa cocok dengan angka di pos.
+## 2. Uang keluar
+1. **Uang keluar** → tombol angka `2`, `5`, `000` → pilih **Makan**.
+   - ✅ Di atas Simpan tertulis sisa Makan dan jatah per harinya. Simpan terlihat tanpa menggulir.
+2. **Simpan** → ✅ kembali ke Keuangan dengan pesan "Rp25.000 keluar dari Makan". Coba **Urungkan**.
+3. Catat yang melebihi isi pos → ✅ peringatan merah, tetap bisa disimpan. Pos menulis "Lewat Rp…".
+4. Ketuk pos itu → **Tutup dari pos lain** → **Pindahkan** → ✅ tidak merah lagi, dan pemindahannya ada di **Riwayat**.
+5. **Riwayat → Lihat semua**: cari sebagian catatannya, buka, ubah nominalnya, lalu hapus dan **Urungkan**.
+6. Di PC: buka **Uang keluar** lalu langsung ketik angkanya → ✅ masuk ke Nominal tanpa diklik dulu.
 
-## 3. Aturan, pemasukan, target
-1. **Atur aturan** → ubah Tabungan jadi 30% tanpa mengubah yang lain → **Simpan aturan**.
-   - ✅ Ditolak: "Total persen pos utama 110% …". Kembalikan ke 20% → tersimpan.
-   - ✅ Pembagian gaji yang sudah tercatat **tidak berubah**.
-2. **Pemasukan** → Pemasukan lain Rp500.000 → ✅ pratinjau pembagian, lalu tersimpan dan sisa uang bertambah.
-3. **Target** → buat "Laptop baru" Rp5.000.000 → **Sisihkan** Rp300.000 dari Tabungan → ✅ progres 6%; sisa Tabungan berkurang.
+## 3. Pembagian uang dan target
+1. **Pembagian uang** → ubah Tabungan jadi 30.
+   - ✅ Langsung tertulis "Kelebihan 10%", dan Simpan tidak menyimpan. Tekan **Sesuaikan yang lain** → semuanya pas 100%.
+2. **Simpan** → ✅ ditanya "Berlaku mulai kapan?". Pilih **Bagi ulang bulan ini** → sisa tiap pos berubah. Coba **Urungkan**.
+3. Ubah satu persen, lalu tekan **Batal** → ✅ ditanya "Buang perubahan?".
+4. Buka satu pos → **Arsipkan** → ✅ ditanya ke mana isinya pindah. Setelah disimpan, pos itu ada di "1 pos diarsipkan" dan bisa dikembalikan.
+5. **Target** → **Target baru** "Laptop baru" Rp5.000.000 dengan tanggal → ✅ tertulis sekitar berapa per bulan.
+6. **Sisihkan** Rp300.000 → hapus targetnya → ✅ tertulis uangnya kembali ke pos mana, dan benar kembali.
 
 ## 4. Hari Ini, pengingat, laporan
-1. **Hari Ini** → ✅ kartu "Keuangan hari ini" = jumlah jatah harian Makan + Transport; tombol **Catat pengeluaran**.
-2. **Pengaturan → Keuangan** → nyalakan **Pengingat malam** jam beberapa menit dari sekarang.
-   - ✅ Notifikasi "Sudah catat pengeluaran hari ini?"; mengetuknya membuka **Catat pengeluaran**.
-3. Atur **Tanggal tagihan** di pos Tagihan = besok → ✅ (Android) notifikasi tagihan pukul 09.00 besok dan lusa.
-4. **Laporan** → ✅ tabel rencana vs realisasi; **Ekspor CSV pengeluaran** terbuka rapi di Excel (kolom waktu lokal, huruf Indonesia benar).
+1. **Hari Ini** → ✅ "Uang bulan ini" dengan sisa dan jatah hari ini, serta tautan **Catat uang keluar**.
+2. **Pengaturan → Keuangan** → nyalakan **Catatan malam** jam beberapa menit dari sekarang.
+   - ✅ Notifikasi "Sudah catat uang keluar hari ini?"; mengetuknya membuka **Catat uang keluar**.
+3. Isi **Tanggal tagihan** di pos Tagihan = besok → ✅ (Android) notifikasi pukul 09.00 besok dan lusa.
+4. **Laporan** → ✅ pos yang paling banyak keluar ada di atas; **Unduh uang keluar** terbuka rapi di Excel (jam lokal, huruf Indonesia benar).
 
-## 5. Offline → online
+## 5. Gaji yang cair lebih awal
+1. Tanggal gajian 25, hari ini 20-an: **Uang masuk → Gaji**.
+   - ✅ Bila gaji bulan ini sudah tercatat, "Untuk bulan" terisi bulan berikutnya, dan di atas Simpan tertulis dihitung untuk bulan mana.
+2. **Simpan** → ✅ halaman Keuangan menulis "… untuk … sudah dicatat", dan gajinya ada di Riwayat.
+
+## 6. Offline → online
 1. Matikan internet (mode pesawat / DevTools Offline).
-2. Catat 2 pengeluaran dan 1 pemasukan lain.
+2. Catat 2 uang keluar dan 1 uang masuk.
    - ✅ Semua langsung tampil, tanpa pesan error.
 3. Nyalakan internet → tunggu sinkron (≤ 30 detik) → buka di perangkat/peramban lain.
-   - ✅ Pengeluaran & pemasukan yang sama muncul; angka sisa uang sama di kedua perangkat.
+   - ✅ Catatan yang sama muncul; sisa uang sama di kedua perangkat.
 
-## 6. Dua perangkat & pergantian periode
-1. Di kedua perangkat, ubah tanggal gajian menjadi **hari ini** (Pengaturan Keuangan → tautan Pemasukan → Gaji bulanan) sehingga periode lalu sudah tertutup.
+## 7. Dua perangkat & pergantian bulan
+1. Di **Pengaturan → Keuangan**, ubah tanggal gajian menjadi **hari ini** sehingga bulan lalu sudah tertutup.
 2. Buka Keuangan di kedua perangkat bersamaan.
-   - ✅ Pos menampilkan "Bawaan periode lalu" yang sama di kedua perangkat, tanpa ganda setelah sinkron.
-3. Tekan **Catat Rp…** gaji di kedua perangkat (offline salah satunya), lalu sinkron.
-   - ✅ Hanya **satu** gaji di periode itu (yang terakhir menang), bukan dua.
+   - ✅ Lembar pos menulis "Dari bulan lalu" yang sama di kedua perangkat, tanpa ganda setelah sinkron.
+3. Tekan **Catat Rp…** gaji di kedua perangkat (salah satunya offline), lalu sinkron.
+   - ✅ Hanya **satu** gaji di bulan itu (yang terakhir menang), bukan dua.
 
 ## Catatan
-- Keuangan adalah alat catat & anggaran, bukan saran keuangan (penafian di bawah layar Keuangan).
+- Keuangan adalah alat catat & anggaran, bukan saran keuangan (tertulis di Pengaturan Keuangan).
 - Tulis hasil (✅/❌ + screenshot bila gagal) di bawah file ini atau kirim ke Claude.

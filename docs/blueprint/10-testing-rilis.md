@@ -85,7 +85,7 @@ pnpm verify          # lint + typecheck + test + build web (dipakai sebelum comm
 
 **Keuangan**
 - [ ] Gaji dicatat → pembagian pos sesuai aturan dan totalnya sama persis
-- [ ] Catat pengeluaran offline → online → muncul di perangkat lain
+- [ ] Catat uang keluar offline → online → muncul di perangkat lain
 - [ ] Ganti periode di dua perangkat → tidak ada bawaan (rollover) ganda
 
 **Sinkronisasi**
