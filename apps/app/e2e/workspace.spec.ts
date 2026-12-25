@@ -96,11 +96,11 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
   await signIn(page, email, password);
   await finishOnboarding(page);
 
-  // 1. Whiteboard baru dari template Catatan Kuliah.
+  // 1. Whiteboard baru dari template Rangkuman materi.
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Buat papan tulis' }).first().click();
+  await page.getByRole('button', { name: 'Papan baru' }).click();
   const sheet = page.getByRole('dialog', { name: 'Papan tulis baru' });
-  await sheet.getByText('Catatan Kuliah').click();
+  await sheet.getByText('Rangkuman materi').click();
   await sheet.getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]{36}$/);
   const boardId = page.url().split('/').pop() ?? '';

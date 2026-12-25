@@ -52,6 +52,7 @@ export {
   type DueStatus,
   type FilterableCard,
 } from './cards';
+export { monthNumbers, type MonthNumbers } from './month-numbers';
 export { slugFromName } from './activity-types';
 export {
   editSessionPatch,

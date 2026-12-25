@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { challengeSchema, quietModeSchema, type Challenge } from '../schemas';
-import type { Occurrence } from '../schedule';
+import { meetingAlarmTimes, type Occurrence } from '../schedule';
 import { fallbackClock, resolveAlarmTimes, type WakeAlarmRow } from './alarm-times';
 import { activeMute, type AlarmMute } from './mute';
 
 /**
  * Naikkan bila bentuk lama tidak bisa dibaca lagi; Kotlin menolak versi yang tidak dikenalnya.
- * Tambahan opsional (`mute`) tidak menaikkannya: sesudah aplikasi diperbarui, alarm yang tersimpan
+ * Tambahan opsional (`mute`, `dismiss`) tidak menaikkannya: sesudah aplikasi diperbarui, alarm yang tersimpan
  * harus tetap berbunyi sebelum aplikasi sempat dibuka.
  */
 export const WAKE_CONFIG_VERSION = 1;
@@ -42,6 +42,8 @@ export const wakeNativeConfigSchema = z.object({
       snoozeMax: z.number().int().min(0).max(5),
       snoozeMinutes: z.number().int().min(1).max(30),
       maxRingMinutes: z.number().int().min(3).max(60),
+      /** `button`: berhenti dengan satu tombol, tanpa tantangan (alarm rapat). */
+      dismiss: z.literal('button').optional(),
     }),
   ),
   headphoneVolumeCapPercent: z.number().int().min(10).max(100),
@@ -61,6 +63,8 @@ export interface WakeConfigInput {
   alarms: readonly WakeAlarmRow[];
   /** Kejadian jadwal + sholat untuk `now … now + 7 hari` (lihat `AlarmTimesContext`). */
   occurrences: readonly Occurrence[];
+  /** Alarm rapat tim: id rapat → menit sebelum mulai. */
+  meetingAlarms: Readonly<Record<string, number>>;
   headphoneVolumeCapPercent: number;
   sickModeUntil: string | null;
   mute: AlarmMute | null;
@@ -68,6 +72,37 @@ export interface WakeConfigInput {
 
 /** Tantangan cadangan bila daftar kosong: alarm wajib selalu punya cara dimatikan (08 §1). */
 const DEFAULT_CHALLENGE: Challenge = { type: 'face', holdSeconds: 3, requireEyesOpen: true };
+
+/** Alarm rapat bukan baris `wake_alarms`; awalan ini membedakan lognya dari alarm bangun. */
+export const MEETING_ALARM_PREFIX = 'meeting:';
+
+function meetingAlarms(input: WakeConfigInput): WakeNativeAlarm[] {
+  const times = meetingAlarmTimes(
+    input.occurrences,
+    input.meetingAlarms,
+    input.now,
+    WAKE_HORIZON_DAYS,
+  );
+  return [...times].map(([id, alarm]) => ({
+    id: `${MEETING_ALARM_PREFIX}${id}`,
+    label: alarm.title,
+    timeMode: 'fixed',
+    // Tanpa aturan cadangan: rapat bisa dibatalkan, jadi hanya waktu yang pasti yang dibunyikan.
+    repeat: null,
+    fallbackClock: null,
+    times: alarm.times.map((t) => t.toISOString()),
+    sound: 'builtin:loud_1',
+    volumePercent: 100,
+    rampSeconds: 5,
+    vibrate: true,
+    challenges: [{ type: 'math', questions: 1, difficulty: 'easy' }],
+    challengeMode: 'sequence',
+    snoozeMax: 0,
+    snoozeMinutes: 5,
+    maxRingMinutes: 3,
+    dismiss: 'button',
+  }));
+}
 
 function hhmm(time: string): string {
   return time.slice(0, 5);
@@ -120,7 +155,7 @@ export function buildWakeNativeConfig(input: WakeConfigInput): WakeNativeConfig 
     generatedAt: input.now.toISOString(),
     deviceId: input.deviceId,
     timezone: input.timezone,
-    alarms,
+    alarms: [...alarms, ...meetingAlarms(input)],
     headphoneVolumeCapPercent: input.headphoneVolumeCapPercent,
     sickModeUntil: input.sickModeUntil,
     mute: activeMute(input.mute, input.now),

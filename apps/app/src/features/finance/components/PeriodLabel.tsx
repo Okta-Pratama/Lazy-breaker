@@ -1,14 +1,21 @@
 import type { FinancePeriod } from '@lazy-breaker/core';
 import { useTranslation } from 'react-i18next';
-import { formatDay } from '../lib/format';
+import { formatPeriod } from '../lib/format';
 
-/** "25 Nov – 24 Des · 11 hari lagi sampai gajian". */
-export function PeriodLabel({ period, daysLeft }: { period: FinancePeriod; daysLeft: number }) {
+/** "25 Nov – 24 Des, 11 hari lagi sampai gajian"; tanpa gajian hanya nama bulannya. */
+export function PeriodLabel({
+  period,
+  daysLeft,
+}: {
+  period: FinancePeriod;
+  /** `null` = penghasilan tidak tetap. */
+  daysLeft: number | null;
+}) {
   const { t, i18n } = useTranslation();
   return (
     <>
-      {formatDay(period.start, i18n.language)} – {formatDay(period.end, i18n.language)} ·{' '}
-      {t('finance.home.daysLeft', { count: daysLeft })}
+      {formatPeriod(period, i18n.language)}
+      {daysLeft === null ? null : `, ${t('finance.home.daysLeft', { count: daysLeft })}`}
     </>
   );
 }

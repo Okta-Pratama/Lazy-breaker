@@ -26,7 +26,11 @@ export function Component() {
             </h2>
             <IncomeForm
               state={state}
-              initialKind={params.get('kind') === 'salary' ? 'salary' : 'other'}
+              initialKind={
+                state.settings.incomeType === 'fixed' && params.get('kind') === 'salary'
+                  ? 'salary'
+                  : 'other'
+              }
             />
           </section>
           <section aria-labelledby="income-list">
@@ -35,12 +39,14 @@ export function Component() {
             </h2>
             <IncomeList state={state} />
           </section>
-          <section aria-labelledby="income-salary">
-            <h2 id="income-salary" className="mb-3 text-base font-semibold">
-              {t('finance.income.salaryTitle')}
-            </h2>
-            <SalarySettings state={state} />
-          </section>
+          {state.settings.incomeType === 'fixed' ? (
+            <section aria-labelledby="income-salary">
+              <h2 id="income-salary" className="mb-3 text-base font-semibold">
+                {t('finance.income.salaryTitle')}
+              </h2>
+              <SalarySettings state={state} />
+            </section>
+          ) : null}
         </div>
       ) : (
         <Skeleton className="h-40 w-full" />

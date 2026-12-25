@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 864414d9d2c1d54d
+// source-hash: 8e4b6227de3e9d3e
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5285,6 +5285,14 @@ function object(shape, params) {
 		...normalizeParams(params)
 	});
 }
+function looseObject(shape, params) {
+	return new ZodObject({
+		type: "object",
+		shape,
+		catchall: unknown(),
+		...normalizeParams(params)
+	});
+}
 var ZodUnion = /*@__PURE__*/ $constructor("ZodUnion", (inst, def) => {
 	$ZodUnion.init(inst, def);
 	ZodType.init(inst, def);
@@ -5973,7 +5981,12 @@ var wakeupSettingsSchema = object({
 	alarmMute: object({
 		until: datetime({ offset: true }).nullable(),
 		mode: quietModeSchema
-	}).nullable().catch(null).default(null)
+	}).nullable().catch(null).default(null),
+	/**
+	* Alarm rapat tim: id rapat → menit sebelum mulai (About #180). Di sini, bukan di baris
+	* rapatnya, karena pilihan ini pribadi dan tidak boleh terlihat tim.
+	*/
+	meetingAlarms: record(string(), minutes$1(120)).catch({}).default({})
 }).prefault({});
 var coachSettingsSchema = object({
 	enabled: boolean().default(false),
@@ -5988,6 +6001,14 @@ var financeSettingsSchema = object({
 	enabled: boolean().catch(false).default(false),
 	currency: literal("IDR").catch("IDR").default("IDR"),
 	payday: number().int().min(1).max(31).catch(25).default(25),
+	incomeType: _enum(["fixed", "irregular"]).catch("fixed").default("fixed"),
+	coverDays: union([
+		7,
+		14,
+		30
+	].map((n) => literal(n))).catch(30).default(30),
+	/** Pos "Simpanan bulan sepi". */
+	bufferPocketId: string().nullable().catch(null).default(null),
 	salaryAmount: number().int().positive().nullable().catch(null).default(null),
 	eveningReminder: object({
 		enabled: boolean().default(false),
@@ -6093,10 +6114,21 @@ var syncable = {
 	...owned,
 	deleted_at: nullable(timestamp$1)
 };
+/** Motif sampul profil dan buku sendiri. */
+var COVERS = [
+	"charcoal",
+	"paper",
+	"sky",
+	"slate"
+];
 var profilesRowSchema = object({
 	id: uuid,
 	display_name: nullable(string().max(60)),
 	avatar_path: nullable(string()),
+	headline: nullable(string().max(60)).default(null),
+	bio: nullable(string().max(240)).default(null),
+	cover: _enum(COVERS).default("charcoal"),
+	show_stats: boolean().default(false),
 	timezone: string().min(1),
 	locale: _enum(["id", "en"]),
 	day_start_time: time,
@@ -6241,6 +6273,62 @@ var cardCommentsRowSchema = object({
 	card_id: uuid,
 	body: string().min(1).max(4e3),
 	mentions: array(uuid)
+});
+/** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
+var spaceMeetingsRowSchema = object({
+	...inSpace,
+	title: string().min(1).max(120),
+	timezone: string().min(1),
+	start_date: date,
+	start_time: time,
+	duration_minutes: number().int().min(1).max(1440),
+	rrule: nullable(string()),
+	until_date: nullable(date),
+	location: nullable(string()),
+	link: nullable(string())
+});
+/** Buku sendiri (About #182). */
+var notebooksRowSchema = object({
+	...inSpace,
+	title: string().min(1).max(120),
+	template: _enum([
+		"lecture",
+		"prd",
+		"meeting",
+		"blank"
+	]),
+	cover: _enum(COVERS),
+	linked_event_id: nullable(uuid),
+	linked_meeting_id: nullable(uuid)
+});
+/** Satu kotak di halaman; `v` = berapa kali tiap perangkat mengubahnya. */
+var pageBoxSchema = looseObject({
+	id: string().min(1),
+	v: record(string(), number()),
+	deleted: boolean().optional(),
+	text: string().optional(),
+	x: number().optional(),
+	y: number().optional()
+});
+var notebookPagesRowSchema = object({
+	...inSpace,
+	notebook_id: uuid,
+	chapter: nullable(string()),
+	title: nullable(string()),
+	position: number(),
+	content: object({ boxes: record(string(), pageBoxSchema) }),
+	plain_text: string()
+});
+var meetingAnswerSchema = _enum([
+	"yes",
+	"maybe",
+	"no"
+]);
+/** Jawaban satu anggota, berlaku untuk seluruh pengulangan rapatnya. */
+var spaceMeetingRepliesRowSchema = object({
+	...inSpace,
+	meeting_id: uuid,
+	answer: meetingAnswerSchema
 });
 var spaceActivityKindSchema = _enum([
 	"card_created",
@@ -6625,6 +6713,10 @@ var rowSchemas$1 = {
 	card_comments: cardCommentsRowSchema,
 	space_activity: spaceActivityRowSchema,
 	activity_sessions: activitySessionsRowSchema,
+	space_meetings: spaceMeetingsRowSchema,
+	space_meeting_replies: spaceMeetingRepliesRowSchema,
+	notebooks: notebooksRowSchema,
+	notebook_pages: notebookPagesRowSchema,
 	guard_apps: guardAppsRowSchema,
 	app_usage_daily: appUsageDailyRowSchema,
 	quota_ledger: quotaLedgerRowSchema,
@@ -6749,6 +6841,17 @@ object({
 	user_id: uuid$1(),
 	display_name: string(),
 	avatar_path: string().nullable()
+});
+object({
+	user_id: uuid$1(),
+	display_name: string(),
+	avatar_path: string().nullable(),
+	headline: string().nullable(),
+	bio: string().nullable(),
+	cover: _enum(COVERS).catch("charcoal"),
+	focus_seconds: number().int().nullable(),
+	tasks_done: number().int().nullable(),
+	books_written: number().int().nullable()
 });
 object({
 	user_id: uuid$1(),
@@ -7612,6 +7715,11 @@ function periodBalances(data, period, timeZone, options = {}) {
 		remaining: remaining + general
 	};
 }
+// ../../packages/core/src/finance/irregular.ts
+/** Tanggal awal periode yang berlaku: tanggal gajian, atau tanggal 1 bila tidak tetap. */
+function periodPayday(settings) {
+	return settings.incomeType === "irregular" ? 1 : settings.payday;
+}
 // ../../packages/core/src/coach/job.ts
 /**
 * Alur Edge Function `coach-weekly` tanpa Supabase/Deno: penyimpanan (`CoachStore`) dan model
@@ -7731,7 +7839,7 @@ function financePockets(raw, settings, today, timeZone) {
 		incomes: parseRows(financeSchemas.incomes, raw.incomes),
 		expenses: parseRows(financeSchemas.expenses, raw.expenses),
 		transfers: parseRows(financeSchemas.transfers, raw.transfers)
-	}, settings.finance.payday), periodOf(today, settings.finance.payday), timeZone);
+	}, periodPayday(settings.finance)), periodOf(today, periodPayday(settings.finance)), timeZone);
 	const names = new Map(pockets.map((p) => [p.id, p.name]));
 	return Object.values(balances.pockets).map((b) => ({
 		name: names.get(b.id) ?? "?",
@@ -7758,7 +7866,7 @@ async function runCoachForUser(userId, trigger, deps) {
 	};
 	if (trigger === "cron" && !isCoachDue(settings.coach, deps.now, options, false)) return { status: "not_due" };
 	const instant = (day) => zonedDateTimeToInstant(day, options.dayStart, options.timeZone).toISOString();
-	const financePeriod = settings.coach.includeFinance ? periodOf(period.today, settings.finance.payday) : null;
+	const financePeriod = settings.coach.includeFinance ? periodOf(period.today, periodPayday(settings.finance)) : null;
 	const raw = await deps.store.loadRows({
 		userId,
 		fromDay: period.start,

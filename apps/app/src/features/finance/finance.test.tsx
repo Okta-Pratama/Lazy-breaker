@@ -42,7 +42,7 @@ describe('Keuangan', () => {
     await user.clear(await screen.findByLabelText('Tanggal gajian'));
     await user.type(screen.getByLabelText('Tanggal gajian'), '25');
     await user.type(screen.getByLabelText('Gaji per bulan'), '8000000');
-    await user.click(screen.getByRole('button', { name: 'Mulai pakai Keuangan' }));
+    await user.click(screen.getByRole('button', { name: 'Mulai' }));
 
     await user.click(await screen.findByRole('button', { name: 'Catat Rp8.000.000' }));
     await waitFor(async () =>
@@ -58,7 +58,7 @@ describe('Keuangan', () => {
     expect(income?.allocation[byName('Makan')]).toBe(2_400_000);
     expect(income?.period_start).toBe(periodOf(todayLocal(), 25).start);
 
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang periode ini' });
+    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
     expect(within(remaining).getByText('Rp8.000.000')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Catat Rp8.000.000' })).not.toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe('Keuangan', () => {
       allocation: { [makan.id]: 1_000_000 },
     });
 
-    await user.click(await screen.findByRole('link', { name: 'Catat pengeluaran' }));
+    await user.click(await screen.findByRole('link', { name: 'Uang keluar' }));
     const keypad = await screen.findByRole('group', { name: 'Keypad nominal' });
     for (const key of ['2', '5', '000'])
       await user.click(within(keypad).getByRole('button', { name: key }));
@@ -202,9 +202,9 @@ describe('Keuangan', () => {
       note: null,
       allocation: { [makan.id]: 1_000_000 },
     });
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang periode ini' });
+    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
     expect(
-      await within(remaining).findByText('Masuk Rp1.000.000 · terpakai Rp0'),
+      await within(remaining).findByText('Masuk Rp1.000.000, terpakai Rp0'),
     ).toBeInTheDocument();
   });
 
@@ -233,6 +233,114 @@ describe('Keuangan', () => {
       expect(rows).toHaveLength(1);
       expect(rows[0]?.amount).toBe(9_000_000);
     });
+  });
+
+  it('penghasilan tidak tetap + berdagang: modal disisihkan dulu, tanpa gajian', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/finance');
+    await user.click(await screen.findByRole('radio', { name: /Tidak tetap/ }));
+    expect(screen.queryByLabelText('Tanggal gajian')).toBeNull();
+    await user.click(screen.getByRole('radio', { name: '2 minggu' }));
+    await user.click(screen.getByRole('switch', { name: 'Saya berdagang' }));
+    await user.click(screen.getByRole('button', { name: 'Mulai' }));
+
+    await user.click(await screen.findByRole('link', { name: 'Uang masuk' }));
+    expect(await screen.findByRole('heading', { name: 'Catat uang masuk' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Gaji' })).toBeNull();
+    expect(screen.queryByText('Gaji bulanan')).toBeNull();
+    await user.type(screen.getByLabelText('Nominal'), '1000000');
+    await user.click(screen.getByRole('button', { name: 'Simpan pemasukan' }));
+    await waitFor(async () =>
+      expect(await live(db.rows('finance_incomes').toArray())).toHaveLength(1),
+    );
+    const [income] = await live(db.rows('finance_incomes').toArray());
+    const pockets = await live(db.rows('finance_pockets').toArray());
+    const share = (name: string) =>
+      income?.allocation[pockets.find((p) => p.name === name)?.id ?? ''];
+    expect(share('Modal')).toBe(500_000);
+    expect(share('Kebutuhan')).toBe(300_000);
+    expect(share('Simpanan bulan sepi')).toBe(100_000);
+    expect(income?.period_start).toBe(periodOf(todayLocal(), 1).start);
+    const settings = await db.rows('user_settings').get(TEST_USER);
+    expect(settings?.finance).toMatchObject({
+      incomeType: 'irregular',
+      coverDays: 14,
+      bufferPocketId: pockets.find((p) => p.name === 'Simpanan bulan sepi')?.id,
+    });
+  });
+
+  it('uang harian menipis: menawarkan simpanan, dan baru pindah setelah dipilih', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/finance');
+    const needs = await seedPocket(db, 'Kebutuhan', { rule_value: 8000 });
+    const buffer = await seedPocket(db, 'Simpanan', { rule_value: 2000, is_daily: false });
+    await enableFinance(db, {
+      incomeType: 'irregular',
+      coverDays: 30,
+      bufferPocketId: buffer.id,
+      salaryAmount: null,
+    });
+    await createRepository(db, 'finance_incomes', deps()).create({
+      amount: 1_000_000,
+      received_on: todayLocal(),
+      period_start: periodOf(todayLocal(), 1).start,
+      kind: 'other',
+      note: null,
+      allocation: { [needs.id]: 500_000, [buffer.id]: 500_000 },
+    });
+    await screen.findByText('Rp16.500');
+    expect(screen.queryByRole('button', { name: 'Pakai simpanan' })).toBeNull();
+    await createRepository(db, 'finance_expenses', deps()).create({
+      pocket_id: needs.id,
+      amount: 440_000,
+      spent_at: new Date().toISOString(),
+      note: null,
+    });
+    await user.click(await screen.findByRole('button', { name: 'Pakai simpanan' }));
+    expect(await live(db.rows('finance_transfers').toArray())).toHaveLength(0);
+    await user.click(await screen.findByRole('radio', { name: 'Rp250.000' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Jadi Rp10.000 per hari');
+    await user.click(screen.getByRole('button', { name: 'Pindahkan Rp250.000' }));
+    await waitFor(async () =>
+      expect(await live(db.rows('finance_transfers').toArray())).toMatchObject([
+        { kind: 'manual', from_pocket_id: buffer.id, to_pocket_id: needs.id, amount: 250_000 },
+      ]),
+    );
+  });
+
+  it('pengeluaran yang salah catat bisa dibuka, diubah, lalu dihapus (T2)', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/finance/expenses');
+    await enableFinance(db);
+    const makan = await seedPocket(db, 'Makan', { rule_value: 5000 });
+    await seedPocket(db, 'Jajan', { rule_value: 5000 });
+    const spentAt = new Date().toISOString();
+    const expense = await createRepository(db, 'finance_expenses', deps()).create({
+      pocket_id: makan.id,
+      amount: 250_000,
+      spent_at: spentAt,
+      note: 'Nasi padang',
+    });
+    await user.click(await screen.findByRole('link', { name: 'Ubah Nasi padang Rp250.000' }));
+    const amount = await screen.findByLabelText('Nominal');
+    await user.clear(amount);
+    await user.type(amount, '25000');
+    await user.click(screen.getByRole('radio', { name: /Jajan/ }));
+    await user.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
+    await user.click(await screen.findByRole('link', { name: 'Ubah Nasi padang Rp25.000' }));
+    expect(await db.rows('finance_expenses').get(expense.id)).toMatchObject({
+      amount: 25_000,
+      spent_at: spentAt,
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Hapus pengeluaran' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Hapus pengeluaran',
+      }),
+    );
+    expect(await screen.findByText('Belum ada uang keluar di sini.')).toBeInTheDocument();
+    expect(await live(db.rows('finance_expenses').toArray())).toHaveLength(0);
   });
 
   it('navigasi utama (sidebar & bawah) menampilkan Keuangan', async () => {

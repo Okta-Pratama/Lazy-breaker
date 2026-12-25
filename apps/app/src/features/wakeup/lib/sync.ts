@@ -1,6 +1,7 @@
 import {
   buildWakeNativeConfig,
   deterministicId,
+  MEETING_ALARM_PREFIX,
   toWakeLogRow,
   WAKE_HORIZON_DAYS,
   wakeCheckin,
@@ -52,6 +53,12 @@ const RANK: Record<RowOf<'checkins'>['status'], number> = {
   skipped: 0,
 };
 
+/** Alarm rapat bukan alarm bangun: tidak masuk riwayat bangun, check-in, maupun bonus. */
+function isMeetingLog(raw: unknown): boolean {
+  const id = (raw as { alarmId?: unknown } | null)?.alarmId;
+  return typeof id === 'string' && id.startsWith(MEETING_ALARM_PREFIX);
+}
+
 /**
  * Tarik log alarm dari native → `wake_logs` + check-in `wake` (08 §7–§8). Id log dibuat native,
  * jadi tarik ulang tidak menggandakan. Mengembalikan log baru yang selesai dengan tantangan.
@@ -63,6 +70,7 @@ export async function pullWakeLogs(
   const result = await ctx.wake.pullLogs(typeof cursor === 'string' ? cursor : null);
   let written = 0;
   for (const raw of result.logs) {
+    if (isMeetingLog(raw)) continue;
     const parsed = wakeLogRecordSchema.safeParse(raw);
     if (!parsed.success) {
       console.warn('Log Wake Up dari native tidak valid', parsed.error);
@@ -127,6 +135,7 @@ export async function runWakeSync(
       start: ctx.now,
       end: new Date(ctx.now.getTime() + (WAKE_HORIZON_DAYS + 1) * DAY),
     }),
+    meetingAlarms: ctx.settings.meetingAlarms,
     headphoneVolumeCapPercent: ctx.settings.headphoneVolumeCapPercent,
     sickModeUntil: ctx.settings.sickModeUntil,
     mute: ctx.settings.alarmMute,

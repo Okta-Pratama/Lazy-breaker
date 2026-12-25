@@ -7,7 +7,9 @@ export { useFinanceSettings } from './lib/settings';
 
 export const financeRoutes: RouteObject[] = [
   { path: 'finance', lazy: () => import('./routes/FinancePage') },
-  { path: 'finance/expense/new', lazy: () => import('./routes/ExpenseNewPage') },
+  { path: 'finance/expenses', lazy: () => import('./routes/ExpensesPage') },
+  { path: 'finance/expense/new', lazy: () => import('./routes/ExpensePage') },
+  { path: 'finance/expense/:id', lazy: () => import('./routes/ExpensePage') },
   { path: 'finance/rules', lazy: () => import('./routes/RulesPage') },
   { path: 'finance/income', lazy: () => import('./routes/IncomePage') },
   { path: 'finance/goals', lazy: () => import('./routes/GoalsPage') },

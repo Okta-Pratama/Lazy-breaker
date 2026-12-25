@@ -70,7 +70,16 @@ export function PageHeader({
           <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2 sm:gap-4">{actions}</div> : null}
+      {actions ? (
+        <div
+          className={cn(
+            'flex items-center gap-2 sm:gap-4',
+            compact ? 'shrink-0 self-start' : 'flex-wrap',
+          )}
+        >
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 }

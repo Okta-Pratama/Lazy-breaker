@@ -72,6 +72,7 @@ class AlarmActivity : AppCompatActivity() {
         val ring = RingService.current ?: return finish()
         clock.text = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(Instant.now())
         findViewById<TextView>(R.id.alarm_label).text = ring.alarm.label
+        if (ring.alarm.buttonOnly) return showStopButton()
         steps = ChallengePlan.build(
             ring.alarm,
             ChallengePlan.Context(
@@ -91,7 +92,22 @@ class AlarmActivity : AppCompatActivity() {
             finish()
         }
 
-        // Waktu habis / dimatikan dari tempat lain → tutup layar ini.
+        closeWhenStopped()
+    }
+
+    /** Alarm rapat (About #180): tidak perlu membuktikan sudah bangun, cukup satu tombol. */
+    private fun showStopButton() {
+        findViewById<View>(R.id.alarm_emergency).visibility = View.GONE
+        findViewById<Button>(R.id.alarm_start).setOnClickListener {
+            RingService.dismiss(this, RingService.DISMISS_BUTTON, emptyList())
+            finish()
+        }
+        started = true
+        closeWhenStopped()
+    }
+
+    /** Waktu habis / dimatikan dari tempat lain → tutup layar ini. */
+    private fun closeWhenStopped() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 WakeEvents.ringing.collect { ringing -> if (!ringing && started) finish() }

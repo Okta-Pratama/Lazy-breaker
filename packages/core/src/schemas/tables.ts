@@ -29,10 +29,19 @@ const owned = {
 const syncable = { ...owned, deleted_at: nullable(timestamp) };
 
 // ---------- Inti ----------
+/** Motif sampul profil dan buku sendiri. */
+export const COVERS = ['charcoal', 'paper', 'sky', 'slate'] as const;
+export type Cover = (typeof COVERS)[number];
+
 export const profilesRowSchema = z.object({
   id: uuid, // = auth.users.id
   display_name: nullable(z.string().max(60)),
   avatar_path: nullable(z.string()),
+  // Baris di perangkat dari versi lama belum punya kolom-kolom ini.
+  headline: nullable(z.string().max(60)).default(null),
+  bio: nullable(z.string().max(240)).default(null),
+  cover: z.enum(COVERS).default('charcoal'),
+  show_stats: z.boolean().default(false),
   timezone: z.string().min(1),
   locale: z.enum(['id', 'en']),
   day_start_time: time,
@@ -166,6 +175,60 @@ export const cardCommentsRowSchema = z.object({
   card_id: uuid,
   body: z.string().min(1).max(4000),
   mentions: z.array(uuid),
+});
+
+/** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
+export const spaceMeetingsRowSchema = z.object({
+  ...inSpace,
+  title: z.string().min(1).max(120),
+  timezone: z.string().min(1),
+  start_date: date,
+  start_time: time,
+  duration_minutes: z.number().int().min(1).max(1440),
+  rrule: nullable(z.string()),
+  until_date: nullable(date),
+  location: nullable(z.string()),
+  link: nullable(z.string()),
+});
+
+/** Buku sendiri (About #182). */
+export const notebooksRowSchema = z.object({
+  ...inSpace,
+  title: z.string().min(1).max(120),
+  template: z.enum(['lecture', 'prd', 'meeting', 'blank']),
+  cover: z.enum(COVERS),
+  linked_event_id: nullable(uuid),
+  linked_meeting_id: nullable(uuid),
+});
+
+/** Satu kotak di halaman; `v` = berapa kali tiap perangkat mengubahnya. */
+export const pageBoxSchema = z.looseObject({
+  id: z.string().min(1),
+  v: z.record(z.string(), z.number()),
+  deleted: z.boolean().optional(),
+  text: z.string().optional(),
+  x: z.number().optional(),
+  y: z.number().optional(),
+});
+
+export const notebookPagesRowSchema = z.object({
+  ...inSpace,
+  notebook_id: uuid,
+  chapter: nullable(z.string()),
+  title: nullable(z.string()),
+  position: z.number(),
+  content: z.object({ boxes: z.record(z.string(), pageBoxSchema) }),
+  plain_text: z.string(),
+});
+
+export const meetingAnswerSchema = z.enum(['yes', 'maybe', 'no']);
+export type MeetingAnswer = z.infer<typeof meetingAnswerSchema>;
+
+/** Jawaban satu anggota, berlaku untuk seluruh pengulangan rapatnya. */
+export const spaceMeetingRepliesRowSchema = z.object({
+  ...inSpace,
+  meeting_id: uuid,
+  answer: meetingAnswerSchema,
 });
 
 export const spaceActivityKindSchema = z.enum([
@@ -574,6 +637,10 @@ export const rowSchemas = {
   card_comments: cardCommentsRowSchema,
   space_activity: spaceActivityRowSchema,
   activity_sessions: activitySessionsRowSchema,
+  space_meetings: spaceMeetingsRowSchema,
+  space_meeting_replies: spaceMeetingRepliesRowSchema,
+  notebooks: notebooksRowSchema,
+  notebook_pages: notebookPagesRowSchema,
   guard_apps: guardAppsRowSchema,
   app_usage_daily: appUsageDailyRowSchema,
   quota_ledger: quotaLedgerRowSchema,

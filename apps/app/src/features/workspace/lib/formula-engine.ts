@@ -153,6 +153,27 @@ export function formulaMarkup(latex: string): string {
   return markup;
 }
 
+/** MathJax menulis ukuran dalam `ex` dengan anggapan 1ex = 0,5em, apa pun huruf halamannya. */
+const EX = 0.5;
+
+/** Rumus sebagai SVG untuk di dalam teks. `height` dalam em. `null` = LaTeX-nya tidak sah. */
+export function formulaElement(
+  latex: string,
+  display: boolean,
+): { svg: SVGSVGElement; height: number } | null {
+  const { tex2svg } = window.MathJax as MathJaxGlobal;
+  const svg = tex2svg(normalizeFormula(latex), { display }).querySelector('svg');
+  if (!svg || svg.querySelector('[data-mml-node="merror"]')) return null;
+  const width = parseFloat(svg.getAttribute('width') ?? '') * EX;
+  const height = parseFloat(svg.getAttribute('height') ?? '') * EX;
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return null;
+  const drop = (parseFloat(svg.style.verticalAlign) || 0) * EX;
+  svg.style.width = `${width}em`;
+  svg.style.height = `${height}em`;
+  svg.style.verticalAlign = `${drop}em`;
+  return { svg, height };
+}
+
 export async function renderFormula(value: string): Promise<FormulaImage> {
   const latex = normalizeFormula(value);
   const { tex2svg } = await loadMathJax();

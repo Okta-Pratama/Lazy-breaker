@@ -4,9 +4,11 @@ export {
   type ExceptionRow,
   type GuardMode,
   type Occurrence,
+  type OccurrenceMeeting,
   type Priority,
   type Range,
 } from './occurrences';
+export { expandMeetings, MEETING_CATEGORY, meetingAlarmTimes, type MeetingEntry } from './meetings';
 export {
   computePrayerOccurrences,
   findPrayerGaps,

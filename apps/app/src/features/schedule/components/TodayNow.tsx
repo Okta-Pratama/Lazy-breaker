@@ -1,6 +1,6 @@
 import type { Occurrence, RowOf } from '@lazy-breaker/core';
 import { Button, cn, Panel } from '@lazy-breaker/ui';
-import { Ellipsis } from 'lucide-react';
+import { Ellipsis, ExternalLink } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -10,6 +10,7 @@ import { canCheckIn } from '../lib/hooks';
 import { detailHref } from '../lib/links';
 import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useCheckin } from '../lib/use-checkin';
+import { useOccurrenceMarks } from '../lib/use-marks';
 import type { TodaySchedule } from '../lib/use-today';
 import { DayRuler } from './DayRuler';
 
@@ -30,6 +31,12 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
   const href = main ? detailHref(main) : null;
   const zone = main ? otherZoneClock(main, ctx.timeZone, locale) : null;
   const checkin = main ? today.checkins.get(main.key) : undefined;
+  const marksOf = useOccurrenceMarks();
+  // Alarmnya sudah lewat; yang masih terasa hanya HP senyap dan aplikasi yang terkunci.
+  const effects = main
+    ? marksOf(main).flatMap((m) => (m === 'alarm' ? [] : [t(`guard.during.${m}`)]))
+    : [];
+  const link = main?.meeting?.link;
   const hasPlans = today.todays.some((o) => o.kind !== 'prayer');
 
   return (
@@ -64,6 +71,9 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
               })
             : t(hasPlans ? 'today.nothingLeft' : 'today.empty')}
         </p>
+        {effects.length > 0 ? (
+          <p className="text-sm text-muted-foreground">{effects.join(', ')}</p>
+        ) : null}
         {zone ? <p className="text-sm text-muted-foreground">{zone}</p> : null}
         {checkin ? (
           <p className="text-sm text-muted-foreground">
@@ -77,7 +87,21 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
         key={main?.key ?? 'free'}
         main={main && canCheckIn(main, ctx) ? main : null}
         checkin={checkin}
-        action={action}
+        action={
+          link ? (
+            <>
+              {action}
+              <Button asChild size="lg" className="lg:order-last">
+                <a href={link} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink aria-hidden="true" strokeWidth={1.75} />
+                  {t('meetings.join')}
+                </a>
+              </Button>
+            </>
+          ) : (
+            action
+          )
+        }
       />
       <div className="col-span-full mt-4 max-lg:order-1">
         <DayRuler today={today} />

@@ -190,6 +190,11 @@ export const wakeupSettingsSchema = z
       .nullable()
       .catch(null)
       .default(null),
+    /**
+     * Alarm rapat tim: id rapat → menit sebelum mulai (About #180). Di sini, bukan di baris
+     * rapatnya, karena pilihan ini pribadi dan tidak boleh terlihat tim.
+     */
+    meetingAlarms: z.record(z.string(), minutes(120)).catch({}).default({}),
   })
   .prefault({});
 
@@ -207,12 +212,21 @@ export const coachSettingsSchema = z
 
 /** Keuangan pribadi (12 §8). `enabled` = wizard awal sudah selesai. */
 export const FINANCE_ROUND_OPTIONS = [100, 500, 1000] as const;
+/** Berapa hari uang yang ada harus cukup, untuk penghasilan tidak tetap (12 §12). */
+export const FINANCE_COVER_DAYS = [7, 14, 30] as const;
 
 export const financeSettingsSchema = z
   .object({
     enabled: z.boolean().catch(false).default(false),
     currency: z.literal('IDR').catch('IDR').default('IDR'),
     payday: z.number().int().min(1).max(31).catch(25).default(25),
+    incomeType: z.enum(['fixed', 'irregular']).catch('fixed').default('fixed'),
+    coverDays: z
+      .union(FINANCE_COVER_DAYS.map((n) => z.literal(n)))
+      .catch(30)
+      .default(30),
+    /** Pos "Simpanan bulan sepi". */
+    bufferPocketId: z.string().nullable().catch(null).default(null),
     salaryAmount: z.number().int().positive().nullable().catch(null).default(null),
     eveningReminder: z
       .object({ enabled: z.boolean().default(false), time: clock.default('21:00') })

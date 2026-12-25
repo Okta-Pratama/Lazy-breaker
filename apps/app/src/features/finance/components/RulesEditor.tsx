@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
-import { pocketColor } from '../lib/colors';
 import { formatPercent, formatRupiah, parseRupiah } from '../lib/format';
 import {
   checkDraft,
@@ -92,12 +91,7 @@ export function RulesEditor({
     ),
   );
 
-  const renderPocket = (
-    d: PocketDraft,
-    index: number,
-    siblings: PocketDraft[],
-    colorIndex: number,
-  ) => {
+  const renderPocket = (d: PocketDraft, index: number, siblings: PocketDraft[]) => {
     const errors = showErrors ? (check.fields[d.key] ?? []) : [];
     const children = live.filter((c) => c.parentKey === d.key);
     // Kolom yang salah tidak boleh tersembunyi.
@@ -108,13 +102,6 @@ export function RulesEditor({
         className={cn('rounded-lg border bg-card p-4', d.parentKey && 'bg-background')}
       >
         <div className="flex items-center gap-2">
-          {d.parentKey === null ? (
-            <span
-              aria-hidden="true"
-              className="size-3 shrink-0 rounded-full"
-              style={{ backgroundColor: pocketColor(d.color, colorIndex) }}
-            />
-          ) : null}
           <TextField
             label={t('finance.rules.name')}
             className="min-w-0 flex-1"
@@ -261,7 +248,7 @@ export function RulesEditor({
                   })}
                 </p>
                 <ul className="flex flex-col gap-2 border-l-2 pl-3">
-                  {children.map((c, i) => renderPocket(c, i, children, colorIndex))}
+                  {children.map((c, i) => renderPocket(c, i, children))}
                 </ul>
               </>
             ) : null}
@@ -302,7 +289,7 @@ export function RulesEditor({
         {t('finance.rules.total', { total: formatPercent(total) })}
       </p>
       <ul className="mt-4 grid items-start gap-3 xl:grid-cols-2">
-        {tops.map((d, i) => renderPocket(d, i, tops, i))}
+        {tops.map((d, i) => renderPocket(d, i, tops))}
       </ul>
       <Button
         type="button"

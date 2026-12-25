@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Occurrence } from '../schedule';
 import { buildWakeNativeConfig, wakeNativeConfigSchema } from './native-config';
 import { makeAlarm } from './test-helpers';
 
@@ -10,6 +11,7 @@ const base = {
   deviceId: DEVICE,
   timezone: 'Asia/Jakarta',
   occurrences: [],
+  meetingAlarms: {},
   headphoneVolumeCapPercent: 40,
   sickModeUntil: null,
   mute: null,
@@ -48,6 +50,40 @@ describe('buildWakeNativeConfig', () => {
     const alarm = makeAlarm({ alarm_time: '05:00', repeat_days: [2], challenges: [] });
     const [a] = buildWakeNativeConfig({ ...base, alarms: [alarm] }).alarms;
     expect(a?.challenges.map((c) => c.type)).toEqual(['face']);
+  });
+
+  it('alarm rapat berhenti dengan satu tombol dan ikut dibungkam', () => {
+    const id = '33333333-3333-4333-8333-333333333333';
+    const start = new Date('2026-12-08T02:00:00Z');
+    const rapat: Occurrence = {
+      key: `meeting:${id}:2026-12-08`,
+      kind: 'once',
+      title: 'Rapat pekanan',
+      date: '2026-12-08',
+      start,
+      end: new Date('2026-12-08T03:00:00Z'),
+      priority: 3,
+      guardMode: 'none',
+      category: 'rapat',
+      reminderOffsets: [10],
+      meeting: { id, spaceId: OTHER, spaceName: 'Tim', link: null, answer: 'yes' },
+    };
+    const mute = { until: null, mode: 'silent' as const };
+    const build = (meetingAlarms: Record<string, number>) =>
+      buildWakeNativeConfig({ ...base, alarms: [], occurrences: [rapat], meetingAlarms, mute });
+    const config = build({ [id]: 10 });
+    expect(wakeNativeConfigSchema.parse(config)).toEqual(config);
+    expect(config.mute).toEqual(mute);
+    expect(config.alarms).toMatchObject([
+      {
+        id: `meeting:${id}`,
+        label: 'Rapat pekanan',
+        dismiss: 'button',
+        repeat: null,
+        times: ['2026-12-08T01:50:00.000Z'],
+      },
+    ]);
+    expect(build({}).alarms).toEqual([]);
   });
 
   it('membawa bungkam yang masih berlaku; yang sudah lewat tidak dikirim', () => {

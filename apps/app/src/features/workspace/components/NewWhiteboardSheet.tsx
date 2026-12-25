@@ -11,7 +11,7 @@ import {
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TITLE_MAX } from '../lib/actions';
-import { TEMPLATE_ICONS } from '../lib/template-icons';
+import { TemplatePreview } from './TemplatePreview';
 
 /** Buat whiteboard: judul (opsional) + salah satu dari 6 template (06 §3). */
 export function NewWhiteboardSheet({
@@ -71,12 +71,11 @@ function NewForm({
         <legend className="mb-2 text-sm font-medium">{t('workspace.chooseTemplate')}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {TEMPLATE_IDS.map((id) => {
-            const Icon = TEMPLATE_ICONS[id];
             return (
               <label
                 key={id}
                 className={cn(
-                  'flex min-h-24 cursor-pointer flex-col gap-1 rounded-lg border bg-card p-4 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                  'flex cursor-pointer flex-col gap-1 rounded-lg border bg-card p-2.5 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                   template === id
                     ? 'border-primary bg-accent text-accent-foreground'
                     : 'hover:bg-secondary',
@@ -90,8 +89,8 @@ function NewForm({
                   onChange={() => setTemplate(id)}
                   className="sr-only"
                 />
-                <Icon aria-hidden="true" strokeWidth={1.75} className="size-5" />
-                <span className="font-medium">{t(`workspace.templates.${id}.name`)}</span>
+                <TemplatePreview id={id} />
+                <span className="mt-1.5 font-medium">{t(`workspace.templates.${id}.name`)}</span>
                 <span
                   className={cn(
                     'text-xs',

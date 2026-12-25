@@ -18,6 +18,7 @@ import {
   HeartHandshake,
   MoonStar,
   Plus,
+  Presentation,
   User,
   Users,
   type LucideIcon,
@@ -40,6 +41,7 @@ export type SilenceView = 'main' | 'pick' | 'access';
 const ICONS: Record<SilenceCategory, LucideIcon> = {
   kuliah: GraduationCap,
   kerja: BriefcaseBusiness,
+  rapat: Presentation,
   sholat: MoonStar,
   ibadah: HeartHandshake,
   tidur: BedDouble,

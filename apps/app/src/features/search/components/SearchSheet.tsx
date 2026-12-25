@@ -12,8 +12,10 @@ import {
   BookOpen,
   CalendarDays,
   Kanban,
+  NotebookPen,
   Shapes,
   SquareCheck,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -29,9 +31,11 @@ import { useSearchStore } from '../lib/search-store';
 
 const KINDS: { kind: SearchKind; icon: LucideIcon }[] = [
   { kind: 'schedule', icon: CalendarDays },
+  { kind: 'meeting', icon: Users },
   { kind: 'card', icon: SquareCheck },
   { kind: 'board', icon: Kanban },
   { kind: 'whiteboard', icon: Shapes },
+  { kind: 'notebook', icon: NotebookPen },
   { kind: 'book', icon: BookOpen },
   { kind: 'finance', icon: Wallet },
 ];

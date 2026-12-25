@@ -3,6 +3,7 @@ export {
   LazyBreakerDb,
   type DeadEntry,
   type KvEntry,
+  type NotebookFileCache,
   type OutboxEntry,
   type SyncCursor,
   type WhiteboardDraft,
@@ -61,6 +62,11 @@ export {
 } from './remote/book-storage';
 export { AVATARS_BUCKET, SupabaseAvatarStorage, type AvatarStorage } from './remote/avatar-storage';
 export {
+  NOTEBOOK_FILES_BUCKET,
+  SupabaseNotebookFiles,
+  type NotebookFileStorage,
+} from './remote/notebook-files';
+export {
   CatalogError,
   RLS_DENIED,
   SupabaseBookCatalog,
@@ -104,6 +110,7 @@ export {
   SupabaseSpacesRemote,
   type CreateInviteInput,
   type MemberProfile,
+  type MemberProfileDetail,
   type SpacesRemote,
   type SpacesRemoteErrorCode,
 } from './remote/spaces-remote';

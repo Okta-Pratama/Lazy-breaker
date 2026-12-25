@@ -5,6 +5,89 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Template papan tulis dan tombol buku (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/templates.ts`: enam template digambar ulang, setiap kotak berisi petunjuk
+- `TemplatePreview.tsx`: gambar isi template di pilihan papan baru
+- Tab Buku: tombol **Buku baru** dan **Papan baru** terpisah; jenis buku diberi penjelasan singkat
+- `TextBox.tsx`: fokus pindah seketika saat tulisan lanjut ke halaman berikutnya
+**Commit:**
+- `792c1d0` fix(workspace): huruf hilang saat tulisan buku pindah halaman
+- `8a1446a` feat(workspace): template papan tulis digambar ulang dengan pratinjau, tombol Buku baru dan Papan baru dipisah
+- docs: commit dokumen ini sendiri
+**Catatan:** Core 824, app 430, E2E 12 alur lolos (satu gagal di putaran pertama karena huruf hilang; penyebabnya diperbaiki lalu diulang: buku dan papan 4/4, di bawah CSP 2/2). Situs yang tayang masih berisi `main` tanpa buku sendiri.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 6 selesai: buku sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/features/notebooks/`: tab Buku, layar buku (HP satu halaman, laptop dua), tulis di mana saja, rumus, tabel, gambar, papan sisipan, coretan, Urungkan, bagikan, cetak/PDF
+- `packages/core/src/notebook/page.ts`: aturan halaman, menempel ke garis, pemotongan tulisan antarhalaman
+- `packages/db`: gambar buku offline (Dexie versi 9), migration `20261225000006_profile_books.sql`
+- `packages/platform` + `PrintPlugin.kt`: cetak
+- Hari Ini (Buka catatan, Lanjutkan), Cari sampai isi halaman, profil (Buku saya)
+**Commit:**
+- `e126ca9` feat(platform): cetak halaman lewat jendela cetak web dan Android
+- `00c9a48` feat(db): aturan halaman buku, gambar buku offline, dan jumlah buku di profil
+- `169e7a3` feat(workspace): buku sendiri: tulis, rumus, gambar, coretan, dan tersambung ke jadwal, Cari, Hari Ini, dan profil
+- docs: commit dokumen ini sendiri
+**Catatan:** Core 820, platform 56, db 101, ui 55, app 430, pgTAP 375, E2E 12/12, offline 1/1, buku dan papan tulis di bawah CSP 2/2, build Android berhasil. Belum diuji di HP fisik: `docs/manual-tests/buku-sendiri.md`. E2E menemukan huruf teracak saat mengetik cepat melewati batas halaman; sudah diperbaiki sebelum commit.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 6, bagian dasar: database buku sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000005_notebooks.sql`: `notebooks`, `notebook_pages`, bucket `notebook-files`, trigger penggabungan + 24 tes pgTAP
+- `packages/core/src/notebook/boxes.ts`: aturan penggabungan yang sama untuk halaman yang sedang dibuka
+- `packages/db`: tabel lokal (Dexie versi 8) dan siaran langsung ruang tim
+**Commit:**
+- `aed7d06` feat(db): buku sendiri: buku, halaman, gambar, dan penggabungan per kotak tulisan
+- docs: commit dokumen ini sendiri
+**Catatan:** Belum ada layarnya. Uji tanpa internet dan uji CSP dijalankan ulang untuk tahap 4, 5, 7, dan 8: lolos.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 8: Hari Ini versi lengkap (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule/components/TodayNow.tsx`: HP senyap, aplikasi terkunci, dan tombol tautan rapat
+- `features/books/components/TodayReading.tsx`: Lanjutkan bacaan terakhir
+- `features/wakeup/components/TodayAlarm.tsx`: alarm terdekat, termasuk alarm rapat
+**Commit:**
+- `4df5bbd` feat(today): Hari Ini versi lengkap: tautan rapat, HP senyap, Lanjutkan, dan alarm berikutnya
+- docs: commit dokumen ini sendiri
+**Catatan:** "Buka catatan" menyusul bersama buku sendiri (tahap 6).
+
+## 2026-12-25 · Fase 10 · Revisi tahap 7: rapat tim (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000004_space_meetings.sql`: rapat dan jawaban anggota + 22 tes pgTAP
+- `packages/core/src/schedule/meetings.ts`: rapat menjadi kejadian di jadwal; `wakeup/native-config.ts`: alarm rapat
+- `features/schedule/routes/MeetingPages.tsx`, `components/MeetingForm.tsx`: halaman dan formulir rapat
+- `TeamSchedule`: rapat dan tenggat satu daftar; Senyap otomatis dan Cari mengenal rapat
+- Android: `dismiss: button` di `WakeConfig.kt` dan `AlarmActivity.kt`
+**Commit:**
+- `7674c77` feat(db): rapat tim, jawaban anggota, dan alarm rapat di logika inti
+- `ee698c7` feat(wakeup): alarm rapat yang berhenti dengan satu tombol
+- `3b4ce48` feat(schedule): rapat tim di jadwal, ruang tim, senyap otomatis, dan Cari
+- docs: commit dokumen ini sendiri
+**Catatan:** Alarm rapat belum diuji di HP fisik; langkahnya di `docs/manual-tests/rapat-tim.md`.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 5: Profil di setiap akun (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000003_profiles.sql`: kolom `headline`, `bio`, `cover`, `show_stats`; fungsi `space_member_profile`, `can_see_avatar`; foto terbuka untuk teman satu tim
+- `packages/core/src/productivity/month-numbers.ts`: angka bulan ini, aturannya sama dengan fungsi SQL
+- `features/profile`, `features/spaces/routes/MemberPage.tsx`, `shared/ProfileHeader|ProfilePhoto|ProfileNumbers`: profil saya dan profil teman; foto di Hari Ini, sidebar, dan daftar anggota
+- Pengaturan › Akun jadi "Email dan kata sandi"; nama dan foto pindah ke Profil
+**Commit:**
+- `b82fc24` feat(db): profil akun yang bisa dibaca teman satu tim, foto, dan angka bulan ini
+- `5bb191e` feat(app): halaman profil, ubah profil, dan profil teman setim
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: pgTAP 328, core 781, platform 56, db 101, ui 55, app 409; E2E 11/11; build Android berhasil. Angka ketiga (buku) dan "Buku saya" menyusul di tahap 6.
+
+## 2026-12-25 · Fase 10 · Revisi tahap 4: Keuangan untuk penghasilan tidak tetap (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/finance/irregular.ts`: jatah harian dari hari ini, bagian modal, tawaran simpanan; `report.ts` memuat sub-pos di induknya
+- `features/finance`: pengaturan awal baru, `BufferOffer`, `ExpensesPage`, `ExpenseForm` (ubah, hapus, tanggal); warna-warni pos dihapus
+- Blueprint 12 §12, README, `docs/manual-tests/keuangan-tidak-tetap.md`; T2 dan T3 selesai
+**Commit:**
+- `f156488` feat(core): keuangan untuk penghasilan tidak tetap, laporan pos induk memuat sub-pos
+- `fd81da4` feat(finance): penghasilan tidak tetap, simpanan bulan sepi, dan daftar uang keluar yang bisa diubah
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes: core 779, platform 56, db 101, ui 55, app 405; E2E 11/11; build Android berhasil. Database tidak berubah.
+
 ## 2026-12-25 · Fase 10 · Papan rancangan bagian C: panel Rancang (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/design.ts`, `placement.ts`: bingkai HP/laptop, enam komponen, mencari tempat kosong

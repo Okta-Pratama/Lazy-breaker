@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router';
 import { CoachNotifier } from '@/features/coach';
 import { FinanceSync } from '@/features/finance';
 import { GuardSync } from '@/features/guard';
+import { NotebookImageSync } from '@/features/notebooks';
 import { WakeSync } from '@/features/wakeup';
 import { ReminderSync } from '@/features/schedule';
 import {
@@ -40,6 +41,7 @@ export function RequireAuth() {
       <GuardSync />
       <WakeSync />
       <FinanceSync />
+      <NotebookImageSync />
       <SpaceEventsHost />
       <SpaceNotifier />
       <CoachNotifier />

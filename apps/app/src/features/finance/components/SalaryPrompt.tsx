@@ -20,7 +20,8 @@ export function SalaryPrompt({ state }: { state: FinanceState }) {
   const recorded = state.rows.incomes.some(
     (i) => i.deleted_at === null && i.kind === 'salary' && i.period_start === state.period.start,
   );
-  if (salary === null || recorded || !repo) return null;
+  if (state.settings.incomeType === 'irregular' || salary === null || recorded || !repo)
+    return null;
 
   const record = async () => {
     setBusy(true);
@@ -30,7 +31,7 @@ export function SalaryPrompt({ state }: { state: FinanceState }) {
         receivedOn: state.today,
         kind: 'salary',
         note: null,
-        payday: state.settings.payday,
+        payday: state.payday,
         pockets: state.rows.pockets,
         incomes: state.rows.incomes,
         periodStart: state.period.start,

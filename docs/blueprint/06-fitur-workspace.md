@@ -15,7 +15,7 @@ Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks be
 
 ## 3. Daftar Whiteboard
 - Grid kartu dengan thumbnail, judul, waktu ubah terakhir. Bisa disematkan (pin), dicari, dan diurutkan.
-- **Buat baru** dari: Kosong · Catatan Kuliah (Cornell) · Mind Map · Rencana Mingguan · Diskusi/Brainstorm · Sketsa Kanban.
+- **Papan baru** dari: Kosong · Rangkuman materi (Cornell) · Peta pikiran · Rencana mingguan · Kumpulkan ide · Alur tugas. Pilihannya menampilkan gambar isi template, dan setiap kotak di dalamnya berisi petunjuk (About #184).
 - Template = fungsi di `packages/core/src/workspace/templates.ts` yang menghasilkan elemen awal (`convertToExcalidrawElements`).
 
 ## 4. Tool Tambahan: **Tabel**

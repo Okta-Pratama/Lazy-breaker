@@ -29,6 +29,8 @@ data class WakeAlarm(
     val snoozeMax: Int,
     val snoozeMinutes: Int,
     val maxRingMinutes: Int,
+    /** Alarm rapat: satu tombol, tanpa tantangan, dan bukan alarm bangun. */
+    val buttonOnly: Boolean = false,
 )
 
 /** Semua alarm dibungkam (About #167). [until] kosong = sampai dinyalakan lagi. */
@@ -106,6 +108,8 @@ object WakeConfigParser {
             snoozeMax = o.getInt("snoozeMax").coerceIn(0, 5),
             snoozeMinutes = o.getInt("snoozeMinutes").coerceIn(1, 30),
             maxRingMinutes = o.getInt("maxRingMinutes").coerceIn(3, 60),
+            // Tidak ada di konfigurasi lama: berarti alarm bangun dengan tantangan.
+            buttonOnly = o.optString("dismiss") == "button",
         )
     }
 

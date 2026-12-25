@@ -190,7 +190,7 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Buat papan tulis' }).first().click();
+  await page.getByRole('button', { name: 'Papan baru' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]{36}$/);
   const id = page.url().split('/').pop() ?? '';

@@ -14,7 +14,7 @@
 ## 2. Konsep
 | Istilah | Arti |
 |---|---|
-| **Periode** | Dari tanggal gajian sampai sehari sebelum gajian berikutnya (mis. 25 Nov – 24 Des). Tanggal gajian di `user_settings.finance.payday` (1–31; bulan yang lebih pendek memakai hari terakhir) |
+| **Periode** | _Penghasilan tidak tetap: bulan kalender, lihat §12._ Dari tanggal gajian sampai sehari sebelum gajian berikutnya (mis. 25 Nov – 24 Des). Tanggal gajian di `user_settings.finance.payday` (1–31; bulan yang lebih pendek memakai hari terakhir) |
 | **Pemasukan** | Gaji (berulang tiap periode) atau pemasukan lain (bonus, freelance). Setiap pemasukan dibagi ke pos |
 | **Pos** | Amplop anggaran: Kebutuhan, Tabungan, Keinginan, Sedekah, dll. Bisa bertingkat satu level: *Kebutuhan › Makan, Transport, Listrik* |
 | **Aturan alokasi** | Cara sebuah pos mendapat bagian: `fixed` (nominal tetap), `percent` (persen dari sisa setelah semua `fixed`), atau `remainder` (menerima sisa pembulatan) |
@@ -53,7 +53,7 @@ Setiap pos punya aturan `rollover`:
 | **Target** | Daftar target tabungan + progres |
 | **Laporan** | Rencana vs realisasi per pos, tren 6 periode, pos yang paling sering lewat batas, ekspor CSV |
 
-- Rute: `/finance`, `/finance/expense/new`, `/finance/rules`, `/finance/income`, `/finance/goals`, `/finance/report`.
+- Rute: `/finance`, `/finance/expenses` (daftar uang keluar), `/finance/expense/new`, `/finance/expense/:id` (ubah, hapus), `/finance/rules`, `/finance/income`, `/finance/goals`, `/finance/report`.
 - Tombol "Catat pengeluaran" juga ada di Hari Ini.
 
 ## 6. Integrasi
@@ -102,3 +102,12 @@ Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/as
 - [x] Kartu Hari Ini + pengingat gajian/tagihan/malam
 - [x] Navigasi bawah baru (09 §3): Keuangan menggantikan Buku, Buku pindah ke Lainnya
 - [ ] Offline lalu online tanpa kehilangan data (uji manual, `docs/manual-tests/fase-5d-keuangan.md`, menunggu pemilik); [x] dua perangkat menutup periode tanpa duplikat (tes: id deterministik + index unik pgTAP)
+
+## 12. Penghasilan Tidak Tetap (tambahan 2026-12-25, About #178)
+- Pengaturan awal bertanya "Uangmu masuk seperti apa?". Pilihannya **Tetap** (bawaan, tidak ada yang berubah untuk pengguna lama) atau **Tidak tetap**. Bisa diganti di Pengaturan › Keuangan.
+- **Periode** untuk yang tidak tetap adalah bulan kalender. Pertanyaan gaji, gaji bulanan, dan pengingat gajian tidak ditampilkan.
+- **Aman dipakai per hari** = `sisa pos harian ÷ coverDays`, selalu dihitung dari hari ini.
+- **Contoh pembagian:** Kebutuhan 60, Simpanan bulan sepi 20, Keinginan 10, Sedekah 10. Sakelar "Saya berdagang" menyisihkan Modal lebih dulu; sisanya dibagi dengan perbandingan yang sama.
+- **Pakai simpanan** ditawarkan saat sisa pos harian kurang dari kebutuhan `coverDays ÷ 4` hari, menurut rata-rata belanja 30 hari terakhir. Uang hanya pindah setelah pengguna memilih nominalnya (`finance_transfers`, `kind = 'manual'`).
+- **Data:** `user_settings.finance.incomeType` (`fixed`/`irregular`), `coverDays` (7/14/30), `bufferPocketId`. Tanpa migration.
+- **Laporan:** pos induk memuat sub-posnya. "Lewat batas" hanya dihitung dari periode yang sudah selesai.

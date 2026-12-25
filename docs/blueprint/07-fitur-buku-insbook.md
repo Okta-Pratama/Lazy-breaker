@@ -66,3 +66,12 @@ Modul Buku hanya menampilkan buku dari katalog yang diunggah admin: buku milik a
 - [x] Progres sinkron lintas perangkat + cache offline _(uji integrasi + E2E sampai server)_
 - [x] Sesi Membaca otomatis tercatat dengan aturan jeda _(unit test reducer + uji browser)_
 - [x] ~~Data Insbook lama (jika ada) berhasil dimigrasi lewat skrip impor~~ _(tidak diimpor, keputusan pemilik About #61)_
+
+## 8. Buku Sendiri (revisi 2026-12-25, About #172, #182, #183)
+Selain bacaan dari admin, pengguna menulis bukunya sendiri di tab Buku.
+- **Jenis:** Catatan kuliah, PRD, Catatan rapat, Kosong. PRD mengisi kerangka di halaman pertama; Catatan rapat di setiap halaman baru.
+- **Halaman tetap 480 × 679 satuan** (A5): letak dan patahan baris sama di semua perangkat, yang berbeda hanya pembesarannya. HP satu halaman selebar layar, laptop dua halaman berdampingan.
+- **Isi halaman = kotak:** tulisan utama, kotak tulisan yang ditaruh bebas, gambar, papan tulis sisipan, dan goresan pena. Tulisan yang tidak muat pindah ke halaman berikutnya.
+- **Ruang:** Ruang Pribadi atau ruang tim. Penyunting ke atas menulis, Pembaca membaca. Digabung per kotak; kotak yang sama diubah bersamaan menjadi salinan. Tidak ada kursor bersama secara langsung.
+- **Terhubung ke:** jadwal dan rapat ("Buka catatan"), Cari (isi halaman), Hari Ini (Lanjutkan), dan profil.
+- **Privasi:** isi buku tidak dikirim ke AI Coach. Teman satu tim hanya melihat jumlah buku, itu pun bila diizinkan.

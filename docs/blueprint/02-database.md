@@ -21,7 +21,7 @@
 
 | Kelompok | Tabel | Fungsi |
 |---|---|---|
-| **Inti** | `profiles` | Profil, zona waktu, awal hari lokal, lokasi (untuk sholat) |
+| **Inti** | `profiles` | Profil (nama, foto, `headline`, `bio`, `cover`, `show_stats`; About #179), zona waktu, awal hari lokal, lokasi (untuk sholat). Teman satu tim hanya membaca profilnya lewat `space_member_profile()` |
 | | `user_settings` | Pengaturan per modul (JSON tervalidasi Zod) |
 | | `devices` | Perangkat terdaftar (android/windows/web) |
 | **Jadwal** | `events` | Semua jadwal: `routine`, `recurring`, `step`, `once`, `sleep` |
@@ -32,6 +32,8 @@
 | | `boards`, `board_columns`, `cards` | Board ala Trello |
 | | `activity_sessions` | Sesi produktif (timer, pomodoro, manual, reader, workspace) |
 | **Buku** | `books`, `reading_progress`, `book_annotations` | Perpustakaan, progres, highlight/bookmark/catatan |
+| **Rapat tim** | `space_meetings`, `space_meeting_replies` | Rapat di ruang tim dan jawaban tiap anggota (About #180). Alarmnya pribadi, di `user_settings.wakeup.meetingAlarms` |
+| **Buku sendiri** | `notebooks`, `notebook_pages` | Buku catatan dan halamannya; isi halaman digabung per kotak tulisan oleh trigger (About #182). Gambar di bucket `notebook-files` |
 | **Workspace** | `whiteboards`, `whiteboard_files` | Scene Excalidraw + file gambar di Storage |
 | **Lazy Guard** | `guard_apps` | Aplikasi yang dibatasi per perangkat |
 | | `app_usage_daily` | Agregat pemakaian per aplikasi per hari |

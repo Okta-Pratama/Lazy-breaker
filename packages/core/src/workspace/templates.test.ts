@@ -76,6 +76,32 @@ describe('template whiteboard', () => {
     for (const arrow of arrows) expect(arrow.start?.id).toBe(center?.id);
   });
 
+  it('mind map: garis penghubung tidak menembus kotak dan tulisannya', () => {
+    const elements = buildTemplate('mindmap', labelsFor('mindmap'), counter());
+    const inside = (x: number, y: number) =>
+      elements.some((e) => {
+        if (e.type === 'rectangle')
+          return x > e.x + 1 && x < e.x + e.width - 1 && y > e.y + 1 && y < e.y + e.height - 1;
+        if (e.type !== 'ellipse') return false;
+        const dx = (x - e.x - e.width / 2) / (e.width / 2);
+        const dy = (y - e.y - e.height / 2) / (e.height / 2);
+        return Math.hypot(dx, dy) < 0.99;
+      });
+    for (const a of elements.filter((e): e is ArrowSkeleton => e.type === 'arrow')) {
+      const [dx, dy] = a.points?.[1] ?? [0, 0];
+      for (let step = 0; step <= 20; step += 1)
+        expect(inside(a.x + (dx * step) / 20, a.y + (dy * step) / 20)).toBe(false);
+    }
+  });
+
+  it.each(['cornell', 'brainstorm', 'kanban'] as const)(
+    '%s: tidak ada kotak tanpa petunjuk',
+    (id) => {
+      for (const e of buildTemplate(id, labelsFor(id), counter()))
+        if (e.type === 'rectangle') expect(e.label?.text).toBeTruthy();
+    },
+  );
+
   it('rencana mingguan: 7 kolom hari berurutan dari kiri ke kanan', () => {
     const elements = buildTemplate('weekly', labelsFor('weekly'), counter());
     const days = elements.filter((e) => e.type === 'rectangle');

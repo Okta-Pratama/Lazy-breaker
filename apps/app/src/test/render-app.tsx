@@ -4,6 +4,7 @@ import {
   FakeAvatarStorage,
   FakeCoachRemote,
   FakeGateway,
+  FakeNotebookFiles,
   FakeSpaceRealtime,
   FakeSpacesRemote,
   FakeWhiteboardRemote,
@@ -51,6 +52,7 @@ export interface RenderedApp {
   realtime: FakeSpaceRealtime;
   coach: FakeCoachRemote;
   avatars: FakeAvatarStorage;
+  notebookFiles: FakeNotebookFiles;
   platform: Platform;
   /** Idle palsu (hanya bila `platform` tidak diberikan). */
   idle: FakeIdle;
@@ -63,6 +65,10 @@ export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: 
     id: userId,
     display_name: 'Okta',
     avatar_path: null,
+    headline: null,
+    bio: null,
+    cover: 'charcoal',
+    show_stats: false,
     timezone: 'Asia/Jakarta',
     locale: 'id',
     day_start_time: '04:00:00',
@@ -120,6 +126,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const coach = new FakeCoachRemote();
   options.setupCoach?.(coach);
   const avatars = new FakeAvatarStorage();
+  const notebookFiles = new FakeNotebookFiles();
   const services: Services = {
     auth,
     db,
@@ -130,6 +137,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     realtime,
     coach,
     avatars,
+    notebookFiles,
   };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
@@ -150,6 +158,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     realtime,
     coach,
     avatars,
+    notebookFiles,
     platform,
     idle,
     router,

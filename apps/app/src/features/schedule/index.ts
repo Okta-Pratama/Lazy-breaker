@@ -7,6 +7,7 @@ export { Note } from './components/Note';
 export { TodayNext } from './components/TodayNext';
 export { TodayNotes } from './components/TodayNotes';
 export { TodayNow } from './components/TodayNow';
+export { describeReplies, useMeetingReplies } from './lib/meetings';
 export { useTodaySchedule } from './lib/use-today';
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
@@ -31,6 +32,14 @@ export const scheduleRoutes: RouteObject[] = [
       const view = new URL(request.url).searchParams.get('view');
       return redirect(view === 'agenda' || view === 'month' ? `/focus?show=${view}` : '/focus');
     },
+  },
+  {
+    path: 'schedule/meeting/new',
+    lazy: () => import('./routes/MeetingPages').then((m) => ({ Component: m.NewMeetingPage })),
+  },
+  {
+    path: 'schedule/meeting/:id',
+    lazy: () => import('./routes/MeetingPages').then((m) => ({ Component: m.MeetingPage })),
   },
   { path: 'schedule/new', lazy: () => subpages().then((m) => ({ Component: m.NewSchedulePage })) },
   {

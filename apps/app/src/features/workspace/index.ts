@@ -13,6 +13,19 @@ export const FramePicker = lazy(async () => ({
   default: (await import('./components/FramePicker')).FramePicker,
 }));
 
+export type { FormulaSheetMode } from './components/FormulaSheet';
+/** Lembar Rumus, dipakai juga di buku sendiri. */
+export const FormulaSheet = lazy(async () => ({
+  default: (await import('./components/FormulaSheet')).FormulaSheet,
+}));
+
+/** Mesin rumus besar, jadi baru dimuat saat ada rumus yang tampil. */
+export async function loadFormulaEngine() {
+  const engine = await import('./lib/formula-engine');
+  await engine.loadMathJax();
+  return engine;
+}
+
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const WhiteboardsPanel = lazy(async () => ({
   default: (await import('./components/WhiteboardsPanel')).WhiteboardsPanel,

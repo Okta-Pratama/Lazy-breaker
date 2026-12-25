@@ -96,7 +96,8 @@ export function planNotifications(
         startsAt: o.start.toISOString(),
         durationMinutes: Math.round((o.end.getTime() - o.start.getTime()) / MINUTE),
         ...(nextTitle ? { nextTitle } : {}),
-        actions: ['done', 'snooze', 'skip'],
+        // Rapat tidak punya check-in: kehadirannya dijawab ke tim.
+        actions: o.meeting ? [] : ['done', 'snooze', 'skip'],
       });
     }
   }

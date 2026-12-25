@@ -91,7 +91,7 @@ class RingService : Service() {
             return
         }
         // startForeground wajib dipanggil cepat setelah startForegroundService, bahkan bila batal.
-        goForeground(WakeNotifications.ringing(this, alarm?.label ?: ""))
+        goForeground(WakeNotifications.ringing(this, alarm?.label ?: "", alarm?.buttonOnly == true))
         if (config == null || alarm == null) {
             Log.w(WakeStore.TAG, "Alarm $alarmId sudah tidak ada di konfigurasi; tidak dibunyikan")
             stopRinging()
@@ -208,9 +208,10 @@ class RingService : Service() {
             s to Unit
         }
         WakeScheduler.clearSnooze(this, ring.alarm.id)
-        if (by == DISMISS_TIMEOUT) WakeNotifications.missed(this, ring.alarm.label)
+        if (by == DISMISS_TIMEOUT) WakeNotifications.missed(this, ring.alarm.label, ring.alarm.buttonOnly)
         // Setelah darurat tidak ada layar pagi: AlarmActivity menawarkan membungkam alarm lain.
-        if (by != DISMISS_EMERGENCY) WakeEvents.emitDismissed(ring.logId)
+        // Alarm rapat bukan alarm bangun, jadi juga tidak membuka layar pagi.
+        if (by != DISMISS_EMERGENCY && !ring.alarm.buttonOnly) WakeEvents.emitDismissed(ring.logId)
         stopRinging()
     }
 
@@ -264,6 +265,7 @@ class RingService : Service() {
         const val DISMISS_TIMEOUT = "timeout"
         const val DISMISS_CANCELLED = "cancelled"
         const val DISMISS_EMERGENCY = "emergency"
+        const val DISMISS_BUTTON = "button"
         private const val MUTED_VIBRATION_MS = 30_000L
         private const val ACTION_START = "com.oktapratama.lazybreaker.wakeup.START"
         private const val ACTION_DISMISS = "com.oktapratama.lazybreaker.wakeup.DISMISS"

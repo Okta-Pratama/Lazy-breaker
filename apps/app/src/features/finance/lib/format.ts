@@ -39,3 +39,28 @@ export function formatDay(day: string, locale: string): string {
     timeZone: 'UTC',
   }).format(new Date(`${day}T00:00:00Z`));
 }
+
+/** Hari lokal → "Selasa, 22 Desember". */
+export function formatFullDay(day: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** "25 Nov – 24 Des", atau "Desember 2026" bila periodenya tepat satu bulan kalender. */
+export function formatPeriod(
+  period: { start: string; end: string; next: string },
+  locale: string,
+): string {
+  if (period.start.endsWith('-01') && period.next.endsWith('-01')) {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'id-ID', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${period.start}T00:00:00Z`));
+  }
+  return `${formatDay(period.start, locale)} – ${formatDay(period.end, locale)}`;
+}

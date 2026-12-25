@@ -9,17 +9,21 @@ import { useLinkedFrame, type LinkedFrame } from '../lib/linked-frame';
 import { useIsDark } from '../lib/use-is-dark';
 import { BlobImage } from './BlobImage';
 
+type CoverSize = 'card' | 'detail' | 'page';
+/** `page`: mengisi kotaknya di halaman buku. */
+const SIZE: Record<CoverSize, string> = { card: 'h-32', detail: 'h-60', page: 'h-full' };
+
 /**
  * Sampul kartu dari bingkai papan tulis (About #176). Tingginya tetap dan yang tampak bagian
  * atasnya, supaya kolom tidak memanjang. Dekoratif: judul kartu dan nama bingkai ada di dekatnya.
  */
-export function FrameCover({ frameId, size }: { frameId: string; size: 'card' | 'detail' }) {
+export function FrameCover({ frameId, size }: { frameId: string; size: CoverSize }) {
   const linked = useLinkedFrame(frameId);
   if (!linked || linked.row.removed_at) return null;
   return <CoverImage row={linked.row} size={size} />;
 }
 
-function CoverImage({ row, size }: { row: LinkedFrame['row']; size: 'card' | 'detail' }) {
+function CoverImage({ row, size }: { row: LinkedFrame['row']; size: CoverSize }) {
   const { db } = useData();
   const frames = useWhiteboardFrames();
   const theme = useIsDark() ? 'dark' : 'light';
@@ -55,7 +59,7 @@ function CoverImage({ row, size }: { row: LinkedFrame['row']; size: 'card' | 'de
       ref={box}
       className={cn(
         'flex w-full justify-center overflow-hidden bg-muted text-muted-foreground',
-        size === 'card' ? 'h-32' : 'h-60',
+        SIZE[size],
       )}
     >
       {cached ? (

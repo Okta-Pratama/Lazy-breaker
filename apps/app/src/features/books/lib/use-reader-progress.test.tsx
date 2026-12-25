@@ -1,6 +1,7 @@
 import { LazyBreakerDb } from '@lazy-breaker/db';
 import {
   FakeAvatarStorage,
+  FakeNotebookFiles,
   FakeCoachRemote,
   FakeGateway,
   FakeSpaceRealtime,
@@ -40,6 +41,7 @@ beforeEach(async () => {
     realtime: new FakeSpaceRealtime(),
     coach: new FakeCoachRemote(),
     avatars: new FakeAvatarStorage(),
+    notebookFiles: new FakeNotebookFiles(),
   };
   const platform = createPlatform('web');
   const client = createQueryClient();

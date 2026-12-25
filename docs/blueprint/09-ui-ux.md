@@ -79,6 +79,9 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /finance/income      → Pemasukan                             [5D]
 /finance/goals       → Target tabungan                       [5D]
 /finance/report      → Laporan keuangan                      [5D]
+/profile             → Profil saya (About #179); foto di Hari Ini (HP) dan di bawah sidebar (PC)
+/schedule/meeting/new, /schedule/meeting/:id → Rapat tim (About #180)
+/spaces/:id/members/:userId → Profil teman setim
 /settings            → Pengaturan: Akun, Fitur, Aplikasi (§3.1)
 /settings/*          → account, sync, schedule, productivity, finance, guard, coach, reminders, permissions, appearance, help
 /onboarding/*        → Onboarding
@@ -97,7 +100,7 @@ Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
-Susunan sejak About #163. Di HP berurutan ke bawah:
+Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang). Di HP berurutan ke bawah:
 ```
 ┌────────────────────────────────────────┐
 │ Kamis, 24 Desember                      │
@@ -115,10 +118,13 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 │ 21.00  Ngaji bareng             45 mnt  │
 │ 22.30  Tidur                     7 jam  │
 │ 7 sudah lewat                        ⌄  │
+│ Lanjutkan (bacaan terakhir, bila ada)   │
 │ Tugas bertenggat                 Papan  │
 │ Ditugaskan ke saya (bila ada)           │
-│ Sejauh ini                   Statistik  │
+│ Sedang apa sekarang (ruang tim)         │
+│ Sejauh ini                Perkembangan  │
 │ Produktif · Waktu Santai · Uang bulan ini│
+│ · Alarm berikutnya                      │
 └────────────────────────────────────────┘
 ```
 - **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Tugas bertenggat dan Ditugaskan ke saya · Sejauh ini dan ruang tim. Garis harinya diberi nama kegiatan.
@@ -142,6 +148,7 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 - Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
 - ~~Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu Ruang Tim ada di sidebar dan Lainnya.~~ Diganti About #166: pemilih ruang selalu tampil di Produktif, dan tidak ada menu Ruang Tim.
 - **Menu tinggal 6 (About #166, #168, #169, #172):** Statistik dan AI Coach jadi Perkembangan; Lazy Guard dan Wake Up jadi Alarm & Kunci (sempat bernama Penjaga); Jadwal, Buku, Workspace, dan Ruang Tim jadi tab Produktif. Alamat lama tetap jalan.
+- **Buku sendiri (About #182, #183):** selayar penuh di HP (alat di bawah, di atas papan ketik), sidebar tetap ada di PC (dua halaman berdampingan, daftar halaman di kiri). Tab Buku punya tombol sendiri untuk tiap bagian: **Buku baru** dan **Papan baru** (About #184).
 - Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
 
 ## 6. Inventaris Layar (minimal)
@@ -152,13 +159,14 @@ Susunan sejak About #163. Di HP berurutan ke bawah:
 | Jadwal (tab Produktif) | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
 | Papan tulis (tab Buku di Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
-| Buku (tab Produktif) | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
+| Buku sendiri (tab Buku) | Daftar bersampul, Buku, Daftar halaman, Atur halaman, Rumus, Bagikan & cetak |
+| Bacaan (tab Buku) | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
 | Alarm & Kunci: kunci aplikasi | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Alarm & Kunci: alarm | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Perkembangan | Statistik, Laporan mingguan, Riwayat laporan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
-| Pengaturan | Akun, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
+| Pengaturan | Profil, Email dan kata sandi, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)
 - **Kosong:** ilustrasi sederhana + satu tombol aksi ("Belum ada jadwal. **Buat jadwal pertama**").

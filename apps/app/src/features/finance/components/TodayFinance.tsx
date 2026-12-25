@@ -1,4 +1,3 @@
-import { dailyAllowance } from '@lazy-breaker/core';
 import { Button, ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -12,17 +11,8 @@ export function TodayFinance() {
   const { t } = useTranslation();
   const state = useFinance();
   if (!state?.settings.enabled) return null;
-  const { spent, remaining, pockets } = state.balances;
-  const dailyIds = new Set(state.activePockets.filter((p) => p.is_daily).map((p) => p.id));
-  // Total induk sudah memuat anaknya: anak harian di bawah induk harian tidak dihitung dua kali.
-  const daily = state.activePockets.filter(
-    (p) => p.is_daily && (p.parent_id === null || !dailyIds.has(p.parent_id)),
-  );
-  const today = daily.reduce(
-    (sum, p) =>
-      sum + dailyAllowance(pockets[p.id]?.total ?? 0, state.daysLeft, state.settings.dailyRoundTo),
-    0,
-  );
+  const { spent, remaining } = state.balances;
+  const { daily } = state;
   return (
     <Gauge
       label={
@@ -38,12 +28,17 @@ export function TodayFinance() {
       limit={spent + remaining}
     >
       <p>
-        {daily.length > 0
+        {daily.pockets.length > 0
           ? t('finance.today.daily', {
-              amount: formatRupiah(today),
-              names: daily.map((p) => p.name).join(', '),
+              amount: formatRupiah(daily.perDay),
+              names: daily.pockets.map((p) => p.name).join(', '),
             })
-          : t('finance.today.daysLeft', { count: state.daysLeft })}
+          : t(
+              state.settings.incomeType === 'fixed'
+                ? 'finance.today.daysLeft'
+                : 'finance.home.cover',
+              { count: state.daysLeft },
+            )}
       </p>
       <Button asChild variant="link" size="link" className="relative my-0 px-0">
         <Link to="/finance/expense/new">

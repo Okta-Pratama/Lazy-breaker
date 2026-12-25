@@ -72,6 +72,40 @@ describe('financeReport (12 §5 Laporan)', () => {
   });
 });
 
+describe('laporan pos bertingkat (T3)', () => {
+  it('induk memuat sub-posnya; lewat batas hanya dihitung di sub-pos', () => {
+    const report = financeReport(
+      {
+        pockets: [
+          pocket('kebutuhan'),
+          { ...pocket('makan'), parent_id: 'kebutuhan' },
+          { ...pocket('transport'), parent_id: 'kebutuhan' },
+        ],
+        incomes: [
+          {
+            amount: 1_000_000,
+            allocation: { kebutuhan: 1_000_000, makan: 700_000, transport: 300_000 },
+            period_start: '2026-10-25',
+            deleted_at: null,
+          },
+        ],
+        expenses: [
+          expense('makan', 200_000, '2026-11-01T05:00:00Z'),
+          expense('transport', 1_000_000, '2026-11-01T05:00:00Z'),
+        ],
+        transfers: [],
+      },
+      { payday: 25, today: '2026-12-14', timeZone: TZ, activeGoalIds: new Set(), periods: 6 },
+    );
+    expect(report.periods[0]?.pockets.kebutuhan).toEqual({
+      plan: 1_000_000,
+      spent: 1_200_000,
+      remaining: -200_000,
+    });
+    expect(report.overruns).toEqual([{ pocketId: 'transport', count: 1 }]);
+  });
+});
+
 describe('expensesToCsv', () => {
   it('BOM, waktu lokal, urut waktu, escaping & pencegah formula', () => {
     const csv = expensesToCsv(

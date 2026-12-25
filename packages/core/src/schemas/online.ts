@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COVERS } from './tables';
 
 /**
  * Tabel yang TIDAK ikut sync engine: dibaca/ditulis langsung saat online.
@@ -127,6 +128,20 @@ export const myInviteListSchema = z.array(myInviteSchema);
 export const spaceInviteListSchema = z.array(spaceInvitesRowSchema);
 export const memberProfileListSchema = z.array(
   z.object({ user_id: z.uuid(), display_name: z.string(), avatar_path: z.string().nullable() }),
+);
+/** Profil satu anggota; angkanya null bila pemiliknya tidak membagikannya. */
+export const spaceMemberProfileSchema = z.array(
+  z.object({
+    user_id: z.uuid(),
+    display_name: z.string(),
+    avatar_path: z.string().nullable(),
+    headline: z.string().nullable(),
+    bio: z.string().nullable(),
+    cover: z.enum(COVERS).catch('charcoal'),
+    focus_seconds: z.number().int().nullable(),
+    tasks_done: z.number().int().nullable(),
+    books_written: z.number().int().nullable(),
+  }),
 );
 /** Id ruang yang dikembalikan RPC terima undangan. */
 export const spaceIdResultSchema = z.uuid();

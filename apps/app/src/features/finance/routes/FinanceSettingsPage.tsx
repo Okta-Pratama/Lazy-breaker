@@ -15,7 +15,9 @@ import { useRepository } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
 import { useBackTo } from '@/shared/use-back-to';
 import { CheckField, SelectField } from '../components/Fields';
+import { CoverDaysField, IncomeTypeField } from '../components/IncomeTypeFields';
 import { formatRupiah } from '../lib/format';
+import { isActivePocket, sortPockets, useFinanceRows } from '../lib/use-finance';
 import {
   updateFinanceSettings,
   useFinanceSettings,
@@ -29,6 +31,9 @@ export function Component() {
   const { db, session } = useData();
   const repo = useRepository('user_settings');
   const settings = useFinanceSettings();
+  const rows = useFinanceRows();
+  const fixed = settings?.incomeType === 'fixed';
+  const pockets = sortPockets((rows?.pockets ?? []).filter(isActivePocket));
   const save = (patch: FinanceSettingsPatch) => {
     if (repo && session) void updateFinanceSettings(db, repo, session.userId, patch);
   };
@@ -42,16 +47,68 @@ export function Component() {
       {settings ? (
         <div className="flex max-w-2xl flex-col gap-4">
           <Card>
+            <CardContent className="flex flex-col gap-5 pt-6">
+              <IncomeTypeField
+                value={settings.incomeType}
+                onChange={(incomeType) => save({ incomeType })}
+              />
+              {fixed ? (
+                <p className="text-sm text-muted-foreground">
+                  {t('finance.settings.salaryLink')}{' '}
+                  <Link
+                    to="/finance/income"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t('finance.nav.income')}
+                  </Link>
+                </p>
+              ) : (
+                <>
+                  <CoverDaysField
+                    value={settings.coverDays}
+                    onChange={(coverDays) => save({ coverDays })}
+                  />
+                  {pockets.length > 0 ? (
+                    <div>
+                      <SelectField
+                        label={t('finance.settings.buffer')}
+                        value={
+                          pockets.some((p) => p.id === settings.bufferPocketId)
+                            ? (settings.bufferPocketId ?? '')
+                            : ''
+                        }
+                        onChange={(id) => save({ bufferPocketId: id === '' ? null : id })}
+                      >
+                        <option value="">{t('finance.settings.bufferNone')}</option>
+                        {pockets.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </SelectField>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        {t('finance.settings.bufferHint')}
+                      </p>
+                    </div>
+                  ) : null}
+                </>
+              )}
+              <p className="text-sm text-muted-foreground">{t('finance.settings.historyNote')}</p>
+            </CardContent>
+          </Card>
+          <Card>
             <CardHeader>
               <CardTitle>{t('finance.settings.reminders')}</CardTitle>
               <CardDescription>{t('finance.settings.remindersHint')}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              <CheckField
-                label={t('finance.settings.payday', { day: settings.payday })}
-                checked={settings.paydayReminder}
-                onChange={(v) => save({ paydayReminder: v })}
-              />
+              {fixed ? (
+                <CheckField
+                  label={t('finance.settings.payday', { day: settings.payday })}
+                  checked={settings.paydayReminder}
+                  onChange={(v) => save({ paydayReminder: v })}
+                />
+              ) : null}
               <CheckField
                 label={t('finance.settings.bills')}
                 hint={t('finance.settings.billsHint')}
@@ -96,15 +153,6 @@ export function Component() {
                   </option>
                 ))}
               </SelectField>
-              <p className="text-sm text-muted-foreground">
-                {t('finance.settings.salaryLink')}{' '}
-                <Link
-                  to="/finance/income"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t('finance.nav.income')}
-                </Link>
-              </p>
             </CardContent>
           </Card>
         </div>

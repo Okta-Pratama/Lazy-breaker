@@ -136,8 +136,10 @@ function progressRow(bookId: string, percent: number): RowOf<'reading_progress'>
 describe('Buku › Perpustakaan', () => {
   it('katalog kosong: pembaca tidak punya tombol tambah atau kelola', async () => {
     await renderApp('/books');
-    expect(await screen.findByText('Belum ada buku')).toBeInTheDocument();
-    expect(screen.getByText(/Buku yang ditambahkan admin akan muncul di sini/)).toBeInTheDocument();
+    expect(await screen.findByText('Belum ada bacaan')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Bacaan yang ditambahkan admin akan muncul di sini/),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Tambah buku|Kelola katalog|Unggah buku/ }),
     ).toBeNull();

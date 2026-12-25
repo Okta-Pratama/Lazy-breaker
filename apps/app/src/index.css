@@ -3,3 +3,38 @@
 
 /* Tailwind 4 hanya memindai folder app; kelas di paket ui perlu didaftarkan. */
 @source '../../../packages/ui/src';
+
+/*
+ * Sampul profil dan buku: warna + motif garis dari keluarga garis ukur. Warnanya dari palet yang ada,
+ * dan yang terang ikut meredup di tema gelap supaya tidak silau.
+ */
+@utility cover-charcoal {
+  color: #ffffff;
+  background: #343434
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 12px);
+}
+@utility cover-paper {
+  color: var(--foreground);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--foreground) 9%, transparent) 0 1px,
+      transparent 1px 14px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--foreground) 9%, transparent) 0 1px,
+      transparent 1px 14px
+    ),
+    var(--secondary);
+}
+@utility cover-sky {
+  color: #ffffff;
+  background: #2a6aa3
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 12px);
+}
+@utility cover-slate {
+  color: #ffffff;
+  background: #5c5c5c
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 12px);
+}

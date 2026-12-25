@@ -230,3 +230,6 @@ export function draftConflicts(
   ).filter((p) => p.blockers.some(involvesDraft));
   return { conflicts, prayers, hasHard: conflicts.some((c) => c.severity === 'hard') };
 }
+
+/** Pilihan cepat lamanya kegiatan (menit). */
+export const DURATION_PRESETS = [30, 60, 90, 120] as const;

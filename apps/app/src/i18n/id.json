@@ -291,7 +291,8 @@
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
     "soFar": "Sejauh ini",
-    "seeSchedule": "Lihat jadwal"
+    "seeSchedule": "Lihat jadwal",
+    "continue": "Lanjutkan"
   },
   "schedule": {
     "title": "Jadwal",
@@ -346,7 +347,8 @@
       "olahraga": "Olahraga",
       "ibadah": "Ibadah",
       "organisasi": "Organisasi",
-      "tidur": "Tidur"
+      "tidur": "Tidur",
+      "rapat": "Rapat tim"
     },
     "kinds": {
       "routine": {
@@ -1091,16 +1093,15 @@
       "noDue": "Belum ada tenggat"
     },
     "teamSchedule": {
-      "hint": "Tenggat tugas tim ini. Jadwal pribadimu ada di",
+      "hint": "Rapat dan tenggat tugas tim ini. Jadwal pribadimu ada di",
       "mine": "Ruang Pribadi",
       "late": "Terlambat",
       "unassigned": "Belum ada yang mengerjakan",
-      "empty": "Belum ada tugas bertenggat di tim ini."
+      "empty": "Belum ada rapat atau tugas bertenggat di tim ini."
     }
   },
   "workspace": {
     "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
-    "action": "Buat papan tulis",
     "editorTitle": "Editor papan tulis",
     "untitled": "Tanpa judul",
     "conflictLabel": "salinan konflik, {{time}}",
@@ -1133,32 +1134,35 @@
     "templates": {
       "blank": {
         "name": "Kosong",
-        "description": "Kanvas bebas"
+        "description": "Mulai dari papan yang bersih"
       },
       "cornell": {
-        "name": "Catatan Kuliah",
-        "description": "Metode Cornell: kata kunci, catatan, ringkasan",
+        "name": "Rangkuman materi",
+        "description": "Kata kunci, catatan, dan ringkasan dari satu materi",
         "labels": {
           "title": "Judul materi",
-          "cues": "Kata kunci & pertanyaan",
+          "cues": "Kata kunci",
+          "cuesHint": "Istilah atau pertanyaan penting",
           "notes": "Catatan",
-          "summary": "Ringkasan"
+          "notesHint": "Ketuk dua kali lalu tulis penjelasannya",
+          "summary": "Ringkasan",
+          "summaryHint": "Inti materinya dalam dua atau tiga kalimat"
         }
       },
       "mindmap": {
-        "name": "Mind Map",
-        "description": "Topik di tengah dengan empat cabang",
+        "name": "Peta pikiran",
+        "description": "Satu topik yang dipecah menjadi beberapa bagian",
         "labels": {
           "center": "Topik utama",
-          "branch1": "Ide 1",
-          "branch2": "Ide 2",
-          "branch3": "Ide 3",
-          "branch4": "Ide 4"
+          "branch1": "Bagian 1",
+          "branch2": "Bagian 2",
+          "branch3": "Bagian 3",
+          "branch4": "Bagian 4"
         }
       },
       "weekly": {
-        "name": "Rencana Mingguan",
-        "description": "Tujuh kolom Senin sampai Minggu",
+        "name": "Rencana mingguan",
+        "description": "Satu kolom untuk setiap hari",
         "labels": {
           "title": "Rencana minggu ini",
           "mon": "Senin",
@@ -1171,21 +1175,27 @@
         }
       },
       "brainstorm": {
-        "name": "Diskusi / Brainstorm",
-        "description": "Topik dan catatan tempel",
+        "name": "Kumpulkan ide",
+        "description": "Tulis pertanyaannya, kumpulkan ide, lalu pilih",
         "labels": {
-          "topic": "Topik diskusi",
-          "hint": "Tulis satu ide di setiap catatan tempel"
+          "ask": "1. Apa yang mau dicari jawabannya?",
+          "question": "Tulis pertanyaannya di sini",
+          "collect": "2. Kumpulkan ide",
+          "idea": "Satu ide",
+          "pick": "3. Pilih yang terbaik",
+          "picked": "Geser ide pilihanmu ke sini"
         }
       },
       "kanban": {
-        "name": "Sketsa Kanban",
-        "description": "Tiga kolom tugas",
+        "name": "Alur tugas",
+        "description": "Tugas digeser dari kiri ke kanan sampai selesai",
         "labels": {
           "todo": "Akan dikerjakan",
           "doing": "Sedang dikerjakan",
           "done": "Selesai",
-          "card": "Tugas pertama"
+          "card": "Tulis satu tugas di sini",
+          "cardDoing": "Geser ke sini saat dikerjakan",
+          "cardDone": "Geser ke sini saat beres"
         }
       }
     },
@@ -1401,11 +1411,12 @@
         "topbar": "Judul",
         "menu": "Menu"
       }
-    }
+    },
+    "new": "Papan baru"
   },
   "books": {
-    "emptyTitle": "Belum ada buku",
-    "emptyDescription": "Buku yang ditambahkan admin akan muncul di sini.",
+    "emptyTitle": "Belum ada bacaan",
+    "emptyDescription": "Bacaan yang ditambahkan admin akan muncul di sini.",
     "action": "Unggah buku",
     "readerTitle": "Pembaca",
     "loadingLabel": "Memuat buku",
@@ -2238,7 +2249,8 @@
       "today": "Alarm dibungkam sampai {{time}}.",
       "todayManual": "Alarm dibungkam sampai kamu menyalakannya lagi.",
       "done": "Alarm berhenti. Kalau masih di tempat yang sama, bungkam juga alarm lainnya."
-    }
+    },
+    "nextAlarm": "Alarm berikutnya"
   },
   "coach": {
     "title": "AI Coach",
@@ -2955,29 +2967,32 @@
   },
   "finance": {
     "title": "Keuangan",
-    "subtitle": "Gaji dibagi otomatis ke pos-pos, jadi kamu selalu tahu sisa jatahmu.",
+    "subtitle": "Setiap uang masuk dibagi ke pos, jadi kamu selalu tahu berapa yang aman dipakai.",
     "disclaimer": "Keuangan adalah alat pencatat dan anggaran, bukan saran investasi atau keuangan.",
     "optional": "Opsional",
     "cancel": "Batal",
     "saved": "Tersimpan.",
     "nav": {
       "label": "Menu Keuangan",
-      "income": "Pemasukan",
+      "income": "Uang masuk",
       "rules": "Atur aturan",
       "goals": "Target",
       "report": "Laporan"
     },
     "setup": {
-      "title": "Atur Keuangan",
-      "description": "Dua hal dulu: tanggal gajian dan gaji biasanya. Sisanya bisa diubah kapan saja.",
       "payday": "Tanggal gajian",
       "paydayHint": "1–31. Bulan yang lebih pendek memakai hari terakhir.",
       "paydayError": "Isi tanggal 1 sampai 31.",
       "salary": "Gaji per bulan",
       "salaryHint": "Opsional. Dipakai untuk tombol cepat \"Catat gaji\".",
-      "templateTitle": "Pos awal (bisa diubah di Atur aturan)",
+      "templateTitle": "Setiap uang masuk dibagi ke",
       "templateHint": "Kebutuhan dibagi lagi ke Makan, Transport, dan Tagihan.",
-      "start": "Mulai pakai Keuangan"
+      "start": "Mulai",
+      "templateHintIrregular": "Ini hanya contoh awal. Bisa diubah kapan saja di Atur aturan.",
+      "trading": "Saya berdagang",
+      "tradingHint": "Sisihkan modal dulu sebelum dibagi",
+      "capital": "Bagian modal dari uang masuk (%)",
+      "capitalError": "Isi lebih dari 0 dan kurang dari 100."
     },
     "starter": {
       "needs": "Kebutuhan",
@@ -2986,21 +3001,30 @@
       "bills": "Tagihan",
       "savings": "Tabungan",
       "wants": "Keinginan",
-      "charity": "Sedekah"
+      "charity": "Sedekah",
+      "buffer": "Simpanan bulan sepi",
+      "capital": "Modal"
     },
     "home": {
-      "remaining": "Sisa uang periode ini",
-      "incomeSpent": "Masuk {{income}} · terpakai {{spent}}",
+      "remaining": "Sisa uang",
+      "incomeSpent": "Masuk {{income}}, terpakai {{spent}}",
       "general": "belum masuk pos {{amount}}",
-      "allocationTitle": "Pembagian pemasukan ke pos",
-      "noIncome": "Belum ada pemasukan di periode ini. Catat gaji atau pemasukan lain supaya terbagi ke pos.",
-      "pockets": "Pos",
+      "noIncome": "Belum ada uang masuk di periode ini. Catat supaya terbagi ke pos",
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
       "daysLeft_other": "{{count}} hari lagi sampai gajian",
       "spentOf": "Terpakai {{spent}} dari {{plan}}",
       "over": "Lewat batas {{amount}}",
       "perDay": "±{{amount}}/hari",
-      "recordHere": "Catat pengeluaran di pos ini"
+      "recordHere": "Catat pengeluaran di pos ini",
+      "safe": "Aman dipakai per hari",
+      "safeCover_one": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
+      "safeCover_other": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
+      "safeUntilPayday_one": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
+      "safeUntilPayday_other": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
+      "cover_one": "Untuk {{count}} hari ke depan",
+      "cover_other": "Untuk {{count}} hari ke depan",
+      "out": "Uang keluar",
+      "in": "Uang masuk"
     },
     "why": {
       "title": "Kenapa jatah {{name}} segini?",
@@ -3030,17 +3054,27 @@
       "backspace": "Hapus angka terakhir",
       "pocket": "Dari pos",
       "note": "Catatan",
-      "preview": "Sisa setelah ini {{after}}, ±{{perDay}}/hari sampai gajian.",
       "previewOver": "Pos ini akan lewat batas {{amount}}. Tetap bisa disimpan; kekurangannya terbawa ke periode berikutnya.",
       "amountError": "Isi nominal lebih dari Rp0.",
       "pocketError": "Pilih pos pengeluaran ini.",
-      "save": "Simpan pengeluaran"
+      "save": "Simpan pengeluaran",
+      "editTitle": "Ubah pengeluaran",
+      "missing": "Pengeluaran ini sudah dihapus atau belum tersinkron.",
+      "date": "Tanggal",
+      "dateError": "Pilih tanggal sampai hari ini, paling lama setahun lalu.",
+      "saveEdit": "Simpan perubahan",
+      "delete": "Hapus pengeluaran",
+      "deleteTitle": "Hapus pengeluaran ini?",
+      "deleteDescription": "Uangnya kembali ke pos asalnya.",
+      "entry": "Pengeluaran",
+      "preview_one": "Sisa setelah ini {{after}}, ±{{perDay}} per hari untuk {{count}} hari.",
+      "preview_other": "Sisa setelah ini {{after}}, ±{{perDay}} per hari untuk {{count}} hari."
     },
     "income": {
-      "title": "Pemasukan",
-      "description": "Setiap pemasukan langsung dibagi ke pos sesuai aturanmu.",
-      "newTitle": "Catat pemasukan",
-      "listTitle": "Pemasukan periode ini",
+      "title": "Uang masuk",
+      "description": "Setiap uang masuk langsung dibagi ke pos sesuai aturanmu.",
+      "newTitle": "Catat uang masuk",
+      "listTitle": "Uang masuk periode ini",
       "salaryTitle": "Gaji bulanan",
       "kind": "Jenis",
       "salary": "Gaji",
@@ -3056,7 +3090,7 @@
       "replaceSalary": "Gaji periode mulai {{period}} sudah tercatat; menyimpan akan menggantinya.",
       "saved": "Pemasukan tersimpan dan sudah dibagi ke pos.",
       "save": "Simpan pemasukan",
-      "empty": "Belum ada pemasukan di periode ini.",
+      "empty": "Belum ada uang masuk di periode ini.",
       "delete": "Hapus pemasukan {{amount}}",
       "deleteTitle": "Hapus pemasukan ini?",
       "deleteDescription": "Jatah pos dari pemasukan ini ikut hilang. Bisa dicatat lagi kapan saja.",
@@ -3162,9 +3196,10 @@
       "trend_one": "Tren {{count}} periode",
       "trend_other": "Tren {{count}} periode",
       "overTitle": "Pos yang paling sering lewat batas",
-      "overNone": "Belum ada pos yang lewat batas. Bagus.",
+      "overNone": "Belum ada pos yang lewat batas di periode yang sudah selesai.",
       "overCount_one": "{{count}} periode",
-      "overCount_other": "{{count}} periode"
+      "overCount_other": "{{count}} periode",
+      "overPending": "Dihitung setelah satu periode selesai."
     },
     "today": {
       "title": "Uang bulan ini",
@@ -3176,7 +3211,7 @@
     },
     "settings": {
       "title": "Keuangan",
-      "description": "Pengingat dan cara menghitung jatah harian.",
+      "description": "Jenis penghasilan, pengingat, dan jatah harian.",
       "reminders": "Pengingat",
       "remindersHint": "Muncul sebagai notifikasi biasa, bukan acara di jadwal.",
       "payday": "Pengingat tanggal gajian (tanggal {{day}})",
@@ -3186,7 +3221,12 @@
       "eveningTime": "Jam pengingat malam",
       "daily": "Jatah harian",
       "roundTo": "Bulatkan ke bawah per",
-      "salaryLink": "Tanggal gajian dan gaji bulanan diatur di"
+      "salaryLink": "Tanggal gajian dan gaji bulanan diatur di",
+      "open": "Pengaturan Keuangan",
+      "buffer": "Pos simpanan bulan sepi",
+      "bufferNone": "Tidak ada",
+      "bufferHint": "Saat uang harian menipis, aplikasi menawarkan mengambil dari pos ini.",
+      "historyNote": "Bisa diganti kapan saja. Catatan lama tidak berubah."
     },
     "reminders": {
       "paydayTitle": "Hari gajian",
@@ -3195,6 +3235,45 @@
       "billToday": "Tagihan jatuh tempo hari ini.",
       "eveningTitle": "Keuangan",
       "eveningBody": "Sudah catat pengeluaran hari ini?"
+    },
+    "incomeType": {
+      "legend": "Uangmu masuk seperti apa?",
+      "fixed": "Tetap",
+      "fixedHint": "Gaji tiap bulan, boleh ada tambahan lain",
+      "irregular": "Tidak tetap",
+      "irregularHint": "Freelance, dagang, uang saku, atau proyek",
+      "cover": "Uangnya harus cukup untuk",
+      "days": {
+        "7": "1 minggu",
+        "14": "2 minggu",
+        "30": "1 bulan"
+      }
+    },
+    "buffer": {
+      "message": "Uang {{names}} tinggal {{remaining}}. Kamu punya {{available}} di {{buffer}}.",
+      "use": "Pakai simpanan",
+      "title": "Pakai simpanan?",
+      "to": "Untuk pos",
+      "howMuch": "Ambil berapa?",
+      "other": "Lainnya",
+      "amount": "Nominal",
+      "amountError": "Isi nominal sampai {{amount}}.",
+      "after_one": "Jadi {{amount}} per hari, cukup untuk {{count}} hari.",
+      "after_other": "Jadi {{amount}} per hari, cukup untuk {{count}} hari.",
+      "move": "Pindahkan {{amount}}",
+      "moveEmpty": "Pindahkan",
+      "later": "Nanti saja",
+      "note": "Dipakai saat uang masuk sedikit"
+    },
+    "expenses": {
+      "title": "Uang keluar",
+      "total": "Total {{amount}}",
+      "recent": "Uang keluar terakhir",
+      "all": "Lihat semua",
+      "see": "Lihat uang keluar",
+      "allPockets": "Semua pos",
+      "empty": "Belum ada uang keluar di sini.",
+      "edit": "Ubah {{name}} {{amount}}"
     }
   },
   "device": {
@@ -3229,7 +3308,7 @@
   "search": {
     "title": "Cari",
     "label": "Cari di semua fitur",
-    "hint": "Ketik minimal 2 huruf. Jadwal, tugas, papan tulis, buku, dan catatan keuangan.",
+    "hint": "Ketik minimal 2 huruf. Jadwal, rapat, tugas, papan tulis, buku beserta isi catatanmu, dan keuangan.",
     "emptyTitle": "Tidak ada hasil untuk \"{{query}}\"",
     "emptyDescription": "Coba kata lain atau lebih pendek.",
     "kinds": {
@@ -3238,14 +3317,15 @@
       "board": "Papan tugas",
       "whiteboard": "Papan tulis",
       "book": "Buku",
-      "finance": "Keuangan"
+      "finance": "Keuangan",
+      "meeting": "Rapat tim",
+      "notebook": "Buku saya"
     },
     "cancel": "Batal"
   },
   "account": {
-    "title": "Akun",
-    "description": "Nama, foto, email, dan kata sandi.",
-    "profile": "Profil",
+    "title": "Email dan kata sandi",
+    "description": "Cara masuk ke akunmu, dan keluar dari perangkat ini.",
     "photo": {
       "choose": "Pilih foto profil",
       "add": "Tambah foto",
@@ -3255,8 +3335,6 @@
       "removed": "Foto dihapus.",
       "failed": "Foto belum bisa disimpan. Periksa koneksi atau coba gambar lain."
     },
-    "saveName": "Simpan nama",
-    "nameSaved": "Nama disimpan.",
     "login": "Email & kata sandi",
     "emailHint": "Berlaku setelah kamu menekan tautan di email lama dan email baru.",
     "changeEmail": "Ganti email",
@@ -3314,6 +3392,244 @@
         "q": "Bagaimana cara mengambil salinan dataku?",
         "a": "Buka Pengaturan › Data dan sinkron, lalu tekan Unduh data."
       }
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "settingsNote": "Foto, sampul, dan tentang kamu",
+    "edit": "Ubah profil",
+    "save": "Simpan",
+    "saveFailed": "Profil belum bisa disimpan. Coba lagi.",
+    "cover": "Sampul",
+    "covers": {
+      "charcoal": "Arang, garis miring",
+      "paper": "Kertas, kotak-kotak",
+      "sky": "Biru, garis miring",
+      "slate": "Abu, bergaris"
+    },
+    "name": "Nama",
+    "headline": "Kesibukan",
+    "headlineHint": "Misalnya: Mahasiswa Informatika",
+    "bio": "Tentang",
+    "bioLeft": "Sisa {{count}} huruf",
+    "showStats": "Tampilkan angka ke tim",
+    "showStatsHint": "Jam fokus, tugas selesai, dan jumlah buku yang ditulis",
+    "addAbout": "Tambahkan kesibukan dan sedikit tentang kamu.",
+    "numbers": "Bulan ini",
+    "focus": "fokus bulan ini",
+    "tasks": "selesai bulan ini",
+    "tasksCount_one": "{{count}} tugas",
+    "tasksCount_other": "{{count}} tugas",
+    "teams": "Tim",
+    "teamNote_one": "{{role}}, {{count}} anggota",
+    "teamNote_other": "{{role}}, {{count}} anggota",
+    "noTeams": "Belum ada tim. Buat atau gabung dari Produktif.",
+    "tasksIn": "Tugas di {{space}}",
+    "taskDone": "Selesai",
+    "noTasks": "Belum ada tugas untuknya di tim ini.",
+    "privacy": "Kamu hanya melihat hal yang memang dibagikan ke tim. Jadwal, keuangan, dan buku pribadi tidak pernah terlihat.",
+    "offline": "Profil lengkapnya butuh internet.",
+    "gone": "Orang ini tidak ada di tim ini lagi.",
+    "booksCount_one": "{{count}} buku",
+    "booksCount_other": "{{count}} buku",
+    "books": "ditulis sendiri",
+    "allBooks": "Lihat semua"
+  },
+  "meetings": {
+    "title": "Rapat tim",
+    "create": "Buat rapat",
+    "createFor": "Semua anggota {{space}} akan melihatnya di jadwal mereka.",
+    "edit": "Ubah rapat",
+    "notFound": "Rapat tidak ditemukan",
+    "join": "Buka tautan rapat",
+    "ask": "Kamu datang?",
+    "answer": {
+      "yes": "Datang",
+      "maybe": "Mungkin",
+      "no": "Tidak"
+    },
+    "answerHint": "Jawabanmu terlihat oleh anggota tim.",
+    "declinedHint": "Rapat ini tidak ditampilkan di jadwalmu dan tidak mengingatkanmu.",
+    "mine": {
+      "yes": "kamu datang",
+      "maybe": "kamu mungkin datang",
+      "no": "kamu tidak datang",
+      "none": "belum kamu jawab"
+    },
+    "rowNote": "rapat {{space}}",
+    "teamNote": "Rapat, {{replies}}",
+    "count": {
+      "yes_one": "{{count}} datang",
+      "yes_other": "{{count}} datang",
+      "maybe_one": "{{count}} mungkin",
+      "maybe_other": "{{count}} mungkin",
+      "no_one": "{{count}} tidak",
+      "no_other": "{{count}} tidak",
+      "none": "belum ada yang menjawab"
+    },
+    "group": {
+      "yes_one": "Datang ({{count}})",
+      "yes_other": "Datang ({{count}})",
+      "maybe_one": "Mungkin ({{count}})",
+      "maybe_other": "Mungkin ({{count}})",
+      "no_one": "Tidak ({{count}})",
+      "no_other": "Tidak ({{count}})",
+      "none_one": "Belum menjawab ({{count}})",
+      "none_other": "Belum menjawab ({{count}})"
+    },
+    "replies": "Jawaban tim",
+    "conflicts": "Bentrok dengan jadwalmu",
+    "alarm": {
+      "title": "Alarm untukku",
+      "off": "Tanpa alarm",
+      "hint": "Berhenti dengan satu tombol. Tim tidak melihat pilihan ini. Notifikasi biasa tetap datang 10 menit sebelumnya.",
+      "phoneOnly": "Berbunyi di HP Android-mu. Tim tidak melihat pilihan ini. Notifikasi biasa tetap datang 10 menit sebelumnya."
+    },
+    "deleteDescription": "Rapat ini hilang dari jadwal semua anggota.",
+    "form": {
+      "title": "Nama rapat",
+      "repeating": "Berulang",
+      "link": "Tautan (opsional)",
+      "linkError": "Isi alamat web, misalnya https://meet.google.com/abc",
+      "location": "Tempat (opsional)",
+      "reach": "Rapat sampai ke HP anggota saat mereka membuka aplikasinya dengan internet."
+    },
+    "place": "Tempat"
+  },
+  "notebooks": {
+    "mine": "Buku saya",
+    "team": "Buku tim",
+    "new": "Buku baru",
+    "create": "Buku baru",
+    "createHint": "Pilih jenis buku lalu beri judul",
+    "edit": "Ubah buku",
+    "kind": "Jenis",
+    "title": "Judul",
+    "link": "Tautkan ke jadwal",
+    "noLink": "Tidak ditautkan",
+    "linkHint": "Selama jadwalnya berlangsung, buku ini bisa dibuka dari Hari Ini.",
+    "templates": {
+      "lecture": "Catatan kuliah",
+      "prd": "PRD",
+      "meeting": "Catatan rapat",
+      "blank": "Kosong"
+    },
+    "prd": {
+      "problem": "Masalah",
+      "goal": "Tujuan",
+      "users": "Pengguna",
+      "features": "Fitur",
+      "measure": "Ukuran berhasil",
+      "outside": "Di luar cakupan"
+    },
+    "meeting": {
+      "people": "Peserta",
+      "topics": "Bahasan",
+      "decisions": "Keputusan",
+      "next": "Tindak lanjut"
+    },
+    "empty": "Belum ada buku. Buat untuk catatan kuliah, rapat, atau rencana kerja.",
+    "emptyReader": "Belum ada buku di tim ini.",
+    "pageCount_one": "{{count}} halaman",
+    "pageCount_other": "{{count}} halaman",
+    "showMore_one": "Tampilkan {{count}} buku lagi",
+    "showMore_other": "Tampilkan {{count}} buku lagi",
+    "deleteTitle": "Hapus buku?",
+    "notFound": "Buku tidak ditemukan",
+    "notFoundText": "Mungkin sudah dihapus, atau kamu tidak punya akses.",
+    "backToList": "Ke daftar buku",
+    "openNotes": "Buka catatan",
+    "pages": "Daftar halaman",
+    "pageLabel": "Halaman {{number}}",
+    "position": "{{number}} dari {{total}}",
+    "positions": "Halaman {{first}} dan {{second}} dari {{total}}",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya",
+    "newPage": "Halaman baru",
+    "arrange": "Atur halaman",
+    "chapter": "Bab",
+    "chapterHint": "Halaman sesudahnya ikut bab ini sampai ada bab baru.",
+    "moveEarlier": "Majukan",
+    "moveLater": "Mundurkan",
+    "removePage": "Hapus halaman",
+    "removePageTitle": "Hapus halaman?",
+    "removePageText": "Halaman {{number}} akan dihapus dari semua perangkat.",
+    "mainText": "Tulisan",
+    "boxText": "Kotak tulisan",
+    "writeHere": "Tulis di sini",
+    "pageTitle": "Judul halaman",
+    "titleOf": "Judul halaman {{number}}",
+    "formulaLabel": "Rumus {{latex}}",
+    "taskLabel": "Tandai selesai: {{text}}",
+    "image": "Gambar di halaman",
+    "imageOffline": "Gambar tampil saat ada internet",
+    "saved": "Tersimpan",
+    "savedHere": "Tersimpan di perangkat ini",
+    "saving": "Menyimpan",
+    "saveFailed": "Belum tersimpan",
+    "readOnly": "Hanya baca",
+    "more": "Menu buku",
+    "notices": {
+      "full": "Halaman ini sudah penuh. Lanjutkan di halaman baru.",
+      "image": "Gambar tidak bisa dipasang. Coba gambar lain."
+    },
+    "noBoards": "Belum ada papan tulis di ruang ini. Buat dulu dari tab Buku.",
+    "box": {
+      "select": "Pilih kotak",
+      "actions": "Menu kotak",
+      "move": "Geser",
+      "copy": "Salin",
+      "color": "Ganti warna",
+      "openBoard": "Buka papan tulis",
+      "remove": "Hapus"
+    },
+    "tools": {
+      "label": "Alat tulis",
+      "undo": "Urungkan",
+      "pen": "Coret dengan pena",
+      "ink": "Hitam",
+      "sky": "Biru",
+      "erase": "Penghapus",
+      "done": "Selesai",
+      "style": "Gaya tulisan",
+      "bold": "Tebal",
+      "checklist": "Daftar centang",
+      "table": "Tabel",
+      "editTable": "Ubah tabel",
+      "formula": "Rumus",
+      "image": "Gambar",
+      "pickImage": "Pilih gambar",
+      "board": "Papan tulis"
+    },
+    "styles": {
+      "text": "Teks biasa",
+      "h1": "Judul",
+      "h2": "Subjudul",
+      "bullets": "Daftar titik",
+      "numbers": "Daftar nomor",
+      "code": "Kode"
+    },
+    "table": {
+      "addRow": "Tambah baris",
+      "addColumn": "Tambah kolom",
+      "removeRow": "Hapus baris",
+      "removeColumn": "Hapus kolom",
+      "removeTable": "Hapus tabel"
+    },
+    "share": "Bagikan",
+    "sharedWith": "Semua anggota {{name}} bisa membuka buku ini. Penyunting dan pemilik juga bisa menulis.",
+    "private": "Hanya kamu yang bisa membuka buku ini.",
+    "copyTo": "Salin ke tim",
+    "copyHint": "Bukumu tetap pribadi. Papan tulis yang disisipkan tidak ikut.",
+    "copyToTeam": "Salin ke {{name}}",
+    "copy": "Salin",
+    "copyFailed": "Buku belum bisa disalin. Bila ada gambarnya, coba lagi saat ada internet.",
+    "print": "Cetak atau simpan PDF",
+    "about": {
+      "lecture": "Materi dan latihan tiap pertemuan",
+      "prd": "Kerangka rencana produk",
+      "meeting": "Peserta, bahasan, dan keputusan",
+      "blank": "Tulis apa saja"
     }
   }
 }

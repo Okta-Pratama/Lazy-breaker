@@ -6,8 +6,11 @@ import {
   spaceErrorCode,
   spaceIdResultSchema,
   spaceInviteListSchema,
+  spaceMemberProfileSchema,
+  type Cover,
   type CreatedInvite,
   type InvitePreview,
+  type MonthNumbers,
   type MyInvite,
   type SpaceErrorCode,
   type SpaceInviteRow,
@@ -46,6 +49,15 @@ export interface MemberProfile {
   avatarPath: string | null;
 }
 
+/** Profil lengkap satu anggota ruang. */
+export interface MemberProfileDetail extends MemberProfile {
+  headline: string | null;
+  bio: string | null;
+  cover: Cover;
+  /** `null` = pemiliknya tidak membagikan angkanya. */
+  numbers: MonthNumbers | null;
+}
+
 export interface SpacesRemote {
   createInvite(input: CreateInviteInput): Promise<CreatedInvite>;
   /** null = token tidak dikenal. */
@@ -61,6 +73,8 @@ export interface SpacesRemote {
   leaveSpace(spaceId: string): Promise<void>;
   transferOwnership(spaceId: string, newOwnerId: string): Promise<void>;
   memberProfiles(spaceId: string): Promise<MemberProfile[]>;
+  /** `null` = bukan anggota ruang itu (lagi). */
+  memberProfile(spaceId: string, userId: string): Promise<MemberProfileDetail | null>;
 }
 
 interface Failure {
@@ -184,5 +198,29 @@ export class SupabaseSpacesRemote implements SpacesRemote {
       displayName: p.display_name,
       avatarPath: p.avatar_path,
     }));
+  }
+
+  async memberProfile(spaceId: string, userId: string): Promise<MemberProfileDetail | null> {
+    const data = await this.call(() =>
+      this.client.rpc('space_member_profile', { p_space: spaceId, p_user: userId }),
+    );
+    const [p] = spaceMemberProfileSchema.parse(data);
+    if (!p) return null;
+    return {
+      userId: p.user_id,
+      displayName: p.display_name,
+      avatarPath: p.avatar_path,
+      headline: p.headline,
+      bio: p.bio,
+      cover: p.cover,
+      numbers:
+        p.focus_seconds === null || p.tasks_done === null || p.books_written === null
+          ? null
+          : {
+              focusSeconds: p.focus_seconds,
+              tasksDone: p.tasks_done,
+              booksWritten: p.books_written,
+            },
+    };
   }
 }

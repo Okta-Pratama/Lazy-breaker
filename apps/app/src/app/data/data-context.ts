@@ -2,6 +2,7 @@ import type {
   AvatarStorage,
   CoachRemote,
   LazyBreakerDb,
+  NotebookFileStorage,
   SpaceRealtime,
   SpacesRemote,
   SyncEngine,
@@ -21,6 +22,7 @@ export interface DataContextValue {
   realtime: SpaceRealtime;
   coach: CoachRemote;
   avatars: AvatarStorage;
+  notebookFiles: NotebookFileStorage;
   /** `undefined` = masih membaca sesi tersimpan. */
   session: Session | null | undefined;
   /** Hapus data lokal + keluar (01-arsitektur §5). */

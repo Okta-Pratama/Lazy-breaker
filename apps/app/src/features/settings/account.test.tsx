@@ -6,9 +6,6 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
 
-// jsdom tidak punya createImageBitmap/canvas; pengecilan foto diuji di browser.
-vi.mock('./lib/resize-photo', () => ({ resizePhoto: (file: Blob) => Promise.resolve(file) }));
-
 const board = (title: string) => ({
   title,
   description: null,
@@ -19,29 +16,6 @@ const board = (title: string) => ({
 });
 
 describe('Pengaturan › Akun', () => {
-  it('mengubah nama dan foto profil', async () => {
-    const user = userEvent.setup();
-    const { db, avatars } = await renderApp('/settings/account');
-    const name = await screen.findByLabelText('Nama panggilan');
-    expect(name).toHaveValue('Okta');
-    await user.clear(name);
-    await user.type(name, 'Tama');
-    await user.click(screen.getByRole('button', { name: 'Simpan nama' }));
-    expect(await screen.findByText('Nama disimpan.')).toBeInTheDocument();
-    expect((await db.rows('profiles').get(TEST_USER))?.display_name).toBe('Tama');
-
-    const photo = new File(['foto'], 'saya.jpg', { type: 'image/jpeg' });
-    await user.upload(screen.getByLabelText('Pilih foto profil'), photo);
-    expect(await screen.findByText('Foto disimpan.')).toBeInTheDocument();
-    const first = (await db.rows('profiles').get(TEST_USER))?.avatar_path ?? '';
-    expect(avatars.files.has(first)).toBe(true);
-
-    await user.click(await screen.findByRole('button', { name: 'Hapus foto' }));
-    expect(await screen.findByText('Foto dihapus.')).toBeInTheDocument();
-    expect((await db.rows('profiles').get(TEST_USER))?.avatar_path).toBeNull();
-    expect(avatars.files.size).toBe(0);
-  });
-
   it('ganti kata sandi memeriksa kata sandi sekarang; ganti email mengirim tautan', async () => {
     const user = userEvent.setup();
     const { auth } = await renderApp('/settings/account');

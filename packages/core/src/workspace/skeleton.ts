@@ -54,6 +54,8 @@ export interface ArrowSkeleton extends SkeletonBase {
   points?: [number, number][];
   start?: { id: string };
   end?: { id: string };
+  /** `null` = garis penghubung tanpa mata panah. */
+  endArrowhead?: null;
 }
 
 export type ElementSkeleton = ShapeSkeleton | TextSkeleton | ArrowSkeleton;

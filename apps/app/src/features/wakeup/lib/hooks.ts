@@ -1,4 +1,5 @@
 import {
+  meetingAlarmTimes,
   PRAYER_ORDER,
   resolveAlarmTimes,
   type AlarmMute,
@@ -88,7 +89,11 @@ export function withAllPrayers(ctx: ScheduleContext): ScheduleContext {
 export function useNextRings(
   alarms: readonly RowOf<'wake_alarms'>[] | undefined,
   now: Date,
-): { next: Map<string, Date>; timeZone: string; hasLocation: boolean } | undefined {
+  /** Alarm rapat (id → menit sebelum) ikut dihitung untuk `first`. */
+  meetings?: Readonly<Record<string, number>>,
+):
+  | { next: Map<string, Date>; first: Date | null; timeZone: string; hasLocation: boolean }
+  | undefined {
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
   return useMemo(() => {
@@ -105,8 +110,15 @@ export function useNextRings(
       })[0];
       if (first) next.set(alarm.id, first);
     }
-    return { next, timeZone: ctx.timeZone, hasLocation: ctx.location !== null };
-  }, [alarms, rows, ctx, now]);
+    const times = [
+      ...next.values(),
+      ...[...meetingAlarmTimes(occurrences, meetings ?? {}, now, 7).values()].flatMap(
+        (m) => m.times,
+      ),
+    ];
+    const first = times.sort((a, b) => a.getTime() - b.getTime())[0] ?? null;
+    return { next, first, timeZone: ctx.timeZone, hasLocation: ctx.location !== null };
+  }, [alarms, rows, ctx, now, meetings]);
 }
 
 /** Bungkam semua alarm, atau `null` untuk membunyikannya lagi; HP langsung diberi tahu. */

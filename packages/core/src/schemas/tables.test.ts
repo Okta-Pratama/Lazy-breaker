@@ -16,6 +16,10 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     id: U,
     display_name: 'Okta',
     avatar_path: null,
+    headline: 'Mahasiswa',
+    bio: null,
+    cover: 'charcoal',
+    show_stats: false,
     timezone: 'Asia/Jakarta',
     locale: 'id',
     day_start_time: '04:00:00',
@@ -184,6 +188,36 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     content_hash: '3-abc',
     scene_version: 2,
     removed_at: null,
+  },
+  space_meetings: {
+    ...inSpace,
+    title: 'Rapat pekanan',
+    timezone: 'Asia/Jakarta',
+    start_date: '2026-12-28',
+    start_time: '09:00:00',
+    duration_minutes: 60,
+    rrule: 'FREQ=WEEKLY;BYDAY=MO',
+    until_date: null,
+    location: null,
+    link: 'https://meet.example.com/abc',
+  },
+  space_meeting_replies: { ...inSpace, meeting_id: REF, answer: 'maybe' },
+  notebooks: {
+    ...inSpace,
+    title: 'Basis Data',
+    template: 'lecture',
+    cover: 'sky',
+    linked_event_id: REF,
+    linked_meeting_id: null,
+  },
+  notebook_pages: {
+    ...inSpace,
+    notebook_id: REF,
+    chapter: null,
+    title: 'Normalisasi',
+    position: 1,
+    content: { boxes: { a: { id: 'a', v: { hp: 1 }, text: 'Bentuk normal', y: 0 } } },
+    plain_text: 'Bentuk normal',
   },
   boards: {
     ...inSpace,
@@ -381,9 +415,9 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 };
 
 describe('skema baris tabel', () => {
-  it('mencakup tepat 33 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(34);
-    expect(new Set(syncTableNames).size).toBe(34);
+  it('mencakup tepat 38 tabel yang disinkronkan', () => {
+    expect(syncTableNames).toHaveLength(38);
+    expect(new Set(syncTableNames).size).toBe(38);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 

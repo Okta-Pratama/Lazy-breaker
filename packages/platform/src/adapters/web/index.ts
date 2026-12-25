@@ -3,6 +3,7 @@ import { createWebBookFiles } from './book-files';
 import { createWebFileExport } from './file-export';
 import { createWebIdle } from './idle';
 import { createWebNotifications } from './notifications';
+import { createWebPrint } from './print';
 import { createWebSecureStorage } from './secure-storage';
 import {
   createUnsupportedBlockScreen,
@@ -21,6 +22,7 @@ export function createWebAdapters(): PlatformAdapters {
     secureStorage: createWebSecureStorage(),
     bookFiles: createWebBookFiles(),
     fileExport: createWebFileExport(),
+    print: createWebPrint(),
     blockScreen: createUnsupportedBlockScreen(),
   };
 }

@@ -1,5 +1,5 @@
 import { RRule } from 'rrule';
-import type { PrayerName, RowOf } from '../schemas';
+import type { MeetingAnswer, PrayerName, RowOf } from '../schemas';
 import {
   addDays,
   dayToFloatingDate,
@@ -20,8 +20,18 @@ export interface Range {
   end: Date;
 }
 
+/** Rapat tim yang tampil di jadwal anggotanya (About #180). */
+export interface OccurrenceMeeting {
+  id: string;
+  spaceId: string;
+  spaceName: string;
+  link: string | null;
+  /** Jawabanku; `null` = belum menjawab. */
+  answer: MeetingAnswer | null;
+}
+
 export interface Occurrence {
-  /** `${eventId}:${tanggal}` atau `prayer:${nama}:${tanggal}`; stabil untuk check-in & notifikasi. */
+  /** `${eventId}:${tanggal}`, `prayer:${nama}:${tanggal}`, atau `meeting:${id}:${tanggal}`; stabil untuk check-in & notifikasi. */
   key: string;
   eventId?: string;
   prayer?: PrayerName;
@@ -43,6 +53,8 @@ export interface Occurrence {
   allDay?: boolean;
   /** Zona waktu milik event (`events.timezone`); UI memberi label bila beda dari zona pengguna. */
   timeZone?: string;
+  /** Terisi hanya untuk rapat tim; `eventId`-nya kosong karena bukan baris `events`. */
+  meeting?: OccurrenceMeeting;
 }
 
 const MINUTE = 60_000;

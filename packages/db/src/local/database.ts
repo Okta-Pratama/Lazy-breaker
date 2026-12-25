@@ -14,6 +14,10 @@ const laterTables = new Set<SyncTableName>([
   'finance_expenses',
   'finance_transfers',
   'whiteboard_frames',
+  'space_meetings',
+  'space_meeting_replies',
+  'notebooks',
+  'notebook_pages',
 ]);
 /** Tabel isi ruang yang sudah ada di versi 1 dan mendapat index space_id di versi 2. */
 const v2InSpaceTables: readonly SyncTableName[] = [
@@ -30,6 +34,10 @@ export const inSpaceTables = new Set<SyncTableName>([
   'whiteboard_frames',
   'card_comments',
   'space_activity',
+  'space_meetings',
+  'space_meeting_replies',
+  'notebooks',
+  'notebook_pages',
 ]);
 
 /** Satu perubahan lokal yang menunggu dikirim ke server. */
@@ -103,6 +111,15 @@ export interface WhiteboardFrameCache {
   blob: Blob;
 }
 
+/** Gambar buku sendiri. `pending` = dibuat di perangkat ini dan belum sampai ke server. */
+export interface NotebookFileCache {
+  /** Path di bucket `notebook-files`. */
+  path: string;
+  notebookId: string;
+  blob: Blob;
+  pending: 0 | 1;
+}
+
 export interface KvEntry {
   key: string;
   value: unknown;
@@ -121,6 +138,7 @@ export class LazyBreakerDb extends Dexie {
   whiteboard_scene_cache!: Table<WhiteboardSceneCache, string>;
   whiteboard_file_cache!: Table<WhiteboardFileCache, string>;
   whiteboard_frame_cache!: Table<WhiteboardFrameCache, string>;
+  notebook_files!: Table<NotebookFileCache, string>;
 
   constructor(name = 'lazy-breaker') {
     super(name);
@@ -167,6 +185,18 @@ export class LazyBreakerDb extends Dexie {
       whiteboard_frames: 'id, updated_at, user_id, space_id, whiteboard_id',
       whiteboard_frame_cache: 'key, frameId',
     });
+    // Versi 7 (About #180): rapat tim dan jawabannya.
+    this.version(7).stores({
+      space_meetings: 'id, updated_at, user_id, space_id',
+      space_meeting_replies: 'id, updated_at, user_id, space_id, meeting_id',
+    });
+    // Versi 8 (About #182): buku sendiri dan halamannya.
+    this.version(8).stores({
+      notebooks: 'id, updated_at, user_id, space_id',
+      notebook_pages: 'id, updated_at, user_id, space_id, notebook_id',
+    });
+    // Versi 9 (About #182): gambar buku sendiri, supaya bisa ditambah dan dilihat tanpa internet.
+    this.version(9).stores({ notebook_files: 'path, notebookId, pending' });
   }
 
   /** Akses bertipe ke tabel data yang disinkronkan. */

@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ReadingPanel } from '@/features/books';
+import { NotebooksPanel } from '@/features/notebooks';
 import { SchedulePanel } from '@/features/schedule';
 import { MyInvites, SpaceSwitcher, TeamPanel, useActiveSpace } from '@/features/spaces';
 import { WhiteboardsPanel } from '@/features/workspace';
@@ -69,12 +70,13 @@ export function Component() {
           <Suspense fallback={<Skeleton className="h-32 w-full" />}>
             {view === 'schedule' && !team ? <SchedulePanel actions={actions} /> : null}
             {view === 'schedule' && team ? (
-              <TeamSchedule key={active.space.id} active={active} />
+              <TeamSchedule key={active.space.id} active={active} actions={actions} />
             ) : null}
             {view === 'log' ? <LogPanel inTeam={team} /> : null}
             {view === 'boards' ? <BoardsPanel active={active} /> : null}
             {view === 'books' ? (
               <div className="flex flex-col gap-10 sm:gap-12">
+                <NotebooksPanel />
                 <WhiteboardsPanel />
                 <ReadingPanel />
               </div>

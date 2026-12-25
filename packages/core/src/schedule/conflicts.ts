@@ -42,7 +42,8 @@ function party(o: Occurrence): ConflictParty {
 }
 
 function identity(o: Occurrence): string {
-  return o.eventId ?? o.key;
+  // Tanpa id rapat, rapat yang berulang jadi satu bentrok per tanggal.
+  return o.eventId ?? o.meeting?.id ?? o.key;
 }
 
 /**

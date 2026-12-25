@@ -113,7 +113,7 @@ describe('keluar', () => {
     const cancelAll = vi.spyOn(platform.notifications, 'cancelAll');
     // Offline dengan perubahan yang belum terkirim (baris perangkat dari registrasi).
     gateway.setOnline(false);
-    await screen.findByRole('heading', { level: 1, name: 'Akun' });
+    await screen.findByRole('heading', { level: 1, name: 'Email dan kata sandi' });
     await waitFor(async () => expect(await db.outbox.count()).toBeGreaterThan(0));
 
     await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
@@ -133,7 +133,7 @@ describe('keluar', () => {
 describe('keluar dengan antrean gagal', () => {
   it('perubahan di antrean gagal (outbox_dead) juga diperingatkan sebelum dihapus', async () => {
     const { db } = await renderApp('/settings/account');
-    await screen.findByRole('heading', { level: 1, name: 'Akun' });
+    await screen.findByRole('heading', { level: 1, name: 'Email dan kata sandi' });
     await waitFor(async () => expect(await db.outbox.count()).toBe(0));
     await db.outbox_dead.add({
       table: 'boards',

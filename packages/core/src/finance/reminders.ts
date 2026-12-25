@@ -62,7 +62,7 @@ export function planFinanceReminders(input: {
     return [Math.floor(index / 12), (index % 12) + 1] as const;
   });
 
-  if (settings.paydayReminder) {
+  if (settings.paydayReminder && settings.incomeType === 'fixed') {
     for (const [year, month] of months) {
       const day = paydayIn(year, month, settings.payday);
       push('finance_payday', `finance:payday:${day}`, day, MORNING, '', 0);

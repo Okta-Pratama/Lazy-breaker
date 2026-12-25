@@ -16,7 +16,7 @@ Semua nomor bisa dikerjakan Claude. Tanda 👤 berarti perlu keputusan pemilik d
 
 Diperbarui 2026-12-24, setelah gaya [Garis Ukur](gaya-desain.md) disetujui dan dipasang di bagian bersama, Hari Ini, dan Jadwal (About #163). Diukur ulang di 45 layar, HP dan PC.
 
-**✅ Selesai (16):** T6, T7, T13, T15, T25, T37, T44, T46, T47, T54, T57, T59, T60, T62, T65, T84.
+**✅ Selesai (18):** T2, T3 (2026-12-25, revisi tahap 4), T6, T7, T13, T15, T25, T37, T44, T46, T47, T54, T57, T59, T60, T62, T65, T84.
 
 **🔶 Sebagian (15):**
 

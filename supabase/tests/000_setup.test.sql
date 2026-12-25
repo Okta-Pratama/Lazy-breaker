@@ -82,6 +82,14 @@ begin
     values (p_user, v_wb, 'f1', p_user || '/wb/f1.png', 'image/png');
   insert into public.whiteboard_frames (user_id, space_id, whiteboard_id, element_id)
     values (p_user, (select space_id from public.whiteboards where id = v_wb), v_wb, 'el-1');
+  insert into public.notebooks (user_id, space_id, title)
+    values (p_user, (select space_id from public.whiteboards where id = v_wb), 'Buku');
+  insert into public.notebook_pages (user_id, space_id, notebook_id)
+    select p_user, space_id, id from public.notebooks where user_id = p_user;
+  insert into public.space_meetings (user_id, space_id, title, start_date, start_time)
+    values (p_user, (select space_id from public.whiteboards where id = v_wb), 'Rapat', current_date, '09:00');
+  insert into public.space_meeting_replies (user_id, space_id, meeting_id, answer)
+    select user_id, space_id, id, 'yes' from public.space_meetings where user_id = p_user;
   insert into public.cards (user_id, board_id, column_id, title) values (p_user, v_board, v_column, 'Kartu');
   insert into public.activity_sessions (user_id, activity_type_id, started_at, ended_at)
     values (p_user, v_type, now() - interval '1 hour', now());

@@ -59,10 +59,10 @@ export function WhiteboardsPanel() {
   const drafts = useDraftIds();
   const repo = useRepository('whiteboards');
   const undoable = useUndoable();
+  const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<WhiteboardSort>('updated');
-  const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<WhiteboardRow | null>(null);
   const [deleting, setDeleting] = useState<WhiteboardRow | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -150,13 +150,9 @@ export function WhiteboardsPanel() {
             </Menu>
           )}
           {readOnly ? null : (
-            <Button
-              variant="outline"
-              aria-label={t('workspace.action')}
-              onClick={() => setCreating(true)}
-            >
+            <Button variant="outline" onClick={() => setCreating(true)}>
               <Plus aria-hidden="true" strokeWidth={1.75} />
-              {t('workspace.create')}
+              {t('workspace.new')}
             </Button>
           )}
         </div>

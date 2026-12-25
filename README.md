@@ -43,10 +43,13 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Lazy Lock** jam 20:00 bila belum produktif, **Akses Darurat** dengan biaya besok, batas harian per aplikasi, sesi fokus mengunci game, "Kenapa kuotaku segini?", statistik 7 hari, onboarding izin dengan penjelasan + panduan merek HP, daftar *Selalu diizinkan*. Telepon/SMS/peta/Lazybreaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik |
 | ✅ | **Lazy Guard · Fase 7 (Windows)** | ✅ Aturan yang **sama persis** dengan Android (fixture bersama di Rust) untuk game & aplikasi `.exe`: layar blokir penuh di atas aplikasi, aplikasi diminimalkan, **ditutup paksa dengan hitung mundur 10 detik** bila jadwal ketat atau terus dibuka, toast 5 & 1 menit, Akses Darurat, daftar aplikasi dari jendela aktif + Start Menu (preset game), **tray** (sisa Waktu Santai, *Jeda Guard 15 menit* yang tercatat), **autostart** saat Guard menyala, satu instance, ✕ menyembunyikan ke tray, **idle seluruh Windows** untuk Produktif & Tracking Tim, CSP Tauri. Explorer, Task Manager, Settings, Maps, dan Lazybreaker tidak pernah diblokir. 🚧 CI Windows & uji manual di laptop Windows |
 | ✅ | **Produktif · Fase 4** | ✅ **Catatan waktu ala Clockify** (bar "Sedang mengerjakan apa?", sesi per hari dengan total, lanjutkan sesi, ubah jam & hapus sesi), ✅ **Board ala Trello** (geser kolom & kartu dengan mouse, sentuh, atau keyboard; WIP limit; kolom selesai; detail kartu dengan Markdown, checklist, label, prioritas, tenggat, estimasi; filter; **waktu kerja** per kartu, kolom, dan board; kartu bertenggat di Hari Ini + pengingat), ✅ **timer global** di semua layar (jeda/lanjut, **pomodoro**, peringatan sesi lupa dimatikan), mulai dari kartu atau bebas, dialog selesai (catatan, rating fokus 1–5), satu sesi berjalan per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
+| ✅ | **Profil** | ✅ Foto, sampul bermotif, kesibukan, tentang, angka bulan ini, dan daftar tim. Teman satu tim bisa membukanya; angka hanya terlihat bila kamu izinkan, sedangkan email, kota, jadwal, dan keuangan tidak pernah terlihat |
+| ✅ | **Rapat tim** | ✅ Buat rapat sekali atau berulang dengan tempat atau tautan; muncul di jadwal semua anggota dan ikut dicek bentroknya. Jawab Datang, Mungkin, atau Tidak. Tiap orang memilih sendiri mau dibangunkan alarm atau cukup notifikasi |
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab kartu** + "Ditugaskan ke saya" di Hari Ini, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
 | ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada kartu (menit tetap masuk skor pribadi), **status langsung** anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **deteksi idle** web + dialog *Buang, lanjut kerja · Tetap hitung · Buang dan hentikan*, batas idle per ruang (1–30 menit), **laporan jam** per anggota/kartu/hari + **ekspor CSV**, "Tim X · N online" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
-| ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), sisa uang & jatah harian sampai gajian, **catat pengeluaran 3 ketukan** dengan keypad, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
+| ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), **penghasilan tetap atau tidak tetap** (simpanan bulan sepi, modal dagang), jatah harian yang aman dipakai, **catat pengeluaran 3 ketukan** dengan keypad, daftar uang keluar yang bisa diubah, "Kenapa segini?", penutupan periode otomatis (bawa / ke target / kembalikan), **target tabungan**, laporan rencana vs realisasi + **CSV**, kartu Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, **rumus matematika**, gambar, 6 template, **bingkai jadi sampul kartu tugas**, **panel Rancang** (bingkai HP/laptop dan komponen siap pakai); offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
+| ✅ | **Buku sendiri** | ✅ Catatan kuliah, PRD, catatan rapat, atau buku kosong. Ketuk di mana saja untuk menulis; judul, daftar centang, tabel, kode, **rumus**, gambar, coretan pena, dan papan tulis sisipan. Halamannya sama persis di HP dan laptop (laptop: dua halaman berdampingan). Offline, dan tulisan dua orang digabung per kotak. Tersambung ke jadwal (**Buka catatan** di Hari Ini), Cari, dan profil; cetak atau PDF A5, salin ke tim. 🚧 Uji manual di HP fisik |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | ✅ | **Wake Up · Fase 8 (Android)** | ✅ Alarm keras yang **baru mati setelah tantangan selesai**: **wajah** dengan bukti hidup (kedip/menoleh, foto tidak lolos) dan/atau **matematika**. Tiga mode waktu: jam tetap, **ikut jadwal** (mis. 10 menit sebelum jadwal tidur selesai), **ikut waktu sholat**. Memakai jam alarm sistem (`setAlarmClock`) yang tetap berbunyi saat Doze, layar terkunci, senyap/DND, setelah reboot/ganti zona/update. Deteksi wajah berjalan **di HP**; gambar kamera tidak disimpan atau dikirim. Fallback aman: izin kamera tidak ada/kamera error/baterai < 5% → matematika, macet 90 detik atau gelap 60 detik → "Ganti tantangan", layar putih terang saat gelap, **Mode Sakit** 24 jam, berhenti sendiri setelah batas menit. Snooze hanya setelah lulus wajah. Layar pagi + check-in otomatis + **bonus Waktu Santai +5** + statistik. Web bisa mengatur alarm. 🚧 Uji manual di HP fisik |
 | ✅ | **Alarm & Kunci** | ✅ Lazy Guard dan Wake Up dalam satu halaman (di menu bawah HP namanya **Alarm**). **Senyap otomatis**: HP senyap atau bergetar selama kategori atau jadwal pilihanmu (hanya kategori yang punya jadwal), lalu kembali seperti semula. **Jangan bunyikan alarm** untuk rumah sakit atau tempat tenang, dan tombol **Darurat** (tahan 3 detik) saat alarm berbunyi. 🚧 Uji manual di HP fisik |
@@ -195,8 +198,15 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 6. **Pengaturan → Produktif → Fokus**: jenis aktivitas (tambah, ikon, warna, bobot 0–2) dan batas diam timer. Target harian dan target per jenis ada di **Pengaturan → Perkembangan**.
 7. **Perkembangan** (menu sendiri, bersama ringkasan AI Coach): progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
 
+**Buku sendiri:**
+1. **Produktif → Buku → Buku baru**, pilih jenis dan sampul, beri judul.
+2. Ketuk garis mana pun dan tulis. Tulisan yang tidak muat pindah sendiri ke halaman berikutnya.
+3. Pindahkan kotak: di HP tahan lalu geser, di laptop tarik pegangan di kirinya.
+4. **⋯ → Ubah buku → Tautkan ke jadwal**: selama jadwalnya berjalan, Hari Ini menampilkan **Buka catatan**.
+5. **Bagikan**: cetak atau simpan PDF, atau salin ke ruang tim.
+
 **Workspace:**
-1. **Produktif → Buku → Papan tulis → Buat** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+1. **Produktif → Buku → Papan baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
 2. Sisipkan gambar lewat toolbar editor atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
 3. Tombol **Rumus** (Σ) di editor: ketuk papan ketiknya, atau ketik `akar`, `^2`, dan `/`. Ketuk dua kali pada rumus untuk mengubahnya.
 4. Tombol **Rancang** (di HP: **+ → Rancang**): pilih bingkai HP atau laptop, lalu tambahkan tombol, isian, kartu, daftar, gambar, atau menu atas. Di laptop komponennya juga bisa ditarik ke papan.
@@ -218,7 +228,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 4. **Hari Ini** menampilkan "Tim X · N online"; ketuk untuk membuka tab Tim.
 
 **Keuangan:**
-1. **Keuangan** (navigasi bawah) → isi tanggal gajian dan gaji biasanya → **Mulai pakai Keuangan**. Pos awal: Kebutuhan 50% (Makan, Transport, Tagihan), Tabungan 20%, Keinginan 20%, Sedekah 10%.
+1. **Keuangan** (navigasi bawah) → pilih penghasilan **Tetap** (isi tanggal gajian) atau **Tidak tetap** → **Mulai**. Pos awal penghasilan tetap: Kebutuhan 50% (Makan, Transport, Tagihan), Tabungan 20%, Keinginan 20%, Sedekah 10%.
 2. Saat gajian, tekan **Catat Rp…** pada pertanyaan "Gaji periode ini sudah masuk?", atau **Pemasukan** untuk nominal lain. Pemasukan langsung terbagi ke pos.
 3. **Catat pengeluaran** → ketik nominal di keypad → pilih pos → **Simpan**. Pratinjau menampilkan sisa pos dan jatah per hari.
 4. **Atur aturan**: tambah/ubah pos, persen atau nominal tetap, tanggal tagihan, perilaku akhir periode. **Target** untuk tabungan, **Laporan** untuk rencana vs realisasi dan ekspor CSV. Pengingat diatur di **Pengaturan → Keuangan**.
@@ -337,7 +347,7 @@ Database (butuh Docker):
 
 ```bash
 pnpm db:reset        # terapkan ulang semua migration dari nol
-pnpm db:test         # 286 tes pgTAP: RLS semua tabel, Coach (1 laporan/minggu, cron per jam via Vault, pengguna tidak bisa memicu cron), ruang & peran, ruang tim (undangan, persetujuan, satu owner, komentar, riwayat), tracking tim (sesi wajib kartu, siapa melihat sesi siapa, kanal status privat), constraint, trigger, view, storage, katalog buku + password admin
+pnpm db:test         # 375 tes pgTAP: RLS semua tabel, Coach (1 laporan/minggu, cron per jam via Vault, pengguna tidak bisa memicu cron), ruang & peran, ruang tim (undangan, persetujuan, satu owner, komentar, riwayat), tracking tim (sesi wajib kartu, siapa melihat sesi siapa, kanal status privat), constraint, trigger, view, storage, katalog buku + password admin
 pnpm db:types        # generate packages/db/src/database.types.ts setelah migration baru
 pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lokal (dilewati jika mati)
 ```
@@ -381,13 +391,13 @@ Checklist uji manual (HP fisik & Windows): [`docs/blueprint/10-testing-rilis.md`
 
 ## 🗄 Struktur Tabel
 
-> Migration: `supabase/migrations/` (26 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 135 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 4 bucket Storage privat. Tabel ruang tim dan tabel Ruang Pribadi (kecuali `devices` dan log) terdaftar di publication Realtime.
+> Migration: `supabase/migrations/` (32 file). Tabel tersinkron + tabel online (lihat `AllInThis/Tech.md`), 151 policy RLS di `public` + 2 policy kanal Realtime privat, 2 view, 5 bucket Storage privat. Tabel ruang tim dan tabel Ruang Pribadi (kecuali `devices` dan log) terdaftar di publication Realtime.
 
 Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang** seperti board & whiteboard: anggota ruang membaca, editor ke atas menulis; katalog buku: dibaca semua pengguna, ditulis admin). Skema lengkap: [`docs/blueprint/02-database.md`](docs/blueprint/02-database.md).
 
 | Kelompok | Tabel | Kolom penting |
 |---|---|---|
-| Inti | `profiles` | `timezone`, `day_start_time`, `latitude`, `longitude` |
+| Inti | `profiles` | `display_name`, `avatar_path`, `headline`, `bio`, `cover`, `show_stats`, `timezone`, `day_start_time`, `latitude`, `longitude` |
 | | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `finance`, `ui` (JSON) |
 | | `devices` | `platform`, `name`, `capabilities`, `last_seen_at` |
 | Ruang | `spaces` | `kind` (personal/team), `name`, `color` — setiap akun punya 1 Ruang Pribadi |
@@ -407,6 +417,8 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `book_annotations` | `kind` (bookmark/highlight/note), `location`, `excerpt`, `note`, `color` |
 | | `book_catalog` _(online)_ | `title`, `author`, `format`, `file_path`, `cover_path`, `file_size_bytes` (tulis: admin + password ≤ 15 menit) |
 | | `app_admins` _(online)_ | `user_id` (diisi lewat SQL) |
+| Ruang | `space_meetings`, `space_meeting_replies` | `title`, `start_date`, `start_time`, `rrule`, `link`; `answer` per anggota |
+| Workspace | `notebooks`, `notebook_pages` | `title`, `template`, `cover`; `position`, `content`, `plain_text` |
 | Workspace | `whiteboards` | `space_id`, `scene_path` (`.blb` di Storage), `version`, `thumbnail_path` |
 | | `whiteboard_files` | `excalidraw_file_id`, `storage_path` |
 | | `whiteboard_frames` | `whiteboard_id`, `element_id`, `name`, `image_path`, `image_dark_path`, `content_hash`, `removed_at` |

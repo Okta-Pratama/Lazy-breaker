@@ -5,8 +5,10 @@ import { coachRoutes } from '@/features/coach';
 import { financeRoutes } from '@/features/finance';
 import { guardRoutes } from '@/features/guard';
 import { landingRoutes } from '@/features/landing';
+import { notebooksRoutes } from '@/features/notebooks';
 import { onboardingRoutes } from '@/features/onboarding';
 import { productivityRoutes } from '@/features/productivity';
+import { profileRoutes } from '@/features/profile';
 import { scheduleRoutes } from '@/features/schedule';
 import { searchRoutes } from '@/features/search';
 import { settingsRoutes } from '@/features/settings';
@@ -34,11 +36,13 @@ const protectedRoutes = withErrorBoundary([
   spacesRoutes,
   financeRoutes,
   booksRoutes,
+  notebooksRoutes,
   guardRoutes,
   wakeupRoutes,
   coachRoutes,
   searchRoutes,
   settingsRoutes,
+  profileRoutes,
 ]);
 
 export const routes: RouteObject[] = [
