@@ -8,9 +8,14 @@ import { bookExtensions, EMPTY_DOC } from '../lib/extensions';
 import { leavesOf } from '../lib/leaves';
 
 function placeCaret(editor: Editor, caret: Caret) {
-  if (caret === 'start' || caret === 'end') editor.commands.focus(caret);
-  else if ('pos' in caret) editor.commands.focus(caret.pos);
-  else editor.commands.focus((leavesOf(editor)[caret.leaf]?.pos ?? 0) + caret.offset);
+  const { commands, view } = editor;
+  // `commands.focus` menunda fokusnya satu frame di laptop. Huruf yang diketik di sela itu masuk ke
+  // halaman lama lalu hilang, jadi kursor dan fokusnya dipasang saat ini juga.
+  if (caret === 'start' || caret === 'end') commands.focus(caret);
+  else if ('pos' in caret) commands.setTextSelection(caret.pos);
+  else commands.setTextSelection((leavesOf(editor)[caret.leaf]?.pos ?? 0) + caret.offset);
+  view.focus();
+  commands.scrollIntoView();
 }
 
 /** Satu kotak tulisan. Letaknya diurus `BoxFrame`; di sini isinya. */
