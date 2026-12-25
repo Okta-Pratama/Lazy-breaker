@@ -3008,9 +3008,13 @@
     },
     "firstSync": {
       "loading": "Menyiapkan data akunmu…",
+      "once": "Hanya sekali di perangkat ini.",
       "title": "Butuh internet sekali untuk memulai",
-      "description": "Data akunmu belum ada di perangkat ini. Sambungkan internet sebentar; setelah itu aplikasi tetap jalan offline.",
-      "retry": "Coba sinkron lagi"
+      "description": "Data akunmu belum ada di perangkat ini. Sambungkan internet sebentar, setelah itu aplikasi bisa dipakai tanpa internet.",
+      "partialTitle": "Datamu belum lengkap di perangkat ini",
+      "partialDescription": "Internet terputus saat datamu diambil. Kalau dibuka sekarang, sebagian jadwal dan angka belum muncul.",
+      "retry": "Coba lagi",
+      "openAnyway": "Buka dulu saja"
     },
     "password": {
       "show": "Lihat sandi",

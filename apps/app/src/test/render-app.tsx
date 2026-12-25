@@ -1,5 +1,5 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
-import { LazyBreakerDb } from '@lazy-breaker/db';
+import { LazyBreakerDb, markPulledOnce } from '@lazy-breaker/db';
 import {
   FakeAvatarStorage,
   FakeCoachRemote,
@@ -34,6 +34,12 @@ export interface RenderAppOptions {
   session?: Session | null;
   onboarded?: boolean;
   platform?: Platform;
+  /** Kirim perubahan otomatis seperti di aplikasi (default mati supaya tes tidak bergantung waktu). */
+  autoSync?: boolean;
+  /** Perangkat baru: profil sudah tiba, tabel lain belum selesai diunduh. */
+  firstDownload?: boolean;
+  /** Dijalankan sebelum aplikasi tampil (mis. `gateway.setOnline(false)`). */
+  setupGateway?: (gateway: FakeGateway) => void;
   /** Atur Storage/katalog palsu sebelum render (mis. `catalog.admin = true`). */
   setupBooks?: (books: { storage: FakeBookStorage; catalog: FakeCatalog }) => void;
   /** Atur layanan ruang tim palsu sebelum render (undangan, nama anggota). */
@@ -61,6 +67,7 @@ export interface RenderedApp {
 
 /** Profil & settings lokal seolah sudah tersinkron dari server. */
 export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: boolean) {
+  await markPulledOnce(db);
   await db.rows('profiles').put({
     id: userId,
     display_name: 'Okta',
@@ -112,9 +119,11 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const db = new LazyBreakerDb(`lb-app-test-${String(++dbCount)}`);
   await db.open();
   if (session) await seedProfile(db, session.userId, options.onboarded ?? true);
+  if (options.firstDownload) await db.kv.clear();
 
   const auth = new FakeAuth(session);
   const gateway = new FakeGateway({ userId: session?.userId ?? TEST_USER });
+  options.setupGateway?.(gateway);
   const idle = new FakeIdle();
   const platform = options.platform ?? { ...createPlatform(options.kind ?? 'web'), idle };
   const books = createFakeBookServices();
@@ -143,7 +152,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
 
   const view = render(
     <Providers platform={platform} queryClient={createQueryClient()}>
-      <DataProvider services={services} syncIntervalMs={0}>
+      <DataProvider services={services} syncIntervalMs={options.autoSync ? 30_000 : 0}>
         <RouterProvider router={router} />
       </DataProvider>
     </Providers>,

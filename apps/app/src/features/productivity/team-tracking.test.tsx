@@ -235,7 +235,8 @@ describe('halaman tracking', () => {
       },
     ]);
     const rina = await screen.findByRole('listitem', { name: 'Rina: Sedang mengerjakan' });
-    expect(rina).toHaveTextContent('Logo');
+    // Judul kartunya dibaca dari database lokal, jadi bisa menyusul sesaat setelah barisnya.
+    await waitFor(() => expect(rina).toHaveTextContent('Logo'));
     expect(rina).toHaveTextContent('0:15:00');
     expect(screen.getByText('Status langsung')).toBeVisible();
 

@@ -61,7 +61,9 @@ export function SpaceLiveHost() {
     for (const spaceId of teamIds.split(',')) {
       const live = realtime.join(spaceId, {
         onPresence: (list) => setPresence(spaceId, list),
-        onChange: syncSoon,
+        onChange: (row) => {
+          if (!row || !engine.justSent(row.table, row.id)) syncSoon();
+        },
         onConnection: (connected) => setConnected(spaceId, connected),
       });
       // Status pertama dikirim efek di bawah (berjalan setelah efek ini pada render yang sama).

@@ -3008,9 +3008,13 @@
     },
     "firstSync": {
       "loading": "Preparing your account data…",
+      "once": "Only once on this device.",
       "title": "Internet needed once to get started",
-      "description": "Your account data isn't on this device yet. Connect briefly; after that the app works offline.",
-      "retry": "Try syncing again"
+      "description": "Your account data isn't on this device yet. Connect briefly; after that the app works without internet.",
+      "partialTitle": "Your data isn't complete on this device",
+      "partialDescription": "The connection dropped while your data was being fetched. If you open the app now, some schedules and numbers won't show yet.",
+      "retry": "Try again",
+      "openAnyway": "Open it anyway"
     },
     "password": {
       "show": "Show characters",
