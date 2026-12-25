@@ -317,7 +317,7 @@ function useSections({
                 key={axis}
                 variant="outline"
                 size="sm"
-                className={cn('px-2 font-normal', tall ? 'h-11' : 'h-9')}
+                className={cn('px-2 font-normal', !tall && 'min-h-9 py-1')}
                 onClick={() => edits.distribute(axis)}
               >
                 <Icon aria-hidden="true" strokeWidth={1.75} />
@@ -394,7 +394,7 @@ function useSections({
     <Button
       variant="outline"
       size="sm"
-      className={cn('w-full px-2 font-normal', tall ? 'h-11' : 'h-9')}
+      className={cn('w-full px-2 font-normal', !tall && 'min-h-9 py-1')}
       onClick={() => edits.editPath(pathId)}
     >
       <PenTool aria-hidden="true" strokeWidth={1.75} />
@@ -409,7 +409,7 @@ function useSections({
             key={op}
             variant="outline"
             size="sm"
-            className={cn('justify-start px-2 font-normal', tall ? 'h-11' : 'h-9')}
+            className={cn('justify-start px-2 font-normal', !tall && 'min-h-9 py-1')}
             onClick={() => edits.combine(op)}
           >
             <Icon aria-hidden="true" strokeWidth={1.75} />
@@ -420,7 +420,7 @@ function useSections({
     </Field>
   ) : null;
 
-  const buttonSize = cn('px-2 font-normal', tall ? 'h-11' : 'h-9');
+  const buttonSize = cn('px-2 font-normal', !tall && 'min-h-9 py-1');
   const master =
     component === undefined ? null : component?.kind === 'copy' ? (
       <Field title={t('workspace.style.component.copyTitle')}>
@@ -674,7 +674,7 @@ function useSections({
           <Button
             variant="outline"
             size="sm"
-            className={cn('font-normal', tall ? 'h-11' : 'h-9')}
+            className={cn('font-normal', !tall && 'min-h-9 py-1')}
             onClick={() => set({ shadow: NEW_SHADOW })}
           >
             <Plus aria-hidden="true" strokeWidth={1.75} />

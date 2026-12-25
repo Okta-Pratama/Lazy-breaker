@@ -61,7 +61,7 @@ export function NotebooksPanel() {
 
   return (
     <section aria-labelledby="notebooks-title">
-      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+      <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id="notebooks-title" className="text-base font-semibold tracking-tight">
           {t(active.kind === 'team' ? 'notebooks.team' : 'notebooks.mine')}
         </h2>

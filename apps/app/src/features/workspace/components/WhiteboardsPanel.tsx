@@ -113,7 +113,7 @@ export function WhiteboardsPanel() {
 
   return (
     <div>
-      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+      <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-base font-semibold tracking-tight">{t('workspace.heading')}</h2>
         <div className="flex items-center gap-1 sm:gap-2">
           {readOnly && rows.length < 2 ? null : (

@@ -123,7 +123,10 @@ describe('AppShell dan rute', () => {
     await renderAt('/books/abc/read');
     expect(await screen.findByRole('heading', { level: 1, name: 'Pembaca' })).toBeInTheDocument();
     expect(screen.queryAllByRole('navigation', { name: 'Navigasi utama' })).toHaveLength(0);
-    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute('href', '/focus?view=books');
+    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute(
+      'href',
+      '/focus?view=books',
+    );
   });
 
   it('menyembunyikan navigasi di editor whiteboard (layar penuh)', async () => {

@@ -125,9 +125,12 @@ function Continue({ item, library }: { item: LibraryItem; library: LibraryData }
   const { t } = useTranslation();
   const label = t('books.card.progress', { percent: Math.round(item.percent) });
   return (
-    <section aria-label={t('books.continue.title')} className="flex gap-4 border-b pt-2 pb-6">
+    <section
+      aria-label={t('books.continue.title')}
+      className="flex flex-wrap gap-4 border-b pt-2 pb-6"
+    >
       <Cover item={item} library={library} className="w-16 self-start" />
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+      <div className="flex min-w-0 flex-[1_1_10rem] flex-col items-start gap-2">
         <Link
           to={`/books/${item.id}`}
           state={BACK}

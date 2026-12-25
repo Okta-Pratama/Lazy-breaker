@@ -151,8 +151,8 @@ export function SchedulePanel({ actions }: { actions: HTMLElement | null }) {
     <div>
       {wide && actions ? createPortal(controls, actions) : null}
       {first ? <FirstSchedule today={today} here={here} className="mb-10" /> : null}
-      {/* Layar 320px tidak muat sebaris: tanggal di atas, pilihan tampilan di bawahnya. */}
-      <div className="mb-3 flex items-center justify-between gap-2 max-[339px]:flex-wrap lg:mb-4">
+      {/* Layar 320px atau huruf besar tidak muat sebaris: tanggal di atas, pilihannya di bawah. */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-4">
         <CalendarNav
           unit={show === 'week' ? (wide ? 'week' : 'day') : show}
           focusDay={focusDay}

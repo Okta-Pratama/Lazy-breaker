@@ -80,7 +80,7 @@ export function QuickTask({
             setTitle(e.target.value);
             setError(null);
           }}
-          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3.5 text-base transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
+          className="h-11 min-w-0 flex-[1_1_10rem] rounded-md border border-input bg-card px-3.5 text-base transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
         />
         <div
           className={cn(

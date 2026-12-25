@@ -40,7 +40,7 @@ export function StartForm({ types, typeId }: { types: RowOf<'activity_types'>[];
         />
         <div className="flex flex-wrap items-end gap-4">
           <SelectField
-            className="flex-1 sm:w-40 sm:flex-none"
+            className="flex-[1_1_8rem] sm:w-40 sm:flex-none"
             label={t('focus.timer.type')}
             value={chosen}
             onChange={setPicked}
@@ -51,7 +51,7 @@ export function StartForm({ types, typeId }: { types: RowOf<'activity_types'>[];
               </option>
             ))}
           </SelectField>
-          <Button type="submit" className="flex-1 sm:flex-none" disabled={!chosen}>
+          <Button type="submit" className="flex-[1_1_8rem] sm:flex-none" disabled={!chosen}>
             <Play aria-hidden="true" strokeWidth={1.75} />
             {t('focus.timer.go')}
           </Button>

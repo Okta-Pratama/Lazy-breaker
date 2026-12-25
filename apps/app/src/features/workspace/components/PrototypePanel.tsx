@@ -107,7 +107,7 @@ export function PrototypePanel({
             </option>
           ))}
         </Select>
-        <Button className={tall ? 'h-11' : 'h-10'} onClick={onPlay}>
+        <Button className={tall ? undefined : 'min-h-10 py-1'} onClick={onPlay}>
           <Play aria-hidden="true" strokeWidth={1.75} />
           {t('workspace.prototype.play')}
         </Button>

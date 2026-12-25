@@ -50,9 +50,9 @@ export function SpaceSwitcher({ className }: { className?: string }) {
       <Button
         variant="outline"
         className={cn(
-          'justify-start sm:max-w-72',
+          'min-w-0 justify-start sm:max-w-72',
           // HP: tulisan kecil di bawah judul, bukan kotak selebar layar. `after`: bidang sentuh 44px.
-          'max-sm:h-auto max-sm:max-w-full max-sm:gap-1 max-sm:justify-self-start max-sm:rounded-sm max-sm:border-0 max-sm:p-0 max-sm:whitespace-normal max-sm:text-muted-foreground max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-3 max-sm:hover:bg-transparent',
+          'max-sm:min-h-0 max-sm:gap-1 max-sm:justify-self-start max-sm:rounded-sm max-sm:border-0 max-sm:p-0 max-sm:text-muted-foreground max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-3 max-sm:hover:bg-transparent',
           className,
         )}
         aria-label={t('spaces.switcher.label', { name: nameOf(active) })}

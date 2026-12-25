@@ -119,7 +119,7 @@ export function ListRow({
           ) : null}
         </div>
         {trailing ? (
-          <div className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+          <div className="max-w-full text-sm whitespace-nowrap text-muted-foreground tabular-nums">
             {trailing}
           </div>
         ) : null}
