@@ -213,7 +213,7 @@ describe('idle timer ruang tim', () => {
 });
 
 describe('halaman tracking', () => {
-  it('admin: status langsung anggota, laporan semua anggota, dan ekspor CSV', async () => {
+  it('admin: status langsung anggota, laporan semua anggota, dan unduhan CSV', async () => {
     const user = userEvent.setup();
     const app = await renderApp('/');
     const { card } = await seedTeam(app, 'admin');
@@ -224,9 +224,13 @@ describe('halaman tracking', () => {
         session({ user_id: TEST_USER, card_id: card.id, active_seconds: 1800, idle_seconds: 300 }),
       ]);
     const save = vi.spyOn(app.platform.fileExport, 'save').mockResolvedValue('saved');
-    await app.router.navigate(`/spaces/${TEAM}/tracking`);
+    await app.router.navigate(`/spaces/${TEAM}`);
 
-    expect(await screen.findByRole('heading', { name: 'Laporan Tim Desain' })).toBeVisible();
+    // Status langsung ada di tab Tim, di baris orangnya.
+    const members = await screen.findByRole('region', { name: 'Anggota' });
+    const rina = (await within(members).findByText('Rina')).closest('li');
+    if (!rina) throw new Error('baris Rina tidak ada');
+    expect(within(members).getByText('Online')).toBeVisible();
     app.realtime.emitPresence(TEAM, [
       {
         user_id: OTHER,
@@ -236,21 +240,21 @@ describe('halaman tracking', () => {
         platform: 'web',
       },
     ]);
-    const rina = await screen.findByRole('listitem', { name: 'Rina: Sedang mengerjakan' });
-    // Judul kartunya dibaca dari database lokal, jadi bisa menyusul sesaat setelah barisnya.
-    await waitFor(() => expect(rina).toHaveTextContent('Logo'));
-    expect(rina).toHaveTextContent('0:15:00');
-    expect(screen.getByText('Status langsung')).toBeVisible();
+    // Judul tugasnya dibaca dari database lokal, jadi bisa menyusul sesaat setelah barisnya.
+    await waitFor(() => expect(rina).toHaveTextContent(/Mengerjakan Logo, 15\smnt/));
 
-    const table = await screen.findByRole('table', { name: 'Laporan jam' });
-    expect(within(table).getByRole('row', { name: /Rina 01:30/ })).toBeVisible();
-    expect(within(table).getByRole('row', { name: /Kamu 00:30 00:05/ })).toBeVisible();
-    expect(within(table).getByRole('row', { name: /Total 02:00/ })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Laporan lengkap' }));
+    expect(await screen.findByRole('heading', { name: 'Laporan Tim Desain' })).toBeVisible();
+    const report = await screen.findByRole('region', { name: 'Laporan jam' });
+    const rowOf = (text: string) => within(report).getByText(text).closest('li');
+    expect(within(report).getByText(/^2\sjam$/)).toBeVisible();
+    expect(rowOf('Rina')).toHaveTextContent(/1 catatan.*1\sjam\s30\smnt/);
+    expect(rowOf('Kamu')).toHaveTextContent(/1 catatan, 5\smnt jeda tidak dihitung.*30\smnt/);
 
     await user.selectOptions(screen.getByLabelText('Kelompokkan'), 'card');
-    expect(within(table).getByRole('row', { name: /Logo 02:00/ })).toBeVisible();
+    expect(rowOf('Logo')).toHaveTextContent(/2 catatan.*2\sjam/);
 
-    await user.click(screen.getByRole('button', { name: 'Ekspor CSV' }));
+    await user.click(screen.getByRole('button', { name: 'Unduh laporan' }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     const file = save.mock.calls[0]?.[0];
     expect(file?.name).toBe('laporan-Tim-Desain-2026-12-07_2026-12-13.csv');
@@ -261,7 +265,7 @@ describe('halaman tracking', () => {
     expect(text).toContain('Logo,2.00,02:00,00:05,00:00,2');
     // CSV memakai nama asli, bukan "Kamu", karena dibaca orang lain.
     await user.selectOptions(screen.getByLabelText('Kelompokkan'), 'member');
-    await user.click(screen.getByRole('button', { name: 'Ekspor CSV' }));
+    await user.click(screen.getByRole('button', { name: 'Unduh laporan' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(await save.mock.calls[1]?.[0].data.text()).toContain('Okta,0.50,00:30,00:05,00:00,1');
   }, 20_000);
@@ -276,18 +280,18 @@ describe('halaman tracking', () => {
         session({ user_id: TEST_USER, card_id: card.id, active_seconds: 1800 }),
       ]);
     await app.router.navigate(`/spaces/${TEAM}/tracking`);
-    const table = await screen.findByRole('table', { name: 'Laporan jam' });
-    expect(within(table).queryByRole('row', { name: /Rina/ })).toBeNull();
-    expect(within(table).getByRole('row', { name: /Kamu 00:30/ })).toBeVisible();
-    expect(screen.getByRole('note')).toHaveTextContent('Kamu melihat laporanmu sendiri.');
+    const report = await screen.findByRole('region', { name: 'Laporan jam' });
+    expect(within(report).queryByText('Rina')).toBeNull();
+    expect(within(report).getByText('Kamu').closest('li')).toHaveTextContent(/30\smnt/);
+    expect(within(report).getByText(/^Ini laporanmu sendiri\./)).toBeVisible();
 
     const member = await app.db.rows('space_members').where('user_id').equals(TEST_USER).first();
     if (!member) throw new Error('anggota tidak ada');
     await app.db.rows('space_members').update(member.id, { role: 'viewer' });
     expect(
-      await screen.findByText('Pembaca hanya melihat status langsung, tidak melihat laporan jam.'),
+      await screen.findByRole('heading', { level: 1, name: 'Riwayat Tim Desain' }),
     ).toBeVisible();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Laporan jam' })).toBeNull();
 
     await app.router.navigate(`/focus/boards/${board.id}`);
     await screen.findByRole('button', { name: 'Buka tugas Logo' });

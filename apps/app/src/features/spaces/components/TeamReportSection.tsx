@@ -1,5 +1,4 @@
 import {
-  formatHhMm,
   reportRange,
   teamReport,
   teamReportToCsv,
@@ -7,13 +6,16 @@ import {
   type ReportGroupBy,
   type ReportRangeKind,
   type RowOf,
+  type TeamReport,
 } from '@lazy-breaker/core';
-import { Button, TextField } from '@lazy-breaker/ui';
-import { Download } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Button, ListRow, Section, TextField } from '@lazy-breaker/ui';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
+import { formatMinutes } from '@/shared/format-minutes';
 import { SelectField } from '@/shared/SelectField';
+import { useMinute } from '../lib/use-status-text';
+import { Share } from './TeamPanel';
 
 type Session = RowOf<'activity_sessions'>;
 type RangeChoice = ReportRangeKind | 'custom';
@@ -48,11 +50,7 @@ export function TeamReportSection({
   const [rangeKind, setRangeKind] = useState<RangeChoice>('week');
   const [groupBy, setGroupBy] = useState<ReportGroupBy>('member');
   // Sesi yang masih berjalan ikut dihitung sampai "sekarang"; diperbarui tiap menit.
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
+  const now = useMinute();
   const preset = reportRange(rangeKind === 'custom' ? 'week' : rangeKind, now, timeZone);
   const [custom, setCustom] = useState<DayRange>(preset);
   const range = rangeKind === 'custom' ? custom : preset;
@@ -68,9 +66,10 @@ export function TeamReportSection({
       }),
     [sessions, range, timeZone, now, groupBy, onlyUserId],
   );
+  const most = Math.max(1, ...report.groups.map((g) => g.activeSeconds));
 
   const dayFormat = new Intl.DateTimeFormat(i18n.language, {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
@@ -80,16 +79,28 @@ export function TeamReportSection({
     if (groupBy === 'card') return cardTitleOf(key || null) ?? t('spaces.tracking.noCard');
     return dayFormat.format(new Date(`${key}T00:00:00Z`));
   };
+  const details = (g: TeamReport['total']) =>
+    [
+      t('spaces.tracking.entries', { count: g.sessions }),
+      g.idleDiscardedSeconds >= 30
+        ? t('spaces.tracking.idleOut', { time: formatMinutes(g.idleDiscardedSeconds / 60, t) })
+        : null,
+      g.idleKeptSeconds >= 30
+        ? t('spaces.tracking.idleIn', { time: formatMinutes(g.idleKeptSeconds / 60, t) })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
 
   const exportCsv = () => {
     const csv = teamReportToCsv(report, {
       headers: [
-        t(`spaces.tracking.group.${groupBy}`),
+        t(`spaces.tracking.csv.${groupBy}`),
         t('spaces.tracking.csv.hours'),
-        t('spaces.tracking.col.active'),
-        t('spaces.tracking.col.idleDiscarded'),
-        t('spaces.tracking.col.idleKept'),
-        t('spaces.tracking.col.sessions'),
+        t('spaces.tracking.csv.active'),
+        t('spaces.tracking.csv.idleDiscarded'),
+        t('spaces.tracking.csv.idleKept'),
+        t('spaces.tracking.csv.sessions'),
       ],
       labelOf: (key) =>
         groupBy === 'day' ? key : groupBy === 'member' ? exportNameOf(key) : labelOf(key),
@@ -104,12 +115,26 @@ export function TeamReportSection({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-3">
+    <Section
+      id="report-title"
+      title={t('spaces.tracking.reportTitle')}
+      action={
+        report.groups.length > 0 ? (
+          <Button variant="link" size="link" onClick={exportCsv}>
+            {t('spaces.tracking.export')}
+          </Button>
+        ) : null
+      }
+    >
+      {onlyUserId ? (
+        <p className="mb-4 text-sm text-muted-foreground">{t('spaces.tracking.ownOnly')}</p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
         <SelectField
+          hideLabel
           label={t('spaces.tracking.range')}
           value={rangeKind}
-          onChange={(v) => setRangeKind(v as RangeChoice)}
+          onChange={(v) => setRangeKind(RANGES.find((r) => r === v) ?? 'week')}
         >
           {RANGES.map((r) => (
             <option key={r} value={r}>
@@ -117,28 +142,11 @@ export function TeamReportSection({
             </option>
           ))}
         </SelectField>
-        {rangeKind === 'custom' ? (
-          <>
-            <TextField
-              type="date"
-              label={t('spaces.tracking.from')}
-              value={custom.from}
-              max={custom.to}
-              onChange={(e) => e.target.value && setCustom({ ...custom, from: e.target.value })}
-            />
-            <TextField
-              type="date"
-              label={t('spaces.tracking.to')}
-              value={custom.to}
-              min={custom.from}
-              onChange={(e) => e.target.value && setCustom({ ...custom, to: e.target.value })}
-            />
-          </>
-        ) : null}
         <SelectField
+          hideLabel
           label={t('spaces.tracking.groupBy')}
           value={groupBy}
-          onChange={(v) => setGroupBy(v as ReportGroupBy)}
+          onChange={(v) => setGroupBy(GROUPS.find((g) => g === v) ?? 'member')}
         >
           {GROUPS.map((g) => (
             <option key={g} value={g}>
@@ -146,80 +154,48 @@ export function TeamReportSection({
             </option>
           ))}
         </SelectField>
-        <Button variant="secondary" onClick={exportCsv} disabled={report.groups.length === 0}>
-          <Download aria-hidden="true" strokeWidth={1.75} />
-          {t('spaces.tracking.export')}
-        </Button>
       </div>
-      {onlyUserId ? (
-        <p role="note" className="text-xs text-muted-foreground">
-          {t('spaces.tracking.ownOnly')}
-        </p>
+      {rangeKind === 'custom' ? (
+        <div className="mt-4 grid max-w-sm grid-cols-2 gap-4 max-[359px]:grid-cols-1">
+          <TextField
+            type="date"
+            label={t('spaces.tracking.from')}
+            value={custom.from}
+            max={custom.to}
+            onChange={(e) => e.target.value && setCustom({ ...custom, from: e.target.value })}
+          />
+          <TextField
+            type="date"
+            label={t('spaces.tracking.to')}
+            value={custom.to}
+            min={custom.from}
+            onChange={(e) => e.target.value && setCustom({ ...custom, to: e.target.value })}
+          />
+        </div>
       ) : null}
       {report.groups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('spaces.tracking.empty')}</p>
+        <p className="py-6 text-sm text-muted-foreground">{t('spaces.tracking.empty')}</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <caption className="sr-only">{t('spaces.tracking.reportTitle')}</caption>
-            <thead className="text-left text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  {t(`spaces.tracking.group.${groupBy}`)}
-                </th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">
-                  {t('spaces.tracking.col.active')}
-                </th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">
-                  {t('spaces.tracking.col.idleDiscarded')}
-                </th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">
-                  {t('spaces.tracking.col.idleKept')}
-                </th>
-                <th scope="col" className="py-2 text-right font-medium">
-                  {t('spaces.tracking.col.sessions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {report.groups.map((g) => (
-                <tr key={g.key}>
-                  <th scope="row" className="py-2 pr-3 text-left font-normal">
-                    {labelOf(g.key)}
-                  </th>
-                  <td className="py-2 pr-3 text-right font-mono tabular-nums">
-                    {formatHhMm(g.activeSeconds)}
-                  </td>
-                  <td className="py-2 pr-3 text-right font-mono tabular-nums">
-                    {formatHhMm(g.idleDiscardedSeconds)}
-                  </td>
-                  <td className="py-2 pr-3 text-right font-mono tabular-nums">
-                    {formatHhMm(g.idleKeptSeconds)}
-                  </td>
-                  <td className="py-2 text-right tabular-nums">{g.sessions}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot className="border-t font-medium">
-              <tr>
-                <th scope="row" className="py-2 pr-3 text-left">
-                  {t('spaces.tracking.total')}
-                </th>
-                <td className="py-2 pr-3 text-right font-mono tabular-nums">
-                  {formatHhMm(report.total.activeSeconds)}
-                </td>
-                <td className="py-2 pr-3 text-right font-mono tabular-nums">
-                  {formatHhMm(report.total.idleDiscardedSeconds)}
-                </td>
-                <td className="py-2 pr-3 text-right font-mono tabular-nums">
-                  {formatHhMm(report.total.idleKeptSeconds)}
-                </td>
-                <td className="py-2 text-right tabular-nums">{report.total.sessions}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <>
+          <p className="mt-6 text-2xl font-semibold tracking-tight tabular-nums">
+            {formatMinutes(report.total.activeSeconds / 60, t)}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">{details(report.total)}</p>
+          <ul className="mt-4 divide-y border-t">
+            {report.groups.map((g) => (
+              <ListRow
+                key={g.key}
+                column
+                title={<span className="wrap-break-word">{labelOf(g.key)}</span>}
+                note={details(g)}
+                trailing={formatMinutes(g.activeSeconds / 60, t)}
+              >
+                {report.groups.length > 1 ? <Share value={g.activeSeconds / most} /> : null}
+              </ListRow>
+            ))}
+          </ul>
+        </>
       )}
-    </div>
+    </Section>
   );
 }

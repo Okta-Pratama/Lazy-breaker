@@ -3095,7 +3095,6 @@
     "settingsLink": "Lihat status sinkronisasi"
   },
   "spaces": {
-    "title": "Ruang",
     "personal": "Ruang Pribadi",
     "switcher": {
       "label": "Ruang aktif: {{name}}",
@@ -3110,9 +3109,9 @@
     },
     "roleHints": {
       "owner": "Semua akses, termasuk menghapus ruang",
-      "admin": "Mengundang & mengatur anggota",
-      "editor": "Membuat & mengubah tugas dan papan tulis",
-      "viewer": "Melihat & berkomentar"
+      "admin": "Mengundang dan mengatur anggota",
+      "editor": "Membuat dan mengubah tugas dan papan tulis",
+      "viewer": "Melihat dan berkomentar"
     },
     "readOnly": "Kamu Pembaca di ruang ini: bisa melihat dan berkomentar, tidak bisa mengubah.",
     "list": {
@@ -3122,7 +3121,7 @@
       "invitedBy": "{{inviter}} mengundangmu sebagai {{role}}",
       "review": "Lihat undangan",
       "decline": "Tolak",
-      "declined": "Undangan ditolak."
+      "declined": "Undangan ditolak"
     },
     "create": {
       "action": "Buat ruang tim",
@@ -3132,51 +3131,64 @@
       "color": "Warna",
       "colorOption": "Warna {{index}}",
       "submit": "Buat",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "nameExample": "Contoh: Panitia Dies Natalis",
+      "nameMissing": "Isi nama ruangnya dulu."
     },
     "join": {
       "label": "Tempel tautan undangan",
       "submit": "Buka",
       "invalid": "Tautan undangan tidak dikenali.",
-      "action": "Gabung lewat tautan"
+      "action": "Gabung lewat tautan",
+      "missing": "Tempel dulu tautan undangannya."
     },
     "detail": {
-      "notFound": "Ruang tidak ditemukan atau kamu bukan anggotanya lagi.",
+      "notFound": "Ruang tidak ditemukan",
       "back": "Buka Produktif",
       "members": "Anggota",
       "you": "Kamu",
       "unknownMember": "Anggota",
-      "joined": "bergabung {{date}}",
+      "joined": "Bergabung {{date}}",
       "roleOf": "Peran {{name}}",
-      "remove": "Keluarkan",
-      "removeTitle": "Keluarkan {{name}}?",
-      "removeDescription": "{{name}} tidak bisa lagi membuka ruang ini. Riwayat sesi dan komentarnya tetap tersimpan.",
-      "removed": "{{name}} dikeluarkan.",
-      "roleSaved": "Peran diperbarui.",
-      "settings": "Pengaturan ruang",
+      "removed": "{{name}} dikeluarkan",
+      "roleSaved": "{{name}} sekarang {{role}}",
+      "settings": "Nama, warna, dan timer",
       "save": "Simpan",
-      "saved": "Pengaturan disimpan.",
+      "saved": "Pengaturan disimpan",
       "leave": "Keluar dari ruang",
-      "leaveTitle": "Keluar dari {{name}}?",
-      "leaveDescription": "Data ruang ini dihapus dari perangkatmu. Riwayat sesimu tetap tercatat di laporan ruang.",
-      "ownerCannotLeave": "Pemilik harus memindahkan kepemilikan sebelum keluar.",
-      "transfer": "Pindahkan kepemilikan",
-      "transferDescription": "Pemilik baru mendapat semua akses. Kamu menjadi Admin.",
-      "transferTo": "Pemilik baru",
-      "transferChoose": "Pilih anggota",
-      "transferConfirmTitle": "Jadikan {{name}} pemilik?",
-      "transferred": "Kepemilikan dipindahkan ke {{name}}.",
-      "noOtherMembers": "Belum ada anggota lain.",
+      "ownerCannotLeave": "Kamu pemiliknya. Untuk keluar, jadikan anggota lain Pemilik dulu.",
+      "transferred": "{{name}} sekarang pemilik ruang ini",
       "delete": "Hapus ruang",
-      "deleteTitle": "Hapus {{name}}?",
-      "deleteDescription": "Semua anggota kehilangan akses ke papan tugas, papan tulis, dan komentar di ruang ini.",
-      "dangerZone": "Zona berbahaya",
-      "offline": "Butuh internet untuk aksi ini.",
-      "confirm": "Ya, lanjutkan",
       "cancel": "Batal",
-      "idleMinutes": "Batas tanpa aktivitas (menit)",
-      "idleMinutesHint": "Timer anggota dianggap berhenti setelah tidak ada aktivitas selama ini ({{min}}–{{max}} menit).",
-      "idleMinutesInvalid": "Isi angka bulat 1–30."
+      "idleMinutes": "Tanya kalau tidak ada aktivitas (menit)",
+      "idleMinutesHint": "Timer anggota bertanya apakah ia masih bekerja setelah selama ini tidak ada aktivitas. Isi {{min}} sampai {{max}}.",
+      "idleMinutesInvalid": "Isi angka {{min}} sampai {{max}}.",
+      "notFoundHint": "Mungkin ruangnya sudah dihapus, atau kamu bukan anggotanya lagi.",
+      "myRole": "Peranmu {{role}}. {{can}}.",
+      "removeWho": "Keluarkan {{name}}",
+      "rolesHint": "Admin mengundang dan mengatur anggota, Editor mengubah tugas dan papan tulis, Pembaca melihat dan berkomentar.",
+      "ask": {
+        "remove": {
+          "title": "Keluarkan {{name}}?",
+          "description": "{{name}} tidak bisa lagi membuka ruang ini. Catatan waktu dan komentarnya tetap tersimpan.",
+          "yes": "Keluarkan"
+        },
+        "transfer": {
+          "title": "Jadikan {{name}} pemilik?",
+          "description": "{{name}} mendapat semua akses, dan kamu menjadi Admin.",
+          "yes": "Jadikan pemilik"
+        },
+        "leave": {
+          "title": "Keluar dari {{name}}?",
+          "description": "Data ruang ini dihapus dari perangkatmu. Catatan waktumu tetap ada di laporan tim.",
+          "yes": "Keluar"
+        },
+        "delete": {
+          "title": "Hapus {{name}}?",
+          "description": "Semua anggota kehilangan akses ke papan tugas, papan tulis, dan komentar di ruang ini.",
+          "yes": "Hapus ruang"
+        }
+      }
     },
     "invite": {
       "title": "Undang anggota",
@@ -3186,19 +3198,22 @@
       "create": "Buat undangan",
       "creating": "Membuat…",
       "link": "Tautan undangan",
-      "once": "Tautan ini hanya ditampilkan sekali. Salin atau bagikan sekarang.",
-      "emailCreated": "Undangan untuk {{email}} dibuat. Ia akan melihatnya di aplikasi setelah masuk dengan email itu, atau kirimkan tautan ini.",
+      "once": "Kirim tautan ini ke orang yang kamu ajak. Siapa pun yang membukanya bisa bergabung sampai {{date}}. Tautannya hanya tampil sekali, jadi salin sekarang.",
+      "emailCreated": "Undangan untuk {{email}} sudah dibuat dan muncul di aplikasinya setelah ia masuk. Kamu juga bisa mengirimkan tautan ini.",
       "copy": "Salin tautan",
-      "copied": "Tautan disalin.",
+      "copied": "Tautan disalin",
       "share": "Bagikan",
       "shareText": "Gabung ke ruang {{name}} di Lazybreaker",
-      "active": "Undangan aktif",
-      "none": "Belum ada undangan aktif.",
-      "linkInvite": "Tautan",
+      "active": "Undangan yang masih berlaku",
+      "none": "Tidak ada undangan yang menunggu.",
+      "linkInvite": "Lewat tautan",
       "expires": "berlaku sampai {{date}}",
-      "uses": "{{used}}/{{max}} dipakai",
-      "revoke": "Cabut",
-      "revoked": "Undangan dicabut."
+      "revoke": "Batalkan undangan: {{name}}",
+      "revoked": "Undangan dibatalkan",
+      "again": "Buat undangan lain",
+      "offline": "Daftarnya butuh internet.",
+      "uses_one": "sudah dipakai {{count}} kali",
+      "uses_other": "sudah dipakai {{count}} kali"
     },
     "accept": {
       "title": "Undangan ruang tim",
@@ -3217,7 +3232,6 @@
       "open": "Buka ruang",
       "signIn": "Masuk atau daftar dulu untuk menerima undangan ini. Undangan akan dibuka lagi setelahnya.",
       "signInAction": "Masuk / daftar",
-      "offline": "Butuh internet untuk membuka undangan.",
       "retry": "Coba lagi",
       "status": {
         "expired": "Undangan ini sudah kedaluwarsa. Minta undangan baru ke pengundang.",
@@ -3241,10 +3255,10 @@
       "SPACE_OWNER_ONLY": "Hanya Pemilik yang bisa melakukan ini.",
       "SPACE_ROLE_TOO_HIGH": "Kamu tidak bisa memberi peran lebih tinggi dari peranmu.",
       "SPACE_MEMBER_PROTECTED": "Kamu tidak bisa mengubah anggota dengan peran lebih tinggi.",
-      "SPACE_OWNER_VIA_TRANSFER": "Pemilik hanya bisa diganti lewat \"Pindahkan kepemilikan\".",
+      "SPACE_OWNER_VIA_TRANSFER": "Pemilik hanya bisa diganti dengan memilih Pemilik pada peran anggota lain.",
       "SPACE_DELETE_OWNER_ONLY": "Hanya Pemilik yang bisa menghapus ruang.",
       "SPACE_NEW_OWNER_INVALID": "Pemilik baru harus anggota aktif ruang ini.",
-      "OWNER_MUST_TRANSFER": "Pindahkan kepemilikan dulu sebelum keluar.",
+      "OWNER_MUST_TRANSFER": "Jadikan anggota lain Pemilik dulu sebelum keluar.",
       "CARD_ASSIGNEE_NOT_MEMBER": "Tugas hanya bisa diberikan ke anggota ruang."
     },
     "events": {
@@ -3257,22 +3271,24 @@
     },
     "activity": {
       "title": "Riwayat",
-      "empty": "Belum ada aktivitas.",
+      "empty": "Belum ada yang terjadi di ruang ini.",
       "more": "Tampilkan lebih banyak",
       "card_created": "{{actor}} membuat tugas \"{{title}}\"",
       "card_moved": "{{actor}} memindah \"{{title}}\" dari {{from}} ke {{to}}",
       "card_completed": "{{actor}} menyelesaikan \"{{title}}\"",
       "card_assigned": "{{actor}} menugaskan \"{{title}}\" ke {{assignee}}",
+      "card_taken": "{{actor}} mengambil tugas \"{{title}}\"",
       "comment_added": "{{actor}} berkomentar di \"{{title}}\": {{excerpt}}",
       "member_joined": "{{member}} bergabung sebagai {{role}}",
       "member_left": "{{member}} keluar dari ruang",
       "member_removed": "{{actor}} mengeluarkan {{member}}",
       "member_role_changed": "{{actor}} mengubah peran {{member}} dari {{fromRole}} menjadi {{toRole}}",
       "session_started": "{{actor}} mulai mengerjakan \"{{title}}\"",
-      "session_finished": "{{actor}} selesai mengerjakan \"{{title}}\" ({{duration}})",
-      "idle_discarded": "{{actor}} membuang {{minutes}} menit tanpa aktivitas di \"{{title}}\"",
-      "idle_kept": "{{actor}} tetap menghitung {{minutes}} menit tanpa aktivitas di \"{{title}}\"",
-      "system": "Sistem"
+      "session_finished": "{{actor}} selesai mengerjakan \"{{title}}\", {{duration}}",
+      "idle_discarded": "{{actor}} tidak menghitung {{minutes}} menit jeda di \"{{title}}\"",
+      "idle_kept": "{{actor}} tetap menghitung {{minutes}} menit jeda di \"{{title}}\"",
+      "system": "Sistem",
+      "all": "Lihat semua"
     },
     "comments": {
       "title": "Komentar",
@@ -3302,57 +3318,62 @@
     },
     "tracking": {
       "titleOf": "Laporan {{name}}",
-      "privacy": "Dicatat hanya saat anggota menyalakan timer pada tugas di ruang ini. Tanpa screenshot, keylogger, atau lokasi.",
-      "liveTitle": "Sedang apa sekarang",
-      "live": "Status langsung",
-      "delayed": "Belum tersambung langsung; status diperbarui tiap sinkronisasi (±30 detik).",
+      "privacy": "Waktu tercatat hanya saat anggota menyalakan timer pada tugas di ruang ini. Layar, ketikan, dan lokasi tidak pernah direkam.",
       "status": {
-        "working": "Sedang mengerjakan",
-        "idle": "Tidak aktif",
-        "online": "Online, timer mati",
-        "offline": "Offline"
+        "working": "Sedang bekerja",
+        "idle": "Timer jalan, tanpa aktivitas",
+        "online": "Online",
+        "offline": "Offline",
+        "waiting": "Status belum diketahui"
       },
       "reportTitle": "Laporan jam",
-      "range": "Rentang",
+      "range": "Rentang waktu",
       "ranges": {
         "today": "Hari ini",
         "week": "Minggu ini",
         "month": "Bulan ini",
-        "custom": "Kustom"
+        "custom": "Pilih tanggal"
       },
       "from": "Dari",
       "to": "Sampai",
       "groupBy": "Kelompokkan",
       "group": {
-        "member": "Anggota",
-        "card": "Tugas",
-        "day": "Hari"
-      },
-      "col": {
-        "active": "Aktif",
-        "idleDiscarded": "Jeda dibuang",
-        "idleKept": "Jeda dihitung",
-        "sessions": "Sesi"
+        "member": "Per anggota",
+        "card": "Per tugas",
+        "day": "Per hari"
       },
       "csv": {
-        "hours": "Jam aktif (desimal)"
+        "hours": "Jam aktif (desimal)",
+        "member": "Anggota",
+        "card": "Tugas",
+        "day": "Hari",
+        "active": "Aktif",
+        "idleDiscarded": "Jeda tidak dihitung",
+        "idleKept": "Jeda dihitung",
+        "sessions": "Jumlah catatan"
       },
       "total": "Total",
-      "export": "Ekspor CSV",
-      "empty": "Belum ada sesi pada rentang ini.",
-      "ownOnly": "Kamu melihat laporanmu sendiri. Laporan semua anggota hanya untuk Owner dan Admin.",
-      "viewerNoReport": "Pembaca hanya melihat status langsung, tidak melihat laporan jam.",
-      "noCard": "(tanpa tugas)",
+      "export": "Unduh laporan",
+      "empty": "Belum ada waktu yang tercatat pada rentang ini.",
+      "ownOnly": "Ini laporanmu sendiri. Laporan semua anggota hanya untuk Pemilik dan Admin.",
+      "noCard": "Tanpa tugas",
       "todayTeam": "Timmu sekarang",
       "onlineNow": "{{names}} online",
       "moreMembers_one": "{{count}} lainnya",
-      "moreMembers_other": "{{count}} lainnya"
+      "moreMembers_other": "{{count}} lainnya",
+      "historyOf": "Riwayat {{name}}",
+      "entries_one": "{{count}} catatan",
+      "entries_other": "{{count}} catatan",
+      "idleOut": "{{time}} jeda tidak dihitung",
+      "idleIn": "{{time}} jeda ikut dihitung"
     },
     "team": {
       "invite": "Undang",
       "workingOn": "Mengerjakan {{card}}",
-      "weekTitle": "Waktu fokus pekan ini",
-      "fullReport": "Laporan lengkap"
+      "weekTitle": "Waktu fokus minggu ini",
+      "fullReport": "Laporan lengkap",
+      "weekEmpty": "Belum ada yang mencatat waktu minggu ini.",
+      "weekEmptyMine": "Kamu belum mencatat waktu di ruang ini minggu ini."
     }
   },
   "finance": {

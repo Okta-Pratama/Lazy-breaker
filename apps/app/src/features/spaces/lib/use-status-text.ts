@@ -15,10 +15,14 @@ export function useMinute(): Date {
   return now;
 }
 
-/** Kalimat status anggota: "Mengerjakan Rancang logo, 25 mnt", "Tidak aktif". */
+/**
+ * Kalimat status anggota: "Mengerjakan Rancang logo, 25 mnt", "Online". Selama Realtime belum
+ * tersambung, orang lain belum bisa disebut offline.
+ */
 export function useStatusText(
   spaceId: string,
   now: Date,
+  connected: boolean,
 ): (status: MemberLiveStatus | undefined) => string {
   const { t } = useTranslation();
   const { db } = useData();
@@ -27,7 +31,9 @@ export function useStatusText(
     [db, spaceId],
   );
   return (s) => {
-    if (!s) return t('spaces.tracking.status.offline');
+    if (!s || s.status === 'offline') {
+      return t(connected ? 'spaces.tracking.status.offline' : 'spaces.tracking.status.waiting');
+    }
     if (s.status !== 'working') return t(`spaces.tracking.status.${s.status}`);
     const card = cards?.find((c) => c.id === s.cardId)?.title;
     const doing = card ? t('spaces.team.workingOn', { card }) : t('spaces.tracking.status.working');

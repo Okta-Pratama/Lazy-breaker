@@ -2,8 +2,9 @@ import { can, reportRange, teamReport } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import {
   Button,
-  cn,
+  ListRow,
   ROW_LINK_CLASS,
+  Section,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -27,24 +28,40 @@ import {
 } from '../lib/hooks';
 import { useMinute, useStatusText } from '../lib/use-status-text';
 import { InviteSection } from './InviteSection';
+import { MemberStatus } from './MemberStatus';
+import { SpaceActivityList } from './SpaceActivityList';
 
-/** Tab "Tim" di Produktif: siapa saja anggotanya, sedang apa, dan jam fokus pekan ini. */
+const BACK: BackState = { back: '/focus?view=team' };
+const RECENT = 5;
+
+/** Tab "Tim" di Produktif: siapa saja dan sedang apa, waktu fokusnya, lalu yang terakhir terjadi. */
 export function TeamPanel({ mine }: { mine: MySpace }) {
   const { t } = useTranslation();
   const [inviting, setInviting] = useState(false);
   const spaceId = mine.space.id;
   const now = useMinute();
-  // Pembaca tidak melihat laporan jam (11-fitur-tim §3), jadi daftar anggotanya selebar halaman.
-  const seesHours = can(mine.role, 'use_timer');
 
   return (
-    <div className={cn('grid gap-8 lg:gap-14', seesHours && 'lg:grid-cols-2')}>
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
       <Members
         mine={mine}
         now={now}
         onInvite={can(mine.role, 'invite') ? () => setInviting(true) : undefined}
       />
-      {seesHours ? <WeekHours mine={mine} now={now} /> : null}
+      {/* Pembaca tidak melihat laporan jam (11-fitur-tim §3). */}
+      {can(mine.role, 'use_timer') ? <WeekHours mine={mine} now={now} /> : null}
+      <Section
+        id="team-activity"
+        title={t('spaces.activity.title')}
+        className="lg:col-start-1"
+        action={
+          <Button asChild variant="link" size="link">
+            <Link to={`/spaces/${spaceId}/tracking`}>{t('spaces.activity.all')}</Link>
+          </Button>
+        }
+      >
+        <SpaceActivityList spaceId={spaceId} limit={RECENT} />
+      </Section>
       <Sheet open={inviting} onOpenChange={setInviting}>
         <SheetContent desktop="right" aria-describedby={undefined}>
           <SheetHeader closeLabel={t('common.close')}>{t('spaces.invite.title')}</SheetHeader>
@@ -70,69 +87,63 @@ function Members({
   const members = useSpaceMembers(spaceId);
   const nameOf = useMemberNames(spaceId);
   const profiles = useMemberProfiles(spaceId);
-  const { statuses } = useSpaceLive(spaceId);
-  const statusText = useStatusText(spaceId, now);
+  const { statuses, connected } = useSpaceLive(spaceId);
+  const statusText = useStatusText(spaceId, now, connected);
 
   return (
-    <section aria-labelledby="team-members" className="min-w-0">
-      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
-        <h2 id="team-members" className="text-base font-semibold tracking-tight">
-          {t('spaces.detail.members')}
-        </h2>
-        {onInvite ? (
+    <Section
+      id="team-members"
+      title={t('spaces.detail.members')}
+      headerClassName="min-h-11"
+      action={
+        onInvite ? (
           <Button onClick={onInvite}>
             <UserPlus aria-hidden="true" strokeWidth={1.75} />
             {t('spaces.team.invite')}
           </Button>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {members === undefined ? (
         <Skeleton className="h-32 w-full" />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y">
           {members.map((m) => {
             const status = statuses?.find((s) => s.userId === m.user_id);
             const profile = profiles.find((p) => p.userId === m.user_id);
             return (
-              <li
+              <ListRow
                 key={m.id}
-                className="relative flex items-center gap-3.5 px-4 py-3.5 transition-colors duration-150 hover:bg-secondary sm:px-5"
-              >
-                <ProfilePhoto
-                  path={profile?.avatarPath ?? null}
-                  name={profile?.displayName || nameOf(m.user_id)}
-                  className="size-9 text-xs"
-                />
-                <span className="min-w-0 flex-1">
+                align="center"
+                column
+                lead={
+                  <ProfilePhoto
+                    path={profile?.avatarPath ?? null}
+                    name={profile?.displayName || nameOf(m.user_id)}
+                    className="size-10 text-xs"
+                  />
+                }
+                title={
                   <Link
                     to={
                       m.user_id === session?.userId
                         ? '/profile'
                         : `/spaces/${spaceId}/members/${m.user_id}`
                     }
-                    state={{ back: '/focus?view=team' } satisfies BackState}
-                    className={cn('block truncate text-sm font-medium', ROW_LINK_CLASS)}
+                    state={BACK}
+                    className={`wrap-break-word ${ROW_LINK_CLASS}`}
                   >
                     {nameOf(m.user_id)}
                   </Link>
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'size-2 shrink-0 rounded-full',
-                        status?.status === 'working' ? 'bg-sky' : 'bg-muted-foreground/40',
-                      )}
-                    />
-                    <span className="truncate">{statusText(status)}</span>
-                  </span>
-                </span>
-                <span className="text-xs text-muted-foreground">{t(`spaces.roles.${m.role}`)}</span>
-              </li>
+                }
+                note={<MemberStatus status={status} text={statusText(status)} />}
+                trailing={t(`spaces.roles.${m.role}`)}
+              />
             );
           })}
         </ul>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -167,46 +178,50 @@ function WeekHours({ mine, now }: { mine: MySpace; now: Date }) {
       .map((m) => ({ id: m.user_id, seconds: seconds.get(m.user_id) ?? 0 }))
       .sort((a, b) => b.seconds - a.seconds);
   }, [sessions, members, userId, seeAll, now, timeZone]);
-  const most = Math.max(1, ...(rows ?? []).map((r) => r.seconds));
+  const most = Math.max(0, ...(rows ?? []).map((r) => r.seconds));
 
   return (
-    <section aria-labelledby="team-week" className="min-w-0">
-      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
-        <h2 id="team-week" className="text-base font-semibold tracking-tight">
-          {t('spaces.team.weekTitle')}
-        </h2>
-        <Button asChild variant="ghost" className="-mr-3 px-3 text-muted-foreground">
+    <Section
+      id="team-week"
+      title={t('spaces.team.weekTitle')}
+      headerClassName="lg:min-h-11"
+      action={
+        <Button asChild variant="link" size="link">
           <Link to={`/spaces/${spaceId}/tracking`}>{t('spaces.team.fullReport')}</Link>
         </Button>
-      </div>
+      }
+    >
       {rows === undefined ? (
         <Skeleton className="h-32 w-full" />
+      ) : most === 0 ? (
+        <p className="py-3 text-sm text-muted-foreground">
+          {t(seeAll ? 'spaces.team.weekEmpty' : 'spaces.team.weekEmptyMine')}
+        </p>
       ) : (
-        <ul className="flex flex-col gap-3.5 rounded-lg border bg-card p-4 sm:p-5">
+        <ul className="flex flex-col gap-4 py-2">
           {rows.map((r) => (
             <li key={r.id} className="text-sm">
-              <span className="flex justify-between gap-3">
-                <span className="truncate">{nameOf(r.id)}</span>
+              <span className="flex items-baseline justify-between gap-4">
+                <span className="min-w-0 wrap-break-word">{nameOf(r.id)}</span>
                 <span className="shrink-0 text-muted-foreground tabular-nums">
                   {formatMinutes(r.seconds / 60, t)}
                 </span>
               </span>
               {/* Batang membandingkan antaranggota; sendirian tidak ada yang dibandingkan. */}
-              {rows.length > 1 ? (
-                <span
-                  aria-hidden="true"
-                  className="mt-1.5 block h-1.5 overflow-hidden rounded-[2px] bg-secondary"
-                >
-                  <span
-                    className="block h-full bg-primary"
-                    style={{ width: `${String((r.seconds / most) * 100)}%` }}
-                  />
-                </span>
-              ) : null}
+              {rows.length > 1 ? <Share value={r.seconds / most} /> : null}
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Section>
+  );
+}
+
+/** Batang tipis pembanding: yang terbanyak selebar penuh. */
+export function Share({ value }: { value: number }) {
+  return (
+    <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden rounded-[2px] bg-secondary">
+      <span className="block h-full bg-primary" style={{ width: `${String(value * 100)}%` }} />
+    </span>
   );
 }

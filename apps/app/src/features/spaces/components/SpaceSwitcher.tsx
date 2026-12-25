@@ -92,7 +92,7 @@ export function SpaceSwitcher({ className }: { className?: string }) {
                   >
                     <SpaceBadge space={s.space} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{nameOf(s)}</span>
+                      <span className="block text-sm font-medium wrap-break-word">{nameOf(s)}</span>
                       <span className="block text-xs text-muted-foreground">
                         {s.kind === 'personal'
                           ? t('spaces.switcher.onlyYou')
@@ -156,11 +156,11 @@ function JoinByLink({ onOpen }: { onOpen: (token: string) => void }) {
     e.preventDefault();
     const token = parseInviteToken(link);
     if (token) onOpen(token);
-    else setError(t('spaces.join.invalid'));
+    else setError(t(link.trim() ? 'spaces.join.invalid' : 'spaces.join.missing'));
   };
 
   return (
-    <form onSubmit={submit} className="mt-2 flex flex-col gap-3">
+    <form noValidate onSubmit={submit} className="mt-2 flex flex-col gap-4">
       <TextField
         label={t('spaces.join.label')}
         value={link}
@@ -171,9 +171,7 @@ function JoinByLink({ onOpen }: { onOpen: (token: string) => void }) {
           setError(null);
         }}
       />
-      <Button type="submit" disabled={!link.trim()}>
-        {t('spaces.join.submit')}
-      </Button>
+      <Button type="submit">{t('spaces.join.submit')}</Button>
     </form>
   );
 }

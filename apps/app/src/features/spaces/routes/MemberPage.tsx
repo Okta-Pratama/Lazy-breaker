@@ -1,7 +1,6 @@
 import { useLiveRows } from '@lazy-breaker/db';
-import { cn, ROW_LINK_CLASS, Section, Skeleton } from '@lazy-breaker/ui';
+import { ListRow, ROW_LINK_CLASS, Section, Skeleton } from '@lazy-breaker/ui';
 import { useQuery } from '@tanstack/react-query';
-import { Square, SquareCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
@@ -10,6 +9,7 @@ import { ProfileHeader } from '@/shared/ProfileHeader';
 import { ProfileNumbers } from '@/shared/ProfileNumbers';
 import { useBackTo } from '@/shared/use-back-to';
 import { useDocumentTitle } from '@/shared/use-document-title';
+import { MemberStatus } from '../components/MemberStatus';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { useMemberProfiles, useMySpace, useSpaceLive, useSpaceMembers } from '../lib/hooks';
 import { useMinute, useStatusText } from '../lib/use-status-text';
@@ -27,8 +27,9 @@ export function Component() {
   const backTo = useBackTo('/focus?view=team');
   useDocumentTitle(basic?.displayName);
   const now = useMinute();
-  const statusText = useStatusText(spaceId, now);
-  const status = useSpaceLive(spaceId).statuses?.find((s) => s.userId === userId);
+  const { statuses, connected } = useSpaceLive(spaceId);
+  const status = statuses?.find((s) => s.userId === userId);
+  const statusText = useStatusText(spaceId, now, connected);
   const detail = useQuery({
     queryKey: ['member-profile', spaceId, userId],
     queryFn: () => spaces.memberProfile(spaceId, userId),
@@ -88,15 +89,8 @@ export function Component() {
         {gone ? (
           <p className="mt-2 text-sm text-muted-foreground">{t('profile.gone')}</p>
         ) : (
-          <p className="mt-3 flex items-center gap-2 text-sm">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'size-2 shrink-0 rounded-full',
-                status?.status === 'working' ? 'bg-sky' : 'bg-muted-foreground/40',
-              )}
-            />
-            {statusText(status)}
+          <p className="mt-3 text-sm">
+            <MemberStatus status={status} text={statusText(status)} />
           </p>
         )}
         {!gone && detail.isError ? (
@@ -106,45 +100,37 @@ export function Component() {
         ) : null}
       </ProfileHeader>
       {gone ? null : (
-        <div className="mt-6 flex max-w-2xl flex-col gap-8 sm:px-6">
+        <div className="mt-6 flex max-w-2xl flex-col gap-10 sm:px-6">
           {profile?.numbers ? <ProfileNumbers numbers={profile.numbers} /> : null}
           <Section id="member-tasks" title={t('profile.tasksIn', { space: mine.space.name })}>
             {cards.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('profile.noTasks')}</p>
             ) : (
-              <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-                {cards.map((card) => {
-                  const done = card.completed_at !== null;
-                  const Icon = done ? SquareCheck : Square;
-                  const note = done
-                    ? t('profile.taskDone')
-                    : card.due_at
-                      ? dueDate.format(new Date(card.due_at))
-                      : null;
-                  return (
-                    <li
-                      key={card.id}
-                      className="relative flex min-h-16 items-center gap-3.5 px-4 py-3 transition-colors duration-150 hover:bg-secondary sm:px-5"
-                    >
-                      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-                      <span className="min-w-0">
-                        <Link
-                          to={`/focus/boards/${card.board_id}?card=${card.id}`}
-                          className={cn('text-sm font-medium wrap-break-word', ROW_LINK_CLASS)}
-                        >
-                          {card.title}
-                        </Link>
-                        {note ? (
-                          <span className="mt-0.5 block text-xs text-muted-foreground">{note}</span>
-                        ) : null}
-                      </span>
-                    </li>
-                  );
-                })}
+              <ul className="divide-y">
+                {cards.map((card) => (
+                  <ListRow
+                    key={card.id}
+                    title={
+                      <Link
+                        to={`/focus/boards/${card.board_id}?card=${card.id}`}
+                        className={`wrap-break-word ${ROW_LINK_CLASS}`}
+                      >
+                        {card.title}
+                      </Link>
+                    }
+                    note={
+                      card.completed_at !== null
+                        ? t('profile.taskDone')
+                        : card.due_at
+                          ? dueDate.format(new Date(card.due_at))
+                          : null
+                    }
+                  />
+                ))}
               </ul>
             )}
           </Section>
-          <p className="text-xs leading-relaxed text-muted-foreground">{t('profile.privacy')}</p>
+          <p className="text-sm text-muted-foreground">{t('profile.privacy')}</p>
         </div>
       )}
     </div>

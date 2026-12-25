@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { useUndoStore } from '@/shared/undo-store';
 import { spaceErrorMessage } from '../lib/errors';
 
 /** Undangan ruang tim yang menunggu jawabanku. Tanpa undangan = tidak tampil sama sekali. */
@@ -12,7 +13,8 @@ export function MyInvites() {
   const { t } = useTranslation();
   const { spaces: remote } = useData();
   const queryClient = useQueryClient();
-  const [notice, setNotice] = useState<string | null>(null);
+  const show = useUndoStore((s) => s.show);
+  const [error, setError] = useState<string | null>(null);
   const invites = useQuery({
     queryKey: ['my-space-invites'],
     queryFn: () => remote.myInvites(),
@@ -22,22 +24,17 @@ export function MyInvites() {
   const decline = async (inviteId: string) => {
     try {
       await remote.declineInvite(inviteId);
-      setNotice(t('spaces.list.declined'));
+      show({ message: t('spaces.list.declined') });
       await queryClient.invalidateQueries({ queryKey: ['my-space-invites'] });
-    } catch (error) {
-      setNotice(spaceErrorMessage(t, error));
+    } catch (err) {
+      setError(spaceErrorMessage(t, err));
     }
   };
 
   const pending = invites.data ?? [];
-  if (pending.length === 0 && !notice) return null;
+  if (pending.length === 0) return null;
   return (
     <section aria-label={t('spaces.list.invitesTitle')} className="mt-4 flex flex-col gap-2">
-      {notice ? (
-        <p role="status" className="rounded-md bg-secondary px-3 py-2 text-sm">
-          {notice}
-        </p>
-      ) : null}
       {pending.map((invite) => (
         <div
           key={invite.invite_id}
@@ -45,8 +42,8 @@ export function MyInvites() {
         >
           <Mail aria-hidden="true" className="size-5 text-muted-foreground" strokeWidth={1.75} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{invite.space_name}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm font-medium wrap-break-word">{invite.space_name}</p>
+            <p className="text-sm text-muted-foreground">
               {t('spaces.list.invitedBy', {
                 inviter: invite.inviter_name || t('spaces.detail.unknownMember'),
                 role: t(`spaces.roles.${invite.role}`),
@@ -63,6 +60,11 @@ export function MyInvites() {
           </div>
         </div>
       ))}
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
     </section>
   );
 }

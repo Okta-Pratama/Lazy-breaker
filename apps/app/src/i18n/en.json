@@ -3095,7 +3095,6 @@
     "settingsLink": "View sync status"
   },
   "spaces": {
-    "title": "Spaces",
     "personal": "Personal Space",
     "switcher": {
       "label": "Active space: {{name}}",
@@ -3110,9 +3109,9 @@
     },
     "roleHints": {
       "owner": "Full access, including deleting the space",
-      "admin": "Invites & manages members",
-      "editor": "Creates & edits tasks and whiteboards",
-      "viewer": "Views & comments"
+      "admin": "Invites and manages members",
+      "editor": "Creates and edits tasks and whiteboards",
+      "viewer": "Views and comments"
     },
     "readOnly": "You are a Viewer in this space: you can view and comment, not edit.",
     "list": {
@@ -3122,7 +3121,7 @@
       "invitedBy": "{{inviter}} invited you as {{role}}",
       "review": "View invitation",
       "decline": "Decline",
-      "declined": "Invitation declined."
+      "declined": "Invitation declined"
     },
     "create": {
       "action": "Create team space",
@@ -3132,51 +3131,64 @@
       "color": "Color",
       "colorOption": "Color {{index}}",
       "submit": "Create",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "nameExample": "Example: Anniversary committee",
+      "nameMissing": "Enter the space name first."
     },
     "join": {
       "label": "Paste the invite link",
       "submit": "Open",
       "invalid": "That invite link was not recognized.",
-      "action": "Join with a link"
+      "action": "Join with a link",
+      "missing": "Paste the invite link first."
     },
     "detail": {
-      "notFound": "Space not found, or you are no longer a member.",
+      "notFound": "Space not found",
       "back": "Open Productive",
       "members": "Members",
       "you": "You",
       "unknownMember": "Member",
-      "joined": "joined {{date}}",
+      "joined": "Joined {{date}}",
       "roleOf": "{{name}}'s role",
-      "remove": "Remove",
-      "removeTitle": "Remove {{name}}?",
-      "removeDescription": "{{name}} can no longer open this space. Their session history and comments are kept.",
-      "removed": "{{name}} was removed.",
-      "roleSaved": "Role updated.",
-      "settings": "Space settings",
+      "removed": "{{name}} was removed",
+      "roleSaved": "{{name}} is now {{role}}",
+      "settings": "Name, colour, and timer",
       "save": "Save",
-      "saved": "Settings saved.",
+      "saved": "Settings saved",
       "leave": "Leave space",
-      "leaveTitle": "Leave {{name}}?",
-      "leaveDescription": "This space's data is removed from your device. Your session history stays in the space report.",
-      "ownerCannotLeave": "The owner must transfer ownership before leaving.",
-      "transfer": "Transfer ownership",
-      "transferDescription": "The new owner gets full access. You become an Admin.",
-      "transferTo": "New owner",
-      "transferChoose": "Choose a member",
-      "transferConfirmTitle": "Make {{name}} the owner?",
-      "transferred": "Ownership transferred to {{name}}.",
-      "noOtherMembers": "No other members yet.",
+      "ownerCannotLeave": "You are the owner. To leave, make another member the Owner first.",
+      "transferred": "{{name}} now owns this space",
       "delete": "Delete space",
-      "deleteTitle": "Delete {{name}}?",
-      "deleteDescription": "All members lose access to boards, whiteboards, and comments in this space.",
-      "dangerZone": "Danger zone",
-      "offline": "This action needs internet.",
-      "confirm": "Yes, continue",
       "cancel": "Cancel",
-      "idleMinutes": "Idle limit (minutes)",
-      "idleMinutesHint": "A member's timer counts as idle after this long without activity ({{min}}–{{max}} minutes).",
-      "idleMinutesInvalid": "Enter a whole number from 1 to 30."
+      "idleMinutes": "Ask when there is no activity (minutes)",
+      "idleMinutesHint": "A member's timer asks if they are still working after this long without activity. Enter {{min}} to {{max}}.",
+      "idleMinutesInvalid": "Enter a number from {{min}} to {{max}}.",
+      "notFoundHint": "It may have been deleted, or you are no longer a member.",
+      "myRole": "Your role is {{role}}. {{can}}.",
+      "removeWho": "Remove {{name}}",
+      "rolesHint": "Admins invite and manage members, Editors change tasks and whiteboards, Viewers view and comment.",
+      "ask": {
+        "remove": {
+          "title": "Remove {{name}}?",
+          "description": "{{name}} can no longer open this space. Their time log and comments are kept.",
+          "yes": "Remove"
+        },
+        "transfer": {
+          "title": "Make {{name}} the owner?",
+          "description": "{{name}} gets full access, and you become an Admin.",
+          "yes": "Make owner"
+        },
+        "leave": {
+          "title": "Leave {{name}}?",
+          "description": "This space's data is removed from your device. Your time log stays in the team report.",
+          "yes": "Leave"
+        },
+        "delete": {
+          "title": "Delete {{name}}?",
+          "description": "All members lose access to boards, whiteboards, and comments in this space.",
+          "yes": "Delete space"
+        }
+      }
     },
     "invite": {
       "title": "Invite members",
@@ -3186,19 +3198,22 @@
       "create": "Create invitation",
       "creating": "Creating…",
       "link": "Invite link",
-      "once": "This link is shown only once. Copy or share it now.",
-      "emailCreated": "Invitation for {{email}} created. They will see it in the app after signing in with that email, or send them this link.",
+      "once": "Send this link to the people you are inviting. Anyone who opens it can join until {{date}}. The link is shown only once, so copy it now.",
+      "emailCreated": "The invitation for {{email}} is ready and appears in their app after they sign in. You can also send them this link.",
       "copy": "Copy link",
-      "copied": "Link copied.",
+      "copied": "Link copied",
       "share": "Share",
       "shareText": "Join the {{name}} space on Lazybreaker",
-      "active": "Active invitations",
-      "none": "No active invitations yet.",
-      "linkInvite": "Link",
+      "active": "Invitations still open",
+      "none": "No invitations are waiting.",
+      "linkInvite": "By link",
       "expires": "valid until {{date}}",
-      "uses": "{{used}}/{{max}} used",
-      "revoke": "Revoke",
-      "revoked": "Invitation revoked."
+      "revoke": "Cancel invitation: {{name}}",
+      "revoked": "Invitation cancelled",
+      "again": "Create another invitation",
+      "offline": "This list needs internet.",
+      "uses_one": "used {{count}} time",
+      "uses_other": "used {{count}} times"
     },
     "accept": {
       "title": "Team space invitation",
@@ -3217,7 +3232,6 @@
       "open": "Open space",
       "signIn": "Sign in or sign up first to accept this invitation. It will open again afterwards.",
       "signInAction": "Sign in / sign up",
-      "offline": "Opening an invitation needs internet.",
       "retry": "Try again",
       "status": {
         "expired": "This invitation has expired. Ask the inviter for a new one.",
@@ -3241,10 +3255,10 @@
       "SPACE_OWNER_ONLY": "Only the Owner can do this.",
       "SPACE_ROLE_TOO_HIGH": "You cannot grant a role higher than yours.",
       "SPACE_MEMBER_PROTECTED": "You cannot change a member with a higher role.",
-      "SPACE_OWNER_VIA_TRANSFER": "The owner can only change via \"Transfer ownership\".",
+      "SPACE_OWNER_VIA_TRANSFER": "The owner can only be changed by choosing Owner as another member's role.",
       "SPACE_DELETE_OWNER_ONLY": "Only the Owner can delete the space.",
       "SPACE_NEW_OWNER_INVALID": "The new owner must be an active member of this space.",
-      "OWNER_MUST_TRANSFER": "Transfer ownership before leaving.",
+      "OWNER_MUST_TRANSFER": "Make another member the Owner before you leave.",
       "CARD_ASSIGNEE_NOT_MEMBER": "Tasks can only be assigned to space members."
     },
     "events": {
@@ -3257,22 +3271,24 @@
     },
     "activity": {
       "title": "Activity",
-      "empty": "No activity yet.",
+      "empty": "Nothing has happened in this space yet.",
       "more": "Show more",
       "card_created": "{{actor}} created the task \"{{title}}\"",
       "card_moved": "{{actor}} moved \"{{title}}\" from {{from}} to {{to}}",
       "card_completed": "{{actor}} completed \"{{title}}\"",
       "card_assigned": "{{actor}} assigned \"{{title}}\" to {{assignee}}",
+      "card_taken": "{{actor}} took on \"{{title}}\"",
       "comment_added": "{{actor}} commented on \"{{title}}\": {{excerpt}}",
       "member_joined": "{{member}} joined as {{role}}",
       "member_left": "{{member}} left the space",
       "member_removed": "{{actor}} removed {{member}}",
       "member_role_changed": "{{actor}} changed {{member}}'s role from {{fromRole}} to {{toRole}}",
       "session_started": "{{actor}} started working on \"{{title}}\"",
-      "session_finished": "{{actor}} finished working on \"{{title}}\" ({{duration}})",
-      "idle_discarded": "{{actor}} discarded {{minutes}} idle minutes on \"{{title}}\"",
-      "idle_kept": "{{actor}} kept {{minutes}} idle minutes on \"{{title}}\"",
-      "system": "System"
+      "session_finished": "{{actor}} finished working on \"{{title}}\", {{duration}}",
+      "idle_discarded": "{{actor}} left out {{minutes}} minutes of break on \"{{title}}\"",
+      "idle_kept": "{{actor}} kept {{minutes}} minutes of break on \"{{title}}\"",
+      "system": "System",
+      "all": "See all"
     },
     "comments": {
       "title": "Comments",
@@ -3302,57 +3318,62 @@
     },
     "tracking": {
       "titleOf": "{{name}} report",
-      "privacy": "Recorded only while a member runs a timer on a task in this space. No screenshots, keylogging, or location.",
-      "liveTitle": "Right now",
-      "live": "Live status",
-      "delayed": "Not connected live yet; status updates on each sync (about 30 seconds).",
+      "privacy": "Time is recorded only while a member runs a timer on a task in this space. Screens, typing, and location are never recorded.",
       "status": {
         "working": "Working",
-        "idle": "Idle",
-        "online": "Online, timer off",
-        "offline": "Offline"
+        "idle": "Timer running, no activity",
+        "online": "Online",
+        "offline": "Offline",
+        "waiting": "Status not known yet"
       },
       "reportTitle": "Time report",
-      "range": "Range",
+      "range": "Time range",
       "ranges": {
         "today": "Today",
         "week": "This week",
         "month": "This month",
-        "custom": "Custom"
+        "custom": "Choose dates"
       },
       "from": "From",
       "to": "To",
       "groupBy": "Group by",
       "group": {
-        "member": "Member",
-        "card": "Task",
-        "day": "Day"
-      },
-      "col": {
-        "active": "Active",
-        "idleDiscarded": "Idle discarded",
-        "idleKept": "Idle counted",
-        "sessions": "Sessions"
+        "member": "By member",
+        "card": "By task",
+        "day": "By day"
       },
       "csv": {
-        "hours": "Active hours (decimal)"
+        "hours": "Active hours (decimal)",
+        "member": "Member",
+        "card": "Task",
+        "day": "Day",
+        "active": "Active",
+        "idleDiscarded": "Break left out",
+        "idleKept": "Break counted",
+        "sessions": "Entries"
       },
       "total": "Total",
-      "export": "Export CSV",
-      "empty": "No sessions in this range yet.",
-      "ownOnly": "You are seeing your own report. Reports for all members are for Owners and Admins only.",
-      "viewerNoReport": "Viewers see live status only, not time reports.",
-      "noCard": "(no task)",
+      "export": "Download report",
+      "empty": "No time was recorded in this range.",
+      "ownOnly": "This is your own report. Reports for all members are for the Owner and Admins only.",
+      "noCard": "No task",
       "todayTeam": "Your team now",
       "onlineNow": "{{names}} online",
       "moreMembers_one": "{{count}} more",
-      "moreMembers_other": "{{count}} more"
+      "moreMembers_other": "{{count}} more",
+      "historyOf": "{{name}} history",
+      "entries_one": "{{count}} entry",
+      "entries_other": "{{count}} entries",
+      "idleOut": "{{time}} of break left out",
+      "idleIn": "{{time}} of break counted"
     },
     "team": {
       "invite": "Invite",
       "workingOn": "Working on {{card}}",
       "weekTitle": "Focus time this week",
-      "fullReport": "Full report"
+      "fullReport": "Full report",
+      "weekEmpty": "Nobody has recorded time this week.",
+      "weekEmptyMine": "You have not recorded time in this space this week."
     }
   },
   "finance": {

@@ -5,7 +5,7 @@ import { useUndoStore } from '@/shared/undo-store';
 
 const VISIBLE_MS = 8_000;
 
-/** Pesan "… dihapus" dengan tombol Urungkan. Waktunya berhenti selama disentuh atau difokus. */
+/** Pesan singkat di bawah, biasanya dengan Urungkan. Waktunya berhenti selama disentuh atau difokus. */
 export function UndoToast() {
   const { t } = useTranslation();
   const current = useUndoStore((s) => s.current);
@@ -28,24 +28,26 @@ export function UndoToast() {
     >
       {current ? (
         <div
-          className="pointer-events-auto flex max-w-md items-center gap-3 rounded-lg bg-primary py-2 pr-2 pl-4 text-sm text-primary-foreground shadow-lg"
+          className="pointer-events-auto flex min-h-13 max-w-md items-center gap-3 rounded-lg bg-primary py-2 pr-2 pl-4 text-sm text-primary-foreground shadow-lg"
           onPointerEnter={() => setHeld(true)}
           onPointerLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)}
           onBlur={() => setHeld(false)}
         >
-          <span className="min-w-0 truncate">{current.message}</span>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="shrink-0"
-            onClick={() => {
-              setHeld(false);
-              void undo().catch((error: unknown) => console.error('Gagal mengurungkan', error));
-            }}
-          >
-            {t('undo.action')}
-          </Button>
+          <span className="line-clamp-2 min-w-0 pr-2 wrap-break-word">{current.message}</span>
+          {current.undo ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="shrink-0"
+              onClick={() => {
+                setHeld(false);
+                void undo().catch((error: unknown) => console.error('Gagal mengurungkan', error));
+              }}
+            >
+              {t('undo.action')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </div>
