@@ -223,7 +223,7 @@ describe('hideLayer', () => {
     const shown = hideLayer(hidden, 'group:g:A', false, stamp) ?? [];
     expect(one(shown, 'box')).toMatchObject({ opacity: 40, locked: true });
     expect(one(shown, 'label')).toMatchObject({ opacity: 100, locked: false });
-    expect(one(shown, 'label').customData).toBeUndefined();
+    expect(one(shown, 'label').customData).toEqual({});
     expect(get(shown, 'group:g:A').hidden).toBe(false);
   });
 

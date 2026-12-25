@@ -59,7 +59,7 @@ describe('withEffects', () => {
     const back = styled(e, {});
     expect(back).toMatchObject({ backgroundColor: '#e3f0fa', strokeColor: '#1e1e1e' });
     expect(effectsOf(back)).toEqual({});
-    expect(back.customData).toBeUndefined();
+    expect(back.customData).toEqual({});
   });
 
   it('bayangan saja tidak mengubah warna; data asing di customData dipertahankan', () => {

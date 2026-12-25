@@ -284,7 +284,7 @@ describe('komponen induk', () => {
       (e.groupIds as string[])[0] === 's1' ? { ...e, groupIds: [] } : e,
     );
     const now = settle(loose, start);
-    expect(get(now, 'kotak-s1').customData).toBeUndefined();
+    expect(get(now, 'kotak-s1').customData).toEqual({});
     expect(readComponent([el('f', { type: 'frame' })], ['f'])).toBeUndefined();
     expect(makeMain(start, 'group:g:', stamp(), newId)).toBeNull();
   });

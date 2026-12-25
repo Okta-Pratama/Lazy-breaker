@@ -23,7 +23,7 @@ export {
   type Gradient,
   type Shadow,
 } from './effects';
-export type { EditStamp } from './element';
+export { undoBase, type EditStamp } from './element';
 export * from './files';
 export * from './formula';
 export * from './frames';

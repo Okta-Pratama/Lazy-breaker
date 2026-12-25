@@ -146,7 +146,7 @@ describe('Komponen saya', () => {
     const pair = place(['f1', 'f2'], []);
     const [start, next] = pair.filter((e) => e.type === 'frame');
     expect(pair[0]?.customData).toMatchObject({ lbLinks: { self: { to: next?.id } } });
-    expect(start?.customData).toBeUndefined();
+    expect(start?.customData).toEqual({});
     expect(place(['a'], board)[0]?.customData).toMatchObject(link('f2').customData);
     expect(place(['a'], [])[0]?.customData).toEqual({ lbName: 'Alur' });
   });

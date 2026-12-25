@@ -694,9 +694,13 @@ test('Prototipe: titik biru ditarik ke bingkai lain, dicoba, dan tersimpan', asy
   const button = await inside('HP', 60, 44);
   await page.mouse.click(button.x, button.y);
   await expect(panel.getByLabel('Saat diketuk')).toHaveValue('none');
-  const dot = await page.getByRole('button', { name: 'Tarik ke bingkai tujuan' }).boundingBox();
-  if (!dot) throw new Error('titik sambungan tidak ada');
   const target = await inside('HP 2', 200, 500);
+  // Sebelum pilihannya pindah, titiknya masih milik Kartu di bingkai kedua.
+  const handle = page.getByRole('button', { name: 'Tarik ke bingkai tujuan' });
+  const secondPage = (await inside('HP 2', 0, 0)).x;
+  await expect.poll(async () => (await handle.boundingBox())?.x).toBeLessThan(secondPage);
+  const dot = await handle.boundingBox();
+  if (!dot) throw new Error('titik sambungan tidak ada');
   await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
   await page.mouse.down();
   await page.mouse.move(target.x, target.y, { steps: 8 });

@@ -74,6 +74,7 @@ import {
   syncCopies,
   usesCopies,
   tableIdOfSelection,
+  undoBase,
   packDesign,
   placeDesign,
   SAVED_MAX_BYTES,
@@ -662,12 +663,20 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       });
       beforeDrag.current = null;
     }
+    const done = synced.elements ?? fitted;
+    const base = live ? null : undoBase(before ?? all, done, stamp);
+    if (base) {
+      excalidraw.updateScene({
+        elements: base as unknown as ExcalidrawElement[],
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+    }
     excalidraw.updateScene({
-      elements: (synced.elements ?? fitted) as unknown as ExcalidrawElement[],
+      elements: done as unknown as ExcalidrawElement[],
       ...(deselect ? { appState: NOTHING_SELECTED } : {}),
       captureUpdate: live ? CaptureUpdateAction.EVENTUALLY : CaptureUpdateAction.IMMEDIATELY,
     });
-    rememberSettled(synced.elements ?? fitted);
+    rememberSettled(done);
   };
 
   /** Geser kanvas hanya bila ada yang tidak terlihat. */

@@ -32,10 +32,14 @@ export function pointsOffset(points: unknown): { x: number; y: number } {
   };
 }
 
+/**
+ * Kosong ditulis `{}`: Excalidraw mengabaikan nilai `undefined` saat mengurungkan dan mengulangi,
+ * jadi data yang dilepas dengan `undefined` akan muncul lagi.
+ */
 export const withCustom = (e: SceneElement, key: string, value: unknown): Custom => {
   const custom = Object.fromEntries(Object.entries(customOf(e)).filter(([k]) => k !== key));
   if (value !== undefined) custom[key] = value;
-  return { customData: Object.keys(custom).length > 0 ? custom : undefined };
+  return { customData: custom };
 };
 
 /** Excalidraw menganggap elemen berubah hanya bila versinya naik. */
@@ -50,6 +54,18 @@ export const edited = (
   versionNonce: nonce,
   updated: now,
 });
+
+/**
+ * Papan sebelum diubah, untuk dicatat di riwayat Excalidraw lebih dulu: benda yang baru pertama
+ * kali mendapat `customData` harus tercatat punya `{}`, supaya perubahannya bisa diurungkan.
+ * `null` bila tidak ada yang perlu.
+ */
+export function undoBase(before: Elements, after: Elements, stamp: EditStamp) {
+  const gains = new Set(after.filter((e) => isRecord(e.customData)).map((e) => e.id));
+  const bare = (e: SceneElement) => !isRecord(e.customData) && gains.has(e.id);
+  if (!before.some(bare)) return null;
+  return before.map((e) => (bare(e) ? { ...e, customData: {}, versionNonce: stamp.nonce + 1 } : e));
+}
 
 export interface HiddenMark {
   by: string;

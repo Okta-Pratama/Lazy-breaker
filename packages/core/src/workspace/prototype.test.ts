@@ -62,7 +62,7 @@ describe('prototipe', () => {
     });
     const off = must(setLink(moved, 'group:g:awal', null, stamp));
     expect(readPrototype(off)?.pages[0]?.spots).toHaveLength(1);
-    expect(off.find((e) => e.id === 'kartu')?.customData).toBeUndefined();
+    expect(off.find((e) => e.id === 'kartu')?.customData).toEqual({});
   });
 
   it('hanya benda di dalam bingkai yang bisa disambungkan, dan tidak ke bingkainya sendiri', () => {

@@ -414,7 +414,7 @@ describe('efek', () => {
     const styled = styleSelection(board(), ['btn'], { gradient }, stamp) ?? [];
     const none = styleSelection(styled, ['btn'], { fill: 'transparent' }, stamp);
     expect(one(none, 'btn')).toMatchObject({ backgroundColor: 'transparent' });
-    expect(one(none, 'btn').customData).toBeUndefined();
+    expect(one(none, 'btn').customData).toEqual({});
     const plain = styleSelection(styled, ['btn'], { gradient: null }, stamp);
     expect(one(plain, 'btn').backgroundColor).toBe('#1e1e1e');
   });
@@ -425,7 +425,7 @@ describe('efek', () => {
     expect(inspect(pill, ['btn'])).toMatchObject({ radius: 24, corners: [24, 24, 24, 24] });
     const small = styleSelection(pill, ['btn'], { radius: 8 }, stamp);
     expect(one(small, 'btn')).toMatchObject({ strokeColor: '#1e1e1e', roundness: { value: 8 } });
-    expect(one(small, 'btn').customData).toBeUndefined();
+    expect(one(small, 'btn').customData).toEqual({});
   });
 
   it('sudut per pojok', () => {
@@ -442,7 +442,7 @@ describe('efek', () => {
       style: { fill: '#f1f3f5', stroke: null },
     });
     const clear = styleSelection(next, ['F'], { fill: 'transparent' }, stamp);
-    expect(one(clear, 'F').customData).toBeUndefined();
+    expect(one(clear, 'F').customData).toEqual({});
   });
 });
 
