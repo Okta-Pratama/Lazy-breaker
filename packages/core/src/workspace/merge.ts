@@ -1,4 +1,4 @@
-import type { Scene, SceneElement } from './blb';
+import { cleanScene, type Scene, type SceneElement, type SceneInput } from './blb';
 import { EFFECT_PREFIX, isEffect } from './effects';
 
 export interface MergeResult {
@@ -83,6 +83,20 @@ export function mergeScenes(base: Scene | null, local: Scene, server: Scene): Me
   };
 }
 
+/**
+ * Kanvas yang sedang terbuka mengikuti hasil gabungan `to`. `from` = isi kanvas yang dulu ikut
+ * digabung, jadi yang digambar sesudahnya tetap ada. Tanpa ini kanvas tidak tahu ada benda dari
+ * perangkat lain, dan simpanan berikutnya menghapusnya.
+ */
+export function catchUpCanvas(from: Scene, canvas: SceneInput, to: Scene): Scene {
+  const { scene } = mergeScenes(from, cleanScene(canvas), to);
+  const kept = new Set(scene.elements.map((e) => e.id));
+  // Benda yang baru dihapus masih dibutuhkan Excalidraw untuk mengurungkannya.
+  const removed = canvas.elements.filter((e) => e.isDeleted && !kept.has(e.id));
+  const elements = [...scene.elements, ...removed];
+  return { ...scene, elements: hasIndexes(elements) ? sortByIndex(elements) : elements };
+}
+
 /** Warna proyek yang hanya diubah di server tidak boleh tertimpa salinan lama di sini. */
 function mergeColors(base: Scene | null, local: Scene, server: Scene): Scene['appState'] {
   const [b, l, s] = [base, local, server].map((scene) => scene?.appState.lbColors);
@@ -90,17 +104,20 @@ function mergeColors(base: Scene | null, local: Scene, server: Scene): Scene['ap
   return lbColors ? { lbColors } : {};
 }
 
+const hasIndexes = (elements: SceneElement[]) => elements.every((e) => typeof e.index === 'string');
+
+const sortByIndex = (elements: SceneElement[]) =>
+  elements.sort((x, y) => {
+    const xi = x.index as string;
+    const yi = y.index as string;
+    if (xi !== yi) return xi < yi ? -1 : 1;
+    return x.id < y.id ? -1 : 1;
+  });
+
 function order(picked: Map<string, SceneElement>, local: Scene, server: Scene): SceneElement[] {
   const elements = [...picked.values()];
   // Excalidraw ≥ 0.18 menyimpan urutan sebagai index pecahan; bila lengkap, itu sumber urutan.
-  if (elements.every((e) => typeof e.index === 'string')) {
-    return elements.sort((x, y) => {
-      const xi = x.index as string;
-      const yi = y.index as string;
-      if (xi !== yi) return xi < yi ? -1 : 1;
-      return x.id < y.id ? -1 : 1;
-    });
-  }
+  if (hasIndexes(elements)) return sortByIndex(elements);
 
   // Tanpa index: urutan server, lalu elemen lokal yang belum ada disisipkan tepat setelah
   // tetangga sebelumnya di urutan lokal (atau di depan bila tidak ada tetangga).

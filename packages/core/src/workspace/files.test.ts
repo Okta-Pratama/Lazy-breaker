@@ -3,10 +3,12 @@ import type { Scene, SceneElement } from './blb';
 import {
   dataUrlBytes,
   exportFileName,
+  fillFileData,
   filesMissingData,
   filesToUpload,
   IMAGE_UPLOAD_MAX_BYTES,
   storageFileName,
+  withoutFileData,
 } from './files';
 
 const image = (id: string, fileId: string): SceneElement => ({
@@ -96,5 +98,44 @@ describe('exportFileName', () => {
     expect(exportFileName('   ', 'svg', 'Tanpa judul')).toBe('Tanpa judul.svg');
     expect(exportFileName('...', 'svg', 'Papan')).toBe('Papan.svg');
     expect(exportFileName('x'.repeat(200), 'png', 'P')).toBe(`${'x'.repeat(80)}.png`);
+  });
+});
+
+describe('isi gambar di catatan darurat', () => {
+  const file = (id: string, dataURL?: string) => ({
+    id,
+    mimeType: 'image/png',
+    created: 1,
+    ...(dataURL ? { dataURL } : {}),
+  });
+
+  it('isi yang sudah tersimpan di tempat lain dan gambar efek tidak ikut disalin', () => {
+    const s = scene(
+      { lama: file('lama', PNG_1X1), baru: file('baru', PNG_1X1), 'fx-a': file('fx-a', PNG_1X1) },
+      [image('1', 'lama'), image('2', 'baru'), image('fx-a', 'fx-a')],
+    );
+    const light = withoutFileData(s, new Set(['lama']));
+    expect(light.files.lama).toEqual(file('lama'));
+    expect(light.files.baru).toEqual(file('baru', PNG_1X1));
+    expect(light.files['fx-a']).toEqual(file('fx-a'));
+    // Papan aslinya masih dipakai kanvas.
+    expect(s.files.lama?.dataURL).toBe(PNG_1X1);
+  });
+
+  it('isi yang kosong diambil lagi dari salinan yang ada; yang sudah berisi tetap', () => {
+    const s = scene({ a: file('a'), b: file('b', PNG_1X1), c: file('c') }, [
+      image('1', 'a'),
+      image('2', 'b'),
+      image('3', 'c'),
+    ]);
+    const filled = fillFileData(
+      s,
+      undefined,
+      scene({ a: file('a', 'data:draf'), b: file('b', 'data:lain') }, []),
+      scene({ a: file('a', 'data:cache') }, []),
+    );
+    expect(filled.files.a?.dataURL).toBe('data:draf');
+    expect(filled.files.b?.dataURL).toBe(PNG_1X1);
+    expect(filled.files.c).toEqual(file('c'));
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Scene, SceneElement } from './blb';
-import { conflictCopyTitle, mergeScenes } from './merge';
+import { catchUpCanvas, conflictCopyTitle, mergeScenes } from './merge';
 
 const el = (id: string, version = 1, extra: Partial<SceneElement> = {}): SceneElement => ({
   id,
@@ -193,5 +193,41 @@ describe('conflictCopyTitle', () => {
     const title = conflictCopyTitle('x'.repeat(300), 'salinan', { maxLength: 40 });
     expect(title).toHaveLength(40);
     expect(title.endsWith('… (salinan)')).toBe(true);
+  });
+});
+
+describe('catchUpCanvas', () => {
+  const at = (id: string, version: number, index: string, isDeleted = false) =>
+    el(id, version, { index, isDeleted });
+  const board = (...elements: SceneElement[]) => scene(elements);
+
+  it('kanvas menerima benda perangkat lain tanpa kehilangan yang baru saja digambar', () => {
+    const from = board(at('a', 1, 'a1'), at('b', 1, 'a2'));
+    const to = board(at('a', 1, 'a1'), at('b', 2, 'a2'), at('z', 1, 'a4'));
+    const canvas = board(at('a', 5, 'a1'), at('b', 1, 'a2'), at('baru', 1, 'a3'));
+    const next = catchUpCanvas(from, canvas, to);
+    expect(next.elements.map((e) => [e.id, e.version])).toEqual([
+      ['a', 5],
+      ['b', 2],
+      ['baru', 1],
+      ['z', 1],
+    ]);
+  });
+
+  it('benda yang dihapus tetap terhapus, dan bekasnya disimpan supaya bisa diurungkan', () => {
+    const from = board(at('a', 1, 'a1'), at('b', 1, 'a2'));
+    const canvas = board(at('a', 2, 'a1', true), at('b', 1, 'a2'));
+    const next = catchUpCanvas(from, canvas, board(...from.elements, at('z', 1, 'a3')));
+    expect(next.elements.map((e) => [e.id, e.isDeleted])).toEqual([
+      ['a', true],
+      ['b', false],
+      ['z', false],
+    ]);
+  });
+
+  it('benda yang dihapus di perangkat lain ikut hilang dari kanvas', () => {
+    const from = board(at('a', 1, 'a1'), at('b', 1, 'a2'));
+    const next = catchUpCanvas(from, board(...from.elements), board(at('b', 1, 'a2')));
+    expect(next.elements.map((e) => e.id)).toEqual(['b']);
   });
 });

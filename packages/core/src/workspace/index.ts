@@ -10,6 +10,7 @@ export {
 } from './arrange';
 export * from './blb';
 export * from './design';
+export * from './draft-note';
 export * from './editing-time';
 export {
   effectFiles,

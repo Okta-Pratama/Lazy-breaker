@@ -50,6 +50,27 @@ export function filesMissingData(scene: Scene): string[] {
   return missing;
 }
 
+/** Scene tanpa isi gambar yang `known` (sudah tersimpan di tempat lain) dan tanpa isi gambar efek. */
+export function withoutFileData(scene: Scene, known: ReadonlySet<string>): Scene {
+  const files: Record<string, SceneFile> = {};
+  for (const [id, file] of Object.entries(scene.files)) {
+    const copy = { ...file };
+    if (known.has(id) || isEffectFile(id)) delete copy.dataURL;
+    files[id] = copy;
+  }
+  return { ...scene, files };
+}
+
+/** Isi gambar yang kosong diambil dari `sources`; yang disebut lebih dulu menang. */
+export function fillFileData(scene: Scene, ...sources: (Scene | undefined)[]): Scene {
+  const files: Record<string, SceneFile> = {};
+  for (const [id, file] of Object.entries(scene.files)) {
+    const dataURL = [scene, ...sources].map((s) => s?.files[id]?.dataURL).find(Boolean);
+    files[id] = dataURL ? { ...file, dataURL } : file;
+  }
+  return { ...scene, files };
+}
+
 const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
