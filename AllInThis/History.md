@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Pena dan gabung bentuk di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/{vector,path-edit,shapes,combine}.ts`: titik dan kurva, ubah titik, bentuk biasa jadi bentuk pena, satukan/potong/irisan/kecualikan
+- `packages/core/src/workspace/{effects,copies}.ts`: benda yang dibalik tetap di tempatnya, di gambar efek dan di salinan komponen
+- `apps/app/src/features/workspace/components/PenOverlay.tsx`, `lib/use-camera.ts`: lapisan menggambar dan mengubah titik
+- `StylePanel.tsx`, `WhiteboardEditor.tsx`: tombol Pena, Ubah titik, dan Gabung bentuk
+- `apps/app/e2e/frames.spec.ts`: E2E pena
+**Commit:**
+- `2aa9ddc` feat(core): bentuk pena, ubah titik, dan gabung bentuk
+- `59cf254` feat(workspace): alat Pena, Ubah titik, dan Gabung bentuk
+- docs: commit dokumen ini sendiri
+**Catatan:** Rencana papan lebih lengkap (bagian D sampai K) selesai. Belum diuji di HP fisik; langkahnya di `docs/manual-tests/papan-rancangan.md` nomor 56 sampai 59.
+
 ## 2026-12-25 · Fase 10 · Komponen induk di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/copies.ts`: tanda induk dan salinan, penerusan perubahan, samakan, lepas, dan salinan baru

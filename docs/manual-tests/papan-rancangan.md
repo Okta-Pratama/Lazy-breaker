@@ -88,3 +88,11 @@ Yang diperiksa: panelnya mudah dipakai dengan jari, dan dua perangkat yang mengu
 53. Ketuk **Tambah salinan** dua kali. Ketuk **Lihat induk**, lalu ganti warna isinya: ketiga kartu berubah bersamaan.
 54. Ketuk dua kali tulisan di salah satu salinan dan ganti. Ubah lagi warna induknya: warnanya ikut, tulisannya tetap.
 55. Buka papan yang sama di laptop. Matikan internet HP, ganti tulisan induk di HP, lalu ganti warna induk di laptop. Nyalakan internet HP: semua kartu mendapat tulisan dan warna yang baru.
+
+## Pena dan gabung bentuk
+Yang diperiksa: titik dan pegangannya mudah ditarik dengan jari, dan jari kedua yang tidak sengaja menempel tidak merusak bentuknya.
+
+56. Di HP: ketuk tombol tambah, lalu **Pena**. Ketuk tiga tempat, tarik sedikit pada ketukan kedua supaya melengkung, lalu ketuk titik pertama: bentuknya tertutup.
+57. Ketuk dua kali garisnya. Tarik satu titik, lalu tarik pegangan titik yang melengkung. Ketuk garisnya untuk menambah titik, lalu **Selesai**.
+58. Gambar kotak dan lingkaran yang bertumpuk, pilih keduanya, buka **Gaya**, lalu coba **Satukan**, **Potong**, **Irisan**, dan **Kecualikan**, dengan Urungkan di antaranya.
+59. Beri hasilnya warna dan bayangan, lalu **Ekspor** ke PNG: gambarnya sama dengan di papan.

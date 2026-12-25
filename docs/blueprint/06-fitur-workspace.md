@@ -114,6 +114,17 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Induk dan salinannya harus di papan yang sama. Komponen saya (§4.7) berdiri sendiri: yang disisipkan tidak mengikuti papan asalnya.
 - Disimpan di `customData.lbCopies[<id komponen>]` setiap elemen, tanpa tabel baru. Perubahannya selalu dihitung dari papan sebelum dan sesudahnya, jadi hanya perangkat yang mengubah induk yang menulis salinannya, dan penggabungan dua perangkat (§5) tetap per elemen.
 
+### 4.11 Pena dan gabung bentuk (About #196)
+- Tombol **Pena** di bilah atas (di HP: menu Sisipkan). Selama dipakai, bilah alat Excalidraw diganti bilah kecil berisi petunjuk, hapus titik terakhir, Batal, dan Selesai.
+- **Menggambar:** ketuk = titik sudut, tarik = titik lengkung. Mengetuk titik pertama menutup bentuknya. Enter, Esc, atau Selesai mengakhiri garis yang tetap terbuka; Shift meluruskan ke kelipatan 45 derajat. Bentuk yang dimulai di dalam bingkai menjadi isinya.
+- **Ubah titik:** ketuk dua kali garis bentuk pena, atau tombol **Ubah titik** di Gaya. Titik dan pegangannya ditarik (Alt = satu pegangan saja), ketukan di garis menambah titik, ketukan ganda atau tombol di bilah mengganti sudut dan lengkung. Panah di papan ketik menggeser titik. Setiap perubahan langsung masuk papan, jadi Urungkan bekerja seperti biasa.
+- Kotak, elips, belah ketupat, dan garis tertutup juga bisa diubah titiknya; sesudah itu menjadi bentuk pena. Tulisan di dalamnya dilepas tetapi tetap satu kelompok, dan panah yang menempel dilepas.
+- **Gabung bentuk** muncul di Gaya bila yang dipilih minimal dua bentuk tertutup: **Satukan**, **Potong** (yang paling bawah dikurangi yang lain), **Irisan**, **Kecualikan**. Hasilnya satu bentuk dengan gaya bentuk yang paling bawah. Bila tidak ada bagian yang tersisa, papan tidak diubah dan muncul pemberitahuan.
+- Bentuk pena punya warna, garis, gradasi, dan bayangan, tetapi tidak punya gaya coretan tangan. Bisa jadi komponen induk (§4.10).
+- Di HP, kanvas belum bisa dicubit selama Pena dipakai; perbesar dulu sebelum mulai. Saat Ubah titik, menarik bagian kosong menggeser kanvas.
+- Bentuk tanpa isi dipilih dari garisnya, sama seperti bentuk lain di Excalidraw.
+- Disimpan sebagai elemen `freedraw` biasa dengan `customData.lbPath` (titik dan pegangannya); gambarnya memakai jalur efek (§4.6). Di Excalidraw lain bendanya tetap ada, tetapi garisnya nyaris tidak terlihat.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -147,7 +158,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
-- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), Susun otomatis (§4.8), Prototipe (§4.9), serta Komponen induk (§4.10), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4), Gaya (§4.5), efeknya (§4.6), ikon dan Komponen saya (§4.7), Susun otomatis (§4.8), Prototipe (§4.9), Komponen induk (§4.10), serta Pena dan gabung bentuk (§4.11), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

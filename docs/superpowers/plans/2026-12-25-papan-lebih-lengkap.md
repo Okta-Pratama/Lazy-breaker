@@ -57,9 +57,10 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 
 Contoh gambar G, H, dan I: [PC](../../gaya-desain/desain-lengkap-pc.png). Gambar HP dibuat sebelum bagiannya dikerjakan.
 
-## Bagian K: pena vektor, gabung dan potong bentuk
+## Bagian K: pena vektor, gabung dan potong bentuk ✅
 - Pena dengan titik dan kurva, dan titiknya bisa diubah lagi.
-- Dua bentuk atau lebih digabung, dipotong, atau diambil irisannya. Butuh pustaka hitung bentuk; mengunduhnya perlu izin pemilik dulu.
+- Dua bentuk atau lebih digabung, dipotong, atau diambil irisannya. Hitungannya ditulis sendiri, jadi tidak ada pustaka yang diunduh.
+- Hasilnya (About #196): alat **Pena**, **Ubah titik**, dan **Gabung bentuk** (Satukan, Potong, Irisan, Kecualikan). Belum ada: gabungan yang bentuk asalnya masih bisa digeser (di sini hasilnya langsung jadi satu bentuk, Urungkan mengembalikannya), memilih beberapa titik sekaligus, dan menyambung lagi garis yang sudah selesai.
 
 ## Tidak termasuk
 Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), plugin, Dev Mode, dan AI milik Figma.
@@ -68,7 +69,7 @@ Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), p
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I ✅ → J ✅ → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
+D ✅ → E ✅ → G ✅ → F ✅ → H ✅ → I ✅ → J ✅ → K ✅. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.
