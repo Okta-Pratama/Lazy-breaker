@@ -5,8 +5,9 @@
  * - `to_goal`: sisa positif ke target; minus atau target sudah tidak ada → seperti `carry`
  * - `reset`  : ke sisa uang umum (kedua tujuan kosong)
  *
- * Baris ini **turunan** dari data: dihitung ulang setiap kali data berubah, lalu hanya yang
- * berbeda ditulis (`diffRollovers`). Id-nya UUID v5 dari (pos, periode) lewat naturalKey
+ * Baris ini **turunan** dari data: jumlahnya dihitung ulang setiap kali data berubah, lalu hanya
+ * yang berbeda ditulis (`diffRollovers`). Tujuannya tidak: periode yang sudah ditutup tetap memakai
+ * tujuan yang tersimpan, supaya mengganti aturan sebuah pos tidak memindahkan uang bulan-bulan lalu. Id-nya UUID v5 dari (pos, periode) lewat naturalKey
  * repository, sehingga dua perangkat yang menutup periode yang sama menulis baris yang sama.
  * Sisa uang umum tidak disimpan: dibawa terus dari periode ke periode saat dihitung.
  */
@@ -46,11 +47,31 @@ function firstPeriodStart(data: FinanceData, payday: number, timeZone: string): 
   return starts.length === 0 ? null : starts.reduce((a, b) => (a < b ? a : b));
 }
 
+/** Ke mana sisa sebuah pos pergi: menurut penutupan yang tersimpan, atau aturan posnya sekarang. */
+type Destination = Pick<ClosingPocket, 'rollover' | 'rollover_goal_id'>;
+
+const closingKey = (r: Pick<RolloverRow, 'from_pocket_id' | 'period_start'>) =>
+  `${r.from_pocket_id ?? ''}|${r.period_start}`;
+
+function closedDestinations(transfers: FinanceData['transfers']): Map<string, Destination> {
+  return new Map(
+    transfers
+      .filter((t) => t.kind === 'rollover' && t.deleted_at === null)
+      .map((t) => [
+        closingKey(t),
+        t.to_goal_id !== null
+          ? { rollover: 'to_goal', rollover_goal_id: t.to_goal_id }
+          : { rollover: t.to_pocket_id === null ? 'reset' : 'carry', rollover_goal_id: null },
+      ]),
+  );
+}
+
 function closingRows(
   pockets: readonly ClosingPocket[],
   own: (id: string) => number | undefined,
   nextStart: string,
   activeGoalIds: ReadonlySet<string>,
+  closed: ReadonlyMap<string, Destination>,
 ): RolloverRow[] {
   const rows: RolloverRow[] = [];
   for (const pocket of pockets) {
@@ -63,15 +84,16 @@ function closingRows(
       period_start: nextStart,
       note: null,
     };
-    if (pocket.rollover === 'reset') {
+    const { rollover, rollover_goal_id: goalId } = closed.get(closingKey(base)) ?? pocket;
+    if (rollover === 'reset') {
       rows.push({ ...base, to_pocket_id: null, to_goal_id: null });
     } else if (
-      pocket.rollover === 'to_goal' &&
+      rollover === 'to_goal' &&
       amount > 0 &&
-      pocket.rollover_goal_id !== null &&
-      activeGoalIds.has(pocket.rollover_goal_id)
+      goalId !== null &&
+      activeGoalIds.has(goalId)
     ) {
-      rows.push({ ...base, to_pocket_id: null, to_goal_id: pocket.rollover_goal_id });
+      rows.push({ ...base, to_pocket_id: null, to_goal_id: goalId });
     } else {
       rows.push({ ...base, to_pocket_id: pocket.id, to_goal_id: null });
     }
@@ -88,6 +110,7 @@ export function financeTimeline(
   const first = firstPeriodStart(data, opts.payday, opts.timeZone);
   // Baris penutupan lama diganti hasil hitungan ulang; transfer manual tetap.
   const manual = data.transfers.filter((t) => t.kind !== 'rollover');
+  const closed = closedDestinations(data.transfers);
   const rollovers: RolloverRow[] = [];
   let generalCarried = 0;
   if (first === null || first >= current.start) return { current, rollovers, generalCarried };
@@ -108,6 +131,7 @@ export function financeTimeline(
         (id) => balances.pockets[id]?.own,
         period.next,
         opts.activeGoalIds,
+        closed,
       ),
     );
     generalCarried = balances.general;
@@ -123,13 +147,14 @@ export function diffRollovers<T extends ExistingRollover>(
   desired: readonly RolloverRow[],
   existing: readonly T[],
 ): { upsert: RolloverRow[]; remove: T[] } {
-  const key = (r: RolloverRow) => `${r.from_pocket_id ?? ''}|${r.period_start}`;
   const live = new Map(
-    existing.filter((r) => r.kind === 'rollover' && r.deleted_at === null).map((r) => [key(r), r]),
+    existing
+      .filter((r) => r.kind === 'rollover' && r.deleted_at === null)
+      .map((r) => [closingKey(r), r]),
   );
-  const wanted = new Set(desired.map(key));
+  const wanted = new Set(desired.map(closingKey));
   const upsert = desired.filter((r) => {
-    const old = live.get(key(r));
+    const old = live.get(closingKey(r));
     return (
       !old ||
       old.amount !== r.amount ||
