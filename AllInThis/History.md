@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Gradasi, bayangan, dan sudut di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/effects.ts`: gambar pendamping (SVG) untuk gradasi, bayangan, sudut per pojok, dan latar bingkai
+- `inspect.ts`, `layers.ts`, `placement.ts`, `files.ts`, `merge.ts`, `packages/db/src/whiteboard/images.ts`: pendamping bukan isi papan, tidak diunggah, dan ikut bendanya saat digabung
+- `lib/effect-loader.ts`, `WhiteboardEditor.tsx`: gambar dimuat dulu sebelum dipasang, mengikuti tarikan dan urungkan
+- `StylePanel.tsx`, `StyleFields.tsx`: Jadikan gradasi, Bayangan, sudut per pojok; juga di lembar HP
+- `e2e/frames.spec.ts`: tes "Efek"
+**Commit:**
+- `92eedf0` feat(core): gradasi, bayangan, sudut per pojok, dan latar bingkai di papan tulis
+- `7136086` feat(workspace): atur gradasi, bayangan, dan sudut di panel Gaya
+- docs: commit dokumen ini sendiri
+**Catatan:** Diuji di peramban (laptop terang dan gelap, HP 375 px), ekspor PNG, sampul, dan E2E; belum di HP fisik. **Bug dari panel Gaya sebelumnya ikut diperbaiki:** setelah menggeser warna, Urungkan malah membatalkan langkah sebelum geseran, dan warna terakhir yang dipilih kadang tidak terpakai.
+
 ## 2026-12-25 · Fase 10 · Panel Gaya di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/inspect.ts`: ukuran, letak, putaran, sudut, rata, jarak, warna, dan panah yang mengikuti

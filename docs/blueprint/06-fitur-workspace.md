@@ -67,6 +67,15 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - **Warna proyek:** paling banyak 24 warna per papan di `appState.lbColors`, dipakai untuk baris warna yang terakhir disentuh. Saat dua perangkat bertemu, yang berubah menang atas yang tidak.
 - Logikanya di `packages/core/src/workspace/inspect.ts`; mengukur huruf di `lib/measure-text.ts` karena butuh kanvas.
 
+### 4.6 Gradasi, bayangan, sudut per pojok, dan latar bingkai (About #191)
+- Baris **Isi** punya tombol gradasi: warna akhir dan arahnya (0° ke atas, 90° ke kanan, seperti CSS). **Bayangan** punya Turun, Kabur, Geser, Pekat, dan warna. Tombol di isian Sudut membuka keempat pojok; sudut boleh melebihi batas seperempat sisi milik Excalidraw, jadi tombol bisa berbentuk pil.
+- Bingkai bisa diberi warna atau gradasi, tetapi tidak bayangan (isi bingkai dipotong di tepinya).
+- **Cara menyimpannya:** setelan di `customData.lbFx` benda aslinya. Gambarnya elemen `fx-<id benda>` (terkunci, `customData.lbFxOf`), berkasnya `fx-<sidik isi>`. Warna yang digambar pendampingnya ditulis `#rrggbb01` di benda aslinya: tidak terlihat, tetapi dalamnya tetap bisa dipegang.
+- Pendamping bukan isi papan: tidak muncul di Lapisan, tidak ikut dihitung saat menaruh benda, tidak diunggah (`filesToUpload`), dibuat lagi saat memuat (`effectFiles`), dan mengikuti bendanya saat dua perangkat digabung.
+- Selama benda ditarik, gambarnya direntangkan dulu dan digambar ulang saat dilepas. Gambar baru dimuat sebelum dipasang supaya papan tidak berkedip (`lib/effect-loader.ts`).
+- Di tema gelap Excalidraw membalik warna, jadi bayangan hitam terlihat sebagai pendar terang. Hasil ekspor memakai warna aslinya.
+- Logikanya di `packages/core/src/workspace/effects.ts`.
+
 ## 5. Penyimpanan & Sinkronisasi
 - **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
@@ -100,7 +109,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - [x] Tool Tabel (buat + ubah ukuran) dengan metadata `customData`
 - [x] Tool Rumus (sisipkan + ubah), tambahan 2026-12-25
 - [x] Panel Rancang (§4.3), tambahan 2026-12-25
-- [x] Panel Lapisan (§4.4) dan Gaya (§4.5), tambahan 2026-12-25
+- [x] Panel Lapisan (§4.4) Gaya (§4.5), dan efeknya (§4.6), tambahan 2026-12-25
 - [x] Bingkai jadi sampul kartu (§4.2), tambahan 2026-12-25
 - [x] Autosave lokal + simpan server + penanganan konflik tanpa kehilangan data (diuji: unit, komponen, E2E `e2e/workspace.spec.ts`)
 - [x] Gambar ke Storage + cache offline + thumbnail

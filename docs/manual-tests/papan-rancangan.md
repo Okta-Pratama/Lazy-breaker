@@ -40,3 +40,13 @@ Yang perlu dirasakan langsung: apakah angka dan warnanya enak diketuk dengan jar
 25. Ketuk **+** di Warna proyek, tunggu "Tersimpan", muat ulang. Warnanya masih ada.
 26. Di laptop, pilih tiga benda (tahan Shift) dan klik **Jarak tegak**. Jaraknya jadi sama.
 27. Klik tempat kosong, pilih warna garis, lalu gambar kotak baru. Kotaknya memakai warna itu.
+
+## Gradasi, bayangan, dan sudut
+Yang diperiksa: efek mengikuti bendanya di HP sungguhan, termasuk saat dua perangkat membuka papan yang sama.
+
+28. Pilih kartu di dalam bingkai. Di baris **Isi** ketuk ikon dua lingkaran (**Jadikan gradasi**). Kartunya bergradasi, dan baris **Akhir** serta **Arah** muncul.
+29. Ketuk **Tambah bayangan**, ubah Turun jadi 10 dan Kabur jadi 24. Bayangannya melunak ke bawah.
+30. Di isian **Sudut** ketuk ikon di ujungnya, lalu isi satu pojok dengan 40. Hanya pojok itu yang membulat.
+31. Tarik kartunya dengan jari, lalu perbesar dari pojoknya. Gradasi dan bayangannya ikut, dan rapi lagi setelah dilepas.
+32. Buka **Lapisan**, pilih bingkainya, lalu ketuk satu warna. Latar bingkainya berubah.
+33. Tunggu "Tersimpan", buka papan yang sama di laptop. Tampilannya sama persis, begitu juga di hasil **Ekspor PNG**.

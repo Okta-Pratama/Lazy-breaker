@@ -1,6 +1,6 @@
 # Rencana: papan tulis lebih lengkap seperti Figma
 
-> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). Diperluas 2026-12-25 ("fitur design di figma ada disini biar jadi 1", About #188), lalu **semua bagian disetujui pemilik 2026-12-25** ("semua yang ada di figma terapkan disini", About #189), termasuk pena vektor dan gabung bentuk yang tadinya tidak dikerjakan. **Selesai: D, E.** Dikerjakan berurutan dan di-push per bagian. Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
+> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). Diperluas 2026-12-25 ("fitur design di figma ada disini biar jadi 1", About #188), lalu **semua bagian disetujui pemilik 2026-12-25** ("semua yang ada di figma terapkan disini", About #189), termasuk pena vektor dan gabung bentuk yang tadinya tidak dikerjakan. **Selesai: D, E, G.** Dikerjakan berurutan dan di-push per bagian. Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
 > Contoh gambar bagian D: [PC](../../gaya-desain/lapisan-pc.png) · [HP](../../gaya-desain/lapisan-hp.png)
 
 ## Yang sudah ada
@@ -34,10 +34,10 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - **Komponen saya:** simpan pilihan sendiri lalu pakai di papan lain.
 - Kisi dan garis bantu yang mudah dinyalakan.
 
-## Bagian G: gradasi, bayangan, dan sudut per pojok
+## Bagian G: gradasi, bayangan, dan sudut per pojok ✅
 - Excalidraw tidak bisa menggambarnya, tetapi bisa menampilkan gambar SVG. Caranya sama dengan Rumus: kotaknya dibuat sebagai SVG, setelannya disimpan di `customData` supaya bisa diubah lagi.
 - **Sudah diuji di editor 2026-12-25:** SVG berisi gradasi, bayangan, dan sudut berbeda tampil benar, tersimpan ke server, muncul lagi setelah dimuat ulang, dan tetap tajam di 250%.
-- Yang harus dibereskan saat dikerjakan: kotak pilihan ikut melebar sampai ujung bayangan; ukuran yang ditarik harus menggambar ulang SVG supaya sudutnya tidak ikut melar; setiap perubahan membuat berkas baru, jadi berkas lama harus ikut dibersihkan.
+- Hasilnya (About #191): bendanya tetap bentuk biasa dan efeknya digambar di elemen gambar terkunci di bawahnya. Jadi kotak pilihannya tidak melebar, sudutnya digambar ulang saat ukuran berubah, dan gambarnya tidak pernah diunggah sehingga tidak ada berkas lama yang perlu dibersihkan.
 
 ## Bagian H: susun otomatis (auto layout)
 - Sebuah kelompok punya arah (datar atau tegak), jarak antarbenda, dan jarak tepi. Isi berubah, susunannya ikut rapi.
@@ -64,7 +64,7 @@ Menggambar bersama secara langsung dengan kursor anggota (rencana v2, 06 §9), p
 Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D ✅ → E ✅ → G → F → H → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
+D ✅ → E ✅ → G ✅ → F → H → I → J → K. Setiap bagian diuji lalu di-push; pemilik meninjau setelah semuanya selesai.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.
