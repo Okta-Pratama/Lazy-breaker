@@ -21,6 +21,12 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Angka pasti untuk posisi, lebar, tinggi, putaran, dan sudut.
 - Tombol perataan dan jarak merata yang langsung terlihat, tidak lagi di menu klik kanan.
 - Warna proyek: simpan beberapa warna lalu pakai lagi di semua elemen.
+- Contoh gambar: [PC](../../gaya-desain/ukuran-gaya-pc.png) · [HP](../../gaya-desain/ukuran-gaya-hp.png). **Menunggu persetujuan pemilik.**
+- Usulan tata letak: Gaya dan Komponen jadi satu panel di kanan dengan dua tab, menggantikan kotak gaya melayang bawaan Excalidraw. HP: lembar dari bawah dengan tab Ukuran, Warna, dan Garis.
+- Satu benda di dalam bingkai diratakan ke bingkainya; beberapa benda diratakan satu sama lain, dan jaraknya bisa disamakan.
+- Setelan yang jarang dipakai (gaya coretan, pola isian, jenis huruf) masuk "Pengaturan lain".
+- Usulan: warna proyek disimpan per papan, tanpa perubahan database.
+- Batas Excalidraw: sudut paling besar seperempat sisi terpendek, sama untuk keempat pojok.
 
 ## Bagian F: alat dan komponen tambahan
 - Bingkai tablet dan ukuran bebas.
@@ -47,5 +53,5 @@ D → E → F, masing-masing diuji dan dicoba pemilik sebelum lanjut.
 - HP sempit: panel tidak boleh menutupi kanvas.
 
 ## Yang perlu diputuskan pemilik
-1. Lanjut ke bagian E?
+1. Bagian E dikerjakan sesuai gambar?
 2. Dari tabel "besar" di atas, mana yang paling dibutuhkan?
