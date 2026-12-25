@@ -10,6 +10,8 @@ import { Button, cn } from '@lazy-breaker/ui';
 import {
   ChevronDown,
   ChevronRight,
+  Component,
+  Copy,
   Ellipsis,
   Eye,
   EyeOff,
@@ -46,12 +48,15 @@ interface Drop {
 export function LayersPanel({
   layers,
   selected,
+  components,
   docked,
   edits,
   onClose,
 }: {
   layers: Layer[];
   selected: string[];
+  /** Komponen induk dan salinannya, menurut id kelompok atau bendanya. */
+  components: Record<string, 'main' | 'copy'>;
   docked: boolean;
   edits: LayerEdits;
   onClose: () => void;
@@ -145,8 +150,11 @@ export function LayersPanel({
 
   const renderRow = (row: LayerRow) => {
     const { layer, depth, open, inside, covered } = row;
-    const Icon = layerIcon(layer);
+    const component = components[layer.groupId ?? layer.id];
+    const Icon = component === 'main' ? Component : component ? Copy : layerIcon(layer);
     const name = label(layer);
+    /** Lambang komponen induk dan salinannya juga terbaca saat disorot dan oleh pembaca layar. */
+    const spoken = component ? `${name}, ${t(`workspace.layers.component.${component}`)}` : name;
     const on = marked.has(layer.id);
     const dim = covered || layer.hidden;
     const line = drop?.overId === layer.id ? drop.position : null;
@@ -224,7 +232,8 @@ export function LayersPanel({
           <button
             type="button"
             aria-pressed={on}
-            title={name}
+            aria-label={spoken}
+            title={spoken}
             onClick={(e) => select(layer, e.detail > 0)}
             onDoubleClick={() => docked && setRenaming(layer.id)}
             onKeyDown={(e) => {

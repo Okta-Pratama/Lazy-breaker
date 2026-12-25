@@ -33,6 +33,8 @@ import {
   frameForDesign,
   hideLayer,
   inspect,
+  componentRoots,
+  copyOf,
   inspectPrototype,
   isArranged,
   isPreload,
@@ -43,6 +45,10 @@ import {
   newId,
   readLayers,
   readLayout,
+  makeMain,
+  matchMain,
+  readComponent,
+  releaseCopies,
   readPrototype,
   readTable,
   renameLayer,
@@ -58,6 +64,8 @@ import {
   styleSelection,
   syncEffects,
   usesLayouts,
+  syncCopies,
+  usesCopies,
   tableIdOfSelection,
   packDesign,
   placeDesign,
@@ -69,6 +77,7 @@ import {
   type Inspection,
   type Layer,
   type LayoutReading,
+  type ComponentReading,
   type PrototypeReading,
   type Scene,
   type SceneFile,
@@ -196,6 +205,8 @@ interface PanelView {
   inspection: Inspection | null;
   layout: LayoutReading | null;
   arranged: boolean;
+  component: ComponentReading | null | undefined;
+  components: ReturnType<typeof componentRoots>;
   newItem: NewItemStyle;
   board: BoardAids;
   prototype: PrototypeReading;
@@ -219,6 +230,8 @@ const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
     inspection: inspect(elements, selected),
     layout: readLayout(elements, selected),
     arranged: isArranged(elements, selected),
+    component: readComponent(elements, selected),
+    components: componentRoots(elements),
     newItem: readNewItemStyle(state),
     board: { grid: state.gridModeEnabled, guides: state.objectsSnapModeEnabled },
     prototype: inspectPrototype(elements, selected),
@@ -533,14 +546,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const rememberSettled = (elements: SceneElement[]) => {
     settled.current = {
       version: boardVersion(elements),
-      elements: usesLayouts(elements) ? elements.map((e) => ({ ...e })) : [],
+      elements:
+        usesLayouts(elements) || usesCopies(elements) ? elements.map((e) => ({ ...e })) : [],
     };
   };
-  /** Susun otomatis dirapikan setelah apa pun yang dilakukan Excalidraw sendiri; `null` = sudah rapi. */
+  /** Salinan mengikuti induknya lebih dulu, baru semuanya disusun; `null` = sudah rapi. */
+  const tidyBoard = (now: SceneElement[], stamp: EditStamp, before: SceneElement[] | null) => {
+    const followed = syncCopies(now, stamp, before);
+    const sized = followed && refitTexts(now, followed, stamp);
+    return settleLayouts(sized ?? now, stamp, before) ?? sized;
+  };
+  /** Dirapikan setelah apa pun yang dilakukan Excalidraw sendiri; `null` = sudah rapi. */
   const settleBoard = (excalidraw: ExcalidrawImperativeAPI) => {
     const all = boardElements(excalidraw);
     if (settled.current?.version === boardVersion(all)) return null;
-    const next = settleLayouts(all, editStamp(), settled.current?.elements ?? null);
+    const next = tidyBoard(all, editStamp(), settled.current?.elements ?? null);
     rememberSettled(next ?? all);
     return next;
   };
@@ -588,7 +608,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     const before = beforeDrag.current;
     if (!next && (live || !before)) return;
     const resized = next ? refitTexts(all, next, stamp) : all;
-    const fitted = settleLayouts(resized, stamp, all) ?? resized;
+    const fitted = tidyBoard(resized, stamp, all) ?? resized;
     const synced = syncEffects(fitted, stamp, {
       ready: (id) => readyEffects.current.has(id),
       moving: false,
@@ -683,6 +703,27 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     align: (edge) => editSelection((els, ids, stamp) => alignSelection(els, ids, edge, stamp)),
     arrange: (patch) =>
       editSelection((els, ids, stamp) => setLayout(els, ids, patch, stamp, elementId)),
+    component: (action) => {
+      const excalidraw = api.current;
+      const [id] = excalidraw ? readPanelView(excalidraw).selected : [];
+      if (!excalidraw || !id) return;
+      if (action === 'make') editScene((els, stamp) => makeMain(els, id, stamp, elementId));
+      else if (action === 'match') editScene((els, stamp) => matchMain(els, id, stamp));
+      else if (action === null) editScene((els, stamp) => releaseCopies(els, id, stamp));
+      else if (action === 'add') {
+        const target = designTarget(excalidraw);
+        const added = copyOf(boardElements(excalidraw), id, target, elementId);
+        putDesign(
+          excalidraw,
+          restoreElements(added as unknown as ExcalidrawElement[], null),
+          target.frame,
+        );
+      } else {
+        const { layers, component } = readPanelView(excalidraw);
+        const place = component && findLayer(layers, component.main);
+        if (place) layerEdits.select(place.layer, place.parent, false);
+      }
+    },
     distribute: (axis) =>
       editSelection((els, ids, stamp) => distributeSelection(els, ids, axis, stamp)),
     style: (patch, live) => {
@@ -1163,6 +1204,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             key={docked ? 'docked' : 'sheet'}
             layers={view.layers}
             selected={view.selected}
+            components={view.components}
             docked={docked}
             edits={layerEdits}
             onClose={() => setLayering(false)}
@@ -1319,6 +1361,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
                 inspection: view.inspection,
                 layout: view.layout,
                 arranged: view.arranged,
+                component: view.component,
                 newItem: view.newItem,
                 board: view.board,
                 onBoard: setAids,

@@ -737,3 +737,82 @@ test('Prototipe: titik biru ditarik ke bingkai lain, dicoba, dan tersimpan', asy
   await page.keyboard.press('Escape');
   await expect(player).toBeHidden();
 });
+
+test('Komponen induk: salinannya ikut berubah, yang dibuat berbeda tetap, dan bisa dilepas', async ({
+  page,
+}) => {
+  const a = await newUser('copies');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  const layers = page.getByRole('complementary', { name: 'Lapisan' });
+  const press = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  const size = (name: string) => panel.getByRole('textbox', { name, exact: true });
+  const row = (name: string) => layers.getByRole('button', { name, exact: true });
+  await press('Komponen');
+  for (const name of ['HP', 'Kartu']) {
+    await press(name);
+    await page.waitForTimeout(500);
+  }
+  await press('Gaya');
+  const main = panel.getByRole('switch', { name: 'Komponen induk' });
+  await main.click();
+  await expect(main).toBeChecked();
+  for (let i = 0; i < 2; i += 1) {
+    await press('Tambah salinan');
+    await expect(panel.getByText('Salinan komponen')).toBeVisible();
+    await press('Lihat induk');
+    await expect(main).toBeChecked();
+  }
+  await expect(panel.getByText('2 salinan ikut berubah')).toBeVisible();
+
+  // Tinggi induk diganti: semua salinan ikut, dan sekali urungkan mengembalikan semuanya.
+  await size('Tinggi').fill('90');
+  await size('Tinggi').press('Enter');
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  const copies = row('Judul kartu, salinan komponen');
+  await expect(copies).toHaveCount(2);
+  await copies.first().click();
+  await expect(size('Tinggi')).toHaveValue('90');
+  const canvas = page.locator('.excalidraw-container');
+  await canvas.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(size('Tinggi')).toHaveValue('128');
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(size('Tinggi')).toHaveValue('90');
+
+  // Yang dibuat berbeda di satu salinan tidak ditimpa induknya, sampai disamakan lagi.
+  await size('Lebar').fill('300');
+  await size('Lebar').press('Enter');
+  await expect(panel.getByRole('button', { name: 'Samakan dengan induk' })).toBeVisible();
+  await row('Judul kartu, komponen induk').click();
+  await size('Lebar').fill('200');
+  await size('Lebar').press('Enter');
+  await copies.last().click();
+  await expect(size('Lebar')).toHaveValue('200');
+  await copies.first().click();
+  await expect(size('Lebar')).toHaveValue('300');
+  await press('Samakan dengan induk');
+  await expect(size('Lebar')).toHaveValue('200');
+  await press('Lepas');
+  await expect(main).not.toBeChecked();
+  await expect(copies).toHaveCount(1);
+
+  // Diurungkan tanpa ada yang dipilih: lambangnya di Lapisan tetap ikut kembali.
+  await canvas.focus();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(copies).toHaveCount(2);
+
+  await expect(page.getByText('Tersimpan', { exact: true })).toBeVisible({ timeout: 45_000 });
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  await layers.getByRole('button', { name: 'Isi HP' }).click();
+  await expect(copies).toHaveCount(2);
+  await expect(row('Judul kartu, komponen induk')).toHaveCount(1);
+});

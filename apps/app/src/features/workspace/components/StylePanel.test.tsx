@@ -51,6 +51,7 @@ const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) =
     align: vi.fn(),
     distribute: vi.fn(),
     arrange: vi.fn(),
+    component: vi.fn(),
     style: vi.fn(),
     colors: vi.fn(),
   };
@@ -59,6 +60,7 @@ const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) =
     inspection,
     layout: null,
     arranged: false,
+    component: undefined,
     newItem,
     colors,
     edits,
@@ -245,5 +247,34 @@ describe('StylePanel', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Warna' }));
     expect(screen.getByRole('textbox', { name: 'Kode warna Isi' })).toHaveValue('E3F0FA');
+  });
+
+  it('komponen induk dinyalakan dengan sakelar, lalu menawarkan salinan', async () => {
+    const { props, edits, user } = setup(inspected([box('a')], ['a']));
+    const { rerender } = render(<StylePanel {...props} component={null} />);
+    await user.click(screen.getByRole('switch', { name: 'Komponen induk' }));
+    expect(edits.component).toHaveBeenLastCalledWith('make');
+    const main = { id: 'k', kind: 'main', copies: 0, main: 'a', changed: false } as const;
+    rerender(<StylePanel {...props} component={main} />);
+    await user.click(screen.getByRole('button', { name: 'Tambah salinan' }));
+    expect(edits.component).toHaveBeenLastCalledWith('add');
+    rerender(<StylePanel {...props} component={{ ...main, copies: 3 }} />);
+    expect(screen.getByText(/3 salinan ikut berubah/)).toBeInTheDocument();
+  });
+
+  it('salinan: bisa ke induknya, dilepas, dan disamakan hanya bila berbeda', async () => {
+    const { props, edits, user } = setup(inspected([box('a')], ['a']));
+    const copy = { id: 'k', kind: 'copy', copies: 1, main: 'b', changed: false } as const;
+    const { rerender } = render(<StylePanel {...props} component={copy} />);
+    expect(screen.queryByRole('button', { name: 'Samakan dengan induk' })).toBeNull();
+    rerender(<StylePanel {...props} component={{ ...copy, changed: true }} />);
+    for (const [name, action] of [
+      ['Lihat induk', 'show'],
+      ['Lepas', null],
+      ['Samakan dengan induk', 'match'],
+    ] as const) {
+      await user.click(screen.getByRole('button', { name }));
+      expect(edits.component).toHaveBeenLastCalledWith(action);
+    }
   });
 });

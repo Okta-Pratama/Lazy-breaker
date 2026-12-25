@@ -3,6 +3,7 @@ import {
   parseColor,
   toggleProjectColor,
   type AlignEdge,
+  type ComponentReading,
   type Axis,
   type Corners,
   type Gradient,
@@ -59,6 +60,8 @@ export interface StyleEdits {
   distribute: (axis: Axis) => void;
   /** `null` = matikan. */
   arrange: (patch: Partial<Layout> | null) => void;
+  /** Komponen induk dan salinannya; `null` = lepas atau matikan. */
+  component: (action: 'make' | 'add' | 'show' | 'match' | null) => void;
   /** `live` = masih digeser; satu langkah urungkan baru dicatat saat dilepas. */
   style: (patch: StylePatch, live: boolean) => void;
   colors: (next: string[]) => void;
@@ -119,6 +122,8 @@ export interface StylePanelProps {
   layout: LayoutReading | null;
   /** Letaknya ditentukan susunan induknya. */
   arranged: boolean;
+  /** `null` = bukan komponen; `undefined` = tidak bisa dijadikan komponen. */
+  component: ComponentReading | null | undefined;
   newItem: NewItemStyle;
   colors: string[];
   edits: StyleEdits;
@@ -131,6 +136,7 @@ function useSections({
   inspection,
   layout,
   arranged,
+  component,
   newItem,
   colors,
   edits,
@@ -365,6 +371,72 @@ function useSections({
       ) : null}
     </Field>
   ) : null;
+
+  const buttonSize = cn('px-2 font-normal', tall ? 'h-11' : 'h-9');
+  const master =
+    component === undefined ? null : component?.kind === 'copy' ? (
+      <Field title={t('workspace.style.component.copyTitle')}>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className={buttonSize}
+            onClick={() => edits.component('show')}
+          >
+            {t('workspace.style.component.show')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className={buttonSize}
+            onClick={() => edits.component(null)}
+          >
+            {t('workspace.style.component.release')}
+          </Button>
+          {component.changed ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(buttonSize, 'col-span-2')}
+              onClick={() => edits.component('match')}
+            >
+              {t('workspace.style.component.match')}
+            </Button>
+          ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground">{t('workspace.style.component.copyNote')}</p>
+      </Field>
+    ) : (
+      <Field
+        title={t('workspace.style.component.title')}
+        action={
+          <Switch
+            aria-label={t('workspace.style.component.title')}
+            checked={component !== null}
+            onCheckedChange={(on) => edits.component(on ? 'make' : null)}
+          />
+        }
+      >
+        {component ? (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              className={buttonSize}
+              onClick={() => edits.component('add')}
+            >
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.style.component.add')}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              {component.copies > 0
+                ? t('workspace.style.component.copies', { count: component.copies })
+                : t('workspace.style.component.none')}
+            </p>
+          </>
+        ) : null}
+      </Field>
+    );
 
   const paint =
     targets.length > 0 ? (
@@ -759,6 +831,7 @@ function useSections({
     geometry,
     align,
     arrange,
+    master,
     paint,
     stroke,
     shade,
@@ -795,6 +868,7 @@ export function StylePanel(props: StylePanelProps) {
       {s.geometry}
       {s.align}
       {s.arrange}
+      {s.master}
       {s.textFirst ? s.text : null}
       {s.arrowFirst ? s.arrow : null}
       {s.paint}
@@ -852,6 +926,7 @@ export function StyleSheet({
           {s.geometry}
           {s.align}
           {s.arrange}
+          {s.master}
         </>
       ) : (
         s.aids

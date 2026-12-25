@@ -1521,6 +1521,10 @@
         "freedraw": "Drawing",
         "image": "Image",
         "other": "Object"
+      },
+      "component": {
+        "main": "main component",
+        "copy": "component copy"
       }
     },
     "style": {
@@ -1685,6 +1689,18 @@
         "padLabel": "Edge spacing",
         "locked": "Locked items stay where they are.",
         "held": "Auto layout sets its position. Drag it on the canvas to change the order."
+      },
+      "component": {
+        "title": "Main component",
+        "none": "When you change this one, every copy follows. Make a copy with this button, Ctrl+D, or copy and paste.",
+        "copies_one": "{{count}} copy follows when you change this one.",
+        "copies_other": "{{count}} copies follow when you change this one.",
+        "add": "Add a copy",
+        "copyTitle": "Component copy",
+        "copyNote": "Changes along with its main component. What you change here only applies to this copy.",
+        "show": "Show main",
+        "release": "Detach",
+        "match": "Match the main component"
       }
     },
     "new": "New board",

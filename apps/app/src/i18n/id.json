@@ -1521,6 +1521,10 @@
         "freedraw": "Coretan",
         "image": "Gambar",
         "other": "Benda"
+      },
+      "component": {
+        "main": "komponen induk",
+        "copy": "salinan komponen"
       }
     },
     "style": {
@@ -1685,6 +1689,18 @@
         "padLabel": "Jarak tepi",
         "locked": "Benda yang dikunci tetap di tempatnya.",
         "held": "Letaknya mengikuti Susun otomatis. Tarik di kanvas untuk mengubah urutannya."
+      },
+      "component": {
+        "title": "Komponen induk",
+        "none": "Saat yang ini diubah, semua salinannya ikut. Buat salinan dengan tombol ini, Ctrl+D, atau salin dan tempel.",
+        "copies_one": "{{count}} salinan ikut berubah saat yang ini diubah.",
+        "copies_other": "{{count}} salinan ikut berubah saat yang ini diubah.",
+        "add": "Tambah salinan",
+        "copyTitle": "Salinan komponen",
+        "copyNote": "Ikut berubah bersama induknya. Yang kamu ubah di sini hanya berlaku di salinan ini.",
+        "show": "Lihat induk",
+        "release": "Lepas",
+        "match": "Samakan dengan induk"
       }
     },
     "new": "Papan baru",
