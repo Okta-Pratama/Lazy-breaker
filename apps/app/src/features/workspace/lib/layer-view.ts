@@ -89,3 +89,10 @@ export function ancestorsOf(layers: Layer[], id: string): string[] {
   }
   return [];
 }
+
+/** Nama yang tampil: dari pengguna, dari tulisannya, atau jenis bendanya. */
+export const layerName = (
+  layer: Layer,
+  typeName: (type: ReturnType<typeof layerType>) => string,
+): string =>
+  layer.name || layer.text.replace(/\s+/g, ' ').slice(0, 80) || typeName(layerType(layer));

@@ -1458,6 +1458,111 @@
         "other": "Object"
       }
     },
+    "style": {
+      "title": "Style",
+      "close": "Close style",
+      "newTitle": "New item",
+      "newItem": "Nothing is selected. The style below applies to the next item you draw.",
+      "selected": "{{count}} items selected",
+      "mixed": "Mixed",
+      "none": "None",
+      "geometry": "Position and size",
+      "x": "X position",
+      "y": "Y position",
+      "width": "Width",
+      "height": "Height",
+      "widthShort": "W",
+      "heightShort": "H",
+      "angle": "Rotation",
+      "radius": "Corners",
+      "sharp": "Sharp",
+      "round": "Round",
+      "align": "Align",
+      "alignToFrame": "Align to frame",
+      "edges": {
+        "left": "Align left",
+        "center": "Center horizontally",
+        "right": "Align right",
+        "top": "Align top",
+        "middle": "Center vertically",
+        "bottom": "Align bottom"
+      },
+      "spacing": {
+        "horizontal": "Space across",
+        "vertical": "Space down"
+      },
+      "color": "Color",
+      "fill": "Fill",
+      "stroke": "Stroke",
+      "textColor": "Text",
+      "pick": "Pick {{name}} color",
+      "code": "{{name}} color code",
+      "clear": "No {{name}}",
+      "palette": "Project colors",
+      "paletteFor": "for {{name}}",
+      "use": "Use color {{color}}",
+      "keep": "Save this color to the project",
+      "forget": "Remove this color from the project",
+      "strokeWidth": "Stroke width",
+      "widths": {
+        "1": "Thin",
+        "2": "Medium",
+        "4": "Thick"
+      },
+      "strokeStyle": "Stroke style",
+      "strokes": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted"
+      },
+      "opacity": "Opacity",
+      "text": "Text",
+      "font": "Font",
+      "fonts": {
+        "hand": "Hand",
+        "neat": "Neat",
+        "code": "Code"
+      },
+      "fontSize": "Font size",
+      "fontSizeShort": "Size",
+      "textAlign": "Text alignment",
+      "aligns": {
+        "left": "Align text left",
+        "center": "Center text",
+        "right": "Align text right"
+      },
+      "line": "Line shape",
+      "straight": "Straight",
+      "curved": "Curved",
+      "startArrowhead": "Start",
+      "endArrowhead": "End",
+      "arrowheads": {
+        "none": "None",
+        "arrow": "Arrow",
+        "triangle": "Triangle",
+        "circle": "Circle",
+        "bar": "Bar",
+        "other": "Other"
+      },
+      "roughness": "Sketchiness",
+      "sketches": {
+        "0": "Neat",
+        "1": "Slight",
+        "2": "Sketchy"
+      },
+      "fillStyle": "Fill pattern",
+      "fills": {
+        "solid": "Solid",
+        "hachure": "Hatch",
+        "cross-hatch": "Cross"
+      },
+      "more": "More settings",
+      "tabs": {
+        "size": "Size",
+        "color": "Color",
+        "line": "Stroke and text"
+      }
+    },
     "new": "New board"
   },
   "books": {

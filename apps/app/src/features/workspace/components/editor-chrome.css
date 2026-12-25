@@ -62,9 +62,8 @@
   display: none;
 }
 
-/* Panel gaya (garis, isi, tembus pandang) di kanan: sisi kiri dipakai panel Lapisan. */
-.lb-whiteboard .excalidraw .App-menu_top__left .App-menu__left {
-  right: 0;
-  /* Di bawah petunjuk alat, yang memanjang dari tengah. */
-  margin-top: 1.5rem;
+/* Gaya diatur dari panel Lazybreaker (06 §4.5). Tombol palet di HP tetap ada dan membukanya. */
+.lb-whiteboard .excalidraw .selected-shape-actions,
+.lb-whiteboard .excalidraw .App-mobile-menu {
+  display: none;
 }

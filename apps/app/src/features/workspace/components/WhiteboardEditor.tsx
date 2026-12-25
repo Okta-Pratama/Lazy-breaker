@@ -16,30 +16,40 @@ import type {
   ExcalidrawInitialDataState,
 } from '@excalidraw/excalidraw/types';
 import {
+  alignSelection,
   buildTemplate,
   cleanScene,
   createDesignComponent,
   createDesignFrame,
   createFormula,
   createTable,
+  DEFAULT_PROJECT_COLORS,
   deleteLayer,
+  distributeSelection,
+  findLayer,
   formulaOfSelection,
   frameAt,
   frameForDesign,
   hideLayer,
+  inspect,
   isTemplateId,
   lockLayer,
   moveLayer,
+  moveSelection,
   newId,
   readLayers,
   readTable,
   renameLayer,
   replaceFormula,
+  resizeSelection,
   resizeTable,
+  rotateSelection,
   selectedLayerIds,
+  styleSelection,
   tableIdOfSelection,
   type EditStamp,
   type ElementSkeleton,
+  type Inspection,
   type Layer,
   type Scene,
   type SceneElement,
@@ -56,6 +66,7 @@ import {
   Pencil,
   Plus,
   Sigma,
+  SlidersHorizontal,
   Table2,
   TableProperties,
 } from 'lucide-react';
@@ -71,18 +82,22 @@ import '../lib/excalidraw-assets';
 import { DESIGN_MIME, readDesignItem, type DesignItem } from '../lib/design-items';
 import { buildExport, type ExportFormat } from '../lib/export';
 import { renderPng, renderSvg } from '../lib/render';
-import { fitTextToFont, loadDesignFont } from '../lib/fit-text-to-font';
+import { fitTextToFont, loadTextFont } from '../lib/fit-text-to-font';
 import type { FormulaImage } from '../lib/formula-engine';
 import { useLinkedCards, type WhiteboardRow } from '../lib/hooks';
+import { layerName } from '../lib/layer-view';
+import { refitTexts } from '../lib/measure-text';
+import { newItemPatch, readNewItemStyle, type NewItemStyle } from '../lib/new-item-style';
 import { sceneSignature } from '../lib/scene-signature';
 import { useIsDark } from '../lib/use-is-dark';
 import { useEditingSession } from '../lib/use-editing-session';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
-import { DesignPanel } from './DesignPanel';
+import { DesignPanel, type DesignTab } from './DesignPanel';
 import { ExportSheet } from './ExportSheet';
 import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { LayersPanel, type LayerEdits } from './LayersPanel';
 import { SaveIndicator } from './SaveIndicator';
+import type { StyleEdits } from './StylePanel';
 import { TableSheet, type TableSheetMode } from './TableSheet';
 import { useTemplateLabels } from '../lib/use-template-labels';
 
@@ -105,21 +120,30 @@ const viewOf = (state: AppState) => ({
   height: state.height / state.zoom.value,
 });
 
-/** Panel gaya Excalidraw di kanan kanvas, termasuk jaraknya. */
-const STYLE_PANEL_WIDTH = 232;
-/** Bagian kanvas yang tertutup lembar Lapisan di HP. */
-const LAYER_SHEET_SHARE = 0.54;
+/** Bagian kanvas yang tertutup lembar Lapisan atau Gaya di HP. */
+const SHEET_SHARE = 0.54;
 const NOTHING_SELECTED = { selectedElementIds: {}, selectedGroupIds: {}, editingGroupId: null };
 
-interface LayerView {
+/** Yang ditampilkan panel Lapisan dan Gaya. */
+interface PanelView {
   layers: Layer[];
   selected: string[];
+  inspection: Inspection | null;
+  newItem: NewItemStyle;
 }
 
-const readLayerView = (elements: readonly ExcalidrawElement[], state: AppState): LayerView => {
-  const layers = readLayers(asSceneElements(elements));
+const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
+  const elements = asSceneElements(excalidraw.getSceneElements());
+  const state = excalidraw.getAppState();
+  const layers = readLayers(elements);
   const ids = Object.keys(state.selectedElementIds).filter((id) => state.selectedElementIds[id]);
-  return { layers, selected: selectedLayerIds(layers, new Set(ids)) };
+  const selected = selectedLayerIds(layers, new Set(ids));
+  return {
+    layers,
+    selected,
+    inspection: inspect(elements, selected),
+    newItem: readNewItemStyle(state),
+  };
 };
 
 export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
@@ -139,16 +163,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     null,
   );
   const [formulaMode, setFormulaMode] = useState<FormulaSheetMode | null>(null);
-  const [designing, setDesigning] = useState(false);
   const [layering, setLayering] = useState(false);
-  const [layerView, setLayerView] = useState<LayerView>({ layers: [], selected: [] });
-  const layerTimer = useRef<number | undefined>(undefined);
+  const [view, setView] = useState<PanelView | null>(null);
+  const viewTimer = useRef<number | undefined>(undefined);
+  /** Warna proyek yang tersimpan; disalin ke state hanya untuk ditampilkan. */
+  const savedColors = useRef<string[] | undefined>(undefined);
+  const [colors, setColors] = useState<string[] | undefined>(undefined);
+  /** Ada perubahan "sambil digeser" yang belum dicatat sebagai satu langkah urungkan. */
+  const uncaptured = useRef(false);
   /** Nama bingkai digambar Excalidraw sebagai teks HTML, jadi tidak ikut tembus pandang. */
   const [hiddenFrames, setHiddenFrames] = useState('');
   /** Cukup lebar untuk panel di samping kanvas; selain itu panelnya jadi lembar. */
   const docked = useMediaQuery('(min-width: 1024px)');
   /** Dua panel sekaligus masih menyisakan kanvas yang cukup untuk tata letak laptop Excalidraw. */
   const roomy = useMediaQuery('(min-width: 1280px)');
+  const [tab, setTab] = useState<DesignTab | null>(docked ? 'style' : null);
   const platform = usePlatform();
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
@@ -167,6 +196,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         if (images.length > 0) {
           excalidraw.addFiles(images as unknown as Parameters<typeof excalidraw.addFiles>[0]);
         }
+        savedColors.current = scene.appState.lbColors;
+        setColors(scene.appState.lbColors ?? DEFAULT_PROJECT_COLORS);
         excalidraw.updateScene({
           elements: scene.elements as unknown as ExcalidrawElement[],
           captureUpdate: CaptureUpdateAction.NEVER,
@@ -179,7 +210,12 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       },
       signature() {
         const elements = api.current?.getSceneElements();
-        return elements ? sceneSignature({ elements: asSceneElements(elements) }) : null;
+        return elements
+          ? sceneSignature({
+              elements: asSceneElements(elements),
+              appState: { lbColors: savedColors.current },
+            })
+          : null;
       },
     }),
     [],
@@ -209,35 +245,40 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.load.kind]);
 
+  const initialColors =
+    session.load.kind === 'ready' ? session.load.initial.appState.lbColors : undefined;
+
   /** Dipanggil setiap kanvas berubah (juga selama menggeser), jadi dibaca paling sering tiap 80 ms. */
-  const refreshLayers = () => {
-    if (layerTimer.current !== undefined) return;
-    layerTimer.current = window.setTimeout(() => {
-      layerTimer.current = undefined;
-      const excalidraw = api.current;
-      if (!excalidraw) return;
-      const next = readLayerView(excalidraw.getSceneElements(), excalidraw.getAppState());
-      setLayerView((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+  const refreshView = () => {
+    if (viewTimer.current !== undefined) return;
+    viewTimer.current = window.setTimeout(() => {
+      viewTimer.current = undefined;
+      if (!api.current) return;
+      const next = readPanelView(api.current);
+      setView((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
     }, 80);
   };
   useEffect(
     () => () => {
-      window.clearTimeout(layerTimer.current);
-      layerTimer.current = undefined;
+      window.clearTimeout(viewTimer.current);
+      viewTimer.current = undefined;
     },
     [],
   );
 
   const toggleLayers = () => {
-    const excalidraw = api.current;
-    if (!layering && excalidraw)
-      setLayerView(readLayerView(excalidraw.getSceneElements(), excalidraw.getAppState()));
-    if (!layering && !roomy) setDesigning(false);
+    if (!layering && api.current) setView(readPanelView(api.current));
+    if (!layering && !roomy) setTab(null);
     setLayering(!layering);
   };
-  const toggleDesign = () => {
-    if (!designing && !roomy) setLayering(false);
-    setDesigning(!designing);
+  const openTab = (next: DesignTab | null) => {
+    if (next && api.current) setView(readPanelView(api.current));
+    if (next && !roomy) setLayering(false);
+    setTab(next);
+    if (next !== 'style' || docked || !api.current) return;
+    // Lembarnya menutup separuh bawah kanvas; yang diatur harus tetap terlihat.
+    const ids = api.current.getAppState().selectedElementIds;
+    reveal(api.current.getSceneElements().filter((e) => ids[e.id]));
   };
 
   const onChange = (
@@ -251,10 +292,19 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       .join(' ');
     if (frames !== hiddenFrames) setHiddenFrames(frames);
     if (readOnly) return;
-    if (layering) refreshLayers();
+    if (layering || tab === 'style') refreshView();
+    // Tombol palet di HP: panel bawaannya diganti lembar Gaya.
+    if (appState.openMenu === 'shape')
+      window.setTimeout(() => {
+        api.current?.updateScene({
+          appState: { openMenu: null },
+          captureUpdate: CaptureUpdateAction.NEVER,
+        });
+        openTab('style');
+      });
     const scene = {
       elements: asSceneElements(elements),
-      appState: appState as unknown as Record<string, unknown>,
+      appState: { ...appState, lbColors: savedColors.current } as Record<string, unknown>,
       files: files as unknown as Scene['files'],
     };
     latest.current = scene;
@@ -355,28 +405,52 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const focusCanvas = () =>
     canvas.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus();
 
-  const editLayers = (
+  const editScene = (
     change: (elements: SceneElement[], stamp: EditStamp) => SceneElement[] | null,
-    deselect = false,
+    { deselect = false, live = false } = {},
   ) => {
     const excalidraw = api.current;
     if (!excalidraw) return;
-    const next = change(asSceneElements(excalidraw.getSceneElementsIncludingDeleted()), {
-      nonce: Math.floor(Math.random() * 2 ** 31),
-      now: Date.now(),
-    });
-    if (!next) return;
+    const all = asSceneElements(excalidraw.getSceneElementsIncludingDeleted());
+    const stamp = { nonce: Math.floor(Math.random() * 2 ** 31), now: Date.now() };
+    const next = change(all, stamp);
+    // Dilepas tanpa perubahan lagi: hasil geserannya tetap harus dicatat untuk urungkan.
+    if (!next && (live || !uncaptured.current)) return;
+    uncaptured.current = live;
     excalidraw.updateScene({
-      elements: next as unknown as ExcalidrawElement[],
+      elements: (next ? refitTexts(all, next, stamp) : all) as unknown as ExcalidrawElement[],
       ...(deselect ? { appState: NOTHING_SELECTED } : {}),
-      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      captureUpdate: live ? CaptureUpdateAction.EVENTUALLY : CaptureUpdateAction.IMMEDIATELY,
     });
   };
+
+  /** Geser kanvas hanya bila ada yang tidak terlihat. */
+  const reveal = (target: readonly ExcalidrawElement[]) => {
+    const excalidraw = api.current;
+    if (!excalidraw || target.length === 0) return;
+    const state = excalidraw.getAppState();
+    const seen = viewOf(state);
+    const covered = docked ? 0 : seen.height * SHEET_SHARE;
+    const visible = target.every(
+      (e) =>
+        e.x >= seen.x &&
+        e.y >= seen.y &&
+        e.x + e.width <= seen.x + seen.width &&
+        e.y + e.height <= seen.y + seen.height - covered,
+    );
+    if (visible) return;
+    excalidraw.scrollToContent(target, {
+      fitToContent: true,
+      viewportZoomFactor: 0.9,
+      animate: true,
+      canvasOffsets: { top: 72, bottom: docked ? 0 : state.height * SHEET_SHARE },
+    });
+  };
+
   const layerEdits: LayerEdits = {
     select: (layer, parent, byPointer) => {
       const excalidraw = api.current;
       if (!excalidraw) return;
-      const state = excalidraw.getAppState();
       // Yang terkunci tidak dipilih: tombol panah atau Hapus akan tetap mengubahnya.
       const usable = !layer.locked && !layer.hidden;
       excalidraw.updateScene({
@@ -390,38 +464,74 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         captureUpdate: CaptureUpdateAction.NEVER,
       });
       const ids = new Set(layer.elementIds);
-      const target = excalidraw.getSceneElements().filter((e) => ids.has(e.id));
-      const view = viewOf(state);
-      const covered = docked ? 0 : view.height * LAYER_SHEET_SHARE;
-      const visible = target.every(
-        (e) =>
-          e.x >= view.x &&
-          e.y >= view.y &&
-          e.x + e.width <= view.x + view.width &&
-          e.y + e.height <= view.y + view.height - covered,
-      );
-      if (!visible)
-        excalidraw.scrollToContent(target, {
-          fitToContent: true,
-          viewportZoomFactor: 0.9,
-          animate: true,
-          canvasOffsets: docked
-            ? { right: STYLE_PANEL_WIDTH, top: 72 }
-            : { top: 72, bottom: state.height * LAYER_SHEET_SHARE },
-        });
+      reveal(excalidraw.getSceneElements().filter((e) => ids.has(e.id)));
       if (docked && byPointer) focusCanvas();
     },
-    rename: (id, name) => editLayers((els, stamp) => renameLayer(els, id, name, stamp)),
-    hide: (id, hidden) => editLayers((els, stamp) => hideLayer(els, id, hidden, stamp), hidden),
-    lock: (id, locked) => editLayers((els, stamp) => lockLayer(els, id, locked, stamp), locked),
-    move: (id, target) => editLayers((els, stamp) => moveLayer(els, id, target, stamp)),
-    remove: (id) => editLayers((els, stamp) => deleteLayer(els, id, stamp), true),
+    rename: (id, name) => editScene((els, stamp) => renameLayer(els, id, name, stamp)),
+    hide: (id, hidden) =>
+      editScene((els, stamp) => hideLayer(els, id, hidden, stamp), { deselect: hidden }),
+    lock: (id, locked) =>
+      editScene((els, stamp) => lockLayer(els, id, locked, stamp), { deselect: locked }),
+    move: (id, target) => editScene((els, stamp) => moveLayer(els, id, target, stamp)),
+    remove: (id) => editScene((els, stamp) => deleteLayer(els, id, stamp), { deselect: true }),
   };
+
+  /** Ubah benda yang sedang dipilih; pilihannya dibaca saat dipakai, bukan dari render terakhir. */
+  const editSelection = (
+    change: (elements: SceneElement[], ids: string[], stamp: EditStamp) => SceneElement[] | null,
+    live = false,
+  ) => {
+    if (!api.current) return;
+    const { selected } = readPanelView(api.current);
+    editScene((els, stamp) => change(els, selected, stamp), { live });
+  };
+  const styleEdits: StyleEdits = {
+    move: (to) => editSelection((els, ids, stamp) => moveSelection(els, ids, to, stamp)),
+    resize: (size) => editSelection((els, ids, stamp) => resizeSelection(els, ids, size, stamp)),
+    rotate: (deg) => editSelection((els, ids, stamp) => rotateSelection(els, ids, deg, stamp)),
+    align: (edge) => editSelection((els, ids, stamp) => alignSelection(els, ids, edge, stamp)),
+    distribute: (axis) =>
+      editSelection((els, ids, stamp) => distributeSelection(els, ids, axis, stamp)),
+    style: (patch, live) => {
+      if (!api.current) return;
+      if (readPanelView(api.current).selected.length === 0) {
+        api.current.updateScene({
+          appState: newItemPatch(patch) as AppState,
+          captureUpdate: CaptureUpdateAction.NEVER,
+        });
+        return;
+      }
+      const apply = () =>
+        editSelection((els, ids, stamp) => styleSelection(els, ids, patch, stamp), live);
+      if (patch.fontFamily === undefined) apply();
+      else void loadTextFont(patch.fontFamily).then(apply);
+    },
+    colors: (next) => {
+      savedColors.current = next;
+      setColors(next);
+      if (!latest.current) return;
+      const scene = {
+        ...latest.current,
+        appState: { ...latest.current.appState, lbColors: next },
+      };
+      latest.current = scene;
+      session.onSceneChange(scene);
+    },
+  };
+  const selectedLayers = (view?.selected ?? []).flatMap((id) =>
+    view ? (findLayer(view.layers, id)?.layer ?? []) : [],
+  );
+  const [onlyLayer] = selectedLayers;
+  const selectionName = !onlyLayer
+    ? null
+    : selectedLayers.length > 1
+      ? t('workspace.style.selected', { count: selectedLayers.length })
+      : layerName(onlyLayer, (type) => t(`workspace.layers.types.${type}`));
 
   /** `drop` = dilepas di titik layar itu; tanpa itu, letaknya dicarikan. */
   const insertDesign = async (item: DesignItem, drop?: { clientX: number; clientY: number }) => {
     // Komponen berisi teks: tanpa hurufnya, lebar teks salah ukur.
-    if (item.type === 'component') await loadDesignFont();
+    if (item.type === 'component') await loadTextFont();
     const excalidraw = api.current;
     if (!excalidraw) return;
     const state = excalidraw.getAppState();
@@ -456,8 +566,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         fitToContent: true,
         viewportZoomFactor: 0.95,
         animate: true,
-        // Bagian kanvas yang tertutup alat Excalidraw: panel gaya di kanan, atau bar atas dan bawah.
-        canvasOffsets: docked ? { right: STYLE_PANEL_WIDTH, top: 72 } : { top: 72, bottom: 72 },
+        // Bagian kanvas yang tertutup alat Excalidraw.
+        canvasOffsets: { top: 72, bottom: docked ? 0 : 72 },
       });
       return;
     }
@@ -656,10 +766,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           variant="outline"
           size="sm"
           aria-label={t('workspace.design.button')}
-          aria-expanded={designing}
+          aria-expanded={tab !== null}
           className="aria-expanded:bg-secondary max-sm:hidden"
           disabled={!canInsert}
-          onClick={toggleDesign}
+          onClick={() => openTab(tab ? null : docked ? 'style' : 'components')}
         >
           <Component aria-hidden="true" strokeWidth={1.75} />
           <span aria-hidden="true" className="hidden lg:inline">
@@ -684,7 +794,11 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               <Layers aria-hidden="true" strokeWidth={1.75} />
               {t('workspace.layers.button')}
             </MenuItem>
-            <MenuItem onSelect={() => setDesigning(true)}>
+            <MenuItem onSelect={() => openTab('style')}>
+              <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.style.title')}
+            </MenuItem>
+            <MenuItem onSelect={() => openTab('components')}>
               <Component aria-hidden="true" strokeWidth={1.75} />
               {t('workspace.design.button')}
             </MenuItem>
@@ -767,11 +881,11 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         </style>
       ) : null}
       <div className="relative flex min-h-0 flex-1">
-        {layering && canInsert ? (
+        {layering && canInsert && view ? (
           <LayersPanel
             key={docked ? 'docked' : 'sheet'}
-            layers={layerView.layers}
-            selected={layerView.selected}
+            layers={view.layers}
+            selected={view.selected}
             docked={docked}
             edits={layerEdits}
             onClose={() => setLayering(false)}
@@ -831,6 +945,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               initialData={initialData}
               excalidrawAPI={(instance) => {
                 api.current = instance;
+                savedColors.current = initialColors;
                 // Papan berisi langsung terlihat utuh (diperkecil bila perlu, tidak diperbesar), juga di HP.
                 if (initialData.elements?.length) {
                   const fit = () =>
@@ -907,18 +1022,29 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             </Excalidraw>
           ) : null}
         </div>
-        <DesignPanel
-          open={designing && canInsert}
-          docked={docked}
-          onClose={() => setDesigning(false)}
-          onPick={(item, byPointer) => {
-            // Lembarnya menutupi kanvas: ditutup supaya hasilnya langsung terlihat.
-            if (!docked) setDesigning(false);
-            const inserted = insertDesign(item);
-            // Pengguna keyboard tetap di panel, supaya bisa menambah komponen berikutnya.
-            if (docked && byPointer) void inserted.then(focusCanvas);
-          }}
-        />
+        {canInsert ? (
+          <DesignPanel
+            tab={tab}
+            docked={docked}
+            name={selectionName}
+            style={
+              view && {
+                inspection: view.inspection,
+                newItem: view.newItem,
+                colors: colors ?? initialColors ?? DEFAULT_PROJECT_COLORS,
+                edits: styleEdits,
+              }
+            }
+            onTab={openTab}
+            onPick={(item, byPointer) => {
+              // Lembarnya menutupi kanvas: ditutup supaya hasilnya langsung terlihat.
+              if (!docked) setTab(null);
+              const inserted = insertDesign(item);
+              // Pengguna keyboard tetap di panel, supaya bisa menambah komponen berikutnya.
+              if (docked && byPointer) void inserted.then(focusCanvas);
+            }}
+          />
+        ) : null}
       </div>
 
       <ExportSheet

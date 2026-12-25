@@ -108,7 +108,7 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
   // A menggambar satu bingkai dan isinya.
   await pageA.goto(`/workspace/${whiteboard.id}`);
   await expect(pageA.locator('.excalidraw canvas').first()).toBeVisible();
-  await pageA.mouse.click(1000, 600);
+  await pageA.mouse.click(960, 650);
   await draw(pageA, 'f', [400, 200], [600, 600]);
   await draw(pageA, 'r', [430, 250], [570, 300]);
   // "Tersimpan" sudah tertulis sejak papan dibuka, jadi yang ditunggu berkasnya di server.
@@ -165,8 +165,8 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
   await pageB.waitForTimeout(1500);
   const before = await coverA.getAttribute('src');
   // Bingkainya disorot di tengah layar. Klik dulu di tempat kosong agar tombol sampai ke kanvas.
-  await pageB.mouse.click(1100, 550);
-  await draw(pageB, 'r', [600, 420], [680, 470]);
+  await pageB.mouse.click(960, 650);
+  await draw(pageB, 'r', [470, 420], [540, 470]);
   await expect
     .poll(async () => (await frame())?.image_path ?? '', { timeout: 60_000 })
     .toContain(b.id);
@@ -175,7 +175,7 @@ test('Rancangan: bingkai papan tim jadi sampul kartu, dan ikut berubah saat angg
   await expect.poll(() => coverA.getAttribute('src'), { timeout: 45_000 }).not.toBe(before);
 
   // Bingkainya dihapus dari papan: kartunya tetap ada, sampulnya hilang, alasannya tertulis.
-  await pageB.mouse.click(1100, 550);
+  await pageB.mouse.click(960, 650);
   await pageB.keyboard.press('ControlOrMeta+a');
   await pageB.keyboard.press('Delete');
   await expect(coverA).toBeHidden({ timeout: 60_000 });
@@ -196,8 +196,9 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   const id = page.url().split('/').pop() ?? '';
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Rancang' }).click();
+  // Di laptop panelnya sudah terbuka, di tab Gaya.
   const panel = page.getByRole('complementary', { name: 'Rancang' });
+  await panel.getByRole('button', { name: 'Komponen' }).click();
   await panel.getByRole('button', { name: 'HP' }).click();
   await panel.getByRole('button', { name: 'Tombol' }).click();
   // Kanvas langsung menerima keyboard: yang baru disisipkan bisa dihapus, lalu diurungkan.
@@ -207,9 +208,8 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   const canvas = page.locator('.excalidraw canvas').last();
   const box = await canvas.boundingBox();
   if (!box) throw new Error('kanvas tidak terlihat');
-  // Bingkainya dipusatkan di kiri panel gaya (232 px).
   await panel.getByRole('button', { name: 'Kartu' }).dragTo(canvas, {
-    targetPosition: { x: (box.width - 232) / 2, y: box.height * 0.6 },
+    targetPosition: { x: box.width / 2, y: box.height * 0.6 },
   });
 
   interface Saved {
@@ -253,8 +253,8 @@ test('Lapisan: urutan, sembunyi, kunci, dan nama tersimpan; pindah bingkai denga
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Rancang' }).click();
   const design = page.getByRole('complementary', { name: 'Rancang' });
+  await design.getByRole('button', { name: 'Komponen' }).click();
   for (const name of ['HP', 'Isian', 'Tombol', 'Laptop']) {
     await design.getByRole('button', { name }).click();
     await page.waitForTimeout(600);
@@ -309,4 +309,58 @@ test('Lapisan: urutan, sembunyi, kunci, dan nama tersimpan; pindah bingkai denga
   await expect(layers.getByRole('button', { name: 'Buka kunci Tombol Masuk' })).toBeVisible();
   await layers.getByRole('button', { name: 'Tampilkan Laptop' }).click();
   await expect(page.locator('[id*="-frame-name-"]:visible')).toHaveCount(2);
+});
+
+test('Gaya: ukuran, warna, rata, dan warna proyek berlaku, bisa diurungkan, dan tersimpan', async ({
+  page,
+}) => {
+  const a = await newUser('style');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  await panel.getByRole('button', { name: 'Komponen' }).click();
+  for (const name of ['HP', 'Tombol']) {
+    await panel.getByRole('button', { name }).click();
+    await page.waitForTimeout(700);
+  }
+  await panel.getByRole('button', { name: 'Gaya' }).click();
+  const field = (name: string) => panel.getByRole('textbox', { name, exact: true });
+  const set = async (name: string, value: string) => {
+    await field(name).fill(value);
+    await field(name).press('Enter');
+  };
+  await expect(field('Lebar')).toHaveValue('342');
+  await set('Lebar', '200');
+  await expect(field('Lebar')).toHaveValue('200');
+  await panel.getByRole('button', { name: 'Tengah datar' }).click();
+  await expect(field('Posisi X')).toHaveValue('95');
+  await set('Sudut', '6');
+  await set('Kode warna Isi', '2f9e44');
+  await panel.getByRole('button', { name: 'Simpan warna ini ke proyek' }).click();
+
+  // Satu isian = satu langkah urungkan.
+  await set('Tinggi', '90');
+  await expect(field('Tinggi')).toHaveValue('90');
+  await page.locator('.excalidraw-container').focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(field('Tinggi')).toHaveValue('48');
+  await expect(field('Lebar')).toHaveValue('200');
+
+  await expect(page.getByText('Tersimpan', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Pakai warna 2F9E44' })).toBeVisible();
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  const layers = page.getByRole('complementary', { name: 'Lapisan' });
+  await layers.getByRole('button', { name: 'Isi HP', exact: true }).click();
+  await layers.getByRole('button', { name: 'Tombol', exact: true }).click();
+  await expect(panel).toBeVisible();
+  await expect(field('Lebar')).toHaveValue('200');
+  await expect(field('Posisi X')).toHaveValue('95');
+  await expect(field('Sudut')).toHaveValue('6');
+  await expect(field('Kode warna Isi')).toHaveValue('2F9E44');
 });

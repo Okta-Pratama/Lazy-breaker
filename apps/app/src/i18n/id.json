@@ -1458,6 +1458,111 @@
         "other": "Benda"
       }
     },
+    "style": {
+      "title": "Gaya",
+      "close": "Tutup gaya",
+      "newTitle": "Benda baru",
+      "newItem": "Belum ada yang dipilih. Gaya di bawah dipakai untuk benda yang digambar berikutnya.",
+      "selected": "{{count}} benda dipilih",
+      "mixed": "Campuran",
+      "none": "Tidak ada",
+      "geometry": "Posisi dan ukuran",
+      "x": "Posisi X",
+      "y": "Posisi Y",
+      "width": "Lebar",
+      "height": "Tinggi",
+      "widthShort": "L",
+      "heightShort": "T",
+      "angle": "Putaran",
+      "radius": "Sudut",
+      "sharp": "Siku",
+      "round": "Bulat",
+      "align": "Ratakan",
+      "alignToFrame": "Ratakan ke bingkai",
+      "edges": {
+        "left": "Rata kiri",
+        "center": "Tengah datar",
+        "right": "Rata kanan",
+        "top": "Rata atas",
+        "middle": "Tengah tegak",
+        "bottom": "Rata bawah"
+      },
+      "spacing": {
+        "horizontal": "Jarak datar",
+        "vertical": "Jarak tegak"
+      },
+      "color": "Warna",
+      "fill": "Isi",
+      "stroke": "Garis",
+      "textColor": "Teks",
+      "pick": "Pilih warna {{name}}",
+      "code": "Kode warna {{name}}",
+      "clear": "Tanpa {{name}}",
+      "palette": "Warna proyek",
+      "paletteFor": "untuk {{name}}",
+      "use": "Pakai warna {{color}}",
+      "keep": "Simpan warna ini ke proyek",
+      "forget": "Hapus warna ini dari proyek",
+      "strokeWidth": "Tebal garis",
+      "widths": {
+        "1": "Tipis",
+        "2": "Sedang",
+        "4": "Tebal"
+      },
+      "strokeStyle": "Gaya garis",
+      "strokes": {
+        "solid": "Utuh",
+        "dashed": "Putus-putus",
+        "dotted": "Titik-titik"
+      },
+      "opacity": "Tembus pandang",
+      "text": "Teks",
+      "font": "Huruf",
+      "fonts": {
+        "hand": "Tangan",
+        "neat": "Rapi",
+        "code": "Kode"
+      },
+      "fontSize": "Ukuran huruf",
+      "fontSizeShort": "Ukuran",
+      "textAlign": "Rata teks",
+      "aligns": {
+        "left": "Teks rata kiri",
+        "center": "Teks di tengah",
+        "right": "Teks rata kanan"
+      },
+      "line": "Bentuk garis",
+      "straight": "Lurus",
+      "curved": "Lengkung",
+      "startArrowhead": "Ujung awal",
+      "endArrowhead": "Ujung akhir",
+      "arrowheads": {
+        "none": "Tidak ada",
+        "arrow": "Panah",
+        "triangle": "Segitiga",
+        "circle": "Bulatan",
+        "bar": "Palang",
+        "other": "Lainnya"
+      },
+      "roughness": "Gaya coretan",
+      "sketches": {
+        "0": "Rapi",
+        "1": "Sedikit",
+        "2": "Coretan"
+      },
+      "fillStyle": "Pola isian",
+      "fills": {
+        "solid": "Penuh",
+        "hachure": "Arsir",
+        "cross-hatch": "Silang"
+      },
+      "more": "Pengaturan lain",
+      "tabs": {
+        "size": "Ukuran",
+        "color": "Warna",
+        "line": "Garis dan teks"
+      }
+    },
     "new": "Papan baru"
   },
   "books": {

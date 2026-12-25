@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ancestorsOf, layerIcon, layerType, visibleRows, type LayerRow } from '../lib/layer-view';
+import { ancestorsOf, layerIcon, layerName, visibleRows, type LayerRow } from '../lib/layer-view';
 import { LayerActions } from './LayerActions';
 
 export interface LayerEdits {
@@ -88,10 +88,7 @@ export function LayersPanel({
     }
   }, [first]);
 
-  const label = (layer: Layer) =>
-    layer.name ||
-    layer.text.replace(/\s+/g, ' ').slice(0, 80) ||
-    t(`workspace.layers.types.${layerType(layer)}`);
+  const label = (layer: Layer) => layerName(layer, (type) => t(`workspace.layers.types.${type}`));
   const marked = new Set(selected.length > 0 ? selected : active ? [active] : []);
   const rows = visibleRows(layers, { expanded, selected: marked, label, query });
   const acted = acting ? findLayer(layers, acting) : null;

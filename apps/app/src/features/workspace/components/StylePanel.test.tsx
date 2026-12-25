@@ -1,0 +1,152 @@
+import { inspect, type Inspection, type SceneElement } from '@lazy-breaker/core';
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n';
+import type { NewItemStyle } from '../lib/new-item-style';
+import { StylePanel, StyleSheet } from './StylePanel';
+
+const box = (id: string, extra: Record<string, unknown> = {}): SceneElement => ({
+  id,
+  type: 'rectangle',
+  version: 1,
+  versionNonce: 1,
+  isDeleted: false,
+  x: 10,
+  y: 20,
+  width: 100,
+  height: 40,
+  angle: 0,
+  opacity: 100,
+  strokeColor: '#1e1e1e',
+  backgroundColor: '#e3f0fa',
+  strokeWidth: 2,
+  strokeStyle: 'solid',
+  fillStyle: 'solid',
+  roughness: 0,
+  roundness: null,
+  groupIds: [],
+  frameId: null,
+  ...extra,
+});
+const inspected = (elements: SceneElement[], ids: string[]) => inspect(elements, ids) as Inspection;
+const newItem: NewItemStyle = {
+  round: false,
+  style: {
+    ...inspected([box('a')], ['a']).style,
+    fill: 'transparent',
+    fontFamily: 5,
+    fontSize: 20,
+    textAlign: 'left',
+    curved: true,
+    startArrowhead: 'none',
+    endArrowhead: 'arrow',
+  },
+};
+const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) => {
+  const edits = {
+    move: vi.fn(),
+    resize: vi.fn(),
+    rotate: vi.fn(),
+    align: vi.fn(),
+    distribute: vi.fn(),
+    style: vi.fn(),
+    colors: vi.fn(),
+  };
+  return { edits, props: { inspection, newItem, colors, edits }, user: userEvent.setup() };
+};
+
+beforeAll(async () => {
+  await i18n.changeLanguage('id');
+});
+
+describe('StylePanel', () => {
+  it('angka diterapkan saat Enter; yang bukan angka diabaikan; panah menambah satu', async () => {
+    const { edits, props, user } = setup(inspected([box('a')], ['a']));
+    render(<StylePanel {...props} />);
+    const width = screen.getByRole('textbox', { name: 'Lebar' });
+    await user.clear(width);
+    await user.type(width, '220,5{Enter}');
+    expect(edits.resize).toHaveBeenLastCalledWith({ width: 220.5 });
+    await user.clear(width);
+    await user.type(width, 'lebar{Enter}');
+    expect(edits.resize).toHaveBeenCalledTimes(1);
+    await user.type(screen.getByRole('textbox', { name: 'Posisi X' }), '{ArrowUp}');
+    expect(edits.move).toHaveBeenLastCalledWith({ x: 11 });
+    await user.type(screen.getByRole('textbox', { name: 'Posisi Y' }), '5{Escape}');
+    expect(edits.move).toHaveBeenCalledTimes(1);
+  });
+
+  it('warna: kode, tanpa warna, dan geseran yang baru dicatat saat dilepas', async () => {
+    const { edits, props, user } = setup(inspected([box('a')], ['a']));
+    render(<StylePanel {...props} />);
+    const code = screen.getByRole('textbox', { name: 'Kode warna Garis' });
+    await user.clear(code);
+    await user.type(code, '#2A6AA3{Enter}');
+    expect(edits.style).toHaveBeenLastCalledWith({ stroke: '#2a6aa3' }, false);
+    await user.click(screen.getByRole('button', { name: 'Tanpa Isi' }));
+    expect(edits.style).toHaveBeenLastCalledWith({ fill: 'transparent' }, false);
+    const picker = screen.getByLabelText('Pilih warna Isi');
+    fireEvent.input(picker, { target: { value: '#ff0000' } });
+    expect(edits.style).toHaveBeenLastCalledWith({ fill: '#ff0000' }, true);
+  });
+
+  it('warna proyek dipakai untuk baris yang terakhir disentuh, dan bisa disimpan atau dilepas', async () => {
+    const { edits, props, user } = setup(inspected([box('a')], ['a']));
+    const view = render(<StylePanel {...props} />);
+    await user.click(screen.getByRole('button', { name: 'Simpan warna ini ke proyek' }));
+    expect(edits.colors).toHaveBeenLastCalledWith(['#1e1e1e', '#ffffff', '#e3f0fa']);
+    await user.click(screen.getByRole('textbox', { name: 'Kode warna Garis' }));
+    await user.click(screen.getByRole('button', { name: 'Pakai warna FFFFFF' }));
+    expect(edits.style).toHaveBeenLastCalledWith({ stroke: '#ffffff' }, false);
+    view.rerender(<StylePanel {...props} />);
+    await user.click(screen.getByRole('button', { name: 'Hapus warna ini dari proyek' }));
+    expect(edits.colors).toHaveBeenLastCalledWith(['#ffffff']);
+  });
+
+  it('beberapa benda: nilai campuran, ratakan, dan jarak mulai dari tiga benda', async () => {
+    const scene = [box('a'), box('b', { y: 90, strokeColor: '#c92a2a' }), box('c', { y: 200 })];
+    const { edits, props, user } = setup(inspected(scene, ['a', 'b']));
+    const view = render(<StylePanel {...props} />);
+    expect(screen.getByRole('textbox', { name: 'Kode warna Garis' })).toHaveAttribute(
+      'placeholder',
+      'Campuran',
+    );
+    await user.click(screen.getByRole('button', { name: 'Rata kiri' }));
+    expect(edits.align).toHaveBeenCalledWith('left');
+    expect(screen.queryByRole('button', { name: 'Jarak tegak' })).toBeNull();
+    view.rerender(<StylePanel {...props} inspection={inspected(scene, ['a', 'b', 'c'])} />);
+    await user.click(screen.getByRole('button', { name: 'Jarak tegak' }));
+    expect(edits.distribute).toHaveBeenCalledWith('vertical');
+  });
+
+  it('tanpa pilihan: mengatur benda berikutnya; pengaturan yang jarang dipakai terlipat', async () => {
+    const { edits, props, user } = setup(null);
+    render(<StylePanel {...props} />);
+    expect(screen.getByText(/Belum ada yang dipilih/)).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Lebar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tangan' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Pengaturan lain' }));
+    await user.click(screen.getByRole('button', { name: 'Bulat' }));
+    expect(edits.style).toHaveBeenLastCalledWith({ radius: 1 }, false);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ujung akhir' }), 'Tidak ada');
+    expect(edits.style).toHaveBeenLastCalledWith({ endArrowhead: 'none' }, false);
+  });
+
+  it('lembar di HP: tab yang tidak berlaku tidak ditampilkan', async () => {
+    const frame = box('F', { type: 'frame', name: 'HP' });
+    const { props, user } = setup(inspected([frame], ['F']));
+    const view = render(<StyleSheet {...props} name="HP" onClose={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Warna' })).toBeNull();
+    view.rerender(
+      <StyleSheet
+        {...props}
+        inspection={inspected([box('a')], ['a'])}
+        name="Kotak"
+        onClose={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Warna' }));
+    expect(screen.getByRole('textbox', { name: 'Kode warna Isi' })).toHaveValue('E3F0FA');
+  });
+});

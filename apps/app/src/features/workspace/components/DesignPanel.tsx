@@ -3,40 +3,72 @@ import { Image, Monitor, Smartphone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { COMPONENTS, DESIGN_MIME, FRAMES, type DesignItem } from '../lib/design-items';
+import { PanelTabs, StylePanel, StyleSheet, type StylePanelProps } from './StylePanel';
 
-/** Panel Rancang (06 §4.3): menempel di kanan pada layar lebar, lembar dari bawah di HP. */
+export type DesignTab = 'style' | 'components';
+
+/** Panel Rancang (06 §4.3, §4.5): menempel di kanan pada layar lebar, lembar dari bawah di HP. */
 export function DesignPanel({
-  open,
+  tab,
   docked,
-  onClose,
+  style,
+  name,
+  onTab,
   onPick,
 }: {
-  open: boolean;
+  tab: DesignTab | null;
   docked: boolean;
-  onClose: () => void;
+  /** `null` = papan belum selesai dipasang; tempat panelnya tetap disediakan. */
+  style: StylePanelProps | null;
+  /** Nama yang terpilih, untuk judul lembar di HP. */
+  name: string | null;
+  onTab: (tab: DesignTab | null) => void;
   onPick: (item: DesignItem, byPointer: boolean) => void;
 }) {
   const { t } = useTranslation();
   if (docked) {
-    if (!open) return null;
+    if (!tab) return null;
     return (
       <aside
         aria-label={t('workspace.design.title')}
-        className="w-64 shrink-0 overflow-y-auto border-l p-4"
+        className="flex w-69 shrink-0 flex-col border-l"
       >
-        <Items draggable onPick={onPick} />
-        <p className="mt-4 text-sm text-muted-foreground">{t('workspace.design.hintDrag')}</p>
+        <div className="p-4 pb-3">
+          <PanelTabs
+            value={tab}
+            tabs={[
+              { key: 'style', label: t('workspace.style.title') },
+              { key: 'components', label: t('workspace.design.components') },
+            ]}
+            onChange={onTab}
+          />
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+          {tab === 'style' ? (
+            style && <StylePanel {...style} />
+          ) : (
+            <>
+              <Items draggable onPick={onPick} />
+              <p className="mt-4 text-sm text-muted-foreground">{t('workspace.design.hintDrag')}</p>
+            </>
+          )}
+        </div>
       </aside>
     );
   }
   return (
-    <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <SheetContent className="max-h-[85dvh] overflow-y-auto">
-        <SheetTitle>{t('workspace.design.title')}</SheetTitle>
-        <SheetDescription>{t('workspace.design.hintTap')}</SheetDescription>
-        <Items onPick={onPick} />
-      </SheetContent>
-    </Sheet>
+    <>
+      {tab === 'style' && style ? (
+        <StyleSheet {...style} name={name} onClose={() => onTab(null)} />
+      ) : null}
+      <Sheet open={tab === 'components'} onOpenChange={(next) => (next ? undefined : onTab(null))}>
+        <SheetContent className="max-h-[85dvh] overflow-y-auto">
+          <SheetTitle>{t('workspace.design.title')}</SheetTitle>
+          <SheetDescription>{t('workspace.design.hintTap')}</SheetDescription>
+          <Items onPick={onPick} />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 
