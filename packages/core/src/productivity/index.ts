@@ -52,11 +52,14 @@ export {
   filterCards,
   parseChecklist,
   planCardReminders,
+  myOpenTasks,
+  quickDue,
   tasksForToday,
   type CardFilter,
   type DueStatus,
   type DueText,
   type FilterableCard,
+  type QuickDue,
   type TodayTask,
 } from './cards';
 export { monthNumbers, type MonthNumbers } from './month-numbers';

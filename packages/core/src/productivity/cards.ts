@@ -4,6 +4,8 @@ import { notificationId, type NotificationPlanItem } from '../schedule/notificat
 import { addDays, daysBetween, localTimeOf, zonedDateTimeToInstant } from '../time';
 import { productiveDay, weekStart, type DayOptions } from './aggregate';
 
+const MINUTE = 60_000;
+
 export type DueStatus = 'overdue' | 'today' | 'week' | 'later';
 
 function dayBoundary(day: string, options: DayOptions): number {
@@ -55,21 +57,65 @@ export interface TodayTask<T> {
   status: DueStatus | null;
 }
 
+type TaskCard = Pick<
+  RowOf<'cards'>,
+  'user_id' | 'assignee_id' | 'due_at' | 'completed_at' | 'priority' | 'created_at'
+>;
+
 /**
- * Tugasku untuk Hari Ini, paling mendesak dulu: yang bertenggat sampai pekan ini, ditambah semua
- * yang ditugaskan ke saya. Kartu tim yang belum ditugaskan hanya milik pembuatnya; kalau tidak,
- * pekerjaan orang lain ikut tampil di daftar semua anggota.
+ * Semua tugasku yang belum selesai: tenggat terdekat dulu, yang tanpa tenggat di bawah. Kartu tim
+ * yang belum ditugaskan hanya milik pembuatnya; kalau tidak, pekerjaan orang lain ikut tampil di
+ * daftar semua anggota.
  */
-export function tasksForToday<
-  T extends Pick<RowOf<'cards'>, 'user_id' | 'assignee_id' | 'due_at' | 'completed_at'>,
->(cards: readonly T[], me: string, now: Date, options: DayOptions): TodayTask<T>[] {
+export function myOpenTasks<T extends TaskCard>(
+  cards: readonly T[],
+  me: string,
+  now: Date,
+  options: DayOptions,
+): TodayTask<T>[] {
   return cards
     .filter((c) => c.completed_at === null && (c.assignee_id ?? c.user_id) === me)
-    .map((card) => ({ card, status: dueStatus(card.due_at, now, options) }))
-    .filter(({ card, status }) =>
-      status === null || status === 'later' ? card.assignee_id === me : true,
+    .sort(
+      (a, b) =>
+        (a.due_at ? Date.parse(a.due_at) : Infinity) -
+          (b.due_at ? Date.parse(b.due_at) : Infinity) ||
+        b.priority - a.priority ||
+        b.created_at.localeCompare(a.created_at),
     )
-    .sort((a, b) => (a.card.due_at ?? '9999').localeCompare(b.card.due_at ?? '9999'));
+    .map((card) => ({ card, status: dueStatus(card.due_at, now, options) }));
+}
+
+/**
+ * Tugasku untuk Hari Ini, dengan urutan yang sama: yang bertenggat sampai pekan ini, ditambah semua
+ * yang ditugaskan ke saya.
+ */
+export function tasksForToday<T extends TaskCard>(
+  cards: readonly T[],
+  me: string,
+  now: Date,
+  options: DayOptions,
+): TodayTask<T>[] {
+  return myOpenTasks(cards, me, now, options).filter(({ card, status }) =>
+    status === null || status === 'later' ? card.assignee_id === me : true,
+  );
+}
+
+export type QuickDue = 'none' | 'today' | 'tomorrow' | 'week';
+
+/** Tenggat dari pilihan cepat: sampai akhir hari itu, atau akhir pekan ini. */
+export function quickDue(choice: QuickDue, now: Date, options: DayOptions): string | null {
+  if (choice === 'none') return null;
+  const today = productiveDay(now, options);
+  const sunday = addDays(weekStart(today), 6);
+  const day = {
+    today,
+    tomorrow: addDays(today, 1),
+    // Di hari Minggu, "pekan ini" tinggal hari itu juga; yang dimaksud orang pekan berikutnya.
+    week: sunday === today ? addDays(sunday, 7) : sunday,
+  }[choice];
+  const end = zonedDateTimeToInstant(day, '23:59', options.timeZone);
+  // Lewat tengah malam "hari ini" belum berganti, tetapi 23.59-nya sudah lewat.
+  return (end > now ? end : new Date(dayBoundary(addDays(day, 1), options) - MINUTE)).toISOString();
 }
 
 /** `cards.checklist` dari server/perangkat lain divalidasi; butir rusak dibuang, bukan error. */
@@ -120,7 +166,6 @@ export function filterCards<T extends FilterableCard>(
 }
 
 export const CARD_REMINDER_MINUTES = 60;
-const MINUTE = 60_000;
 
 /** Pengingat kartu bertenggat (1 jam sebelum) untuk perencana notifikasi Jadwal. */
 export function planCardReminders(

@@ -6,6 +6,8 @@ import {
   filterCards,
   parseChecklist,
   planCardReminders,
+  myOpenTasks,
+  quickDue,
   tasksForToday,
   type CardFilter,
   type FilterableCard,
@@ -73,6 +75,8 @@ describe('tasksForToday', () => {
     assignee_id: null as string | null,
     due_at: null as string | null,
     completed_at: null as string | null,
+    created_at: '2026-12-01T00:00:00.000Z',
+    priority: 2,
     ...over,
   });
   const ids = (cards: ReturnType<typeof card>[]) =>
@@ -118,6 +122,80 @@ describe('tasksForToday', () => {
       OPTS,
     );
     expect(first?.status).toBe('overdue');
+  });
+});
+
+describe('myOpenTasks', () => {
+  const ME = 'aku';
+  const card = (id: string, over: object = {}) => ({
+    id,
+    user_id: ME,
+    assignee_id: null as string | null,
+    due_at: null as string | null,
+    completed_at: null as string | null,
+    created_at: '2026-12-01T00:00:00.000Z',
+    priority: 2,
+    ...over,
+  });
+  const ids = (cards: ReturnType<typeof card>[]) =>
+    myOpenTasks(cards, ME, NOW, OPTS).map((x) => x.card.id);
+
+  it('semua tugasku yang belum selesai, juga yang tanpa tenggat; milik orang lain tidak ikut', () => {
+    expect(
+      ids([
+        card('tanpa tenggat'),
+        card('sudah selesai', { completed_at: NOW.toISOString() }),
+        card('ditugaskan ke orang lain', { assignee_id: 'nadia' }),
+        card('ditugaskan ke saya', { user_id: 'nadia', assignee_id: ME }),
+        card('buatan orang, belum ada yang ambil', { user_id: 'nadia' }),
+      ]),
+    ).toEqual(['tanpa tenggat', 'ditugaskan ke saya']);
+  });
+
+  it('tenggat terdekat dulu, yang tanpa tenggat di bawah menurut prioritasnya', () => {
+    expect(
+      ids([
+        card('santai', { priority: 1 }),
+        card('penting', { priority: 3 }),
+        card('bulan depan', { due_at: wib('2027-01-20', '08:00').toISOString() }),
+        card('besok', { due_at: wib('2026-12-10', '08:00').toISOString() }),
+        card('terlambat', { due_at: wib('2026-12-05', '08:00').toISOString() }),
+      ]),
+    ).toEqual(['terlambat', 'besok', 'bulan depan', 'penting', 'santai']);
+  });
+
+  it('tenggat yang sama: prioritas tinggi dulu, lalu yang baru ditulis', () => {
+    const due_at = wib('2026-12-10', '08:00').toISOString();
+    expect(
+      ids([
+        card('lama', { due_at }),
+        card('baru', { due_at, created_at: '2026-12-08T00:00:00.000Z' }),
+        card('penting', { due_at, priority: 3 }),
+      ]),
+    ).toEqual(['penting', 'baru', 'lama']);
+  });
+});
+
+describe('quickDue', () => {
+  const at = (choice: Parameters<typeof quickDue>[0], now = NOW) => quickDue(choice, now, OPTS);
+
+  it('sampai akhir hari yang dipilih (23.59 waktu pengguna)', () => {
+    expect(at('today')).toBe(wib('2026-12-09', '23:59').toISOString());
+    expect(at('tomorrow')).toBe(wib('2026-12-10', '23:59').toISOString());
+    expect(at('none')).toBeNull();
+  });
+
+  it('pekan ini berarti Minggu; di hari Minggu berarti Minggu berikutnya', () => {
+    expect(at('week')).toBe(wib('2026-12-13', '23:59').toISOString());
+    expect(at('week', wib('2026-12-13', '10:00'))).toBe(wib('2026-12-20', '23:59').toISOString());
+  });
+
+  it('lewat tengah malam masih hari yang sama sampai batas hari pengguna', () => {
+    expect(at('tomorrow', wib('2026-12-10', '01:00'))).toBe(
+      wib('2026-12-10', '23:59').toISOString(),
+    );
+    // "Hari ini" pukul 01.00 tidak boleh menunjuk 23.59 yang sudah lewat.
+    expect(at('today', wib('2026-12-10', '01:00'))).toBe(wib('2026-12-10', '03:59').toISOString());
   });
 });
 
