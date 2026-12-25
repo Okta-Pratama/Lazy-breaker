@@ -9,7 +9,7 @@ import {
   SheetTitle,
   TextField,
 } from '@lazy-breaker/ui';
-import { BookOpen, FileText, GraduationCap, Shapes, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, FileText, GraduationCap, Users, type LucideIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
@@ -34,15 +34,12 @@ export function NotebookSheet({
   space,
   onClose,
   onSave,
-  onNewBoard,
 }: {
   open: boolean;
   book?: NotebookRow;
   space: { id: string; kind: 'personal' | 'team' };
   onClose: () => void;
   onSave: (input: NotebookInput) => Promise<void>;
-  /** Papan tulis dibuat dari tombol yang sama. */
-  onNewBoard?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -50,19 +47,13 @@ export function NotebookSheet({
       <SheetContent>
         <SheetTitle>{t(book ? 'notebooks.edit' : 'notebooks.create')}</SheetTitle>
         <SheetDescription className="sr-only">{t('notebooks.createHint')}</SheetDescription>
-        {open ? <Form {...{ book, space, onClose, onSave, onNewBoard }} /> : null}
+        {open ? <Form {...{ book, space, onClose, onSave }} /> : null}
       </SheetContent>
     </Sheet>
   );
 }
 
-function Form({
-  book,
-  space,
-  onClose,
-  onSave,
-  onNewBoard,
-}: Omit<Parameters<typeof NotebookSheet>[0], 'open'>) {
+function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookSheet>[0], 'open'>) {
   const { t, i18n } = useTranslation();
   const { db, session } = useData();
   const [title, setTitle] = useState(book?.title ?? '');
@@ -120,7 +111,7 @@ function Form({
   }
 
   const tile =
-    'flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-input px-4 text-left text-sm font-medium transition-colors duration-200 outline-none hover:bg-secondary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring focus-visible:ring-2 focus-visible:ring-ring';
+    'flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-input px-3 text-left text-sm font-medium transition-colors duration-200 outline-none hover:bg-secondary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring focus-visible:ring-2 focus-visible:ring-ring';
   return (
     <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-6">
       {book ? null : (
@@ -139,16 +130,15 @@ function Form({
                     onChange={() => setTemplate(id)}
                   />
                   <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
-                  {t(`notebooks.templates.${id}`)}
+                  <span className="min-w-0 py-2.5">
+                    {t(`notebooks.templates.${id}`)}
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {t(`notebooks.about.${id}`)}
+                    </span>
+                  </span>
                 </label>
               );
             })}
-            {onNewBoard ? (
-              <button type="button" className={cn(tile, 'col-span-2')} onClick={onNewBoard}>
-                <Shapes aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
-                {t('workspace.heading')}
-              </button>
-            ) : null}
           </div>
         </fieldset>
       )}

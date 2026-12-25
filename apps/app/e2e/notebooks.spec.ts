@@ -30,7 +30,7 @@ test('Buku sendiri: tulis, lanjut ke halaman kedua, gabung dengan perangkat lain
   await signIn(page, email, password);
   await finishOnboarding(page);
   await page.goto('/focus?view=books');
-  await page.getByRole('button', { name: 'Buat baru' }).click();
+  await page.getByRole('button', { name: 'Buku baru' }).click();
   await page.getByLabel('Judul').fill('Basis Data');
   await page.getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page).toHaveURL(/\/notebooks\/[0-9a-f-]{36}$/);

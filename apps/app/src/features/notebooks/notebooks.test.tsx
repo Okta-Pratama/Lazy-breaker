@@ -29,9 +29,9 @@ describe('buku sendiri', () => {
   it('buat PRD dari tab Buku: terbuka dengan bagian-bagiannya, dan judul halaman tersimpan', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/focus?view=books');
-    await user.click(await screen.findByRole('button', { name: 'Buat baru' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Buat baru' });
-    await user.click(within(sheet).getByRole('radio', { name: 'PRD' }));
+    await user.click(await screen.findByRole('button', { name: 'Buku baru' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Buku baru' });
+    await user.click(within(sheet).getByRole('radio', { name: /^PRD/ }));
     await user.type(within(sheet).getByLabelText('Judul'), 'Aplikasi Kasir');
     await user.click(within(sheet).getByRole('button', { name: 'Buat' }));
 

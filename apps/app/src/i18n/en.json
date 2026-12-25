@@ -1134,32 +1134,35 @@
     "templates": {
       "blank": {
         "name": "Blank",
-        "description": "Free canvas"
+        "description": "Start with a clean board"
       },
       "cornell": {
-        "name": "Lecture Notes",
-        "description": "Cornell method: cues, notes, summary",
+        "name": "Study summary",
+        "description": "Keywords, notes, and a summary of one topic",
         "labels": {
           "title": "Topic",
-          "cues": "Keywords & questions",
+          "cues": "Keywords",
+          "cuesHint": "Key terms or questions",
           "notes": "Notes",
-          "summary": "Summary"
+          "notesHint": "Double-tap, then write the explanation",
+          "summary": "Summary",
+          "summaryHint": "The main point in two or three sentences"
         }
       },
       "mindmap": {
-        "name": "Mind Map",
-        "description": "Central topic with four branches",
+        "name": "Mind map",
+        "description": "One topic split into several parts",
         "labels": {
           "center": "Main topic",
-          "branch1": "Idea 1",
-          "branch2": "Idea 2",
-          "branch3": "Idea 3",
-          "branch4": "Idea 4"
+          "branch1": "Part 1",
+          "branch2": "Part 2",
+          "branch3": "Part 3",
+          "branch4": "Part 4"
         }
       },
       "weekly": {
-        "name": "Weekly Plan",
-        "description": "Seven columns, Monday to Sunday",
+        "name": "Weekly plan",
+        "description": "One column for each day",
         "labels": {
           "title": "This week's plan",
           "mon": "Monday",
@@ -1172,21 +1175,27 @@
         }
       },
       "brainstorm": {
-        "name": "Discussion / Brainstorm",
-        "description": "A topic and sticky notes",
+        "name": "Collect ideas",
+        "description": "Write the question, collect ideas, then choose",
         "labels": {
-          "topic": "Discussion topic",
-          "hint": "Write one idea on each sticky note"
+          "ask": "1. What do you want to answer?",
+          "question": "Write the question here",
+          "collect": "2. Collect ideas",
+          "idea": "One idea",
+          "pick": "3. Pick the best",
+          "picked": "Drag your chosen ideas here"
         }
       },
       "kanban": {
-        "name": "Kanban Sketch",
-        "description": "Three task columns",
+        "name": "Task flow",
+        "description": "Tasks move from left to right until done",
         "labels": {
           "todo": "To do",
           "doing": "In progress",
           "done": "Done",
-          "card": "First task"
+          "card": "Write one task here",
+          "cardDoing": "Drag here when you start",
+          "cardDone": "Drag here when finished"
         }
       }
     },
@@ -1402,7 +1411,8 @@
         "topbar": "Title",
         "menu": "Menu"
       }
-    }
+    },
+    "new": "New board"
   },
   "books": {
     "emptyTitle": "Nothing to read yet",
@@ -3489,8 +3499,8 @@
   "notebooks": {
     "mine": "My notebooks",
     "team": "Team notebooks",
-    "new": "New",
-    "create": "New",
+    "new": "New book",
+    "create": "New book",
     "createHint": "Pick a type, then give it a title",
     "edit": "Edit notebook",
     "kind": "Type",
@@ -3614,6 +3624,12 @@
     "copyToTeam": "Copy to {{name}}",
     "copy": "Copy",
     "copyFailed": "The notebook can't be copied yet. If it has images, try again once you're online.",
-    "print": "Print or save as PDF"
+    "print": "Print or save as PDF",
+    "about": {
+      "lecture": "Lessons and exercises",
+      "prd": "An outline for a product plan",
+      "meeting": "People, topics, and decisions",
+      "blank": "Write anything"
+    }
   }
 }

@@ -1134,32 +1134,35 @@
     "templates": {
       "blank": {
         "name": "Kosong",
-        "description": "Kanvas bebas"
+        "description": "Mulai dari papan yang bersih"
       },
       "cornell": {
-        "name": "Catatan Kuliah",
-        "description": "Metode Cornell: kata kunci, catatan, ringkasan",
+        "name": "Rangkuman materi",
+        "description": "Kata kunci, catatan, dan ringkasan dari satu materi",
         "labels": {
           "title": "Judul materi",
-          "cues": "Kata kunci & pertanyaan",
+          "cues": "Kata kunci",
+          "cuesHint": "Istilah atau pertanyaan penting",
           "notes": "Catatan",
-          "summary": "Ringkasan"
+          "notesHint": "Ketuk dua kali lalu tulis penjelasannya",
+          "summary": "Ringkasan",
+          "summaryHint": "Inti materinya dalam dua atau tiga kalimat"
         }
       },
       "mindmap": {
-        "name": "Mind Map",
-        "description": "Topik di tengah dengan empat cabang",
+        "name": "Peta pikiran",
+        "description": "Satu topik yang dipecah menjadi beberapa bagian",
         "labels": {
           "center": "Topik utama",
-          "branch1": "Ide 1",
-          "branch2": "Ide 2",
-          "branch3": "Ide 3",
-          "branch4": "Ide 4"
+          "branch1": "Bagian 1",
+          "branch2": "Bagian 2",
+          "branch3": "Bagian 3",
+          "branch4": "Bagian 4"
         }
       },
       "weekly": {
-        "name": "Rencana Mingguan",
-        "description": "Tujuh kolom Senin sampai Minggu",
+        "name": "Rencana mingguan",
+        "description": "Satu kolom untuk setiap hari",
         "labels": {
           "title": "Rencana minggu ini",
           "mon": "Senin",
@@ -1172,21 +1175,27 @@
         }
       },
       "brainstorm": {
-        "name": "Diskusi / Brainstorm",
-        "description": "Topik dan catatan tempel",
+        "name": "Kumpulkan ide",
+        "description": "Tulis pertanyaannya, kumpulkan ide, lalu pilih",
         "labels": {
-          "topic": "Topik diskusi",
-          "hint": "Tulis satu ide di setiap catatan tempel"
+          "ask": "1. Apa yang mau dicari jawabannya?",
+          "question": "Tulis pertanyaannya di sini",
+          "collect": "2. Kumpulkan ide",
+          "idea": "Satu ide",
+          "pick": "3. Pilih yang terbaik",
+          "picked": "Geser ide pilihanmu ke sini"
         }
       },
       "kanban": {
-        "name": "Sketsa Kanban",
-        "description": "Tiga kolom tugas",
+        "name": "Alur tugas",
+        "description": "Tugas digeser dari kiri ke kanan sampai selesai",
         "labels": {
           "todo": "Akan dikerjakan",
           "doing": "Sedang dikerjakan",
           "done": "Selesai",
-          "card": "Tugas pertama"
+          "card": "Tulis satu tugas di sini",
+          "cardDoing": "Geser ke sini saat dikerjakan",
+          "cardDone": "Geser ke sini saat beres"
         }
       }
     },
@@ -1402,7 +1411,8 @@
         "topbar": "Judul",
         "menu": "Menu"
       }
-    }
+    },
+    "new": "Papan baru"
   },
   "books": {
     "emptyTitle": "Belum ada bacaan",
@@ -3489,8 +3499,8 @@
   "notebooks": {
     "mine": "Buku saya",
     "team": "Buku tim",
-    "new": "Buat baru",
-    "create": "Buat baru",
+    "new": "Buku baru",
+    "create": "Buku baru",
     "createHint": "Pilih jenis buku lalu beri judul",
     "edit": "Ubah buku",
     "kind": "Jenis",
@@ -3614,6 +3624,12 @@
     "copyToTeam": "Salin ke {{name}}",
     "copy": "Salin",
     "copyFailed": "Buku belum bisa disalin. Bila ada gambarnya, coba lagi saat ada internet.",
-    "print": "Cetak atau simpan PDF"
+    "print": "Cetak atau simpan PDF",
+    "about": {
+      "lecture": "Materi dan latihan tiap pertemuan",
+      "prd": "Kerangka rencana produk",
+      "meeting": "Peserta, bahasan, dan keputusan",
+      "blank": "Tulis apa saja"
+    }
   }
 }

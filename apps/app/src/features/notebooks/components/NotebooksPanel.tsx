@@ -28,7 +28,7 @@ const BACK = '/focus?view=books';
 const SHORT_LIST = 10;
 
 /** Bagian "Buku saya" di tab Buku, Produktif: buku sendiri di ruang aktif. */
-export function NotebooksPanel({ onNewBoard }: { onNewBoard: () => void }) {
+export function NotebooksPanel() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const active = useActiveSpace();
@@ -120,10 +120,6 @@ export function NotebooksPanel({ onNewBoard }: { onNewBoard: () => void }) {
         space={space}
         onClose={() => setCreating(false)}
         onSave={create}
-        onNewBoard={() => {
-          setCreating(false);
-          onNewBoard();
-        }}
       />
       <NotebookSheet
         open={editing !== null}

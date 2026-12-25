@@ -30,15 +30,12 @@ import {
   readTable,
   replaceFormula,
   resizeTable,
-  TEMPLATE_LABEL_KEYS,
   tableIdOfSelection,
   type ElementSkeleton,
   type Scene,
   type SceneElement,
   type SceneInput,
   type TableOptions,
-  type TemplateId,
-  type TemplateLabels,
 } from '@lazy-breaker/core';
 import { Button, cn, Menu, MenuContent, MenuItem, MenuTrigger } from '@lazy-breaker/ui';
 import {
@@ -52,7 +49,7 @@ import {
   Table2,
   TableProperties,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
@@ -76,6 +73,7 @@ import { ExportSheet } from './ExportSheet';
 import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { SaveIndicator } from './SaveIndicator';
 import { TableSheet, type TableSheetMode } from './TableSheet';
+import { useTemplateLabels } from '../lib/use-template-labels';
 
 /** Kerangka core sudah berbentuk `ExcalidrawElementSkeleton` (id dibuat core, tidak diganti). */
 const toElements = (skeletons: ElementSkeleton[]) =>
@@ -95,20 +93,6 @@ const viewOf = (state: AppState) => ({
   width: state.width / state.zoom.value,
   height: state.height / state.zoom.value,
 });
-
-function useTemplateLabels() {
-  const { t } = useTranslation();
-  return useCallback(
-    <T extends TemplateId>(id: T): TemplateLabels<T> =>
-      Object.fromEntries(
-        TEMPLATE_LABEL_KEYS[id].map((key: string) => {
-          const i18nKey: string = `workspace.templates.${id}.labels.${key}`;
-          return [key, t(i18nKey)];
-        }),
-      ) as TemplateLabels<T>,
-    [t],
-  );
-}
 
 export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const { t, i18n } = useTranslation();
@@ -681,8 +665,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
                       instance.getSceneElements().find((e) => e.id === focusFrame),
                       {
                         fitToContent: true,
-                        viewportZoomFactor: 0.9,
+                        viewportZoomFactor: 0.95,
                         animate: false,
+                        // Bilah alat dan petunjuknya menutupi bagian atas kanvas.
+                        canvasOffsets: { top: docked ? 112 : 72, bottom: 72 },
                       },
                     );
                   window.setTimeout(fit);

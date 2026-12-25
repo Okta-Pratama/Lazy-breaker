@@ -183,25 +183,23 @@ describe('daftar whiteboard', () => {
   it('buat dari template → editor terbuka berisi template, tersimpan di Ruang Pribadi', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/workspace');
-    // Satu tombol untuk buku dan papan tulis (About #182).
-    await user.click(await screen.findByRole('button', { name: 'Buat baru' }));
-    await user.click(await screen.findByRole('button', { name: 'Papan tulis' }));
+    await user.click(await screen.findByRole('button', { name: 'Papan baru' }));
     const sheet = await screen.findByRole('dialog', { name: 'Papan tulis baru' });
-    await user.click(within(sheet).getByText('Sketsa Kanban'));
+    await user.click(within(sheet).getByText('Alur tugas'));
     await user.click(within(sheet).getByRole('button', { name: 'Buat' }));
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/workspace\/.+/));
     const [row] = await db.rows('whiteboards').toArray();
     expect(row).toMatchObject({
-      title: 'Sketsa Kanban',
+      title: 'Alur tugas',
       template: 'kanban',
       space_id: TEST_SPACE,
       version: 1,
     });
-    // 3 kolom + 1 kartu contoh.
-    await waitFor(() => expect(canvasIds()).toHaveLength(4));
+    // 3 kolom, masing-masing dengan 1 kartu contoh.
+    await waitFor(() => expect(canvasIds()).toHaveLength(6));
     expect(await screen.findByRole('textbox', { name: 'Judul papan tulis' })).toHaveValue(
-      'Sketsa Kanban',
+      'Alur tugas',
     );
   });
 

@@ -12,7 +12,7 @@ import {
   MenuTrigger,
   Skeleton,
 } from '@lazy-breaker/ui';
-import { CloudOff, Ellipsis, Pencil, Pin, PinOff, Trash2, Upload } from 'lucide-react';
+import { CloudOff, Ellipsis, Pencil, Pin, PinOff, Plus, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -43,14 +43,7 @@ const SHORT_LIST = 3;
 const SORTS: WhiteboardSort[] = ['updated', 'title', 'created'];
 
 /** Bagian "Papan tulis" di tab Buku, Produktif: papan tulis di ruang aktif. */
-export function WhiteboardsPanel({
-  creating,
-  onCreatingChange: setCreating,
-}: {
-  /** Dibuka dari tombol "Buat baru" milik tab Buku. */
-  creating: boolean;
-  onCreatingChange: (creating: boolean) => void;
-}) {
+export function WhiteboardsPanel() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { db, whiteboards: remote } = useData();
@@ -66,6 +59,7 @@ export function WhiteboardsPanel({
   const drafts = useDraftIds();
   const repo = useRepository('whiteboards');
   const undoable = useUndoable();
+  const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState<WhiteboardSort>('updated');
@@ -154,6 +148,12 @@ export function WhiteboardsPanel({
                 )}
               </MenuContent>
             </Menu>
+          )}
+          {readOnly ? null : (
+            <Button variant="outline" onClick={() => setCreating(true)}>
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.new')}
+            </Button>
           )}
         </div>
       </div>
