@@ -18,6 +18,7 @@ const laterTables = new Set<SyncTableName>([
   'space_meeting_replies',
   'notebooks',
   'notebook_pages',
+  'design_components',
 ]);
 /** Tabel isi ruang yang sudah ada di versi 1 dan mendapat index space_id di versi 2. */
 const v2InSpaceTables: readonly SyncTableName[] = [
@@ -197,6 +198,8 @@ export class LazyBreakerDb extends Dexie {
     });
     // Versi 9 (About #182): gambar buku sendiri, supaya bisa ditambah dan dilihat tanpa internet.
     this.version(9).stores({ notebook_files: 'path, notebookId, pending' });
+    // Versi 10 (About #192): Komponen saya.
+    this.version(10).stores({ design_components: 'id, updated_at, user_id' });
   }
 
   /** Akses bertipe ke tabel data yang disinkronkan. */

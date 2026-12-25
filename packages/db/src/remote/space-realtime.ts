@@ -72,6 +72,7 @@ export const PERSONAL_REALTIME_TABLES = [
   'book_annotations',
   'whiteboards',
   'whiteboard_frames',
+  'design_components',
   'finance_goals',
   'finance_pockets',
   'finance_incomes',

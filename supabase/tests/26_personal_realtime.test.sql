@@ -11,7 +11,7 @@ select set_eq(
     'space_members', 'space_meetings', 'space_meeting_replies', 'notebooks', 'notebook_pages',
     -- Ruang Pribadi
     'events', 'event_exceptions', 'checkins', 'activity_types', 'goals', 'books',
-    'reading_progress', 'book_annotations', 'whiteboards', 'whiteboard_frames', 'finance_goals', 'finance_pockets',
+    'reading_progress', 'book_annotations', 'whiteboards', 'whiteboard_frames', 'design_components', 'finance_goals', 'finance_pockets',
     'finance_incomes', 'finance_expenses', 'finance_transfers', 'user_settings', 'wake_alarms',
     'quota_ledger', 'coach_reports', 'profiles'
   ], 'publication Realtime berisi tabel tim + pribadi');

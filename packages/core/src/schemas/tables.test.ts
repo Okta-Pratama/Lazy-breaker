@@ -302,6 +302,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     blocked_count: 1,
     is_limited: true,
   },
+  design_components: { ...base, name: 'Kepala', content: { elements: [], files: {} } },
   quota_ledger: {
     ...base,
     ledger_date: '2026-12-01',
@@ -415,9 +416,9 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 };
 
 describe('skema baris tabel', () => {
-  it('mencakup tepat 38 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(38);
-    expect(new Set(syncTableNames).size).toBe(38);
+  it('mencakup tepat 39 tabel yang disinkronkan', () => {
+    expect(syncTableNames).toHaveLength(39);
+    expect(new Set(syncTableNames).size).toBe(39);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 

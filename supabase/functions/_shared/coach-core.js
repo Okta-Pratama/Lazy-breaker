@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: c01afe76313e692d
+// source-hash: 5722e67c25b2f248
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6093,7 +6093,7 @@ var userSettingsSchema = object({
 });
 // ../../packages/core/src/schemas/tables.ts
 /**
-* Skema baris untuk 33 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
+* Skema baris untuk tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
 * Dipakai untuk memvalidasi data dari Supabase dan Dexie sebelum masuk ke aplikasi.
 * Enum mengikuti `check (... in (...))` di SQL persis.
 */
@@ -6498,6 +6498,12 @@ var whiteboardFramesRowSchema = object({
 	scene_version: number().int().min(0),
 	removed_at: nullable(timestamp$1)
 });
+/** Potongan rancangan milik sendiri; `content` = SavedDesign (workspace/saved.ts). */
+var designComponentsRowSchema = object({
+	...syncable,
+	name: string().min(1),
+	content: json
+});
 var guardAppsRowSchema = object({
 	...syncable,
 	device_id: uuid,
@@ -6707,6 +6713,7 @@ var rowSchemas$1 = {
 	whiteboards: whiteboardsRowSchema,
 	whiteboard_files: whiteboardFilesRowSchema,
 	whiteboard_frames: whiteboardFramesRowSchema,
+	design_components: designComponentsRowSchema,
 	boards: boardsRowSchema,
 	board_columns: boardColumnsRowSchema,
 	cards: cardsRowSchema,
