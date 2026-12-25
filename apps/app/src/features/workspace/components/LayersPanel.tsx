@@ -76,6 +76,9 @@ export function LayersPanel({
   const [shownKey, setShownKey] = useState(selectedKey);
   if (selectedKey !== shownKey) {
     setShownKey(selectedKey);
+    // Pilihannya dilepas di kanvas; yang terkunci atau tersembunyi memang tidak pernah terpilih.
+    const left = active ? findLayer(layers, active)?.layer : undefined;
+    if (left && !left.locked && !left.hidden && !selectedKey) setActive(null);
     const open = selected.slice(0, 20).flatMap((id) => ancestorsOf(layers, id));
     if (open.some((id) => !expanded.has(id))) setExpanded(new Set([...expanded, ...open]));
   }

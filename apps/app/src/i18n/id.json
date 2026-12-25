@@ -1660,6 +1660,31 @@
       "aids": {
         "grid": "Kisi",
         "guides": "Garis bantu"
+      },
+      "arrange": {
+        "title": "Susun otomatis",
+        "dir": "Arah susunan",
+        "row": "Ke samping",
+        "column": "Ke bawah",
+        "align": "Perataan isi",
+        "aligns": {
+          "row": {
+            "start": "Isi rata atas",
+            "center": "Isi di tengah",
+            "end": "Isi rata bawah"
+          },
+          "column": {
+            "start": "Isi rata kiri",
+            "center": "Isi di tengah",
+            "end": "Isi rata kanan"
+          }
+        },
+        "gap": "Jarak",
+        "gapLabel": "Jarak antarbenda",
+        "pad": "Tepi",
+        "padLabel": "Jarak tepi",
+        "locked": "Benda yang dikunci tetap di tempatnya.",
+        "held": "Letaknya mengikuti Susun otomatis. Tarik di kanvas untuk mengubah urutannya."
       }
     },
     "new": "Papan baru"

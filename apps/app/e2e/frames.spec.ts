@@ -542,3 +542,117 @@ test('Komponen saya: disimpan dari satu papan, dipakai di papan lain, ganti nama
     .poll(async () => (await a.client.from('design_components').select('name, deleted_at')).data)
     .toEqual([{ name: 'Menu lama', deleted_at: null }]);
 });
+
+test('Susun otomatis: isi bingkai berbaris, ditarik untuk mengubah urutan, dan bisa diurungkan', async ({
+  page,
+}) => {
+  const a = await newUser('arrange');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  const id = page.url().split('/').at(-1) ?? '';
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  const press = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  await press('Komponen');
+  for (const name of ['HP', 'Isian', 'Kartu', 'Tombol']) {
+    await press(name);
+    await page.waitForTimeout(500);
+  }
+  await press('Gaya');
+  // Satu benda tunggal tidak punya isi untuk disusun.
+  const arrange = panel.getByRole('switch', { name: 'Susun otomatis' });
+  await expect(panel.getByRole('textbox', { name: 'Posisi X' })).toBeVisible();
+  await expect(arrange).toBeHidden();
+
+  await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  const layers = page.getByRole('complementary', { name: 'Lapisan' });
+  await layers.getByRole('button', { name: 'HP', exact: true }).click();
+  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Rancang' }).click();
+  await arrange.click();
+  await panel.getByRole('textbox', { name: 'Jarak antarbenda' }).fill('24');
+  await page.keyboard.press('Enter');
+
+  interface Saved {
+    id: string;
+    type: string;
+    text?: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    isDeleted?: boolean;
+    frameId?: string | null;
+    containerId?: string | null;
+    groupIds: string[];
+  }
+  /** Isi bingkai dari atas ke bawah: tulisannya, dan jarak ke tepi atas bingkai. */
+  const rows = async () => {
+    const row = await a.client.from('whiteboards').select('scene_path').eq('id', id).maybeSingle();
+    if (!row.data?.scene_path) return null;
+    const file = await a.client.storage.from('whiteboard-files').download(row.data.scene_path);
+    if (file.error) return null;
+    const { elements } = JSON.parse(await file.data.text()) as { elements: Saved[] };
+    const live = elements.filter((e) => !e.isDeleted);
+    const frame = live.find((e) => e.type === 'frame');
+    if (!frame) return null;
+    const items = new Map<string, { top: number; name: string }>();
+    for (const e of live.filter((el) => el.frameId === frame.id)) {
+      const key = e.groupIds.at(-1) ?? e.containerId ?? e.id;
+      const old = items.get(key);
+      items.set(key, {
+        top: Math.min(old?.top ?? Infinity, e.containerId ? Infinity : Math.round(e.y - frame.y)),
+        name: old?.name || (e.text ?? ''),
+      });
+    }
+    return [...items.values()].sort((p, q) => p.top - q.top).map((i) => `${i.name} ${i.top}`);
+  };
+  const tidy = ['Nama isian 24', 'Judul kartu 124', 'Tombol 276'];
+  await expect.poll(rows, { timeout: 45_000 }).toEqual(tidy);
+
+  // Seluruh bingkai terlihat; letak bendanya di layar dihitung dari nama bingkai di pojoknya.
+  const canvas = page.locator('.excalidraw-container');
+  await canvas.focus();
+  await page.keyboard.press('Shift+1');
+  await page.waitForTimeout(900);
+  const label = await canvas.getByText('HP', { exact: true }).boundingBox();
+  const zoom = Number.parseInt((await canvas.getByText(/^\d+%$/).textContent()) ?? '', 10) / 100;
+  if (!label || !zoom) throw new Error('kanvas belum siap');
+  const at = (x: number, y: number) => ({
+    x: label.x + x * zoom,
+    y: label.y + label.height + 5 + y * zoom,
+  });
+  const empty = at(-80, 400);
+  await page.mouse.click(empty.x, empty.y);
+  await expect(panel.getByText('Belum ada yang dipilih')).toBeVisible();
+  const from = at(40, 24 + 52);
+  const to = at(40, 300);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y + 12, { steps: 3 });
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(panel.getByText('Letaknya mengikuti Susun otomatis')).toBeVisible();
+  await expect(panel.getByRole('textbox', { name: 'Posisi X' })).toBeHidden();
+  await expect
+    .poll(rows, { timeout: 45_000 })
+    .toEqual(['Judul kartu 24', 'Tombol 176', 'Nama isian 248']);
+
+  await canvas.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(rows, { timeout: 45_000 }).toEqual(tidy);
+
+  // Setelah dimuat ulang susunannya masih menyala: yang dihapus menutup celahnya.
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  if (!(await layers.isVisible()))
+    await page.getByRole('button', { name: 'Lapisan', exact: true }).click();
+  if (!(await layers.getByRole('button', { name: 'Judul kartu', exact: true }).isVisible()))
+    await layers.getByRole('button', { name: 'Isi HP', exact: true }).click();
+  await layers.getByRole('button', { name: 'Judul kartu', exact: true }).click();
+  await canvas.focus();
+  await page.keyboard.press('Delete');
+  await expect.poll(rows, { timeout: 45_000 }).toEqual(['Nama isian 24', 'Tombol 124']);
+});

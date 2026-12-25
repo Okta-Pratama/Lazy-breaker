@@ -382,20 +382,24 @@ export const StrokeSample = ({ width, dash }: { width: number; dash?: string }) 
 export function Field({
   title,
   note,
+  action,
   children,
 }: {
   title: string;
   note?: string | undefined;
-  children: ReactNode;
+  /** Sakelar di ujung kanan judul. */
+  action?: ReactNode;
+  children?: ReactNode;
 }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className={cn('flex justify-between gap-2', action ? 'items-center' : 'items-baseline')}>
         <h3 id={id} className="text-sm font-medium">
           {title}
         </h3>
         {note ? <span className="text-xs text-muted-foreground">{note}</span> : null}
+        {action}
       </div>
       {children}
     </section>

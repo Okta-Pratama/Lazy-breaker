@@ -1660,6 +1660,31 @@
       "aids": {
         "grid": "Grid",
         "guides": "Guides"
+      },
+      "arrange": {
+        "title": "Auto layout",
+        "dir": "Layout direction",
+        "row": "Sideways",
+        "column": "Downwards",
+        "align": "Content alignment",
+        "aligns": {
+          "row": {
+            "start": "Align content top",
+            "center": "Center content",
+            "end": "Align content bottom"
+          },
+          "column": {
+            "start": "Align content left",
+            "center": "Center content",
+            "end": "Align content right"
+          }
+        },
+        "gap": "Gap",
+        "gapLabel": "Gap between items",
+        "pad": "Edge",
+        "padLabel": "Edge spacing",
+        "locked": "Locked items stay where they are.",
+        "held": "Auto layout sets its position. Drag it on the canvas to change the order."
       }
     },
     "new": "New board"

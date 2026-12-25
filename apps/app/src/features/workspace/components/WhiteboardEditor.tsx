@@ -33,6 +33,7 @@ import {
   frameForDesign,
   hideLayer,
   inspect,
+  isArranged,
   isPreload,
   isTemplateId,
   lockLayer,
@@ -40,6 +41,7 @@ import {
   moveSelection,
   newId,
   readLayers,
+  readLayout,
   readTable,
   renameLayer,
   replaceFormula,
@@ -47,8 +49,11 @@ import {
   resizeTable,
   rotateSelection,
   selectedLayerIds,
+  setLayout,
+  settleLayouts,
   styleSelection,
   syncEffects,
+  usesLayouts,
   tableIdOfSelection,
   packDesign,
   placeDesign,
@@ -59,6 +64,7 @@ import {
   type ElementSkeleton,
   type Inspection,
   type Layer,
+  type LayoutReading,
   type Scene,
   type SceneFile,
   type SceneElement,
@@ -180,9 +186,15 @@ interface PanelView {
   layers: Layer[];
   selected: string[];
   inspection: Inspection | null;
+  layout: LayoutReading | null;
+  arranged: boolean;
   newItem: NewItemStyle;
   board: BoardAids;
 }
+
+/** Naik setiap kali ada elemen yang berubah, ditambah, atau dihapus. */
+const boardVersion = (elements: SceneElement[]) =>
+  elements.reduce((sum, e) => sum + e.version, elements.length);
 
 const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
   const elements = asSceneElements(excalidraw.getSceneElements());
@@ -194,6 +206,8 @@ const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
     layers,
     selected,
     inspection: inspect(elements, selected),
+    layout: readLayout(elements, selected),
+    arranged: isArranged(elements, selected),
     newItem: readNewItemStyle(state),
     board: { grid: state.gridModeEnabled, guides: state.objectsSnapModeEnabled },
   };
@@ -224,6 +238,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const [colors, setColors] = useState<string[] | undefined>(undefined);
   /** Isi papan sebelum geseran yang belum dicatat untuk urungkan; `null` = tidak ada. */
   const beforeDrag = useRef<SceneElement[] | null>(null);
+  /** Susunan terakhir yang rapi, disalin: Excalidraw mengubah elemennya langsung saat ditarik. */
+  const settled = useRef<{ version: number; elements: SceneElement[] } | null>(null);
   /** Gambar efek yang sudah dimuat Excalidraw, dan perubahan yang menunggu pemuatannya. */
   const readyEffects = useRef(new Set<string>());
   const loadingEffects = useRef(false);
@@ -498,18 +514,36 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     });
   };
 
+  const rememberSettled = (elements: SceneElement[]) => {
+    settled.current = {
+      version: boardVersion(elements),
+      elements: usesLayouts(elements) ? elements.map((e) => ({ ...e })) : [],
+    };
+  };
+  /** Susun otomatis dirapikan setelah apa pun yang dilakukan Excalidraw sendiri; `null` = sudah rapi. */
+  const settleBoard = (excalidraw: ExcalidrawImperativeAPI) => {
+    const all = boardElements(excalidraw);
+    if (settled.current?.version === boardVersion(all)) return null;
+    const next = settleLayouts(all, editStamp(), settled.current?.elements ?? null);
+    rememberSettled(next ?? all);
+    return next;
+  };
+
   /** Gambar gradasi dan bayangan mengikuti bendanya, apa pun yang mengubahnya (juga urungkan). */
   const settleEffects = (state: AppState) => {
     const excalidraw = api.current;
     if (!excalidraw || loadingEffects.current) return;
-    const { elements, missing } = syncEffects(boardElements(excalidraw), editStamp(), {
+    const arranged = isBusy(state) ? null : settleBoard(excalidraw);
+    const { elements, missing } = syncEffects(arranged ?? boardElements(excalidraw), editStamp(), {
       ready: (id) => readyEffects.current.has(id),
       moving: isBusy(state),
     });
     const preloading = asSceneElements(excalidraw.getSceneElements()).some(isPreload);
-    if (elements || preloading) {
+    if (elements || arranged || preloading) {
       excalidraw.updateScene({
-        elements: (elements ?? boardElements(excalidraw)) as unknown as ExcalidrawElement[],
+        elements: (elements ??
+          arranged ??
+          boardElements(excalidraw)) as unknown as ExcalidrawElement[],
         captureUpdate: CaptureUpdateAction.NEVER,
       });
     }
@@ -537,7 +571,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     // Dilepas tanpa perubahan lagi: hasil geserannya tetap harus dicatat untuk urungkan.
     const before = beforeDrag.current;
     if (!next && (live || !before)) return;
-    const fitted = next ? refitTexts(all, next, stamp) : all;
+    const resized = next ? refitTexts(all, next, stamp) : all;
+    const fitted = settleLayouts(resized, stamp, all) ?? resized;
     const synced = syncEffects(fitted, stamp, {
       ready: (id) => readyEffects.current.has(id),
       moving: false,
@@ -561,6 +596,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       ...(deselect ? { appState: NOTHING_SELECTED } : {}),
       captureUpdate: live ? CaptureUpdateAction.EVENTUALLY : CaptureUpdateAction.IMMEDIATELY,
     });
+    rememberSettled(synced.elements ?? fitted);
   };
 
   /** Geser kanvas hanya bila ada yang tidak terlihat. */
@@ -629,6 +665,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     resize: (size) => editSelection((els, ids, stamp) => resizeSelection(els, ids, size, stamp)),
     rotate: (deg) => editSelection((els, ids, stamp) => rotateSelection(els, ids, deg, stamp)),
     align: (edge) => editSelection((els, ids, stamp) => alignSelection(els, ids, edge, stamp)),
+    arrange: (patch) =>
+      editSelection((els, ids, stamp) => setLayout(els, ids, patch, stamp, elementId)),
     distribute: (axis) =>
       editSelection((els, ids, stamp) => distributeSelection(els, ids, axis, stamp)),
     style: (patch, live) => {
@@ -1231,6 +1269,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             style={
               view && {
                 inspection: view.inspection,
+                layout: view.layout,
+                arranged: view.arranged,
                 newItem: view.newItem,
                 board: view.board,
                 onBoard: setAids,

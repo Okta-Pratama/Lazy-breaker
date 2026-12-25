@@ -1,4 +1,5 @@
 import {
+  LAYOUT_MAX,
   parseColor,
   toggleProjectColor,
   type AlignEdge,
@@ -6,6 +7,8 @@ import {
   type Corners,
   type Gradient,
   type Inspection,
+  type Layout,
+  type LayoutReading,
   type Shadow,
   type StylePatch,
 } from '@lazy-breaker/core';
@@ -19,6 +22,8 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
+  ArrowDown,
+  ArrowRight,
   Blend,
   ChevronDown,
   Minus,
@@ -52,6 +57,8 @@ export interface StyleEdits {
   rotate: (degrees: number) => void;
   align: (edge: AlignEdge) => void;
   distribute: (axis: Axis) => void;
+  /** `null` = matikan. */
+  arrange: (patch: Partial<Layout> | null) => void;
   /** `live` = masih digeser; satu langkah urungkan baru dicatat saat dilepas. */
   style: (patch: StylePatch, live: boolean) => void;
   colors: (next: string[]) => void;
@@ -65,6 +72,18 @@ const EDGES: [AlignEdge, LucideIcon][] = [
   ['middle', AlignCenterHorizontal],
   ['bottom', AlignEndHorizontal],
 ];
+const LAYOUT_ALIGNS: Record<Layout['dir'], [Layout['align'], LucideIcon][]> = {
+  row: [
+    ['start', AlignStartHorizontal],
+    ['center', AlignCenterHorizontal],
+    ['end', AlignEndHorizontal],
+  ],
+  column: [
+    ['start', AlignStartVertical],
+    ['center', AlignCenterVertical],
+    ['end', AlignEndVertical],
+  ],
+};
 /** Tulisan tangan, rapi, dan kode: id huruf Excalidraw. */
 const FONTS: [number, 'hand' | 'neat' | 'code', string][] = [
   [5, 'hand', 'Excalifont'],
@@ -96,6 +115,10 @@ export interface BoardAids {
 export interface StylePanelProps {
   /** `null` = tidak ada yang dipilih; yang diatur gaya untuk benda berikutnya. */
   inspection: Inspection | null;
+  /** Susunan pilihan ini; `null` = tidak bisa disusun. */
+  layout: LayoutReading | null;
+  /** Letaknya ditentukan susunan induknya. */
+  arranged: boolean;
   newItem: NewItemStyle;
   colors: string[];
   edits: StyleEdits;
@@ -106,6 +129,8 @@ export interface StylePanelProps {
 /** Bagian-bagian panel Gaya; di laptop tampil berurutan, di HP dibagi tiga tab. */
 function useSections({
   inspection,
+  layout,
+  arranged,
   newItem,
   colors,
   edits,
@@ -159,7 +184,7 @@ function useSections({
       }
     >
       <div className="grid grid-cols-2 gap-2">
-        {(['x', 'y'] as const).map((key) => (
+        {(arranged ? [] : (['x', 'y'] as const)).map((key) => (
           <NumberField
             key={key}
             tall={tall}
@@ -230,12 +255,15 @@ function useSections({
             ))
           : null}
       </div>
+      {arranged ? (
+        <p className="text-xs text-muted-foreground">{t('workspace.style.arrange.held')}</p>
+      ) : null}
     </Field>
   ) : null;
 
   const many = inspection !== null && inspection.count > 1;
   const align =
-    inspection && (many || inspection.frameId) ? (
+    inspection && !arranged && (many || inspection.frameId) ? (
       <Field title={t(many ? 'workspace.style.align' : 'workspace.style.alignToFrame')}>
         <div className="flex divide-x overflow-hidden rounded-md border border-input bg-card">
           {EDGES.map(([edge, Icon]) => (
@@ -277,6 +305,66 @@ function useSections({
         ) : null}
       </Field>
     ) : null;
+
+  const flow = layout?.layout ?? null;
+  const arrange = layout ? (
+    <Field
+      title={t('workspace.style.arrange.title')}
+      action={
+        <Switch
+          aria-label={t('workspace.style.arrange.title')}
+          checked={flow !== null}
+          onCheckedChange={(on) => edits.arrange(on ? {} : null)}
+        />
+      }
+    >
+      {flow ? (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <Choices
+              tall={tall}
+              label={t('workspace.style.arrange.dir')}
+              value={flow.dir}
+              choices={(
+                [
+                  ['row', ArrowRight],
+                  ['column', ArrowDown],
+                ] as const
+              ).map(([value, Icon]) => ({
+                value,
+                label: t(`workspace.style.arrange.${value}`),
+                view: <Icon aria-hidden="true" />,
+              }))}
+              onChange={(dir) => edits.arrange({ dir })}
+            />
+            <Choices
+              tall={tall}
+              label={t('workspace.style.arrange.align')}
+              value={flow.align}
+              choices={LAYOUT_ALIGNS[flow.dir].map(([value, Icon]) => ({
+                value,
+                label: t(`workspace.style.arrange.aligns.${flow.dir}.${value}`),
+                view: <Icon aria-hidden="true" />,
+              }))}
+              onChange={(next) => edits.arrange({ align: next })}
+            />
+            {(layout.padded ? (['gap', 'pad'] as const) : (['gap'] as const)).map((key) => (
+              <NumberField
+                key={key}
+                tall={tall}
+                min={0}
+                prefix={t(`workspace.style.arrange.${key}`)}
+                label={t(`workspace.style.arrange.${key}Label`)}
+                value={flow[key]}
+                onChange={(value) => edits.arrange({ [key]: Math.min(value, LAYOUT_MAX) })}
+              />
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{t('workspace.style.arrange.locked')}</p>
+        </>
+      ) : null}
+    </Field>
+  ) : null;
 
   const paint =
     targets.length > 0 ? (
@@ -670,6 +758,7 @@ function useSections({
   return {
     geometry,
     align,
+    arrange,
     paint,
     stroke,
     shade,
@@ -705,6 +794,7 @@ export function StylePanel(props: StylePanelProps) {
       {props.inspection ? null : <Intro />}
       {s.geometry}
       {s.align}
+      {s.arrange}
       {s.textFirst ? s.text : null}
       {s.arrowFirst ? s.arrow : null}
       {s.paint}
@@ -761,6 +851,7 @@ export function StyleSheet({
         <>
           {s.geometry}
           {s.align}
+          {s.arrange}
         </>
       ) : (
         s.aids

@@ -50,11 +50,21 @@ const setup = (inspection: Inspection | null, colors = ['#1e1e1e', '#ffffff']) =
     rotate: vi.fn(),
     align: vi.fn(),
     distribute: vi.fn(),
+    arrange: vi.fn(),
     style: vi.fn(),
     colors: vi.fn(),
   };
   const board = { grid: false, guides: true };
-  const props = { inspection, newItem, colors, edits, board, onBoard: vi.fn() };
+  const props = {
+    inspection,
+    layout: null,
+    arranged: false,
+    newItem,
+    colors,
+    edits,
+    board,
+    onBoard: vi.fn(),
+  };
   return { edits, props, user: userEvent.setup() };
 };
 
@@ -63,6 +73,31 @@ beforeAll(async () => {
 });
 
 describe('StylePanel', () => {
+  it('Susun otomatis: sakelarnya menyalakan, setelannya muncul, dan X serta Y disembunyikan di dalamnya', async () => {
+    const { edits, props, user } = setup(inspected([box('a')], ['a']));
+    const { rerender } = render(<StylePanel {...props} />);
+    expect(screen.queryByRole('switch', { name: 'Susun otomatis' })).toBeNull();
+    rerender(<StylePanel {...props} layout={{ layout: null, padded: true }} />);
+    expect(screen.queryByRole('textbox', { name: 'Jarak tepi' })).toBeNull();
+    await user.click(screen.getByRole('switch', { name: 'Susun otomatis' }));
+    expect(edits.arrange).toHaveBeenLastCalledWith({});
+
+    const layout = { dir: 'row', gap: 8, pad: 16, align: 'center' } as const;
+    rerender(<StylePanel {...props} layout={{ layout, padded: true }} />);
+    await user.click(screen.getByRole('button', { name: 'Ke bawah' }));
+    expect(edits.arrange).toHaveBeenLastCalledWith({ dir: 'column' });
+    const gap = screen.getByRole('textbox', { name: 'Jarak antarbenda' });
+    await user.clear(gap);
+    await user.type(gap, '5000{Enter}');
+    expect(edits.arrange).toHaveBeenLastCalledWith({ gap: 1000 });
+    await user.click(screen.getByRole('switch', { name: 'Susun otomatis' }));
+    expect(edits.arrange).toHaveBeenLastCalledWith(null);
+
+    rerender(<StylePanel {...props} arranged />);
+    expect(screen.queryByRole('textbox', { name: 'Posisi X' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Lebar' })).toBeInTheDocument();
+  });
+
   it('angka diterapkan saat Enter; yang bukan angka diabaikan; panah menambah satu', async () => {
     const { edits, props, user } = setup(inspected([box('a')], ['a']));
     render(<StylePanel {...props} />);
