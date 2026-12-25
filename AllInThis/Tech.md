@@ -23,6 +23,7 @@
 | Grafik | Recharts | 3.11.3 |
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
+| Editor buku sendiri | @tiptap/core · pm · starter-kit · extension-list · extension-table | 3.35.3 (MIT); dimuat saat sebuah buku dibuka |
 | Rumus | mathlive · mathjax | 0.111.4 (MIT) · 3.2.2 (Apache-2.0); dimuat saat lembar Rumus dibuka, tersedia offline |
 | Reader | PDF: react-pdf + pdfjs-dist (worker, cMaps, font, wasm, ICC di-host sendiri), @tanstack/react-virtual (virtualisasi halaman). EPUB: **foliate-js disalin** ke `src/vendor/foliate-js` (bukan npm, About #54) + fflate untuk membaca ZIP & metadata | react-pdf 11.1.0, pdfjs-dist 6.5.438, @tanstack/react-virtual 3.14.32, fflate 0.8.3, foliate-js commit `78914ae` (2026-12-06) |
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); **Wake Up (Fase 8):** CameraX 1.7.0, ML Kit face-detection 16.1.7 (model bundled); `abiFilters` arm64-v8a + armeabi-v7a _(ML Kit pose, MediaPipe, dan model EfficientDet dihapus 2026-12-21, About #132)_ | 9.0.0 |
@@ -42,7 +43,7 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 22 migration (lihat §3)
+│   ├── migrations/                 32 migration (lihat §3)
 │   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
 │   ├── tests/                      pgTAP: 000_setup + 26 file (284 tes)
 │   └── seed.sql
@@ -91,6 +92,8 @@ lazy-breaker/
 │       │                           LoginSection, SignOutCard, ExportSection, DeadItem), lib/ (use-phone-permissions = 8 izin Android, appearance)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
+│       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
+│       │                           NotebooksPanel = tab Buku, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
 │       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, LiveStatusList, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
@@ -182,7 +185,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
 | `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
 | `space_meetings` · `space_meeting_replies` | space_id, title, timezone, start_date, start_time, duration_minutes, rrule, until_date, location, link · meeting_id, answer (`yes`/`maybe`/`no`) | Penyunting ke atas mengubah rapat; tiap anggota hanya menulis jawabannya sendiri |
-| `notebooks` · `notebook_pages` | space_id, title, template, cover, linked_event_id, linked_meeting_id · notebook_id, chapter, title, position, content (`{boxes}`), plain_text | Anggota membaca, Penyunting ke atas menulis; layarnya belum ada |
+| `notebooks` · `notebook_pages` | space_id, title, template, cover, linked_event_id, linked_meeting_id · notebook_id, chapter, title, position, content (`{boxes}`), plain_text | Anggota membaca, Penyunting ke atas menulis; layar di `features/notebooks` |
 | `whiteboards` · `whiteboard_files` | **space_id**, scene_path (`.blb` di Storage), scene (lama), version, thumbnail_path, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard_file` (+ `save_whiteboard` lama); trigger pelindung isi; pembuat dan Editor ruang boleh menyimpan |
 | `whiteboard_frames` | **space_id**, whiteboard_id, element_id (`*` = seluruh papan), name, width, height, image_path, image_dark_path, content_hash, scene_version, removed_at | bingkai papan yang dipakai kartu; cards → whiteboard_frames (`on delete set null`); anggota membaca, editor ke atas menulis |
 | `guard_apps` | device_id, app_id, category, is_limited, daily_cap_minutes | → devices |
@@ -233,6 +236,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000003_profiles.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `profiles.headline/bio/cover/show_stats`, `space_member_profile(space, user)`, `can_see_avatar(path)` + policy `lb_avatars_select_teammate` (About #179) |
 | `20261225000004_space_meetings.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_meetings`, `space_meeting_replies` + realtime (About #180) |
 | `20261225000005_notebooks.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `notebooks`, `notebook_pages` + trigger `notebook_page_before_write` (gabung per kotak, isi `plain_text`), bucket `notebook-files` (5 MB, gambar), `storage_orphans` mengenal bucket itu (About #182) |
+| `20261225000006_profile_books.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_member_profile` menambah `books_written` (jumlah buku yang ditulis; hanya bila anggota mengizinkan angkanya terlihat) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 32 file, 374 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
@@ -278,6 +282,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - CSP produksi & dev di `tauri.conf.json` (`app.security`); diuji dengan `pnpm test:e2e:csp` (About #122).
 
 - `WakeAlarmPort` (`packages/platform/src/ports/wake-alarm.ts`, About #125): `isSupported`, `getPermissionStatus` → `{exactAlarm, fullScreenIntent, notifications, camera}`, `openPermissionSettings(type)`, `applyConfig(config)` (konfigurasi `WAKE_CONFIG_VERSION = 1` dari `buildWakeNativeConfig`), `getStatus` → `{configGeneratedAt, next}`, `testRing({alarmId?, seconds})`, `pullLogs(since)` → `{logs, cursor}` (divalidasi `wakeLogRecordSchema`), event `onDismissed({logId})`. Adapter Android: plugin Capacitor **`WakeAlarm`** (`openPermissionSettings({type})`, `applyConfig({config})`, `pullLogs({since})`, listener `wakeDismissed`). Web/Windows: tidak didukung (daftar alarm tetap bisa diedit).
+- `PrintPort.print(title)` (`ports/print.ts`, About #183): web dan Windows `window.print()`, Android plugin `Print` (`.../lazybreaker/print/PrintPlugin.kt`, `PrintManager` + adapter WebView, A5).
 - `SoundModePort` (`ports/sound-mode.ts`, About #169, Android saja): `isSupported`, `hasAccess`, `openAccessSettings`, `applyConfig(config)` (`SOUND_CONFIG_VERSION = 1` dari `buildSoundConfig`, 7 hari). Kotlin `.../sound/`: `SoundModePlugin` (nama Capacitor `SoundMode`), `SoundController` (aturan Jangan Ganggu sendiri; mode dering untuk getar), `SoundReceiver` (awal/akhir jadwal, boot), `SoundStore`, `SoundPlan` (keputusan murni, JUnit). Izin `ACCESS_NOTIFICATION_POLICY`. Kunci `kv`: `sound-config-applied`.
 - `user_settings.guard.autoSilence` = `{enabled, categories, events, allowStarredCalls, allowRepeatCallers}`; `user_settings.wakeup.alarmMute` = `{until, mode}` atau `null`.
 - Kunci Dexie `kv` Wake Up: `wake-config-applied` (sidik konfigurasi terakhir), `wake-pull-cursor`.

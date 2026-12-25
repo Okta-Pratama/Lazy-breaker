@@ -8,7 +8,6 @@ Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks be
 
 ## 2. Teknologi
 - **Letak (About #172):** daftar papan tulis ada di tab Buku di Produktif, di atas daftar bacaan; editornya layar penuh.
-- **Letak (About #172):** daftar papan tulis ada di tab Buku di Produktif, di atas daftar bacaan; editornya layar penuh.
 - Komponen React **`@excalidraw/excalidraw`**, dibungkus `features/workspace/WhiteboardEditor.tsx`.
 - **Rute di-lazy-load** karena bundelnya besar, supaya start aplikasi tidak melambat.
 - **Aset & font di-host sendiri:** salin aset Excalidraw ke `apps/app/public/excalidraw-assets/` lalu set `window.EXCALIDRAW_ASSET_PATH`. Tanpa ini, font diambil dari CDN dan **gagal saat offline** (Android/Windows).

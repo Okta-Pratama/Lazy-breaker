@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-25 · Fase 10 · Revisi tahap 6 selesai: buku sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/features/notebooks/`: tab Buku, layar buku (HP satu halaman, laptop dua), tulis di mana saja, rumus, tabel, gambar, papan sisipan, coretan, Urungkan, bagikan, cetak/PDF
+- `packages/core/src/notebook/page.ts`: aturan halaman, menempel ke garis, pemotongan tulisan antarhalaman
+- `packages/db`: gambar buku offline (Dexie versi 9), migration `20261225000006_profile_books.sql`
+- `packages/platform` + `PrintPlugin.kt`: cetak
+- Hari Ini (Buka catatan, Lanjutkan), Cari sampai isi halaman, profil (Buku saya)
+**Commit:**
+- `e126ca9` feat(platform): cetak halaman lewat jendela cetak web dan Android
+- `00c9a48` feat(db): aturan halaman buku, gambar buku offline, dan jumlah buku di profil
+- `169e7a3` feat(workspace): buku sendiri: tulis, rumus, gambar, coretan, dan tersambung ke jadwal, Cari, Hari Ini, dan profil
+- docs: commit dokumen ini sendiri
+**Catatan:** Core 820, platform 56, db 101, ui 55, app 430, pgTAP 375, E2E 12/12, offline 1/1, buku dan papan tulis di bawah CSP 2/2, build Android berhasil. Belum diuji di HP fisik: `docs/manual-tests/buku-sendiri.md`. E2E menemukan huruf teracak saat mengetik cepat melewati batas halaman; sudah diperbaiki sebelum commit.
+
 ## 2026-12-25 · Fase 10 · Revisi tahap 6, bagian dasar: database buku sendiri (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261225000005_notebooks.sql`: `notebooks`, `notebook_pages`, bucket `notebook-files`, trigger penggabungan + 24 tes pgTAP

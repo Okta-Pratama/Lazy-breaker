@@ -1,6 +1,6 @@
 # Revisi Sembilan Poin · Rencana
 
-> **Status:** tahap 1 sampai 3 disetujui pemilik 2026-12-25, dengan nama "Alarm". Tahap 4 sampai 8 disetujui pemilik di hari yang sama ("selesaikan semua tahapannya nanti saya review setelah selesai"). **Selesai: tahap 1 sampai 5, 7, dan 8** ("Buka catatan" di Hari Ini menyusul bersama tahap 6). Tahap 6: dasar database selesai, layar menunggu izin mengunduh Tiptap.
+> **Status:** tahap 1 sampai 3 disetujui pemilik 2026-12-25, dengan nama "Alarm". Tahap 4 sampai 8 disetujui pemilik di hari yang sama ("selesaikan semua tahapannya nanti saya review setelah selesai"). **Selesai: semua tahap** (tahap 6 selesai terakhir, About #182, #183), menunggu review pemilik.
 > Gambar contoh: `docs/gaya-desain/revisi-hp-1.png`, `revisi-hp-2.png`, `revisi-keuangan.png`, `revisi-pc.png`, `revisi-profil.png`, `revisi-nama.png`, `revisi-buku-hp.png`, `revisi-laptop.png`.
 > Sumber: tiga pesan pemilik 2026-12-25 (poin 1–4, lalu poin 5, lalu poin 6–9). Gambar lama masih menulis "Penjaga"; namanya ikut poin 7.
 
