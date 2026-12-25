@@ -878,24 +878,12 @@ export function StyleSheet({
   const tabs = TABS.filter((key) => contents[key] !== null);
   const shown = tabs.includes(tab) ? tab : (tabs[0] ?? 'line');
   return (
-    <aside
-      aria-label={t('workspace.style.title')}
-      className="absolute inset-x-0 bottom-0 z-20 flex h-[54%] animate-in flex-col gap-3 rounded-t-xl border-t bg-popover px-4 pt-1 shadow-lg duration-200 slide-in-from-bottom sm:right-3 sm:left-auto sm:w-88 sm:border-x"
+    <CanvasSheet
+      label={t('workspace.style.title')}
+      title={name ?? t('workspace.style.newTitle')}
+      closeLabel={t('workspace.style.close')}
+      onClose={onClose}
     >
-      <div className="flex shrink-0 items-center">
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
-          {name ?? t('workspace.style.newTitle')}
-        </h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-mr-2"
-          aria-label={t('workspace.style.close')}
-          onClick={onClose}
-        >
-          <X aria-hidden="true" strokeWidth={1.75} />
-        </Button>
-      </div>
       <PanelTabs
         value={shown}
         tabs={tabs.map((key) => ({
@@ -906,12 +894,52 @@ export function StyleSheet({
         }))}
         onChange={setTab}
       />
-      <div className="-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="flex flex-col gap-4">{contents[shown]}</div>
+      <CanvasSheetBody>{contents[shown]}</CanvasSheetBody>
+    </CanvasSheet>
+  );
+}
+
+/** Lembar yang menempel di bawah kanvas tanpa menutupi separuh atasnya. */
+export function CanvasSheet({
+  label,
+  title,
+  closeLabel,
+  onClose,
+  children,
+}: {
+  label: string;
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <aside
+      aria-label={label}
+      className="absolute inset-x-0 bottom-0 z-20 flex h-[54%] animate-in flex-col gap-3 rounded-t-xl border-t bg-popover px-4 pt-1 shadow-lg duration-200 slide-in-from-bottom sm:right-3 sm:left-auto sm:w-88 sm:border-x"
+    >
+      <div className="flex shrink-0 items-center">
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="-mr-2"
+          aria-label={closeLabel}
+          onClick={onClose}
+        >
+          <X aria-hidden="true" strokeWidth={1.75} />
+        </Button>
       </div>
+      {children}
     </aside>
   );
 }
+
+export const CanvasSheetBody = ({ children }: { children: ReactNode }) => (
+  <div className="-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div className="flex flex-col gap-4">{children}</div>
+  </div>
+);
 
 export function PanelTabs<K extends string>({
   value,
@@ -930,7 +958,7 @@ export function PanelTabs<K extends string>({
           type="button"
           aria-pressed={key === value}
           onClick={() => onChange(key)}
-          className="h-8 min-w-0 flex-1 truncate rounded px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground max-lg:h-10"
+          className="h-8 min-w-0 flex-auto truncate rounded px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground max-lg:h-10"
         >
           {label}
         </button>

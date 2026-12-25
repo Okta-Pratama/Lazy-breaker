@@ -62,6 +62,7 @@ export async function renderFrame(
   scene: Scene,
   elementId: string,
   theme: 'light' | 'dark',
+  maxSide = FRAME_IMAGE_MAX_SIDE,
 ): Promise<Blob> {
   const { exportToBlob } = await loadExcalidraw();
   const part = frameScene(scene, elementId);
@@ -75,11 +76,11 @@ export async function renderFrame(
       ...base.appState,
       exportWithDarkMode: theme === 'dark',
       // Bingkai kecil digambar dua kali lipat supaya tetap tajam di layar HP.
-      exportScale: Math.min(2, FRAME_IMAGE_MAX_SIDE / longest),
+      exportScale: Math.min(2, maxSide / longest),
     },
     ...(whole ? {} : { exportingFrame: part.elements.find((e) => e.id === elementId) }),
     mimeType: 'image/png',
-    maxWidthOrHeight: FRAME_IMAGE_MAX_SIDE,
+    maxWidthOrHeight: maxSide,
   });
 }
 

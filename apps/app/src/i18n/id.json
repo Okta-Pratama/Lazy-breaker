@@ -1687,7 +1687,42 @@
         "held": "Letaknya mengikuti Susun otomatis. Tarik di kanvas untuk mengubah urutannya."
       }
     },
-    "new": "Papan baru"
+    "new": "Papan baru",
+    "prototype": {
+      "title": "Prototipe",
+      "unnamed": "Halaman {{number}}",
+      "noFrames": "Prototipe butuh halaman. Tambahkan bingkai dari tab Komponen, lalu isi dengan rancanganmu.",
+      "pick": "Pilih benda di dalam bingkai untuk menyambungkannya ke halaman lain.",
+      "onTap": "Saat diketuk",
+      "actions": {
+        "none": "Tidak ada",
+        "open": "Buka halaman",
+        "back": "Kembali ke sebelumnya"
+      },
+      "target": "Halaman tujuan",
+      "missing": "Halamannya sudah tidak ada",
+      "move": "Gerakan",
+      "moves": {
+        "instant": "Langsung",
+        "dissolve": "Memudar",
+        "slide-left": "Geser ke kiri",
+        "slide-right": "Geser ke kanan",
+        "slide-up": "Geser ke atas",
+        "slide-down": "Geser ke bawah"
+      },
+      "start": "Halaman pertama",
+      "play": "Coba prototipe",
+      "hint": "Tarik titik biru dari sebuah benda ke bingkai tujuan untuk menyambungkannya.",
+      "oneFrame": "Tambahkan bingkai kedua supaya ada halaman yang bisa dituju.",
+      "dot": "Tarik ke bingkai tujuan",
+      "close": "Tutup prototipe",
+      "restart": "Ulang dari awal",
+      "open": "buka {{name}}",
+      "error": "Halaman ini gagal digambar. Tutup, lalu coba lagi.",
+      "empty": "Belum ada bingkai untuk dicoba.",
+      "closePanel": "Tutup panel prototipe",
+      "try": "Coba"
+    }
   },
   "books": {
     "emptyTitle": "Belum ada bacaan",

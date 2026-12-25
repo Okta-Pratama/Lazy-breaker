@@ -656,3 +656,84 @@ test('Susun otomatis: isi bingkai berbaris, ditarik untuk mengubah urutan, dan b
   await page.keyboard.press('Delete');
   await expect.poll(rows, { timeout: 45_000 }).toEqual(['Nama isian 24', 'Tombol 124']);
 });
+
+test('Prototipe: titik biru ditarik ke bingkai lain, dicoba, dan tersimpan', async ({ page }) => {
+  const a = await newUser('prototype');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  const panel = page.getByRole('complementary', { name: 'Rancang' });
+  const press = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  await press('Prototipe');
+  await expect(panel.getByText('Prototipe butuh halaman')).toBeVisible();
+  await press('Komponen');
+  for (const name of ['HP', 'Tombol']) {
+    await press(name);
+    await page.waitForTimeout(500);
+  }
+  await page.keyboard.press('Escape');
+  await press('HP');
+  await page.waitForTimeout(500);
+  await press('Kartu');
+  await press('Prototipe');
+
+  const canvas = page.locator('.excalidraw-container');
+  await canvas.focus();
+  await page.keyboard.press('Shift+1');
+  await page.waitForTimeout(900);
+  const zoom = Number.parseInt((await canvas.getByText(/^\d+%$/).textContent()) ?? '', 10) / 100;
+  /** Titik di dalam bingkai, dihitung dari namanya di pojok kiri atas. */
+  const inside = async (name: string, x: number, y: number) => {
+    const label = await canvas.getByText(name, { exact: true }).boundingBox();
+    if (!label || !zoom) throw new Error('kanvas belum siap');
+    return { x: label.x + x * zoom, y: label.y + label.height + 5 + y * zoom };
+  };
+  const button = await inside('HP', 60, 44);
+  await page.mouse.click(button.x, button.y);
+  await expect(panel.getByLabel('Saat diketuk')).toHaveValue('none');
+  const dot = await page.getByRole('button', { name: 'Tarik ke bingkai tujuan' }).boundingBox();
+  if (!dot) throw new Error('titik sambungan tidak ada');
+  const target = await inside('HP 2', 200, 500);
+  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x, target.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(panel.getByLabel('Halaman tujuan').locator('option:checked')).toHaveText('HP 2');
+  await panel.getByLabel('Gerakan').selectOption({ label: 'Geser ke kiri' });
+
+  // Bingkainya sendiri juga bisa diketuk: seluruh halaman kedua kembali ke halaman pertama.
+  const label = await canvas.getByText('HP 2', { exact: true }).boundingBox();
+  if (!label) throw new Error('nama bingkai tidak ada');
+  await page.mouse.click(label.x + 4, label.y + label.height / 2);
+  await expect(panel.getByLabel('Saat diketuk')).toHaveValue('none');
+  await panel.getByLabel('Saat diketuk').selectOption({ label: 'Kembali ke sebelumnya' });
+  await expect(page.locator('[data-prototype-link]')).toHaveCount(1);
+
+  // Sekali urungkan melepas sambungan terakhir saja, lalu diulangi lagi.
+  await canvas.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(panel.getByLabel('Saat diketuk')).toHaveValue('none');
+  await expect(page.locator('[data-prototype-link]')).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(panel.getByLabel('Saat diketuk')).toHaveValue('back');
+
+  await expect(page.getByText('Tersimpan', { exact: true })).toBeVisible({ timeout: 45_000 });
+  await page.reload();
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Coba prototipe' }).first().click();
+  const player = page.getByRole('dialog');
+  await expect(player.getByRole('heading', { name: 'HP', exact: true })).toBeVisible();
+  await expect(player.getByRole('img', { name: 'HP', exact: true })).toBeVisible();
+  const restart = player.getByRole('button', { name: 'Ulang dari awal' });
+  await expect(restart).toBeDisabled();
+  await player.getByRole('button', { name: 'Tombol: buka HP 2' }).click();
+  await expect(player.getByRole('heading', { name: 'HP 2' })).toBeVisible();
+  await player.getByRole('button', { name: /Kembali ke sebelumnya/ }).click();
+  await expect(player.getByRole('heading', { name: 'HP', exact: true })).toBeVisible();
+  await expect(restart).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(player).toBeHidden();
+});

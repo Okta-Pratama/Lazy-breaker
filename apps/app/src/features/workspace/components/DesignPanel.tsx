@@ -14,15 +14,24 @@ import { useTranslation } from 'react-i18next';
 import { COMPONENTS, DESIGN_MIME, FRAMES, ICON_ITEMS, type DesignItem } from '../lib/design-items';
 import { ICONS } from '../lib/icons';
 import { SavedDesigns } from './SavedDesigns';
-import { PanelTabs, StylePanel, StyleSheet, type StylePanelProps } from './StylePanel';
+import { PrototypePanel, type PrototypePanelProps } from './PrototypePanel';
+import {
+  CanvasSheet,
+  CanvasSheetBody,
+  PanelTabs,
+  StylePanel,
+  StyleSheet,
+  type StylePanelProps,
+} from './StylePanel';
 
-export type DesignTab = 'style' | 'components';
+export type DesignTab = 'style' | 'components' | 'prototype';
 
 /** Panel Rancang (06 §4.3, §4.5): menempel di kanan pada layar lebar, lembar dari bawah di HP. */
 export function DesignPanel({
   tab,
   docked,
   style,
+  prototype,
   name,
   onTab,
   onPick,
@@ -32,6 +41,7 @@ export function DesignPanel({
   docked: boolean;
   /** `null` = papan belum selesai dipasang; tempat panelnya tetap disediakan. */
   style: StylePanelProps | null;
+  prototype: PrototypePanelProps | null;
   /** Nama yang terpilih, untuk judul lembar di HP dan nama awal Komponen saya. */
   name: string | null;
   onTab: (tab: DesignTab | null) => void;
@@ -54,6 +64,7 @@ export function DesignPanel({
             tabs={[
               { key: 'style', label: t('workspace.style.title') },
               { key: 'components', label: t('workspace.design.components') },
+              { key: 'prototype', label: t('workspace.prototype.title') },
             ]}
             onChange={onTab}
           />
@@ -61,6 +72,8 @@ export function DesignPanel({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {tab === 'style' ? (
             style && <StylePanel {...style} />
+          ) : tab === 'prototype' ? (
+            prototype && <PrototypePanel {...prototype} />
           ) : (
             <>
               <Items draggable {...items} />
@@ -75,6 +88,18 @@ export function DesignPanel({
     <>
       {tab === 'style' && style ? (
         <StyleSheet {...style} name={name} onClose={() => onTab(null)} />
+      ) : null}
+      {tab === 'prototype' && prototype ? (
+        <CanvasSheet
+          label={t('workspace.prototype.title')}
+          title={prototype.reading.source && name ? name : t('workspace.prototype.title')}
+          closeLabel={t('workspace.prototype.closePanel')}
+          onClose={() => onTab(null)}
+        >
+          <CanvasSheetBody>
+            <PrototypePanel {...prototype} tall />
+          </CanvasSheetBody>
+        </CanvasSheet>
       ) : null}
       <Sheet open={tab === 'components'} onOpenChange={(next) => (next ? undefined : onTab(null))}>
         <SheetContent className="max-h-[85dvh] overflow-y-auto">

@@ -33,6 +33,7 @@ import {
   frameForDesign,
   hideLayer,
   inspect,
+  inspectPrototype,
   isArranged,
   isPreload,
   isTemplateId,
@@ -42,6 +43,7 @@ import {
   newId,
   readLayers,
   readLayout,
+  readPrototype,
   readTable,
   renameLayer,
   replaceFormula,
@@ -50,6 +52,8 @@ import {
   rotateSelection,
   selectedLayerIds,
   setLayout,
+  setLink,
+  setStart,
   settleLayouts,
   styleSelection,
   syncEffects,
@@ -65,6 +69,7 @@ import {
   type Inspection,
   type Layer,
   type LayoutReading,
+  type PrototypeReading,
   type Scene,
   type SceneFile,
   type SceneElement,
@@ -79,6 +84,7 @@ import {
   Layers,
   Link2,
   Pencil,
+  Play,
   Plus,
   Sigma,
   SlidersHorizontal,
@@ -114,6 +120,8 @@ import { DesignPanel, type DesignTab } from './DesignPanel';
 import { ExportSheet } from './ExportSheet';
 import { FormulaSheet, type FormulaSheetMode } from './FormulaSheet';
 import { LayersPanel, type LayerEdits } from './LayersPanel';
+import { PrototypeLinks } from './PrototypeLinks';
+import { PrototypePlayer } from './PrototypePlayer';
 import { SaveIndicator } from './SaveIndicator';
 import type { BoardAids, StyleEdits } from './StylePanel';
 import { TableSheet, type TableSheetMode } from './TableSheet';
@@ -190,8 +198,11 @@ interface PanelView {
   arranged: boolean;
   newItem: NewItemStyle;
   board: BoardAids;
+  prototype: PrototypeReading;
 }
 
+const hasLink = (e: SceneElement) =>
+  Boolean((e.customData as { lbLinks?: unknown } | null)?.lbLinks);
 /** Naik setiap kali ada elemen yang berubah, ditambah, atau dihapus. */
 const boardVersion = (elements: SceneElement[]) =>
   elements.reduce((sum, e) => sum + e.version, elements.length);
@@ -210,6 +221,7 @@ const readPanelView = (excalidraw: ExcalidrawImperativeAPI): PanelView => {
     arranged: isArranged(elements, selected),
     newItem: readNewItemStyle(state),
     board: { grid: state.gridModeEnabled, guides: state.objectsSnapModeEnabled },
+    prototype: inspectPrototype(elements, selected),
   };
 };
 
@@ -255,6 +267,9 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   const guides = useUiStore((s) => s.boardGuides);
   const rememberGuides = useUiStore((s) => s.setBoardGuides);
   const [exporting, setExporting] = useState(false);
+  /** Papan punya sambungan, jadi tombol cobanya tampil juga untuk yang hanya bisa melihat. */
+  const [linked, setLinked] = useState(false);
+  const [playing, setPlaying] = useState<Scene | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const latest = useRef<SceneInput | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -354,7 +369,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     if (next && api.current) setView(readPanelView(api.current));
     if (next && !roomy) setLayering(false);
     setTab(next);
-    if (next !== 'style' || docked || !api.current) return;
+    if (!next || next === 'components' || docked || !api.current) return;
     // Lembarnya menutup separuh bawah kanvas; yang diatur harus tetap terlihat.
     const ids = api.current.getAppState().selectedElementIds;
     reveal(api.current.getSceneElements().filter((e) => ids[e.id]));
@@ -383,6 +398,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
       .map((e) => e.id)
       .join(' ');
     if (frames !== hiddenFrames) setHiddenFrames(frames);
+    setLinked(asSceneElements(elements).some((e) => !e.isDeleted && hasLink(e)));
     if (readOnly) return;
     settleEffects(appState);
     if (layering || tab) refreshView();
@@ -872,6 +888,12 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     });
   };
 
+  const play = () => {
+    const scene = cleanScene(latest.current ?? { elements: [] });
+    if (readPrototype(scene.elements)) setPlaying(scene);
+    else setExportNotice(t('workspace.prototype.empty'));
+  };
+
   const exportAs = async (format: ExportFormat) => {
     setExporting(false);
     // Isi terakhir dari onChange (elemen, pengaturan kanvas, gambar beserta dataURL).
@@ -960,6 +982,21 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             {t('workspace.layers.button')}
           </span>
         </Button>
+        {linked ? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={t('workspace.prototype.play')}
+            // Di HP tombolnya ada di panel Prototipe, supaya judul papan tetap terbaca.
+            className={cn(!readOnly && 'max-sm:hidden')}
+            onClick={play}
+          >
+            <Play aria-hidden="true" strokeWidth={1.75} />
+            <span aria-hidden="true" className="hidden xl:inline">
+              {t('workspace.prototype.try')}
+            </span>
+          </Button>
+        ) : null}
         <Button
           variant="outline"
           size="sm"
@@ -1037,6 +1074,10 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
             <MenuItem onSelect={() => openTab('components')}>
               <Component aria-hidden="true" strokeWidth={1.75} />
               {t('workspace.design.button')}
+            </MenuItem>
+            <MenuItem onSelect={() => openTab('prototype')}>
+              <Play aria-hidden="true" strokeWidth={1.75} />
+              {t('workspace.prototype.title')}
             </MenuItem>
             <MenuItem onSelect={() => setTableMode({ kind: 'insert' })}>
               <Table2 aria-hidden="true" strokeWidth={1.75} />
@@ -1260,6 +1301,13 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
               </WelcomeScreen>
             </Excalidraw>
           ) : null}
+          {tab === 'prototype' && view ? (
+            <PrototypeLinks
+              api={api}
+              reading={view.prototype}
+              onConnect={(id, to) => editScene((els, stamp) => setLink(els, id, { to }, stamp))}
+            />
+          ) : null}
         </div>
         {canInsert ? (
           <DesignPanel
@@ -1278,6 +1326,17 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
                 edits: styleEdits,
               }
             }
+            prototype={
+              view && {
+                reading: view.prototype,
+                onLink: (patch) => {
+                  const id = view.prototype.source?.id;
+                  if (id) editScene((els, stamp) => setLink(els, id, patch, stamp));
+                },
+                onStart: (id) => editScene((els, stamp) => setStart(els, id, stamp)),
+                onPlay: play,
+              }
+            }
             onTab={openTab}
             onSave={saveDesign}
             onPick={(item, byPointer) => {
@@ -1291,6 +1350,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
         ) : null}
       </div>
 
+      {playing ? <PrototypePlayer scene={playing} onClose={() => setPlaying(null)} /> : null}
       <ExportSheet
         open={exporting}
         onClose={() => setExporting(false)}

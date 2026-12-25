@@ -1687,7 +1687,42 @@
         "held": "Auto layout sets its position. Drag it on the canvas to change the order."
       }
     },
-    "new": "New board"
+    "new": "New board",
+    "prototype": {
+      "title": "Prototype",
+      "unnamed": "Page {{number}}",
+      "noFrames": "A prototype needs pages. Add a frame from the Components tab, then fill it with your design.",
+      "pick": "Select something inside a frame to connect it to another page.",
+      "onTap": "On tap",
+      "actions": {
+        "none": "Nothing",
+        "open": "Open page",
+        "back": "Go back"
+      },
+      "target": "Target page",
+      "missing": "That page is gone",
+      "move": "Transition",
+      "moves": {
+        "instant": "Instant",
+        "dissolve": "Fade",
+        "slide-left": "Slide left",
+        "slide-right": "Slide right",
+        "slide-up": "Slide up",
+        "slide-down": "Slide down"
+      },
+      "start": "First page",
+      "play": "Try prototype",
+      "hint": "Drag the blue dot from an item to the target frame to connect them.",
+      "oneFrame": "Add a second frame so there is a page to go to.",
+      "dot": "Drag to the target frame",
+      "close": "Close prototype",
+      "restart": "Start over",
+      "open": "open {{name}}",
+      "error": "This page could not be drawn. Close it, then try again.",
+      "empty": "There is no frame to try yet.",
+      "closePanel": "Close prototype panel",
+      "try": "Try"
+    }
   },
   "books": {
     "emptyTitle": "Nothing to read yet",
