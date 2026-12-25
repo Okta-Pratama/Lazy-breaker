@@ -1,6 +1,6 @@
 # Rencana: papan tulis lebih lengkap seperti Figma
 
-> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). **Bagian D selesai** (About #186); bagian E dan F belum disetujui. Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
+> **Status:** ide pemilik 2026-12-25 ("fitur excalidraw nanti ditambah agar lebih lengkap seperti di figma, terutama di tools dan layernya"). **Bagian D selesai** (About #186); bagian E sampai J belum disetujui. Diperluas 2026-12-25 setelah pemilik minta "fitur design di figma ada disini biar jadi 1" (About #188). Lanjutan dari [papan rancangan](2026-12-25-papan-rancangan.md) bagian A sampai C.
 > Contoh gambar bagian D: [PC](../../gaya-desain/lapisan-pc.png) · [HP](../../gaya-desain/lapisan-hp.png)
 
 ## Yang sudah ada
@@ -26,7 +26,7 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - Satu benda di dalam bingkai diratakan ke bingkainya; beberapa benda diratakan satu sama lain, dan jaraknya bisa disamakan.
 - Setelan yang jarang dipakai (gaya coretan, pola isian, jenis huruf) masuk "Pengaturan lain".
 - Usulan: warna proyek disimpan per papan, tanpa perubahan database.
-- Batas Excalidraw: sudut paling besar seperempat sisi terpendek, sama untuk keempat pojok.
+- Batas Excalidraw: sudut paling besar seperempat sisi terpendek, sama untuk keempat pojok. Bagian G menghapus batas ini.
 
 ## Bagian F: alat dan komponen tambahan
 - Bingkai tablet dan ukuran bebas.
@@ -34,18 +34,33 @@ Excalidraw **tidak** punya panel lapisan. Panelnya dibuat sendiri di atas data e
 - **Komponen saya:** simpan pilihan sendiri lalu pakai di papan lain.
 - Kisi dan garis bantu yang mudah dinyalakan.
 
-## Bisa menyusul, tetapi besar
-| Kemampuan | Catatan |
-| --- | --- |
-| Komponen induk (ubah satu, semua salinan ikut) | Mungkin; harus aman saat dua perangkat mengubah papan yang sama |
-| Prototipe yang bisa diklik antar bingkai | Mungkin, sebagai mode lihat terpisah |
-| Auto layout | Berat; Excalidraw tidak mengatur tata letak |
+## Bagian G: gradasi, bayangan, dan sudut per pojok
+- Excalidraw tidak bisa menggambarnya, tetapi bisa menampilkan gambar SVG. Caranya sama dengan Rumus: kotaknya dibuat sebagai SVG, setelannya disimpan di `customData` supaya bisa diubah lagi.
+- **Sudah diuji di editor 2026-12-25:** SVG berisi gradasi, bayangan, dan sudut berbeda tampil benar, tersimpan ke server, muncul lagi setelah dimuat ulang, dan tetap tajam di 250%.
+- Yang harus dibereskan saat dikerjakan: kotak pilihan ikut melebar sampai ujung bayangan; ukuran yang ditarik harus menggambar ulang SVG supaya sudutnya tidak ikut melar; setiap perubahan membuat berkas baru, jadi berkas lama harus ikut dibersihkan.
 
-## Tidak bisa dengan Excalidraw
-Pena vektor dengan titik kurva seperti Figma, gabung dan potong bentuk, gradasi, serta sudut berbeda di tiap pojok. Itu butuh mesin kanvas lain, dan mengganti mesin berarti memindahkan semua papan lama. Tidak disarankan.
+## Bagian H: susun otomatis (auto layout)
+- Sebuah kelompok punya arah (datar atau tegak), jarak antarbenda, dan jarak tepi. Isi berubah, susunannya ikut rapi.
+- Dihitung sendiri di `packages/core`, lalu posisinya ditulis ke elemen biasa. Mulai dari satu tingkat dulu, belum kelompok di dalam kelompok.
+
+## Bagian I: prototipe
+- Benda disambungkan ke bingkai tujuan, lalu **Coba prototipe** membuka rancangan layar penuh yang bisa diketuk, juga di HP.
+- Sambungan disimpan di `customData` benda asalnya.
+
+## Bagian J: komponen induk
+- Ubah satu induk, semua salinannya ikut. Teks di tiap salinan boleh berbeda.
+- Paling berisiko: harus tetap benar saat dua perangkat mengubah papan yang sama. Dikerjakan paling akhir.
+
+Contoh gambar G, H, dan I: [PC](../../gaya-desain/desain-lengkap-pc.png). Gambar HP dibuat sebelum bagiannya dikerjakan.
+
+## Tidak dikerjakan
+Pena vektor dengan titik kurva, serta gabung dan potong bentuk. Keduanya butuh editor bentuk tersendiri; lebih cocok menyisipkan berkas SVG yang sudah jadi.
+
+## Mengapa tetap di papan yang sama
+Pemilik ingin rancangan ala Figma dan coretan ala Excalidraw jadi satu. Editor desain terpisah atau mesin kanvas lain memberi lebih banyak kebebasan, tetapi memecah papan jadi dua, dan papan lama harus dipindah.
 
 ## Urutan yang disarankan
-D → E → F, masing-masing diuji dan dicoba pemilik sebelum lanjut.
+D ✅ → E → G → F → H → I → J. Masing-masing diuji dan dicoba pemilik sebelum lanjut.
 
 ## Risiko
 - Papan dengan ratusan elemen: daftar lapisan harus tetap ringan.
@@ -53,5 +68,4 @@ D → E → F, masing-masing diuji dan dicoba pemilik sebelum lanjut.
 - HP sempit: panel tidak boleh menutupi kanvas.
 
 ## Yang perlu diputuskan pemilik
-1. Bagian E dikerjakan sesuai gambar?
-2. Dari tabel "besar" di atas, mana yang paling dibutuhkan?
+1. Setuju dengan urutan di atas, dimulai dari bagian E?
