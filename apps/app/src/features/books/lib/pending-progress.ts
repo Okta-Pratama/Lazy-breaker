@@ -2,6 +2,7 @@ import type { Repository } from '@lazy-breaker/db';
 import { useEffect, useState } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
+import { browserStorage } from '@/shared/browser-storage';
 import { saveProgress, writeOwnPosition } from './progress-store';
 
 /**
@@ -30,15 +31,6 @@ interface SyncStorage {
 }
 
 const journalKey = (userId: string) => `lb:pending-progress:${userId}`;
-
-function browserStorage(): SyncStorage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    // Akses localStorage bisa dilarang (mode privat ketat); progres tetap disimpan async.
-    return null;
-  }
-}
 
 function isPending(value: unknown): value is PendingProgress {
   if (typeof value !== 'object' || value === null) return false;

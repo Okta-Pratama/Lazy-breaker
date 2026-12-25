@@ -1208,7 +1208,8 @@
         "local": "Saved on this device",
         "offline": "Offline: saved on this device",
         "pending": "Waiting to sync",
-        "error": "Could not save to the server"
+        "error": "Could not save to the server",
+        "unsaved": "Not saved yet, trying again"
       },
       "conflict": "The same part was changed on another device. Your version was saved as \"{{title}}\"; you are now seeing the server version.",
       "openCopy": "Open copy",

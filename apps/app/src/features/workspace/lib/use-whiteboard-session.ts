@@ -1,4 +1,10 @@
-import { cleanScene, type Scene, type SceneInput } from '@lazy-breaker/core';
+import {
+  catchUpCanvas,
+  cleanScene,
+  fillFileData,
+  type Scene,
+  type SceneInput,
+} from '@lazy-breaker/core';
 import type { FlushResult } from '@lazy-breaker/db';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useData } from '@/app/data/data-context';
@@ -11,7 +17,15 @@ export const DRAFT_DEBOUNCE_MS = 1_500;
 export const DRAFT_MAX_WAIT_MS = 5_000;
 export const SERVER_INTERVAL_MS = 10_000;
 
-export type SaveStatus = 'saved' | 'saving' | 'local' | 'offline' | 'pending' | 'error';
+export type SaveStatus =
+  | 'saved'
+  | 'saving'
+  | 'local'
+  | 'offline'
+  | 'pending'
+  | 'error'
+  /** Perangkatnya sendiri menolak menulis (mis. penuh). */
+  | 'unsaved';
 
 export type LoadState =
   { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; initial: Scene; fresh: boolean };
@@ -22,8 +36,13 @@ export interface ConflictNotice {
 }
 
 export interface SceneHandle {
-  /** Ganti isi kanvas (versi server setelah konflik / perubahan perangkat lain). */
-  replace(scene: Scene): void;
+  /**
+   * Ganti isi kanvas (versi server setelah konflik / perubahan perangkat lain). `keepUndo` bila
+   * isinya hanya bertambah, jadi langkah sebelumnya masih berlaku.
+   */
+  replace(scene: Scene, options?: { keepUndo: boolean }): void;
+  /** Isi kanvas saat ini, termasuk benda yang baru dihapus. */
+  scene(): SceneInput | null;
   /** Tanda isi kanvas saat ini, untuk membedakan perubahan sungguhan dari gulir/pilih. */
   signature(): number | null;
 }
@@ -50,6 +69,8 @@ export function useWhiteboardSession(
 
   // Perubahan terakhir yang belum masuk draf + timer debounce-nya.
   const pending = useRef<SceneInput | null>(null);
+  // Sedang ditulis ke draf; belum aman sampai penulisannya selesai.
+  const writing = useRef<SceneInput | null>(null);
   const debounce = useRef<number | undefined>(undefined);
   const pendingSince = useRef(0);
   const isWaiting = () => debounce.current !== undefined;
@@ -69,16 +90,19 @@ export function useWhiteboardSession(
     const run = { cancelled: false };
     void (async () => {
       try {
-        const draft = await db.whiteboard_drafts.get(id);
-        const scene = (await saver.load(id)) as Scene;
+        const { scene: opened, baseVersion } = await saver.open(id);
         if (run.cancelled) return;
-        unsent.current = draft !== undefined;
-        setStatus(draft ? 'local' : 'saved');
-        shownVersion.current = draft?.baseVersion ?? row.version;
+        const scene = opened as Scene;
+        unsent.current = baseVersion !== null;
+        setStatus(baseVersion === null ? 'saved' : 'local');
+        shownVersion.current = baseVersion ?? row.version;
         lastSignature.current = sceneSignature(scene);
         // Papan baru (belum pernah disimpan di mana pun) diisi template oleh editor.
         const fresh =
-          !draft && row.version === 1 && row.scene_path === null && scene.elements.length === 0;
+          baseVersion === null &&
+          row.version === 1 &&
+          row.scene_path === null &&
+          scene.elements.length === 0;
         setLoad({ kind: 'ready', initial: scene, fresh });
       } catch (error) {
         console.error('Gagal memuat whiteboard', error);
@@ -90,7 +114,7 @@ export function useWhiteboardSession(
     };
     // Dimuat sekali per papan (dan saat "Coba lagi"); perubahan baris ditangani efek lain.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, saver, id, attempt]);
+  }, [saver, id, attempt]);
 
   const writeDraft = useCallback(async () => {
     window.clearTimeout(debounce.current);
@@ -98,16 +122,42 @@ export function useWhiteboardSession(
     const scene = pending.current;
     if (!scene || !saver) return;
     pending.current = null;
-    await saver.saveDraft(id, cleanScene(scene));
+    writing.current = scene;
+    try {
+      await saver.saveDraft(id, cleanScene(scene), shownVersion.current);
+    } catch (error) {
+      console.error('Gagal menulis draf whiteboard', error);
+      // Tetap ditahan; simpan berkala berikutnya mencoba lagi, kecuali sudah ada yang lebih baru.
+      pending.current ??= scene;
+      setStatus('unsaved');
+      return;
+    } finally {
+      if (writing.current === scene) writing.current = null;
+    }
     unsent.current = true;
     // Perubahan baru yang masuk selagi draf ditulis memasang timer lagi.
     setStatus(isWaiting() ? 'saving' : 'local');
+  }, [id, saver]);
+
+  const schedule = useCallback(() => {
+    window.clearTimeout(debounce.current);
+    const left = pendingSince.current + DRAFT_MAX_WAIT_MS - performance.now();
+    const wait = Math.max(0, Math.min(DRAFT_DEBOUNCE_MS, left));
+    debounce.current = window.setTimeout(() => void writeDraft(), wait);
+  }, [writeDraft]);
+
+  /** Catat seketika yang belum jadi draf. Halaman yang mati tidak menunggu `writeDraft`. */
+  const keep = useCallback(() => {
+    const scene = pending.current ?? writing.current;
+    if (scene && saver) saver.keep(id, cleanScene(scene), shownVersion.current);
   }, [id, saver]);
 
   const applyServerScene = useCallback(
     async (version: number) => {
       if (!saver) return;
       const scene = (await saver.load(id)) as Scene;
+      // Mulai menggambar selagi versi barunya diunduh: digabung saat disimpan, tidak ditimpa.
+      if (pending.current || writing.current || unsent.current) return false;
       shownVersion.current = version;
       const signature = sceneSignature(scene);
       if (signature !== handle.signature()) {
@@ -118,6 +168,29 @@ export function useWhiteboardSession(
       return false;
     },
     [handle, id, saver],
+  );
+
+  /** Tampilkan perubahan perangkat lain yang baru digabung, tanpa mengganggu yang sedang digambar. */
+  const showMerged = useCallback(
+    async (keepUndo: boolean) => {
+      if (!saver?.hasMerged(id)) return;
+      // Memuat mengisi gambar milik perangkat lain; yang dipakai menggabung tetap isi terbaru.
+      const loaded = (await saver.load(id)) as Scene;
+      const canvas = handle.scene();
+      const merged = canvas && (saver.takeMerged(id) as { from: Scene; to: Scene } | null);
+      if (!merged) return;
+      const next = fillFileData(catchUpCanvas(merged.from, canvas, merged.to), loaded);
+      lastSignature.current = sceneSignature(next);
+      if (pending.current || writing.current) {
+        // Yang menunggu disimpan masih isi kanvas sebelum gabungan ini.
+        if (!pending.current) pendingSince.current = performance.now();
+        pending.current = next;
+        setStatus('saving');
+        schedule();
+      }
+      handle.replace(next, { keepUndo });
+    },
+    [handle, id, saver, schedule],
   );
 
   const handleResult = useCallback(
@@ -131,9 +204,10 @@ export function useWhiteboardSession(
           return;
         case 'conflict-copy': {
           const copy = await db.rows('whiteboards').get(result.copyId);
-          await applyServerScene(result.version);
+          shownVersion.current = result.version;
           unsent.current = false;
           setStatus('saved');
+          await showMerged(false);
           setConflict({ copyId: result.copyId, title: copy?.title ?? '' });
           return;
         }
@@ -147,7 +221,7 @@ export function useWhiteboardSession(
           setStatus('error');
       }
     },
-    [applyServerScene, db, id],
+    [db, id, showMerged],
   );
 
   const flush = useCallback(async () => {
@@ -156,12 +230,14 @@ export function useWhiteboardSession(
     if (!unsent.current) return;
     setStatus('saving');
     try {
-      await handleResult(await saver.flush(id));
+      const result = await saver.flush(id);
+      await handleResult(result);
+      await showMerged(true);
     } catch (error) {
       console.error('Gagal menyimpan whiteboard', error);
       setStatus('error');
     }
-  }, [handleResult, id, saver, writeDraft]);
+  }, [handleResult, id, saver, showMerged, writeDraft]);
 
   /** Dipanggil dari onChange Excalidraw. */
   const onSceneChange = useCallback(
@@ -171,17 +247,14 @@ export function useWhiteboardSession(
       if (signature === lastSignature.current) return;
       lastSignature.current = signature;
       onEditRef.current?.();
-      const now = performance.now();
-      if (!pending.current) pendingSince.current = now;
+      if (!pending.current) pendingSince.current = performance.now();
       pending.current = scene;
       setReloaded(false);
       // Belum tersimpan di mana pun: jangan tetap tertulis "Tersimpan".
       setStatus('saving');
-      window.clearTimeout(debounce.current);
-      const wait = Math.min(DRAFT_DEBOUNCE_MS, pendingSince.current + DRAFT_MAX_WAIT_MS - now);
-      debounce.current = window.setTimeout(() => void writeDraft(), Math.max(0, wait));
+      schedule();
     },
-    [writeDraft],
+    [schedule],
   );
 
   // Simpan ke server berkala, saat aplikasi ke latar belakang, dan saat editor ditutup
@@ -191,19 +264,26 @@ export function useWhiteboardSession(
     const timer = window.setInterval(() => {
       if (unsent.current || pending.current) void flush();
     }, SERVER_INTERVAL_MS);
+    const leave = () => {
+      keep();
+      void flush();
+    };
     const onHidden = () => {
-      if (document.visibilityState === 'hidden') void flush();
+      if (document.visibilityState === 'hidden') leave();
     };
     const onOnline = () => void flush();
     document.addEventListener('visibilitychange', onHidden);
+    // Muat ulang dan tutup tab; di sebagian peramban `visibilitychange` tidak ikut datang.
+    window.addEventListener('pagehide', leave);
     window.addEventListener('online', onOnline);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', leave);
       window.removeEventListener('online', onOnline);
-      void flush();
+      leave();
     };
-  }, [load.kind, flush]);
+  }, [load.kind, flush, keep]);
 
   // Perangkat lain menyimpan versi baru (tertarik sync) dan di sini tidak ada perubahan
   // yang belum terkirim: tampilkan versi baru.

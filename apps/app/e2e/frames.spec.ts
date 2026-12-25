@@ -902,3 +902,49 @@ test('Pena: menggambar bentuk, mengubah titiknya, lalu menggabungkannya; bisa di
   await expect(size('Lebar')).toHaveValue('240');
   await expect(panel.getByRole('button', { name: 'Ubah titik' })).toBeVisible();
 });
+
+test('Papan: yang digambar tepat sebelum halaman dimuat ulang atau ditutup tetap ada', async ({
+  page,
+  context,
+}) => {
+  const a = await newUser('reload');
+  await signIn(page, a.email, a.password);
+  await finishOnboarding(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
+  const canvas = page.locator('.excalidraw canvas').first();
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(800);
+  const url = page.url();
+  const area = await canvas.boundingBox();
+  if (!area) throw new Error('kanvas tidak terlihat');
+  const row = (n: number): [[number, number], [number, number]] => [
+    [area.x + 300, area.y + 200 + n * 60],
+    [area.x + 420, area.y + 240 + n * 60],
+  ];
+  /** Banyaknya benda menurut panel Lapisan. */
+  const layers = async (target: Page) => {
+    await expect(target.locator('.excalidraw canvas').first()).toBeVisible();
+    await target.getByRole('button', { name: 'Lapisan', exact: true }).click();
+    return target.getByRole('complementary', { name: 'Lapisan' }).getByRole('listitem');
+  };
+
+  /** Berhenti selagi perubahannya belum tersimpan di mana pun. */
+  const drawUnsaved = async (n: number) => {
+    await page.locator('.excalidraw-container').focus();
+    await draw(page, 'r', ...row(n));
+    await expect(page.getByText('Menyimpan…')).toBeVisible();
+  };
+
+  await drawUnsaved(0);
+  await page.reload();
+  await expect(await layers(page)).toHaveCount(1);
+
+  await drawUnsaved(1);
+  await page.close();
+  const again = await context.newPage();
+  await again.goto(url);
+  await expect(await layers(again)).toHaveCount(2);
+  await expect(again.getByText(/^Tersimpan$/)).toBeVisible({ timeout: 20_000 });
+});

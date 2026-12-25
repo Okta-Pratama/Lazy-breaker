@@ -224,6 +224,27 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
   // Tidak ada salinan konflik untuk perubahan di elemen berbeda.
   await expect(page.getByRole('alert')).toBeHidden();
 
+  // Papannya masih terbuka: benda perangkat lain ikut tampil, jadi simpanan berikutnya tidak
+  // menghapusnya, dan langkah sebelum digabung tetap bisa diurungkan.
+  await page.getByTestId('toolbar-rectangle').check({ force: true });
+  await page.mouse.move(box2.x + box2.width * 0.75, box2.y + box2.height * 0.75);
+  await page.mouse.down();
+  await page.mouse.move(box2.x + box2.width * 0.85, box2.y + box2.height * 0.85, { steps: 8 });
+  await page.mouse.up();
+  const rectangles = async () => {
+    const elements = live((await serverBoard(boardId)).blb);
+    return {
+      remote: elements.some((e) => e.id === 'e2e-perangkat-lain'),
+      mine: elements.filter((e) => e.type === 'rectangle').length,
+    };
+  };
+  const own = live(before.blb).filter((e) => e.type === 'rectangle').length;
+  await expect.poll(rectangles, { timeout: 45_000 }).toEqual({ remote: true, mine: own + 3 });
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(rectangles, { timeout: 45_000 }).toEqual({ remote: true, mine: own + 1 });
+  await waitSaved(page);
+
   // 5. Elemen yang sama: perangkat lain mengubah teks E2E, peramban (offline) menghapus semua.
   const merged = await serverBoard(boardId);
   if (!merged.blb) throw new Error('papan belum tersimpan');

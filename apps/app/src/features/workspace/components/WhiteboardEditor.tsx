@@ -310,7 +310,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
   // Objek stabil; fungsi di dalamnya membaca API Excalidraw saat dipanggil, bukan saat render.
   const handle = useMemo<SceneHandle>(
     () => ({
-      replace(scene: Scene) {
+      scene: () => latest.current,
+      replace(scene, options) {
         const excalidraw = api.current;
         if (!excalidraw) return;
         // Gambar dulu, supaya elemen gambar langsung tampil (bukan kotak kosong).
@@ -325,6 +326,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
           elements: scene.elements as unknown as ExcalidrawElement[],
           captureUpdate: CaptureUpdateAction.NEVER,
         });
+        if (options?.keepUndo) return;
         // Riwayat undo lama tidak berlaku untuk isi yang diganti dari server.
         // Tipe `history.clear` dari Excalidraw terbaca sebagai any oleh ESLint (tsc membacanya
         // benar); asersi ini memberi tipe eksplisit.

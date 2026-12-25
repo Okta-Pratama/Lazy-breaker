@@ -1208,7 +1208,8 @@
         "local": "Tersimpan di perangkat",
         "offline": "Offline: tersimpan di perangkat",
         "pending": "Menunggu sinkronisasi",
-        "error": "Gagal menyimpan ke server"
+        "error": "Gagal menyimpan ke server",
+        "unsaved": "Belum tersimpan, dicoba lagi"
       },
       "conflict": "Bagian yang sama juga diubah di perangkat lain. Versimu disimpan sebagai \"{{title}}\"; yang tampil sekarang versi server.",
       "openCopy": "Buka salinan",
