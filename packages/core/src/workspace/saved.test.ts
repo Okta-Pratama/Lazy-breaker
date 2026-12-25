@@ -127,4 +127,26 @@ describe('Komponen saya', () => {
     expect(frame).toMatchObject({ frameId: null, name: 'HP' });
     expect(copy[0]?.frameId).toBe(frame?.id);
   });
+
+  it('sambungan prototipe ikut bila halamannya ada, dan dilepas bila tidak', () => {
+    const frame = (id: string, x: number, patch = {}) =>
+      el(id, { type: 'frame', x, width: 390, height: 844, ...patch });
+    const link = (to: string) => ({ customData: { lbLinks: { self: { to, move: 'instant' } } } });
+    const board = [
+      el('a', { frameId: 'f1', ...link('f2') }),
+      frame('f1', 100, { customData: { lbStart: true } }),
+      frame('f2', 600),
+    ];
+    const place = (ids_: string[], onto: SceneElement[]) => {
+      const saved = packDesign(board, ids_, {});
+      if (!saved) throw new Error('kosong');
+      return placeDesign(saved, 'Alur', onto, { view, frame: null }, ids(), stamp);
+    };
+    const pair = place(['f1', 'f2'], []);
+    const [start, next] = pair.filter((e) => e.type === 'frame');
+    expect(pair[0]?.customData).toMatchObject({ lbLinks: { self: { to: next?.id } } });
+    expect(start?.customData).toBeUndefined();
+    expect(place(['a'], board)[0]?.customData).toMatchObject(link('f2').customData);
+    expect(place(['a'], [])[0]?.customData).toEqual({ lbName: 'Alur' });
+  });
 });

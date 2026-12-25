@@ -5,6 +5,7 @@ import { groupsOf, isRecord, str, type EditStamp, type Elements } from './elemen
 import { unionBox, unitsOf } from './inspect';
 import { readLayers, renameLayer } from './layers';
 import { boxesOf, boxOf, spotBeside, spotFor, type Box, type PlaceTarget } from './placement';
+import { withoutStrayLinks } from './prototype';
 
 /** Komponen saya (06 §4.7): salinan pilihan yang lepas dari papan asalnya. */
 export const savedDesignSchema = z.object({
@@ -126,11 +127,14 @@ export function placeDesign(
       ? spotBeside(saved, elements, target.view)
       : spotFor(saved, saved.spot ?? 'flow', elements, place);
   const frameId = hasFrame ? null : (target.frame?.id ?? null);
-  const copies = saved.elements.map((e): SceneElement => ({
-    ...(withNewIds(e, ids, frameId ?? '') as SceneElement),
-    x: Number(e.x) + at.x,
-    y: Number(e.y) + at.y,
-  }));
+  const copies = withoutStrayLinks(
+    saved.elements.map((e) => ({
+      ...(withNewIds(e, ids, frameId ?? '') as SceneElement),
+      x: Number(e.x) + at.x,
+      y: Number(e.y) + at.y,
+    })),
+    elements,
+  );
   if (hasFrame) return copies;
 
   const group = newId();

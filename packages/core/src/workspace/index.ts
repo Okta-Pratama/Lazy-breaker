@@ -29,6 +29,7 @@ export * from './frames';
 export * from './inspect';
 export * from './layers';
 export * from './merge';
+export * from './prototype';
 export * from './saved';
 export type { Box } from './placement';
 export * from './skeleton';

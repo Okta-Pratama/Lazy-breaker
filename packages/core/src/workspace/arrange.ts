@@ -412,7 +412,7 @@ function adoptCopies(elements: Elements, sheet: Sheet) {
   for (const e of elements) {
     if (e.isDeleted) continue;
     const groups = groupsOf(e);
-    for (const key of ['lbGroupNames', 'lbLayouts']) {
+    for (const key of ['lbGroupNames', 'lbLayouts', 'lbLinks']) {
       const values = recordAt(sheet.byId.get(e.id) ?? e, key);
       const next = { ...values };
       for (const [id, value] of Object.entries(values)) {
@@ -452,7 +452,7 @@ export function settleLayouts(
 export const usesLayouts = (elements: Elements): boolean =>
   elements.some((e) => {
     const custom = customOf(e);
-    return Boolean(custom.lbLayouts ?? custom.lbLayout ?? custom.lbGroupNames);
+    return Boolean(custom.lbLayouts ?? custom.lbLayout ?? custom.lbGroupNames ?? custom.lbLinks);
   });
 
 export interface LayoutReading {
