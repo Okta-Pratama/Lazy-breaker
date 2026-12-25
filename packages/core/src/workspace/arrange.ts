@@ -442,7 +442,12 @@ export function settleLayouts(
   const visit = (layer: Layer) => {
     layer.children.forEach(visit);
     const layout = layoutOf(layer, sheet.byId);
-    if (layout && !(old && isTidy(layer, layout, sheet))) arrange(layer, layout, sheet, old);
+    // Isinya bertambah atau berkurang: sudut awalnya tetap harus diperiksa, walau sudah rapi.
+    const was = old?.layers.get(layer.id)?.children;
+    const kids = new Set(layer.children.map((k) => k.id));
+    const sameKids = !was || (was.length === kids.size && was.every((k) => kids.has(k.id)));
+    if (layout && !(old && sameKids && isTidy(layer, layout, sheet)))
+      arrange(layer, layout, sheet, old);
   };
   readLayers(elements).forEach(visit);
   return finish(elements, apply(elements, sheet.patches, stamp), stamp);

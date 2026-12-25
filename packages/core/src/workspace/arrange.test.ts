@@ -148,6 +148,16 @@ describe('susun otomatis', () => {
     expect(settleLayouts(all, stamp, on)).toBeNull();
   });
 
+  it('tanpa kotak di belakang: benda baru di depan lalu diurungkan, sisanya kembali ke tempatnya', () => {
+    const items = [el('a', { x: 50, groupIds: ['g'] }), el('b', { x: 90, groupIds: ['g'] })];
+    const tidy = must(setLayout(items, ['group:g:'], { dir: 'row', gap: 8 }, stamp, newId));
+    const added = [...tidy, el('c', { x: 0, width: 10, height: 10, groupIds: ['g'] })];
+    const now = must(settleLayouts(added, stamp, tidy));
+    expect(at(now, 'c', 'a', 'b').map(([x]) => x)).toEqual([50, 68, 96]);
+    const undone = must(settleLayouts(change(now, 'c', { isDeleted: true }), stamp, now));
+    expect(at(undone, 'a', 'b').map(([x]) => x)).toEqual([50, 78]);
+  });
+
   it('kelompok di dalam kelompok dirapikan dari yang paling dalam', () => {
     const inner = must(setLayout(button(), ['group:g:'], { pad: 10, gap: 10 }, stamp, newId));
     const framed = phone(inner);
