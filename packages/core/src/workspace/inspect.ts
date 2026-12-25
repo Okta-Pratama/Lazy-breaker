@@ -146,7 +146,7 @@ function outerBox(e: SceneElement): Box {
   return unionBox(corners.map((p) => ({ ...p, width: 0, height: 0 })));
 }
 
-function unitsOf(elements: Elements, ids: readonly string[]): Unit[] {
+export function unitsOf(elements: Elements, ids: readonly string[]): Unit[] {
   const layers = readLayers(elements);
   const byId = new Map(elements.map((e) => [e.id, e]));
   return ids.flatMap((id) => {
