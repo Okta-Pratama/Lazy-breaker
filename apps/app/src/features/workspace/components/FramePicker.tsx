@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWhiteboardFrames, useWhiteboardSaver } from '../lib/hooks';
 import { renderFrame } from '../lib/render';
-import { useIsDark } from '../lib/use-is-dark';
+import { useIsDark } from '@/shared/use-is-dark';
 import { BlobImage } from './BlobImage';
 
 export interface FramePick {

@@ -25,7 +25,7 @@ import { useRepository } from '@/app/data/hooks';
 import { useUndoable } from '@/shared/use-undoable';
 import type { DesignItem } from '../lib/design-items';
 import { renderPreview } from '../lib/render';
-import { useIsDark } from '../lib/use-is-dark';
+import { useIsDark } from '@/shared/use-is-dark';
 
 type SavedRow = RowOf<'design_components'>;
 

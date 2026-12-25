@@ -133,7 +133,7 @@ import { layerName } from '../lib/layer-view';
 import { refitTexts } from '../lib/measure-text';
 import { newItemPatch, readNewItemStyle, type NewItemStyle } from '../lib/new-item-style';
 import { sceneSignature } from '../lib/scene-signature';
-import { useIsDark } from '../lib/use-is-dark';
+import { useIsDark } from '@/shared/use-is-dark';
 import { useEditingSession } from '../lib/use-editing-session';
 import { useWhiteboardSession, type SceneHandle } from '../lib/use-whiteboard-session';
 import { DesignPanel, type DesignTab } from './DesignPanel';

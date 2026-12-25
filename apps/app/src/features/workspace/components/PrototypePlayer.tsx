@@ -11,7 +11,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { renderFrame } from '../lib/render';
-import { useIsDark } from '../lib/use-is-dark';
+import { useIsDark } from '@/shared/use-is-dark';
 
 const OPPOSITE: Record<LinkMove, LinkMove> = {
   instant: 'instant',
