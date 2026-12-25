@@ -20,3 +20,13 @@ Belum pernah dicoba di HP fisik. Yang perlu dirasakan langsung: membuat dan memb
 13. Tambahkan Menu atas, Isian, dan Tombol. Ketiganya harus tersusun ke bawah di dalam bingkai.
 14. Ketuk dua kali tulisan di tombol dan ganti teksnya.
 15. Di laptop buka **Rancang**, lalu tarik **Gambar** ke dalam bingkai.
+
+## Panel Lapisan
+Yang perlu dirasakan langsung: apakah barisnya mudah diketuk, dan apakah papan di atas panel masih cukup lega.
+
+16. Di HP, di papan dengan dua bingkai berisi, ketuk **+ › Lapisan**. Panel menutup separuh bawah, papan tetap terlihat.
+17. Ketuk panah di samping nama bingkai, lalu ketuk satu benda. Benda itu terpilih dan terlihat di atas panel.
+18. Ketuk titik tiga › **Pindah ke bingkai lain**. Benda itu tampil di dalam bingkai tujuan.
+19. Titik tiga › **Sembunyikan**, lalu **Tampilkan**. Benda itu kembali persis seperti semula.
+20. Di laptop, tarik ikon titik-titik di satu baris ke atas atau ke bawah. Urutan di papan ikut berubah, dan Ctrl/Cmd+Z mengurungkannya.
+21. Klik dua kali satu baris untuk mengganti namanya. Muat ulang: nama dan urutannya tetap.

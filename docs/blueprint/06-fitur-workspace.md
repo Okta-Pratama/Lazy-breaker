@@ -47,8 +47,18 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 - Diketuk: masuk ke bingkai yang dipilih (atau yang ada di tengah layar), di bawah isi yang sudah ada. Ditarik dengan mouse: ditaruh di tempat dilepas.
 - Bentuk dan letaknya dihitung di `packages/core/src/workspace/design.ts`.
 
+### 4.4 Panel **Lapisan** (About #186)
+- Tombol "Lapisan" membuka panel di kiri (layar ≥ 1024 px), atau lembar yang menutup separuh bawah kanvas di layar lebih kecil (di HP lewat **+**). Di bawah 1280 px, Lapisan dan Rancang bergantian.
+- Daftarnya bertingkat: bingkai → kelompok → elemen, yang paling depan di atas. Teks di dalam bentuk ikut bentuknya. Tabel dan rumus dikenali.
+- Memilih di daftar = terpilih di kanvas, dan sebaliknya. Yang terkunci atau tersembunyi hanya ditandai di daftar.
+- Urutan diubah dengan menarik pegangan atau tombol panah (laptop), atau lewat titik tiga (HP). Isi kelompok tetap di kelompoknya, dan bingkai tidak masuk ke bingkai lain. Yang pindah bingkai digeser supaya tetap terlihat.
+- Nama elemen di `customData.lbName`, nama kelompok di `customData.lbGroupNames`, nama bingkai di `name` bawaan Excalidraw.
+- Sembunyi = opasitas 0 dan terkunci; nilai asli di `customData.lbHidden: { by, opacity, locked }`. Bingkai yang disembunyikan tetap tergambar di sampul kartu.
+- Panel gaya bawaan Excalidraw dipindah ke kanan kanvas.
+- Logikanya di `packages/core/src/workspace/layers.ts`.
+
 ## 5. Penyimpanan & Sinkronisasi
-- **Autosave lokal:** debounce 1,5 detik → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
+- **Autosave lokal:** debounce 1,5 detik, paling lambat 5 detik bila menggambar tanpa jeda (About #187) → Dexie (`whiteboard_drafts`: scene + `baseVersion`, About #79).
 - **Simpan ke server:** setiap 10 detik bila ada perubahan, saat meninggalkan editor, dan saat aplikasi ke latar belakang → unggah file `.blb` ke `whiteboard-files/{user}/{board}/scene-v{n}-{acak}.blb` lalu RPC `save_whiteboard_file(id, title, scenePath, baseVersion)` (About #79). Papan yang benar-benar baru mengirim barisnya dulu, baru berkasnya. Konflik versi digabung per elemen dulu; salinan konflik hanya bila elemen yang sama berubah di dua tempat.
 - **Konflik** (`WHITEBOARD_VERSION_CONFLICT`): jangan menimpa. Simpan versi lokal sebagai whiteboard **baru** "Judul (salinan konflik, 7 Des 14:20)", muat versi server di editor, lalu tampilkan toast yang menjelaskan apa yang terjadi.
 - **Isi `scene`:** hanya `elements` (tanpa elemen `isDeleted`) dan sebagian `appState` (`viewBackgroundColor`, `gridSize`, `gridStep`, `gridModeEnabled`). `theme` **tidak** disimpan karena tema editor mengikuti tema aplikasi di tiap perangkat (About #80). Jangan simpan seluruh `appState`.
