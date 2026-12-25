@@ -94,7 +94,6 @@ export function planRecurringEdit(input: {
     ...change,
     id: seriesId,
     start_date: date,
-    until_date: change.until_date ?? event.until_date,
   };
   const copiedSteps = steps.map((s) => ({
     ...withoutSyncColumns(s),
