@@ -1,6 +1,6 @@
 import { newId } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
@@ -140,7 +140,13 @@ describe('Statistik', () => {
     const { db } = await renderApp('/');
     await seed(db);
     const card = await screen.findByRole('region', { name: 'Sejauh ini' });
-    expect(await within(card).findByText(/^Skor hari ini 50/)).toBeInTheDocument();
+    await user.click(
+      await within(card).findByRole('button', { name: 'Skor hari ini 50 dari 100' }),
+    );
+    const detail = await screen.findByRole('dialog', { name: 'Skor harian' });
+    expect(within(detail).getByText('Produktif vs target')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await user.click(within(card).getByRole('link', { name: 'Perkembangan' }));
     expect(
       await screen.findByRole('heading', { name: 'Perkembangan', level: 1 }),

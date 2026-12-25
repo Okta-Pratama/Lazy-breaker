@@ -58,8 +58,9 @@ test('Jadwal: buat, bentrok, Hari Ini, Agenda, check-in tersimpan di server', as
   await page.getByRole('button', { name: /sudah lewat/ }).click();
   await expect(page.getByText('Kuliah E2E').first()).toBeVisible();
   await expect(page.getByText('Praktikum E2E').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Tandai Kuliah E2E selesai' }).click();
-  await expect(page.getByRole('button', { name: 'Batalkan check-in' }).first()).toBeVisible();
+  const circle = page.getByRole('checkbox', { name: 'Tandai Kuliah E2E selesai' });
+  await circle.click();
+  await expect(circle).toBeChecked();
 
   // 4. Agenda + daftar bentrok per pasangan.
   await page.goto('/schedule?view=agenda');

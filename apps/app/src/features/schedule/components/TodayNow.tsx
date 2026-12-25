@@ -4,18 +4,20 @@ import { Ellipsis, ExternalLink } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useGuardSettings } from '@/app/data/guard-settings';
+import { usePlatform } from '@/app/use-platform';
 import { formatMinutes } from '@/shared/format-minutes';
+import type { BackState } from '@/shared/use-back-to';
 import type { CheckinStatus } from '../lib/actions';
 import { canCheckIn } from '../lib/hooks';
 import { detailHref } from '../lib/links';
 import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useCheckin } from '../lib/use-checkin';
-import { useOccurrenceMarks } from '../lib/use-marks';
+import { useOccurrenceMarks, type Mark } from '../lib/use-marks';
 import type { TodaySchedule } from '../lib/use-today';
 import { DayRuler } from './DayRuler';
 
-/** Di atas ini judul 32px memakan empat baris di HP dan di PC kecil. */
-const LONG_TITLE = 24;
+const BACK: BackState = { back: '/' };
 
 /**
  * Panel utama Hari Ini: sedang apa sekarang, sampai kapan, dan letaknya di hari ini.
@@ -32,9 +34,9 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
   const zone = main ? otherZoneClock(main, ctx.timeZone, locale) : null;
   const checkin = main ? today.checkins.get(main.key) : undefined;
   const marksOf = useOccurrenceMarks();
-  // Alarmnya sudah lewat; yang masih terasa hanya HP senyap dan aplikasi yang terkunci.
+  const happensHere = useEffectsHere();
   const effects = main
-    ? marksOf(main).flatMap((m) => (m === 'alarm' ? [] : [t(`guard.during.${m}`)]))
+    ? marksOf(main).flatMap((m) => (happensHere(m) ? [t(`guard.during.${m}`)] : []))
     : [];
   const link = main?.meeting?.link;
   const hasPlans = today.todays.some((o) => o.kind !== 'prayer');
@@ -50,13 +52,10 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
         </p>
         <h2
           id="now-title"
-          className={cn(
-            'my-1 leading-[1.2] font-semibold tracking-tight text-balance',
-            title.length > LONG_TITLE ? 'text-2xl' : 'text-2xl',
-          )}
+          className="my-1 text-2xl leading-[1.2] font-semibold tracking-tight text-balance"
         >
           {href ? (
-            <Link to={href} className="hover:underline">
+            <Link to={href} state={BACK} className="hover:underline">
               {title}
             </Link>
           ) : (
@@ -90,13 +89,14 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
         action={
           link ? (
             <>
-              {action}
+              {/* Yang dicari saat rapat mulai adalah tautannya, jadi di HP paling atas. */}
               <Button asChild size="lg" className="lg:order-last">
                 <a href={link} target="_blank" rel="noopener noreferrer">
                   <ExternalLink aria-hidden="true" strokeWidth={1.75} />
                   {t('meetings.join')}
                 </a>
               </Button>
+              {action}
             </>
           ) : (
             action
@@ -108,6 +108,17 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
       </div>
     </Panel>
   );
+}
+
+/**
+ * Yang benar-benar terjadi di perangkat ini. Di web tidak ada yang dikunci atau disenyapkan, jadi
+ * tidak boleh ditulis seolah-olah terjadi. Alarmnya sudah lewat saat jadwalnya berlangsung.
+ */
+function useEffectsHere(): (mark: Mark) => boolean {
+  const { guard, soundMode } = usePlatform();
+  const locking = useGuardSettings()?.enabled === true && guard.isSupported();
+  const silencing = soundMode.isSupported();
+  return (mark) => (mark === 'locks' ? locking : mark !== 'alarm' && silencing);
 }
 
 function NowActions({
@@ -140,7 +151,11 @@ function NowActions({
     <>
       <div
         className={cn(
-          'flex flex-wrap gap-4 max-lg:order-2 max-lg:mt-6 max-lg:*:flex-[1_1_7.5rem] max-lg:*:px-2 lg:justify-end',
+          'flex flex-wrap gap-4 empty:hidden max-lg:order-2 max-lg:mt-6 lg:justify-end',
+          // Jumlah ganjil: tombol pertama, yang utama, memakai lebar penuh dan sisanya berpasangan.
+          'max-lg:*:flex-[1_1_7.5rem] max-lg:*:px-2 max-lg:[&>:first-child:nth-last-child(odd)]:basis-full',
+          // Huruf yang dibesarkan pengguna turun baris, bukan keluar dari panel.
+          'max-lg:*:h-auto max-lg:*:min-h-12 max-lg:*:py-2 max-lg:*:whitespace-normal',
           // Tanpa "…" kolomnya kosong; tombol tetap rata dengan ujung garis di bawahnya.
           !open && 'lg:col-span-2',
         )}

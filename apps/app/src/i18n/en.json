@@ -247,7 +247,7 @@
     "prayerGap": "free {{start}}–{{end}}",
     "prayerNoGap": "no free gap",
     "noLocation": "Set your location to see prayer times",
-    "askTitle": "Confirm attendance",
+    "askTitle": "Already done?",
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
     "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
@@ -262,7 +262,6 @@
       "title": "Start here",
       "progress": "{{done}} of {{total}} done",
       "dismiss": "Close the Start here guide",
-      "doneLabel": "(done)",
       "steps": {
         "schedule": {
           "title": "Create your first schedule",
@@ -281,8 +280,6 @@
     "prayerInSleep": "falls in your sleep time",
     "past_one": "{{count}} earlier",
     "past_other": "{{count}} earlier",
-    "pastOpen_one": "{{count}} not marked",
-    "pastOpen_other": "{{count}} not marked",
     "until": "Until {{time}}, {{left}} left",
     "nothingLeft": "Nothing else scheduled today.",
     "empty": "Nothing planned today.",
@@ -293,7 +290,9 @@
     "showMore_other": "Show {{count}} more",
     "soFar": "So far",
     "seeSchedule": "See schedule",
-    "continue": "Continue"
+    "continue": "Continue",
+    "add": "Add",
+    "noLocationDismiss": "Close the location hint"
   },
   "schedule": {
     "title": "Schedule",
@@ -569,7 +568,8 @@
       "label": {
         "done": "Mark {{title}} done",
         "late": "Mark {{title}} late",
-        "skipped": "Skip {{title}}"
+        "skipped": "Skip {{title}}",
+        "missed": "Mark {{title}} missed"
       },
       "status": {
         "done": "Done",
@@ -577,15 +577,14 @@
         "skipped": "Skipped",
         "missed": "Missed"
       },
-      "undo": "Undo check-in",
-      "ask": "Did you attend {{title}}?",
-      "yes": "Yes",
+      "undo": "Undo",
       "no": "No",
-      "failed": "Could not save the check-in. Try again.",
+      "failed": "Could not save. Try again.",
       "more": "More options for {{title}}",
       "markDone": "Mark done",
       "marked": "Marked {{status}}",
-      "mark": "Mark {{title}}"
+      "mark": "Mark {{title}}",
+      "markAll": "Mark all done"
     },
     "settings": {
       "link": "Schedule & prayer settings",
@@ -799,10 +798,12 @@
       }
     },
     "due": {
-      "overdue": "Overdue · {{date}}",
-      "today": "Today · {{date}}",
-      "week": "{{date}}",
-      "later": "{{date}}"
+      "lateSince": "Late since {{since}}",
+      "lateYesterday": "Late since yesterday",
+      "lateDays_one": "{{count}} day late",
+      "lateDays_other": "{{count}} days late",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
     },
     "filter": {
       "title": "Filter",
@@ -827,13 +828,13 @@
       "handleCard": "Move card {{title}}",
       "handleColumn": "Move column {{title}}"
     },
-    "dueToday": {
-      "title": "Tasks due",
+    "tasks": {
+      "title": "Tasks",
       "openBoard": "Open board {{board}}",
       "boards": "Boards",
-      "none": "Nothing due soon.",
-      "late": "Late since {{since}}",
-      "today": "Today, {{time}}"
+      "none": "No tasks due soon.",
+      "complete": "Mark {{title}} done",
+      "failed": "Could not complete the task. Try again."
     },
     "timer": {
       "region": "Running session",
@@ -1029,7 +1030,7 @@
       "scoreTitle": "Daily score",
       "scoreNone": "No score yet",
       "scoreDetails": "Score breakdown",
-      "scoreHint": "Anything without data today does not lower your score.",
+      "scoreHint": "Schedules not marked yet count as 0. Parts that do not apply today are left out.",
       "components": {
         "productive": "Productive vs target",
         "mandatoryEvents": "Attended mandatory events",
@@ -1077,9 +1078,10 @@
         "note": "Note",
         "rating": "Focus rating"
       },
-      "todayScore": "Today's score {{score}}",
-      "todayStreak_one": "{{count}}-day streak",
-      "todayStreak_other": "{{count}}-day streak"
+      "todayScore": "Today's score {{score}} of 100",
+      "todayStreak_one": "Target met {{count}} day in a row",
+      "todayStreak_other": "Target met {{count}} days in a row",
+      "openStats": "Open Progress"
     },
     "emptyHighlights": [
       "To do, Doing, and Done columns",
@@ -3262,8 +3264,7 @@
     "assignee": {
       "label": "Assigned to",
       "none": "Unassigned",
-      "me": "Me",
-      "mine": "Assigned to me"
+      "me": "Me"
     },
     "notify": {
       "assigned": "{{actor}} assigned \"{{title}}\" to you",
@@ -3315,8 +3316,10 @@
       "ownOnly": "You are seeing your own report. Reports for all members are for Owners and Admins only.",
       "viewerNoReport": "Viewers see live status only, not time reports.",
       "noCard": "(no card)",
-      "onlineCount": "{{count}} online",
-      "todayTitle": "{{name}} · {{count}} online"
+      "todayTeam": "Your team now",
+      "onlineNow": "{{names}} online",
+      "moreMembers_one": "{{count}} more",
+      "moreMembers_other": "{{count}} more"
     },
     "team": {
       "invite": "Invite",
@@ -3663,7 +3666,10 @@
   },
   "undo": {
     "deleted": "\"{{name}}\" deleted",
-    "action": "Undo"
+    "action": "Undo",
+    "completed": "\"{{name}}\" done",
+    "markedDone_one": "{{count}} schedule marked done",
+    "markedDone_other": "{{count}} schedules marked done"
   },
   "search": {
     "title": "Search",

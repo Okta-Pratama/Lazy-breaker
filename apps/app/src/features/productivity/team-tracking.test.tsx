@@ -292,15 +292,17 @@ describe('halaman tracking', () => {
     expect(screen.queryByRole('button', { name: 'Mulai sesi untuk Logo' })).toBeNull();
   }, 20_000);
 
-  it('perubahan Realtime di ruang langsung menjalankan sync; Hari Ini menampilkan jumlah online', async () => {
+  it('perubahan Realtime di ruang langsung menjalankan sync; Hari Ini menyebut siapa yang online', async () => {
     const app = await renderApp('/');
     const { board, card } = await seedTeam(app, 'editor');
     await waitFor(() => expect(app.realtime.joined(TEAM)).toBe(true));
     app.realtime.emitPresence(TEAM, [
       { user_id: OTHER, status: 'online', card_id: null, started_at: null, platform: 'android' },
     ]);
-    // Saya (online) + Rina (online).
-    expect(await screen.findByRole('link', { name: 'Tim Desain · 2 online' })).toBeVisible();
+    // Saya juga online, tetapi yang disebut hanya anggota lain.
+    const team = await screen.findByRole('region', { name: 'Timmu sekarang' });
+    expect(await within(team).findByText('Rina online')).toBeVisible();
+    expect(within(team).getByRole('link', { name: 'Tim Desain' })).toBeVisible();
 
     const fromServer = {
       ...(await app.db.rows('cards').get(card.id)),

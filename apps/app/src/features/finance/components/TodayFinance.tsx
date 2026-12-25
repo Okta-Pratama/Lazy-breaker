@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Gauge } from '@/shared/Ruler';
+import type { BackState } from '@/shared/use-back-to';
 import { formatRupiah } from '../lib/format';
 import { useFinance } from '../lib/use-finance';
 
@@ -41,7 +42,7 @@ export function TodayFinance() {
             )}
       </p>
       <Button asChild variant="link" size="link" className="relative my-0 px-0">
-        <Link to="/finance/expense/new">
+        <Link to="/finance/expense/new" state={{ back: '/' } satisfies BackState}>
           <Plus aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
           {t('finance.expense.cta')}
         </Link>

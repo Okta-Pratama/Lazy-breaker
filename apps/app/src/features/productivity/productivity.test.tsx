@@ -146,7 +146,7 @@ describe('layar Produktif', () => {
     );
     const saved = (await liveCards(db))[0];
     expect(saved?.checklist).toEqual([expect.objectContaining({ text: 'ERD', done: false })]);
-    expect(await screen.findByText('Hari ini · Rab, 9 Des, 15.00')).toBeInTheDocument();
+    expect(await screen.findByText('Hari ini, 15.00')).toBeInTheDocument();
   }, 20_000);
 
   it('kartu menautkan whiteboard di ruang yang sama dan membukanya', async () => {
@@ -295,13 +295,64 @@ describe('layar Produktif', () => {
     const later = await createCard(r, todo, 'Bulan depan', await liveCards(db), NOW);
     await r.cards.update(later.id, { due_at: '2027-01-09T10:00:00.000Z' });
 
-    const section = await screen.findByRole('region', { name: 'Tugas bertenggat' });
+    const section = await screen.findByRole('region', { name: 'Tugas' });
     expect(await within(section).findByText('Laporan')).toBeInTheDocument();
-    expect(within(section).getByText(/^Terlambat sejak 17[.:]00$/)).toBeInTheDocument();
+    expect(within(section).getByText('Terlambat sejak kemarin')).toBeInTheDocument();
     expect(within(section).queryByText('Sudah beres')).toBeNull();
     expect(within(section).queryByText('Bulan depan')).toBeNull();
     await user.click(within(section).getByRole('link', { name: /Laporan/ }));
     expect(await screen.findByRole('heading', { name: 'Detail kartu' })).toBeInTheDocument();
     expect(screen.getByLabelText('Judul')).toHaveValue('Laporan');
+    // Menutup kartunya tidak menghapus asalnya: panah kembali tetap pulang ke Hari Ini.
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute('href', '/');
+  });
+
+  it('lingkaran menyelesaikan tugas dari Hari Ini, dan bisa diurungkan', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    const { r, columns } = await seedBoard(db);
+    const [todo, , done] = columns as [
+      RowOf<'board_columns'>,
+      RowOf<'board_columns'>,
+      RowOf<'board_columns'>,
+    ];
+    const card = await createCard(r, todo, 'Laporan', [], NOW);
+    await r.cards.update(card.id, { due_at: '2026-12-08T10:00:00.000Z' });
+    // Jam tes berhenti; "Urungkan" mengenali baris yang berubah dari waktunya.
+    vi.setSystemTime(new Date(NOW.getTime() + 60_000));
+    const stored = async () => db.rows('cards').get(card.id);
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Tandai Laporan selesai' }));
+    await waitFor(async () => expect((await stored())?.column_id).toBe(done.id));
+    expect((await stored())?.completed_at).not.toBeNull();
+    // Tandanya sempat terlihat, lalu barisnya hilang.
+    await waitFor(() => expect(screen.queryByRole('checkbox')).toBeNull(), { timeout: 3_000 });
+
+    await user.click(await screen.findByRole('button', { name: 'Urungkan' }));
+    expect(await screen.findByRole('checkbox', { name: 'Tandai Laporan selesai' })).toBeVisible();
+    expect(await stored()).toMatchObject({ column_id: todo.id, completed_at: null });
+  });
+
+  it('daftar tugas yang panjang dipotong lima baris dulu', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    const { r, columns } = await seedBoard(db);
+    for (let i = 1; i <= 8; i += 1) {
+      const card = await createCard(
+        r,
+        columns[0] as RowOf<'board_columns'>,
+        `Tugas ${String(i)}`,
+        await liveCards(db),
+        NOW,
+      );
+      await r.cards.update(card.id, { due_at: `2026-12-0${String(i)}T10:00:00.000Z` });
+    }
+    const section = await screen.findByRole('region', { name: 'Tugas' });
+    const more = await within(section).findByRole('button', { name: 'Tampilkan 3 lagi' });
+    expect(within(section).getAllByRole('listitem')).toHaveLength(5);
+    await user.click(more);
+    expect(within(section).getAllByRole('listitem')).toHaveLength(8);
   });
 });

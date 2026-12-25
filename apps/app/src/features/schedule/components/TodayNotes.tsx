@@ -3,12 +3,15 @@ import { Button } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import type { BackState } from '@/shared/use-back-to';
+import { formatClock } from '../lib/time';
 import { useCheckin } from '../lib/use-checkin';
 import type { TodaySchedule } from '../lib/use-today';
 import { Note } from './Note';
 import { ReminderCard } from './ReminderCard';
 
 const MAX_QUESTIONS = 3;
+const BACK: BackState = { back: '/' };
 
 /** Hal yang perlu dijawab atau diketahui hari ini. Kosong = tidak memakan tempat. */
 export function TodayNotes({ today }: { today: TodaySchedule }) {
@@ -19,11 +22,7 @@ export function TodayNotes({ today }: { today: TodaySchedule }) {
   return (
     <div className="flex flex-col gap-4 empty:hidden">
       {today.ask.length > 0 ? (
-        <ul className="flex flex-col gap-4" aria-label={t('today.askTitle')}>
-          {today.ask.slice(0, MAX_QUESTIONS).map((o) => (
-            <AskAttendance key={o.key} occurrence={o} />
-          ))}
-        </ul>
+        <AskDone occurrences={today.ask.slice(0, MAX_QUESTIONS)} today={today} />
       ) : null}
       {today.hasEvents ? <ReminderCard compact /> : null}
       {today.sleepShortBy === null ? null : (
@@ -43,7 +42,9 @@ export function TodayNotes({ today }: { today: TodaySchedule }) {
           })}
         >
           <Button asChild variant="outline">
-            <Link to="/schedule/new?kind=sleep">{t('today.sleepDraftYes')}</Link>
+            <Link to="/schedule/new?kind=sleep" state={BACK}>
+              {t('today.sleepDraftYes')}
+            </Link>
           </Button>
         </Note>
       ) : null}
@@ -51,32 +52,69 @@ export function TodayNotes({ today }: { today: TodaySchedule }) {
   );
 }
 
-/** Pertanyaan sekali untuk event Wajib yang belum di-check-in 2 jam setelah selesai (03 §3.5). */
-function AskAttendance({ occurrence }: { occurrence: Occurrence }) {
-  const { t } = useTranslation();
+/**
+ * Pertanyaan sekali untuk jadwal Wajib yang belum ditandai 2 jam setelah selesai (03 §3.5). Satu
+ * kotak untuk semuanya: beberapa kotak berturut-turut mendorong isi halaman terlalu jauh ke bawah.
+ */
+function AskDone({ occurrences, today }: { occurrences: Occurrence[]; today: TodaySchedule }) {
+  const { t, i18n } = useTranslation();
   const { save } = useCheckin();
   const [failed, setFailed] = useState(false);
-  const answer = (status: 'done' | 'missed') => () => {
+  const { timeZone } = today.ctx;
+  const answer = (occurrence: Occurrence, status: 'done' | 'missed') => () => {
+    setFailed(false);
     save(occurrence, status).catch((error: unknown) => {
       console.error('Check-in gagal', error);
       setFailed(true);
     });
   };
   return (
-    <li>
-      <Note text={t('schedule.checkin.ask', { title: occurrence.title })}>
-        <Button variant="outline" onClick={answer('done')}>
-          {t('schedule.checkin.yes')}
-        </Button>
-        <Button variant="outline" onClick={answer('missed')}>
-          {t('schedule.checkin.no')}
-        </Button>
-      </Note>
+    <section
+      aria-labelledby="ask-title"
+      className="rounded-lg border bg-card px-6 pt-4 pb-2 text-sm"
+    >
+      <h2 id="ask-title" className="font-medium">
+        {t('today.askTitle')}
+      </h2>
+      <ul className="divide-y">
+        {occurrences.map((o) => (
+          <li
+            key={o.key}
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2"
+          >
+            <p className="min-w-0 flex-[1_1_10rem]">
+              {o.title}
+              <span className="text-muted-foreground">
+                {', '}
+                {formatClock(o.start, timeZone, i18n.language)}
+              </span>
+            </p>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label={t('schedule.checkin.label.done', { title: o.title })}
+                onClick={answer(o, 'done')}
+              >
+                {t('schedule.checkin.done')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label={t('schedule.checkin.label.missed', { title: o.title })}
+                onClick={answer(o, 'missed')}
+              >
+                {t('schedule.checkin.no')}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
       {failed ? (
-        <p role="alert" className="mt-2 text-sm text-destructive">
+        <p role="alert" className="pb-2 text-destructive">
           {t('schedule.checkin.failed')}
         </p>
       ) : null}
-    </li>
+    </section>
   );
 }

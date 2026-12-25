@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameCover } from '@/features/workspace';
 import { useCardPeople } from '../lib/card-people';
-import { formatDue } from '../lib/format';
+import { dueLabel } from '../lib/due-label';
 import { formatSpent } from '../lib/spent';
 
 const dueTone = {
@@ -105,9 +105,7 @@ export function CardTile({
             {status && card.due_at ? (
               <span className={cn('flex items-center gap-1', dueTone[status])}>
                 <CalendarClock aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                {t(`focus.due.${status}`, {
-                  date: formatDue(card.due_at, options.timeZone, i18n.language),
-                })}
+                {dueLabel(card.due_at, now, options, i18n.language, t)}
               </span>
             ) : null}
             {checklist.length > 0 ? (

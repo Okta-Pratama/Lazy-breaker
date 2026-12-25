@@ -247,7 +247,7 @@
     "prayerGap": "ada celah {{start}}–{{end}}",
     "prayerNoGap": "tidak ada celah",
     "noLocation": "Atur lokasi agar waktu sholat muncul",
-    "askTitle": "Konfirmasi kehadiran",
+    "askTitle": "Sudah selesai?",
     "sleepShort": "Tidur terjadwal {{hours}} jam, di bawah batas sehat {{min}} jam.",
     "sleepDraft": "Jam tidurmu {{sleep}}–{{wake}} belum ada di Jadwal.",
     "sleepDraftYes": "Jadikan jadwal tidur",
@@ -262,7 +262,6 @@
       "title": "Mulai di sini",
       "progress": "{{done}} dari {{total}} selesai",
       "dismiss": "Tutup panduan Mulai di sini",
-      "doneLabel": "(selesai)",
       "steps": {
         "schedule": {
           "title": "Buat jadwal pertamamu",
@@ -281,8 +280,6 @@
     "prayerInSleep": "masuk di jam tidurmu",
     "past_one": "{{count}} sudah lewat",
     "past_other": "{{count}} sudah lewat",
-    "pastOpen_one": "{{count}} belum ditandai",
-    "pastOpen_other": "{{count}} belum ditandai",
     "until": "Sampai {{time}}, sisa {{left}}",
     "nothingLeft": "Tidak ada jadwal lagi hari ini.",
     "empty": "Belum ada rencana hari ini.",
@@ -293,7 +290,9 @@
     "showMore_other": "Tampilkan {{count}} lagi",
     "soFar": "Sejauh ini",
     "seeSchedule": "Lihat jadwal",
-    "continue": "Lanjutkan"
+    "continue": "Lanjutkan",
+    "add": "Tambah",
+    "noLocationDismiss": "Tutup petunjuk lokasi"
   },
   "schedule": {
     "title": "Jadwal",
@@ -569,23 +568,23 @@
       "label": {
         "done": "Tandai {{title}} selesai",
         "late": "Tandai {{title}} telat",
-        "skipped": "Lewati {{title}}"
+        "skipped": "Lewati {{title}}",
+        "missed": "Tandai {{title}} terlewat"
       },
       "status": {
         "done": "Selesai",
         "late": "Telat",
         "skipped": "Dilewati",
-        "missed": "Tidak hadir"
+        "missed": "Terlewat"
       },
-      "undo": "Batalkan check-in",
-      "ask": "{{title}} tadi hadir?",
-      "yes": "Hadir",
+      "undo": "Urungkan",
       "no": "Tidak",
-      "failed": "Check-in gagal disimpan. Coba lagi.",
+      "failed": "Gagal disimpan. Coba lagi.",
       "more": "Pilihan lain untuk {{title}}",
       "markDone": "Tandai selesai",
       "marked": "Ditandai {{status}}",
-      "mark": "Tandai {{title}}"
+      "mark": "Tandai {{title}}",
+      "markAll": "Tandai semua selesai"
     },
     "settings": {
       "link": "Atur jadwal & sholat",
@@ -799,10 +798,12 @@
       }
     },
     "due": {
-      "overdue": "Terlambat · {{date}}",
-      "today": "Hari ini · {{date}}",
-      "week": "{{date}}",
-      "later": "{{date}}"
+      "lateSince": "Terlambat sejak {{since}}",
+      "lateYesterday": "Terlambat sejak kemarin",
+      "lateDays_one": "Terlambat {{count}} hari",
+      "lateDays_other": "Terlambat {{count}} hari",
+      "today": "Hari ini",
+      "tomorrow": "Besok"
     },
     "filter": {
       "title": "Filter",
@@ -827,13 +828,13 @@
       "handleCard": "Pindahkan kartu {{title}}",
       "handleColumn": "Pindahkan kolom {{title}}"
     },
-    "dueToday": {
-      "title": "Tugas bertenggat",
+    "tasks": {
+      "title": "Tugas",
       "openBoard": "Buka papan tugas {{board}}",
       "boards": "Papan",
-      "none": "Tidak ada yang mendekati tenggat.",
-      "late": "Terlambat sejak {{since}}",
-      "today": "Hari ini, {{time}}"
+      "none": "Tidak ada tugas yang mendekati tenggat.",
+      "complete": "Tandai {{title}} selesai",
+      "failed": "Tugas gagal diselesaikan. Coba lagi."
     },
     "timer": {
       "region": "Sesi berjalan",
@@ -1029,7 +1030,7 @@
       "scoreTitle": "Skor harian",
       "scoreNone": "Belum ada skor",
       "scoreDetails": "Rincian skor",
-      "scoreHint": "Yang belum ada datanya hari ini tidak mengurangi skor.",
+      "scoreHint": "Jadwal yang belum ditandai dihitung 0. Bagian yang tidak ada hari ini tidak ikut dihitung.",
       "components": {
         "productive": "Produktif vs target",
         "mandatoryEvents": "Hadir di jadwal wajib",
@@ -1077,9 +1078,10 @@
         "note": "Catatan",
         "rating": "Rating fokus"
       },
-      "todayScore": "Skor hari ini {{score}}",
-      "todayStreak_one": "streak {{count}} hari",
-      "todayStreak_other": "streak {{count}} hari"
+      "todayScore": "Skor hari ini {{score}} dari 100",
+      "todayStreak_one": "{{count}} hari berturut-turut mencapai target",
+      "todayStreak_other": "{{count}} hari berturut-turut mencapai target",
+      "openStats": "Buka Perkembangan"
     },
     "emptyHighlights": [
       "Kolom Akan Dikerjakan, Sedang, dan Selesai",
@@ -3262,8 +3264,7 @@
     "assignee": {
       "label": "Ditugaskan ke",
       "none": "Belum ditugaskan",
-      "me": "Saya",
-      "mine": "Ditugaskan ke saya"
+      "me": "Saya"
     },
     "notify": {
       "assigned": "{{actor}} menugaskan \"{{title}}\" kepadamu",
@@ -3315,8 +3316,10 @@
       "ownOnly": "Kamu melihat laporanmu sendiri. Laporan semua anggota hanya untuk Owner dan Admin.",
       "viewerNoReport": "Pembaca hanya melihat status langsung, tidak melihat laporan jam.",
       "noCard": "(tanpa kartu)",
-      "onlineCount": "{{count}} online",
-      "todayTitle": "{{name}} · {{count}} online"
+      "todayTeam": "Timmu sekarang",
+      "onlineNow": "{{names}} online",
+      "moreMembers_one": "{{count}} lainnya",
+      "moreMembers_other": "{{count}} lainnya"
     },
     "team": {
       "invite": "Undang",
@@ -3663,7 +3666,10 @@
   },
   "undo": {
     "deleted": "\"{{name}}\" dihapus",
-    "action": "Urungkan"
+    "action": "Urungkan",
+    "completed": "\"{{name}}\" selesai",
+    "markedDone_one": "{{count}} jadwal ditandai selesai",
+    "markedDone_other": "{{count}} jadwal ditandai selesai"
   },
   "search": {
     "title": "Cari",

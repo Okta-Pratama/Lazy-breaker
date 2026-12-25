@@ -54,6 +54,15 @@ export function useAllCards(): RowOf<'cards'>[] | undefined {
   return useLiveRows(async () => alive(await db.rows('cards').toArray()), [db]);
 }
 
+/** Kolom "selesai" tiap papan (paling banyak satu), menurut id papannya. */
+export function useDoneColumns(): Map<string, RowOf<'board_columns'>> | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => {
+    const columns = alive(await db.rows('board_columns').toArray());
+    return new Map(columns.filter((c) => c.is_done_column).map((c) => [c.board_id, c]));
+  }, [db]);
+}
+
 export function useActivityTypes(): RowOf<'activity_types'>[] | undefined {
   const { db } = useData();
   return useLiveRows(

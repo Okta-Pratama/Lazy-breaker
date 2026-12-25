@@ -77,7 +77,9 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
 
   // 5. Hari Ini menampilkan skor yang sama.
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText('Skor hari ini 17');
+  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText(
+    'Skor hari ini 17 dari 100',
+  );
 
   // 6. Server: satu sesi selesai, tertaut ke kartu, di Ruang Pribadi.
   await expect

@@ -165,13 +165,20 @@ describe('kartu ruang tim', () => {
     expect(screen.queryByLabelText('Nama kolom')).toBeNull();
 
     await app.router.navigate('/');
-    const section = await screen.findByRole('region', { name: 'Ditugaskan ke saya' });
-    expect(within(section).getByText('Bab 2')).toBeVisible();
+    // Yang ditugaskan ke saya tampil walau tanpa tenggat; papannya disebut sebagai gantinya.
+    const section = await screen.findByRole('region', { name: 'Tugas' });
+    expect(await within(section).findByText('Bab 2')).toBeVisible();
+    expect(within(section).getByText('Papan Tim')).toBeVisible();
+    // Pembaca tidak boleh memindahkan kartu, jadi tidak ada lingkaran yang pasti gagal.
+    expect(within(section).queryByRole('checkbox')).toBeNull();
 
-    // Begitu tenggatnya dekat, ia pindah ke daftar tenggat dan tidak disebut dua kali.
-    await app.db.rows('cards').update(card.id, { due_at: new Date().toISOString() });
-    const due = await screen.findByRole('region', { name: 'Tugas bertenggat' });
-    expect(await within(due).findByText('Bab 2')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Ditugaskan ke saya' })).toBeNull();
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    await app.db.rows('cards').update(card.id, { due_at: hourAgo });
+    expect(await within(section).findByText(/^Terlambat sejak /)).toBeVisible();
+    expect(within(section).getAllByRole('listitem')).toHaveLength(1);
+
+    // Begitu jadi tugas orang lain, ia tidak lagi ada di daftarku.
+    await app.db.rows('cards').update(card.id, { assignee_id: OTHER });
+    await waitFor(() => expect(within(section).queryByText('Bab 2')).toBeNull());
   });
 });

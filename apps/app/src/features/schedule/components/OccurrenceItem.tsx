@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatMinutes } from '@/shared/format-minutes';
+import type { BackState } from '@/shared/use-back-to';
 import type { CheckinStatus } from '../lib/actions';
 import { detailHref } from '../lib/links';
 import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
@@ -26,6 +27,7 @@ export function OccurrenceItem({
   conflict = false,
   notes = [],
   marks = [],
+  back,
 }: {
   occurrence: Occurrence;
   checkin: RowOf<'checkins'> | undefined;
@@ -40,6 +42,8 @@ export function OccurrenceItem({
   notes?: readonly string[];
   /** Ikon kecil di samping judul: mengunci aplikasi, HP senyap, ada alarm. */
   marks?: readonly Mark[];
+  /** Halaman ini, supaya Kembali di halaman detailnya pulang ke sini. */
+  back?: string;
 }) {
   const { t, i18n } = useTranslation();
   const { save, undo } = useCheckin();
@@ -67,7 +71,7 @@ export function OccurrenceItem({
   }
   const mark = (status: CheckinStatus) => () => {
     run(save(occurrence, status));
-    // Baris tetap terbuka supaya "Batalkan check-in" langsung ada bila salah tekan.
+    // Baris tetap terbuka supaya "Urungkan" langsung ada bila salah tekan.
     setMore(true);
   };
 
@@ -143,7 +147,11 @@ export function OccurrenceItem({
           className={cn((past || quiet) && 'text-muted-foreground', quiet && 'text-sm font-normal')}
         >
           {href ? (
-            <Link to={href} className={ROW_LINK_CLASS}>
+            <Link
+              to={href}
+              state={back === undefined ? undefined : ({ back } satisfies BackState)}
+              className={ROW_LINK_CLASS}
+            >
               {title}
             </Link>
           ) : (
