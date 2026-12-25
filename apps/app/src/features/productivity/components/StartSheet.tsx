@@ -13,26 +13,28 @@ import { useTranslation } from 'react-i18next';
 import type { StartOptions } from '../lib/use-timer';
 import type { StartRequest } from '../lib/timer-store';
 import { ActivityIcon } from './ActivityIcon';
+import { BreakSwitch } from './BreakSwitch';
 
-/** Pilih jenis aktivitas (+ pomodoro) sebelum sesi dimulai. */
-export function StartSheet(props: {
+interface StartSheetProps {
   open: boolean;
   request: StartRequest | null;
   types: RowOf<'activity_types'>[];
   card: RowOf<'cards'> | undefined;
-  pomodoro: { focus: number; shortBreak: number; longBreak: number; every: number } | null;
   onClose: () => void;
-  onStart: (options: StartOptions) => Promise<void>;
-}) {
+  onStart: (options: Omit<StartOptions, 'pomodoro'>) => Promise<void>;
+}
+
+/** Mulai dari halaman lain: tulis yang dikerjakan dan pilih jenisnya sebelum timernya jalan. */
+export function StartSheet(props: StartSheetProps) {
   const { t } = useTranslation();
   return (
     <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
       <SheetContent>
         <SheetTitle>{t('focus.timer.startTitle')}</SheetTitle>
-        <SheetDescription>
+        <SheetDescription className={props.card ? undefined : 'sr-only'}>
           {props.card
             ? t('focus.timer.forCard', { title: props.card.title })
-            : t('focus.timer.free')}
+            : t('focus.log.whatLabel')}
         </SheetDescription>
         {props.open ? <StartForm key={props.request?.cardId ?? 'free'} {...props} /> : null}
       </SheetContent>
@@ -40,13 +42,12 @@ export function StartSheet(props: {
   );
 }
 
-function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeof StartSheet>[0]) {
+function StartForm({ request, types, card, onStart }: StartSheetProps) {
   const { t } = useTranslation();
   const productive = types.filter((x) => x.is_productive);
   const initial =
     request?.activityTypeId ?? card?.activity_type_id ?? productive[0]?.id ?? types[0]?.id ?? '';
   const [typeId, setTypeId] = useState(initial);
-  const [usePomodoro, setUsePomodoro] = useState(false);
   const [note, setNote] = useState(request?.note ?? '');
   const [busy, setBusy] = useState(false);
 
@@ -61,7 +62,6 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
           activityTypeId: typeId,
           cardId: request?.cardId ?? null,
           spaceId: request?.spaceId ?? card?.space_id ?? null,
-          pomodoro: usePomodoro,
           note,
         }).finally(() => setBusy(false));
       }}
@@ -85,7 +85,7 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
                 'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-4 text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                 typeId === type.id
                   ? 'border-primary bg-accent text-accent-foreground'
-                  : 'hover:bg-secondary',
+                  : 'text-muted-foreground hover:bg-secondary',
               )}
             >
               <input
@@ -96,32 +96,14 @@ function StartForm({ request, types, card, pomodoro, onStart }: Parameters<typeo
                 onChange={() => setTypeId(type.id)}
                 className="sr-only"
               />
-              {/* Terpilih = ikon ikut warna teks, supaya jelas mana yang dipilih tanpa warna. */}
-              <ActivityIcon icon={type.icon} color={typeId === type.id ? null : type.color} />
-              <span className="truncate">{type.name}</span>
+              <ActivityIcon icon={type.icon} className="size-4 shrink-0" />
+              <span className="min-w-0 text-foreground wrap-break-word">{type.name}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      {pomodoro ? (
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-5"
-            checked={usePomodoro}
-            onChange={(e) => setUsePomodoro(e.target.checked)}
-          />
-          <span>
-            <span className="font-medium">
-              {t('focus.timer.pomodoro', { focus: pomodoro.focus, short: pomodoro.shortBreak })}
-            </span>
-            <span className="block text-xs text-muted-foreground">
-              {t('focus.timer.pomodoroHint', { long: pomodoro.longBreak, every: pomodoro.every })}
-            </span>
-          </span>
-        </label>
-      ) : null}
-      <Button type="submit" disabled={!typeId || busy}>
+      <BreakSwitch />
+      <Button type="submit" size="lg" disabled={!typeId || busy}>
         {t('focus.timer.go')}
       </Button>
     </form>

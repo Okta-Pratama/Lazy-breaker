@@ -41,10 +41,10 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   await expect(todo.getByRole('button', { name: 'Buka kartu Tugas E2E' })).toBeVisible();
 
   // 2. ▶ dari kartu tanpa jenis → pilih Ngoding → bar timer muncul.
-  await todo.getByRole('button', { name: 'Mulai sesi untuk Tugas E2E' }).click();
+  await todo.getByRole('button', { name: 'Mulai fokus: Tugas E2E' }).click();
   await page.getByText('Ngoding', { exact: true }).click();
   await page.getByRole('button', { name: 'Mulai', exact: true }).click();
-  const bar = page.getByRole('region', { name: 'Sesi berjalan' });
+  const bar = page.getByRole('region', { name: 'Timer berjalan' });
   await expect(bar).toContainText('Tugas E2E');
 
   // 3. 30 menit setelah sesi dimulai (bukan setelah `start`: login & onboarding makan waktu):
@@ -55,14 +55,14 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   // (11 §5.3). Dalam skenario ini pengguna memang bekerja (mis. membaca), jadi waktunya dihitung.
   await page.mouse.move(10, 10);
   await page
-    .getByRole('alertdialog', { name: 'Kamu sempat tidak aktif' })
+    .getByRole('alertdialog', { name: 'Tadi sempat berhenti?' })
     .getByRole('button', { name: 'Tetap hitung' })
     .click();
-  await bar.getByRole('button', { name: 'Selesaikan sesi' }).click();
+  await bar.getByRole('button', { name: 'Selesai: Tugas E2E' }).click();
   // `\s`: angka dan satuannya disambung spasi yang tidak bisa pecah.
-  await expect(page.getByText(/Waktu aktif: 30\smnt/)).toBeVisible();
+  await expect(page.getByText(/Dikerjakan selama 30\smnt/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();
-  await page.getByRole('button', { name: 'Simpan sesi' }).click();
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click();
   await expect(bar).toBeHidden();
 
   // 4. Statistik: 30 dari 180 menit berbobot; hanya komponen produktif yang berlaku

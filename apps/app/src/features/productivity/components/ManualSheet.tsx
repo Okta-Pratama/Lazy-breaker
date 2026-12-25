@@ -1,166 +1,105 @@
-import {
-  validateManualEntry,
-  zonedDateTimeToInstant,
-  type DayOptions,
-  type RowOf,
-} from '@lazy-breaker/core';
-import {
-  Button,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  TextField,
-} from '@lazy-breaker/ui';
+import { validateManualEntry, type DayOptions, type RowOf } from '@lazy-breaker/core';
+import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toDateTimeInput } from '../lib/format';
+import { useGuardSettings } from '@/app/data/guard-settings';
+import { formatMinutes } from '@/shared/format-minutes';
+import { SheetActions } from '@/shared/SheetActions';
+import { draftTimes, newLogDraft } from '../lib/log-draft';
+import { formatSpent } from '../lib/spent';
+import { LogFields } from './LogFields';
 
 export interface ManualInput {
   activityTypeId: string;
   startedAt: Date;
-  durationMinutes: number;
+  endedAt: Date;
   note: string | null;
 }
 
-/** Catat manual (05 §3): "Olahraga 45 menit tadi pagi". */
-export function ManualSheet({
-  open,
-  types,
-  options,
-  capMinutes,
-  onClose,
-  onSave,
-}: {
+interface ManualSheetProps {
   open: boolean;
   types: RowOf<'activity_types'>[];
+  /** Jenis yang terakhir dipakai. */
+  typeId: string;
   options: DayOptions;
-  capMinutes: number;
   onClose: () => void;
   onSave: (input: ManualInput) => Promise<void>;
-}) {
+}
+
+/** Catat manual (05 §3): pekerjaan yang timernya lupa dinyalakan. */
+export function ManualSheet(props: ManualSheetProps) {
   const { t } = useTranslation();
   return (
-    <Sheet open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
+    <Sheet open={props.open} onOpenChange={(o) => (o ? undefined : props.onClose())}>
       <SheetContent>
         <SheetTitle>{t('focus.manual.title')}</SheetTitle>
-        <SheetDescription>{t('focus.manual.capHint', { cap: capMinutes })}</SheetDescription>
-        {open ? <ManualForm types={types} options={options} onSave={onSave} /> : null}
+        <SheetDescription className="sr-only">{t('focus.manual.prompt')}</SheetDescription>
+        {props.open ? <ManualForm {...props} /> : null}
       </SheetContent>
     </Sheet>
   );
 }
 
-function ManualForm({
-  types,
-  options,
-  onSave,
-}: {
-  types: RowOf<'activity_types'>[];
-  options: DayOptions;
-  onSave: (input: ManualInput) => Promise<void>;
-}) {
+function ManualForm({ types, typeId, options, onClose, onSave }: ManualSheetProps) {
   const { t } = useTranslation();
-  const [defaults] = useState(() => {
-    const [day = '', clock = ''] = toDateTimeInput(
-      new Date(Date.now() - 3_600_000).toISOString(),
-      options.timeZone,
-    ).split('T');
-    return { day, clock };
-  });
-  const [typeId, setTypeId] = useState(
-    types.find((x) => x.is_productive)?.id ?? types[0]?.id ?? '',
-  );
-  const [day, setDay] = useState(defaults.day);
-  const [clock, setClock] = useState(defaults.clock);
-  const [duration, setDuration] = useState('30');
-  const [note, setNote] = useState('');
+  const guard = useGuardSettings();
+  const [draft, setDraft] = useState(() => newLogDraft(new Date(), options.timeZone, typeId));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const times = draftTimes(draft, options.timeZone);
+  const seconds = times ? (times.endedAt.getTime() - times.startedAt.getTime()) / 1000 : 0;
+
+  const problem = (): string | null => {
+    if (!times) return 'invalid';
+    if (seconds < 60) return 'order';
+    const check = validateManualEntry({
+      startedAt: times.startedAt,
+      durationMinutes: Math.round(seconds / 60),
+      now: new Date(),
+    });
+    return check.ok ? null : check.error;
+  };
 
   return (
     <form
       className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        let startedAt: Date;
-        try {
-          startedAt = zonedDateTimeToInstant(day, clock, options.timeZone);
-        } catch {
-          setError('invalid');
-          return;
-        }
-        const durationMinutes = Number(duration);
-        const check = validateManualEntry({ startedAt, durationMinutes, now: new Date() });
-        if (!check.ok) {
-          setError(check.error);
-          return;
-        }
-        setError(null);
+        const found = problem();
+        setError(found);
+        if (found || !times) return;
         setBusy(true);
         void onSave({
-          activityTypeId: typeId,
-          startedAt,
-          durationMinutes,
-          note: note.trim() || null,
+          activityTypeId: draft.typeId,
+          ...times,
+          note: draft.note.trim() || null,
         }).finally(() => setBusy(false));
       }}
     >
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        {t('focus.timer.type')}
-        <select
-          value={typeId}
-          onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        >
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="grid grid-cols-2 gap-4">
-        <TextField
-          label={t('focus.manual.date')}
-          type="date"
-          value={day}
-          onChange={(e) => setDay(e.target.value)}
-        />
-        <TextField
-          label={t('focus.manual.start')}
-          type="time"
-          value={clock}
-          onChange={(e) => setClock(e.target.value)}
-        />
-      </div>
-      <TextField
-        label={t('focus.manual.duration')}
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={720}
-        value={duration}
-        onChange={(e) => setDuration(e.target.value)}
+      <LogFields
+        draft={draft}
+        onChange={(next) => {
+          setDraft(next);
+          setError(null);
+        }}
+        types={types}
+        label={t('focus.log.wasLabel')}
+        length={seconds > 0 ? formatSpent(seconds, t) : null}
+        error={error ? t(`focus.manual.errors.${error}`) : null}
       />
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        {t('focus.timer.note')}
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={2}
-          maxLength={1000}
-          className="rounded-md border border-input bg-card p-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        />
-      </label>
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {t(`focus.manual.errors.${error}`)}
+      {guard?.enabled ? (
+        <p className="text-sm text-muted-foreground">
+          {t('focus.manual.cap', { time: formatMinutes(guard.earn.manualCountCapMinutes, t) })}
         </p>
       ) : null}
-      <Button type="submit" disabled={busy || !typeId}>
-        {t('focus.save')}
-      </Button>
+      <SheetActions>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('focus.cancel')}
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {t('focus.save')}
+        </Button>
+      </SheetActions>
     </form>
   );
 }

@@ -162,7 +162,7 @@ describe('Hari Ini', () => {
     expect(within(next).getByRole('listitem')).toHaveTextContent(/10[.:]00PraktikumWajib2 jam/);
 
     await user.click(await within(panel).findByRole('button', { name: 'Mulai fokus' }));
-    expect(await screen.findByRole('dialog', { name: 'Mulai sesi' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Mulai fokus' })).toBeInTheDocument();
     await closeDialog(user);
   });
 
@@ -172,7 +172,7 @@ describe('Hari Ini', () => {
     await db.rows('events').put(eventRow());
     const panel = await screen.findByRole('region', { name: 'Sekarang Kuliah' });
     await user.click(await within(panel).findByRole('button', { name: 'Mulai fokus' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Mulai sesi' });
+    const sheet = await screen.findByRole('dialog', { name: 'Mulai fokus' });
     expect(within(sheet).getByDisplayValue('Kuliah')).toBeInTheDocument();
     await closeDialog(user);
   });

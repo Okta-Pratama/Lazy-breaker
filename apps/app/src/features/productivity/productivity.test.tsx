@@ -271,7 +271,7 @@ describe('layar Produktif', () => {
     expect(within(todo).getByText('Waktu kerja kolom 1 jam 20 mnt')).toBeInTheDocument();
     expect(within(todo).getByText('Timer sedang berjalan')).toBeInTheDocument();
     // Kartu yang sedang berjalan tidak menawarkan ▶ lagi.
-    expect(within(todo).queryByRole('button', { name: 'Mulai sesi untuk Laporan' })).toBeNull();
+    expect(within(todo).queryByRole('button', { name: 'Mulai fokus: Laporan' })).toBeNull();
 
     await user.click(within(todo).getByRole('button', { name: 'Buka kartu Laporan' }));
     const history = await screen.findByRole('region', { name: 'Riwayat waktu' });

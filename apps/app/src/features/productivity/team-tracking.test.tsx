@@ -127,7 +127,7 @@ describe('idle timer ruang tim', () => {
       active_seconds: null,
     });
     await app.db.rows('activity_sessions').put(running);
-    await screen.findByRole('region', { name: 'Sesi berjalan' });
+    await screen.findByRole('region', { name: 'Timer berjalan' });
 
     // Status langsung: saya sedang mengerjakan kartu ini.
     await waitFor(() =>
@@ -141,7 +141,7 @@ describe('idle timer ruang tim', () => {
     // Pergi 10 menit (batas default ruang 5 menit), lalu kembali.
     app.idle.setLastInput(NOW.getTime() - 10 * 60_000);
     app.idle.activity();
-    let dialog = await screen.findByRole('alertdialog', { name: 'Kamu sempat tidak aktif' });
+    let dialog = await screen.findByRole('alertdialog', { name: 'Tadi sempat berhenti?' });
     await user.click(within(dialog).getByRole('button', { name: 'Tetap hitung' }));
     await waitFor(async () =>
       expect(await app.db.rows('activity_sessions').get(running.id)).toMatchObject({
@@ -152,8 +152,8 @@ describe('idle timer ruang tim', () => {
 
     app.idle.setLastInput(NOW.getTime() - 6 * 60_000);
     app.idle.activity();
-    dialog = await screen.findByRole('alertdialog', { name: 'Kamu sempat tidak aktif' });
-    await user.click(within(dialog).getByRole('button', { name: 'Buang, lanjut kerja' }));
+    dialog = await screen.findByRole('alertdialog', { name: 'Tadi sempat berhenti?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Jangan dihitung' }));
     await waitFor(async () =>
       expect(await app.db.rows('activity_sessions').get(running.id)).toMatchObject({
         idle_seconds: 960,
@@ -163,8 +163,10 @@ describe('idle timer ruang tim', () => {
 
     app.idle.setLastInput(NOW.getTime() - 8 * 60_000);
     app.idle.activity();
-    dialog = await screen.findByRole('alertdialog', { name: 'Kamu sempat tidak aktif' });
-    await user.click(within(dialog).getByRole('button', { name: 'Buang dan hentikan timer' }));
+    dialog = await screen.findByRole('alertdialog', { name: 'Tadi sempat berhenti?' });
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Jangan dihitung, hentikan timer' }),
+    );
     await waitFor(async () =>
       expect(await app.db.rows('activity_sessions').get(running.id)).toMatchObject({
         ended_at: minutesAgo(8),
@@ -202,11 +204,11 @@ describe('idle timer ruang tim', () => {
         active_seconds: null,
       }),
     );
-    await screen.findByRole('region', { name: 'Sesi berjalan' });
+    await screen.findByRole('region', { name: 'Timer berjalan' });
     app.idle.setLastInput(NOW.getTime() - 30 * 60_000);
     app.idle.activity();
     await new Promise((r) => setTimeout(r, 300));
-    expect(screen.queryByRole('alertdialog', { name: 'Kamu sempat tidak aktif' })).toBeNull();
+    expect(screen.queryByRole('alertdialog', { name: 'Tadi sempat berhenti?' })).toBeNull();
   }, 20_000);
 });
 
@@ -289,7 +291,7 @@ describe('halaman tracking', () => {
 
     await app.router.navigate(`/focus/boards/${board.id}`);
     await screen.findByRole('button', { name: 'Buka kartu Logo' });
-    expect(screen.queryByRole('button', { name: 'Mulai sesi untuk Logo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mulai fokus: Logo' })).toBeNull();
   }, 20_000);
 
   it('perubahan Realtime di ruang langsung menjalankan sync; Hari Ini menyebut siapa yang online', async () => {

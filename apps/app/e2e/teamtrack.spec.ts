@@ -101,9 +101,9 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
   await expect(pageA.getByText('Status langsung')).toBeVisible();
 
   await pageB.goto(`/focus/boards/${board.id}`);
-  await pageB.getByRole('button', { name: 'Mulai sesi untuk Logo' }).click();
+  await pageB.getByRole('button', { name: 'Mulai fokus: Logo' }).click();
   await pageB.getByRole('button', { name: 'Mulai', exact: true }).click();
-  await expect(pageB.getByRole('region', { name: 'Sesi berjalan' })).toContainText('Logo');
+  await expect(pageB.getByRole('region', { name: 'Timer berjalan' })).toContainText('Logo');
 
   // Target blueprint: status langsung muncul < 3 detik.
   const working = pageA.getByRole('listitem', { name: /: Sedang mengerjakan$/ });
@@ -111,8 +111,8 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
   await expect(working).toContainText('Logo');
 
   // B menyelesaikan sesi; tunggu sampai tersimpan di server.
-  await pageB.getByRole('button', { name: 'Selesaikan sesi' }).click();
-  await pageB.getByRole('button', { name: 'Simpan sesi' }).click();
+  await pageB.getByRole('button', { name: 'Selesai: Logo' }).click();
+  await pageB.getByRole('button', { name: 'Simpan', exact: true }).click();
   const service = serviceClient();
   await expect
     .poll(

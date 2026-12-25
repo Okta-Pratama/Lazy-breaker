@@ -1,4 +1,4 @@
-import { finishSessionPatch, type RowOf } from '@lazy-breaker/core';
+import { finishSessionPatch, type PomodoroConfig, type RowOf } from '@lazy-breaker/core';
 import {
   Button,
   ConfirmDialog,
@@ -11,18 +11,24 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { SelectField } from '@/shared/SelectField';
+import { SheetActions } from '@/shared/SheetActions';
+import { TextAreaField } from '@/shared/TextAreaField';
 import { formatSpent } from '../lib/spent';
 import type { FinishDetails } from '../lib/timer-actions';
 
 type Session = RowOf<'activity_sessions'>;
-type Rating = '' | '1' | '2' | '3' | '4' | '5';
+type Rating = '1' | '2' | '3' | '4' | '5';
+const RATINGS: readonly Rating[] = ['1', '2', '3', '4', '5'];
 
 export interface FinishSheetProps {
   open: boolean;
   session: Session | null;
+  /** Tugas yang dikerjakan; tanpa itu pekerjaannya ditanyakan. */
+  cardTitle: string | undefined;
   pausedAt: string | null;
   types: RowOf<'activity_types'>[];
-  pomodoro: { focus: number; shortBreak: number; longBreak: number; every: number } | null;
+  pomodoro: PomodoroConfig | null;
   onClose: () => void;
   onSave: (
     session: Session,
@@ -31,14 +37,11 @@ export interface FinishSheetProps {
   onDiscard: (session: Session) => Promise<void>;
 }
 
-/** Dialog selesai (05 §3): konfirmasi jenis, catatan, rating fokus 1–5 (opsional). */
+/** Lembar selesai (05 §3): lamanya, apa yang dikerjakan, dan seberapa fokus (opsional). */
 export function FinishSheet(props: FinishSheetProps) {
-  const { t } = useTranslation();
   return (
     <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
       <SheetContent>
-        <SheetTitle>{t('focus.timer.finishTitle')}</SheetTitle>
-        <SheetDescription className="sr-only">{t('focus.timer.finishTitle')}</SheetDescription>
         {props.open && props.session ? (
           <FinishForm key={props.session.id} {...props} session={props.session} />
         ) : null}
@@ -49,6 +52,7 @@ export function FinishSheet(props: FinishSheetProps) {
 
 function FinishForm({
   session,
+  cardTitle,
   pausedAt,
   types,
   pomodoro,
@@ -57,11 +61,11 @@ function FinishForm({
   onDiscard,
 }: FinishSheetProps & { session: Session }) {
   const { t } = useTranslation();
-  // Waktu selesai dibekukan saat dialog dibuka: lama mengisi catatan tidak ikut dihitung.
+  // Waktu selesai dibekukan saat lembar dibuka: lama mengisi catatan tidak ikut dihitung.
   const [endedAt] = useState(() => new Date());
   const [typeId, setTypeId] = useState(session.activity_type_id);
   const [note, setNote] = useState(session.note ?? '');
-  const [rating, setRating] = useState<Rating>('');
+  const [rating, setRating] = useState<Rating | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const preview = finishSessionPatch(session, {
@@ -69,6 +73,7 @@ function FinishForm({
     pausedAt,
     ...(session.source === 'pomodoro' && pomodoro ? { pomodoro } : {}),
   });
+  const time = formatSpent(preview.active_seconds, t);
 
   return (
     <form
@@ -80,72 +85,67 @@ function FinishForm({
           endedAt,
           activityTypeId: typeId,
           note: note.trim() === '' ? null : note.trim(),
-          focusRating: rating === '' ? null : Number(rating),
+          focusRating: rating === null ? null : Number(rating),
         }).finally(() => setBusy(false));
       }}
     >
-      <p className="text-sm">
-        {t('focus.timer.activeSummary', { time: formatSpent(preview.active_seconds, t) })}
-      </p>
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        {t('focus.timer.type')}
-        <select
-          value={typeId}
-          onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        >
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        {t('focus.timer.note')}
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={3}
-          maxLength={1000}
-          className="rounded-md border border-input bg-card p-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        />
-      </label>
-      <ChoiceGroup<Rating>
-        name="focus-rating"
-        legend={t('focus.timer.rating')}
-        value={rating}
-        onChange={setRating}
-        options={[
-          { value: '', labelKey: 'focus.timer.ratingNone' },
-          ...(['1', '2', '3', '4', '5'] as const).map((r) => ({ value: r, label: r })),
-        ]}
+      <SheetTitle>{t('focus.timer.finishTitle', { time })}</SheetTitle>
+      <SheetDescription className={cardTitle ? '' : 'sr-only'}>
+        {cardTitle
+          ? t('focus.timer.forCard', { title: cardTitle })
+          : t('focus.timer.finishExplain')}
+      </SheetDescription>
+      <TextAreaField
+        label={t(cardTitle ? 'focus.timer.note' : 'focus.log.wasLabel')}
+        placeholder={cardTitle ? undefined : t('focus.log.whatPlaceholder')}
+        value={note}
+        maxLength={1000}
+        onChange={(e) => setNote(e.target.value)}
       />
-      <p className="text-xs text-muted-foreground">{t('focus.timer.ratingHint')}</p>
-      <div className="flex flex-wrap justify-between gap-4">
-        <Button
-          type="button"
-          variant="ghost"
-          className="text-destructive"
-          onClick={() => setConfirmDiscard(true)}
-        >
-          <Trash2 aria-hidden="true" strokeWidth={1.75} />
-          {t('focus.timer.discard')}
-        </Button>
-        <div className="ml-auto flex gap-4">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {t('focus.timer.keepGoing')}
-          </Button>
-          <Button type="submit" disabled={busy}>
-            {t('focus.timer.save')}
-          </Button>
-        </div>
+      <SelectField label={t('focus.timer.type')} value={typeId} onChange={setTypeId}>
+        {types.map((type) => (
+          <option key={type.id} value={type.id}>
+            {type.name}
+          </option>
+        ))}
+      </SelectField>
+      <div className="flex flex-col gap-2">
+        <ChoiceGroup<Rating>
+          name="focus-rating"
+          legend={t('focus.timer.rating')}
+          value={rating}
+          onChange={setRating}
+          onClear={() => setRating(null)}
+          options={RATINGS.map((r) => ({ value: r, label: r }))}
+          className="*:flex-1 *:justify-center *:px-0 sm:*:max-w-16"
+        />
+        <p className="text-sm text-muted-foreground">{t('focus.timer.ratingHint')}</p>
       </div>
+      <SheetActions
+        danger={
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() => setConfirmDiscard(true)}
+          >
+            <Trash2 aria-hidden="true" strokeWidth={1.75} />
+            {t('focus.timer.discard')}
+          </Button>
+        }
+      >
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('focus.timer.keepGoing')}
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {t('focus.save')}
+        </Button>
+      </SheetActions>
       <ConfirmDialog
         open={confirmDiscard}
         onOpenChange={setConfirmDiscard}
         title={t('focus.timer.discardTitle')}
-        description={t('focus.timer.discardBody')}
+        description={t('focus.timer.discardBody', { time })}
         confirmLabel={t('focus.timer.discard')}
         cancelLabel={t('focus.cancel')}
         destructive

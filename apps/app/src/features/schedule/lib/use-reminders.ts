@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { useBreakReminderStore } from '@/app/stores/break-reminder-store';
 import { usePlatform } from '@/app/use-platform';
 import { useFinanceRows, useFinanceSettings } from '@/features/finance';
 import {
@@ -25,6 +26,7 @@ import {
 import {
   finalPlan,
   financeRoute,
+  focusRoute,
   HORIZON_DAYS,
   meetingRoute,
   notificationTexts,
@@ -71,6 +73,7 @@ export function useReminderSync(): void {
   // Keuangan (12 §6): gajian, tagihan, pengingat malam.
   const financeSettings = useFinanceSettings();
   const finance = useFinanceRows();
+  const breaks = useBreakReminderStore((s) => s.items);
   const tick = useNow(REFRESH_MS);
   const { save } = useCheckin();
   const [bump, setBump] = useState(0);
@@ -114,10 +117,11 @@ export function useReminderSync(): void {
     ].map((item) => toPlannedNotification(item, t, i18n.language, ctx.timeZone));
     const snoozes = readSnoozes(now).filter((s) => !doneKeys.has(s.data.key ?? ''));
     writeSnoozes(snoozes);
-    const plan = finalPlan(items, snoozes);
+    const coming = breaks.filter((b) => Date.parse(b.at) > now.getTime());
+    const plan = finalPlan([...items, ...coming], snoozes);
     lastPlan.current = plan;
     await notifications.replacePlan(plan);
-  }, [rows, ctx, cards, financeSettings, finance, platform, t, i18n.language]);
+  }, [rows, ctx, cards, financeSettings, finance, breaks, platform, t, i18n.language]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -133,7 +137,7 @@ export function useReminderSync(): void {
     if (event.data.kind === 'space') return;
     const key = event.data.key;
     if (event.action === 'tap' || !key) {
-      void navigate(financeRoute(key) ?? meetingRoute(key) ?? '/');
+      void navigate(financeRoute(key) ?? meetingRoute(key) ?? focusRoute(key) ?? '/');
       return;
     }
     if (event.action === 'snooze') {

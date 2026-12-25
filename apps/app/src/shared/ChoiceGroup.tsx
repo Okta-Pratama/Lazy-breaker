@@ -24,18 +24,22 @@ export function ChoiceGroup<T extends string>({
   onChange,
   variant = 'default',
   className,
+  onClear,
 }: {
   name: string;
   legend: string;
   options: ChoiceOption<T>[];
-  value: T;
+  /** `null` = belum ada yang dipilih. */
+  value: T | null;
   onChange: (value: T) => void;
   variant?: 'default' | 'tabs' | 'list';
+  /** Untuk pilihan opsional: menekan yang sudah terpilih mengosongkannya. */
+  onClear?: () => void;
   /** Untuk baris pilihannya. */
   className?: string;
 }) {
   const { t } = useTranslation();
-  if (variant === 'tabs') {
+  if (variant === 'tabs' && value !== null) {
     return <Tabs {...{ name, legend, options, value, onChange, className }} />;
   }
   return (
@@ -59,6 +63,7 @@ export function ChoiceGroup<T extends string>({
               value={option.value}
               checked={value === option.value}
               onChange={() => onChange(option.value)}
+              onClick={value === option.value ? onClear : undefined}
               className="sr-only"
             />
             {option.label ?? t(option.labelKey ?? '')}

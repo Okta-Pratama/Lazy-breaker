@@ -9,6 +9,7 @@ export { TodayNext } from './components/TodayNext';
 export { TodayNotes } from './components/TodayNotes';
 export { TodayNow } from './components/TodayNow';
 export { describeReplies, useMeetingReplies } from './lib/meetings';
+export { useReminderStatus } from './lib/use-reminders';
 export { useTodaySchedule } from './lib/use-today';
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
