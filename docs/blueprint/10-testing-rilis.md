@@ -50,7 +50,7 @@ pnpm verify          # lint + typecheck + test + build web (dipakai sebelum comm
 - [ ] Game terblokir saat kuota habis; peringatan 5 dan 1 menit muncul
 - [ ] Terkunci saat event `focus`; Akses Darurat bekerja dan biayanya tercatat besok
 - [ ] Terkunci total saat tidur (`strict`), tanpa Akses Darurat
-- [ ] Lazy Lock aktif jam 20:00 saat progres rendah dan terbuka setelah sesi 25 menit
+- [ ] Kunci malam (Lazy Lock) aktif jam 20:00 saat progres rendah dan terbuka setelah sesi 25 menit
 - [ ] Membuka game saat timer berjalan → terkunci (atau sesi berakhir jika kunci fokus dimatikan)
 - [ ] Telepon, SMS, maps, aplikasi bank, dan Lazy Breaker **tidak pernah** terblokir
 - [ ] Bertahan setelah reboot; mencabut Usage Access → notifikasi + `permission_revoked`

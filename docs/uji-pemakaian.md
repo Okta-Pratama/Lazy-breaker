@@ -288,3 +288,107 @@ Dicoba ulang dengan akun, jam, dan ukuran layar yang sama. "Ketukan" tidak mengh
 | Tinggi daftar uang keluar Sari di HP | 4.314 px, tidak bisa dicari | 3.744 px, bisa dicari |
 | Tinggi halaman utama di HP | 1.351 sampai 1.387 px | 1.674 sampai 1.696 px, karena sub-pos, riwayat, dan target sekarang terlihat |
 | Isi yang keluar dari layar, huruf 200% | sampai 281 px | tidak ada |
+
+---
+
+## 4. Alarm & Kunci
+
+### Yang dicoba
+Halaman utama dan semua yang bisa dibuka dari sana: buat dan ubah alarm, bungkam, senyap saat ada jadwal, aplikasi yang dibatasi, statistik, pemasangan kunci, izin alarm, pengaturan, dan layar pagi. Kunci dan alarm hanya bekerja di Android, jadi selain di browser halaman ini juga dibuka dengan HP Android tiruan: izin, daftar aplikasi, dan layanan kuncinya dipalsukan. Dicoba dengan semua izin, tanpa izin, izin yang ditolak, kunci yang dimatikan, dan jatah yang sudah lewat. Yang tidak bisa diuji di sini, yaitu bunyi, kamera, dan layar kunci sungguhan, ada di `docs/manual-tests/`.
+
+**Sudah baik:** alarm yang ikut jadwal dan waktu sholat, soal hitungan yang selalu ada bila kamera bermasalah, "Jangan bunyikan alarm" dalam tiga ketukan, senyap yang hanya menawarkan jadwal yang memang ada, penjelasan sebelum setiap izin, dan tidak ada pesan galat.
+
+### Kesalahan dan seharusnya
+
+| # | Yang ditemukan | Seharusnya | Status |
+|---|---|---|---|
+| **Semua halaman** | | | |
+| A1 | Menyimpan, menghapus, dan menyalakan tidak pernah memberi kabar. Alarm yang terhapus tidak bisa dikembalikan | Pesan singkat yang menyebut kapan berbunyi, dengan Urungkan | ✅ "Alarm" berbunyi besok 04.30, 20 jam lagi |
+| A2 | Huruf 200%: halaman utama bergeser 152 px, Statistik 325 px, pengaturan 50 px. Di layar 320 px dengan huruf 130% pun Statistik bergeser 136 px | Tidak ada yang keluar dari layar | ✅ |
+| A3 | Istilah pembuat aplikasi: "Lazy Lock", "Patokan", "Geser", "Minimal progres target", "Sesi untuk membuka", "Bonus streak", "×2", dan tanda "→" (T34) | Kata sehari-hari | ✅ |
+| **Alarm & Kunci** | | | |
+| A4 | **Alarm sekali yang sudah lewat masih tampak menyala.** Dimatikan lalu dinyalakan lagi pun tanggalnya tetap kemarin, jadi tidak akan pernah berbunyi | Mati sesudah berbunyi. Dinyalakan lagi berarti berbunyi di jam itu berikutnya | ✅ |
+| A5 | Tidak menjawab "alarm mana yang bunyi berikutnya, dan kapan?". Urutannya menurut kapan dibuat, dan alarm yang ikut jadwal hanya menulis jam tanpa hari | Panel utama: jamnya, harinya, dan berapa lama lagi | ✅ |
+| A6 | Belum serupa dengan tiga halaman sebelumnya: empat kotak bertumpuk tanpa yang utama | Satu panel utama, sisanya daftar biasa | ✅ |
+| A7 | Alarm sholat tanpa lokasi menyala, jamnya "–", dan tidak akan berbunyi. Penjelasannya kalimat kecil di bawah daftar, tanpa tautan | Ditulis di alarmnya, dengan tautan untuk mengisi kota | ✅ |
+| A8 | Alarm rapat tim ikut berbunyi, tetapi tidak ada di daftar | Tampil di daftar | ✅ |
+| A9 | Kunci yang dimatikan tidak terlihat: tetap "54 menit Waktu Santai, terpakai 26 dari 80 menit" | Tertulis mati, dan bisa dinyalakan di situ | ✅ |
+| A10 | Jatah yang lewat ditulis "0 menit Waktu Santai, terpakai 142 dari 80 menit" | "Lewat 1 jam 2 mnt" | ✅ |
+| A11 | Peringatan izin alarm dan izin kunci menumpuk di atas halaman setinggi 270 px | Di bagian yang terganggu | ✅ |
+| **Buat dan ubah alarm** | | | |
+| A12 | **"Ikut jadwal" bawaannya 10 menit sebelum jadwalnya selesai.** Alarm untuk kuliah jam 08.00 berbunyi jam 09.30 | Sebelum mulai. "Sebelum selesai" hanya untuk Tidur | ✅ |
+| A13 | Tombol Simpan ada di 1.209 px pada layar 812 px. Ditekan tanpa mengisi nama, tidak ada yang berubah di layar: pesannya muncul di atas, di luar layar | Selalu terlihat, layar menuju yang kurang, dan nama boleh kosong | ✅ di 752 px, namanya boleh kosong |
+| A14 | Tidak pernah menyebut kapan alarmnya berbunyi. "Sekali" jam 04.30 itu hari ini atau besok? | "Berbunyi besok 04.30, 20 jam lagi" sejak sebelum disimpan | ✅ |
+| A15 | Satu pertanyaan "berapa lama sebelum jadwal?" dipecah dua: Patokan, lalu Geser | Satu pilihan: "30 mnt sebelum mulai" | ✅ |
+| A16 | Cara mematikan alarm memakai dua kotak centang ditambah "Cara menjalankan", dan bisa dibiarkan kosong | Satu pilihan dari empat | ✅ |
+| A17 | Lima suara dipilih hanya dari namanya, tidak bisa didengarkan | Tombol Dengarkan di sebelahnya | ✅ |
+| A18 | Segitiga bawaan peramban dan kotak pilihan yang beda dari halaman lain (T70) | Sama dengan formulir jadwal | ✅ |
+| A19 | Keluar tanpa menyimpan membuang perubahan tanpa bertanya. Menyimpan alarm yang mati diam-diam menyalakannya | Ditanya dulu, dan diberi tahu | ✅ |
+| **Aplikasi yang dibatasi** | | | |
+| A20 | "Batas harian (menit)" dan kotak kosong diulang di setiap aplikasi, dan angkanya harus diketik | Dipilih dari daftar | ✅ |
+| A21 | Nama aplikasi terpotong "Mobile Legend…" (T14), dan kotak centang padahal yang lain sakelar | Nama utuh, sakelar | ✅ |
+| **Statistik** | | | |
+| A22 | **Grafiknya salah.** 111, 123, 133, 144, dan 153 menit digambar sama tinggi, 116 px | Tingginya sesuai angkanya | ✅ 93 sampai 125 px |
+| A23 | Cincin "54 menit dari 80" tidak menyebut itu sisa atau terpakai (T30), dan "Dari mana angka ini?" harus dibuka | "Sisa 54 mnt" dan asalnya langsung terlihat | ✅ |
+| A24 | Pengguna baru melihat empat angka nol, grafik kosong, dan dua kotak "Belum ada data" | Hanya penjelasannya, sampai ada datanya | ✅ |
+| A25 | Judulnya "Statistik", sama dengan Statistik di Perkembangan | "Waktu Santai" | ✅ |
+| **Memasang kunci dan izin** | | | |
+| A26 | Satu izin hilang: "Perbaiki izin" mulai lagi dari langkah 1 dari 8, dan butuh lima ketukan sampai ke izin itu | Langsung ke izin yang kurang | ✅ satu ketukan |
+| A27 | Izin yang tidak jadi diberikan: layarnya diam saja | "Belum diizinkan", dengan apa yang harus dicari | ✅ |
+| A28 | Langkah terakhir bisa buntu: kedua tombolnya mati dan tulisannya "Kembali ke langkah izin", tanpa jalan ke sana | Tombol yang membawa ke izinnya | ✅ |
+| A29 | Panah kembali selalu keluar dari pemasangan, tidak bisa mundur satu langkah | Mundur satu langkah | ✅ |
+| **Pengaturan** | | | |
+| A30 | 2.834 px di HP, dengan sebelas kotak angka yang selalu terbuka. "Peringatan sebelum habis" diketik "5, 1" (T33) | Dipilih dari daftar, yang jarang dipakai dilipat | ✅ 1.808 px |
+| A31 | Tersimpan saat kursor keluar dari kotak, tanpa tanda apa pun (T71) | Sakelar dan pilihan yang langsung terlihat hasilnya | ✅ |
+| A32 | "com.google.android.apps.maps" di daftar aplikasi yang selalu boleh dibuka (T33) | Nama aplikasinya | ✅ |
+| A33 | Judulnya sama dengan halaman utamanya (T39) | "Pengaturan Alarm & Kunci" | ✅ |
+| A34 | Mode Sakit terjepit di kolom 100 px sampai delapan baris (T18). Riwayat bangun 30 hari ada di dasar pengaturan, padahal bukan pengaturan | Selebar layar. Riwayatnya di halaman utama | ✅ |
+| **Layar pagi** | | | |
+| A35 | Matahari oranye (T85), empat kotak, dan kegiatan pertama ditulis dua kali | Satu panel dan satu daftar | ✅ |
+| **Layar kecil** | | | |
+| A36 | Kotak di dalam lembar Senyap, dan "Isi notifikasimu tidak dibaca" ditulis sebagai langkah ke-3 | Daftar biasa, janjinya di luar langkah | ✅ |
+| A37 | Sakelar yang mati hampir tidak terlihat, kontrasnya 1,2 (T64) | Terlihat jelas | ✅ garis tepinya 3,8 di tema terang dan 5,1 di tema gelap |
+| A38 | Huruf 200%: nama alarm pecah per huruf ("S / u / b / uh"), kepala sakelar tertinggal kecil di pojoknya, dan jam utamanya lebih kecil dari tulisan di atasnya. Huruf 130% saja sudah memotong tab "Ikut sholat" | Judul turun per kata, sakelar dan angka utama ikut membesar, tab jadi dua baris | ✅ |
+| A39 | Memakai keyboard: setelah lembar atau kotak pertanyaan ditutup, fokusnya hilang ke awal halaman, jadi harus menekan Tab dari menu lagi. Berlaku di semua halaman | Kembali ke tombol yang membukanya | ✅ |
+| A40 | Dua bonus Coach di hari yang sama tampil sebagai dua baris dengan nama yang sama | Satu baris per alasan | ✅ |
+
+### Dari kacamata tiga pengguna
+
+**Gaptek (Yati, belum pernah membuat alarm di aplikasi ini)**
+- Mengisi jam 04.30, menggulir ke bawah, menekan Simpan. Tidak terjadi apa-apa. Ia menekan lagi, lalu mengira tombolnya rusak. Yang kurang ternyata nama alarm, di bagian paling atas yang sudah tergulir.
+- Memilih "Ikut waktu sholat" untuk Subuh. Tersimpan, sakelarnya menyala, jamnya "–". Besoknya tidak bangun.
+- Mengosongkan harinya, membaca "Tanpa hari dipilih = berbunyi sekali saja", dan tidak tahu itu hari ini atau besok.
+- Di HP, delapan langkah pemasangan kunci berhenti di izin yang tidak ia temukan. Layarnya tidak berkata apa-apa.
+
+**Profesional (Sari, banyak rapat)**
+- Mengikatkan alarm ke rapat jam 08.00, membiarkan pilihannya, dan alarm berbunyi 10 menit sebelum rapat itu selesai.
+- Alarm rapatnya ada, tetapi tidak terlihat di halaman alarm. Ia membuat satu lagi.
+- Ingin tahu besok bangun jam berapa: harus membaca semua baris dan mencocokkan harinya sendiri.
+- Hanya satu izin yang lepas sesudah HP diperbarui, dan ia harus melewati semua langkah lagi.
+
+**Kritikus (Raka, sudah memakainya sebulan)**
+- Alarm kereta kemarin masih menyala hari ini. Kalau dipakai lagi untuk besok, ia ketinggalan kereta. Untuk aplikasi alarm, ini kesalahan yang paling tidak boleh ada.
+- Grafiknya bilang Selasa dan Minggu sama banyak, padahal bedanya 42 menit.
+- Kunci sudah ia matikan, tetapi halaman utama masih berkata jatahnya tinggal 54 menit.
+- "Minimal progres target 30%", "Sesi untuk membuka 25 menit", "5, 1". Pengaturan ini ditulis untuk yang membuatnya.
+- Bangun tepat waktu 2 dari 12 pagi: angka paling menarik di halaman ini, dan letaknya di dasar pengaturan.
+
+### Sesudah diperbaiki
+
+Dicoba ulang dengan akun, jam, dan ukuran layar yang sama, termasuk HP Android tiruan.
+
+| Yang diukur | Sebelum | Sesudah |
+|---|---|---|
+| Letak tombol Simpan saat membuat alarm, HP 812 px | 1.209 px | 752 px, selalu terlihat |
+| Membuat alarm 04.30 tanpa mengisi nama | tombolnya seperti rusak | 2 ketukan, lalu "Alarm berbunyi besok 04.30, 20 jam lagi" |
+| Alarm yang ikut jadwal, tanpa mengubah apa-apa | 10 menit sebelum jadwalnya selesai | 10 menit sebelum mulai |
+| Alarm sekali yang sudah lewat, lalu dinyalakan lagi | tidak akan berbunyi | berbunyi besok |
+| Memasang kunci dari awal | 14 ketukan | 10 ketukan |
+| Sampai ke satu izin yang lepas | 5 ketukan, mulai dari langkah 1 dari 8 | 1 ketukan |
+| Melengkapi izin alarm | 8 ketukan | 5 ketukan |
+| Batang untuk 111 dan 153 menit | sama-sama 116 px | 93 dan 125 px |
+| Tinggi pengaturan di HP Android | 2.834 px | 1.808 px |
+| Tinggi halaman utama di HP | 1.072 sampai 1.209 px | 858 sampai 1.446 px, karena riwayat bangun sekarang ada di sini |
+| Isi yang keluar dari layar, huruf 200% | sampai 325 px | tidak ada |
+
+**Belum terbukti:** bunyi, getar, kamera, layar kunci sungguhan, dan suara di tombol Dengarkan hanya bisa diuji di HP Android fisik (`docs/manual-tests/penjaga.md` dan `fase-8-wake-up.md`).

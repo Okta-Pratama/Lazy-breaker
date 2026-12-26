@@ -14,32 +14,30 @@ Semua nomor bisa dikerjakan Claude. Tanda 👤 berarti perlu keputusan pemilik d
 
 ## Status
 
-Diperbarui 2026-12-26 (Hari Ini, Produktif, dan Keuangan). Dimulai 2026-12-24, setelah gaya [Garis Ukur](gaya-desain.md) disetujui dan dipasang di bagian bersama, Hari Ini, dan Jadwal (About #163). Diukur ulang di 45 layar, HP dan PC.
+Diperbarui 2026-12-26 (Hari Ini, Produktif, Keuangan, dan Alarm & Kunci). Dimulai 2026-12-24, setelah gaya [Garis Ukur](gaya-desain.md) disetujui dan dipasang di bagian bersama, Hari Ini, dan Jadwal (About #163). Diukur ulang di 45 layar, HP dan PC.
 
-**✅ Selesai (47):** T1, T2, T3 (2026-12-25, revisi tahap 4), T4, T5, T6, T7, T8, T9, T12, T13, T15, T16, T17, T20, T23, T24, T25, T27, T28, T36, T37, T38, T40, T41, T43, T44, T45, T46, T47, T48, T51, T52, T53, T54, T57, T58, T59, T60, T61, T62, T65, T66, T75, T76, T77, T84. T1, T12, T76, dan T77 selesai 2026-12-25 bersama uji pemakaian halaman Hari Ini. T4, T5, T8, T9, T16, T23, T27, T28, T36, T38, T40, T41, T43, T45, T48, T58, T61, T66, dan T75 selesai 2026-12-26 bersama uji pemakaian halaman Produktif. T17, T20, T24, T51, T52, dan T53 selesai 2026-12-26 bersama uji pemakaian halaman Keuangan.
+**✅ Selesai (55):** T1, T2, T3 (2026-12-25, revisi tahap 4), T4, T5, T6, T7, T8, T9, T12, T13, T14, T15, T16, T17, T18, T20, T23, T24, T25, T27, T28, T30, T32, T33, T36, T37, T38, T40, T41, T43, T44, T45, T46, T47, T48, T51, T52, T53, T54, T57, T58, T59, T60, T61, T62, T64, T65, T66, T73, T75, T76, T77, T84, T85. T1, T12, T76, dan T77 selesai 2026-12-25 bersama uji pemakaian halaman Hari Ini. T4, T5, T8, T9, T16, T23, T27, T28, T36, T38, T40, T41, T43, T45, T48, T58, T61, T66, dan T75 selesai 2026-12-26 bersama uji pemakaian halaman Produktif. T17, T20, T24, T51, T52, dan T53 selesai 2026-12-26 bersama uji pemakaian halaman Keuangan. T14, T18, T30, T32, T33, T64, T73, dan T85 selesai 2026-12-26 bersama uji pemakaian halaman Alarm & Kunci.
 
-**🔶 Sebagian (20):**
+**🔶 Sebagian (18):**
 
 | No | Sudah | Belum |
 |---|---|---|
-| T11 | Aman sampai huruf 130%, menu bawah tidak lagi melebar. Hari Ini, Produktif, dan Keuangan aman sampai 200% (2026-12-26) | 200% di halaman lain, diperiksa satu per satu di [uji-pemakaian.md](uji-pemakaian.md) |
-| T14 | Hari Ini dan Produktif: judul tampil utuh | Wake Up, Lazy Guard |
-| T18 | Durasi sholat, Pembagian uang, Target | Mode Sakit |
+| T11 | Aman sampai huruf 130%, menu bawah tidak lagi melebar. Hari Ini, Produktif, Keuangan, dan Alarm & Kunci aman sampai 200% (2026-12-26) | 200% di halaman lain, diperiksa satu per satu di [uji-pemakaian.md](uji-pemakaian.md) |
 | T19 | Ruang tim: "Bergabung 26 Des 2026" utuh | Coach |
-| T21, T22 | Hari Ini, Produktif, Keuangan, dan semua jendela formulir | Halaman lain |
+| T21, T22 | Hari Ini, Produktif, Keuangan, Alarm & Kunci, dan semua jendela formulir | Halaman lain |
 | T26 | Undang anggota, pengaturan ruang, dan Target baru | Pengaturan Produktif |
 | T29 | Hari Ini: "1 jam 58 mnt dari 3 jam" | Cincin yang sama di Statistik |
-| T32 | Jadwal dan riwayat ruang | Wake Up |
-| T34 | "Batas WIP" jadi "Batas tugas", "Pomodoro" jadi "Ingatkan istirahat", dan "sesi" jadi "catatan waktu" di Produktif. "Atur aturan" jadi "Pembagian uang" dan "Sisa pembagian" jadi "Semua sisanya" di Keuangan | Halaman lain |
-| T39 | "Pengaturan Keuangan" | Coach, Pengaturan Produktif, Lazy Guard |
+| T34 | "Batas WIP" jadi "Batas tugas", "Pomodoro" jadi "Ingatkan istirahat", dan "sesi" jadi "catatan waktu" di Produktif. "Atur aturan" jadi "Pembagian uang" dan "Sisa pembagian" jadi "Semua sisanya" di Keuangan. "Lazy Lock" jadi "Kunci malam", "akses darurat" jadi "Buka darurat", dan "Patokan" + "Geser" jadi "30 mnt sebelum mulai" di Alarm & Kunci | Halaman lain |
+| T39 | "Pengaturan Keuangan", "Pengaturan Alarm & Kunci" | Coach, Pengaturan Produktif |
 | T42 | Keuangan: pesannya menyebut nama atau nominalnya | Target per jenis di Pengaturan Produktif |
-| T49 | Tombol bersama kini 44 px, dan semua baris di Hari Ini, Produktif, dan Keuangan bisa diketuk selebar barisnya | "Dari mana angka ini?" |
+| T49 | Tombol bersama kini 44 px, dan semua baris di Hari Ini, Produktif, Keuangan, dan Alarm & Kunci bisa diketuk selebar barisnya | "Dari mana angka ini?" |
 | T50 | Label tugas 12 px | Grafik 12 minggu, contoh HP di halaman depan |
-| T67 | Produktif dan Keuangan: tombolnya selalu bisa ditekan, lalu menyebut yang kurang | Halaman lain |
-| T68 | Jadwal, detail buku, papan tugas, dan Keuangan | Halaman lain |
-| T70 | Produktif, Keuangan, dan semua kotak pilih | Lazy Guard, Wake Up, Bantuan |
-| T72 | Jadwal, buku, papan, ruang, dan catatan uang: penjelasan dan tombol pulang | Halaman lain |
-| T73 | Buku | Wake Up |
+| T67 | Produktif, Keuangan, dan Alarm & Kunci: tombolnya selalu bisa ditekan, lalu menyebut yang kurang | Halaman lain |
+| T68 | Jadwal, detail buku, papan tugas, Keuangan, dan Alarm & Kunci | Halaman lain |
+| T70 | Produktif, Keuangan, Alarm & Kunci, dan semua kotak pilih | Bantuan |
+| T71 | Keuangan dan Alarm & Kunci: sakelar dan pilihan langsung tersimpan dan terlihat hasilnya | Pengaturan Produktif |
+| T72 | Jadwal, buku, papan, ruang, catatan uang, dan alarm: penjelasan dan tombol pulang | Halaman lain |
+| T78 | Alarm & Kunci: h1 lalu h2 | Pengaturan |
 | T83 | "Mulai fokus" dan Waktu Santai ada di Hari Ini | Tombol "Catat" (dibahas bersama E11) |
 
 Sisanya belum dikerjakan. Saat memasang gaya ini ditemukan dua hal baru, T84 dan T85.
@@ -80,11 +78,11 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
 | T13 ✅ | Semua tulisan | Spasi antarkata di huruf aplikasi hanya 0,17 em (Arial 0,28 em), dan judul dirapatkan lagi. "Hari Ini" terbaca "HariIni", "Rencana hari ini" terbaca "Rencana hariini", "2 jam 9 mnt" terbaca "2jam9mnt" | Longgarkan spasi kata 0,07 em dan kendurkan judul. Satu tempat di tema. Sudah dicoba di Hari Ini dan Produktif, tidak ada yang meluber | Kurang nyaman |
-| T14 🔶 | Daftar di HP: Jadwal, Produktif, Wake Up, Lazy Guard | Judul dipaksa satu baris lalu dipotong karena lencana, durasi, dan tombol memakan tempat di sampingnya. "Kuliah Algoritma dan…" hanya terlihat 55% di 375 px dan 36% di 320 px. Sama untuk "Kerja paruh waktu di …", "Revisi halaman chec…", "Mobile Legends: B…", dan "90 menit sebelum Awal K…" | Judul boleh turun sampai tiga baris. Lencana dan durasi pindah ke baris di bawahnya | Kurang nyaman |
+| T14 ✅ | Daftar di HP: Jadwal, Produktif, Wake Up, Lazy Guard | Judul dipaksa satu baris lalu dipotong karena lencana, durasi, dan tombol memakan tempat di sampingnya. "Kuliah Algoritma dan…" hanya terlihat 55% di 375 px dan 36% di 320 px. Sama untuk "Kerja paruh waktu di …", "Revisi halaman chec…", "Mobile Legends: B…", dan "90 menit sebelum Awal K…" | Judul boleh turun sampai tiga baris. Lencana dan durasi pindah ke baris di bawahnya | Kurang nyaman |
 | T15 ✅ | PC: Jadwal, tampilan Minggu | Judul hanya mendapat 104 px di layar 1366 px dan 55 px di 1024 px: "Berang…", "Kuliah B…", "Kerja pa…". Beberapa kegiatan tidak bisa dikenali | Judul sampai tiga baris, sholat diringkas jadi satu baris tipis supaya ada tempat | Kurang nyaman |
 | T16 ✅ | Buku di lebar ±1024 px | Kotak cari menutupi tab "Semua" | Kotak cari turun ke baris kedua bila tidak muat | Rusak |
 | T17 ✅ | PC: kotak pilih | Tulisannya terpotong: "Persen dari sis", "Sisa pembagi", "Terakhir dibac", "Terakhir diuba" | Lebar mengikuti isi | Rusak |
-| T18 🔶 | Mode Sakit, durasi sholat, Atur aturan, Target | Penjelasan terjepit di kolom sempit padahal di sebelahnya kosong: Mode Sakit 6 baris, durasi sholat 4 baris (di PC juga), "Pilihan lain · Sisa: …" 3–4 baris, "Rp0 dari / Rp9.000.000 (0%)" | Penjelasan selebar kartunya, tombol turun ke bawah teks | Kurang nyaman |
+| T18 ✅ | Mode Sakit, durasi sholat, Atur aturan, Target | Penjelasan terjepit di kolom sempit padahal di sebelahnya kosong: Mode Sakit 6 baris, durasi sholat 4 baris (di PC juga), "Pilihan lain · Sisa: …" 3–4 baris, "Rp0 dari / Rp9.000.000 (0%)" | Penjelasan selebar kartunya, tombol turun ke bawah teks | Kurang nyaman |
 | T19 🔶 | Coach dan Ruang tim di HP | Angka terpisah dari satuannya: "15 jam 40 / mnt", "9 jam 40 mnt / dari 10 jam / 20 mnt", "bergabung 24 / Des 2026". Tinggi kotaknya jadi tidak sama | Angka dan satuannya selalu sebaris, angka pembanding ditulis kecil di bawahnya | Kurang nyaman |
 | T20 ✅ | Pemasukan dan Keuangan | Tulisan menempel: "Rp640.000 Sedekah" berjarak 2 px, dan urutan posnya berbeda dari halaman Keuangan. Di keterangan warna, nama pos dan nominalnya berjarak 6 px, lalu di HP pecah tidak rata (1, 2, lalu 1 pos per baris) | Nominal rata kanan di kolomnya sendiri, urutan disamakan | Kurang nyaman |
 | T21 🔶 | Jarak antarbagian | Halaman yang paling sering dibuka justru paling rapat: Jadwal, Produktif, Workspace, Buku, dan Keuangan 16–24 px, sedangkan halaman lain 32 px | Satu jarak antarbagian di semua halaman | Kurang nyaman |
@@ -101,10 +99,10 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
 | T29 🔶 | Hari Ini, kartu Skor | Cincin menulis "118 dari 3 jam": angka pertama menit tanpa satuan, angka kedua jam. Tulisannya juga menyentuh garis cincin | "1 jam 58 mnt dari 3 jam", ditulis di samping cincin | Kurang nyaman |
-| T30 | Lazy Guard | Cincin "0 menit dari 110" berarti sisa, tetapi di sampingnya tertulis "Terpakai 142 dari 110 menit" | Tulis kata "Sisa" di dalam cincin | Kurang nyaman |
+| T30 ✅ | Lazy Guard | Cincin "0 menit dari 110" berarti sisa, tetapi di sampingnya tertulis "Terpakai 142 dari 110 menit" | Tulis kata "Sisa" di dalam cincin | Kurang nyaman |
 | T31 | Statistik dan Coach | Angka pecahan memakai titik ("29.6/45 poin", "4.1/5"), padahal di Rupiah titik berarti ribuan | Pakai koma, ikut bahasa aplikasi | Rusak |
-| T32 🔶 | Banyak halaman | Jam ditulis dengan dua gaya, "08.00" dan "08:00". Riwayat ruang menulis lama kerja "(01:05)" yang terbaca seperti jam | Satu gaya jam. Lama kerja ditulis "1 jam 5 mnt" | Kurang nyaman |
-| T33 | Pengaturan Lazy Guard di web | Aplikasi yang diizinkan tampil sebagai "com.android.dialer" dan "com.google.android.apps.maps". "Peringatan sebelum habis" harus diketik "5, 1" | Tulis Telepon dan Google Maps. Ganti ketikan dengan pilihan | Kurang nyaman |
+| T32 ✅ | Banyak halaman | Jam ditulis dengan dua gaya, "08.00" dan "08:00". Riwayat ruang menulis lama kerja "(01:05)" yang terbaca seperti jam | Satu gaya jam. Lama kerja ditulis "1 jam 5 mnt" | Kurang nyaman |
+| T33 ✅ | Pengaturan Lazy Guard di web | Aplikasi yang diizinkan tampil sebagai "com.android.dialer" dan "com.google.android.apps.maps". "Peringatan sebelum habis" harus diketik "5, 1" | Tulis Telepon dan Google Maps. Ganti ketikan dengan pilihan | Kurang nyaman |
 | T34 🔶 | Banyak halaman | Masih ada istilah sulit (lanjutan D3): "WIP", "Pomodoro", "Rasio aktif", "Nilai 0–2, 1 = dihitung penuh", "tidak ada celah sepanjang ini di jendelanya", dan lencana "Wajib / Fokus / Ketat" tanpa penjelasan | Ganti dengan kata sehari-hari, beri penjelasan singkat pada lencana | Kurang nyaman |
 | T35 | Banyak halaman | Campuran Inggris: Workspace, Coach, Lazy Guard, Wake Up, Streak, Highlight, Bookmark, Tracking | 👤 Pilih mana yang nama fitur, mana yang diterjemahkan | Selera |
 | T36 ✅ | Jadwal baru | "Rutin", "Berkala", dan "Rangkaian Rutinitas" sulit dibedakan karena ketiganya terdengar seperti jadwal berulang | 👤 Misalnya "Setiap minggu", "Beberapa minggu sekali", dan "Persiapan sebelum jadwal" | Kurang nyaman |
@@ -150,7 +148,7 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | T61 ✅ | Tema gelap | Halaman PDF dan gambar pratinjau papan tulis tetap putih terang di tengah layar gelap | Pilihan "redupkan halaman" di pembaca, pratinjau ikut tema | Kurang nyaman |
 | T62 ✅ | Jadwal, tampilan Bulan | Titik kategori masih berwarna cerah tanpa keterangan, belum ikut diredupkan seperti grafik (C5). Di tema gelap, tanggal di luar bulan hampir hilang (kontras 2,8) | Pakai warna redup yang sama dan beri keterangan | Kurang nyaman |
 | T63 | Warna ruang dan sampul buku | Pilihannya masih cokelat dan zaitun | 👤 Ganti ke palet redup yang sama dengan grafik | Selera |
-| T64 | Sakelar yang mati | Abu muda di atas putih, kontras 1,2 (anjuran minimal 3), jadi hampir tidak terlihat | Beri garis tepi abu | Kurang nyaman |
+| T64 ✅ | Sakelar yang mati | Abu muda di atas putih, kontras 1,2 (anjuran minimal 3), jadi hampir tidak terlihat | Beri garis tepi abu | Kurang nyaman |
 | T65 ✅ | Pilihan yang terpilih | Tampil persis seperti tombol utama. Contoh: di Selesaikan sesi, "Lewati" sama kuatnya dengan "Simpan sesi" | 👤 Yang terpilih memakai garis tebal dan abu lembut, charcoal penuh hanya untuk tombol utama | Selera |
 | T66 ✅ | Templat Mind Map | Panahnya menembus tulisan di semua gelembung | Panah berhenti di tepi gelembung | Rusak |
 | T67 🔶 | Tombol yang belum bisa ditekan | Hanya dipudarkan (kontras 2,7–4,4) tanpa alasan kenapa belum bisa ditekan | Tambah keterangan singkat, misalnya "Isi nama dulu" | Kurang nyaman |
@@ -162,13 +160,13 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | T68 🔶 | Tombol kembali | Ada dua pola: "← Kembali ke jadwal" di atas judul dan "←" di samping judul | Pakai satu pola | Kurang nyaman |
 | T69 | Statistik | Ada di menu, tetapi punya tombol kembali. "Ekspor CSV" sendirian di satu baris. Tombol Statistik dan Pengaturan di Produktif berbeda gaya dengan di Lazy Guard | Samakan letak dan gayanya | Kurang nyaman |
 | T70 🔶 | Bagian yang bisa dilipat | Sebagian memakai segitiga bawaan browser, sebagian memakai panah aplikasi | Pakai panah aplikasi | Selera |
-| T71 | Cara menyimpan pengaturan | Lazy Guard tersimpan sendiri tanpa pesan, Produktif harus menekan "Simpan" di tiap isian | Simpan otomatis di semua halaman, dengan pesan "Tersimpan" | Kurang nyaman |
+| T71 🔶 | Cara menyimpan pengaturan | Lazy Guard tersimpan sendiri tanpa pesan, Produktif harus menekan "Simpan" di tiap isian | Simpan otomatis di semua halaman, dengan pesan "Tersimpan" | Kurang nyaman |
 | T72 🔶 | Halaman "tidak ditemukan" | Undangan yang salah hanya teks polos tanpa tombol. Jadwal yang sudah dihapus hanya judul tanpa penjelasan | Penjelasan singkat dan tombol kembali | Kurang nyaman |
-| T73 🔶 | Layar kosong | Tab di Buku memakai kalimat panjang sebagai judul. Wake Up mengulang kalimat yang sama dua kali | Judul pendek, penjelasan di bawahnya | Kurang nyaman |
+| T73 ✅ | Layar kosong | Tab di Buku memakai kalimat panjang sebagai judul. Wake Up mengulang kalimat yang sama dua kali | Judul pendek, penjelasan di bawahnya | Kurang nyaman |
 | T74 | Coach | Kartu pengaturan yang sama muncul di bawah halaman Coach dan di Pengaturan | Cukup satu, sisanya tautan | Selera |
 | T75 ✅ | Buku | Judul tampil di sampul lalu diulang di bawahnya, dan ada dua baris tab | Sampul tanpa judul, satu baris tab | Selera |
 | T84 ✅ | HP: panel pembaca buku (daftar isi, cari, catatan, pengaturan baca) dan detail kartu tugas | Panelnya menutup seluruh layar tetapi tidak punya tombol tutup | Judul dan tombol tutup yang tetap terlihat di atas panel | Rusak |
-| T85 | Halaman pagi Wake Up | Gambar mataharinya oranye, satu-satunya warna di luar palet | Ganti charcoal atau biru langit | Selera |
+| T85 ✅ | Halaman pagi Wake Up | Gambar mataharinya oranye, satu-satunya warna di luar palet | Ganti charcoal atau biru langit | Selera |
 
 ## 8. Keyboard dan pembaca layar
 
@@ -176,7 +174,7 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 |---|---|---|---|---|
 | T76 ✅ | Semua halaman di PC | Tidak ada "Lewati ke isi" (hanya ada di halaman depan), jadi perlu 14 kali Tab melewati menu | Tambahkan tautan yang sama di dalam aplikasi | Kurang nyaman |
 | T77 ✅ | Tab browser | Judul tab selalu "Lazybreaker" di semua halaman, sulit dibedakan bila membuka beberapa tab | "Keuangan · Lazybreaker" dan seterusnya | Kurang nyaman |
-| T78 | Lazy Guard, Wake Up, Pengaturan | Urutan judul melompati satu tingkat (h1 ke h3), membingungkan pembaca layar | Judul kartu jadi h2 | Kurang nyaman |
+| T78 🔶 | Lazy Guard, Wake Up, Pengaturan | Urutan judul melompati satu tingkat (h1 ke h3), membingungkan pembaca layar | Judul kartu jadi h2 | Kurang nyaman |
 
 ## 9. Halaman depan website
 

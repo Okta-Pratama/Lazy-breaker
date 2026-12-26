@@ -53,10 +53,10 @@ Dihitung ulang setiap **Senin** dari rasio `r = Σ menit produktif berbobot ÷ �
 
 **Batas pengaman:** total penalti dalam satu hari ≤ nilai `base` hari itu, dan penalti tidak menumpuk ke lusa. Sisa kuota tidak pernah negatif (view `v_daily_quota` memakai `greatest(0, …)`).
 
-### 2.4 Lazy Lock
-Pada `checkTime` (default 20:00), jika `menit produktif hari ini < 30% × target harian`, semua aplikasi terbatas **terkunci walaupun kuota masih ada**. Kunci terbuka setelah pengguna menyelesaikan **satu sesi fokus 25 menit**. Pesan: *"Hari ini baru 40 menit produktif. Selesaikan 25 menit fokus dulu, nanti Waktu Santai terbuka lagi."*
+### 2.4 Lazy Lock (di layar: Kunci malam)
+Pada `checkTime` (default 20:00), jika `menit produktif hari ini < 30% × target harian`, semua aplikasi terbatas **terkunci walaupun kuota masih ada**. Kunci terbuka setelah pengguna menyelesaikan **satu sesi fokus 25 menit**. Pesan: *"Hari ini kamu baru fokus 40 dari 54 menit. Selesaikan fokus 25 menit untuk membukanya."*
 
-### 2.5 Akses Darurat
+### 2.5 Akses Darurat (di layar: Buka darurat)
 - Default +5 menit, maks 2× per hari, dengan jeda tunggu 30 detik dan wajib mengetik kalimat komitmen singkat.
 - Biaya ×2 dari kuota besok (`penalty_overuse`).
 - **Tidak tersedia** di event `strict` (default: tidur).
@@ -157,15 +157,28 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 - **Autostart** (tauri-plugin-autostart), **single-instance**.
 - Situs web di browser (YouTube/TikTok web) **tidak** diblokir di v1 (Non-Goal). Rencana v2: ekstensi browser.
 
-## 6. Layar di Aplikasi
-- **Ringkasan Guard:** cincin sisa Waktu Santai, daftar "kenapa" (baris ledger hari ini), status Lazy Lock, jadwal kunci berikutnya.
-- **Aplikasi Dibatasi:** per perangkat, kategori, batas per aplikasi.
-- **Statistik:** pemakaian per hari/kategori/aplikasi, jumlah blokir, darurat, dan **indikator kejujuran** (uptime Guard %).
-- **Pengaturan:** semua angka di `user_settings.guard`, dengan penjelasan efeknya.
-- Web: hanya ringkasan & statistik (tanpa kontrol perangkat), plus ajakan memasang aplikasi.
+## 6. Layar di Aplikasi (diperbarui 2026-12-26, About #218–#225)
+Di layar dipakai kata sehari-hari: **Kunci malam** (Lazy Lock), **Buka darurat** (Akses Darurat), **Jatah harian** (kuota dasar), dan **fokus** (sesi produktif). Nama di kode dan di dokumen ini tetap.
 
-### 6.1 Halaman Alarm & Kunci (About #169 dan #172, menggantikan halaman Lazy Guard dan Wake Up yang terpisah; sempat bernama Penjaga)
-Satu halaman tanpa tab di `/guard`: Sisa Waktu Santai → Alarm → Saat ada jadwal (kunci aplikasi, senyap otomatis, jadwal berikutnya). Lazy Lock, Mode Sakit, uji bunyi, dan riwayat alarm ada di tombol pengaturan.
+### 6.1 Halaman Alarm & Kunci (`/guard`, satu halaman tanpa tab)
+| Bagian | Isi |
+|---|---|
+| **Panel utama** | Alarm berikutnya: jamnya, namanya, harinya, dan berapa lama lagi. Tombol Tambah alarm dan Jangan bunyikan. Saat dibungkam, panelnya "Alarm dibungkam" dengan Nyalakan lagi |
+| **Semua alarm** | Satu daftar menurut waktu bunyinya, termasuk alarm rapat tim, dengan sakelar |
+| **30 hari terakhir** | Berapa kali bangun tepat waktu (08 §8) |
+| **Kunci aplikasi** | Sisa Waktu Santai dengan garis ukur, Kunci malam bila sedang aktif, dan aplikasi yang dibatasi. Sebelum dipasang hanya penjelasan dan "Atur kunci aplikasi" |
+| **HP senyap** | Senyap saat ada jadwal (§6.2) |
+
+Izin yang hilang, kunci yang dimatikan, dan kunci yang dihentikan HP ditulis di bagiannya masing-masing, dengan satu tombol untuk membereskannya. Kalau semuanya beres, tidak ada tulisan apa pun.
+
+| Layar lain | Isi |
+|---|---|
+| **Waktu Santai** (`/guard/stats`) | Sisa hari ini, batang tujuh hari pada satu skala dengan bacaan per hari, rata-rata, hari yang lewat dari jatah, berapa kali ditutup, dibuka darurat, **berapa persen kuncinya menyala**, asal jatah hari ini (baris ledger), dan aplikasi yang paling lama |
+| **Aplikasi yang dibatasi** (`/guard/apps`) | Per perangkat. Sakelar untuk membatasi, ketuk namanya untuk memilih "Paling lama sehari" |
+| **Atur kunci aplikasi** (`/guard/setup`) | Cara kerja, izin, aplikasi, jatah, lalu mencoba layar kuncinya. Yang ditanyakan hanya izin yang belum ada, langkahnya maju sendiri sesudah diizinkan, dan panah kembali mundur satu langkah |
+| **Pengaturan Alarm & Kunci** (`/settings/guard`) | Mode Sakit, uji bunyi, nyala atau mati di perangkat ini, jatah dan penyesuaiannya, Kunci malam, Buka darurat, dan Selalu boleh dibuka. Aturannya ditulis sebagai kalimat, angkanya dipilih dari daftar di "Ubah aturannya" |
+
+Web: semuanya bisa dilihat dan diatur kecuali yang butuh perangkatnya (memasang kunci, mematikan, mencoba), dan disebutkan bahwa alarm dan kuncinya bekerja di aplikasi.
 
 ### 6.2 Senyap otomatis (Android)
 - Mati sampai dinyalakan pengguna; layar penjelasan tampil sebelum izin Jangan Ganggu.

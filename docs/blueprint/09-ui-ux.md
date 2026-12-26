@@ -5,7 +5,7 @@
 ## 1. Prinsip Desain
 1. **Tenang dan fokus, bukan ramai.** Aplikasi anti-malas tidak boleh terasa seperti game kasino: tanpa confetti berlebihan, glassmorphism, atau gradien pelangi.
 2. **Satu layar, satu tugas utama.** Tombol utama di setiap layar jelas dan berupa kata kerja ("Mulai fokus", "Simpan jadwal").
-3. **Tegas tapi tidak mempermalukan.** Guard dan Lazy Lock memakai bahasa suportif yang selalu menunjukkan jalan keluar.
+3. **Tegas tapi tidak mempermalukan.** Kunci aplikasi dan Kunci malam memakai bahasa suportif yang selalu menunjukkan jalan keluar.
 4. **Selalu bisa dijelaskan.** Setiap angka (kuota, skor) punya tautan "Kenapa?" yang menampilkan rinciannya.
 5. **Offline itu normal.** Tidak ada spinner tanpa akhir. Data lokal langsung tampil, lalu sync berjalan diam-diam.
 

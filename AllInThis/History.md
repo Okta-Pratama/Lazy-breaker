@@ -5,6 +5,24 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Alarm & Kunci (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/wakeup`: panel alarm berikutnya, daftar semua alarm, formulir alarm yang menyebut kapan berbunyi, tombol Dengarkan, riwayat bangun, dan izin yang hanya menanyakan yang kurang (About #218, #219, #224)
+- `features/guard`: kunci aplikasi dan HP senyap di halaman yang sama, halaman Waktu Santai dengan tujuh batang, batas per aplikasi di lembar, dan pengaturan berupa kalimat (About #218, #221 sampai #223)
+- `packages/core/src/wakeup`: daftar alarm menurut waktu bunyinya, alarm sekali yang mati sesudah lewat, dan nada contoh untuk web
+- `packages/ui`, `apps/app/src/shared/`: fokus kembali ke pembukanya, sakelar yang terlihat saat mati, panel utama dan langkah izin yang dipakai bersama, baris yang turun saat huruf besar (About #225)
+- Android dan Windows: istilah di notifikasi, layar kunci, dan ikon tray disamakan (About #220); uji bunyi menerima suara dan volume
+- `docs/`: hasil uji, daftar kekurangan, blueprint 04 dan 08, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `6998d11` feat(core): daftar alarm menurut waktu bunyinya, alarm sekali yang mati sesudah lewat, dan nama aplikasi yang selalu boleh
+- `59f66ff` feat(ui): fokus kembali ke tombol pembuka setelah lembar ditutup, sakelar lebih jelas, dan baris yang turun saat huruf besar
+- `07aafc5` feat(android): dengarkan suara alarm sebelum disimpan, dan istilah di notifikasi serta layar kunci sama dengan di aplikasi
+- `0bcff62` feat(desktop): tulisan layar kunci dan ikon tray memakai istilah yang sama dengan aplikasi
+- `d414f14` feat(guard): Alarm & Kunci dengan satu panel, alarm yang menyebut kapan berbunyi, dan kunci yang mudah diatur
+- `1d7a59e` test(productivity): tes browser menunggu sesinya tersimpan sebelum pindah halaman
+- docs: commit dokumen ini sendiri
+**Catatan:** 40 temuan, semuanya selesai di aplikasi. Tes unit 1.930, tes browser 21, dan tes Rust 59 lulus; tes dan build debug Android lulus. Belum diuji di HP fisik (bunyi, getar, kamera, layar kunci sungguhan) dan di Windows. Warna oranye di layar alarm dan layar kunci Android masih menunggu pemilik.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Keuangan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/finance`: halaman utama satu panel dengan lembar pos, satu Riwayat, lembar Pindahkan uang, Pembagian uang, Target, Laporan, dan Pengaturan Keuangan (About #212 sampai #217)
