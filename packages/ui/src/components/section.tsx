@@ -91,7 +91,12 @@ export function ListRow({
   const items = { baseline: 'items-baseline', center: 'items-center', start: 'items-start' }[align];
   return (
     <li
-      className={cn('relative flex gap-x-4', compact ? 'py-1' : 'py-4 lg:py-3', items, className)}
+      className={cn(
+        'relative flex flex-wrap gap-x-4 gap-y-1',
+        compact ? 'py-1' : 'py-4 lg:py-3',
+        items,
+        className,
+      )}
       {...props}
     >
       {lead === undefined ? null : (
@@ -99,7 +104,14 @@ export function ListRow({
           {lead}
         </span>
       )}
-      <div className={cn('flex min-w-0 flex-1 gap-x-4 gap-y-2', !compact && 'flex-wrap', items)}>
+      {/* Lebar dasarnya 5rem: di huruf besar jamnya naik ke atas, bukan judulnya terpotong per huruf. */}
+      <div
+        className={cn(
+          'flex min-w-0 flex-[1_1_5rem] gap-x-4 gap-y-2',
+          !compact && 'flex-wrap',
+          items,
+        )}
+      >
         <div
           className={cn(
             'min-w-0',
@@ -125,7 +137,7 @@ export function ListRow({
         ) : null}
         {children ? <div className="w-full">{children}</div> : null}
       </div>
-      {control ? <div className="flex shrink-0 self-center">{control}</div> : null}
+      {control ? <div className="ml-auto flex shrink-0 self-center">{control}</div> : null}
     </li>
   );
 }

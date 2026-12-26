@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../lib/cn';
+import { useReturnFocus } from '../lib/use-return-focus';
 import { Button } from './button';
 
 export const Sheet = SheetPrimitive.Root;
@@ -36,6 +37,11 @@ function focusPanelOnTouch(event: Event) {
   (event.currentTarget as HTMLElement | null)?.focus();
 }
 
+/** Terpisah dari `SheetContent` karena baru dipasang saat lembarnya terbuka (lihat `useReturnFocus`). */
+function SheetPanel(props: ComponentProps<typeof SheetPrimitive.Content>) {
+  return <SheetPrimitive.Content onCloseAutoFocus={useReturnFocus()} {...props} />;
+}
+
 export function SheetContent({
   className,
   side = 'bottom',
@@ -54,7 +60,7 @@ export function SheetContent({
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
-      <SheetPrimitive.Content
+      <SheetPanel
         onOpenAutoFocus={onOpenAutoFocus}
         className={cn(
           'fixed z-50 flex flex-col gap-6 bg-popover p-5 shadow-lg outline-none duration-200 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out sm:p-6',
@@ -67,7 +73,7 @@ export function SheetContent({
         {...props}
       >
         {children}
-      </SheetPrimitive.Content>
+      </SheetPanel>
     </SheetPrimitive.Portal>
   );
 }
