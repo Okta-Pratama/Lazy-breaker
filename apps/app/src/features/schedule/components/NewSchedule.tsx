@@ -69,7 +69,7 @@ export function NewSchedule({
       const row = await repos.events.create(fields);
       if (sound !== 'auto') await saveSound([row.id], sound);
     });
-    void navigate(backToDay(startOf(origin), day, today), { replace: true });
+    void navigate(origin.saved ?? backToDay(startOf(origin), day, today), { replace: true });
   }
 
   return (

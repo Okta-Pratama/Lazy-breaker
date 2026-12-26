@@ -89,7 +89,7 @@ function AskDone({ occurrences, today }: { occurrences: Occurrence[]; today: Tod
                 {formatClock(o.start, timeZone, i18n.language)}
               </span>
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
                 variant="outline"

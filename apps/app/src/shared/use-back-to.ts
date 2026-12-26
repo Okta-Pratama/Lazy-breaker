@@ -5,13 +5,16 @@ export interface BackState {
   back: string;
   /** Asal halaman `back` itu sendiri, supaya dari sana pun pulangnya tetap benar. */
   origin?: BackState | undefined;
+  /** Tujuan setelah formulirnya benar-benar disimpan, bila berbeda dari `back`. */
+  saved?: string | undefined;
 }
 
 function read(state: unknown): BackState | undefined {
   if (typeof state !== 'object' || state === null || !('back' in state)) return undefined;
   if (typeof state.back !== 'string') return undefined;
   const origin = 'origin' in state ? read(state.origin) : undefined;
-  return origin ? { back: state.back, origin } : { back: state.back };
+  const saved = 'saved' in state && typeof state.saved === 'string' ? state.saved : undefined;
+  return { back: state.back, ...(origin ? { origin } : {}), ...(saved ? { saved } : {}) };
 }
 
 /** Asal halaman ini. Teruskan ke halaman lanjutannya, supaya dari sana pun pulangnya tetap benar. */

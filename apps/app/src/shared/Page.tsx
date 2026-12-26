@@ -73,7 +73,9 @@ export function PageHeader({
         className={cn('max-w-full min-w-0', backTo && 'max-lg:order-1 max-lg:-mt-3 max-lg:w-full')}
       >
         {above ? <p className="mb-1 text-sm text-muted-foreground">{above}</p> : null}
-        <h1 className="text-2xl leading-[1.2] font-semibold tracking-tight text-balance">
+        {/* `7.2vw`: huruf yang dibesarkan pengguna berhenti membesar sebelum judul satu kata panjang
+            ("Perkembangan") keluar dari layar HP atau terpenggal. Tidak pernah di bawah 24 px. */}
+        <h1 className="text-[min(1.5rem,max(24px,7.2vw))] leading-[1.2] font-semibold tracking-tight text-balance wrap-break-word">
           {title}
         </h1>
         {description ? (

@@ -175,13 +175,13 @@ describe('Waktu Santai di web', () => {
     const { db } = await renderApp('/guard/stats');
     await seedLedger(db, today());
     const week = await screen.findByRole('region', { name: '7 hari terakhir' });
-    expect(within(week).getByRole('status')).toHaveTextContent(
-      /^Hari ini, 30\smnt dari jatah 1\sjam\s20\smnt$/,
-    );
-    const days = within(week).getAllByRole('button');
+    expect(
+      await within(week).findByText(/^Hari ini, 30\smnt dari jatah 1\sjam\s20\smnt$/),
+    ).toBeVisible();
+    const days = within(week).getAllByRole('radio');
     expect(days).toHaveLength(7);
     await userEvent.click(days[0] as HTMLElement);
-    expect(within(week).getByRole('status')).toHaveTextContent(/, tidak dibuka$/);
+    expect(within(week).getByText(/, tidak dibuka$/)).toBeVisible();
     const blocked = within(week).getByText('Ditutup karena terkunci').closest('li');
     expect(within(blocked as HTMLElement).getByText('2 kali')).toBeInTheDocument();
     const apps = screen.getByRole('region', { name: 'Aplikasi yang paling lama' });
