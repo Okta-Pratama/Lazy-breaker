@@ -37,6 +37,6 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] **Hari Ini** di HP: tekan lingkaran di kiri tugas → tercoret, lalu hilang, dan muncul **Urungkan**. Buka "… sudah lewat" → **Tandai semua selesai** → Urungkan.
 - [ ] Dari Hari Ini buka satu jadwal, satu tugas, buku, dan **Catat pengeluaran** → panah kembali di tiap halaman pulang ke Hari Ini.
 - [ ] Hari tanpa jadwal: hanya satu ajakan "Tambah jadwal", bukan dua.
-- [ ] **Jadwal** di HP: tombol Pengaturan cukup ikon, tombol header muat satu baris.
-- [ ] **Pengaturan**: Tampilan (tema, bahasa) → daftar **Pengaturan fitur** (Jadwal & Sholat, Produktif, Sinkronisasi; ketuk → halamannya) → Akun.
+- [ ] **Jadwal** di HP: tombol di kepala halaman muat satu baris.
+- [ ] **Pengaturan**: Akun (dengan **Keluar** yang terlihat tanpa menggulir), Fitur, Tampilan (tema dan bahasa langsung di tempat), Aplikasi. Selebihnya di `pengaturan.md`.
 - [ ] **Workspace**: template Catatan Kuliah & Rencana Mingguan tidak lagi terpotong ("Judul materi", "Catatan" utuh), juga di papan lama.

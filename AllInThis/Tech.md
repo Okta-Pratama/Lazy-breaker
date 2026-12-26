@@ -16,7 +16,7 @@
 | ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
-| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache; v6: whiteboard_frames, whiteboard_frame_cache) | 4.4.7, 4.4.0 |
+| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; `kv.sync.last-at` = waktu sinkron terakhir; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache; v6: whiteboard_frames, whiteboard_frame_cache) | 4.4.7, 4.4.0 |
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
@@ -70,7 +70,7 @@ lazy-breaker/
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
 │       ├── features/schedule/      routes/ (Subpages: jadwal baru, rincian, ubah; MeetingPages; /schedule dialihkan ke tab Jadwal;
-│       │                           ScheduleSettingsPage = /settings/schedule), components/ (SchedulePanel = tab Jadwal, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
+│       │                           /settings/schedule dialihkan ke /settings/productivity), components/ (SchedulePanel = tab Jadwal, PrayerSettings + PrayerTimesSheet + SleepSettings + ReminderSettings = isi Pengaturan, ZoneNote = pertanyaan zona waktu, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
 │       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
 │       │                           NewSchedule, EditSchedule, DraftEditor + WhenFields = satu formulir, FirstSchedule = contoh jadwal pertama, MarkOccurrence, ScopeSheet),
 │       │                           lib/ (hooks, use-today, settings, draft, prefill = isian awal, calendar-address = tampilan & tanggal di alamat, actions, describe, links, time, use-checkin)
@@ -79,7 +79,7 @@ lazy-breaker/
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Fokus, Tugas, Buku, Tim lewat ?view=; BoardPage, StatsPage,
 │       │                           ProductivitySettingsPage), components/ (Fokus: LogPanel, StartForm, BreakSwitch, RunningPanel, TimeLog, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, BoardList,
-│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · TargetSettings = target di /settings/coach), lib/ (timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
+│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · TargetSettings = target di /settings/coach · FocusSettings, ActivityTypes, TypeSheet = /settings/productivity), lib/ (counting = "dihitung untuk target", timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
 │       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
@@ -88,8 +88,8 @@ lazy-breaker/
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
 │       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
-│       ├── features/settings/      routes/ (Settings = tiga kelompok, Account, Sync, Reminders, Permissions, Appearance, Help), components/ (ProfileSection,
-│       │                           LoginSection, SignOutCard, ExportSection, DeadItem), lib/ (use-phone-permissions = 8 izin Android, appearance)
+│       ├── features/settings/      routes/ (Settings = empat kelompok, Sync = Data, Reminders, Permissions, Help), components/ (EmailSheet, PasswordSheet,
+│       │                           ZoneRow, SignOutRow, RejectedChanges, ExportSection, Question), lib/ (use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
@@ -117,9 +117,9 @@ lazy-breaker/
 │       │                           lib/ (hooks, alarm-draft = isian dan nilai awalnya, describe = kalimat "kapan berbunyi", format, sync, use-wake-sync, preview-sound)
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
-│       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
+│       │                           workspace, books, guard, wakeup, coach, settings,
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), ProductiveSettingsTabs, Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark,, MainPanel (panel gelap satu-satunya di sebuah halaman), DayColumns (batang per hari dengan bacaannya), SetupStep + use-steps (langkah izin di alamat `?step=`), AskBeforeLeaving (tanya sebelum membuang isian), AppOnlyNotice (yang hanya bekerja di aplikasi), with-current (nilai lama tetap ada di daftar pilihan)
+│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), RowArrow, time-zones + ZoneSelect (zona waktu dengan nama kota), Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark, MainPanel (panel gelap satu-satunya di sebuah halaman), DayColumns (batang per hari dengan bacaannya), SetupStep + use-steps (langkah izin di alamat `?step=`), AskBeforeLeaving (tanya sebelum membuang isian), AppOnlyNotice (yang hanya bekerja di aplikasi), with-current (nilai lama tetap ada di daftar pilihan)
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts

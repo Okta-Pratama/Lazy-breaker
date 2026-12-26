@@ -5,6 +5,24 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Pengaturan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/settings`: halaman depan dengan Akun, Fitur, Tampilan, dan Aplikasi; Keluar, tema, bahasa, dan zona waktu langsung di sana; email dan kata sandi di lembar; perubahan yang ditolak disebut nama dan sebabnya; pengingat, izin, dan bantuan yang dirapikan (About #235, #237 sampai #239)
+- `features/schedule`, `features/productivity`: isi Pengaturan Produktif di satu halaman, dipilih dari daftar dan langsung tersimpan (About #234 sampai #236), dan pertanyaan zona waktu di Hari Ini (About #237)
+- `packages/db`: waktu sinkron terakhir disimpan di `kv`
+- `features/onboarding`: langkahnya menunggu pengaturan akun terunduh (About #240)
+- `features/spaces`, `wakeup`, `books`, `schedule`: halaman "tidak ditemukan" dengan sebab dan tombol (About #241)
+- `apps/app/src/shared/`: `RowArrow`, `ZoneSelect`, `time-zones`; tombol ikon di kepala halaman pindah baris saat huruf besar
+- Dihapus karena diganti: `AccountPage`, `AppearancePage`, `ScheduleSettingsPage`, `LoginSection`, `SignOutCard`, `DeadItem`, `ProductivitySettingsSections`, `ProductiveSettingsTabs`
+- `docs/`: hasil uji, daftar kekurangan (T86 baru), blueprint 03, 05, dan 09, dan panduan uji `pengaturan.md`
+**Commit:**
+- `93f1829` feat(db): waktu sinkron terakhir diingat di perangkat, jadi tetap benar saat dibuka tanpa internet
+- `9f8ec71` fix(app): jadwal, rapat, alarm, buku, dan undangan yang tidak ditemukan menyebut sebabnya dan punya tombol keluar
+- `052af82` fix(onboarding): langkahnya menunggu pengaturan akun terunduh, jadi Lanjut tidak lagi mati selamanya
+- `f838381` feat(settings): Pengaturan dengan Keluar, tema, dan zona waktu di halaman depan, Produktif jadi satu halaman, dan keadaan penyimpanan apa adanya
+- docs: commit dokumen ini sendiri
+**Catatan:** 42 temuan, 40 selesai. Dua menunggu pemilik: hapus akun (G23) dan alamat email bantuan (G34). Tes unit 1.982 dan tes browser 21 lulus. Belum dicoba di HP fisik, dan email ganti kata sandi baru dicoba di kotak surat lokal. Keenam halaman di sidebar selesai, menunggu tinjauan pemilik.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Perkembangan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/productivity`: Perkembangan dengan satu panel, tujuh hari terakhir atau minggu lalu, target yang diketuk untuk diubah, skor yang menyebut alasannya, 12 minggu dan jam fokus yang bisa dibaca tanpa mouse, dan unduhan dengan kabar (About #226 sampai #228, #232, #233)

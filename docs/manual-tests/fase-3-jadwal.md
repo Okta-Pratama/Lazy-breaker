@@ -7,7 +7,7 @@ Centang setelah dicoba. Kalau ada yang gagal, catat merek/versi Android dan lang
 1. Build APK: `pnpm android:sync`, lalu di `apps/app/android`: `./gradlew assembleDebug`
    (butuh `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`). APK: `apps/app/android/app/build/outputs/apk/debug/app-debug.apk`.
 2. Pasang ke HP (salin APK atau `adb install -r app-debug.apk`), masuk dengan akunmu.
-3. Pengaturan › Jadwal & Sholat › **Perbarui lokasi** agar waktu sholat muncul.
+3. Pengaturan › Produktif › **Kota** agar waktu sholat muncul.
 
 ## Android
 - [ ] **Layar penjelasan izin**: buat satu jadwal, buka Hari Ini → kartu "Pengingat" menjelaskan alasannya **sebelum** dialog izin Android muncul. Tekan "Izinkan notifikasi" → dialog sistem → Izinkan.

@@ -16,7 +16,7 @@
 | No | Kekurangan | Bukti | Pengerja |
 |---|---|---|---|
 | A1 | **Orang asing kemungkinan besar tidak bisa daftar.** Konfirmasi email wajib, tetapi email bawaan Supabase hanya terkirim ke anggota tim project, maksimal 2 email per jam. Butuh SMTP sendiri dan sebaiknya domain sendiri | Pengaturan Auth cloud: konfirmasi email aktif. Tidak ada catatan SMTP di repo; **cek di dashboard** | 🤝 |
-| A2 | **Tidak ada hapus akun.** Google Play mewajibkan jalur hapus akun di dalam aplikasi **dan** lewat tautan web | Pengaturan hanya punya tombol Keluar | 🤖 |
+| A2 | **Tidak ada hapus akun.** Google Play mewajibkan jalur hapus akun di dalam aplikasi **dan** lewat tautan web | Pengaturan hanya punya Keluar. Tempatnya sudah ada: bagian Akun di Pengaturan | 🤖 |
 | A3 | **Tidak ada Kebijakan Privasi dan Syarat Pemakaian**, padahal aplikasi menyimpan jadwal, lokasi, keuangan, pemakaian aplikasi, dan memakai kamera. Halaman daftar juga tidak meminta persetujuan | `/privacy` di website hanya membuka halaman utama; tidak ada teksnya di i18n | 🤝 |
 | A4 | **Waktu sholat di Android belum bisa memakai lokasi.** Aplikasi tidak mendeklarasikan izin lokasi. Pilihan kota manual sudah ada di onboarding dan Pengaturan, jadi pengguna tidak lagi buntu | `AndroidManifest.xml` tanpa `ACCESS_*_LOCATION` | 🤖 |
 | A5 | **Tautan konfirmasi & reset email dari aplikasi Android/Windows salah alamat.** Tautannya mengarah ke alamat internal aplikasi, bukan website atau aplikasi | `auth-service.ts`: `redirectBase` = `window.location.origin`; deep link belum dipasang | 🤖 |
@@ -117,7 +117,7 @@ Jangan dibongkar tanpa alasan:
 
 ## Urutan yang disarankan
 
-Kekurangan tampilan dicatat terpisah di [kekurangan-tampilan.md](kekurangan-tampilan.md) (T1–T85), dan gayanya di [gaya-desain.md](gaya-desain.md) (disetujui, About #163).
+Kekurangan tampilan dicatat terpisah di [kekurangan-tampilan.md](kekurangan-tampilan.md) (T1–T86), dan gayanya di [gaya-desain.md](gaya-desain.md) (disetujui, About #163).
 
 1. **Perbaikan cepat:** A4, A5, A9, C1–C4, D5, D6.
 2. **Syarat akun & legal:** A2, A3, E1, E3, F4, F6, F11.

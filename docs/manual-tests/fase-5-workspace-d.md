@@ -36,7 +36,7 @@
 ## 5. Integrasi kartu & sesi workspace (bagian E)
 1. **Produktif → Papan** → buka sebuah kartu → **Tautan whiteboard** → pilih whiteboard → tautan **Buka whiteboard** muncul → **Simpan**.
 2. Buka whiteboard itu: di bawah judul tampil "Ditautkan ke kartu …"; klik nama kartu → board terbuka dengan detail kartu itu.
-3. **Pengaturan → Produktif → Waktu menyunting whiteboard** → pilih "Belajar".
+3. **Pengaturan → Produktif → Waktu di papan tulis dicatat sebagai** → pilih "Belajar".
 4. Pastikan tidak ada timer berjalan. Buka whiteboard, coret terus selama ±2 menit (jeda antar coretan < 2 menit), lalu kembali ke daftar.
 5. **Produktif → Fokus**: ada catatan Belajar ±2 menit hari ini. Ulangi dengan timer berjalan → tidak ada sesi tambahan.
 6. Kembalikan pengaturan ke "Tidak dicatat" → menyunting tidak menambah sesi.

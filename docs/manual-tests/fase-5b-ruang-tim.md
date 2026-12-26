@@ -14,7 +14,7 @@ perangkat, akun (A/B), dan langkah terakhir.
    peramban + satu HP, supaya sesi tidak tercampur.
 3. Web: `pnpm dev` → http://localhost:5173. Android: `pnpm android:sync`, lalu di
    `apps/app/android`: `./gradlew assemblePlayDebug`. Windows: `pnpm desktop:dev`.
-4. Izinkan notifikasi di akun B (Pengaturan › Jadwal & Sholat › pengingat) supaya bagian
+4. Izinkan notifikasi di akun B (Pengaturan › Pengingat) supaya bagian
    Notifikasi bisa dicoba.
 
 ## Membuat ruang & undangan (akun A)
@@ -28,12 +28,12 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] Layar persetujuan menjelaskan apa yang dicatat, siapa yang melihat, apa yang tidak pernah dibagikan, dan cara berhenti. **Bergabung** baru aktif setelah kotak persetujuan dicentang.
 - [ ] Setelah bergabung: tab Tim terbuka, papan tugas & papan tulis ruang tim langsung ada (tanpa menunggu), pemberitahuan "Kamu bergabung ke …" muncul.
 - [ ] Tautan yang sama dibuka lagi → "Kamu sudah menjadi anggota ruang ini" + tombol **Buka ruang**.
-- [ ] Undangan kedaluwarsa/dicabut/untuk email lain memberi pesan yang jelas (bukan halaman kosong).
+- [ ] Undangan yang salah, kedaluwarsa, dibatalkan, atau untuk email lain menyebut sebabnya, yang bisa dilakukan, dan tombol **Buka Produktif**.
 
 ## Bekerja bersama
 - [ ] Pemilih ruang di **Produktif**: ganti ke ruang tim → hanya tugas, papan, dan buku ruang itu yang tampil; yang baru dibuat masuk ke ruang yang sedang aktif.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).
-- [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak masuk antrean gagal di Pengaturan › Sinkronisasi).
+- [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak muncul di Pengaturan › Data › Perlu diperiksa).
 - [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul lingkaran inisial B; di HP B kartu itu muncul di **Hari Ini › Tugas**.
 - [ ] **Komentar**: ketik `@` lalu awal nama anggota → saran nama muncul → pilih → kirim. Ubah dan hapus komentar sendiri; komentar orang lain tidak punya tombol ubah/hapus.
 - [ ] Tab **Tim** › **Riwayat** (5 terbaru, **Lihat semua** untuk sisanya): tugas dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat per hari dengan nama yang benar.

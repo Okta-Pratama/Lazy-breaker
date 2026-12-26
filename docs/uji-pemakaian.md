@@ -25,7 +25,7 @@
 | U3 | Panah kembali tidak pulang ke halaman yang membuka: jadwal, buku, papan tugas, dan catat pengeluaran yang dibuka dari Hari Ini malah kembali ke Produktif atau Keuangan. Panah di "Ubah rapat" tidak berbuat apa-apa | Selalu kembali ke tempat asal | ✅ 17 tautan di Hari Ini dicoba, semua panahnya pulang ke Hari Ini |
 | U4 | Judul tab peramban selalu "Lazybreaker" di semua halaman (T77) | Nama halamannya, supaya beberapa tab bisa dibedakan | ✅ |
 | U5 | Pengguna keyboard harus melewati 8 menu sidebar sebelum sampai ke isi (T76) | Tautan "Lewati ke isi" di urutan pertama | ✅ |
-| U6 | Huruf 200%: tombol keluar dari panel, isi di kanan terpotong, jam di garis hari bertumpuk, nama menu bawah terpotong (T11) | Tombol dan judul bagian boleh turun baris, jam dan nama menu berhenti membesar saat tempatnya habis | ✅ Hari Ini sampai Perkembangan; Pengaturan diperiksa saat gilirannya |
+| U6 | Huruf 200%: tombol keluar dari panel, isi di kanan terpotong, jam di garis hari bertumpuk, nama menu bawah terpotong (T11) | Tombol dan judul bagian boleh turun baris, jam dan nama menu berhenti membesar saat tempatnya habis | ✅ keenam halaman di sidebar dan Profil |
 | U7 | Di tablet nama menu "Perkembangan" terpotong, dan inisial profil berhuruf 11 px (batas terkecil 12 px) | Muat utuh dan terbaca | ✅ |
 
 ## 1. Hari Ini
@@ -477,3 +477,112 @@ Dicoba ulang dengan akun, jam, dan ukuran layar yang sama.
 | Isi yang keluar dari layar, huruf 200% | 218 px | tidak ada |
 
 **Belum terbukti:** laporan yang benar-benar ditulis AI (kunci dan fungsinya belum di server), aturan minggu di S28 di server, dan berkas CSV yang dibuka di Excel berbahasa Indonesia.
+
+---
+
+## 6. Pengaturan
+
+### Yang dicoba
+Halaman depan Pengaturan dan semua isinya: email dan kata sandi, data dan sinkron, pengingat, izin Android, tampilan, bantuan, pengaturan Produktif (dua tab), dan Profil. Dengan tiga akun yang sama, di HP, PC, dan HP Android tiruan. Kata sandi benar-benar diganti memakai akun sekali pakai, internet dimatikan di tengah jalan, dan HP-nya dipindah ke zona waktu lain.
+
+**Sudah baik:** semua tautan pulang ke Pengaturan. Tema dan bahasa langsung berubah dan tetap ada setelah dimuat ulang. Semua izin Android dijelaskan gunanya sebelum diminta. Keluar memperingatkan kalau ada yang belum terkirim. Unduhan datanya lengkap, dan tidak ada tombol di bawah 44 px.
+
+### Kesalahan dan seharusnya
+
+| # | Yang ditemukan | Seharusnya | Status |
+|---|---|---|---|
+| **Semua halaman** | | | |
+| G1 | Huruf 200%: isi keluar layar 14 px di halaman depan, 113 dan 136 px di pengaturan Produktif, 44 px di Profil (T11) | Tidak ada yang keluar | ✅ 0 px di semuanya |
+| G2 | Kotak di setiap bagian, judul melompat dari h1 ke h3 (T78), dan di PC separuh layarnya kosong | Sama dengan lima halaman sebelumnya | ✅ daftar biasa, h1 lalu h2, dan dua kolom di PC |
+| **Halaman depan** | | | |
+| G3 | **Kata "Keluar" tidak ada di Pengaturan.** Tombolnya di dalam "Email dan kata sandi" (T55) | Terlihat di bagian Akun | ✅ terlihat tanpa menggulir, dan selalu bertanya dulu |
+| G4 | Satu halaman tersendiri hanya untuk memilih tema dan bahasa | Langsung di halaman depan | ✅ alamat lamanya dialihkan |
+| **Pengaturan Produktif** | | | |
+| G5 | **Batas tidur dan target tidur tidak bisa diubah.** Apa pun yang diketik kembali ke angka lama | Bisa diubah | ✅ dipilih dari daftar, dan sama di perangkat kedua |
+| G6 | **Mengetik 20 di "Durasi sholat" tersimpan 50**, dan koreksi "-2" tersimpan 2 | Tersimpan seperti yang dipilih | ✅ dipilih dari daftar |
+| G7 | "Target tidur" tidak dipakai di mana pun | Dihapus, atau ada gunanya | ✅ dihapus dari layar, datanya tidak disentuh |
+| G8 | **Zona waktu tidak bisa diubah setelah mendaftar.** Di HP yang jamnya 15.30 WITA, aplikasi menulis "sekarang 14.30" tanpa penjelasan. Alarm ikut meleset satu jam | Bisa diubah, dan diberi tahu kalau zona HP-nya berbeda | ✅ Hari Ini bertanya sekali, dan jawabannya bisa diurungkan |
+| G9 | Pengingat sholat selalu berbunyi dua kali, 10 menit sebelumnya dan saat masuk waktu. Tidak tertulis di mana pun, dan satu-satunya cara mematikannya adalah menyembunyikan waktu sholatnya | Bisa dipilih sendiri | ✅ enam pilihan, dari "Tanpa pengingat" sampai "15 mnt sebelumnya dan saat adzan" |
+| G10 | Waktu sholat dimatikan, tetapi lima koreksi, durasi, kunci, dan check-in-nya tetap tampil | Hilang bersama yang dimatikan | ✅ |
+| G11 | Judulnya "Produktif", sama dengan halaman utamanya (T39), dan terbagi dua tab setinggi 1.723 dan 1.475 px | "Pengaturan Produktif", satu halaman | ✅ satu halaman, 2.333 px |
+| G12 | Cara menyimpan bercampur: sebagian langsung, sebagian harus menekan Simpan yang letaknya ikut panjang penjelasan (T26, T71) | Semua langsung tersimpan | ✅ |
+| G13 | "Nilai 0–2: seberapa besar menit jenis itu dihitung" bersama kotak "Produktif": dua isian untuk satu hal | Satu pilihan: penuh, setengah, atau tidak dihitung | ✅ dengan contoh "1 jam dihitung 30 mnt" |
+| G14 | Mengubah jenis aktivitas: Simpan tanpa kabar dan tetap terbuka, sedangkan yang ditinggal tanpa disimpan hilang diam-diam. Jenis bawaan tidak bisa dihapus tanpa alasan tertulis | Formulir kecil dengan kabar dan Urungkan | ✅ semua bisa dihapus kecuali "Membaca", dan alasannya tertulis |
+| G15 | "Dihitung produktif" diulang tujuh kali, dengan ikon tujuh warna | Hanya yang berbeda yang ditulis | ✅ tinggal "Dihitung 80%" di Lainnya. Warnanya diredupkan, karena dipakai juga di grafik |
+| G37 | **Jenis yang dihapus lalu dibuat lagi dengan nama sama ditolak server**, dan muncul "1 perubahan ditolak server". Di perangkat lain jenis itu tidak pernah ada | Terkirim seperti jenis lain | ✅ |
+| G16 | Lama fokus dan istirahat (25 dan 5 menit) serta "kunci aplikasi selama fokus" ada di data, tetapi tidak ada tempat mengubahnya | Bisa dipilih | ✅ lima pilihan, dan sakelar untuk kuncinya |
+| G17 | "Sholat dianggap bentrok hanya jika tidak ada celah sepanjang ini di jendelanya", "check-in sholat", "koreksi" | Kata sehari-hari | ✅ |
+| **Email dan kata sandi** | | | |
+| G18 | **Setelah diganti, kata sandi lama dan baru masih tertulis di isiannya** | Dikosongkan | ✅ lembarnya tertutup, dan kosong saat dibuka lagi |
+| G19 | Kata sandi baru sama dengan yang lama: "Ada kendala di server. Coba lagi sebentar lagi." | "Kata sandi baru harus berbeda" | ✅ |
+| G20 | Kata sandi sekarang salah: "Email atau kata sandi tidak cocok". Dikosongkan: "Minimal 8 karakter" | Menyebut isian mana yang salah | ✅ |
+| G21 | Lupa kata sandi yang sekarang: tidak ada jalan dari halaman ini | Ada tautan lewat email | ✅ di bawah isian kata sandi yang sekarang |
+| G22 | Dua formulir selalu terbuka, judulnya diulang, dan kabar yang satu tetap tampil saat mengerjakan yang lain | Dibuka saat dibutuhkan | ✅ lembar sendiri-sendiri |
+| G23 | Akun tidak bisa dihapus sendiri. Google Play mewajibkannya | Bisa dari halaman Akun | 👤 butuh persetujuan pemilik (A2 di [kesiapan-publikasi.md](kesiapan-publikasi.md)) |
+| **Data dan sinkron** | | | |
+| G24 | Internet mati, tetapi tertulis "Tersinkron" di bawah pita "Offline" (T10). Dibuka saat offline: "Belum pernah sinkron" | Mengikuti keadaan sebenarnya | ✅ "Menunggu internet", dan waktu terakhirnya diingat |
+| G25 | "Perubahan yang ditolak server" tampil besar walau tidak ada isinya | Hanya kalau ada | ✅ |
+| G26 | Yang ditolak tidak disebut apa: hanya "kode 23514". "Buang perubahan" langsung menghapus tanpa bertanya | Nama datanya, dan bertanya dulu | ✅ Papan tugas "Papan Kuliah" beserta sebabnya, lalu Coba lagi atau Buang |
+| G27 | "Antrean", "Tersinkron", "server" | "Semua tersimpan", "menunggu internet" | ✅ |
+| G28 | Unduh data: "Data siap." Berkasnya apa dan di mana? | Menyebut nama berkasnya | ✅ |
+| **Pengingat, izin, dan bantuan** | | | |
+| G29 | Halaman Pengingat hampir semuanya tautan ke halaman lain. "Jadwal" membuka Produktif tanpa jalan pulang | Pengingatnya diatur di sini | ✅ jadwal baru dan sholat diatur di sini, sisanya tautan yang tahu jalan pulang |
+| G30 | "Notifikasi diblokir. Aktifkan lewat pengaturan perangkat atau browser", tanpa caranya | Langkahnya tertulis | ✅ langkahnya menurut perangkatnya |
+| G31 | Izin Android: yang sudah dan yang belum bercampur, 1.778 px | Yang belum lebih dulu | ✅ 1.283 px |
+| G32 | Bantuan: tidak ada tanda bahwa pertanyaannya bisa dibuka (T70) | Panah yang sama dengan halaman lain | ✅ |
+| G33 | **"Apa yang dilihat anggota tim?" jawabannya kurang.** Nama, foto, dan kesibukan di profil juga terlihat, dan angkanya bila dinyalakan | Ditulis lengkap | ✅ |
+| G34 | Melapor hanya lewat GitHub, yang butuh akun | Lewat email | 👤 tombol emailnya sudah siap, tinggal alamatnya |
+| **Profil** | | | |
+| G35 | "66 jam 28 mnt" menempel di garis pembatasnya. Di huruf 200% menimpa "4 tugas" | Tidak bersinggungan | ✅ |
+| G36 | Nama dikosongkan lalu Simpan: pesannya ada di atas layar, sedangkan yang terlihat hanya tombolnya | Layar menuju isian yang salah | ✅ |
+| **Ditemukan sambil memperbaiki** | | | |
+| G38 | "Menu Jadwal" masih disebut di layar pendaftaran dan Hari Ini, padahal menunya sudah digabung ke Produktif | Menyebut tempat yang ada | ✅ |
+| G39 | Keluar saat ada perubahan yang ditolak: disarankan "Sambungkan internet", padahal internet tidak menolongnya | Diarahkan ke Data | ✅ |
+| G40 | Hari Ini, huruf 200%: sapaannya terpenggal di tengah kata ("Selam / at sor / e") karena terdesak dua tombol di kanannya | Tombolnya yang pindah baris | ✅ |
+| G41 | **Akun baru dengan internet lambat atau putus: "Lanjut" di langkah jam tidur mati selamanya.** Pengaturan akunnya belum selesai diunduh, dan tidak ada penjelasan | Menunggu dulu, atau minta internet | ✅ "Menyiapkan data akunmu…", lalu "Coba lagi" kalau internetnya putus |
+| G42 | Jadwal, rapat, alarm, dan buku yang sudah dihapus, juga undangan tim yang salah: hanya satu kalimat tanpa tombol (T72) | Sebabnya, dan satu jalan keluar | ✅ |
+
+### Dari kacamata tiga pengguna
+
+**Gaptek (Yati, baru mendaftar)**
+- Mau keluar karena memakai HP anaknya. Membuka Pengaturan, membaca semuanya dua kali, tidak menemukan "Keluar".
+- "Perubahan yang ditolak server". Ia mengira aplikasinya rusak, padahal isinya kosong.
+- Mengetik 20 di "Durasi sholat". Yang muncul 50. Dicoba lagi, jadi 55.
+- "Nilai 0–2. 1 = dihitung penuh." Ditutup.
+- Membuka Bantuan. Terlihat daftar pertanyaan, dan ia tidak tahu harus ditekan.
+
+**Profesional (Sari, bekerja dari dua kota)**
+- Terbang ke Makassar. Semua jam di aplikasi terlambat satu jam, dan alarm paginya juga. Tidak ada setelan zona waktu.
+- Ingin waktu sholat tetap terlihat di linimasa, tetapi tidak berbunyi saat rapat. Tidak bisa.
+- Bekerja 50 menit lalu istirahat 10. Aplikasi hanya mengenal 25 dan 5.
+- Mengganti kata sandi di laptop kantor. Setelah berhasil, keduanya masih tertulis di isiannya.
+
+**Kritikus (Raka, menekan semuanya)**
+- Mengubah "Target tidur". Kembali sendiri ke 7. Dilihat kodenya: angkanya memang tidak dipakai di mana pun.
+- Internet dimatikan. Pita di atas "Offline", kartu di bawahnya "Tersinkron". Yang mana?
+- "Buang perubahan". Perubahan apa? Tertulis "kode 23514", dan sekali ditekan sudah hilang.
+- Judul halamannya "Produktif", padahal ini pengaturan. Tiga halaman lain sudah benar.
+- Halaman Bantuan menjamin apa yang tidak terlihat tim, tetapi lupa menyebut profilnya sendiri.
+
+### Sesudah diperbaiki
+
+Dicoba ulang dengan akun, jam, dan ukuran layar yang sama. Setelan yang diubah juga dibuka di perangkat kedua.
+
+| Yang diukur | Sebelum | Sesudah |
+|---|---|---|
+| Mencari "Keluar" | tidak ada di Pengaturan | baris kelima, terlihat tanpa menggulir |
+| Batas tidur | kembali sendiri ke 7 jam | tersimpan, dan sama di perangkat kedua |
+| Memilih lama sholat 20 menit | tersimpan 50 | tersimpan 20 |
+| HP pindah ke Makassar | semua jam terlambat satu jam, tanpa penjelasan | ditanya di Hari Ini, "Ganti ke WITA" atau "Tetap WIB" |
+| Pengaturan Produktif di HP | dua tab, seluruhnya 3.198 px | satu halaman, 2.333 px |
+| Menghapus lalu membuat lagi jenis yang sama | ditolak server | terkirim |
+| Kata sandi sesudah diganti | tetap tertulis di isiannya | kosong |
+| Internet mati | "Tersinkron" | "Menunggu internet", dengan jumlah yang belum terkirim |
+| Perubahan yang ditolak server | "kode 23514", hilang sekali tekan | nama dan sebabnya, bertanya sebelum dibuang |
+| Izin Android yang belum diberikan | bercampur, 1.778 px | di urutan pertama, 1.283 px |
+| Halaman yang dibuka untuk mengganti tema | 2 | 1 |
+| Tinggi halaman depan di HP | 1.141 px | 1.538 px, karena email, kata sandi, tema, bahasa, zona waktu, dan Keluar sekarang ada di sini |
+| Isi yang keluar dari layar, huruf 200% | sampai 136 px | tidak ada |
+| Mendaftar saat internet putus sebentar | "Lanjut" mati selamanya | menunggu, lalu bisa dilanjutkan |
+
+**Belum terbukti:** layar izin Android yang sungguhan, bunyi pengingat sholat sesudah pilihannya diganti, dan alarm sesudah HP pindah zona hanya bisa diuji di HP fisik (`docs/manual-tests/pengaturan.md`). Email ganti kata sandi dan ganti email baru dicoba di kotak surat lokal; di situs aslinya butuh SMTP (A1).

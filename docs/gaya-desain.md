@@ -1,10 +1,10 @@
 # Gaya Desain: Garis Ukur
 
-> **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), **Hari Ini**, dan **Jadwal**. Halaman lain sudah ikut bagian bersamanya, sedangkan susunan isinya menyusul (lihat "Urutan pengerjaan").
+> **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), dan keenam halaman di sidebar. Yang belum: pendaftaran, halaman masuk, dan halaman depan (lihat "Urutan pengerjaan").
 > Gambar di halaman ini adalah contoh rancangan yang disetujui, bukan tangkapan aplikasi. "Sekarang" di gambar berarti tampilan sebelum gaya ini. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
 > **Sesudah gambar ini dibuat, dua hal berubah** atas permintaan pemilik (About #164): sudutnya jauh lebih tegas daripada di gambar, dan sidebar PC hanya selebar ikon lalu melebar saat ditunjuk.
 > **Diperbarui 2026-12-25 (About #165):** satu aturan huruf, sudut, dan tombol untuk semua halaman, ada di §2, §5, dan §8. Menu dan tab aktif ditandai abu, bukan garis biru.
-> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T85 dijelaskan.
+> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T86 dijelaskan.
 
 ## Ringkasnya
 
@@ -152,8 +152,8 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 
 ## Yang belum dipastikan
 
-- Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan belum digambar. Aturannya sama, gambarnya dibuat sebelum halaman itu dikerjakan.
-- Contoh ini belum dicoba di HP sungguhan dan belum dinilai pengguna lain.
+- Halaman di luar enam contoh di atas tidak digambar lebih dulu. Hasilnya ditunjukkan sebagai gambar sebelum dan sesudah di tiap halaman ([uji-pemakaian.md](uji-pemakaian.md)).
+- Aplikasinya belum dicoba di HP sungguhan dan belum dinilai pengguna lain.
 
 ## Urutan pengerjaan
 
@@ -163,10 +163,9 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 - [x] Blueprint 09 dan Log Keputusan (About #163).
 - [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
 - [x] Huruf, sudut, tombol, dan tepi yang sama di semua halaman (About #165).
-- [ ] Revisi per halaman bersama pemilik, satu per satu.
+- [x] Keenam halaman di sidebar dan Profil, lewat uji pemakaian (About #199 sampai #239). Menunggu tinjauan pemilik.
 - [ ] Landing page: sudah ikut aturan yang sama, revisinya paling akhir (permintaan pemilik).
-- [ ] Keuangan, Produktif, dan Lazy Guard. Contoh gambarnya sudah disetujui di atas.
-- [ ] Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan. Gambarnya dibuat dulu.
+- [ ] Pendaftaran, halaman masuk, dan layar alarm serta layar kunci Android (masih oranye).
 
 Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70. Yang sudah beres ditandai di [kekurangan-tampilan.md](kekurangan-tampilan.md).
 

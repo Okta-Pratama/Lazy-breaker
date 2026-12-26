@@ -83,21 +83,26 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /profile             → Profil saya (About #179); foto di Hari Ini (HP) dan di bawah sidebar (PC)
 /schedule/meeting/new, /schedule/meeting/:id → Rapat tim (About #180)
 /spaces/:id/members/:userId → Profil teman setim
-/settings            → Pengaturan: Akun, Fitur, Aplikasi (§3.1)
-/settings/*          → account, sync, schedule, productivity, finance, guard, coach, reminders, permissions, appearance, help
+/settings            → Pengaturan: Akun, Fitur, Tampilan, Aplikasi (§3.1)
+/settings/*          → productivity, finance, guard, coach, sync (Data), reminders, permissions, help. `account` dan `appearance` dialihkan ke /settings, `schedule` ke productivity (About #234, #238)
 /onboarding/*        → Onboarding
 ```
 
-### 3.1 Pengaturan (About #172, #173)
-Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya, supaya tidak perlu dibuka hanya untuk melihat.
+### 3.1 Pengaturan (About #172, #173, #234 sampai #239)
+Satu daftar dengan empat kelompok; di PC dua kolom. Tiap baris menulis keadaannya, supaya tidak perlu dibuka hanya untuk melihat.
 
 | Kelompok | Baris |
 |---|---|
-| Akun | Profil, email, kata sandi, dan keluar · Data dan sinkron (termasuk unduh data) |
-| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target harian dan saran mingguan) |
-| Aplikasi | Pengingat · Izin di HP ini (hanya Android) · Tampilan dan bahasa · Bantuan |
+| Akun | Profil · Email dan Kata sandi (dibuka sebagai lembar) · Data (keadaan penyimpanan, yang perlu diperiksa, unduh data) · Keluar (selalu bertanya, dan menyebut yang akan hilang) |
+| Fitur | Produktif (sholat, tidur, fokus, dan jenis kegiatan, satu halaman) · Keuangan · Alarm & Kunci · Perkembangan (target harian dan saran mingguan) |
+| Tampilan | Tema dan bahasa, dipilih langsung di tempat |
+| Aplikasi | Pengingat · Zona waktu · Izin di HP ini (hanya Android) · Bantuan |
 
-- **Izin di HP ini:** delapan izin Android menurut fitur yang memerlukannya, dengan guna, status, dan tombol Izinkan. Layar penjelasan sebelum izin di tiap fitur tetap ada.
+- **Cara menyimpan:** semuanya dipilih dari daftar atau sakelar dan langsung tersimpan. Yang memakai tombol Simpan hanya lembar formulir (email, kata sandi, zona waktu, jenis kegiatan).
+- **Data:** "Semua tersimpan di akunmu", "Menunggu internet", atau "Sebagian belum terkirim", dengan waktu terakhirnya. Perubahan yang ditolak server disebut jenis, nama, dan sebabnya, lalu Coba lagi atau Buang. Bagian itu hanya tampil kalau ada isinya.
+- **Pengingat:** sudah menyala atau belum di perangkat ini (dan langkah menyalakannya), lalu kapan jadwal baru dan sholat diingatkan.
+- **Zona waktu:** dipilih dari daftar. Kalau perangkatnya memakai zona yang jamnya berbeda, Hari Ini bertanya sekali: ganti, atau tetap.
+- **Izin di HP ini:** delapan izin Android dengan gunanya, yang belum diizinkan lebih dulu. Layar penjelasan sebelum izin di tiap fitur tetap ada.
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
@@ -161,7 +166,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 |---|---|
 | Auth | Masuk, Daftar, Lupa sandi |
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
-| Jadwal (tab Produktif) | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
+| Jadwal (tab Produktif) | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok |
 | Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Jenis aktivitas |
 | Papan tulis (tab Buku di Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku sendiri (tab Buku) | Daftar bersampul, Buku, Daftar halaman, Atur halaman, Rumus, Bagikan & cetak |
@@ -171,7 +176,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 | Perkembangan | 7 hari terakhir, Minggu lalu, Target (dialog), Saran mingguan (persetujuan, laporan, laporan lama), Pengaturan Perkembangan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan, Lembar pos, Catat uang keluar, Catat uang masuk, Pindahkan uang, Riwayat, Pembagian uang, Target, Laporan |
-| Pengaturan | Profil, Email dan kata sandi, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
+| Pengaturan | Profil, Email (lembar), Kata sandi (lembar), Data (keadaan, perlu diperiksa, unduh data), satu halaman per fitur, Pengingat, Zona waktu (lembar), Izin di HP ini, Bantuan |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)
 - **Kosong:** ilustrasi sederhana + satu tombol aksi ("Belum ada jadwal. **Buat jadwal pertama**").

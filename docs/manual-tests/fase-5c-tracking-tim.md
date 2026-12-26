@@ -21,7 +21,7 @@
    - Pilih **Tetap hitung** → ✅ tercatat di riwayat ruang.
 4. Ulangi, pilih **Jangan dihitung** → ✅ tercatat di riwayat; timer tetap berjalan.
 5. Ulangi, pilih **Jangan dihitung, hentikan timer** → ✅ timer berhenti di jam aktivitas terakhir.
-6. Ruang Pribadi: **Pengaturan → Produktif → Tanya kalau tidak ada aktivitas** = 0 mematikan dialog di Ruang Pribadi.
+6. Ruang Pribadi: **Pengaturan → Produktif → Kalau timer ditinggal, tanya setelah** = "Tidak pernah" mematikan dialog di Ruang Pribadi.
 
 ## 3. Laporan & CSV
 1. A: tab Tim → **Laporan lengkap** → **Minggu ini**, **Per anggota**.

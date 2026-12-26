@@ -37,7 +37,7 @@
 - [ ] Tombol kembali HP saat memasang kunci mundur satu langkah, bukan keluar.
 
 ## Izin di HP ini
-- [ ] Lainnya → Pengaturan → **Izin di HP ini**. Jumlah di barisnya ("x dari 8 diberikan") sama dengan yang bertanda Diberikan di halamannya.
-- [ ] Tekan **Izinkan** di tiap izin yang belum: layar pengaturan Android yang benar terbuka. Sesudah diberikan dan kembali, tandanya berubah sendiri.
+- [ ] Lainnya → Pengaturan → **Izin di HP ini**. Jumlah di barisnya ("x dari 8 diizinkan") sama dengan isi "Sudah diizinkan" di halamannya. Yang belum ada di urutan pertama.
+- [ ] Tekan **Izinkan** di tiap izin yang belum: layar pengaturan Android yang benar terbuka. Sesudah diizinkan dan kembali, barisnya pindah sendiri.
 - [ ] Cabut satu izin dari pengaturan Android, lalu buka lagi halamannya: tombol **Izinkan** muncul kembali.
 - [ ] Dari layar kunci aplikasi, tombol untuk mulai fokus membuka Produktif di tab **Fokus**.
