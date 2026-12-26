@@ -58,7 +58,8 @@ Formulir "Tadi mengerjakan apa?": nama, jenis, tanggal, jam mulai dan jam selesa
 ## 4. Jenis Aktivitas & Target
 - Default: Membaca, Ngoding, Belajar, Bekerja, Olahraga, Menulis, Lainnya (bobot 0,8). Pengguna bisa menambah jenis sendiri (mis. Mengaji, Desain, Bahasa Inggris), ikon, warna, dan **bobot 0–2**.
 - **Target harian total** (`dailyTargetMinutes`, default 180 menit, diatur saat onboarding).
-- **Target per jenis**: harian atau mingguan (mis. Membaca 30 menit/hari, Olahraga 150 menit/minggu).
+- **Target per jenis**: harian atau mingguan (mis. Membaca 30 menit/hari, Olahraga 150 menit/minggu). Dibuat dan diubah di Perkembangan, dipilih dari daftar lama waktu, dan hanya satu untuk tiap jenis dan periode (About #232).
+- **Jenis yang dihapus** tidak bisa dipilih lagi, tetapi waktu lamanya tetap dihitung dan tetap bernama (About #227).
 
 ## 5. Skor Harian (0–100) (`packages/core/src/productivity/score.ts`)
 
@@ -71,16 +72,22 @@ Formulir "Tadi mengerjakan apa?": nama, jenis, tanggal, jam mulai dan jam selesa
 | Bangun tepat waktu | 10 | 1 jika alarm dimatikan lewat tantangan ≤ 5 menit tanpa snooze |
 | Waktu Santai terkendali | 10 | 1 jika `dipakai ≤ diberikan`, selain itu `max(0, 1 − lebih ÷ diberikan)` |
 
-**Normalisasi:** komponen tanpa data (mis. tidak memasang alarm, tidak ada event wajib) **dikeluarkan**, lalu `skor = 100 × Σ poin didapat ÷ Σ poin maks komponen yang berlaku`. Layar skor selalu menampilkan rinciannya.
+**Normalisasi:** komponen tanpa data (mis. tidak memasang alarm, tidak ada event wajib) **dikeluarkan**, lalu `skor = 100 × Σ poin didapat ÷ Σ poin maks komponen yang berlaku`. Layar skor selalu menampilkan rinciannya, dengan bagian yang jumlahnya selalu sama dengan skornya.
 
-## 6. Statistik
-- **Hari ini:** total produktif vs target (cincin), per jenis, sesi, skor + rincian.
-- **Minggu:** bar bertumpuk per jenis per hari, rata-rata skor, target tercapai berapa hari.
-- **Heatmap 12 minggu** ala GitHub (menit produktif per hari).
-- **Streak:** hari berturut-turut target tercapai (dipakai `bonus_streak`).
-- **Jam paling produktif:** distribusi per jam.
-- **Rasio aktif:** `active_seconds ÷ durasi total` (terutama di Windows yang punya deteksi idle).
-- Ekspor CSV.
+**Di layar (About #228):** Waktu fokus, Jadwal wajib, Sholat, Bangun tepat waktu, Waktu Santai. Alarm dan kunci yang tidak dipakai hari itu tidak ikut dihitung. **Tidur belum dihitung:** pemakaian aplikasi disimpan per hari, bukan per jam tidurnya.
+
+## 6. Statistik (halaman Perkembangan)
+Disusun ulang sesudah uji pemakaian (About #226, `docs/uji-pemakaian.md` §5). Urutannya di HP:
+- **7 hari terakhir** atau **Minggu lalu** (tab): waktu fokus, berapa hari mencapai target, dan selisihnya dengan masa sebelumnya. Satu-satunya panel charcoal.
+- **Tiap hari:** batang bertumpuk per jenis dengan garis target. Harinya diketuk untuk dibaca. Di bawahnya total per jenis.
+- **Target:** target harian dan target per jenis, diketuk untuk mengubah.
+- **Saran mingguan:** ringkasan laporan terbaru (04 §7).
+- **Skor hari ini:** angka, rata-rata tujuh hari sebelumnya, dan rinciannya (§5).
+- **12 minggu terakhir** ala GitHub: kotaknya bisa diketuk, dengan jumlah hari yang mencapai target dan rekor berturut-turut (dipakai `bonus_streak`).
+- **Jam berapa kamu paling fokus:** rata-rata sehari per jam selama 4 minggu, jeda (`1 − active_seconds ÷ durasi total`), dan nilai fokus.
+- **Unduh catatan waktu** (CSV).
+
+Di PC target, saran, dan skor ada di kolom kanan. Angka waktunya selalu waktu sebenarnya; bila bobotnya bukan 1, tertulis berapa yang dihitung untuk target.
 
 ## 7. Integrasi
 | Dengan | Perilaku |

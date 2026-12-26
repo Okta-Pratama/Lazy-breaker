@@ -25,7 +25,7 @@
 | U3 | Panah kembali tidak pulang ke halaman yang membuka: jadwal, buku, papan tugas, dan catat pengeluaran yang dibuka dari Hari Ini malah kembali ke Produktif atau Keuangan. Panah di "Ubah rapat" tidak berbuat apa-apa | Selalu kembali ke tempat asal | ✅ 17 tautan di Hari Ini dicoba, semua panahnya pulang ke Hari Ini |
 | U4 | Judul tab peramban selalu "Lazybreaker" di semua halaman (T77) | Nama halamannya, supaya beberapa tab bisa dibedakan | ✅ |
 | U5 | Pengguna keyboard harus melewati 8 menu sidebar sebelum sampai ke isi (T76) | Tautan "Lewati ke isi" di urutan pertama | ✅ |
-| U6 | Huruf 200%: tombol keluar dari panel, isi di kanan terpotong, jam di garis hari bertumpuk, nama menu bawah terpotong (T11) | Tombol dan judul bagian boleh turun baris, jam dan nama menu berhenti membesar saat tempatnya habis | ✅ Hari Ini; halaman lain diperiksa saat gilirannya |
+| U6 | Huruf 200%: tombol keluar dari panel, isi di kanan terpotong, jam di garis hari bertumpuk, nama menu bawah terpotong (T11) | Tombol dan judul bagian boleh turun baris, jam dan nama menu berhenti membesar saat tempatnya habis | ✅ Hari Ini sampai Perkembangan; Pengaturan diperiksa saat gilirannya |
 | U7 | Di tablet nama menu "Perkembangan" terpotong, dan inisial profil berhuruf 11 px (batas terkecil 12 px) | Muat utuh dan terbaca | ✅ |
 
 ## 1. Hari Ini
@@ -392,3 +392,88 @@ Dicoba ulang dengan akun, jam, dan ukuran layar yang sama, termasuk HP Android t
 | Isi yang keluar dari layar, huruf 200% | sampai 325 px | tidak ada |
 
 **Belum terbukti:** bunyi, getar, kamera, layar kunci sungguhan, dan suara di tombol Dengarkan hanya bisa diuji di HP Android fisik (`docs/manual-tests/penjaga.md` dan `fase-8-wake-up.md`).
+
+## 5. Perkembangan
+
+### Yang dicoba
+Halaman utama, laporan mingguan dari AI, riwayat laporan, izin sebelum AI dinyalakan, target, pengaturan, dan unduhan CSV. Dibuka hari Senin jam 08.30 dan 14.30, dengan akun yang punya 79 dan 139 sesi, dan akun yang belum punya apa pun. Setiap tombol ditekan, termasuk membatalkan di tengah jalan dan menghapus jenis kegiatan yang sudah pernah dipakai.
+
+**Sudah baik:** izin sebelum AI membaca apa pun, dengan daftar yang dikirim dan yang tidak pernah dikirim. Angka laporan dihitung aplikasi, bukan karangan AI. Tidak ada yang berubah tanpa ditekan. CSV-nya lengkap, dan tidak ada pesan galat.
+
+### Kesalahan dan seharusnya
+
+| # | Yang ditemukan | Seharusnya | Status |
+|---|---|---|---|
+| **Semua halaman** | | | |
+| S1 | Huruf 200%: halaman bergeser 218 px, dan di laporan AI angkanya saling menimpa ("15 jam" dan "mnt" bertumpuk). Di layar 320 px "15 jam 40 mnt" terpotong tepi kotaknya (T19) | Tidak ada yang keluar atau bertumpuk | ✅ 0 px di layar 375 dan 320 px |
+| S2 | Belum serupa dengan empat halaman sebelumnya: tujuh kotak sama besar tanpa yang utama, di laporan AI kotak di dalam kotak, dan di PC separuh isinya kosong | Satu panel utama, sisanya daftar biasa | ✅ |
+| S3 | Istilah pembuat aplikasi: "Streak", "Rasio aktif", "Produktif vs target", "poin", "Per jenis", "Check-in tepat", "Jatah dasar", "Ekspor CSV" | Kata sehari-hari | ✅ |
+| S4 | "11.7/45 poin" dan "4.1/5" memakai titik (T31), jam "06:30" dan "19:00", target "300 menit/minggu" | "4,1 dari 5", "06.30", "5 jam seminggu" | ✅ |
+| **Halaman utama** | | | |
+| S5 | **Tiap hari Senin halamannya kosong.** Satu batang, "Target tercapai 0 dari 7 hari" padahal enam harinya belum terjadi, dan rata-rata skornya sama dengan skor hari ini. Minggu lalu tidak bisa dilihat | Tujuh hari terakhir, kapan pun dibuka | ✅ dan minggu lalu punya tab sendiri |
+| S6 | **Menghapus satu jenis kegiatan ikut menghapus kerja lamanya.** 57 jam 27 mnt dalam 12 minggu jadi 41 jam 55 mnt, namanya kosong, target dan skornya ikut turun. Padahal waktu menghapus tertulis "Sesi lama tetap tersimpan" | Tetap dihitung, dengan namanya | ✅ total 12 minggu dan skornya sama sebelum dan sesudah dihapus |
+| S7 | "96 dari 3 jam" (T29): menit tanpa satuan. Isinya 58 dan 49 menit, jadi mestinya 107. Tidak ada yang menjelaskan bahwa "Lainnya" hanya dihitung 80% | "1 jam 36 mnt dari 3 jam", dan alasannya tertulis | ✅ |
+| S8 | Tidak menjawab "aku membaik atau tidak?" | Dibandingkan dengan tujuh hari sebelumnya | ✅ |
+| S9 | Kotak 12 minggu hanya menyebut angkanya saat ditunjuk dengan mouse. Di HP kotaknya 12 px dan tidak bereaksi, dan keyboard berhenti dua kali di gambar tanpa nama | Bisa diketuk dan dipilih dengan tombol panah, bacaannya tertulis | ✅ kotaknya 23 px |
+| S10 | "Jam paling produktif" bersumbu 0 sampai 800, jumlah menit dalam empat minggu | Rata-rata sehari di jam itu | ✅ "Paling banyak pukul 10.00 sampai 11.00, rata-rata 23 mnt sehari" |
+| S11 | Skor tidak pernah menghitung bangun tepat waktu dan Waktu Santai, padahal rencananya begitu dan datanya ada | Ikut dihitung bila alarm dan kuncinya dipakai | ✅ |
+| S12 | "Hadir di jadwal wajib 0/15 poin": kenapa nol, dan harus bagaimana? | "0 dari 1 jadwal", dengan jalan untuk menandainya | ✅ |
+| S13 | "Sesi hari ini" mengulang catatan waktu di Produktif | Cukup di satu tempat | ✅ dihapus |
+| S14 | "Ekspor CSV" sendirian di satu baris (T69), dan tidak memberi kabar sesudah ditekan | Di bagian bawah, dengan kabar | ✅ "Unduh catatan waktu", dengan nama berkasnya |
+| S15 | Pengguna baru: yang pertama terlihat ajakan AI, padahal belum ada yang bisa dibaca | Ajakan mulai fokus lebih dulu | ✅ |
+| **Target** | | | |
+| S16 | Target per jenis tidak bisa diubah, hanya dihapus lalu dibuat lagi. Target yang sama bisa dibuat dua kali | Diketuk untuk mengubah, yang kembar ditolak dengan alasannya | ✅ |
+| S17 | "Belum ada target per jenis. Atur di Pengaturan › Perkembangan", tanpa tautan | Dibuat di tempat | ✅ |
+| S18 | Diketik dalam menit. Tombol Simpan mati tanpa alasan (T67), menyimpan tanpa kabar, dan yang dihapus disebut "Target per jenis" (T42) | Dipilih "3 jam", dan pesannya menyebut target yang mana | ✅ |
+| **Laporan dari AI** | | | |
+| S19 | **"Buka form jadwal" langsung menulis sarannya "Diterapkan"**, walau formulirnya dibatalkan dan tidak ada jadwal yang dibuat | Diterapkan hanya kalau jadwalnya tersimpan | ✅ |
+| S20 | **"Buat laporan minggu ini" yang ditekan hari Senin menghabiskan laporan seminggu.** Isinya satu hari, dan yang otomatis hari Minggu tidak dibuat lagi. Tidak ada peringatan | Diberi tahu dulu, dan bisa memilih menunggu | ✅ ditanya dulu kalau minggunya belum selesai |
+| S21 | "Terapkan" langsung mengubah jatah atau target tanpa menyebut angka yang sekarang, tanpa kabar, dan tanpa Urungkan | "Jadi 50 mnt, sekarang 1 jam", dengan Urungkan | ✅ |
+| S22 | "Abaikan laporan ini" tidak mengubah apa pun yang terlihat. Sarannya tetap bisa ditekan | Cukup mengabaikan sarannya satu per satu | ✅ tombolnya dihapus |
+| S23 | Di HP, memilih laporan lama dari riwayat tampak tidak berbuat apa-apa: yang berganti ada 1.370 px di atas layar | Layar menuju laporannya | ✅ |
+| S24 | Saran dari laporan lama masih bisa diterapkan | Hanya dari laporan terbaru | ✅ |
+| S25 | Saran, bagian yang dicari, baru muncul 1.201 px ke bawah, setelah tujuh kotak angka | Saran di urutan pertama | ✅ sekarang di 429 px |
+| S26 | Pengaturannya muncul di dua tempat (T74), memakai kotak centang, dan judulnya sama dengan halaman utamanya (T39) | Satu tempat, sakelar, "Pengaturan Perkembangan" | ✅ |
+| S27 | Satu hal empat nama: "saran mingguan dari AI", "AI Coach", "Coach mingguan", dan "Coach" | Satu nama: "Saran mingguan" | ✅ |
+| S28 | Laporan otomatis yang diatur hari Senin, Selasa, atau Rabu hanya membaca satu sampai tiga hari, lalu dianggap laporan minggu itu | Membaca minggu sebelumnya, Senin sampai Minggu | ✅ berlaku setelah fungsi di server dikirim |
+
+### Dari kacamata tiga pengguna
+
+**Gaptek (Yati, baru mendaftar, lalu dua minggu kemudian)**
+- Membuka Perkembangan pertama kali. Yang paling atas bukan tentang dirinya, melainkan "Mau saran mingguan dari AI?".
+- "Streak 0 hari", "Rasio aktif 91%", "24/45 poin". Tidak ada yang ia mengerti, dan tidak ada yang bilang ia sudah bagus atau belum.
+- Mengetuk kotak abu-abu di "12 minggu terakhir". Tidak terjadi apa-apa.
+- Menekan "Terapkan" di "Kurangi jatah dasar". Tulisannya berganti jadi "Diterapkan". Ia tidak tahu apa yang baru berubah, dan tidak ada tombol untuk mengembalikannya.
+
+**Profesional (Sari, melapor tiap Senin pagi)**
+- Butuh angka minggu lalu. Yang ada satu batang hari ini dan enam hari kosong.
+- Ingin menaikkan target membaca dari 5 jam ke 6 jam. Tidak ada tombol ubah, jadi dihapus lalu dibuat lagi.
+- "Jam paling produktif" setinggi 1.400. Seribu empat ratus apa?
+- Mengunduh catatannya: berhasil, tetapi ia menekan dua kali karena tidak ada kabar.
+
+**Kritikus (Raka, sudah memakainya sebulan)**
+- 58 ditambah 49 itu 107. Kenapa ditulis 96?
+- Membuka formulir jadwal dari saran, berubah pikiran, lalu kembali. Tertulis "Diterapkan". Aplikasinya bohong.
+- Menekan tombol hitam paling besar di halaman itu hari Senin. Dapat laporan tentang satu hari, dan minggu itu tidak ada laporan lagi.
+- Menghapus jenis yang sudah tidak dipakai, dan 15 jam kerjanya hilang dari grafik.
+- Alarm dan kunci aplikasi sudah terpasang sebulan, tetapi skornya tidak pernah menyebut keduanya.
+
+### Sesudah diperbaiki
+
+Dicoba ulang dengan akun, jam, dan ukuran layar yang sama.
+
+| Yang diukur | Sebelum | Sesudah |
+|---|---|---|
+| Yang bisa dibaca di hari Senin | satu hari | tujuh hari, dibandingkan dengan tujuh hari sebelumnya |
+| Total 12 minggu setelah satu jenis dihapus | turun 27% | tidak berubah |
+| Letak saran pertama di HP | 1.201 px | 429 px |
+| Kembali dari formulir jadwal tanpa menyimpan | tertulis "Diterapkan" | sarannya masih menunggu jawaban |
+| Menerapkan saran | tanpa kabar, tidak bisa dibatalkan | "Waktu Santai tiap hari jadi 50 mnt", dengan Urungkan |
+| Memilih laporan lama di HP | yang berganti ada 1.370 px di atas layar | layarnya mulai dari atas laporan itu |
+| Mengubah target | dihapus, lalu dibuat lagi dalam menit | diketuk, pilih "3 jam", Simpan |
+| Kotak 12 minggu di HP | 12 px, tidak bereaksi | 23 px, bisa diketuk dan dipilih dengan tombol panah |
+| Tinggi laporan di HP | 2.488 px | 1.968 px |
+| Tinggi halaman utama di HP | 2.179 px | 3.473 px, karena skornya sekarang lima bagian dan tiap angka punya barisnya sendiri. Yang paling sering dicari ada di layar pertama |
+| Isi yang keluar dari layar, huruf 200% | 218 px | tidak ada |
+
+**Belum terbukti:** laporan yang benar-benar ditulis AI (kunci dan fungsinya belum di server), aturan minggu di S28 di server, dan berkas CSV yang dibuka di Excel berbahasa Indonesia.

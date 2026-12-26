@@ -42,7 +42,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Jadwal · Fase 3** | ✅ Satu formulir untuk semua jadwal: sekali, setiap minggu, atau "tiap 3 minggu", dengan **persiapan** (mandi → sarapan → berangkat, dihitung mundur otomatis), jadwal tidur + peringatan tidur kurang, **waktu sholat otomatis** (parameter Kemenag, koreksi menit), **deteksi bentrok** per pasangan + saran slot, Hari Ini (panel "Sekarang" dengan garis hari, daftar berikutnya, tandai selesai sekali ketuk), tampilan Hari (HP) atau Pekan (PC), Agenda, Bulan, ubah/hapus jadwal berulang (ini saja / ini & berikutnya / semua), **pengingat** offline (Android: tombol Selesai/Tunda/Lewati, bertahan setelah reboot; Windows: toast; web: selama tab terbuka). 🚧 Uji manual di HP & Windows |
 | ✅ | **Lazy Guard · Fase 6 (Android)** | ✅ Batasi game & sosmed dengan **Waktu Santai adaptif** (jatah dasar menyesuaikan target minggu lalu, + waktu produktif hari ini, bonus bangun/tidur/streak, penalti), layar blokir di atas aplikasi, peringatan 5 & 1 menit, **kunci otomatis** saat event fokus/ketat (sholat, tidur, kuliah), **Kunci malam** jam 20.00 bila hari itu belum cukup fokus, **Buka darurat** dengan biaya besok, batas harian per aplikasi, fokus mengunci game, asal jatah hari ini, grafik 7 hari, pemasangan izin yang hanya menanyakan yang kurang + panduan merek HP, daftar *Selalu boleh dibuka*. Telepon/SMS/peta/Lazybreaker tidak pernah diblokir. Web menampilkan kuota & statistik. 🚧 Uji manual di HP fisik |
 | ✅ | **Lazy Guard · Fase 7 (Windows)** | ✅ Aturan yang **sama persis** dengan Android (fixture bersama di Rust) untuk game & aplikasi `.exe`: layar blokir penuh di atas aplikasi, aplikasi diminimalkan, **ditutup paksa dengan hitung mundur 10 detik** bila jadwal ketat atau terus dibuka, toast 5 & 1 menit, Buka darurat, daftar aplikasi dari jendela aktif + Start Menu (preset game), **tray** (sisa Waktu Santai, *Jeda kunci 15 menit* yang tercatat), **autostart** saat Guard menyala, satu instance, ✕ menyembunyikan ke tray, **idle seluruh Windows** untuk Produktif & Tracking Tim, CSP Tauri. Explorer, Task Manager, Settings, Maps, dan Lazybreaker tidak pernah diblokir. 🚧 CI Windows & uji manual di laptop Windows |
-| ✅ | **Produktif · Fase 4** | ✅ **Tugasku**: semua tugas dalam satu daftar, tambah sekali ketik, selesai sekali ketuk, ✅ **papan ala Trello** (geser kolom & tugas dengan mouse, sentuh, atau keyboard; batas tugas per kolom; rincian dengan checklist, label, prioritas, tenggat, catatan Markdown, perkiraan waktu; saring; **waktu kerja** per tugas, kolom, dan papan; pengingat tenggat), ✅ **timer** di semua layar dengan **pengingat istirahat** 25/5 dan peringatan lupa dimatikan, mulai dari tugas atau bebas, ✅ **catatan waktu** per hari dengan total (lanjutkan, ubah jam, hapus), satu timer per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **statistik** (cincin target, skor harian + rincian, minggu bertumpuk, heatmap 12 minggu, streak, jam paling produktif, rasio aktif, ekspor CSV) + kartu progres di Hari Ini. 🚧 Uji manual di HP & Windows |
+| ✅ | **Produktif · Fase 4** | ✅ **Tugasku**: semua tugas dalam satu daftar, tambah sekali ketik, selesai sekali ketuk, ✅ **papan ala Trello** (geser kolom & tugas dengan mouse, sentuh, atau keyboard; batas tugas per kolom; rincian dengan checklist, label, prioritas, tenggat, catatan Markdown, perkiraan waktu; saring; **waktu kerja** per tugas, kolom, dan papan; pengingat tenggat), ✅ **timer** di semua layar dengan **pengingat istirahat** 25/5 dan peringatan lupa dimatikan, mulai dari tugas atau bebas, ✅ **catatan waktu** per hari dengan total (lanjutkan, ubah jam, hapus), satu timer per akun, ✅ **catat manual**, ✅ jenis aktivitas (ikon, warna, bobot 0–2) & **target** harian/mingguan, ✅ fondasi **ruang** (Ruang Pribadi), ✅ **Perkembangan** (waktu fokus 7 hari dibandingkan dengan 7 hari sebelumnya, batang per jenis, target yang diubah di tempat, skor harian + rinciannya, 12 minggu terakhir yang bisa diketuk, jam paling fokus, unduh CSV) + ringkasannya di Hari Ini. 🚧 Uji manual di HP & Windows |
 | ✅ | **Profil** | ✅ Foto, sampul bermotif, kesibukan, tentang, angka bulan ini, dan daftar tim. Teman satu tim bisa membukanya; angka hanya terlihat bila kamu izinkan, sedangkan email, kota, jadwal, dan keuangan tidak pernah terlihat |
 | ✅ | **Rapat tim** | ✅ Buat rapat sekali atau berulang dengan tempat atau tautan; muncul di jadwal semua anggota dan ikut dicek bentroknya. Jawab Datang, Mungkin, atau Tidak. Tiap orang memilih sendiri mau dibangunkan alarm atau cukup notifikasi |
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab tugas**, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
@@ -53,13 +53,13 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
 | ✅ | **Wake Up · Fase 8 (Android)** | ✅ Alarm keras yang **baru mati setelah tantangan selesai**: **wajah** dengan bukti hidup (kedip/menoleh, foto tidak lolos) dan/atau **matematika**. Tiga mode waktu: jam tetap, **ikut jadwal** (mis. 10 menit sebelum mulai, atau sebelum bangun untuk jadwal Tidur), **ikut waktu sholat**. Alarm sekali mati sendiri sesudah lewat, dan kapan berbunyinya selalu tertulis sebelum disimpan. Memakai jam alarm sistem (`setAlarmClock`) yang tetap berbunyi saat Doze, layar terkunci, senyap/DND, setelah reboot/ganti zona/update. Deteksi wajah berjalan **di HP**; gambar kamera tidak disimpan atau dikirim. Fallback aman: izin kamera tidak ada/kamera error/baterai < 5% → matematika, macet 90 detik atau gelap 60 detik → "Ganti dengan soal hitungan", layar putih terang saat gelap, **Mode Sakit** 24 jam, berhenti sendiri setelah batas menit. Snooze hanya setelah lulus wajah. Layar pagi + check-in otomatis + **bonus Waktu Santai +5** + statistik. Web bisa mengatur alarm. 🚧 Uji manual di HP fisik |
 | ✅ | **Alarm & Kunci** | ✅ Lazy Guard dan Wake Up dalam satu halaman (di menu bawah HP namanya **Alarm**): alarm berikutnya di panel atas, lalu semua alarm, sisa Waktu Santai, dan HP senyap. Izin yang hilang atau kunci yang mati ditulis di bagiannya, dengan satu tombol untuk membereskannya. **Senyap saat ada jadwal**: HP senyap atau bergetar selama kategori atau jadwal pilihanmu (hanya kategori yang punya jadwal), lalu kembali seperti semula. **Jangan bunyikan** untuk rumah sakit atau tempat tenang, dan tombol **Darurat** (tahan 3 detik) saat alarm berbunyi. 🚧 Uji manual di HP fisik |
-| ✅ | **AI Coach · Fase 9** | ✅ **Laporan mingguan** dari Claude (model diatur `AI_MODEL`, mis. Haiku): rangkuman ≤120 kata, hal yang berjalan baik, pola, dan paling banyak 3 saran. **Opt-in** dengan layar yang menjelaskan persis data yang dikirim (hanya angka agregat; nama aplikasi & persen pos keuangan hanya bila dicentang terpisah). Angka di kartu selalu dihitung aplikasi, bukan AI. Saran baru berlaku setelah **Terapkan**: jatah dasar & target dibatasi ±20%, bonus satu kali ≤15 menit, saran jadwal membuka form yang sudah terisi. **Abaikan** per saran atau seluruh laporan, riwayat laporan. Otomatis tiap minggu (hari & jam pilihan, zona waktumu) atau lewat tombol, maksimal 1 laporan per minggu. AI gagal/tidak dipasang → **laporan template** tetap jalan. 🚧 Uji dengan Claude sungguhan di project cloud |
+| ✅ | **Saran mingguan (AI Coach) · Fase 9** | ✅ **Laporan mingguan** dari Claude (model diatur `AI_MODEL`, mis. Haiku): rangkuman ≤120 kata, hal yang berjalan baik, pola, dan paling banyak 3 saran. **Opt-in** dengan layar yang menjelaskan persis data yang dikirim (hanya angka agregat; nama aplikasi & persen pos keuangan hanya bila dinyalakan terpisah). Angka di kartu selalu dihitung aplikasi, bukan AI. Saran baru berlaku setelah **Terapkan**: jatah dasar & target dibatasi ±20%, bonus satu kali ≤15 menit, saran jadwal membuka formulir yang sudah terisi dan baru dihitung diterapkan setelah disimpan. Tiap saran menulis angka barunya dan angka sekarang, dan bisa diurungkan atau diabaikan. Laporan lama tetap bisa dibaca. Otomatis tiap minggu (hari & jam pilihan, zona waktumu) atau lewat tombol, maksimal 1 laporan per minggu. AI gagal/tidak dipasang → **laporan template** tetap jalan. 🚧 Uji dengan Claude sungguhan di project cloud |
 
 **Ketersediaan per platform:**
 
 | | Android | Windows | Web |
 |---|:-:|:-:|:-:|
-| Jadwal, Produktif, Workspace, Buku, Coach | ✅ | ✅ | ✅ |
+| Jadwal, Produktif, Workspace, Buku, Saran mingguan | ✅ | ✅ | ✅ |
 | Pengingat andal di latar belakang | ✅ | ✅ | ⚠️ tab terbuka |
 | Lazy Guard | ✅ | ✅ | ❌ |
 | Alarm dan senyap otomatis | ✅ | ❌ | ❌ |
@@ -134,7 +134,7 @@ Email konfirmasi & reset sandi di mode lokal tidak benar-benar terkirim; buka **
 
 Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi" berisi langkah di atas.
 
-**AI Coach (opsional).** Tanpa langkah ini Coach tetap jalan dengan laporan template.
+**Saran mingguan dari AI (opsional).** Tanpa langkah ini laporannya tetap jalan, disusun otomatis dari angkanya.
 1. Dashboard → **Edge Functions → Secrets:** `ANTHROPIC_API_KEY` (kunci dari [platform.claude.com](https://platform.claude.com)), `AI_MODEL` = `claude-haiku-5-5`, `COACH_CRON_SECRET` = teks acak panjang.
 2. Deploy fungsinya:
    ```bash
@@ -195,8 +195,8 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 3. Ketuk tugas untuk rinciannya (tenggat, prioritas, checklist, label, catatan). Perubahan tersimpan saat ditutup. Tugas yang terlambat atau mendekati tenggat, dan tugas tim yang ditugaskan kepadamu, juga muncul di **Hari Ini**.
 4. ▶ di tugas memulai timer untuk tugas itu. Bar timer tampil di atas semua layar: **Jeda**, **Lanjut**, dan **Selesai** (ubah jenis, catatan, seberapa fokus 1–5, atau buang).
 5. Lupa menyalakan timer? **Catat manual** di Fokus: tanggal, jam mulai, dan jam selesai (sampai 30 hari ke belakang).
-6. **Pengaturan → Produktif → Fokus**: jenis aktivitas (tambah, ikon, warna, bobot 0–2) dan batas diam timer. Target harian dan target per jenis ada di **Pengaturan → Perkembangan**.
-7. **Perkembangan** (menu sendiri, bersama ringkasan AI Coach): progres hari ini, skor + rinciannya, minggu ini, heatmap, streak, jam paling produktif, dan **Ekspor CSV**. Ringkasannya juga tampil di **Hari Ini**.
+6. **Pengaturan → Produktif → Fokus**: jenis aktivitas (tambah, ikon, warna, bobot 0–2) dan batas diam timer. Target harian dan target per jenis ada di **Perkembangan**.
+7. **Perkembangan**: waktu fokus 7 hari terakhir atau minggu lalu, tiap hari per jenis, target (ketuk untuk mengubah), saran mingguan, skor hari ini + rinciannya, 12 minggu terakhir, jam paling fokus, dan **Unduh catatan waktu** (CSV). Ringkasannya juga tampil di **Hari Ini**.
 
 **Buku sendiri:**
 1. **Produktif → Buku → Buku baru**, pilih jenis dan sampul, beri judul.
@@ -310,12 +310,12 @@ Kode native ada di `apps/app/android/app/src/main/java/com/oktapratama/lazybreak
 
 Alurnya sama dengan Guard: aplikasi web menghitung jam bunyi 7 hari ke depan → `applyConfig` → alarm berbunyi tanpa internet → log ditarik lewat `pullLogs` → tersinkron ke `wake_logs` + check-in.
 
-**AI Coach:**
-1. **Perkembangan** → AI Coach → baca daftar data yang dikirim → centang opsi tambahan bila mau → **Aktifkan Coach**.
-2. **Buat laporan minggu ini**, atau tunggu laporan otomatis pada hari & jam di **Pengaturan → Perkembangan**.
-3. Di kartu laporan: angka minggu ini (dihitung aplikasi), teks dari AI (label *Ditulis AI*) atau dari template (*Laporan otomatis*), lalu tiap saran bisa **Terapkan** atau **Abaikan**.
+**Saran mingguan (AI Coach):**
+1. **Perkembangan** → *Mau saran dari AI seminggu sekali?* → baca daftar data yang dikirim → nyalakan tambahan bila mau → **Nyalakan saran mingguan**.
+2. **Buat sekarang**, atau tunggu laporan otomatis pada hari & jam di **Pengaturan → Perkembangan**. Laporan yang dibuat Senin sampai Rabu membaca minggu sebelumnya.
+3. Di laporannya: ringkasan (*ditulis AI* atau *disusun otomatis*), saran yang bisa **Terapkan** atau **Abaikan** (keduanya bisa diurungkan), lalu angka minggu itu yang selalu dihitung aplikasi.
 
-### Cara kerja Edge Function AI Coach (analogi Laravel)
+### Cara kerja Edge Function saran mingguan (analogi Laravel)
 
 | Bagian | Tugas | Mirip di Laravel |
 |---|---|---|
@@ -357,12 +357,12 @@ pnpm test:int        # sinkronisasi + Storage/katalog buku terhadap Supabase lok
 E2E web (butuh Supabase lokal menyala; sekali saja: `pnpm --filter @lazy-breaker/app exec playwright install chromium`):
 
 ```bash
-pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → statistik & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; bingkai papan tim → sampul kartu → anggota lain menyunting → sampul berubah; panel Rancang → komponen tersimpan di dalam bingkainya; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
+pnpm test:e2e        # Playwright: katalog buku → baca → progres di server; jadwal → bentrok → Hari Ini/Agenda → check-in di server; kartu → timer → Perkembangan & skor → sesi di server; whiteboard → tabel → `.blb` di Storage → gabung per elemen → salinan konflik; bingkai papan tim → sampul kartu → anggota lain menyunting → sampul berubah; panel Rancang → komponen tersimpan di dalam bingkainya; ruang tim: A mengundang → B setuju & bergabung → B memindah kartu → A melihatnya; tracking tim: B menyalakan timer → A melihat status < 3 detik → laporan cocok dengan sesi mentah; Realtime pribadi: jadwal dari perangkat lain muncul < 5 detik tanpa loop bel
 ```
 
 Tes E2E membuat akun uji sendiri lalu menghapusnya lagi, dan hanya mau berjalan ke Supabase lokal.
 
-AI Coach (Edge Function):
+Saran mingguan (Edge Function `coach-weekly`):
 
 ```bash
 pnpm coach:bundle    # wajib setelah mengubah packages/core: bundle ulang logika Coach untuk Edge Function (dicek tes coach-bundle)

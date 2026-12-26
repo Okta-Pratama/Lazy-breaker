@@ -22,7 +22,7 @@
 1. `pnpm android:sync`, lalu pasang APK debug (`apps/app/android/app/build/outputs/apk/debug/app-debug.apk`).
 2. Buka whiteboard → **Ekspor → PNG** → **lembar bagikan Android** muncul; pilih "Simpan ke Drive"/WhatsApp/Files → file terkirim/tersimpan dengan nama judul whiteboard.
 3. Tutup lembar bagikan tanpa memilih → tidak ada pesan error.
-4. **Produktif → Statistik → Ekspor CSV** → lembar bagikan muncul dengan file `.csv`.
+4. **Perkembangan → Unduh catatan waktu** → lembar bagikan muncul dengan file `.csv`.
 5. Mode pesawat → buka whiteboard yang pernah dibuka → gambar tetap tampil.
 
 ## 4. Windows (Tauri)

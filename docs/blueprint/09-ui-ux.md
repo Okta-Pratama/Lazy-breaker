@@ -57,7 +57,7 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /schedule/routine/:anchorId → Editor Rangkaian Rutinitas
 /focus               → Produktif: tab Jadwal (?show=agenda|month); ?view=log|boards|books|team untuk tab lain
 /focus/boards/:id    → Board
-/focus/stats         → Perkembangan: statistik dan ringkasan AI Coach
+/focus/stats         → Perkembangan: waktu fokus, target, skor, dan ringkasan saran mingguan
 /workspace           → dialihkan ke /focus?view=books
 /workspace/:id       → Editor (layar penuh)
 /books               → dialihkan ke /focus?view=books
@@ -67,7 +67,7 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /guard/apps          → Aplikasi dibatasi
 /wakeup              → dialihkan ke /guard
 /wakeup/morning      → Layar pagi
-/coach               → Laporan AI Coach
+/coach               → Saran mingguan (?report= membuka laporan lama)
 /spaces              → dialihkan ke Produktif, pemilih ruang terbuka [5B]
 /spaces/:id          → jadikan ruang aktif, buka tab Tim     [5B]
 /spaces/:id/settings → Peran, nama ruang, keluar, hapus      [5B]
@@ -94,7 +94,7 @@ Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya
 | Kelompok | Baris |
 |---|---|
 | Akun | Profil, email, kata sandi, dan keluar · Data dan sinkron (termasuk unduh data) |
-| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target dan AI Coach) |
+| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target harian dan saran mingguan) |
 | Aplikasi | Pengingat · Izin di HP ini (hanya Android) · Tampilan dan bahasa · Bantuan |
 
 - **Izin di HP ini:** delapan izin Android menurut fitur yang memerlukannya, dengan guna, status, dan tombol Izinkan. Layar penjelasan sebelum izin di tiap fitur tetap ada.
@@ -162,13 +162,13 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 | Auth | Masuk, Daftar, Lupa sandi |
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
 | Jadwal (tab Produktif) | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
-| Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
+| Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Jenis aktivitas |
 | Papan tulis (tab Buku di Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku sendiri (tab Buku) | Daftar bersampul, Buku, Daftar halaman, Atur halaman, Rumus, Bagikan & cetak |
 | Bacaan (tab Buku) | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
 | Alarm & Kunci: kunci aplikasi | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Alarm & Kunci: alarm | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
-| Perkembangan | Statistik, Laporan mingguan, Riwayat laporan |
+| Perkembangan | 7 hari terakhir, Minggu lalu, Target (dialog), Saran mingguan (persetujuan, laporan, laporan lama), Pengaturan Perkembangan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan, Lembar pos, Catat uang keluar, Catat uang masuk, Pindahkan uang, Riwayat, Pembagian uang, Target, Laporan |
 | Pengaturan | Profil, Email dan kata sandi, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |

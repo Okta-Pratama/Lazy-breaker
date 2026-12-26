@@ -37,17 +37,18 @@ perangkat dan langkah terakhir.
 ## Catat manual & pengaturan
 - [ ] **Catat manual** kemarin 19.00 sampai 20.00 → muncul di Fokus dan di Perkembangan pada hari kemarin.
 - [ ] Waktu di masa depan atau > 30 hari lalu ditolak dengan pesan jelas.
-- [ ] **Pengaturan › Produktif**: ubah target harian → cincin di Statistik & Hari Ini memakai target baru.
+- [ ] **Perkembangan**: ketuk **Fokus hari ini** di Target, pilih 4 jam, Simpan → garis target, skor, dan Hari Ini memakai target baru.
 - [ ] Tambah jenis "Mengaji" dengan ikon & warna → bisa dipilih saat mulai sesi; jenis bawaan tidak punya tombol hapus.
-- [ ] Tambah target per jenis (mis. Membaca 30 menit/hari) → progresnya tampil di Statistik.
+- [ ] **Tambah target** untuk Membaca, tiap minggu, 5 jam → tampil di daftar. Membuat yang sama sekali lagi ditolak dengan alasannya. Ketuk targetnya untuk mengubah atau menghapus.
 
-## Statistik & skor
-- [ ] Angka **Hari ini** cocok dengan sesi yang baru dibuat (menit per jenis, daftar sesi, rating).
-- [ ] **Skor** berubah setelah sesi selesai; rinciannya menampilkan komponen yang berlaku (Produktif; Event wajib bila ada jadwal Wajib yang sudah lewat; Sholat bila lokasi diisi dan check-in sholat aktif).
-- [ ] Grafik **Minggu ini**: arahkan kursor/ketuk batang → tooltip menit per jenis; legenda menampilkan nama jenis.
-- [ ] **Heatmap**: arahkan ke kotak → tanggal & menit; **Streak** naik setelah target harian tercapai beberapa hari berturut-turut.
-- [ ] **Ekspor CSV**: web & Windows → file `lazy-breaker-sesi-YYYY-MM-DD.csv` terunduh dan terbuka rapi di Excel (huruf Indonesia benar). **Android**: catat apakah unduhan berhasil (WebView mungkin perlu penanganan khusus).
-- [ ] Mode gelap & terang: grafik, heatmap, dan cincin tetap terbaca.
+## Perkembangan & skor
+- [ ] **7 hari terakhir** cocok dengan catatan waktu di Produktif, dan **Minggu lalu** menampilkan Senin sampai Minggu sebelumnya.
+- [ ] **Tiap hari**: ketuk batang mana saja → tulisan di atasnya berganti ke hari itu. Garis hitamnya target harian.
+- [ ] Hapus satu jenis yang pernah dipakai (Pengaturan › Produktif) → waktunya tetap ada di Perkembangan, dengan namanya.
+- [ ] **Skor** berubah setelah sesi selesai. Rinciannya menampilkan yang berlaku hari itu: Waktu fokus; Jadwal wajib bila sudah ada yang lewat; Sholat bila lokasinya diisi; Bangun tepat waktu bila alarmnya berbunyi; Waktu Santai bila ada aplikasi yang dibatasi. Jumlah bagiannya sama dengan skornya.
+- [ ] **12 minggu terakhir**: ketuk satu kotak → tanggal dan waktunya tertulis. "Berturut-turut sekarang" naik setelah target harian tercapai beberapa hari berturut-turut.
+- [ ] **Unduh catatan waktu**: web & Windows → file `lazybreaker-catatan-waktu-YYYY-MM-DD.csv` terunduh, muncul kabar "tersimpan", dan terbuka rapi di Excel (huruf Indonesia benar). **Android**: lembar bagikan muncul dengan filenya.
+- [ ] Mode gelap & terang: batang, kotak 12 minggu, dan takaran tetap terbaca.
 
 ## Ruang (fondasi)
 - [ ] Akun baru: board "Papan Utama" otomatis ada; semua kartu & sesi tersimpan di Ruang Pribadi (cek di Supabase Studio: kolom `space_id` terisi).

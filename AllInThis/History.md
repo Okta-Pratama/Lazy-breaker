@@ -5,6 +5,23 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Perkembangan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity`: Perkembangan dengan satu panel, tujuh hari terakhir atau minggu lalu, target yang diketuk untuk diubah, skor yang menyebut alasannya, 12 minggu dan jam fokus yang bisa dibaca tanpa mouse, dan unduhan dengan kabar (About #226 sampai #228, #232, #233)
+- `features/coach`: Saran mingguan (dulu AI Coach) dengan persetujuan yang lebih jelas, saran yang menulis perubahannya dan bisa diurungkan, laporan lama untuk dibaca, dan "Buat sekarang" yang bertanya dulu (About #229 sampai #231)
+- `packages/core`: `productivity/progress.ts` baru, skor dengan bangun tepat waktu dan Waktu Santai, minggu yang dibaca laporan; bundle Edge Function dibuat ulang
+- `apps/app/src/shared/`: `DayColumns` dibaca dengan tombol panah, judul halaman berhenti membesar sebelum keluar layar, `BackState.saved`
+- Dihapus karena diganti: `StatsCharts`, `StatsSection`, `TargetRing`, `ScoreBreakdown`, `CoachSettingsCard`, `OptInCard`, `Toggle`
+- `docs/`: hasil uji, daftar kekurangan, blueprint 04, 05, dan 09, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `839993e` feat(core): waktu fokus tujuh hari dengan pembandingnya, peta 12 minggu, jam fokus, dan skor yang ikut menghitung bangun dan Waktu Santai
+- `5e8b083` feat(core): laporan mingguan yang dibuat Senin sampai Rabu membaca minggu sebelumnya, lengkap
+- `c6f4970` feat(app): batang per hari dibaca dengan tombol panah, judul panjang tidak keluar layar saat huruf besar, dan asal halaman tahu formulirnya tersimpan
+- `ef776e9` feat(productivity): Perkembangan dengan tujuh hari terakhir, target yang diubah di tempat, dan rincian skor yang menyebut alasannya
+- `377dfc3` feat(coach): Saran mingguan yang menulis perubahan persisnya, bisa diurungkan, dan jadwalnya baru diterapkan setelah disimpan
+- docs: commit dokumen ini sendiri
+**Catatan:** 28 temuan, semuanya selesai di aplikasi. Tes unit 1.955 dan tes browser 21 lulus. Laporan yang benar-benar ditulis AI dan aturan minggu di server belum terbukti: kunci dan fungsinya belum di cloud. Recharts tidak dipakai lagi, paketnya menunggu keputusan pemilik.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Alarm & Kunci (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/wakeup`: panel alarm berikutnya, daftar semua alarm, formulir alarm yang menyebut kapan berbunyi, tombol Dengarkan, riwayat bangun, dan izin yang hanya menanyakan yang kurang (About #218, #219, #224)

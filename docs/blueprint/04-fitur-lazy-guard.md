@@ -188,7 +188,10 @@ Web: semuanya bisa dilihat dan diatur kecuali yang butuh perangkatnya (memasang 
 - Telepon dari kontak berbintang dan yang menelepon dua kali boleh masuk bila diizinkan.
 
 ## 7. AI Coach (`supabase/functions/coach-weekly`)
-- **Opt-in** (`user_settings.coach.enabled`). Dijalankan mingguan (pg_cron → Edge Function) atau lewat tombol "Buat laporan minggu ini". Maksimal 1 laporan per minggu.
+> Di layar namanya **Saran mingguan** (About #229). "AI Coach" tinggal nama modul, tabel, dan fungsinya.
+
+- **Opt-in** (`user_settings.coach.enabled`). Dijalankan mingguan (pg_cron → Edge Function) atau lewat tombol "Buat sekarang". Maksimal 1 laporan per minggu.
+- **Minggu yang dibaca (About #230):** laporan yang dibuat hari Senin sampai Rabu membaca minggu sebelumnya, lengkap. Kamis sampai Minggu membaca minggu yang sedang berjalan. "Buat sekarang" hanya tampil bila minggu itu belum punya laporan, dan bertanya dulu bila minggunya belum selesai.
 - **Input = agregat saja:** menit produktif per jenis per hari, target, kuota diberikan/dipakai, pemakaian per **kategori** (nama aplikasi hanya jika `shareAppNames`), rasio tidur/bangun/check-in, streak, jumlah Lazy Lock & darurat, rata-rata rating fokus. **Tidak ada** judul kartu, catatan, atau isi buku.
 - **Model:** Claude API, model dari env `AI_MODEL` (mis. kelas Haiku untuk hemat biaya). Kunci API hanya di Supabase secrets.
 - **Output wajib JSON** dan divalidasi Zod:
@@ -203,7 +206,8 @@ Web: semuanya bisa dilihat dan diatur kecuali yang butuh perangkatnya (memasang 
 - **Implementasi (Fase 9, About #133–#137):**
   - Logika (metrik, prompt, validasi, clamp, template, orkestrasi) di `packages/core/src/coach/`, dibundel `pnpm coach:bundle` ke `supabase/functions/_shared/coach-core.js`; `coach-weekly/index.ts` hanya adaptor Deno.
   - Claude dipanggil dengan *structured outputs* (`output_config.format` JSON Schema, effort `low`), lalu tetap divalidasi Zod. Penolakan, `max_tokens`, error API, atau JSON rusak → template.
-  - Batas tambahan: `set_goal` ±20% dari target sekarang (min 15 menit), `bonus_once` 1–15 menit dan sekali per laporan, maksimal 3 saran. `add_event` tidak menyimpan apa pun: "Terapkan" membuka form jadwal baru yang sudah terisi.
+  - Batas tambahan: `set_goal` ±20% dari target sekarang (min 15 menit), `bonus_once` 1–15 menit dan sekali per laporan, maksimal 3 saran. `add_event` tidak menyimpan apa pun: tombolnya membuka formulir jadwal yang sudah terisi, dan sarannya baru tertulis "Diterapkan" setelah jadwalnya disimpan.
+  - Tiap saran menulis perubahan persisnya ("jadi 50 mnt, sekarang 1 jam"), menerapkan dan mengabaikan bisa diurungkan, dan hanya laporan terbaru yang bisa dijawab. `suggestedBaseQuotaMinutes` tampil sebagai saran biasa. Tidak ada lagi "Abaikan laporan ini" (About #231).
   - `wins`/`patterns` disimpan di kolom sendiri. Laporan template menyimpan `key` + `params` (teks dibuat i18n), jadi ikut bahasa aplikasi.
   - Cron: pg_cron menit ke-5 tiap jam → `coach_weekly_tick()` → `pg_net` POST ke fungsi dengan `x-cron-secret` (URL & rahasia di Vault). Fungsi memilih pengguna yang hari/jamnya sudah lewat di zona waktunya; maksimal 25 laporan per putaran.
   - Keuangan hanya bila `coach.includeFinance` (12 §7): persen terpakai per pos, tanpa nominal.

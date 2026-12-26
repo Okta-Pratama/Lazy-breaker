@@ -153,7 +153,7 @@ Alasan pemilihan:
 | Offline & sync | Dexie (IndexedDB) + sync engine buatan sendiri (outbox + pull by `updated_at`) |
 | Backend | Supabase: PostgreSQL, Auth, Storage, Realtime, Edge Functions (Deno) |
 | Waktu & jadwal | date-fns + @date-fns/tz, `rrule` (RFC 5545), `adhan` (waktu sholat) |
-| Fitur khusus | `@excalidraw/excalidraw`, `@dnd-kit` (Board), Recharts (grafik), reader EPUB/PDF (diputuskan setelah audit Insbook) |
+| Fitur khusus | `@excalidraw/excalidraw`, `@dnd-kit` (Board), grafik digambar sendiri dengan HTML/CSS _(Recharts tidak dipakai lagi, About #233)_, reader EPUB/PDF (diputuskan setelah audit Insbook) |
 | Android native | Capacitor plugins, UsageStatsManager, AlarmManager, CameraX, ML Kit Face Detection _(Pose & MediaPipe dihapus 2026-12-21, About #132)_ |
 | Windows native | Tauri 2 + plugins (notification, autostart, single-instance, updater), crate `windows` & `sysinfo` |
 | AI | Edge Function → Claude API (model diatur lewat env `AI_MODEL`) |

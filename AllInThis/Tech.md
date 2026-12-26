@@ -20,7 +20,7 @@
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
-| Grafik | Recharts | 3.11.3 |
+| Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari), `shared/Ruler.tsx` (`Gauge`), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Editor buku sendiri | @tiptap/core · pm · starter-kit · extension-list · extension-table | 3.35.3 (MIT); dimuat saat sebuah buku dibuka |
@@ -129,8 +129,8 @@ lazy-breaker/
     │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
     │                               ruler/ (gauge, dayRuler, placeNames: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
-    │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/streak/heatmap/jam/CSV, skor harian,
-    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, deret mingguan),
+    │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/CSV, progress = 7 hari + pembandingnya, 12 minggu, jam fokus, skor harian,
+    │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, alarm, dan kunci),
     │                               workspace/ (format .blb + cleanScene, gabung per elemen + judul salinan konflik, waktu menyunting, skeleton + 6 template, tabel, lapisan, inspect = ukuran/rata/gaya, vector + path-edit + shapes + combine = pena dan gabung bentuk)
     ├── db/src/                     local/ (Dexie, outbox, table-meta), sync/ (engine, gateway, dead-letter), remote/ (+ whiteboard-remote, spaces-remote), whiteboard/ (penyimpan .blb, images: gambar Storage + cache, frames: sampul kartu dari bingkai),
     │                               (Supabase client & gateway), repo/ (repository, useLiveRows), database.types.ts,
