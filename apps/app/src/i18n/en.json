@@ -210,9 +210,9 @@
   "common": {
     "back": "Back",
     "close": "Close",
+    "justNow": "just now",
     "comingInPhase": "Coming in Phase {{phase}}",
     "clearSearch": "Clear search",
-    "settings": "Settings",
     "leave": {
       "title": "Discard changes?",
       "confirm": "Discard",
@@ -254,7 +254,7 @@
     "noLocation": "Set your location to see prayer times",
     "askTitle": "Already done?",
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
-    "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
+    "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in your schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
     "greeting": {
       "morning": "Good morning",
@@ -297,7 +297,10 @@
     "seeSchedule": "See schedule",
     "continue": "Continue",
     "add": "Add",
-    "noLocationDismiss": "Close the location hint"
+    "noLocationDismiss": "Close the location hint",
+    "zone": "This device is on {{device}} time, while your schedule uses {{zone}} time.",
+    "zoneUse": "Switch to {{device}}",
+    "zoneKeep": "Keep {{zone}}"
   },
   "schedule": {
     "title": "Schedule",
@@ -506,6 +509,8 @@
     },
     "detail": {
       "notFound": "Schedule not found",
+      "notFoundHint": "It may have been deleted, or it has not reached this device yet.",
+      "toList": "See the schedule",
       "editTitle": "Edit schedule",
       "time": "Time",
       "edit": "Edit",
@@ -520,9 +525,7 @@
       "alarm": "Set an alarm for {{time}}",
       "wakeAlarm": "Set a wake-up alarm for {{time}}",
       "deleteWithSteps": "This schedule and its preparation will be deleted from all your devices.",
-      "deleteFailed": "Could not delete the schedule. Try again.",
-      "notFoundHint": "It may have been deleted, or it has not reached this device yet.",
-      "toList": "See the schedule"
+      "deleteFailed": "Could not delete the schedule. Try again."
     },
     "checkin": {
       "done": "Done",
@@ -550,24 +553,37 @@
       "markAll": "Mark all done"
     },
     "settings": {
-      "link": "Schedule & prayer settings",
       "prayer": {
         "title": "Prayer",
-        "description": "Calculated from your location using the Indonesian Ministry of Religious Affairs rules.",
         "enabled": "Show prayer times",
-        "adjustments": "Prayers shown & corrections (minutes)",
-        "adjustmentFor": "{{prayer}} correction",
-        "duration": "Prayer duration (minutes)",
-        "durationHint": "A prayer only conflicts when its window has no free gap this long.",
-        "guardMode": "App lock during prayer",
-        "checkins": "Ask for prayer check-ins",
-        "noLocation": "Choose a city first so prayer times can be calculated."
+        "source": "Follows the Indonesian Ministry of Religious Affairs",
+        "noLocation": "Choose a city first so prayer times can be calculated.",
+        "times": "Prayer times",
+        "timesHint": "Different from your local mosque? Shift them by a few minutes here.",
+        "allHidden": "None shown",
+        "reminders": "Prayer reminders",
+        "reminderNow": "when it starts",
+        "mark": "Mark prayers as done",
+        "markNote": "A circle next to each prayer, also counted in your daily score",
+        "lock": "Lock apps during prayer",
+        "lockNote": "Works on Android phones, only while you pray.",
+        "shift": "Shift {{prayer}}",
+        "shiftNone": "As calculated",
+        "shiftEarlier_one": "{{count}} minute earlier",
+        "shiftEarlier_other": "{{count}} minutes earlier",
+        "shiftLater_one": "{{count}} minute later",
+        "shiftLater_other": "{{count}} minutes later",
+        "hidden": "Not shown",
+        "duration": "Prayer length",
+        "durationHint": "Apps stay locked this long, and a schedule that leaves less time than this is marked as a conflict.",
+        "done": "Done"
       },
       "sleep": {
-        "title": "Healthy sleep",
-        "description": "Adults generally need 7–9 hours.",
-        "minHealthy": "Healthy minimum (hours)",
-        "target": "Sleep target (hours)"
+        "title": "Sleep",
+        "unset": "Not set yet",
+        "least": "Tell me when I sleep less than",
+        "never": "No need",
+        "leastNote": "Most adults need 7 to 9 hours."
       }
     },
     "reminders": {
@@ -610,18 +626,39 @@
         "skip": "Skip"
       },
       "card": {
-        "title": "Reminders",
         "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and preparation steps on time. Notifications are created on this device; no data is sent.",
         "allow": "Allow notifications",
-        "denied": "Notifications are blocked. Enable them in your device or browser settings to get reminders.",
         "exactAlarm": "So reminders are not a few minutes late, allow \"Alarms & reminders\" for Lazybreaker.",
         "openSettings": "Open settings",
         "webOnly": "In the browser, reminders only ring while this tab is open. Install the Android or Windows app for reliable reminders.",
-        "dismiss": "Got it",
-        "active": "Reminders are active for the next 14 days, even when the app is closed or the phone restarts.",
-        "activeDesktop": "Reminders ring while Lazybreaker is running, including when hidden in the tray."
+        "dismiss": "Got it"
       },
-      "cardDue": "Due {{clock}} · in 1 hour"
+      "cardDue": "Due {{clock}} · in 1 hour",
+      "settings": {
+        "here": "On this device",
+        "on": "Reminders are on",
+        "onNote": {
+          "web": "They only show while Lazybreaker is open in this browser. The Android and Windows apps still remind you when their screen is closed.",
+          "android": "They still ring when the app is closed or the phone restarts.",
+          "desktop": "They ring while Lazybreaker is running, even when its window is closed."
+        },
+        "late": "Reminders may be a few minutes late",
+        "lateNote": "Allow \"Alarms & reminders\" for Lazybreaker so they arrive on time.",
+        "prompt": "Reminders are not on yet",
+        "promptNote": "Allow notifications so schedules, prayers, and bills are announced on time. They are created on this device and no data is sent.",
+        "denied": "Notifications are off for Lazybreaker",
+        "steps": {
+          "web": "Click the icon to the left of the site address.\nChange Notifications to Allow.\nReload this page.",
+          "android": "Press Open settings.\nTurn on notifications for Lazybreaker.\nCome back here.",
+          "desktop": "Open Windows Settings, then System and Notifications.\nFind Lazybreaker in the list and turn it on.\nOpen this page again."
+        },
+        "times": "When to remind you",
+        "schedule": "New schedules",
+        "scheduleNote": "You can change it in each schedule.",
+        "prayer": "Prayer",
+        "prayerOff": "Prayer times are turned off.",
+        "prayerSet": "Set up"
+      }
     },
     "addShort": "Add",
     "now": "now",
@@ -970,32 +1007,39 @@
       "ownOnly": "This is your own time log, from every space."
     },
     "settings": {
-      "title": "Productive",
-      "link": "Focus settings",
+      "title": "Productive settings",
+      "timerTitle": "Focus",
+      "idle": "If the timer is left alone, ask after",
+      "idleNever": "Never",
+      "idleNote": "So the time you are away isn't recorded.",
+      "turns": "Focus and break length",
+      "turn": "{{focus}}, {{rest}} break",
+      "turnsNote_one": "Used while \"Remind me to take breaks\" is on. After {{count}} round, the break is {{long}}.",
+      "turnsNote_other": "Used while \"Remind me to take breaks\" is on. After every {{count}} rounds, the break is {{long}}.",
+      "lock": "Lock apps while focusing",
+      "lockNote": "The apps you limit are locked on your Android phone until the timer stops.",
+      "board": "Record whiteboard time as",
+      "boardOff": "Not recorded",
+      "boardNote": "Counted while you draw and no timer is running.",
       "typesTitle": "Activity types",
-      "typesHint": "A weight of 0–2 sets how much that type's minutes count toward targets and the score.",
+      "addType": "Add",
+      "newType": "New type",
+      "editType": "Edit type",
       "name": "Name",
       "icon": "Icon",
       "color": "Color",
-      "weight": "Weight",
-      "productive": "Productive",
-      "deleteType": "Delete type {{name}}",
-      "deleteTypeTitle": "Delete type {{name}}?",
-      "deleteTypeBody": "Past sessions are kept, but this type can no longer be chosen.",
-      "deleteTypeConfirm": "Delete type",
-      "newType": "New type",
-      "addType": "Add type",
-      "errors": {
-        "minutes": "Enter {{min}}–{{max}} minutes."
-      },
-      "workspaceTitle": "Whiteboard editing time",
-      "workspaceLabel": "Record as",
-      "workspaceOff": "Not recorded",
-      "workspaceHint": "Active whiteboard editing time (changes within the last 2 minutes, at least 1 minute) goes into your time log as this type. Not recorded while a timer is running.",
-      "idleLimit": "Ask when idle (minutes)",
-      "idleLimitHint": "Personal-space timers ask about idle time after this long without activity. 0 = off. Team spaces use their own limit.",
-      "counted": "Counts as productive",
-      "notCounted": "Does not count as productive",
+      "counting": "Counts toward your target",
+      "countFull": "Fully",
+      "countHalf": "Half",
+      "countDouble": "Double",
+      "countNone": "Does not count",
+      "countNote": "1 hour counts as {{time}}.",
+      "countNoneNote": "Still recorded, but it adds nothing to your target or Free Time.",
+      "countedAs": "Counts {{percent}}%",
+      "nameTaken": "There is already a type with this name.",
+      "nameEmpty": "Enter a name for this type.",
+      "deleteType": "Delete",
+      "readingKept": "Used to record reading time, so it can't be deleted.",
       "menu": "Settings",
       "ofSpace": "{{name}} settings"
     },
@@ -1187,6 +1231,16 @@
       "add": "Add",
       "empty": "Write the task first.",
       "failed": "Could not save the task. Try again."
+    },
+    "colors": {
+      "blue": "Blue",
+      "aqua": "Teal",
+      "green": "Green",
+      "orange": "Orange",
+      "magenta": "Pink",
+      "violet": "Purple",
+      "neutral": "Gray",
+      "own": "Your color"
     }
   },
   "workspace": {
@@ -2610,13 +2664,13 @@
       "muted": "Alarms are muted right now, so this one stays silent too.",
       "onPhone": "It rings on the Android phone signed in to your account.",
       "notFound": "Alarm not found",
+      "notFoundHint": "It may have been deleted on another device.",
+      "toList": "See all alarms",
       "leaveHint": "Your changes to this alarm have not been saved.",
       "errors": {
         "timeRequired": "Enter the ring time.",
         "eventRequired": "Choose the schedule to follow."
-      },
-      "notFoundHint": "It may have been deleted on another device.",
-      "toList": "See all alarms"
+      }
     },
     "setup": {
       "title": "Alarm permissions",
@@ -2905,15 +2959,12 @@
       "title": "Time zone & location",
       "description": "Used for your schedule, day boundaries, and prayer times.",
       "field": "Time zone",
-      "hint": "Examples: Asia/Singapore, Europe/Amsterdam.",
-      "invalid": "Unknown time zone. A valid example: Asia/Singapore.",
       "zones": {
         "jakarta": "WIB · Java, Sumatra, West & Central Kalimantan",
         "makassar": "WITA · Bali, NTB, NTT, Sulawesi, East & South Kalimantan",
         "jayapura": "WIT · Maluku & Papua"
       },
-      "other": "Other time zone",
-      "otherField": "Time zone name"
+      "other": "Other time zone"
     },
     "location": {
       "title": "Location (optional)",
@@ -2921,7 +2972,7 @@
     },
     "schedule": {
       "title": "Bedtime & wake-up",
-      "description": "Your sleep schedule helps guard your Free Time. Classes and work can be added later in Schedule.",
+      "description": "Your sleep schedule helps guard your Free Time. Classes and work can be added later in Productive.",
       "sleep": "Bedtime",
       "wake": "Wake-up time",
       "invalidTime": "Enter a time as HH:MM.",
@@ -2946,7 +2997,7 @@
       "loop": {
         "plan": {
           "title": "Plan your day",
-          "body": "Add your classes, work, or routines in Schedule. Prayer times are calculated automatically."
+          "body": "Add your classes, work, or routines in Productive. Prayer times are calculated automatically."
         },
         "work": {
           "title": "Work with a timer",
@@ -2957,13 +3008,13 @@
           "body": "The more you focus, the longer you may play games & social media. Slacking? It shrinks."
         }
       },
-      "sleepCreated": "Your sleep schedule ({{sleep}}–{{wake}}) has been created. Change it any time in Schedule."
+      "sleepCreated": "Your sleep schedule ({{sleep}}–{{wake}}) has been created. Change it any time in Productive."
     }
   },
   "settings": {
     "title": "Settings",
     "featuresTitle": "Features",
-    "appearance": "Appearance and language",
+    "appearance": "Appearance",
     "theme": "Theme",
     "themeSystem": "Match device",
     "themeLight": "Light",
@@ -2974,43 +3025,37 @@
     "account": {
       "title": "Account",
       "signOut": "Sign out",
-      "signOutHint": "Signing out erases data on this device. Synced data stays safe in your account.",
-      "pendingWarning_one": "{{count}} change has not reached the server and will be lost if you sign out now.",
-      "pendingWarning_other": "{{count}} changes have not reached the server and will be lost if you sign out now.",
-      "confirmSignOut": "Sign out and erase device data",
-      "cancel": "Cancel",
-      "signOutTitle": "Sign out of this device"
+      "leaving": "Signing out…",
+      "signOutTitle": "Sign out of this device?",
+      "signOutHint": "Data on this device is erased. Everything stays in your account and comes back when you sign in.",
+      "pendingWarning_one": "{{count}} change has not reached your account and will be lost if you sign out now. Connect to the internet first to keep it.",
+      "pendingWarning_other": "{{count}} changes have not reached your account and will be lost if you sign out now. Connect to the internet first to keep them.",
+      "rejectedWarning_one": "{{count}} change needs a look and will be lost if you sign out now. Open Data first to see it.",
+      "rejectedWarning_other": "{{count}} changes need a look and will be lost if you sign out now. Open Data first to see them.",
+      "signOutAnyway": "Sign out anyway",
+      "cancel": "Cancel"
     },
     "appTitle": "App",
     "features": {
-      "focus": "Schedule, prayer, and focus",
+      "focus": "Prayer, sleep, focus, and activity types",
       "finance": "Reminders and daily allowance",
       "guard": "Free Time, emergency unlock, and alarms",
       "stats": "Targets and weekly suggestions"
     },
-    "productive": {
-      "label": "Productive settings sections",
-      "schedule": "Schedule & prayer",
-      "focus": "Focus"
-    },
     "sync": {
-      "saved": "Saved, {{when}}",
-      "rejected_one": "{{count}} change rejected by the server",
-      "rejected_other": "{{count}} changes rejected by the server"
+      "saved": "Saved {{when}}",
+      "saving": "Saving…",
+      "waiting": "Waiting for internet",
+      "retry": "Some changes not sent yet",
+      "never": "Not saved to your account yet",
+      "rejected_one": "{{count}} change needs a look",
+      "rejected_other": "{{count}} changes need a look",
+      "stale": "Can't update yet"
     },
     "reminders": {
       "title": "Reminders",
-      "note": "Schedule, prayer, finance, and reports",
-      "places": "Choose what to be reminded of",
+      "note": "Schedule, prayer, and finance",
       "items": {
-        "schedule": {
-          "title": "Schedule",
-          "note": "How many minutes before, chosen in each schedule"
-        },
-        "prayer": {
-          "title": "Prayer",
-          "note": "Your city and which prayers to announce"
-        },
         "finance": {
           "title": "Finance",
           "note": "Payday, bills, and the evening note"
@@ -3023,16 +3068,10 @@
     },
     "permissions": {
       "title": "Permissions on this phone",
-      "description": "Every permission Lazybreaker uses and why. You can remove them anytime in Android settings.",
+      "description": "Turn on only what you need. You can remove any of them again in Android settings.",
       "count": "{{granted}} of {{total}} allowed",
-      "granted": "Allowed",
       "allow": "Allow",
       "allowNamed": "Allow {{name}}",
-      "groups": {
-        "alarm": "Reminders and alarms",
-        "lock": "App lock",
-        "silence": "Automatic silence"
-      },
       "items": {
         "notifications": {
           "title": "Notifications",
@@ -3066,7 +3105,9 @@
           "title": "Do Not Disturb",
           "why": "So your phone goes silent while a schedule runs. Your notifications are never read."
         }
-      }
+      },
+      "missing": "Not allowed yet",
+      "given": "Allowed"
     }
   },
   "auth": {
@@ -3090,7 +3131,8 @@
       "weak_password": "That password is too easy to guess. Try a longer one.",
       "rate_limited": "Too many attempts. Wait a moment and try again.",
       "network": "Can't reach the server. Check your internet and try again.",
-      "unknown": "The server had a problem. Try again in a moment."
+      "unknown": "The server had a problem. Try again in a moment.",
+      "same_password": "The new password must be different from the current one."
     },
     "signIn": {
       "title": "Sign in",
@@ -3149,39 +3191,80 @@
     "secretKey": "The key you entered is a secret key (service_role / secret). It bypasses all data protection, so the app refuses it. Use the Publishable key or anon key instead."
   },
   "sync": {
-    "title": "Data and sync",
-    "statusTitle": "Status",
+    "title": "Data",
+    "stateTitle": "Storage",
     "state": {
-      "idle": "Synced",
-      "never": "Never synced",
-      "syncing": "Syncing…",
-      "offline": "Offline",
-      "error": "Some changes will be retried"
+      "saved": "Everything is saved to your account",
+      "saving": "Saving…",
+      "waiting": "Waiting for internet",
+      "retry": "Some changes not sent yet",
+      "never": "Not saved to your account yet",
+      "stale": "Can't update yet"
     },
-    "lastSynced": "Last synced",
-    "neverShort": "Never",
-    "pendingLabel": "Queue",
-    "pending_one": "{{count}} change waiting to be sent",
-    "pending_other": "{{count}} changes waiting to be sent",
-    "syncNow": "Sync now",
-    "deadTitle": "Changes rejected by the server",
-    "deadListLabel": "Changes rejected by the server",
-    "deadEmptyTitle": "Nothing is stuck",
-    "deadEmptyDescription": "The server accepted every change.",
-    "deadMeta": "{{when}} · code {{code}}",
+    "notes": {
+      "saved": "Updated {{when}}. Your data is the same on every device that uses this account.",
+      "saving_one": "{{count}} change is being sent.",
+      "saving_other": "{{count}} changes are being sent.",
+      "waiting_one": "{{count}} change is safe on this device and will be sent when you are back online.",
+      "waiting_other": "{{count}} changes are safe on this device and will be sent when you are back online.",
+      "waitingEmpty": "You can still open everything. New changes are sent when you are back online.",
+      "retry_one": "{{count}} change is safe on this device and will be tried again by itself.",
+      "retry_other": "{{count}} changes are safe on this device and will be tried again by themselves.",
+      "never": "Your data is only on this device so far.",
+      "stale": "Changes from your other devices have not arrived. It tries again by itself."
+    },
+    "syncNow": "Update now",
+    "rejectedTitle": "Needs a look",
+    "rejectedAt": "Tried {{when}}.",
+    "named": "{{kind}} \"{{name}}\"",
     "retry": "Try again",
-    "discard": "Discard change",
-    "dead": {
-      "forbidden": "The server rejected this change due to access rights. This usually means the data belongs to another account.",
-      "invalid": "The server rejected this change because it breaks a data rule (e.g. a duplicate or out-of-range value).",
-      "notFound": "This data no longer exists on the server.",
-      "other": "The server rejected this change. Try again, or discard it if not needed."
+    "retryNamed": "Try {{name}} again",
+    "discard": "Discard",
+    "discardNamed": "Discard {{name}}",
+    "discardTitle": "Discard this change?",
+    "discardBody": "{{name}} goes back to what is saved in your account. This can't be undone.",
+    "reasons": {
+      "forbidden": "Not saved because you are not allowed to change it, for example after leaving its team.",
+      "taken": "Not saved because your account already has the same one.",
+      "invalid": "Not saved because its content was not accepted.",
+      "notFound": "Not saved because it was deleted from your account.",
+      "other": "Not saved because the server had a problem."
+    },
+    "kinds": {
+      "profile": "Profile",
+      "settings": "Settings",
+      "device": "Device",
+      "space": "Space",
+      "member": "Member",
+      "schedule": "Schedule",
+      "checkin": "Done mark",
+      "activityType": "Activity type",
+      "target": "Target",
+      "book": "Book",
+      "reading": "Last page read",
+      "annotation": "Book note",
+      "whiteboard": "Whiteboard",
+      "board": "Task board",
+      "column": "Task board column",
+      "task": "Task",
+      "comment": "Comment",
+      "focus": "Focus time",
+      "meeting": "Meeting",
+      "page": "Notebook page",
+      "app": "Limited app",
+      "usage": "Phone use",
+      "alarm": "Alarm",
+      "report": "Weekly suggestions",
+      "saving": "Savings goal",
+      "pocket": "Pocket",
+      "income": "Income",
+      "expense": "Expense",
+      "transfer": "Money move"
     },
     "banner": {
       "label": "Connection status",
       "text": "Offline. Changes are saved on this device and sent when online."
-    },
-    "settingsLink": "View sync status"
+    }
   },
   "spaces": {
     "personal": "Personal Space",
@@ -3886,8 +3969,6 @@
     "cancel": "Cancel"
   },
   "account": {
-    "title": "Email and password",
-    "description": "How you sign in, and signing out of this device.",
     "photo": {
       "choose": "Choose a profile photo",
       "add": "Add photo",
@@ -3897,26 +3978,34 @@
       "removed": "Photo removed.",
       "failed": "Could not save the photo. Check your connection or try another image."
     },
-    "login": "Email & password",
-    "emailHint": "Takes effect after you open the links sent to your old and new email.",
     "changeEmail": "Change email",
-    "emailSent": "Confirmation links sent. Check your old and new email.",
+    "currentEmail": "Current email",
+    "newEmail": "New email",
+    "sameEmail": "This is the email you already use.",
+    "sendLinks": "Send links",
+    "emailSent": "Open the links we sent to these two emails:",
+    "emailPending": "Your email changes after both are opened.",
+    "understood": "Got it",
     "currentPassword": "Current password",
+    "fillPassword": "Enter your current password.",
+    "wrongPassword": "This password doesn't match.",
     "changePassword": "Change password",
-    "passwordSaved": "Password changed.",
+    "passwordSaved": "Password changed",
+    "resetSent": "A link to create a new password was sent to {{email}}.",
     "export": {
       "title": "Download your data",
-      "description": "Your schedule, tasks, notes, finances, and settings in one JSON file.",
+      "description": "Your schedule, tasks, notes, finances, and settings in one file (JSON), to keep for yourself.",
       "action": "Download data",
       "busy": "Preparing…",
-      "done": "Your data is ready.",
+      "downloaded": "Saved to your downloads folder:",
+      "saved": "Saved:",
+      "shared": "This file was shared:",
       "missing": "These whiteboards could not be loaded and are not included: {{titles}}",
       "failed": "Could not prepare your data. Try again."
     }
   },
   "help": {
     "title": "Help",
-    "description": "Common questions, report a problem, and the app version.",
     "faqTitle": "Common questions",
     "reportTitle": "Found a problem or have an idea?",
     "reportDescription": "Tell us what happened and what you expected.",
@@ -3948,13 +4037,14 @@
       },
       "team": {
         "q": "What can my team see?",
-        "a": "Only the team space and the time you log on its tasks. Your schedule, prayers, finances, and Personal Space are never visible."
+        "a": "The name, photo, occupation, and about text in your profile, the team space, and the time you log on its tasks. Your monthly numbers show only if you turn them on in Profile. Your schedule, prayers, finances, and Personal Space are never visible."
       },
       "privacy": {
         "q": "How do I get a copy of my data?",
-        "a": "Open Settings › Data and sync, then press Download data."
+        "a": "Open Settings › Data, then press Download data."
       }
-    }
+    },
+    "note": "Common questions, report a problem"
   },
   "profile": {
     "title": "Profile",
@@ -3995,7 +4085,8 @@
     "booksCount_one": "{{count}} notebook",
     "booksCount_other": "{{count}} notebooks",
     "books": "written",
-    "allBooks": "See all"
+    "allBooks": "See all",
+    "nameEmpty": "Enter your name."
   },
   "meetings": {
     "title": "Team meeting",
@@ -4003,6 +4094,7 @@
     "createFor": "Everyone in {{space}} will see it in their schedule.",
     "edit": "Edit meeting",
     "notFound": "Meeting not found",
+    "notFoundHint": "The meeting may have been deleted, or you are no longer on its team.",
     "join": "Open meeting link",
     "ask": "Are you coming?",
     "answer": {
@@ -4055,8 +4147,7 @@
       "location": "Place (optional)",
       "reach": "The meeting reaches members when they open the app with internet."
     },
-    "place": "Place",
-    "notFoundHint": "The meeting may have been deleted, or you are no longer on its team."
+    "place": "Place"
   },
   "notebooks": {
     "mine": "My notebooks",
@@ -4219,5 +4310,25 @@
     "howDialog": "In the window that appears, choose Allow.",
     "refused": "Not allowed yet. Open it again, find Lazybreaker and turn it on.",
     "refusedDialog": "Not allowed yet. Try again and choose Allow. If the app settings open, tap Permissions first."
+  },
+  "zones": {
+    "title": "Time zone",
+    "about": "Alarms, prayers, and day changes follow this zone. Existing schedules stay at their original time.",
+    "pick": "Choose a zone",
+    "differs": "{{zone}}, while this device uses {{device}}",
+    "saved": "Time zone is now {{zone}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "indonesia": "Indonesia",
+    "regions": {
+      "Asia": "Asia",
+      "Australia": "Australia",
+      "Pacific": "Pacific",
+      "Indian": "Indian Ocean",
+      "Europe": "Europe",
+      "Africa": "Africa",
+      "America": "Americas",
+      "Atlantic": "Atlantic"
+    }
   }
 }

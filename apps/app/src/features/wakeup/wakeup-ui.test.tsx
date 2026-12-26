@@ -50,6 +50,15 @@ const addClass = (db: LazyBreakerDb) =>
   });
 
 describe('Alarm di web', () => {
+  it('alarm yang sudah tidak ada: dijelaskan, dan ada tombol ke semua alarm', async () => {
+    const { router } = await renderApp('/wakeup/0193a000-0000-7000-8000-00000000dead');
+    expect(await screen.findByText('Alarm tidak ditemukan')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Lihat semua alarm' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/guard');
+    });
+  });
+
   it('membuat alarm jam tetap: disebut kapan berbunyi, lalu tampil di panel dan daftarnya', async () => {
     const app = await renderApp('/wakeup');
     expect(await screen.findByRole('heading', { name: 'Belum ada alarm' })).toBeInTheDocument();
@@ -93,7 +102,7 @@ describe('Alarm di web', () => {
     expect(screen.getByText(/^15\smnt sebelum Subuh/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Isi kota' })[0]).toHaveAttribute(
       'href',
-      '/settings/schedule',
+      '/settings/productivity',
     );
     expect((await liveAlarms(app))[0]).toMatchObject({
       label: 'Subuh',
@@ -275,10 +284,18 @@ describe('Alarm di Android', () => {
     expect(await screen.findByText('Alarm berbunyi 5 detik.')).toBeInTheDocument();
     expect(wake.tests).toEqual([{ seconds: 5 }]);
 
+    // Zona waktunya diganti di Pengaturan: jam bunyinya dihitung ulang dan dikirim lagi ke HP.
+    const sent = wake.applied.length;
+    await app.router.navigate('/settings');
+    await userEvent.click(await screen.findByRole('button', { name: 'Zona waktu' }));
+    await userEvent.selectOptions(await screen.findByLabelText('Pilih zona'), 'WITA (Makassar)');
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(() => expect(wake.applied.length).toBeGreaterThan(sent), { timeout: 5_000 });
+
     wake.dismiss('log-1');
     await waitFor(() => expect(app.router.state.location.pathname).toBe('/wakeup/morning'));
     expect(await screen.findByRole('button', { name: 'Mulai hari' })).toBeInTheDocument();
-  }, 15_000);
+  }, 20_000);
 
   it('suara alarm didengarkan lewat bunyi alarm HP, dengan volume yang dipilih', async () => {
     const wake = new FakeWakeAlarm();

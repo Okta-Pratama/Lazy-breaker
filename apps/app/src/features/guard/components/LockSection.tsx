@@ -1,10 +1,10 @@
 import { lazyLockActive, type GuardSettings } from '@lazy-breaker/core';
 import { Button, ListRow, ROW_LINK_CLASS, Section, Skeleton } from '@lazy-breaker/ui';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { formatMinutes } from '@/shared/format-minutes';
+import { RowArrow } from '@/shared/RowArrow';
 import { quotaSummary } from '../lib/summary';
 import { lazyLockClearedAt } from '../lib/sync';
 import { useDeviceLock } from '../lib/use-device-lock';
@@ -63,7 +63,7 @@ export function LockSection({
         ),
       },
     });
-  const arrow = <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />;
+  const arrow = <RowArrow />;
 
   return (
     <Section id="lock-title" title={t('guard.lock.title')}>

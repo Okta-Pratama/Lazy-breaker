@@ -1,11 +1,12 @@
 import { activeMute, type AlarmListItem } from '@lazy-breaker/core';
 import { Button, cn, ListRow, ROW_LINK_CLASS, Section, Skeleton, Switch } from '@lazy-breaker/ui';
-import { ChevronRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { formatClock, formatWallClock, useNow } from '@/features/schedule';
 import { MainPanel } from '@/shared/MainPanel';
+import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { describeAlarm, describeMoment } from '../lib/describe';
 import { ringDay, untilRing, type RingContext } from '../lib/format';
@@ -131,7 +132,7 @@ function AlarmPanel({
         note={t('wakeup.panel.cityNote', { name: waiting.title })}
       >
         <Button asChild size="lg">
-          <Link to="/settings/schedule" state={BACK}>
+          <Link to="/settings/productivity" state={BACK}>
             {t('wakeup.panel.city')}
           </Link>
         </Button>
@@ -201,7 +202,7 @@ function AlarmRow({
           <>
             {note}. {t('wakeup.needsCity')}{' '}
             <Link
-              to="/settings/schedule"
+              to="/settings/productivity"
               state={BACK}
               className="relative z-10 inline-block py-1 font-medium text-foreground underline underline-offset-4"
             >
@@ -221,7 +222,7 @@ function AlarmRow({
             onCheckedChange={(next) => switchTo(item, next, ctx)}
           />
         ) : (
-          <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+          <RowArrow />
         )
       }
     />

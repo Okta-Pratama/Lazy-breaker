@@ -26,7 +26,12 @@ export async function finishOnboarding(page: Page) {
 }
 
 export async function signOut(page: Page) {
-  await page.goto('/settings/account');
-  await page.getByRole('button', { name: 'Keluar' }).click();
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Keluar', exact: true }).click();
+  // Yang belum terkirim mengubah tulisan tombolnya menjadi "Tetap keluar".
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: /keluar/i })
+    .click();
   await expect(page).toHaveURL(/\/welcome|\/onboarding|\/auth\//);
 }

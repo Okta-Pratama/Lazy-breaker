@@ -94,7 +94,7 @@ describe('Profil saya', () => {
     await seedTeam(app);
     const link = await screen.findByRole('link', { name: /Tim Akhir/ });
     expect(link).toHaveAttribute('href', `/spaces/${TEAM}`);
-    await waitFor(() => expect(link).toHaveTextContent('Pemilik, 2 anggota'));
+    await waitFor(() => expect(link.closest('li')).toHaveTextContent('Pemilik, 2 anggota'));
   });
 });
 

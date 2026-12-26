@@ -159,7 +159,7 @@ function PrayerHint({ today }: { today: TodaySchedule }) {
   return (
     <div className="flex items-center gap-2 border-t">
       <Link
-        to="/settings/schedule"
+        to="/settings/productivity"
         state={BACK}
         className="flex min-h-12 min-w-0 flex-1 items-center py-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >

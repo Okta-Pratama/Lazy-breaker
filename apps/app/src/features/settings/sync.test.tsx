@@ -1,69 +1,108 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { enqueue } from '@lazy-breaker/db';
+import { enqueue, type LazyBreakerDb } from '@lazy-breaker/db';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
 
 const TS = '2026-12-01T00:00:00.000Z';
 
-describe('Pengaturan › Sinkronisasi', () => {
-  it('menampilkan status, waktu sync terakhir, dan tombol sinkron manual', async () => {
+const BOARD = {
+  id: 'b9',
+  user_id: TEST_USER,
+  title: 'Manual',
+  description: null,
+  color: null,
+  position: 0,
+  is_archived: false,
+  space_id: TEST_SPACE,
+  created_at: TS,
+  updated_at: TS,
+  deleted_at: null,
+};
+
+describe('Pengaturan › Data', () => {
+  it('menyebut sudah tersimpan dan kapan, dan bisa diperbarui sendiri', async () => {
     const { gateway, db } = await renderApp('/settings/sync');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
+    expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Data dan sinkron' }),
+      screen.getByText(/^Diperbarui baru saja\. Datamu sama di semua perangkat/),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Tersinkron')).toBeInTheDocument();
-    expect(screen.getByText(/Terakhir sinkron/)).toBeInTheDocument();
     // Perubahan lokal yang belum terkirim; tombol harus mengirimnya.
-    await db.rows('boards').put({
-      id: 'b9',
-      user_id: TEST_USER,
-      title: 'Manual',
-      description: null,
-      color: null,
-      position: 0,
-      is_archived: false,
-      space_id: TEST_SPACE,
-      created_at: TS,
-      updated_at: TS,
-      deleted_at: null,
-    });
+    await db.rows('boards').put(BOARD);
     await enqueue(db, 'boards', 'b9', Date.parse(TS));
-    await userEvent.click(screen.getByRole('button', { name: 'Sinkronkan sekarang' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbarui sekarang' }));
     await waitFor(() => expect(gateway.get('boards', 'b9')?.title).toBe('Manual'));
   });
 
-  it('antrean gagal: pesan ramah, lalu "Coba lagi" mengembalikannya ke antrean', async () => {
-    const { db, gateway } = await renderApp('/settings/sync');
+  it('tanpa internet: menunggu, menghitung yang belum terkirim, dan tanpa tombol percuma', async () => {
+    const { gateway, db } = await renderApp('/settings/sync');
+    expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
     gateway.setOnline(false);
-    await db.outbox_dead.add({
+    await db.rows('boards').put(BOARD);
+    await enqueue(db, 'boards', 'b9', Date.parse(TS));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbarui sekarang' }));
+    expect(await screen.findByText('Menunggu internet')).toBeInTheDocument();
+    expect(
+      screen.getByText('1 perubahan aman di perangkat ini dan dikirim saat internet kembali.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Perbarui sekarang' })).toBeNull();
+  });
+
+  it('server sedang bermasalah: yang belum terkirim disebut akan dicoba lagi', async () => {
+    const { gateway, db } = await renderApp('/settings/sync');
+    expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
+    await db.rows('boards').put(BOARD);
+    await enqueue(db, 'boards', 'b9', Date.parse(TS));
+    gateway.failTransientOnce();
+    await userEvent.click(screen.getByRole('button', { name: 'Perbarui sekarang' }));
+    expect(await screen.findByText('Sebagian belum terkirim')).toBeInTheDocument();
+  });
+
+  const reject = (db: LazyBreakerDb, code: string, payload: Record<string, unknown>) =>
+    db.outbox_dead.add({
       table: 'boards',
       rowId: 'b1',
-      payload: { title: 'Papan Kuliah' },
-      code: '42501',
+      payload,
+      code,
       message: 'new row violates row-level security policy',
       failedAt: TS,
     });
 
-    const list = await screen.findByRole('list', { name: 'Perubahan yang ditolak server' });
-    expect(within(list).getByText(/Server menolak perubahan ini/)).toBeInTheDocument();
-    await userEvent.click(within(list).getByRole('button', { name: 'Coba lagi' }));
+  it('yang ditolak menyebut apa dan kenapa; "Coba lagi" mengembalikannya ke antrean', async () => {
+    const { db, gateway } = await renderApp('/settings/sync');
+    expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Perlu diperiksa' })).toBeNull();
+    gateway.setOnline(false);
+    await reject(db, '42501', { title: 'Papan Kuliah' });
+
+    const list = await screen.findByRole('list', { name: 'Perlu diperiksa' });
+    expect(within(list).getByText('Papan tugas "Papan Kuliah"')).toBeInTheDocument();
+    expect(within(list).getByText(/kamu tidak punya izin mengubahnya/)).toBeInTheDocument();
+    await userEvent.click(
+      within(list).getByRole('button', { name: 'Coba lagi Papan tugas "Papan Kuliah"' }),
+    );
 
     await waitFor(async () => expect(await db.outbox_dead.count()).toBe(0));
     expect((await db.outbox.toArray()).some((e) => e.rowId === 'b1')).toBe(true);
   });
 
-  it('"Buang perubahan" menghapus entri gagal', async () => {
+  it('Buang selalu bertanya dulu, karena tidak bisa diurungkan', async () => {
+    const user = userEvent.setup();
     const { db } = await renderApp('/settings/sync');
-    await db.outbox_dead.add({
-      table: 'boards',
-      rowId: 'b2',
-      payload: {},
-      code: '23514',
-      message: 'check violation',
-      failedAt: TS,
-    });
-    await userEvent.click(await screen.findByRole('button', { name: 'Buang perubahan' }));
+    await reject(db, '23514', {});
+    // Tanpa nama pun jenis datanya tetap disebut.
+    const discard = await screen.findByRole('button', { name: 'Buang Papan tugas' });
+    await user.click(discard);
+    const ask = await screen.findByRole('alertdialog', { name: 'Buang perubahan ini?' });
+    await user.click(within(ask).getByRole('button', { name: 'Batal' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(await db.outbox_dead.count()).toBe(1);
+
+    await user.click(discard);
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Buang' }),
+    );
     await waitFor(async () => expect(await db.outbox_dead.count()).toBe(0));
   });
 });

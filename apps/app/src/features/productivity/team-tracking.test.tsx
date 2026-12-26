@@ -181,13 +181,9 @@ describe('idle timer ruang tim', () => {
     const user = userEvent.setup();
     const app = await renderApp('/settings/productivity');
     const { typeId } = await seedTeam(app, 'editor');
-    const field = await screen.findByLabelText('Tanya kalau tidak ada aktivitas (menit)');
-    expect(field).toHaveValue(5);
-    await user.clear(field);
-    await user.type(field, '0');
-    await user.click(
-      within(field.closest('form') as HTMLElement).getByRole('button', { name: 'Simpan' }),
-    );
+    const field = await screen.findByLabelText('Kalau timer ditinggal, tanya setelah');
+    expect(field).toHaveValue('5');
+    await user.selectOptions(field, 'Tidak pernah');
     await waitFor(async () => {
       const row = await app.db.rows('user_settings').get(TEST_USER);
       expect((row?.productivity as { idleAutoPauseMinutes?: number }).idleAutoPauseMinutes).toBe(0);

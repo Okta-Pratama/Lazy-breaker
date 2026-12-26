@@ -17,9 +17,18 @@ export const SchedulePanel = lazy(async () => ({
   default: (await import('./components/SchedulePanel')).SchedulePanel,
 }));
 
-/** Izin notifikasi beserta keadaannya, untuk Pengaturan › Pengingat. */
-export const ReminderCard = lazy(async () => ({
-  default: (await import('./components/ReminderCard')).ReminderCard,
+// Isi halaman pengaturan. Dimuat saat dibuka, seperti di atas.
+export const PrayerSettings = lazy(async () => ({
+  default: (await import('./components/PrayerSettings')).PrayerSettings,
+}));
+export const SleepSettings = lazy(async () => ({
+  default: (await import('./components/SleepSettings')).SleepSettings,
+}));
+export const ReminderStatus = lazy(async () => ({
+  default: (await import('./components/ReminderSettings')).ReminderStatus,
+}));
+export const ReminderTimes = lazy(async () => ({
+  default: (await import('./components/ReminderSettings')).ReminderTimes,
 }));
 
 const subpages = () => import('./routes/ScheduleSubpages');
@@ -56,7 +65,8 @@ export const scheduleRoutes: RouteObject[] = [
     path: 'schedule/:id',
     lazy: () => subpages().then((m) => ({ Component: m.ScheduleDetailPage })),
   },
-  { path: 'settings/schedule', lazy: () => import('./routes/ScheduleSettingsPage') },
+  // Kini satu halaman dengan pengaturan timer (About #234).
+  { path: 'settings/schedule', loader: () => redirect('/settings/productivity') },
 ];
 
 // Dipakai skor harian di Produktif (05 §5): kejadian & check-in per hari.

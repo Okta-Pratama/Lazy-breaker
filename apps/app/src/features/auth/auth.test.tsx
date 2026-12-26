@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoot } from '@/app/AppRoot';
@@ -108,19 +108,21 @@ describe('daftar dan lupa sandi', () => {
 });
 
 describe('keluar', () => {
+  const ask = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
+    return screen.findByRole('alertdialog', { name: 'Keluar dari perangkat ini?' });
+  };
+
   it('menghapus seluruh data lokal termasuk antrean, lalu membatalkan notifikasi', async () => {
-    const { db, platform, auth, router, gateway } = await renderApp('/settings/account');
+    const { db, platform, auth, router, gateway } = await renderApp('/settings');
     const cancelAll = vi.spyOn(platform.notifications, 'cancelAll');
     // Offline dengan perubahan yang belum terkirim (baris perangkat dari registrasi).
     gateway.setOnline(false);
-    await screen.findByRole('heading', { level: 1, name: 'Email dan kata sandi' });
     await waitFor(async () => expect(await db.outbox.count()).toBeGreaterThan(0));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
-    // Ada perubahan belum terkirim → konfirmasi bernama dulu.
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Keluar dan hapus data perangkat' }),
-    );
+    const dialog = await ask();
+    expect(dialog).toHaveTextContent(/perubahan belum terkirim ke akunmu dan akan hilang/);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tetap keluar' }));
 
     await waitFor(() => expect(auth.calls).toContain('signOut'));
     await waitFor(() => expect(cancelAll).toHaveBeenCalled());
@@ -128,12 +130,21 @@ describe('keluar', () => {
     expect(await db.outbox.count()).toBe(0);
     await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'));
   });
-});
 
-describe('keluar dengan antrean gagal', () => {
-  it('perubahan di antrean gagal (outbox_dead) juga diperingatkan sebelum dihapus', async () => {
-    const { db } = await renderApp('/settings/account');
-    await screen.findByRole('heading', { level: 1, name: 'Email dan kata sandi' });
+  it('semua sudah tersimpan: tetap ditanya, dan Batal tidak mengeluarkan', async () => {
+    const { auth, db } = await renderApp('/settings');
+    await waitFor(async () => expect(await db.outbox.count()).toBe(0));
+    const dialog = await ask();
+    // Baris perangkat bisa baru masuk antrean saat ditekan; tulisannya ikut begitu terkirim.
+    await waitFor(() => expect(dialog).toHaveTextContent('Semuanya tetap ada di akunmu'));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Batal' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(auth.calls).not.toContain('signOut');
+    expect(screen.getByRole('button', { name: 'Keluar' })).toHaveFocus();
+  });
+
+  it('yang ditolak server ikut diperingatkan, dan diarahkan ke Data (bukan ke internet)', async () => {
+    const { db } = await renderApp('/settings');
     await waitFor(async () => expect(await db.outbox.count()).toBe(0));
     await db.outbox_dead.add({
       table: 'boards',
@@ -143,11 +154,11 @@ describe('keluar dengan antrean gagal', () => {
       message: 'row-level security',
       failedAt: '2026-12-22T00:00:00.000Z',
     });
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Keluar' }));
-
-    expect(await screen.findByRole('alertdialog')).toHaveTextContent(
-      '1 perubahan belum terkirim ke server',
+    const dialog = await ask();
+    await waitFor(() =>
+      expect(dialog).toHaveTextContent(
+        '1 perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Buka Data dulu',
+      ),
     );
   });
 });

@@ -5,7 +5,7 @@ import {
   type PlannedNotification,
 } from '@lazy-breaker/platform';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
-import { configure, screen, waitFor } from '@testing-library/react';
+import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -223,10 +223,49 @@ describe('sinkron pengingat', () => {
       onAction: () => () => undefined,
     });
     await renderApp('/settings/reminders', { platform });
-    expect(await screen.findByText(/perlu izin notifikasi/)).toBeInTheDocument();
+    expect(await screen.findByText('Pengingat belum menyala')).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Izinkan notifikasi' }));
     expect(request).toHaveBeenCalledOnce();
-    expect(await screen.findByRole('button', { name: 'Buka pengaturan' })).toBeInTheDocument();
+    expect(await screen.findByText('Pengingat bisa telat beberapa menit')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buka pengaturan' })).toBeInTheDocument();
+  });
+
+  it('notifikasi yang diblokir menyebut langkah membukanya, bukan hanya bahwa ia mati', async () => {
+    const platform = createPlatform('web');
+    platform.notifications.checkPermission = () => Promise.resolve('denied');
+    await renderApp('/settings/reminders', { platform });
+    const status = await screen.findByRole('region', { name: 'Di perangkat ini' });
+    expect(within(status).getByText('Notifikasi dimatikan untuk Lazybreaker')).toBeVisible();
+    expect(
+      within(within(status).getAllByRole('list')[1] as HTMLElement).getAllByRole('listitem'),
+    ).toHaveLength(3);
+  });
+
+  it('kapan diingatkan dipilih di satu tempat: jadwal baru dan sholat', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/reminders');
+    const profile = await db.rows('profiles').get(TEST_USER);
+    if (!profile) throw new Error('profil belum ada');
+    // Tanpa kota tidak ada waktu sholat yang bisa diingatkan.
+    expect(
+      await screen.findByText('Pilih kota dulu supaya waktu sholat bisa dihitung.'),
+    ).toBeVisible();
+    await db.rows('profiles').put({ ...profile, latitude: -6.1754, longitude: 106.8272 });
+
+    await user.selectOptions(
+      screen.getByLabelText('Jadwal baru'),
+      screen.getByRole('option', { name: /^30\smnt sebelumnya$/ }),
+    );
+    await user.selectOptions(
+      await screen.findByLabelText('Sholat'),
+      screen.getByRole('option', { name: /^5\smnt sebelumnya dan saat adzan$/ }),
+    );
+    await waitFor(async () =>
+      expect((await db.rows('user_settings').get(TEST_USER))?.schedule).toMatchObject({
+        defaultReminderOffsets: [30],
+        prayer: { reminderOffsets: [5, 0] },
+      }),
+    );
   });
 });

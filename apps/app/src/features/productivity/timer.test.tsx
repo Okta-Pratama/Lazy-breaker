@@ -410,27 +410,125 @@ describe('pengingat istirahat', () => {
   }, 20_000);
 });
 
-describe('pengaturan Produktif', () => {
-  it('menambah jenis aktivitas, dan mengatur target tiap hari di Pengaturan Perkembangan', async () => {
+describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => {
+  const types = async (db: LazyBreakerDb) => db.rows('activity_types').toArray();
+  const form = (name: string) => screen.findByRole('dialog', { name });
+
+  it('jenis baru diperiksa namanya, dan besar hitungannya diberi contoh', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/productivity');
+    await seedTypes(db);
+    await screen.findByRole('button', { name: 'Ngoding' });
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+    const sheet = await form('Jenis baru');
+    const name = within(sheet).getByLabelText('Nama');
+    const save = within(sheet).getByRole('button', { name: 'Simpan' });
+    await user.click(save);
+    expect(name).toHaveAccessibleDescription('Isi nama jenisnya.');
+    await user.type(name, 'ngoding');
+    await user.click(save);
+    expect(name).toHaveAccessibleDescription('Sudah ada jenis dengan nama ini.');
+
+    await user.clear(name);
+    await user.type(name, 'Desain UI');
+    await user.selectOptions(within(sheet).getByLabelText('Dihitung untuk target'), 'Setengah');
+    expect(within(sheet).getByText(/^1 jam dihitung 30\smnt\.$/)).toBeVisible();
+    await user.click(save);
+    await waitFor(async () =>
+      expect((await types(db)).find((x) => x.name === 'Desain UI')).toMatchObject({
+        slug: 'desain-ui',
+        weight: 0.5,
+        is_productive: true,
+        position: 2,
+      }),
+    );
+    expect(
+      (await screen.findByRole('button', { name: 'Desain UI' })).closest('li'),
+    ).toHaveTextContent('Dihitung 50%');
+  });
+
+  it('"Tidak dihitung" tetap menyimpan bobotnya; jenis yang dihapus bisa dibuat lagi', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/productivity');
+    const { study } = await seedTypes(db);
+    await user.click(await screen.findByRole('button', { name: 'Belajar' }));
+    let sheet = await form('Ubah jenis');
+    await user.selectOptions(
+      within(sheet).getByLabelText('Dihitung untuk target'),
+      'Tidak dihitung',
+    );
+    vi.setSystemTime(later(1));
+    await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect((await types(db)).find((x) => x.id === study.id)).toMatchObject({
+        is_productive: false,
+        weight: 1,
+      }),
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Belajar' }));
+    sheet = await form('Ubah jenis');
+    vi.setSystemTime(later(2));
+    await user.click(within(sheet).getByRole('button', { name: 'Hapus' }));
+    expect(await screen.findByText('"Belajar" dihapus')).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Belajar' })).toBeNull());
+
+    // Server masih menyimpan baris lamanya dan menolak penanda yang sama.
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+    sheet = await form('Jenis baru');
+    await user.type(within(sheet).getByLabelText('Nama'), 'Belajar');
+    vi.setSystemTime(later(3));
+    await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect((await types(db)).filter((x) => x.name === 'Belajar').map((x) => x.slug)).toEqual(
+        expect.arrayContaining(['belajar', 'belajar-2']),
+      ),
+    );
+  });
+
+  it('"Membaca" tidak bisa dihapus karena dipakai mencatat waktu membaca', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/productivity');
+    await createRepository(db, 'activity_types', deps()).create({
+      slug: 'membaca',
+      name: 'Membaca',
+      icon: 'book-open',
+      color: '#2563eb',
+      is_productive: true,
+      weight: 1,
+      position: 0,
+    });
+    await user.click(await screen.findByRole('button', { name: 'Membaca' }));
+    const sheet = await form('Ubah jenis');
+    expect(within(sheet).getByText(/tidak bisa dihapus/)).toBeVisible();
+    expect(within(sheet).queryByRole('button', { name: 'Hapus' })).toBeNull();
+  });
+
+  it('lama fokus, kunci selama fokus, dan waktu papan tulis tersimpan saat dipilih', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/settings/productivity');
     await seedTypes(db);
-
-    expect(await screen.findByRole('heading', { name: 'Produktif', level: 1 })).toBeInTheDocument();
-    await user.type(await screen.findByLabelText('Jenis baru'), 'Desain UI');
-    await user.click(screen.getByRole('button', { name: 'Tambah jenis' }));
+    const focus = await screen.findByRole('region', { name: 'Fokus' });
+    await user.selectOptions(
+      within(focus).getByLabelText('Lama fokus dan istirahat'),
+      within(focus).getByRole('option', { name: /^50\smnt, istirahat 10\smnt$/ }),
+    );
+    await user.click(within(focus).getByRole('switch', { name: 'Kunci aplikasi selama fokus' }));
+    await user.selectOptions(
+      within(focus).getByLabelText('Waktu di papan tulis dicatat sebagai'),
+      await within(focus).findByRole('option', { name: 'Belajar' }),
+    );
+    const saved = async () => (await db.rows('user_settings').get(TEST_USER))?.productivity;
     await waitFor(async () =>
-      expect(
-        (await db.rows('activity_types').toArray()).find((x) => x.name === 'Desain UI'),
-      ).toMatchObject({ slug: 'desain-ui', weight: 1, is_productive: true, position: 2 }),
+      expect(await saved()).toMatchObject({
+        pomodoro: { focus: 50, shortBreak: 10, longBreak: 20, every: 3 },
+        focusLockDuringSession: false,
+        workspaceCountsAs: 'belajar',
+      }),
     );
 
     await router.navigate('/settings/coach');
     await user.selectOptions(await screen.findByLabelText('Target fokus tiap hari'), '240');
-    await waitFor(async () =>
-      expect((await db.rows('user_settings').get(TEST_USER))?.productivity).toMatchObject({
-        dailyTargetMinutes: 240,
-      }),
-    );
+    await waitFor(async () => expect(await saved()).toMatchObject({ dailyTargetMinutes: 240 }));
   }, 20_000);
 });

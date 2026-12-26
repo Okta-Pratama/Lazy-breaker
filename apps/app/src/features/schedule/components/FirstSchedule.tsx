@@ -1,8 +1,9 @@
 import { addDays, dayOfWeek, type LocalDay } from '@lazy-breaker/core';
 import { Button, ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
-import { ChevronRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { scheduleLink } from '../lib/prefill';
 
@@ -54,13 +55,7 @@ export function FirstSchedule({
               </Link>
             }
             note={t(`schedule.first.examples.${key}.when`)}
-            control={
-              <ChevronRight
-                aria-hidden="true"
-                className="size-[18px] text-muted-foreground"
-                strokeWidth={1.75}
-              />
-            }
+            control={<RowArrow />}
           />
         ))}
       </ul>

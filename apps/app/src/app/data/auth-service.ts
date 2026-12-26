@@ -10,6 +10,7 @@ export type AuthErrorReason =
   | 'email_not_confirmed'
   | 'email_taken'
   | 'weak_password'
+  | 'same_password'
   | 'rate_limited'
   | 'network'
   | 'unknown';
@@ -55,6 +56,8 @@ export function mapAuthError(error: SupabaseAuthError): AuthErrorReason {
       return 'email_taken';
     case 'weak_password':
       return 'weak_password';
+    case 'same_password':
+      return 'same_password';
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return 'rate_limited';

@@ -3,7 +3,6 @@ import { ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import {
   AlarmClock,
   Bell,
-  ChevronRight,
   Flag,
   Footprints,
   Lock,
@@ -16,6 +15,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useGuardSettings } from '@/app/data/guard-settings';
+import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { describeEffects, describeReminders, type Effect } from '../lib/describe';
 import { normalizeLink } from '../lib/meetings';
@@ -176,13 +176,7 @@ function Fact({
         )}
         {note ? <span className="mt-1 block text-sm text-muted-foreground">{note}</span> : null}
       </span>
-      {to ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="size-[18px] shrink-0 text-muted-foreground"
-          strokeWidth={1.75}
-        />
-      ) : null}
+      {to ? <RowArrow /> : null}
     </li>
   );
 }

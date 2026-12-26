@@ -42,7 +42,7 @@ export function ProfileHeader({
           </Link>
         </Button>
       </div>
-      <div className="flex items-start justify-between gap-4 sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 sm:px-6">
         <ProfilePhoto
           path={photoPath}
           name={name}

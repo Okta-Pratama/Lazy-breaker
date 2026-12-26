@@ -314,12 +314,55 @@ describe('Hari Ini', () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     const name = 'Atur lokasi agar waktu sholat muncul';
-    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/settings/schedule');
+    expect(await screen.findByRole('link', { name })).toHaveAttribute(
+      'href',
+      '/settings/productivity',
+    );
     await user.click(screen.getByRole('button', { name: 'Tutup petunjuk lokasi' }));
     await waitFor(() => expect(screen.queryByRole('link', { name })).toBeNull());
     expect((await db.rows('user_settings').get(TEST_USER))?.ui).toMatchObject({
       prayerHintDismissed: true,
     });
+  });
+});
+
+describe('perangkat di zona waktu lain', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+  const zone = async (db: LazyBreakerDb) => (await db.rows('profiles').get(TEST_USER))?.timezone;
+
+  it('ditanya sekali di Hari Ini; diganti dengan satu tekan dan bisa diurungkan', async () => {
+    vi.stubEnv('TZ', 'Asia/Makassar');
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    expect(
+      await screen.findByText(
+        'Perangkat ini memakai jam WITA, sedangkan jadwalmu memakai jam WIB.',
+      ),
+    ).toBeVisible();
+    // `runUndoable` mengenali yang berubah dari jamnya.
+    vi.setSystemTime(new Date(NOW.getTime() + 1000));
+    await user.click(screen.getByRole('button', { name: 'Ganti ke WITA' }));
+    await waitFor(async () => expect(await zone(db)).toBe('Asia/Makassar'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Tetap WIB' })).toBeNull());
+    vi.setSystemTime(new Date(NOW.getTime() + 2000));
+    await user.click(await screen.findByRole('button', { name: 'Urungkan' }));
+    await waitFor(async () => expect(await zone(db)).toBe('Asia/Jakarta'));
+  });
+
+  it('yang memilih tetap tidak ditanya lagi', async () => {
+    vi.stubEnv('TZ', 'Asia/Makassar');
+    const first = await renderApp('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Tetap WIB' }));
+    expect(screen.queryByText(/Perangkat ini memakai jam/)).toBeNull();
+    expect(await zone(first.db)).toBe('Asia/Jakarta');
+    first.unmount();
+
+    await renderApp('/');
+    await screen.findByRole('heading', { level: 1, name: /^Hari Ini/ });
+    await screen.findByRole('link', { name: 'Atur lokasi agar waktu sholat muncul' });
+    expect(screen.queryByText(/Perangkat ini memakai jam/)).toBeNull();
   });
 });
 
@@ -474,6 +517,16 @@ describe('Jam tidur', () => {
 });
 
 describe('Detail jadwal', () => {
+  it('jadwal yang sudah tidak ada: dijelaskan, dan ada tombol ke daftar jadwal', async () => {
+    const { router } = await renderApp('/schedule/0193a000-0000-7000-8000-00000000dead');
+    expect(await screen.findByText('Jadwal tidak ditemukan')).toBeVisible();
+    expect(screen.getByText(/Mungkin sudah dihapus/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Lihat jadwal' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toBe('?view=schedule');
+    });
+  });
+
   it('ditulis sebagai kalimat; alarmnya sudah terisi dan pulang ke sini lagi', async () => {
     const user = userEvent.setup();
     const kuliah = eventRow({
@@ -797,15 +850,75 @@ describe('Halaman Jadwal', () => {
     await user.click(screen.getByRole('button', { name: 'Bulan berikutnya' }));
     expect(screen.getByText('Januari 2027')).toBeInTheDocument();
   });
+});
 
-  it('pengaturan: matikan check-in sholat', async () => {
+describe('Sholat dan Tidur di Pengaturan Produktif (About #234)', () => {
+  const settings = async (db: LazyBreakerDb) => db.rows('user_settings').get(TEST_USER);
+
+  it('jam sholat digeser atau disembunyikan, dan jamnya langsung ikut berubah', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/schedule');
-    await user.click(await screen.findByRole('checkbox', { name: 'Tanya check-in sholat' }));
+    const { db } = await renderApp('/settings/productivity');
+    await setLocation(db);
+    const prayer = await screen.findByRole('region', { name: 'Sholat' });
+    const times = await within(prayer).findByRole('button', { name: 'Jam sholat' });
+    expect(times.closest('li')).toHaveTextContent(/Subuh \d\d[.:]\d\d.*Isya \d\d[.:]\d\d/);
+    await user.click(times);
+    const sheet = await screen.findByRole('dialog', { name: 'Jam sholat' });
+    const subuh = within(sheet).getByLabelText('Geser Subuh');
+    const before = subuh.closest('li')?.textContent;
+    await user.selectOptions(subuh, '3 menit lebih lambat');
+    await waitFor(() => expect(subuh.closest('li')?.textContent).not.toBe(before));
+    await user.selectOptions(within(sheet).getByLabelText('Geser Isya'), 'Tidak ditampilkan');
+    await user.selectOptions(
+      within(sheet).getByLabelText('Lama sholat'),
+      within(sheet).getByRole('option', { name: /^30\smnt$/ }),
+    );
     await waitFor(async () =>
-      expect((await db.rows('user_settings').get(TEST_USER))?.productivity).toMatchObject({
-        prayerCheckins: false,
+      expect((await settings(db))?.schedule).toMatchObject({
+        prayer: {
+          adjustments: { subuh: 3 },
+          enabledPrayers: ['subuh', 'dzuhur', 'ashar', 'maghrib'],
+          durationMinutes: 30,
+        },
       }),
+    );
+    await user.click(within(sheet).getByRole('button', { name: 'Selesai' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(times.closest('li')).not.toHaveTextContent('Isya');
+  });
+
+  it('tanda selesai dan kuncinya; semuanya hilang saat waktu sholat dimatikan', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/productivity');
+    await setLocation(db);
+    const prayer = await screen.findByRole('region', { name: 'Sholat' });
+    await user.click(
+      await within(prayer).findByRole('switch', { name: 'Tandai selesai untuk sholat' }),
+    );
+    await user.selectOptions(within(prayer).getByLabelText('Kunci aplikasi saat sholat'), 'none');
+    await waitFor(async () => {
+      expect((await settings(db))?.productivity).toMatchObject({ prayerCheckins: false });
+      expect((await settings(db))?.schedule).toMatchObject({ prayer: { guardMode: 'none' } });
+    });
+    await user.click(within(prayer).getByRole('switch', { name: 'Tampilkan waktu sholat' }));
+    await waitFor(() => expect(within(prayer).queryByLabelText('Kota')).toBeNull());
+    expect(within(prayer).getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('batas tidur dipilih, bukan diketik, jadi tersimpan persis yang dipilih', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/productivity');
+    const least = await screen.findByLabelText('Beri tahu kalau tidur kurang dari');
+    await user.selectOptions(least, screen.getByRole('option', { name: /^8\sjam$/ }));
+    await waitFor(async () =>
+      expect((await settings(db))?.schedule).toMatchObject({ sleep: { minHealthyMinutes: 480 } }),
+    );
+    await user.selectOptions(least, 'Tidak perlu');
+    await waitFor(async () =>
+      expect((await settings(db))?.schedule).toMatchObject({ sleep: { minHealthyMinutes: 0 } }),
+    );
+    expect(screen.getByRole('link', { name: 'Jam tidur' }).closest('li')).toHaveTextContent(
+      'Belum diisi',
     );
   });
 });

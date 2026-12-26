@@ -2,7 +2,7 @@ import type { MonthNumbers } from '@lazy-breaker/core';
 import { useTranslation } from 'react-i18next';
 import { formatMinutes } from './format-minutes';
 
-/** Angka bulan ini berjajar dalam satu kartu. */
+/** Angka bulan ini. Berjajar tanpa kotak, dan turun baris bila hurufnya besar. */
 export function ProfileNumbers({ numbers }: { numbers: MonthNumbers }) {
   const { t } = useTranslation();
   const items = [
@@ -11,11 +11,11 @@ export function ProfileNumbers({ numbers }: { numbers: MonthNumbers }) {
     { value: t('profile.booksCount', { count: numbers.booksWritten }), label: t('profile.books') },
   ];
   return (
-    <dl className="grid auto-cols-fr grid-flow-col divide-x rounded-lg border bg-card py-4">
+    <dl className="flex flex-wrap gap-x-6 gap-y-4 sm:gap-x-10">
       {items.map(({ value, label }) => (
-        <div key={label} className="flex flex-col-reverse px-2 text-center">
-          <dt className="mt-0.5 text-xs text-muted-foreground">{label}</dt>
-          <dd className="font-medium">{value}</dd>
+        <div key={label} className="flex flex-col-reverse">
+          <dt className="mt-1 text-xs text-muted-foreground">{label}</dt>
+          <dd className="text-base font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>

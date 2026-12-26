@@ -2,7 +2,7 @@ import { cn } from '@lazy-breaker/ui';
 import { useId, type ReactNode } from 'react';
 
 export const SELECT_CLASS =
-  'h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
+  'h-11 rounded-md border border-input bg-card px-3 text-base font-normal text-ellipsis outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm';
 
 /** `<select>` berlabel (label terlihat, mengikuti gaya TextField). */
 export function SelectField({

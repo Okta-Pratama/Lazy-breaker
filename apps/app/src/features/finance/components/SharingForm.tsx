@@ -1,12 +1,13 @@
 import type { RuleIssue } from '@lazy-breaker/core';
 import { Button, ChoiceDialog, cn, ROW_LINK_CLASS } from '@lazy-breaker/ui';
-import { ChevronRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { AskBeforeLeaving } from '@/shared/AskBeforeLeaving';
 import { Fold } from '@/shared/Fold';
+import { RowArrow } from '@/shared/RowArrow';
 import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoableAction } from '@/shared/use-undoable';
@@ -215,11 +216,7 @@ export function SharingForm({
                 : formatRupiah(amount)}
           </span>
         )}
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground"
-          strokeWidth={1.75}
-        />
+        <RowArrow />
       </div>
     );
   };

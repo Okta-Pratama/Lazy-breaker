@@ -53,6 +53,7 @@ export function LocationPicker({
       <div className="flex flex-wrap items-end gap-2">
         <SelectField
           label={t('location.city')}
+          className="flex-[1_1_11rem]"
           value={known ? (value?.city ?? '') : value ? GPS : ''}
           onChange={(name) => {
             const city = CITIES.find((c) => c.name === name);

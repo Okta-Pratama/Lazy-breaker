@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { androidPlatformWith, FakeGuard } from '@/test/fake-guard';
@@ -30,13 +30,14 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
     await userEvent.click(await screen.findByRole('radio', { name: '2 jam' }));
     await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
 
-    // Langkah Selesai menjelaskan inti aplikasi dan jadwal tidur yang sudah dibuat.
-    expect(await screen.findByText('Rencanakan harimu')).toBeInTheDocument();
-    expect(screen.getByText('Dapatkan Waktu Santai')).toBeInTheDocument();
-    expect(
-      await screen.findByText(/Jadwal tidurmu \(23:00–05:30\) sudah dibuat/),
-    ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Mulai pakai Lazybreaker' }));
+    // Langkah Selesai menjelaskan inti aplikasi dan jadwal tidur yang sudah dibuat. Panel di samping
+    // menulis hal yang sama di setiap langkah, jadi tunggu tombol langkah ini lalu cari di formulirnya.
+    const mulai = await screen.findByRole('button', { name: 'Mulai pakai Lazybreaker' });
+    const isi = within(mulai.closest('form') as HTMLElement);
+    expect(isi.getByText('Rencanakan harimu')).toBeInTheDocument();
+    expect(isi.getByText('Dapatkan Waktu Santai')).toBeInTheDocument();
+    expect(await isi.findByText(/Jadwal tidurmu \(23:00–05:30\) sudah dibuat/)).toBeInTheDocument();
+    await userEvent.click(mulai);
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     const profile = await db.rows('profiles').get(TEST_USER);
@@ -78,23 +79,38 @@ describe('onboarding langkah 3–6 (09-ui-ux §5)', () => {
     expect(sleepEvents[0]?.start_time).toBe('23:30');
   });
 
-  it('zona lain: diketik dan ditolak bila tidak dikenal', async () => {
+  it('pengaturan akun belum terunduh: langkahnya menunggu, bukan macet setelah "Lanjut"', async () => {
+    const { db } = await renderApp('/onboarding/schedule', { onboarded: false });
+    const lanjut = await screen.findByRole('button', { name: 'Lanjut' });
+    const row = await db.rows('user_settings').get(TEST_USER);
+    if (!row) throw new Error('baris pengaturan tidak ada');
+    // Profil dan pengaturan diunduh bersamaan, jadi profil bisa tiba lebih dulu.
+    await db.rows('user_settings').delete(TEST_USER);
+    expect(await screen.findByRole('status')).toHaveTextContent('Menyiapkan data akunmu');
+    expect(lanjut).not.toBeInTheDocument();
+    await db.rows('user_settings').put(row);
+    await userEvent.click(await screen.findByRole('button', { name: 'Lanjut' }));
+    expect(await screen.findByRole('radio', { name: '2 jam' })).toBeInTheDocument();
+  });
+
+  it('zona lain dipilih dari daftar kota, jadi tidak bisa salah ketik', async () => {
     const { db } = await renderApp('/onboarding/timezone', { onboarded: false });
     await userEvent.click(await screen.findByRole('radio', { name: 'Zona lain' }));
-    await fill('Nama zona waktu', 'Asia/Singapore');
+    await userEvent.selectOptions(screen.getByLabelText('Pilih zona'), 'Singapore');
     await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
     await screen.findByLabelText('Jam tidur');
     expect((await db.rows('profiles').get(TEST_USER))?.timezone).toBe('Asia/Singapore');
   });
 
-  it('menolak zona waktu yang tidak dikenal', async () => {
-    await renderApp('/onboarding/timezone', { onboarded: false });
+  it('kembali memilih zona Indonesia menutup daftarnya', async () => {
+    const { db } = await renderApp('/onboarding/timezone', { onboarded: false });
     await userEvent.click(await screen.findByRole('radio', { name: 'Zona lain' }));
-    await fill('Nama zona waktu', 'Mars/Base');
-    await userEvent.tab();
-    expect(await screen.findByText(/Zona waktu tidak dikenal/)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Pilih zona'), 'Singapore');
+    await userEvent.click(screen.getByRole('radio', { name: /^WITA/ }));
+    expect(screen.queryByLabelText('Pilih zona')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
-    expect(screen.getByLabelText('Nama zona waktu')).toBeInTheDocument();
+    await screen.findByLabelText('Jam tidur');
+    expect((await db.rows('profiles').get(TEST_USER))?.timezone).toBe('Asia/Makassar');
   });
 
   it('lokasi opsional: "Pakai lokasi saat ini" mengisi koordinat untuk waktu sholat', async () => {

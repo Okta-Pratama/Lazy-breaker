@@ -1,34 +1,25 @@
-import { isValidTimeZone } from '@lazy-breaker/core';
-import { TextField } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { LocationPicker, type PickedLocation } from '@/shared/LocationPicker';
-import { useFormField } from '@/shared/use-form-field';
+import { deviceTimeZone, INDONESIA_ZONES } from '@/shared/time-zones';
+import { ZoneSelect } from '@/shared/ZoneSelect';
 import { StepLayout } from '../components/StepLayout';
 import { useOnboarding } from '../lib/use-onboarding';
 
-/** Tiga zona Indonesia ditampilkan sebagai pilihan; zona lain diketik (mis. pengguna di luar negeri). */
-const INDONESIA_ZONES = ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'] as const;
-type ZoneChoice = (typeof INDONESIA_ZONES)[number] | 'other';
-
-function zoneChoiceOf(zone: string): ZoneChoice {
-  return (INDONESIA_ZONES as readonly string[]).includes(zone) ? (zone as ZoneChoice) : 'other';
-}
+const OTHER = 'other';
 
 /** Langkah 3: zona waktu & lokasi (lokasi opsional, untuk waktu sholat). */
 export function Component() {
   const { t } = useTranslation();
   const profile = useProfile();
   const onboarding = useOnboarding();
-  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const initialZone = profile?.timezone ?? deviceZone;
-  const [choice, setChoice] = useState<ZoneChoice>(zoneChoiceOf(initialZone));
-  const timezone = useFormField(
-    (v) => (isValidTimeZone(v.trim()) ? null : t('onboarding.timezone.invalid')),
-    initialZone,
+  const [zone, setZone] = useState<string>(
+    profile?.timezone ?? deviceTimeZone() ?? INDONESIA_ZONES[0],
   );
+  // Tiga zona Indonesia langsung terlihat; yang tinggal di luar negeri memilih dari daftar.
+  const [other, setOther] = useState(!(INDONESIA_ZONES as readonly string[]).includes(zone));
   const [location, setLocation] = useState<PickedLocation | null>(
     profile?.latitude != null && profile.longitude != null
       ? { latitude: profile.latitude, longitude: profile.longitude, city: profile.city }
@@ -37,12 +28,6 @@ export function Component() {
   const [busy, setBusy] = useState(false);
 
   async function next() {
-    let zone: string = choice;
-    if (choice === 'other') {
-      timezone.touch();
-      if (!timezone.valid) return;
-      zone = timezone.value.trim();
-    }
     setBusy(true);
     await onboarding.updateProfile({
       timezone: zone,
@@ -67,22 +52,16 @@ export function Component() {
             value,
             label: t(`onboarding.timezone.zones.${value.replace('Asia/', '').toLowerCase()}`),
           })),
-          { value: 'other' as const, label: t('onboarding.timezone.other') },
+          { value: OTHER, label: t('onboarding.timezone.other') },
         ]}
-        value={choice}
-        onChange={setChoice}
+        value={other ? OTHER : zone}
+        onChange={(value) => {
+          setOther(value === OTHER);
+          if (value !== OTHER) setZone(value);
+        }}
         variant="list"
       />
-      {choice === 'other' ? (
-        <TextField
-          label={t('onboarding.timezone.otherField')}
-          hint={t('onboarding.timezone.hint')}
-          autoComplete="off"
-          spellCheck={false}
-          error={timezone.error}
-          {...timezone.inputProps}
-        />
-      ) : null}
+      {other ? <ZoneSelect label={t('zones.pick')} value={zone} onChange={setZone} /> : null}
       <div className="flex flex-col gap-2 rounded-lg border bg-card p-5">
         <p className="text-sm font-medium">{t('onboarding.location.title')}</p>
         <p className="text-sm text-muted-foreground">{t('onboarding.location.description')}</p>

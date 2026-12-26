@@ -1,8 +1,9 @@
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
+import { Button, Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { appVersion } from '@/app/data/device';
 import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
+import { Question } from '../components/Question';
 
 const ISSUES_URL = 'https://github.com/Okta-Pratama/Lazy-breaker/issues/new';
 const FAQ = ['start', 'offline', 'prayer', 'reminder', 'relax', 'team', 'privacy'] as const;
@@ -18,29 +19,18 @@ export function Component() {
   const subject = encodeURIComponent(t('help.reportSubject'));
 
   return (
-    <Page title={t('help.title')} description={t('help.description')} backTo="/settings">
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-labelledby="faq-title">
-          <h2 id="faq-title" className="mb-3 text-base font-semibold tracking-tight">
-            {t('help.faqTitle')}
-          </h2>
-          <div className="divide-y rounded-lg border bg-card">
+    <Page title={t('help.title')} backTo="/settings">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-x-14">
+        <Section id="help-faq" title={t('help.faqTitle')}>
+          <ul className="divide-y border-t">
             {FAQ.map((key) => (
-              <details key={key} className="px-5">
-                <summary className="flex min-h-14 cursor-pointer items-center py-3 text-sm font-medium">
-                  {t(`help.faq.${key}.q`)}
-                </summary>
-                <p className="pb-4 text-sm text-muted-foreground">{t(`help.faq.${key}.a`)}</p>
-              </details>
+              <Question key={key} id={key} />
             ))}
-          </div>
-        </section>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('help.reportTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">{t('help.reportDescription')}</p>
+          </ul>
+        </Section>
+        <Section id="help-report" title={t('help.reportTitle')}>
+          <div className="flex flex-col items-start gap-4 border-t pt-4 text-sm">
+            <p className="max-w-[70ch] text-muted-foreground">{t('help.reportDescription')}</p>
             {email ? (
               <Button asChild>
                 <a href={`mailto:${email}?subject=${subject}&body=${encodeURIComponent(body)}`}>
@@ -57,11 +47,9 @@ export function Component() {
                 {t('help.openIssue')}
               </a>
             </Button>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {t('help.version', { version })}
-            </p>
-          </CardContent>
-        </Card>
+            <p className="text-muted-foreground tabular-nums">{t('help.version', { version })}</p>
+          </div>
+        </Section>
       </div>
     </Page>
   );

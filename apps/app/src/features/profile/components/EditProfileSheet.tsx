@@ -1,12 +1,15 @@
 import { COVERS, type Cover, type RowOf } from '@lazy-breaker/core';
 import { Button, cn, Sheet, SheetContent, SheetHeader, Switch, TextField } from '@lazy-breaker/ui';
 import { Image } from 'lucide-react';
-import { useId, useRef, useState, type SyntheticEvent } from 'react';
+import { useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { COVER_CLASS } from '@/shared/cover';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
+import { SheetActions } from '@/shared/SheetActions';
+import { TextAreaField } from '@/shared/TextAreaField';
+import { useFocusError } from '@/shared/use-focus-error';
 import { resizePhoto } from '../lib/resize-photo';
 
 const BIO_MAX = 240;
@@ -40,15 +43,15 @@ function EditForm({ profile, onDone }: { profile: RowOf<'profiles'>; onDone: () 
   const [headline, setHeadline] = useState(profile.headline ?? '');
   const [bio, setBio] = useState(profile.bio ?? '');
   const [showStats, setShowStats] = useState(profile.show_stats);
-  const [nameError, setNameError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
-  const bioId = useId();
+  const form = useFocusError(errors);
 
   const save = async (e: SyntheticEvent) => {
     e.preventDefault();
     if (!repo) return;
     if (name.trim() === '') {
-      setNameError(t('auth.validation.name'));
+      setErrors([t('profile.nameEmpty')]);
       return;
     }
     try {
@@ -67,11 +70,11 @@ function EditForm({ profile, onDone }: { profile: RowOf<'profiles'>; onDone: () 
   };
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={(e) => void save(e)}>
+    <form ref={form} noValidate className="flex flex-col gap-6" onSubmit={(e) => void save(e)}>
       <PhotoField profile={profile} name={name} />
       <fieldset>
         <legend className="mb-2 text-sm font-medium">{t('profile.cover')}</legend>
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-4 gap-2">
           {COVERS.map((option) => (
             <label
               key={option}
@@ -100,10 +103,10 @@ function EditForm({ profile, onDone }: { profile: RowOf<'profiles'>; onDone: () 
         autoComplete="nickname"
         maxLength={60}
         value={name}
-        error={nameError}
+        error={errors[0] ?? null}
         onChange={(e) => {
           setName(e.target.value);
-          setNameError(null);
+          setErrors([]);
         }}
       />
       <TextField
@@ -113,27 +116,20 @@ function EditForm({ profile, onDone }: { profile: RowOf<'profiles'>; onDone: () 
         value={headline}
         onChange={(e) => setHeadline(e.target.value)}
       />
-      <div className="flex flex-col gap-2">
-        <label htmlFor={bioId} className="text-sm font-medium">
-          {t('profile.bio')}
-        </label>
-        <textarea
-          id={bioId}
-          aria-describedby={`${bioId}-left`}
-          rows={3}
-          maxLength={BIO_MAX}
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          className="rounded-md border border-input bg-card p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        />
-        <p id={`${bioId}-left`} className="text-xs text-muted-foreground">
-          {t('profile.bioLeft', { count: BIO_MAX - bio.length })}
-        </p>
-      </div>
-      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border bg-card px-4 py-2.5">
+      <TextAreaField
+        label={t('profile.bio')}
+        hint={t('profile.bioLeft', { count: BIO_MAX - bio.length })}
+        rows={3}
+        maxLength={BIO_MAX}
+        value={bio}
+        onChange={(e) => setBio(e.target.value)}
+      />
+      <label className="flex cursor-pointer items-center justify-between gap-4">
         <span className="min-w-0">
           <span className="block text-sm font-medium">{t('profile.showStats')}</span>
-          <span className="block text-xs text-muted-foreground">{t('profile.showStatsHint')}</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            {t('profile.showStatsHint')}
+          </span>
         </span>
         <Switch
           checked={showStats}
@@ -146,9 +142,14 @@ function EditForm({ profile, onDone }: { profile: RowOf<'profiles'>; onDone: () 
           {t('profile.saveFailed')}
         </p>
       ) : null}
-      <Button type="submit" size="lg">
-        {t('profile.save')}
-      </Button>
+      <SheetActions>
+        <Button type="button" size="lg" variant="outline" onClick={onDone}>
+          {t('settings.account.cancel')}
+        </Button>
+        <Button type="submit" size="lg">
+          {t('profile.save')}
+        </Button>
+      </SheetActions>
     </form>
   );
 }
@@ -183,7 +184,7 @@ function PhotoField({ profile, name }: { profile: RowOf<'profiles'>; name: strin
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <ProfilePhoto path={profile.avatar_path} name={name} className="size-16 text-base" />
         <input
           ref={input}

@@ -102,6 +102,32 @@ export function describeReminders(
   });
 }
 
+/** Seperti di atas untuk sholat: "10 mnt sebelumnya dan saat masuk waktu". */
+export function describePrayerReminders(
+  offsets: readonly number[],
+  locale: string,
+  t: TFunction,
+): string {
+  if (offsets.length === 0) return t('schedule.form.noReminder');
+  const list = [...offsets]
+    .sort((a, b) => b - a)
+    .map((m) => (m === 0 ? t('schedule.settings.prayer.reminderNow') : describeReminder(m, t)));
+  return sentence(new Intl.ListFormat(locale, { type: 'conjunction' }).format(list));
+}
+
+/** Satu pilihan pengingat jadwal: "10 mnt sebelumnya", "Saat mulai", atau "Tidak diingatkan". */
+export function describeReminderChoice(
+  offsets: readonly number[],
+  locale: string,
+  t: TFunction,
+): string {
+  if (offsets.length === 0) return t('schedule.form.noReminder');
+  const list = [...offsets].sort((a, b) => b - a).map((m) => describeReminder(m, t));
+  return sentence(new Intl.ListFormat(locale, { type: 'conjunction' }).format(list));
+}
+
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export interface Effect {
   kind: 'must' | 'flexible' | 'locks' | 'silent' | 'vibrate';
   text: string;

@@ -1,9 +1,9 @@
 import { createRepository } from '@lazy-breaker/db';
 import { newId } from '@lazy-breaker/core';
 import { createPlatform, type ExportFile } from '@lazy-breaker/platform';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
 
 const board = (title: string) => ({
@@ -15,34 +15,106 @@ const board = (title: string) => ({
   space_id: TEST_SPACE,
 });
 
-describe('Pengaturan › Akun', () => {
-  it('ganti kata sandi memeriksa kata sandi sekarang; ganti email mengirim tautan', async () => {
+describe('Ganti email', () => {
+  it('memeriksa isiannya, lalu menyebut dua alamat yang harus dibuka', async () => {
     const user = userEvent.setup();
-    const { auth } = await renderApp('/settings/account');
-    const signIn = vi
-      .spyOn(auth, 'signIn')
-      .mockResolvedValueOnce({ ok: false, reason: 'invalid_credentials' })
-      .mockResolvedValue({ ok: true });
-    const update = vi.spyOn(auth, 'updatePassword').mockResolvedValue({ ok: true });
-    await user.type(await screen.findByLabelText('Kata sandi sekarang'), 'sandi-lama-1');
-    await user.type(screen.getByLabelText('Kata sandi baru'), 'sandi-baru-1');
-    await user.click(screen.getByRole('button', { name: 'Ganti kata sandi' }));
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(update).not.toHaveBeenCalled();
+    const { auth } = await renderApp('/settings');
+    const open = await screen.findByRole('button', { name: 'Email' });
+    await user.click(open);
+    const sheet = await screen.findByRole('dialog', { name: 'Ganti email' });
+    const field = within(sheet).getByLabelText('Email baru');
+    const send = within(sheet).getByRole('button', { name: 'Kirim tautan' });
+    await user.click(send);
+    expect(field).toHaveAccessibleDescription(/Masukkan email yang valid/);
+    expect(field).toHaveFocus();
+    await user.type(field, 'OKTA@test.local');
+    await user.click(send);
+    expect(field).toHaveAccessibleDescription('Ini email yang sedang kamu pakai.');
+    expect(auth.calls.some((call) => call.startsWith('updateEmail'))).toBe(false);
 
-    await user.click(screen.getByRole('button', { name: 'Ganti kata sandi' }));
-    expect(await screen.findByText('Kata sandi diganti.')).toBeInTheDocument();
-    expect(signIn).toHaveBeenLastCalledWith('okta@test.local', 'sandi-lama-1');
-    expect(update).toHaveBeenCalledWith('sandi-baru-1');
-
-    const email = screen.getByLabelText('Email');
-    await user.clear(email);
-    await user.type(email, 'baru@test.local');
-    await user.click(screen.getByRole('button', { name: 'Ganti email' }));
-    expect(await screen.findByText(/Tautan konfirmasi sudah dikirim/)).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, 'baru@test.local');
+    await user.click(send);
+    const sent = await within(sheet).findByRole('status');
+    expect(
+      within(sent)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['okta@test.local', 'baru@test.local']);
     expect(auth.calls).toContain('updateEmail:baru@test.local');
+    await user.click(within(sheet).getByRole('button', { name: 'Mengerti' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(open).toHaveFocus();
+  });
+});
+
+describe('Ganti kata sandi', () => {
+  const open = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole('button', { name: 'Kata sandi' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Ganti kata sandi' });
+    return {
+      sheet,
+      old: within(sheet).getByLabelText('Kata sandi sekarang'),
+      next: within(sheet).getByLabelText('Kata sandi baru'),
+      save: within(sheet).getByRole('button', { name: 'Ganti kata sandi' }),
+    };
+  };
+
+  it('kesalahannya ditulis di isian yang salah, dan sandinya tidak tertinggal di layar', async () => {
+    const user = userEvent.setup();
+    const { auth } = await renderApp('/settings');
+    auth.users.set('okta@test.local', { id: TEST_USER, password: 'sandi-lama-1', confirmed: true });
+    const { old, next, save } = await open(user);
+
+    await user.click(save);
+    expect(old).toHaveAccessibleDescription(/Isi kata sandi yang sekarang\./);
+    expect(next).toHaveAccessibleDescription(/Minimal 8 karakter\./);
+    expect(old).toHaveFocus();
+
+    await user.type(old, 'sandi-keliru');
+    await user.type(next, 'sandi-baru-1');
+    await user.click(save);
+    await waitFor(() => expect(old).toHaveAccessibleDescription(/Kata sandi ini tidak cocok\./));
+    expect(auth.calls.some((call) => call.startsWith('updatePassword'))).toBe(false);
+
+    await user.clear(old);
+    await user.type(old, 'sandi-lama-1');
+    await user.clear(next);
+    await user.type(next, 'sandi-lama-1');
+    await user.click(save);
+    expect(next).toHaveAccessibleDescription(/harus berbeda dari yang sekarang/);
+
+    await user.clear(next);
+    await user.type(next, 'sandi-baru-1');
+    await user.click(save);
+    expect(await screen.findByText('Kata sandi diganti')).toBeVisible();
+    expect(auth.calls).toContain('updatePassword:12');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    const again = await open(user);
+    expect(again.old).toHaveValue('');
+    expect(again.next).toHaveValue('');
   });
 
+  it('lupa kata sandi: tautannya dikirim ke email akun ini; tanpa internet disebut', async () => {
+    const user = userEvent.setup();
+    const { auth } = await renderApp('/settings');
+    const { sheet, old, next, save } = await open(user);
+    auth.networkDown = true;
+    await user.type(old, 'sandi-lama-1');
+    await user.type(next, 'sandi-baru-1');
+    await user.click(save);
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(/Periksa internet/);
+
+    await user.click(within(sheet).getByRole('button', { name: 'Lupa kata sandi?' }));
+    expect(await within(sheet).findByRole('status')).toHaveTextContent(
+      'Tautan untuk membuat kata sandi baru sudah dikirim ke okta@test.local.',
+    );
+    expect(auth.calls).toContain('reset:okta@test.local');
+  });
+});
+
+describe('Pengaturan › Data', () => {
   it('unduh data: hanya baris milik sendiri yang belum dihapus', async () => {
     const user = userEvent.setup();
     const saved: ExportFile[] = [];
@@ -65,7 +137,9 @@ describe('Pengaturan › Akun', () => {
     );
 
     await user.click(await screen.findByRole('button', { name: 'Unduh data' }));
-    expect(await screen.findByText('Data siap.')).toBeInTheDocument();
+    // Nama berkasnya disebut, supaya bisa dicari lagi.
+    expect(await screen.findByText(/^lazybreaker-data-\d{4}-\d{2}-\d{2}\.json$/)).toBeVisible();
+    expect(screen.getByText('Tersimpan di folder unduhan:')).toBeVisible();
     const text = await saved[0]?.data.text();
     expect(text).toContain('Papanku');
     expect(text).not.toContain('Sudah dihapus');

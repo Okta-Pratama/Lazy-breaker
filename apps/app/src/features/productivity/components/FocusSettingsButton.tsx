@@ -22,10 +22,8 @@ export function FocusSettingsButton({
 }) {
   const { t } = useTranslation();
   const state: BackState = { back };
-  const [to, label] =
-    view === 'schedule'
-      ? ['/settings/schedule', t('schedule.settings.link')]
-      : ['/settings/productivity', t('focus.settings.link')];
+  const label = t('focus.settings.title');
+  const to = `/settings/productivity${view === 'log' ? '#focus-settings' : ''}`;
   const icon = <Settings2 aria-hidden="true" className="size-5" strokeWidth={1.75} />;
   const look = 'max-sm:-mr-3 max-sm:border-transparent max-sm:bg-transparent';
   if (active?.kind !== 'team') {

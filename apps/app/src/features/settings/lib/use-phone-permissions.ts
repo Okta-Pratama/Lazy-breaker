@@ -12,11 +12,16 @@ export type PhonePermission =
   | 'battery'
   | 'doNotDisturb';
 
-/** Dikelompokkan menurut fitur yang tidak jalan tanpanya. */
-export const PERMISSION_GROUPS: { key: string; items: readonly PhonePermission[] }[] = [
-  { key: 'alarm', items: ['notifications', 'exactAlarm', 'fullScreenIntent', 'camera'] },
-  { key: 'lock', items: ['usageAccess', 'overlay', 'battery'] },
-  { key: 'silence', items: ['doNotDisturb'] },
+/** Berurutan menurut fiturnya: pengingat dan alarm, kunci aplikasi, lalu senyap otomatis. */
+export const PHONE_PERMISSIONS: readonly PhonePermission[] = [
+  'notifications',
+  'exactAlarm',
+  'fullScreenIntent',
+  'camera',
+  'usageAccess',
+  'overlay',
+  'battery',
+  'doNotDisturb',
 ];
 
 export interface PhonePermissions {

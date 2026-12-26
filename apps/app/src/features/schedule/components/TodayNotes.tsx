@@ -9,6 +9,7 @@ import { useCheckin } from '../lib/use-checkin';
 import type { TodaySchedule } from '../lib/use-today';
 import { Note } from './Note';
 import { ReminderCard } from './ReminderCard';
+import { ZoneNote } from './ZoneNote';
 
 const MAX_QUESTIONS = 3;
 const BACK: BackState = { back: '/' };
@@ -21,10 +22,11 @@ export function TodayNotes({ today }: { today: TodaySchedule }) {
   const hours = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
   return (
     <div className="flex flex-col gap-4 empty:hidden">
+      <ZoneNote now={today.now} />
       {today.ask.length > 0 ? (
         <AskDone occurrences={today.ask.slice(0, MAX_QUESTIONS)} today={today} />
       ) : null}
-      {today.hasEvents ? <ReminderCard compact /> : null}
+      {today.hasEvents ? <ReminderCard /> : null}
       {today.sleepShortBy === null ? null : (
         <Note
           role="note"

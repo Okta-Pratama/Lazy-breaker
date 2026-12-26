@@ -1,11 +1,11 @@
 import { ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatWallClock } from '@/features/schedule';
 import { visibleSuggestions } from '../lib/changes';
 import { useCoachReports, useCoachSettings } from '../lib/data';
 import { formatPeriod, reportSummary } from '../lib/format';
+import { RowArrow } from '@/shared/RowArrow';
 
 /**
  * Saran mingguan di halaman Perkembangan (About #168): satu baris yang membuka laporannya. Sebelum
@@ -50,13 +50,7 @@ export function CoachSummary() {
             </Link>
           }
           note={<span className="line-clamp-3">{note}</span>}
-          control={
-            <ChevronRight
-              aria-hidden="true"
-              className="size-4 text-muted-foreground"
-              strokeWidth={1.75}
-            />
-          }
+          control={<RowArrow />}
         />
       </ul>
     </Section>

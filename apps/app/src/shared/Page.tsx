@@ -27,7 +27,7 @@ export interface PageHeaderProps {
   backState?: BackState | undefined;
   /** Tombol aksi di kanan judul (turun ke baris baru di layar sempit). */
   actions?: ReactNode;
-  /** Aksinya hanya ikon: tetap sebaris, dan judul panjang yang turun baris. */
+  /** Aksinya hanya ikon: sebaris dengan judul, dan judul panjang yang turun baris. */
   compact?: boolean;
 }
 
@@ -52,7 +52,8 @@ export function PageHeader({
     <header
       className={cn(
         'relative flex justify-between gap-4',
-        !compact && 'flex-wrap',
+        // Dibalik: aksi yang tidak muat naik ke atas judul, tetap di pojok kanan tempatnya biasa.
+        compact ? 'flex-wrap-reverse' : 'flex-wrap',
         // Di PC panahnya sebaris dengan judul, jadi judulnya tidak boleh turun mengikuti tombol aksi.
         description ? 'items-start' : backTo ? 'items-center lg:items-start' : 'items-center',
       )}
@@ -70,7 +71,12 @@ export function PageHeader({
         </Button>
       ) : null}
       <div
-        className={cn('max-w-full min-w-0', backTo && 'max-lg:order-1 max-lg:-mt-3 max-lg:w-full')}
+        className={cn(
+          'max-w-full min-w-0',
+          // Selebar kata terpanjangnya: huruf besar memindahkan aksinya, bukan memenggal judulnya.
+          compact && 'flex-[1_1_min-content]',
+          backTo && 'max-lg:order-1 max-lg:-mt-3 max-lg:w-full',
+        )}
       >
         {above ? <p className="mb-1 text-sm text-muted-foreground">{above}</p> : null}
         {/* `7.2vw`: huruf yang dibesarkan pengguna berhenti membesar sebelum judul satu kata panjang
@@ -86,7 +92,7 @@ export function PageHeader({
         <div
           className={cn(
             'flex max-w-full items-center gap-2 sm:gap-4',
-            compact ? 'shrink-0 self-start' : 'flex-wrap',
+            compact ? 'ml-auto shrink-0 self-end' : 'flex-wrap',
           )}
         >
           {actions}
