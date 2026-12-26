@@ -63,6 +63,9 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   await expect(page.getByText(/Dikerjakan selama 30\smnt/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();
   await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+  // Lembarnya dulu: selama terbuka, bilah di belakangnya sudah terhitung tersembunyi, jadi menunggu
+  // bilahnya saja tidak menunggu sesinya tersimpan.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(bar).toBeHidden();
 
   // 4. Statistik: 30 dari 180 menit berbobot; hanya komponen produktif yang berlaku
