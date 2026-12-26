@@ -80,7 +80,7 @@ pub fn guard_apply_config(config: Value, guard: State<'_, SharedGuard>) -> Resul
 #[tauri::command]
 pub fn guard_start(app: AppHandle, guard: State<'_, SharedGuard>) -> Result<(), String> {
     if !cfg!(windows) {
-        return Err("Lazy Guard komputer hanya berjalan di Windows".to_owned());
+        return Err("Kunci aplikasi di komputer hanya berjalan di Windows".to_owned());
     }
     let effects = {
         let mut core = guard.core();
