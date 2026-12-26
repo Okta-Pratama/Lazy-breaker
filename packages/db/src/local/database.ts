@@ -141,6 +141,18 @@ export async function markPulledOnce(db: LazyBreakerDb): Promise<void> {
   if (!(await hasPulledOnce(db))) await db.kv.put({ key: PULLED_ONCE_KEY, value: true });
 }
 
+/** Kapan unduhan terakhir selesai (ISO). Disimpan supaya tetap diketahui saat dibuka offline. */
+const LAST_SYNCED_KEY = 'sync.last-at';
+
+export async function readLastSynced(db: LazyBreakerDb): Promise<string | null> {
+  const value = (await db.kv.get(LAST_SYNCED_KEY))?.value;
+  return typeof value === 'string' ? value : null;
+}
+
+export async function writeLastSynced(db: LazyBreakerDb, at: string): Promise<void> {
+  await db.kv.put({ key: LAST_SYNCED_KEY, value: at });
+}
+
 /**
  * Database lokal (IndexedDB lewat Dexie). Analoginya: cache tabel Supabase di perangkat,
  * ditambah antrean perubahan (outbox) seperti job queue di Laravel.

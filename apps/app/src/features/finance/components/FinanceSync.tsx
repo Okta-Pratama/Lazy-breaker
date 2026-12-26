@@ -17,7 +17,7 @@ export function FinanceSync() {
   const state = useFinance();
   const repo = useRepository('finance_transfers');
   const sync = useSyncStatus();
-  const settled = sync.state === 'idle' && sync.lastSyncedAt !== null && sync.pending === 0;
+  const settled = sync.state === 'idle' && sync.fresh && sync.pending === 0;
   useEffect(() => {
     if (!state?.settings.enabled || !repo || !settled) return;
     const timer = setTimeout(() => {
