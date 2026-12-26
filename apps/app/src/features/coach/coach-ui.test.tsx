@@ -8,7 +8,7 @@ import type { LazyBreakerDb } from '@lazy-breaker/db';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPlatform } from '@lazy-breaker/platform';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COACH_NOTIFIED_KEY } from './components/CoachNotifier';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
@@ -83,22 +83,47 @@ async function enableCoach(db: LazyBreakerDb) {
   await db.rows('user_settings').put({ ...row, coach: { enabled: true } });
 }
 
-describe('AI Coach', () => {
+const settingsOf = async (db: LazyBreakerDb) => {
+  const row = await db.rows('user_settings').get(TEST_USER);
+  return row as unknown as {
+    guard: { baseDailyMinutes?: number };
+    productivity: { dailyTargetMinutes?: number };
+    coach: Record<string, unknown>;
+  };
+};
+
+const rowOf = async (title: string) =>
+  (await screen.findByRole('heading', { level: 3, name: title })).closest('li') as HTMLElement;
+
+/** Urungkan mengenali baris yang berubah dari jamnya, jadi jamnya harus maju. */
+const tick = () => vi.setSystemTime(Date.now() + 1000);
+
+describe('Saran mingguan', () => {
+  // Minggu 13 Desember 2026 pukul 19.30 WIB: laporan 7–13 Desember baru saja dibuat.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-13T19:30:00+07:00') });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('di Perkembangan: ajakan saat mati, lalu saran yang belum dijawab (About #168)', async () => {
     const app = await renderApp('/focus/stats');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Perkembangan' }, { timeout: 15_000 }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole('link', { name: /Mau saran mingguan dari AI\?/ }),
+      await screen.findByRole('link', { name: 'Mau saran dari AI seminggu sekali?' }),
     ).toHaveAttribute('href', '/coach');
 
     await enableCoach(app.db);
-    expect(await screen.findByText('Laporan berikutnya Minggu pukul 19:00.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Laporan pertama dibuat hari Minggu pukul 19.00.'),
+    ).toBeInTheDocument();
 
     await app.db.rows('coach_reports').put(reportRow());
-    const tips = await screen.findByRole('link', { name: /3 saran untukmu/ });
-    expect(tips).toHaveTextContent('Minggu yang solid, kamu konsisten ngoding pagi.');
+    const tips = await screen.findByRole('link', { name: '3 saran untukmu' });
+    expect(tips.closest('li')).toHaveTextContent('Minggu yang solid, kamu konsisten ngoding pagi.');
     await userEvent.click(tips);
     expect(await screen.findByRole('link', { name: 'Kembali' })).toHaveAttribute(
       'href',
@@ -106,30 +131,25 @@ describe('AI Coach', () => {
     );
   }, 20_000);
 
-  it('opt-in menjelaskan data yang dikirim, lalu menyimpan pilihan', async () => {
+  it('persetujuan menjelaskan data yang dikirim, lalu menyimpan pilihan', async () => {
     const app = await renderApp('/coach');
-    expect(
-      await screen.findByText('Yang dikirim ke AI (hanya angka ringkasan)'),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Yang dikirim ke AI' })).toBeInTheDocument();
     expect(screen.getByText(/Judul tugas, catatan, isi buku/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Buat laporan minggu ini' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Buat sekarang' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByLabelText(/Sertakan nama aplikasi/));
-    await userEvent.click(screen.getByRole('button', { name: 'Aktifkan Coach' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Sertakan nama aplikasi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Nyalakan saran mingguan' }));
     await waitFor(async () =>
-      expect((await app.db.rows('user_settings').get(TEST_USER))?.coach).toMatchObject({
+      expect((await settingsOf(app.db)).coach).toMatchObject({
         enabled: true,
         shareAppNames: true,
         includeFinance: false,
       }),
     );
     expect(await screen.findByText('Belum ada laporan')).toBeInTheDocument();
-    expect(screen.getByText(/setiap Minggu pukul 19:00/)).toBeInTheDocument();
   });
 
-  it('membuat laporan, Terapkan jatah (di-clamp ulang), dan Abaikan saran', async () => {
+  it('membuat laporan, menerapkan saran dengan angka yang tertulis, dan mengurungkannya', async () => {
     const app = await renderApp('/coach', {
       setupCoach: (coach) => {
         coach.result = { kind: 'created', reportId: REPORT };
@@ -142,30 +162,38 @@ describe('AI Coach', () => {
         .put(reportRow())
         .then(() => undefined);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Buat laporan minggu ini' }));
-    expect(await screen.findByText('Laporan minggu ini siap.')).toBeInTheDocument();
-    expect(
-      await screen.findByText('Minggu yang solid, kamu konsisten ngoding pagi.'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Ditulis AI')).toBeInTheDocument();
-    expect(screen.getByText('15 jam')).toBeInTheDocument();
-    expect(screen.getByText('6 jam 20 mnt dari 7 jam')).toBeInTheDocument();
-    // Bentuk aksi disimpan Edge Function sudah di-clamp; di sini 999 → tetap dibatasi saat diterapkan.
-    expect(screen.getByText('Jatah dasar Waktu Santai jadi 999 menit/hari')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Buat sekarang' }));
+    expect(await screen.findByText('Laporannya sudah siap')).toBeInTheDocument();
+    const panel = await screen.findByRole('region', { name: /3 saran untukmu$/ });
+    expect(panel).toHaveTextContent('7–13 Des 2026, ditulis AI');
+    expect(panel).toHaveTextContent('Minggu yang solid, kamu konsisten ngoding pagi.');
+    const numbers = screen.getByRole('region', { name: 'Angka minggu itu' });
+    expect(within(numbers).getByText('15 jam')).toBeInTheDocument();
+    expect(within(numbers).getByText('Dari jatah 7 jam')).toBeInTheDocument();
+    // Minggu ini sudah punya laporan, jadi tidak ditawarkan lagi.
+    expect(screen.queryByRole('button', { name: 'Buat sekarang' })).toBeNull();
 
-    const raise = screen.getByText('Naikkan jatah santai').closest('li') as HTMLElement;
+    // AI menulis 999 menit; yang tertulis dan yang tersimpan sama-sama sudah dibatasi.
+    const raise = await rowOf('Naikkan jatah santai');
+    expect(raise).toHaveTextContent(
+      /Waktu Santai tiap hari jadi 1\sjam 12\smnt, sekarang 1\sjam\./,
+    );
+    tick();
     await userEvent.click(within(raise).getByRole('button', { name: 'Terapkan' }));
-    await waitFor(async () => {
-      const guard = (await app.db.rows('user_settings').get(TEST_USER))?.guard as {
-        baseDailyMinutes?: number;
-      };
-      expect(guard.baseDailyMinutes).toBe(72);
-    });
     expect(await within(raise).findByText('Diterapkan')).toBeInTheDocument();
+    expect((await settingsOf(app.db)).guard.baseDailyMinutes).toBe(72);
+    tick();
+    await userEvent.click(await screen.findByRole('button', { name: 'Urungkan' }));
+    expect(await within(raise).findByRole('button', { name: 'Terapkan' })).toBeInTheDocument();
+    expect((await settingsOf(app.db)).guard.baseDailyMinutes ?? 60).toBe(60);
 
-    const sleep = screen.getByText('Tidur lebih awal').closest('li') as HTMLElement;
+    tick();
+    await userEvent.click(within(raise).getByRole('button', { name: 'Terapkan' }));
+    expect(await within(raise).findByText('Diterapkan')).toBeInTheDocument();
+    const sleep = await rowOf('Tidur lebih awal');
     await userEvent.click(within(sleep).getByRole('button', { name: 'Abaikan' }));
     expect(await within(sleep).findByText('Diabaikan')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: /1 saran untukmu$/ })).toBeInTheDocument();
 
     const stored = await app.db.rows('coach_reports').get(REPORT);
     expect(stored?.status).toBe('accepted');
@@ -174,22 +202,33 @@ describe('AI Coach', () => {
       null,
       'dismissed',
     ]);
-  });
+  }, 20_000);
 
-  it('saran jadwal membuka form jadwal baru yang sudah terisi', async () => {
+  it('saran jadwal baru ditandai diterapkan setelah jadwalnya disimpan', async () => {
     const app = await renderApp('/coach');
     await enableCoach(app.db);
     await app.db.rows('coach_reports').put(reportRow());
-    const walk = (await screen.findByText('Jalan sore', { selector: 'h3' })).closest(
-      'li',
-    ) as HTMLElement;
-    await userEvent.click(within(walk).getByRole('button', { name: 'Buka form jadwal' }));
-    expect(await screen.findByDisplayValue('Jalan sore')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('16:30')).toBeInTheDocument();
-    expect(app.router.state.location.pathname).toBe('/schedule/new');
-  });
+    const open = async () => {
+      const walk = await rowOf('Jalan sore');
+      await userEvent.click(within(walk).getByRole('link', { name: 'Buka formulir jadwal' }));
+      expect(await screen.findByDisplayValue('Jalan sore')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('16:30')).toBeInTheDocument();
+    };
+    await open();
+    await userEvent.click(screen.getByRole('link', { name: 'Kembali' }));
+    expect(
+      within(await rowOf('Jalan sore')).getByRole('link', { name: 'Buka formulir jadwal' }),
+    ).toBeInTheDocument();
 
-  it('laporan template: teks dari i18n; bonus satu kali masuk ledger sekali saja', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(() => expect(app.router.state.location.pathname).toBe('/coach'));
+    expect(await within(await rowOf('Jalan sore')).findByText('Diterapkan')).toBeInTheDocument();
+    expect(app.router.state.location.search).toBe('');
+    expect((await app.db.rows('events').toArray()).map((e) => e.title)).toContain('Jalan sore');
+  }, 20_000);
+
+  it('laporan otomatis: teks dari i18n, dan bonus satu kali masuk ledger sekali saja', async () => {
     const app = await renderApp('/coach');
     await enableCoach(app.db);
     await app.db.rows('coach_reports').put(
@@ -197,7 +236,10 @@ describe('AI Coach', () => {
         summary: '',
         model: null,
         wins: [{ text: '', key: 'streak', params: { count: 3 } }],
-        patterns: [{ text: '', key: 'peakHour', params: { hour: 9 } }],
+        patterns: [
+          { text: '', key: 'peakHour', params: { hour: 9 } },
+          { text: '', key: 'topType', params: { name: 'Ngoding', minutes: 90 } },
+        ],
         suggestions: [
           {
             title: '',
@@ -210,15 +252,16 @@ describe('AI Coach', () => {
         suggested_base_quota_minutes: null,
       }),
     );
-    expect(await screen.findByText('Laporan otomatis')).toBeInTheDocument();
-    expect(
-      screen.getByText(/produktif 900 menit dan mencapai target 5 dari 7 hari/),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Streak 3 hari berturut-turut.')).toBeInTheDocument();
-    expect(screen.getByText('Paling produktif sekitar pukul 9.00.')).toBeInTheDocument();
-    expect(screen.getByText('Pertahankan ritmenya')).toBeInTheDocument();
+    const panel = await screen.findByRole('region', { name: /1 saran untukmu$/ });
+    expect(panel).toHaveTextContent('7–13 Des 2026, disusun otomatis');
+    expect(panel).toHaveTextContent(/Kamu fokus 15\sjam dan mencapai target 5 dari 7 hari\./);
+    expect(screen.getByText('Target tercapai 3 hari berturut-turut.')).toBeInTheDocument();
+    expect(screen.getByText('Paling fokus sekitar pukul 09.00.')).toBeInTheDocument();
+    expect(screen.getByText('Waktu terbanyak untuk Ngoding, 1 jam 30 mnt.')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Terapkan' }));
+    const row = await rowOf('Pertahankan ritmenya');
+    expect(row).toHaveTextContent(/Waktu Santai ditambah 10\smnt, hanya hari ini\./);
+    await userEvent.click(within(row).getByRole('button', { name: 'Terapkan' }));
     await waitFor(async () => {
       const rows = (await app.db.rows('quota_ledger').toArray()).filter(
         (r) => r.reason === 'coach_adjust',
@@ -233,31 +276,87 @@ describe('AI Coach', () => {
     });
   });
 
-  it('kartu jatah disarankan & abaikan seluruh laporan', async () => {
+  it('jatah yang disarankan server menjadi saran biasa yang bisa dijawab', async () => {
     const app = await renderApp('/coach');
     await enableCoach(app.db);
     await app.db.rows('coach_reports').put(reportRow({ suggestions: [] }));
-    expect(await screen.findByText('72 menit/hari (sekarang 60 menit).')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Abaikan laporan ini' }));
-    await waitFor(async () =>
-      expect((await app.db.rows('coach_reports').get(REPORT))?.status).toBe('dismissed'),
-    );
-    // Tampilan diperbarui lewat live query setelah tulisan Dexie: tunggu, jangan cek sinkron.
-    await waitFor(() => {
-      expect(screen.queryByText('Jatah dasar disarankan')).not.toBeInTheDocument();
-    });
+    const row = await rowOf('Sesuaikan Waktu Santai');
+    expect(row).toHaveTextContent(/jadi 1\sjam 12\smnt, sekarang 1\sjam\./);
+    await userEvent.click(within(row).getByRole('button', { name: 'Abaikan' }));
+    expect(await within(row).findByText('Diabaikan')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('region', { name: /Semua saran sudah dijawab$/ }),
+    ).toBeInTheDocument();
+    expect((await app.db.rows('coach_reports').get(REPORT))?.status).toBe('dismissed');
   });
 
-  it('pesan saat Coach mati di server atau offline', async () => {
+  it('laporan lama hanya untuk dibaca, dan yang terbaru dibuka lagi dari daftarnya', async () => {
+    const app = await renderApp('/coach');
+    await enableCoach(app.db);
+    await app.db.rows('coach_reports').bulkPut([
+      reportRow(),
+      reportRow({
+        id: 'c0c00000-0000-4000-8000-000000000002',
+        period_start: '2026-11-30',
+        period_end: '2026-12-06',
+      }),
+    ]);
+    await userEvent.click(await screen.findByRole('link', { name: /^30 Nov\s–\s6 Des 2026$/ }));
+    expect(await screen.findByRole('region', { name: /Fokus 15\sjam$/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Terapkan' })).toBeNull();
+    expect(within(await rowOf('Naikkan jatah santai')).getByText('Tidak dijawab')).toBeVisible();
+    await userEvent.click(screen.getByRole('link', { name: '7–13 Des 2026' }));
+    expect(await screen.findByRole('button', { name: 'Terapkan' })).toBeInTheDocument();
+  });
+
+  it('minggu yang belum selesai: tanya dulu, lalu jelaskan kalau gagal', async () => {
+    vi.setSystemTime(new Date('2026-12-10T10:00:00+07:00')); // Kamis
     const app = await renderApp('/coach', {
       setupCoach: (coach) => {
         coach.result = { kind: 'offline' };
       },
     });
     await enableCoach(app.db);
-    await userEvent.click(await screen.findByRole('button', { name: 'Buat laporan minggu ini' }));
-    expect(await screen.findByText('Tidak terhubung. Coba lagi saat online.')).toBeInTheDocument();
+    expect(await screen.findByText('Minggu, 13 Desember pukul 19.00.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Buat sekarang' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Buat laporan sekarang?' });
+    expect(dialog).toHaveTextContent('minggu ini baru berjalan 4 hari');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tunggu dulu' }));
+    expect(app.coach.calls).toBe(0);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Buat sekarang' }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Buat sekarang' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tidak ada internet.');
     expect(app.coach.calls).toBe(1);
+  });
+
+  it('Pengaturan: menyebut minggu mana yang dibaca, dan laporan lama tetap ada saat dimatikan', async () => {
+    const app = await renderApp('/settings/coach');
+    // Belum pernah menyala: persetujuannya ada di halaman Saran mingguan.
+    expect(await screen.findByRole('link', { name: 'Lihat penjelasannya' })).toHaveAttribute(
+      'href',
+      '/coach',
+    );
+    await enableCoach(app.db);
+    const day = await screen.findByLabelText('Hari laporan');
+    expect(screen.getByText('Isinya minggu itu, Senin sampai Minggu.')).toBeInTheDocument();
+    await userEvent.selectOptions(day, 'Senin');
+    expect(
+      await screen.findByText('Isinya minggu sebelumnya, Senin sampai Minggu.'),
+    ).toBeInTheDocument();
+    await userEvent.selectOptions(day, 'Kamis');
+    expect(
+      await screen.findByText('Isinya hari Senin sampai Kamis di minggu itu.'),
+    ).toBeInTheDocument();
+
+    await app.db.rows('coach_reports').put(reportRow());
+    await userEvent.click(screen.getByRole('switch', { name: 'Saran dari AI' }));
+    expect(await screen.findByText('Mati, tidak ada yang dikirim ke AI')).toBeInTheDocument();
+    await app.router.navigate('/coach');
+    expect(await screen.findByText(/^Saran mingguan sedang mati/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /3 saran untukmu$/ })).toBeInTheDocument();
   });
 });
 
@@ -282,7 +381,7 @@ describe('notifikasi laporan siap', () => {
     window.dispatchEvent(new Event('online'));
     await waitFor(() =>
       expect(showNow).toHaveBeenCalledWith(
-        expect.objectContaining({ channel: 'coach', title: 'Laporan mingguanmu siap' }),
+        expect.objectContaining({ channel: 'coach', title: 'Saran mingguanmu siap' }),
       ),
     );
     window.dispatchEvent(new Event('online'));

@@ -1,53 +1,64 @@
-import { Card } from '@lazy-breaker/ui';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { formatWallClock } from '@/features/schedule';
+import { visibleSuggestions } from '../lib/changes';
 import { useCoachReports, useCoachSettings } from '../lib/data';
-import { reportSummary } from '../lib/format';
+import { formatPeriod, reportSummary } from '../lib/format';
 
 /**
- * Saran mingguan di halaman Perkembangan (About #168): satu baris yang membuka laporan lengkap.
- * Sebelum dinyalakan isinya hanya ajakan, karena Coach tidak membaca apa pun tanpa izin (04 §7).
+ * Saran mingguan di halaman Perkembangan (About #168): satu baris yang membuka laporannya. Sebelum
+ * dinyalakan isinya hanya ajakan, karena tidak ada yang dibaca tanpa izin (04 §7).
  */
 export function CoachSummary() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const settings = useCoachSettings();
   const reports = useCoachReports();
   if (!settings || !reports) return null;
 
   const report = reports[0];
-  const open = report?.suggestions.filter((s) => s.state === null).length ?? 0;
-  const enabled = settings.coach.enabled;
-  const [title, detail] = report
+  const open = report
+    ? visibleSuggestions(report, settings).filter((s) => s.state === null).length
+    : 0;
+  const [title, note] = report
     ? [
-        report.status === 'dismissed' || open === 0
-          ? t('coach.summary.report')
-          : t('coach.summary.open', { count: open }),
+        open > 0
+          ? t('coach.summary.open', { count: open })
+          : t('coach.summary.report', {
+              period: formatPeriod(report.periodStart, report.periodEnd, i18n.language),
+            }),
         reportSummary(report, t),
       ]
-    : enabled
+    : settings.coach.enabled
       ? [
           t('coach.summary.waiting'),
           t('coach.summary.waitingDetail', {
             day: t(`coach.days.${String(settings.coach.weeklyDay)}`),
-            time: settings.coach.weeklyTime,
+            time: formatWallClock(settings.coach.weeklyTime, i18n.language),
           }),
         ]
       : [t('coach.summary.off'), t('coach.summary.offDetail')];
 
   return (
-    <Card>
-      <Link
-        to="/coach"
-        className="flex min-h-11 items-center gap-4 rounded-lg p-5 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <Sparkles aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">{title}</span>
-          <span className="line-clamp-2 text-sm text-muted-foreground">{detail}</span>
-        </span>
-        <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
-      </Link>
-    </Card>
+    <Section id="weekly-suggestions" title={t('coach.title')}>
+      <ul className="border-y">
+        <ListRow
+          title={
+            <Link to="/coach" className={ROW_LINK_CLASS}>
+              {title}
+            </Link>
+          }
+          note={<span className="line-clamp-3">{note}</span>}
+          control={
+            <ChevronRight
+              aria-hidden="true"
+              className="size-4 text-muted-foreground"
+              strokeWidth={1.75}
+            />
+          }
+        />
+      </ul>
+    </Section>
   );
 }
