@@ -21,7 +21,7 @@ object BlockTexts {
             R.string.block_msg_lazy_lock, c.productiveMinutes, c.requiredMinutes, c.unlockMinutes,
         )
         "session_focus" -> context.getString(R.string.block_msg_session, c.sessionName ?: "")
-        "app_cap" -> context.getString(R.string.block_msg_app_cap, c.appName)
+        "app_cap" -> context.getString(R.string.block_msg_app_cap)
         GuardService.REASON_TEST -> context.getString(R.string.block_msg_test)
         else -> context.getString(R.string.block_msg_quota)
     }

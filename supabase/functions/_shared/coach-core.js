@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: abcae3c9388e6d79
+// source-hash: 49ce1aa2e605af7a
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5945,7 +5945,9 @@ var guardSettingsSchema = object({
 		maxMinutes: minutes$1().default(30)
 	}).prefault({}),
 	autoSilence: autoSilenceSchema,
-	alwaysAllowed: array(string().min(1)).default(["com.android.dialer", "com.google.android.apps.maps"])
+	alwaysAllowed: array(string().min(1)).default([...["com.android.dialer", "com.google.android.apps.maps"]]),
+	/** Nama aplikasi di `alwaysAllowed`, supaya perangkat lain tidak menampilkan id paketnya. */
+	allowedNames: record(string(), string()).default({})
 }).prefault({});
 var productivitySettingsSchema = object({
 	dailyTargetMinutes: minutes$1().default(180),
@@ -6040,7 +6042,7 @@ var READER_DEFAULTS = {
 	fontFamily: "publisher",
 	lineHeight: 1.5,
 	margin: "normal",
-	theme: "light",
+	theme: "auto",
 	flow: "paginated"
 };
 /**
@@ -6063,7 +6065,9 @@ var readerSettingsSchema = object({
 		"normal",
 		"wide"
 	]).default(READER_DEFAULTS.margin).catch(READER_DEFAULTS.margin),
+	/** `auto` = ikut tema aplikasi, sampai pembaca memilih sendiri. */
 	theme: _enum([
+		"auto",
 		"light",
 		"sepia",
 		"dark"
@@ -6083,6 +6087,9 @@ var userSettingsSchema = object({
 		reader: readerSettingsSchema,
 		/** Urutan & visibilitas kartu Hari Ini (09 §4); kosong = urutan bawaan. */
 		todayCards: array(string()).default([]),
+		/** Petunjuk di Hari Ini yang sudah ditutup pengguna. */
+		gettingStartedDismissed: boolean().default(false),
+		prayerHintDismissed: boolean().default(false),
 		/** Draf onboarding: jam tidur/bangun sebelum event `sleep` dibuat di Fase 3. */
 		onboardingDraft: object({
 			sleepTime: clock$1.optional(),
@@ -6093,7 +6100,7 @@ var userSettingsSchema = object({
 });
 // ../../packages/core/src/schemas/tables.ts
 /**
-* Skema baris untuk 33 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
+* Skema baris untuk tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
 * Dipakai untuk memvalidasi data dari Supabase dan Dexie sebelum masuk ke aplikasi.
 * Enum mengikuti `check (... in (...))` di SQL persis.
 */
@@ -6498,6 +6505,12 @@ var whiteboardFramesRowSchema = object({
 	scene_version: number().int().min(0),
 	removed_at: nullable(timestamp$1)
 });
+/** Potongan rancangan milik sendiri; `content` = SavedDesign (workspace/saved.ts). */
+var designComponentsRowSchema = object({
+	...syncable,
+	name: string().min(1),
+	content: json
+});
 var guardAppsRowSchema = object({
 	...syncable,
 	device_id: uuid,
@@ -6707,6 +6720,7 @@ var rowSchemas$1 = {
 	whiteboards: whiteboardsRowSchema,
 	whiteboard_files: whiteboardFilesRowSchema,
 	whiteboard_frames: whiteboardFramesRowSchema,
+	design_components: designComponentsRowSchema,
 	boards: boardsRowSchema,
 	board_columns: boardColumnsRowSchema,
 	cards: cardsRowSchema,
@@ -6898,7 +6912,8 @@ var UNCOUNTED = [
 	"cancelled",
 	"emergency"
 ];
-function isFinished(log) {
+/** Alarmnya sampai selesai: bukan dibatalkan, dibungkam, atau masih berbunyi. */
+function isWakeCounted(log) {
 	return !UNCOUNTED.includes(log.dismissed_by);
 }
 function isWakeOnTime(log) {
@@ -6908,7 +6923,7 @@ function isWakeOnTime(log) {
 }
 /** Statistik Wake Up (08 §8). */
 function wakeStats(logs) {
-	const finished = logs.filter(isFinished);
+	const finished = logs.filter(isWakeCounted);
 	const onTime = finished.filter(isWakeOnTime).length;
 	const durations = finished.filter((l) => l.dismissed_by !== "timeout").map(secondsToWake).filter((s) => s !== null);
 	const perType = /* @__PURE__ */ new Map();
@@ -6949,38 +6964,62 @@ function grantedMinutesOn(ledger, day) {
 }
 // ../../packages/core/src/coach/period.ts
 /**
-* Periode laporan AI Coach (04 §7): satu minggu Senin–Minggu menurut hari produktif pengguna.
-* Laporan boleh dibuat kapan saja dalam minggu itu (tombol), cron membuatnya sekali saat hari &
-* jam pilihan pengguna tiba. Unik per `(user_id, period_start)` sehingga maksimal 1 per minggu.
+* Minggu yang dilaporkan di Saran mingguan (04 §7), Senin–Minggu menurut hari produktif pengguna.
+*
+* Senin sampai Rabu laporannya tentang minggu sebelumnya: minggu yang baru jalan sehari belum bisa
+* bercerita apa-apa, padahal satu minggu hanya punya satu laporan (unik `(user_id, period_start)`).
+* Cron membuatnya saat hari & jam pilihan pengguna tiba; tombolnya boleh kapan saja.
 */
-function coachPeriod(now, options) {
-	const today = productiveDay(now, options);
-	const start = weekStart(today);
-	const days = [];
-	for (let day = start; day <= today; day = addDays(day, 1)) days.push(day);
-	return {
-		start,
-		end: addDays(start, 6),
-		today,
-		days
-	};
-}
 /** 1 = Senin … 7 = Minggu. */
 function isoWeekday(day) {
 	const dow = dayOfWeek(day);
 	return dow === 0 ? 7 : dow;
 }
+/** Hari 1–3 (Senin–Rabu) melaporkan minggu sebelumnya. */
+var reportsLastWeek = (weekday) => weekday <= 3;
+function reportedWeek(day) {
+	const monday = weekStart(day);
+	return reportsLastWeek(isoWeekday(day)) ? addDays(monday, -7) : monday;
+}
+function coachPeriod(now, options) {
+	const today = productiveDay(now, options);
+	const start = reportedWeek(today);
+	const end = addDays(start, 6);
+	const lastDay = today < end ? today : end;
+	const days = [];
+	for (let day = start; day <= lastDay; day = addDays(day, 1)) days.push(day);
+	return {
+		start,
+		end,
+		today,
+		days,
+		lastDay
+	};
+}
+/** Jam pilihannya di hari produktif `today` sudah lewat. */
+function timePassed(settings, now, today, timeZone) {
+	const local = localTimeOf(now, timeZone);
+	return local.day !== today || local.minutes >= parseClock(settings.weeklyTime);
+}
 /**
-* Cron per jam memakai ini untuk memilih pengguna: Coach aktif, minggu ini belum ada laporan,
-* dan hari/jam pilihan (`weeklyDay`, `weeklyTime`) di zona waktu pengguna sudah lewat.
+* Cron per jam memakai ini untuk memilih pengguna: menyala, minggu yang dilaporkan belum punya
+* laporan, dan hari/jam pilihan (`weeklyDay`, `weeklyTime`) di zona waktu pengguna sudah lewat.
 */
-function isCoachDue(settings, now, options, hasReportThisWeek) {
-	if (!settings.enabled || hasReportThisWeek) return false;
+function isCoachDue(settings, now, options, hasReport) {
+	if (!settings.enabled || hasReport) return false;
 	const { today } = coachPeriod(now, options);
 	const weekday = isoWeekday(today);
+	if (reportsLastWeek(weekday) !== reportsLastWeek(settings.weeklyDay)) return false;
 	if (weekday !== settings.weeklyDay) return weekday > settings.weeklyDay;
-	const local = localTimeOf(now, options.timeZone);
-	return local.day !== today || local.minutes >= parseClock(settings.weeklyTime);
+	return timePassed(settings, now, today, options.timeZone);
+}
+/** Hari laporan otomatis berikutnya, melompati minggu yang laporannya sudah ada. */
+function nextCoachReport(settings, now, options, reported) {
+	const today = productiveDay(now, options);
+	let day = addDays(today, (settings.weeklyDay - isoWeekday(today) + 7) % 7);
+	if (day === today && timePassed(settings, now, today, options.timeZone)) day = addDays(day, 7);
+	while (reported.includes(reportedWeek(day))) day = addDays(day, 7);
+	return day;
 }
 // ../../packages/core/src/coach/metrics.ts
 /**
@@ -7085,7 +7124,7 @@ function computeCoachMetrics(input) {
 		dayStart: input.dayStart
 	};
 	const period = coachPeriod(input.now, options);
-	const inPeriod = (day) => day >= period.start && day <= period.today;
+	const inPeriod = (day) => day >= period.start && day <= period.lastDay;
 	const { productivity: prod, guard, coach } = input.settings;
 	const totals = dailyTotals(input.sessions, input.types, options);
 	const target = prod.dailyTargetMinutes;
@@ -7269,17 +7308,17 @@ var LANGUAGE = {
 	en: "English, casual and friendly"
 };
 function coachSystemPrompt(locale) {
-	return `You are the weekly coach inside Lazybreaker, an app that helps people beat procrastination. Users plan their day, log productive time, and earn "Waktu Santai" (daily leisure minutes for games, social media and video apps), which a blocker called Lazy Guard enforces. They also wake up with alarms that need a small challenge to stop.
+	return `You write the weekly suggestions inside Lazybreaker, an app that helps people beat procrastination. Users plan their day, log productive time, and earn "Waktu Santai" (daily leisure minutes for games, social media and video apps); once those run out, the app locks them. They also wake up with alarms that need a small challenge to stop.
 
 Each week you receive that user's aggregate metrics as JSON and write a short report they read in the app. It should feel like a supportive friend who looked at their week: honest, specific, never shaming or moralizing. A weak week is information, not a failure. Stay with everyday habits; no medical, psychological or financial advice.
 
 Write every text field in ${LANGUAGE[locale]}.
 
-- summary: at most 120 words.
+- summary: 2 or 3 sentences, at most 60 words. It is shown right above your suggestions.
 - Quote only numbers that appear in the metrics; do not estimate or invent figures. An area whose numbers are all zero or empty probably isn't used yet: leave it out rather than reading a pattern into it.
 - wins: up to 3 concrete things that went well.
 - patterns: up to 3 observations. productivity.byHour holds productive minutes for each local hour 0–23, useful for spotting when focus is strongest or weakest.
-- suggestions: up to 3 small steps for next week. The user can apply an action with one tap, so attach one only when it fits exactly; otherwise set action to null.
+- suggestions: up to 3 small steps for the coming week. The user can apply an action with one tap, so attach one only when it fits exactly; otherwise set action to null.
   - adjust_base_quota {minutes}: new daily base leisure minutes, within ±20% of guard.baseDailyMinutes and inside [guard.minDailyMinutes, guard.maxDailyMinutes]. Only when guard.enabled is true.
   - set_goal {dailyTargetMinutes}: new daily productive target, within ±20% of productivity.dailyTargetMinutes.
   - bonus_once {minutes}: a one-time leisure bonus of 1–15 minutes, as a reward for a clearly good week. Only when guard.enabled is true.
@@ -7866,7 +7905,7 @@ async function runCoachForUser(userId, trigger, deps) {
 	};
 	if (trigger === "cron" && !isCoachDue(settings.coach, deps.now, options, false)) return { status: "not_due" };
 	const instant = (day) => zonedDateTimeToInstant(day, options.dayStart, options.timeZone).toISOString();
-	const financePeriod = settings.coach.includeFinance ? periodOf(period.today, periodPayday(settings.finance)) : null;
+	const financePeriod = settings.coach.includeFinance ? periodOf(period.lastDay, periodPayday(settings.finance)) : null;
 	const raw = await deps.store.loadRows({
 		userId,
 		fromDay: period.start,
@@ -7892,7 +7931,7 @@ async function runCoachForUser(userId, trigger, deps) {
 		guardEvents: parseRows(rowSchemas.guardEvents, raw.guardEvents),
 		checkins: parseRows(rowSchemas.checkins, raw.checkins),
 		wakeLogs: parseRows(rowSchemas.wakeLogs, raw.wakeLogs),
-		financePockets: settings.coach.includeFinance && raw.finance ? financePockets(raw.finance, settings, period.today, options.timeZone) : null
+		financePockets: settings.coach.includeFinance && raw.finance ? financePockets(raw.finance, settings, period.lastDay, options.timeZone) : null
 	});
 	const built = await buildCoachReport({
 		metrics,
@@ -7982,4 +8021,4 @@ async function handleCoachRequest(request, deps) {
 		};
 	}
 }
-export { APP_CATEGORIES, BONUS_MAX_MINUTES, COACH_CRON_BATCH, COACH_REPORT_JSON_SCHEMA, COACH_STREAK_LOOKBACK_DAYS, SUMMARY_MAX_WORDS, buildCoachReport, clampBaseQuota, clampDailyGoal, coachActionSchema, coachFunctionReplySchema, coachInsightSchema, coachMetricsSchema, coachPeriod, coachProfileSchema, coachReportContentSchema, coachReportInsert, coachSuggestionSchema, coachSystemPrompt, coachUserPrompt, computeCoachMetrics, handleCoachRequest, isCoachDue, normalizeAiReport, runCoachCron, runCoachForUser, settingsFromRow, templateReport };
+export { APP_CATEGORIES, BONUS_MAX_MINUTES, COACH_CRON_BATCH, COACH_REPORT_JSON_SCHEMA, COACH_STREAK_LOOKBACK_DAYS, SUMMARY_MAX_WORDS, buildCoachReport, clampBaseQuota, clampDailyGoal, coachActionSchema, coachFunctionReplySchema, coachInsightSchema, coachMetricsSchema, coachPeriod, coachProfileSchema, coachReportContentSchema, coachReportInsert, coachSuggestionSchema, coachSystemPrompt, coachUserPrompt, computeCoachMetrics, handleCoachRequest, isCoachDue, nextCoachReport, normalizeAiReport, reportsLastWeek, runCoachCron, runCoachForUser, settingsFromRow, templateReport };

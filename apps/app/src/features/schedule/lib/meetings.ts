@@ -86,8 +86,8 @@ export interface MeetingDraft {
   link: string;
 }
 
-export function newMeetingDraft(today: LocalDay): MeetingDraft {
-  return { event: { ...newDraft('once', today, []), startTime: '09:00' }, link: '' };
+export function newMeetingDraft(start: { day: LocalDay; time: string }): MeetingDraft {
+  return { event: newDraft(start, []), link: '' };
 }
 
 export function meetingToDraft(row: MeetingRow): MeetingDraft {

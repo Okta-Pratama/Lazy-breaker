@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyScore, SCORE_WEIGHTS } from './score';
+import { dailyScore, SCORE_WEIGHTS, scoreShares } from './score';
 
 describe('dailyScore (05 §5)', () => {
   it('bobot komponen berjumlah 100', () => {
@@ -78,5 +78,40 @@ describe('dailyScore (05 §5)', () => {
       { key: 'prayers', ratio: 0.75, points: 7.5, maxPoints: 10 },
     ]);
     expect(dailyScore({ prayers: { done: 0, late: 0, total: 0 } }).score).toBeNull();
+  });
+});
+
+describe('scoreShares', () => {
+  const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+
+  it('bagian-bagiannya berjumlah tepat 100, dan yang didapat berjumlah tepat skornya', () => {
+    const score = dailyScore({
+      productive: { weightedMinutes: 96, targetMinutes: 180 },
+      mandatoryEvents: { done: 0, late: 1, total: 3 },
+      prayers: { done: 2, late: 0, total: 3 },
+    });
+    const shares = scoreShares(score);
+    expect(shares.map((s) => s.key)).toEqual(['productive', 'mandatoryEvents', 'prayers']);
+    expect(sum(shares.map((s) => s.of))).toBe(100);
+    expect(sum(shares.map((s) => s.earned))).toBe(score.score);
+    expect(shares.every((s) => s.earned <= s.of)).toBe(true);
+  });
+
+  it('nilai penuh dan nilai nol tetap tepat', () => {
+    const full = dailyScore({
+      productive: { weightedMinutes: 200, targetMinutes: 180 },
+      mandatoryEvents: { done: 1, late: 0, total: 1 },
+      prayers: { done: 5, late: 0 },
+    });
+    expect(scoreShares(full).map((s) => s.earned)).toEqual(scoreShares(full).map((s) => s.of));
+    const zero = dailyScore({
+      productive: { weightedMinutes: 0, targetMinutes: 180 },
+      wakeOnTime: true,
+    });
+    expect(scoreShares(zero)).toEqual([
+      { key: 'productive', earned: 0, of: 82 },
+      { key: 'wakeOnTime', earned: 18, of: 18 },
+    ]);
+    expect(scoreShares({ score: null, components: [] })).toEqual([]);
   });
 });

@@ -203,7 +203,7 @@ sequenceDiagram
   UI->>Repo: create/update/delete
   Repo->>Dexie: tulis baris (optimistik)
   Repo->>Outbox: catat operasi
-  Note over Repo,SB: Sync berjalan: saat online, setiap 30 detik saat aplikasi aktif, saat app kembali ke depan
+  Note over Repo,SB: Kirim: 2 detik setelah perubahan, atau saat app ditinggalkan. Sync penuh: saat online, tiap 30 detik saat aktif, saat app kembali ke depan
   Repo->>SB: PUSH outbox (upsert batch per tabel, urut created_at)
   SB-->>Repo: OK / error per baris
   Repo->>SB: PULL tiap tabel: updated_at > cursor (batch 500)
@@ -211,6 +211,8 @@ sequenceDiagram
   Repo->>Dexie: merge (LWW: updated_at server menang)
   Repo-->>UI: live query (Dexie liveQuery → TanStack Query)
 ```
+
+**Perangkat baru (About #199):** layar utama menunggu unduhan pertama selesai (`hasPulledOnce`), supaya tidak ada angka yang dihitung dari data sebagian. Unduhan pertama mengambil 6 tabel sekaligus dan menulis per batch.
 
 ### 4.4 Konflik
 | Kasus | Aturan |

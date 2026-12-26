@@ -202,16 +202,22 @@
     "search": "Search",
     "guardShort": "Alarms",
     "descriptions": {
-      "stats": "Statistics and AI Coach tips",
+      "stats": "Focus time, targets, and weekly suggestions",
       "settings": "Account, features, and app"
-    }
+    },
+    "skip": "Skip to content"
   },
   "common": {
     "back": "Back",
     "close": "Close",
     "comingInPhase": "Coming in Phase {{phase}}",
     "clearSearch": "Clear search",
-    "settings": "Settings"
+    "settings": "Settings",
+    "leave": {
+      "title": "Discard changes?",
+      "confirm": "Discard",
+      "stay": "Keep editing"
+    }
   },
   "placeholder": {
     "title": "This page is under construction",
@@ -246,7 +252,7 @@
     "prayerGap": "free {{start}}–{{end}}",
     "prayerNoGap": "no free gap",
     "noLocation": "Set your location to see prayer times",
-    "askTitle": "Confirm attendance",
+    "askTitle": "Already done?",
     "sleepShort": "Scheduled sleep is {{hours}} h, below the healthy {{min}} h.",
     "sleepDraft": "Your bedtime {{sleep}}–{{wake}} is not in Schedule yet.",
     "sleepDraftYes": "Make it a sleep schedule",
@@ -261,7 +267,6 @@
       "title": "Start here",
       "progress": "{{done}} of {{total}} done",
       "dismiss": "Close the Start here guide",
-      "doneLabel": "(done)",
       "steps": {
         "schedule": {
           "title": "Create your first schedule",
@@ -280,8 +285,6 @@
     "prayerInSleep": "falls in your sleep time",
     "past_one": "{{count}} earlier",
     "past_other": "{{count}} earlier",
-    "pastOpen_one": "{{count}} not marked",
-    "pastOpen_other": "{{count}} not marked",
     "until": "Until {{time}}, {{left}} left",
     "nothingLeft": "Nothing else scheduled today.",
     "empty": "Nothing planned today.",
@@ -292,16 +295,13 @@
     "showMore_other": "Show {{count}} more",
     "soFar": "So far",
     "seeSchedule": "See schedule",
-    "continue": "Continue"
+    "continue": "Continue",
+    "add": "Add",
+    "noLocationDismiss": "Close the location hint"
   },
   "schedule": {
     "title": "Schedule",
-    "emptyTitle": "No schedules yet",
-    "emptyDescription": "One place for all your plans.",
-    "action": "Create your first schedule",
     "newTitle": "New schedule",
-    "detailTitle": "Schedule details",
-    "routineTitle": "Routine chain",
     "add": "Add schedule",
     "allDay": "All day",
     "noEvents": "No schedules.",
@@ -350,92 +350,51 @@
       "tidur": "Sleep",
       "rapat": "Team meetings"
     },
-    "kinds": {
-      "routine": {
-        "title": "Routine",
-        "description": "Classes or work on certain days every week."
-      },
-      "recurring": {
-        "title": "Periodic",
-        "description": "Repeats every few weeks or months, e.g. exercise every 3 weeks."
-      },
-      "chain": {
-        "title": "Routine chain",
-        "description": "Shower → breakfast → leave, counted back from a main schedule."
-      },
-      "once": {
-        "title": "One-off",
-        "description": "A seminar, appointment, or single event."
-      },
-      "sleep": {
-        "title": "Sleep",
-        "description": "Bedtime and wake time every day."
-      },
-      "step": {
-        "title": "Chain step"
-      }
-    },
-    "wizard": {
-      "chooseTitle": "What kind of schedule?",
-      "prayerHint": "Prayer times are calculated automatically. Adjust them in Settings › Productive.",
-      "chooseAnchor": "Choose the main schedule",
-      "noAnchor": "No main schedule yet",
-      "noAnchorDescription": "A chain counts back from another schedule, e.g. a class. Create a routine first."
-    },
     "form": {
       "title": "Name",
       "category": "Category",
       "date": "Date",
       "startDate": "Starts on",
       "time": "Start time",
-      "duration": "Duration (minutes)",
       "allDay": "All day",
       "sleepTime": "Bedtime",
       "wakeTime": "Wake time",
-      "sleepDurationHint": "Sleep {{hours}} h {{minutes}} min",
-      "repeat": "Repeat",
-      "until": "Ends on (optional)",
+      "repeat": "Repeats",
+      "until": "Until (optional)",
       "priority": "How important is it?",
       "priorities": {
         "1": "Flexible",
         "2": "Important",
         "3": "Required"
       },
-      "guard": "Limit your phone during this schedule",
+      "guard": "Lock apps",
       "guardModes": {
-        "none": "No limits",
-        "focus": "Focus",
-        "strict": "Strict"
+        "none": "Nothing",
+        "focus": "Games and social",
+        "strict": "Almost everything"
       },
       "reminders": "Reminders",
       "reminderAtStart": "At start",
-      "reminderMinutes_one": "{{count}} minute before",
-      "reminderMinutes_other": "{{count}} minutes before",
-      "reminderHours_one": "{{count}} hour before",
-      "reminderHours_other": "{{count}} hours before",
       "location": "Location (optional)",
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
       "saveFailed": "Could not save the schedule. Try again.",
       "errors": {
-        "title": "Enter a name (max 120 characters).",
+        "title": "Name this schedule.",
         "days": "Pick at least one day.",
-        "duration": "Duration must be 1–1440 minutes.",
         "until": "End date must be after the start date."
       },
       "more": "More options",
-      "moreSummary_one": "{{priority}} · {{guard}} · {{reminders}} reminder",
-      "moreSummary_other": "{{priority}} · {{guard}} · {{reminders}} reminders",
       "priorityHints": {
         "3": "Must attend, like classes or work.",
         "2": "Better to attend.",
         "1": "Can move if something more important comes up."
       },
       "guardHints": {
-        "none": "Your phone is free to use during this schedule.",
-        "focus": "Games & social media lock; other apps still open.",
-        "strict": "Only calls, SMS, maps, and essential apps can open."
+        "none": "Your phone stays unlocked during this schedule.",
+        "focus": "Other apps still open as usual.",
+        "strict": "Only calls, SMS, maps, and important apps still open."
       },
       "sound": "Phone sound",
       "soundModes": {
@@ -453,7 +412,15 @@
       },
       "marks": {
         "alarm": "Has an alarm"
-      }
+      },
+      "endTime": "End time",
+      "sleepLength": "{{time}} of sleep",
+      "overnight": "{{time}}, ends tomorrow",
+      "reminderBefore": "{{time}} before",
+      "reminderDays_one": "{{count}} day",
+      "reminderDays_other": "{{count}} days",
+      "noReminder": "No reminder",
+      "remindedAt": "Reminds you {{when}}"
     },
     "repeat": {
       "none": "Does not repeat",
@@ -492,34 +459,41 @@
         "monthly": "Every month",
         "yearly": "Every year"
       },
-      "weeklyOn": "Every week, on",
-      "changePattern": "Change the pattern (e.g. every 2 weeks or monthly)"
+      "choices": {
+        "none": "Does not repeat",
+        "daily": "Every day",
+        "weekly": "Every week",
+        "monthly": "Every month",
+        "other": "Custom",
+        "rule": "Special rule"
+      }
     },
     "conflicts": {
       "title": "Conflicts",
       "draftTitle": "Conflicts with other schedules",
-      "severity": {
-        "hard": "Hard conflict",
-        "warning": "Warning",
-        "info": "Info",
-        "sleep": "Cuts into sleep",
-        "prayer": "Prayer"
-      },
       "prayerNoGap": "No gap for {{prayer}}",
       "suggest": "Suggestion: move {{title}} to {{start}}–{{end}}.",
       "more": "and {{count}} more",
-      "confirmHard": "Save anyway despite the hard conflict.",
+      "confirmHard": "Save anyway, even though they clash",
       "prayerSleep": "{{prayer}} falls in your sleep time",
       "mark": "Conflict",
       "change": "Change schedule",
       "pair": "{{a}} overlaps {{b}}",
-      "sleepPair": "{{a}} cuts {{time}} of sleep",
-      "sleepTotal": "{{a}} cuts {{time}} of sleep in total",
       "blockedBy": "Blocked by {{blockers}}.",
       "wakeEarlier": "Wake up earlier to make it.",
       "none": "None in the next {{days}} days.",
       "later_one": "{{count}} more conflict after the next {{days}} days",
-      "later_other": "{{count}} more conflicts after the next {{days}} days"
+      "later_other": "{{count}} more conflicts after the next {{days}} days",
+      "severity": {
+        "hard": "Both are must-attend",
+        "warning": "One is must-attend"
+      },
+      "sleepOnce": "{{a}} cuts your sleep by {{time}}",
+      "sleepEach": "{{a}} cuts your sleep by {{time}} a night",
+      "twoSleeps": "Two sleep times overlap",
+      "confirmFirst": "Tick this first if you really want to save.",
+      "found_one": "{{count}} conflict found",
+      "found_other": "{{count}} conflicts found"
     },
     "scope": {
       "editTitle": "Edit recurring schedule",
@@ -533,33 +507,20 @@
     "detail": {
       "notFound": "Schedule not found",
       "editTitle": "Edit schedule",
-      "occurrenceOn": "Occurrence on {{date}}",
-      "kind": "Type",
       "time": "Time",
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete {{title}}?",
-      "deleteDescription": "The schedule and its chain steps will be removed from all devices.",
-      "routine": "Routine chain",
-      "addRoutine": "Add routine chain",
-      "partOf": "Part of the {{title}} chain",
-      "location": "Location"
-    },
-    "routine": {
-      "anchor": "Main schedule: {{title}} at {{time}}",
-      "stepTitle": "Step {{n}}",
-      "minutes": "Minutes",
-      "startsAt": "starts {{time}} ({{offset}} min)",
-      "arrive": "Arrive {{time}} for {{title}}",
-      "add": "Add step",
-      "moveUp": "Move {{title}} up",
-      "moveDown": "Move {{title}} down",
-      "remove": "Remove {{title}}",
-      "alarm": "Set a alarm at the first step",
-      "alarmLater": "alarms arrive in Phase 8.",
-      "invalid": "Each step needs a name and a duration of 1–1440 minutes.",
-      "save": "Save chain",
-      "saved": "Chain saved."
+      "deleteDescription": "This schedule will be deleted from all your devices.",
+      "partOf": "Preparation for {{title}}",
+      "hours": "{{start}} to {{end}}",
+      "tomorrow": "{{time}} tomorrow",
+      "mark": "Mark this schedule",
+      "unmark": "Clear mark",
+      "alarm": "Set an alarm for {{time}}",
+      "wakeAlarm": "Set a wake-up alarm for {{time}}",
+      "deleteWithSteps": "This schedule and its preparation will be deleted from all your devices.",
+      "deleteFailed": "Could not delete the schedule. Try again."
     },
     "checkin": {
       "done": "Done",
@@ -568,7 +529,8 @@
       "label": {
         "done": "Mark {{title}} done",
         "late": "Mark {{title}} late",
-        "skipped": "Skip {{title}}"
+        "skipped": "Skip {{title}}",
+        "missed": "Mark {{title}} missed"
       },
       "status": {
         "done": "Done",
@@ -576,15 +538,14 @@
         "skipped": "Skipped",
         "missed": "Missed"
       },
-      "undo": "Undo check-in",
-      "ask": "Did you attend {{title}}?",
-      "yes": "Yes",
+      "undo": "Undo",
       "no": "No",
-      "failed": "Could not save the check-in. Try again.",
+      "failed": "Could not save. Try again.",
       "more": "More options for {{title}}",
       "markDone": "Mark done",
       "marked": "Marked {{status}}",
-      "mark": "Mark {{title}}"
+      "mark": "Mark {{title}}",
+      "markAll": "Mark all done"
     },
     "settings": {
       "link": "Schedule & prayer settings",
@@ -632,11 +593,11 @@
           "description": "Prayer time reminders"
         },
         "rangkaian": {
-          "name": "Routine chain",
-          "description": "Sequential routine steps (high priority)"
+          "name": "Preparation",
+          "description": "Preparation steps before your schedule, one by one"
         },
         "coach": {
-          "name": "AI Coach",
+          "name": "Weekly suggestions",
           "description": "Weekly report is ready"
         }
       },
@@ -648,7 +609,7 @@
       },
       "card": {
         "title": "Reminders",
-        "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and routine steps on time. Notifications are created on this device; no data is sent.",
+        "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and preparation steps on time. Notifications are created on this device; no data is sent.",
         "allow": "Allow notifications",
         "denied": "Notifications are blocked. Enable them in your device or browser settings to get reminders.",
         "exactAlarm": "So reminders are not a few minutes late, allow \"Alarms & reminders\" for Lazybreaker.",
@@ -660,11 +621,6 @@
       },
       "cardDue": "Due {{clock}} · in 1 hour"
     },
-    "emptyHighlights": [
-      "Classes, work, or one-off events",
-      "A reminder before it starts; clashes show up right away",
-      "Prayer times appear automatically between your plans"
-    ],
     "addShort": "Add",
     "now": "now",
     "until": "until {{time}}",
@@ -673,7 +629,31 @@
     "steps": {
       "title": "Getting ready",
       "count_one": "{{count}} step",
-      "count_other": "{{count}} steps"
+      "count_other": "{{count}} steps",
+      "before": "Preparation before a schedule",
+      "explain": "Shower, breakfast, leave: counted back from the start time.",
+      "create": "Add preparation",
+      "from": "Preparation starts at {{time}}",
+      "for": "Before {{title}}, {{time}}",
+      "choose": "Prepare for which schedule?",
+      "noAnchor": "Nothing to prepare for yet",
+      "noAnchorHint": "Create the schedule first, for example Class at 08:00.",
+      "name": "Step {{n}}",
+      "minutes": "Minutes",
+      "nameMissing": "Name this step.",
+      "minutesMissing": "1 to 1440.",
+      "startsAt": "Starts at {{time}}, {{before}} before",
+      "arrive": "{{time}} {{title}} starts",
+      "add": "Add step",
+      "moveUp": "Move {{title}} up",
+      "moveDown": "Move {{title}} down",
+      "remove": "Remove {{title}}",
+      "saved": "Preparation saved",
+      "examples": {
+        "shower": "Shower",
+        "breakfast": "Breakfast",
+        "leave": "Leave"
+      }
     },
     "legend": {
       "mandatory": "Required",
@@ -689,132 +669,171 @@
       "day": "Next day",
       "week": "Next week",
       "month": "Next month"
+    },
+    "sleepTitle": "Sleep times",
+    "sleepSaved": "Sleep times saved",
+    "changed": "Changes saved",
+    "addedToday": "Added to today",
+    "addedTo": "Added to {{day}}",
+    "others": "Adding something else?",
+    "first": {
+      "title": "Create your first schedule",
+      "body": "Tap an example, then change what you like.",
+      "own": "Start from scratch",
+      "examples": {
+        "class": {
+          "title": "Class",
+          "when": "Every Monday and Wednesday, 08:00"
+        },
+        "sport": {
+          "title": "Exercise",
+          "when": "Every Saturday, 06:00"
+        },
+        "visit": {
+          "title": "Appointment",
+          "when": "Tomorrow, 10:00"
+        }
+      }
+    },
+    "effects": {
+      "must": "Must attend",
+      "flexible": "Can be moved",
+      "focus": "Games and social media locked",
+      "strict": "Almost all apps locked",
+      "silent": "Phone on silent",
+      "vibrate": "Phone on vibrate"
     }
   },
   "focus": {
     "title": "Productive",
-    "emptyTitle": "No boards yet",
-    "emptyDescription": "Organize tasks like on Trello, then work through them one by one.",
-    "action": "Create your first board",
     "boardTitle": "Board",
-    "statsTitle": "Progress",
-    "statsEmptyTitle": "No productivity data yet",
-    "statsEmptyDescription": "Stats appear after your first focus session ends.",
-    "statsAction": "Start focusing",
     "boards": "Boards",
     "newBoard": "New board",
     "boardName": "Board name",
     "create": "Create",
     "cancel": "Cancel",
     "save": "Save",
-    "saving": "Saving…",
-    "archivedBoards": "Archived",
-    "cardsCount_one": "{{count}} card",
-    "cardsCount_other": "{{count}} cards",
     "defaultColumns": {
       "todo": "To Do",
       "doing": "Doing",
       "done": "Done"
     },
     "board": {
-      "back": "All boards",
+      "back": "All tasks",
       "notFoundTitle": "Board not found",
-      "notFoundDescription": "This board was deleted or has not synced to this device yet.",
+      "notFoundDescription": "This board was deleted, or has not reached this device yet.",
       "settings": "Board settings",
-      "archive": "Archive board",
+      "archive": "Archive",
       "unarchive": "Unarchive",
-      "archived": "This board is archived",
+      "archived": "This board is archived. Its tasks do not show in Today.",
       "delete": "Delete board",
       "deleteConfirmTitle": "Delete this board?",
-      "deleteConfirmBody": "All its columns and cards are deleted too.",
+      "deleteConfirmBody": "All its columns and tasks are deleted too.",
       "addColumn": "Add column",
       "columnName": "Column name",
-      "noColumns": "No columns yet. Add the first column."
+      "noColumns": "No columns yet. Add the first one.",
+      "nameMissing": "Write the board name first.",
+      "archiveHint": "Archived boards are kept aside, and their tasks do not show in Today.",
+      "unarchiveHint": "Unarchive it to show its tasks in Today again.",
+      "columnMissing": "Write the column name first."
     },
     "column": {
       "settings": "Column settings {{title}}",
       "title": "Column name",
-      "wipLimit": "WIP limit (optional)",
-      "wipHint": "The column is flagged when it holds more cards than the limit.",
-      "wipExceeded": "Over WIP limit ({{count}}/{{limit}})",
       "isDone": "Done column",
-      "isDoneHint": "Cards moved here count as done. One done column per board.",
+      "isDoneHint": "Tasks moved here count as done. Only one column per board.",
       "delete": "Delete column",
       "deleteConfirmTitle": "Delete this column?",
-      "deleteConfirmBody_one": "{{count}} card in it is deleted too.",
-      "deleteConfirmBody_other": "{{count}} cards in it are deleted too.",
-      "addCard": "Add card",
-      "cardTitle": "New card title",
-      "empty": "No cards yet",
-      "doneBadge": "Done"
+      "deleteConfirmBody_one": "{{count}} task in it is deleted too.",
+      "deleteConfirmBody_other": "{{count}} tasks in it are deleted too.",
+      "addCard": "Add a task",
+      "cardTitle": "New task in {{column}}",
+      "empty": "No tasks yet",
+      "doneBadge": "Done column",
+      "limit": "Task limit (optional)",
+      "limitHint": "The column is flagged when it holds more tasks than this.",
+      "limitError": "Enter a whole number above 0, or leave it empty.",
+      "overLimit_one": "Over the limit of {{count}} task",
+      "overLimit_other": "Over the limit of {{count}} tasks",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "deleteConfirmEmpty": "This column is empty."
     },
     "card": {
-      "open": "Open card {{title}}",
-      "details": "Card details",
+      "open": "Open task {{title}}",
+      "details": "Task details",
       "title": "Title",
-      "description": "Description",
-      "descriptionHint": "Supports Markdown: **bold**, _italic_, lists and links.",
-      "preview": "Preview",
-      "edit": "Write",
-      "noDescription": "No description yet.",
+      "description": "Notes",
+      "descriptionHint": "You can use **bold**, _italic_, lists with a - sign, and links.",
+      "preview": "See the result",
+      "edit": "Edit",
       "checklist": "Checklist",
-      "checklistAdd": "Add",
-      "checklistItem": "New checklist item",
+      "checklistItem": "New item",
       "checklistRemove": "Remove item {{text}}",
-      "checklistProgress": "Checklist {{done}} of {{total}}",
+      "checklistProgress": "{{done}} of {{total}}",
       "labels": "Labels",
-      "labelsHint": "Separate with commas, e.g. college, work",
       "priority": "Priority",
       "priorities": {
         "1": "Low",
         "2": "Medium",
         "3": "High"
       },
-      "priorityShort": "Priority {{priority}}",
       "due": "Due",
       "estimate": "Estimate (minutes)",
       "activityType": "Activity type",
-      "book": "Linked book",
+      "book": "Book",
       "none": "None",
       "column": "Column",
-      "delete": "Delete card",
-      "deleteConfirmTitle": "Delete this card?",
-      "deleteConfirmBody": "The card is removed from the board.",
+      "delete": "Delete",
+      "deleteConfirmTitle": "Delete this task?",
+      "deleteConfirmBody": "The task is removed from its board. Time already logged stays.",
       "completedAt": "Done {{date}}",
       "errors": {
-        "title": "Title is required (up to 200 characters).",
-        "estimate": "Estimate must be a whole number above 0.",
-        "due": "Invalid due date or time."
+        "title": "Write the title first.",
+        "estimate": "Enter a whole number above 0, or leave it empty.",
+        "due": "Choose the date too."
       },
       "openWhiteboard": "Open whiteboard",
       "design": {
         "title": "Design picture",
-        "hint": "Show part of a whiteboard as this card's cover.",
+        "hint": "Show part of a whiteboard as the cover of this task.",
         "noBoards": "There are no whiteboards in this space yet.",
         "pick": "Choose picture",
         "change": "Change",
         "detach": "Remove",
-        "removed": "The frame was deleted from the board, so this card has no picture."
-      }
+        "removed": "The frame was deleted from the board, so this task has no picture."
+      },
+      "checklistExample": "Example: Find sources",
+      "checklistLabel": "Checklist {{done}} of {{total}}",
+      "labelNew": "New label",
+      "labelExample": "Example: college",
+      "dueTime": "Time (optional)",
+      "askType": "Ask when starting",
+      "more": "Picture, book, and time estimate",
+      "spentOf": "{{spent}} of {{estimate}}",
+      "estimated": "about {{time}}"
     },
     "due": {
-      "overdue": "Overdue · {{date}}",
-      "today": "Today · {{date}}",
-      "week": "{{date}}",
-      "later": "{{date}}"
+      "lateSince": "Late since {{since}}",
+      "lateYesterday": "Late since yesterday",
+      "lateDays_one": "{{count}} day late",
+      "lateDays_other": "{{count}} days late",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
     },
     "filter": {
       "title": "Filter",
       "labels": "Labels",
       "priority": "Priority",
       "due": "Due",
-      "all": "All",
       "overdue": "Overdue",
       "today": "Today",
       "week": "This week",
       "clear": "Clear filters",
-      "dragDisabled": "Dragging is off while filters are active.",
-      "noMatch": "No cards match the filters."
+      "dragDisabled": "Tasks cannot be dragged while filtering.",
+      "noMatch": "No tasks match.",
+      "match": "{{shown}} of {{total}} tasks match.",
+      "noneHere": "No match here"
     },
     "dnd": {
       "instructions": "To move, focus the handle and press Space or Enter. Use the arrow keys to move, Space or Enter to drop, Escape to cancel.",
@@ -823,76 +842,84 @@
       "overNone": "{{title}} is not over a drop area.",
       "dropped": "Dropped {{title}}.",
       "cancelled": "Moving {{title}} was cancelled.",
-      "handleCard": "Move card {{title}}",
+      "handleCard": "Move task {{title}}",
       "handleColumn": "Move column {{title}}"
     },
-    "dueToday": {
-      "title": "Tasks due",
-      "openBoard": "Open board {{board}}",
-      "boards": "Boards",
-      "none": "Nothing due soon.",
-      "late": "Late since {{since}}",
-      "today": "Today, {{time}}"
+    "tasks": {
+      "title": "Tasks",
+      "none": "No tasks due soon.",
+      "complete": "Mark {{title}} done",
+      "failed": "Could not complete the task. Try again.",
+      "all": "All tasks",
+      "mine": "My tasks",
+      "empty": "No tasks yet. Write the first one above.",
+      "emptyReader": "No tasks for you in this space yet.",
+      "allDone": "All your tasks are done."
+    },
+    "breaks": {
+      "label": "Remind me to take breaks",
+      "hint": "Every {{focus}}, a {{rest}} break",
+      "ask": "Allow notifications so the reminder can appear on this device.",
+      "allow": "Allow",
+      "denied": "Notifications are off on this device, so breaks only show inside the app.",
+      "restTitle": "Time for a break",
+      "restBody": "Take {{time}} off, then carry on.",
+      "backTitle": "Break is over",
+      "backBody": "Focus for another {{time}}."
     },
     "timer": {
-      "region": "Running session",
+      "region": "Running timer",
       "paused": "Paused",
+      "resting": "On a break",
+      "restIn": "break in {{time}}",
+      "focusIn": "back in {{time}}",
       "pause": "Pause",
       "resume": "Resume",
-      "stop": "Finish session",
-      "phase": {
-        "focus": "Focus {{cycle}}",
-        "shortBreak": "Short break",
-        "longBreak": "Long break"
-      },
-      "stillRunning": "This session has run for more than {{hours}} hours. Still going? Without an answer by {{clock}}, it stops at your last interaction.",
+      "stop": "Done",
+      "stopNamed": "Done: {{title}}",
+      "stillRunning": "The timer has run for more than {{hours}} hours. Still working on it? Without an answer by {{clock}}, it stops at the last time you used this app.",
       "stillYes": "Still going",
       "startFree": "Start focus",
-      "startCard": "Start a session for {{title}}",
-      "startTitle": "Start session",
-      "free": "Free session, no card.",
-      "forCard": "For card: {{title}}",
-      "type": "Activity type",
-      "pomodoro": "Pomodoro {{focus}}/{{short}} min",
-      "pomodoroHint": "Long break of {{long}} minutes every {{every}} cycles. Breaks do not count as productive.",
+      "startCard": "Start focus: {{title}}",
+      "startTitle": "Start focus",
+      "forCard": "For task: {{title}}",
+      "type": "Type",
       "go": "Start",
-      "endPreviousTitle": "End the previous session?",
-      "endPreviousBody": "A {{type}} session is still running. It is ended and saved before the new one starts.",
-      "endPreviousConfirm": "End & start",
-      "finishTitle": "Finish session",
-      "activeSummary": "Active time: {{time}}",
+      "endPreviousTitle": "Finish the earlier one first?",
+      "endPreviousBody": "\"{{title}}\" is still running. Its time is saved first, then the new one starts.",
+      "endPreviousConfirm": "Save, then start",
+      "finishTitle": "Worked for {{time}}",
+      "finishExplain": "Save this time entry.",
       "note": "Note (optional)",
       "rating": "How focused were you? (optional)",
-      "ratingNone": "Skip",
-      "ratingHint": "1 = very distracted, 5 = very focused.",
-      "save": "Save session",
-      "keepGoing": "Keep going",
-      "discard": "Discard session",
-      "discardTitle": "Discard this session?",
-      "discardBody": "This session's time is not recorded at all.",
+      "ratingHint": "1 very distracted, 5 very focused.",
+      "keepGoing": "Not done yet",
+      "discard": "Discard",
+      "discardTitle": "Discard this time entry?",
+      "discardBody": "This time ({{time}}) is not recorded at all.",
       "idle": {
-        "title": "You were away",
-        "body": "No activity since {{clock}} (about {{minutes}} min). What should happen to that time?",
-        "discardContinue": "Discard, keep working",
+        "title": "Did you stop for a while?",
+        "body": "No activity since {{clock}}, about {{minutes}} min. Should that time count?",
+        "discardContinue": "Leave it out",
         "keep": "Count it anyway",
-        "discardStop": "Discard and stop timer",
+        "discardStop": "Leave it out and stop the timer",
         "badge": "idle since {{clock}}"
       }
     },
     "manual": {
       "title": "Log manually",
-      "capHint": "For Free Time, manual minutes count up to {{cap}} minutes per day. Statistics still show everything.",
+      "prompt": "Forgot to start the timer?",
       "date": "Date",
       "start": "Start time",
-      "duration": "Duration (minutes)",
-      "saved": "Manual activity saved.",
+      "cap": "For Free Time, manual entries count for at most {{time}} a day.",
+      "saved": "\"{{title}}\" recorded, {{time}}",
       "errors": {
-        "duration": "Duration must be 1–720 minutes.",
-        "future": "The end time cannot be in the future.",
+        "order": "End time must be after start time.",
+        "duration": "One entry can be at most 12 hours.",
+        "future": "The end time has not passed yet.",
         "too_old": "You can only log up to 30 days back.",
-        "invalid": "Invalid date or time."
-      },
-      "prompt": "Forgot to start the timer?"
+        "invalid": "The date or time is incomplete."
+      }
     },
     "views": {
       "label": "Productive sections",
@@ -905,56 +932,44 @@
     "log": {
       "quickStart": "Start tracking time",
       "whatLabel": "What are you working on?",
-      "whatPlaceholder": "What are you working on?",
-      "moreOptions": "Pomodoro & other timer options",
-      "runningLabel": "Working on",
-      "stop": "Stop",
+      "wasLabel": "What did you work on?",
+      "whatPlaceholder": "Example: Revise chapter 2",
+      "now": "Working on",
       "today": "Today",
       "yesterday": "Yesterday",
+      "nothingToday": "Nothing recorded today yet.",
+      "older": "Earlier days",
+      "more": "Show older days",
       "dayTotal": "Total {{time}}",
-      "more": "Show earlier days",
       "emptyTitle": "No time entries yet",
-      "emptyDescription": "Record how long you really worked.",
+      "emptyDescription": "Press Start when you begin something, then Done when you finish. How long it took is recorded here.",
       "untitled": "Untitled",
-      "edit": "Edit session {{title}}",
+      "byHand": "added by hand",
+      "edit": "Edit {{title}}",
       "resume": "Continue {{title}}",
-      "source": {
-        "manual": "Manual",
-        "reader": "Reading"
-      },
-      "editTitle": "Edit session",
-      "editHint": "Change the type, note or times. Stats and score update accordingly.",
+      "editTitle": "Edit time entry",
       "end": "End time",
-      "runningHint": "This session is still running; its times can be changed once it ends.",
-      "delete": "Delete session",
-      "deleteTitle": "Delete this session?",
-      "deleteBody": "Its time is removed from the time log, stats and score.",
-      "saved": "Session updated.",
+      "worked": "Worked {{time}}",
+      "runningHint": "The timer is still running. The times can be changed once it is done.",
+      "delete": "Delete",
+      "deleteTitle": "Delete this time entry?",
+      "deleteBody": "Its time is also removed from Progress and the score.",
+      "saved": "Time entry updated",
       "boardTime": "{{time}} worked",
       "cardTime": "Time spent {{time}}",
       "runningCard": "Timer running",
-      "columnTime": "Column time spent {{time}}",
       "cardHistory": "Time history",
-      "cardHistoryEmpty": "No sessions for this card yet.",
       "errors": {
         "order": "End time must be after start time.",
-        "future": "End time cannot be in the future.",
-        "too_long": "A session can be at most 24 hours.",
-        "invalid": "Invalid date or time."
+        "future": "The end time has not passed yet.",
+        "too_long": "One entry can be at most 24 hours.",
+        "invalid": "The date or time is incomplete."
       },
-      "emptyHighlights": [
-        "Press Start when you begin working on something",
-        "Forgot? Log it manually afterwards",
-        "Focused minutes add Free Time and raise your daily score"
-      ],
-      "entry": "Time entry",
       "ownOnly": "This is your own time log, from every space."
     },
     "settings": {
       "title": "Productive",
       "link": "Focus settings",
-      "dailyTarget": "Daily target (minutes)",
-      "dailyTargetHint": "Weighted minutes per day for the target ring, streak and score.",
       "typesTitle": "Activity types",
       "typesHint": "A weight of 0–2 sets how much that type's minutes count toward targets and the score.",
       "name": "Name",
@@ -968,21 +983,6 @@
       "deleteTypeConfirm": "Delete type",
       "newType": "New type",
       "addType": "Add type",
-      "goalsTitle": "Per-type targets",
-      "noGoals": "No per-type targets yet.",
-      "allTypes": "All types",
-      "goalLine": {
-        "daily_one": "{{type}}: {{count}} minute/day",
-        "daily_other": "{{type}}: {{count}} minutes/day",
-        "weekly_one": "{{type}}: {{count}} minute/week",
-        "weekly_other": "{{type}}: {{count}} minutes/week"
-      },
-      "deleteGoal": "Delete target {{type}}",
-      "period": "Period",
-      "daily": "Daily",
-      "weekly": "Weekly",
-      "minutes": "Minutes",
-      "addGoal": "Add target",
       "errors": {
         "minutes": "Enter {{min}}–{{max}} minutes."
       },
@@ -1016,81 +1016,152 @@
       "leaf": "Leaf"
     },
     "stats": {
-      "export": "Export CSV",
-      "todayTitle": "Today",
-      "ringLabel": "{{done}} of {{target}} weighted minutes today",
-      "ringUnit": "of {{target}}",
-      "byType": "By type",
-      "sessionsTitle": "Today's sessions",
-      "noSessionsToday": "No sessions yet today.",
-      "running": "running",
-      "rating": "focus {{rating}}/5",
-      "scoreTitle": "Daily score",
-      "scoreNone": "No score yet",
-      "scoreDetails": "Score breakdown",
-      "scoreHint": "Anything without data today does not lower your score.",
-      "components": {
-        "productive": "Productive vs target",
-        "mandatoryEvents": "Attended mandatory events",
-        "prayers": "Prayers on time",
-        "sleepOnTime": "Slept on time",
-        "wakeOnTime": "Woke up on time",
-        "leisure": "Leisure time under control"
+      "period": "Period",
+      "recent": "Last 7 days",
+      "lastWeek": "Last week",
+      "focusTime": "Focus time",
+      "none": {
+        "recent": "No focus time in the last 7 days.",
+        "lastWeek": "No focus time last week."
       },
-      "points": "{{points}}/{{max}} pts",
-      "weekTitle": "This week",
-      "metDays_one": "Target met on {{count}} of 7 days",
-      "metDays_other": "Target met on {{count}} of 7 days",
-      "avgScore": "average score {{score}}",
-      "legend": "Activity types",
-      "dayTable": "Productive minutes per day this week",
-      "met": "target met",
-      "goalsTitle": "Per-type targets",
-      "noGoals": "No per-type targets yet. Set them in Settings › Progress.",
-      "goalProgress": "{{done}} of {{target}}",
-      "heatmapTitle": "Last 12 weeks",
-      "heatLess": "Less",
-      "heatMore": "More",
-      "heatCell_one": "{{date}}: {{count}} weighted minute",
-      "heatCell_other": "{{date}}: {{count}} weighted minutes",
-      "streakCurrent_one": "{{count}}-day streak",
-      "streakCurrent_other": "{{count}}-day streak",
-      "streakBest_one": "best {{count}} day",
-      "streakBest_other": "best {{count}} days",
-      "hourlyTitle": "Most productive hours",
-      "hourlyHint": "Productive minutes per hour, last 4 weeks.",
-      "hourTip_one": "{{hour}}:00 · {{count}} minute",
-      "hourTip_other": "{{hour}}:00 · {{count}} minutes",
-      "peakHour": "Most productive around {{hour}}:00.",
-      "noHourly": "No finished sessions in the last 4 weeks.",
-      "ratioTitle": "Active ratio",
-      "ratioHint": "Active time versus total productive session time, last 7 days.",
+      "metDays_zero": "No day reached the {{target}} target.",
+      "metDays_one": "You reached your {{target}} daily target on {{count}} day.",
+      "metDays_other": "You reached your {{target}} daily target on {{count}} days.",
+      "compare": {
+        "recent": {
+          "more": "{{time}} more than the 7 days before.",
+          "less": "{{time}} less than the 7 days before.",
+          "same": "The same as the 7 days before."
+        },
+        "lastWeek": {
+          "more": "{{time}} more than the week before.",
+          "less": "{{time}} less than the week before.",
+          "same": "The same as the week before."
+        }
+      },
+      "days": "Each day",
+      "targetLine": "Target {{time}} a day",
+      "dayMet": "{{day}}, {{time}}, target reached",
+      "dayOf": "{{day}}, {{time}} of the {{target}} target",
+      "dayCounted": "{{day}}, {{time}}. Counts as {{counted}} of the {{target}} target",
+      "dayTime": "{{day}}, {{time}}",
+      "dayNone": "{{day}}, no focus time",
+      "byType": "By type",
+      "weight": "Counts {{percent}}% toward the target",
+      "notCounted": "Does not count toward the target",
+      "targets": "Targets",
+      "addTarget": "Add target",
+      "anyType": "Focus",
+      "target": {
+        "daily": "{{type}} today",
+        "weekly": "{{type}} this week"
+      },
+      "progress": "{{done}} of {{target}}",
+      "newTarget": "New target",
+      "editTarget": "Edit target",
+      "dailyTarget": "Daily focus target",
+      "dailyTargetHint": "Used for the score, the target line in the chart, and days in a row.",
+      "targetWhen": "When",
+      "everyDay": "Every day",
+      "everyWeek": "Every week",
+      "targetLength": {
+        "daily": "Time per day",
+        "weekly": "Time per week"
+      },
+      "targetTaken": {
+        "daily": "{{type}} already has a daily target. Choose another type, or edit the existing target.",
+        "weekly": "{{type}} already has a weekly target. Choose another type, or edit the existing target."
+      },
+      "targetSaved": {
+        "daily": "{{type}} target is now {{time}} a day",
+        "weekly": "{{type}} target is now {{time}} a week"
+      },
+      "targetName": "{{type}} target",
+      "deleteTarget": "Delete",
+      "targetPerType": "A target for one type, such as reading, is set on the page",
+      "scoreTitle": "Today's score",
+      "scoreNone": "No score yet today",
+      "outOf": "of 100",
+      "averageScore": "Average of the 7 days before: {{score}}",
+      "scoreDetails": "Score breakdown",
+      "scoreHint": "Focus time weighs the most. Parts that do not apply today are left out.",
+      "components": {
+        "productive": "Focus time",
+        "mandatoryEvents": "Must-do schedule",
+        "prayers": "Prayers",
+        "sleepOnTime": "Bedtime",
+        "wakeOnTime": "Woke up on time",
+        "leisure": "Free Time"
+      },
+      "points": "{{earned}} of {{of}}",
+      "mark": "Mark them on Today",
+      "facts": {
+        "productive": "{{done}} of the {{target}} target",
+        "marked_one": "{{done}} of {{count}} marked done",
+        "marked_other": "{{done}} of {{count}} marked done",
+        "late_one": "{{count}} late",
+        "late_other": "{{count}} late",
+        "woke": "Alarm turned off on time",
+        "overslept": "Alarm snoozed or turned off late",
+        "leisure": "Used {{used}} of {{granted}}"
+      },
+      "mapTitle": "Last 12 weeks",
+      "map": {
+        "empty": "Empty",
+        "below": "Below target",
+        "reached": "Reached"
+      },
+      "reachedDays": "Target reached",
+      "streak": "In a row now",
+      "bestStreak": "Longest in a row",
+      "dayCount_one": "{{count}} day",
+      "dayCount_other": "{{count}} days",
+      "hoursTitle": "When you focus the most",
+      "hoursNone": "No focus time in the last 4 weeks.",
+      "hoursFrom": "From the last 4 weeks.",
+      "hourPeak": "Most between {{from}} and {{to}}, {{time}} a day on average",
+      "hour": "Between {{from}} and {{to}}, {{time}} a day on average",
+      "hourNone": "Between {{from}} and {{to}}, never",
+      "breaks": "Breaks",
+      "breaksNone": "None",
+      "breaksEach": "{{time}} each hour",
+      "ratingTitle": "Focus rating",
+      "ratingOf": "{{rating}} of 5",
+      "export": "Download time log",
+      "exportHint": "A CSV file with every entry. It opens in Excel or Google Sheets.",
+      "exportFile": "lazybreaker-time-log",
+      "exportFailed": "The time log could not be downloaded",
+      "sources": {
+        "timer": "Timer",
+        "pomodoro": "Timer with breaks",
+        "manual": "Added by hand",
+        "reader": "Reading a book",
+        "workspace": "Whiteboard",
+        "auto": "Automatic"
+      },
       "csv": {
         "date": "Date",
         "start": "Start",
         "end": "End",
         "type": "Type",
-        "source": "Source",
+        "source": "Recorded by",
         "active": "Active minutes",
         "paused": "Paused minutes",
         "note": "Note",
         "rating": "Focus rating"
       },
-      "todayScore": "Today's score {{score}}",
-      "todayStreak_one": "{{count}}-day streak",
-      "todayStreak_other": "{{count}}-day streak"
+      "emptyTitle": "No time entries yet",
+      "emptyDescription": "Start the timer when you study or work. This page will show how long you focus and when you focus the most.",
+      "todayScore": "Today's score {{score}} of 100",
+      "todayStreak_one": "Target reached {{count}} day in a row",
+      "todayStreak_other": "Target reached {{count}} days in a row",
+      "openStats": "Open Progress"
     },
-    "emptyHighlights": [
-      "To do, Doing, and Done columns",
-      "Start a timer straight from a card",
-      "See how long each task really took"
-    ],
     "boardRow": {
       "progress": "{{done}} of {{total}} done",
       "noCards": "No tasks yet",
-      "due": "Next due {{date}}",
-      "late": "Overdue since {{date}}",
-      "noDue": "No due date yet"
+      "late_one": "{{count}} late",
+      "late_other": "{{count}} late"
     },
     "teamSchedule": {
       "hint": "Meetings and task deadlines for this team. Your own schedule is in",
@@ -1098,11 +1169,26 @@
       "late": "Overdue",
       "unassigned": "Not assigned yet",
       "empty": "No meetings or task deadlines in this team yet."
+    },
+    "newBoardHint": "It starts with three columns: To Do, Doing, and Done. You can change them all.",
+    "boardNameExample": "Example: Thesis",
+    "boardsEmpty": "A board groups tasks by stage: To Do, Doing, then Done.",
+    "archivedBoards_one": "Archived ({{count}})",
+    "archivedBoards_other": "Archived ({{count}})",
+    "defaultBoard": "Main Board",
+    "quick": {
+      "label": "New task",
+      "placeholder": "Write a new task",
+      "due": "Due",
+      "noDue": "No due date",
+      "board": "Board",
+      "add": "Add",
+      "empty": "Write the task first.",
+      "failed": "Could not save the task. Try again."
     }
   },
   "workspace": {
     "emptyDescription": "A canvas for ideas, notes, and plans.",
-    "editorTitle": "Whiteboard editor",
     "untitled": "Untitled",
     "conflictLabel": "conflict copy, {{time}}",
     "search": "Search whiteboards",
@@ -1118,7 +1204,7 @@
     "nameLabel": "Title",
     "create": "Create",
     "cancel": "Cancel",
-    "chooseTemplate": "Choose a template",
+    "chooseTemplate": "Start from",
     "pin": "Pin",
     "unpin": "Unpin",
     "pinned": "Pinned",
@@ -1134,7 +1220,8 @@
     "templates": {
       "blank": {
         "name": "Blank",
-        "description": "Start with a clean board"
+        "description": "Start with a clean board",
+        "example": "Example: Home page sketch"
       },
       "cornell": {
         "name": "Study summary",
@@ -1147,7 +1234,8 @@
           "notesHint": "Double-tap, then write the explanation",
           "summary": "Summary",
           "summaryHint": "The main point in two or three sentences"
-        }
+        },
+        "example": "Example: Database normalisation"
       },
       "mindmap": {
         "name": "Mind map",
@@ -1158,7 +1246,8 @@
           "branch2": "Part 2",
           "branch3": "Part 3",
           "branch4": "Part 4"
-        }
+        },
+        "example": "Example: Thesis ideas"
       },
       "weekly": {
         "name": "Weekly plan",
@@ -1172,7 +1261,8 @@
           "fri": "Friday",
           "sat": "Saturday",
           "sun": "Sunday"
-        }
+        },
+        "example": "Example: First week of January"
       },
       "brainstorm": {
         "name": "Collect ideas",
@@ -1184,7 +1274,8 @@
           "idea": "One idea",
           "pick": "3. Pick the best",
           "picked": "Drag your chosen ideas here"
-        }
+        },
+        "example": "Example: New product name"
       },
       "kanban": {
         "name": "Task flow",
@@ -1196,7 +1287,8 @@
           "card": "Write one task here",
           "cardDoing": "Drag here when you start",
           "cardDone": "Drag here when finished"
-        }
+        },
+        "example": "Example: Group project"
       }
     },
     "editor": {
@@ -1208,7 +1300,8 @@
         "local": "Saved on this device",
         "offline": "Offline: saved on this device",
         "pending": "Waiting to sync",
-        "error": "Could not save to the server"
+        "error": "Could not save to the server",
+        "unsaved": "Not saved yet, trying again"
       },
       "conflict": "The same part was changed on another device. Your version was saved as \"{{title}}\"; you are now seeing the server version.",
       "openCopy": "Open copy",
@@ -1220,7 +1313,7 @@
       "loadError": "The whiteboard could not be loaded. Check your connection and try again.",
       "retry": "Try again",
       "reloaded": "Updated with changes from another device.",
-      "linkedTo": "Linked to card",
+      "linkedTo": "Linked to task",
       "welcome": "Start drawing: pick a tool above, or insert a Table, Formula, or Design part."
     },
     "table": {
@@ -1363,19 +1456,19 @@
       "empty": "The board is empty, nothing to export yet."
     },
     "importFile": {
-      "label": "Import a whiteboard file (.blb or .excalidraw)",
+      "label": "Import from a file (.blb, .excalidraw)",
       "working": "Importing…",
       "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
       "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
     "heading": "Whiteboards",
-    "more": "Sort & import",
+    "more": "Sort and import",
     "showMore_one": "Show {{count}} more whiteboard",
     "showMore_other": "Show {{count}} more whiteboards",
     "frames": {
       "title": "Choose a design picture",
-      "hint": "It becomes the card cover and updates when the board changes.",
+      "hint": "It becomes the task cover and updates when the board changes.",
       "board": "Whiteboard",
       "part": "Part to show",
       "wholeBoard": "Whole board",
@@ -1401,7 +1494,15 @@
         "card": "Card",
         "list": "List",
         "image": "Image",
-        "topbar": "Top bar"
+        "topbar": "Top bar",
+        "tablet": "Tablet",
+        "custom": "Custom size",
+        "navbar": "Bottom menu",
+        "tabs": "Tabs",
+        "dialog": "Dialog",
+        "switch": "Switch",
+        "checkbox": "Checkbox",
+        "avatar": "Profile photo"
       },
       "labels": {
         "button": "Button",
@@ -1409,7 +1510,64 @@
         "placeholder": "Type here",
         "card": "Card title",
         "topbar": "Title",
-        "menu": "Menu"
+        "menu": "Menu",
+        "navHome": "Home",
+        "navSearch": "Search",
+        "navNews": "News",
+        "navAccount": "Account",
+        "tabAll": "All",
+        "tabActive": "Active",
+        "tabDone": "Done",
+        "dialog": "Save changes?",
+        "dialogText": "Everyone will see this change.",
+        "cancel": "Cancel",
+        "confirm": "Save",
+        "setting": "Reminders",
+        "option": "Remember me"
+      },
+      "icons": "Icons",
+      "iconNames": {
+        "home": "Home",
+        "search": "Search",
+        "user": "Person",
+        "users": "People",
+        "settings": "Settings",
+        "bell": "Bell",
+        "heart": "Heart",
+        "star": "Star",
+        "mail": "Mail",
+        "chat": "Chat",
+        "phone": "Phone",
+        "calendar": "Calendar",
+        "clock": "Clock",
+        "location": "Location",
+        "camera": "Camera",
+        "image": "Photo",
+        "play": "Play",
+        "cart": "Cart",
+        "payment": "Bank card",
+        "book": "Book",
+        "plus": "Add",
+        "check": "Check mark",
+        "close": "Close",
+        "menu": "Menu",
+        "back": "Back",
+        "next": "Next",
+        "down": "Down",
+        "share": "Share",
+        "edit": "Pencil",
+        "trash": "Delete"
+      },
+      "saved": {
+        "title": "My components",
+        "add": "Save selection",
+        "empty": "Select something on the board, then save it here. You can use it again on any of your boards.",
+        "name": "Component name",
+        "menu": "{{name}} menu",
+        "nothing": "Select what you want to save first.",
+        "tooLarge": "Too large to save. Use fewer or smaller images.",
+        "deleteTitle": "Delete component?",
+        "deleteText": "\"{{name}}\" is removed from this list. Copies already on your boards stay."
       }
     },
     "layers": {
@@ -1454,22 +1612,263 @@
         "arrow": "Arrow",
         "line": "Line",
         "freedraw": "Drawing",
+        "vector": "Pen shape",
         "image": "Image",
         "other": "Object"
+      },
+      "component": {
+        "main": "main component",
+        "copy": "component copy"
       }
     },
-    "new": "New board"
+    "style": {
+      "title": "Style",
+      "close": "Close style",
+      "newTitle": "New item",
+      "newItem": "Nothing is selected. The style below applies to the next item you draw.",
+      "selected": "{{count}} items selected",
+      "mixed": "Mixed",
+      "none": "None",
+      "geometry": "Position and size",
+      "x": "X position",
+      "y": "Y position",
+      "width": "Width",
+      "height": "Height",
+      "widthShort": "W",
+      "heightShort": "H",
+      "angle": "Rotation",
+      "radius": "Corners",
+      "sharp": "Sharp",
+      "round": "Round",
+      "align": "Align",
+      "alignToFrame": "Align to frame",
+      "edges": {
+        "left": "Align left",
+        "center": "Center horizontally",
+        "right": "Align right",
+        "top": "Align top",
+        "middle": "Center vertically",
+        "bottom": "Align bottom"
+      },
+      "spacing": {
+        "horizontal": "Space across",
+        "vertical": "Space down"
+      },
+      "color": "Color",
+      "fill": "Fill",
+      "stroke": "Stroke",
+      "textColor": "Text",
+      "pick": "Pick {{name}} color",
+      "code": "{{name}} color code",
+      "clear": "No {{name}}",
+      "palette": "Project colors",
+      "paletteFor": "for {{name}}",
+      "use": "Use color {{color}}",
+      "keep": "Save this color to the project",
+      "forget": "Remove this color from the project",
+      "strokeWidth": "Stroke width",
+      "widths": {
+        "1": "Thin",
+        "2": "Medium",
+        "4": "Thick"
+      },
+      "strokeStyle": "Stroke style",
+      "strokes": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted"
+      },
+      "opacity": "Opacity",
+      "text": "Text",
+      "font": "Font",
+      "fonts": {
+        "hand": "Hand",
+        "neat": "Neat",
+        "code": "Code"
+      },
+      "fontSize": "Font size",
+      "fontSizeShort": "Size",
+      "textAlign": "Text alignment",
+      "aligns": {
+        "left": "Align text left",
+        "center": "Center text",
+        "right": "Align text right"
+      },
+      "line": "Line shape",
+      "straight": "Straight",
+      "curved": "Curved",
+      "startArrowhead": "Start",
+      "endArrowhead": "End",
+      "arrowheads": {
+        "none": "None",
+        "arrow": "Arrow",
+        "triangle": "Triangle",
+        "circle": "Circle",
+        "bar": "Bar",
+        "other": "Other"
+      },
+      "roughness": "Sketchiness",
+      "sketches": {
+        "0": "Neat",
+        "1": "Slight",
+        "2": "Sketchy"
+      },
+      "fillStyle": "Fill pattern",
+      "fills": {
+        "solid": "Solid",
+        "hachure": "Hatch",
+        "cross-hatch": "Cross"
+      },
+      "more": "More settings",
+      "tabs": {
+        "size": "Size",
+        "color": "Color",
+        "line": "Stroke and text"
+      },
+      "gradientTo": "End",
+      "shadowColor": "Shadow color",
+      "addGradient": "Make gradient",
+      "removeGradient": "Remove gradient",
+      "direction": "Angle",
+      "gradientAngle": "Gradient angle",
+      "eachCorner": "Set each corner",
+      "corners": {
+        "topLeft": "Top left corner",
+        "topRight": "Top right corner",
+        "bottomLeft": "Bottom left corner",
+        "bottomRight": "Bottom right corner"
+      },
+      "shadow": "Shadow",
+      "addShadow": "Add shadow",
+      "sameShadow": "Use one shadow",
+      "removeShadow": "Remove shadow",
+      "shadows": {
+        "y": "Down",
+        "blur": "Blur",
+        "x": "Side",
+        "opacity": "Alpha"
+      },
+      "shadowLabels": {
+        "y": "Shadow down",
+        "blur": "Shadow blur",
+        "x": "Shadow side",
+        "opacity": "Shadow strength"
+      },
+      "board": "Board",
+      "aids": {
+        "grid": "Grid",
+        "guides": "Guides"
+      },
+      "arrange": {
+        "title": "Auto layout",
+        "dir": "Layout direction",
+        "row": "Sideways",
+        "column": "Downwards",
+        "align": "Content alignment",
+        "aligns": {
+          "row": {
+            "start": "Align content top",
+            "center": "Center content",
+            "end": "Align content bottom"
+          },
+          "column": {
+            "start": "Align content left",
+            "center": "Center content",
+            "end": "Align content right"
+          }
+        },
+        "gap": "Gap",
+        "gapLabel": "Gap between items",
+        "pad": "Edge",
+        "padLabel": "Edge spacing",
+        "locked": "Locked items stay where they are.",
+        "held": "Auto layout sets its position. Drag it on the canvas to change the order."
+      },
+      "component": {
+        "title": "Main component",
+        "none": "When you change this one, every copy follows. Make a copy with this button, Ctrl+D, or copy and paste.",
+        "copies_one": "{{count}} copy follows when you change this one.",
+        "copies_other": "{{count}} copies follow when you change this one.",
+        "add": "Add a copy",
+        "copyTitle": "Component copy",
+        "copyNote": "Changes along with its main component. What you change here only applies to this copy.",
+        "show": "Show main",
+        "release": "Detach",
+        "match": "Match the main component"
+      },
+      "shape": {
+        "title": "Combine shapes",
+        "edit": "Edit points",
+        "union": "Unite",
+        "subtract": "Subtract",
+        "intersect": "Intersect",
+        "exclude": "Exclude",
+        "nothing": "The shapes were not changed, because nothing would be left."
+      }
+    },
+    "new": "New board",
+    "prototype": {
+      "title": "Prototype",
+      "unnamed": "Page {{number}}",
+      "noFrames": "A prototype needs pages. Add a frame from the Components tab, then fill it with your design.",
+      "pick": "Select something inside a frame to connect it to another page.",
+      "onTap": "On tap",
+      "actions": {
+        "none": "Nothing",
+        "open": "Open page",
+        "back": "Go back"
+      },
+      "target": "Target page",
+      "missing": "That page is gone",
+      "move": "Transition",
+      "moves": {
+        "instant": "Instant",
+        "dissolve": "Fade",
+        "slide-left": "Slide left",
+        "slide-right": "Slide right",
+        "slide-up": "Slide up",
+        "slide-down": "Slide down"
+      },
+      "start": "First page",
+      "play": "Try prototype",
+      "hint": "Drag the blue dot from an item to the target frame to connect them.",
+      "oneFrame": "Add a second frame so there is a page to go to.",
+      "dot": "Drag to the target frame",
+      "close": "Close prototype",
+      "restart": "Start over",
+      "open": "open {{name}}",
+      "error": "This page could not be drawn. Close it, then try again.",
+      "empty": "There is no frame to try yet.",
+      "closePanel": "Close prototype panel",
+      "try": "Try"
+    },
+    "pen": {
+      "button": "Pen",
+      "start": "Tap to add a point, or drag to curve.",
+      "next": "Tap the first point to close the shape.",
+      "edit": "Drag a point to move it. Tap the line to add one.",
+      "editNode": "Drag the point or its handles. Double-tap to curve it.",
+      "back": "Remove last point",
+      "cancel": "Cancel",
+      "done": "Done",
+      "bend": "Curve point",
+      "straighten": "Straighten point",
+      "remove": "Delete point",
+      "node": "Point {{n}}",
+      "handle": {
+        "in": "Incoming handle",
+        "out": "Outgoing handle"
+      }
+    },
+    "nameMissing": "Write a title first."
   },
   "books": {
-    "emptyTitle": "Nothing to read yet",
-    "emptyDescription": "Books added by the admin will appear here.",
     "action": "Upload book",
     "readerTitle": "Reader",
     "loadingLabel": "Loading books",
     "continue": {
-      "title": "Continue reading",
-      "percent": "{{percent}}% read",
-      "open": "Continue"
+      "title": "Reading now",
+      "open": "Continue reading"
     },
     "shelves": {
       "label": "Shelf",
@@ -1479,31 +1878,36 @@
     },
     "search": {
       "label": "Search books",
-      "placeholder": "Title or author"
+      "placeholder": "Search"
     },
     "sort": {
       "label": "Sort by",
       "recent": "Last read",
       "title": "Title",
-      "progress": "Progress"
+      "progress": "Most read"
     },
     "noResults": "No matching books.",
     "shelfEmpty": {
       "reading": "No books in progress yet.",
-      "finished": "No finished books yet.",
-      "all": "No books yet."
+      "finished": "No finished books yet."
     },
     "card": {
       "progress": "{{percent}}% read",
       "unread": "Not started",
       "finished": "Finished",
-      "noAuthor": "Unknown author"
+      "noAuthor": "Unknown author",
+      "percent": "{{percent}}%"
     },
     "annotations": {
       "empty": {
-        "note": "No notes yet. Add them from the Notes panel while reading.",
-        "highlight": "No highlights yet. Select text while reading to mark it.",
-        "bookmark": "No bookmarks yet."
+        "note": "No notes yet",
+        "highlight": "No highlights yet",
+        "bookmark": "No bookmarks yet"
+      },
+      "emptyHint": {
+        "note": "Open the Notes menu while reading to write one.",
+        "highlight": "Select text while reading to mark it.",
+        "bookmark": "Tap the bookmark icon while reading to save the page."
       },
       "general": "General note",
       "page": "P. {{page}}",
@@ -1532,35 +1936,31 @@
       "markFinished": "Mark as finished",
       "markUnfinished": "Mark as not finished",
       "finishedOn": "Finished on {{date}}",
-      "notFound": "Book not found or already deleted.",
-      "backToLibrary": "Back to library",
-      "offlineAvailable": "Available offline ({{size}})",
-      "offlineNotAvailable": "Not available offline yet. Download it to read the whole book without internet.",
-      "clearCache": "Remove from device",
-      "info": {
-        "title": "Info",
-        "format": "Format",
-        "pages": "Pages",
-        "source": "Source",
-        "size": "Size"
-      },
-      "source": {
-        "catalog": "Catalog"
-      },
+      "notFound": "Book not found",
+      "backToLibrary": "Go to the reading list",
+      "offlineNotAvailable": "Not saved on this device yet",
+      "clearCache": "Remove from this device",
+      "actionFailed": "Could not save the change. Try again.",
+      "download": "Download",
+      "downloading": "Downloading…",
+      "downloadFailed": "Download failed. Check your internet and try again.",
+      "notFoundHint": "It may have been removed from the reading list.",
+      "info": "About this book",
+      "file": "File",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
       "stats": {
         "title": "Reading time",
-        "today": "Today",
-        "week": "Last 7 days"
+        "value": "Today {{today}}, last 7 days {{week}}"
       },
-      "actionFailed": "Could not save the change. Try again.",
-      "download": "Download to device",
-      "downloading": "Downloading…",
-      "downloadFailed": "Download failed. Make sure you are online and try again."
+      "offline": "Read without internet",
+      "offlineReady": "Saved on this device",
+      "clear": "Remove"
     },
     "reader": {
       "loading": "Opening book…",
       "errors": {
-        "offline": "This book isn't available offline yet. Connect to the internet once to download it.",
+        "offline": "This book is not saved on this device yet. Go online once to download it.",
         "not-found": "The book file wasn't found on the server.",
         "fetch-failed": "Couldn't download the book file. The link may no longer work.",
         "pdf": "This PDF can't be opened.",
@@ -1578,9 +1978,9 @@
       "bookmarkRemove": "Remove bookmark",
       "highlightsShow": "Show highlights",
       "highlightsHide": "Hide highlights",
-      "notes": "Notes & highlights",
-      "zen": "Zen mode (lock navigation)",
-      "unlock": "Unlock navigation",
+      "notes": "Notes and highlights",
+      "zen": "Lock the reading screen",
+      "unlock": "Unlock the reading screen",
       "outline": "Table of contents",
       "noOutline": "This book has no table of contents.",
       "search": "Search in book",
@@ -1598,15 +1998,15 @@
       "finishLater": "Not now",
       "pageLabel": "Page {{page}}",
       "session": {
-        "running": "Reading session running",
-        "paused": "Reading session paused",
-        "conflictTitle": "Another session is running",
-        "conflictDescription": "Replace it with a Reading session for this book, or keep the previous session running.",
-        "replace": "Replace with Reading session",
-        "keep": "Keep the previous session"
+        "running": "Reading time is being recorded",
+        "paused": "Recording is paused",
+        "conflictTitle": "Another timer is running",
+        "conflictDescription": "Switch to a reading timer for this book, or keep the other timer running.",
+        "replace": "Switch to reading",
+        "keep": "Keep the other timer"
       },
       "highlight": {
-        "colors": "Choose highlight color",
+        "colors": "Pick a highlight colour",
         "cancel": "Cancel",
         "yellow": "Yellow",
         "green": "Green",
@@ -1649,7 +2049,7 @@
       }
     },
     "notes": {
-      "title": "Notes & highlights",
+      "title": "Notes and highlights",
       "tabs": {
         "note": "Notes",
         "highlight": "Highlights",
@@ -1662,7 +2062,7 @@
       "scope": "Note for",
       "save": "Save note",
       "delete": "Delete",
-      "deleteTitle": "Delete this item?",
+      "deleteTitle": "Delete this one?",
       "deleteYes": "Yes, delete",
       "cancel": "Cancel",
       "jump": "Go to this page",
@@ -1716,157 +2116,135 @@
         "notAdmin": "Rejected by the server: this account is not a catalog admin."
       }
     },
-    "emptyOffline": "Connect to the internet once to load the book list.",
-    "emptyAdmin": "Upload the first book to the catalog; every reader sees it right away.",
+    "emptyOffline": "Go online once to load the reading list.",
+    "emptyAdmin": "Nothing to read yet. Upload the first one and every reader sees it right away.",
     "catalog": {
       "manage": "Manage catalog",
-      "description": "Upload, edit, or delete books. Every reader sees the changes right away."
+      "description": "Upload, edit, or delete books. Every reader sees the changes right away.",
+      "open": "Manage"
     },
-    "emptyHighlights": [
-      "Read PDF and EPUB, continue from where you left off",
-      "Highlights, notes, and bookmarks saved to your account",
-      "Reading time is logged as productive time automatically"
-    ],
-    "reading": "Reading"
+    "reading": "Reading",
+    "empty": "Nothing to read yet. Books added by the admin show up here.",
+    "showMore_one": "Show {{count}} more book",
+    "showMore_other": "Show {{count}} more books"
   },
   "guard": {
     "title": "Alarms & Lock",
-    "action": "Set up app lock",
     "appsTitle": "Limited apps",
     "interrupted": {
-      "title": "Session stopped",
-      "description": "Your {{activity}} session ended at {{time}} because {{app}} was opened. Play time never counts as productive.",
-      "resume": "Resume session",
+      "title": "Focus stopped",
+      "description": "{{activity}} stopped at {{time}} because {{app}} was opened. Time after that isn't counted.",
+      "resume": "Resume focus",
       "dismiss": "Close"
     },
     "webTitle": "Alarms and app lock run in the Lazybreaker app",
-    "webNote": "You can set everything up here. Alarms and auto silence run on Android phones, app locks on Android and Windows.",
-    "category": {
-      "game": "Games",
-      "social": "Social media",
-      "video": "Video",
-      "chat": "Chat",
-      "browser": "Browser",
-      "other": "Other"
-    },
-    "errors": {
-      "minutes": "Enter a number from {{min}} to {{max}}."
-    },
-    "summary": {
-      "quotaTitle": "Free Time today",
-      "quotaHint": "Counted across all your devices.",
-      "ringLabel": "{{remaining}} of {{granted}} minutes left",
-      "ringUnit": "min of {{granted}}",
-      "used": "Used {{used}} of {{granted}} minutes."
-    },
+    "webNote": "This is where you set them up.",
+    "desktopTitle": "Alarms and silence work on Android phones",
+    "desktopNote": "You can still set them up here. App lock works on this computer.",
     "why": {
-      "title": "Where does this number come from?",
-      "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
-      "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
-      "baseFirstWeek": "First week: base allowance with no multiplier.",
+      "title": "Today's allowance",
+      "empty": "Today's allowance isn't calculated yet. Open Lazybreaker for a moment on the phone or computer that has the lock.",
+      "baseUp": "More, because you reached {{percent}}% of your target last week.",
+      "baseDown": "Less, because you only reached {{percent}}% of your target last week.",
+      "baseSame": "Unchanged, because you reached {{percent}}% of your target last week.",
       "reasons": {
-        "base": "Base allowance",
-        "earned_productive": "Earned from productive time today",
+        "base": "Daily allowance",
+        "earned_productive": "From today's focus",
         "bonus_wake": "Woke up on time",
         "bonus_sleep": "Slept on time",
-        "bonus_streak": "Streak bonus",
+        "bonus_streak": "Target reached several days in a row",
         "rollover": "Left over from yesterday",
-        "manual_adjust": "Manual adjustment",
-        "coach_adjust": "Coach adjustment",
-        "penalty_sleep_violation": "Played past bedtime",
-        "penalty_overuse": "Emergency unlock used",
-        "penalty_missed_event": "Missed an important event",
-        "penalty_guard_off": "App lock was turned off"
+        "manual_adjust": "Changed by you",
+        "coach_adjust": "From weekly suggestions",
+        "penalty_sleep_violation": "Played past bedtime last night",
+        "penalty_overuse": "Emergency unlock yesterday",
+        "penalty_missed_event": "Missed an important schedule yesterday",
+        "penalty_guard_off": "Lock was off yesterday"
       }
     },
-    "lazyLock": {
-      "title": "Lazy Lock",
-      "rule": "From {{time}}, games & social media lock if you have not been productive for {{required}} minutes today.",
-      "off": "Lazy Lock is off.",
-      "active": "Locked",
-      "safe": "Safe",
-      "progress": "Productive today: {{progress}} of {{required}} minutes."
-    },
     "permissionLost": {
-      "description": "Without Usage Access and Display over other apps, apps cannot be locked.",
+      "description": "Lock permissions are incomplete, so apps can't be locked.",
       "action": "Fix permissions"
     },
     "apps": {
-      "edit": "Edit list",
-      "description": "Optional daily cap per app; empty means it only uses Free Time.",
+      "description": "They all share the same Free Time. Tap a name to give it its own limit.",
+      "add": "Add apps",
+      "pick": "Choose apps",
       "emptyTitle": "No limited apps yet",
-      "emptyNative": "Choose apps to limit with Set up app lock.",
-      "emptyOther": "Choose apps from the Lazybreaker app on an Android phone.",
-      "unknownDevice": "Other device",
-      "thisDevice": "(this phone)",
-      "capLabel": "Daily cap (minutes)",
-      "capNone": "None"
+      "emptyNative": "Choose the games or social media that take up your time.",
+      "emptyOther": "Choose them first in the Lazybreaker app on Android or Windows. The list then shows up here too.",
+      "unknownDevice": "Another device",
+      "thisDevice": "{{device}}, this device",
+      "limit": "Limit {{app}}",
+      "note": "{{category}}, {{limit}}",
+      "noteCap": "{{time}} a day at most",
+      "noteLocked": "always locked",
+      "noteFree": "not limited",
+      "cap": "At most per day",
+      "capNone": "Free Time only",
+      "capLocked": "Always locked",
+      "capHint": "Past this limit the app locks, even if Free Time is left.",
+      "limited": "\"{{app}}\" is limited",
+      "unlimited": "\"{{app}}\" is no longer limited",
+      "capSaved": "\"{{app}}\" is limited to {{time}} a day",
+      "capCleared": "\"{{app}}\" only uses Free Time",
+      "capLockedSaved": "\"{{app}}\" is always locked",
+      "saved_one": "{{count}} app limited",
+      "saved_other": "{{count}} apps limited",
+      "save": "Save"
     },
     "stats": {
-      "title": "Stats",
-      "description": "Last {{days}} days, all devices.",
-      "total": "Total play",
-      "blocked": "Blocked",
-      "emergencies": "Emergencies",
-      "uptime": "Lock on",
-      "perDay": "Minutes per day",
-      "dayTooltip": "{{day}}: {{minutes}} minutes",
-      "byCategory": "By category",
-      "byApp": "By app",
-      "empty": "No usage data yet.",
-      "appDetail_one": "{{time}} · {{count}} block",
-      "appDetail_other": "{{time}} · {{count}} blocks"
+      "title": "Free Time",
+      "left": "Left today",
+      "over": "Over today",
+      "used": "{{used}} of {{granted}} used, counted across all your devices.",
+      "uncounted": "Not calculated yet today",
+      "week": "Last 7 days",
+      "today": "Today",
+      "dayOf": "{{day}}, {{used}} of the {{granted}} allowance",
+      "day": "{{day}}, {{used}}",
+      "dayNone": "{{day}}, not opened",
+      "overLegend": "Red: over that day's allowance.",
+      "average": "Average per day",
+      "overDays": "Over the allowance",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "blocked": "Closed while locked",
+      "emergencies": "Emergency unlocks",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "uptime": "Lock was on",
+      "byApp": "Most used apps",
+      "category": "{{name}} {{time}}"
     },
     "setup": {
       "title": "Set up app lock",
-      "progress": "Step {{current}} of {{total}}",
       "start": "Start",
-      "next": "Continue",
-      "skip": "Skip",
       "finish": "Finish",
-      "granted": "Permission granted.",
-      "returnHint": "After granting it, come back here.",
       "intro": {
         "title": "How app lock works",
-        "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
-        "privacy": "Lazybreaker only records app names and how long they were used. Your screen, messages and typing are never read.",
-        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazybreaker are never blocked.",
-        "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazybreaker are never blocked."
+        "body": "Choose the apps that take up your time. Each day you get Free Time to use them, and it grows whenever you focus. When it runs out, the apps lock until tomorrow.",
+        "privacy": "Only app names and how long you used them are recorded. Your screen, messages, and typing are never read.",
+        "safe": "Phone, SMS, maps, and the banking apps you choose are never locked.",
+        "safeDesktop": "Explorer, Task Manager, Settings, and the apps you allow are never locked."
       },
       "usageAccess": {
-        "title": "Usage Access permission",
-        "why": "So Lazybreaker knows which app is open and for how long.",
-        "points": {
-          "1": "Used to count the Free Time you use.",
-          "2": "The data stays on your phone and syncs only as minutes per app.",
-          "3": "On the next screen, find Lazybreaker and turn it on."
-        },
-        "open": "Open Usage Access settings"
+        "title": "Usage access",
+        "why": "So Lazybreaker knows which app is open and for how long. What's inside isn't read; only the minutes are saved."
       },
       "overlay": {
         "title": "Display over other apps",
-        "why": "So the block screen can appear over an app whose Free Time has run out.",
-        "points": {
-          "1": "Only used for the block screen and warnings.",
-          "2": "On the next screen, turn it on for Lazybreaker."
-        },
-        "open": "Open Display over other apps"
+        "why": "So the lock screen can appear over an app that ran out of time. Used only for the lock screen and its warnings."
       },
       "notifications": {
-        "title": "Notifications permission",
-        "why": "To show remaining Free Time and warn you before it runs out.",
-        "points": {
-          "1": "Android requires an ongoing notification while app lock runs.",
-          "2": "You can skip this, but you will not see warnings."
-        },
-        "open": "Allow notifications"
+        "title": "Notifications",
+        "why": "To show the Free Time you have left and warn you before it runs out. While the lock is on, Android requires one notification that is always visible."
       },
       "battery": {
-        "title": "Keep app lock running",
-        "why": "Some phones stop background apps to save battery. If Lazybreaker is stopped, apps are no longer locked and a lock-off penalty applies.",
-        "open": "Turn off battery optimization",
+        "title": "Keep the lock running",
+        "why": "Some phones stop apps to save battery. If Lazybreaker is stopped too, your apps are no longer locked.",
         "appDetails": "Open app info",
-        "oemTitle": "Guide for {{brand}}",
+        "oemTitle": "On {{brand}} phones",
         "guideLink": "Full guide on dontkillmyapp.com",
         "oem": {
           "xiaomi": "Open Security › Permissions › Autostart and enable Lazybreaker. Then in App info › Battery saver choose \"No restrictions\".",
@@ -1884,123 +2262,133 @@
       },
       "apps": {
         "title": "Choose apps to limit",
-        "why": "Games, social media and video are pre-selected as suggestions. Essential apps are not listed.",
-        "save_one": "Save {{count}} app",
-        "save_other": "Save {{count}} apps",
+        "why": "Games, social media, and video are already ticked. Phone, SMS, and maps aren't listed because they are never locked.",
+        "whyDesktop": "Games, social media, and video are already ticked. Essential Windows apps aren't listed.",
+        "search": "Search apps",
+        "noMatch": "No matching apps.",
+        "save_one": "Limit {{count}} app",
+        "save_other": "Limit {{count}} apps",
         "loading": "Loading app list",
         "pickExe": "Choose another .exe file",
-        "pickFailed": "That file cannot be limited: choose an .exe that is not an essential Windows app or Lazybreaker."
+        "pickFailed": "That file can't be limited. Choose an .exe that isn't an essential Windows app.",
+        "saveNone": "Limit apps",
+        "none": "Choose at least one app."
       },
       "quota": {
-        "title": "Daily base allowance",
-        "why": "This is your starting Free Time each day, before bonuses and time earned from productive work. From the second week it adapts to how well you hit last week’s target.",
-        "hint": "You can change it anytime in Settings.",
-        "save": "Save & continue"
+        "title": "Free Time each day",
+        "why": "Shared by all the apps you chose, and it grows whenever you focus. You can change it anytime."
       },
       "test": {
-        "title": "Try the block screen",
-        "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
-        "run": "Try blocking",
-        "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
-        "failed": "App lock could not start. Check the permissions and try again.",
-        "whyDesktop": "Click \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears on top and closes by itself."
+        "title": "Try the lock screen",
+        "why": "Tap \"Try the lock\", then open one of your limited apps within 1 minute. The lock screen appears, then closes by itself.",
+        "run": "Try the lock",
+        "ready": "Now open one of those apps.",
+        "missing": "The lock can't start yet because this permission is missing: {{names}}.",
+        "allow": "Give permission",
+        "failed": "The lock couldn't start. Check the permissions, then try again."
       }
     },
     "settings": {
-      "title": "Alarms & Lock",
-      "description": "Free time, Lazy Lock, emergency unlock, and alarms.",
+      "title": "Alarms & Lock settings",
       "cancel": "Cancel",
-      "quotaTitle": "Free Time",
-      "quotaHint": "The base adapts to last week’s target when adaptive is on.",
-      "base": "Base allowance",
-      "min": "Minimum per day",
-      "max": "Maximum per day",
-      "minutesUnit": "min",
-      "seconds": "sec",
-      "adaptive": "Adapt every week",
-      "adaptiveHint": "Hit your target → more; far below → less.",
-      "rollover": "Carry leftovers to tomorrow",
-      "rolloverHint": "Up to {{max}} minutes.",
-      "warn": "Warn before it runs out (minutes)",
-      "warnError": "Enter up to 5 numbers 1–60, separated by commas.",
-      "lazyLockHint": "Locks limited apps in the evening if you have not been productive enough.",
-      "lazyLockEnabled": "Turn on Lazy Lock",
-      "checkTime": "Check time",
-      "minProgress": "Minimum target progress",
-      "unlockSession": "Session to unlock",
-      "emergencyTitle": "Emergency unlock",
-      "emergencyHint": "Emergency time reduces tomorrow’s Free Time (×{{multiplier}}).",
-      "emergencyEnabled": "Allow emergency unlock",
-      "emergencyMax": "Maximum per day",
-      "emergencyWait": "Waiting time",
-      "serviceTitle": "App lock on this phone",
-      "serviceOn": "App lock is running.",
-      "serviceOff": "App lock is off.",
-      "start": "Turn on app lock",
-      "stop": "Turn off app lock",
+      "device": "Lock on this device",
+      "deviceSwitch": "App lock",
+      "deviceOn": "On.",
+      "deviceOff": "Off, so every app can be opened.",
+      "test": "Try the lock screen",
       "stopTitle": "Turn off app lock?",
-      "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
+      "stopDescription": "Every app can be opened. If it stays off for more than 30 minutes, tomorrow's Free Time drops by {{time}}.",
       "stopConfirm": "Turn off",
-      "allowedTitle": "Always allowed",
-      "allowedHint": "Apps here are never blocked, such as banking apps. Phone, SMS, maps and Lazybreaker are already safe.",
+      "leisure": "Free Time",
+      "base": "Allowance per day",
+      "warn": "Warn before it runs out",
+      "warnNone": "No warning",
+      "warnTimes": "{{times}} minutes before",
+      "adaptive": "Adjust every week",
+      "adaptiveNote": "The allowance goes up when you reached last week's target, and down when you were far from it.",
+      "range": "Adjustment limits",
+      "rangeSummary": "Between {{min}} and {{max}}.",
+      "min": "At least",
+      "max": "At most",
+      "rollover": "Carry leftovers to tomorrow",
+      "rolloverNote": "{{max}} at most.",
+      "night": "Night lock",
+      "nightOn": "From {{time}}, limited apps lock if you haven't focused for {{required}} that day. They open again after {{unlock}} of focus.",
+      "nightOff": "Locks limited apps in the evening if you haven't focused enough that day.",
+      "nightTime": "Starts at",
+      "nightRequired": "Lock if that day's focus is under",
+      "nightRequiredChoice": "{{time}} ({{percent}}% of target)",
+      "nightUnlock": "Opens again after focusing for",
+      "emergency": "Emergency unlock",
+      "emergencyMax": "At most per day",
+      "emergencyWait": "Wait first",
+      "noWait": "No waiting",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "allowed": "Always allowed",
+      "allowedHint": "Phone, SMS, maps, and Lazybreaker are always allowed. Add others, such as banking apps.",
+      "allowedOther": "Phone, SMS, maps, and Lazybreaker are always allowed. Others, such as banking apps, are added from the Lazybreaker app.",
       "allowedRemove": "Remove {{app}} from the list",
-      "remove": "Remove",
       "allowedAdd": "Add an app",
-      "allowedPick": "Choose an app…",
+      "allowedPick": "Choose an app",
       "allowedAddButton": "Add",
-      "serviceStalled": "App lock is on but not running (stopped by the system). Tap Turn on app lock, then check the battery settings.",
-      "open": "Alarms & Lock settings"
+      "allowedAdded": "\"{{app}}\" is always allowed",
+      "allowedRemoved": "\"{{app}}\" follows the lock again",
+      "allowedUnnamed": "App on another device",
+      "rangeMax": "{{max}} at most.",
+      "emergencyOn": "Opens a locked app for {{grant}}, {{times}} a day at most. Each time, tomorrow's Free Time drops by {{cost}}.",
+      "emergencyOff": "A locked app can't be opened early, whatever the reason.",
+      "change": "Change the rules"
     },
     "block": {
       "label": "Locked app screen",
       "title": {
         "quota_exhausted": "Free Time is used up for today",
         "schedule": "It's time to focus",
-        "lazy_lock": "Lazy Lock is on",
-        "session_focus": "A focus session is running",
+        "lazy_lock": "Night lock is on",
+        "session_focus": "You're focusing",
         "app_cap": "Today's limit for {{app}} is reached",
-        "test": "Test block works"
+        "test": "The lock screen works"
       },
       "message": {
-        "quota_exhausted": "Earn more Free Time with productive sessions: every 30 focused minutes = +10 minutes.",
-        "schedule_strict": "{{title}} is in progress. Strict lock: it can't be opened until the schedule ends.",
-        "schedule_focus": "{{title}} is in progress. This app opens again when the schedule ends.",
-        "lazy_lock": "You've done {{progress}} of {{required}} productive minutes today. Finish a {{minutes}}-minute focus session to unlock.",
-        "session_focus": "You're in a {{session}} session. Finish or end it first.",
-        "app_cap": "Today's limit for {{app}} is used up. Other limited apps still work while Free Time lasts.",
-        "test": "This is what a blocked app looks like. This screen closes by itself in 10 seconds."
+        "quota_exhausted": "It grows whenever you focus: 30 minutes of focus adds 10 minutes.",
+        "schedule_strict": "{{title}} is in progress. This app can only be opened after it ends.",
+        "schedule_focus": "{{title}} is in progress. This app opens again after it ends.",
+        "lazy_lock": "You've focused {{progress}} of {{required}} minutes today. Finish {{minutes}} minutes of focus to unlock it.",
+        "session_focus": "{{session}} is still running. Finish or stop it first.",
+        "app_cap": "Other limited apps can still be opened while Free Time lasts.",
+        "test": "This is what a locked app looks like. This screen closes by itself in 10 seconds."
       },
       "minimized": "{{app}} has been minimized.",
-      "kill_one": "{{app}} will be closed in {{count}} second because it keeps reopening while blocked. Save your work now.",
-      "kill_other": "{{app}} will be closed in {{count}} seconds because it keeps reopening while blocked. Save your work now.",
+      "kill_one": "{{app}} will be closed in {{count}} second because it keeps being opened while locked. Save your work now.",
+      "kill_other": "{{app}} will be closed in {{count}} seconds because it keeps being opened while locked. Save your work now.",
       "focus": "Start {{minutes}}-minute focus",
-      "openSession": "Open session",
+      "openSession": "View focus",
       "back": "Go back",
       "done": "Done",
-      "emergency": "Emergency access",
+      "emergency": "Emergency unlock",
       "emergencyWait_one": "Take a breath. The button unlocks in {{count}} second.",
       "emergencyWait_other": "Take a breath. The button unlocks in {{count}} seconds.",
       "emergencyReady": "If it really is an emergency, tick the box and open.",
-      "emergencyCommit_one": "I understand this {{count}} minute will reduce tomorrow's Free Time.",
-      "emergencyCommit_other": "I understand these {{count}} minutes will reduce tomorrow's Free Time.",
-      "emergencyConfirm": "Open with emergency access",
-      "emergencyExhausted": "You've used all emergency access for today."
+      "emergencyCommit_one": "I know this {{count}} minute reduces tomorrow's Free Time.",
+      "emergencyCommit_other": "I know these {{count}} minutes reduce tomorrow's Free Time.",
+      "emergencyConfirm": "Open now",
+      "emergencyExhausted": "You've used every emergency unlock for today."
     },
     "how": {
       "title": "How Free Time works",
       "steps": [
-        "Every day you get a Free Time allowance for games & social media.",
-        "Whenever you focus (Productive timer, reading), the allowance grows.",
-        "Out of time? Limited apps lock. Calls, SMS, maps, and banking never lock."
+        "Every day you get an allowance for the games and social media you limit.",
+        "It grows whenever you focus or read a book.",
+        "When it runs out, the apps lock until tomorrow. Phone, SMS, and maps are never locked."
       ]
     },
     "today": {
       "title": "Free Time",
       "left": "{{time}} left",
-      "over": "{{time}} over"
+      "over": "{{time}} over",
+      "used": "{{used}} of {{granted}} used"
     },
-    "desktopTitle": "Alarms and auto silence run on Android phones",
-    "desktopNote": "You can still set them up here. App locks run on this computer.",
     "during": {
       "locks": "Locks apps",
       "silent": "Phone silent",
@@ -2016,6 +2404,7 @@
       "description": "Your phone's sound returns when the schedule ends. Alarms still ring.",
       "onlyThis": "Only this schedule",
       "soundOf": "Sound during {{name}}",
+      "which": "What gets silenced",
       "pick": "Choose others",
       "callers": "Can still call you",
       "starred": "Starred contacts",
@@ -2036,11 +2425,10 @@
         "silent": "Silent"
       },
       "accessTitle": "Allow Do Not Disturb control",
-      "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule is running.",
+      "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule runs. Your notifications aren't read, and you can remove access anytime.",
       "accessSteps": [
         "On the next screen, find Lazybreaker and turn it on.",
-        "Come back here. Your choice turns on right away.",
-        "Your notifications are never read. You can remove access anytime."
+        "Come back here. Silence turns on right away."
       ],
       "accessOpen": "Open settings",
       "accessLater": "Not now",
@@ -2059,41 +2447,68 @@
     },
     "lock": {
       "title": "App lock",
-      "leisure": "{{minutes}} minutes of Free Time",
-      "leisureNone": "Free Time",
-      "used": "{{used}} of {{granted}} minutes used",
-      "none": "Not calculated yet today. See how it works.",
-      "locked": "Lazy Lock is on: games and social media are locked.",
-      "apps": "Limited apps",
-      "appsCount_one": "{{count}} app",
-      "appsCount_other": "{{count}} apps",
-      "appsNone": "No apps chosen yet"
+      "intro": "Choose the games or social media that take up your time. Each day you get an allowance to use them, and it grows whenever you focus.",
+      "introOther": "Set it up from the Lazybreaker app on Android or Windows.",
+      "uncounted": "Not calculated yet today",
+      "apps_one": "{{count}} app",
+      "apps_other": "{{count}} apps",
+      "off": "The lock on this device is off, so every app can be opened.",
+      "stalled": "The lock stopped by itself, usually because of battery saving.",
+      "turnOn": "Turn on",
+      "turnedOn": "App lock is on",
+      "turnedOff": "App lock is off",
+      "night": "Night lock is on. Limited apps open again after {{minutes}} of focus.",
+      "focus": "Start focus"
+    },
+    "category": {
+      "game": "Games",
+      "social": "Social media",
+      "video": "Video",
+      "chat": "Chat",
+      "browser": "Browser",
+      "other": "Other"
     }
   },
   "wakeup": {
     "title": "Alarms",
-    "emptyTitle": "No alarms yet",
-    "emptyDescription": "Alarms that only stop once you are really awake.",
-    "action": "Create your first alarm",
-    "morningTitle": "Morning screen",
     "add": "Add alarm",
-    "next": "Rings {{time}}",
-    "noNext": "Not ringing in the next 7 days",
-    "off": "Off",
-    "toggle": "Enable {{label}}",
-    "testRing": "Test sound",
-    "testRingDone": "The alarm rings for 5 seconds at full volume.",
-    "testRingFailed": "Sound test failed. Make sure the Android app is up to date.",
+    "all": "All alarms",
+    "toggle": "Turn on {{label}}",
+    "nextAlarm": "Next alarm",
+    "panel": {
+      "emptyTitle": "No alarms yet",
+      "emptyNote": "These alarms only stop once you show your face or answer sums, so you cannot switch them off in your sleep.",
+      "offTitle": "All alarms are off",
+      "offNote": "Turn one on below, or add a new one.",
+      "cityTitle": "Add your city first",
+      "cityNote": "\"{{name}}\" follows a prayer time, which is worked out from your city.",
+      "city": "Add city"
+    },
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "at": "{{day}} at {{time}}",
+      "in": "in {{time}}",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "soon": "in a moment"
+    },
+    "rings": "\"{{name}}\" rings {{when}}",
+    "saved": "\"{{name}}\" saved",
+    "switchedOn": "\"{{name}}\" is on",
+    "switchedOff": "\"{{name}}\" is off",
+    "missingEvent": "Its schedule was deleted. Choose another one.",
+    "eventOver": "Its schedule has passed, so it will not ring again.",
+    "needsCity": "Its time cannot be worked out yet.",
+    "meeting": "the team meeting",
     "permissionsMissing": "Permissions incomplete: alarms may be late or not appear on the lock screen.",
     "fixPermissions": "Complete permissions",
-    "cameraMissing": "No camera permission: camera challenges are replaced with math.",
-    "needsLocation": "Set your location in Settings › Productive so prayer alarms can be calculated.",
-    "missingEvent": "The linked schedule was deleted, so this alarm is off.",
+    "cameraMissing": "No camera permission, so the face challenge is replaced with sums.",
     "repeat": {
       "once": "Once",
       "everyday": "Every day",
-      "weekdays": "Mon–Fri",
-      "weekend": "Sat–Sun"
+      "range": "{{from}} to {{to}}",
+      "every": "Every {{days}}"
     },
     "days": {
       "1": "Mon",
@@ -2113,47 +2528,54 @@
       "6": "Saturday",
       "7": "Sunday"
     },
-    "linked": {
-      "start": "Start of {{title}}",
-      "end": "End of {{title}}",
-      "before_one": "{{count}} minute before {{what}}",
-      "before_other": "{{count}} minutes before {{what}}",
-      "after_one": "{{count}} minute after {{what}}",
-      "after_other": "{{count}} minutes after {{what}}",
-      "exact": "Exactly at {{what}}"
-    },
-    "sick": {
-      "title": "Sick Mode",
-      "description": "For 24 hours every camera challenge becomes math. Health comes first.",
-      "turnOn": "Turn on for 24 hours",
-      "turnOff": "Turn off",
-      "until": "On until {{time}}"
+    "moment": {
+      "before": "{{time}} before {{what}}",
+      "after": "{{time}} after {{what}}",
+      "exact": "When {{what}}",
+      "atPrayer": "Exactly at {{what}}",
+      "start": "it starts",
+      "end": "it ends",
+      "wake": "you wake up",
+      "bed": "you go to bed",
+      "starts": "{{title}} starts",
+      "ends": "{{title}} ends"
     },
     "form": {
       "newTitle": "New alarm",
       "editTitle": "Edit alarm",
-      "label": "Alarm name",
-      "labelPlaceholder": "e.g. Morning class",
       "timeMode": "Ring time",
       "modes": {
         "fixed": "Fixed time",
-        "linked_event": "Follow a schedule",
-        "linked_prayer": "Follow prayer time"
+        "linked_event": "With schedule",
+        "linked_prayer": "With prayer"
       },
       "time": "Time",
-      "repeat": "Repeat",
-      "repeatHint": "No days selected = rings once.",
+      "repeat": "Days",
+      "onceHint": "Once only. Choose days to repeat it.",
       "event": "Schedule",
       "eventPlaceholder": "Choose a schedule",
-      "noEvents": "No sleep or routine schedule to link yet.",
-      "anchor": "Anchor",
-      "anchors": {
-        "start": "When it starts",
-        "end": "When it ends"
-      },
+      "noEvents": "No schedule with a time yet.",
+      "addEvent": "Add schedule",
       "prayer": "Prayer",
-      "offset": "Shift",
+      "moment": "Rings",
+      "label": "Name (optional)",
+      "stop": "How to stop it",
+      "stopMode": {
+        "face_math": "Face, then sums",
+        "random": "One of them, changing every morning",
+        "face": "Face only",
+        "math": "Sums only"
+      },
+      "faceHint": "Show your face with eyes open for 3 seconds, then blink or turn your head. If the camera fails, it becomes sums.",
+      "mathHint": "Three sums, no camera.",
+      "cameraNeeded": "The face challenge needs camera permission on this phone.",
+      "grantCamera": "Allow camera",
+      "more": "Sound and snooze",
+      "moreSummary": "{{sound}}, volume {{volume}}%, {{snooze}}.",
+      "moreSummaryShort": "{{sound}}, volume {{volume}}%.",
       "sound": "Sound",
+      "listen": "Listen",
+      "listenFailed": "The sound cannot be played yet. Update the app first.",
       "sounds": {
         "loud_1": "Siren",
         "loud_2": "Fast bell",
@@ -2162,120 +2584,101 @@
         "loud_5": "Rising tone"
       },
       "volume": "Volume {{value}}%",
-      "ramp": "Gradual volume",
+      "ramp": "Volume at first",
       "rampNone": "Loud right away",
-      "seconds_one": "{{count}} second",
-      "seconds_other": "{{count}} seconds",
+      "rampSeconds_one": "Soft first, loud after {{count}} second",
+      "rampSeconds_other": "Soft first, loud after {{count}} seconds",
       "vibrate": "Vibrate",
-      "challenges": "Challenges",
-      "challengesHint": "The alarm only stops after the challenges. If the camera fails, math is always available as a fallback.",
-      "challengeMode": "How to run them",
-      "challengeModes": {
-        "sequence": "All in order",
-        "random_one": "One random each morning"
-      },
       "snooze": "Snooze",
       "snoozeOff": "No snooze",
-      "snoozeTimes_one": "{{count}}× · {{minutes}} min",
-      "snoozeTimes_other": "{{count}}× · {{minutes}} min",
-      "snoozeHint": "Snooze is only possible after passing the face challenge, and removes the wake bonus.",
+      "snoozeTimes_one": "Up to {{count}} time, {{minutes}} minutes",
+      "snoozeTimes_other": "Up to {{count}} times, {{minutes}} minutes each",
+      "snoozeHint": "The snooze button only appears after the face challenge, and the on-time bonus is lost.",
       "maxRing": "Stop by itself after",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
-      "advanced": "Sound & more",
       "save": "Save",
-      "delete": "Delete alarm",
-      "deleteTitle": "Delete alarm “{{label}}”?",
+      "delete": "Delete",
+      "deleteTitle": "Delete \"{{label}}\"?",
       "deleteDescription": "This alarm will no longer ring on any phone.",
-      "cameraNeeded": "Camera challenges need camera permission on this phone.",
-      "grantCamera": "Allow camera",
-      "syncNote": "Alarms created here ring on the phone after the Android app syncs.",
-      "notFound": "Alarm not found.",
-      "errors": {
-        "labelRequired": "Name the alarm.",
-        "timeRequired": "Enter the ring time.",
-        "eventRequired": "Choose the linked schedule.",
-        "challengeRequired": "Choose at least one challenge."
-      },
       "cancel": "Cancel",
-      "offsetExact": "Exactly on time",
-      "offsetBefore_one": "{{count}} minute before",
-      "offsetBefore_other": "{{count}} minutes before",
-      "offsetAfter_one": "{{count}} minute after",
-      "offsetAfter_other": "{{count}} minutes after"
-    },
-    "challenge": {
-      "face": "Face",
-      "math": "Math"
-    },
-    "challengeDesc": {
-      "face": "Face with eyes open for 3 seconds, then blink or turn your head.",
-      "math": "Answer 3 sums. No camera."
+      "ringsAt": "Rings {{when}}.",
+      "ringsWhenSaved": "This alarm is off. Once saved, it rings {{when}}.",
+      "cityFirst": "After saving, add your city so the time can be worked out.",
+      "needsEvent": "Add the schedule first, or choose a fixed time.",
+      "neverRings": "This schedule has passed, so the alarm will not ring.",
+      "muted": "Alarms are muted right now, so this one stays silent too.",
+      "onPhone": "It rings on the Android phone signed in to your account.",
+      "notFound": "This alarm no longer exists.",
+      "leaveHint": "Your changes to this alarm have not been saved.",
+      "errors": {
+        "timeRequired": "Enter the ring time.",
+        "eventRequired": "Choose the schedule to follow."
+      }
     },
     "setup": {
       "title": "Alarm permissions",
-      "progress": "Step {{current}} of {{total}}",
-      "granted": "Permission granted.",
-      "open": "Open settings",
-      "next": "Next",
-      "skip": "Skip",
-      "done": "Done",
+      "allDone": "All permissions granted. Your alarms are ready to ring.",
+      "ready": "Alarm permissions are complete",
       "exactAlarm": {
         "title": "Exact alarms",
-        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. Lazybreaker uses the system alarm clock, which still rings in battery saver."
+        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. With it, alarms still ring in battery saver."
       },
       "fullScreenIntent": {
         "title": "Full screen when locked",
-        "why": "So the alarm screen appears over the lock screen right away, not as a small notification that is easy to ignore."
+        "why": "So the alarm screen appears over the lock screen right away, not as a small notification that is easy to miss."
       },
       "notifications": {
         "title": "Notifications",
-        "why": "Alarms are shown through an alarm-category notification. Without this, Android does not show the alarm screen."
+        "why": "Android shows alarms through a notification. Without this, the alarm screen does not appear."
       },
       "camera": {
         "title": "Camera",
-        "why": "To turn off an alarm with your face. Images are processed on the phone only: never stored or sent anywhere. Without it, the challenge becomes math."
+        "why": "To turn off an alarm with your face. Images are processed on the phone only: never stored or sent anywhere. Without it, the challenge becomes sums."
       }
     },
-    "stats": {
-      "title": "Last 30 days",
-      "onTime": "On time",
-      "onTimeValue": "{{done}} of {{total}}",
-      "average": "Average time to wake",
-      "hardest": "Slowest challenge",
-      "none": "No alarm has rung yet.",
-      "duration": "{{minutes}} min {{seconds}} s",
-      "emergencies": "Stopped for emergency",
-      "times_one": "Once",
-      "times_other": "{{count}} times"
+    "sick": {
+      "title": "Sick Mode",
+      "description": "For 24 hours, the face challenge is replaced with sums.",
+      "until": "The face challenge is replaced with sums until {{time}}."
     },
-    "tomorrowAt": "tomorrow {{time}}",
+    "testRing": "Test sound",
+    "testRingHint": "Rings for 5 seconds at full volume.",
+    "testRingAction": "Ring",
+    "testRingDone": "The alarm rings for 5 seconds.",
+    "testRingFailed": "Sound test failed. Make sure the app is up to date.",
+    "history": {
+      "title": "Last 30 days",
+      "onTime": "Woke up on time",
+      "value_one": "{{done}} of {{count}} time",
+      "value_other": "{{done}} of {{count}} times",
+      "average": "Alarms stop after {{time}} on average.",
+      "slowest": "The slowest part is {{name}}.",
+      "challenge": {
+        "face": "the face challenge",
+        "math": "the sums"
+      },
+      "emergencies_one": "Stopped in an emergency {{count}} time.",
+      "emergencies_other": "Stopped in an emergency {{count}} times.",
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
     "morning": {
       "greeting": {
-        "morning": "Good morning!",
-        "day": "Hi, have a productive day!"
+        "morning": "Good morning",
+        "day": "You are up"
       },
-      "onTime": "Woke up on time. Free Time bonus +{{minutes}} minutes.",
-      "late": "You're up. Tomorrow, stop the alarm within 5 minutes to earn the bonus.",
-      "prayerUntil": "{{prayer}} until {{time}}",
-      "prayerNext": "{{prayer}} at {{time}}",
-      "prayerTitle": "Prayer",
-      "scheduleTitle": "First things today",
-      "noSchedule": "Nothing else scheduled today.",
-      "routineTitle": "First routine step",
+      "onTime": "Up on time, so you get {{minutes}} more minutes of Free Time.",
+      "late": "Stop the alarm within 5 minutes tomorrow to earn more Free Time.",
+      "first": "First up",
+      "after": "After that",
+      "prayerUntil": "Until {{time}}",
+      "noSchedule": "Nothing else scheduled today",
+      "free": "Your day is open. Choose one thing to work on.",
       "start": "Start the day"
     },
-    "emptyHighlights": [
-      "The alarm stops only after you finish a challenge",
-      "A face challenge (blink or turn) or a math problem",
-      "There is always a fallback if the camera fails"
-    ],
-    "addShort": "Add",
-    "addFirst": "Add your first alarm",
     "mute": {
       "title": "Mute alarms",
-      "hint": "For hospitals or quiet places",
-      "description": "All alarms are muted. Their notifications still appear.",
+      "short": "Mute",
+      "description": "For hospitals or quiet places. All alarms are muted, their notifications still appear.",
       "until": "Until when",
       "untilChoice": {
         "hours": "8 hours from now",
@@ -2291,41 +2694,22 @@
       "active": "Alarms muted",
       "activeUntil": "{{mode}}, until {{time}}",
       "activeManual": "{{mode}}, until turned back on",
-      "undo": "Unmute",
+      "undo": "Turn back on",
       "today": "Alarms are muted until {{time}}.",
       "todayManual": "Alarms are muted until you turn them back on.",
       "done": "The alarm stopped. If you are still in the same place, mute the other alarms too."
-    },
-    "nextAlarm": "Next alarm"
+    }
   },
   "coach": {
-    "title": "AI Coach",
-    "description": "A recap of your week and small suggestions for the next one. You decide.",
-    "optIn": {
-      "title": "A weekly coach, if you want one",
-      "body": "Once a week the Coach reads a numeric summary of your week, then writes a recap and at most three suggestions. Nothing changes until you tap Apply.",
-      "sentTitle": "What is sent to the AI (summary numbers only)",
-      "sent": {
-        "productive": "Productive minutes per day, per activity type, and per hour",
-        "targets": "Daily target, streak, and average focus rating",
-        "quota": "Free Time earned & used, per app category",
-        "checkins": "Check-in counts, on-time wake-ups, Lazy Lock, and emergency unlocks"
-      },
-      "neverTitle": "What is never sent",
-      "never": "Card titles, notes, book content, location, photos/camera, and transaction lists.",
-      "shareAppNames": "Include app names (e.g. \"Instagram 120 minutes\")",
-      "includeFinance": "Include a finance summary: percent used per pocket, no amounts",
-      "enable": "Turn on Coach",
-      "note": "You can turn it off any time. Past reports stay in your account."
-    },
-    "settings": {
-      "title": "AI Coach",
-      "enabled": "Coach on",
-      "shareAppNames": "Include app names",
-      "includeFinance": "Include finance summary (percent per pocket)",
-      "day": "Report day",
-      "time": "Report time",
-      "hint": "A report is created automatically every week on this day & time (your time zone)."
+    "title": "Weekly suggestions",
+    "summary": {
+      "off": "Want suggestions from AI once a week?",
+      "offDetail": "AI reads the summary numbers of your week and gives at most three suggestions. Off until you turn it on.",
+      "waiting": "No suggestions yet",
+      "waitingDetail": "The first report is made on {{day}} at {{time}}.",
+      "report": "Report for {{period}}",
+      "open_one": "{{count}} suggestion for you",
+      "open_other": "{{count}} suggestions for you"
     },
     "days": {
       "1": "Monday",
@@ -2336,123 +2720,163 @@
       "6": "Saturday",
       "7": "Sunday"
     },
-    "generate": "Create this week's report",
-    "generating": "Creating report…",
-    "result": {
-      "created": "This week's report is ready.",
-      "exists": "This week's report already exists.",
-      "disabled": "Turn on Coach first.",
-      "offline": "Not connected. Try again when online.",
-      "error": "Couldn't create the report. Try again later."
+    "optIn": {
+      "body": "Once a week AI reads the summary numbers of your week, then writes a short recap and at most three suggestions. Nothing changes until you press Apply.",
+      "sentTitle": "What is sent to the AI",
+      "sent": {
+        "focus": "Focus time per day, per type, and per hour",
+        "targets": "Daily target, days in a row, and focus rating",
+        "leisure": "Free Time earned and used, per app category",
+        "schedule": "How many schedules you marked, on-time wake-ups, Night lock, and emergency unlocks"
+      },
+      "optionalTitle": "You can add",
+      "neverTitle": "What is never sent",
+      "never": "Task titles, notes, book content, location, photos, camera, and transaction lists.",
+      "enable": "Turn on weekly suggestions",
+      "note": "You can turn it off any time. Past reports stay in your account."
+    },
+    "settings": {
+      "title": "Progress settings",
+      "enabled": "Suggestions from AI",
+      "on": "Next report {{day}} at {{time}}",
+      "off": "Off, nothing is sent to the AI",
+      "never": "Once a week AI can read the summary numbers of your week and give suggestions. See what is sent first, then decide.",
+      "look": "See how it works",
+      "shareAppNames": "Include app names",
+      "shareAppNamesNote": "For example \"Instagram 2 hours\". Without this, only the category.",
+      "includeFinance": "Include a finance summary",
+      "includeFinanceNote": "The percentage used in each pocket, no amounts.",
+      "day": "Report day",
+      "time": "Report time",
+      "coversLast": "It covers the week before, Monday to Sunday.",
+      "coversWeek": "It covers that week, Monday to Sunday.",
+      "coversPart": "It covers Monday to {{day}} of that week."
+    },
+    "report": {
+      "byAi": "{{period}}, written by AI",
+      "byApp": "{{period}}, put together automatically",
+      "answered": "All suggestions answered",
+      "none": "No suggestions",
+      "focused": "{{time}} of focus",
+      "suggestions": "Suggestions",
+      "wins": "What went well",
+      "patterns": "What the numbers show"
+    },
+    "change": {
+      "adjust_base_quota": "Daily Free Time becomes {{time}}, now {{current}}.",
+      "adjust_base_quota_same": "Daily Free Time is already {{current}}.",
+      "set_goal": "Daily focus target becomes {{time}}, now {{current}}.",
+      "set_goal_same": "The daily focus target is already {{current}}.",
+      "bonus_once": "{{time}} more Free Time, today only.",
+      "add_event": "\"{{title}}\" at {{clock}}, {{time}}. You choose the days in the form."
+    },
+    "apply": "Apply",
+    "try": "I will try it",
+    "dismiss": "Dismiss",
+    "openForm": "Open the schedule form",
+    "state": {
+      "applied": "Applied",
+      "tried": "Will try",
+      "dismissed": "Dismissed",
+      "unanswered": "Not answered"
+    },
+    "saved": {
+      "dismissed": "Suggestion dismissed",
+      "adjust_base_quota": "Daily Free Time is now {{time}}",
+      "set_goal": "Daily focus target is now {{time}}",
+      "bonus_once": "{{time}} added to today's Free Time",
+      "tried": "Marked as something to try",
+      "failed": "Your answer could not be saved. Try again"
+    },
+    "numbers": {
+      "title": "Numbers of that week",
+      "focus": "Focus time",
+      "targetDays": "Target reached",
+      "rating": "Focus rating",
+      "leisure": "Free Time used",
+      "checkins": "Schedules marked done",
+      "wake": "Woke up on time",
+      "of": "{{count}} of {{total}}",
+      "ofDays": "{{count}} of {{days}} days",
+      "leisureOf": "Of {{granted}} available"
+    },
+    "next": {
+      "title": "Next report",
+      "when": "{{day}} at {{time}}.",
+      "off": "Weekly suggestions are off, so there is no new report.",
+      "turnOn": "Turn them on in Settings",
+      "now": "Create it now",
+      "busy": "Creating the report…",
+      "ready": "The report is ready",
+      "wait": "Wait",
+      "confirmTitle": "Create the report now?",
+      "confirmBody_one": "A report is made only once a week, and this week has run for {{count}} day so far. If you create it now, the remaining days are not read.",
+      "confirmBody_other": "A report is made only once a week, and this week has run for {{count}} days so far. If you create it now, the remaining days are not read.",
+      "problem": {
+        "disabled": "Weekly suggestions are not on yet on the server. Wait a moment, then try again.",
+        "offline": "No internet. The report can be created once you are connected.",
+        "error": "The report could not be created. Try again later."
+      }
     },
     "empty": {
       "title": "No reports yet",
-      "description": "Tap \"Create this week's report\", or wait for the automatic report every {{day}} at {{time}}."
-    },
-    "report": {
-      "aiBadge": "Written by AI",
-      "templateBadge": "Automatic report",
-      "aiNote": "The text below was written by AI from the numbers above. The numbers are always computed by the app.",
-      "templateNote": "AI wasn't available when this report was made, so the text was put together from the numbers above.",
-      "numbersTitle": "This week's numbers",
-      "daysCovered": "{{count}} of 7 days",
-      "winsTitle": "What went well",
-      "patternsTitle": "Patterns",
-      "suggestionsTitle": "Suggestions for next week",
-      "dismissAll": "Dismiss this report"
-    },
-    "stats": {
-      "productive": "Productive time",
-      "targetDays": "Target met",
-      "targetDaysValue": "{{met}} of {{days}} days",
-      "quota": "Free Time used",
-      "quotaValue": "{{used}} of {{granted}}",
-      "checkins": "On-time check-ins",
-      "checkinsValue": "{{done}} of {{total}}",
-      "wake": "On-time wake-ups",
-      "wakeValue": "{{onTime}} of {{total}}",
-      "focus": "Average focus",
-      "focusValue": "{{rating}}/5",
-      "streak": "Streak",
-      "streakValue": "{{count}} days",
-      "none": "–"
-    },
-    "apply": "Apply",
-    "dismiss": "Dismiss",
-    "openForm": "Open schedule form",
-    "applied": "Applied",
-    "dismissed": "Dismissed",
-    "applyFailed": "Couldn't apply. Try again.",
-    "action": {
-      "adjust_base_quota": "Base Free Time becomes {{minutes}} min/day",
-      "set_goal": "Daily productive target becomes {{minutes}} min",
-      "bonus_once": "{{minutes}} min Free Time bonus today",
-      "add_event": "Schedule \"{{title}}\" at {{time}} ({{minutes}} min)"
-    },
-    "baseQuota": {
-      "title": "Suggested base quota",
-      "body": "{{suggested}} min/day (currently {{current}} min)."
+      "description": "Your first report is made automatically, with a short recap and at most three suggestions."
     },
     "history": {
-      "title": "Report history",
-      "status": {
-        "new": "New",
-        "accepted": "Applied",
-        "dismissed": "Dismissed"
-      }
+      "title": "All reports",
+      "shown": "Open now",
+      "applied_one": "{{count}} suggestion applied",
+      "applied_other": "{{count}} suggestions applied",
+      "more_one": "Show {{count}} more report",
+      "more_other": "Show {{count}} more reports"
     },
     "template": {
-      "summary": "This week you were productive for {{minutes}} minutes and met your target on {{met}} of {{days}} days.",
-      "summaryEmpty": "No productive time was recorded this week yet.",
+      "summary": "You focused for {{time}} and reached your target on {{met}} of {{days}} days.",
+      "summaryEmpty": "No focus time was recorded that week.",
       "wins": {
-        "targetDays": "Daily target met on {{count}} of {{days}} days.",
-        "streak": "A {{count}}-day streak.",
+        "targetDays": "Daily target reached on {{count}} of {{days}} days.",
+        "streak": "Target reached {{count}} days in a row.",
         "wakeOnTime": "Woke up on time {{count}} of {{total}} times."
       },
       "patterns": {
-        "peakHour": "Most productive around {{hour}}:00.",
-        "topType": "Most time went to {{name}} ({{minutes}} minutes).",
+        "peakHour": "Most focused around {{clock}}.",
+        "topType": "Most time went to {{name}}, {{time}}.",
         "quotaExhausted": "Free Time ran out on {{count}} days."
       },
       "suggestions": {
         "quotaUp": {
           "title": "Raise Free Time a little",
-          "detail": "You often hit your target; a base of {{minutes}} min/day feels fair."
+          "detail": "You often reach your target, so {{time}} a day feels fair."
         },
         "goalDown": {
           "title": "Lower the target for now",
-          "detail": "A {{minutes}} min/day target is easier to hit and still builds the habit."
+          "detail": "A target of {{time}} a day is easier to reach and still builds the habit."
+        },
+        "baseQuota": {
+          "title": "Adjust Free Time",
+          "detail": "The amount suggested by the numbers of your week."
         },
         "wakeLate": {
-          "title": "Try sleeping earlier",
-          "detail": "Wake-ups were often late this week. Move bedtime 30 minutes earlier."
+          "title": "Try going to bed earlier",
+          "detail": "You often woke up late. Move bedtime 30 minutes earlier."
         },
         "emergency": {
           "title": "Use fewer emergency unlocks",
-          "detail": "Emergency unlock was used {{count}} times. Save some quota for tricky hours."
+          "detail": "Emergency unlock was used {{count}} times. Save some Free Time for tricky hours."
         },
         "keepGoing": {
           "title": "Keep the rhythm",
-          "detail": "A balanced week. Keep the habits that are working."
+          "detail": "Your week was balanced. Keep the habits that are working."
         },
         "startTracking": {
           "title": "Start tracking focus time",
-          "detail": "Start the timer while studying or working so the Coach can read your patterns."
+          "detail": "Start the timer when you study or work, so there are numbers to read."
         }
       }
     },
     "notify": {
-      "title": "Your weekly report is ready",
-      "body": "See this week’s patterns and suggestions for next week."
-    },
-    "summary": {
-      "off": "Want weekly tips from AI?",
-      "offDetail": "Coach reads your weekly summary numbers. It stays off until you turn it on.",
-      "waiting": "No tips yet",
-      "waitingDetail": "Next report {{day}} at {{time}}.",
-      "report": "Last week's report",
-      "open_one": "{{count}} tip for you",
-      "open_other": "{{count}} tips for you"
+      "title": "Your weekly suggestions are ready",
+      "body": "See the recap of your week and suggestions for the next one."
     }
   },
   "onboarding": {
@@ -2469,7 +2893,7 @@
       },
       "privacy": {
         "title": "Your data is yours",
-        "body": "Data lives on your device and your own account. AI Coach only runs if you allow it."
+        "body": "Data lives on your device and your own account. AI suggestions only run if you allow them."
       },
       "signUp": "Create account"
     },
@@ -2558,7 +2982,7 @@
       "focus": "Schedule, prayer, and focus",
       "finance": "Reminders and daily allowance",
       "guard": "Free Time, emergency unlock, and alarms",
-      "stats": "Targets and AI Coach"
+      "stats": "Targets and weekly suggestions"
     },
     "productive": {
       "label": "Productive settings sections",
@@ -2585,11 +3009,11 @@
         },
         "finance": {
           "title": "Finance",
-          "note": "Payday, bills, and logging expenses"
+          "note": "Payday, bills, and the evening note"
         },
         "report": {
-          "title": "Weekly report",
-          "note": "Day and time of the AI Coach report"
+          "title": "Weekly suggestions",
+          "note": "The day and time the report is made"
         }
       }
     },
@@ -2699,9 +3123,13 @@
     },
     "firstSync": {
       "loading": "Preparing your account data…",
+      "once": "Only once on this device.",
       "title": "Internet needed once to get started",
-      "description": "Your account data isn't on this device yet. Connect briefly; after that the app works offline.",
-      "retry": "Try syncing again"
+      "description": "Your account data isn't on this device yet. Connect briefly; after that the app works without internet.",
+      "partialTitle": "Your data isn't complete on this device",
+      "partialDescription": "The connection dropped while your data was being fetched. If you open the app now, some schedules and numbers won't show yet.",
+      "retry": "Try again",
+      "openAnyway": "Open it anyway"
     },
     "password": {
       "show": "Show characters",
@@ -2752,7 +3180,6 @@
     "settingsLink": "View sync status"
   },
   "spaces": {
-    "title": "Spaces",
     "personal": "Personal Space",
     "switcher": {
       "label": "Active space: {{name}}",
@@ -2767,9 +3194,9 @@
     },
     "roleHints": {
       "owner": "Full access, including deleting the space",
-      "admin": "Invites & manages members",
-      "editor": "Creates & edits cards and whiteboards",
-      "viewer": "Views & comments"
+      "admin": "Invites and manages members",
+      "editor": "Creates and edits tasks and whiteboards",
+      "viewer": "Views and comments"
     },
     "readOnly": "You are a Viewer in this space: you can view and comment, not edit.",
     "list": {
@@ -2779,7 +3206,7 @@
       "invitedBy": "{{inviter}} invited you as {{role}}",
       "review": "View invitation",
       "decline": "Decline",
-      "declined": "Invitation declined."
+      "declined": "Invitation declined"
     },
     "create": {
       "action": "Create team space",
@@ -2789,51 +3216,64 @@
       "color": "Color",
       "colorOption": "Color {{index}}",
       "submit": "Create",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "nameExample": "Example: Anniversary committee",
+      "nameMissing": "Enter the space name first."
     },
     "join": {
       "label": "Paste the invite link",
       "submit": "Open",
       "invalid": "That invite link was not recognized.",
-      "action": "Join with a link"
+      "action": "Join with a link",
+      "missing": "Paste the invite link first."
     },
     "detail": {
-      "notFound": "Space not found, or you are no longer a member.",
+      "notFound": "Space not found",
       "back": "Open Productive",
       "members": "Members",
       "you": "You",
       "unknownMember": "Member",
-      "joined": "joined {{date}}",
+      "joined": "Joined {{date}}",
       "roleOf": "{{name}}'s role",
-      "remove": "Remove",
-      "removeTitle": "Remove {{name}}?",
-      "removeDescription": "{{name}} can no longer open this space. Their session history and comments are kept.",
-      "removed": "{{name}} was removed.",
-      "roleSaved": "Role updated.",
-      "settings": "Space settings",
+      "removed": "{{name}} was removed",
+      "roleSaved": "{{name}} is now {{role}}",
+      "settings": "Name, colour, and timer",
       "save": "Save",
-      "saved": "Settings saved.",
+      "saved": "Settings saved",
       "leave": "Leave space",
-      "leaveTitle": "Leave {{name}}?",
-      "leaveDescription": "This space's data is removed from your device. Your session history stays in the space report.",
-      "ownerCannotLeave": "The owner must transfer ownership before leaving.",
-      "transfer": "Transfer ownership",
-      "transferDescription": "The new owner gets full access. You become an Admin.",
-      "transferTo": "New owner",
-      "transferChoose": "Choose a member",
-      "transferConfirmTitle": "Make {{name}} the owner?",
-      "transferred": "Ownership transferred to {{name}}.",
-      "noOtherMembers": "No other members yet.",
+      "ownerCannotLeave": "You are the owner. To leave, make another member the Owner first.",
+      "transferred": "{{name}} now owns this space",
       "delete": "Delete space",
-      "deleteTitle": "Delete {{name}}?",
-      "deleteDescription": "All members lose access to boards, whiteboards, and comments in this space.",
-      "dangerZone": "Danger zone",
-      "offline": "This action needs internet.",
-      "confirm": "Yes, continue",
       "cancel": "Cancel",
-      "idleMinutes": "Idle limit (minutes)",
-      "idleMinutesHint": "A member's timer counts as idle after this long without activity ({{min}}–{{max}} minutes).",
-      "idleMinutesInvalid": "Enter a whole number from 1 to 30."
+      "idleMinutes": "Ask when there is no activity (minutes)",
+      "idleMinutesHint": "A member's timer asks if they are still working after this long without activity. Enter {{min}} to {{max}}.",
+      "idleMinutesInvalid": "Enter a number from {{min}} to {{max}}.",
+      "notFoundHint": "It may have been deleted, or you are no longer a member.",
+      "myRole": "Your role is {{role}}. {{can}}.",
+      "removeWho": "Remove {{name}}",
+      "rolesHint": "Admins invite and manage members, Editors change tasks and whiteboards, Viewers view and comment.",
+      "ask": {
+        "remove": {
+          "title": "Remove {{name}}?",
+          "description": "{{name}} can no longer open this space. Their time log and comments are kept.",
+          "yes": "Remove"
+        },
+        "transfer": {
+          "title": "Make {{name}} the owner?",
+          "description": "{{name}} gets full access, and you become an Admin.",
+          "yes": "Make owner"
+        },
+        "leave": {
+          "title": "Leave {{name}}?",
+          "description": "This space's data is removed from your device. Your time log stays in the team report.",
+          "yes": "Leave"
+        },
+        "delete": {
+          "title": "Delete {{name}}?",
+          "description": "All members lose access to boards, whiteboards, and comments in this space.",
+          "yes": "Delete space"
+        }
+      }
     },
     "invite": {
       "title": "Invite members",
@@ -2843,19 +3283,22 @@
       "create": "Create invitation",
       "creating": "Creating…",
       "link": "Invite link",
-      "once": "This link is shown only once. Copy or share it now.",
-      "emailCreated": "Invitation for {{email}} created. They will see it in the app after signing in with that email, or send them this link.",
+      "once": "Send this link to the people you are inviting. Anyone who opens it can join until {{date}}. The link is shown only once, so copy it now.",
+      "emailCreated": "The invitation for {{email}} is ready and appears in their app after they sign in. You can also send them this link.",
       "copy": "Copy link",
-      "copied": "Link copied.",
+      "copied": "Link copied",
       "share": "Share",
       "shareText": "Join the {{name}} space on Lazybreaker",
-      "active": "Active invitations",
-      "none": "No active invitations yet.",
-      "linkInvite": "Link",
+      "active": "Invitations still open",
+      "none": "No invitations are waiting.",
+      "linkInvite": "By link",
       "expires": "valid until {{date}}",
-      "uses": "{{used}}/{{max}} used",
-      "revoke": "Revoke",
-      "revoked": "Invitation revoked."
+      "revoke": "Cancel invitation: {{name}}",
+      "revoked": "Invitation cancelled",
+      "again": "Create another invitation",
+      "offline": "This list needs internet.",
+      "uses_one": "used {{count}} time",
+      "uses_other": "used {{count}} times"
     },
     "accept": {
       "title": "Team space invitation",
@@ -2863,9 +3306,9 @@
       "summary": "{{inviter}} invited you to {{space}} as {{role}}.",
       "summaryNoInviter": "You are invited to {{space}} as {{role}}.",
       "consentTitle": "Before you join",
-      "consentWhat": "What is recorded: work time on this space's cards while your timer runs, live status while the timer runs, and idle time.",
+      "consentWhat": "What is recorded: work time on this space's tasks while your timer runs, live status while the timer runs, and idle time.",
       "consentWho": "Who sees it: Owners & Admins see every member's report; Editors & Viewers see only their own.",
-      "consentNever": "Never shared: schedule, prayers, sleep, alarms, app lock, AI Coach, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
+      "consentNever": "Never shared: schedule, prayers, sleep, alarms, app lock, weekly suggestions, finance, books, and your Personal Space. No screenshots, keylogging, app lists, or location.",
       "consentStop": "How to stop: pause the timer any time, or leave the space in the space settings.",
       "agree": "I understand and agree",
       "join": "Join",
@@ -2874,7 +3317,6 @@
       "open": "Open space",
       "signIn": "Sign in or sign up first to accept this invitation. It will open again afterwards.",
       "signInAction": "Sign in / sign up",
-      "offline": "Opening an invitation needs internet.",
       "retry": "Try again",
       "status": {
         "expired": "This invitation has expired. Ask the inviter for a new one.",
@@ -2898,11 +3340,11 @@
       "SPACE_OWNER_ONLY": "Only the Owner can do this.",
       "SPACE_ROLE_TOO_HIGH": "You cannot grant a role higher than yours.",
       "SPACE_MEMBER_PROTECTED": "You cannot change a member with a higher role.",
-      "SPACE_OWNER_VIA_TRANSFER": "The owner can only change via \"Transfer ownership\".",
+      "SPACE_OWNER_VIA_TRANSFER": "The owner can only be changed by choosing Owner as another member's role.",
       "SPACE_DELETE_OWNER_ONLY": "Only the Owner can delete the space.",
       "SPACE_NEW_OWNER_INVALID": "The new owner must be an active member of this space.",
-      "OWNER_MUST_TRANSFER": "Transfer ownership before leaving.",
-      "CARD_ASSIGNEE_NOT_MEMBER": "Cards can only be assigned to space members."
+      "OWNER_MUST_TRANSFER": "Make another member the Owner before you leave.",
+      "CARD_ASSIGNEE_NOT_MEMBER": "Tasks can only be assigned to space members."
     },
     "events": {
       "joined": "You joined {{name}}.",
@@ -2914,22 +3356,24 @@
     },
     "activity": {
       "title": "Activity",
-      "empty": "No activity yet.",
+      "empty": "Nothing has happened in this space yet.",
       "more": "Show more",
-      "card_created": "{{actor}} created the card \"{{title}}\"",
+      "card_created": "{{actor}} created the task \"{{title}}\"",
       "card_moved": "{{actor}} moved \"{{title}}\" from {{from}} to {{to}}",
       "card_completed": "{{actor}} completed \"{{title}}\"",
       "card_assigned": "{{actor}} assigned \"{{title}}\" to {{assignee}}",
+      "card_taken": "{{actor}} took on \"{{title}}\"",
       "comment_added": "{{actor}} commented on \"{{title}}\": {{excerpt}}",
       "member_joined": "{{member}} joined as {{role}}",
       "member_left": "{{member}} left the space",
       "member_removed": "{{actor}} removed {{member}}",
       "member_role_changed": "{{actor}} changed {{member}}'s role from {{fromRole}} to {{toRole}}",
       "session_started": "{{actor}} started working on \"{{title}}\"",
-      "session_finished": "{{actor}} finished working on \"{{title}}\" ({{duration}})",
-      "idle_discarded": "{{actor}} discarded {{minutes}} idle minutes on \"{{title}}\"",
-      "idle_kept": "{{actor}} kept {{minutes}} idle minutes on \"{{title}}\"",
-      "system": "System"
+      "session_finished": "{{actor}} finished working on \"{{title}}\", {{duration}}",
+      "idle_discarded": "{{actor}} left out {{minutes}} minutes of break on \"{{title}}\"",
+      "idle_kept": "{{actor}} kept {{minutes}} minutes of break on \"{{title}}\"",
+      "system": "System",
+      "all": "See all"
     },
     "comments": {
       "title": "Comments",
@@ -2948,67 +3392,73 @@
     "assignee": {
       "label": "Assigned to",
       "none": "Unassigned",
-      "me": "Me",
-      "mine": "Assigned to me"
+      "me": "Me"
     },
     "notify": {
       "assigned": "{{actor}} assigned \"{{title}}\" to you",
       "mentioned": "{{actor}} mentioned you on \"{{title}}\"",
       "my_card_done": "{{actor}} completed \"{{title}}\"",
       "channelName": "Team spaces",
-      "channelDescription": "When you are assigned, mentioned, or your assigned card is done"
+      "channelDescription": "When you are assigned, mentioned, or your assigned task is done"
     },
     "tracking": {
       "titleOf": "{{name}} report",
-      "privacy": "Recorded only while a member runs a timer on a card in this space. No screenshots, keylogging, or location.",
-      "liveTitle": "Right now",
-      "live": "Live status",
-      "delayed": "Not connected live yet; status updates on each sync (about 30 seconds).",
+      "privacy": "Time is recorded only while a member runs a timer on a task in this space. Screens, typing, and location are never recorded.",
       "status": {
         "working": "Working",
-        "idle": "Idle",
-        "online": "Online, timer off",
-        "offline": "Offline"
+        "idle": "Timer running, no activity",
+        "online": "Online",
+        "offline": "Offline",
+        "waiting": "Status not known yet"
       },
       "reportTitle": "Time report",
-      "range": "Range",
+      "range": "Time range",
       "ranges": {
         "today": "Today",
         "week": "This week",
         "month": "This month",
-        "custom": "Custom"
+        "custom": "Choose dates"
       },
       "from": "From",
       "to": "To",
       "groupBy": "Group by",
       "group": {
-        "member": "Member",
-        "card": "Card",
-        "day": "Day"
-      },
-      "col": {
-        "active": "Active",
-        "idleDiscarded": "Idle discarded",
-        "idleKept": "Idle counted",
-        "sessions": "Sessions"
+        "member": "By member",
+        "card": "By task",
+        "day": "By day"
       },
       "csv": {
-        "hours": "Active hours (decimal)"
+        "hours": "Active hours (decimal)",
+        "member": "Member",
+        "card": "Task",
+        "day": "Day",
+        "active": "Active",
+        "idleDiscarded": "Break left out",
+        "idleKept": "Break counted",
+        "sessions": "Entries"
       },
       "total": "Total",
-      "export": "Export CSV",
-      "empty": "No sessions in this range yet.",
-      "ownOnly": "You are seeing your own report. Reports for all members are for Owners and Admins only.",
-      "viewerNoReport": "Viewers see live status only, not time reports.",
-      "noCard": "(no card)",
-      "onlineCount": "{{count}} online",
-      "todayTitle": "{{name}} · {{count}} online"
+      "export": "Download report",
+      "empty": "No time was recorded in this range.",
+      "ownOnly": "This is your own report. Reports for all members are for the Owner and Admins only.",
+      "noCard": "No task",
+      "todayTeam": "Your team now",
+      "onlineNow": "{{names}} online",
+      "moreMembers_one": "{{count}} more",
+      "moreMembers_other": "{{count}} more",
+      "historyOf": "{{name}} history",
+      "entries_one": "{{count}} entry",
+      "entries_other": "{{count}} entries",
+      "idleOut": "{{time}} of break left out",
+      "idleIn": "{{time}} of break counted"
     },
     "team": {
       "invite": "Invite",
       "workingOn": "Working on {{card}}",
       "weekTitle": "Focus time this week",
-      "fullReport": "Full report"
+      "fullReport": "Full report",
+      "weekEmpty": "Nobody has recorded time this week.",
+      "weekEmptyMine": "You have not recorded time in this space this week."
     }
   },
   "finance": {
@@ -3017,24 +3467,32 @@
     "disclaimer": "Finance is a tracking and budgeting tool, not investment or financial advice.",
     "optional": "Optional",
     "cancel": "Cancel",
-    "saved": "Saved.",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "changed": "Changes saved",
+    "missing": "This record was deleted, or has not reached this device yet.",
+    "amount": "Amount",
+    "amountError": "Enter an amount above Rp0.",
+    "note": "Note",
+    "keypad": "Number keys",
+    "backspace": "Delete the last digit",
     "nav": {
-      "label": "Finance menu",
-      "income": "Money in",
-      "rules": "Rules",
-      "goals": "Goals",
-      "report": "Report"
+      "more": "More",
+      "goalsNote": "Save up for something",
+      "rulesNote": "Set how much each pocket gets",
+      "reportNote": "See where your money went"
     },
     "setup": {
       "payday": "Payday",
       "paydayHint": "1–31. Shorter months use their last day.",
       "paydayError": "Enter a day from 1 to 31.",
       "salary": "Monthly salary",
-      "salaryHint": "Optional. Used for the quick \"Record salary\" button.",
+      "salaryHint": "Optional. Lets you record your salary with one tap.",
       "templateTitle": "All money coming in is split into",
-      "templateHint": "Needs is split further into Food, Transport and Bills.",
+      "templateHint": "Just a starting point, change it any time. Needs is split further into Food, Transport and Bills.",
+      "templateHintIrregular": "Just a starting point, change it any time.",
       "start": "Start",
-      "templateHintIrregular": "This is just a starting point. Change it any time in the rules.",
       "trading": "I run a shop or trade",
       "tradingHint": "Set capital aside before splitting",
       "capital": "Capital share of money in (%)",
@@ -3052,200 +3510,252 @@
       "capital": "Capital"
     },
     "home": {
-      "remaining": "Money left",
-      "incomeSpent": "In {{income}}, spent {{spent}}",
-      "general": "not in a pocket {{amount}}",
-      "noIncome": "No money in yet this period. Record it to split it into pockets",
-      "daysLeft_one": "{{count}} day until payday",
-      "daysLeft_other": "{{count}} days until payday",
-      "spentOf": "Spent {{spent}} of {{plan}}",
-      "over": "Over by {{amount}}",
-      "perDay": "±{{amount}}/day",
-      "recordHere": "Record an expense in this pocket",
       "safe": "Safe to spend per day",
       "safeCover_one": "For {{names}}, to last the next {{count}} day",
       "safeCover_other": "For {{names}}, to last the next {{count}} days",
       "safeUntilPayday_one": "For {{names}}, to last until payday in {{count}} day",
       "safeUntilPayday_other": "For {{names}}, to last until payday in {{count}} days",
+      "safeOver": "{{names}} is over by {{amount}}. Cover it with money from another pocket.",
+      "remaining": "Money left",
+      "pockets": "Pockets",
+      "incomeSpent": "In {{income}}, out {{spent}}",
+      "general": "Not in a pocket yet",
+      "askTitle": "Has any money come in?",
+      "askNote": "Once recorded, it is split into your pockets right away.",
+      "alreadySpent": "Already spent something?",
+      "willDivide": "Will be split into",
+      "left": "{{amount}} left",
+      "over": "Over by {{amount}}",
+      "dueDay": "due on day {{day}}",
+      "upcoming": "{{amount}} for {{period}} is already recorded.",
+      "out": "Money out",
+      "in": "Money in",
       "cover_one": "For the next {{count}} day",
       "cover_other": "For the next {{count}} days",
-      "out": "Money out",
-      "in": "Money in"
+      "daysLeft_one": "{{count}} day until payday",
+      "daysLeft_other": "{{count}} days until payday"
     },
-    "why": {
-      "title": "Why is {{name}} this amount?",
-      "titleOwn": "Breakdown of {{name}} itself",
-      "allocated": "This period’s share",
-      "carried": "Carried from last period",
-      "transferIn": "Transfers in",
-      "transferOut": "Transfers out",
+    "pocket": {
+      "rest": "Other {{name}}",
+      "partOf": "Part of {{name}}",
+      "about": "What is left in this pocket, its details and history",
+      "leftLabel": "Left",
+      "overLabel": "Over the limit",
+      "cover": "Cover from another pocket",
+      "perDay_one": "{{amount}} a day, enough for {{count}} day",
+      "perDay_other": "{{amount}} a day, enough for {{count}} days",
+      "facts": "Details",
+      "allocated": "Share this month",
+      "carried": "From last month",
+      "movedIn": "Moved in",
+      "movedOut": "Moved out",
       "spent": "Spent",
-      "remaining": "Left"
+      "edit": "Edit pocket"
     },
-    "rollover": {
-      "carry": "End of period: what is left (or short) carries into the next period.",
-      "to_goal": "End of period: what is left moves to a savings goal.",
-      "reset": "End of period: what is left goes back to money not in a pocket."
+    "move": {
+      "title": "Move money",
+      "editTitle": "Edit this move",
+      "toGoal": "Set aside for {{name}}",
+      "hint": "Choose where it comes from, where it goes, and how much.",
+      "from": "From",
+      "to": "To",
+      "pockets": "Pockets",
+      "error": "Enter an amount up to {{amount}}.",
+      "all": "All ({{amount}})",
+      "left": "{{name}} will have {{amount}} left.",
+      "effect": "Safe to spend per day: from {{before}} to {{after}}.",
+      "submit": "Move",
+      "done": "{{amount}} moved to {{name}}",
+      "removed": "{{amount}} returned to {{name}}",
+      "closed": "{{amount}} from {{from}} to {{to}}. That month is over, so it can only be deleted.",
+      "nothing": "No pocket has money to move yet."
     },
     "salary": {
-      "prompt": "Has this period’s salary arrived?",
+      "prompt": "Has this month’s salary arrived?",
       "record": "Record {{amount}}",
-      "different": "Different amount"
+      "different": "Other amount"
     },
     "expense": {
-      "cta": "Record expense",
-      "title": "Record expense",
-      "amount": "Amount",
-      "keypad": "Amount keypad",
-      "backspace": "Delete last digit",
+      "title": "Record money out",
+      "editTitle": "Edit money out",
       "pocket": "From pocket",
-      "note": "Note",
-      "previewOver": "This pocket will be over by {{amount}}. You can still save; the shortfall carries into the next period.",
-      "amountError": "Enter an amount above Rp0.",
-      "pocketError": "Choose a pocket for this expense.",
-      "save": "Save expense",
-      "editTitle": "Edit expense",
-      "missing": "This expense was deleted or has not synced yet.",
+      "pocketError": "Choose which pocket it came from.",
+      "notePlaceholder": "Lunch",
       "date": "Date",
-      "dateError": "Pick a date up to today, at most a year ago.",
-      "saveEdit": "Save changes",
-      "delete": "Delete expense",
-      "deleteTitle": "Delete this expense?",
-      "deleteDescription": "The money goes back to its pocket.",
-      "entry": "Expense",
-      "preview_one": "{{after}} left after this, ±{{perDay}} a day for {{count}} day.",
-      "preview_other": "{{after}} left after this, ±{{perDay}} a day for {{count}} days."
+      "dateError": "Choose a date up to today, at most a year ago.",
+      "saved": "{{amount}} out of {{pocket}}",
+      "over": "{{pocket}} will be over by {{amount}}. You can still save it.",
+      "left": "{{pocket}} will have {{after}} left.",
+      "leftDaily": "{{pocket}} will have {{after}} left, {{perDay}} a day.",
+      "deleteTitle": "Delete this money out?",
+      "deleteDescription": "The money goes back to its pocket."
     },
     "income": {
-      "title": "Money in",
-      "description": "All money coming in is split into pockets by your rules.",
-      "newTitle": "Record money in",
-      "listTitle": "Money in this period",
-      "salaryTitle": "Monthly salary",
+      "title": "Record money in",
+      "editTitle": "Edit money in",
       "kind": "Type",
       "salary": "Salary",
-      "other": "Other income",
-      "amount": "Amount",
+      "other": "Money in",
+      "otherKind": "Other",
       "date": "Date received",
-      "note": "Note",
-      "amountError": "Enter an amount above Rp0.",
-      "rulesInvalid": "Split rules are incomplete (percentages don’t add up to 100%).",
-      "previewTitle": "Will be split into",
-      "unallocated": "Not in a pocket",
+      "dateError": "Choose a date within the past year (at most a month ahead).",
+      "for": "For which month",
+      "countsFor": "Counts for {{period}}.",
+      "notePlaceholder": "Project bonus",
+      "dividedInto": "Split into",
+      "rulesInvalid": "The shares do not add up to 100%, so the money cannot be split yet.",
       "short": "{{name}} is short by {{amount}}.",
-      "replaceSalary": "Salary for the period starting {{period}} is already recorded; saving will replace it.",
-      "saved": "Income saved and split into pockets.",
-      "save": "Save income",
-      "empty": "No money in yet this period.",
-      "delete": "Delete income {{amount}}",
-      "deleteTitle": "Delete this income?",
-      "deleteDescription": "The pocket shares from this income go away too. You can record it again any time.",
-      "deleteConfirm": "Delete income",
-      "paydayNote": "Changing your payday doesn’t remove recorded income; older income moves to the new period that contains its date.",
-      "saveSalary": "Save monthly salary",
-      "dateError": "Choose a date within the last year (up to a month ahead).",
-      "salaryFor": "Counted as salary for the period starting {{period}}.",
-      "entry": "Income"
+      "replaceSalary": "The {{period}} salary is already recorded as {{amount}}. Saving will replace it.",
+      "saved": "{{amount}} in, split into your pockets",
+      "savedLater": "{{amount}} recorded for {{period}}",
+      "deleteTitle": "Delete this money in?",
+      "deleteDescription": "Each pocket’s share of this money goes away too."
+    },
+    "history": {
+      "title": "History",
+      "all": "See all",
+      "show": "Show",
+      "view": {
+        "all": "All",
+        "out": "Out",
+        "in": "In"
+      },
+      "search": "Search notes",
+      "period": "Month",
+      "everyPeriod": "All months",
+      "out": "Out {{amount}}",
+      "in": "In {{amount}}",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "todayShort": "today",
+      "yesterdayShort": "yesterday",
+      "empty": "Nothing recorded here yet.",
+      "noMatch": "Nothing matches \"{{text}}\".",
+      "more": "Show more",
+      "clearPocket": "{{name}}, show all pockets",
+      "moveTo": "Moved to {{name}}",
+      "moveFrom": "from {{name}}",
+      "forPeriod": "for {{period}}",
+      "edit": "Edit {{name}} {{amount}}"
     },
     "rules": {
-      "title": "Rules",
-      "description": "Decide how every income is split into pockets.",
-      "total": "Main pockets total: {{total}} of 100%.",
-      "childTotal": "Sub-pockets use {{total}} of this pocket’s share; the rest stays here.",
-      "name": "Pocket name",
-      "nameError": "Enter a pocket name (up to 40 characters).",
-      "rule": "How it gets a share",
-      "percent": "Percent of the rest",
+      "title": "Money split",
+      "description": "All money coming in is split into these pockets.",
+      "example": "Example from {{amount}} coming in.",
+      "percentOf": "Percent for {{name}}",
+      "rule": "How to split",
+      "percent": "Percent",
       "fixed": "Fixed amount",
-      "remainder": "Whatever remains",
-      "remainderHint": "Receives what is left after fixed amounts and percentages.",
-      "amount": "Amount per period",
-      "percentValue": "Percent",
+      "remainder": "Everything left",
+      "percentHint": "A share of the money after fixed amounts are taken.",
+      "fixedHint": "Taken first every month, such as a loan or rent.",
+      "remainderHint": "What is left after the other pockets get their share.",
+      "name": "Pocket name",
+      "namePlaceholder": "Fuel",
+      "nameError": "Enter a pocket name (at most 40 characters).",
+      "percentValue": "Share (%)",
       "valueError": {
         "fixed": "Enter an amount above Rp0.",
-        "percent": "Enter a percentage from 0 to 100."
+        "percent": "Enter a percent from 0 to 100."
       },
+      "about": "About {{amount}}",
+      "daily": "Daily money",
+      "dailyHint": "Counts towards \"Safe to spend per day\".",
       "dueDay": "Bill due day",
-      "dueDayHint": "Optional, for bill reminders.",
+      "dueDayHint": "Optional. You get a reminder the day before and on the day.",
       "dueDayError": "Enter a day from 1 to 31, or leave it empty.",
-      "rollover": "End of period",
-      "rolloverCarry": "Carry into next period",
-      "rolloverGoal": "Move to a goal",
-      "rolloverReset": "Return to money left",
-      "goal": "Goal",
-      "daily": "Show a daily allowance",
-      "dailyHint": "For pockets like Food and Transport.",
-      "up": "Move {{name}} up",
-      "down": "Move {{name}} down",
-      "archive": "Archive {{name}}",
-      "add": "Add pocket",
-      "addChild": "Add sub-pocket to {{name}}",
-      "thisPocket": "this pocket",
-      "issue": {
-        "percent_total": "Main pockets add up to {{total}}; they must be exactly 100% (or add a \"Whatever remains\" pocket).",
-        "percent_over": "Sub-pockets of {{name}} add up to {{total}}; they can’t exceed 100%.",
-        "remainder_many": "Only one \"Whatever remains\" pocket per level.",
-        "percent_over_top": "Main pockets add up to {{total}}; they can’t exceed 100%."
+      "rollover": "What is left at month end",
+      "rolloverTo": {
+        "carry": "Carried to next month",
+        "to_goal": "Goes to a goal",
+        "reset": "Back to money left"
       },
-      "fieldErrors": "Check the fields marked in red.",
-      "save": "Save rules",
-      "historyNote": "Rule changes apply to future income only; splits already recorded stay the same.",
-      "advanced": "More options · Leftover: {{rollover}}"
+      "goal": "Goal",
+      "up": "Move up",
+      "down": "Move down",
+      "add": "New pocket",
+      "addChild": "Add a pocket inside",
+      "addChildTo": "New pocket inside {{name}}",
+      "archive": "Archive",
+      "discardPocket": "Discard",
+      "finish": "Done",
+      "sheetHint": "Saved once the money split is saved.",
+      "archiveTitle": "Archive {{name}}?",
+      "archiveHint": "Its old records stay, and you can bring this pocket back any time.",
+      "archiveMove": "Move what is in it, {{amount}}, to",
+      "archiveCover": "Cover what is missing, {{amount}}, from",
+      "archivedCount_one": "{{count}} archived pocket",
+      "archivedCount_other": "{{count}} archived pockets",
+      "restore": "Bring back",
+      "restoreName": "Bring back {{name}}",
+      "even": "Fully split",
+      "under": "{{amount}} not split yet",
+      "over": "{{amount}} too much",
+      "childOver": "Pockets inside {{name}} are {{amount}} too much",
+      "oneRemainder": "Only one pocket can use \"Everything left\"",
+      "balance": "Adjust the others",
+      "saved": "Money split saved",
+      "when": "When should this start?",
+      "whenHint": "This month’s money was already split the old way.",
+      "whenNow": "Split this month again",
+      "whenNext": "From the next money in",
+      "leaveHint": "The new split has not been saved."
     },
     "goals": {
       "title": "Goals",
-      "description": "Your savings goals. They grow from money you set aside and from pocket leftovers at the end of a period.",
-      "empty": "No goals yet. Create one, for example \"New laptop\".",
-      "progress": "{{saved}} of {{target}} ({{percent}}%)",
-      "dueOn": "by {{date}}",
-      "markDone": "Mark reached",
-      "reopen": "Reopen",
-      "delete": "Delete goal {{name}}",
-      "deleteTitle": "Delete this goal?",
-      "deleteDescription": "Money already set aside stays in your history.",
-      "deleteConfirm": "Delete goal",
-      "newTitle": "New goal",
+      "description": "What you are saving for.",
+      "emptyTitle": "No goals yet",
+      "emptyBody": "Create one, such as \"New laptop\", then set money aside for it any time.",
+      "progress": "{{saved}} of {{target}}",
+      "reached": "Fully saved",
+      "late": "{{left}} short, past {{date}}",
+      "left": "{{left}} to go",
+      "pace": "{{left}} to go, about {{perMonth}} a month until {{date}}",
+      "add": "New goal",
+      "editTitle": "Edit goal",
+      "edit": "Edit {{name}}",
       "name": "Goal name",
       "namePlaceholder": "New laptop",
       "nameError": "Enter a goal name.",
-      "target": "Target amount",
-      "targetError": "Enter an amount above Rp0.",
-      "due": "Target date",
-      "add": "Add goal",
-      "saveTitle": "Set money aside",
-      "goal": "Goal",
-      "fromPocket": "From pocket",
-      "amount": "Amount",
-      "amountError": "Enter an amount above Rp0.",
+      "target": "Goal amount",
+      "due": "Goal date",
+      "done": "Reached",
+      "doneHint": "The money counts as already spent on this.",
+      "doneCount_one": "{{count}} goal reached",
+      "doneCount_other": "{{count}} goals reached",
+      "markDone": "Mark as reached",
       "save": "Set aside",
-      "entry": "Goal"
+      "saveTo": "Set aside for {{name}}",
+      "deleteTitle": "Delete \"{{name}}\"?",
+      "deleteEmpty": "No money has been set aside for this yet.",
+      "deleteDone": "The money was already spent, so it does not go back to a pocket.",
+      "deleteReturns": "The {{amount}} set aside goes back to {{names}}."
     },
     "report": {
       "title": "Report",
-      "description": "Plan versus actual, per pocket.",
-      "empty": "No data yet. Record some income or expenses first.",
-      "period": "Period",
-      "export": "Export expenses as CSV",
-      "planVsActual": "Plan vs actual",
+      "emptyTitle": "Nothing to report yet",
+      "empty": "Record money in or money out first.",
+      "where": "Most of it went to",
+      "nothing": "No money out this month yet.",
+      "share": "{{percent}} of money out",
+      "plus": "In {{income}}, {{left}} left",
+      "minus": "In {{income}}, {{left}} short",
+      "more": "{{amount}} more than {{period}}",
+      "less": "{{amount}} less than {{period}}",
+      "months_one": "Last {{count}} month",
+      "months_other": "Last {{count}} months",
+      "overTitle": "Over the limit",
+      "overNone": "No pocket is over its limit.",
+      "overCount_one": "Over the limit in {{count}} earlier month",
+      "overCount_other": "Over the limit in {{count}} earlier months",
+      "export": "Download money out",
+      "exportHint": "A CSV file for this month, opens in Excel or Google Sheets.",
       "col": {
-        "pocket": "Pocket",
-        "plan": "Plan",
-        "spent": "Spent",
-        "remaining": "Left",
-        "income": "In",
         "time": "Time",
+        "pocket": "Pocket",
         "amount": "Amount",
-        "note": "Note",
-        "share": "Spent compared with income"
-      },
-      "overLabel": "Over budget",
-      "trend_one": "{{count}}-period trend",
-      "trend_other": "{{count}}-period trend",
-      "overTitle": "Pockets that go over most often",
-      "overNone": "No pocket went over budget in a finished period.",
-      "overCount_one": "{{count}} period",
-      "overCount_other": "{{count}} periods",
-      "overPending": "Counted once a period has finished."
+        "note": "Note"
+      }
     },
     "today": {
       "title": "Money this month",
@@ -3256,23 +3766,22 @@
       "daysLeft_other": "{{count}} days until payday"
     },
     "settings": {
-      "title": "Finance",
-      "description": "Type of income, reminders, and daily allowance.",
+      "title": "Finance settings",
+      "daily": "Daily money",
+      "roundTo": "Rounded down to the nearest",
       "reminders": "Reminders",
-      "remindersHint": "Shown as regular notifications, not schedule events.",
-      "payday": "Payday reminder (day {{day}})",
-      "bills": "Bill reminders",
-      "billsHint": "The day before and on the due day set on a pocket (at 09:00).",
-      "evening": "Evening reminder: \"Recorded today’s expenses?\"",
-      "eveningTime": "Evening reminder time",
-      "daily": "Daily allowance",
-      "roundTo": "Round down to the nearest",
-      "salaryLink": "Payday and monthly salary are set in",
-      "open": "Finance settings",
+      "paydayReminder": "Payday",
+      "paydayReminderNote": "Every month on day {{day}}",
+      "billReminders": "Bills",
+      "billRemindersNote": "The day before and on the due day, at 09:00",
+      "evening": "Evening note",
+      "eveningNote": "\"Recorded today’s money out?\"",
+      "eveningTime": "Evening note time",
       "buffer": "Slow month savings pocket",
       "bufferNone": "None",
       "bufferHint": "When daily money runs low, the app offers to take from this pocket.",
-      "historyNote": "Change it any time. Older records stay the same."
+      "paydayHint": "1–31. Older records follow the month that contains their date.",
+      "saved": "Settings saved"
     },
     "reminders": {
       "paydayTitle": "Payday",
@@ -3280,7 +3789,7 @@
       "billSoon": "Bill due tomorrow.",
       "billToday": "Bill due today.",
       "eveningTitle": "Finance",
-      "eveningBody": "Recorded today’s expenses?"
+      "eveningBody": "Recorded today’s money out?"
     },
     "incomeType": {
       "legend": "How does your money come in?",
@@ -3298,28 +3807,7 @@
     "buffer": {
       "message": "{{names}} is down to {{remaining}}. You have {{available}} in {{buffer}}.",
       "use": "Use savings",
-      "title": "Use your savings?",
-      "to": "For pocket",
-      "howMuch": "How much?",
-      "other": "Other",
-      "amount": "Amount",
-      "amountError": "Enter an amount up to {{amount}}.",
-      "after_one": "That makes {{amount}} a day, enough for {{count}} day.",
-      "after_other": "That makes {{amount}} a day, enough for {{count}} days.",
-      "move": "Move {{amount}}",
-      "moveEmpty": "Move",
-      "later": "Not now",
       "note": "For months with little income"
-    },
-    "expenses": {
-      "title": "Money out",
-      "total": "Total {{amount}}",
-      "recent": "Latest money out",
-      "all": "See all",
-      "see": "See money out",
-      "allPockets": "All pockets",
-      "empty": "No money out here yet.",
-      "edit": "Edit {{name}} {{amount}}"
     }
   },
   "device": {
@@ -3340,7 +3828,8 @@
   "duration": {
     "m": "{{m}} min",
     "h": "{{h}} hr",
-    "hm": "{{h}} hr {{m}} min"
+    "hm": "{{h}} hr {{m}} min",
+    "underMinute": "under 1 min"
   },
   "appUpdate": {
     "ready": "A new version is available.",
@@ -3349,7 +3838,12 @@
   },
   "undo": {
     "deleted": "\"{{name}}\" deleted",
-    "action": "Undo"
+    "action": "Undo",
+    "completed": "\"{{name}}\" done",
+    "markedDone_one": "{{count}} schedule marked done",
+    "markedDone_other": "{{count}} schedules marked done",
+    "saved": "\"{{name}}\" saved",
+    "reopened": "\"{{name}}\" moved to {{column}}"
   },
   "search": {
     "title": "Search",
@@ -3432,7 +3926,7 @@
       },
       "team": {
         "q": "What can my team see?",
-        "a": "Only the team space and the time you log on its cards. Your schedule, prayers, finances, and Personal Space are never visible."
+        "a": "Only the team space and the time you log on its tasks. Your schedule, prayers, finances, and Personal Space are never visible."
       },
       "privacy": {
         "q": "How do I get a copy of my data?",
@@ -3534,7 +4028,6 @@
     "deleteDescription": "This meeting disappears from every member's schedule.",
     "form": {
       "title": "Meeting name",
-      "repeating": "Repeats",
       "link": "Link (optional)",
       "linkError": "Enter a web address, for example https://meet.google.com/abc",
       "location": "Place (optional)",
@@ -3545,7 +4038,7 @@
   "notebooks": {
     "mine": "My notebooks",
     "team": "Team notebooks",
-    "new": "New book",
+    "new": "New notebook",
     "create": "New book",
     "createHint": "Pick a type, then give it a title",
     "edit": "Edit notebook",
@@ -3556,7 +4049,7 @@
     "linkHint": "While that schedule is running, you can open this notebook from Today.",
     "templates": {
       "lecture": "Lecture notes",
-      "prd": "PRD",
+      "prd": "Product plan (PRD)",
       "meeting": "Meeting notes",
       "blank": "Blank"
     },
@@ -3673,9 +4166,35 @@
     "print": "Print or save as PDF",
     "about": {
       "lecture": "Lessons and exercises",
-      "prd": "An outline for a product plan",
+      "prd": "Problem, goal, and features",
       "meeting": "People, topics, and decisions",
       "blank": "Write anything"
+    },
+    "untitled": {
+      "lecture": "Lecture notes",
+      "prd": "Product plan",
+      "meeting": "Meeting notes",
+      "blank": "Untitled book"
+    },
+    "example": {
+      "lecture": "Example: Databases",
+      "prd": "Example: Cashier app",
+      "meeting": "Example: Committee meeting",
+      "blank": "Example: Daily journal"
     }
+  },
+  "steps": {
+    "progress": "Step {{current}} of {{total}}",
+    "open": "Open settings",
+    "allow": "Allow",
+    "next": "Next",
+    "later": "Not now",
+    "done": "Done",
+    "granted": "Permission granted.",
+    "given": "{{name}} is allowed.",
+    "howSettings": "On the next screen, find Lazybreaker and turn it on. Then come back here.",
+    "howDialog": "In the window that appears, choose Allow.",
+    "refused": "Not allowed yet. Open it again, find Lazybreaker and turn it on.",
+    "refusedDialog": "Not allowed yet. Try again and choose Allow. If the app settings open, tap Permissions first."
   }
 }

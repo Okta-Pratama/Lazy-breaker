@@ -8,7 +8,7 @@ describe('item navigasi aktif', () => {
     expect(findActiveNavKey('/focus/stats')).toBe('stats');
   });
 
-  it('AI Coach menyorot Perkembangan (About #168)', () => {
+  it('Saran mingguan menyorot Perkembangan (About #168)', () => {
     expect(findActiveNavKey('/coach')).toBe('stats');
     expect(navItems.map((i) => i.key)).not.toContain('coach');
     expect(findActiveNavKey('/tidak-ada')).toBeUndefined();

@@ -113,9 +113,9 @@ export function WhiteboardsPanel() {
 
   return (
     <div>
-      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+      <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-base font-semibold tracking-tight">{t('workspace.heading')}</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {readOnly && rows.length < 2 ? null : (
             <Menu>
               <MenuTrigger asChild>
@@ -150,7 +150,7 @@ export function WhiteboardsPanel() {
             </Menu>
           )}
           {readOnly ? null : (
-            <Button variant="outline" onClick={() => setCreating(true)}>
+            <Button variant="outline" className="max-sm:px-3" onClick={() => setCreating(true)}>
               <Plus aria-hidden="true" strokeWidth={1.75} />
               {t('workspace.new')}
             </Button>
@@ -204,14 +204,14 @@ export function WhiteboardsPanel() {
           ) : (
             <ul
               aria-label={t('workspace.listLabel')}
-              className="divide-y overflow-hidden rounded-lg border bg-card sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent lg:grid-cols-3"
+              className="divide-y sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 xl:grid-cols-3"
             >
               {visible.slice(0, open ? undefined : SHORT_LIST).map((row) => {
                 return (
                   <li
                     key={row.id}
                     // Di HP sebaris seperti daftar lain; mulai 640px menjadi kartu bergambar besar.
-                    className="relative flex min-w-0 items-center gap-3.5 px-4 py-3 transition-colors duration-150 sm:flex-col sm:items-stretch sm:gap-0 sm:rounded-lg sm:border sm:bg-card sm:p-3 sm:focus-within:border-ring sm:hover:border-input"
+                    className="relative flex min-w-0 items-center gap-4 py-3 transition-colors duration-150 sm:flex-col sm:items-stretch sm:gap-0 sm:rounded-lg sm:border sm:bg-card sm:p-3 sm:focus-within:border-ring sm:hover:border-input"
                   >
                     <WhiteboardThumbnail row={row} />
                     <div className="flex min-w-0 flex-1 items-center gap-2 sm:pt-2 sm:pl-1">

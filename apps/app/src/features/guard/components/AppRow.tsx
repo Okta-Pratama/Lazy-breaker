@@ -1,72 +1,56 @@
 import type { RowOf } from '@lazy-breaker/core';
-import { useState } from 'react';
+import { cn, ListRow, ROW_LINK_CLASS, Switch } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { useRepository } from '@/app/data/hooks';
-import { GUARD_CHANGED } from '../lib/use-guard-sync';
+import { formatMinutes } from '@/shared/format-minutes';
+import { useUndoableAction } from '@/shared/use-undoable';
+import { notifyGuardChanged } from '../lib/use-guard-sync';
 
-const notifyNative = () => window.dispatchEvent(new Event(GUARD_CHANGED));
-
-export function AppRow({ app }: { app: RowOf<'guard_apps'> }) {
+/** Satu aplikasi: dibatasi atau tidak, dan (dengan mengetuk namanya) batasnya sendiri. */
+export function AppRow({ app, onEdit }: { app: RowOf<'guard_apps'>; onEdit: () => void }) {
   const { t } = useTranslation();
   const repo = useRepository('guard_apps');
-  const [cap, setCap] = useState(
-    app.daily_cap_minutes === null ? '' : String(app.daily_cap_minutes),
-  );
-  const parsed = cap.trim() === '' ? null : Number(cap);
-  const valid = parsed === null || (Number.isInteger(parsed) && parsed >= 0 && parsed <= 1440);
-  const capId = `cap-${app.id}`;
-
-  const saveCap = () => {
-    if (!repo || !valid || parsed === app.daily_cap_minutes) return;
-    void repo.update(app.id, { daily_cap_minutes: parsed }).then(notifyNative);
-  };
+  const undoable = useUndoableAction();
+  const cap = app.daily_cap_minutes;
+  const limit = !app.is_limited
+    ? t('guard.apps.noteFree')
+    : cap === null
+      ? null
+      : cap === 0
+        ? t('guard.apps.noteLocked')
+        : t('guard.apps.noteCap', { time: formatMinutes(cap, t) });
+  const category = t(`guard.category.${app.category}`);
+  const name = <span className="wrap-break-word">{app.display_name}</span>;
 
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-      <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          className="size-5 accent-primary"
+    <ListRow
+      title={
+        app.is_limited ? (
+          <button type="button" onClick={onEdit} className={cn('text-left', ROW_LINK_CLASS)}>
+            {name}
+          </button>
+        ) : (
+          name
+        )
+      }
+      note={limit ? t('guard.apps.note', { category, limit }) : category}
+      control={
+        <Switch
+          className="z-10"
           checked={app.is_limited}
-          onChange={(e) => {
-            if (repo) void repo.update(app.id, { is_limited: e.target.checked }).then(notifyNative);
+          aria-label={t('guard.apps.limit', { app: app.display_name })}
+          onCheckedChange={(is_limited) => {
+            if (!repo) return;
+            void undoable(
+              t(is_limited ? 'guard.apps.limited' : 'guard.apps.unlimited', {
+                app: app.display_name,
+              }),
+              ['guard_apps'],
+              () => repo.update(app.id, { is_limited }).then(notifyGuardChanged),
+            );
           }}
         />
-        <span className="min-w-0">
-          <span className="block truncate">{app.display_name}</span>
-          <span className="block text-xs text-muted-foreground">
-            {t(`guard.category.${app.category}`)}
-          </span>
-        </span>
-      </label>
-      {app.is_limited ? (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={capId} className="text-xs text-muted-foreground">
-            {t('guard.apps.capLabel')}
-          </label>
-          <input
-            id={capId}
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={1440}
-            placeholder={t('guard.apps.capNone')}
-            aria-invalid={valid ? undefined : true}
-            className="h-11 w-28 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 aria-invalid:border-destructive sm:text-sm"
-            value={cap}
-            onChange={(e) => setCap(e.target.value)}
-            onBlur={saveCap}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') saveCap();
-            }}
-          />
-          {!valid ? (
-            <span className="text-xs text-destructive">
-              {t('guard.errors.minutes', { min: 0, max: 1440 })}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-    </li>
+      }
+    />
   );
 }

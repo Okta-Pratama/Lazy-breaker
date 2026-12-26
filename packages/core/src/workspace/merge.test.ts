@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Scene, SceneElement } from './blb';
-import { conflictCopyTitle, mergeScenes } from './merge';
+import { catchUpCanvas, conflictCopyTitle, mergeScenes } from './merge';
 
 const el = (id: string, version = 1, extra: Partial<SceneElement> = {}): SceneElement => ({
   id,
@@ -119,6 +119,47 @@ describe('urutan & bagian lain scene', () => {
     expect(r.scene.elements.map((e) => e.id)).toEqual(['N0', 'a', 'L', 'b', 'S']);
   });
 
+  it('gambar efek ikut sisi yang bendanya terpakai dan tidak pernah bentrok', () => {
+    const item = (id: string, version: number, nonce: number, extra = {}) => ({
+      id,
+      type: 'rectangle',
+      version,
+      versionNonce: nonce,
+      isDeleted: false,
+      ...extra,
+    });
+    const at = (host: [number, number], fx: [number, number] | null, other: [number, number]) => ({
+      elements: [
+        ...(fx ? [item('fx-a', ...fx, { customData: { lbFxOf: 'a' } })] : []),
+        item('a', ...host),
+        item('b', ...other),
+      ],
+      files: {},
+      appState: {},
+    });
+    const base = at([1, 1], [1, 1], [1, 1]);
+    const merged = mergeScenes(base, at([2, 5], [2, 6], [1, 1]), at([1, 1], [2, 9], [2, 7]));
+    expect(merged.conflicts).toEqual([]);
+    const nonces = merged.scene.elements.map((e) => [e.id, e.versionNonce]);
+    expect(Object.fromEntries(nonces)).toEqual({ 'fx-a': 6, a: 5, b: 7 });
+    const deleted = { elements: [item('b', 1, 1)], files: {}, appState: {} };
+    expect(mergeScenes(base, base, deleted).scene.elements.map((e) => e.id)).toEqual(['b']);
+  });
+
+  it('warna proyek: yang hanya diubah di server tidak tertimpa salinan lama', () => {
+    const at = (lbColors?: string[]) => ({
+      elements: [],
+      files: {},
+      appState: lbColors ? { lbColors } : {},
+    });
+    const colors = (...[b, l, s]: Parameters<typeof mergeScenes>) =>
+      mergeScenes(b, l, s).scene.appState.lbColors;
+    expect(colors(at(['#a']), at(['#a']), at(['#a', '#b']))).toEqual(['#a', '#b']);
+    expect(colors(at(['#a']), at([]), at(['#a', '#b']))).toEqual([]);
+    expect(colors(at(), at(), at(['#b']))).toEqual(['#b']);
+    expect(colors(null, at(['#a']), at(['#b']))).toEqual(['#a']);
+  });
+
   it('file digabung (lokal menang untuk id sama), appState dari lokal', () => {
     const f = (id: string, created: number) => ({ id, mimeType: 'image/png', created });
     const local = scene([], {
@@ -152,5 +193,41 @@ describe('conflictCopyTitle', () => {
     const title = conflictCopyTitle('x'.repeat(300), 'salinan', { maxLength: 40 });
     expect(title).toHaveLength(40);
     expect(title.endsWith('… (salinan)')).toBe(true);
+  });
+});
+
+describe('catchUpCanvas', () => {
+  const at = (id: string, version: number, index: string, isDeleted = false) =>
+    el(id, version, { index, isDeleted });
+  const board = (...elements: SceneElement[]) => scene(elements);
+
+  it('kanvas menerima benda perangkat lain tanpa kehilangan yang baru saja digambar', () => {
+    const from = board(at('a', 1, 'a1'), at('b', 1, 'a2'));
+    const to = board(at('a', 1, 'a1'), at('b', 2, 'a2'), at('z', 1, 'a4'));
+    const canvas = board(at('a', 5, 'a1'), at('b', 1, 'a2'), at('baru', 1, 'a3'));
+    const next = catchUpCanvas(from, canvas, to);
+    expect(next.elements.map((e) => [e.id, e.version])).toEqual([
+      ['a', 5],
+      ['b', 2],
+      ['baru', 1],
+      ['z', 1],
+    ]);
+  });
+
+  it('benda yang dihapus tetap terhapus, dan bekasnya disimpan supaya bisa diurungkan', () => {
+    const from = board(at('a', 1, 'a1'), at('b', 1, 'a2'));
+    const canvas = board(at('a', 2, 'a1', true), at('b', 1, 'a2'));
+    const next = catchUpCanvas(from, canvas, board(...from.elements, at('z', 1, 'a3')));
+    expect(next.elements.map((e) => [e.id, e.isDeleted])).toEqual([
+      ['a', true],
+      ['b', false],
+      ['z', false],
+    ]);
+  });
+
+  it('benda yang dihapus di perangkat lain ikut hilang dari kanvas', () => {
+    const from = board(at('a', 1, 'a1'), at('b', 1, 'a2'));
+    const next = catchUpCanvas(from, board(...from.elements), board(at('b', 1, 'a2')));
+    expect(next.elements.map((e) => e.id)).toEqual(['b']);
   });
 });

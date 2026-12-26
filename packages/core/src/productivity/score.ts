@@ -79,3 +79,44 @@ export function dailyScore(input: ScoreInput): DailyScore {
   const max = components.reduce((sum, c) => sum + c.maxPoints, 0);
   return { score: Math.round((100 * earned) / max), components };
 }
+
+/**
+ * Sumbangan tiap bagian ke skor 100. Bagian yang tidak berlaku hari itu membagi porsinya ke yang
+ * lain, jadi yang ditulis bukan poin aslinya: `of` berjumlah 100 dan `earned` berjumlah skornya.
+ */
+export function scoreShares({ score, components }: DailyScore): {
+  key: ScoreKey;
+  earned: number;
+  of: number;
+}[] {
+  const max = components.reduce((sum, c) => sum + c.maxPoints, 0);
+  if (score === null || max === 0) return [];
+  const portions = components.map((c) => (100 * c.maxPoints) / max);
+  const of = roundTo(100, portions);
+  const earned = roundTo(
+    score,
+    components.map((c, i) => (portions[i] ?? 0) * c.ratio),
+    of,
+  );
+  return components.map((c, i) => ({ key: c.key, earned: earned[i] ?? 0, of: of[i] ?? 0 }));
+}
+
+/** Bulatkan sehingga jumlahnya tepat `total`: sisanya ke pecahan terbesar yang belum penuh. */
+function roundTo(
+  total: number,
+  exact: readonly number[],
+  most: readonly number[] = exact.map(() => total),
+): number[] {
+  const whole = exact.map((value, i) => Math.min(Math.floor(value + 1e-9), most[i] ?? total));
+  let left = total - whole.reduce((a, b) => a + b, 0);
+  const order = exact
+    .map((value, i) => ({ i, rest: value - (whole[i] ?? 0) }))
+    .sort((a, b) => b.rest - a.rest);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    if ((whole[i] ?? 0) >= (most[i] ?? total)) continue;
+    whole[i] = (whole[i] ?? 0) + 1;
+    left -= 1;
+  }
+  return whole;
+}

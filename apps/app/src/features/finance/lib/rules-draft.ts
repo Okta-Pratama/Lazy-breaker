@@ -1,8 +1,13 @@
-import { validateRules, type FinancePocketRow, type RuleIssue } from '@lazy-breaker/core';
+import {
+  balanceShares,
+  validateRules,
+  type FinancePocketRow,
+  type RuleIssue,
+} from '@lazy-breaker/core';
 import { parsePercent, parseRupiah } from './format';
 import { nextPocketColor } from './colors';
 
-/** Satu pos di formulir "Atur aturan" (belum disimpan). */
+/** Satu pos di halaman "Pembagian uang" (belum disimpan). */
 export interface PocketDraft {
   key: string;
   /** null = pos baru. */
@@ -18,6 +23,10 @@ export interface PocketDraft {
   goalId: string | null;
   color: string | null;
   archived: boolean;
+  /** Sudah diarsipkan sebelum halaman ini dibuka. */
+  wasArchived: boolean;
+  /** Pos yang menerima isinya saat diarsipkan. */
+  moveTo: string | null;
 }
 
 export function draftFrom(pockets: readonly FinancePocketRow[]): PocketDraft[] {
@@ -31,14 +40,16 @@ export function draftFrom(pockets: readonly FinancePocketRow[]): PocketDraft[] {
       p.rule === 'fixed'
         ? String(p.rule_value)
         : p.rule === 'percent'
-          ? String(p.rule_value / 100)
+          ? percentText(p.rule_value)
           : '',
     isDaily: p.is_daily,
     dueDayText: p.due_day === null ? '' : String(p.due_day),
     rollover: p.rollover,
     goalId: p.rollover_goal_id,
     color: p.color,
-    archived: false,
+    archived: p.is_archived,
+    wasArchived: p.is_archived,
+    moveTo: null,
   }));
 }
 
@@ -61,6 +72,8 @@ export function newDraft(parentKey: string | null, drafts: readonly PocketDraft[
         ? nextPocketColor(drafts.filter((d) => !d.archived).map((d) => d.color))
         : null,
     archived: false,
+    wasArchived: false,
+    moveTo: null,
   };
 }
 
@@ -117,11 +130,76 @@ export function checkDraft(drafts: readonly PocketDraft[]): DraftCheck {
   return { fields, issues, ok: Object.keys(fields).length === 0 && issues.length === 0 };
 }
 
-/** Total persen per tingkat (untuk penanda "Total 90% dari 100%"). */
+/** Total persen per tingkat (untuk penanda "Masih 10% belum dibagi"). */
 export function percentTotal(drafts: readonly PocketDraft[], parentKey: string | null): number {
   return drafts
     .filter((d) => !d.archived && d.parentKey === parentKey && d.rule === 'percent')
     .reduce((s, d) => s + (ruleValue(d) ?? 0), 0);
+}
+
+const siblingsOf = (drafts: readonly PocketDraft[], parentKey: string | null) =>
+  drafts.filter((d) => !d.archived && d.parentKey === parentKey);
+
+/** "Sesuaikan yang lain": pos persen lain di tingkat itu menyesuaikan sampai totalnya 100%. */
+export function balanceDrafts(
+  drafts: readonly PocketDraft[],
+  parentKey: string | null,
+  keepKey: string | null,
+): PocketDraft[] {
+  const shares = siblingsOf(drafts, parentKey)
+    .filter((d) => d.rule === 'percent')
+    .map((d) => ({ id: d.key, value: ruleValue(d) ?? 0 }));
+  const next = balanceShares(shares, keepKey);
+  return drafts.map((d) => {
+    const value = next[d.key];
+    return value === undefined ? d : { ...d, valueText: percentText(value) };
+  });
+}
+
+/** Basis poin sebagai isian: 1250 → "12,5". */
+const percentText = (basisPoints: number) => String(basisPoints / 100).replace('.', ',');
+
+/**
+ * Kira-kira berapa rupiah tiap pos dari uang masuk sebesar `basis`. Tetap dihitung selama totalnya
+ * belum 100%, karena justru saat itu pengguna perlu melihat akibatnya.
+ */
+export function shareAmounts(drafts: readonly PocketDraft[], basis: number): Map<string, number> {
+  const amounts = new Map<string, number>();
+  const split = (parentKey: string | null, total: number) => {
+    const siblings = siblingsOf(drafts, parentKey);
+    let rest = total;
+    for (const d of siblings.filter((x) => x.rule === 'fixed')) {
+      const given = Math.min(ruleValue(d) ?? 0, rest);
+      amounts.set(d.key, given);
+      rest -= given;
+    }
+    const shared = rest;
+    for (const d of siblings.filter((x) => x.rule === 'percent')) {
+      const given = Math.floor((shared * (ruleValue(d) ?? 0)) / 10_000);
+      amounts.set(d.key, given);
+      rest -= given;
+    }
+    for (const d of siblings.filter((x) => x.rule === 'remainder')) {
+      amounts.set(d.key, Math.max(0, rest));
+    }
+    if (parentKey === null) for (const d of siblings) split(d.key, amounts.get(d.key) ?? 0);
+  };
+  split(null, basis);
+  return amounts;
+}
+
+/** Apakah uangnya akan terbagi berbeda (bukan sekadar ganti nama atau tanggal tagihan). */
+export function splitChanged(
+  drafts: readonly PocketDraft[],
+  original: readonly FinancePocketRow[],
+): boolean {
+  const shape = (list: readonly PocketDraft[]) =>
+    list
+      .filter((d) => !d.archived)
+      .map((d) => [d.key, d.parentKey, d.rule, ruleValue(d)].join('|'))
+      .sort()
+      .join();
+  return shape(drafts) !== shape(draftFrom(original));
 }
 
 type PocketInput = Omit<
@@ -136,13 +214,13 @@ export interface PocketWriter {
 
 /**
  * Simpan draf: induk dulu (pos baru mendapat id), lalu anak. Prioritas = urutan di daftar.
- * Hanya pos yang berubah yang ditulis.
+ * Hanya pos yang berubah yang ditulis. Hasilnya: kunci draf → id pos.
  */
 export async function saveDraft(
   repo: PocketWriter,
   drafts: readonly PocketDraft[],
   original: readonly FinancePocketRow[],
-): Promise<void> {
+): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   for (const d of drafts) if (d.id) ids.set(d.key, d.id);
   const ordered = [
@@ -150,6 +228,7 @@ export async function saveDraft(
     ...drafts.filter((d) => d.parentKey !== null),
   ];
   for (const d of ordered) {
+    if (d.archived && d.wasArchived) continue;
     const parentId = d.parentKey === null ? null : (ids.get(d.parentKey) ?? null);
     const input: PocketInput = {
       parent_id: parentId,
@@ -175,4 +254,5 @@ export async function saveDraft(
       !old || (Object.keys(input) as (keyof PocketInput)[]).some((k) => input[k] !== old[k]);
     if (changed) await repo.update(d.id, input);
   }
+  return ids;
 }

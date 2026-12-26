@@ -171,6 +171,21 @@ describe('runCoachForUser', () => {
     expect(await runCoachForUser(USER, 'manual', early)).toMatchObject({ status: 'created' });
   });
 
+  it('ditekan hari Senin: laporannya tentang minggu yang sudah selesai, bukan satu hari', async () => {
+    const store = new FakeStore();
+    const monday = deps(store, wib('2026-12-14', '08:30'));
+    expect(await runCoachForUser(USER, 'manual', monday)).toMatchObject({ status: 'created' });
+    expect(store.reports[0]).toMatchObject({
+      period_start: '2026-12-07',
+      period_end: '2026-12-13',
+      metrics: { daysCovered: 7 },
+    });
+    // Minggu yang baru mulai tetap dapat laporannya sendiri di hari pilihannya.
+    const sunday = deps(store, wib('2026-12-20', '19:30'));
+    expect(await runCoachForUser(USER, 'cron', sunday)).toMatchObject({ status: 'created' });
+    expect(store.reports[1]).toMatchObject({ period_start: '2026-12-14' });
+  });
+
   it('tanpa kunci API atau saat AI gagal → template', async () => {
     const store = new FakeStore();
     const log = vi.fn();

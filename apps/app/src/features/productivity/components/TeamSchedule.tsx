@@ -13,6 +13,7 @@ import {
   useScheduleRows,
 } from '@/features/schedule';
 import { useMemberNames, useSpaceMembers, type ActiveSpace } from '@/features/spaces';
+import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { teamDeadlines } from '../lib/deadlines';
 import { formatDueParts } from '../lib/format';
@@ -21,6 +22,7 @@ import { useNow } from '../lib/use-now';
 
 /** Rapat harian tidak boleh memenuhi layar; pengulangannya tetap terbaca di halaman rapatnya. */
 const MEETING_DAYS = 14;
+const BACK: BackState = { back: '/focus' };
 
 /**
  * Tab "Jadwal" di ruang tim: rapat dan tenggat tugas ruang itu. Jadwal pribadi tidak pernah tampil di sini,
@@ -74,7 +76,11 @@ export function TeamSchedule({
         key={card.id}
         lead={late ? weekday : time}
         title={
-          <Link to={`/focus/boards/${card.board_id}?card=${card.id}`} className={ROW_LINK_CLASS}>
+          <Link
+            to={`/focus/boards/${card.board_id}?card=${card.id}`}
+            state={BACK}
+            className={ROW_LINK_CLASS}
+          >
             {card.title}
           </Link>
         }
@@ -90,7 +96,11 @@ export function TeamSchedule({
         key={o.key}
         lead={formatClock(o.start, timeZone, locale)}
         title={
-          <Link to={`/schedule/meeting/${o.meeting.id}?date=${o.date}`} className={ROW_LINK_CLASS}>
+          <Link
+            to={`/schedule/meeting/${o.meeting.id}?date=${o.date}`}
+            state={BACK}
+            className={ROW_LINK_CLASS}
+          >
             {o.title}
           </Link>
         }
@@ -120,7 +130,7 @@ export function TeamSchedule({
   ].sort();
   const create = can(active.role, 'edit_content') ? (
     <Button asChild className="shrink-0">
-      <Link to={`/schedule/meeting/new?space=${spaceId}`}>
+      <Link to={`/schedule/meeting/new?space=${spaceId}`} state={BACK}>
         <Plus aria-hidden="true" strokeWidth={1.75} />
         {t('meetings.create')}
       </Link>

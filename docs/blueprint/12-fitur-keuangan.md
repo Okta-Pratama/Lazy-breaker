@@ -8,7 +8,7 @@
 ## 1. Tujuan
 - Gaji yang masuk **langsung dibagi otomatis** oleh sistem ke pos-pos (amplop) sesuai aturan pengguna: nominal tetap dan/atau persen.
 - Pengguna selalu tahu **sisa jatah** setiap pos dan sisa uang bulan ini, termasuk "±Rp… per hari sampai gajian".
-- Mencatat pengeluaran harus secepat mungkin (2 ketukan), karena malas mencatat adalah alasan utama orang berhenti budgeting.
+- Mencatat uang keluar harus secepat mungkin: nominal, pos, Simpan, tanpa menggulir. Malas mencatat adalah alasan utama orang berhenti budgeting.
 - Ini **alat pencatat dan anggaran**, bukan saran investasi atau keuangan.
 
 ## 2. Konsep
@@ -25,7 +25,7 @@
 1. Semua uang disimpan sebagai **bilangan bulat rupiah** (`bigint` di database, `number` aman di JS sampai 9 kuadriliun). Tidak ada desimal, jadi tidak ada selisih pembulatan.
 2. Urutan pembagian satu pemasukan:
    1. Pos `fixed` diisi sesuai urutan `priority`. Jika pemasukan kurang, pos berprioritas rendah mendapat sebagian dan sisanya ditandai "kurang Rp…".
-   2. Sisa dibagi ke pos `percent`. Total persen pos tingkat atas **wajib 100%** (divalidasi Zod di formulir aturan).
+   2. Sisa dibagi ke pos `percent`. Total persen pos tingkat atas **wajib 100%**; kelebihan atau kekurangannya terlihat sambil mengubah.
    3. Pembulatan memakai metode **sisa terbesar** (*largest remainder*), supaya jumlah semua pos **selalu sama persis** dengan pemasukan.
    4. Sub-pos membagi jatah induknya dengan cara yang sama.
 3. **Contoh (demo):** gaji Rp8.000.000 → Cicilan motor `fixed` Rp1.500.000 → sisa Rp6.500.000 → Kebutuhan 50% Rp3.250.000, Tabungan 20% Rp1.300.000, Keinginan 20% Rp1.300.000, Sedekah 10% Rp650.000.
@@ -41,20 +41,31 @@ Setiap pos punya aturan `rollover`:
 | `reset` | Kembali ke "sisa uang" umum | Ditutup dari "sisa uang" umum |
 
 - Penutupan periode dihitung di klien saat periode baru dimulai, lalu dicatat sebagai baris `finance_transfers` (`kind = 'rollover'`) dengan id **UUID v5 deterministik** (pos + periode), supaya dua perangkat tidak menutup periode dua kali (Log Keputusan #36).
-- Pengguna selalu bisa melihat rinciannya ("Kenapa jatah Makan bulan ini Rp1.540.000?"), sesuai prinsip 09 §1.4.
+- Pengguna selalu bisa melihat rinciannya di lembar pos (jatah bulan ini, dari bulan lalu, dipindahkan, sudah keluar), sesuai prinsip 09 §1.4.
+- Mengganti aturan akhir bulan hanya berlaku untuk bulan yang belum selesai. Uang yang sudah pindah saat penutupan bulan lalu tetap di tujuannya.
+- **Target yang ditandai tercapai** dianggap sudah dipakai: uangnya tidak kembali ke pos, dan sisa pos yang tadinya menuju ke sana dibawa ke bulan depan. Target yang dihapus sebelum tercapai mengembalikan uangnya ke pos asal.
 
-## 5. Layar
+## 5. Layar (diperbarui 2026-12-26, About #212–#217)
+Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
+
 | Layar | Isi |
 |---|---|
-| **Keuangan** (tab bawah) | Sisa uang bulan ini, bar alokasi, penjelasan pembagian gaji, daftar pos (sisa, terpakai, peringatan lewat batas), sub-pos saat diketuk, aturan akhir periode |
-| **Catat pengeluaran** | Keypad nominal, pilih pos (dengan sisa masing-masing), catatan opsional, pratinjau "sisa setelah ini, ±Rp…/hari" atau peringatan lewat batas |
-| **Atur aturan** | Daftar pos + aturan (`fixed`/`percent`/`remainder`), urutan prioritas, sub-pos, aturan akhir periode, warna. Validasi total 100% |
-| **Pemasukan** | Gaji berulang (nominal, tanggal) + pemasukan lain; setiap pemasukan menampilkan hasil pembagiannya |
-| **Target** | Daftar target tabungan + progres |
-| **Laporan** | Rencana vs realisasi per pos, tren 6 periode, pos yang paling sering lewat batas, ekspor CSV |
+| **Keuangan** (menu utama) | Panel "Aman dipakai per hari" dengan tombol Uang keluar dan Uang masuk. Sebelum ada uang masuk, panelnya bertanya "Gaji bulan ini sudah masuk?" dan pos menampilkan bagiannya, bukan Rp0. Di bawahnya: sisa uang, pos beserta sub-posnya, empat catatan terakhir, target, lalu Pembagian uang dan Laporan |
+| **Lembar pos** (`/finance?pocket=…`) | Sisanya, dari mana angkanya, tiga catatan terakhir, Uang keluar, Pindahkan uang, dan Ubah pos. Bila lewat batas: "Tutup dari pos lain" |
+| **Catat dan ubah uang keluar** | Nominal (langsung diketik di PC, tombol angka di HP), pos beserta sisanya, catatan, tanggal. Akibatnya tertulis di atas tombol Simpan yang selalu terlihat |
+| **Catat dan ubah uang masuk** | Gaji atau selain gaji, nominal, tanggal, untuk bulan mana, dan pembagiannya. Mengganti catatan saja tidak membagi ulang |
+| **Riwayat** | Uang keluar, masuk, dan pindah dalam satu daftar per hari, bisa disaring, dicari, dan dipilih bulannya. Mencari berlaku untuk semua bulan |
+| **Pembagian uang** | Satu baris per pos: persen dan rupiahnya. Sisanya (cara membagi, tanggal tagihan, sisa akhir bulan, urutan) di lembar pos |
+| **Target** | Kemajuan, kurang berapa, dan sebulan perlu berapa sampai tanggalnya. Sisihkan, ubah, tandai tercapai, hapus |
+| **Laporan** | Paling banyak keluar untuk apa, enam bulan terakhir, pos yang lewat batas, unduh CSV |
+| **Pengaturan Keuangan** | Cara uang masuk, tanggal gajian dan gaji per bulan, uang harian, pengingat |
 
-- Rute: `/finance`, `/finance/expenses` (daftar uang keluar), `/finance/expense/new`, `/finance/expense/:id` (ubah, hapus), `/finance/rules`, `/finance/income`, `/finance/goals`, `/finance/report`.
-- Tombol "Catat pengeluaran" juga ada di Hari Ini.
+- **Rute:** `/finance`, `/finance/history`, `/finance/expense/new`, `/finance/expense/:id`, `/finance/income/new`, `/finance/income/:id`, `/finance/goals`, `/finance/rules`, `/finance/report`, `/settings/finance`. Alamat lama `/finance/expenses` dan `/finance/income` dialihkan ke Riwayat.
+- "Catat uang keluar" juga ada di Hari Ini.
+- **Setiap simpan memberi kabar** yang menyebut nominal dan tujuannya, dengan Urungkan.
+- **Memindahkan uang** memakai satu lembar yang sama untuk menutup pos yang lewat batas, memakai simpanan, dan menyisihkan ke target. Paling banyak sebesar isi pos asalnya, dan akibatnya pada uang harian ditulis sebelum disimpan.
+- **Mengubah pembagian:** persen yang belum pas 100% tidak bisa disimpan, dan "Sesuaikan yang lain" merapikannya. Bila bulan ini sudah ada uang masuk, pengguna ditanya: bagi ulang bulan ini, atau mulai uang masuk berikutnya.
+- **Mengarsipkan pos** menanyakan ke mana isinya pindah. Pos arsip bisa dikembalikan.
 
 ## 6. Integrasi
 | Dengan | Perilaku |
@@ -108,6 +119,6 @@ Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/as
 - **Periode** untuk yang tidak tetap adalah bulan kalender. Pertanyaan gaji, gaji bulanan, dan pengingat gajian tidak ditampilkan.
 - **Aman dipakai per hari** = `sisa pos harian ÷ coverDays`, selalu dihitung dari hari ini.
 - **Contoh pembagian:** Kebutuhan 60, Simpanan bulan sepi 20, Keinginan 10, Sedekah 10. Sakelar "Saya berdagang" menyisihkan Modal lebih dulu; sisanya dibagi dengan perbandingan yang sama.
-- **Pakai simpanan** ditawarkan saat sisa pos harian kurang dari kebutuhan `coverDays ÷ 4` hari, menurut rata-rata belanja 30 hari terakhir. Uang hanya pindah setelah pengguna memilih nominalnya (`finance_transfers`, `kind = 'manual'`).
+- **Pakai simpanan** ditawarkan saat sisa pos harian kurang dari kebutuhan `coverDays ÷ 4` hari, menurut rata-rata belanja 30 hari terakhir. Uang hanya pindah setelah pengguna memilih nominalnya di lembar "Pindahkan uang" (`finance_transfers`, `kind = 'manual'`).
 - **Data:** `user_settings.finance.incomeType` (`fixed`/`irregular`), `coverDays` (7/14/30), `bufferPocketId`. Tanpa migration.
 - **Laporan:** pos induk memuat sub-posnya. "Lewat batas" hanya dihitung dari periode yang sudah selesai.

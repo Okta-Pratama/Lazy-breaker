@@ -1,13 +1,14 @@
 import { syncTableNames } from '@lazy-breaker/core';
 import { inSpaceTables, type LazyBreakerDb, type SyncEngine } from '@lazy-breaker/db';
 import type { Platform } from '@lazy-breaker/platform';
+import { clearRescueNotes } from './rescue-store';
 
 /** Kunci Dexie `kv`: id pengguna pemilik seluruh data lokal di perangkat ini. */
 export const LOCAL_OWNER_KEY = 'local-data-owner';
 
 /**
- * Menghapus semua data pribadi di perangkat: database lokal (termasuk antrean), file buku yang
- * di-cache, notifikasi terjadwal, dan Guard. Dipakai saat keluar dan saat akun lain masuk.
+ * Menghapus semua data pribadi di perangkat: database lokal (termasuk antrean), catatan darurat
+ * papan dan buku, file buku yang di-cache, notifikasi terjadwal, dan Guard. Dipakai saat keluar dan saat akun lain masuk.
  */
 export async function clearLocalData(
   db: LazyBreakerDb,
@@ -16,6 +17,7 @@ export async function clearLocalData(
 ): Promise<void> {
   await db.delete();
   await db.open();
+  clearRescueNotes();
   await platform.bookFiles.clear();
   await platform.notifications.cancelAll();
   if (platform.guard.isSupported()) await platform.guard.stop();

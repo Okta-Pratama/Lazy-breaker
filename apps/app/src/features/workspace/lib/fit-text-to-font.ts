@@ -70,8 +70,16 @@ async function loadFamily(fonts: FontFaceSet, family: string): Promise<void> {
   }
 }
 
-/** Dipanggil sebelum menyisipkan komponen Rancang, supaya lebar teksnya langsung benar. */
-export async function loadDesignFont(): Promise<void> {
-  if (typeof document === 'undefined' || !('fonts' in document)) return;
-  await loadFamily(document.fonts, DESIGN_FAMILY);
+/** Huruf yang bisa dipilih di panel Gaya, menurut id huruf Excalidraw. */
+const FAMILIES: Record<number, string> = {
+  5: HAND_FONT,
+  [DESIGN_FONT]: DESIGN_FAMILY,
+  8: 'Comic Shanns',
+};
+
+/** Dipanggil sebelum menyisipkan atau mengubah teks, supaya lebarnya langsung benar. */
+export async function loadTextFont(id: number = DESIGN_FONT): Promise<void> {
+  const family = FAMILIES[id];
+  if (!family || typeof document === 'undefined' || !('fonts' in document)) return;
+  await loadFamily(document.fonts, family);
 }

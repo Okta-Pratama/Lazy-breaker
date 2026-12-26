@@ -76,7 +76,8 @@ export function Ruler({
         )}
       </div>
       {labels.length > 0 ? (
-        <div className="relative mt-2 h-[1.4em] text-sm leading-[1.4] text-muted-foreground tabular-nums">
+        // `4.2vw`: huruf yang dibesarkan pengguna berhenti membesar sebelum jamnya bertumpuk.
+        <div className="relative mt-2 h-[1.4em] text-[min(0.875rem,4.2vw)] leading-[1.4] text-muted-foreground tabular-nums">
           {labels.map(({ at, text }) => (
             <span
               key={at}

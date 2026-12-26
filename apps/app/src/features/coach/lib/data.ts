@@ -112,7 +112,6 @@ export interface CoachReportView {
   wins: CoachInsight[];
   patterns: CoachInsight[];
   suggestions: StoredSuggestion[];
-  suggestedBaseQuotaMinutes: number | null;
   /** Isi asli kolom `suggestions` (untuk menulis ulang status tanpa membuang field lain). */
   rawSuggestions: unknown[];
 }
@@ -124,8 +123,29 @@ function parseList<S extends z.ZodType>(schema: S, raw: readonly unknown[]): z.i
   });
 }
 
+/**
+ * Jatah yang disarankan server tanpa saran tersendiri dijadikan saran biasa, supaya bisa dijawab
+ * dan dihitung seperti yang lain. Jawabannya ikut tersimpan di kolom `suggestions`.
+ */
+function withBaseQuota(row: RowOf<'coach_reports'>): unknown[] {
+  const minutes = row.suggested_base_quota_minutes;
+  const covered = parseList(storedSuggestionSchema, row.suggestions).some(
+    (s) => s.action?.type === 'adjust_base_quota',
+  );
+  if (minutes === null || covered) return row.suggestions;
+  const suggestion: CoachSuggestion = {
+    title: '',
+    detail: '',
+    key: 'baseQuota',
+    params: {},
+    action: { type: 'adjust_base_quota', payload: { minutes } },
+  };
+  return [...row.suggestions, suggestion];
+}
+
 export function toReportView(row: RowOf<'coach_reports'>): CoachReportView {
   const metrics = coachMetricsSchema.safeParse(row.metrics);
+  const suggestions = withBaseQuota(row);
   return {
     id: row.id,
     periodStart: row.period_start,
@@ -136,12 +156,11 @@ export function toReportView(row: RowOf<'coach_reports'>): CoachReportView {
     summary: row.summary,
     wins: parseList(coachInsightSchema, row.wins),
     patterns: parseList(coachInsightSchema, row.patterns),
-    suggestions: row.suggestions.flatMap((item, index) => {
+    suggestions: suggestions.flatMap((item, index) => {
       const parsed = storedSuggestionSchema.safeParse(item);
       return parsed.success ? [{ ...parsed.data, index }] : [];
     }),
-    suggestedBaseQuotaMinutes: row.suggested_base_quota_minutes,
-    rawSuggestions: row.suggestions,
+    rawSuggestions: suggestions,
   };
 }
 

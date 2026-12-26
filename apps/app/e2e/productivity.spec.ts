@@ -4,7 +4,7 @@ import { newEmail, newPassword, serviceClient } from './support/test-data';
 
 /**
  * Alur emas Fase 4: buat kartu di Papan Utama → ▶ mulai sesi dari kartu → 30 menit kemudian
- * selesaikan dengan rating fokus → Statistik & skor berubah → sesi tersimpan di server, di
+ * selesaikan dengan nilai fokus → Perkembangan & skor berubah → sesi tersimpan di server, di
  * Ruang Pribadi, tertaut ke kartunya.
  *
  * Jam peramban dipasang ke "kemarin 10:00 WIB" (tetap berjalan) lalu dimajukan 30 menit, supaya
@@ -17,7 +17,7 @@ function yesterdayAtTenWib(): Date {
   return at;
 }
 
-test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan di server', async ({
+test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimpan di server', async ({
   page,
 }) => {
   const service = serviceClient();
@@ -36,15 +36,15 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   await page.goto('/focus?view=boards');
   await page.getByRole('link', { name: /Papan Utama/ }).click();
   const todo = page.getByRole('region', { name: 'Akan Dikerjakan' });
-  await todo.getByLabel('Judul kartu baru').fill('Tugas E2E');
-  await todo.getByLabel('Judul kartu baru').press('Enter');
-  await expect(todo.getByRole('button', { name: 'Buka kartu Tugas E2E' })).toBeVisible();
+  await todo.getByLabel('Tugas baru di Akan Dikerjakan').fill('Tugas E2E');
+  await todo.getByLabel('Tugas baru di Akan Dikerjakan').press('Enter');
+  await expect(todo.getByRole('button', { name: 'Buka tugas Tugas E2E' })).toBeVisible();
 
   // 2. ▶ dari kartu tanpa jenis → pilih Ngoding → bar timer muncul.
-  await todo.getByRole('button', { name: 'Mulai sesi untuk Tugas E2E' }).click();
+  await todo.getByRole('button', { name: 'Mulai fokus: Tugas E2E' }).click();
   await page.getByText('Ngoding', { exact: true }).click();
   await page.getByRole('button', { name: 'Mulai', exact: true }).click();
-  const bar = page.getByRole('region', { name: 'Sesi berjalan' });
+  const bar = page.getByRole('region', { name: 'Timer berjalan' });
   await expect(bar).toContainText('Tugas E2E');
 
   // 3. 30 menit setelah sesi dimulai (bukan setelah `start`: login & onboarding makan waktu):
@@ -55,29 +55,37 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   // (11 §5.3). Dalam skenario ini pengguna memang bekerja (mis. membaca), jadi waktunya dihitung.
   await page.mouse.move(10, 10);
   await page
-    .getByRole('alertdialog', { name: 'Kamu sempat tidak aktif' })
+    .getByRole('alertdialog', { name: 'Tadi sempat berhenti?' })
     .getByRole('button', { name: 'Tetap hitung' })
     .click();
-  await bar.getByRole('button', { name: 'Selesaikan sesi' }).click();
+  await bar.getByRole('button', { name: 'Selesai: Tugas E2E' }).click();
   // `\s`: angka dan satuannya disambung spasi yang tidak bisa pecah.
-  await expect(page.getByText(/Waktu aktif: 30\smnt/)).toBeVisible();
+  await expect(page.getByText(/Dikerjakan selama 30\smnt/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();
-  await page.getByRole('button', { name: 'Simpan sesi' }).click();
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+  // Lembarnya dulu: selama terbuka, bilah di belakangnya sudah terhitung tersembunyi, jadi menunggu
+  // bilahnya saja tidak menunggu sesinya tersimpan.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(bar).toBeHidden();
 
-  // 4. Statistik: 30 dari 180 menit berbobot; hanya komponen produktif yang berlaku
-  //    (akun baru tanpa lokasi & event wajib) → skor 30/180 = 17.
+  // 4. Perkembangan: 30 dari 180 menit berbobot; hanya waktu fokus yang berlaku
+  //    (akun baru tanpa lokasi & jadwal wajib) → skor 30/180 = 17.
   await page.goto('/focus/stats');
-  await expect(
-    page.getByRole('img', { name: '30 dari 180 menit produktif hari ini' }),
-  ).toBeVisible();
-  const score = page.getByRole('region', { name: 'Skor harian' });
+  await expect(page.getByRole('region', { name: /^Waktu fokus 30\smnt$/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tiap hari' })).toContainText(
+    /Hari ini, 30\smnt dari target 3\sjam/,
+  );
+  const score = page.getByRole('region', { name: 'Skor hari ini' });
   await expect(score.getByText('17', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Hari ini' })).toContainText('fokus 5/5');
+  await expect(page.getByRole('region', { name: 'Jam berapa kamu paling fokus' })).toContainText(
+    '5 dari 5',
+  );
 
   // 5. Hari Ini menampilkan skor yang sama.
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText('Skor hari ini 17');
+  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText(
+    'Skor hari ini 17 dari 100',
+  );
 
   // 6. Server: satu sesi selesai, tertaut ke kartu, di Ruang Pribadi.
   await expect

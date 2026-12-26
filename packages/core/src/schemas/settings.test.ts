@@ -50,6 +50,7 @@ describe('user_settings default (02-database §5)', () => {
     expect(s.guard.warnBeforeMinutes).toEqual([5, 1]);
     expect(s.guard.rollover).toEqual({ enabled: false, maxMinutes: 30 });
     expect(s.guard.alwaysAllowed).toEqual(['com.android.dialer', 'com.google.android.apps.maps']);
+    expect(s.guard.allowedNames).toEqual({});
   });
 
   it('produktif, wake up, coach sesuai blueprint', () => {
@@ -100,11 +101,11 @@ describe('ui.reader: pengaturan baca EPUB (07 §3.2)', () => {
     fontFamily: 'publisher',
     lineHeight: 1.5,
     margin: 'normal',
-    theme: 'light',
+    theme: 'auto',
     flow: 'paginated',
   };
 
-  it('default: ukuran 100%, font penerbit, spasi 1,5, margin normal, tema terang, mode halaman', () => {
+  it('default: ukuran 100%, font penerbit, spasi 1,5, margin normal, tema ikut aplikasi, mode halaman', () => {
     expect(defaultUserSettings().ui.reader).toEqual(defaults);
   });
 

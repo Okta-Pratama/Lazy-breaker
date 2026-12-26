@@ -1,5 +1,4 @@
 import { FINANCE_COVER_DAYS, type FinanceSettings } from '@lazy-breaker/core';
-import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 
@@ -19,14 +18,11 @@ export function IncomeTypeField({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-medium">{t('finance.incomeType.legend')}</legend>
-      <div className="divide-y overflow-hidden rounded-lg border bg-card">
+      <div className="divide-y border-y">
         {TYPES.map((type) => (
           <label
             key={type}
-            className={cn(
-              'flex cursor-pointer items-center gap-3.5 px-4 py-3.5 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-inset',
-              value === type ? 'bg-accent' : 'hover:bg-secondary',
-            )}
+            className="flex cursor-pointer items-center gap-4 rounded-sm py-3.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
           >
             <input
               type="radio"
@@ -37,8 +33,8 @@ export function IncomeTypeField({
               className="size-5 shrink-0 accent-[var(--primary)]"
             />
             <span className="min-w-0">
-              <span className="block text-sm font-medium">{t(`finance.incomeType.${type}`)}</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">
+              <span className="block font-medium">{t(`finance.incomeType.${type}`)}</span>
+              <span className="mt-1 block text-muted-foreground">
                 {t(`finance.incomeType.${type}Hint`)}
               </span>
             </span>
@@ -62,7 +58,7 @@ export function CoverDaysField({
       name="cover-days"
       legend={t('finance.incomeType.cover')}
       value={String(value)}
-      className="grid grid-cols-3 [&>*]:justify-center [&>*]:px-2"
+      className="*:flex-1 *:justify-center *:px-2 *:whitespace-nowrap"
       options={FINANCE_COVER_DAYS.map((n) => ({
         value: String(n),
         labelKey: `finance.incomeType.days.${n}`,

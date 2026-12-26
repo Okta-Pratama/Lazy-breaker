@@ -42,7 +42,7 @@ export interface Services {
   spaces: SpacesRemote;
   /** Status langsung & pemicu sync ruang tim (Realtime, 5C). */
   realtime: SpaceRealtime;
-  /** Edge Function AI Coach (tombol "Buat laporan minggu ini", 04 §7). */
+  /** Edge Function saran mingguan (tombol "Buat sekarang", 04 §7). */
   coach: CoachRemote;
   /** Foto profil (Storage privat). */
   avatars: AvatarStorage;

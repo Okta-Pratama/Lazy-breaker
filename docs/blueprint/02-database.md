@@ -35,6 +35,7 @@
 | **Rapat tim** | `space_meetings`, `space_meeting_replies` | Rapat di ruang tim dan jawaban tiap anggota (About #180). Alarmnya pribadi, di `user_settings.wakeup.meetingAlarms` |
 | **Buku sendiri** | `notebooks`, `notebook_pages` | Buku catatan dan halamannya; isi halaman digabung per kotak tulisan oleh trigger (About #182). Gambar di bucket `notebook-files` |
 | **Workspace** | `whiteboards`, `whiteboard_files` | Scene Excalidraw + file gambar di Storage |
+| | `design_components` | Komponen saya: potongan rancangan milik sendiri untuk dipakai di papan mana pun (`name`, `content` paling besar 500.000 byte; 06 §4.7, About #192) |
 | **Lazy Guard** | `guard_apps` | Aplikasi yang dibatasi per perangkat |
 | | `app_usage_daily` | Agregat pemakaian per aplikasi per hari |
 | | `quota_ledger` | Buku besar Waktu Santai (setiap +/− punya alasan) |

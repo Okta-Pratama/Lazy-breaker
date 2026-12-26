@@ -203,9 +203,30 @@ describe('computeCoachMetrics', () => {
   });
 
   it('minggu berjalan hanya menghitung sampai hari ini; hasil selalu lolos skema', () => {
-    const m = computeCoachMetrics(input({ now: wib('2026-12-08', '12:00') }));
-    expect(m.daysCovered).toBe(2);
-    expect(m.productivity.byDay.map((d) => d.day)).toEqual(['2026-12-07', '2026-12-08']);
+    const m = computeCoachMetrics(input({ now: wib('2026-12-10', '12:00') }));
+    expect(m.daysCovered).toBe(4);
+    expect(m.productivity.byDay.map((d) => d.day)).toEqual([
+      '2026-12-07',
+      '2026-12-08',
+      '2026-12-09',
+      '2026-12-10',
+    ]);
     expect(coachMetricsSchema.parse(m)).toEqual(m);
+  });
+
+  it('dibuat hari Senin: tujuh hari minggu sebelumnya, tanpa kerja hari Senin itu', () => {
+    const m = computeCoachMetrics(
+      input({
+        now: wib('2026-12-14', '12:00'),
+        sessions: [
+          session('2026-12-13', '09:00', 60, { focus_rating: 3 }),
+          session('2026-12-14', '09:00', 60, { focus_rating: 5 }),
+        ],
+      }),
+    );
+    expect(m).toMatchObject({ periodStart: '2026-12-07', daysCovered: 7 });
+    expect(m.productivity).toMatchObject({ totalMinutes: 60, averageFocusRating: 3 });
+    // Berturut-turutnya sampai saat laporan dibaca, jadi Senin yang sudah tercapai ikut.
+    expect(m.productivity.streakCurrent).toBe(2);
   });
 });

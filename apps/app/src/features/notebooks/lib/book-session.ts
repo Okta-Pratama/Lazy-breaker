@@ -7,9 +7,10 @@ import {
   touchBox,
   type PageBox,
   type PageBoxes,
+  type PageNote,
   type RowOf,
 } from '@lazy-breaker/core';
-import type { LazyBreakerDb, Repository, UpdatePatch } from '@lazy-breaker/db';
+import type { LazyBreakerDb, Repository } from '@lazy-breaker/db';
 
 export type PageRow = RowOf<'notebook_pages'>;
 /** Isi kotak tanpa catatan versinya; versi diurus sesi ini. */
@@ -27,6 +28,14 @@ interface Step {
     string,
     { pageId: string; id: string; before: BoxContent | null; after: BoxContent | null }
   >;
+}
+
+/** Tempat mencatat halaman yang belum tersimpan saat aplikasinya ditutup (About #204). */
+export interface PageRescue {
+  write(pageId: string, note: PageNote): void;
+  read(pageId: string): PageNote | null;
+  remove(pageId: string): void;
+  ids(): string[];
 }
 
 const SAVE_MS = 600;
@@ -59,7 +68,9 @@ function sizeOf(box: PageBox): number {
  */
 export class BookSession {
   private readonly pages = new Map<string, PageBoxes>();
-  private readonly patches = new Map<string, UpdatePatch<'notebook_pages'>>();
+  private readonly patches = new Map<string, PageNote['patch']>();
+  /** Sedang ditulis ke perangkat: bila halamannya mati sekarang, isinya ikut hilang. */
+  private readonly writing = new Map<string, PageNote['patch']>();
   private readonly dirty = new Set<string>();
   private readonly listeners = new Set<() => void>();
   private undoSteps: Step[] = [];
@@ -73,6 +84,7 @@ export class BookSession {
     private readonly repo: Repository<'notebook_pages'>,
     private readonly device: string,
     private readonly now: () => number = Date.now,
+    private readonly rescue?: PageRescue,
   ) {}
 
   subscribe = (listener: () => void): (() => void) => {
@@ -190,7 +202,7 @@ export class BookSession {
   }
 
   /** Judul, bab, dan urutan halaman; lewat antrean yang sama supaya tidak menimpa isi halaman. */
-  patch(pageId: string, patch: UpdatePatch<'notebook_pages'>): void {
+  patch(pageId: string, patch: PageNote['patch']): void {
     this.patches.set(pageId, { ...this.patches.get(pageId), ...patch });
     this.dirty.add(pageId);
     this.schedule();
@@ -199,6 +211,20 @@ export class BookSession {
 
   private schedule() {
     this.timer ??= setTimeout(() => void this.flush(), SAVE_MS);
+  }
+
+  /**
+   * Aplikasinya ditutup, dimuat ulang, atau ditinggalkan: catat seketika yang belum tersimpan, lalu
+   * simpan seperti biasa. Catatannya dihapus begitu halamannya tersimpan.
+   */
+  keep(): void {
+    for (const pageId of new Set([...this.dirty, ...this.writing.keys()])) {
+      this.rescue?.write(pageId, {
+        boxes: this.boxes(pageId),
+        patch: { ...this.writing.get(pageId), ...this.patches.get(pageId) },
+      });
+    }
+    void this.flush();
   }
 
   /** Simpan sekarang ke perangkat, mis. sebelum halaman ditutup. */
@@ -212,8 +238,9 @@ export class BookSession {
   private async save(): Promise<void> {
     for (const pageId of [...this.dirty]) {
       this.dirty.delete(pageId);
-      const patch = this.patches.get(pageId);
+      const patch = this.patches.get(pageId) ?? {};
       this.patches.delete(pageId);
+      this.writing.set(pageId, patch);
       try {
         const row = await this.db.rows('notebook_pages').get(pageId);
         // Halamannya dihapus di tempat lain selagi ditulis: tidak ada yang bisa disimpan.
@@ -226,14 +253,39 @@ export class BookSession {
           plain_text: pageText(boxes),
         });
         this.failed = false;
+        // Yang ditulis sesudahnya belum tersimpan; catatannya menunggu simpanan berikutnya.
+        if (!this.dirty.has(pageId)) this.rescue?.remove(pageId);
       } catch (error) {
         console.error('Halaman buku gagal disimpan', error);
         this.failed = true;
         this.dirty.add(pageId);
         this.patches.set(pageId, { ...patch, ...this.patches.get(pageId) });
         this.timer ??= setTimeout(() => void this.flush(), SAVE_MS * 5);
+      } finally {
+        this.writing.delete(pageId);
       }
     }
     this.emit();
+  }
+}
+
+/** Catatan yang tertinggal dari aplikasi yang mati digabung ke halamannya di perangkat ini. */
+export async function restorePages(
+  db: LazyBreakerDb,
+  repo: Repository<'notebook_pages'>,
+  rescue: PageRescue,
+): Promise<void> {
+  for (const pageId of rescue.ids()) {
+    const note = rescue.read(pageId);
+    const row = await db.rows('notebook_pages').get(pageId);
+    if (note && row?.deleted_at === null) {
+      const boxes = mergeBoxes(row.content.boxes, note.boxes, () => newId(Date.now()));
+      await repo.update(pageId, {
+        ...note.patch,
+        content: { boxes },
+        plain_text: pageText(boxes),
+      });
+    }
+    rescue.remove(pageId);
   }
 }

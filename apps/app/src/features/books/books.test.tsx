@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
 import { ReaderSettingsPanel } from './components/ReaderSettingsPanel';
 import { forgetAdminConfirmation } from './lib/admin-confirm';
+import { withAppTheme } from './lib/epub-style';
 
 // pdf.js tidak jalan di jsdom: metadata file diganti hasil tetap.
 vi.mock('./lib/metadata', async (importOriginal) => ({
@@ -136,16 +137,15 @@ function progressRow(bookId: string, percent: number): RowOf<'reading_progress'>
 describe('Buku › Perpustakaan', () => {
   it('katalog kosong: pembaca tidak punya tombol tambah atau kelola', async () => {
     await renderApp('/books');
-    expect(await screen.findByText('Belum ada bacaan')).toBeInTheDocument();
     expect(
-      screen.getByText(/Bacaan yang ditambahkan admin akan muncul di sini/),
+      await screen.findByText('Belum ada bacaan. Yang ditambahkan admin akan muncul di sini.'),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Tambah buku|Kelola katalog|Unggah buku/ }),
     ).toBeNull();
   });
 
-  it('menampilkan buku, kartu "Lanjutkan membaca", dan pencarian saat bukunya banyak', async () => {
+  it('yang sedang dibaca di atas, sisanya daftar, dan pencarian saat bukunya banyak', async () => {
     const more = Array.from({ length: 5 }, (_, i) => {
       const catalogId = `0193a3b0-0000-7000-8000-0000000001a${String(i)}`;
       return bookRow({
@@ -170,9 +170,9 @@ describe('Buku › Perpustakaan', () => {
     await db.rows('books').bulkPut([reading, other]);
     await db.rows('reading_progress').put(progressRow(reading.id, 40));
 
-    const continueCard = await screen.findByRole('region', { name: 'Lanjutkan membaca' });
+    const continueCard = await screen.findByRole('region', { name: 'Sedang dibaca' });
     expect(continueCard).toHaveTextContent('Filosofi Teras');
-    expect(within(continueCard).getByRole('link', { name: 'Lanjutkan' })).toHaveAttribute(
+    expect(within(continueCard).getByRole('link', { name: 'Lanjutkan membaca' })).toHaveAttribute(
       'href',
       `/books/${reading.id}/read`,
     );
@@ -375,10 +375,10 @@ describe('Buku › Detail', () => {
     );
     await db.rows('books').put(book);
 
-    expect(await screen.findByText(/Belum tersedia offline/)).toBeInTheDocument();
+    expect(await screen.findByText('Belum tersimpan di perangkat ini')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Hapus buku' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Unduh ke perangkat' }));
-    expect(await screen.findByText(/Tersedia offline/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Unduh' }));
+    expect(await screen.findByText('Sudah tersimpan di perangkat ini')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hapus dari perangkat' })).toBeInTheDocument();
   });
 });
@@ -421,8 +421,9 @@ describe('Buku › Pengaturan baca', () => {
    * selesai menulis; `saved` meniru nilai yang tersimpan setelah setiap pengubah dijalankan.
    */
   function renderPanel(initial: Partial<ReaderSettings> = {}, fixedLayout = false) {
-    const settings = { ...readerSettingsSchema.parse({}), ...initial };
-    const state = { saved: settings };
+    const saved: ReaderSettings = { ...readerSettingsSchema.parse({}), ...initial };
+    const settings = withAppTheme(saved, false);
+    const state = { saved };
     const onChange = vi.fn((update: (current: ReaderSettings) => ReaderSettings) => {
       state.saved = update(state.saved);
     });

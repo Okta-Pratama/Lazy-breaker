@@ -150,7 +150,7 @@ export function GuardDemo() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-auto min-h-12 shrink py-2 whitespace-normal"
+                className="min-w-0 shrink"
                 disabled={!canOpen(state, RULES)}
                 onClick={() => act('open')}
               >

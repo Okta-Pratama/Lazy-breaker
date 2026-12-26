@@ -74,6 +74,8 @@ export interface PomodoroState {
   phase: 'focus' | 'shortBreak' | 'longBreak';
   /** Siklus fokus ke-n (mulai 1). */
   cycle: number;
+  /** Detik berjalan saat fase ini dimulai. */
+  startSeconds: number;
   remainingSeconds: number;
   /** Total detik fokus sejauh ini (dihitung produktif). */
   focusSeconds: number;
@@ -100,6 +102,7 @@ export function pomodoroState(runningSeconds: number, config: PomodoroConfig): P
       return {
         phase: 'focus',
         cycle,
+        startSeconds: focusSeconds + breakSeconds,
         remainingSeconds: focus - rest,
         focusSeconds: focusSeconds + rest,
         breakSeconds,
@@ -113,6 +116,7 @@ export function pomodoroState(runningSeconds: number, config: PomodoroConfig): P
       return {
         phase: isLong ? 'longBreak' : 'shortBreak',
         cycle,
+        startSeconds: focusSeconds + breakSeconds,
         remainingSeconds: breakLength - rest,
         focusSeconds,
         breakSeconds: breakSeconds + rest,
@@ -124,6 +128,52 @@ export function pomodoroState(runningSeconds: number, config: PomodoroConfig): P
   // Tidak tercapai: sisa selalu < roundSeconds.
   /* v8 ignore next */
   throw new Error('unreachable');
+}
+
+export interface PomodoroTurn {
+  at: Date;
+  /** Yang dimulai pada `at`. */
+  phase: PomodoroState['phase'];
+  minutes: number;
+}
+
+/** Kapan fokus dan istirahat bergantian selama `hours` jam sejak mulai, untuk pengingatnya. */
+export function pomodoroTurns(
+  session: Pick<SessionCounters, 'started_at' | 'paused_seconds'>,
+  config: PomodoroConfig,
+  hours: number,
+): PomodoroTurn[] {
+  const start = ms(session.started_at) + session.paused_seconds * 1000;
+  const limit = hours * 60;
+  const turns: PomodoroTurn[] = [];
+  let minute = 0;
+  const add = (phase: PomodoroTurn['phase'], minutes: number) => {
+    turns.push({ at: new Date(start + minute * 60_000), phase, minutes });
+    minute += minutes;
+  };
+  for (let cycle = 1; minute <= limit; cycle += 1) {
+    if (cycle > 1) add('focus', config.focus);
+    else minute = config.focus;
+    if (minute > limit) break;
+    if (cycle % config.every === 0) add('longBreak', config.longBreak);
+    else add('shortBreak', config.shortBreak);
+  }
+  return turns;
+}
+
+/**
+ * Detik istirahat di antara dua waktu. Istirahat sudah dicatat sebagai jeda, jadi rentang diam yang
+ * melewatinya tidak boleh memotongnya sekali lagi.
+ */
+export function breakSecondsBetween(
+  session: SessionTimes & Pick<SessionCounters, 'paused_seconds'>,
+  from: Instant,
+  to: Instant,
+  config: PomodoroConfig,
+): number {
+  const breaksUntil = (at: Instant) =>
+    pomodoroState(elapsedSeconds(session, at) - session.paused_seconds, config).breakSeconds;
+  return Math.max(0, breaksUntil(to) - breaksUntil(from));
 }
 
 /**

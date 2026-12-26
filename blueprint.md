@@ -53,7 +53,7 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 5. **Bangun pagi yang benar-benar bangun.** Alarm keras yang hanya mati setelah tantangan fisik.
 6. **Offline-first.** Alarm, pengingat, dan pembatas aplikasi tetap bekerja tanpa internet.
 7. **Kerja tim yang tercatat jujur.** Board dan whiteboard bisa dibagikan ke tim. Siapa mengerjakan apa, berapa lama, dan sedang apa terlihat, dengan deteksi idle dan persetujuan anggota (Fase 5B–5C).
-8. **Uang tidak bocor diam-diam.** Gaji langsung dibagi otomatis ke pos sesuai aturan, sisa jatah selalu terlihat, dan mencatat pengeluaran cukup 2 ketukan (Fase 5D).
+8. **Uang tidak bocor diam-diam.** Gaji langsung dibagi otomatis ke pos sesuai aturan, sisa jatah selalu terlihat, dan mencatat uang keluar cukup nominal, pos, Simpan (Fase 5D).
 
 ### Non-Goal (tidak dikerjakan di v1)
 - iOS, macOS, dan Linux. Arsitekturnya memungkinkan nanti, tetapi tidak dikerjakan sekarang.
@@ -95,7 +95,7 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 | 08:00–12:00 | Kuliah. Event ini memakai `guard_mode = focus`, jadi game dan sosmed terkunci otomatis. |
 | 12:05 | Notifikasi Dzuhur. Sistem tahu ada celah 15 menit sebelum kuliah berikutnya. |
 | 19:00 | Ngoding 1 jam 30 menit (timer dari kartu Board) dan mendapat +30 menit **Waktu Santai**. |
-| 20:00 | Pengecekan **Lazy Lock**: progres hari ini 85%, aman. |
+| 20:00 | Pengecekan **Lazy Lock** (di layar: Kunci malam): progres hari ini 85%, aman. |
 | 21:00 | Main game 45 menit dari jatah 90 menit. Peringatan muncul 5 menit dan 1 menit sebelum habis. |
 | 22:30 | Mode tidur aktif. Aplikasi hiburan terkunci, membaca buku di modul **Buku** tetap boleh (tercatat sebagai Membaca). |
 | Minggu malam | **AI Coach** mengirim laporan mingguan dan menyarankan kuota minggu depan naik 10% karena target tercapai. |
@@ -153,7 +153,7 @@ Alasan pemilihan:
 | Offline & sync | Dexie (IndexedDB) + sync engine buatan sendiri (outbox + pull by `updated_at`) |
 | Backend | Supabase: PostgreSQL, Auth, Storage, Realtime, Edge Functions (Deno) |
 | Waktu & jadwal | date-fns + @date-fns/tz, `rrule` (RFC 5545), `adhan` (waktu sholat) |
-| Fitur khusus | `@excalidraw/excalidraw`, `@dnd-kit` (Board), Recharts (grafik), reader EPUB/PDF (diputuskan setelah audit Insbook) |
+| Fitur khusus | `@excalidraw/excalidraw`, `@dnd-kit` (Board), grafik digambar sendiri dengan HTML/CSS _(Recharts tidak dipakai lagi, About #233)_, reader EPUB/PDF (diputuskan setelah audit Insbook) |
 | Android native | Capacitor plugins, UsageStatsManager, AlarmManager, CameraX, ML Kit Face Detection _(Pose & MediaPipe dihapus 2026-12-21, About #132)_ |
 | Windows native | Tauri 2 + plugins (notification, autostart, single-instance, updater), crate `windows` & `sysinfo` |
 | AI | Edge Function → Claude API (model diatur lewat env `AI_MODEL`) |
@@ -341,8 +341,8 @@ Aturan lengkap ada di **[CLAUDE.md](CLAUDE.md)** (dibaca otomatis oleh Claude Co
 |---|---|
 | **Waktu Santai** | Kuota menit harian untuk semua aplikasi terbatas (game, sosmed, video), dipakai bersama di semua perangkat |
 | **Ledger Kuota** | Buku besar penambahan dan pengurangan Waktu Santai; setiap baris punya alasan, sehingga kuota selalu bisa dijelaskan |
-| **Lazy Lock** | Kunci otomatis saat progres produktif terlalu rendah pada jam tertentu; dibuka dengan menyelesaikan sesi fokus |
-| **Mode Fokus / Ketat** | Penguncian aplikasi terbatas selama event jadwal; Fokus masih punya akses darurat, Ketat tidak |
+| **Lazy Lock** | Di layar tertulis **Kunci malam**. Kunci otomatis saat progres produktif terlalu rendah pada jam tertentu; dibuka dengan menyelesaikan sesi fokus |
+| **Mode Fokus / Ketat** | Penguncian aplikasi terbatas selama event jadwal; Fokus masih bisa dibuka darurat, Ketat tidak |
 | **Akses Darurat** | Membuka aplikasi terbatas sebentar (default 5 menit) dengan "biaya" ×2 dari kuota besok |
 | **Rangkaian Rutinitas** | Urutan jadwal sederhana (mandi, sarapan, berangkat) yang dihitung mundur dari event utama |
 | **Sesi Aktivitas** | Catatan waktu produktif dari timer, input manual, reader, atau workspace |

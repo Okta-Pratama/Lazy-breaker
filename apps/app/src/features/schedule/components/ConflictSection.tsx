@@ -23,6 +23,7 @@ export function ConflictSection({
   busy,
   dayOf,
   timeZone,
+  here,
 }: {
   near: FoundConflicts;
   later: FoundConflicts;
@@ -30,6 +31,8 @@ export function ConflictSection({
   busy: readonly Occurrence[];
   dayOf: (occurrence: Occurrence) => Range;
   timeZone: string;
+  /** Alamat kalender ini, untuk tombol Kembali di formulirnya. */
+  here: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -39,7 +42,7 @@ export function ConflictSection({
     <ConflictList
       conflicts={pairs}
       prayers={prayers}
-      resolve={{ busy, dayOf }}
+      resolve={{ busy, dayOf, back: here }}
       timeZone={timeZone}
     />
   );

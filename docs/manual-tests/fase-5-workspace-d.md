@@ -22,7 +22,7 @@
 1. `pnpm android:sync`, lalu pasang APK debug (`apps/app/android/app/build/outputs/apk/debug/app-debug.apk`).
 2. Buka whiteboard → **Ekspor → PNG** → **lembar bagikan Android** muncul; pilih "Simpan ke Drive"/WhatsApp/Files → file terkirim/tersimpan dengan nama judul whiteboard.
 3. Tutup lembar bagikan tanpa memilih → tidak ada pesan error.
-4. **Produktif → Statistik → Ekspor CSV** → lembar bagikan muncul dengan file `.csv`.
+4. **Perkembangan → Unduh catatan waktu** → lembar bagikan muncul dengan file `.csv`.
 5. Mode pesawat → buka whiteboard yang pernah dibuka → gambar tetap tampil.
 
 ## 4. Windows (Tauri)
@@ -38,5 +38,5 @@
 2. Buka whiteboard itu: di bawah judul tampil "Ditautkan ke kartu …"; klik nama kartu → board terbuka dengan detail kartu itu.
 3. **Pengaturan → Produktif → Waktu menyunting whiteboard** → pilih "Belajar".
 4. Pastikan tidak ada timer berjalan. Buka whiteboard, coret terus selama ±2 menit (jeda antar coretan < 2 menit), lalu kembali ke daftar.
-5. **Produktif → Catatan waktu**: ada sesi Belajar ±2 menit hari ini. Ulangi dengan timer berjalan → tidak ada sesi tambahan.
+5. **Produktif → Fokus**: ada catatan Belajar ±2 menit hari ini. Ulangi dengan timer berjalan → tidak ada sesi tambahan.
 6. Kembalikan pengaturan ke "Tidak dicatat" → menyunting tidak menambah sesi.

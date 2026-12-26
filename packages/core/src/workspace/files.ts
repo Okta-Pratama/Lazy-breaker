@@ -1,4 +1,5 @@
 import { cleanScene, type Scene, type SceneFile } from './blb';
+import { isEffectFile } from './effects';
 
 /**
  * Gambar whiteboard di Storage (06 §5). Excalidraw 0.18 sudah memperkecil gambar yang
@@ -30,7 +31,8 @@ export interface UploadPlan {
 export function filesToUpload(scene: Scene, uploaded: ReadonlySet<string>): UploadPlan {
   const plan: UploadPlan = { upload: [], tooLarge: [] };
   for (const file of Object.values(cleanScene(scene).files)) {
-    if (!file.dataURL || uploaded.has(file.id)) continue;
+    // Gambar efek dibuat lagi dari bendanya saat memuat.
+    if (!file.dataURL || uploaded.has(file.id) || isEffectFile(file.id)) continue;
     if (dataUrlBytes(file.dataURL) > IMAGE_UPLOAD_MAX_BYTES) plan.tooLarge.push(file);
     else plan.upload.push(file);
   }
@@ -46,6 +48,27 @@ export function filesMissingData(scene: Scene): string[] {
     if (!scene.files[id]?.dataURL && !missing.includes(id)) missing.push(id);
   }
   return missing;
+}
+
+/** Scene tanpa isi gambar yang `known` (sudah tersimpan di tempat lain) dan tanpa isi gambar efek. */
+export function withoutFileData(scene: Scene, known: ReadonlySet<string>): Scene {
+  const files: Record<string, SceneFile> = {};
+  for (const [id, file] of Object.entries(scene.files)) {
+    const copy = { ...file };
+    if (known.has(id) || isEffectFile(id)) delete copy.dataURL;
+    files[id] = copy;
+  }
+  return { ...scene, files };
+}
+
+/** Isi gambar yang kosong diambil dari `sources`; yang disebut lebih dulu menang. */
+export function fillFileData(scene: Scene, ...sources: (Scene | undefined)[]): Scene {
+  const files: Record<string, SceneFile> = {};
+  for (const [id, file] of Object.entries(scene.files)) {
+    const dataURL = [scene, ...sources].map((s) => s?.files[id]?.dataURL).find(Boolean);
+    files[id] = dataURL ? { ...file, dataURL } : file;
+  }
+  return { ...scene, files };
 }
 
 const EXTENSIONS: Record<string, string> = {

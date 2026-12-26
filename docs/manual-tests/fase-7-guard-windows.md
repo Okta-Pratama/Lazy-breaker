@@ -62,20 +62,20 @@ cepat), dan satu aplikasi bank/peta bila ada.
 - [ ] Ikon tray: tooltip dan baris status di menu menunjukkan "Waktu Santai hari ini habis"
       (sebelum habis: "Sisa Waktu Santai N menit").
 
-## C. Jadwal, Lazy Lock, sesi fokus
+## C. Jadwal, Kunci malam, dan fokus
 
 - [ ] Buat jadwal dengan mode **strict** yang sedang berjalan sekarang. Buka aplikasi terbatas →
       diblokir, hitung mundur 10 detik, lalu ditutup.
 - [ ] Mode **focus**: diblokir tanpa tutup paksa; tombol utama (mis. "Mulai fokus N menit" /
-      "Buka sesi") membuka jendela utama di halaman yang tepat.
-- [ ] Lazy Lock (bila aktif di pengaturan): pada jamnya, aplikasi terbatas diblokir dengan teks Lazy Lock.
+      "Lihat fokusnya") membuka jendela utama di halaman yang tepat.
+- [ ] Kunci malam (bila menyala di pengaturan): pada jamnya, aplikasi terbatas dikunci dengan tulisan "Kunci malam aktif".
 
-## D. Akses Darurat
+## D. Buka darurat
 
-- [ ] Di layar blokir tekan **Akses darurat** → tombol baru aktif setelah hitung mundur 30 detik
+- [ ] Di layar kunci tekan **Buka darurat** → tombol baru aktif setelah hitung mundur 30 detik
       dan centang komitmen.
 - [ ] Setelah dikonfirmasi, aplikasi bisa dipakai 5 menit, lalu diblokir lagi.
-- [ ] Jatah darurat hari itu habis → tampil "Jatah akses darurat hari ini sudah habis".
+- [ ] Jatah darurat hari itu habis → tampil "Buka darurat hari ini sudah habis."
 
 ## E. Tray, ✕, single-instance
 
@@ -83,10 +83,10 @@ cepat), dan satu aplikasi bank/peta bila ada.
 - [ ] Klik kiri ikon tray / menu "Buka Lazy Breaker" → jendela muncul lagi.
 - [ ] Jalankan Lazy Breaker lagi dari Start Menu saat sudah berjalan → tidak muncul jendela
       kedua; jendela yang ada dibawa ke depan.
-- [ ] Menu tray **"Jeda Guard 15 menit"** → dialog konfirmasi. Pilih *Jeda*: aplikasi terbatas
-      bisa dibuka; status tray "Guard dijeda sampai HH.MM". Setelah 15 menit blokir kembali.
-- [ ] Setelah jeda, di aplikasi (Lazy Guard → riwayat/statistik) tercatat event
-      **service_stopped** dengan alasan pengguna.
+- [ ] Menu tray **"Jeda kunci 15 menit"** → dialog konfirmasi. Pilih *Jeda*: aplikasi terbatas
+      bisa dibuka; status tray "Kunci dijeda sampai HH.MM". Setelah 15 menit blokir kembali.
+- [ ] Setelah jeda, di aplikasi (Alarm & Kunci → Waktu Santai) angka **Kunci menyala** turun
+      di bawah 100%.
 - [ ] Menu tray **Keluar** menutup aplikasi sepenuhnya.
 
 ## F. Autostart & celah mati

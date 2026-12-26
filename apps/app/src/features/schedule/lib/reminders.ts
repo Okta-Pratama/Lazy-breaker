@@ -181,6 +181,11 @@ export function meetingRoute(key: string | undefined): string | null {
   return source === 'meeting' && id && date ? `/schedule/meeting/${id}?date=${date}` : null;
 }
 
+/** Pengingat istirahat membuka timernya. */
+export function focusRoute(key: string | undefined): string | null {
+  return key?.startsWith('focus:') ? '/focus?view=log' : null;
+}
+
 /** Notifikasi Keuangan membuka layarnya sendiri; pengingat malam langsung ke catat pengeluaran. */
 export function financeRoute(key: string | undefined): string | null {
   if (!key?.startsWith('finance:')) return null;

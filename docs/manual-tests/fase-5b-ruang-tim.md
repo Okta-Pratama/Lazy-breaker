@@ -18,31 +18,31 @@ perangkat, akun (A/B), dan langkah terakhir.
    Notifikasi bisa dicoba.
 
 ## Membuat ruang & undangan (akun A)
-- [ ] Produktif › tombol ruang di kanan atas (tertulis "Ruang Pribadi") › **Kelola ruang** › **Buat ruang tim**: isi nama + pilih warna → halaman ruang terbuka, A tercatat sebagai Pemilik ("Kamu").
-- [ ] **Undang anggota** › Peran Editor › email kosong › **Buat undangan** → tautan tampil sekali; **Salin tautan** berhasil; di HP tombol **Bagikan** membuka lembar bagikan.
-- [ ] Undangan muncul di **Undangan aktif**; **Cabut** menghapusnya dari daftar, dan tautan yang dicabut ditolak saat dibuka.
-- [ ] Undangan **lewat email** (isi email akun B) → B melihatnya di Produktif › Kelola ruang › **Undangan untukmu** (tanpa email masuk ke kotak surat, ini memang disengaja).
+- [ ] Produktif › "Ruang Pribadi" (HP: di bawah judul, PC: kanan atas) › **Buat ruang tim**: isi nama + pilih warna → tab **Tim** terbuka, A tercatat sebagai Pemilik ("Kamu").
+- [ ] Tab **Tim** › **Undang** › Peran Editor › email kosong › **Buat undangan** → tautan tampil sekali; **Salin tautan** berhasil; di HP tombol **Bagikan** membuka lembar bagikan.
+- [ ] Undangan muncul di **Undangan yang masih berlaku**; tanda silang di kanannya membatalkannya, dan tautan yang dibatalkan ditolak saat dibuka. Undangan yang sudah diterima atau kedaluwarsa tidak tampil di daftar itu.
+- [ ] Undangan **lewat email** (isi email akun B) → B melihatnya di atas halaman Produktif, **Undangan untukmu** (tanpa email masuk ke kotak surat, ini memang disengaja).
 
 ## Bergabung (akun B)
 - [ ] Buka tautan undangan **sebelum masuk akun** → diminta masuk/daftar → setelah masuk (dan onboarding bila akun baru), aplikasi kembali ke halaman undangan.
 - [ ] Layar persetujuan menjelaskan apa yang dicatat, siapa yang melihat, apa yang tidak pernah dibagikan, dan cara berhenti. **Bergabung** baru aktif setelah kotak persetujuan dicentang.
-- [ ] Setelah bergabung: halaman ruang terbuka, board & whiteboard ruang tim langsung ada (tanpa menunggu), pemberitahuan "Kamu bergabung ke …" muncul.
+- [ ] Setelah bergabung: tab Tim terbuka, papan tugas & papan tulis ruang tim langsung ada (tanpa menunggu), pemberitahuan "Kamu bergabung ke …" muncul.
 - [ ] Tautan yang sama dibuka lagi → "Kamu sudah menjadi anggota ruang ini" + tombol **Buka ruang**.
 - [ ] Undangan kedaluwarsa/dicabut/untuk email lain memberi pesan yang jelas (bukan halaman kosong).
 
 ## Bekerja bersama
-- [ ] Pemilih ruang di **Produktif** dan **Workspace**: ganti ke ruang tim → hanya board/whiteboard ruang itu yang tampil; board/whiteboard baru dibuat di ruang yang sedang aktif.
+- [ ] Pemilih ruang di **Produktif**: ganti ke ruang tim → hanya tugas, papan, dan buku ruang itu yang tampil; yang baru dibuat masuk ke ruang yang sedang aktif.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).
 - [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak masuk antrean gagal di Pengaturan › Sinkronisasi).
-- [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul lingkaran inisial B; di HP B kartu itu muncul di **Hari Ini › Ditugaskan ke saya**.
+- [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul lingkaran inisial B; di HP B kartu itu muncul di **Hari Ini › Tugas**.
 - [ ] **Komentar**: ketik `@` lalu awal nama anggota → saran nama muncul → pilih → kirim. Ubah dan hapus komentar sendiri; komentar orang lain tidak punya tombol ubah/hapus.
-- [ ] Halaman ruang › **Riwayat**: kartu dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat dengan nama yang benar.
+- [ ] Tab **Tim** › **Riwayat** (5 terbaru, **Lihat semua** untuk sisanya): tugas dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat per hari dengan nama yang benar.
 - [ ] Whiteboard tim disunting A dan B bergantian (juga satu offline lalu online lagi) → coretan keduanya tergabung; bila bentrok di elemen yang sama muncul salinan konflik.
 
 ## Peran
 - [ ] A mengubah peran B menjadi **Pembaca** → di perangkat B setelah sync: keterangan "Kamu Pembaca di ruang ini…", tidak ada tombol Board baru / tambah kartu / tambah kolom / simpan kartu, kartu tidak bisa digeser, whiteboard terbuka dalam mode lihat. B **tetap bisa berkomentar**.
 - [ ] Admin tidak bisa mengubah/mengeluarkan Pemilik; pilihan peran yang tampil tidak lebih tinggi dari perannya sendiri.
-- [ ] A **Pindahkan kepemilikan** ke B → B menjadi Pemilik, A menjadi Admin.
+- [ ] A memilih **Pemilik** di kotak peran B (tombol pengaturan › Pengaturan nama ruang) → muncul pertanyaan → **Jadikan pemilik** → B menjadi Pemilik, A menjadi Admin.
 
 ## Notifikasi (akun B, izin notifikasi aktif)
 - [ ] A menugaskan kartu ke B → notifikasi "A menugaskan "…" kepadamu" muncul di HP/PC B setelah sync. Ketuk → board kartu itu terbuka.
@@ -53,7 +53,7 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] Windows: toast muncul walau jendela diperkecil ke tray.
 
 ## Keluar & dikeluarkan
-- [ ] B **Keluar dari ruang** → kembali ke daftar ruang; board/whiteboard ruang itu hilang dari perangkat B; pemilih ruang kembali ke Ruang Pribadi.
+- [ ] B **Keluar dari ruang** → kembali ke Produktif; papan tugas & papan tulis ruang itu hilang dari perangkat B; pemilih ruang kembali ke Ruang Pribadi.
 - [ ] A **mengeluarkan** B saat B offline dengan perubahan belum terkirim → saat B online: pemberitahuan "Kamu tidak lagi menjadi anggota … N perubahan yang belum terkirim ikut dibuang", data ruang hilang dari perangkat B.
 - [ ] Pemilik tidak bisa keluar sebelum memindahkan kepemilikan (tombol diganti keterangan).
 - [ ] A **Hapus ruang** → semua anggota kehilangan ruang itu setelah sync.

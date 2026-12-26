@@ -50,9 +50,13 @@ export function useGuardRows(): GuardRows | undefined {
 }
 
 /** Zona waktu & awal hari pengguna + hari produktif sekarang. */
-export function useGuardDay(
-  now: Date,
-): { timeZone: string; dayStart: string; today: LocalDay } | undefined {
+export interface GuardDay {
+  timeZone: string;
+  dayStart: string;
+  today: LocalDay;
+}
+
+export function useGuardDay(now: Date): GuardDay | undefined {
   const profile = useProfile();
   if (profile === undefined) return undefined;
   const timeZone = profile?.timezone ?? 'Asia/Jakarta';
@@ -60,10 +64,10 @@ export function useGuardDay(
   return { timeZone, dayStart, today: productiveDay(now, { timeZone, dayStart }) };
 }
 
-/** Menit produktif berbobot hari ini (untuk status Lazy Lock). */
+/** Menit produktif berbobot hari ini (untuk Kunci malam). */
 export function productiveMinutesToday(
   rows: Pick<GuardRows, 'sessions' | 'types'>,
-  day: { timeZone: string; dayStart: string; today: LocalDay },
+  day: GuardDay,
   now: Date,
 ): number {
   const totals = dailyTotals(rows.sessions, rows.types, { ...day, now });

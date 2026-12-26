@@ -2,7 +2,7 @@ import { newId, type RowOf } from '@lazy-breaker/core';
 import { createRepository, LazyBreakerDb } from '@lazy-breaker/db';
 import type { InstalledApp } from '@lazy-breaker/platform';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { saveSelection, selectableApps, toCategory } from './apps';
+import { capChoices, saveSelection, selectableApps, toCategory } from './apps';
 
 const USER = '00000000-0000-4000-8000-000000000001';
 const DEVICE = '00000000-0000-4000-8000-0000000000d1';
@@ -27,6 +27,17 @@ describe('selectableApps', () => {
   it('kategori tak dikenal menjadi other', () => {
     expect(toCategory('productivity')).toBe('other');
     expect(toCategory('game')).toBe('game');
+  });
+});
+
+describe('capChoices', () => {
+  it('ikut Waktu Santai lebih dulu, selalu terkunci paling akhir', () => {
+    expect(capChoices(null)).toEqual([null, 15, 30, 45, 60, 90, 120, 0]);
+    expect(capChoices(30)).toEqual(capChoices(null));
+  });
+
+  it('batas lama yang diketik sendiri tetap ada di urutannya', () => {
+    expect(capChoices(25)).toEqual([null, 15, 25, 30, 45, 60, 90, 120, 0]);
   });
 });
 

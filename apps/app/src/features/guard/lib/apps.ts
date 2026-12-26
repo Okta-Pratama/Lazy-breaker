@@ -1,6 +1,7 @@
 import type { RowOf } from '@lazy-breaker/core';
 import type { Repository } from '@lazy-breaker/db';
 import type { InstalledApp } from '@lazy-breaker/platform';
+import { withCurrent } from '@/shared/with-current';
 
 type GuardCategory = RowOf<'guard_apps'>['category'];
 const CATEGORIES = new Set<GuardCategory>(['game', 'social', 'video', 'chat', 'browser', 'other']);
@@ -29,6 +30,16 @@ export function selectableApps(
     .filter((app) => !blocked.has(app.id))
     .sort((a, b) => Number(suggested(b)) - Number(suggested(a)) || a.label.localeCompare(b.label));
 }
+
+/**
+ * Batas satu aplikasi per hari yang bisa dipilih: `null` = ikut Waktu Santai saja, 0 = selalu
+ * terkunci.
+ */
+export const capChoices = (current: number | null): (number | null)[] => [
+  null,
+  ...withCurrent([15, 30, 45, 60, 90, 120], current || 30),
+  0,
+];
 
 /**
  * Simpan pilihan untuk perangkat ini: dipilih → is_limited true; tidak dipilih tapi pernah

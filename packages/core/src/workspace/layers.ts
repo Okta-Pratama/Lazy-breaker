@@ -1,4 +1,20 @@
 import type { SceneElement } from './blb';
+import { isEffect } from './effects';
+import {
+  customOf,
+  edited,
+  groupsOf,
+  hiddenMark,
+  isRecord,
+  num,
+  str,
+  withCustom,
+  type Custom,
+  type EditStamp,
+  type Elements,
+  type HiddenMark,
+} from './element';
+import { isVector } from './vector';
 
 /**
  * Daftar lapisan papan tulis (06 §4.4). Excalidraw hanya mengenal urutan elemen, `frameId`, dan
@@ -42,35 +58,7 @@ export interface LayerPlace {
 
 export type DropPosition = 'before' | 'inside' | 'after';
 
-export interface EditStamp {
-  nonce: number;
-  now: number;
-}
-
 export const LAYER_NAME_MAX = 200;
-
-type Elements = readonly SceneElement[];
-type Custom = Record<string, unknown>;
-
-const num = (value: unknown, fallback = 0) =>
-  typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-const str = (value: unknown) => (typeof value === 'string' ? value : '');
-const isRecord = (value: unknown): value is Custom => typeof value === 'object' && value !== null;
-const customOf = (e: SceneElement): Custom => (isRecord(e.customData) ? e.customData : {});
-const groupsOf = (e: SceneElement): string[] =>
-  Array.isArray(e.groupIds) ? e.groupIds.filter((g): g is string => typeof g === 'string') : [];
-
-interface HiddenMark {
-  by: string;
-  opacity: number;
-  locked: boolean;
-}
-
-function hiddenMark(e: SceneElement): HiddenMark | null {
-  const mark = customOf(e).lbHidden;
-  if (!isRecord(mark)) return null;
-  return { by: str(mark.by), opacity: num(mark.opacity, 100), locked: mark.locked === true };
-}
 
 function groupName(members: Elements, groupId: string): string {
   for (const e of members) {
@@ -82,7 +70,8 @@ function groupName(members: Elements, groupId: string): string {
 }
 
 export function readLayers(elements: Elements): Layer[] {
-  const alive = elements.filter((e) => !e.isDeleted);
+  // Gambar efek bagian dari bendanya, bukan lapisan sendiri.
+  const alive = elements.filter((e) => !e.isDeleted && !isEffect(e));
   const byId = new Map(alive.map((e) => [e.id, e]));
   const position = new Map(alive.map((e, i) => [e.id, i]));
   const bound = new Map<string, SceneElement[]>();
@@ -117,7 +106,7 @@ export function readLayers(elements: Elements): Layer[] {
     return {
       id: e.id,
       kind: 'element',
-      type: formula ? 'formula' : e.type,
+      type: formula ? 'formula' : isVector(e) ? 'vector' : e.type,
       name: str(customOf(e).lbName),
       text: [e, ...texts].map((t) => str(t.text).trim()).find(Boolean) ?? '',
       ...flags(elementIds),
@@ -246,14 +235,6 @@ export function resolveDrop(
   };
 }
 
-const edited = (e: SceneElement, patch: Custom, { nonce, now }: EditStamp): SceneElement => ({
-  ...e,
-  ...patch,
-  version: e.version + 1,
-  versionNonce: nonce,
-  updated: now,
-});
-
 /** Geseran supaya benda yang pindah bingkai tetap terlihat (bingkai memotong isinya). */
 function shiftInto(block: Elements, from: SceneElement | undefined, to: SceneElement) {
   const left = Math.min(...block.map((e) => num(e.x)));
@@ -331,12 +312,6 @@ function patchLayer(
   });
   return next.some((e, i) => e !== elements[i]) ? next : null;
 }
-
-const withCustom = (e: SceneElement, key: string, value: unknown): Custom => {
-  const custom = Object.fromEntries(Object.entries(customOf(e)).filter(([k]) => k !== key));
-  if (value !== undefined) custom[key] = value;
-  return { customData: Object.keys(custom).length > 0 ? custom : undefined };
-};
 
 const revealed = (e: SceneElement, mark: HiddenMark): Custom => ({
   opacity: mark.opacity,

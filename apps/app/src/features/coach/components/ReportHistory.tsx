@@ -1,43 +1,67 @@
-import { Badge, cn } from '@lazy-breaker/ui';
+import { ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { Fold } from '@/shared/Fold';
+import { useBackState } from '@/shared/use-back-to';
 import type { CoachReportView } from '../lib/data';
 import { formatPeriod } from '../lib/format';
 
+const SHORT_LIST = 4;
+
+/** Laporan lain, terbaru dulu. Dibuka lewat alamatnya, jadi Kembali dan gulirannya wajar. */
 export function ReportHistory({
   reports,
-  selectedId,
-  onSelect,
+  shownId,
 }: {
-  reports: CoachReportView[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  reports: readonly CoachReportView[];
+  shownId: string;
 }) {
   const { t, i18n } = useTranslation();
+  // Asalnya ikut dibawa, supaya Kembali tetap pulang ke tempat laporannya dibuka.
+  const back = useBackState();
+  const [showAll, setShowAll] = useState(false);
+  if (reports.length < 2) return null;
+  const hidden = showAll || reports.length <= SHORT_LIST + 1 ? 0 : reports.length - SHORT_LIST;
   return (
-    <section aria-labelledby="coach-history">
-      <h2 id="coach-history" className="mb-2 text-base font-semibold">
-        {t('coach.history.title')}
-      </h2>
-      <ul className="flex flex-col gap-2">
-        {reports.map((r) => (
-          <li key={r.id}>
-            <button
-              type="button"
-              aria-current={r.id === selectedId ? 'true' : undefined}
-              onClick={() => onSelect(r.id)}
-              className={cn(
-                'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border bg-card p-4 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                r.id === selectedId && 'border-primary',
-              )}
-            >
-              <span className="font-medium">
-                {formatPeriod(r.periodStart, r.periodEnd, i18n.language)}
-              </span>
-              <Badge variant="outline">{t(`coach.history.status.${r.status}`)}</Badge>
-            </button>
-          </li>
-        ))}
+    <Section id="coach-history" title={t('coach.history.title')}>
+      <ul className="divide-y border-t text-sm">
+        {reports.slice(0, reports.length - hidden).map((report, i) => {
+          const applied = report.suggestions.filter((s) => s.state === 'applied').length;
+          const shown = report.id === shownId;
+          return (
+            <ListRow
+              key={report.id}
+              {...(shown ? { 'aria-current': 'true' as const } : {})}
+              title={
+                shown ? (
+                  formatPeriod(report.periodStart, report.periodEnd, i18n.language)
+                ) : (
+                  <Link
+                    to={i === 0 ? '/coach' : `/coach?report=${report.id}`}
+                    state={back}
+                    className={ROW_LINK_CLASS}
+                  >
+                    {formatPeriod(report.periodStart, report.periodEnd, i18n.language)}
+                  </Link>
+                )
+              }
+              note={
+                shown
+                  ? t('coach.history.shown')
+                  : applied > 0
+                    ? t('coach.history.applied', { count: applied })
+                    : null
+              }
+            />
+          );
+        })}
       </ul>
-    </section>
+      {hidden > 0 ? (
+        <Fold open={false} onToggle={() => setShowAll(true)}>
+          {t('coach.history.more', { count: hidden })}
+        </Fold>
+      ) : null}
+    </Section>
   );
 }

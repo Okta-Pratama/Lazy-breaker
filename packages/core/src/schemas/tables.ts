@@ -7,7 +7,7 @@ import {
 } from './settings';
 
 /**
- * Skema baris untuk 33 tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
+ * Skema baris untuk tabel yang disinkronkan (sumber: supabase/migrations, 02-database §6).
  * Dipakai untuk memvalidasi data dari Supabase dan Dexie sebelum masuk ke aplikasi.
  * Enum mengikuti `check (... in (...))` di SQL persis.
  */
@@ -402,6 +402,13 @@ export const whiteboardFramesRowSchema = z.object({
   removed_at: nullable(timestamp),
 });
 
+/** Potongan rancangan milik sendiri; `content` = SavedDesign (workspace/saved.ts). */
+export const designComponentsRowSchema = z.object({
+  ...syncable,
+  name: z.string().min(1),
+  content: json,
+});
+
 // ---------- Lazy Guard ----------
 export const guardAppsRowSchema = z.object({
   ...syncable,
@@ -631,6 +638,7 @@ export const rowSchemas = {
   whiteboards: whiteboardsRowSchema,
   whiteboard_files: whiteboardFilesRowSchema,
   whiteboard_frames: whiteboardFramesRowSchema,
+  design_components: designComponentsRowSchema,
   boards: boardsRowSchema,
   board_columns: boardColumnsRowSchema,
   cards: cardsRowSchema,

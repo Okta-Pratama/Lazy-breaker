@@ -28,7 +28,7 @@ export function Fold({
         className,
       )}
     >
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 flex-1">{children}</span>
       <ChevronDown
         aria-hidden="true"
         className={cn('size-[18px] shrink-0 transition-transform', open && 'rotate-180')}

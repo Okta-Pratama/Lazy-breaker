@@ -142,3 +142,38 @@ export function allocate(
   const unallocated = split(null, amount);
   return { allocation, shortfall, unallocated };
 }
+
+/** Pecahan terkecil yang masih enak dibaca: satu persen. */
+const SHARE_STEP = 100;
+
+/**
+ * "Sesuaikan yang lain": pos `keepId` (yang baru diubah) tetap, dan pos persen lain di tingkat yang
+ * sama diskalakan sampai jumlahnya tepat 100%, supaya pengguna tidak menghitung sendiri.
+ */
+export function balanceShares(
+  shares: readonly { id: string; value: number }[],
+  keepId: string | null,
+): Record<string, number> {
+  const kept = shares.find((s) => s.id === keepId);
+  const others = shares.filter((s) => s !== kept);
+  if (others.length === 0) return kept ? { [kept.id]: FULL } : {};
+  const keep = kept ? Math.min(FULL, Math.max(0, kept.value)) : 0;
+  const rest = FULL - keep;
+  const total = others.reduce((sum, s) => sum + s.value, 0);
+  const parts = others.map((s) => {
+    const exact = total > 0 ? (s.value * rest) / total : rest / others.length;
+    const base = Math.floor(exact / SHARE_STEP) * SHARE_STEP;
+    return { id: s.id, base, fraction: exact - base };
+  });
+  let left = rest - parts.reduce((sum, part) => sum + part.base, 0);
+  for (const part of [...parts].sort((a, b) => b.fraction - a.fraction)) {
+    if (left <= 0) break;
+    const add = Math.min(SHARE_STEP, left);
+    part.base += add;
+    left -= add;
+  }
+  return Object.fromEntries([
+    ...(kept ? [[kept.id, keep] as const] : []),
+    ...parts.map((part) => [part.id, part.base] as const),
+  ]);
+}

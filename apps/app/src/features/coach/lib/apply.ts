@@ -3,14 +3,9 @@
  * terjadi di sini, setelah pengguna menekan tombol, dan angkanya di-clamp ulang terhadap
  * pengaturan terbaru (bisa sudah berubah sejak laporan dibuat).
  */
-import {
-  BONUS_MAX_MINUTES,
-  clampBaseQuota,
-  clampDailyGoal,
-  type CoachAction,
-  type LocalDay,
-} from '@lazy-breaker/core';
+import { type CoachAction, type LocalDay, type SyncTableName } from '@lazy-breaker/core';
 import type { LazyBreakerDb, Repository } from '@lazy-breaker/db';
+import { changeOf } from './changes';
 import {
   parseGuardSettings,
   parseProductivitySettings,
@@ -30,59 +25,49 @@ export interface CoachActionContext {
   today: LocalDay;
 }
 
+/** Tabel yang bisa disentuh satu saran, untuk "Urungkan". */
+export const SUGGESTION_TABLES: readonly SyncTableName[] = [
+  'user_settings',
+  'quota_ledger',
+  'coach_reports',
+];
+
 /** Jalankan aksi; `add_event` hanya membuka form (ditangani UI), di sini tidak menulis apa pun. */
-export async function runCoachAction(
+async function runCoachAction(
   ctx: CoachActionContext,
   reportId: string,
   action: CoachAction,
 ): Promise<void> {
-  switch (action.type) {
-    case 'adjust_base_quota':
-      await updateSettingsRow(ctx.db, ctx.settings, ctx.userId, (row) => {
-        const guard = parseGuardSettings(row.guard);
-        return {
-          guard: { ...guard, baseDailyMinutes: clampBaseQuota(action.payload.minutes, guard) },
-        };
-      });
-      return;
-    case 'set_goal':
-      await updateSettingsRow(ctx.db, ctx.settings, ctx.userId, (row) => {
-        const productivity = parseProductivitySettings(row.productivity);
-        return {
-          productivity: {
-            ...productivity,
-            dailyTargetMinutes: clampDailyGoal(
-              action.payload.dailyTargetMinutes,
-              productivity.dailyTargetMinutes,
-            ),
-          },
-        };
-      });
-      return;
-    case 'bonus_once': {
-      // Satu bonus per laporan (indeks unik user_id+reason+ref_id di server juga menjaga ini).
-      const existing = await ctx.db.rows('quota_ledger').toArray();
-      if (
-        existing.some(
-          (r) => r.reason === 'coach_adjust' && r.ref_id === reportId && r.deleted_at === null,
-        )
-      ) {
-        return;
-      }
-      await ctx.ledger.create({
-        ledger_date: ctx.today,
-        delta_minutes: Math.min(BONUS_MAX_MINUTES, Math.max(1, action.payload.minutes)),
-        reason: 'coach_adjust',
-        ref_table: 'coach_reports',
-        ref_id: reportId,
-        note: null,
-        created_by: 'coach',
-      });
+  if (action.type === 'add_event') return;
+  if (action.type === 'bonus_once') {
+    // Satu bonus per laporan (indeks unik user_id+reason+ref_id di server juga menjaga ini).
+    const existing = await ctx.db.rows('quota_ledger').toArray();
+    if (
+      existing.some(
+        (r) => r.reason === 'coach_adjust' && r.ref_id === reportId && r.deleted_at === null,
+      )
+    ) {
       return;
     }
-    case 'add_event':
-      return;
+    await ctx.ledger.create({
+      ledger_date: ctx.today,
+      delta_minutes: action.payload.minutes,
+      reason: 'coach_adjust',
+      ref_table: 'coach_reports',
+      ref_id: reportId,
+      note: null,
+      created_by: 'coach',
+    });
+    return;
   }
+  await updateSettingsRow(ctx.db, ctx.settings, ctx.userId, (row) => {
+    const guard = parseGuardSettings(row.guard);
+    const productivity = parseProductivitySettings(row.productivity);
+    const { minutes } = changeOf(action, { guard, productivity });
+    return action.type === 'adjust_base_quota'
+      ? { guard: { ...guard, baseDailyMinutes: minutes } }
+      : { productivity: { ...productivity, dailyTargetMinutes: minutes } };
+  });
 }
 
 function nextStatus(states: SuggestionState[], fallback: CoachReportView['status']) {
@@ -91,21 +76,20 @@ function nextStatus(states: SuggestionState[], fallback: CoachReportView['status
   return fallback;
 }
 
-/** Simpan status satu saran dan perbarui status laporan. */
+/** Simpan jawaban satu saran dan perbarui status laporannya. */
 export async function setSuggestionState(
-  ctx: CoachActionContext,
+  ctx: Pick<CoachActionContext, 'reports'>,
   report: CoachReportView,
   suggestion: StoredSuggestion,
   state: Exclude<SuggestionState, null>,
 ): Promise<void> {
-  const raw = report.rawSuggestions.map((item, index) =>
+  const answered = (item: unknown, index: number) =>
     index === suggestion.index && item !== null && typeof item === 'object'
       ? { ...item, state }
-      : item,
-  );
+      : item;
   const states = report.suggestions.map((s) => (s.index === suggestion.index ? state : s.state));
   await ctx.reports.update(report.id, {
-    suggestions: raw,
+    suggestions: report.rawSuggestions.map(answered),
     status: nextStatus(states, report.status),
   });
 }
@@ -117,21 +101,4 @@ export async function applySuggestion(
 ): Promise<void> {
   if (suggestion.action) await runCoachAction(ctx, report.id, suggestion.action);
   await setSuggestionState(ctx, report, suggestion, 'applied');
-}
-
-/** Kartu "jatah dasar disarankan" (bila tidak ada saran adjust_base_quota). */
-export async function applySuggestedBase(
-  ctx: CoachActionContext,
-  report: CoachReportView,
-  minutes: number,
-): Promise<void> {
-  await runCoachAction(ctx, report.id, { type: 'adjust_base_quota', payload: { minutes } });
-  await ctx.reports.update(report.id, { status: 'accepted' });
-}
-
-export async function dismissReport(
-  ctx: CoachActionContext,
-  report: CoachReportView,
-): Promise<void> {
-  await ctx.reports.update(report.id, { status: 'dismissed' });
 }

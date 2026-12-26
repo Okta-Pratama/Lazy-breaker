@@ -5,10 +5,11 @@ import { useData } from './data/data-context';
 import { useSyncStatus } from './data/hooks';
 
 /**
- * Baru masuk di perangkat ini dan profil belum tersinkron. Selama sync berjalan tampil status
- * memuat (bukan layar kosong); offline/gagal → minta internet sekali dengan tombol coba lagi.
+ * Baru masuk di perangkat ini dan datanya belum lengkap. Selama sync berjalan tampil status memuat
+ * (bukan layar kosong); offline/gagal → minta internet dengan tombol coba lagi.
+ * `onOpenAnyway` = sebagian data sudah ada, jadi pengguna boleh masuk dulu.
  */
-export function FirstSync() {
+export function FirstSync({ onOpenAnyway }: { onOpenAnyway?: () => void }) {
   const { t } = useTranslation();
   const { engine } = useData();
   const status = useSyncStatus();
@@ -17,24 +18,38 @@ export function FirstSync() {
       <div
         role="status"
         aria-busy="true"
-        className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground"
+        className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center"
       >
         <LoaderCircle
           aria-hidden="true"
-          className="size-6 animate-spin motion-reduce:animate-none"
+          className="size-6 animate-spin text-muted-foreground motion-reduce:animate-none"
           strokeWidth={1.75}
         />
-        {t('auth.firstSync.loading')}
+        <div>
+          <p className="font-medium">{t('auth.firstSync.loading')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t('auth.firstSync.once')}</p>
+        </div>
       </div>
     );
   }
   return (
     <EmptyState
       icon={CloudOff}
-      title={t('auth.firstSync.title')}
-      description={t('auth.firstSync.description')}
+      title={t(onOpenAnyway ? 'auth.firstSync.partialTitle' : 'auth.firstSync.title')}
+      description={t(
+        onOpenAnyway ? 'auth.firstSync.partialDescription' : 'auth.firstSync.description',
+      )}
     >
-      <Button onClick={() => void engine.syncNow()}>{t('auth.firstSync.retry')}</Button>
+      <div className="flex flex-wrap justify-center gap-4">
+        <Button size="lg" onClick={() => void engine.syncNow()}>
+          {t('auth.firstSync.retry')}
+        </Button>
+        {onOpenAnyway ? (
+          <Button size="lg" variant="outline" onClick={onOpenAnyway}>
+            {t('auth.firstSync.openAnyway')}
+          </Button>
+        ) : null}
+      </div>
     </EmptyState>
   );
 }

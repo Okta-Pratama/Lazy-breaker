@@ -17,6 +17,7 @@ import {
   type WhiteboardRemote,
   type WhiteboardSaver,
 } from '@lazy-breaker/db';
+import { draftRescue } from '@/app/data/draft-rescue';
 import { renderFrame, renderThumbnail } from './render';
 
 export interface SaverContext {
@@ -85,6 +86,7 @@ export function whiteboardServices(ctx: SaverContext): Pick<Entry, 'saver' | 'fr
     }),
     thumbnail: renderThumbnail,
     pushRows: () => entry.ctx.syncNow(),
+    rescue: draftRescue(ctx.userId),
     onSaved: (id) => {
       entry.frames
         .refresh(id)

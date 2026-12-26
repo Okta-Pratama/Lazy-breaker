@@ -54,6 +54,13 @@ export function formatClock(instant: Date, timeZone: string, locale: string): st
   }).format(instant);
 }
 
+/** Jam dinding digeser sekian menit; lewat tengah malam kembali dari 00:00. */
+export function clockPlus(clock: string, minutes: number): string {
+  const total = (((parseClock(clock) + minutes) % 1440) + 1440) % 1440;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+}
+
 /** Jam dinding tanpa tanggal (`08:00[:00]`), ditulis sama dengan di daftar: "08.00". */
 export function formatWallClock(clock: string, locale: string): string {
   return formatClock(new Date(`2000-01-01T${shortClock(clock)}:00Z`), 'UTC', locale);
@@ -84,7 +91,8 @@ export function otherZoneClock(
 export function formatDay(
   day: LocalDay,
   locale: string,
-  style: 'long' | 'medium' | 'short' | 'weekday' = 'long',
+  /** `date`: tanpa nama hari, dengan tahun. */
+  style: 'long' | 'medium' | 'short' | 'weekday' | 'date' = 'long',
 ): string {
   // Tengah hari UTC supaya tanggal tidak bergeser di zona mana pun saat diformat sebagai UTC.
   const date = new Date(`${day}T12:00:00Z`);
@@ -95,7 +103,9 @@ export function formatDay(
         ? { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }
         : style === 'short'
           ? { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }
-          : { weekday: 'short', timeZone: 'UTC' };
+          : style === 'date'
+            ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }
+            : { weekday: 'short', timeZone: 'UTC' };
   return new Intl.DateTimeFormat(locale, options).format(date);
 }
 

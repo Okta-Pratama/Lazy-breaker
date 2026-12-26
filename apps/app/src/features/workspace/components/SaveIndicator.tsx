@@ -5,6 +5,7 @@ import {
   CloudOff,
   HardDrive,
   LoaderCircle,
+  TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ const ICONS: Record<SaveStatus, LucideIcon> = {
   offline: CloudOff,
   pending: HardDrive,
   error: CloudAlert,
+  unsaved: TriangleAlert,
 };
 
 /** Status simpan editor (06 §5); teks disembunyikan di layar sempit, tetap dibaca pembaca layar. */
@@ -28,7 +30,7 @@ export function SaveIndicator({ status }: { status: SaveStatus }) {
       role="status"
       className={cn(
         'flex items-center gap-1.5 px-1 text-xs text-muted-foreground',
-        status === 'error' && 'text-destructive',
+        (status === 'error' || status === 'unsaved') && 'text-destructive',
       )}
     >
       <Icon

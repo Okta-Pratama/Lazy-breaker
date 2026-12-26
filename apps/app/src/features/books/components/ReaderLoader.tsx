@@ -13,6 +13,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { usePlatform } from '@/app/use-platform';
+import { useBackTo } from '@/shared/use-back-to';
 import { BookFileError, loadBookFile, type BookFileErrorCode } from '../lib/book-file';
 import { type BookData } from '../lib/hooks';
 import { readOwnPosition, type ResumeOffer } from '../lib/progress-store';
@@ -65,11 +66,12 @@ async function resolveStart(input: {
 
 export function FullscreenMessage({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const backTo = useBackTo('/focus?view=books');
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/books" aria-label={t('common.back')}>
+          <Link to={backTo} aria-label={t('common.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

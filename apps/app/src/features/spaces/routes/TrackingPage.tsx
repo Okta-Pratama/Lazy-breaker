@@ -1,19 +1,17 @@
 import { can } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
-import { Skeleton } from '@lazy-breaker/ui';
+import { Section, Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
-import { PAGE_CLASS, PageHeader } from '@/shared/Page';
-import { LiveStatusList } from '../components/LiveStatusList';
+import { Page } from '@/shared/Page';
 import { SpaceActivityList } from '../components/SpaceActivityList';
-import { SpaceBadge } from '../components/SpaceBadge';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { TeamReportSection } from '../components/TeamReportSection';
-import { useMemberNames, useMemberProfiles, useMySpace, useSpaceLive } from '../lib/hooks';
+import { useMemberNames, useMemberProfiles, useMySpace } from '../lib/hooks';
 
-/** `/spaces/:id/tracking`: status langsung anggota, laporan jam, dan riwayat (11-fitur-tim §5.2, §5.4). */
+/** `/spaces/:id/tracking`: laporan jam dan riwayat lengkap (11-fitur-tim §5.4). Status anggota ada di tab Tim. */
 export function Component() {
   const { t } = useTranslation();
   const { spaceId } = useParams();
@@ -22,7 +20,6 @@ export function Component() {
   const mine = useMySpace(spaceId);
   const nameOf = useMemberNames(spaceId);
   const profiles = useMemberProfiles(spaceId);
-  const { statuses, connected } = useSpaceLive(spaceId);
   const cards = useLiveRows(
     () =>
       spaceId ? db.rows('cards').where('space_id').equals(spaceId).toArray() : Promise.resolve([]),
@@ -34,46 +31,30 @@ export function Component() {
     return rows.filter((s) => s.deleted_at === null);
   }, [db, spaceId]);
 
-  if (mine === undefined || statuses === undefined) {
-    return (
-      <div className={PAGE_CLASS} aria-busy="true">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="mt-5 h-40 w-full" />
-      </div>
-    );
-  }
-  if (mine === null || mine.kind === 'personal') return <SpaceNotFound />;
-
+  if (mine === null || mine?.kind === 'personal') return <SpaceNotFound />;
+  // Pembaca tidak melihat laporan jam (11-fitur-tim §3): baginya halaman ini hanya riwayat.
+  const seesReport = mine !== undefined && can(mine.role, 'use_timer');
+  const seeAll = mine !== undefined && can(mine.role, 'see_all_reports');
   const titles = new Map((cards ?? []).map((c) => [c.id, c.title]));
   const cardTitleOf = (id: string | null) => (id ? (titles.get(id) ?? null) : null);
-  const seeAll = can(mine.role, 'see_all_reports');
-  const seeOwn = can(mine.role, 'use_timer');
 
   return (
-    <div className={PAGE_CLASS}>
-      <PageHeader
-        title={t('spaces.tracking.titleOf', { name: mine.space.name })}
-        description={t('spaces.tracking.privacy')}
-        backTo={`/spaces/${mine.space.id}`}
-        actions={<SpaceBadge space={mine.space} />}
-      />
-      <div className="mt-5 flex flex-col gap-5">
-        <section aria-labelledby="live-title" className="rounded-lg border bg-card p-5">
-          <h2 id="live-title" className="text-base font-semibold tracking-tight">
-            {t('spaces.tracking.liveTitle')}
-          </h2>
-          <LiveStatusList
-            statuses={statuses}
-            connected={connected}
-            nameOf={nameOf}
-            cardTitleOf={cardTitleOf}
-          />
-        </section>
-        <section aria-labelledby="report-title" className="rounded-lg border bg-card p-5">
-          <h2 id="report-title" className="mb-3 text-base font-semibold">
-            {t('spaces.tracking.reportTitle')}
-          </h2>
-          {seeOwn && sessions && session ? (
+    <Page
+      title={
+        mine
+          ? t(seesReport ? 'spaces.tracking.titleOf' : 'spaces.tracking.historyOf', {
+              name: mine.space.name,
+            })
+          : t('spaces.tracking.reportTitle')
+      }
+      description={seesReport ? t('spaces.tracking.privacy') : undefined}
+      backTo="/focus?view=team"
+    >
+      {!mine || !sessions || !session ? (
+        <Skeleton className="h-40 w-full" aria-busy="true" />
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
+          {seesReport ? (
             <TeamReportSection
               spaceName={mine.space.name}
               sessions={sessions}
@@ -85,14 +66,12 @@ export function Component() {
               }
               cardTitleOf={cardTitleOf}
             />
-          ) : (
-            <p role="note" className="text-sm text-muted-foreground">
-              {t('spaces.tracking.viewerNoReport')}
-            </p>
-          )}
-        </section>
-        <SpaceActivityList spaceId={mine.space.id} />
-      </div>
-    </div>
+          ) : null}
+          <Section id="activity-title" title={t('spaces.activity.title')}>
+            <SpaceActivityList spaceId={mine.space.id} />
+          </Section>
+        </div>
+      )}
+    </Page>
   );
 }

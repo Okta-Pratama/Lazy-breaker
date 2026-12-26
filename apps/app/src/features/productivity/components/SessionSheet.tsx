@@ -1,7 +1,5 @@
 import {
-  addDays,
   editSessionPatch,
-  zonedDateTimeToInstant,
   type DayOptions,
   type RowOf,
   type SessionEditError,
@@ -13,12 +11,15 @@ import {
   SheetContent,
   SheetDescription,
   SheetTitle,
-  TextField,
 } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toDateTimeInput } from '../lib/format';
+import { SheetActions } from '@/shared/SheetActions';
+import { typeChoices, useAllCards, useAllTypes } from '../lib/hooks';
+import { clockParts, draftTimes, type LogDraft } from '../lib/log-draft';
+import { formatSpent } from '../lib/spent';
+import { LogFields } from './LogFields';
 
 type Session = RowOf<'activity_sessions'>;
 
@@ -29,117 +30,82 @@ export type SessionPatch = Partial<
   >
 >;
 
-/**
- * Ubah sesi dari catatan waktu (About #86): jenis, catatan, tanggal, jam mulai & selesai.
- * Sesi yang masih berjalan hanya bisa diubah jenis & catatannya (jamnya milik timer).
- */
-export function SessionSheet({
-  session,
-  types,
-  options,
-  cardTitle,
-  onClose,
-  onSave,
-  onDelete,
-}: {
-  session: Session | null;
-  types: RowOf<'activity_types'>[];
+interface SessionSheetProps {
   options: DayOptions;
-  cardTitle: string | null;
   onClose: () => void;
   onSave: (session: Session, patch: SessionPatch) => Promise<void>;
   onDelete: (session: Session) => Promise<void>;
-}) {
+}
+
+/**
+ * Ubah catatan waktu (About #86): isinya, jenis, tanggal, jam mulai dan selesai. Yang masih berjalan
+ * hanya bisa diubah isi dan jenisnya (jamnya milik timer).
+ */
+export function SessionSheet({
+  session,
+  ...props
+}: SessionSheetProps & { session: Session | null }) {
   const { t } = useTranslation();
+  const card = useAllCards()?.find((c) => c.id === session?.card_id);
   return (
-    <Sheet open={session !== null} onOpenChange={(o) => (o ? undefined : onClose())}>
+    <Sheet open={session !== null} onOpenChange={(o) => (o ? undefined : props.onClose())}>
       <SheetContent desktop="right">
         <SheetTitle>{t('focus.log.editTitle')}</SheetTitle>
-        <SheetDescription>
-          {cardTitle ? t('focus.timer.forCard', { title: cardTitle }) : t('focus.log.editHint')}
+        <SheetDescription className={card ? undefined : 'sr-only'}>
+          {card ? t('focus.timer.forCard', { title: card.title }) : t('focus.log.wasLabel')}
         </SheetDescription>
         {session ? (
-          <SessionForm
-            key={session.id}
-            session={session}
-            types={types}
-            options={options}
-            onClose={onClose}
-            onSave={onSave}
-            onDelete={onDelete}
-          />
+          <SessionForm key={session.id} session={session} hasCard={Boolean(card)} {...props} />
         ) : null}
       </SheetContent>
     </Sheet>
   );
 }
 
-type FormError = SessionEditError | 'invalid';
-
 function SessionForm({
   session,
-  types,
+  hasCard,
   options,
   onClose,
   onSave,
   onDelete,
-}: {
-  session: Session;
-  types: RowOf<'activity_types'>[];
-  options: DayOptions;
-  onClose: () => void;
-  onSave: (session: Session, patch: SessionPatch) => Promise<void>;
-  onDelete: (session: Session) => Promise<void>;
-}) {
+}: SessionSheetProps & { session: Session; hasCard: boolean }) {
   const { t } = useTranslation();
+  const types = useAllTypes();
   const running = session.ended_at === null;
-  const [startDay = '', startClock = ''] = toDateTimeInput(
-    session.started_at,
-    options.timeZone,
-  ).split('T');
-  const [, endClockInit = ''] = toDateTimeInput(session.ended_at, options.timeZone).split('T');
-  const [typeId, setTypeId] = useState(session.activity_type_id);
-  const [note, setNote] = useState(session.note ?? '');
-  const [day, setDay] = useState(startDay);
-  const [start, setStart] = useState(startClock);
-  const [end, setEnd] = useState(endClockInit);
-  const [error, setError] = useState<FormError | null>(null);
+  const [before] = useState<LogDraft>(() => {
+    const start = clockParts(session.started_at, options.timeZone);
+    return {
+      note: session.note ?? '',
+      typeId: session.activity_type_id,
+      day: start.day,
+      start: start.clock,
+      end: clockParts(session.ended_at, options.timeZone).clock,
+    };
+  });
+  const [draft, setDraft] = useState(before);
+  const [error, setError] = useState<SessionEditError | 'invalid' | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const moved =
+    !running &&
+    (draft.day !== before.day || draft.start !== before.start || draft.end !== before.end);
+  const times = moved ? draftTimes(draft, options.timeZone) : null;
+  const edit = times ? editSessionPatch(session, { ...times, now: new Date() }) : null;
+  const seconds = moved ? (edit?.ok ? edit.patch.active_seconds : null) : session.active_seconds;
+
   const submit = () => {
-    const base: SessionPatch = {
-      activity_type_id: typeId,
-      note: note.trim() === '' ? null : note.trim(),
-    };
-    let patch = base;
-    const timesChanged =
-      !running && (day !== startDay || start !== startClock || end !== endClockInit);
-    if (timesChanged) {
-      let startedAt: Date;
-      let endedAt: Date;
-      try {
-        startedAt = zonedDateTimeToInstant(day, start, options.timeZone);
-        // Jam selesai lebih awal dari jam mulai = melewati tengah malam (besoknya).
-        endedAt = zonedDateTimeToInstant(
-          end < start ? addDays(day, 1) : day,
-          end,
-          options.timeZone,
-        );
-      } catch {
-        setError('invalid');
-        return;
-      }
-      const result = editSessionPatch(session, { startedAt, endedAt, now: new Date() });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      patch = { ...base, ...result.patch };
+    if (moved && !edit?.ok) {
+      setError(edit ? edit.error : 'invalid');
+      return;
     }
-    setError(null);
     setBusy(true);
-    void onSave(session, patch).finally(() => setBusy(false));
+    void onSave(session, {
+      activity_type_id: draft.typeId,
+      note: draft.note.trim() || null,
+      ...(edit?.ok ? edit.patch : {}),
+    }).finally(() => setBusy(false));
   };
 
   return (
@@ -150,82 +116,40 @@ function SessionForm({
         submit();
       }}
     >
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        {t('focus.timer.type')}
-        <select
-          value={typeId}
-          onChange={(e) => setTypeId(e.target.value)}
-          className="h-11 rounded-md border border-input bg-card px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        >
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        {t('focus.log.whatLabel')}
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={2}
-          maxLength={1000}
-          className="rounded-md border border-input bg-card p-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-        />
-      </label>
-      {running ? (
-        <p className="text-sm text-muted-foreground">{t('focus.log.runningHint')}</p>
-      ) : (
-        // Tanggal satu baris penuh: di HP tiga kolom memotong "12/07/2026" dan "02:16 PM".
-        <div className="grid grid-cols-2 gap-4">
-          <TextField
-            className="col-span-2"
-            label={t('focus.manual.date')}
-            type="date"
-            value={day}
-            onChange={(e) => setDay(e.target.value)}
-          />
-          <TextField
-            label={t('focus.manual.start')}
-            type="time"
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-          />
-          <TextField
-            label={t('focus.log.end')}
-            type="time"
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-          />
-        </div>
-      )}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {t(`focus.log.errors.${error}`)}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap justify-between gap-4">
-        {running ? null : (
-          <Button
-            type="button"
-            variant="ghost"
-            className="text-destructive"
-            onClick={() => setConfirmDelete(true)}
-          >
-            <Trash2 aria-hidden="true" strokeWidth={1.75} />
-            {t('focus.log.delete')}
-          </Button>
-        )}
-        <div className="ml-auto flex gap-4">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {t('focus.cancel')}
-          </Button>
-          <Button type="submit" disabled={busy || !typeId}>
-            {t('focus.save')}
-          </Button>
-        </div>
-      </div>
+      <LogFields
+        draft={draft}
+        onChange={(next) => {
+          setDraft(next);
+          setError(null);
+        }}
+        types={typeChoices(types ?? [], session.activity_type_id)}
+        label={t(hasCard ? 'focus.timer.note' : 'focus.log.wasLabel')}
+        length={seconds === null ? null : t('focus.log.worked', { time: formatSpent(seconds, t) })}
+        error={error ? t(`focus.log.errors.${error}`) : null}
+        running={running}
+      />
+      <SheetActions
+        danger={
+          running ? null : (
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-destructive"
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 aria-hidden="true" strokeWidth={1.75} />
+              {t('focus.log.delete')}
+            </Button>
+          )
+        }
+      >
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('focus.cancel')}
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {t('focus.save')}
+        </Button>
+      </SheetActions>
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}

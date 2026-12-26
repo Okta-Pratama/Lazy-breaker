@@ -56,9 +56,12 @@ test('sidebar melebar saat ditunjuk dan mengecil lagi, juga sesudah menu diklik'
   await page.mouse.move(900, 400);
   await expect.poll(width).toBe(RAIL);
 
-  // Dengan keyboard ia melebar supaya nama menunya terbaca.
+  // Dengan keyboard: perhentian pertama melompati menu, yang kedua melebarkannya supaya terbaca.
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Lewati ke isi' })).toBeFocused();
+  await expect.poll(width).toBe(RAIL);
   await page.keyboard.press('Tab');
   await expect.poll(width).toBe(OPEN);
 });

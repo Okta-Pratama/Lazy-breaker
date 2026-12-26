@@ -22,7 +22,7 @@ potongan `adb logcat` (lihat bagian *Membaca log*).
    Varian `sideload` (`assembleSideloadDebug`) isinya sama; bedanya hanya `BuildConfig.STORE`.
 3. Siapkan minimal satu game, satu media sosial, satu aplikasi bank, dan pastikan aplikasi
    Telepon, SMS, dan Maps ada.
-4. Masuk ke Lazy Breaker, buka **Lazy Guard**.
+4. Masuk ke Lazybreaker, buka **Alarm** → bagian **Kunci aplikasi**. (Nama "Lazy Guard", "Lazy Lock", dan "Akses darurat" tidak dipakai lagi di layar: **kunci aplikasi**, **Kunci malam**, **Buka darurat**.)
 
 ## Membaca log
 
@@ -38,41 +38,41 @@ adb shell dumpsys usagestats | Select-String com.mobile.legends
 `specialUse` selama Guard menyala.
 
 ## A. Onboarding (04 §6)
-- [ ] **Atur Lazy Guard** → layar *Cara kerja*. Teks privasi dan daftar aplikasi aman terbaca.
-- [ ] *Akses Penggunaan*: penjelasan tampil **sebelum** layar pengaturan Android. Tidak ada tombol Lanjut/Lewati sampai izin diberikan. Beri izin → kembali → "Izin sudah diberikan".
-- [ ] *Tampil di Atas*: sama seperti di atas.
+- [ ] **Atur kunci aplikasi** → layar *Cara kerja kunci aplikasi*. Teks privasi dan daftar aplikasi aman terbaca.
+- [ ] *Akses penggunaan*: penjelasan tampil **sebelum** layar pengaturan Android. Tidak ada tombol Lanjut/Lewati sampai izin diberikan. Beri izin → kembali → maju sendiri ke langkah berikutnya. Kembali tanpa memberi izin → "Belum diizinkan…".
+- [ ] *Tampil di atas aplikasi lain*: sama seperti di atas.
 - [ ] *Notifikasi* (Android 13+): dialog izin sistem muncul; boleh dilewati.
-- [ ] *Jaga Guard tetap menyala*: panduan sesuai **merek HP yang dipakai** (Xiaomi/Samsung/Oppo/…); tombol optimasi baterai membuka dialog sistem; tautan dontkillmyapp.com terbuka di browser.
+- [ ] *Jaga kunci tetap menyala*: panduan sesuai **merek HP yang dipakai** (Xiaomi/Samsung/Oppo/…); tombol optimasi baterai membuka dialog sistem; tautan dontkillmyapp.com terbuka di browser.
 - [ ] *Pilih aplikasi*: game/sosial/video sudah tercentang, aplikasi bank tidak. Telepon, SMS, Maps, launcher, Pengaturan, dan Lazy Breaker **tidak ada** di daftar. Ikon aplikasi tampil.
-- [ ] *Jatah dasar*: isi 1 (supaya cepat habis untuk tes B), simpan.
-- [ ] *Coba blokir* → buka game dalam 1 menit → layar blokir uji muncul lalu tertutup sendiri ±10 detik.
-- [ ] **Selesai** → kembali ke ringkasan; notifikasi tetap "Lazy Guard aktif" muncul.
+- [ ] *Waktu Santai tiap hari*: pilih yang paling kecil, 15 menit. Untuk tes B, beri batas 15 menit juga di satu aplikasi supaya cepat habis.
+- [ ] **Coba kunci** → buka game dalam 1 menit → layar kuncinya muncul lalu tertutup sendiri ±10 detik.
+- [ ] **Selesai** → kembali ke halaman Alarm; notifikasi tetap "Kunci aplikasi menyala" muncul.
 
 ## B. Blokir & peringatan
-- [ ] Jatah 6 menit, main game: peringatan **5 menit** dan **1 menit** muncul sebagai notifikasi.
+- [ ] Jatah 15 menit, main game: peringatan **5 menit** dan **1 menit** muncul sebagai notifikasi.
 - [ ] Jatah habis → layar blokir menutupi game. Tombol kembali (gesture) **tidak** membuka game lagi.
 - [ ] Di layar blokir: **Mulai fokus 25 menit** membuka Lazy Breaker di Produktif dengan lembar mulai sesi terbuka.
-- [ ] Ringkasan Guard: cincin sisa 0, "Kenapa kuotaku segini?" menampilkan jatah dasar & tambahan.
-- [ ] Batas per aplikasi: di **Aplikasi dibatasi** isi batas 1 menit untuk satu aplikasi yang jatah umumnya masih ada → aplikasi itu terblokir setelah 1 menit, aplikasi lain tidak.
-- [ ] Selesaikan sesi produktif 30 menit → Waktu Santai bertambah (baris *Dari waktu produktif hari ini*) dan game bisa dibuka lagi.
+- [ ] Alarm → **Kunci aplikasi** menulis "Sisa 0 mnt" atau "Lewat …". Ketuk **Waktu Santai**: "Jatah hari ini" menampilkan jatah harian dan tambahannya.
+- [ ] Batas per aplikasi: di **Aplikasi yang dibatasi** ketuk satu aplikasi → *Paling lama sehari* 15 menit, dengan jatah umum yang lebih besar → aplikasi itu terkunci setelah 15 menit, yang lain tidak. **Selalu terkunci** → tidak bisa dibuka sama sekali.
+- [ ] Selesaikan sesi produktif 30 menit → Waktu Santai bertambah (baris *Dari fokus hari ini*) dan game bisa dibuka lagi.
 
 ## C. Jadwal, darurat, tidur
 - [ ] Buat event dengan Guard **Fokus** mulai 2 menit lagi → saat mulai, game terkunci walau jatah masih ada.
-- [ ] Di layar blokir fokus: **Akses darurat** → hitung mundur, centang komitmen, buka → game terbuka 5 menit lalu terkunci lagi. Besok, ledger memuat penalti pemakaian darurat.
+- [ ] Di layar kunci jadwal fokus: **Buka darurat** → hitung mundur, centang, **Buka sekarang** → game terbuka 5 menit lalu terkunci lagi. Besok, "Jatah hari ini" memuat *Buka darurat kemarin*.
 - [ ] Batas darurat per hari tercapai → tombol darurat tidak tersedia.
 - [ ] Event **Ketat** (atau jam tidur): game terkunci, **tanpa** tombol darurat.
-- [ ] Kartu *Kunci berikutnya* di ringkasan menampilkan event tersebut.
+- [ ] Di Produktif → Jadwal, jadwal itu bertanda gembok.
 
-## D. Lazy Lock
-- [ ] Set jam cek Lazy Lock ke beberapa menit lagi, progres hari ini < syarat → game terkunci pada jam itu (alasan Lazy Lock, tanpa darurat). Ringkasan menunjukkan **Terkunci**.
-- [ ] Selesaikan sesi produktif ≥ 25 menit → kunci terbuka; ringkasan menunjukkan **Aman**.
+## D. Kunci malam (Lazy Lock)
+- [ ] Pengaturan → Alarm & Kunci → **Kunci malam** → Ubah aturannya → *Mulai jam* beberapa menit lagi, dan hari itu belum cukup fokus → game terkunci pada jam itu ("Kunci malam aktif", tanpa Buka darurat). Halaman Alarm menulis "Kunci malam aktif".
+- [ ] Selesaikan fokus 25 menit → kunci terbuka, dan tulisan "Kunci malam aktif" hilang.
 
 ## E. Sesi fokus
 - [ ] Timer produktif berjalan dengan *kunci fokus* aktif → game terkunci.
-- [ ] Matikan kunci fokus, timer berjalan, buka game → sesi berakhir pada detik itu; saat kembali ke Lazy Breaker muncul **Sesi dihentikan** dengan pilihan **Lanjutkan sesi**.
+- [ ] Matikan kunci fokus, timer berjalan, buka game → sesi berakhir pada detik itu; saat kembali ke Lazy Breaker muncul **Fokus dihentikan** dengan pilihan **Lanjut fokus**.
 
 ## F. Aplikasi yang tidak boleh terblokir
-- [ ] Dengan jatah habis **dan** saat event Ketat: Telepon, SMS, Maps, aplikasi bank (tambahkan di *Pengaturan → Lazy Guard → Selalu diizinkan*), dan Lazy Breaker tetap terbuka normal.
+- [ ] Dengan jatah habis **dan** saat event Ketat: Telepon, SMS, Maps, aplikasi bank (tambahkan di *Pengaturan → Alarm & Kunci → Selalu boleh dibuka*), dan Lazy Breaker tetap terbuka normal.
 - [ ] Panggilan masuk saat game terblokir tetap bisa diangkat.
 
 ## G. Ketahanan
@@ -82,7 +82,7 @@ adb shell dumpsys usagestats | Select-String com.mobile.legends
   ```
 - [ ] Swipe Lazy Breaker dari *recent* → Guard tetap berjalan (`dumpsys activity services`).
 - [ ] Paksa berhenti (*Info aplikasi → Paksa berhenti*), buka lagi aplikasinya → Statistik menghitung waktu Guard mati; besok ada penalti Guard dimatikan.
-- [ ] Cabut izin Akses Penggunaan → dalam ≤15 menit muncul notifikasi izin dicabut; ringkasan menampilkan **Izin Lazy Guard dicabut**; event `permission_revoked` tersinkron.
+- [ ] Cabut izin Akses Penggunaan → dalam ≤15 menit muncul notifikasi izin dicabut; halaman Alarm menulis **Izin kunci belum lengkap**; event `permission_revoked` tersinkron.
 - [ ] Doze: layar mati, lalu
   ```powershell
   adb shell dumpsys deviceidle force-idle
@@ -91,7 +91,7 @@ adb shell dumpsys usagestats | Select-String com.mobile.legends
 - [ ] Ganti zona waktu di Pengaturan → Guard tetap berjalan, hari produktif mengikuti zona baru.
 
 ## H. Sinkron
-- [ ] Setelah bermain, buka Lazy Breaker di web/Windows → **Lazy Guard** menampilkan pemakaian yang sama (menit, statistik per aplikasi).
+- [ ] Setelah bermain, buka Lazybreaker di web/Windows → **Alarm & Kunci** menampilkan pemakaian yang sama (menit, statistik per aplikasi).
 - [ ] Mode pesawat saat bermain → online lagi → pemakaian menyusul tanpa dobel.
 
 ## I. Baterai

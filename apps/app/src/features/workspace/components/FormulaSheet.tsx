@@ -169,7 +169,7 @@ function FormulaForm({ mode, onClose, onSubmit, engine }: FormProps & { engine: 
     <Button
       type="button"
       variant="ghost"
-      className="h-11 px-0"
+      className="h-11 p-0"
       aria-label={t(`workspace.formula.commands.${command}`)}
       onPointerDown={(e) => e.preventDefault()}
       onClick={() => field.current?.run(command)}
@@ -222,7 +222,7 @@ function FormulaForm({ mode, onClose, onSubmit, engine }: FormProps & { engine: 
             <Button
               type="button"
               variant={upper ? 'secondary' : 'ghost'}
-              className="h-11 px-0"
+              className="h-11 p-0"
               aria-label={t('workspace.formula.upper')}
               aria-pressed={upper}
               onPointerDown={(e) => e.preventDefault()}

@@ -1,12 +1,15 @@
 import type { AutoSilenceSettings, MeetingEntry, RowOf } from '@lazy-breaker/core';
-import { Button, Card, cn, ROW_LINK_CLASS, Section, Switch } from '@lazy-breaker/ui';
-import { VolumeX } from 'lucide-react';
+import { Button, cn, ListRow, ROW_LINK_CLASS, Section, Switch } from '@lazy-breaker/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { usePlatform } from '@/app/use-platform';
+import { PermissionNotice } from '@/shared/PermissionNotice';
+import type { BackState } from '@/shared/use-back-to';
 import { silenceChoices, silenceSummary, upcomingEvents, upcomingMeetings } from '../lib/silence';
-import { SettingRow } from './SettingRow';
 import { SilenceSheet, type SilenceView } from './SilenceSheet';
+
+const BACK: BackState = { back: '/guard' };
 
 /** HP senyap selama jadwal berjalan. Yang bisa dipilih hanya yang memang ada di jadwal (About #172). */
 export function SilenceSection({
@@ -29,6 +32,7 @@ export function SilenceSection({
   onChange: (patch: Partial<AutoSilenceSettings>) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const { soundMode } = usePlatform();
   const [view, setView] = useState<SilenceView | null>(null);
   const upcoming = useMemo(() => upcomingEvents(events, now), [events, now]);
   const choices = useMemo(
@@ -45,46 +49,56 @@ export function SilenceSection({
 
   return (
     <Section id="silence-title" title={t('guard.silence.section')}>
-      <Card>
-        <ul>
-          {nothing ? (
-            <SettingRow
-              icon={VolumeX}
-              title={t('guard.silence.title')}
-              note={t('guard.silence.noSchedule')}
-            >
+      {settings.enabled && access === false ? (
+        <div className="mb-4">
+          <PermissionNotice
+            text={t('guard.silence.accessLost')}
+            action={t('guard.silence.accessFix')}
+            onClick={() => void soundMode.openAccessSettings()}
+          />
+        </div>
+      ) : null}
+      <ul className="divide-y border-t">
+        {nothing ? (
+          <ListRow
+            align="center"
+            title={t('guard.silence.title')}
+            note={t('guard.silence.noSchedule')}
+            trailing={
               <Button asChild variant="outline">
-                <Link to="/schedule/new">{t('guard.silence.addSchedule')}</Link>
+                <Link to="/schedule/new" state={BACK}>
+                  {t('guard.silence.addSchedule')}
+                </Link>
               </Button>
-            </SettingRow>
-          ) : (
-            <SettingRow
-              icon={VolumeX}
-              title={
-                <button
-                  type="button"
-                  onClick={() => setView('main')}
-                  className={cn('text-left', ROW_LINK_CLASS)}
-                >
-                  {t('guard.silence.title')}
-                </button>
-              }
-              note={
-                settings.enabled
-                  ? silenceSummary(settings, upcoming, choices, i18n.language, t)
-                  : t('guard.silence.off')
-              }
-            >
+            }
+          />
+        ) : (
+          <ListRow
+            title={
+              <button
+                type="button"
+                onClick={() => setView('main')}
+                className={cn('text-left', ROW_LINK_CLASS)}
+              >
+                {t('guard.silence.title')}
+              </button>
+            }
+            note={
+              settings.enabled
+                ? silenceSummary(settings, upcoming, choices, i18n.language, t)
+                : t('guard.silence.off')
+            }
+            control={
               <Switch
-                className="relative"
+                className="z-10"
                 checked={settings.enabled}
                 aria-label={t('guard.silence.toggle')}
                 onCheckedChange={toggle}
               />
-            </SettingRow>
-          )}
-        </ul>
-      </Card>
+            }
+          />
+        )}
+      </ul>
       <SilenceSheet
         view={view}
         onView={setView}

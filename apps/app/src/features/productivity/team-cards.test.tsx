@@ -79,7 +79,7 @@ describe('Jadwal di ruang tim (About #172)', () => {
       due_at: new Date(Date.now() + 26 * 3_600_000).toISOString(),
       assignee_id: OTHER,
     });
-    expect(await screen.findByText('Belum ada jadwal')).toBeVisible();
+    expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
 
     await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
     await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
@@ -88,11 +88,11 @@ describe('Jadwal di ruang tim (About #172)', () => {
       `/focus/boards/${board.id}?card=${card.id}`,
     );
     expect(await screen.findByText('Rina, Papan Tim')).toBeVisible();
-    expect(screen.queryByText('Belum ada jadwal')).toBeNull();
+    expect(screen.queryByText('Buat jadwal pertamamu')).toBeNull();
 
     // Tautan jadwal (notifikasi, "Lihat jadwal") berarti jadwal milikku.
     await app.router.navigate('/schedule');
-    expect(await screen.findByText('Belum ada jadwal')).toBeVisible();
+    expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Bab 2' })).toBeNull();
   });
 });
@@ -161,17 +161,25 @@ describe('kartu ruang tim', () => {
     await app.router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
     expect(await screen.findByLabelText('Komentar baru')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Simpan' })).toBeNull();
-    expect(screen.queryByPlaceholderText('Tambah kartu')).toBeNull();
-    expect(screen.queryByLabelText('Nama kolom')).toBeNull();
+    expect(screen.queryByPlaceholderText('Tambah tugas')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tambah kolom' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Atur papan' })).toBeNull();
 
     await app.router.navigate('/');
-    const section = await screen.findByRole('region', { name: 'Ditugaskan ke saya' });
-    expect(within(section).getByText('Bab 2')).toBeVisible();
+    // Yang ditugaskan ke saya tampil walau tanpa tenggat; papannya disebut sebagai gantinya.
+    const section = await screen.findByRole('region', { name: 'Tugas' });
+    expect(await within(section).findByText('Bab 2')).toBeVisible();
+    expect(within(section).getByText('Papan Tim')).toBeVisible();
+    // Pembaca tidak boleh memindahkan kartu, jadi tidak ada lingkaran yang pasti gagal.
+    expect(within(section).queryByRole('checkbox')).toBeNull();
 
-    // Begitu tenggatnya dekat, ia pindah ke daftar tenggat dan tidak disebut dua kali.
-    await app.db.rows('cards').update(card.id, { due_at: new Date().toISOString() });
-    const due = await screen.findByRole('region', { name: 'Tugas bertenggat' });
-    expect(await within(due).findByText('Bab 2')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Ditugaskan ke saya' })).toBeNull();
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    await app.db.rows('cards').update(card.id, { due_at: hourAgo });
+    expect(await within(section).findByText(/^Terlambat sejak /)).toBeVisible();
+    expect(within(section).getAllByRole('listitem')).toHaveLength(1);
+
+    // Begitu jadi tugas orang lain, ia tidak lagi ada di daftarku.
+    await app.db.rows('cards').update(card.id, { assignee_id: OTHER });
+    await waitFor(() => expect(within(section).queryByText('Bab 2')).toBeNull());
   });
 });

@@ -35,7 +35,12 @@ export function useIdleMinutes(running: Session | null | undefined): number | nu
  * kapan pengguna kembali (di penyimpanan lokal perangkat); keputusan menghitung atau membuang
  * diambil pengguna lewat dialog. Tidak ada pelacakan saat timer mati.
  */
-export function useIdleWatch(running: Session | null | undefined, idleMinutes: number | null) {
+export function useIdleWatch(
+  running: Session | null | undefined,
+  idleMinutes: number | null,
+  /** Diam sebelum ini tidak dihitung: mulainya timer, atau mulainya lagi fokus setelah istirahat. */
+  { since: startedAt }: { since: string | undefined },
+) {
   const platform = usePlatform();
   const local = useTimerStore((s) => s.local);
   const patchLocal = useTimerStore((s) => s.patchLocal);
@@ -44,7 +49,6 @@ export function useIdleWatch(running: Session | null | undefined, idleMinutes: n
   const pendingFrom = mine.idleFrom ?? null;
   const returned = Boolean(mine.idleReturnedAt);
   const sessionId = running?.id;
-  const startedAt = running?.started_at;
 
   // Pemeriksaan berkala: sudah melewati batas tanpa input?
   useEffect(() => {

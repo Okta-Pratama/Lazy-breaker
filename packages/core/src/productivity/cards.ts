@@ -1,8 +1,10 @@
 /** Logika kartu board (05 §2): tenggat, filter, kolom selesai, dan pengingat tenggat. */
 import { checklistItemSchema, type ChecklistItem, type RowOf } from '../schemas';
 import { notificationId, type NotificationPlanItem } from '../schedule/notifications';
-import { addDays, zonedDateTimeToInstant } from '../time';
+import { addDays, daysBetween, localTimeOf, zonedDateTimeToInstant } from '../time';
 import { productiveDay, weekStart, type DayOptions } from './aggregate';
+
+const MINUTE = 60_000;
 
 export type DueStatus = 'overdue' | 'today' | 'week' | 'later';
 
@@ -19,6 +21,101 @@ export function dueStatus(dueAt: string | null, now: Date, options: DayOptions):
   if (due < dayBoundary(addDays(today, 1), options)) return 'today';
   if (due < dayBoundary(addDays(weekStart(today), 7), options)) return 'week';
   return 'later';
+}
+
+export type DueText = (
+  | { kind: 'lateToday' | 'lateYesterday' | 'lateLong' }
+  | { kind: 'lateDays'; days: number }
+  | { kind: 'today' | 'tomorrow' | 'weekday' | 'date' }
+) & {
+  /** `false` untuk 23.59: artinya sampai akhir hari itu, jamnya tidak perlu ditulis. */
+  timed: boolean;
+};
+
+/** Lebih lama dari ini, tanggalnya lebih jelas daripada jumlah harinya. */
+const LATE_DAYS_MAX = 13;
+
+/** Cara menyebut tenggat seperti orang bicara: "sejak kemarin", "besok", "Rabu". */
+export function describeDue(dueAt: string, now: Date, options: DayOptions): DueText {
+  const due = new Date(dueAt);
+  const timed = localTimeOf(due, options.timeZone).minutes !== 23 * 60 + 59;
+  const apart = daysBetween(productiveDay(now, options), productiveDay(due, options));
+  if (due < now) {
+    if (apart === 0) return { kind: 'lateToday', timed };
+    if (apart === -1) return { kind: 'lateYesterday', timed };
+    return -apart <= LATE_DAYS_MAX
+      ? { kind: 'lateDays', days: -apart, timed }
+      : { kind: 'lateLong', timed };
+  }
+  if (apart === 0) return { kind: 'today', timed };
+  if (apart === 1) return { kind: 'tomorrow', timed };
+  return { kind: apart < 7 ? 'weekday' : 'date', timed };
+}
+
+export interface TodayTask<T> {
+  card: T;
+  status: DueStatus | null;
+}
+
+type TaskCard = Pick<
+  RowOf<'cards'>,
+  'user_id' | 'assignee_id' | 'due_at' | 'completed_at' | 'priority' | 'created_at'
+>;
+
+/**
+ * Semua tugasku yang belum selesai: tenggat terdekat dulu, yang tanpa tenggat di bawah. Kartu tim
+ * yang belum ditugaskan hanya milik pembuatnya; kalau tidak, pekerjaan orang lain ikut tampil di
+ * daftar semua anggota.
+ */
+export function myOpenTasks<T extends TaskCard>(
+  cards: readonly T[],
+  me: string,
+  now: Date,
+  options: DayOptions,
+): TodayTask<T>[] {
+  return cards
+    .filter((c) => c.completed_at === null && (c.assignee_id ?? c.user_id) === me)
+    .sort(
+      (a, b) =>
+        (a.due_at ? Date.parse(a.due_at) : Infinity) -
+          (b.due_at ? Date.parse(b.due_at) : Infinity) ||
+        b.priority - a.priority ||
+        b.created_at.localeCompare(a.created_at),
+    )
+    .map((card) => ({ card, status: dueStatus(card.due_at, now, options) }));
+}
+
+/**
+ * Tugasku untuk Hari Ini, dengan urutan yang sama: yang bertenggat sampai pekan ini, ditambah semua
+ * yang ditugaskan ke saya.
+ */
+export function tasksForToday<T extends TaskCard>(
+  cards: readonly T[],
+  me: string,
+  now: Date,
+  options: DayOptions,
+): TodayTask<T>[] {
+  return myOpenTasks(cards, me, now, options).filter(({ card, status }) =>
+    status === null || status === 'later' ? card.assignee_id === me : true,
+  );
+}
+
+export type QuickDue = 'none' | 'today' | 'tomorrow' | 'week';
+
+/** Tenggat dari pilihan cepat: sampai akhir hari itu, atau akhir pekan ini. */
+export function quickDue(choice: QuickDue, now: Date, options: DayOptions): string | null {
+  if (choice === 'none') return null;
+  const today = productiveDay(now, options);
+  const sunday = addDays(weekStart(today), 6);
+  const day = {
+    today,
+    tomorrow: addDays(today, 1),
+    // Di hari Minggu, "pekan ini" tinggal hari itu juga; yang dimaksud orang pekan berikutnya.
+    week: sunday === today ? addDays(sunday, 7) : sunday,
+  }[choice];
+  const end = zonedDateTimeToInstant(day, '23:59', options.timeZone);
+  // Lewat tengah malam "hari ini" belum berganti, tetapi 23.59-nya sudah lewat.
+  return (end > now ? end : new Date(dayBoundary(addDays(day, 1), options) - MINUTE)).toISOString();
 }
 
 /** `cards.checklist` dari server/perangkat lain divalidasi; butir rusak dibuang, bukan error. */
@@ -69,7 +166,6 @@ export function filterCards<T extends FilterableCard>(
 }
 
 export const CARD_REMINDER_MINUTES = 60;
-const MINUTE = 60_000;
 
 /** Pengingat kartu bertenggat (1 jam sebelum) untuk perencana notifikasi Jadwal. */
 export function planCardReminders(

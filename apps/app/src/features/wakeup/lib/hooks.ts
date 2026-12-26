@@ -1,8 +1,12 @@
 import {
-  meetingAlarmTimes,
+  listAlarms,
+  nextAlarm,
+  nextRing,
   PRAYER_ORDER,
-  resolveAlarmTimes,
+  switchAlarm,
+  type AlarmListItem,
   type AlarmMute,
+  type AlarmTimesContext,
   type RowOf,
   type WakeupSettings,
 } from '@lazy-breaker/core';
@@ -10,13 +14,16 @@ import { useLiveRows, type LazyBreakerDb, type Repository } from '@lazy-breaker/
 import { useCallback, useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
+import { useMeetingAlarms } from '@/app/data/meeting-alarms';
 import {
   computeAll,
   useScheduleContext,
   useScheduleRows,
   type ScheduleContext,
 } from '@/features/schedule';
+import { useUndoableAction } from '@/shared/use-undoable';
 import { notifyWakeChanged } from './events';
+import { ringText, type RingContext } from './format';
 import { parseWakeupSettings } from './sync';
 
 const DAY = 24 * 60 * 60_000;
@@ -85,40 +92,90 @@ export function withAllPrayers(ctx: ScheduleContext): ScheduleContext {
   };
 }
 
-/** Waktu bunyi berikutnya per alarm (7 hari ke depan), untuk daftar & form. */
-export function useNextRings(
-  alarms: readonly RowOf<'wake_alarms'>[] | undefined,
-  now: Date,
-  /** Alarm rapat (id → menit sebelum) ikut dihitung untuk `first`. */
-  meetings?: Readonly<Record<string, number>>,
-):
-  | { next: Map<string, Date>; first: Date | null; timeZone: string; hasLocation: boolean }
-  | undefined {
+/** Alarm yang tertaut jadwal jarang (dua minggu sekali, bulanan) tetap terbaca; HP dikirimi 7 hari. */
+const HORIZON_DAYS = 60;
+const NEAR_DAYS = 8;
+
+export interface Alarms {
+  /** Alarm milikku dan alarm rapat tim, urut jam di hari itu. */
+  items: AlarmListItem[];
+  /** Yang paling cepat berbunyi. */
+  next: AlarmListItem | null;
+  /** Bunyi berikutnya sebuah alarm, termasuk yang belum disimpan. */
+  ringOf: (alarm: RowOf<'wake_alarms'>) => Date | null;
+  timeZone: string;
+  hasLocation: boolean;
+  /** Jadwal yang masih ada, menurut id. */
+  events: ReadonlyMap<string, RowOf<'events'>>;
+}
+
+/** Semua yang bisa berbunyi beserta jamnya. `undefined` = memuat. */
+export function useAlarms(now: Date): Alarms | undefined {
+  const alarms = useWakeAlarms();
+  const meetings = useMeetingAlarms();
   const rows = useScheduleRows();
   const ctx = useScheduleContext();
   return useMemo(() => {
-    if (!alarms || !rows || !ctx) return undefined;
-    const range = { start: now, end: new Date(now.getTime() + 8 * DAY) };
-    const occurrences = computeAll(rows, withAllPrayers(ctx), range);
-    const next = new Map<string, Date>();
-    for (const alarm of alarms) {
-      const first = resolveAlarmTimes(alarm, {
+    if (!alarms || !meetings || !rows || !ctx) return undefined;
+    const nearEnd = new Date(now.getTime() + NEAR_DAYS * DAY);
+    const near = computeAll(rows, withAllPrayers(ctx), { start: now, end: nearEnd });
+    // Setelah minggu ini cukup jadwal yang punya alarm: menghitung semuanya 60 hari terlalu berat.
+    const timesFor = (
+      list: readonly RowOf<'wake_alarms'>[],
+      team: Readonly<Record<string, number>>,
+    ): AlarmTimesContext => {
+      const linked = new Set(list.flatMap((a) => a.linked_event_id ?? []));
+      for (const e of rows.events) {
+        // Langkah persiapan dihitung dari jadwal utamanya.
+        if (linked.has(e.id) && e.anchor_event_id) linked.add(e.anchor_event_id);
+      }
+      const later = computeAll(
+        {
+          ...rows,
+          events: rows.events.filter((e) => linked.has(e.id)),
+          meetings: rows.meetings.filter((m) => team[m.meeting.id] !== undefined),
+        },
+        { ...ctx, location: null },
+        { start: nearEnd, end: new Date(now.getTime() + (HORIZON_DAYS + 1) * DAY) },
+      );
+      return {
         now,
-        horizonDays: 7,
+        horizonDays: HORIZON_DAYS,
         timeZone: ctx.timeZone,
-        occurrences,
-      })[0];
-      if (first) next.set(alarm.id, first);
-    }
-    const times = [
-      ...next.values(),
-      ...[...meetingAlarmTimes(occurrences, meetings ?? {}, now, 7).values()].flatMap(
-        (m) => m.times,
-      ),
-    ];
-    const first = times.sort((a, b) => a.getTime() - b.getTime())[0] ?? null;
-    return { next, first, timeZone: ctx.timeZone, hasLocation: ctx.location !== null };
-  }, [alarms, rows, ctx, now, meetings]);
+        occurrences: [...near, ...later],
+      };
+    };
+    const items = listAlarms(alarms, meetings, timesFor(alarms, meetings));
+    return {
+      items,
+      next: nextAlarm(items),
+      ringOf: (alarm) => nextRing(alarm, timesFor([alarm], {})),
+      timeZone: ctx.timeZone,
+      hasLocation: ctx.location !== null,
+      events: new Map(rows.events.map((e) => [e.id, e])),
+    };
+  }, [alarms, meetings, rows, ctx, now]);
+}
+
+/** Menyalakan atau mematikan alarm, dengan pesan kapan ia berbunyi dan "Urungkan". */
+export function useSwitchAlarm(): (item: AlarmListItem, on: boolean, ctx: RingContext) => void {
+  const repo = useRepository('wake_alarms');
+  const undoable = useUndoableAction();
+  return useCallback(
+    ({ alarm, title, at }, on, ctx) => {
+      if (!repo || !alarm) return;
+      const message = !on
+        ? ctx.t('wakeup.switchedOff', { name: title })
+        : at
+          ? ctx.t('wakeup.rings', { name: title, when: ringText(at, ctx) })
+          : ctx.t('wakeup.switchedOn', { name: title });
+      void undoable(message, ['wake_alarms'], async () => {
+        await repo.update(alarm.id, switchAlarm(alarm, on, new Date(), ctx.timeZone));
+        notifyWakeChanged();
+      });
+    },
+    [repo, undoable],
+  );
 }
 
 /** Bungkam semua alarm, atau `null` untuk membunyikannya lagi; HP langsung diberi tahu. */

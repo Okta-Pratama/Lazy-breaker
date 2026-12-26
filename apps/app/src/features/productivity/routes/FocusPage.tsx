@@ -1,7 +1,7 @@
 import { Skeleton } from '@lazy-breaker/ui';
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { ReadingPanel } from '@/features/books';
 import { NotebooksPanel } from '@/features/notebooks';
 import { SchedulePanel } from '@/features/schedule';
@@ -9,9 +9,10 @@ import { MyInvites, SpaceSwitcher, TeamPanel, useActiveSpace } from '@/features/
 import { WhiteboardsPanel } from '@/features/workspace';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { PAGE_CLASS } from '@/shared/Page';
-import { BoardsPanel } from '../components/BoardsPanel';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { FocusSettingsButton } from '../components/FocusSettingsButton';
 import { LogPanel } from '../components/LogPanel';
+import { TasksPanel } from '../components/TasksPanel';
 import { TeamSchedule } from '../components/TeamSchedule';
 import { useTimerStore } from '../lib/timer-store';
 import { focusViewOf, focusViews, type FocusView } from '../lib/views';
@@ -22,7 +23,10 @@ import { focusViewOf, focusViews, type FocusView } from '../lib/views';
  */
 export function Component() {
   const { t } = useTranslation();
+  useDocumentTitle(t('focus.title'));
   const [params, setParams] = useSearchParams();
+  const { pathname, search } = useLocation();
+  const here = `${pathname}${search}`;
   const active = useActiveSpace();
   const team = active?.kind === 'team';
   const view = focusViewOf(params, team);
@@ -40,14 +44,14 @@ export function Component() {
 
   return (
     <div className={PAGE_CLASS}>
-      {/* Di HP pemilih ruang punya baris sendiri selebar layar; di PC sejajar judul. */}
-      <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 sm:grid-cols-[1fr_auto_auto]">
+      {/* Di HP nama ruangnya satu baris kecil di bawah judul; di PC tombol di sampingnya. */}
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[1fr_auto_auto]">
         <h1 className="text-2xl leading-[1.2] font-semibold tracking-tight">{t('focus.title')}</h1>
-        <SpaceSwitcher className="max-sm:order-1 max-sm:col-span-2 max-sm:w-full" />
-        <FocusSettingsButton active={active} view={view} />
+        <SpaceSwitcher className="max-sm:order-1" />
+        <FocusSettingsButton active={active} view={view} back={here} />
       </header>
       <MyInvites />
-      <div className="mt-3 flex items-center justify-between gap-6 sm:mt-6">
+      <div className="mt-4 flex items-center justify-between gap-6 sm:mt-6">
         <div className="min-w-0 max-sm:flex-1">
           <ChoiceGroup<FocusView>
             name="focus-view"
@@ -73,11 +77,13 @@ export function Component() {
               <TeamSchedule key={active.space.id} active={active} actions={actions} />
             ) : null}
             {view === 'log' ? <LogPanel inTeam={team} /> : null}
-            {view === 'boards' ? <BoardsPanel active={active} /> : null}
+            {view === 'boards' ? <TasksPanel key={active.space.id} active={active} /> : null}
             {view === 'books' ? (
-              <div className="flex flex-col gap-10 sm:gap-12">
-                <NotebooksPanel />
-                <WhiteboardsPanel />
+              <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
+                <div className="flex min-w-0 flex-col gap-10">
+                  <NotebooksPanel />
+                  <WhiteboardsPanel />
+                </div>
                 <ReadingPanel />
               </div>
             ) : null}

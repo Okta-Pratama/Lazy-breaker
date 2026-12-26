@@ -5,21 +5,30 @@ import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { useUndoStore } from './undo-store';
 
-/** Jalankan aksi hapus lalu tawarkan "Urungkan". `tables` = tabel yang disentuh aksi. */
-export function useUndoable() {
-  const { t } = useTranslation();
+type Undoable = (
+  text: string,
+  /** Tabel yang disentuh aksi. */
+  tables: readonly SyncTableName[],
+  action: () => Promise<void>,
+  onExpire?: () => void,
+) => Promise<void>;
+
+/** Jalankan aksi, lalu tampilkan pesannya beserta "Urungkan". */
+export function useUndoableAction(): Undoable {
   const { db } = useData();
   const show = useUndoStore((s) => s.show);
   return useCallback(
-    async (
-      name: string,
-      tables: readonly SyncTableName[],
-      action: () => Promise<void>,
-      onExpire?: () => void,
-    ) => {
+    async (message, tables, action, onExpire) => {
       const undo = await runUndoable(db, tables, Date.now, action);
-      show({ message: t('undo.deleted', { name }), undo, onExpire });
+      show({ message, undo, onExpire });
     },
-    [db, show, t],
+    [db, show],
   );
+}
+
+/** Untuk menghapus: cukup beri nama yang dihapus, pesannya "… dihapus". */
+export function useUndoable(): Undoable {
+  const { t } = useTranslation();
+  const run = useUndoableAction();
+  return useCallback((name, ...rest) => run(t('undo.deleted', { name }), ...rest), [run, t]);
 }

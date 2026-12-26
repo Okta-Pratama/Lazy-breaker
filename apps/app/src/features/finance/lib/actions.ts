@@ -5,16 +5,20 @@ import {
   irregularShares,
   periodAllocated,
   periodOf,
+  redividePeriod,
   salaryPeriodStart,
   type AllocPocket,
   type AllocationResult,
+  type FinanceGoalRow,
   type FinanceIncomeRow,
   type FinancePocketRow,
   type FinanceTransferRow,
   type RolloverRow,
 } from '@lazy-breaker/core';
 import type { Repository } from '@lazy-breaker/db';
-import { isActivePocket } from './use-finance';
+import { isActivePocket } from './pockets';
+import { saveDraft, splitChanged, type PocketDraft } from './rules-draft';
+import { computeFinance, type FinanceState } from './use-finance';
 
 export function toAllocPockets(pockets: readonly FinancePocketRow[]): AllocPocket[] {
   const active = pockets.filter(isActivePocket);
@@ -33,57 +37,168 @@ export function toAllocPockets(pockets: readonly FinancePocketRow[]): AllocPocke
   );
 }
 
-/**
- * Pratinjau pembagian sebuah pemasukan. Gaji pengganti (gaji periode yang sama dicatat ulang)
- * tidak dihitung sebagai "sudah teralokasi", supaya mengubah nominal gaji tidak melewati cicilan.
- */
-export function previewIncome(input: {
+export interface IncomeInput {
   amount: number;
   receivedOn: string;
   kind: FinanceIncomeRow['kind'];
   payday: number;
   pockets: readonly FinancePocketRow[];
   incomes: readonly FinanceIncomeRow[];
-  /** Paksa periode tertentu (mis. "Gaji periode ini sudah masuk?"). */
+  /** Paksa periode tertentu (mis. gaji yang cair lebih awal tetapi untuk bulan ini). */
   periodStart?: string;
-}): AllocationResult & { periodStart: string } {
+  /** Catatan yang sedang diubah. */
+  existing?: FinanceIncomeRow | undefined;
+}
+
+/** Jumlah yang tidak masuk pos mana pun; jatah induk sudah memuat bagian sub-posnya. */
+function unallocatedOf(income: FinanceIncomeRow, pockets: readonly FinancePocketRow[]): number {
+  const isChild = (id: string) => pockets.some((p) => p.id === id && p.parent_id !== null);
+  return Object.entries(income.allocation).reduce(
+    (left, [id, amount]) => (isChild(id) ? left : left - amount),
+    income.amount,
+  );
+}
+
+/**
+ * Pratinjau pembagian sebuah uang masuk. Gaji pengganti (gaji periode yang sama dicatat ulang)
+ * tidak dihitung sebagai "sudah teralokasi", supaya mengubah nominal gaji tidak melewati cicilan.
+ * Mengubah catatannya saja tidak membagi ulang: pembagian lama tetap berlaku walau aturannya sudah
+ * berganti.
+ */
+export function previewIncome(input: IncomeInput): AllocationResult & { periodStart: string } {
+  const { existing, kind } = input;
   const periodStart =
     input.periodStart ??
-    (input.kind === 'salary'
+    (kind === 'salary'
       ? salaryPeriodStart(input.receivedOn, input.payday)
       : periodOf(input.receivedOn, input.payday).start);
-  const others = input.incomes.filter((i) => !(input.kind === 'salary' && i.kind === 'salary'));
+  if (
+    existing?.amount === input.amount &&
+    existing.kind === kind &&
+    existing.period_start === periodStart
+  ) {
+    return {
+      allocation: existing.allocation,
+      shortfall: {},
+      unallocated: unallocatedOf(existing, input.pockets),
+      periodStart,
+    };
+  }
+  const others = input.incomes.filter(
+    (i) => i.id !== existing?.id && !(kind === 'salary' && i.kind === 'salary'),
+  );
   const result = allocate(input.amount, toAllocPockets(input.pockets), {
     alreadyAllocated: periodAllocated(others, periodStart),
   });
   return { ...result, periodStart };
 }
 
-export async function recordIncome(
+/** Simpan uang masuk baru, atau ubahan dari `existing`. */
+export async function saveIncome(
   repo: Repository<'finance_incomes'>,
-  input: Parameters<typeof previewIncome>[0] & { note: string | null },
-): Promise<FinanceIncomeRow> {
-  const preview = previewIncome(input);
-  // Gaji pengganti menimpa baris gaji yang sudah ada di periode itu (lewat id-nya), termasuk baris
-  // lama yang id-nya dibuat dengan tanggal gajian sebelumnya.
-  const existing =
-    input.kind === 'salary' ? existingSalary(input.incomes, preview.periodStart) : undefined;
-  if (existing) {
-    return repo.update(existing.id, {
-      amount: input.amount,
-      received_on: input.receivedOn,
-      note: input.note,
-      allocation: preview.allocation,
-    });
-  }
-  return repo.create({
+  input: IncomeInput & { note: string | null },
+): Promise<void> {
+  const { existing, kind } = input;
+  const { allocation, periodStart } = previewIncome(input);
+  const values = {
     amount: input.amount,
     received_on: input.receivedOn,
-    period_start: preview.periodStart,
-    kind: input.kind,
     note: input.note,
-    allocation: preview.allocation,
-  });
+    allocation,
+  };
+  if (existing?.kind === kind) {
+    if (kind === 'other') {
+      await repo.update(existing.id, { ...values, period_start: periodStart });
+      return;
+    }
+    if (existing.period_start === periodStart) {
+      await repo.update(existing.id, values);
+      return;
+    }
+  }
+  // Id gaji dibuat dari periodenya. Pindah periode atau jenis berarti baris baru, supaya gaji
+  // periode asalnya masih bisa dicatat tanpa menimpa yang ini.
+  if (existing) await repo.softDelete(existing.id);
+  // Gaji pengganti menimpa baris gaji yang sudah ada di periode itu (lewat id-nya), termasuk baris
+  // lama yang id-nya dibuat dengan tanggal gajian sebelumnya.
+  const old = kind === 'salary' ? existingSalary(input.incomes, periodStart) : undefined;
+  if (old) await repo.update(old.id, values);
+  else await repo.create({ ...values, period_start: periodStart, kind });
+}
+
+/**
+ * Hapus target. Yang belum tercapai: uang yang disisihkan ke sana kembali ke pos asalnya. Yang sudah
+ * tercapai: uangnya sudah dipakai, jadi tidak kembali.
+ */
+export async function deleteGoal(
+  repos: { goals: Repository<'finance_goals'>; transfers: Repository<'finance_transfers'> },
+  goal: FinanceGoalRow,
+  transfers: readonly FinanceTransferRow[],
+): Promise<void> {
+  if (!goal.is_done) {
+    const given = transfers.filter(
+      (t) => t.deleted_at === null && t.kind === 'manual' && t.to_goal_id === goal.id,
+    );
+    for (const t of given) await repos.transfers.softDelete(t.id);
+  }
+  await repos.goals.softDelete(goal.id);
+}
+
+/**
+ * Simpan pembagian: pos-posnya, lalu bila diminta bagi ulang uang masuk periode ini, lalu pindahkan
+ * isi pos yang diarsipkan ke pos pilihan pengguna. Uang untuk periode yang belum mulai selalu dibagi
+ * ulang: belum ada yang terpakai dari sana, jadi harus ikut cara yang baru.
+ */
+export async function saveSharing({
+  repos,
+  drafts,
+  state,
+  redivide,
+  now,
+}: {
+  repos: {
+    pockets: Repository<'finance_pockets'>;
+    incomes: Repository<'finance_incomes'>;
+    transfers: Repository<'finance_transfers'>;
+  };
+  drafts: readonly PocketDraft[];
+  state: FinanceState;
+  redivide: boolean;
+  now: Date;
+}): Promise<void> {
+  const { rows, period } = state;
+  const ids = await saveDraft(repos.pockets, drafts, rows.pockets);
+  let incomes = rows.incomes;
+  const starts = new Set(state.upcoming.map((i) => i.period_start));
+  if (redivide) starts.add(period.start);
+  if (starts.size > 0 && splitChanged(drafts, rows.pockets)) {
+    const saved = new Set(ids.values());
+    const pockets = toAllocPockets(await repos.pockets.list((p) => saved.has(p.id)));
+    for (const start of starts) {
+      const shares = redividePeriod(incomes, pockets, start);
+      for (const [id, allocation] of shares) await repos.incomes.update(id, { allocation });
+      incomes = incomes.map((i) => ({ ...i, allocation: shares.get(i.id) ?? i.allocation }));
+    }
+  }
+  const leaving = drafts.filter((d) => d.archived && !d.wasArchived && d.id !== null);
+  if (leaving.length === 0) return;
+  // `rows.pockets` masih memuat pos itu sebagai pos aktif, jadi isinya terhitung di posnya sendiri.
+  const { balances } = computeFinance(state.settings, { ...rows, incomes }, state.timeZone, now);
+  for (const d of leaving) {
+    const own = balances.pockets[d.key]?.own ?? 0;
+    const heir = d.moveTo === null ? undefined : ids.get(d.moveTo);
+    if (own === 0 || !heir) continue;
+    // Pos yang minus ditutup oleh penerusnya, supaya kekurangannya tidak menggantung.
+    await repos.transfers.create({
+      from_pocket_id: own > 0 ? d.key : heir,
+      to_pocket_id: own > 0 ? heir : d.key,
+      to_goal_id: null,
+      amount: Math.abs(own),
+      kind: 'manual',
+      period_start: period.start,
+      note: null,
+    });
+  }
 }
 
 /** Gaji yang sudah tercatat untuk periode itu (`incomes` sudah diselaraskan ke tanggal gajian). */

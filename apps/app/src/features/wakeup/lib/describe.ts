@@ -1,44 +1,78 @@
-import type { RowOf } from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
+import { formatMinutes } from '@/shared/format-minutes';
+import {
+  eventName,
+  linkKind,
+  type AlarmRow,
+  type LinkableEvent,
+  type LinkKind,
+  type Moment,
+} from './alarm-draft';
 
-function sameDays(days: readonly number[], expected: readonly number[]): boolean {
-  return days.length === expected.length && expected.every((d) => days.includes(d));
+/** "Senin sampai Jumat", "Senin, Rabu, dan Jumat", "Setiap hari", atau "Sekali saja". */
+export function describeDays(days: readonly number[], locale: string, t: TFunction): string {
+  const sorted = [...new Set(days)].sort((a, b) => a - b);
+  const [first] = sorted;
+  const last = sorted.at(-1);
+  if (first === undefined || last === undefined) return t('wakeup.repeat.once');
+  if (sorted.length === 7) return t('wakeup.repeat.everyday');
+  const name = (day: number) => t(`wakeup.daysLong.${String(day)}`);
+  // Dua hari yang berurutan lebih enak dibaca "Sabtu dan Minggu".
+  if (sorted.length > 2 && last - first === sorted.length - 1) {
+    return t('wakeup.repeat.range', { from: name(first), to: name(last) });
+  }
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(sorted.map(name));
 }
 
-/** "Sen–Jum", "Setiap hari", "Sen, Rab", atau "Sekali" untuk alarm jam tetap. */
-export function describeRepeat(days: readonly number[], t: TFunction): string {
-  if (days.length === 0) return t('wakeup.repeat.once');
-  if (days.length === 7) return t('wakeup.repeat.everyday');
-  if (sameDays(days, [1, 2, 3, 4, 5])) return t('wakeup.repeat.weekdays');
-  if (sameDays(days, [6, 7])) return t('wakeup.repeat.weekend');
-  return [...days]
-    .sort((a, b) => a - b)
-    .map((d) => t(`wakeup.days.${String(d)}`))
-    .join(', ');
+/** Kalimat di bawah pilihan harinya: "Setiap Senin sampai Jumat", "Setiap hari". */
+export function describeEvery(days: readonly number[], locale: string, t: TFunction): string {
+  const text = describeDays(days, locale, t);
+  return days.length === 0 || days.length === 7 ? text : t('wakeup.repeat.every', { days: text });
 }
 
 /**
- * Ringkasan waktu satu alarm: "05:00 · Sen–Jum", "10 menit sebelum Subuh",
- * "5 menit sebelum Akhir Tidur". `eventTitle` = judul event tertaut (null bila hilang).
+ * "10 mnt sebelum mulai", "Tepat saat bangun", "15 mnt sebelum Subuh". `name`: nama sholatnya, atau
+ * nama jadwal bila perlu disebut ("10 mnt sebelum Kuliah").
  */
-export function describeAlarmTime(
-  alarm: RowOf<'wake_alarms'>,
-  eventTitle: string | null,
+export function describeMoment(
+  kind: LinkKind,
+  { anchor, offset }: Moment,
+  t: TFunction,
+  name?: string,
+): string {
+  const what = () => {
+    if (kind === 'prayer') return name ?? '';
+    if (kind === 'sleep') return t(anchor === 'end' ? 'wakeup.moment.wake' : 'wakeup.moment.bed');
+    if (!name) return t(anchor === 'end' ? 'wakeup.moment.end' : 'wakeup.moment.start');
+    if (anchor === 'start' && offset !== 0) return name;
+    return t(anchor === 'end' ? 'wakeup.moment.ends' : 'wakeup.moment.starts', { title: name });
+  };
+  if (offset === 0) {
+    return t(kind === 'prayer' ? 'wakeup.moment.atPrayer' : 'wakeup.moment.exact', {
+      what: what(),
+    });
+  }
+  return t(offset < 0 ? 'wakeup.moment.before' : 'wakeup.moment.after', {
+    time: formatMinutes(Math.abs(offset), t),
+    what: what(),
+  });
+}
+
+/** Keterangan satu alarm di daftar: harinya, atau apa yang diikutinya. */
+export function describeAlarm(
+  alarm: AlarmRow,
+  event: LinkableEvent | undefined,
+  locale: string,
   t: TFunction,
 ): string {
-  if (alarm.time_mode === 'fixed') {
-    return `${alarm.alarm_time?.slice(0, 5) ?? '--:--'} · ${describeRepeat(alarm.repeat_days, t)}`;
+  if (alarm.time_mode === 'fixed') return describeDays(alarm.repeat_days, locale, t);
+  const moment: Moment = { anchor: alarm.linked_anchor ?? 'start', offset: alarm.offset_minutes };
+  if (alarm.time_mode === 'linked_prayer') {
+    const prayer = t(`schedule.prayers.${alarm.linked_prayer ?? 'subuh'}`);
+    return describeMoment('prayer', { ...moment, anchor: 'start' }, t, prayer);
   }
-  const what =
-    alarm.time_mode === 'linked_prayer'
-      ? t(`schedule.prayers.${alarm.linked_prayer ?? 'subuh'}`)
-      : t(alarm.linked_anchor === 'end' ? 'wakeup.linked.end' : 'wakeup.linked.start', {
-          title: eventTitle ?? '?',
-        });
-  const offset = alarm.offset_minutes;
-  if (offset === 0) return t('wakeup.linked.exact', { what });
-  return t(offset < 0 ? 'wakeup.linked.before' : 'wakeup.linked.after', {
-    count: Math.abs(offset),
-    what,
-  });
+  if (!event) return t('wakeup.missingEvent');
+  // Nama jadwalnya sudah terbaca sebagai nama alarm; tidak perlu diulang.
+  const known = alarm.label === eventName(event);
+  return describeMoment(linkKind(event), moment, t, known ? undefined : event.title);
 }

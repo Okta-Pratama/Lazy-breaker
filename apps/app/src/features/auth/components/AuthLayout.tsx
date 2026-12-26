@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Logo } from '@/shared/Logo';
 import { SplitLayout } from '@/shared/SplitLayout';
+import { useDocumentTitle } from '@/shared/use-document-title';
 
 /** Kerangka halaman auth tanpa navigasi aplikasi; di PC terbagi dengan panel merek. */
 export function AuthLayout({
@@ -14,6 +15,7 @@ export function AuthLayout({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  useDocumentTitle(title);
   return (
     <SplitLayout className="justify-center max-lg:min-h-dvh">
       <Logo className="mb-8 h-8 self-start lg:hidden" />

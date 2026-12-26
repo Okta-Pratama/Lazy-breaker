@@ -248,7 +248,7 @@ export async function runCoachForUser(
   const instant = (day: LocalDay) =>
     zonedDateTimeToInstant(day, options.dayStart, options.timeZone).toISOString();
   const financePeriod = settings.coach.includeFinance
-    ? periodOf(period.today, periodPayday(settings.finance))
+    ? periodOf(period.lastDay, periodPayday(settings.finance))
     : null;
   const raw = await deps.store.loadRows({
     userId,
@@ -281,7 +281,7 @@ export async function runCoachForUser(
     wakeLogs: parseRows(rowSchemas.wakeLogs, raw.wakeLogs),
     financePockets:
       settings.coach.includeFinance && raw.finance
-        ? financePockets(raw.finance, settings, period.today, options.timeZone)
+        ? financePockets(raw.finance, settings, period.lastDay, options.timeZone)
         : null,
   });
 

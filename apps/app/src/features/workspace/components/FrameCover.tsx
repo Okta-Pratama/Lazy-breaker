@@ -6,7 +6,7 @@ import { useData } from '@/app/data/data-context';
 import { useOnline } from '@/shared/use-online';
 import { useWhiteboardFrames } from '../lib/hooks';
 import { useLinkedFrame, type LinkedFrame } from '../lib/linked-frame';
-import { useIsDark } from '../lib/use-is-dark';
+import { useIsDark } from '@/shared/use-is-dark';
 import { BlobImage } from './BlobImage';
 
 type CoverSize = 'card' | 'detail' | 'page';

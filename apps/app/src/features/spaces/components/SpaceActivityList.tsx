@@ -1,21 +1,28 @@
-import { describeActivity } from '@lazy-breaker/core';
+import { addDays, describeActivity, toLocalDay, type LocalDay } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
-import { Button } from '@lazy-breaker/ui';
-import { useMemo, useState } from 'react';
+import { ROW_LINK_CLASS } from '@lazy-breaker/ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { useProfile } from '@/app/data/hooks';
+import { Fold } from '@/shared/Fold';
+import { formatMinutes } from '@/shared/format-minutes';
 import { useMemberNames } from '../lib/hooks';
 
 const PAGE = 20;
 const ROLE_PARAMS = ['role', 'fromRole', 'toRole'] as const;
 
-/** Riwayat ruang tim (ditulis trigger server, 11 §4), terbaru di atas. */
-export function SpaceActivityList({ spaceId }: { spaceId: string }) {
+/**
+ * Riwayat ruang tim (ditulis trigger server, 11 §4) per hari, terbaru di atas. `limit` untuk
+ * cuplikan di tab Tim; tanpa itu isinya bisa dibuka terus.
+ */
+export function SpaceActivityList({ spaceId, limit }: { spaceId: string; limit?: number }) {
   const { t, i18n } = useTranslation();
   const { db } = useData();
+  const profile = useProfile();
   const nameOf = useMemberNames(spaceId);
-  const [limit, setLimit] = useState(PAGE);
+  const [count, setCount] = useState(limit ?? PAGE);
   const rows = useLiveRows(
     async () =>
       (await db.rows('space_activity').where('space_id').equals(spaceId).toArray()).sort((a, b) =>
@@ -23,59 +30,90 @@ export function SpaceActivityList({ spaceId }: { spaceId: string }) {
       ),
     [db, spaceId],
   );
-  const timeFormat = useMemo(
-    () => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }),
-    [i18n.language],
-  );
+  const timeZone = profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const today = toLocalDay(new Date(), timeZone);
+  const dayFormat = new Intl.DateTimeFormat(i18n.language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  const clock = new Intl.DateTimeFormat(i18n.language, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  });
+  const dayLabel = (day: LocalDay) =>
+    day === today
+      ? t('focus.log.today')
+      : day === addDays(today, -1)
+        ? t('focus.log.yesterday')
+        : dayFormat.format(new Date(`${day}T00:00:00Z`));
+
+  if (!rows) return null;
+  if (rows.length === 0) {
+    return <p className="py-3 text-sm text-muted-foreground">{t('spaces.activity.empty')}</p>;
+  }
+  const days = new Map<LocalDay, typeof rows>();
+  for (const row of rows.slice(0, count)) {
+    const day = toLocalDay(new Date(row.created_at), timeZone);
+    days.set(day, [...(days.get(day) ?? []), row]);
+  }
+
+  const textOf = (row: (typeof rows)[number]) => {
+    const view = describeActivity(row, nameOf);
+    const params: Record<string, string> = { ...view.params };
+    // Peran disimpan sebagai kode (editor, viewer…); tampilkan sebutannya.
+    for (const key of ROLE_PARAMS) {
+      const value = params[key];
+      if (value) params[key] = t(`spaces.roles.${value}`, { defaultValue: value });
+    }
+    if (view.durationSeconds !== undefined) {
+      params.duration = formatMinutes(view.durationSeconds / 60, t);
+    }
+    return { ...view, text: t(view.key, params) };
+  };
 
   return (
-    <section aria-labelledby="activity-title" className="rounded-lg border bg-card p-5">
-      <h2 id="activity-title" className="text-base font-semibold tracking-tight">
-        {t('spaces.activity.title')}
-      </h2>
-      {rows && rows.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">{t('spaces.activity.empty')}</p>
-      ) : (
-        <ol className="mt-3 flex flex-col gap-2">
-          {(rows ?? []).slice(0, limit).map((row) => {
-            const view = describeActivity(row, nameOf);
-            const params: Record<string, string> = { ...view.params };
-            // Peran disimpan sebagai kode (editor, viewer…); tampilkan sebutannya.
-            for (const key of ROLE_PARAMS) {
-              const value = params[key];
-              if (value) params[key] = t(`spaces.roles.${value}`, { defaultValue: value });
-            }
-            const text = t(view.key, params);
-            return (
-              <li key={row.id} className="text-sm">
-                {view.boardId && view.cardId ? (
-                  <Link
-                    to={`/focus/boards/${view.boardId}?card=${view.cardId}`}
-                    className="underline-offset-4 hover:underline"
+    <>
+      {[...days].map(([day, entries]) => (
+        <div key={day} className="not-first:mt-4">
+          <h3 className="text-sm text-muted-foreground">{dayLabel(day)}</h3>
+          <ol>
+            {entries.map((row) => {
+              const { text, boardId, cardId } = textOf(row);
+              return (
+                <li key={row.id} className="relative flex items-baseline gap-4 py-2 text-sm">
+                  <time
+                    dateTime={row.created_at}
+                    className="w-12 shrink-0 text-muted-foreground tabular-nums"
                   >
-                    {text}
-                  </Link>
-                ) : (
-                  <span>{text}</span>
-                )}
-                <time dateTime={row.created_at} className="block text-xs text-muted-foreground">
-                  {timeFormat.format(new Date(row.created_at))}
-                </time>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      {rows && rows.length > limit ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mt-2"
-          onClick={() => setLimit((n) => n + PAGE)}
-        >
+                    {clock.format(new Date(row.created_at))}
+                  </time>
+                  <span className="min-w-0 wrap-break-word">
+                    {boardId && cardId ? (
+                      <Link
+                        to={`/focus/boards/${boardId}?card=${cardId}`}
+                        className={ROW_LINK_CLASS}
+                      >
+                        {text}
+                      </Link>
+                    ) : (
+                      text
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+      {limit === undefined && rows.length > count ? (
+        <Fold open={false} onToggle={() => setCount((n) => n + PAGE)}>
           {t('spaces.activity.more')}
-        </Button>
+        </Fold>
       ) : null}
-    </section>
+    </>
   );
 }

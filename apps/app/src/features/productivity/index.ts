@@ -1,11 +1,10 @@
 import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
 
-export { AssignedCards } from './components/AssignedCards';
-export { DueCards } from './components/DueCards';
 export { StartFocusButton } from './components/StartFocusButton';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';
+export { TodayTasks } from './components/TodayTasks';
 
 /** Dimuat saat halamannya dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const TargetSettings = lazy(async () => ({

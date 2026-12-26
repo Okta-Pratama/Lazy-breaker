@@ -38,7 +38,7 @@ export function Sidebar() {
   const glide = useGlide<HTMLDivElement>(activeKey);
 
   return (
-    <div className="sticky top-0 z-40 hidden h-dvh w-[88px] shrink-0 can-hover:w-[72px] sm:block">
+    <div className="sticky top-0 z-40 hidden h-dvh w-[104px] shrink-0 can-hover:w-[72px] sm:block">
       <aside
         className={cn(
           'group/side absolute inset-y-0 left-0 flex w-full flex-col overflow-hidden border-r bg-sidebar',
@@ -48,7 +48,7 @@ export function Sidebar() {
           'can-hover:has-focus-visible:w-[236px] can-hover:has-focus-visible:shadow-[8px_0_32px_rgb(0_0_0/0.14)]',
         )}
       >
-        <div className="flex shrink-0 pt-6 pb-6 pl-[29px] can-hover:pl-[21px]">
+        <div className="flex shrink-0 pt-6 pb-6 pl-[37px] can-hover:pl-[21px]">
           <Logo className="h-[26px]" wordClassName={cn('opacity-0', REVEAL)} />
         </div>
         <nav
@@ -105,11 +105,7 @@ function ProfileLink({ active }: { active: boolean }) {
         active ? 'bg-secondary font-medium text-foreground' : IDLE,
       )}
     >
-      <ProfilePhoto
-        path={profile?.avatar_path ?? null}
-        name={name}
-        className="size-7 text-[0.6875rem]"
-      />
+      <ProfilePhoto path={profile?.avatar_path ?? null} name={name} className="size-7 text-xs" />
       <span className={cn(LABEL, 'can-hover:min-w-0 can-hover:truncate')}>
         {name || t('profile.title')}
       </span>

@@ -81,6 +81,9 @@ const autoSilenceSchema = z
   })
   .prefault({});
 
+/** Selalu dilindungi native walau tidak disebut; bukan pilihan pengguna. */
+export const DEFAULT_ALLOWED_APPS = ['com.android.dialer', 'com.google.android.apps.maps'] as const;
+
 export const guardSettingsSchema = z
   .object({
     enabled: z.boolean().default(true),
@@ -135,9 +138,9 @@ export const guardSettingsSchema = z
       })
       .prefault({}),
     autoSilence: autoSilenceSchema,
-    alwaysAllowed: z
-      .array(z.string().min(1))
-      .default(['com.android.dialer', 'com.google.android.apps.maps']),
+    alwaysAllowed: z.array(z.string().min(1)).default([...DEFAULT_ALLOWED_APPS]),
+    /** Nama aplikasi di `alwaysAllowed`, supaya perangkat lain tidak menampilkan id paketnya. */
+    allowedNames: z.record(z.string(), z.string()).default({}),
   })
   .prefault({});
 
@@ -250,7 +253,7 @@ const READER_DEFAULTS = {
   fontFamily: 'publisher',
   lineHeight: 1.5,
   margin: 'normal',
-  theme: 'light',
+  theme: 'auto',
   flow: 'paginated',
 } as const;
 
@@ -284,8 +287,9 @@ export const readerSettingsSchema = z
       .enum(['narrow', 'normal', 'wide'])
       .default(READER_DEFAULTS.margin)
       .catch(READER_DEFAULTS.margin),
+    /** `auto` = ikut tema aplikasi, sampai pembaca memilih sendiri. */
     theme: z
-      .enum(['light', 'sepia', 'dark'])
+      .enum(['auto', 'light', 'sepia', 'dark'])
       .default(READER_DEFAULTS.theme)
       .catch(READER_DEFAULTS.theme),
     /** Mode halaman (kolom) atau gulir. */
@@ -306,6 +310,9 @@ export const uiSettingsSchema = z
     reader: readerSettingsSchema,
     /** Urutan & visibilitas kartu Hari Ini (09 §4); kosong = urutan bawaan. */
     todayCards: z.array(z.string()).default([]),
+    /** Petunjuk di Hari Ini yang sudah ditutup pengguna. */
+    gettingStartedDismissed: z.boolean().default(false),
+    prayerHintDismissed: z.boolean().default(false),
     /** Draf onboarding: jam tidur/bangun sebelum event `sleep` dibuat di Fase 3. */
     onboardingDraft: z
       .object({ sleepTime: clock.optional(), wakeTime: clock.optional() })

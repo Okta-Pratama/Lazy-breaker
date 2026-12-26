@@ -7,14 +7,16 @@ import {
   type ScheduleItem,
 } from '@lazy-breaker/core';
 import { cn } from '@lazy-breaker/ui';
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import type { BackState } from '@/shared/use-back-to';
 import { detailHref } from '../lib/links';
 import { formatClock, formatDay, mondayOf } from '../lib/time';
 import { OccurrenceItem } from './OccurrenceItem';
 import { useOccurrenceMarks, type Mark } from '../lib/use-marks';
-import { OccurrenceMarks } from './OccurrenceMarks';
+import { MarkLegend, OccurrenceMarks } from './OccurrenceMarks';
 
 export interface ViewProps {
   occurrences: readonly Occurrence[];
@@ -27,6 +29,8 @@ export interface ViewProps {
   today: LocalDay;
   /** Kunci kejadian yang bertabrakan dengan jadwal lain. */
   conflicting: ReadonlySet<string>;
+  /** Alamat tampilan ini, supaya Kembali dari sebuah jadwal pulang ke tanggal yang sama. */
+  here: string;
 }
 
 type DayGroups = ReadonlyMap<LocalDay, Occurrence[]>;
@@ -67,11 +71,18 @@ function DayRows({
           conflict={props.conflicting.has(o.key)}
           view="day"
           marks={marksOf(o)}
+          back={props.here}
         />
       ))}
       {children}
     </ul>
   );
+}
+
+/** Arti ikon di `items`; tidak tampil bila tidak ada ikonnya. */
+function Legend({ items }: { items: readonly Occurrence[] }) {
+  const marksOf = useOccurrenceMarks();
+  return <MarkLegend marks={items.flatMap(marksOf)} />;
 }
 
 function NoEvents() {
@@ -86,6 +97,9 @@ export function DayView(props: ViewProps & { day: LocalDay }) {
   return (
     <section aria-label={formatDay(props.day, i18n.language)}>
       {items.length === 0 ? <NoEvents /> : <DayRows items={items} props={props} />}
+      <div className="mt-4 empty:hidden">
+        <Legend items={items} />
+      </div>
     </section>
   );
 }
@@ -130,6 +144,9 @@ export function AgendaView(props: ViewProps & { firstDay: LocalDay; days: number
           </section>
         );
       })}
+      <div className="empty:hidden">
+        <Legend items={days.flatMap((day) => groups.get(day) ?? [])} />
+      </div>
     </div>
   );
 }
@@ -140,7 +157,7 @@ function PrayerRow({ prayers, props }: { prayers: readonly Occurrence[]; props: 
   if (prayers.length === 0) return null;
   return (
     <li className="flex gap-x-4 py-2 text-sm text-muted-foreground">
-      <span className="w-12 shrink-0">{t('schedule.conflicts.severity.prayer')}</span>
+      <span className="w-12 shrink-0">{t('schedule.settings.prayer.title')}</span>
       <span className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 tabular-nums">
         {prayers.map((o) => (
           <span key={o.key} className="whitespace-nowrap">
@@ -208,13 +225,16 @@ export function WeekView(props: ViewProps & { focusDay: LocalDay }) {
           );
         })}
       </div>
-      <ul className="mt-4 flex flex-wrap gap-6 text-sm text-muted-foreground">
-        {(['mandatory', 'normal', 'now'] as const).map((tone) => (
-          <li key={tone} className={cn('border-l-[3px] pl-2 leading-none', LINE[tone])}>
-            {t(`schedule.legend.${tone}`)}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-4 flex flex-wrap gap-x-10 gap-y-2">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          {(['mandatory', 'normal', 'now'] as const).map((tone) => (
+            <li key={tone} className={cn('border-l-[3px] pl-2 leading-none', LINE[tone])}>
+              {t(`schedule.legend.${tone}`)}
+            </li>
+          ))}
+        </ul>
+        <Legend items={props.occurrences} />
+      </div>
     </div>
   );
 }
@@ -240,7 +260,7 @@ function WeekItem({
       ? detailHref(item.occurrence)
       : `/schedule/routine/${item.anchorEventId}`;
   const name = href ? (
-    <Link to={href} className="hover:underline">
+    <Link to={href} state={{ back: props.here } satisfies BackState} className="hover:underline">
       {title}
     </Link>
   ) : (
@@ -255,6 +275,7 @@ function WeekItem({
     );
   }
   const current = !allDay && start <= props.now && end > props.now;
+  const status = single ? props.checkins.get(single.key)?.status : undefined;
   const mandatory = parts.some((o) => o.priority === 3);
   return (
     <li
@@ -266,6 +287,14 @@ function WeekItem({
       <p className="tabular-nums">
         {time}
         <OccurrenceMarks marks={marks} />
+        {status === 'done' ? (
+          <Check
+            role="img"
+            aria-label={t('schedule.checkin.status.done')}
+            className="ml-1 inline size-3.5 align-[-0.125em] text-foreground"
+            strokeWidth={2}
+          />
+        ) : null}
       </p>
       <p className="text-sm leading-[1.35] font-medium text-pretty wrap-break-word text-foreground xl:text-sm">
         {name}
@@ -274,6 +303,7 @@ function WeekItem({
         <p>{t('schedule.steps.count', { count: item.steps.length })}</p>
       ) : null}
       {current ? <p className="font-medium text-sky">{t('schedule.legend.now')}</p> : null}
+      {status && status !== 'done' ? <p>{t(`schedule.checkin.status.${status}`)}</p> : null}
       {parts.some((o) => props.conflicting.has(o.key)) ? (
         <p className="font-medium text-destructive">{t('schedule.conflicts.mark')}</p>
       ) : null}
@@ -375,6 +405,9 @@ export function MonthView(
         ) : (
           <DayRows items={selectedItems} props={props} />
         )}
+        <div className="mt-4 empty:hidden">
+          <Legend items={selectedItems} />
+        </div>
       </section>
     </div>
   );

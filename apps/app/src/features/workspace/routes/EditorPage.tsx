@@ -2,6 +2,7 @@ import { Button, EmptyState } from '@lazy-breaker/ui';
 import { Shapes } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { WhiteboardEditor } from '../components/WhiteboardEditor';
 import { useWhiteboard } from '../lib/hooks';
 
@@ -9,6 +10,7 @@ export function Component() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const row = useWhiteboard(id);
+  useDocumentTitle(row?.title);
   if (row === undefined) {
     return (
       <p className="p-4 text-sm text-muted-foreground" aria-busy="true">

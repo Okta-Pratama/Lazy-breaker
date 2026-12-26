@@ -4,27 +4,31 @@ import {
   canLeave,
   canManageMember,
   clampIdleMinutes,
+  defaultSpaceColor,
   MAX_IDLE_MINUTES,
   MIN_IDLE_MINUTES,
   normalizeSpaceName,
   type SpaceMemberRow,
   type SpaceRole,
 } from '@lazy-breaker/core';
-import { Button, ConfirmDialog, Skeleton, TextField } from '@lazy-breaker/ui';
+import { Button, ConfirmDialog, ListRow, Section, Skeleton, TextField } from '@lazy-breaker/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut, Trash2, UserMinus } from 'lucide-react';
-import { useMemo, useState, type SyntheticEvent } from 'react';
+import { LogOut, Trash2, X } from 'lucide-react';
+import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
-import { PAGE_CLASS, PageHeader } from '@/shared/Page';
-import { SpaceFields } from './CreateSpaceSheet';
+import { Page } from '@/shared/Page';
+import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { SelectField } from '@/shared/SelectField';
-import { SpaceBadge } from './SpaceBadge';
+import { SheetActions } from '@/shared/SheetActions';
+import { useUndoStore } from '@/shared/undo-store';
+import { SpaceFields } from './CreateSpaceSheet';
 import { useActiveSpaceStore } from '../lib/active-space-store';
 import { spaceErrorMessage } from '../lib/errors';
-import { useMemberNames, useSpaceMembers, type MySpace } from '../lib/hooks';
+import { useMemberNames, useMemberProfiles, useSpaceMembers, type MySpace } from '../lib/hooks';
+import { useShortDate } from '../lib/use-short-date';
 
 type Confirm =
   | { kind: 'remove'; member: SpaceMemberRow }
@@ -32,73 +36,48 @@ type Confirm =
   | { kind: 'leave' }
   | { kind: 'delete' };
 
-/** Pengaturan ruang tim: anggota & peran, nama, keluar, hapus. */
+/** Pengaturan ruang tim: anggota dan perannya, nama dan warna, lalu keluar atau hapus. */
 export function SpaceDetail({ mine }: { mine: MySpace }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { engine, spaces, session } = useData();
+  const { engine, spaces } = useData();
   const spaceRepo = useRepository('spaces');
   const memberRepo = useRepository('space_members');
   const { space, role: myRole } = mine;
-  const members = useSpaceMembers(space.id);
   const nameOf = useMemberNames(space.id);
   const setActiveSpace = useActiveSpaceStore((s) => s.setActiveSpace);
   const activeId = useActiveSpaceStore((s) => s.activeSpaceId);
+  const show = useUndoStore((s) => s.show);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [name, setName] = useState(space.name);
-  const [color, setColor] = useState(space.color ?? '');
-  const currentSettings = space.settings;
-  const [idleMinutes, setIdleMinutes] = useState(
-    String(clampIdleMinutes(currentSettings.idleMinutes)),
-  );
-  const idleValue = Number(idleMinutes);
-  const idleValid =
-    Number.isInteger(idleValue) && idleValue >= MIN_IDLE_MINUTES && idleValue <= MAX_IDLE_MINUTES;
-  const [transferTo, setTransferTo] = useState('');
-  const dateFormat = useMemo(
-    () => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }),
-    [i18n.language],
-  );
-  const others = (members ?? []).filter((m) => m.user_id !== session?.userId);
+  // Pesan gagal tampil di bagian yang tombolnya ditekan, bukan di puncak halaman yang sudah tergulir.
+  const [failed, setFailed] = useState<{ at: 'members' | 'exit'; text: string } | null>(null);
 
-  const report = (message: string) => {
-    setError(null);
-    setNotice(message);
-  };
-  const fail = (err: unknown) => {
-    setNotice(null);
-    setError(spaceErrorMessage(t, err));
-  };
-
-  const changeRole = async (member: SpaceMemberRow, role: SpaceRole) => {
-    if (!memberRepo) return;
+  const attempt = async (at: 'members' | 'exit', action: () => Promise<string | null>) => {
+    setFailed(null);
     try {
+      const message = await action();
+      if (message) show({ message });
+    } catch (err) {
+      setFailed({ at, text: spaceErrorMessage(t, err) });
+    }
+  };
+
+  const changeRole = (member: SpaceMemberRow, role: SpaceRole) => {
+    // Pemilik cuma satu: memilihnya berarti menyerahkan kepemilikan, jadi ditanya dulu.
+    if (role === 'owner') {
+      setConfirm({ kind: 'transfer', userId: member.user_id });
+      return;
+    }
+    void attempt('members', async () => {
+      if (!memberRepo) return null;
       await memberRepo.update(member.id, { role });
       void engine.syncNow();
-      report(t('spaces.detail.roleSaved'));
-    } catch (err) {
-      fail(err);
-    }
-  };
-
-  const saveSettings = async (e: SyntheticEvent) => {
-    e.preventDefault();
-    const valid = normalizeSpaceName(name);
-    if (!spaceRepo || !valid || !idleValid) return;
-    try {
-      await spaceRepo.update(space.id, {
-        name: valid,
-        color: color || null,
-        settings: { ...currentSettings, idleMinutes: idleValue },
+      return t('spaces.detail.roleSaved', {
+        name: nameOf(member.user_id),
+        role: t(`spaces.roles.${role}`),
       });
-      void engine.syncNow();
-      report(t('spaces.detail.saved'));
-    } catch (err) {
-      fail(err);
-    }
+    });
   };
 
   const leaveToList = () => {
@@ -106,235 +85,93 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
     void navigate('/focus', { replace: true });
   };
 
-  const runConfirm = async (c: Confirm) => {
-    try {
+  const runConfirm = (c: Confirm) =>
+    attempt(c.kind === 'remove' || c.kind === 'transfer' ? 'members' : 'exit', async () => {
       if (c.kind === 'remove') {
-        if (!memberRepo) return;
+        if (!memberRepo) return null;
         await memberRepo.softDelete(c.member.id);
         void engine.syncNow();
-        report(t('spaces.detail.removed', { name: nameOf(c.member.user_id) }));
-      } else if (c.kind === 'transfer') {
+        return t('spaces.detail.removed', { name: nameOf(c.member.user_id) });
+      }
+      if (c.kind === 'transfer') {
         await spaces.transferOwnership(space.id, c.userId);
         await engine.syncNow();
-        setTransferTo('');
-        report(t('spaces.detail.transferred', { name: nameOf(c.userId) }));
-      } else if (c.kind === 'leave') {
+        return t('spaces.detail.transferred', { name: nameOf(c.userId) });
+      }
+      if (c.kind === 'leave') {
         await spaces.leaveSpace(space.id);
         // Sync mendeteksi keanggotaan berakhir lalu membersihkan data ruang dari perangkat.
         await engine.syncNow();
         await queryClient.invalidateQueries({ queryKey: ['space-profiles', space.id] });
         leaveToList();
-      } else {
-        if (!spaceRepo) return;
-        await spaceRepo.softDelete(space.id);
-        await engine.syncNow();
-        leaveToList();
+        return null;
       }
-    } catch (err) {
-      fail(err);
-    }
-  };
+      if (!spaceRepo) return null;
+      await spaceRepo.softDelete(space.id);
+      await engine.syncNow();
+      leaveToList();
+      return t('undo.deleted', { name: space.name });
+    });
 
   const confirmText = (c: Confirm) => {
-    switch (c.kind) {
-      case 'remove': {
-        const who = nameOf(c.member.user_id);
-        return {
-          title: t('spaces.detail.removeTitle', { name: who }),
-          description: t('spaces.detail.removeDescription', { name: who }),
-          destructive: true,
-        };
-      }
-      case 'transfer':
-        return {
-          title: t('spaces.detail.transferConfirmTitle', { name: nameOf(c.userId) }),
-          description: t('spaces.detail.transferDescription'),
-          destructive: false,
-        };
-      case 'leave':
-        return {
-          title: t('spaces.detail.leaveTitle', { name: space.name }),
-          description: t('spaces.detail.leaveDescription'),
-          destructive: true,
-        };
-      case 'delete':
-        return {
-          title: t('spaces.detail.deleteTitle', { name: space.name }),
-          description: t('spaces.detail.deleteDescription'),
-          destructive: true,
-        };
-    }
+    const name =
+      c.kind === 'remove'
+        ? nameOf(c.member.user_id)
+        : c.kind === 'transfer'
+          ? nameOf(c.userId)
+          : space.name;
+    return {
+      title: t(`spaces.detail.ask.${c.kind}.title`, { name }),
+      description: t(`spaces.detail.ask.${c.kind}.description`, { name }),
+      yes: t(`spaces.detail.ask.${c.kind}.yes`),
+      destructive: c.kind !== 'transfer',
+    };
   };
   const dialog = confirm ? confirmText(confirm) : null;
 
   return (
-    <div className={PAGE_CLASS}>
-      <PageHeader
-        title={space.name}
-        description={t(`spaces.roleHints.${myRole}`)}
-        backTo={`/spaces/${space.id}`}
-        actions={<SpaceBadge space={space} />}
-      />
+    <Page
+      title={t('focus.settings.ofSpace', { name: space.name })}
+      description={t('spaces.detail.myRole', {
+        role: t(`spaces.roles.${myRole}`),
+        can: t(`spaces.roleHints.${myRole}`),
+      })}
+      backTo={`/spaces/${space.id}`}
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
+        <Section id="members-title" title={t('spaces.detail.members')}>
+          <Members
+            mine={mine}
+            onRole={changeRole}
+            onRemove={(member) => setConfirm({ kind: 'remove', member })}
+          />
+          <Failure text={failed?.at === 'members' ? failed.text : null} />
+        </Section>
 
-      <div className="mt-5 flex flex-col gap-5">
-        {error ? (
-          <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm">
-            {error}
-          </p>
-        ) : null}
-        {notice ? (
-          <p role="status" className="rounded-md bg-secondary px-3 py-2 text-sm">
-            {notice}
-          </p>
-        ) : null}
-
-        <section aria-labelledby="members-title" className="rounded-lg border bg-card p-5">
-          <h2 id="members-title" className="text-base font-semibold tracking-tight">
-            {t('spaces.detail.members')}
-          </h2>
-          {members === undefined ? (
-            <Skeleton className="mt-3 h-16 w-full" />
-          ) : (
-            <ul className="mt-3 flex flex-col divide-y">
-              {members.map((m) => {
-                const who = nameOf(m.user_id);
-                const manageable = m.user_id !== session?.userId && canManageMember(myRole, m.role);
-                return (
-                  <li key={m.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{who}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {t('spaces.detail.joined', {
-                          date: dateFormat.format(new Date(m.joined_at)),
-                        })}
-                      </p>
-                    </div>
-                    {manageable ? (
-                      <>
-                        <SelectField
-                          hideLabel
-                          label={t('spaces.detail.roleOf', { name: who })}
-                          value={m.role}
-                          onChange={(v) => void changeRole(m, v as SpaceRole)}
-                        >
-                          {assignableRoles(myRole).map((r) => (
-                            <option key={r} value={r}>
-                              {t(`spaces.roles.${r}`)}
-                            </option>
-                          ))}
-                        </SelectField>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`${t('spaces.detail.remove')} ${who}`}
-                          onClick={() => setConfirm({ kind: 'remove', member: m })}
-                        >
-                          <UserMinus aria-hidden="true" strokeWidth={1.75} />
-                        </Button>
-                      </>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        {t(`spaces.roles.${m.role}`)}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        {can(myRole, 'manage_settings') ? (
-          <section aria-labelledby="settings-title" className="rounded-lg border bg-card p-5">
-            <h2 id="settings-title" className="text-base font-semibold tracking-tight">
-              {t('spaces.detail.settings')}
-            </h2>
-            <form onSubmit={(e) => void saveSettings(e)} className="mt-3 flex flex-col gap-4">
-              <SpaceFields name={name} color={color} onName={setName} onColor={setColor} />
-              <TextField
-                type="number"
-                inputMode="numeric"
-                label={t('spaces.detail.idleMinutes')}
-                hint={t('spaces.detail.idleMinutesHint', {
-                  min: MIN_IDLE_MINUTES,
-                  max: MAX_IDLE_MINUTES,
-                })}
-                min={MIN_IDLE_MINUTES}
-                max={MAX_IDLE_MINUTES}
-                value={idleMinutes}
-                onChange={(e) => setIdleMinutes(e.target.value)}
-                {...(idleValid ? {} : { error: t('spaces.detail.idleMinutesInvalid') })}
-              />
-              <div>
-                <Button type="submit" disabled={!normalizeSpaceName(name) || !idleValid}>
-                  {t('spaces.detail.save')}
-                </Button>
-              </div>
-            </form>
-          </section>
-        ) : null}
-
-        <section
-          aria-labelledby="danger-title"
-          className="rounded-lg border border-destructive/40 bg-card p-5"
-        >
-          <h2 id="danger-title" className="text-base font-semibold tracking-tight">
-            {t('spaces.detail.dangerZone')}
-          </h2>
-
-          {can(myRole, 'transfer_ownership') ? (
-            <div className="mt-3">
-              <h3 className="text-sm font-semibold">{t('spaces.detail.transfer')}</h3>
-              <p className="text-sm text-muted-foreground">
-                {t('spaces.detail.transferDescription')}
-              </p>
-              {others.length === 0 ? (
-                <p className="mt-2 text-sm">{t('spaces.detail.noOtherMembers')}</p>
-              ) : (
-                <div className="mt-2 flex flex-wrap items-end gap-2">
-                  <SelectField
-                    label={t('spaces.detail.transferTo')}
-                    value={transferTo}
-                    onChange={setTransferTo}
-                  >
-                    <option value="">{t('spaces.detail.transferChoose')}</option>
-                    {others.map((m) => (
-                      <option key={m.user_id} value={m.user_id}>
-                        {nameOf(m.user_id)}
-                      </option>
-                    ))}
-                  </SelectField>
-                  <Button
-                    variant="outline"
-                    disabled={!transferTo}
-                    onClick={() => setConfirm({ kind: 'transfer', userId: transferTo })}
-                  >
-                    {t('spaces.detail.transfer')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : null}
-
-          <div className="mt-4 flex flex-wrap gap-2">
+        <div className="flex flex-col gap-10">
+          {can(myRole, 'manage_settings') ? <Fields mine={mine} /> : null}
+          <div className="border-t pt-6">
             {canLeave(myRole) ? (
               <Button variant="outline" onClick={() => setConfirm({ kind: 'leave' })}>
                 <LogOut aria-hidden="true" strokeWidth={1.75} />
                 {t('spaces.detail.leave')}
               </Button>
             ) : (
-              <p className="w-full text-sm text-muted-foreground">
-                {t('spaces.detail.ownerCannotLeave')}
-              </p>
+              <p className="text-sm text-muted-foreground">{t('spaces.detail.ownerCannotLeave')}</p>
             )}
             {can(myRole, 'delete_space') ? (
-              <Button variant="destructive" onClick={() => setConfirm({ kind: 'delete' })}>
+              <Button
+                variant="ghost"
+                className="mt-2 -ml-4 text-destructive"
+                onClick={() => setConfirm({ kind: 'delete' })}
+              >
                 <Trash2 aria-hidden="true" strokeWidth={1.75} />
                 {t('spaces.detail.delete')}
               </Button>
             ) : null}
+            <Failure text={failed?.at === 'exit' ? failed.text : null} />
           </div>
-        </section>
+        </div>
       </div>
 
       {confirm && dialog ? (
@@ -344,15 +181,178 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
           title={dialog.title}
           description={dialog.description}
           destructive={dialog.destructive}
-          confirmLabel={t('spaces.detail.confirm')}
+          confirmLabel={dialog.yes}
           cancelLabel={t('spaces.detail.cancel')}
           onConfirm={() => {
-            const c = confirm;
             setConfirm(null);
-            void runConfirm(c);
+            void runConfirm(confirm);
           }}
         />
       ) : null}
-    </div>
+    </Page>
+  );
+}
+
+function Failure({ text }: { text: string | null }) {
+  return text ? (
+    <p role="alert" className="mt-3 text-sm font-medium text-destructive">
+      {text}
+    </p>
+  ) : null;
+}
+
+function Members({
+  mine,
+  onRole,
+  onRemove,
+}: {
+  mine: MySpace;
+  onRole: (member: SpaceMemberRow, role: SpaceRole) => void;
+  onRemove: (member: SpaceMemberRow) => void;
+}) {
+  const { t } = useTranslation();
+  const { session } = useData();
+  const spaceId = mine.space.id;
+  const members = useSpaceMembers(spaceId);
+  const nameOf = useMemberNames(spaceId);
+  const profiles = useMemberProfiles(spaceId);
+  const shortDate = useShortDate();
+  if (members === undefined) return <Skeleton className="h-32 w-full" />;
+
+  const roles: SpaceRole[] = assignableRoles(mine.role);
+  const canManage = (m: SpaceMemberRow) =>
+    m.user_id !== session?.userId && canManageMember(mine.role, m.role);
+  return (
+    <>
+      <ul className="divide-y">
+        {members.map((m) => {
+          const who = nameOf(m.user_id);
+          const profile = profiles.find((p) => p.userId === m.user_id);
+          return (
+            <ListRow
+              key={m.id}
+              align="center"
+              lead={
+                <ProfilePhoto
+                  path={profile?.avatarPath ?? null}
+                  name={profile?.displayName || who}
+                  className="size-10 text-xs"
+                />
+              }
+              title={<span className="wrap-break-word">{who}</span>}
+              note={t('spaces.detail.joined', { date: shortDate(m.joined_at) })}
+              trailing={
+                canManage(m) ? (
+                  <SelectField
+                    hideLabel
+                    label={t('spaces.detail.roleOf', { name: who })}
+                    value={m.role}
+                    onChange={(v) => onRole(m, v as SpaceRole)}
+                  >
+                    {roles.map((r) => (
+                      <option key={r} value={r}>
+                        {t(`spaces.roles.${r}`)}
+                      </option>
+                    ))}
+                    {can(mine.role, 'transfer_ownership') ? (
+                      <option value="owner">{t('spaces.roles.owner')}</option>
+                    ) : null}
+                  </SelectField>
+                ) : (
+                  t(`spaces.roles.${m.role}`)
+                )
+              }
+              control={
+                canManage(m) ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="-mr-3 text-muted-foreground"
+                    aria-label={t('spaces.detail.removeWho', { name: who })}
+                    onClick={() => onRemove(m)}
+                  >
+                    <X aria-hidden="true" strokeWidth={1.75} />
+                  </Button>
+                ) : null
+              }
+            />
+          );
+        })}
+      </ul>
+      {members.some(canManage) ? (
+        <p className="mt-2 max-w-[70ch] text-sm text-muted-foreground">
+          {t('spaces.detail.rolesHint')}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function Fields({ mine: { space } }: { mine: MySpace }) {
+  const { t } = useTranslation();
+  const { engine } = useData();
+  const repo = useRepository('spaces');
+  const show = useUndoStore((s) => s.show);
+  const [name, setName] = useState(space.name);
+  const current = space.color ?? defaultSpaceColor(space.id);
+  const [color, setColor] = useState(current);
+  const [idle, setIdle] = useState(String(clampIdleMinutes(space.settings.idleMinutes)));
+  const [tried, setTried] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const idleMinutes = Number(idle);
+  const idleValid =
+    Number.isInteger(idleMinutes) &&
+    idleMinutes >= MIN_IDLE_MINUTES &&
+    idleMinutes <= MAX_IDLE_MINUTES;
+  const limits = { min: MIN_IDLE_MINUTES, max: MAX_IDLE_MINUTES };
+
+  const save = async (e: SyntheticEvent) => {
+    e.preventDefault();
+    setTried(true);
+    setError(null);
+    const valid = normalizeSpaceName(name);
+    if (!repo || !valid || !idleValid) return;
+    try {
+      await repo.update(space.id, {
+        name: valid,
+        color,
+        settings: { ...space.settings, idleMinutes },
+      });
+      void engine.syncNow();
+      show({ message: t('spaces.detail.saved') });
+    } catch (err) {
+      setError(spaceErrorMessage(t, err));
+    }
+  };
+
+  return (
+    <Section id="settings-title" title={t('spaces.detail.settings')}>
+      <form noValidate onSubmit={(e) => void save(e)} className="mt-2 flex flex-col gap-6">
+        <SpaceFields
+          name={name}
+          color={color}
+          current={current}
+          nameMissing={tried && !normalizeSpaceName(name)}
+          onName={setName}
+          onColor={setColor}
+        />
+        <TextField
+          type="number"
+          inputMode="numeric"
+          inputClassName="max-w-24"
+          label={t('spaces.detail.idleMinutes')}
+          hint={t('spaces.detail.idleMinutesHint', limits)}
+          min={limits.min}
+          max={limits.max}
+          value={idle}
+          error={tried && !idleValid ? t('spaces.detail.idleMinutesInvalid', limits) : null}
+          onChange={(e) => setIdle(e.target.value)}
+        />
+        <Failure text={error} />
+        <SheetActions>
+          <Button type="submit">{t('spaces.detail.save')}</Button>
+        </SheetActions>
+      </form>
+    </Section>
   );
 }

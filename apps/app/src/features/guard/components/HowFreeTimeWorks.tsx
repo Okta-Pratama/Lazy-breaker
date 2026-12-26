@@ -1,31 +1,19 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@lazy-breaker/ui';
+import { Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { useStringList } from '@/shared/use-string-list';
 
-/**
- * Penjelasan Waktu Santai untuk pengguna yang belum punya data hari ini (About #154): lebih
- * berguna daripada cincin "0 dari 0" yang belum bermakna apa-apa.
- */
+/** Penjelasan Waktu Santai untuk yang belum punya data: lebih berguna daripada "0 dari 0". */
 export function HowFreeTimeWorks() {
   const { t } = useTranslation();
-  const steps = useStringList('guard.how.steps');
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('guard.how.title')}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ol className="flex flex-col gap-3">
-          {steps.map((step, index) => (
-            <li key={step} className="flex items-start gap-3 text-sm">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-accent text-xs font-medium text-accent-foreground">
-                {index + 1}
-              </span>
-              <span className="pt-0.5">{step}</span>
-            </li>
-          ))}
-        </ol>
-      </CardContent>
-    </Card>
+    <Section id="leisure-how" title={t('guard.how.title')}>
+      <ol className="flex list-decimal flex-col gap-4 pl-5 text-sm">
+        {useStringList('guard.how.steps').map((step) => (
+          <li key={step} className="pl-1">
+            {step}
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

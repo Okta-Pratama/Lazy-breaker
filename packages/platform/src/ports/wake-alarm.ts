@@ -35,6 +35,9 @@ export interface WakeTestOptions {
   alarmId?: string;
   /** Uji bunyi: berhenti sendiri setelah N detik (tanpa tantangan). */
   seconds: number;
+  /** Suara dan volume yang belum tersimpan (tombol Dengarkan di formulir); menang atas `alarmId`. */
+  sound?: string;
+  volumePercent?: number;
 }
 
 // Wake Up (Android saja, 08)

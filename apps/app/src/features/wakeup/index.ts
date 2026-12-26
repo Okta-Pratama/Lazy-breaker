@@ -1,10 +1,9 @@
 import { redirect, type RouteObject } from 'react-router';
 
-export { AlarmSection } from './components/AlarmSection';
+export { AlarmOverview } from './components/AlarmOverview';
+export { AlarmSettings } from './components/AlarmSettings';
 export { TodayAlarm } from './components/TodayAlarm';
 export { TodayMuted } from './components/TodayMuted';
-export { WakeExtras } from './components/WakeExtras';
-export { WakePermissionNotice } from './components/WakePermissionNotice';
 export { WakeSync } from './components/WakeSync';
 
 export const wakeupRoutes: RouteObject[] = [

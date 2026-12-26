@@ -1,24 +1,18 @@
-import { useUndoable } from '@/shared/use-undoable';
 import { filterCards, type CardFilter, type RowOf } from '@lazy-breaker/core';
-import type { UpdatePatch } from '@lazy-breaker/db';
-import { Button, EmptyState, Skeleton, TextField } from '@lazy-breaker/ui';
-import { ArrowLeft, Kanban, Plus, Settings2 } from 'lucide-react';
-import { useMemo, useState, type SyntheticEvent } from 'react';
+import { Button, cn, EmptyState, Skeleton } from '@lazy-breaker/ui';
+import { Kanban, Settings2, SlidersHorizontal } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTeamContext } from '@/features/spaces';
 import { useRefreshFrames } from '@/features/workspace';
-import { Page } from '@/shared/Page';
-import { CardPeopleContext } from '../lib/card-people';
-import { useTimerStore } from '../lib/timer-store';
-import { useCardSeconds } from '../lib/use-card-seconds';
-import { useNow } from '../lib/use-now';
-import { useMySessions } from '../lib/use-stats';
-import { useRunningSession } from '../lib/use-timer';
+import { Page, PAGE_CLASS, PageHeader } from '@/shared/Page';
+import { useBackState } from '@/shared/use-back-to';
+import { useUndoable } from '@/shared/use-undoable';
 import { BoardFilters } from '../components/BoardFilters';
-import { BoardView } from '../components/BoardView';
-import { CardSheet } from '../components/CardSheet';
 import { BoardSettings } from '../components/BoardSettings';
+import { BoardView } from '../components/BoardView';
+import { CardHost } from '../components/CardHost';
 import { ColumnSheet, type ColumnPatch } from '../components/ColumnSheet';
 import {
   createCard,
@@ -29,56 +23,56 @@ import {
   moveColumn,
   updateColumn,
 } from '../lib/board-actions';
-import {
-  useActivityTypes,
-  useBoardData,
-  useBoardRepos,
-  useBooks,
-  useSpaceWhiteboards,
-  useDayOptions,
-} from '../lib/hooks';
+import { CardPeopleContext } from '../lib/card-people';
+import { useBoardData, useBoardRepos, useDayOptions } from '../lib/hooks';
+import { useTimerStore } from '../lib/timer-store';
+import { useCardSeconds } from '../lib/use-card-seconds';
+import { useMoveTo } from '../lib/use-move-to';
+import { useNow } from '../lib/use-now';
+import { useRunningSession } from '../lib/use-timer';
 
-type Card = RowOf<'cards'>;
 type Column = RowOf<'board_columns'>;
 
-/** Kembali ke tab "Papan" di layar Produktif, bukan ke catatan waktu. */
+/** Kembali ke tab "Tugas" di layar Produktif, bukan ke jadwal. */
 const BOARDS_PATH = '/focus?view=boards';
+
+/** Berapa pilihan yang sedang dipakai menyaring. */
+function filterCount(filter: CardFilter): number {
+  return (
+    (filter.labels?.length ?? 0) +
+    (filter.priorities?.length ?? 0) +
+    (filter.due === undefined ? 0 : 1)
+  );
+}
 
 export function Component() {
   const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const filterId = useId();
   const [params, setParams] = useSearchParams();
   const data = useBoardData(id);
   const repos = useBoardRepos();
   const options = useDayOptions();
-  const activityTypes = useActivityTypes();
-  const books = useBooks();
-  const whiteboards = useSpaceWhiteboards(data?.board.space_id);
   const team = useTeamContext(data?.board.space_id);
   useRefreshFrames(data?.board.space_id, !team?.readOnly);
   const now = useNow();
+  const [filtering, setFiltering] = useState(false);
   const [filter, setFilter] = useState<CardFilter>({});
   const [columnId, setColumnId] = useState<string | null>(null);
   const [boardSheet, setBoardSheet] = useState(false);
-  const [newColumn, setNewColumn] = useState('');
   const undoable = useUndoable();
+  const moveTo = useMoveTo();
   const requestStart = useTimerStore((s) => s.requestStart);
   const cardSeconds = useCardSeconds();
-  const sessions = useMySessions();
   const running = useRunningSession();
+  const origin = useBackState();
 
-  const openCardId = params.get('card');
-  const setOpenCard = (cardId: string | null) =>
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (cardId) next.set('card', cardId);
-        else next.delete('card');
-        return next;
-      },
-      { replace: true },
-    );
+  const setOpenCard = (cardId: string) => {
+    const next = new URLSearchParams(params);
+    next.set('card', cardId);
+    setParams(next, { replace: true, preventScrollReset: true, state: origin });
+  };
 
   const filtered = useMemo(
     () => (data && options ? filterCards(data.cards, filter, now, options) : []),
@@ -97,11 +91,11 @@ export function Component() {
 
   if (data === undefined || !options) {
     return (
-      <div className="px-4 py-6" aria-busy="true">
+      <div className={cn(PAGE_CLASS, 'max-w-none')} aria-busy="true">
         <Skeleton className="h-8 w-48" />
-        <div className="mt-4 flex gap-3">
-          <Skeleton className="h-64 w-72" />
-          <Skeleton className="h-64 w-72" />
+        <div className="mt-6 flex gap-4 overflow-hidden">
+          <Skeleton className="h-64 w-72 shrink-0" />
+          <Skeleton className="h-64 w-72 shrink-0" />
         </div>
       </div>
     );
@@ -109,7 +103,7 @@ export function Component() {
 
   if (data === null) {
     return (
-      <Page title={t('focus.boardTitle')}>
+      <Page title={t('focus.boardTitle')} backTo={BOARDS_PATH}>
         <EmptyState
           icon={Kanban}
           title={t('focus.board.notFoundTitle')}
@@ -121,89 +115,95 @@ export function Component() {
   }
 
   const { board, columns, cards } = data;
-  const openCard = cards.find((c) => c.id === openCardId) ?? null;
+  const readOnly = Boolean(team?.readOnly);
   const openColumn = columns.find((c) => c.id === columnId) ?? null;
-  const filterActive = Boolean(filter.labels?.length || filter.priorities?.length || filter.due);
+  const active = filterCount(filter);
+  const doneColumn = columns.find((c) => c.is_done_column);
+  const firstColumn = columns.find((c) => !c.is_done_column);
 
   const run = (work: Promise<unknown>) => {
-    work.catch((error: unknown) => console.error('Perubahan board gagal disimpan', error));
+    work.catch((error: unknown) => console.error('Perubahan papan gagal disimpan', error));
+  };
+  const setArchived = (is_archived: boolean) => {
+    if (repos) run(repos.boards.update(board.id, { is_archived }));
   };
 
-  const onAddCard = async (column: Column, title: string) => {
-    if (repos) await createCard(repos, column, title, cards, new Date());
-  };
-  const onMoveCard = async (card: Card, toColumn: Column, toIndex: number) => {
-    if (repos) await moveCard(repos, card, toColumn, toIndex, cards, new Date());
-  };
   const onMoveColumn = async (column: Column, toIndex: number) => {
     if (repos) await moveColumn(repos, columns, column.id, toIndex);
   };
-  const onSaveCard = async (card: Card, patch: UpdatePatch<'cards'>, toColumnId: string) => {
-    if (!repos) return;
-    await repos.cards.update(card.id, patch);
-    const target = columns.find((c) => c.id === toColumnId);
-    if (target && target.id !== card.column_id) {
-      const count = cards.filter((c) => c.column_id === target.id).length;
-      await moveCard(repos, { ...card, ...patch }, target, count, cards, new Date());
-    }
-  };
-  const onSaveColumn = async (column: Column, patch: ColumnPatch) => {
-    if (repos) await updateColumn(repos, column, patch, columns, cards, new Date());
-  };
-  const onAddColumn = (e: SyntheticEvent) => {
-    e.preventDefault();
-    const title = newColumn.trim().slice(0, 60);
-    if (!title || !repos) return;
-    run(createColumn(repos, board, title, columns).then(() => setNewColumn('')));
-  };
 
   return (
-    <div className="flex w-full flex-col px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button asChild variant="ghost" size="icon" className="-ml-3 lg:-ml-12">
-          <Link to={BOARDS_PATH} aria-label={t('focus.board.back')}>
-            <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-          </Link>
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight">
-          {board.title}
-        </h1>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('focus.board.settings')}
-          onClick={() => setBoardSheet(true)}
-        >
-          <Settings2 aria-hidden="true" strokeWidth={1.75} />
-        </Button>
-      </div>
-      {board.is_archived ? (
-        <p className="mt-2 rounded-md bg-secondary px-3 py-2 text-sm">
-          {t('focus.board.archived')}
-        </p>
-      ) : null}
-
-      <div className="mt-3">
-        <BoardFilters labels={labels} filter={filter} onChange={setFilter} />
-        {filterActive ? (
-          <p className="mt-2 text-xs text-muted-foreground">{t('focus.filter.dragDisabled')}</p>
+    <div className={cn(PAGE_CLASS, 'max-w-none')}>
+      <PageHeader
+        title={board.title}
+        backTo={origin?.back ?? BOARDS_PATH}
+        backState={origin?.origin}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              aria-expanded={filtering}
+              aria-controls={filterId}
+              onClick={() => setFiltering((open) => !open)}
+            >
+              <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />
+              {t('focus.filter.title')}
+              {active > 0 ? ` (${String(active)})` : null}
+            </Button>
+            {readOnly ? null : (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('focus.board.settings')}
+                onClick={() => setBoardSheet(true)}
+              >
+                <Settings2 aria-hidden="true" strokeWidth={1.75} />
+              </Button>
+            )}
+          </>
+        }
+      />
+      <div className="mt-4 flex flex-col gap-4 empty:hidden">
+        {board.is_archived ? (
+          <div
+            role="note"
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-secondary px-3.5 py-2.5 text-sm"
+          >
+            {t('focus.board.archived')}
+            {readOnly ? null : (
+              <Button variant="link" size="link" onClick={() => setArchived(false)}>
+                {t('focus.board.unarchive')}
+              </Button>
+            )}
+          </div>
         ) : null}
-        {filterActive && filtered.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground" role="status">
-            {t('focus.filter.noMatch')}
+        {readOnly ? (
+          <p role="note" className="rounded-md bg-secondary px-3.5 py-2.5 text-sm">
+            {t('spaces.readOnly')}
           </p>
         ) : null}
+        {filtering ? (
+          <BoardFilters id={filterId} labels={labels} filter={filter} onChange={setFilter} />
+        ) : null}
+        {active > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <p role="status">
+              {filtered.length === 0
+                ? t('focus.filter.noMatch')
+                : t('focus.filter.match', { shown: filtered.length, total: cards.length })}
+              {readOnly ? null : ` ${t('focus.filter.dragDisabled')}`}
+            </p>
+            <Button variant="link" size="link" onClick={() => setFilter({})}>
+              {t('focus.filter.clear')}
+            </Button>
+          </div>
+        ) : null}
+        {columns.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('focus.board.noColumns')}</p>
+        ) : null}
       </div>
 
-      {columns.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">{t('focus.board.noColumns')}</p>
-      ) : null}
-      {team?.readOnly ? (
-        <p role="note" className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm">
-          {t('spaces.readOnly')}
-        </p>
-      ) : null}
-      <div className="mt-4 min-w-0">
+      <div className="mt-6 min-w-0">
         <CardPeopleContext.Provider value={team?.nameOf ?? null}>
           <BoardView
             columns={columns}
@@ -211,8 +211,12 @@ export function Component() {
             totals={totals}
             now={now}
             options={options}
-            cardDragDisabled={filterActive || Boolean(team?.readOnly)}
+            cardDragDisabled={active > 0 || readOnly}
             onOpenCard={(card) => setOpenCard(card.id)}
+            toggleTarget={(card) =>
+              readOnly ? undefined : card.completed_at ? doneColumn && firstColumn : doneColumn
+            }
+            onToggleCard={(card, target) => run(moveTo(card, target))}
             onStartCard={(card) =>
               requestStart({
                 cardId: card.id,
@@ -222,70 +226,49 @@ export function Component() {
               })
             }
             onOpenColumn={(column) => setColumnId(column.id)}
-            onAddCard={onAddCard}
-            onMoveCard={onMoveCard}
+            onAddColumn={async (title) => {
+              if (repos) await createColumn(repos, board, title, columns);
+            }}
+            onAddCard={async (column, title) => {
+              if (repos) await createCard(repos, column, title, cards, new Date());
+            }}
+            onMoveCard={async (card, toColumn, toIndex) => {
+              if (repos) await moveCard(repos, card, toColumn, toIndex, cards, new Date());
+            }}
             onMoveColumn={onMoveColumn}
             cardSeconds={cardSeconds}
             runningCardId={running?.card_id ?? null}
-            readOnly={Boolean(team?.readOnly)}
+            readOnly={readOnly}
           />
         </CardPeopleContext.Provider>
       </div>
-      {team?.readOnly ? null : (
-        <form onSubmit={onAddColumn} className="flex max-w-sm items-end gap-2">
-          <TextField
-            className="flex-1"
-            label={t('focus.board.columnName')}
-            value={newColumn}
-            maxLength={60}
-            onChange={(e) => setNewColumn(e.target.value)}
-          />
-          <Button type="submit" variant="secondary" disabled={!newColumn.trim()}>
-            <Plus aria-hidden="true" strokeWidth={1.75} />
-            {t('focus.board.addColumn')}
-          </Button>
-        </form>
-      )}
 
-      <CardSheet
-        card={openCard}
-        columns={columns}
-        activityTypes={activityTypes ?? []}
-        books={books ?? []}
-        whiteboards={whiteboards ?? []}
-        options={options}
-        sessions={openCard ? (sessions ?? []).filter((s) => s.card_id === openCard.id) : []}
-        onClose={() => setOpenCard(null)}
-        onSave={onSaveCard}
-        onDelete={async (card) => {
-          if (repos) await undoable(card.title, ['cards'], () => repos.cards.softDelete(card.id));
-        }}
-        team={team ?? undefined}
-      />
+      <CardHost onBoard />
       <ColumnSheet
         column={openColumn}
         cardCount={openColumn ? (totals[openColumn.id] ?? 0) : 0}
+        index={openColumn ? columns.indexOf(openColumn) : 0}
+        columnCount={columns.length}
         onClose={() => setColumnId(null)}
-        onSave={onSaveColumn}
+        onSave={async (column: Column, patch: ColumnPatch) => {
+          if (repos) await updateColumn(repos, column, patch, columns, cards, new Date());
+        }}
+        onMove={onMoveColumn}
         onDelete={async (column) => {
-          if (repos)
-            await undoable(column.title, ['board_columns', 'cards'], () =>
-              deleteColumn(repos, column, cards),
-            );
+          if (!repos) return;
+          await undoable(column.title, ['board_columns', 'cards'], () =>
+            deleteColumn(repos, column, cards),
+          );
         }}
       />
       <BoardSettings
-        key={`${board.id}-${String(boardSheet)}`}
         open={boardSheet}
         board={board}
         onClose={() => setBoardSheet(false)}
-        onRename={(title) => run(repos?.boards.update(board.id, { title }) ?? Promise.resolve())}
-        onArchive={() =>
-          run(
-            repos?.boards.update(board.id, { is_archived: !board.is_archived }) ??
-              Promise.resolve(),
-          )
-        }
+        onRename={(title) => {
+          if (repos) run(repos.boards.update(board.id, { title }));
+        }}
+        onArchive={() => setArchived(!board.is_archived)}
         onDelete={() => {
           if (!repos) return;
           run(

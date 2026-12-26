@@ -5,7 +5,7 @@
 ## 1. Prinsip Desain
 1. **Tenang dan fokus, bukan ramai.** Aplikasi anti-malas tidak boleh terasa seperti game kasino: tanpa confetti berlebihan, glassmorphism, atau gradien pelangi.
 2. **Satu layar, satu tugas utama.** Tombol utama di setiap layar jelas dan berupa kata kerja ("Mulai fokus", "Simpan jadwal").
-3. **Tegas tapi tidak mempermalukan.** Guard dan Lazy Lock memakai bahasa suportif yang selalu menunjukkan jalan keluar.
+3. **Tegas tapi tidak mempermalukan.** Kunci aplikasi dan Kunci malam memakai bahasa suportif yang selalu menunjukkan jalan keluar.
 4. **Selalu bisa dijelaskan.** Setiap angka (kuota, skor) punya tautan "Kenapa?" yang menampilkan rinciannya.
 5. **Offline itu normal.** Tidak ada spinner tanpa akhir. Data lokal langsung tampil, lalu sync berjalan diam-diam.
 
@@ -57,7 +57,7 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /schedule/routine/:anchorId → Editor Rangkaian Rutinitas
 /focus               → Produktif: tab Jadwal (?show=agenda|month); ?view=log|boards|books|team untuk tab lain
 /focus/boards/:id    → Board
-/focus/stats         → Perkembangan: statistik dan ringkasan AI Coach
+/focus/stats         → Perkembangan: waktu fokus, target, skor, dan ringkasan saran mingguan
 /workspace           → dialihkan ke /focus?view=books
 /workspace/:id       → Editor (layar penuh)
 /books               → dialihkan ke /focus?view=books
@@ -67,16 +67,17 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /guard/apps          → Aplikasi dibatasi
 /wakeup              → dialihkan ke /guard
 /wakeup/morning      → Layar pagi
-/coach               → Laporan AI Coach
+/coach               → Saran mingguan (?report= membuka laporan lama)
 /spaces              → dialihkan ke Produktif, pemilih ruang terbuka [5B]
 /spaces/:id          → jadikan ruang aktif, buka tab Tim     [5B]
 /spaces/:id/settings → Peran, nama ruang, keluar, hapus      [5B]
-/spaces/:id/tracking → Status langsung + laporan jam + riwayat [5C]
+/spaces/:id/tracking → Laporan jam + riwayat (status langsung ada di tab Tim) [5C]
 /invite/:token       → Terima undangan (+ persetujuan)       [5B]
-/finance             → Keuangan: sisa uang & pos             [5D]
-/finance/expense/new → Catat pengeluaran                     [5D]
-/finance/rules       → Atur pos & aturan alokasi             [5D]
-/finance/income      → Pemasukan                             [5D]
+/finance             → Keuangan: uang harian, pos, target (?pocket= membuka lembar pos) [5D]
+/finance/history     → Riwayat: uang keluar, masuk, dan pindah [5D]
+/finance/expense/new, /finance/expense/:id → Catat dan ubah uang keluar [5D]
+/finance/income/new, /finance/income/:id   → Catat dan ubah uang masuk  [5D]
+/finance/rules       → Pembagian uang                        [5D]
 /finance/goals       → Target tabungan                       [5D]
 /finance/report      → Laporan keuangan                      [5D]
 /profile             → Profil saya (About #179); foto di Hari Ini (HP) dan di bawah sidebar (PC)
@@ -93,14 +94,14 @@ Satu daftar dengan tiga kelompok; di PC dua kolom. Tiap baris menulis keadaannya
 | Kelompok | Baris |
 |---|---|
 | Akun | Profil, email, kata sandi, dan keluar · Data dan sinkron (termasuk unduh data) |
-| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target dan AI Coach) |
+| Fitur | Produktif (tab *Jadwal & sholat* dan *Fokus*) · Keuangan · Alarm & Kunci · Perkembangan (target harian dan saran mingguan) |
 | Aplikasi | Pengingat · Izin di HP ini (hanya Android) · Tampilan dan bahasa · Bantuan |
 
 - **Izin di HP ini:** delapan izin Android menurut fitur yang memerlukannya, dengan guna, status, dan tombol Izinkan. Layar penjelasan sebelum izin di tiap fitur tetap ada.
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
-Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang). Di HP berurutan ke bawah:
+Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di panel Sekarang), lalu dirapikan sesudah uji pemakaian (About #200 sampai #202, `docs/uji-pemakaian.md`). Di HP berurutan ke bawah:
 ```
 ┌────────────────────────────────────────┐
 │ Kamis, 24 Desember                      │
@@ -118,18 +119,22 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 │ 21.00  Ngaji bareng             45 mnt  │
 │ 22.30  Tidur                     7 jam  │
 │ 7 sudah lewat                        ⌄  │
+│ Lihat jadwal                         ›  │
 │ Lanjutkan (bacaan terakhir, bila ada)   │
-│ Tugas bertenggat                 Papan  │
-│ Ditugaskan ke saya (bila ada)           │
-│ Sedang apa sekarang (ruang tim)         │
+│ Tugas                            Papan  │
+│ ○ Laporan praktikum 6                   │
+│   Terlambat sejak kemarin               │
 │ Sejauh ini                Perkembangan  │
 │ Produktif · Waktu Santai · Uang bulan ini│
 │ · Alarm berikutnya                      │
+│ Timmu sekarang (bila ada yang online)   │
 └────────────────────────────────────────┘
 ```
-- **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Tugas bertenggat dan Ditugaskan ke saya · Sejauh ini dan ruang tim. Garis harinya diberi nama kegiatan.
-- **Sejauh ini** memakai takaran kecil: angkanya tertulis, garisnya merah bila lewat batas. Catatan di bawah panel hanya muncul bila ada yang perlu dijawab atau diketahui (kehadiran jadwal wajib, izin pengingat, tidur kurang).
+- **PC:** panel selebar halaman, lalu tiga kolom: Berikutnya · Lanjutkan dan Tugas · Sejauh ini dan Timmu sekarang. Garis harinya diberi nama kegiatan.
+- **Sejauh ini** memakai takaran kecil: angkanya tertulis, garisnya merah bila lewat batas. Catatan di bawah panel hanya muncul bila ada yang perlu dijawab atau diketahui ("Sudah selesai?" untuk jadwal wajib, izin pengingat, tidur kurang).
 - Sholat berikutnya tampil di **Berikutnya** seperti kegiatan lain.
+- Panel Sekarang hanya menulis "Mengunci aplikasi" atau "HP senyap" di perangkat yang benar-benar melakukannya. Saat rapat, tombol utamanya tautan rapat.
+- **Mulai di sini** (pengguna baru) memuat langkah yang tersisa: di atas panel selama belum ada yang selesai, sesudahnya di bawah.
 - Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82) dan tombol cepat "Catat" (T83).
 
 ## 5. Onboarding (pertama kali)
@@ -157,15 +162,15 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 | Auth | Masuk, Daftar, Lupa sandi |
 | Hari Ini | Beranda, Layar pagi, Detail skor ("Kenapa?") |
 | Jadwal (tab Produktif) | Hari (HP) atau Pekan (PC), Agenda, Bulan, Wizard, Detail, Editor Rangkaian, Daftar bentrok, Pengaturan sholat & tidur |
-| Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Statistik, Jenis aktivitas & target |
+| Produktif | Daftar board, Board, Detail kartu (sheet), Selesai sesi (dialog), Catat manual, Jenis aktivitas |
 | Papan tulis (tab Buku di Produktif) | Daftar, Editor, Dialog tabel, Pilih template |
 | Buku sendiri (tab Buku) | Daftar bersampul, Buku, Daftar halaman, Atur halaman, Rumus, Bagikan & cetak |
 | Bacaan (tab Buku) | Perpustakaan, Detail buku, Reader, Pengaturan baca, Daftar anotasi |
 | Alarm & Kunci: kunci aplikasi | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Alarm & Kunci: alarm | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
-| Perkembangan | Statistik, Laporan mingguan, Riwayat laporan |
+| Perkembangan | 7 hari terakhir, Minggu lalu, Target (dialog), Saran mingguan (persetujuan, laporan, laporan lama), Pengaturan Perkembangan |
 | Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
-| Keuangan | Ringkasan & pos, Catat pengeluaran, Atur aturan, Pemasukan, Target, Laporan |
+| Keuangan | Ringkasan, Lembar pos, Catat uang keluar, Catat uang masuk, Pindahkan uang, Riwayat, Pembagian uang, Target, Laporan |
 | Pengaturan | Profil, Email dan kata sandi, Data dan sinkron (status, antrean gagal, unduh data), satu halaman per fitur, Pengingat, Izin di HP ini, Tampilan dan bahasa, Bantuan |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)

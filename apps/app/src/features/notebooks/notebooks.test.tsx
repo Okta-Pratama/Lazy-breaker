@@ -31,7 +31,7 @@ describe('buku sendiri', () => {
     const { db, router } = await renderApp('/focus?view=books');
     await user.click(await screen.findByRole('button', { name: 'Buku baru' }));
     const sheet = await screen.findByRole('dialog', { name: 'Buku baru' });
-    await user.click(within(sheet).getByRole('radio', { name: /^PRD/ }));
+    await user.click(within(sheet).getByRole('radio', { name: /^Rencana produk/ }));
     await user.type(within(sheet).getByLabelText('Judul'), 'Aplikasi Kasir');
     await user.click(within(sheet).getByRole('button', { name: 'Buat' }));
 

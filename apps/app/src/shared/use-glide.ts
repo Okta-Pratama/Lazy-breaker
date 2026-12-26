@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
+/** Jarak pilihan dari tepi bilahnya, dalam px. */
+const EDGE = 4;
+
 /**
  * Kapsul penanda yang meluncur ke pilihan aktif (tab, sidebar, menu bawah). Pilihan yang aktif diberi
  * `data-glide`; letak dan ukurannya ditulis ke pembungkus sebagai `--glide-x/y/w/h`, lalu CSS yang
@@ -18,6 +21,13 @@ export function useGlide<T extends HTMLElement>(active: string | undefined): Ref
       box.style.setProperty('--glide-y', `${target.offsetTop}px`);
       box.style.setProperty('--glide-w', `${target.offsetWidth}px`);
       box.style.setProperty('--glide-h', `${target.offsetHeight}px`);
+      // Bilah yang bisa digeser (huruf besar, layar sempit): pilihan aktifnya jangan tertinggal di luar.
+      if (box.scrollWidth > box.clientWidth) {
+        const start = target.offsetLeft - EDGE;
+        const end = target.offsetLeft + target.offsetWidth + EDGE;
+        if (start < box.scrollLeft) box.scrollLeft = start;
+        else if (end > box.scrollLeft + box.clientWidth) box.scrollLeft = end - box.clientWidth;
+      }
     };
     place();
     // Baru boleh bergerak setelah letak pertamanya tergambar; kalau tidak, ia melesat dari pojok

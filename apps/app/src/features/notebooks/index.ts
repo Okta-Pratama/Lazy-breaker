@@ -6,7 +6,7 @@ export { NotebookGrid } from './components/NotebookGrid';
 export { OpenNotesButton } from './components/OpenNotesButton';
 export { RecentNotebook } from './components/RecentNotebook';
 export { useNotebooks, type NotebookItem } from './lib/hooks';
-export { NotebookImageSync } from './lib/images';
+export { NotebookSync } from './lib/images';
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const NotebooksPanel = lazy(async () => ({

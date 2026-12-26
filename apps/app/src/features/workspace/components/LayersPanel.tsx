@@ -10,6 +10,8 @@ import { Button, cn } from '@lazy-breaker/ui';
 import {
   ChevronDown,
   ChevronRight,
+  Component,
+  Copy,
   Ellipsis,
   Eye,
   EyeOff,
@@ -21,7 +23,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ancestorsOf, layerIcon, layerType, visibleRows, type LayerRow } from '../lib/layer-view';
+import { ancestorsOf, layerIcon, layerName, visibleRows, type LayerRow } from '../lib/layer-view';
 import { LayerActions } from './LayerActions';
 
 export interface LayerEdits {
@@ -46,12 +48,15 @@ interface Drop {
 export function LayersPanel({
   layers,
   selected,
+  components,
   docked,
   edits,
   onClose,
 }: {
   layers: Layer[];
   selected: string[];
+  /** Komponen induk dan salinannya, menurut id kelompok atau bendanya. */
+  components: Record<string, 'main' | 'copy'>;
   docked: boolean;
   edits: LayerEdits;
   onClose: () => void;
@@ -76,6 +81,9 @@ export function LayersPanel({
   const [shownKey, setShownKey] = useState(selectedKey);
   if (selectedKey !== shownKey) {
     setShownKey(selectedKey);
+    // Pilihannya dilepas di kanvas; yang terkunci atau tersembunyi memang tidak pernah terpilih.
+    const left = active ? findLayer(layers, active)?.layer : undefined;
+    if (left && !left.locked && !left.hidden && !selectedKey) setActive(null);
     const open = selected.slice(0, 20).flatMap((id) => ancestorsOf(layers, id));
     if (open.some((id) => !expanded.has(id))) setExpanded(new Set([...expanded, ...open]));
   }
@@ -88,10 +96,7 @@ export function LayersPanel({
     }
   }, [first]);
 
-  const label = (layer: Layer) =>
-    layer.name ||
-    layer.text.replace(/\s+/g, ' ').slice(0, 80) ||
-    t(`workspace.layers.types.${layerType(layer)}`);
+  const label = (layer: Layer) => layerName(layer, (type) => t(`workspace.layers.types.${type}`));
   const marked = new Set(selected.length > 0 ? selected : active ? [active] : []);
   const rows = visibleRows(layers, { expanded, selected: marked, label, query });
   const acted = acting ? findLayer(layers, acting) : null;
@@ -145,8 +150,11 @@ export function LayersPanel({
 
   const renderRow = (row: LayerRow) => {
     const { layer, depth, open, inside, covered } = row;
-    const Icon = layerIcon(layer);
+    const component = components[layer.groupId ?? layer.id];
+    const Icon = component === 'main' ? Component : component ? Copy : layerIcon(layer);
     const name = label(layer);
+    /** Lambang komponen induk dan salinannya juga terbaca saat disorot dan oleh pembaca layar. */
+    const spoken = component ? `${name}, ${t(`workspace.layers.component.${component}`)}` : name;
     const on = marked.has(layer.id);
     const dim = covered || layer.hidden;
     const line = drop?.overId === layer.id ? drop.position : null;
@@ -224,7 +232,8 @@ export function LayersPanel({
           <button
             type="button"
             aria-pressed={on}
-            title={name}
+            aria-label={spoken}
+            title={spoken}
             onClick={(e) => select(layer, e.detail > 0)}
             onDoubleClick={() => docked && setRenaming(layer.id)}
             onKeyDown={(e) => {

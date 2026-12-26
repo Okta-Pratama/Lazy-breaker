@@ -43,7 +43,7 @@ describe('quotaSummary', () => {
       ],
       day,
     );
-    expect(summary).toMatchObject({ granted: 85, used: 40, remaining: 45 });
+    expect(summary).toMatchObject({ counted: true, granted: 85, used: 40, remaining: 45 });
     // Baris bernilai 0 disembunyikan dari "Kenapa?".
     expect(summary.rows.map((r) => r.reason)).toEqual([
       'base',
@@ -53,13 +53,34 @@ describe('quotaSummary', () => {
     expect(summary.rows[0]?.note).toEqual({ ratio: 1.12, multiplier: 1.25 });
   });
 
-  it('sisa tidak pernah negatif', () => {
+  it('sisa negatif berarti lewat dari jatah', () => {
     const s = quotaSummary(
       [{ ledger_date: day, delta_minutes: 10, reason: 'base', note: null, deleted_at: null }],
       [{ usage_date: day, foreground_seconds: 1800, device_id: 'a' }],
       day,
     );
-    expect(s.remaining).toBe(0);
+    expect(s.remaining).toBe(-20);
+  });
+
+  it('alasan yang sama dijadikan satu baris, misalnya dua bonus Coach di hari yang sama', () => {
+    const bonus = { ledger_date: day, reason: 'coach_adjust', note: null, deleted_at: null };
+    const s = quotaSummary(
+      [
+        { ...bonus, delta_minutes: 10 },
+        { ledger_date: day, delta_minutes: 60, reason: 'base', note: null, deleted_at: null },
+        { ...bonus, delta_minutes: 15 },
+      ],
+      [],
+      day,
+    );
+    expect(s.rows.map((r) => [r.reason, r.delta])).toEqual([
+      ['base', 60],
+      ['coach_adjust', 25],
+    ]);
+  });
+
+  it('hari yang belum dihitung tidak sama dengan jatah nol', () => {
+    expect(quotaSummary([], [], day)).toMatchObject({ counted: false, granted: 0, used: 0 });
   });
 });
 
@@ -67,6 +88,22 @@ describe('usageStats', () => {
   it('menit per hari, kategori, aplikasi, blokir, darurat, dan uptime', () => {
     const stats = usageStats({
       days: ['2026-12-13', '2026-12-14'],
+      ledger: [
+        {
+          ledger_date: '2026-12-13',
+          delta_minutes: 60,
+          reason: 'base',
+          note: null,
+          deleted_at: null,
+        },
+        {
+          ledger_date: '2026-12-13',
+          delta_minutes: -45,
+          reason: 'penalty_guard_off',
+          note: null,
+          deleted_at: null,
+        },
+      ],
       usage: [
         {
           usage_date: '2026-12-13',
@@ -118,8 +155,8 @@ describe('usageStats', () => {
       range: { start: new Date('2026-12-12T21:00:00Z'), end: new Date('2026-12-14T21:00:00Z') },
     });
     expect(stats.days).toEqual([
-      { day: '2026-12-13', minutes: 20 },
-      { day: '2026-12-14', minutes: 15 },
+      { day: '2026-12-13', minutes: 20, granted: 15 },
+      { day: '2026-12-14', minutes: 15, granted: null },
     ]);
     expect(stats.byCategory).toEqual([
       { category: 'game', minutes: 30 },
@@ -140,6 +177,7 @@ describe('usageStats', () => {
   it('uptime kosong bila Guard belum pernah berjalan', () => {
     const stats = usageStats({
       days: [day],
+      ledger: [],
       usage: [],
       apps: [],
       events: [],

@@ -77,8 +77,8 @@ test.describe.serial('Buku: katalog admin → pembaca', () => {
     await expect(page).toHaveURL(/\/books\/[^/]+$/);
     const detailUrl = page.url();
     await expect(page.getByRole('button', { name: 'Hapus buku' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Unduh ke perangkat' }).click();
-    await expect(page.getByText(/Tersedia offline/)).toBeVisible();
+    await page.getByRole('button', { name: 'Unduh', exact: true }).click();
+    await expect(page.getByText('Sudah tersimpan di perangkat ini')).toBeVisible();
 
     // Reader → halaman 5.
     await page.getByRole('link', { name: 'Baca', exact: true }).click();
@@ -88,11 +88,10 @@ test.describe.serial('Buku: katalog admin → pembaca', () => {
     await input.press('Enter');
     await expect(await pageInput(page)).toHaveAttribute('placeholder', '5');
 
-    // Tutup lalu buka lagi: kembali ke halaman 5.
+    // Tutup: pulang ke rincian bukunya, lalu buka lagi di halaman 5.
     await pageInput(page);
     await page.getByRole('link', { name: 'Kembali', exact: true }).click();
-    await expect(page).toHaveURL(/\/focus\?view=books$/);
-    await page.goto(detailUrl);
+    await expect(page).toHaveURL(detailUrl);
     // Setelah ada progres, tombolnya menjadi "Lanjutkan membaca" (5 dari 8 halaman).
     await expect(page.getByRole('progressbar', { name: '63% dibaca' })).toBeVisible();
     await page.getByRole('link', { name: 'Lanjutkan membaca' }).click();

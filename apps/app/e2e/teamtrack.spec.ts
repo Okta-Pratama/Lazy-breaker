@@ -88,31 +88,33 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
   const pageA = await ctxA.newPage();
   const pageB = await ctxB.newPage();
 
-  // A membuka halaman Tracking; B membuka board ruang tim.
+  // A membuka tab Tim; B membuka board ruang tim.
   await signIn(pageA, a.email, a.password);
   await finishOnboarding(pageA);
   await signIn(pageB, b.email, b.password);
   await finishOnboarding(pageB);
 
-  await pageA.goto(`/spaces/${space.id}/tracking`);
-  await expect(
-    pageA.getByRole('heading', { level: 1, name: 'Laporan Tim Tracking' }),
-  ).toBeVisible();
-  await expect(pageA.getByText('Status langsung')).toBeVisible();
+  // Nama tampilan bawaan = bagian depan email.
+  const bName = b.email.split('@')[0] ?? '';
+  await pageA.goto(`/spaces/${space.id}`);
+  const memberB = pageA
+    .getByRole('region', { name: 'Anggota' })
+    .getByRole('listitem')
+    .filter({ hasText: bName });
+  // "Online" hanya bisa berasal dari Realtime: dari sync saja statusnya belum diketahui.
+  await expect(memberB).toContainText('Online');
 
   await pageB.goto(`/focus/boards/${board.id}`);
-  await pageB.getByRole('button', { name: 'Mulai sesi untuk Logo' }).click();
+  await pageB.getByRole('button', { name: 'Mulai fokus: Logo' }).click();
   await pageB.getByRole('button', { name: 'Mulai', exact: true }).click();
-  await expect(pageB.getByRole('region', { name: 'Sesi berjalan' })).toContainText('Logo');
+  await expect(pageB.getByRole('region', { name: 'Timer berjalan' })).toContainText('Logo');
 
   // Target blueprint: status langsung muncul < 3 detik.
-  const working = pageA.getByRole('listitem', { name: /: Sedang mengerjakan$/ });
-  await expect(working).toBeVisible({ timeout: 3_000 });
-  await expect(working).toContainText('Logo');
+  await expect(memberB).toContainText('Mengerjakan Logo', { timeout: 3_000 });
 
   // B menyelesaikan sesi; tunggu sampai tersimpan di server.
-  await pageB.getByRole('button', { name: 'Selesaikan sesi' }).click();
-  await pageB.getByRole('button', { name: 'Simpan sesi' }).click();
+  await pageB.getByRole('button', { name: 'Selesai: Logo' }).click();
+  await pageB.getByRole('button', { name: 'Simpan', exact: true }).click();
   const service = serviceClient();
   await expect
     .poll(
@@ -151,19 +153,22 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
       .eq('id', raw.id)
       .select('id'),
   );
-  // Nama tampilan bawaan = bagian depan email.
-  const bName = b.email.split('@')[0] ?? '';
-  const row = pageA.getByRole('row', { name: `${bName} 00:25 00:05 00:00 1`, exact: true });
+  // Setelah timer mati, B tetap online (aplikasi terbuka) tetapi tidak "mengerjakan".
+  await expect(memberB).toContainText('Online');
+  await expect(memberB).not.toContainText('Mengerjakan');
+
+  await pageA.getByRole('link', { name: 'Laporan lengkap' }).click();
+  await expect(
+    pageA.getByRole('heading', { level: 1, name: 'Laporan Tim Tracking' }),
+  ).toBeVisible();
+  const report = pageA.getByRole('region', { name: 'Laporan jam' });
   await expect(async () => {
     await pageA.reload();
-    await expect(row).toBeVisible({ timeout: 5_000 });
+    await expect(report.getByRole('listitem').filter({ hasText: bName })).toContainText(
+      /1 catatan, 5\smnt jeda tidak dihitung\s*25\smnt/,
+      { timeout: 5_000 },
+    );
   }).toPass({ timeout: 45_000 });
-  await expect(pageA.getByRole('row', { name: /^Total 00:25/ })).toBeVisible();
-
-  // Setelah timer mati, B tetap online (aplikasi terbuka) tetapi tidak "mengerjakan".
-  await expect(
-    pageA.getByRole('listitem', { name: `${bName}: Online, timer mati`, exact: true }),
-  ).toBeVisible();
 
   await ctxA.close();
   await ctxB.close();

@@ -44,6 +44,17 @@ describe('memberStatuses', () => {
     ]);
   });
 
+  it('diriku sendiri tidak pernah "offline": aku sedang membuka aplikasinya', () => {
+    const result = memberStatuses({
+      spaceId: SPACE,
+      members: [A, B],
+      presence: [],
+      runningSessions: [],
+      selfId: A,
+    });
+    expect(result.map((s) => s.status)).toEqual(['online', 'offline']);
+  });
+
   it('sesi di ruang lain tidak pernah dipakai (privasi)', () => {
     const [b] = memberStatuses({
       spaceId: SPACE,

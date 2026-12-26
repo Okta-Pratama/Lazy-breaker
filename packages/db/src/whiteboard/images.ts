@@ -1,4 +1,5 @@
 import {
+  effectFiles,
   filesMissingData,
   filesToUpload,
   storageFileName,
@@ -85,7 +86,8 @@ export function createWhiteboardImages(
       }
     },
 
-    async hydrate(board, scene) {
+    async hydrate(board, stored) {
+      const scene = { ...stored, files: { ...stored.files, ...effectFiles(stored.elements) } };
       const missing = filesMissingData(scene);
       if (missing.length === 0) return scene;
       const filled: Record<string, SceneFile> = { ...scene.files };

@@ -149,7 +149,7 @@ export async function searchAll(
               title: row.note,
               detail: labels.formatAmount(row.amount),
               extra: null,
-              href: 'received_on' in row ? '/finance/income' : `/finance/expense/${row.id}`,
+              href: `/finance/${'received_on' in row ? 'income' : 'expense'}/${row.id}`,
             },
           ]
         : [],

@@ -27,7 +27,7 @@ function GuardSyncActive() {
   return <InterruptedDialog />;
 }
 
-/** "Lanjutkan sesi?" setelah sesi diakhiri karena aplikasi terbatas dibuka (04 §2.7). */
+/** "Lanjut fokus?" setelah fokus diakhiri karena aplikasi yang dibatasi dibuka (04 §2.7). */
 export function InterruptedDialog() {
   const { t, i18n } = useTranslation();
   const interrupted = useGuardUi((s) => s.interrupted);
@@ -37,6 +37,7 @@ export function InterruptedDialog() {
   const time = new Date(interrupted.at).toLocaleTimeString(i18n.language, {
     hour: '2-digit',
     minute: '2-digit',
+    hourCycle: 'h23',
   });
   return (
     <ChoiceDialog

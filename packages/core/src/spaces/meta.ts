@@ -27,6 +27,16 @@ export function spaceInitials(name: string): string {
   return letters.toLocaleUpperCase('id');
 }
 
+/**
+ * Nama untuk menyapa seseorang: kata pertamanya, atau lebih bila awalnya hanya gelar atau inisial
+ * ("M. Rizki Ramadhan" → "M. Rizki").
+ */
+export function callName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const real = words.findIndex((w) => !w.endsWith('.') && w.length > 2);
+  return (real < 0 ? words : words.slice(0, real + 1)).join(' ');
+}
+
 /** Warna bawaan yang stabil per ruang (hash sederhana dari id). */
 export function defaultSpaceColor(spaceId: string): string {
   let hash = 0;
@@ -42,6 +52,15 @@ export function normalizeSpaceName(input: string): string | null {
 
 export function inviteLink(origin: string, token: string): string {
   return `${origin.replace(/\/+$/, '')}/invite/${token}`;
+}
+
+/** Undangan yang masih bisa dipakai: belum lewat dan belum habis (sekali pakai = sudah diterima). */
+export function isInviteWaiting(
+  invite: { expires_at: string; max_uses: number | null; used_count: number },
+  now: Date,
+): boolean {
+  if (new Date(invite.expires_at) <= now) return false;
+  return invite.max_uses === null || invite.used_count < invite.max_uses;
 }
 
 const TOKEN = /^[0-9a-f]{48}$/;

@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 import { useActiveSpaceStore } from '@/features/spaces';
+import { readCalendar, writeCalendar } from './lib/calendar-address';
 
 export { ReminderSync } from './components/ReminderSync';
 export { Note } from './components/Note';
@@ -8,6 +9,7 @@ export { TodayNext } from './components/TodayNext';
 export { TodayNotes } from './components/TodayNotes';
 export { TodayNow } from './components/TodayNow';
 export { describeReplies, useMeetingReplies } from './lib/meetings';
+export { useReminderStatus } from './lib/use-reminders';
 export { useTodaySchedule } from './lib/use-today';
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
@@ -29,8 +31,12 @@ export const scheduleRoutes: RouteObject[] = [
     path: 'schedule',
     loader: ({ request }) => {
       useActiveSpaceStore.getState().setActiveSpace(null);
-      const view = new URL(request.url).searchParams.get('view');
-      return redirect(view === 'agenda' || view === 'month' ? `/focus?show=${view}` : '/focus');
+      const params = new URL(request.url).searchParams;
+      // Nama lamanya, masih ada di tautan yang tersimpan.
+      const view = params.get('view');
+      if (view) params.set('show', view);
+      const query = writeCalendar(new URLSearchParams(), readCalendar(params)).toString();
+      return redirect(query ? `/focus?${query}` : '/focus');
     },
   },
   {

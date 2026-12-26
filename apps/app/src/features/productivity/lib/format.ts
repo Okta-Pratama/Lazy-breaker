@@ -1,18 +1,6 @@
 import { localTimeOf, zonedDateTimeToInstant } from '@lazy-breaker/core';
 
-/** Tanggal + jam tenggat ringkas di zona pengguna, mis. "Kam, 10 Des 14.00". */
-export function formatDue(iso: string, timeZone: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    timeZone,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-}
-
-/** Bagian-bagian tenggat di zona pengguna: hari "Kam", tanggal "24 Desember", jam "23.00". */
+/** Bagian-bagian tenggat di zona pengguna: "Kam", "Kamis", "24 Desember", "23.00". */
 export function formatDueParts(iso: string, timeZone: string, locale: string) {
   const at = new Date(iso);
   const part = (options: Intl.DateTimeFormatOptions) =>
@@ -20,7 +8,9 @@ export function formatDueParts(iso: string, timeZone: string, locale: string) {
   return {
     day: localTimeOf(at, timeZone).day,
     weekday: part({ weekday: 'short' }),
+    weekdayName: part({ weekday: 'long' }),
     date: part({ day: 'numeric', month: 'long' }),
+    fullDate: part({ day: 'numeric', month: 'long', year: 'numeric' }),
     time: part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
   };
 }

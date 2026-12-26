@@ -12,7 +12,7 @@ import type { LbSupabaseClient } from './supabase-client';
  */
 export interface SpaceLiveHandlers {
   onPresence(list: PresencePayload[]): void;
-  onChange(): void;
+  onChange(row?: ChangedRow): void;
   onConnection?(connected: boolean): void;
 }
 
@@ -22,8 +22,21 @@ export interface SpaceLive {
   close(): void;
 }
 
+/** Baris yang berubah di server menurut bel Realtime. */
+export interface ChangedRow {
+  table: string;
+  id: string;
+}
+
+/** Baris mana yang berubah, untuk mengenali kiriman sendiri; `undefined` bila tidak diketahui. */
+export function changedRow(payload: { table: string; new: unknown }): ChangedRow | undefined {
+  const row = (payload.new ?? {}) as Record<string, unknown>;
+  const id = row[payload.table === 'user_settings' ? 'user_id' : 'id'];
+  return typeof id === 'string' ? { table: payload.table, id } : undefined;
+}
+
 export interface OwnChangeHandlers {
-  onChange(): void;
+  onChange(row?: ChangedRow): void;
   onConnection?(connected: boolean): void;
 }
 
@@ -72,6 +85,7 @@ export const PERSONAL_REALTIME_TABLES = [
   'book_annotations',
   'whiteboards',
   'whiteboard_frames',
+  'design_components',
   'finance_goals',
   'finance_pockets',
   'finance_incomes',
@@ -133,7 +147,7 @@ export class SupabaseSpaceRealtime implements SpaceRealtime {
         ch.on(
           'postgres_changes',
           { event: '*', schema: 'public', table, filter: `space_id=eq.${spaceId}` },
-          () => handlers.onChange(),
+          (payload) => handlers.onChange(changedRow(payload)),
         );
       }
       ch.subscribe((state) => {
@@ -170,7 +184,9 @@ export class SupabaseSpaceRealtime implements SpaceRealtime {
       // disaring RLS tabelnya sehingga hanya baris milik pengguna ini yang sampai.
       const ch = this.client.channel(`own:${userId}`);
       for (const subscription of personalSubscriptions(userId)) {
-        ch.on('postgres_changes', subscription, () => handlers.onChange());
+        ch.on('postgres_changes', subscription, (payload) =>
+          handlers.onChange(changedRow(payload)),
+        );
       }
       ch.subscribe((state) => {
         handlers.onConnection?.(state === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED);

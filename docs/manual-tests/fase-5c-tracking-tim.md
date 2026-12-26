@@ -6,36 +6,36 @@
 ## 1. Timer ruang tim
 1. B: **Produktif** → pilih ruang tim → buka board → ▶ pada kartu → pilih jenis → **Mulai**.
    - ✅ Bar timer menampilkan judul kartu.
-2. A: halaman ruang → **Tracking tim** (atau chip **Tracking** di Produktif).
-   - ✅ Dalam ±3 detik, B tampil hijau "Sedang mengerjakan · {kartu}" dan jamnya berjalan.
-   - ✅ Teks "Status langsung" di atas daftar (bukan "Belum tersambung langsung").
+2. A: **Produktif** → ruang tim yang sama → tab **Tim**.
+   - ✅ Dalam ±3 detik, baris B bertitik biru dengan "Mengerjakan {tugas}" dan waktunya berjalan.
+   - ✅ Baris A sendiri "Online". "Status belum diketahui" hanya tampil sebelum tersambung.
 3. Ubah peran B menjadi **Pembaca**: ✅ tombol ▶ pada kartu hilang di perangkat B.
    Kembalikan ke Editor.
 
 ## 2. Deteksi idle (web)
-1. A (Owner/Admin): halaman ruang → **Pengaturan** → **Batas idle** = 1 → Simpan.
+1. A (Owner/Admin): Produktif → tombol pengaturan → **Pengaturan (nama ruang)** → **Tanya kalau tidak ada aktivitas** = 1 → Simpan.
 2. B: nyalakan timer pada kartu, lalu **jangan sentuh** mouse/keyboard ±2 menit (atau pindah ke tab lain).
-   - ✅ A melihat B berwarna kuning "Idle".
+   - ✅ A melihat baris B menulis "Timer jalan, tanpa aktivitas".
 3. B: gerakkan mouse.
-   - ✅ Dialog "Kamu sempat tidak aktif" dengan jam mulai idle dan lamanya.
-   - Pilih **Tetap hitung** → ✅ riwayat ruang: "… tetap menghitung N menit idle …".
-4. Ulangi, pilih **Buang, lanjut kerja** → ✅ riwayat: "… membuang N menit idle …"; timer tetap berjalan.
-5. Ulangi, pilih **Buang dan hentikan timer** → ✅ timer berhenti; sesi selesai di jam input terakhir.
-6. Ruang Pribadi: **Pengaturan → Produktif → Jeda otomatis saat idle** = 0 mematikan dialog di Ruang Pribadi.
+   - ✅ Dialog "Tadi sempat berhenti?" dengan jam mulainya dan lamanya.
+   - Pilih **Tetap hitung** → ✅ tercatat di riwayat ruang.
+4. Ulangi, pilih **Jangan dihitung** → ✅ tercatat di riwayat; timer tetap berjalan.
+5. Ulangi, pilih **Jangan dihitung, hentikan timer** → ✅ timer berhenti di jam aktivitas terakhir.
+6. Ruang Pribadi: **Pengaturan → Produktif → Tanya kalau tidak ada aktivitas** = 0 mematikan dialog di Ruang Pribadi.
 
 ## 3. Laporan & CSV
-1. A: **Laporan jam** → rentang **Minggu ini**, kelompok **Anggota**.
-   - ✅ Baris B: kolom Aktif, Idle dibuang, Idle dihitung, Sesi sesuai langkah 2.
-2. Ganti kelompok ke **Kartu** dan **Hari**; rentang **Kustom** (dua tanggal).
-3. **Ekspor CSV** → buka di Excel/Google Sheets.
+1. A: tab Tim → **Laporan lengkap** → **Minggu ini**, **Per anggota**.
+   - ✅ Baris B: lamanya, jumlah catatan, jeda yang tidak dihitung, dan jeda yang ikut dihitung sesuai langkah 2.
+2. Ganti ke **Per tugas** dan **Per hari**; rentang **Pilih tanggal** (dua tanggal).
+3. **Unduh laporan** → buka di Excel/Google Sheets.
    - ✅ Nama beraksen tampil benar (UTF-8), kolom jam desimal dan `jj:mm`, baris Total.
    - Android: muncul lembar bagikan; Windows: dialog "Simpan sebagai".
-4. B (Editor) membuka Tracking: ✅ hanya baris dirinya + catatan "Kamu melihat laporanmu sendiri".
-5. Akun Pembaca: ✅ hanya status langsung, tanpa laporan.
+4. B (Editor) membuka Laporan lengkap: ✅ hanya baris dirinya + catatan "Ini laporanmu sendiri".
+5. Akun Pembaca: ✅ hanya **Riwayat**, tanpa laporan.
 
 ## 4. Hari Ini & skor pribadi
-1. B: **Hari Ini** → ✅ kartu "Tim … · N online".
-2. B: **Produktif → Statistik** → ✅ menit sesi ruang tim ikut dihitung di target & skor pribadi.
+1. B: **Hari Ini** → ✅ "Timmu sekarang" dengan nama yang sedang online.
+2. B: **Perkembangan** → ✅ menit sesi ruang tim ikut dihitung di target & skor pribadi.
 
 ## 5. Privasi
 1. Sesi B di **Ruang Pribadi** tidak pernah muncul di laporan/status ruang tim.

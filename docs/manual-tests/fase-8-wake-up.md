@@ -39,7 +39,7 @@ Centang setelah dicoba. Kalau gagal, catat:
    adb install -r apps/app/android/app/build/outputs/apk/play/debug/app-play-debug.apk
    ```
    Varian `sideload` (`assembleSideloadDebug`) juga memakai izin `USE_EXACT_ALARM`, jadi tidak perlu meminta izin alarm tepat.
-3. Masuk ke Lazy Breaker, lalu buka **Wake Up**.
+3. Masuk ke Lazybreaker, lalu buka **Alarm**. (Di layar tidak ada lagi nama "Wake Up": menunya **Alarm**, di PC **Alarm & Kunci**.)
 4. Siapkan headset (kabel atau Bluetooth).
 
 ## Membaca log
@@ -61,23 +61,23 @@ adb shell dumpsys activity services com.oktapratama.lazybreaker | grep -A5 RingS
 ```
 
 ## A. Izin & onboarding (08 §2, CLAUDE.md §9)
-- [ ] Akun baru → onboarding sampai **Selesai** → tombol **Atur alarm Wake Up sekarang** membuka *Izin Wake Up*.
+- [ ] Akun baru → onboarding sampai **Selesai** → tombol untuk mengatur alarm membuka *Izin alarm*.
 - [ ] *Alarm tepat waktu*:
   - penjelasan tampil **sebelum** layar pengaturan Android;
-  - setelah izin diberikan dan kembali ke aplikasi, muncul "Izin sudah diberikan".
+  - setelah izin diberikan dan kembali ke aplikasi, langkahnya maju sendiri dan tertulis "Alarm tepat waktu sudah diizinkan."
 - [ ] *Tampil penuh saat terkunci* (Android 14+): membuka pengaturan full-screen intent. Di Android ≤ 13 langsung berstatus diberikan.
 - [ ] *Notifikasi* (Android 13+) dan *Kamera*: dialog izin sistem muncul setelah layar penjelasan.
-- [ ] Cabut izin alarm tepat di pengaturan → kembali ke **Wake Up** → banner "Izin belum lengkap…" muncul.
+- [ ] Cabut izin alarm tepat di pengaturan → kembali ke **Alarm** → "Izin belum lengkap…" muncul di atas daftar alarm.
 
 ## B. Membuat alarm & uji bunyi
-- [ ] **Uji bunyi** → alarm berbunyi ±5 detik dengan volume penuh, lalu berhenti sendiri. Volume HP kembali seperti semula.
-- [ ] Buat alarm **Jam tetap** 2 menit lagi, tantangan **Matematika**, lalu tunggu:
+- [ ] Alarm → tombol pengaturan → **Uji bunyi** → alarm berbunyi ±5 detik dengan volume penuh, lalu berhenti sendiri. Volume HP kembali seperti semula.
+- [ ] Buat alarm **Jam tetap** 2 menit lagi, cara mematikan **Soal hitungan saja**, lalu tunggu:
   - layar alarm muncul;
   - setelah 3 soal benar, bunyi berhenti dan **Layar pagi** terbuka;
-  - layar pagi berisi sapaan, sholat berikutnya, 3 jadwal, dan tombol "Mulai hari".
-- [ ] Tutup tanpa mematikan: buka **Hari Ini**. Ada check-in Wake Up **done**, dan Lazy Guard menampilkan *Bonus bangun +5*.
-- [ ] Alarm **Ikut jadwal**: tautkan ke jadwal tidur dengan patokan "Saat selesai" dan geser −10 menit. Teks "Berbunyi …" sesuai.
-- [ ] Alarm **Ikut waktu sholat** (Subuh): jamnya cocok dengan jadwal sholat di **Jadwal**.
+  - layar pagi berisi kegiatan pertama dengan tombol "Mulai hari", lalu daftar "Setelah itu".
+- [ ] Tutup tanpa mematikan: buka **Hari Ini**. Ada check-in Wake Up **done**, dan **Alarm → Waktu Santai → Jatah hari ini** memuat *Bangun tepat waktu* +5 mnt.
+- [ ] Alarm **Ikut jadwal**: pilih jadwal Tidur, lalu "10 mnt sebelum bangun". Kalimat "Berbunyi …" di atas Simpan sesuai.
+- [ ] Alarm **Ikut sholat** (Subuh): jamnya cocok dengan jadwal sholat di **Jadwal**.
 - [ ] Ubah alarm dari **web** (laptop) → buka aplikasi di HP → jam bunyi di `dumpsys alarm` ikut berubah.
 
 ## C. Penjadwalan tahan banting (08 §3)
@@ -95,7 +95,7 @@ adb shell dumpsys activity services com.oktapratama.lazybreaker | grep -A5 RingS
 
 ## D. Saat berbunyi (08 §4)
 - [ ] Tombol kembali/gesture **tidak** menutup layar alarm.
-- [ ] Volume naik bertahap sesuai pengaturan *Naik bertahap*, dan HP bergetar bila *Getar* aktif.
+- [ ] Volume naik bertahap sesuai pengaturan *Volume di awal*, dan HP bergetar bila *Getar* aktif.
 - [ ] **Headset tersambung** → volume dibatasi, tidak penuh.
 - [ ] **Telepon masuk** saat alarm berbunyi → bunyi alarm berhenti selama panggilan, lalu lanjut setelah panggilan selesai.
 - [ ] **Timeout.** Set *Berhenti sendiri setelah* 1 menit dan biarkan. Hasilnya:
@@ -107,25 +107,25 @@ adb shell dumpsys activity services com.oktapratama.lazybreaker | grep -A5 RingS
 - [ ] **Wajah.** Hadap kamera depan dengan mata terbuka → muncul "tahan" → lalu "kedipkan mata atau tolehkan kepala" → kedip → lulus.
 - [ ] **Wajah dengan foto.** Arahkan kamera ke foto wajah di HP lain:
   - tantangan **tidak** lulus (berhenti di langkah kedip);
-  - setelah 90 detik, tombol "Ganti tantangan" muncul.
-- [ ] **Urutan.** Alarm wajah + matematika dengan mode "Semua berurutan" → teks "Langkah x dari y" benar. Mode "Satu acak tiap pagi" → hanya satu langkah.
-- [ ] **Snooze.** Aktifkan tunda 1× · 5 menit dengan tantangan wajah + matematika:
+  - setelah 90 detik, tombol "Ganti dengan soal hitungan" muncul.
+- [ ] **Urutan.** "Wajah, lalu soal hitungan" → teks "Tantangan x dari y" benar. "Salah satunya, berganti tiap pagi" → hanya satu tantangan.
+- [ ] **Snooze.** Pilih "Boleh 1 kali, 5 menit" dengan "Wajah, lalu soal hitungan":
   - setelah wajah lulus, tombol "Tunda 5 menit" muncul;
   - tekan → alarm berbunyi lagi 5 menit kemudian;
   - check-in **late**, tanpa bonus.
 - [ ] **Privasi.** Selama tantangan, mode pesawat tidak mengganggu karena deteksi wajah berjalan di HP. Tidak ada file gambar baru di galeri atau di penyimpanan aplikasi.
 
 ## F. Fallback (08 §6)
-- [ ] **Izin kamera ditolak** (cabut di pengaturan aplikasi) → layar alarm menampilkan pemberitahuan cadangan, dan tantangan kamera diganti matematika.
+- [ ] **Izin kamera ditolak** (cabut di pengaturan aplikasi) → layar alarm menampilkan pemberitahuan cadangan, dan tantangan wajah diganti soal hitungan.
 - [ ] **Ruangan gelap.** Matikan lampu saat tantangan wajah:
   - layar menjadi putih dan kecerahan penuh;
-  - setelah ±60 detik gelap, tombol "Ganti tantangan" muncul.
-- [ ] **90 detik tanpa kemajuan** (tutup kamera dengan jari, atau hadapkan ke foto wajah) → "Ganti tantangan" → matematika → bunyi mati. Di statistik tercatat sebagai *fallback*.
-- [ ] **Baterai < 5%** (tunggu baterai hampir habis, atau gunakan `adb shell dumpsys battery set level 4`) → tantangan kamera langsung diganti matematika. Kembalikan dengan `adb shell dumpsys battery reset`.
-- [ ] **Mode Sakit** di Wake Up → alarm berikutnya hanya matematika, dengan teks Mode Sakit di layar alarm.
+  - setelah ±60 detik gelap, tombol "Ganti dengan soal hitungan" muncul.
+- [ ] **90 detik tanpa kemajuan** (tutup kamera dengan jari, atau hadapkan ke foto wajah) → "Ganti dengan soal hitungan" → bunyi mati. Di statistik tercatat sebagai *fallback*.
+- [ ] **Baterai < 5%** (tunggu baterai hampir habis, atau gunakan `adb shell dumpsys battery set level 4`) → tantangan wajah langsung diganti soal hitungan. Kembalikan dengan `adb shell dumpsys battery reset`.
+- [ ] **Mode Sakit** di pengaturan Alarm & Kunci → alarm berikutnya hanya soal hitungan, dengan teks Mode Sakit di layar alarm.
 
 ## G. Statistik & sinkron
-- [ ] Kartu statistik Wake Up menampilkan rasio tepat waktu, rata-rata waktu sampai bangun, dan tantangan tersulit setelah beberapa alarm.
+- [ ] Alarm → **30 hari terakhir** menampilkan berapa kali tepat waktu, rata-rata sampai alarmnya mati, dan tantangan yang paling lama, setelah beberapa alarm.
 - [ ] Login akun yang sama di web → riwayat `wake_logs` dan check-in Wake Up muncul.
 
 ## Hasil

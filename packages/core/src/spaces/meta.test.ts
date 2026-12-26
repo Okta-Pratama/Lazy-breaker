@@ -3,14 +3,28 @@ import {
   SPACE_COLORS,
   defaultSpaceColor,
   inviteLink,
+  isInviteWaiting,
   notificationIdFor,
   normalizeSpaceName,
   parseInviteToken,
   spaceErrorCode,
+  callName,
   spaceInitials,
 } from './meta';
 
 const TOKEN = 'a'.repeat(24) + '0123456789abcdef01234567';
+
+describe('callName', () => {
+  it('kata pertama; gelar dan inisial membawa kata sesudahnya', () => {
+    expect(callName('Sari Wulandari Kusumaningtyas')).toBe('Sari');
+    expect(callName('Raka')).toBe('Raka');
+    expect(callName('M. Rizki Ramadhan')).toBe('M. Rizki');
+    expect(callName('Dr. H. Budi Santoso')).toBe('Dr. H. Budi');
+    expect(callName('Al Ghazali')).toBe('Al Ghazali');
+    expect(callName('  Bo Li ')).toBe('Bo Li');
+    expect(callName('')).toBe('');
+  });
+});
 
 describe('spaceInitials', () => {
   it('dua huruf pertama dari dua kata pertama', () => {
@@ -70,6 +84,21 @@ describe('inviteLink & parseInviteToken', () => {
   it('menolak masukan yang bukan token', () => {
     expect(parseInviteToken('halo')).toBeNull();
     expect(parseInviteToken(`https://x.test/invite/${TOKEN.slice(1)}`)).toBeNull();
+  });
+});
+
+describe('isInviteWaiting', () => {
+  const NOW = new Date('2026-12-28T02:00:00Z');
+  const invite = { expires_at: '2027-01-02T00:00:00Z', max_uses: 1, used_count: 0 };
+
+  it('menunggu selama belum lewat dan masih bisa dipakai', () => {
+    expect(isInviteWaiting(invite, NOW)).toBe(true);
+    expect(isInviteWaiting({ ...invite, max_uses: null, used_count: 9 }, NOW)).toBe(true);
+  });
+
+  it('yang sudah diterima atau kedaluwarsa bukan lagi undangan yang menunggu', () => {
+    expect(isInviteWaiting({ ...invite, used_count: 1 }, NOW)).toBe(false);
+    expect(isInviteWaiting({ ...invite, expires_at: '2026-12-27T00:00:00Z' }, NOW)).toBe(false);
   });
 });
 

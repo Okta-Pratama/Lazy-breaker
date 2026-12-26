@@ -26,6 +26,33 @@ const mandi = makeEvent({
 });
 
 describe('planRecurringEdit', () => {
+  it('"ini dan berikutnya" dengan batas akhir yang dikosongkan: seri barunya tidak berakhir', () => {
+    const plan = planRecurringEdit({
+      event: kuliah,
+      steps: [],
+      date: '2026-12-16',
+      scope: 'following',
+      change: { until_date: null },
+      newId: ids(),
+    });
+    expect(plan.creates[0]?.until_date).toBeNull();
+  });
+
+  it('"ini dan berikutnya" yang tidak lagi berulang: tinggal kejadian itu', () => {
+    const plan = planRecurringEdit({
+      event: kuliah,
+      steps: [],
+      date: '2026-12-16',
+      scope: 'following',
+      change: { kind: 'once', rrule: null, until_date: null, start_date: '2026-12-16' },
+      newId: ids(),
+    });
+    expect(plan.updates).toEqual([{ id: kuliah.id, patch: { until_date: '2026-12-15' } }]);
+    expect(plan.creates).toEqual([
+      expect.objectContaining({ kind: 'once', rrule: null, start_date: '2026-12-16' }),
+    ]);
+  });
+
   it('"hanya kejadian ini" → pengecualian reschedule', () => {
     const plan = planRecurringEdit({
       event: kuliah,

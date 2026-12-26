@@ -17,12 +17,15 @@ export function SearchField({
   value,
   onChange,
   className,
+  autoFocus,
 }: {
   label: string;
   placeholder?: string;
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  /** Untuk layar yang dibuka memang untuk mencari: papan ketik HP langsung muncul. */
+  autoFocus?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -37,8 +40,13 @@ export function SearchField({
         aria-label={label}
         placeholder={placeholder ?? label}
         value={value}
+        autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-md border border-input bg-card pl-9 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
+        className={cn(
+          'h-11 w-full rounded-md border border-input bg-card pl-9 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 [&::-webkit-search-cancel-button]:hidden',
+          // Ruang tombol hapus hanya saat tombolnya ada, supaya contoh isiannya tidak terpotong.
+          value ? 'pr-10' : 'pr-2',
+        )}
       />
       {value ? (
         <button

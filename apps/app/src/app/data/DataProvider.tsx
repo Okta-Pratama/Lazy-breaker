@@ -1,4 +1,4 @@
-import { SyncEngine } from '@lazy-breaker/db';
+import { onLocalChange, SyncEngine } from '@lazy-breaker/db';
 import {
   useCallback,
   useEffect,
@@ -11,11 +11,13 @@ import { usePlatform } from '../use-platform';
 import { DataContext, type DataContextValue } from './data-context';
 import { registerDevice } from './device';
 import { claimLocalData, clearLocalData } from './local-data';
+import { createPushSoon } from './push-soon';
 import type { Services } from './services';
 
 /**
  * Menyediakan db lokal, sync engine, dan sesi untuk seluruh aplikasi, serta menjalankan sync:
- * saat masuk, saat kembali online, saat aplikasi kembali ke depan, dan berkala (01-arsitektur §4.3).
+ * saat masuk, saat kembali online, saat aplikasi kembali ke depan, dan berkala. Perubahan pengguna
+ * dikirim sesaat setelah dibuat dan saat aplikasi ditinggalkan (01-arsitektur §4.3).
  */
 export function DataProvider({
   services,
@@ -24,7 +26,7 @@ export function DataProvider({
 }: {
   services: Services;
   children: ReactNode;
-  /** 0 = tanpa sync berkala (tes). */
+  /** 0 = tanpa sync berkala dan tanpa kiriman otomatis setelah perubahan (tes). */
   syncIntervalMs?: number;
 }) {
   const platform = usePlatform();
@@ -83,11 +85,17 @@ export function DataProvider({
       sync();
     })();
 
-    const onVisible = () => {
+    const soon = createPushSoon(() => {
+      if (run.claimed && !run.cancelled) void engine.pushNow();
+    });
+    const stopListening = syncIntervalMs > 0 ? onLocalChange(db, soon.changed) : undefined;
+    const onVisibility = () => {
       if (document.visibilityState === 'visible') sync();
+      else soon.flush();
     };
     window.addEventListener('online', sync);
-    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pagehide', soon.flush);
+    document.addEventListener('visibilitychange', onVisibility);
     const timer =
       syncIntervalMs > 0
         ? window.setInterval(() => {
@@ -96,8 +104,11 @@ export function DataProvider({
         : undefined;
     return () => {
       run.cancelled = true;
+      soon.stop();
+      stopListening?.();
       window.removeEventListener('online', sync);
-      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pagehide', soon.flush);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.clearInterval(timer);
     };
   }, [userId, db, engine, platform, syncIntervalMs]);

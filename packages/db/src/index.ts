@@ -1,6 +1,8 @@
 export {
+  hasPulledOnce,
   inSpaceTables,
   LazyBreakerDb,
+  markPulledOnce,
   type DeadEntry,
   type KvEntry,
   type NotebookFileCache,
@@ -11,7 +13,7 @@ export {
   type WhiteboardFrameCache,
   type WhiteboardSceneCache,
 } from './local/database';
-export { enqueue, hasPending } from './local/outbox';
+export { enqueue, hasPending, onLocalChange } from './local/outbox';
 export { pushOrder, tableMeta, type TableMeta } from './local/table-meta';
 export {
   GatewayNetworkError,
@@ -86,7 +88,9 @@ export {
 } from './remote/whiteboard-remote';
 export {
   createWhiteboardSaver,
+  type DraftRescue,
   type FlushResult,
+  type MergedScene,
   type SceneMergeResult,
   type WhiteboardSaver,
   type WhiteboardSaverDeps,
@@ -116,11 +120,13 @@ export {
 } from './remote/spaces-remote';
 export { discardDead, retryDead } from './sync/dead-letter';
 export {
+  changedRow,
   parsePresenceState,
   PERSONAL_REALTIME_TABLES,
   personalSubscriptions,
   SPACE_REALTIME_TABLES,
   SupabaseSpaceRealtime,
+  type ChangedRow,
   type OwnChangeHandlers,
   type SpaceLive,
   type SpaceLiveHandlers,

@@ -16,7 +16,11 @@ Bangun itu berat. Wake Up memutar **alarm sangat keras** yang **hanya bisa dimat
 | `linked_event` | Jam selesai event Tidur (`linked_anchor = 'end'`), atau mulai event utama ditambah offset langkah pertama Rangkaian Rutinitas |
 | `linked_prayer` | Subuh −10 menit (`linked_prayer = 'subuh'`, `offset_minutes = -10`) |
 
-Pengaturan per alarm: label, suara (bawaan "keras" ×5 atau file sendiri), volume (default 100%), naik bertahap (`ramp_seconds`), getar, **daftar tantangan** + mode (`sequence` = semua berurutan, `random_one` = satu acak), snooze (default **0** = tidak ada), batas lama bunyi (`max_ring_minutes`, default 15).
+**Formulirnya (About #219):** Waktu bunyi (Jam tetap, Ikut jadwal, Ikut sholat), lalu satu pilihan "Berbunyi" seperti "30 mnt sebelum mulai". "Sebelum bangun" dan "sebelum tidur" hanya ditawarkan untuk jadwal Tidur, jadwal lain mulai dari "10 mnt sebelum mulai". Nama boleh kosong. Cara mematikannya satu pilihan dari empat. Suara, volume, dan tunda dilipat, dan suaranya bisa didengarkan. Di atas tombol Simpan selalu tertulis kapan alarmnya berbunyi.
+
+**Alarm sekali** mati sendiri sesudah lewat. Dinyalakan lagi berarti berbunyi saat jam itu tiba berikutnya. Menyimpan alarm yang mati ikut menyalakannya, dan itu ditulis sebelum disimpan.
+
+Pengaturan per alarm: nama, suara (bawaan "keras" ×5 atau file sendiri), volume (default 100%), naik bertahap (`ramp_seconds`), getar, **daftar tantangan** + mode (`sequence` = semua berurutan, `random_one` = satu acak), snooze (default **0** = tidak ada), batas lama bunyi (`max_ring_minutes`, default 15).
 
 Alarm dibuat dari aplikasi Android, atau dari Web/Windows lalu disinkronkan. Perubahan dari perangkat lain baru berlaku setelah aplikasi Android sync (tampilkan keterangan ini di UI).
 
@@ -74,7 +78,7 @@ UI tantangan: instruksi besar, pratinjau kamera, bilah progres, penghitung repet
 - **Saat berbunyi:** tombol "Darurat" ditahan 3 detik, selalu terlihat juga di atas keyboard. Berhenti tanpa tantangan, tanpa bonus, tercatat `emergency`, lalu aplikasi menawarkan membungkam alarm lain. Tidak ada batas pemakaian.
 
 ## 7. Setelah Bangun: Layar Pagi
-Sapaan, sholat berikutnya (mis. "Subuh sampai 05:40"), 3 jadwal pertama hari ini, langkah pertama Rangkaian Rutinitas, dan tombol "Mulai hari". Check-in `wake` dibuat otomatis (`done` jika ≤ 5 menit tanpa snooze, selain itu `late`).
+Satu panel berisi kegiatan pertama hari itu dan tombol "Mulai hari", lalu daftar "Setelah itu" (sholat dan jadwal berikutnya). Kalau bangunnya tepat waktu, tambahan Waktu Santainya disebut. Check-in `wake` dibuat otomatis (`done` jika ≤ 5 menit tanpa snooze, selain itu `late`).
 
 ## 8. Data & Integrasi
 - `wake_logs`: `scheduled_for`, `rang_at`, `dismissed_at`, `dismissed_by`, `snooze_count`, `challenge_results` (`[{ type, passed, seconds, attempts }]`). Ditarik JS lewat `pullLogs`, lalu disinkronkan.
@@ -85,7 +89,7 @@ Sapaan, sholat berikutnya (mis. "Subuh sampai 05:40"), 3 jadwal pertama hari ini
 Alarm yang dipilih anggota untuk sebuah rapat ikut di konfigurasi native dengan id `meeting:<uuid>` dan `dismiss: 'button'`: berhenti dengan satu tombol, tanpa tantangan, snooze, layar pagi, bonus, maupun `wake_logs`. "Jangan bunyikan alarm" tetap berlaku.
 
 ## 9. Platform Lain
-Windows dan Web: menu Alarm & Kunci menampilkan daftar alarm (bisa diedit, sinkron ke Android) dan keterangan *"Alarm berbunyi di HP Android kamu"*. Tidak ada alarm desktop di v1.
+Windows dan Web: menu Alarm & Kunci menampilkan daftar alarm (bisa diedit, sinkron ke Android) dan keterangan bahwa bunyinya di HP Android. Tidak ada alarm desktop di v1.
 
 ## 10. Definition of Done (Fase 8)
 - [x] CRUD alarm (3 mode waktu) + onboarding izin + uji bunyi

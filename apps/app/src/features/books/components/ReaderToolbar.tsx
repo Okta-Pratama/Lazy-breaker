@@ -22,6 +22,8 @@ import {
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useBackTo } from '@/shared/use-back-to';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import type { ReaderSessionStatus } from '../lib/use-reading-session';
 import { formatPercent } from '../lib/number-format';
 
@@ -82,6 +84,8 @@ interface Action {
  */
 export function ReaderToolbar(props: ReaderToolbarProps) {
   const { t, i18n } = useTranslation();
+  const backTo = useBackTo('/focus?view=books');
+  useDocumentTitle(props.title);
   const [menuOpen, setMenuOpenState] = useState(false);
   const setMenuOpen = (open: boolean) => {
     setMenuOpenState(open);
@@ -181,7 +185,7 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
     >
       <div className="flex items-center gap-1 px-2 py-1">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/books" aria-label={t('common.back')}>
+          <Link to={backTo} aria-label={t('common.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

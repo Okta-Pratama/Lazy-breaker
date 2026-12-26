@@ -1,5 +1,5 @@
 import { useUndoStore } from '@/shared/undo-store';
-import { encodeBlb, newId, type SceneElement } from '@lazy-breaker/core';
+import { encodeBlb, encodeDraftNote, newId, type SceneElement } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -183,6 +183,8 @@ const repo = (db: LazyBreakerDb) =>
 
 const deps = { now: Date.now, newId, userId: () => TEST_USER };
 
+const noteKey = (boardId: string) => `lb:board-draft:${TEST_USER}:${boardId}`;
+
 const canvasIds = () => (screen.getByTestId('canvas').dataset.ids ?? '').split(',').filter(Boolean);
 
 describe('daftar whiteboard', () => {
@@ -229,7 +231,7 @@ describe('daftar whiteboard', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     await user.clear(search);
 
-    await user.click(screen.getByRole('button', { name: 'Urutkan & impor' }));
+    await user.click(screen.getByRole('button', { name: 'Urutkan dan impor' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Judul (A–Z)' }));
     expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Aljabar');
   });
@@ -431,7 +433,7 @@ describe('editor whiteboard', () => {
       });
       cardId = card.id;
     });
-    expect(await screen.findByText('Ditautkan ke kartu')).toBeInTheDocument();
+    expect(await screen.findByText('Ditautkan ke tugas')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Rangkum Bab 2' });
     expect(link).toHaveAttribute('href', `/focus/boards/${boardId}?card=${cardId}`);
     expect(router.state.location.pathname).toMatch(/^\/workspace\//);
@@ -651,6 +653,113 @@ describe('editor whiteboard', () => {
     expect(await db.whiteboard_drafts.get(row.id)).toBeDefined();
   });
 
+  it('halaman ditutup tepat setelah menggambar: dicatat seketika, dihapus sesudah tersimpan', async () => {
+    const { db, row } = await openEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    fireEvent(window, new Event('pagehide'));
+    // Tanpa menunggu apa pun: halaman yang mati tidak memberi waktu.
+    const note = localStorage.getItem(noteKey(row.id));
+    expect(note).toContain(canvasIds()[0]);
+
+    await waitFor(() => expect(localStorage.getItem(noteKey(row.id))).toBeNull());
+    await waitFor(async () =>
+      expect((await db.whiteboard_scene_cache.get(row.id))?.scene).toMatchObject({
+        elements: [{ id: canvasIds()[0] }],
+      }),
+    );
+  });
+
+  it('papan dibuka lagi: perubahan yang sempat dicatat tampil dan tersimpan', async () => {
+    const { db, row } = await openEditor('Kosong', (_app, row) => {
+      localStorage.setItem(
+        noteKey(row.id),
+        encodeDraftNote({
+          scene: { elements: [el('a', 1)], appState: {}, files: {} },
+          baseVersion: 1,
+          drafts: [],
+        }),
+      );
+      return Promise.resolve();
+    });
+    expect(canvasIds()).toEqual(['a']);
+    expect(await db.whiteboard_drafts.get(row.id)).toBeDefined();
+    expect(localStorage.getItem(noteKey(row.id))).toBeNull();
+  });
+
+  it('gagal menulis ke perangkat: perubahannya ditahan dan dicoba lagi, bukan hilang', async () => {
+    const { db, row } = await openEditor();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const put = vi.spyOn(db.whiteboard_drafts, 'put').mockRejectedValue(new Error('penuh'));
+    fireEvent.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    await hideApp();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Belum tersimpan'));
+    expect(log).toHaveBeenCalled();
+    put.mockRestore();
+    log.mockRestore();
+
+    await hideApp();
+    await waitFor(async () =>
+      expect((await db.whiteboard_scene_cache.get(row.id))?.scene).toMatchObject({
+        elements: [{ id: canvasIds()[0] }],
+      }),
+    );
+  });
+
+  it('digabung dengan perubahan perangkat lain: hasil gabungannya tampil di kanvas', async () => {
+    const { whiteboards, row } = await openEditor('Diskusi', async ({ db, whiteboards }, row) => {
+      await db.whiteboard_scene_cache.put({
+        id: row.id,
+        version: 1,
+        scenePath: null,
+        scene: { elements: [el('a', 1)], appState: {}, files: {} },
+      });
+      const serverPath = `${TEST_USER}/${row.id}/scene-v2-other.blb`;
+      whiteboards.files.set(
+        serverPath,
+        encodeBlb(
+          { elements: [el('a', 1), el('z', 1)], appState: {}, files: {} },
+          { title: 'Diskusi', template: null },
+        ),
+      );
+      whiteboards.rows.set(row.id, { version: 2, scenePath: serverPath });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    await hideApp();
+    await waitFor(() => expect(whiteboards.rows.get(row.id)?.version).toBe(3));
+    // Tanpa ini, simpanan berikutnya dari kanvas ini menghapus benda perangkat lain.
+    await waitFor(() => expect(canvasIds()).toContain('z'));
+    expect(canvasIds()).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    await hideApp();
+    await waitFor(() => expect(whiteboards.rows.get(row.id)?.version).toBe(4));
+    const saved = whiteboards.files.get(whiteboards.rows.get(row.id)?.scenePath ?? '') ?? '{}';
+    expect((JSON.parse(saved) as { elements: SceneElement[] }).elements).toHaveLength(4);
+  });
+
+  it('versi perangkat lain tiba saat sedang menggambar: digabung, tidak ditimpa', async () => {
+    const { db, whiteboards, row } = await openEditor();
+    // Belum sempat jadi draf ketika sync membawa versi baru.
+    fireEvent.click(screen.getByRole('button', { name: 'gambar kotak' }));
+    const serverPath = `${TEST_USER}/${row.id}/scene-v2-other.blb`;
+    whiteboards.files.set(
+      serverPath,
+      encodeBlb(
+        { elements: [el('z', 1)], appState: {}, files: {} },
+        { title: 'Kosong', template: null },
+      ),
+    );
+    whiteboards.rows.set(row.id, { version: 2, scenePath: serverPath });
+    await act(() => db.rows('whiteboards').update(row.id, { version: 2, scene_path: serverPath }));
+
+    await hideApp();
+    await waitFor(() => expect(whiteboards.rows.get(row.id)?.version).toBe(3));
+    const saved = whiteboards.files.get(whiteboards.rows.get(row.id)?.scenePath ?? '') ?? '{}';
+    expect((JSON.parse(saved) as { elements: SceneElement[] }).elements).toHaveLength(2);
+    await waitFor(() => expect(canvasIds()).toContain('z'));
+    expect(canvasIds()).toHaveLength(2);
+  });
+
   it('Lapisan di HP: pindah bingkai, sembunyikan, ganti nama, cari, dan hapus', async () => {
     const user = userEvent.setup();
     await openEditor();
@@ -718,7 +827,7 @@ describe('editor whiteboard', () => {
 
 /** Input file tersembunyi di balik tombol Impor. */
 async function importInput(): Promise<HTMLInputElement> {
-  await screen.findByRole('button', { name: 'Urutkan & impor' });
+  await screen.findByRole('button', { name: 'Urutkan dan impor' });
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('input impor tidak ada');
   return input;

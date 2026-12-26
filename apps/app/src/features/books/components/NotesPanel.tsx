@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { useLocationLabel } from '../lib/annotation-labels';
-import { useUiSettings, useUpdateUiSettings } from '../lib/hooks';
+import { useUiSettings, useUpdateUiSettings } from '@/app/data/ui-settings';
 
 import { HIGHLIGHT_COLORS } from '../lib/highlight-colors';
 

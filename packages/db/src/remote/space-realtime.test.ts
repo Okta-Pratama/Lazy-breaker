@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePresenceState, personalSubscriptions } from './space-realtime';
+import { changedRow, parsePresenceState, personalSubscriptions } from './space-realtime';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const CARD = '22222222-2222-4222-8222-222222222222';
@@ -28,6 +28,21 @@ describe('parsePresenceState', () => {
         platform: 'web',
       },
     ]);
+  });
+});
+
+describe('changedRow', () => {
+  it('memakai kunci tabelnya; baris yang dihapus tidak dikenali', () => {
+    expect(changedRow({ table: 'cards', new: { id: CARD, user_id: A } })).toEqual({
+      table: 'cards',
+      id: CARD,
+    });
+    expect(changedRow({ table: 'user_settings', new: { user_id: A } })).toEqual({
+      table: 'user_settings',
+      id: A,
+    });
+    expect(changedRow({ table: 'cards', new: {} })).toBeUndefined();
+    expect(changedRow({ table: 'cards', new: null })).toBeUndefined();
   });
 });
 

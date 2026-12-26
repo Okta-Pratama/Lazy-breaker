@@ -43,12 +43,12 @@
 
 ### 3.2 Undangan
 - **Lewat email:** Owner/Admin memasukkan email + peran. Baris `space_invites` dibuat. **Tidak ada email yang dikirim** (diputuskan Fase 5B, About #94): penerima melihatnya di "Undangan untukmu" (`my_space_invites`) setelah masuk dengan email itu, atau pengundang membagikan tautannya sendiri. Pengiriman email bisa ditambah nanti lewat Edge Function.
-- **Lewat tautan:** tautan berisi token acak; database hanya menyimpan **hash** token. Berlaku 7 hari, bisa dicabut.
+- **Lewat tautan:** tautan berisi token acak; database hanya menyimpan **hash** token. Berlaku 7 hari, bisa dibatalkan. Setelah dibuat, formulirnya berganti menjadi tautan siap kirim (Salin tautan, Bagikan). Daftarnya hanya memuat undangan yang masih bisa dipakai (About #210).
 - Penerima membuka tautan → masuk/daftar → layar persetujuan (§6) → RPC `accept_space_invite(token)` (security definer) membuat baris `space_members`.
 - Undangan email hanya bisa diterima akun dengan email yang sama. Undangan tautan bisa dipakai siapa pun yang memegangnya (batas pemakaian opsional).
 
 ## 4. Board & Whiteboard di Ruang Tim
-- **Assignee kartu:** `cards.assignee_id` (anggota ruang). Kartu yang ditugaskan ke saya muncul di Hari Ini ("Tenggat hari ini" diberi label ruang).
+- **Assignee kartu:** `cards.assignee_id` (anggota ruang). Kartu yang ditugaskan ke saya muncul di Hari Ini, di daftar "Tugas", juga bila tanpa tenggat (About #200).
 - **Komentar kartu:** tabel `card_comments`, teks biasa + sebut anggota (`@nama`). Bisa diubah/dihapus oleh penulisnya.
 - **Riwayat aktivitas:** tabel `space_activity` (hanya ditambah): kartu dibuat/dipindah/selesai, anggota masuk/keluar, sesi dimulai/selesai, idle dibuang/dihitung. Ditulis oleh trigger database, bukan client, agar tidak bisa dipalsukan.
 - **Notifikasi:** ditugaskan ke kartu, disebut di komentar, kartu saya dipindah ke Selesai. v1: notifikasi lokal saat sync menemukan kejadian baru. Push notification ditunda ke Fase 10.
@@ -64,6 +64,7 @@
 
 ### 5.2 Status langsung ("sedang apa")
 - Memakai **Supabase Realtime Presence** per ruang (kanal `space:{space_id}`). Setiap klien mengirim `{ user_id, status: working|idle|online, card_id, started_at, platform }`.
+- Tampil di baris tiap anggota di tab **Tim** (About #210): titik biru untuk yang sedang bekerja atau online, abu untuk yang lain. Baris sendiri tidak pernah "Offline", dan orang lain tertulis "Status belum diketahui" sampai Realtime tersambung.
 - Presence bersifat sementara (tidak disimpan). Saat Realtime tidak tersambung, status dihitung dari `activity_sessions` yang berjalan (sync 30 detik), sehingga tetap ada walau terlambat.
 - Jam anggota dihitung di klien dari `started_at` (bukan angka yang dikirim tiap detik), jadi semua orang melihat angka yang sama.
 - Perubahan kartu dan sesi di ruang tim memakai Realtime `postgres_changes` agar muncul instan. Ini memajukan 01 §4.5 (Realtime) dari Fase 10 ke Fase 5C, khusus tabel ruang tim.
@@ -84,9 +85,9 @@
 
 ### 5.4 Laporan
 - Rentang: hari ini, minggu ini, bulan ini, kustom. Dikelompokkan per anggota, per kartu/label, per hari.
-- Kolom: waktu aktif, idle dibuang, idle dihitung, jumlah sesi.
-- Ekspor CSV (UTF-8, pemisah koma, jam dalam desimal dan `jj:mm`).
-- Owner/Admin melihat semua anggota. Editor melihat laporannya sendiri. Dijaga RLS (§7.3), bukan hanya UI.
+- Ditampilkan sebagai baris yang bisa dibaca di HP: nama, lamanya, batang pembanding, lalu "2 catatan, 12 mnt jeda tidak dihitung" (About #210).
+- **Unduh laporan** = CSV (UTF-8, pemisah koma, jam dalam desimal dan `jj:mm`) berisi waktu aktif, jeda yang tidak dihitung, jeda yang dihitung, dan jumlah catatan.
+- Owner/Admin melihat semua anggota. Editor melihat laporannya sendiri, Pembaca hanya riwayat ruang. Dijaga RLS (§7.3), bukan hanya UI.
 
 ## 6. Privasi & Persetujuan (tidak bisa ditawar)
 - Tracking anggota termasuk pemrosesan data pribadi (UU 27/2022 tentang Pelindungan Data Pribadi). Karena itu:
@@ -134,7 +135,7 @@
 ## 8. Tampilan & Navigasi
 - Layar Produktif: pemilih ruang di kanan atas; tab **Fokus · Tugas · Papan tulis · Tim** (About #166, dulu chip Board · Whiteboard · Tracking).
 - Rute: `/spaces` (membuka pemilih ruang), `/spaces/:id` (membuka tab Tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
-- Hari Ini: kartu "Tim X · N online" dan label ruang di "Tenggat hari ini".
+- Hari Ini: bagian "Timmu sekarang" menyebut nama anggota lain yang sedang online, per ruang; hilang bila sepi (About #202).
 - Detail desain di demo dan 09 §3, §6.
 
 ### Rapat tim (About #180)

@@ -179,7 +179,7 @@ fn show_block(app: &AppHandle, guard: &SharedGuard, screen: BlockScreen) {
         None => {
             let built =
                 WebviewWindowBuilder::new(app, BLOCK_WINDOW, WebviewUrl::App("block".into()))
-                    .title("Lazy Guard")
+                    .title("Lazybreaker")
                     .fullscreen(true)
                     .always_on_top(true)
                     .decorations(false)

@@ -1,21 +1,35 @@
-import { expensesToCsv, financeReport, toLocalDay } from '@lazy-breaker/core';
-import { Button, cn, Skeleton } from '@lazy-breaker/ui';
-import { AlertTriangle, Download } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+  expensesToCsv,
+  financeReport,
+  goalIds,
+  spendingByPocket,
+  toLocalDay,
+} from '@lazy-breaker/core';
+import { Button, cn, EmptyState, ListRow, Panel, Section, Skeleton } from '@lazy-breaker/ui';
+import { ChartColumn, Download } from 'lucide-react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation, useSearchParams } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
-import { SelectField } from '../components/Fields';
-import { formatPeriod, formatRupiah } from '../lib/format';
+import { SelectField } from '@/shared/SelectField';
+import { useBackState } from '@/shared/use-back-to';
+import { MonthBars } from '../components/MonthBars';
+import { SpendingBars } from '../components/SpendingBars';
+import { formatPercent, formatPeriod, formatRupiah } from '../lib/format';
+import { pocketName } from '../lib/pockets';
 import { useFinance } from '../lib/use-finance';
 
 const PERIODS = 6;
 
-/** Laporan (12 §5): rencana vs realisasi per pos, tren 6 periode, pos yang sering lewat batas, CSV. */
+/** Laporan (12 §5): uang habis ke mana, enam bulan terakhir, dan pos yang lewat batas. */
 export function Component() {
   const { t, i18n } = useTranslation();
   const platform = usePlatform();
+  const [params, setParams] = useSearchParams();
+  const { state: locationState } = useLocation() as { state: unknown };
+  const origin = useBackState();
+  const backTo = origin?.back ?? '/finance';
   const state = useFinance();
   const report = useMemo(
     () =>
@@ -24,35 +38,59 @@ export function Component() {
             payday: state.payday,
             today: state.today,
             timeZone: state.timeZone,
-            activeGoalIds: new Set(state.goals.map((g) => g.goal.id)),
+            ...goalIds(state.rows.goals),
             periods: PERIODS,
           })
         : undefined,
     [state],
   );
-  const [chosen, setChosen] = useState<string | null>(null);
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
   if (!state || !report) {
     return (
-      <Page title={t('finance.report.title')} backTo="/finance">
+      <Page title={t('finance.report.title')} backTo={backTo}>
         <Skeleton className="h-40 w-full" />
       </Page>
     );
   }
+  const { periods } = report;
+  const chosen = periods.find((p) => p.period.start === params.get('period')) ?? periods.at(-1);
+  if (!chosen) {
+    return (
+      <Page title={t('finance.report.title')} backTo={backTo}>
+        <EmptyState
+          icon={ChartColumn}
+          title={t('finance.report.emptyTitle')}
+          description={t('finance.report.empty')}
+        />
+      </Page>
+    );
+  }
 
-  const selected =
-    report.periods.find((p) => p.period.start === chosen) ??
-    report.periods[report.periods.length - 1];
-  const nameOf = (id: string) => state.rows.pockets.find((p) => p.id === id)?.name ?? '—';
-  const maxIncome = Math.max(1, ...report.periods.map((p) => Math.max(p.income, p.spent)));
+  const { period, income, spent, pockets } = chosen;
+  const spending = spendingByPocket(
+    state.rows.pockets,
+    state.rows.expenses,
+    period,
+    state.timeZone,
+  );
+  const before = periods[periods.indexOf(chosen) - 1];
+  const finished = period.start < state.period.start;
+  const left = income - spent;
+  const overNow = (id: string) => Math.max(0, -(pockets[id]?.remaining ?? 0));
+  const timesOver = new Map(report.overruns.map((o) => [o.pocketId, o.count]));
+  const over = state.activePockets.filter(
+    (p) =>
+      timesOver.has(p.id) ||
+      // Induk yang minus karena sub-posnya tidak dihitung dua kali.
+      (overNow(p.id) > 0 &&
+        !state.activePockets.some((c) => c.parent_id === p.id && overNow(c.id) > 0)),
+  );
 
   const exportCsv = () => {
-    if (!selected) return;
-    const { start, end } = selected.period;
     const csv = expensesToCsv(
       state.rows.expenses.filter((e) => {
         const day = toLocalDay(e.spent_at, state.timeZone);
-        return day >= start && day <= end;
+        return day >= period.start && day <= period.end;
       }),
       {
         headers: [
@@ -61,12 +99,12 @@ export function Component() {
           t('finance.report.col.amount'),
           t('finance.report.col.note'),
         ],
-        pocketName: nameOf,
+        pocketName: (id) => pocketName(state.rows, id),
         timeZone: state.timeZone,
       },
     );
     void platform.fileExport.save({
-      name: `keuangan-${start}_${end}.csv`,
+      name: `keuangan-${period.start}_${period.end}.csv`,
       mimeType: 'text/csv',
       data: new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     });
@@ -75,175 +113,139 @@ export function Component() {
   return (
     <Page
       title={t('finance.report.title')}
-      description={t('finance.report.description')}
-      backTo="/finance"
+      backTo={backTo}
+      actions={
+        <SelectField
+          hideLabel
+          label={t('finance.history.period')}
+          value={period.start}
+          onChange={(value) =>
+            setParams({ period: value }, { replace: true, state: locationState })
+          }
+        >
+          {[...periods].reverse().map((p) => (
+            <option key={p.period.start} value={p.period.start}>
+              {formatPeriod(p.period, i18n.language)}
+            </option>
+          ))}
+        </SelectField>
+      }
     >
-      {report.periods.length === 0 || !selected ? (
-        <p className="text-sm text-muted-foreground">{t('finance.report.empty')}</p>
-      ) : (
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-wrap items-end gap-3">
-            <SelectField
-              label={t('finance.report.period')}
-              value={selected.period.start}
-              onChange={setChosen}
-              className="min-w-56"
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
+        <div className="flex min-w-0 flex-col gap-10">
+          <Panel aria-labelledby="report-label report-spent" className="@container">
+            <p id="report-label" className="text-sm font-medium text-muted-foreground">
+              {t('finance.home.out')}
+            </p>
+            <h2
+              id="report-spent"
+              className="main-figure my-1 leading-[1.2] font-semibold tracking-tight tabular-nums"
             >
-              {[...report.periods].reverse().map((p) => (
-                <option key={p.period.start} value={p.period.start}>
-                  {formatPeriod(p.period, i18n.language)}
-                </option>
-              ))}
-            </SelectField>
-            <Button variant="outline" onClick={exportCsv}>
-              <Download aria-hidden="true" strokeWidth={1.75} />
-              {t('finance.report.export')}
-            </Button>
-          </div>
-
-          <section aria-labelledby="report-pockets">
-            <h2 id="report-pockets" className="text-base font-semibold tracking-tight">
-              {t('finance.report.planVsActual')}
+              {formatRupiah(spent)}
             </h2>
-            <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[28rem] text-sm">
-                <thead className="text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="py-2 font-medium">
-                      {t('finance.report.col.pocket')}
-                    </th>
-                    <th scope="col" className="py-2 text-right font-medium">
-                      {t('finance.report.col.plan')}
-                    </th>
-                    <th scope="col" className="py-2 text-right font-medium">
-                      {t('finance.report.col.spent')}
-                    </th>
-                    <th scope="col" className="py-2 text-right font-medium">
-                      {t('finance.report.col.remaining')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {state.activePockets
-                    .map((p) => [p, selected.pockets[p.id]] as const)
-                    .filter(
-                      (pair): pair is readonly [(typeof pair)[0], NonNullable<(typeof pair)[1]>] =>
-                        pair[1] !== undefined,
-                    )
-                    .map(([p, row]) => {
-                      const over = row.remaining < 0;
-                      return (
-                        <tr key={p.id} className="border-t">
-                          <th
-                            scope="row"
-                            className={cn(
-                              'py-2 text-left font-medium',
-                              p.parent_id && 'pl-4 font-normal',
-                            )}
-                          >
-                            {p.name}
-                          </th>
-                          <td className="py-2 text-right tabular-nums">{formatRupiah(row.plan)}</td>
-                          <td className="py-2 text-right tabular-nums">
-                            {formatRupiah(row.spent)}
-                          </td>
-                          <td
-                            className={cn(
-                              'py-2 text-right tabular-nums',
-                              over && 'font-medium text-destructive',
-                            )}
-                          >
-                            {over ? (
-                              <AlertTriangle
-                                aria-label={t('finance.report.overLabel')}
-                                className="mr-1 inline size-3.5"
-                                strokeWidth={1.75}
-                              />
-                            ) : null}
-                            {formatRupiah(row.remaining)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section aria-labelledby="report-trend">
-            <h2 id="report-trend" className="text-base font-semibold tracking-tight">
-              {t('finance.report.trend', { count: report.periods.length })}
-            </h2>
-            <table className="mt-2 w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th scope="col" className="py-2 font-medium">
-                    {t('finance.report.period')}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    {t('finance.report.col.income')}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    {t('finance.report.col.spent')}
-                  </th>
-                  <th scope="col" className="hidden w-1/3 py-2 sm:table-cell">
-                    <span className="sr-only">{t('finance.report.col.share')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.periods.map((p) => (
-                  <tr key={p.period.start} className="border-t">
-                    <th scope="row" className="py-2 text-left font-normal">
-                      {formatPeriod(p.period, i18n.language)}
-                    </th>
-                    <td className="py-2 text-right tabular-nums">{formatRupiah(p.income)}</td>
-                    <td className="py-2 text-right tabular-nums">{formatRupiah(p.spent)}</td>
-                    <td className="hidden py-2 pl-4 sm:table-cell" aria-hidden="true">
-                      <div className="h-2 overflow-hidden rounded-xs bg-secondary">
-                        <div
-                          className={cn(
-                            'h-full',
-                            p.spent > p.income ? 'bg-destructive' : 'bg-primary',
-                          )}
-                          style={{ width: `${Math.min(100, (p.spent / maxIncome) * 100)}%` }}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-
-          <section aria-labelledby="report-over">
-            <h2 id="report-over" className="text-base font-semibold tracking-tight">
-              {t('finance.report.overTitle')}
-            </h2>
-            {report.overruns.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t(
-                  // Periode berjalan belum dihitung: minusnya masih bisa tertutup.
-                  report.periods.some((p) => p.period.start < state.period.start)
-                    ? 'finance.report.overNone'
-                    : 'finance.report.overPending',
-                )}
+            <p className="text-sm text-muted-foreground">
+              {t(left < 0 ? 'finance.report.minus' : 'finance.report.plus', {
+                income: formatRupiah(income),
+                left: formatRupiah(Math.abs(left)),
+              })}
+            </p>
+            {finished && before && before.spent > 0 && before.spent !== spent ? (
+              <p className="text-sm text-muted-foreground">
+                {t(spent > before.spent ? 'finance.report.more' : 'finance.report.less', {
+                  amount: formatRupiah(Math.abs(spent - before.spent)),
+                  period: formatPeriod(before.period, i18n.language),
+                })}
+              </p>
+            ) : null}
+          </Panel>
+          <Section id="report-where" title={t('finance.report.where')}>
+            {spending.length === 0 ? (
+              <p className="border-t py-4 text-sm text-muted-foreground">
+                {t('finance.report.nothing')}
               </p>
             ) : (
-              <ul className="mt-2 flex flex-col gap-1 text-sm">
-                {report.overruns.map((o) => (
-                  <li key={o.pocketId} className="flex justify-between gap-3">
-                    <span>{nameOf(o.pocketId)}</span>
-                    <span className="text-muted-foreground">
-                      {t('finance.report.overCount', { count: o.count })}
+              <SpendingBars
+                state={state}
+                spending={spending}
+                hrefOf={(id) => `/finance/history?pocket=${id}&period=${period.start}`}
+                back={{
+                  back: `/finance/report?period=${period.start}`,
+                  origin,
+                }}
+                noteOf={(row) => {
+                  const remaining = pockets[row.pocketId]?.remaining;
+                  const share = t('finance.report.share', {
+                    percent: formatPercent(Math.round((row.amount / spent) * 100) * 100),
+                  });
+                  return (
+                    <span className="flex flex-wrap justify-between gap-x-4">
+                      <span>{share}</span>
+                      {remaining === undefined ? null : (
+                        <span
+                          className={cn(
+                            'tabular-nums',
+                            remaining < 0 && 'font-medium text-destructive',
+                          )}
+                        >
+                          {t(remaining < 0 ? 'finance.home.over' : 'finance.home.left', {
+                            amount: formatRupiah(Math.abs(remaining)),
+                          })}
+                        </span>
+                      )}
                     </span>
-                  </li>
-                ))}
+                  );
+                }}
+              />
+            )}
+          </Section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-10">
+          {periods.length > 1 ? (
+            <Section
+              id="report-months"
+              title={t('finance.report.months', { count: periods.length })}
+            >
+              <MonthBars periods={periods} />
+            </Section>
+          ) : null}
+          <Section id="report-over" title={t('finance.report.overTitle')}>
+            {over.length === 0 ? (
+              <p className="border-t py-4 text-sm text-muted-foreground">
+                {t('finance.report.overNone')}
+              </p>
+            ) : (
+              <ul className="divide-y border-t">
+                {over.map((p) => {
+                  const count = timesOver.get(p.id) ?? 0;
+                  return (
+                    <ListRow
+                      key={p.id}
+                      title={p.name}
+                      note={count > 0 ? t('finance.report.overCount', { count }) : null}
+                      trailing={
+                        overNow(p.id) > 0 ? (
+                          <span className="font-medium text-destructive">
+                            {formatRupiah(overNow(p.id))}
+                          </span>
+                        ) : null
+                      }
+                    />
+                  );
+                })}
               </ul>
             )}
-          </section>
+          </Section>
+          {spent > 0 ? (
+            <div>
+              <Button variant="outline" onClick={exportCsv}>
+                <Download aria-hidden="true" strokeWidth={1.75} />
+                {t('finance.report.export')}
+              </Button>
+              <p className="mt-2 text-sm text-muted-foreground">{t('finance.report.exportHint')}</p>
+            </div>
+          ) : null}
         </div>
-      )}
+      </div>
     </Page>
   );
 }

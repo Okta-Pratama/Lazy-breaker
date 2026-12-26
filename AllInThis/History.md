@@ -5,6 +5,234 @@
 
 ---
 
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Perkembangan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity`: Perkembangan dengan satu panel, tujuh hari terakhir atau minggu lalu, target yang diketuk untuk diubah, skor yang menyebut alasannya, 12 minggu dan jam fokus yang bisa dibaca tanpa mouse, dan unduhan dengan kabar (About #226 sampai #228, #232, #233)
+- `features/coach`: Saran mingguan (dulu AI Coach) dengan persetujuan yang lebih jelas, saran yang menulis perubahannya dan bisa diurungkan, laporan lama untuk dibaca, dan "Buat sekarang" yang bertanya dulu (About #229 sampai #231)
+- `packages/core`: `productivity/progress.ts` baru, skor dengan bangun tepat waktu dan Waktu Santai, minggu yang dibaca laporan; bundle Edge Function dibuat ulang
+- `apps/app/src/shared/`: `DayColumns` dibaca dengan tombol panah, judul halaman berhenti membesar sebelum keluar layar, `BackState.saved`
+- Dihapus karena diganti: `StatsCharts`, `StatsSection`, `TargetRing`, `ScoreBreakdown`, `CoachSettingsCard`, `OptInCard`, `Toggle`
+- `docs/`: hasil uji, daftar kekurangan, blueprint 04, 05, dan 09, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `839993e` feat(core): waktu fokus tujuh hari dengan pembandingnya, peta 12 minggu, jam fokus, dan skor yang ikut menghitung bangun dan Waktu Santai
+- `5e8b083` feat(core): laporan mingguan yang dibuat Senin sampai Rabu membaca minggu sebelumnya, lengkap
+- `c6f4970` feat(app): batang per hari dibaca dengan tombol panah, judul panjang tidak keluar layar saat huruf besar, dan asal halaman tahu formulirnya tersimpan
+- `ef776e9` feat(productivity): Perkembangan dengan tujuh hari terakhir, target yang diubah di tempat, dan rincian skor yang menyebut alasannya
+- `377dfc3` feat(coach): Saran mingguan yang menulis perubahan persisnya, bisa diurungkan, dan jadwalnya baru diterapkan setelah disimpan
+- docs: commit dokumen ini sendiri
+**Catatan:** 28 temuan, semuanya selesai di aplikasi. Tes unit 1.955 dan tes browser 21 lulus. Laporan yang benar-benar ditulis AI dan aturan minggu di server belum terbukti: kunci dan fungsinya belum di cloud. Recharts tidak dipakai lagi, paketnya menunggu keputusan pemilik.
+
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Alarm & Kunci (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/wakeup`: panel alarm berikutnya, daftar semua alarm, formulir alarm yang menyebut kapan berbunyi, tombol Dengarkan, riwayat bangun, dan izin yang hanya menanyakan yang kurang (About #218, #219, #224)
+- `features/guard`: kunci aplikasi dan HP senyap di halaman yang sama, halaman Waktu Santai dengan tujuh batang, batas per aplikasi di lembar, dan pengaturan berupa kalimat (About #218, #221 sampai #223)
+- `packages/core/src/wakeup`: daftar alarm menurut waktu bunyinya, alarm sekali yang mati sesudah lewat, dan nada contoh untuk web
+- `packages/ui`, `apps/app/src/shared/`: fokus kembali ke pembukanya, sakelar yang terlihat saat mati, panel utama dan langkah izin yang dipakai bersama, baris yang turun saat huruf besar (About #225)
+- Android dan Windows: istilah di notifikasi, layar kunci, dan ikon tray disamakan (About #220); uji bunyi menerima suara dan volume
+- `docs/`: hasil uji, daftar kekurangan, blueprint 04 dan 08, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `6998d11` feat(core): daftar alarm menurut waktu bunyinya, alarm sekali yang mati sesudah lewat, dan nama aplikasi yang selalu boleh
+- `59f66ff` feat(ui): fokus kembali ke tombol pembuka setelah lembar ditutup, sakelar lebih jelas, dan baris yang turun saat huruf besar
+- `07aafc5` feat(android): dengarkan suara alarm sebelum disimpan, dan istilah di notifikasi serta layar kunci sama dengan di aplikasi
+- `0bcff62` feat(desktop): tulisan layar kunci dan ikon tray memakai istilah yang sama dengan aplikasi
+- `d414f14` feat(guard): Alarm & Kunci dengan satu panel, alarm yang menyebut kapan berbunyi, dan kunci yang mudah diatur
+- `1d7a59e` test(productivity): tes browser menunggu sesinya tersimpan sebelum pindah halaman
+- docs: commit dokumen ini sendiri
+**Catatan:** 40 temuan, semuanya selesai di aplikasi. Tes unit 1.930, tes browser 21, dan tes Rust 59 lulus; tes dan build debug Android lulus. Belum diuji di HP fisik (bunyi, getar, kamera, layar kunci sungguhan) dan di Windows. Warna oranye di layar alarm dan layar kunci Android masih menunggu pemilik.
+
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Keuangan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/finance`: halaman utama satu panel dengan lembar pos, satu Riwayat, lembar Pindahkan uang, Pembagian uang, Target, Laporan, dan Pengaturan Keuangan (About #212 sampai #217)
+- `packages/core/src/finance`: riwayat gabungan, membagi ulang satu bulan, hitungan per bulan untuk target, menyesuaikan persen, dan penutupan bulan lalu yang tidak ikut berubah saat aturannya diganti
+- `apps/app/src/shared/`: judul sejajar panah kembali di PC, pesan Urungkan di atas tombol Simpan, contoh isian kotak cari tidak terpotong
+- `docs/`: hasil uji, daftar kekurangan, blueprint 12, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `88ce840` feat(core): riwayat gabungan, bagi ulang satu periode, dan hitungan per bulan untuk target
+- `bc67c54` feat(core): persen pembagian bisa disesuaikan otomatis, dan bulan yang sudah lewat tidak ikut berubah saat aturannya diganti
+- `1f72314` fix(app): judul sejajar dengan panah kembali di PC, dan pesan Urungkan tampil di atas tombol Simpan
+- `a7aa1d0` feat(finance): Keuangan dengan satu panel, satu Riwayat, pindah uang, dan pembagian yang mudah diatur
+- docs: commit dokumen ini sendiri
+**Catatan:** 36 temuan, 35 selesai; satu menunggu keputusan pemilik (K35, perlu migration kecil). Tes unit 1.859 dan tes browser 21 lulus. Belum diuji di HP fisik dan di dua perangkat.
+
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Produktif, kelima tab (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule`: satu formulir untuk semua jadwal, tampilan dan tanggal kalender di alamat, lingkaran selesai, persiapan sebelum jadwal (About #205, #206)
+- `features/productivity`: tab Fokus dengan satu timer dan pengingat istirahat, tab Tugas mulai dari tugasku, rincian tugas terbuka di tempat dan tersimpan saat ditutup (About #207, #208)
+- `features/books`, `features/notebooks`, `features/workspace`: tab Buku dua kolom, bacaan jadi daftar, warna bacaan ikut tema, contoh isi untuk buku dan papan baru; tulisan terakhir buku sendiri tidak hilang (About #204, #209)
+- `features/spaces`: status di baris anggota, laporan yang terbaca di HP, riwayat per hari, undangan siap kirim (About #210)
+- `packages/core`: giliran fokus dan istirahat, tugasku dari semua ruang, tenggat cepat, saran jam mulai, status diri sendiri di tim
+- `apps/app/src/shared/`, `packages/ui`: tombol Simpan yang selalu terlihat, isian salah disorot, tombol dan baris yang turun saat huruf besar (About #211)
+- `docs/`: hasil uji, daftar kekurangan, blueprint, dan panduan uji manual mengikuti layar yang baru
+**Commit:**
+- `fa49433` fix(books): tulisan di buku sendiri tidak hilang saat halaman ditutup atau dimuat ulang
+- `8701b81` feat(core): saran jam mulai jadwal baru, dan mengubah seri tanpa tanggal akhir tidak lagi gagal
+- `5874f0c` feat(app): tombol Simpan formulir panjang selalu terlihat, isian yang salah disorot, dan asal halaman berantai
+- `d74db6e` feat(schedule): jadwal baru satu formulir, tandai selesai dengan lingkaran, dan pulang ke hari yang tadi dilihat
+- `dda52dd` feat(core): giliran fokus dan istirahat untuk pengingat, dan istirahat tidak terpotong dua kali saat diam
+- `1bdc039` feat(ui): papan ketik HP tidak langsung menutupi lembar, dan angka di kanan daftar tetap satu kolom
+- `77ff582` feat(productivity): tab Fokus dengan satu timer, catatan waktu per hari, dan pengingat istirahat sungguhan
+- `dbeba7c` feat(core): semua tugasku yang belum selesai, dan tenggat cepat (hari ini, besok, pekan ini)
+- `570e4c8` feat(productivity): tab Tugas mulai dari tugasku, dan rincian tugas terbuka di tempat
+- `eeee92c` feat(core): tema baca EPUB ikut tema aplikasi sampai pembaca memilih sendiri
+- `5b8312e` refactor(app): useIsDark dipakai bersama, bukan milik papan tulis saja
+- `ec4d337` feat(books): tab Buku dua kolom di PC, bacaan jadi daftar, dan halaman buku tidak tertutup bilah alat
+- `70dc040` feat(core): status diri sendiri di tim, lama kerja di riwayat, dan undangan yang masih berlaku
+- `a555988` feat(spaces): tab Tim dengan status yang jelas, laporan jadi daftar, dan pengaturan tanpa zona berbahaya
+- `d1ea41f` fix(ui): huruf besar tidak membuat halaman kelebaran, dan tab yang dipilih selalu terlihat
+- docs: commit dokumen ini sendiri
+**Catatan:** 39 temuan, 38 selesai; satu menunggu keputusan pemilik (P32). Tes unit 1.816 dan tes browser 21 lulus. Belum diuji di HP fisik, terutama pengingat istirahat saat layar terkunci.
+
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Hari Ini (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/uji-pemakaian.md`: catatan uji per halaman, dilihat dari pengguna gaptek, profesional, dan kritikus
+- `packages/core/src/productivity/cards.ts`, `spaces/meta.ts`: tenggat dalam kata sehari-hari, urutan tugas, nama panggilan
+- `features/today`, `features/schedule`, `features/productivity`: satu daftar "Tugas" yang bisa dicentang, jadwal lewat ditandai sekali ketuk dan bisa diurungkan, panduan memulai hanya memuat langkah yang tersisa (About #200 sampai #202)
+- `apps/app/src/shared/`: `use-back-to.ts` pulang ke halaman asal, `use-document-title.ts` judul tab per halaman, `DoneToggle.tsx` lingkaran selesai (About #203)
+- `AppShell.tsx`: tautan "Lewati ke isi" untuk pengguna keyboard
+- `packages/ui/src/components/section.tsx`: judul bagian dan baris daftar turun baris saat hurufnya besar
+**Commit:**
+- `11ceb69` feat(core): tenggat dalam kata sehari-hari, urutan tugas hari ini, dan nama panggilan
+- `2630106` feat(ui): judul bagian dan baris daftar turun baris saat hurufnya besar
+- `bf23392` refactor(app): pengaturan tampilan pindah dari fitur buku ke app/data
+- `99042d8` feat(app): panah kembali ke halaman asal, judul tab per halaman, dan pintasan lewati ke isi
+- `8c1cdbd` feat(today): Hari Ini lebih pendek, tugas bisa dicentang, dan jadwal lewat ditandai sekali ketuk
+- docs: commit dokumen ini sendiri
+**Catatan:** Halaman Sari di HP turun dari 3.393 ke 2.374 px. Belum diuji di HP fisik.
+
+## 2026-12-25 · Fase 10 · Perubahan terkirim segera, perangkat baru menunggu data lengkap (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/db/src/sync/`: unduhan pertama per batch dan beberapa tabel sekaligus, perubahan bisa dikirim tanpa mengunduh ulang
+- `apps/app/src/app/`: perubahan dikirim sesaat setelah dibuat dan saat aplikasi ditinggalkan, layar "Menyiapkan data akunmu" menunggu data utama (About #199)
+**Commit:**
+- `2618e8d` perf(db): unduhan pertama per batch dan beberapa tabel sekaligus, perubahan bisa dikirim tanpa mengunduh
+- `f92870c` fix(platform): perubahan terkirim segera, perangkat baru menunggu data lengkap
+- docs: commit dokumen ini sendiri
+**Catatan:** Diukur di laptop: perubahan tiba di server 2,1 detik setelah dibuat (tadinya sekitar 30 detik), akun padat siap dalam 1,6 detik.
+
+## 2026-12-25 · Fase 10 · Perubahan papan tidak hilang saat halaman dimuat ulang (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/{draft-note,merge,files,blb}.ts`: bentuk catatan darurat, dan kanvas yang mengikuti hasil gabungan
+- `packages/db/src/whiteboard/saver.ts`: `keep`/`restore`/`open`, draf tab lain digabung, versi dasar mengikuti yang tampil
+- `apps/app/src/app/data/draft-rescue.ts`: catatan di `localStorage`, dihapus saat keluar dari akun
+- `use-whiteboard-session.ts`, `use-pending-flush.ts`, `SaveIndicator.tsx`: mencatat saat halaman mati, menampilkan hasil gabungan, dan status "Belum tersimpan, dicoba lagi"
+- `apps/app/e2e/{frames,workspace}.spec.ts`: E2E muat ulang seketika, dan dua perangkat dengan papan terbuka
+- `packages/core/src/workspace/element.ts`: Urungkan bekerja untuk data tambahan pertama sebuah benda (sambungan prototipe dan sejenisnya, About #198)
+**Commit:**
+- `576dc4a` feat(core): catatan darurat papan dan kanvas yang mengikuti hasil gabungan
+- `00e6c6c` fix(db): simpanan papan tidak menghapus benda dari perangkat atau tab lain
+- `c3c1e82` fix(workspace): perubahan papan tidak hilang saat halaman dimuat ulang atau ditutup
+- `c3c97a8` fix(workspace): urungkan bekerja untuk data tambahan pertama sebuah benda
+- docs: commit dokumen ini sendiri
+**Catatan:** Bug yang sama ada di buku sendiri (0,6 detik terakhir) dan belum diperbaiki. Belum diuji di HP fisik; langkahnya di `docs/manual-tests/papan-rancangan.md` nomor 60 sampai 62.
+
+## 2026-12-25 · Fase 10 · Pena dan gabung bentuk di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/{vector,path-edit,shapes,combine}.ts`: titik dan kurva, ubah titik, bentuk biasa jadi bentuk pena, satukan/potong/irisan/kecualikan
+- `packages/core/src/workspace/{effects,copies}.ts`: benda yang dibalik tetap di tempatnya, di gambar efek dan di salinan komponen
+- `apps/app/src/features/workspace/components/PenOverlay.tsx`, `lib/use-camera.ts`: lapisan menggambar dan mengubah titik
+- `StylePanel.tsx`, `WhiteboardEditor.tsx`: tombol Pena, Ubah titik, dan Gabung bentuk
+- `apps/app/e2e/frames.spec.ts`: E2E pena
+**Commit:**
+- `2aa9ddc` feat(core): bentuk pena, ubah titik, dan gabung bentuk
+- `59cf254` feat(workspace): alat Pena, Ubah titik, dan Gabung bentuk
+- docs: commit dokumen ini sendiri
+**Catatan:** Rencana papan lebih lengkap (bagian D sampai K) selesai. Belum diuji di HP fisik; langkahnya di `docs/manual-tests/papan-rancangan.md` nomor 56 sampai 59.
+
+## 2026-12-25 · Fase 10 · Komponen induk di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/copies.ts`: tanda induk dan salinan, penerusan perubahan, samakan, lepas, dan salinan baru
+- `packages/core/src/workspace/arrange.ts`: benda baru di depan susunan tanpa kotak yang diurungkan kini kembali persis
+- `packages/core/src/workspace/saved.ts`: Komponen saya tidak membawa ikatan ke papan asalnya
+- `StylePanel.tsx`, `LayersPanel.tsx`, `WhiteboardEditor.tsx`: bagian Komponen induk di Gaya, lambangnya di Lapisan
+- `apps/app/e2e/frames.spec.ts`: E2E komponen induk
+**Commit:**
+- `3e55ae8` fix(core): urungkan benda baru di depan susunan tanpa kotak
+- `01ff6c8` feat(core): komponen induk yang salinannya ikut berubah
+- `ac1aec7` feat(workspace): komponen induk di panel Gaya dan Lapisan
+- docs: commit dokumen ini sendiri
+**Catatan:** Diperiksa: core 965, ui 55, platform 56, db 101, app 456, lint, typecheck, build, dan E2E 19/19. Papan 1.000 elemen dengan 200 salinan: 14 ms per perubahan. Dua perangkat diuji di logika penggabungan, belum dengan HP fisik. Android belum dibangun ulang. Database tidak berubah.
+
+## 2026-12-25 · Fase 10 · Papan tulis: prototipe (bagian I) (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/prototype.ts` + tes: sambungan, halaman pertama, dan daerah ketuk per halaman
+- `apps/app/src/features/workspace/components/{PrototypePanel,PrototypeLinks,PrototypePlayer}.tsx`: tab Prototipe, panah dan titik biru di kanvas, dan layar untuk mencobanya
+- `apps/app/src/features/workspace/components/{DesignPanel,StylePanel,WhiteboardEditor}.tsx`: tab ketiga, lembar HP yang dipakai bersama, tombol Coba di atas papan
+- `packages/core/src/workspace/saved.ts`: Komponen saya melepas sambungan ke halaman yang tidak ada di papan tujuan
+- `apps/app/e2e/frames.spec.ts`: tarik titik biru, urungkan, muat ulang, coba, kembali
+**Commit:**
+- `d24d3c0` feat(core): sambungan prototipe antar bingkai
+- `6dc07dc` feat(workspace): prototipe yang bisa diketuk di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** E2E 18/18; semua tes unit, lint, tipe, dan build lulus. Tanpa perubahan database. Tombol kembali Android belum diatur khusus; belum diuji di HP fisik (langkah 46 sampai 51 di `docs/manual-tests/papan-rancangan.md`).
+
+## 2026-12-25 · Fase 10 · Papan tulis: susun otomatis (bagian H) (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/arrange.ts` + tes: arah, jarak, tepi, perataan; kotak di belakang ikut membesar; yang menumpang di atas kotak ikut kotaknya
+- `apps/app/src/features/workspace/components/{StylePanel,StyleFields,WhiteboardEditor}.tsx`: sakelar dan setelannya, dirapikan setelah menarik, menghapus, menempel, dan Urungkan
+- `apps/app/src/features/workspace/components/LayersPanel.tsx`: sorotan baris hilang saat pilihannya dilepas di kanvas
+- `apps/app/e2e/frames.spec.ts`: tarik untuk mengubah urutan, urungkan, muat ulang, hapus
+**Commit:**
+- `696c825` feat(core): susun otomatis untuk bingkai dan kelompok
+- `22545ca` feat(workspace): sakelar Susun otomatis di panel Gaya
+- docs: commit dokumen ini sendiri
+**Catatan:** Unit core 936, ui 55, platform 56, db 101, app 449; E2E 17/17. Tanpa perubahan database. Belum diuji di HP fisik (langkah 40 sampai 45 di `docs/manual-tests/papan-rancangan.md`).
+
+## 2026-12-25 · Fase 10 · Papan tulis: ikon, komponen tambahan, dan Komponen saya (bagian F) (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261225000007_design_components.sql` + pgTAP: tabel pribadi untuk Komponen saya
+- `packages/core/src/workspace/{design,strokes,saved,placement}.ts`: bingkai Tablet dan Ukuran bebas, enam komponen baru, ikon sebagai garis, simpan dan pakai ulang pilihan
+- `apps/app/src/features/workspace/components/{DesignPanel,SavedDesigns,StylePanel,WhiteboardEditor}.tsx`, `lib/icons.ts`: panel Rancang, bagian Komponen saya, sakelar Kisi dan Garis bantu
+- `apps/app/src/app/layout/AppShell.tsx`: pesan Urungkan juga muncul di halaman papan
+- `apps/app/e2e/frames.spec.ts`: simpan di satu papan, pakai di papan lain, ganti nama, hapus, urungkan
+**Commit:**
+- `e2db7cc` feat(db): tabel design_components untuk Komponen saya
+- `a878ff1` feat(core): bingkai tablet, komponen baru, ikon, dan simpan-pakai ulang rancangan
+- `ef98a1e` feat(workspace): ikon, Komponen saya, serta sakelar Kisi dan Garis bantu di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Unit core 921, ui 55, platform 56, db 101, app 448; pgTAP 384 (33 file); E2E 15 dari 16, lalu tes Rancang lulus setelah pencarian tombolnya diperjelas. Migration belum dikirim ke cloud. Belum diuji di HP fisik (langkah 34 sampai 39 di `docs/manual-tests/papan-rancangan.md`).
+
+## 2026-12-25 · Fase 10 · Gradasi, bayangan, dan sudut di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/effects.ts`: gambar pendamping (SVG) untuk gradasi, bayangan, sudut per pojok, dan latar bingkai
+- `inspect.ts`, `layers.ts`, `placement.ts`, `files.ts`, `merge.ts`, `packages/db/src/whiteboard/images.ts`: pendamping bukan isi papan, tidak diunggah, dan ikut bendanya saat digabung
+- `lib/effect-loader.ts`, `WhiteboardEditor.tsx`: gambar dimuat dulu sebelum dipasang, mengikuti tarikan dan urungkan
+- `StylePanel.tsx`, `StyleFields.tsx`: Jadikan gradasi, Bayangan, sudut per pojok; juga di lembar HP
+- `e2e/frames.spec.ts`: tes "Efek"
+**Commit:**
+- `92eedf0` feat(core): gradasi, bayangan, sudut per pojok, dan latar bingkai di papan tulis
+- `7136086` feat(workspace): atur gradasi, bayangan, dan sudut di panel Gaya
+- docs: commit dokumen ini sendiri
+**Catatan:** Diuji di peramban (laptop terang dan gelap, HP 375 px), ekspor PNG, sampul, dan E2E; belum di HP fisik. **Bug dari panel Gaya sebelumnya ikut diperbaiki:** setelah menggeser warna, Urungkan malah membatalkan langkah sebelum geseran, dan warna terakhir yang dipilih kadang tidak terpakai.
+
+## 2026-12-25 · Fase 10 · Panel Gaya di papan tulis (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/workspace/inspect.ts`: ukuran, letak, putaran, sudut, rata, jarak, warna, dan panah yang mengikuti
+- `packages/core/src/workspace/element.ts`: alat bantu elemen yang dipakai bersama Lapisan
+- `StylePanel.tsx`, `StyleFields.tsx`, `DesignPanel.tsx`: tab Gaya di laptop, lembar Gaya di HP
+- `lib/measure-text.ts`, `lib/new-item-style.ts`: ukur ulang teks, gaya benda berikutnya
+- `blb.ts`, `merge.ts`: warna proyek ikut berkas papan
+**Commit:**
+- `825987b` feat(core): baca dan ubah ukuran, rata, dan gaya benda di papan tulis
+- `d288f93` feat(workspace): panel Gaya di papan tulis, laptop dan HP
+- docs: commit dokumen ini sendiri
+**Catatan:** Diuji di peramban (laptop terang dan gelap, HP 375 px) dan E2E; belum di HP fisik. Tes menemukan panel yang muncul terlambat membuat isi papan tidak di tengah; tempatnya kini disediakan sejak awal.
+
+## 2026-12-25 · Fase 10 · Rencana fitur desain ala Figma (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`: bagian G sampai J
+- `docs/gaya-desain/desain-lengkap-pc.png`: contoh panel Gaya lengkap dan Prototipe
+**Commit:**
+- `57cdb5c` docs: rencana fitur desain ala Figma di papan tulis
+- docs: commit dokumen ini sendiri
+**Catatan:** Baru rencana dan gambar. Gradasi, bayangan, dan sudut berbeda diuji lewat SVG di editor, belum ada kode aplikasi.
+
+## 2026-12-25 · Fase 10 · Contoh gambar panel Ukuran dan Gaya (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `docs/gaya-desain/ukuran-gaya-{pc,hp}.png` dan usulan tata letak di `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`
+**Commit:**
+- `ac30f8b` docs: contoh gambar panel Ukuran dan Gaya
+**Catatan:** Baru gambar, belum ada kode. Menunggu persetujuan pemilik.
+
 ## 2026-12-25 · Fase 10 · Panel Lapisan di papan tulis (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/workspace/layers.ts`: susunan lapisan, urutan, pindah bingkai, nama, sembunyi, kunci

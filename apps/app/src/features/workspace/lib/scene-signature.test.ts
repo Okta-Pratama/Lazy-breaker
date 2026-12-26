@@ -28,4 +28,13 @@ describe('sceneSignature', () => {
       sceneSignature({ elements: [el('a')] }),
     );
   });
+
+  it('warna proyek ikut disimpan, jadi perubahannya juga dihitung', () => {
+    const elements = [el('a')];
+    const plain = sceneSignature({ elements });
+    const blue = sceneSignature({ elements, appState: { lbColors: ['#2a6aa3'] } });
+    expect(blue).not.toBe(plain);
+    expect(sceneSignature({ elements, appState: { lbColors: [] } })).not.toBe(blue);
+    expect(sceneSignature({ elements, appState: { gridSize: 20 } })).toBe(plain);
+  });
 });

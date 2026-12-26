@@ -192,7 +192,8 @@ export function useSpaceLive(spaceId: string | undefined): {
   statuses: MemberLiveStatus[] | undefined;
   connected: boolean;
 } {
-  const { db } = useData();
+  const { db, session } = useData();
+  const selfId = session?.userId;
   const members = useSpaceMembers(spaceId);
   const live = useSpaceLiveStore((s) => (spaceId ? liveOf(s.bySpace, spaceId) : undefined));
   const running = useLiveRows(async () => {
@@ -207,7 +208,8 @@ export function useSpaceLive(spaceId: string | undefined): {
       members: members.map((m) => m.user_id),
       presence: live?.list ?? [],
       runningSessions: running,
+      selfId,
     });
-  }, [spaceId, members, running, live]);
+  }, [spaceId, members, running, live, selfId]);
   return { statuses, connected: live?.connected ?? false };
 }

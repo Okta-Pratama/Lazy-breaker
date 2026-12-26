@@ -1,18 +1,43 @@
-import { Skeleton } from '@lazy-breaker/ui';
-import { useActivityTypes, useGoals } from '../lib/hooks';
-import { useProductivitySettings } from '../lib/settings';
-import { DailyTarget, Goals } from './ProductivitySettingsSections';
+import { Section, Skeleton } from '@lazy-breaker/ui';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { useData } from '@/app/data/data-context';
+import { useRepository } from '@/app/data/hooks';
+import { updateProductivitySettings, useProductivitySettings } from '../lib/settings';
+import { TargetLength } from './TargetLength';
 
-/** Target harian dan target per jenis, di Pengaturan › Perkembangan. */
+/** Target tiap hari di Pengaturan › Perkembangan; target per jenis diatur di halamannya. */
 export function TargetSettings() {
-  const types = useActivityTypes();
+  const { t } = useTranslation();
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
   const settings = useProductivitySettings();
-  const goals = useGoals();
-  if (!types || !settings || !goals) return <Skeleton className="h-48 w-full" aria-busy="true" />;
+  if (!settings) return <Skeleton className="h-28 w-full" aria-busy="true" />;
+  const target = settings.dailyTargetMinutes;
   return (
-    <div className="flex flex-col gap-8">
-      <DailyTarget key={settings.dailyTargetMinutes} value={settings.dailyTargetMinutes} />
-      <Goals goals={goals} types={types} />
-    </div>
+    <Section id="target-settings" title={t('focus.stats.targets')}>
+      <div className="mt-4 flex flex-col gap-2">
+        <TargetLength
+          period="daily"
+          label={t('focus.stats.dailyTarget')}
+          value={target}
+          saved={target}
+          onChange={(dailyTargetMinutes) => {
+            if (repo && session)
+              void updateProductivitySettings(db, repo, session.userId, { dailyTargetMinutes });
+          }}
+        />
+        <p className="text-sm text-muted-foreground">
+          {t('focus.stats.targetPerType')}{' '}
+          <Link
+            to="/focus/stats"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            {t('nav.stats')}
+          </Link>
+          .
+        </p>
+      </div>
+    </Section>
   );
 }

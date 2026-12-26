@@ -3,6 +3,7 @@ import { Button, Sheet, SheetContent, SheetDescription, SheetHeader } from '@laz
 import { Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import type { ReaderLook } from '../lib/epub-style';
 
 const LINE_HEIGHTS = ['1.3', '1.5', '1.8', '2'] as const;
 type LineHeightChoice = (typeof LINE_HEIGHTS)[number];
@@ -24,7 +25,7 @@ export function ReaderSettingsPanel({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  settings: ReaderSettings;
+  settings: ReaderLook;
   /**
    * Menerima fungsi pengubah, bukan nilai jadi: klik beruntun ("+" dua kali) dihitung dari nilai
    * terbaru, bukan dari nilai render yang sama.
@@ -56,7 +57,7 @@ export function ReaderSettingsPanel({
           {fixedLayout ? t('books.reader.settings.fixedLayout') : t('books.reader.settings.title')}
         </SheetDescription>
 
-        <ChoiceGroup<ReaderSettings['theme']>
+        <ChoiceGroup<ReaderLook['theme']>
           name="reader-theme"
           legend={t('books.reader.settings.theme')}
           value={settings.theme}

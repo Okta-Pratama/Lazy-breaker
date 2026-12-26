@@ -1,4 +1,10 @@
-import { resolveIdle, type IdleChoice, type RowOf } from '@lazy-breaker/core';
+import {
+  breakSecondsBetween,
+  resolveIdle,
+  type IdleChoice,
+  type PomodoroConfig,
+  type RowOf,
+} from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback, useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
@@ -33,6 +39,13 @@ export interface StartOptions {
   pomodoro: boolean;
   note?: string | null;
 }
+
+const breaksWithin = (
+  session: Session,
+  from: string,
+  to: Date | string,
+  config: PomodoroConfig,
+): number => (session.source === 'pomodoro' ? breakSecondsBetween(session, from, to, config) : 0);
 
 /** Aksi timer: mulai, jeda, lanjut, akhiri, buang. Semua menulis lewat repository (outbox → sync). */
 export function useTimerActions() {
@@ -87,6 +100,7 @@ export function useTimerActions() {
           ? resolveIdle(running, {
               idleFrom,
               returnedAt: details.endedAt,
+              breakSeconds: breaksWithin(running, idleFrom, details.endedAt, settings.pomodoro),
               choice: 'discard_continue',
             })
           : null;
@@ -105,15 +119,17 @@ export function useTimerActions() {
   const answerIdle = useCallback(
     async (running: Session, choice: IdleChoice) => {
       const { idleFrom, idleReturnedAt } = localOf(local, running.id);
-      if (!repo || !idleFrom) return;
+      if (!repo || !settings || !idleFrom) return;
       if (choice === 'discard_stop') {
         // Sesi berakhir di input terakhir; waktu idle tidak pernah masuk durasi.
         await finish(running, { endedAt: new Date(idleFrom) });
         return;
       }
+      const returnedAt = idleReturnedAt ?? new Date().toISOString();
       const patch = resolveIdle(running, {
         idleFrom,
-        returnedAt: idleReturnedAt ?? new Date().toISOString(),
+        returnedAt,
+        breakSeconds: breaksWithin(running, idleFrom, returnedAt, settings.pomodoro),
         choice,
       });
       await repo.update(running.id, patch);
@@ -123,7 +139,7 @@ export function useTimerActions() {
         lastInteractionAt: new Date().toISOString(),
       });
     },
-    [repo, local, finish, patchLocal],
+    [repo, settings, local, finish, patchLocal],
   );
 
   const discard = useCallback(

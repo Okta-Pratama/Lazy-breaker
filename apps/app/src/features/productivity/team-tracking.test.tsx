@@ -127,7 +127,7 @@ describe('idle timer ruang tim', () => {
       active_seconds: null,
     });
     await app.db.rows('activity_sessions').put(running);
-    await screen.findByRole('region', { name: 'Sesi berjalan' });
+    await screen.findByRole('region', { name: 'Timer berjalan' });
 
     // Status langsung: saya sedang mengerjakan kartu ini.
     await waitFor(() =>
@@ -141,7 +141,7 @@ describe('idle timer ruang tim', () => {
     // Pergi 10 menit (batas default ruang 5 menit), lalu kembali.
     app.idle.setLastInput(NOW.getTime() - 10 * 60_000);
     app.idle.activity();
-    let dialog = await screen.findByRole('alertdialog', { name: 'Kamu sempat tidak aktif' });
+    let dialog = await screen.findByRole('alertdialog', { name: 'Tadi sempat berhenti?' });
     await user.click(within(dialog).getByRole('button', { name: 'Tetap hitung' }));
     await waitFor(async () =>
       expect(await app.db.rows('activity_sessions').get(running.id)).toMatchObject({
@@ -152,8 +152,8 @@ describe('idle timer ruang tim', () => {
 
     app.idle.setLastInput(NOW.getTime() - 6 * 60_000);
     app.idle.activity();
-    dialog = await screen.findByRole('alertdialog', { name: 'Kamu sempat tidak aktif' });
-    await user.click(within(dialog).getByRole('button', { name: 'Buang, lanjut kerja' }));
+    dialog = await screen.findByRole('alertdialog', { name: 'Tadi sempat berhenti?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Jangan dihitung' }));
     await waitFor(async () =>
       expect(await app.db.rows('activity_sessions').get(running.id)).toMatchObject({
         idle_seconds: 960,
@@ -163,8 +163,10 @@ describe('idle timer ruang tim', () => {
 
     app.idle.setLastInput(NOW.getTime() - 8 * 60_000);
     app.idle.activity();
-    dialog = await screen.findByRole('alertdialog', { name: 'Kamu sempat tidak aktif' });
-    await user.click(within(dialog).getByRole('button', { name: 'Buang dan hentikan timer' }));
+    dialog = await screen.findByRole('alertdialog', { name: 'Tadi sempat berhenti?' });
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Jangan dihitung, hentikan timer' }),
+    );
     await waitFor(async () =>
       expect(await app.db.rows('activity_sessions').get(running.id)).toMatchObject({
         ended_at: minutesAgo(8),
@@ -202,16 +204,16 @@ describe('idle timer ruang tim', () => {
         active_seconds: null,
       }),
     );
-    await screen.findByRole('region', { name: 'Sesi berjalan' });
+    await screen.findByRole('region', { name: 'Timer berjalan' });
     app.idle.setLastInput(NOW.getTime() - 30 * 60_000);
     app.idle.activity();
     await new Promise((r) => setTimeout(r, 300));
-    expect(screen.queryByRole('alertdialog', { name: 'Kamu sempat tidak aktif' })).toBeNull();
+    expect(screen.queryByRole('alertdialog', { name: 'Tadi sempat berhenti?' })).toBeNull();
   }, 20_000);
 });
 
 describe('halaman tracking', () => {
-  it('admin: status langsung anggota, laporan semua anggota, dan ekspor CSV', async () => {
+  it('admin: status langsung anggota, laporan semua anggota, dan unduhan CSV', async () => {
     const user = userEvent.setup();
     const app = await renderApp('/');
     const { card } = await seedTeam(app, 'admin');
@@ -222,9 +224,13 @@ describe('halaman tracking', () => {
         session({ user_id: TEST_USER, card_id: card.id, active_seconds: 1800, idle_seconds: 300 }),
       ]);
     const save = vi.spyOn(app.platform.fileExport, 'save').mockResolvedValue('saved');
-    await app.router.navigate(`/spaces/${TEAM}/tracking`);
+    await app.router.navigate(`/spaces/${TEAM}`);
 
-    expect(await screen.findByRole('heading', { name: 'Laporan Tim Desain' })).toBeVisible();
+    // Status langsung ada di tab Tim, di baris orangnya.
+    const members = await screen.findByRole('region', { name: 'Anggota' });
+    const rina = (await within(members).findByText('Rina')).closest('li');
+    if (!rina) throw new Error('baris Rina tidak ada');
+    expect(within(members).getByText('Online')).toBeVisible();
     app.realtime.emitPresence(TEAM, [
       {
         user_id: OTHER,
@@ -234,20 +240,21 @@ describe('halaman tracking', () => {
         platform: 'web',
       },
     ]);
-    const rina = await screen.findByRole('listitem', { name: 'Rina: Sedang mengerjakan' });
-    expect(rina).toHaveTextContent('Logo');
-    expect(rina).toHaveTextContent('0:15:00');
-    expect(screen.getByText('Status langsung')).toBeVisible();
+    // Judul tugasnya dibaca dari database lokal, jadi bisa menyusul sesaat setelah barisnya.
+    await waitFor(() => expect(rina).toHaveTextContent(/Mengerjakan Logo, 15\smnt/));
 
-    const table = await screen.findByRole('table', { name: 'Laporan jam' });
-    expect(within(table).getByRole('row', { name: /Rina 01:30/ })).toBeVisible();
-    expect(within(table).getByRole('row', { name: /Kamu 00:30 00:05/ })).toBeVisible();
-    expect(within(table).getByRole('row', { name: /Total 02:00/ })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Laporan lengkap' }));
+    expect(await screen.findByRole('heading', { name: 'Laporan Tim Desain' })).toBeVisible();
+    const report = await screen.findByRole('region', { name: 'Laporan jam' });
+    const rowOf = (text: string) => within(report).getByText(text).closest('li');
+    expect(within(report).getByText(/^2\sjam$/)).toBeVisible();
+    expect(rowOf('Rina')).toHaveTextContent(/1 catatan.*1\sjam\s30\smnt/);
+    expect(rowOf('Kamu')).toHaveTextContent(/1 catatan, 5\smnt jeda tidak dihitung.*30\smnt/);
 
     await user.selectOptions(screen.getByLabelText('Kelompokkan'), 'card');
-    expect(within(table).getByRole('row', { name: /Logo 02:00/ })).toBeVisible();
+    expect(rowOf('Logo')).toHaveTextContent(/2 catatan.*2\sjam/);
 
-    await user.click(screen.getByRole('button', { name: 'Ekspor CSV' }));
+    await user.click(screen.getByRole('button', { name: 'Unduh laporan' }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     const file = save.mock.calls[0]?.[0];
     expect(file?.name).toBe('laporan-Tim-Desain-2026-12-07_2026-12-13.csv');
@@ -258,7 +265,7 @@ describe('halaman tracking', () => {
     expect(text).toContain('Logo,2.00,02:00,00:05,00:00,2');
     // CSV memakai nama asli, bukan "Kamu", karena dibaca orang lain.
     await user.selectOptions(screen.getByLabelText('Kelompokkan'), 'member');
-    await user.click(screen.getByRole('button', { name: 'Ekspor CSV' }));
+    await user.click(screen.getByRole('button', { name: 'Unduh laporan' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(await save.mock.calls[1]?.[0].data.text()).toContain('Okta,0.50,00:30,00:05,00:00,1');
   }, 20_000);
@@ -273,33 +280,35 @@ describe('halaman tracking', () => {
         session({ user_id: TEST_USER, card_id: card.id, active_seconds: 1800 }),
       ]);
     await app.router.navigate(`/spaces/${TEAM}/tracking`);
-    const table = await screen.findByRole('table', { name: 'Laporan jam' });
-    expect(within(table).queryByRole('row', { name: /Rina/ })).toBeNull();
-    expect(within(table).getByRole('row', { name: /Kamu 00:30/ })).toBeVisible();
-    expect(screen.getByRole('note')).toHaveTextContent('Kamu melihat laporanmu sendiri.');
+    const report = await screen.findByRole('region', { name: 'Laporan jam' });
+    expect(within(report).queryByText('Rina')).toBeNull();
+    expect(within(report).getByText('Kamu').closest('li')).toHaveTextContent(/30\smnt/);
+    expect(within(report).getByText(/^Ini laporanmu sendiri\./)).toBeVisible();
 
     const member = await app.db.rows('space_members').where('user_id').equals(TEST_USER).first();
     if (!member) throw new Error('anggota tidak ada');
     await app.db.rows('space_members').update(member.id, { role: 'viewer' });
     expect(
-      await screen.findByText('Pembaca hanya melihat status langsung, tidak melihat laporan jam.'),
+      await screen.findByRole('heading', { level: 1, name: 'Riwayat Tim Desain' }),
     ).toBeVisible();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Laporan jam' })).toBeNull();
 
     await app.router.navigate(`/focus/boards/${board.id}`);
-    await screen.findByRole('button', { name: 'Buka kartu Logo' });
-    expect(screen.queryByRole('button', { name: 'Mulai sesi untuk Logo' })).toBeNull();
+    await screen.findByRole('button', { name: 'Buka tugas Logo' });
+    expect(screen.queryByRole('button', { name: 'Mulai fokus: Logo' })).toBeNull();
   }, 20_000);
 
-  it('perubahan Realtime di ruang langsung menjalankan sync; Hari Ini menampilkan jumlah online', async () => {
+  it('perubahan Realtime di ruang langsung menjalankan sync; Hari Ini menyebut siapa yang online', async () => {
     const app = await renderApp('/');
     const { board, card } = await seedTeam(app, 'editor');
     await waitFor(() => expect(app.realtime.joined(TEAM)).toBe(true));
     app.realtime.emitPresence(TEAM, [
       { user_id: OTHER, status: 'online', card_id: null, started_at: null, platform: 'android' },
     ]);
-    // Saya (online) + Rina (online).
-    expect(await screen.findByRole('link', { name: 'Tim Desain · 2 online' })).toBeVisible();
+    // Saya juga online, tetapi yang disebut hanya anggota lain.
+    const team = await screen.findByRole('region', { name: 'Timmu sekarang' });
+    expect(await within(team).findByText('Rina online')).toBeVisible();
+    expect(within(team).getByRole('link', { name: 'Tim Desain' })).toBeVisible();
 
     const fromServer = {
       ...(await app.db.rows('cards').get(card.id)),

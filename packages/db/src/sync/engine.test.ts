@@ -1,9 +1,11 @@
 import { newId, type RowOf } from '@lazy-breaker/core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { LazyBreakerDb } from '../local/database';
-import { enqueue } from '../local/outbox';
+import Dexie from 'dexie';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { hasPulledOnce, LazyBreakerDb } from '../local/database';
+import { enqueue, onLocalChange } from '../local/outbox';
 import { FakeGateway } from '../testing';
 import { FK_RETRY_LIMIT, SyncEngine } from './engine';
+import { GatewayNetworkError } from './gateway';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -313,5 +315,191 @@ describe('SyncEngine', () => {
     // Pemicu kedua & ketiga digabung menjadi satu putaran tambahan setelah yang pertama selesai.
     expect(b).toBe(c);
     expect(gateway.pushCalls).toBe(1);
+  });
+
+  describe('unduhan pertama di perangkat baru', () => {
+    it('beberapa tabel diunduh bersamaan, tetapi tidak semuanya sekaligus', async () => {
+      const original = gateway.pullSince.bind(gateway);
+      let open = 0;
+      let most = 0;
+      gateway.pullSince = async (...args) => {
+        open += 1;
+        most = Math.max(most, open);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        open -= 1;
+        return original(...args);
+      };
+      await engine.syncNow();
+      expect(most).toBeGreaterThan(1);
+      expect(most).toBeLessThanOrEqual(6);
+    });
+
+    it('satu batch ditulis sekaligus, bukan satu per satu', async () => {
+      for (let i = 0; i < 40; i += 1)
+        gateway.serverWrite('boards', { ...board(`Papan ${String(i)}`) });
+      const transaction = vi.spyOn(db, 'transaction');
+      const report = await engine.syncNow();
+      expect(report.pulled).toBe(40);
+      expect(await db.rows('boards').count()).toBe(40);
+      expect(transaction.mock.calls.length).toBeLessThan(10);
+    });
+
+    it('baris yang tidak berubah tidak ditulis ulang pada putaran berikutnya', async () => {
+      gateway.serverWrite('boards', { ...board('Sama saja') });
+      expect((await engine.syncNow()).pulled).toBe(1);
+      // Jendela tumpang-tindih mengirim baris yang sama sekali lagi.
+      expect((await engine.syncNow()).pulled).toBe(0);
+    });
+
+    it('penanda "data sudah lengkap" baru ada setelah semua tabel selesai diunduh', async () => {
+      expect(await hasPulledOnce(db)).toBe(false);
+      const original = gateway.pullSince.bind(gateway);
+      gateway.pullSince = (table, ...rest) =>
+        table === 'finance_expenses'
+          ? Promise.reject(new GatewayNetworkError())
+          : original(table, ...rest);
+      expect((await engine.syncNow()).offline).toBe(true);
+      expect(await hasPulledOnce(db)).toBe(false);
+
+      gateway.pullSince = original;
+      await engine.syncNow();
+      expect(await hasPulledOnce(db)).toBe(true);
+    });
+
+    it('unduhan yang gagal di satu tabel menunggu tabel lain berhenti dulu', async () => {
+      const original = gateway.pullSince.bind(gateway);
+      let open = 0;
+      gateway.pullSince = async (table, ...rest) => {
+        open += 1;
+        await new Promise((resolve) => setTimeout(resolve, table === 'profiles' ? 0 : 5));
+        open -= 1;
+        if (table === 'profiles') throw new GatewayNetworkError();
+        return original(table, ...rest);
+      };
+      await engine.syncNow();
+      expect(open).toBe(0);
+    });
+
+    it('perangkat yang datanya sudah ada sebelum penanda ini dianggap lengkap', async () => {
+      const name = `lb-lama-${String(++dbCount)}`;
+      const old = new Dexie(name);
+      old.version(10).stores({ profiles: 'id, updated_at, user_id', kv: 'key' });
+      await old.open();
+      await old.table('profiles').put({ id: A, updated_at: iso(now()) });
+      old.close();
+      const upgraded = new LazyBreakerDb(name);
+      await upgraded.open();
+      expect(await hasPulledOnce(upgraded)).toBe(true);
+      await upgraded.delete();
+    });
+  });
+
+  describe('pushNow: mengirim perubahan tanpa mengunduh', () => {
+    it('mengirim antrean dan tidak menarik satu tabel pun', async () => {
+      const row = board('Segera terkirim');
+      await writeLocal(db, 'boards', row);
+      const pull = vi.spyOn(gateway, 'pullSince');
+      await engine.pushNow();
+      expect(gateway.get('boards', row.id)).toBeDefined();
+      expect(await db.outbox.count()).toBe(0);
+      expect(engine.getStatus()).toMatchObject({ state: 'idle', pending: 0 });
+      expect(pull).not.toHaveBeenCalled();
+    });
+
+    it('tanpa antrean tidak melakukan apa-apa', async () => {
+      const states: string[] = [];
+      engine.subscribe((s) => states.push(s.state));
+      await engine.pushNow();
+      expect(states).toEqual([]);
+      expect(gateway.pushCalls).toBe(0);
+    });
+
+    it('saat sync berjalan, perubahannya ikut di putaran sesudahnya', async () => {
+      const row = board('Di tengah sync');
+      const original = gateway.pullSince.bind(gateway);
+      let pushed: Promise<unknown> | undefined;
+      gateway.pullSince = async (...args) => {
+        if (!pushed) {
+          gateway.pullSince = original;
+          await writeLocal(db, 'boards', row);
+          pushed = engine.pushNow();
+        }
+        return original(...args);
+      };
+      await engine.syncNow();
+      await pushed;
+      expect(gateway.get('boards', row.id)).toBeDefined();
+    });
+
+    it('luring: antrean utuh dan statusnya offline', async () => {
+      await writeLocal(db, 'boards', board('Nanti saja'));
+      gateway.setOnline(false);
+      await engine.pushNow();
+      expect(engine.getStatus()).toMatchObject({ state: 'offline', pending: 1 });
+    });
+  });
+
+  describe('justSent: mengenali gema dari kiriman sendiri', () => {
+    it('benar sebentar setelah barisnya terkirim, untuk baris itu saja', async () => {
+      const row = board('Kiriman sendiri');
+      await writeLocal(db, 'boards', row);
+      expect(engine.justSent('boards', row.id)).toBe(false);
+      await engine.pushNow();
+      expect(engine.justSent('boards', row.id)).toBe(true);
+      expect(engine.justSent('cards', row.id)).toBe(false);
+      expect(engine.justSent('boards', newId(now()))).toBe(false);
+      clock += 60_000;
+      expect(engine.justSent('boards', row.id)).toBe(false);
+    });
+
+    it('baris yang gagal terkirim tidak dianggap terkirim', async () => {
+      const row = board('Gagal');
+      await writeLocal(db, 'boards', row);
+      gateway.failTransientOnce();
+      await engine.pushNow();
+      expect(engine.justSent('boards', row.id)).toBe(false);
+    });
+  });
+
+  it('pushNow tidak mengulang yang baru saja gagal; itu tugas sync berkala', async () => {
+    const row = board('Gagal sekali');
+    await writeLocal(db, 'boards', row);
+    gateway.failTransientOnce();
+    await engine.pushNow();
+    const calls = gateway.pushCalls;
+    await engine.pushNow();
+    expect(gateway.pushCalls).toBe(calls);
+    await engine.syncNow();
+    expect(gateway.get('boards', row.id)).toBeDefined();
+  });
+
+  it('onLocalChange tetap mendengar setelah database dihapus lalu dibuka lagi (ganti akun)', async () => {
+    const heard = vi.fn();
+    onLocalChange(db, heard);
+    await db.delete();
+    await db.open();
+    await writeLocal(db, 'boards', board('Akun baru'));
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('onLocalChange tidak berbunyi saat engine mencatat percobaan yang gagal', async () => {
+    await writeLocal(db, 'boards', board('Gagal'));
+    const heard = vi.fn();
+    onLocalChange(db, heard);
+    gateway.failTransientOnce();
+    await engine.syncNow();
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('onLocalChange memberi tahu tiap ada perubahan yang perlu dikirim', async () => {
+    const heard = vi.fn();
+    const stop = onLocalChange(db, heard);
+    const row = board('Berubah');
+    await writeLocal(db, 'boards', row);
+    await writeLocal(db, 'boards', { ...row, title: 'Berubah lagi' });
+    expect(heard).toHaveBeenCalledTimes(2);
+    stop();
+    await writeLocal(db, 'boards', { ...row, title: 'Sesudah berhenti' });
+    expect(heard).toHaveBeenCalledTimes(2);
   });
 });

@@ -49,13 +49,22 @@ export function SpaceSwitcher({ className }: { className?: string }) {
     <>
       <Button
         variant="outline"
-        className={cn('justify-start sm:max-w-72', className)}
+        className={cn(
+          'min-w-0 justify-start sm:max-w-72',
+          // HP: tulisan kecil di bawah judul, bukan kotak selebar layar. `after`: bidang sentuh 44px.
+          'max-sm:min-h-0 max-sm:gap-1 max-sm:justify-self-start max-sm:rounded-sm max-sm:border-0 max-sm:p-0 max-sm:text-muted-foreground max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-3 max-sm:hover:bg-transparent',
+          className,
+        )}
         aria-label={t('spaces.switcher.label', { name: nameOf(active) })}
         onClick={() => setOpened(true)}
       >
-        <SpaceBadge space={active.space} size="sm" />
-        <span className="min-w-0 flex-1 truncate text-left">{nameOf(active)}</span>
-        <ChevronsUpDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
+        <span className="contents max-sm:hidden">
+          <SpaceBadge space={active.space} size="sm" />
+        </span>
+        <span className="min-w-0 text-left max-sm:wrap-break-word sm:flex-1 sm:truncate">
+          {nameOf(active)}
+        </span>
+        <ChevronsUpDown aria-hidden="true" className="size-4 opacity-60" strokeWidth={1.75} />
       </Button>
       <Sheet open={open} onOpenChange={(next) => (next ? setOpened(true) : close())}>
         <SheetContent aria-describedby={undefined}>
@@ -79,7 +88,7 @@ export function SpaceSwitcher({ className }: { className?: string }) {
                   >
                     <SpaceBadge space={s.space} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{nameOf(s)}</span>
+                      <span className="block text-sm font-medium wrap-break-word">{nameOf(s)}</span>
                       <span className="block text-xs text-muted-foreground">
                         {s.kind === 'personal'
                           ? t('spaces.switcher.onlyYou')
@@ -143,11 +152,11 @@ function JoinByLink({ onOpen }: { onOpen: (token: string) => void }) {
     e.preventDefault();
     const token = parseInviteToken(link);
     if (token) onOpen(token);
-    else setError(t('spaces.join.invalid'));
+    else setError(t(link.trim() ? 'spaces.join.invalid' : 'spaces.join.missing'));
   };
 
   return (
-    <form onSubmit={submit} className="mt-2 flex flex-col gap-3">
+    <form noValidate onSubmit={submit} className="mt-2 flex flex-col gap-4">
       <TextField
         label={t('spaces.join.label')}
         value={link}
@@ -158,9 +167,7 @@ function JoinByLink({ onOpen }: { onOpen: (token: string) => void }) {
           setError(null);
         }}
       />
-      <Button type="submit" disabled={!link.trim()}>
-        {t('spaces.join.submit')}
-      </Button>
+      <Button type="submit">{t('spaces.join.submit')}</Button>
     </form>
   );
 }

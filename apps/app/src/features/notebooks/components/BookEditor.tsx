@@ -62,6 +62,7 @@ import { formatDay } from '@/features/schedule';
 import type { MySpace } from '@/features/spaces';
 import { FormulaSheet, FramePicker, type FormulaSheetMode } from '@/features/workspace';
 import { useBackTo } from '@/shared/use-back-to';
+import { useDocumentTitle } from '@/shared/use-document-title';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { useOnline } from '@/shared/use-online';
 import { useUndoable } from '@/shared/use-undoable';
@@ -80,6 +81,7 @@ import { BookSession, CONTINUE, type PageRow } from '../lib/book-session';
 import { useBoards, type NotebookRow } from '../lib/hooks';
 import { keepImage, shrinkImage } from '../lib/images';
 import { caretFrom } from '../lib/leaves';
+import { pageRescue } from '../lib/page-rescue';
 import { mainFrame, starterBoxes } from '../lib/templates';
 import {
   measureTextScale,
@@ -121,32 +123,37 @@ export function BookEditor({
   openToday: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { db } = useData();
+  const { db, session: account } = useData();
+  const userId = account?.userId;
   const platform = usePlatform();
   const online = useOnline();
   const notebooks = useRepository('notebooks');
   const timeZone = useProfile()?.timezone;
   const undoable = useUndoable();
   const backTo = useBackTo('/focus?view=books');
+  useDocumentTitle(row.title);
   const wide = useMediaQuery('(min-width: 1024px)');
   const touch = useMediaQuery('(pointer: coarse)');
   const canWrite = can(space.role, 'edit_content', space.kind);
 
   const [session] = useState(() => {
-    const created = new BookSession(db, repo, device);
+    const rescue = userId ? pageRescue(userId) : undefined;
+    const created = new BookSession(db, repo, device, Date.now, rescue);
     created.receive(pages);
     return created;
   });
   useEffect(() => session.receive(pages), [session, pages]);
   useEffect(() => {
-    const flush = () => void session.flush();
-    const hidden = () => document.visibilityState === 'hidden' && flush();
-    window.addEventListener('pagehide', flush);
+    const keep = () => session.keep();
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') keep();
+    };
+    window.addEventListener('pagehide', keep);
     document.addEventListener('visibilitychange', hidden);
     return () => {
-      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('pagehide', keep);
       document.removeEventListener('visibilitychange', hidden);
-      flush();
+      void session.flush();
     };
   }, [session]);
   const status = useSyncExternalStore(session.subscribe, session.status);
@@ -671,7 +678,7 @@ export function BookEditor({
   return (
     <BookContext value={value}>
       <div
-        className="fixed inset-x-0 z-30 flex bg-background lg:left-[88px] lg:can-hover:left-[72px]"
+        className="fixed inset-x-0 z-30 flex bg-background lg:left-[104px] lg:can-hover:left-[72px]"
         style={style}
       >
         {wide ? (

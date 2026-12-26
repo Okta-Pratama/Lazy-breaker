@@ -164,3 +164,87 @@ describe('ketahanan timeline (review Fase 5D)', () => {
     ).toBeDefined();
   });
 });
+
+describe('aturan akhir periode diganti kemudian (uji pemakaian K36)', () => {
+  const saved = (rows: RolloverRow[]) => rows.map((r) => ({ ...r, deleted_at: null }));
+  const monthly = {
+    incomes: ['2026-09-01', '2026-10-01', '2026-11-01'].map((d) => income(d, { makan: 100_000 })),
+    expenses: [],
+    transfers: [] as FinanceData['transfers'],
+  };
+  const at = (today: string, goals = ['laptop']) => ({
+    payday: 1,
+    today,
+    timeZone: TZ,
+    activeGoalIds: new Set(goals),
+  });
+  const carry = [pocket('makan', 'carry')];
+  const toGoal = [pocket('makan', 'to_goal', { rollover_goal_id: 'laptop' })];
+  const to = (rows: RolloverRow[]) =>
+    rows.map((r) => [r.period_start, r.to_pocket_id ?? r.to_goal_id, r.amount]);
+
+  it('periode yang sudah ditutup tetap memakai tujuan lamanya', () => {
+    const before = financeTimeline({ ...monthly, pockets: carry }, at('2026-12-10')).rollovers;
+    const after = financeTimeline(
+      { ...monthly, pockets: toGoal, transfers: saved(before) },
+      at('2026-12-10'),
+    ).rollovers;
+    expect(after).toEqual(before);
+  });
+
+  it('aturan baru mulai berlaku di penutupan berikutnya', () => {
+    const before = financeTimeline({ ...monthly, pockets: carry }, at('2026-11-10')).rollovers;
+    const after = financeTimeline(
+      { ...monthly, pockets: toGoal, transfers: saved(before) },
+      at('2026-12-10'),
+    ).rollovers;
+    expect(to(after)).toEqual([
+      ['2026-10-01', 'makan', 100_000],
+      ['2026-11-01', 'makan', 200_000],
+      ['2026-12-01', 'laptop', 300_000],
+    ]);
+  });
+
+  it('jumlahnya tetap dihitung ulang, dan yang jadi minus tetap di posnya', () => {
+    const before = financeTimeline({ ...monthly, pockets: toGoal }, at('2026-12-10')).rollovers;
+    const after = financeTimeline(
+      {
+        ...monthly,
+        pockets: carry,
+        transfers: saved(before),
+        expenses: [
+          expense('makan', 40_000, '2026-09-10T05:00:00Z'),
+          expense('makan', 130_000, '2026-10-10T05:00:00Z'),
+        ],
+      },
+      at('2026-12-10'),
+    ).rollovers;
+    expect(to(after)).toEqual([
+      ['2026-10-01', 'laptop', 60_000],
+      ['2026-11-01', 'makan', -30_000],
+      ['2026-12-01', 'laptop', 70_000],
+    ]);
+  });
+
+  it('target yang sudah tercapai: uang lama tetap di sana, sisa baru tetap di posnya', () => {
+    const before = financeTimeline({ ...monthly, pockets: toGoal }, at('2026-11-10')).rollovers;
+    const after = financeTimeline(
+      { ...monthly, pockets: toGoal, transfers: saved(before) },
+      { ...at('2026-12-10', []), keptGoalIds: new Set(['laptop']) },
+    ).rollovers;
+    expect(to(after)).toEqual([
+      ['2026-10-01', 'laptop', 100_000],
+      ['2026-11-01', 'laptop', 100_000],
+      ['2026-12-01', 'makan', 100_000],
+    ]);
+  });
+
+  it('target yang dihapus: uang yang sudah masuk ke sana kembali ke posnya', () => {
+    const before = financeTimeline({ ...monthly, pockets: toGoal }, at('2026-12-10')).rollovers;
+    const after = financeTimeline(
+      { ...monthly, pockets: toGoal, transfers: saved(before) },
+      at('2026-12-10', []),
+    ).rollovers;
+    expect(to(after).at(-1)).toEqual(['2026-12-01', 'makan', 300_000]);
+  });
+});

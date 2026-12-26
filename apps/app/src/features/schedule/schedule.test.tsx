@@ -92,8 +92,62 @@ describe('Hari Ini', () => {
         }),
       ]);
     });
-    expect(await screen.findByRole('button', { name: 'Batalkan check-in' })).toBeInTheDocument();
+    expect(await within(panel).findByRole('button', { name: 'Urungkan' })).toBeInTheDocument();
     expect(within(panel).getByText('Ditandai selesai')).toBeInTheDocument();
+  });
+
+  it('di web tidak mengaku mengunci aplikasi atau menyenyapkan HP', async () => {
+    const { db } = await renderApp('/');
+    await db.rows('events').put(eventRow({ guard_mode: 'focus' }));
+    const panel = await screen.findByRole('region', { name: 'Sekarang Kuliah' });
+    expect(await within(panel).findByRole('button', { name: 'Tandai selesai' })).toBeVisible();
+    expect(within(panel).queryByText(/Mengunci aplikasi|HP senyap|HP bergetar/)).toBeNull();
+  });
+
+  it('membuka jadwal dari Hari Ini lalu Kembali: pulang ke Hari Ini, juga setelah mengubahnya', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/');
+    await db.rows('events').put(eventRow({ title: 'Praktikum', start_time: '10:00:00' }));
+    const next = await screen.findByRole('region', { name: 'Berikutnya' });
+    await user.click(await within(next).findByRole('link', { name: 'Praktikum' }));
+    await user.click(await screen.findByRole('link', { name: 'Ubah' }));
+    await user.click(await screen.findByRole('link', { name: 'Kembali' }));
+    await user.click(await screen.findByRole('link', { name: 'Kembali' }));
+    expect(await screen.findByRole('region', { name: 'Berikutnya' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('"Tambah" di samping Berikutnya: disimpan lalu pulang ke Hari Ini, bisa diurungkan', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/');
+    const next = await screen.findByRole('region', { name: 'Berikutnya' });
+    await user.click(within(next).getByRole('link', { name: 'Tambah jadwal' }));
+    // Jam yang ditawarkan belum lewat, dan jam selesainya sudah terisi.
+    expect(await screen.findByLabelText('Jam mulai')).toHaveValue('07:30');
+    expect(screen.getByLabelText('Jam selesai')).toHaveValue('08:30');
+    expect(screen.getByLabelText('Tanggal')).toHaveValue('2026-12-07');
+    await user.type(screen.getByLabelText('Nama jadwal'), 'Beli buku');
+    vi.setSystemTime(new Date(NOW.getTime() + 60_000));
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+
+    expect(await screen.findByText('Ditambahkan ke hari ini')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+    expect(await screen.findByRole('link', { name: 'Beli buku' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Urungkan' }));
+    await waitFor(async () => expect(await liveEvents(db)).toHaveLength(0));
+  });
+
+  it('formulir jam tidur dari "Jadwal baru": Kembali ke formulirnya, lalu ke Hari Ini', async () => {
+    const user = userEvent.setup();
+    const { router } = await renderApp('/');
+    const next = await screen.findByRole('region', { name: 'Berikutnya' });
+    await user.click(within(next).getByRole('link', { name: 'Tambah jadwal' }));
+    await user.click(await screen.findByRole('link', { name: 'Jam tidur' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Jam tidur' })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Kembali' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Jadwal baru' })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Kembali' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   });
 
   it('waktu luang: menyebut sampai kapan dan yang berikutnya; "Mulai fokus" membuka timer', async () => {
@@ -108,7 +162,7 @@ describe('Hari Ini', () => {
     expect(within(next).getByRole('listitem')).toHaveTextContent(/10[.:]00PraktikumWajib2 jam/);
 
     await user.click(await within(panel).findByRole('button', { name: 'Mulai fokus' }));
-    expect(await screen.findByRole('dialog', { name: 'Mulai sesi' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Mulai fokus' })).toBeInTheDocument();
     await closeDialog(user);
   });
 
@@ -118,7 +172,7 @@ describe('Hari Ini', () => {
     await db.rows('events').put(eventRow());
     const panel = await screen.findByRole('region', { name: 'Sekarang Kuliah' });
     await user.click(await within(panel).findByRole('button', { name: 'Mulai fokus' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Mulai sesi' });
+    const sheet = await screen.findByRole('dialog', { name: 'Mulai fokus' });
     expect(within(sheet).getByDisplayValue('Kuliah')).toBeInTheDocument();
     await closeDialog(user);
   });
@@ -155,15 +209,16 @@ describe('Hari Ini', () => {
       }),
     );
 
-    expect(await screen.findByText('Rapat pagi tadi hadir?')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Tidak' }));
+    const ask = await screen.findByRole('region', { name: 'Sudah selesai?' });
+    expect(ask).toHaveTextContent(/Rapat pagi, 04[.:]30/);
+    await user.click(within(ask).getByRole('button', { name: 'Tandai Rapat pagi terlewat' }));
     await waitFor(async () => {
       expect(await db.rows('checkins').toArray()).toEqual([
         expect.objectContaining({ status: 'missed' }),
       ]);
     });
     await waitFor(() =>
-      expect(screen.queryByText('Rapat pagi tadi hadir?')).not.toBeInTheDocument(),
+      expect(screen.queryByRole('region', { name: 'Sudah selesai?' })).not.toBeInTheDocument(),
     );
   });
 
@@ -173,20 +228,68 @@ describe('Hari Ini', () => {
     await db
       .rows('events')
       .put(eventRow({ title: 'Lari', start_time: '04:30:00', duration_minutes: 30 }));
-    const toggle = await screen.findByRole('button', { name: '1 sudah lewat, 1 belum ditandai' });
-    expect(screen.queryByRole('button', { name: 'Tandai Lari selesai' })).toBeNull();
+    const toggle = await screen.findByRole('button', { name: '1 sudah lewat' });
+    const next = screen.getByRole('region', { name: 'Berikutnya' });
+    expect(within(next).queryByRole('checkbox')).toBeNull();
     await user.click(toggle);
-    expect(screen.queryByRole('button', { name: 'Tandai Lari telat' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Pilihan lain untuk Lari' }));
-    await user.click(screen.getByRole('button', { name: 'Tandai Lari telat' }));
+    await user.click(within(next).getByRole('button', { name: 'Pilihan lain untuk Lari' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Telat' }));
     await waitFor(async () =>
       expect(await db.rows('checkins').toArray()).toEqual([
         expect.objectContaining({ status: 'late' }),
       ]),
     );
+    expect(await within(next).findByText('Telat')).toBeInTheDocument();
+    expect(within(next).getByRole('checkbox', { name: 'Tandai Lari selesai' })).toBeChecked();
+  });
+
+  it('lingkaran menandai selesai, sekali lagi membatalkannya', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    await db
+      .rows('events')
+      .put(eventRow({ title: 'Lari', start_time: '04:30:00', duration_minutes: 30 }));
+    await user.click(await screen.findByRole('button', { name: '1 sudah lewat' }));
+    const circle = () => screen.getByRole('checkbox', { name: 'Tandai Lari selesai' });
+    await user.click(circle());
+    await waitFor(() => expect(circle()).toBeChecked());
+    await user.click(circle());
+    await waitFor(() => expect(circle()).not.toBeChecked());
+    expect((await db.rows('checkins').toArray())[0]?.deleted_at).not.toBeNull();
+  });
+
+  it('"Tandai semua selesai" hanya menyentuh yang belum ditandai, dan bisa diurungkan', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    for (const [title, start_time] of [
+      ['Lari', '04:10:00'],
+      ['Mandi', '05:00:00'],
+      ['Sarapan', '05:30:00'],
+    ] as const) {
+      await db
+        .rows('events')
+        .put(eventRow({ title, start_time, duration_minutes: 20, priority: 2 }));
+    }
+    await user.click(await screen.findByRole('button', { name: '3 sudah lewat' }));
+    await user.click(screen.getByRole('button', { name: 'Pilihan lain untuk Mandi' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Lewati' }));
+    const statuses = async () =>
+      (await db.rows('checkins').toArray())
+        .filter((c) => c.deleted_at === null)
+        .map((c) => c.status)
+        .sort();
+    await waitFor(async () => expect(await statuses()).toEqual(['skipped']));
+
+    await user.click(screen.getByRole('button', { name: 'Tandai semua selesai' }));
+    await waitFor(async () => expect(await statuses()).toEqual(['done', 'done', 'skipped']));
+    expect(await screen.findByText('2 jadwal ditandai selesai')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tandai semua selesai' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Urungkan' }));
+    await waitFor(async () => expect(await statuses()).toEqual(['skipped']));
   });
 
   it('akun yang baru dibuat tidak ditanyai kejadian sebelum akun ada', async () => {
+    const user = userEvent.setup();
     const { db } = await renderApp('/');
     const profile = await db.rows('profiles').get(TEST_USER);
     if (!profile) throw new Error('profil tidak ada');
@@ -194,8 +297,9 @@ describe('Hari Ini', () => {
     await db
       .rows('events')
       .put(eventRow({ title: 'Rapat pagi', start_time: '04:30:00', duration_minutes: 30 }));
-    expect(await screen.findByRole('button', { name: '1 sudah lewat' })).toBeInTheDocument();
-    expect(screen.queryByText('Rapat pagi tadi hadir?')).toBeNull();
+    await user.click(await screen.findByRole('button', { name: '1 sudah lewat' }));
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Sudah selesai?' })).toBeNull();
   });
 
   it('jadwal dari zona lain (WITA) diberi label jam aslinya', async () => {
@@ -206,20 +310,26 @@ describe('Hari Ini', () => {
     expect(screen.getByText(/^Sampai 08[.:]00/)).toBeInTheDocument();
   });
 
-  it('tanpa lokasi: mengarahkan ke pengaturan sholat', async () => {
-    await renderApp('/');
-    expect(
-      await screen.findByRole('link', { name: 'Atur lokasi agar waktu sholat muncul' }),
-    ).toHaveAttribute('href', '/settings/schedule');
+  it('tanpa lokasi: mengarahkan ke pengaturan sholat, dan bisa ditutup', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/');
+    const name = 'Atur lokasi agar waktu sholat muncul';
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/settings/schedule');
+    await user.click(screen.getByRole('button', { name: 'Tutup petunjuk lokasi' }));
+    await waitFor(() => expect(screen.queryByRole('link', { name })).toBeNull());
+    expect((await db.rows('user_settings').get(TEST_USER))?.ui).toMatchObject({
+      prayerHintDismissed: true,
+    });
   });
 });
 
 describe('Membuat jadwal', () => {
-  it('wizard Rutin: default kategori kuliah = Wajib + Fokus, RRULE hari ini', async () => {
+  it('kategori Kuliah = Wajib + Fokus; "Setiap minggu" memakai hari tanggalnya', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/schedule/new');
-    await user.click(await screen.findByRole('button', { name: /^Rutin/ }));
     await user.type(await screen.findByLabelText('Nama jadwal'), 'Kuliah Algoritma');
+    await user.selectOptions(screen.getByLabelText('Kategori'), 'Kuliah');
+    await user.selectOptions(screen.getByLabelText('Berulang'), 'Setiap minggu');
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
 
     await waitFor(async () => expect(await liveEvents(db)).toHaveLength(1));
@@ -232,27 +342,79 @@ describe('Membuat jadwal', () => {
       guard_mode: 'focus',
       start_date: '2026-12-07',
     });
-    await waitFor(() => expect(router.state.location.pathname).toBe(`/schedule/${row?.id ?? ''}`));
+    // Pulangnya ke kalender, dan jadwalnya terlihat di sana.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/focus'));
+    expect(await screen.findByRole('link', { name: 'Kuliah Algoritma' })).toBeInTheDocument();
+  });
+
+  it('belum punya jadwal: contoh yang diketuk mengisi formulirnya', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/focus');
+    const first = await screen.findByRole('region', { name: 'Buat jadwal pertamamu' });
+    expect(screen.queryByRole('link', { name: 'Tambah jadwal' })).toBeNull();
+    await user.click(within(first).getByRole('link', { name: 'Kuliah' }));
+    expect(await screen.findByLabelText('Nama jadwal')).toHaveValue('Kuliah');
+    const days = screen.getByRole('group', { name: 'Pada hari' });
+    expect(within(days).getByRole('checkbox', { name: 'Sen' })).toBeChecked();
+    expect(within(days).getByRole('checkbox', { name: 'Rab' })).toBeChecked();
+    expect(within(days).getByRole('checkbox', { name: 'Kam' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect(await liveEvents(db)).toEqual([
+        expect.objectContaining({
+          kind: 'routine',
+          start_time: '08:00',
+          duration_minutes: 100,
+          rrule: 'FREQ=WEEKLY;BYDAY=MO,WE',
+        }),
+      ]),
+    );
+  });
+
+  it('jadwal ditambah saat melihat hari lain: tanggalnya hari itu, pulangnya ke hari itu', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/focus?show=agenda&day=2026-12-09');
+    await db.rows('events').put(eventRow());
+    await user.click(await screen.findByRole('link', { name: 'Tambah jadwal' }));
+    expect(await screen.findByLabelText('Tanggal')).toHaveValue('2026-12-09');
+    await user.type(screen.getByLabelText('Nama jadwal'), 'Dokter gigi');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Ditambahkan ke Rabu, 9 Des')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?show=agenda&day=2026-12-09');
+  });
+
+  it('tanpa nama: Simpan tetap bisa ditekan, lalu menunjuk isian yang kurang', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/schedule/new');
+    const name = await screen.findByLabelText('Nama jadwal');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Isi nama jadwalnya.')).toBeVisible();
+    expect(name).toHaveFocus();
+    expect(await liveEvents(db)).toHaveLength(0);
   });
 
   it('bentrok berat (Wajib × Wajib) hanya bisa disimpan dengan konfirmasi', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/schedule/new?kind=routine');
+    const { db } = await renderApp('/schedule/new?category=kuliah');
     await db
       .rows('events')
       .put(eventRow({ title: 'Praktikum', start_time: '08:00:00', duration_minutes: 60 }));
+    expect(screen.queryByText(/Keduanya wajib/)).toBeNull();
     await user.type(await screen.findByLabelText('Nama jadwal'), 'Kuliah Basis Data');
 
-    expect(await screen.findByText('Bentrok berat')).toBeInTheDocument();
+    expect(await screen.findByText(/Keduanya wajib/)).toBeInTheDocument();
     expect(
       screen.getByText(
         /Kuliah Basis Data bentrok dengan Praktikum|Praktikum bentrok dengan Kuliah Basis Data/,
       ),
     ).toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Simpan' });
-    expect(save).toBeDisabled();
-    await user.click(screen.getByRole('checkbox', { name: /tetap ingin menyimpan/ }));
-    expect(save).toBeEnabled();
+    await user.click(save);
+    expect(await screen.findByText('Centang dulu kalau memang mau disimpan.')).toBeVisible();
+    expect(await liveEvents(db)).toHaveLength(1);
+    await user.click(screen.getByRole('checkbox', { name: 'Tetap simpan walaupun bentrok' }));
+    await user.click(save);
+    await waitFor(async () => expect(await liveEvents(db)).toHaveLength(2));
   });
 
   it('jadwal tidur dari draf onboarding', async () => {
@@ -265,7 +427,8 @@ describe('Membuat jadwal', () => {
       .put({ ...settings, ui: { onboardingDraft: { sleepTime: '23:00', wakeTime: '05:30' } } });
 
     await user.click(await screen.findByRole('link', { name: 'Jadikan jadwal tidur' }));
-    expect(await screen.findByText('Tidur 6 jam 30 menit')).toBeInTheDocument();
+    expect(await screen.findByText('Tidur 6 jam 30 mnt')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Nama jadwal')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
     await waitFor(async () =>
       expect(await liveEvents(db)).toEqual([
@@ -281,6 +444,90 @@ describe('Membuat jadwal', () => {
   });
 });
 
+describe('Jam tidur', () => {
+  it('yang sudah ada diubah, bukan ditambah lagi', async () => {
+    const user = userEvent.setup();
+    const tidur = eventRow({
+      kind: 'sleep',
+      title: 'Tidur',
+      category: 'tidur',
+      start_time: '22:30:00',
+      duration_minutes: 420,
+      rrule: 'FREQ=DAILY',
+      guard_mode: 'strict',
+    });
+    const { db, router } = await renderApp('/schedule');
+    await db.rows('events').put(tidur);
+    await router.navigate('/schedule/new?kind=sleep');
+    expect(await screen.findByLabelText('Jam bangun')).toHaveValue('05:30');
+    fireEvent.change(screen.getByLabelText('Jam tidur'), { target: { value: '23:00' } });
+    // Menggeser jam tidur tidak menggeser jam bangun.
+    expect(screen.getByLabelText('Jam bangun')).toHaveValue('05:30');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    await user.click(await screen.findByRole('button', { name: 'Semua kejadian' }));
+    await waitFor(async () =>
+      expect(await liveEvents(db)).toEqual([
+        expect.objectContaining({ id: tidur.id, start_time: '23:00', duration_minutes: 390 }),
+      ]),
+    );
+  });
+});
+
+describe('Detail jadwal', () => {
+  it('ditulis sebagai kalimat; alarmnya sudah terisi dan pulang ke sini lagi', async () => {
+    const user = userEvent.setup();
+    const kuliah = eventRow({
+      start_time: '08:00:00',
+      location: 'meet.google.com/abc',
+      reminder_offsets: [60, 10],
+    });
+    const { db } = await renderApp(`/schedule/${kuliah.id}?date=2026-12-14`);
+    await db.rows('events').put(kuliah);
+    expect(await screen.findByText(/^Senin, 14 Desember, 08[.:]00 sampai 10[.:]00$/)).toBeVisible();
+    expect(screen.getByText('Setiap minggu: Sen')).toBeVisible();
+    expect(screen.getByText('Diingatkan 1 jam sebelumnya dan 10 mnt sebelumnya')).toBeVisible();
+    expect(screen.getByText('Wajib dihadiri')).toBeVisible();
+    expect(screen.getByText('Game dan sosmed dikunci')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'meet.google.com/abc' })).toHaveAttribute(
+      'href',
+      'https://meet.google.com/abc',
+    );
+    await user.click(await screen.findByRole('link', { name: /^Pasang alarm pukul 07[.:]50$/ }));
+    // Namanya mengikuti jadwalnya, dan belum ada yang diubah: pulangnya tidak ditanya apa-apa.
+    expect(await screen.findByLabelText('Nama (opsional)')).toHaveAttribute(
+      'placeholder',
+      'Kuliah',
+    );
+    expect(await screen.findByText(/^Berbunyi .*07\.50, /)).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Kembali' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kuliah' })).toBeVisible();
+  });
+
+  it('jadwal biasa tidak menyebut pilihan yang dibiarkan bawaannya', async () => {
+    const lari = eventRow({ title: 'Lari', priority: 2, guard_mode: 'none' });
+    const { db } = await renderApp(`/schedule/${lari.id}`);
+    await db.rows('events').put(lari);
+    expect(await screen.findByText('Diingatkan 10 mnt sebelumnya')).toBeVisible();
+    expect(screen.queryByText(/dikunci|Wajib|digeser/)).toBeNull();
+  });
+
+  it('dihapus: pulang ke tempat asalnya dan bisa diurungkan', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/focus?show=agenda');
+    const sekali = eventRow({ title: 'Seminar', kind: 'once', rrule: null, start_time: '10:00' });
+    await db.rows('events').put(sekali);
+    await user.click(await screen.findByRole('link', { name: 'Seminar' }));
+    await user.click(await screen.findByRole('button', { name: 'Hapus' }));
+    vi.setSystemTime(new Date(NOW.getTime() + 60_000));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Hapus' }));
+    await waitFor(async () => expect(await liveEvents(db)).toHaveLength(0));
+    await waitFor(() => expect(router.state.location.search).toBe('?show=agenda'));
+    await user.click(await screen.findByRole('button', { name: 'Urungkan' }));
+    expect(await screen.findByRole('link', { name: 'Seminar' })).toBeInTheDocument();
+  });
+});
+
 describe('Mengubah jadwal berulang', () => {
   it('"Hanya kejadian ini" menggeser jam lewat pengecualian', async () => {
     const user = userEvent.setup();
@@ -288,8 +535,10 @@ describe('Mengubah jadwal berulang', () => {
     const { db } = await renderApp(`/schedule/${kuliah.id}?date=2026-12-14`);
     await db.rows('events').put(kuliah);
 
-    await user.click(await screen.findByRole('button', { name: 'Ubah' }));
+    await user.click(await screen.findByRole('link', { name: 'Ubah' }));
     fireEvent.change(await screen.findByLabelText('Jam mulai'), { target: { value: '10:00' } });
+    // Lamanya tetap, jadi jam selesainya ikut bergeser.
+    expect(screen.getByLabelText('Jam selesai')).toHaveValue('12:00');
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
     await user.click(await screen.findByRole('button', { name: 'Hanya kejadian ini' }));
 
@@ -318,8 +567,6 @@ describe('Mengubah jadwal berulang', () => {
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
     // Formulirnya juga memuat "Suara HP" dan "Getar"; tunggu sampai ia tertutup.
     await waitFor(() => expect(screen.queryByLabelText('Nama jadwal')).toBeNull());
-    expect(await screen.findByText('Suara HP')).toBeInTheDocument();
-    expect(await screen.findByText('Getar')).toBeInTheDocument();
     const guard = (await db.rows('user_settings').get(TEST_USER))?.guard as {
       autoSilence: { events: Record<string, string> };
     };
@@ -332,7 +579,7 @@ describe('Mengubah jadwal berulang', () => {
     const { db } = await renderApp(`/schedule/${kuliah.id}?date=2026-12-14`);
     await db.rows('events').put(kuliah);
 
-    await user.click(await screen.findByRole('button', { name: 'Ubah' }));
+    await user.click(await screen.findByRole('link', { name: 'Ubah' }));
     await user.type(await screen.findByLabelText('Nama jadwal'), ' Lanjut');
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
     expect(await screen.findByRole('button', { name: 'Hanya kejadian ini' })).toBeDisabled();
@@ -349,24 +596,27 @@ describe('Mengubah jadwal berulang', () => {
   });
 });
 
-describe('Rangkaian Rutinitas', () => {
-  it('langkah dihitung mundur dari jadwal utama dan tersimpan', async () => {
+describe('Persiapan sebelum jadwal', () => {
+  it('dari detail: langkah dihitung mundur dari jamnya, tersimpan, lalu kembali', async () => {
     const user = userEvent.setup();
     const kuliah = eventRow({ start_time: '08:00:00' });
-    const { db } = await renderApp(`/schedule/routine/${kuliah.id}`);
+    const { db } = await renderApp(`/schedule/${kuliah.id}?date=2026-12-14`);
     await db.rows('events').put(kuliah);
 
-    await user.click(await screen.findByRole('button', { name: 'Tambah langkah' }));
+    await user.click(await screen.findByRole('link', { name: 'Buat persiapan' }));
+    await user.click(await screen.findByRole('button', { name: 'Mandi' }));
+    expect(screen.getByText(/^Mulai 07[.:]45, 15 mnt sebelumnya$/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Tambah langkah' }));
-    await user.type(screen.getByLabelText('Langkah 1'), 'Mandi');
-    await user.type(screen.getByLabelText('Langkah 2'), 'Berangkat');
     const minutes = screen.getAllByLabelText('Menit');
-    await user.clear(minutes[1] ?? (minutes[0] as HTMLElement));
-    await user.type(minutes[1] ?? (minutes[0] as HTMLElement), '30');
+    fireEvent.change(minutes[1] as HTMLElement, { target: { value: '30' } });
+    // Langkah tanpa nama tidak tersimpan diam-diam.
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Isi nama langkahnya.')).toBeVisible();
+    await user.type(screen.getByLabelText('Langkah 2'), 'Berangkat');
 
-    expect(screen.getByText(/^mulai 07[.:]15 \(-45 menit\)$/)).toBeInTheDocument();
-    expect(screen.getByText(/^mulai 07[.:]30 \(-30 menit\)$/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Simpan rangkaian' }));
+    expect(screen.getByText(/^Mulai 07[.:]15, 45 mnt sebelumnya$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Mulai 07[.:]30, 30 mnt sebelumnya$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
 
     await waitFor(async () => {
       const steps = (await liveEvents(db))
@@ -377,6 +627,28 @@ describe('Rangkaian Rutinitas', () => {
         ['Berangkat', -30, 30],
       ]);
     });
+    const link = await screen.findByRole('link', { name: /^Persiapan mulai 07[.:]15$/ });
+    expect(link.closest('li')).toHaveTextContent('Mandi, Berangkat');
+    // Alarmnya mengikuti langkah pertama, bukan jam kuliahnya.
+    expect(
+      await screen.findByRole('link', { name: /^Pasang alarm pukul 07[.:]15$/ }),
+    ).toBeVisible();
+  });
+
+  it('dari "Jadwal baru": pilih jadwalnya dulu, urut jamnya', async () => {
+    const user = userEvent.setup();
+    const { db, router } = await renderApp('/schedule/new?kind=chain');
+    expect(await screen.findByText('Belum ada jadwal yang bisa disiapkan')).toBeVisible();
+    await db.rows('events').put(eventRow({ title: 'Futsal', start_time: '19:00:00' }));
+    await db.rows('events').put(eventRow({ title: 'Praktikum', start_time: '09:00:00' }));
+    await screen.findByRole('link', { name: 'Futsal' });
+    const list = within(screen.getByRole('main')).getAllByRole('listitem');
+    const names = list.map((li) => li.textContent);
+    expect(names).toHaveLength(2);
+    expect(names[0]).toMatch(/Praktikum/);
+    await user.click(screen.getByRole('link', { name: 'Futsal' }));
+    expect(await screen.findByText(/^Sebelum Futsal, 19[.:]00$/)).toBeVisible();
+    expect(router.state.location.pathname).toMatch(/^\/schedule\/routine\//);
   });
 });
 
@@ -396,14 +668,14 @@ describe('Halaman Jadwal', () => {
 
     const conflicts = await screen.findByRole('region', { name: 'Bentrok' });
     expect(await within(conflicts).findByText(/bentrok dengan/)).toBeInTheDocument();
-    expect(within(conflicts).getByText('Peringatan')).toBeInTheDocument();
+    expect(within(conflicts).getByText(/Salah satunya wajib/)).toBeInTheDocument();
     expect(within(conflicts).getByText(/Saran: pindahkan Futsal ke 09[.:]00–/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Futsal/ }).length).toBeGreaterThan(0);
   });
 
-  it('"Ubah jadwal" di daftar bentrok langsung membuka formulirnya; kembali ke detail', async () => {
+  it('"Ubah jadwal" di daftar bentrok langsung membuka formulirnya; kembali ke daftarnya', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/schedule');
+    const { db } = await renderApp('/schedule?view=agenda');
     await db.rows('events').put(eventRow({ title: 'Kuliah' }));
     await db
       .rows('events')
@@ -413,7 +685,31 @@ describe('Halaman Jadwal', () => {
     // Yang ditawarkan untuk digeser adalah yang lebih longgar.
     expect(await screen.findByLabelText('Nama jadwal')).toHaveValue('Futsal');
     await user.click(screen.getByRole('link', { name: 'Kembali' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Futsal' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Bentrok' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Tampilan' })).toHaveValue('agenda');
+  });
+
+  it('kegiatan malam menyebut tidur yang hilang per malam, bukan jumlah semua malam', async () => {
+    const { db } = await renderApp('/schedule');
+    const daily = { rrule: 'FREQ=DAILY', start_date: '2026-12-07' } as const;
+    await db.rows('events').put(
+      eventRow({
+        ...daily,
+        kind: 'sleep',
+        title: 'Tidur',
+        start_time: '22:00:00',
+        duration_minutes: 480,
+      }),
+    );
+    await db
+      .rows('events')
+      .put(
+        eventRow({ ...daily, title: 'Jaga malam', start_time: '21:00:00', duration_minutes: 90 }),
+      );
+    const conflicts = await screen.findByRole('region', { name: 'Bentrok' });
+    expect(
+      await within(conflicts).findByText('Jaga malam mengurangi tidur 30 mnt per malam'),
+    ).toBeInTheDocument();
   });
 
   it('tanpa bentrok bagiannya hilang; yang lebih dari 7 hari lagi dilipat', async () => {
@@ -435,7 +731,7 @@ describe('Halaman Jadwal', () => {
     expect(within(section).getByText(/Min 20 Des/)).toBeInTheDocument();
   });
 
-  it('tampilan hari: yang berjalan bertombol Selesai, yang lewat ditandai lewat "…"', async () => {
+  it('tampilan hari: lingkarannya sama untuk yang berjalan dan yang lewat', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/schedule');
     await db.rows('events').put(eventRow({ title: 'Kuliah' }));
@@ -445,10 +741,11 @@ describe('Halaman Jadwal', () => {
 
     const day = await screen.findByRole('region', { name: 'Senin, 7 Desember' });
     expect(await within(day).findByText(/^Sekarang, sampai 09[.:]00, wajib$/)).toBeInTheDocument();
-    expect(within(day).getByRole('button', { name: 'Tandai Kuliah selesai' })).toBeInTheDocument();
-    expect(within(day).queryByRole('button', { name: 'Tandai Lari selesai' })).toBeNull();
-    await user.click(await within(day).findByRole('button', { name: 'Tandai Lari' }));
-    await user.click(within(day).getByRole('button', { name: 'Tandai Lari selesai' }));
+    const circle = (title: string) =>
+      within(day).getByRole('checkbox', { name: `Tandai ${title} selesai` });
+    expect(circle('Kuliah')).not.toBeChecked();
+    await user.click(circle('Lari'));
+    await waitFor(() => expect(circle('Lari')).toBeChecked());
     await waitFor(async () =>
       expect(await db.rows('checkins').toArray()).toEqual([
         expect.objectContaining({ status: 'done' }),
@@ -514,30 +811,34 @@ describe('Halaman Jadwal', () => {
 });
 
 describe('form jadwal ringkas (About #154)', () => {
-  it('opsi lanjutan tersembunyi sampai dibuka; durasi bisa dipilih cepat', async () => {
-    await renderApp('/schedule/new?kind=routine');
-    await screen.findByLabelText('Nama jadwal');
-    expect(screen.queryByRole('group', { name: 'Batasi HP selama jadwal ini' })).toBeNull();
+  it('opsi lanjutan tersembunyi sampai dibuka; ringkasannya sudah ditulis sebagai kalimat', async () => {
+    const user = userEvent.setup();
+    await renderApp('/schedule/new?category=kuliah');
+    fireEvent.change(await screen.findByLabelText('Jam selesai'), { target: { value: '10:00' } });
+    expect(screen.getByText('2 jam 30 mnt')).toBeVisible();
+    expect(screen.queryByRole('group', { name: 'Kunci aplikasi' })).toBeNull();
     const more = screen.getByRole('button', { name: /Opsi lainnya/ });
-    expect(more).toHaveAccessibleName(/Wajib · Fokus · 1 pengingat/);
+    expect(more).toHaveAccessibleName(
+      /Diingatkan 10\smnt sebelumnya\. Wajib dihadiri\. Game dan sosmed dikunci\./,
+    );
     expect(more).toHaveAttribute('aria-expanded', 'false');
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^2\sjam$/ }));
-    expect(screen.getByLabelText('Durasi (menit)')).toHaveValue(120);
-
-    await userEvent.click(more);
+    await user.click(more);
     expect(more).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('group', { name: 'Batasi HP selama jadwal ini' })).toBeVisible();
-    expect(
-      screen.getByText('Game & sosmed dikunci; aplikasi lain tetap bisa dibuka.'),
-    ).toBeVisible();
+    const lock = screen.getByRole('group', { name: 'Kunci aplikasi' });
+    expect(within(lock).getByRole('radio', { name: 'Game dan sosmed' })).toBeChecked();
+    expect(screen.getByText('Aplikasi lain tetap bisa dibuka.')).toBeVisible();
   });
 
-  it('rutin cukup memilih hari; pola lain dibuka lewat "Ubah pola"', async () => {
-    await renderApp('/schedule/new?kind=routine');
-    expect(await screen.findByRole('group', { name: 'Setiap minggu, pada hari' })).toBeVisible();
+  it('"Setiap minggu" cukup memilih hari; selang lain lewat "Atur sendiri"', async () => {
+    const user = userEvent.setup();
+    await renderApp('/schedule/new');
+    const repeat = await screen.findByLabelText('Berulang');
+    expect(screen.queryByRole('group', { name: 'Pada hari' })).toBeNull();
+    await user.selectOptions(repeat, 'Setiap minggu');
+    expect(screen.getByRole('group', { name: 'Pada hari' })).toBeVisible();
     expect(screen.queryByLabelText('Setiap')).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: /Ubah pola/ }));
+    await user.selectOptions(repeat, 'Atur sendiri');
     expect(screen.getByLabelText('Setiap')).toBeVisible();
   });
 });

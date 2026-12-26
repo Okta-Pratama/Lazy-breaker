@@ -3,7 +3,6 @@ import {
   activeRatio,
   dailyTotals,
   goalProgress,
-  heatmap,
   hourlyDistribution,
   productiveDay,
   sessionsToCsv,
@@ -232,34 +231,6 @@ describe('streak', () => {
   });
 });
 
-describe('heatmap 12 minggu', () => {
-  it('kolom per minggu Senin–Minggu, hari mendatang null, level relatif target', () => {
-    const totals = dailyTotals(
-      [session({ day: '2026-12-07', minutes: 30 }), session({ day: '2026-12-08', minutes: 200 })],
-      types,
-      WIB,
-    );
-    const weeks = heatmap(totals, '2026-12-09', 100, 12);
-    expect(weeks).toHaveLength(12);
-    expect(weeks[0]?.[0]?.day).toBe('2026-09-21');
-    const last = weeks[11];
-    expect(last?.map((c) => c?.level ?? null)).toEqual([1, 4, 0, null, null, null, null]);
-    expect(last?.[0]).toEqual({ day: '2026-12-07', minutes: 30, level: 1 });
-  });
-  it('level 2 dan 3', () => {
-    const totals = dailyTotals(
-      [session({ day: '2026-12-07', minutes: 60 }), session({ day: '2026-12-08', minutes: 100 })],
-      types,
-      WIB,
-    );
-    expect(
-      heatmap(totals, '2026-12-08', 100, 1)[0]
-        ?.slice(0, 2)
-        .map((c) => c?.level),
-    ).toEqual([2, 3]);
-  });
-});
-
 describe('hourlyDistribution', () => {
   it('membagi detik aktif ke jam lokal secara proporsional', () => {
     const bins = hourlyDistribution(
@@ -345,5 +316,9 @@ describe('sessionsToCsv', () => {
       '2026-12-07,08:00,09:30,Ngoding,timer,85,5,"a,""b""",4',
       `2026-12-07,09:00,09:10,,timer,10,0,"'=HYPERLINK(""x"")",`,
     ]);
+  });
+  it('asal catatannya ditulis dengan kata yang diberikan pemanggil', () => {
+    const csv = sessionsToCsv([session({})], types, WIB, [], (source) => `lewat ${source}`);
+    expect(csv.split('\r\n')[1]).toBe('2026-12-07,08:00,09:00,Ngoding,lewat timer,60,0,,');
   });
 });

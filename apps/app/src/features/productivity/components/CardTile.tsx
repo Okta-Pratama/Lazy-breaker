@@ -6,21 +6,43 @@ import {
   type DayOptions,
   type RowOf,
 } from '@lazy-breaker/core';
-import { Badge, cn } from '@lazy-breaker/ui';
-import { CalendarClock, CheckSquare, Clock, Flag, Play, Timer } from 'lucide-react';
+import { Badge, Button, cn } from '@lazy-breaker/ui';
+import { CalendarClock, CheckSquare, Clock, Flag, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameCover } from '@/features/workspace';
+import { DoneToggle } from '@/shared/DoneToggle';
 import { useCardPeople } from '../lib/card-people';
-import { formatDue } from '../lib/format';
+import { dueLabel } from '../lib/due-label';
 import { formatSpent } from '../lib/spent';
 
 const dueTone = {
-  overdue: 'text-destructive',
-  today: 'text-primary',
-  week: 'text-muted-foreground',
-  later: 'text-muted-foreground',
+  overdue: 'font-medium text-destructive',
+  today: 'font-medium text-foreground',
+  week: '',
+  later: '',
 } as const;
+
+/** Satu keterangan kecil di kartu: ikon dan angkanya. */
+function Fact({
+  icon: Icon,
+  label,
+  className,
+  children,
+}: {
+  icon: typeof Clock;
+  /** Untuk pembaca layar, bila angkanya saja tidak menjelaskan. */
+  label?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span aria-label={label} className={cn('flex items-center gap-1', className)}>
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.75} />
+      {children}
+    </span>
+  );
+}
 
 /** Isi kartu (dipakai di kolom dan di overlay saat digeser). */
 export function CardTile({
@@ -29,6 +51,7 @@ export function CardTile({
   options,
   handle,
   onOpen,
+  onToggle,
   onStart,
   dragging = false,
   spentSeconds = 0,
@@ -37,10 +60,13 @@ export function CardTile({
   card: RowOf<'cards'>;
   now: Date;
   options: DayOptions;
+  /** Pegangan untuk keyboard; hanya terlihat saat difokus. */
   handle?: ReactNode;
   onOpen?: () => void;
+  /** Lingkaran selesai; tidak ada bila papannya tidak punya kolom selesai. */
+  onToggle?: (() => void) | undefined;
   /** ▶ Mulai sesi dari kartu (05 §2); tidak tampil untuk kartu selesai. */
-  onStart?: () => void;
+  onStart?: (() => void) | undefined;
   dragging?: boolean;
   /** Total waktu kerja kartu dari catatan waktu (About #86). */
   spentSeconds?: number;
@@ -49,17 +75,19 @@ export function CardTile({
 }) {
   const { t, i18n } = useTranslation();
   const checklist = parseChecklist(card.checklist);
-  const done = checklist.filter((i) => i.done).length;
-  const status = card.completed_at ? null : dueStatus(card.due_at, now, options);
+  const checked = checklist.filter((i) => i.done).length;
+  const done = card.completed_at !== null;
+  const status = done ? null : dueStatus(card.due_at, now, options);
   const people = useCardPeople();
   const assignee = people && card.assignee_id ? people(card.assignee_id) : null;
+  const spent = spentSeconds >= 60 ? formatSpent(spentSeconds, t) : null;
+  const estimate = card.estimate_minutes ? formatMinutes(card.estimate_minutes, t) : null;
   return (
     <div
       className={cn(
-        'group overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm',
+        'relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xs',
         dragging && 'shadow-lg ring-2 ring-ring',
         running && 'border-primary',
-        card.completed_at && 'opacity-75',
       )}
     >
       {card.linked_whiteboard_frame_id ? (
@@ -74,101 +102,98 @@ export function CardTile({
           <FrameCover frameId={card.linked_whiteboard_frame_id} size="card" />
         </button>
       ) : null}
-      <div className="flex items-start gap-1 p-2">
+      <div className="flex items-start gap-3 px-3">
+        {onToggle ? (
+          <DoneToggle
+            done={done}
+            label={t('focus.tasks.complete', { title: card.title })}
+            onToggle={onToggle}
+            className="-mb-3 -ml-[0.6875rem] mt-px -mr-[0.6875rem]"
+          />
+        ) : null}
         <button
           type="button"
           onClick={onOpen}
           aria-label={t('focus.card.open', { title: card.title })}
-          className="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-1.5 rounded-md p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start gap-2 rounded-md py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {card.labels.length > 0 ? (
-            <span className="flex flex-wrap gap-1">
-              {card.labels.map((label) => (
-                <Badge key={label} variant="secondary" className="text-xs">
-                  {label}
-                </Badge>
-              ))}
-            </span>
-          ) : null}
           <span
-            className={cn('text-sm font-medium break-words', card.completed_at && 'line-through')}
+            className={cn(
+              'max-w-full text-sm leading-snug font-medium break-words',
+              done && 'text-muted-foreground line-through',
+            )}
           >
             {card.title}
           </span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {card.priority === 3 ? (
-              <span className="flex items-center gap-1 text-destructive">
-                <Flag aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                {t('focus.card.priorities.3')}
-              </span>
-            ) : null}
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums empty:hidden">
             {status && card.due_at ? (
-              <span className={cn('flex items-center gap-1', dueTone[status])}>
-                <CalendarClock aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                {t(`focus.due.${status}`, {
-                  date: formatDue(card.due_at, options.timeZone, i18n.language),
-                })}
-              </span>
+              <Fact icon={CalendarClock} className={dueTone[status]}>
+                {dueLabel(card.due_at, now, options, i18n.language, t)}
+              </Fact>
+            ) : null}
+            {card.priority === 3 && !done ? (
+              <Fact icon={Flag} className="font-medium text-foreground">
+                {t('focus.card.priorities.3')}
+              </Fact>
             ) : null}
             {checklist.length > 0 ? (
-              <span
-                className="flex items-center gap-1"
-                aria-label={t('focus.card.checklistProgress', { done, total: checklist.length })}
+              <Fact
+                icon={CheckSquare}
+                label={t('focus.card.checklistLabel', { done: checked, total: checklist.length })}
               >
-                <CheckSquare aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                {done}/{checklist.length}
+                {checked}/{checklist.length}
+              </Fact>
+            ) : null}
+            {running ? (
+              <span className="flex items-center gap-1 font-medium text-foreground">
+                <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-sky" />
+                {t('focus.log.runningCard')}
               </span>
             ) : null}
-            {card.estimate_minutes ? (
-              <span className="flex items-center gap-1">
-                <Timer aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                {formatMinutes(card.estimate_minutes, t)}
-              </span>
+            {spent ? (
+              <Fact icon={Clock} label={t('focus.log.cardTime', { time: spent })}>
+                {estimate ? t('focus.card.spentOf', { spent, estimate }) : spent}
+              </Fact>
+            ) : estimate && !done ? (
+              <Fact icon={Clock}>{t('focus.card.estimated', { time: estimate })}</Fact>
             ) : null}
             {assignee ? (
               <span
-                className="flex items-center gap-1"
+                className="flex items-center"
                 aria-label={`${t('spaces.assignee.label')} ${assignee}`}
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-5 place-items-center rounded-sm bg-primary text-xs font-medium text-primary-foreground"
+                  className="grid h-5 min-w-5 place-items-center rounded-sm bg-secondary px-1 text-xs font-medium text-foreground"
                 >
                   {spaceInitials(assignee)}
                 </span>
               </span>
             ) : null}
-            {running ? (
-              <span className="flex items-center gap-1 font-medium text-foreground">
-                <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-primary" />
-                {t('focus.log.runningCard')}
-              </span>
-            ) : null}
-            {spentSeconds >= 60 ? (
-              <span
-                className="flex items-center gap-1 tabular-nums"
-                aria-label={t('focus.log.cardTime', { time: formatSpent(spentSeconds, t) })}
-              >
-                <Clock aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                {formatSpent(spentSeconds, t)}
-              </span>
-            ) : null}
           </span>
-        </button>
-        <div className="flex flex-col items-center">
-          {handle}
-          {onStart && !card.completed_at && !running ? (
-            <button
-              type="button"
-              onClick={onStart}
-              aria-label={t('focus.timer.startCard', { title: card.title })}
-              className="flex size-9 shrink-0 items-center justify-center rounded-md text-primary outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            </button>
+          {card.labels.length > 0 ? (
+            <span className="flex max-w-full flex-wrap gap-1">
+              {card.labels.map((label) => (
+                <Badge key={label} variant="secondary" className="max-w-full text-xs">
+                  <span className="truncate">{label}</span>
+                </Badge>
+              ))}
+            </span>
           ) : null}
-        </div>
+        </button>
+        {onStart && !done && !running ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('focus.timer.startCard', { title: card.title })}
+            onClick={onStart}
+            className="-mr-2 text-muted-foreground hover:text-foreground"
+          >
+            <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </Button>
+        ) : null}
       </div>
+      {handle}
     </div>
   );
 }

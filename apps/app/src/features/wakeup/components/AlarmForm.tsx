@@ -1,133 +1,72 @@
-import { PRAYER_ORDER, type PrayerName, type RowOf } from '@lazy-breaker/core';
-import { cn, TextField } from '@lazy-breaker/ui';
-import { useId, type ReactNode } from 'react';
+import { PRAYER_ORDER, TONE_SOUNDS, type RowOf } from '@lazy-breaker/core';
+import { Button, Switch, TextField } from '@lazy-breaker/ui';
+import { Volume2 } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { usePlatform } from '@/app/use-platform';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { Fold } from '@/shared/Fold';
+import { formatMinutes } from '@/shared/format-minutes';
+import { SelectField } from '@/shared/SelectField';
+import { ToggleChip } from '@/shared/ToggleChip';
+import type { BackState } from '@/shared/use-back-to';
+import { withCurrent } from '@/shared/with-current';
 import {
-  BUILTIN_SOUNDS,
-  CHALLENGE_TYPES,
+  linkKind,
+  momentChoices,
+  momentKey,
+  parseMoment,
+  pickEvent,
+  pickMode,
+  STOP_MODES,
+  stopMode,
+  stopPatch,
   type AlarmDraft,
-  type ChallengeType,
   type DraftError,
+  type Moment,
 } from '../lib/alarm-draft';
+import { describeEvery, describeMoment } from '../lib/describe';
+import { previewSound } from '../lib/preview-sound';
+import { useWakePermissions } from '../lib/use-wake-permissions';
 
-const SELECT_CLASS =
-  'h-11 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15';
-const RAMP_OPTIONS = [0, 15, 30, 60] as const;
-const SNOOZE_OPTIONS = [0, 1, 2, 3] as const;
-const MAX_RING_OPTIONS = [5, 10, 15, 30] as const;
-const OFFSETS = [-60, -45, -30, -20, -15, -10, -5, 0, 5, 10, 15, 20, 30, 45, 60];
+const PAIR = 'grid items-start gap-x-4 gap-y-6 sm:grid-cols-2';
+const TIME_MODES = ['fixed', 'linked_event', 'linked_prayer'] as const;
+const WEEK = [1, 2, 3, 4, 5, 6, 7];
+const RAMP = [0, 15, 30, 60];
+const SNOOZE = [0, 1, 2, 3];
+const MAX_RING = [5, 10, 15, 30];
+const PREVIEW_SECONDS = 3;
 
-/** Pilihan geser menit; nilai lama di luar daftar (dari perangkat lain) tetap ditampilkan. */
-function offsetOptions(current: number): number[] {
-  return OFFSETS.includes(current) ? OFFSETS : [...OFFSETS, current].sort((a, b) => a - b);
-}
-
-function Select({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <select
-        id={id}
-        className={SELECT_CLASS}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {children}
-      </select>
-    </div>
-  );
-}
-
-function Chip({
-  checked,
-  onChange,
-  children,
-  label,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  children: ReactNode;
-  label?: string;
-}) {
-  return (
-    <label
-      className={cn(
-        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-input px-4 text-sm font-medium transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-        checked ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-secondary',
-      )}
-    >
-      <input
-        type="checkbox"
-        className="sr-only"
-        aria-label={label}
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      {children}
-    </label>
-  );
-}
-
-function toggleIn<T>(list: readonly T[], item: T, on: boolean): T[] {
-  return on ? [...list.filter((x) => x !== item), item] : list.filter((x) => x !== item);
-}
-
-/** Isian alarm (08 §2): 3 mode waktu, tantangan, lalu suara & snooze. */
+/** Isian alarm (08 §2): kapan berbunyi, namanya, cara mematikannya, lalu suara dan tunda. */
 export function AlarmForm({
   draft,
+  autoName,
   onChange,
   errors,
   events,
 }: {
   draft: AlarmDraft;
+  /** Nama yang dipakai bila namanya dikosongkan. */
+  autoName: string;
   onChange: (patch: Partial<AlarmDraft>) => void;
   errors: readonly DraftError[];
-  /** Event yang bisa ditautkan (punya jam, bukan seharian). */
+  /** Jadwal yang bisa diikuti (punya jam, bukan seharian). */
   events: readonly RowOf<'events'>[];
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const error = (key: DraftError) => (errors.includes(key) ? t(`wakeup.form.errors.${key}`) : null);
-  const errorText = (key: DraftError) =>
-    errors.includes(key) ? (
-      <p role="alert" className="text-sm text-destructive">
-        {t(`wakeup.form.errors.${key}`)}
-      </p>
-    ) : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <TextField
-        label={t('wakeup.form.label')}
-        placeholder={t('wakeup.form.labelPlaceholder')}
-        value={draft.label}
-        maxLength={60}
-        error={error('labelRequired')}
-        onChange={(e) => onChange({ label: e.target.value })}
-      />
-
+    <div className="flex max-w-2xl min-w-0 flex-col gap-6">
       <ChoiceGroup
         name="time-mode"
+        variant="tabs"
+        className="max-sm:[&>label]:px-1"
         legend={t('wakeup.form.timeMode')}
         value={draft.timeMode}
-        onChange={(timeMode) => onChange({ timeMode })}
-        options={(['fixed', 'linked_event', 'linked_prayer'] as const).map((value) => ({
-          value,
-          labelKey: `wakeup.form.modes.${value}`,
-        }))}
+        onChange={(mode) => onChange(pickMode(draft, mode, events))}
+        options={TIME_MODES.map((value) => ({ value, labelKey: `wakeup.form.modes.${value}` }))}
       />
 
       {draft.timeMode === 'fixed' ? (
@@ -137,223 +76,341 @@ export function AlarmForm({
             label={t('wakeup.form.time')}
             value={draft.time}
             error={error('timeRequired')}
-            className="max-w-40"
+            inputClassName="max-w-40"
             onChange={(e) => onChange({ time: e.target.value })}
           />
-          <fieldset className="flex flex-col gap-2">
+          <fieldset>
             <legend className="mb-2 text-sm font-medium">{t('wakeup.form.repeat')}</legend>
-            <div className="flex flex-wrap gap-2">
-              {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-                <Chip
+            <div className="grid max-w-md grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
+              {WEEK.map((day) => (
+                <ToggleChip
                   key={day}
-                  label={t(`wakeup.daysLong.${String(day)}`)}
+                  className="px-0"
                   checked={draft.repeatDays.includes(day)}
-                  onChange={(on) => onChange({ repeatDays: toggleIn(draft.repeatDays, day, on) })}
+                  onChange={(on) =>
+                    onChange({
+                      repeatDays: on
+                        ? [...draft.repeatDays, day]
+                        : draft.repeatDays.filter((d) => d !== day),
+                    })
+                  }
                 >
                   {t(`wakeup.days.${String(day)}`)}
-                </Chip>
+                </ToggleChip>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">{t('wakeup.form.repeatHint')}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {draft.repeatDays.length === 0
+                ? t('wakeup.form.onceHint')
+                : `${describeEvery(draft.repeatDays, i18n.language, t)}.`}
+            </p>
           </fieldset>
         </>
+      ) : draft.timeMode === 'linked_event' ? (
+        <EventFields {...{ draft, onChange, events }} error={error('eventRequired')} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {draft.timeMode === 'linked_event' ? (
-            events.length === 0 ? (
-              <p className="text-sm text-muted-foreground sm:col-span-2">
-                {t('wakeup.form.noEvents')}
-              </p>
-            ) : (
-              <>
-                <div className="flex flex-col gap-1">
-                  <Select
-                    label={t('wakeup.form.event')}
-                    value={draft.linkedEventId ?? ''}
-                    onChange={(v) => onChange({ linkedEventId: v === '' ? null : v })}
-                  >
-                    <option value="">{t('wakeup.form.eventPlaceholder')}</option>
-                    {events.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.title}
-                      </option>
-                    ))}
-                  </Select>
-                  {errorText('eventRequired')}
-                </div>
-                <Select
-                  label={t('wakeup.form.anchor')}
-                  value={draft.linkedAnchor}
-                  onChange={(v) => onChange({ linkedAnchor: v === 'start' ? 'start' : 'end' })}
-                >
-                  <option value="start">{t('wakeup.form.anchors.start')}</option>
-                  <option value="end">{t('wakeup.form.anchors.end')}</option>
-                </Select>
-              </>
-            )
-          ) : (
-            <Select
-              label={t('wakeup.form.prayer')}
-              value={draft.linkedPrayer}
-              onChange={(v) => {
-                const prayer = PRAYER_ORDER.find((p) => p === v);
-                if (prayer) onChange({ linkedPrayer: prayer satisfies PrayerName });
-              }}
-            >
-              {PRAYER_ORDER.map((p) => (
-                <option key={p} value={p}>
-                  {t(`schedule.prayers.${p}`)}
-                </option>
-              ))}
-            </Select>
-          )}
-          <Select
-            label={t('wakeup.form.offset')}
-            value={String(draft.offsetMinutes)}
-            onChange={(v) => onChange({ offsetMinutes: Number(v) })}
+        <div className={PAIR}>
+          <SelectField
+            label={t('wakeup.form.prayer')}
+            value={draft.linkedPrayer}
+            onChange={(value) => {
+              const linkedPrayer = PRAYER_ORDER.find((p) => p === value);
+              if (linkedPrayer) onChange({ linkedPrayer });
+            }}
           >
-            {offsetOptions(draft.offsetMinutes).map((m) => (
-              <option key={m} value={m}>
-                {m === 0
-                  ? t('wakeup.form.offsetExact')
-                  : t(m < 0 ? 'wakeup.form.offsetBefore' : 'wakeup.form.offsetAfter', {
-                      count: Math.abs(m),
-                    })}
+            {PRAYER_ORDER.map((p) => (
+              <option key={p} value={p}>
+                {t(`schedule.prayers.${p}`)}
               </option>
             ))}
-          </Select>
+          </SelectField>
+          <MomentField
+            choices={momentChoices('prayer', { anchor: 'start', offset: draft.offsetMinutes })}
+            current={{ anchor: 'start', offset: draft.offsetMinutes }}
+            say={(m) => describeMoment('prayer', m, t, t(`schedule.prayers.${draft.linkedPrayer}`))}
+            onChange={({ offset }) => onChange({ offsetMinutes: offset })}
+          />
         </div>
       )}
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t('wakeup.form.challenges')}</legend>
-        <ul className="flex flex-col gap-2">
-          {CHALLENGE_TYPES.map((type: ChallengeType) => {
-            const checked = draft.challenges.includes(type);
-            return (
-              <li key={type}>
-                <label
-                  className={cn(
-                    'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                    checked && 'border-primary bg-secondary',
-                  )}
-                >
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 size-5"
-                    checked={checked}
-                    onChange={(e) =>
-                      onChange({ challenges: toggleIn(draft.challenges, type, e.target.checked) })
-                    }
-                  />
-                  <span>
-                    <span className="block font-medium">{t(`wakeup.challenge.${type}`)}</span>
-                    <span className="block text-muted-foreground">
-                      {t(`wakeup.challengeDesc.${type}`)}
-                    </span>
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-        {errorText('challengeRequired')}
-        <p className="text-sm text-muted-foreground">{t('wakeup.form.challengesHint')}</p>
-      </fieldset>
+      <TextField
+        label={t('wakeup.form.label')}
+        placeholder={autoName}
+        value={draft.label}
+        maxLength={60}
+        onChange={(e) => onChange({ label: e.target.value })}
+      />
 
-      {draft.challenges.length > 1 ? (
-        <ChoiceGroup
-          name="challenge-mode"
-          legend={t('wakeup.form.challengeMode')}
-          value={draft.challengeMode}
-          onChange={(challengeMode) => onChange({ challengeMode })}
-          options={(['sequence', 'random_one'] as const).map((value) => ({
-            value,
-            labelKey: `wakeup.form.challengeModes.${value}`,
-          }))}
-        />
+      <StopField draft={draft} onChange={onChange} />
+      <SoundFields draft={draft} onChange={onChange} />
+    </div>
+  );
+}
+
+function EventFields({
+  draft,
+  onChange,
+  events,
+  error,
+}: {
+  draft: AlarmDraft;
+  onChange: (patch: Partial<AlarmDraft>) => void;
+  events: readonly RowOf<'events'>[];
+  error: string | null;
+}) {
+  const { t } = useTranslation();
+  if (events.length === 0) {
+    const back: BackState = { back: '/wakeup/new?follow=event' };
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
+        <p className="min-w-0 flex-[1_1_12rem] text-muted-foreground">
+          {t('wakeup.form.noEvents')}
+        </p>
+        <Button asChild variant="outline">
+          <Link to="/schedule/new" state={back}>
+            {t('wakeup.form.addEvent')}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+  const event = events.find((e) => e.id === draft.linkedEventId);
+  const moment: Moment = { anchor: draft.linkedAnchor, offset: draft.offsetMinutes };
+  return (
+    <div className={PAIR}>
+      <SelectField
+        label={t('wakeup.form.event')}
+        value={event?.id ?? ''}
+        error={error}
+        onChange={(id) =>
+          onChange(
+            pickEvent(
+              draft,
+              events.find((e) => e.id === id),
+              event,
+            ),
+          )
+        }
+      >
+        {event ? null : <option value="">{t('wakeup.form.eventPlaceholder')}</option>}
+        {events.map((e) => (
+          <option key={e.id} value={e.id}>
+            {e.title}
+          </option>
+        ))}
+      </SelectField>
+      <MomentField
+        choices={momentChoices(linkKind(event), moment)}
+        current={moment}
+        say={(m) => describeMoment(linkKind(event), m, t)}
+        onChange={({ anchor, offset }) => onChange({ linkedAnchor: anchor, offsetMinutes: offset })}
+      />
+    </div>
+  );
+}
+
+/** "Berbunyi: 30 mnt sebelum mulai" — satu pilihan, bukan patokan dan geseran terpisah (T34). */
+function MomentField({
+  choices,
+  current,
+  say,
+  onChange,
+}: {
+  choices: readonly Moment[];
+  current: Moment;
+  say: (moment: Moment) => string;
+  onChange: (moment: Moment) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SelectField
+      label={t('wakeup.form.moment')}
+      value={momentKey(current)}
+      onChange={(key) => onChange(parseMoment(key))}
+    >
+      {choices.map((m) => (
+        <option key={momentKey(m)} value={momentKey(m)}>
+          {say(m)}
+        </option>
+      ))}
+    </SelectField>
+  );
+}
+
+function StopField({
+  draft,
+  onChange,
+}: {
+  draft: AlarmDraft;
+  onChange: (patch: Partial<AlarmDraft>) => void;
+}) {
+  const { t } = useTranslation();
+  const { permissions, open } = useWakePermissions();
+  const mode = stopMode(draft);
+  return (
+    <div className="flex flex-col gap-2">
+      <ChoiceGroup
+        name="stop-mode"
+        variant="list"
+        legend={t('wakeup.form.stop')}
+        value={mode}
+        onChange={(next) => onChange(stopPatch(next))}
+        options={STOP_MODES.map((value) => ({ value, labelKey: `wakeup.form.stopMode.${value}` }))}
+      />
+      <p className="text-sm text-muted-foreground">
+        {t(mode === 'math' ? 'wakeup.form.mathHint' : 'wakeup.form.faceHint')}
+      </p>
+      {mode !== 'math' && permissions?.camera === false ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
+          <p className="min-w-0 flex-[1_1_12rem]">{t('wakeup.form.cameraNeeded')}</p>
+          <Button type="button" variant="outline" onClick={() => open('camera')}>
+            {t('wakeup.form.grantCamera')}
+          </Button>
+        </div>
       ) : null}
+    </div>
+  );
+}
 
-      <details className="rounded-lg border bg-card p-5 [&[open]>summary]:mb-4">
-        <summary className="cursor-pointer text-sm font-medium">
-          {t('wakeup.form.advanced')}
-        </summary>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select
-            label={t('wakeup.form.sound')}
-            value={draft.sound}
-            onChange={(sound) => onChange({ sound })}
-          >
-            {BUILTIN_SOUNDS.map((s) => (
-              <option key={s} value={s}>
-                {t(`wakeup.form.sounds.${s.replace('builtin:', '')}`)}
-              </option>
-            ))}
-          </Select>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="wake-volume" className="text-sm font-medium">
-              {t('wakeup.form.volume', { value: draft.volumePercent })}
-            </label>
-            <input
-              id="wake-volume"
-              type="range"
-              min={10}
-              max={100}
-              step={10}
-              className="h-11"
-              value={draft.volumePercent}
-              onChange={(e) => onChange({ volumePercent: Number(e.target.value) })}
-            />
+/** Suara, volume, getar, dan tunda: sudah pas untuk kebanyakan orang, jadi terlipat. */
+function SoundFields({
+  draft,
+  onChange,
+}: {
+  draft: AlarmDraft;
+  onChange: (patch: Partial<AlarmDraft>) => void;
+}) {
+  const { t } = useTranslation();
+  const { wakeAlarm } = usePlatform();
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const id = useId();
+  // Tombol tunda hanya muncul setelah wajah terlihat (AlarmActivity.kt), jadi percuma tanpa itu.
+  const canSnooze = stopMode(draft) !== 'math';
+  const soundName = (sound: string) => t(`wakeup.form.sounds.${sound.replace('builtin:', '')}`);
+  const snoozeText = (count: number) =>
+    count === 0
+      ? t('wakeup.form.snoozeOff')
+      : t('wakeup.form.snoozeTimes', { count, minutes: draft.snoozeMinutes });
+
+  const listen = async () => {
+    const { sound, volumePercent } = draft;
+    const played = wakeAlarm.isSupported()
+      ? await wakeAlarm.testRing({ seconds: PREVIEW_SECONDS, sound, volumePercent }).then(
+          () => true,
+          () => false,
+        )
+      : previewSound(sound, volumePercent, PREVIEW_SECONDS);
+    setFailed(!played);
+  };
+
+  return (
+    <div className="border-y">
+      <Fold open={open} controls={id} onToggle={() => setOpen(!open)} className="py-3">
+        <span className="block font-medium text-foreground">{t('wakeup.form.more')}</span>
+        {open ? null : (
+          <span className="mt-1 block">
+            {t(canSnooze ? 'wakeup.form.moreSummary' : 'wakeup.form.moreSummaryShort', {
+              sound: soundName(draft.sound),
+              volume: draft.volumePercent,
+              snooze: snoozeText(draft.snoozeMax).toLocaleLowerCase(),
+            })}
+          </span>
+        )}
+      </Fold>
+      {open ? (
+        <div id={id} className="flex flex-col gap-6 pt-3 pb-6">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-end gap-3">
+              <SelectField
+                className="flex-[1_1_10rem]"
+                label={t('wakeup.form.sound')}
+                value={draft.sound}
+                onChange={(sound) => onChange({ sound })}
+              >
+                {TONE_SOUNDS.map((sound) => (
+                  <option key={sound} value={sound}>
+                    {soundName(sound)}
+                  </option>
+                ))}
+              </SelectField>
+              <Button type="button" variant="outline" onClick={() => void listen()}>
+                <Volume2 aria-hidden="true" strokeWidth={1.75} />
+                {t('wakeup.form.listen')}
+              </Button>
+            </div>
+            {failed ? (
+              <p role="alert" className="text-sm text-destructive">
+                {t('wakeup.form.listenFailed')}
+              </p>
+            ) : null}
           </div>
-          <Select
-            label={t('wakeup.form.ramp')}
-            value={String(draft.rampSeconds)}
-            onChange={(v) => onChange({ rampSeconds: Number(v) })}
-          >
-            {RAMP_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {s === 0 ? t('wakeup.form.rampNone') : t('wakeup.form.seconds', { count: s })}
-              </option>
-            ))}
-          </Select>
-          <Select
-            label={t('wakeup.form.maxRing')}
-            value={String(draft.maxRingMinutes)}
-            onChange={(v) => onChange({ maxRingMinutes: Number(v) })}
-          >
-            {MAX_RING_OPTIONS.map((m) => (
-              <option key={m} value={m}>
-                {t('wakeup.form.minutes', { count: m })}
-              </option>
-            ))}
-          </Select>
-          <div className="flex flex-col gap-1 sm:col-span-2">
-            <Select
-              label={t('wakeup.form.snooze')}
-              value={String(draft.snoozeMax)}
-              onChange={(v) => onChange({ snoozeMax: Number(v) })}
+          <div className={PAIR}>
+            <label className="flex flex-col gap-2 text-sm font-medium">
+              {t('wakeup.form.volume', { value: draft.volumePercent })}
+              <input
+                type="range"
+                min={10}
+                max={100}
+                step={10}
+                className="h-11 w-full accent-primary"
+                value={draft.volumePercent}
+                onChange={(e) => onChange({ volumePercent: Number(e.target.value) })}
+              />
+            </label>
+            <SelectField
+              label={t('wakeup.form.ramp')}
+              value={String(draft.rampSeconds)}
+              onChange={(value) => onChange({ rampSeconds: Number(value) })}
             >
-              {SNOOZE_OPTIONS.map((n) => (
-                <option key={n} value={n}>
-                  {n === 0
-                    ? t('wakeup.form.snoozeOff')
-                    : t('wakeup.form.snoozeTimes', { count: n, minutes: draft.snoozeMinutes })}
+              {withCurrent(RAMP, draft.rampSeconds).map((count) => (
+                <option key={count} value={count}>
+                  {count === 0
+                    ? t('wakeup.form.rampNone')
+                    : t('wakeup.form.rampSeconds', { count })}
                 </option>
               ))}
-            </Select>
-            <p className="text-sm text-muted-foreground">{t('wakeup.form.snoozeHint')}</p>
+            </SelectField>
           </div>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="size-5"
+          <div className="flex items-center justify-between gap-4 text-sm font-medium">
+            <span>{t('wakeup.form.vibrate')}</span>
+            <Switch
               checked={draft.vibrate}
-              onChange={(e) => onChange({ vibrate: e.target.checked })}
+              aria-label={t('wakeup.form.vibrate')}
+              onCheckedChange={(vibrate) => onChange({ vibrate })}
             />
-            {t('wakeup.form.vibrate')}
-          </label>
+          </div>
+          {canSnooze ? (
+            <div className="flex flex-col gap-2">
+              <SelectField
+                label={t('wakeup.form.snooze')}
+                value={String(draft.snoozeMax)}
+                onChange={(value) => onChange({ snoozeMax: Number(value) })}
+              >
+                {withCurrent(SNOOZE, draft.snoozeMax).map((count) => (
+                  <option key={count} value={count}>
+                    {snoozeText(count)}
+                  </option>
+                ))}
+              </SelectField>
+              {draft.snoozeMax > 0 ? (
+                <p className="text-sm text-muted-foreground">{t('wakeup.form.snoozeHint')}</p>
+              ) : null}
+            </div>
+          ) : null}
+          <SelectField
+            label={t('wakeup.form.maxRing')}
+            value={String(draft.maxRingMinutes)}
+            onChange={(value) => onChange({ maxRingMinutes: Number(value) })}
+          >
+            {withCurrent(MAX_RING, draft.maxRingMinutes).map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {formatMinutes(minutes, t)}
+              </option>
+            ))}
+          </SelectField>
         </div>
-      </details>
+      ) : null}
     </div>
   );
 }

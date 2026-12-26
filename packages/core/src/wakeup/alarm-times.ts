@@ -4,6 +4,7 @@ import {
   addDays,
   dayOfWeek,
   localTimeOf,
+  parseClock,
   toLocalDay,
   zonedDateTimeToInstant,
   type LocalDay,
@@ -81,6 +82,40 @@ export function resolveAlarmTimes(alarm: WakeAlarmRow, ctx: AlarmTimesContext): 
   const to = from + ctx.horizonDays * DAY;
   const unique = new Set(raw.map((d) => d.getTime()).filter((t) => t > from && t <= to));
   return [...unique].sort((a, b) => a - b).map((t) => new Date(t));
+}
+
+/** Alarm sekali yang jamnya sudah lewat: tidak akan berbunyi lagi walau masih tercatat menyala. */
+export function isAlarmPast(alarm: WakeAlarmRow, now: Date, timeZone: string): boolean {
+  if (alarm.time_mode !== 'fixed' || alarm.once_date === null || alarm.alarm_time === null) {
+    return false;
+  }
+  const at = zonedDateTimeToInstant(alarm.once_date, alarm.alarm_time, timeZone);
+  return at.getTime() <= now.getTime();
+}
+
+/**
+ * Tanggal untuk alarm sekali: hari ini bila jamnya belum lewat, selain itu besok
+ * (perilaku jam alarm biasa).
+ */
+export function nextOnceDate(clock: string, now: Date, timeZone: string): LocalDay {
+  const local = localTimeOf(now, timeZone);
+  return parseClock(clock) > local.minutes ? local.day : addDays(local.day, 1);
+}
+
+/**
+ * Kolom yang berubah saat sakelar alarm digeser. Alarm sekali yang sudah lewat pindah ke jam itu
+ * berikutnya; tanpa ini ia menyala dengan tanggal lama dan tidak pernah berbunyi.
+ */
+export function switchAlarm(
+  alarm: WakeAlarmRow,
+  on: boolean,
+  now: Date,
+  timeZone: string,
+): Partial<Pick<WakeAlarmRow, 'is_enabled' | 'once_date'>> {
+  if (!on || alarm.alarm_time === null || !isAlarmPast(alarm, now, timeZone)) {
+    return { is_enabled: on };
+  }
+  return { is_enabled: true, once_date: nextOnceDate(alarm.alarm_time, now, timeZone) };
 }
 
 /**

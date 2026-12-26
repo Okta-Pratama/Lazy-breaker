@@ -1,31 +1,26 @@
-import { formatMinutes } from '@/shared/format-minutes';
-import { FINISH_OFFER_PERCENT, toLocalDay } from '@lazy-breaker/core';
+import { toLocalDay } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
-import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
-import {
-  ArrowLeft,
-  BookOpen,
-  CheckCircle2,
-  CloudOff,
-  Download,
-  HardDriveDownload,
-} from 'lucide-react';
+import { Button, EmptyState, ListRow, Skeleton } from '@lazy-breaker/ui';
+import { BookOpen, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import { PAGE_CLASS } from '@/shared/Page';
 import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
+import { formatMinutes } from '@/shared/format-minutes';
+import { PAGE_CLASS, PageHeader } from '@/shared/Page';
+import { useBackState, type BackState } from '@/shared/use-back-to';
 import { useOnline } from '@/shared/use-online';
 import { BookCover, ProgressBar } from '../components/BookCover';
-import { Stat } from '../components/Stat';
 import { loadBookFile } from '../lib/book-file';
 import { useBook, useOfflineAvailable } from '../lib/hooks';
 import { useReplayPendingProgress } from '../lib/pending-progress';
 import { formatBytes } from '../lib/number-format';
 import { setFinished } from '../lib/progress-store';
+
+const LIBRARY = '/focus?view=books';
 
 /** Menit membaca buku ini hari ini dan 7 hari terakhir (statistik lengkap di Fase 4). */
 function useReadingMinutes(bookId: string | undefined, timeZone: string) {
@@ -60,6 +55,8 @@ export function Component() {
   const progressRepo = useRepository('reading_progress');
   const offline = useOfflineAvailable(id);
   const minutes = useReadingMinutes(id, profile?.timezone ?? 'Asia/Jakarta');
+  const origin = useBackState();
+  const backTo = origin?.back ?? LIBRARY;
   const [actionFailed, setActionFailed] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadFailed, setDownloadFailed] = useState(false);
@@ -67,7 +64,7 @@ export function Component() {
   if (data === undefined) {
     return (
       <div className={`${PAGE_CLASS} flex gap-6`} aria-busy="true">
-        <Skeleton className="aspect-[2/3] w-32" />
+        <Skeleton className="aspect-[2/3] w-24" />
         <div className="flex flex-1 flex-col gap-3">
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-4 w-1/3" />
@@ -82,7 +79,8 @@ export function Component() {
       <EmptyState
         icon={BookOpen}
         title={t('books.detail.notFound')}
-        action={{ label: t('books.detail.backToLibrary'), onClick: () => void navigate('/books') }}
+        description={t('books.detail.notFoundHint')}
+        action={{ label: t('books.detail.backToLibrary'), onClick: () => void navigate(LIBRARY) }}
       />
     );
   }
@@ -131,141 +129,112 @@ export function Component() {
   }
 
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' });
+  const size = book.file_size_bytes ? formatBytes(book.file_size_bytes, i18n.language) : null;
+  const saved = offline.state?.available ? offline.state : null;
+  // Dari pembaca, panahnya pulang ke rincian ini, lalu dari sini ke tempat asalnya.
+  const here: BackState = { back: `/books/${book.id}`, origin };
 
   return (
     <div className={PAGE_CLASS}>
-      <Button asChild variant="ghost" className="-ml-3 mb-2">
-        <Link to="/books">
-          <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-          {t('books.detail.backToLibrary')}
-        </Link>
-      </Button>
+      <PageHeader title={book.title} description={book.author} backTo={backTo} />
 
-      <div className="flex flex-col gap-6 sm:flex-row">
-        <BookCover
-          title={book.title}
-          coverPath={book.cover_path}
-          className="w-36 shrink-0 self-start"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{book.title}</h1>
-            <p className="text-sm text-muted-foreground">
-              {book.author ?? t('books.card.noAuthor')}
-            </p>
-          </div>
-          <ProgressBar
-            percent={percent}
-            label={t('books.card.progress', { percent: Math.round(percent) })}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
+        {/* Di HP tombolnya selebar layar di bawah sampul; di PC di sampingnya. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-6 sm:grid-rows-[auto_1fr] sm:gap-x-6 sm:gap-y-4">
+          <BookCover
+            title={book.title}
+            coverPath={book.cover_path}
+            className="w-20 self-start sm:row-span-2 sm:w-36"
           />
-          <p className="text-sm text-muted-foreground">
+          <div className="self-center text-sm text-muted-foreground tabular-nums sm:self-start">
             {finishedAt
               ? t('books.detail.finishedOn', { date: dateFormat.format(new Date(finishedAt)) })
               : started
                 ? t('books.card.progress', { percent: Math.round(percent) })
                 : t('books.card.unread')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to={`/books/${book.id}/read`}>
+            {started || finishedAt ? (
+              <div className="mt-2 max-w-md">
+                <ProgressBar
+                  percent={percent}
+                  label={t('books.card.progress', { percent: Math.round(percent) })}
+                />
+              </div>
+            ) : null}
+          </div>
+          <div className="grid gap-2 max-sm:col-span-2 sm:flex sm:flex-wrap sm:content-start">
+            <Button asChild size="lg">
+              <Link to={`/books/${book.id}/read`} state={here}>
                 <BookOpen aria-hidden="true" strokeWidth={1.75} />
                 {started ? t('books.detail.continue') : t('books.detail.read')}
               </Link>
             </Button>
-            <Button
-              variant={!finishedAt && percent >= FINISH_OFFER_PERCENT ? 'secondary' : 'outline'}
-              onClick={() => void toggleFinished()}
-            >
+            <Button size="lg" variant="outline" onClick={() => void toggleFinished()}>
               <CheckCircle2 aria-hidden="true" strokeWidth={1.75} />
               {finishedAt ? t('books.detail.markUnfinished') : t('books.detail.markFinished')}
             </Button>
+            {actionFailed ? (
+              <p role="alert" className="w-full text-sm font-medium text-destructive">
+                {t('books.detail.actionFailed')}
+              </p>
+            ) : null}
           </div>
-          {actionFailed ? (
-            <p role="alert" className="mt-2 text-sm font-medium text-destructive">
-              {t('books.detail.actionFailed')}
-            </p>
-          ) : null}
         </div>
-      </div>
 
-      <section aria-labelledby="book-stats" className="mt-8 grid grid-cols-2 gap-3">
-        <h2 id="book-stats" className="col-span-2 text-base font-semibold">
-          {t('books.detail.stats.title')}
-        </h2>
-        <Stat label={t('books.detail.stats.today')} value={formatMinutes(minutes?.today ?? 0, t)} />
-        <Stat label={t('books.detail.stats.week')} value={formatMinutes(minutes?.week ?? 0, t)} />
-      </section>
-
-      <section aria-labelledby="book-info" className="mt-8">
-        <h2 id="book-info" className="mb-2 text-base font-semibold">
-          {t('books.detail.info.title')}
-        </h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">{t('books.detail.info.format')}</dt>
-          <dd>{book.format.toUpperCase()}</dd>
-          {book.total_pages ? (
-            <>
-              <dt className="text-muted-foreground">{t('books.detail.info.pages')}</dt>
-              <dd>{book.total_pages}</dd>
-            </>
-          ) : null}
-          <dt className="text-muted-foreground">{t('books.detail.info.source')}</dt>
-          <dd>{t(`books.detail.source.${book.source}`)}</dd>
-          {book.file_size_bytes ? (
-            <>
-              <dt className="text-muted-foreground">{t('books.detail.info.size')}</dt>
-              <dd>{formatBytes(book.file_size_bytes, i18n.language)}</dd>
-            </>
-          ) : null}
-        </dl>
-      </section>
-
-      <section className="mt-8 flex flex-col gap-3 rounded-lg border bg-card p-5">
-        {offline.state?.available ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex items-center gap-2 text-sm">
-              <HardDriveDownload
-                aria-hidden="true"
-                className="size-4 text-primary"
-                strokeWidth={1.75}
-              />
-              {t('books.detail.offlineAvailable', {
-                size: formatBytes(offline.state.size, i18n.language),
+        <ul aria-label={t('books.detail.info')} className="divide-y max-lg:border-t">
+          {minutes && minutes.week > 0 ? (
+            <ListRow
+              title={t('books.detail.stats.title')}
+              note={t('books.detail.stats.value', {
+                today: formatMinutes(minutes.today, t),
+                week: formatMinutes(minutes.week, t),
               })}
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                void platform.bookFiles.remove(book.id).then(offline.refresh, offline.refresh)
-              }
-            >
-              {t('books.detail.clearCache')}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CloudOff aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-              {t('books.detail.offlineNotAvailable')}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!online || downloading}
-              onClick={() => void download()}
-            >
-              <Download aria-hidden="true" strokeWidth={1.75} />
-              {downloading ? t('books.detail.downloading') : t('books.detail.download')}
-            </Button>
-          </div>
-        )}
-        {downloadFailed ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {t('books.detail.downloadFailed')}
-          </p>
-        ) : null}
-      </section>
+            />
+          ) : null}
+          <ListRow
+            title={t('books.detail.file')}
+            note={[
+              book.format.toUpperCase(),
+              book.total_pages ? t('books.detail.pages', { count: book.total_pages }) : null,
+              size,
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          />
+          <ListRow
+            align="center"
+            title={t('books.detail.offline')}
+            note={saved ? t('books.detail.offlineReady') : t('books.detail.offlineNotAvailable')}
+            trailing={
+              saved ? (
+                <Button
+                  variant="ghost"
+                  className="-mr-4"
+                  aria-label={t('books.detail.clearCache')}
+                  onClick={() =>
+                    void platform.bookFiles.remove(book.id).then(offline.refresh, offline.refresh)
+                  }
+                >
+                  {t('books.detail.clear')}
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  disabled={!online || downloading}
+                  onClick={() => void download()}
+                >
+                  {downloading ? t('books.detail.downloading') : t('books.detail.download')}
+                </Button>
+              )
+            }
+          >
+            {downloadFailed ? (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                {t('books.detail.downloadFailed')}
+              </p>
+            ) : null}
+          </ListRow>
+        </ul>
+      </div>
     </div>
   );
 }

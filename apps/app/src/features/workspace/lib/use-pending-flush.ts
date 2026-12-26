@@ -5,9 +5,9 @@ import { useWhiteboardSaver } from './hooks';
 const RETRY_MS = 30_000;
 
 /**
- * Kirim draf whiteboard yang tertunda (disunting saat offline, atau papan baru yang belum
- * terkirim sync) saat daftar dibuka, saat kembali online, dan berkala. Penyimpan mengantre
- * per papan, jadi aman berjalan bersamaan dengan editor.
+ * Kirim draf whiteboard yang tertunda (disunting saat offline, tertinggal saat halaman mati, atau
+ * papan baru yang belum terkirim sync) saat daftar dibuka, saat kembali online, dan berkala.
+ * Penyimpan mengantre per papan, jadi aman berjalan bersamaan dengan editor.
  */
 export function usePendingDraftFlush(): void {
   const { db } = useData();
@@ -17,9 +17,12 @@ export function usePendingDraftFlush(): void {
     if (!saver) return;
     let running = false;
     const flushAll = async () => {
-      if (running || !navigator.onLine) return;
+      if (running) return;
       running = true;
       try {
+        // Juga saat offline: papannya langsung ditandai belum terkirim.
+        await saver.restore();
+        if (!navigator.onLine) return;
         for (const id of await db.whiteboard_drafts.toCollection().primaryKeys()) {
           const result = await saver.flush(id);
           if (result.status === 'offline') break;

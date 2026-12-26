@@ -16,6 +16,7 @@ import { useRepository } from '@/app/data/hooks';
 import { useActiveSpace } from '@/features/spaces';
 import { Fold } from '@/shared/Fold';
 import type { BackState } from '@/shared/use-back-to';
+import { useMediaQuery } from '@/shared/use-media-query';
 import { useUndoable } from '@/shared/use-undoable';
 import { createNotebook, type NotebookInput } from '../lib/actions';
 import { useNotebooks, type NotebookRow } from '../lib/hooks';
@@ -24,8 +25,8 @@ import { NotebookGrid } from './NotebookGrid';
 import { NotebookSheet } from './NotebookSheet';
 
 const BACK = '/focus?view=books';
-/** Dua baris di laptop; sisanya dibuka dengan satu ketukan. */
-const SHORT_LIST = 10;
+/** Dua baris; sisanya dibuka dengan satu ketukan, supaya papan tulis dan bacaan tidak jauh di bawah. */
+const SHORT_LIST = { phone: 4, wide: 8 };
 
 /** Bagian "Buku saya" di tab Buku, Produktif: buku sendiri di ruang aktif. */
 export function NotebooksPanel() {
@@ -44,11 +45,12 @@ export function NotebooksPanel() {
   const [editing, setEditing] = useState<NotebookRow | null>(null);
   const [deleting, setDeleting] = useState<NotebookRow | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const limit = useMediaQuery('(min-width: 640px)') ? SHORT_LIST.wide : SHORT_LIST.phone;
 
   if (!active || !items) return <Skeleton className="h-40 w-full" aria-busy="true" />;
   const canWrite = can(active.role, 'edit_content', active.kind);
   const space = { id: active.space.id, kind: active.kind };
-  const open = showAll || items.length <= SHORT_LIST;
+  const open = showAll || items.length <= limit;
 
   async function create(input: NotebookInput) {
     if (!notebooks || !pages || !device) return;
@@ -59,12 +61,17 @@ export function NotebooksPanel() {
 
   return (
     <section aria-labelledby="notebooks-title">
-      <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+      <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id="notebooks-title" className="text-base font-semibold tracking-tight">
           {t(active.kind === 'team' ? 'notebooks.team' : 'notebooks.mine')}
         </h2>
         {canWrite ? (
-          <Button variant="outline" disabled={!device} onClick={() => setCreating(true)}>
+          <Button
+            variant="outline"
+            className="max-sm:px-3"
+            disabled={!device}
+            onClick={() => setCreating(true)}
+          >
             <Plus aria-hidden="true" strokeWidth={1.75} />
             {t('notebooks.new')}
           </Button>
@@ -76,9 +83,9 @@ export function NotebooksPanel() {
         </p>
       ) : (
         <NotebookGrid
-          items={open ? items : items.slice(0, SHORT_LIST)}
+          items={open ? items : items.slice(0, limit)}
           back={BACK}
-          className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-5"
+          className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4"
           menu={
             canWrite
               ? ({ row }) => (
@@ -111,7 +118,7 @@ export function NotebooksPanel() {
       {open ? null : (
         <div className="mt-4">
           <Fold open={false} onToggle={() => setShowAll(true)}>
-            {t('notebooks.showMore', { count: items.length - SHORT_LIST })}
+            {t('notebooks.showMore', { count: items.length - limit })}
           </Fold>
         </div>
       )}

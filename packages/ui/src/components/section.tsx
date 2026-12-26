@@ -17,8 +17,17 @@ export interface SectionProps {
 export function Section({ id, title, action, children, className, headerClassName }: SectionProps) {
   return (
     <section aria-labelledby={id} className={className}>
-      <div className={cn('mb-2 flex min-h-7 items-center justify-between gap-4', headerClassName)}>
-        <h2 id={id} className="text-base leading-snug font-semibold tracking-tight">
+      <div
+        className={cn(
+          'mb-2 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1',
+          headerClassName,
+        )}
+      >
+        {/* Judul panjang turun baris dulu; aksinya baru pindah ke bawah bila judul tinggal 8rem. */}
+        <h2
+          id={id}
+          className="min-w-0 flex-[1_1_8rem] text-base leading-snug font-semibold tracking-tight"
+        >
           {title}
         </h2>
         {action}
@@ -39,8 +48,23 @@ export interface ListRowProps {
    * Yang lain masuk ke `note`.
    */
   trailing?: ReactNode;
-  /** `center` bila tombol di kanan perlu sejajar tengah dengan dua baris tulisannya. */
-  align?: 'baseline' | 'center';
+  /**
+   * Satu tombol di ujung kanan, mis. lingkaran selesai. Selalu di tengah tinggi barisnya dan tidak
+   * pernah turun ke bawah judul.
+   */
+  control?: ReactNode;
+  /**
+   * `center` bila tombol di kanan perlu sejajar tengah dengan dua baris tulisannya, `start` bila
+   * kolom kirinya lingkaran yang harus sejajar dengan baris pertama judul.
+   */
+  align?: 'baseline' | 'center' | 'start';
+  /** Baris pelengkap (mis. yang sudah lewat): huruf kecil, rapat, dan `trailing` tidak turun. */
+  compact?: boolean;
+  /**
+   * Angka di kanan dibaca menurun (mis. lamanya tiap catatan), jadi judul boleh lebih sempit dulu
+   * sebelum angkanya turun ke bawahnya.
+   */
+  column?: boolean;
   /** Isi tambahan di bawah judul (pilihan lain, pesan gagal). */
   children?: ReactNode;
   className?: string;
@@ -56,31 +80,64 @@ export function ListRow({
   title,
   note,
   trailing,
+  control,
   align = 'baseline',
+  compact = false,
+  column = false,
   children,
   className,
   ...props
 }: ListRowProps) {
-  const items = align === 'center' ? 'items-center' : 'items-baseline';
+  const items = { baseline: 'items-baseline', center: 'items-center', start: 'items-start' }[align];
   return (
-    <li className={cn('relative flex gap-x-4 py-4 lg:py-3', items, className)} {...props}>
+    <li
+      className={cn(
+        'relative flex flex-wrap gap-x-4 gap-y-1',
+        compact ? 'py-1' : 'py-4 lg:py-3',
+        items,
+        className,
+      )}
+      {...props}
+    >
       {lead === undefined ? null : (
         <span className="w-12 shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
           {lead}
         </span>
       )}
-      <div className={cn('flex min-w-0 flex-1 flex-wrap gap-x-4 gap-y-2', items)}>
-        <div className="min-w-0 flex-[1_1_10rem]">
-          <div className="leading-snug font-medium text-pretty">{title}</div>
-          {note ? <div className="mt-1 text-sm text-muted-foreground">{note}</div> : null}
+      {/* Lebar dasarnya 5rem: di huruf besar jamnya naik ke atas, bukan judulnya terpotong per huruf. */}
+      <div
+        className={cn(
+          'flex min-w-0 flex-[1_1_5rem] gap-x-4 gap-y-2',
+          !compact && 'flex-wrap',
+          items,
+        )}
+      >
+        <div
+          className={cn(
+            'min-w-0',
+            compact ? 'flex-1' : column ? 'flex-[1_1_6.25rem]' : 'flex-[1_1_10rem]',
+          )}
+        >
+          <div
+            className={cn(
+              'leading-snug text-pretty',
+              compact ? 'text-sm text-muted-foreground' : 'font-medium',
+            )}
+          >
+            {title}
+          </div>
+          {note ? (
+            <div className={cn('text-sm text-muted-foreground', !compact && 'mt-1')}>{note}</div>
+          ) : null}
         </div>
         {trailing ? (
-          <div className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+          <div className="max-w-full text-sm whitespace-nowrap text-muted-foreground tabular-nums">
             {trailing}
           </div>
         ) : null}
         {children ? <div className="w-full">{children}</div> : null}
       </div>
+      {control ? <div className="ml-auto flex shrink-0 self-center">{control}</div> : null}
     </li>
   );
 }

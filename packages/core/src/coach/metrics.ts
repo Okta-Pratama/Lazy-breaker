@@ -132,7 +132,7 @@ function topEntries(map: Map<string, number>, limit: number): Array<[string, num
 export function computeCoachMetrics(input: CoachMetricsInput): CoachMetrics {
   const options: DayOptions = { timeZone: input.timeZone, dayStart: input.dayStart };
   const period = coachPeriod(input.now, options);
-  const inPeriod = (day: string) => day >= period.start && day <= period.today;
+  const inPeriod = (day: string) => day >= period.start && day <= period.lastDay;
   const { productivity: prod, guard, coach } = input.settings;
 
   // Produktivitas

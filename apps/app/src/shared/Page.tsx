@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import type { Capabilities } from '@lazy-breaker/platform';
 import { Link } from 'react-router';
 import { isAndroidOnly } from './is-android-only';
+import type { BackState } from './use-back-to';
+import { useDocumentTitle } from './use-document-title';
 
 /** Lebar & jarak halaman yang sama di semua layar utama. */
 // PC: memakai lebar layar (maks. 1280px, sidebar kini hanya selebar ikon) dengan jarak lega, bukan
@@ -17,8 +19,12 @@ export interface PageHeaderProps {
   above?: ReactNode;
   /** Satu kalimat penjelas di bawah judul. */
   description?: ReactNode;
+  /** Nama di tab peramban, bila `title` bukan teks biasa. */
+  documentTitle?: string;
   /** Sub-halaman: tombol kembali ke halaman induk. */
   backTo?: string;
+  /** Dibawa tombol kembali, bila halaman induknya sendiri punya asal yang harus diingat. */
+  backState?: BackState | undefined;
   /** Tombol aksi di kanan judul (turun ke baris baru di layar sempit). */
   actions?: ReactNode;
   /** Aksinya hanya ikon: tetap sebaris, dan judul panjang yang turun baris. */
@@ -34,17 +40,21 @@ export function PageHeader({
   title,
   above,
   description,
+  documentTitle,
   backTo,
+  backState,
   actions,
   compact = false,
 }: PageHeaderProps) {
   const { t } = useTranslation();
+  useDocumentTitle(documentTitle ?? (typeof title === 'string' ? title : undefined));
   return (
     <header
       className={cn(
         'relative flex justify-between gap-4',
         !compact && 'flex-wrap',
-        description ? 'items-start' : 'items-center',
+        // Di PC panahnya sebaris dengan judul, jadi judulnya tidak boleh turun mengikuti tombol aksi.
+        description ? 'items-start' : backTo ? 'items-center lg:items-start' : 'items-center',
       )}
     >
       {backTo ? (
@@ -54,7 +64,7 @@ export function PageHeader({
           size="icon"
           className="-ml-3 lg:absolute lg:-top-1 lg:-left-12 lg:ml-0"
         >
-          <Link to={backTo} aria-label={t('common.back')}>
+          <Link to={backTo} state={backState} aria-label={t('common.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>
@@ -63,7 +73,9 @@ export function PageHeader({
         className={cn('max-w-full min-w-0', backTo && 'max-lg:order-1 max-lg:-mt-3 max-lg:w-full')}
       >
         {above ? <p className="mb-1 text-sm text-muted-foreground">{above}</p> : null}
-        <h1 className="text-2xl leading-[1.2] font-semibold tracking-tight text-balance">
+        {/* `7.2vw`: huruf yang dibesarkan pengguna berhenti membesar sebelum judul satu kata panjang
+            ("Perkembangan") keluar dari layar HP atau terpenggal. Tidak pernah di bawah 24 px. */}
+        <h1 className="text-[min(1.5rem,max(24px,7.2vw))] leading-[1.2] font-semibold tracking-tight text-balance wrap-break-word">
           {title}
         </h1>
         {description ? (
@@ -73,7 +85,7 @@ export function PageHeader({
       {actions ? (
         <div
           className={cn(
-            'flex items-center gap-2 sm:gap-4',
+            'flex max-w-full items-center gap-2 sm:gap-4',
             compact ? 'shrink-0 self-start' : 'flex-wrap',
           )}
         >

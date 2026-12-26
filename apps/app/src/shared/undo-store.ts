@@ -2,7 +2,8 @@ import { create } from 'zustand';
 
 export interface UndoEntry {
   message: string;
-  undo: () => Promise<void>;
+  /** Kosong untuk yang memang tidak bisa ditarik kembali; pesannya tetap tampil sebentar. */
+  undo?: (() => Promise<void>) | undefined;
   /** Dijalankan bila tidak diurungkan (mis. membuang file papan dari server). */
   onExpire?: (() => void) | undefined;
 }
@@ -17,7 +18,7 @@ interface UndoState {
 
 let nextId = 0;
 
-/** Satu pesan "Dihapus · Urungkan" pada satu waktu; yang baru menggantikan yang lama. */
+/** Satu pesan pada satu waktu, biasanya beserta "Urungkan"; yang baru menggantikan yang lama. */
 export const useUndoStore = create<UndoState>()((set, get) => ({
   current: null,
   show: (entry) => {
@@ -28,7 +29,7 @@ export const useUndoStore = create<UndoState>()((set, get) => ({
   undo: async () => {
     const entry = get().current;
     set({ current: null });
-    await entry?.undo();
+    await entry?.undo?.();
   },
   expire: (id) => {
     const entry = get().current;

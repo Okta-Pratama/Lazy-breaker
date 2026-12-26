@@ -30,11 +30,14 @@ interface TimerState {
   local: Record<string, TimerLocal>;
   startRequest: StartRequest | null;
   finishOpen: boolean;
+  /** Pilihan "Ingatkan istirahat", berlaku untuk semua cara memulai timer di perangkat ini. */
+  breaks: boolean;
   patchLocal: (sessionId: string, patch: Partial<TimerLocal>) => void;
   clearLocal: (sessionId: string) => void;
   requestStart: (request: StartRequest) => void;
   clearStartRequest: () => void;
   setFinishOpen: (open: boolean) => void;
+  setBreaks: (on: boolean) => void;
 }
 
 const EMPTY: TimerLocal = { pausedAt: null, confirmedAt: null, lastInteractionAt: null };
@@ -45,6 +48,7 @@ export const useTimerStore = create<TimerState>()(
       local: {},
       startRequest: null,
       finishOpen: false,
+      breaks: false,
       patchLocal: (sessionId, patch) =>
         set((s) => ({
           local: { ...s.local, [sessionId]: { ...EMPTY, ...s.local[sessionId], ...patch } },
@@ -58,11 +62,12 @@ export const useTimerStore = create<TimerState>()(
       requestStart: (request) => set({ startRequest: request }),
       clearStartRequest: () => set({ startRequest: null }),
       setFinishOpen: (finishOpen) => set({ finishOpen }),
+      setBreaks: (breaks) => set({ breaks }),
     }),
     {
       name: 'lb-timer',
       storage: createJSONStorage(() => safeLocalStorage),
-      partialize: (s) => ({ local: s.local }),
+      partialize: (s) => ({ local: s.local, breaks: s.breaks }),
     },
   ),
 );
