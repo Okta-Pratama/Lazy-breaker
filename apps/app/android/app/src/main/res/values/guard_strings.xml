@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Teks Lazy Guard (bahasa Indonesia = bawaan). Versi Inggris: values-en/guard_strings.xml. -->
+<!-- Teks kunci aplikasi (bahasa Indonesia = bawaan). Versi Inggris: values-en/guard_strings.xml. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="guard_channel_status">Status kunci aplikasi</string>
     <string name="guard_channel_alerts">Peringatan kunci aplikasi</string>
     <string name="guard_status_title">Kunci aplikasi menyala</string>
     <string name="guard_status_starting">Menyiapkan kunci aplikasi…</string>
     <string name="guard_status_exhausted">Waktu Santai hari ini habis</string>
-    <string name="guard_status_lazy_lock">Lazy Lock aktif: fokus dulu untuk membuka</string>
+    <string name="guard_status_lazy_lock">Kunci malam aktif: fokus dulu untuk membukanya</string>
     <plurals name="guard_status_remaining">
         <item quantity="one">Waktu Santai tersisa %d menit</item>
         <item quantity="other">Waktu Santai tersisa %d menit</item>
@@ -17,38 +17,38 @@
         <item quantity="other">Tinggal %d menit. Siapkan diri untuk berhenti.</item>
     </plurals>
     <string name="guard_permission_title">Izin kunci aplikasi dicabut</string>
-    <string name="guard_permission_text">Aplikasi tidak bisa dikunci sampai izin Akses Penggunaan dan Tampil di Atas diberikan lagi. Ketuk untuk memperbaiki.</string>
+    <string name="guard_permission_text">Aplikasi tidak bisa dikunci sampai izin Akses penggunaan dan Tampil di atas aplikasi lain diberikan lagi. Ketuk untuk memperbaiki.</string>
     <string name="guard_stopped_title">Kunci aplikasi berhenti</string>
     <string name="guard_stopped_text">HP menghentikan Lazybreaker di latar belakang. Buka aplikasinya untuk menyalakannya lagi.</string>
     <string name="guard_overlay_message">Kembali ke beranda dulu, lalu buka Lazybreaker untuk pilihan lain.</string>
 
     <string name="block_title_quota">Waktu Santai hari ini habis</string>
     <string name="block_title_schedule">Sekarang waktunya fokus</string>
-    <string name="block_title_lazy_lock">Lazy Lock aktif</string>
-    <string name="block_title_session">Sesi fokus sedang berjalan</string>
+    <string name="block_title_lazy_lock">Kunci malam aktif</string>
+    <string name="block_title_session">Kamu sedang fokus</string>
     <string name="block_title_app_cap">Batas %1$s hari ini tercapai</string>
-    <string name="block_title_test">Uji coba blokir berhasil</string>
-    <string name="block_msg_quota">Kumpulkan Waktu Santai lagi dengan sesi produktif: setiap 30 menit fokus = +10 menit.</string>
-    <string name="block_msg_strict">Jadwal %1$s sedang berjalan. Kunci ketat: tidak bisa dibuka sampai jadwal selesai.</string>
-    <string name="block_msg_focus">Jadwal %1$s sedang berjalan. Aplikasi ini terbuka lagi setelah jadwal selesai.</string>
-    <string name="block_msg_lazy_lock" tools:ignore="PluralsCandidate">Progres produktif hari ini baru %1$d dari %2$d menit. Selesaikan sesi fokus %3$d menit untuk membuka.</string>
-    <string name="block_msg_session">Kamu sedang sesi %1$s. Selesaikan atau akhiri sesinya dulu.</string>
-    <string name="block_msg_app_cap">Batas harian %1$s sudah terpakai. Aplikasi lain yang dibatasi masih bisa dipakai selama Waktu Santai tersisa.</string>
-    <string name="block_msg_test">Begini tampilan saat aplikasi diblokir. Layar ini menutup sendiri dalam 10 detik.</string>
+    <string name="block_title_test">Layar kuncinya berfungsi</string>
+    <string name="block_msg_quota">Waktunya bertambah setiap kamu fokus: 30 menit fokus memberi 10 menit.</string>
+    <string name="block_msg_strict">%1$s sedang berjalan. Aplikasi ini baru bisa dibuka setelah jadwalnya selesai.</string>
+    <string name="block_msg_focus">%1$s sedang berjalan. Aplikasi ini terbuka lagi setelah jadwalnya selesai.</string>
+    <string name="block_msg_lazy_lock" tools:ignore="PluralsCandidate">Hari ini kamu baru fokus %1$d dari %2$d menit. Selesaikan fokus %3$d menit untuk membukanya.</string>
+    <string name="block_msg_session">%1$s masih berjalan. Selesaikan atau hentikan dulu.</string>
+    <string name="block_msg_app_cap">Aplikasi lain yang dibatasi masih bisa dibuka selama Waktu Santai tersisa.</string>
+    <string name="block_msg_test">Begini tampilannya saat aplikasi terkunci. Layar ini tertutup sendiri dalam 10 detik.</string>
     <string name="block_cta_focus" tools:ignore="PluralsCandidate">Mulai fokus %1$d menit</string>
-    <string name="block_cta_session">Buka sesi</string>
+    <string name="block_cta_session">Lihat fokusnya</string>
     <string name="block_cta_done">Selesai</string>
     <string name="block_cta_home">Kembali ke beranda</string>
-    <string name="block_cta_emergency">Akses darurat</string>
+    <string name="block_cta_emergency">Buka darurat</string>
     <plurals name="block_emergency_wait">
-        <item quantity="one">Tarik napas dulu. Tombol aktif dalam %1$d detik.</item>
-        <item quantity="other">Tarik napas dulu. Tombol aktif dalam %1$d detik.</item>
+        <item quantity="one">Tarik napas dulu. Tombolnya aktif dalam %1$d detik.</item>
+        <item quantity="other">Tarik napas dulu. Tombolnya aktif dalam %1$d detik.</item>
     </plurals>
     <string name="block_emergency_ready">Kalau memang darurat, centang lalu buka.</string>
     <plurals name="block_emergency_commit">
-        <item quantity="one">Saya sadar %1$d menit ini akan mengurangi Waktu Santai besok.</item>
-        <item quantity="other">Saya sadar %1$d menit ini akan mengurangi Waktu Santai besok.</item>
+        <item quantity="one">Aku tahu %1$d menit ini mengurangi Waktu Santai besok.</item>
+        <item quantity="other">Aku tahu %1$d menit ini mengurangi Waktu Santai besok.</item>
     </plurals>
-    <string name="block_emergency_confirm">Buka dengan akses darurat</string>
-    <string name="block_emergency_exhausted">Jatah akses darurat hari ini sudah habis.</string>
+    <string name="block_emergency_confirm">Buka sekarang</string>
+    <string name="block_emergency_exhausted">Buka darurat hari ini sudah habis.</string>
 </resources>

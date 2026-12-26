@@ -145,6 +145,9 @@ class WakeAlarmPlugin : Plugin() {
     fun testRing(call: PluginCall) {
         val seconds = (call.getInt("seconds") ?: 5).coerceIn(1, 15)
         val alarmId = call.getString("alarmId")
+        // Dari formulir yang belum disimpan: menang atas suara alarm yang tersimpan.
+        val pickedSound = call.getString("sound")
+        val pickedVolume = call.getInt("volumePercent")?.coerceIn(10, 100)
         scope.launch {
             val snap = store.read()
             val alarm = alarmId?.let { snap.config?.alarm(it) }
@@ -152,9 +155,9 @@ class WakeAlarmPlugin : Plugin() {
             handler.post {
                 try {
                     stopTest()
-                    val player = TonePlayer(context, alarm?.sound ?: ToneSynth.SOUNDS.first())
+                    val player = TonePlayer(context, pickedSound ?: alarm?.sound ?: ToneSynth.SOUNDS.first())
                     val decision = RingPolicy.decide(
-                        RingPolicy.Input(player.maxIndex, alarm?.volumePercent ?: 100, player.headsetConnected(), cap, 0.0, 0, false),
+                        RingPolicy.Input(player.maxIndex, pickedVolume ?: alarm?.volumePercent ?: 100, player.headsetConnected(), cap, 0.0, 0, false),
                     )
                     player.setVolumeIndex(decision.volumeIndex)
                     player.setPlaying(true)
