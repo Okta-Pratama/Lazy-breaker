@@ -1,10 +1,13 @@
 import type { AutoSilenceSettings, RowOf } from '@lazy-breaker/core';
-import { Button, Card, SheetDescription } from '@lazy-breaker/ui';
-import { useState } from 'react';
+import { Button, SheetDescription } from '@lazy-breaker/ui';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeWhen } from '@/features/schedule';
 import { SearchField } from '@/shared/ListControls';
 import { categoryName, type SilenceChoice } from '../lib/silence';
+
+/** Sampai sebanyak ini daftarnya terbaca sekali lihat, jadi kotak cari hanya menambah isian. */
+const SEARCH_FROM = 8;
 
 function toggled(set: ReadonlySet<string>, id: string): Set<string> {
   const next = new Set(set);
@@ -55,68 +58,49 @@ export function SilencePicker({
     <>
       <SheetDescription className="mt-0">{t('guard.silence.pickHint')}</SheetDescription>
       <fieldset hidden={choices.length === 0}>
-        <legend className="mb-2 font-medium">{t('guard.silence.byCategory')}</legend>
-        <Card>
-          <ul className="divide-y">
-            {choices.map(({ category, count }) => (
-              <li key={category}>
-                <label className="flex min-h-12 cursor-pointer items-center gap-4 px-4 hover:bg-secondary">
-                  <input
-                    type="checkbox"
-                    aria-label={categoryName(category, t)}
-                    className="size-5 shrink-0 accent-primary"
-                    checked={categories.has(category)}
-                    onChange={() => setCategories(toggled(categories, category))}
-                  />
-                  <span className="min-w-0 flex-1 font-medium">{categoryName(category, t)}</span>
-                  <span className="shrink-0 text-sm text-muted-foreground">
-                    {t(
-                      category === 'sholat' ? 'guard.silence.prayerCount' : 'guard.silence.count',
-                      {
-                        count,
-                      },
-                    )}
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <legend className="mb-2 text-sm font-medium">{t('guard.silence.byCategory')}</legend>
+        <ul className="divide-y border-y text-sm">
+          {choices.map(({ category, count }) => (
+            <CheckRow
+              key={category}
+              name={categoryName(category, t)}
+              checked={categories.has(category)}
+              onChange={() => setCategories(toggled(categories, category))}
+              note={t(category === 'sholat' ? 'guard.silence.prayerCount' : 'guard.silence.count', {
+                count,
+              })}
+            />
+          ))}
+        </ul>
       </fieldset>
       <fieldset className="min-w-0">
-        <legend className="mb-2 font-medium">{t('guard.silence.byEvent')}</legend>
+        <legend className="mb-2 text-sm font-medium">{t('guard.silence.byEvent')}</legend>
         {upcoming.length === 0 ? (
-          <p className="text-muted-foreground">{t('guard.silence.noEvents')}</p>
+          <p className="text-sm text-muted-foreground">{t('guard.silence.noEvents')}</p>
         ) : (
           <>
-            <SearchField label={t('guard.silence.search')} value={query} onChange={setQuery} />
-            <Card className="mt-2 max-h-56 overflow-y-auto">
-              <ul className="divide-y">
-                {shown.map((e) => (
-                  <li key={e.id}>
-                    <label className="flex min-h-14 cursor-pointer items-center gap-4 px-4 py-2 hover:bg-secondary">
-                      <input
-                        type="checkbox"
-                        className="size-5 shrink-0 accent-primary"
-                        checked={chosen.has(e.id)}
-                        onChange={() => setChosen(toggled(chosen, e.id))}
-                      />
-                      <span className="min-w-0">
-                        <span className="block leading-snug font-medium text-pretty">
-                          {e.title}
-                        </span>
-                        <span className="block text-sm text-muted-foreground">
-                          {describeWhen(e, locale, t)}
-                        </span>
-                      </span>
-                    </label>
-                  </li>
-                ))}
-                {shown.length === 0 ? (
-                  <li className="px-4 py-4 text-muted-foreground">{t('guard.silence.noMatch')}</li>
-                ) : null}
-              </ul>
-            </Card>
+            {upcoming.length > SEARCH_FROM ? (
+              <SearchField
+                className="mb-2"
+                label={t('guard.silence.search')}
+                value={query}
+                onChange={setQuery}
+              />
+            ) : null}
+            <ul className="divide-y border-y text-sm">
+              {shown.map((e) => (
+                <CheckRow
+                  key={e.id}
+                  name={e.title}
+                  checked={chosen.has(e.id)}
+                  onChange={() => setChosen(toggled(chosen, e.id))}
+                  note={describeWhen(e, locale, t)}
+                />
+              ))}
+              {shown.length === 0 ? (
+                <li className="py-4 text-muted-foreground">{t('guard.silence.noMatch')}</li>
+              ) : null}
+            </ul>
           </>
         )}
       </fieldset>
@@ -127,5 +111,35 @@ export function SilencePicker({
         </Button>
       </div>
     </>
+  );
+}
+
+function CheckRow({
+  name,
+  note,
+  checked,
+  onChange,
+}: {
+  name: string;
+  note: ReactNode;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <li>
+      <label className="flex min-h-14 cursor-pointer items-center gap-4 py-2">
+        <input
+          type="checkbox"
+          aria-label={name}
+          className="size-5 shrink-0 accent-primary"
+          checked={checked}
+          onChange={onChange}
+        />
+        <span className="min-w-0">
+          <span className="block leading-snug font-medium wrap-break-word">{name}</span>
+          <span className="block text-muted-foreground">{note}</span>
+        </span>
+      </label>
+    </li>
   );
 }

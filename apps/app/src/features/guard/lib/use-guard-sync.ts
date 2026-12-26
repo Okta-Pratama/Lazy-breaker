@@ -14,6 +14,9 @@ import { useGuardUi } from './ui-store';
 
 /** Dipancarkan layar Guard setelah pengaturan/aplikasi berubah, supaya konfigurasi langsung dikirim. */
 export const GUARD_CHANGED = 'lb:guard-changed';
+export function notifyGuardChanged(): void {
+  window.dispatchEvent(new Event(GUARD_CHANGED));
+}
 const DEBOUNCE_MS = 2_000;
 const REFRESH_MS = 15 * 60_000;
 /** Tabel yang memengaruhi kuota/konfigurasi; perubahan apa pun memicu sinkron ulang. */

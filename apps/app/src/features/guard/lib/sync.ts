@@ -165,8 +165,7 @@ async function loadHistory(db: LazyBreakerDb, userId: string) {
   return { history, mine, types, guardApps };
 }
 
-/** Sesi ≥ syarat yang selesai setelah jam cek hari ini membuka Lazy Lock (04 §2.5). */
-/** Kapan Lazy Lock dibuka hari ini: sesi produktif ≥ syarat yang selesai setelah jam cek (04 §2.5). */
+/** Kapan Kunci malam dibuka hari ini: fokus ≥ syarat yang selesai setelah jam cek (04 §2.5). */
 export function lazyLockClearedAt(
   sessions: readonly RowOf<'activity_sessions'>[],
   types: readonly RowOf<'activity_types'>[],

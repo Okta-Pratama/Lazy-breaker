@@ -1,10 +1,11 @@
 import type { RuleIssue } from '@lazy-breaker/core';
-import { Button, ChoiceDialog, cn, ConfirmDialog, ROW_LINK_CLASS } from '@lazy-breaker/ui';
+import { Button, ChoiceDialog, cn, ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import { ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useBlocker, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
+import { AskBeforeLeaving } from '@/shared/AskBeforeLeaving';
 import { Fold } from '@/shared/Fold';
 import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { useFocusError } from '@/shared/use-focus-error';
@@ -58,11 +59,6 @@ export function SharingForm({
   const form = useFocusError(errors);
 
   const dirty = JSON.stringify(drafts) !== JSON.stringify(initial);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty && !saving && currentLocation.pathname !== nextLocation.pathname,
-  );
-
   const live = drafts.filter((d) => !d.archived);
   const tops = live.filter((d) => d.parentKey === null);
   const archived = drafts.filter((d) => d.archived && d.id !== null);
@@ -385,20 +381,7 @@ export function SharingForm({
           { label: t('finance.cancel'), variant: 'ghost', onSelect: () => setAsking(false) },
         ]}
       />
-      <ConfirmDialog
-        open={blocker.state === 'blocked'}
-        onOpenChange={(next) => {
-          if (!next && blocker.state === 'blocked') blocker.reset();
-        }}
-        title={t('finance.rules.leaveTitle')}
-        description={t('finance.rules.leaveHint')}
-        confirmLabel={t('finance.rules.leave')}
-        cancelLabel={t('finance.rules.stay')}
-        destructive
-        onConfirm={() => {
-          if (blocker.state === 'blocked') blocker.proceed();
-        }}
-      />
+      <AskBeforeLeaving when={dirty && !saving} hint={t('finance.rules.leaveHint')} />
     </>
   );
 }

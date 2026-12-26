@@ -1,8 +1,8 @@
-import { Button, cn, Panel } from '@lazy-breaker/ui';
+import { Button } from '@lazy-breaker/ui';
 import { Minus, Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { MainPanel } from '@/shared/MainPanel';
 import type { BackState } from '@/shared/use-back-to';
 import { formatRupiah } from '../lib/format';
 import type { SalaryQuestion } from '../lib/use-salary-question';
@@ -24,7 +24,8 @@ export function FinancePanel({
 
   if (isWaiting(state)) {
     return (
-      <Frame
+      <MainPanel
+        id="finance"
         title={t(fixed ? 'finance.salary.prompt' : 'finance.home.askTitle')}
         note={t('finance.home.askNote')}
       >
@@ -47,13 +48,14 @@ export function FinancePanel({
             </Link>
           </Button>
         )}
-      </Frame>
+      </MainPanel>
     );
   }
 
   const hasDaily = daily.pockets.length > 0;
   return (
-    <Frame
+    <MainPanel
+      id="finance"
       label={t(hasDaily ? 'finance.home.safe' : 'finance.home.remaining')}
       title={formatRupiah(hasDaily ? daily.perDay : balances.remaining)}
       over={hasDaily ? daily.remaining < 0 : balances.remaining < 0}
@@ -86,49 +88,6 @@ export function FinancePanel({
           {t('finance.home.in')}
         </Link>
       </Button>
-    </Frame>
-  );
-}
-
-function Frame({
-  label,
-  title,
-  note,
-  over = false,
-  children,
-}: {
-  label?: string;
-  title: string;
-  note: string;
-  over?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Panel
-      aria-labelledby={label ? 'finance-label finance-now' : 'finance-now'}
-      className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-6"
-    >
-      <div className="@container min-w-0">
-        {label ? (
-          <p id="finance-label" className="text-sm font-medium text-muted-foreground">
-            {label}
-          </p>
-        ) : null}
-        <h2
-          id="finance-now"
-          className={cn(
-            'my-1 leading-[1.2] font-semibold tracking-tight text-balance tabular-nums',
-            label ? 'main-figure' : 'text-2xl',
-            over && 'text-destructive',
-          )}
-        >
-          {title}
-        </h2>
-        <p className="max-w-[60ch] text-sm text-muted-foreground">{note}</p>
-      </div>
-      <div className="mt-6 flex flex-wrap gap-4 max-lg:*:h-auto max-lg:*:min-h-12 max-lg:*:flex-[1_1_7.5rem] max-lg:*:px-2 max-lg:*:py-2 max-lg:*:whitespace-normal">
-        {children}
-      </div>
-    </Panel>
+    </MainPanel>
   );
 }

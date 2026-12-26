@@ -493,7 +493,12 @@ describe('Detail jadwal', () => {
       'https://meet.google.com/abc',
     );
     await user.click(await screen.findByRole('link', { name: /^Pasang alarm pukul 07[.:]50$/ }));
-    expect(await screen.findByLabelText('Nama alarm')).toHaveValue('Kuliah');
+    // Namanya mengikuti jadwalnya, dan belum ada yang diubah: pulangnya tidak ditanya apa-apa.
+    expect(await screen.findByLabelText('Nama (opsional)')).toHaveAttribute(
+      'placeholder',
+      'Kuliah',
+    );
+    expect(await screen.findByText(/^Berbunyi .*07\.50, /)).toBeVisible();
     await user.click(screen.getByRole('link', { name: 'Kembali' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Kuliah' })).toBeVisible();
   });

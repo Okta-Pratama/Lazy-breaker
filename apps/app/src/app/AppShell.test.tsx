@@ -40,21 +40,23 @@ describe('fitur khusus Android di aplikasi Windows', () => {
     expect(within(nav).queryByRole('link', { name: /Wake Up/ })).toBeNull();
   });
 
-  it('Wake Up di Windows: daftar alarm bisa diedit + keterangan berbunyi di HP Android (08 §9)', async () => {
+  it('alarm di Windows: bisa diatur, dan disebut bekerjanya di HP Android (08 §9)', async () => {
     await renderAt('/wakeup', 'desktop');
     expect(
-      await screen.findByText('Alarm dan senyap otomatis jalan di HP Android'),
+      await screen.findByRole('complementary', { name: 'Alarm dan senyap bekerja di HP Android' }),
     ).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
     expect(screen.queryByText(/browser/)).not.toBeInTheDocument();
   });
 });
 
-describe('Wake Up di web', () => {
+describe('alarm di web', () => {
   it('alamat lama membuka Alarm & Kunci, lengkap dengan alarmnya', async () => {
     await renderAt('/wakeup');
     expect(
-      await screen.findByText('Alarm dan kunci berjalan di aplikasi Lazybreaker'),
+      await screen.findByRole('complementary', {
+        name: 'Alarm dan kunci berjalan di aplikasi Lazybreaker',
+      }),
     ).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
     expect(within(mainNav()).getByRole('link', { name: /Alarm & Kunci/ })).toHaveAttribute(
@@ -146,7 +148,9 @@ describe('AppShell dan rute', () => {
   it('menandai Alarm & Kunci sebagai khusus aplikasi di web', async () => {
     await renderAt('/guard');
     expect(
-      await screen.findByText('Alarm dan kunci berjalan di aplikasi Lazybreaker'),
+      await screen.findByRole('complementary', {
+        name: 'Alarm dan kunci berjalan di aplikasi Lazybreaker',
+      }),
     ).toBeInTheDocument();
     const nav = mainNav();
     expect(within(nav).getByRole('link', { name: /Alarm & Kunci/ })).toHaveTextContent('Aplikasi');

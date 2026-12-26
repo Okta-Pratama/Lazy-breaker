@@ -43,18 +43,18 @@ describe('teks layar blokir', () => {
     expect(blockPrimary(t, s)).toBeNull();
   });
 
-  it('Lazy Lock menyebut progres dan durasi sesi pembuka', () => {
+  it('Kunci malam menyebut fokus hari ini dan fokus yang membukanya', () => {
     const s = { ...base, reason: 'lazy_lock' };
     expect(blockMessage(t, s)).toBe(
-      'Progres produktif hari ini baru 20 dari 54 menit. Selesaikan sesi fokus 25 menit untuk membuka.',
+      'Hari ini kamu baru fokus 20 dari 54 menit. Selesaikan fokus 25 menit untuk membukanya.',
     );
   });
 
-  it('sesi fokus membuka layar sesi; batas aplikasi menyebut nama aplikasi', () => {
+  it('sedang fokus: menuju fokusnya; batas aplikasi menyebut nama aplikasi', () => {
     expect(blockPrimary(t, { ...base, reason: 'session_focus', sessionName: 'Belajar' })).toEqual({
       kind: 'route',
       route: '/focus?view=log',
-      label: 'Buka sesi',
+      label: 'Lihat fokusnya',
     });
     expect(blockTitle(t, { ...base, reason: 'app_cap' })).toBe('Batas Steam hari ini tercapai');
   });

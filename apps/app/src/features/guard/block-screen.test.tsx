@@ -52,12 +52,12 @@ describe('layar blokir Windows', () => {
     expect(a.close).toHaveBeenCalled();
   });
 
-  it('akses darurat: tunggu, centang komitmen, lalu buka', async () => {
+  it('buka darurat: tunggu, centang, lalu buka', async () => {
     const a = actions();
     render(<BlockScreenView screen={base} actions={a.value} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Akses darurat' }));
-    const confirm = screen.getByRole('button', { name: 'Buka dengan akses darurat' });
-    expect(screen.getByText('Tarik napas dulu. Tombol aktif dalam 3 detik.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Buka darurat' }));
+    const confirm = screen.getByRole('button', { name: 'Buka sekarang' });
+    expect(screen.getByText('Tarik napas dulu. Tombolnya aktif dalam 3 detik.')).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox'));
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
     for (let i = 0; i < 3; i++) {
@@ -75,13 +75,13 @@ describe('layar blokir Windows', () => {
   it('jatah darurat habis menampilkan pesan', async () => {
     const a = actions(false);
     render(<BlockScreenView screen={{ ...base, waitSeconds: 0 }} actions={a.value} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Akses darurat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Buka darurat' }));
     fireEvent.click(screen.getByRole('checkbox'));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Buka dengan akses darurat' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Buka sekarang' }));
       await Promise.resolve();
     });
-    expect(screen.getByRole('alert').textContent).toBe('Jatah akses darurat hari ini sudah habis.');
+    expect(screen.getByRole('alert').textContent).toBe('Buka darurat hari ini sudah habis.');
   });
 
   it('jadwal ketat: tanpa tombol fokus maupun darurat', () => {
@@ -97,8 +97,8 @@ describe('layar blokir Windows', () => {
       />,
     );
     expect(screen.queryByRole('button', { name: /Mulai fokus/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Akses darurat' })).toBeNull();
-    expect(screen.getByText(/Jadwal Tidur sedang berjalan/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Buka darurat' })).toBeNull();
+    expect(screen.getByText(/^Tidur sedang berjalan/)).toBeTruthy();
   });
 
   it('hitung mundur tutup paksa berjalan per detik', async () => {

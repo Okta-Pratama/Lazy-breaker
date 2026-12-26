@@ -15,26 +15,26 @@ describe('panel Lazy Guard yang bisa dicoba', () => {
     render(<GuardDemo />);
     expect(screen.getByRole('heading')).toHaveTextContent('Waktu Santai hari ini habis');
 
-    press('Akses darurat');
+    press('Buka darurat');
     // Tombolnya hilang, jadi fokus keyboard tidak boleh ikut hilang.
     expect(screen.getByRole('heading')).toHaveFocus();
     fireEvent.click(screen.getByRole('checkbox'));
     wait(29_000);
-    expect(screen.getByText(/Tombol aktif dalam 1 detik/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Buka dengan akses darurat' })).toBeDisabled();
+    expect(screen.getByText(/Tombolnya aktif dalam 1 detik/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buka sekarang' })).toBeDisabled();
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
     wait(1_000);
     // Pembaca layar diberi tahu sekali saat siap, bukan tiap detik.
     expect(screen.getByRole('status')).toHaveTextContent('Kalau memang darurat');
-    press('Buka dengan akses darurat');
+    press('Buka sekarang');
     expect(screen.getByRole('heading')).toHaveTextContent('Instagram terbuka 5 menit');
     expect(screen.getByText(/besok dipotong 10 menit/)).toBeInTheDocument();
   });
 
   it('berubah pikiran: fokus saja, lalu dapat Waktu Santai tanpa potongan', () => {
     render(<GuardDemo />);
-    press('Akses darurat');
+    press('Buka darurat');
     wait(3_000);
     press('Fokus saja');
     expect(screen.getByRole('heading')).toHaveTextContent('Fokus 30 menit');

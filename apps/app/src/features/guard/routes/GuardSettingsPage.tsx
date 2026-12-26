@@ -1,192 +1,68 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Skeleton,
-} from '@lazy-breaker/ui';
+import { Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
-import { useData } from '@/app/data/data-context';
-import { useRepository } from '@/app/data/hooks';
-import { WakeExtras } from '@/features/wakeup';
+import { useGuardSettings } from '@/app/data/guard-settings';
+import { usePlatform } from '@/app/use-platform';
+import { useScheduleContext } from '@/features/schedule';
+import { AlarmSettings } from '@/features/wakeup';
 import { Page } from '@/shared/Page';
-import { useBackTo } from '@/shared/use-back-to';
-import {
-  AlwaysAllowedCard,
-  NumberRow,
-  ServiceCard,
-  TimeRow,
-  Toggle,
-  WarnRow,
-} from '../components/SettingsFields';
-import {
-  updateGuardSettings,
-  useGuardSettings,
-  type GuardSettingsPatch,
-} from '@/app/data/guard-settings';
-import { GUARD_CHANGED } from '../lib/use-guard-sync';
+import { useBackTo, type BackState } from '@/shared/use-back-to';
+import { AlwaysAllowed } from '../components/AlwaysAllowed';
+import { DeviceLockRows } from '../components/DeviceLockRows';
+import { EmergencySettings } from '../components/EmergencySettings';
+import { LeisureSettings } from '../components/LeisureSettings';
+import { NightLockSettings } from '../components/NightLockSettings';
+import { useDeviceId, useGuardRows } from '../lib/use-guard-data';
+import { useSaveGuard } from '../lib/use-save-guard';
 
-/** Pengaturan › Alarm & Kunci (04 §2): kuota, Lazy Lock, darurat, peringatan, rollover. */
+const BACK: BackState = { back: '/settings/guard' };
+
+/** Pengaturan Alarm & Kunci (04 §2, 08 §6): dipilih dari daftar dan langsung tersimpan. */
 export function Component() {
   const { t } = useTranslation();
-  const backTo = useBackTo('/guard');
+  const backTo = useBackTo('/settings');
+  const native = usePlatform().guard.isSupported();
   const settings = useGuardSettings();
-  const { db, session } = useData();
-  const repo = useRepository('user_settings');
-
-  if (!settings) {
-    return (
-      <Page title={t('guard.settings.title')} backTo={backTo}>
-        <Skeleton className="h-64 w-full max-w-2xl" />
-      </Page>
-    );
-  }
-
-  const save = (patch: GuardSettingsPatch) => {
-    if (!repo || !session) return;
-    void updateGuardSettings(db, repo, session.userId, patch).then(() =>
-      window.dispatchEvent(new Event(GUARD_CHANGED)),
-    );
-  };
-  // key: memasang ulang field saat nilai tersimpan berubah dari perangkat lain.
-  const k = (value: unknown) => JSON.stringify(value);
+  const rows = useGuardRows();
+  const deviceId = useDeviceId();
+  const ctx = useScheduleContext();
+  const save = useSaveGuard();
 
   return (
-    <Page
-      title={t('guard.settings.title')}
-      description={t('guard.settings.description')}
-      backTo={backTo}
-    >
-      <div className="flex max-w-2xl flex-col gap-4">
-        <ServiceCard />
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('guard.settings.quotaTitle')}</CardTitle>
-            <CardDescription>{t('guard.settings.quotaHint')}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <NumberRow
-              key={k(settings.baseDailyMinutes)}
-              label={t('guard.settings.base')}
-              value={settings.baseDailyMinutes}
-              min={0}
-              max={1440}
-              onSave={(v) => save({ baseDailyMinutes: v })}
+    <Page title={t('guard.settings.title')} backTo={backTo}>
+      {settings && rows && deviceId && ctx ? (
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-x-14">
+          <div className="flex min-w-0 flex-col gap-10">
+            <AlarmSettings />
+            {native ? (
+              <DeviceLockRows
+                limited={rows.apps.filter((a) => a.is_limited && a.device_id === deviceId).length}
+                penalty={settings.penalty.guardOff}
+                back={BACK}
+              />
+            ) : null}
+            <LeisureSettings settings={settings} onSave={(patch) => void save(patch)} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-10">
+            <NightLockSettings
+              lock={settings.lazyLock}
+              dailyTargetMinutes={ctx.productivity.dailyTargetMinutes}
+              onSave={(patch) => void save(patch)}
             />
-            <NumberRow
-              key={k(settings.minDailyMinutes)}
-              label={t('guard.settings.min')}
-              value={settings.minDailyMinutes}
-              min={0}
-              max={settings.maxDailyMinutes}
-              onSave={(v) => save({ minDailyMinutes: v })}
+            <EmergencySettings
+              emergency={settings.emergency}
+              costMultiplier={settings.penalty.emergencyMultiplier}
+              onSave={(patch) => void save(patch)}
             />
-            <NumberRow
-              key={k(settings.maxDailyMinutes)}
-              label={t('guard.settings.max')}
-              value={settings.maxDailyMinutes}
-              min={settings.minDailyMinutes}
-              max={1440}
-              onSave={(v) => save({ maxDailyMinutes: v })}
+            <AlwaysAllowed
+              settings={settings}
+              names={new Map(rows.apps.map((a) => [a.app_id, a.display_name]))}
+              onSave={save}
             />
-            <Toggle
-              label={t('guard.settings.adaptive')}
-              hint={t('guard.settings.adaptiveHint')}
-              checked={settings.adaptiveWeekly}
-              onChange={(v) => save({ adaptiveWeekly: v })}
-            />
-            <Toggle
-              label={t('guard.settings.rollover')}
-              hint={t('guard.settings.rolloverHint', { max: settings.rollover.maxMinutes })}
-              checked={settings.rollover.enabled}
-              onChange={(v) => save({ rollover: { enabled: v } })}
-            />
-            <WarnRow
-              key={k(settings.warnBeforeMinutes)}
-              value={settings.warnBeforeMinutes}
-              onSave={(v) => save({ warnBeforeMinutes: v })}
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('guard.lazyLock.title')}</CardTitle>
-            <CardDescription>{t('guard.settings.lazyLockHint')}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <Toggle
-              label={t('guard.settings.lazyLockEnabled')}
-              checked={settings.lazyLock.enabled}
-              onChange={(v) => save({ lazyLock: { enabled: v } })}
-            />
-            <TimeRow
-              key={k(settings.lazyLock.checkTime)}
-              label={t('guard.settings.checkTime')}
-              value={settings.lazyLock.checkTime}
-              onSave={(v) => save({ lazyLock: { checkTime: v } })}
-            />
-            <NumberRow
-              key={k(settings.lazyLock.minProgressPercent)}
-              label={t('guard.settings.minProgress')}
-              value={settings.lazyLock.minProgressPercent}
-              min={0}
-              max={100}
-              unit="%"
-              onSave={(v) => save({ lazyLock: { minProgressPercent: v } })}
-            />
-            <NumberRow
-              key={k(settings.lazyLock.unlockSessionMinutes)}
-              label={t('guard.settings.unlockSession')}
-              value={settings.lazyLock.unlockSessionMinutes}
-              min={1}
-              max={240}
-              onSave={(v) => save({ lazyLock: { unlockSessionMinutes: v } })}
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('guard.settings.emergencyTitle')}</CardTitle>
-            <CardDescription>
-              {t('guard.settings.emergencyHint', {
-                multiplier: settings.penalty.emergencyMultiplier,
-              })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <Toggle
-              label={t('guard.settings.emergencyEnabled')}
-              checked={settings.emergency.enabled}
-              onChange={(v) => save({ emergency: { enabled: v } })}
-            />
-            <NumberRow
-              key={k(settings.emergency.maxPerDay)}
-              label={t('guard.settings.emergencyMax')}
-              value={settings.emergency.maxPerDay}
-              min={0}
-              max={10}
-              unit="×"
-              onSave={(v) => save({ emergency: { maxPerDay: v } })}
-            />
-            <NumberRow
-              key={k(settings.emergency.waitSeconds)}
-              label={t('guard.settings.emergencyWait')}
-              value={settings.emergency.waitSeconds}
-              min={0}
-              max={600}
-              unit={t('guard.settings.seconds')}
-              onSave={(v) => save({ emergency: { waitSeconds: v } })}
-            />
-          </CardContent>
-        </Card>
-        <AlwaysAllowedCard
-          key={k(settings.alwaysAllowed)}
-          value={settings.alwaysAllowed}
-          onSave={(v) => save({ alwaysAllowed: v })}
-        />
-        <WakeExtras />
-      </div>
+          </div>
+        </div>
+      ) : (
+        <Skeleton className="h-64 w-full" />
+      )}
     </Page>
   );
 }

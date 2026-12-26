@@ -212,7 +212,12 @@
     "close": "Close",
     "comingInPhase": "Coming in Phase {{phase}}",
     "clearSearch": "Clear search",
-    "settings": "Settings"
+    "settings": "Settings",
+    "leave": {
+      "title": "Discard changes?",
+      "confirm": "Discard",
+      "stay": "Keep editing"
+    }
   },
   "placeholder": {
     "title": "This page is under construction",
@@ -2070,142 +2075,121 @@
   },
   "guard": {
     "title": "Alarms & Lock",
-    "action": "Set up app lock",
     "appsTitle": "Limited apps",
     "interrupted": {
-      "title": "Session stopped",
-      "description": "Your {{activity}} session ended at {{time}} because {{app}} was opened. Play time never counts as productive.",
-      "resume": "Resume session",
+      "title": "Focus stopped",
+      "description": "{{activity}} stopped at {{time}} because {{app}} was opened. Time after that isn't counted.",
+      "resume": "Resume focus",
       "dismiss": "Close"
     },
     "webTitle": "Alarms and app lock run in the Lazybreaker app",
-    "webNote": "You can set everything up here. Alarms and auto silence run on Android phones, app locks on Android and Windows.",
-    "category": {
-      "game": "Games",
-      "social": "Social media",
-      "video": "Video",
-      "chat": "Chat",
-      "browser": "Browser",
-      "other": "Other"
-    },
-    "errors": {
-      "minutes": "Enter a number from {{min}} to {{max}}."
-    },
-    "summary": {
-      "quotaTitle": "Free Time today",
-      "quotaHint": "Counted across all your devices.",
-      "ringLabel": "{{remaining}} of {{granted}} minutes left",
-      "ringUnit": "min of {{granted}}",
-      "used": "Used {{used}} of {{granted}} minutes."
-    },
+    "webNote": "This is where you set them up.",
+    "desktopTitle": "Alarms and silence work on Android phones",
+    "desktopNote": "You can still set them up here. App lock works on this computer.",
     "why": {
-      "title": "Where does this number come from?",
-      "empty": "Nothing calculated yet today. Open the app on your phone for a moment to calculate it.",
-      "baseNote": "Last week you reached {{percent}}% of your target, so the base is ×{{multiplier}}.",
-      "baseFirstWeek": "First week: base allowance with no multiplier.",
+      "title": "Today's allowance",
+      "empty": "Today's allowance isn't calculated yet. Open Lazybreaker for a moment on the phone or computer that has the lock.",
+      "baseUp": "More, because you reached {{percent}}% of your target last week.",
+      "baseDown": "Less, because you only reached {{percent}}% of your target last week.",
+      "baseSame": "Unchanged, because you reached {{percent}}% of your target last week.",
       "reasons": {
-        "base": "Base allowance",
-        "earned_productive": "Earned from productive time today",
+        "base": "Daily allowance",
+        "earned_productive": "From today's focus",
         "bonus_wake": "Woke up on time",
         "bonus_sleep": "Slept on time",
-        "bonus_streak": "Streak bonus",
+        "bonus_streak": "Target reached several days in a row",
         "rollover": "Left over from yesterday",
-        "manual_adjust": "Manual adjustment",
-        "coach_adjust": "Coach adjustment",
-        "penalty_sleep_violation": "Played past bedtime",
-        "penalty_overuse": "Emergency unlock used",
-        "penalty_missed_event": "Missed an important event",
-        "penalty_guard_off": "App lock was turned off"
+        "manual_adjust": "Changed by you",
+        "coach_adjust": "Adjusted by Coach",
+        "penalty_sleep_violation": "Played past bedtime last night",
+        "penalty_overuse": "Emergency unlock yesterday",
+        "penalty_missed_event": "Missed an important schedule yesterday",
+        "penalty_guard_off": "Lock was off yesterday"
       }
     },
-    "lazyLock": {
-      "title": "Lazy Lock",
-      "rule": "From {{time}}, games & social media lock if you have not been productive for {{required}} minutes today.",
-      "off": "Lazy Lock is off.",
-      "active": "Locked",
-      "safe": "Safe",
-      "progress": "Productive today: {{progress}} of {{required}} minutes."
-    },
     "permissionLost": {
-      "description": "Without Usage Access and Display over other apps, apps cannot be locked.",
+      "description": "Lock permissions are incomplete, so apps can't be locked.",
       "action": "Fix permissions"
     },
     "apps": {
-      "edit": "Edit list",
-      "description": "Optional daily cap per app; empty means it only uses Free Time.",
+      "description": "They all share the same Free Time. Tap a name to give it its own limit.",
+      "add": "Add apps",
+      "pick": "Choose apps",
       "emptyTitle": "No limited apps yet",
-      "emptyNative": "Choose apps to limit with Set up app lock.",
-      "emptyOther": "Choose apps from the Lazybreaker app on an Android phone.",
-      "unknownDevice": "Other device",
-      "thisDevice": "(this phone)",
-      "capLabel": "Daily cap (minutes)",
-      "capNone": "None"
+      "emptyNative": "Choose the games or social media that take up your time.",
+      "emptyOther": "Choose them first in the Lazybreaker app on Android or Windows. The list then shows up here too.",
+      "unknownDevice": "Another device",
+      "thisDevice": "{{device}}, this device",
+      "limit": "Limit {{app}}",
+      "note": "{{category}}, {{limit}}",
+      "noteCap": "{{time}} a day at most",
+      "noteLocked": "always locked",
+      "noteFree": "not limited",
+      "cap": "At most per day",
+      "capNone": "Free Time only",
+      "capLocked": "Always locked",
+      "capHint": "Past this limit the app locks, even if Free Time is left.",
+      "limited": "\"{{app}}\" is limited",
+      "unlimited": "\"{{app}}\" is no longer limited",
+      "capSaved": "\"{{app}}\" is limited to {{time}} a day",
+      "capCleared": "\"{{app}}\" only uses Free Time",
+      "capLockedSaved": "\"{{app}}\" is always locked",
+      "saved_one": "{{count}} app limited",
+      "saved_other": "{{count}} apps limited",
+      "save": "Save"
     },
     "stats": {
-      "title": "Stats",
-      "description": "Last {{days}} days, all devices.",
-      "total": "Total play",
-      "blocked": "Blocked",
-      "emergencies": "Emergencies",
-      "uptime": "Lock on",
-      "perDay": "Minutes per day",
-      "dayTooltip": "{{day}}: {{minutes}} minutes",
-      "byCategory": "By category",
-      "byApp": "By app",
-      "empty": "No usage data yet.",
-      "appDetail_one": "{{time}} · {{count}} block",
-      "appDetail_other": "{{time}} · {{count}} blocks"
+      "title": "Free Time",
+      "left": "Left today",
+      "over": "Over today",
+      "used": "{{used}} of {{granted}} used, counted across all your devices.",
+      "uncounted": "Not calculated yet today",
+      "week": "Last 7 days",
+      "today": "Today",
+      "dayOf": "{{day}}, {{used}} of the {{granted}} allowance",
+      "day": "{{day}}, {{used}}",
+      "dayNone": "{{day}}, not opened",
+      "overLegend": "Red: over that day's allowance.",
+      "average": "Average per day",
+      "overDays": "Over the allowance",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "blocked": "Closed while locked",
+      "emergencies": "Emergency unlocks",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "uptime": "Lock was on",
+      "byApp": "Most used apps",
+      "category": "{{name}} {{time}}"
     },
     "setup": {
       "title": "Set up app lock",
-      "progress": "Step {{current}} of {{total}}",
       "start": "Start",
-      "next": "Continue",
-      "skip": "Skip",
       "finish": "Finish",
-      "granted": "Permission granted.",
-      "returnHint": "After granting it, come back here.",
       "intro": {
         "title": "How app lock works",
-        "body": "You choose apps to limit. Each day you get Free Time for those apps, and it grows when you are productive. When it runs out, the apps are blocked until tomorrow.",
-        "privacy": "Lazybreaker only records app names and how long they were used. Your screen, messages and typing are never read.",
-        "safe": "Phone, SMS, maps, the banking apps you choose, and Lazybreaker are never blocked.",
-        "safeDesktop": "Explorer, Task Manager, Settings, Phone Link, Maps, the apps you choose, and Lazybreaker are never blocked."
+        "body": "Choose the apps that take up your time. Each day you get Free Time to use them, and it grows whenever you focus. When it runs out, the apps lock until tomorrow.",
+        "privacy": "Only app names and how long you used them are recorded. Your screen, messages, and typing are never read.",
+        "safe": "Phone, SMS, maps, and the banking apps you choose are never locked.",
+        "safeDesktop": "Explorer, Task Manager, Settings, and the apps you allow are never locked."
       },
       "usageAccess": {
-        "title": "Usage Access permission",
-        "why": "So Lazybreaker knows which app is open and for how long.",
-        "points": {
-          "1": "Used to count the Free Time you use.",
-          "2": "The data stays on your phone and syncs only as minutes per app.",
-          "3": "On the next screen, find Lazybreaker and turn it on."
-        },
-        "open": "Open Usage Access settings"
+        "title": "Usage access",
+        "why": "So Lazybreaker knows which app is open and for how long. What's inside isn't read; only the minutes are saved."
       },
       "overlay": {
         "title": "Display over other apps",
-        "why": "So the block screen can appear over an app whose Free Time has run out.",
-        "points": {
-          "1": "Only used for the block screen and warnings.",
-          "2": "On the next screen, turn it on for Lazybreaker."
-        },
-        "open": "Open Display over other apps"
+        "why": "So the lock screen can appear over an app that ran out of time. Used only for the lock screen and its warnings."
       },
       "notifications": {
-        "title": "Notifications permission",
-        "why": "To show remaining Free Time and warn you before it runs out.",
-        "points": {
-          "1": "Android requires an ongoing notification while app lock runs.",
-          "2": "You can skip this, but you will not see warnings."
-        },
-        "open": "Allow notifications"
+        "title": "Notifications",
+        "why": "To show the Free Time you have left and warn you before it runs out. While the lock is on, Android requires one notification that is always visible."
       },
       "battery": {
-        "title": "Keep app lock running",
-        "why": "Some phones stop background apps to save battery. If Lazybreaker is stopped, apps are no longer locked and a lock-off penalty applies.",
-        "open": "Turn off battery optimization",
+        "title": "Keep the lock running",
+        "why": "Some phones stop apps to save battery. If Lazybreaker is stopped too, your apps are no longer locked.",
         "appDetails": "Open app info",
-        "oemTitle": "Guide for {{brand}}",
+        "oemTitle": "On {{brand}} phones",
         "guideLink": "Full guide on dontkillmyapp.com",
         "oem": {
           "xiaomi": "Open Security › Permissions › Autostart and enable Lazybreaker. Then in App info › Battery saver choose \"No restrictions\".",
@@ -2223,123 +2207,133 @@
       },
       "apps": {
         "title": "Choose apps to limit",
-        "why": "Games, social media and video are pre-selected as suggestions. Essential apps are not listed.",
-        "save_one": "Save {{count}} app",
-        "save_other": "Save {{count}} apps",
+        "why": "Games, social media, and video are already ticked. Phone, SMS, and maps aren't listed because they are never locked.",
+        "whyDesktop": "Games, social media, and video are already ticked. Essential Windows apps aren't listed.",
+        "search": "Search apps",
+        "noMatch": "No matching apps.",
+        "save_one": "Limit {{count}} app",
+        "save_other": "Limit {{count}} apps",
         "loading": "Loading app list",
         "pickExe": "Choose another .exe file",
-        "pickFailed": "That file cannot be limited: choose an .exe that is not an essential Windows app or Lazybreaker."
+        "pickFailed": "That file can't be limited. Choose an .exe that isn't an essential Windows app.",
+        "saveNone": "Limit apps",
+        "none": "Choose at least one app."
       },
       "quota": {
-        "title": "Daily base allowance",
-        "why": "This is your starting Free Time each day, before bonuses and time earned from productive work. From the second week it adapts to how well you hit last week’s target.",
-        "hint": "You can change it anytime in Settings.",
-        "save": "Save & continue"
+        "title": "Free Time each day",
+        "why": "Shared by all the apps you chose, and it grows whenever you focus. You can change it anytime."
       },
       "test": {
-        "title": "Try the block screen",
-        "why": "Tap \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears and closes by itself.",
-        "run": "Try blocking",
-        "missing": "Usage Access and Display over other apps are not granted yet. Go back to the permission steps.",
-        "failed": "App lock could not start. Check the permissions and try again.",
-        "whyDesktop": "Click \"Try blocking\", then open one of your limited apps within 1 minute. A test block screen appears on top and closes by itself."
+        "title": "Try the lock screen",
+        "why": "Tap \"Try the lock\", then open one of your limited apps within 1 minute. The lock screen appears, then closes by itself.",
+        "run": "Try the lock",
+        "ready": "Now open one of those apps.",
+        "missing": "The lock can't start yet because this permission is missing: {{names}}.",
+        "allow": "Give permission",
+        "failed": "The lock couldn't start. Check the permissions, then try again."
       }
     },
     "settings": {
-      "title": "Alarms & Lock",
-      "description": "Free time, Lazy Lock, emergency unlock, and alarms.",
+      "title": "Alarms & Lock settings",
       "cancel": "Cancel",
-      "quotaTitle": "Free Time",
-      "quotaHint": "The base adapts to last week’s target when adaptive is on.",
-      "base": "Base allowance",
-      "min": "Minimum per day",
-      "max": "Maximum per day",
-      "minutesUnit": "min",
-      "seconds": "sec",
-      "adaptive": "Adapt every week",
-      "adaptiveHint": "Hit your target → more; far below → less.",
-      "rollover": "Carry leftovers to tomorrow",
-      "rolloverHint": "Up to {{max}} minutes.",
-      "warn": "Warn before it runs out (minutes)",
-      "warnError": "Enter up to 5 numbers 1–60, separated by commas.",
-      "lazyLockHint": "Locks limited apps in the evening if you have not been productive enough.",
-      "lazyLockEnabled": "Turn on Lazy Lock",
-      "checkTime": "Check time",
-      "minProgress": "Minimum target progress",
-      "unlockSession": "Session to unlock",
-      "emergencyTitle": "Emergency unlock",
-      "emergencyHint": "Emergency time reduces tomorrow’s Free Time (×{{multiplier}}).",
-      "emergencyEnabled": "Allow emergency unlock",
-      "emergencyMax": "Maximum per day",
-      "emergencyWait": "Waiting time",
-      "serviceTitle": "App lock on this phone",
-      "serviceOn": "App lock is running.",
-      "serviceOff": "App lock is off.",
-      "start": "Turn on app lock",
-      "stop": "Turn off app lock",
+      "device": "Lock on this device",
+      "deviceSwitch": "App lock",
+      "deviceOn": "On.",
+      "deviceOff": "Off, so every app can be opened.",
+      "test": "Try the lock screen",
       "stopTitle": "Turn off app lock?",
-      "stopDescription": "While it is off, apps are not blocked and tomorrow’s Free Time is reduced.",
+      "stopDescription": "Every app can be opened. If it stays off for more than 30 minutes, tomorrow's Free Time drops by {{time}}.",
       "stopConfirm": "Turn off",
-      "allowedTitle": "Always allowed",
-      "allowedHint": "Apps here are never blocked, such as banking apps. Phone, SMS, maps and Lazybreaker are already safe.",
+      "leisure": "Free Time",
+      "base": "Allowance per day",
+      "warn": "Warn before it runs out",
+      "warnNone": "No warning",
+      "warnTimes": "{{times}} minutes before",
+      "adaptive": "Adjust every week",
+      "adaptiveNote": "The allowance goes up when you reached last week's target, and down when you were far from it.",
+      "range": "Adjustment limits",
+      "rangeSummary": "Between {{min}} and {{max}}.",
+      "min": "At least",
+      "max": "At most",
+      "rollover": "Carry leftovers to tomorrow",
+      "rolloverNote": "{{max}} at most.",
+      "night": "Night lock",
+      "nightOn": "From {{time}}, limited apps lock if you haven't focused for {{required}} that day. They open again after {{unlock}} of focus.",
+      "nightOff": "Locks limited apps in the evening if you haven't focused enough that day.",
+      "nightTime": "Starts at",
+      "nightRequired": "Lock if that day's focus is under",
+      "nightRequiredChoice": "{{time}} ({{percent}}% of target)",
+      "nightUnlock": "Opens again after focusing for",
+      "emergency": "Emergency unlock",
+      "emergencyMax": "At most per day",
+      "emergencyWait": "Wait first",
+      "noWait": "No waiting",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "allowed": "Always allowed",
+      "allowedHint": "Phone, SMS, maps, and Lazybreaker are always allowed. Add others, such as banking apps.",
+      "allowedOther": "Phone, SMS, maps, and Lazybreaker are always allowed. Others, such as banking apps, are added from the Lazybreaker app.",
       "allowedRemove": "Remove {{app}} from the list",
-      "remove": "Remove",
       "allowedAdd": "Add an app",
-      "allowedPick": "Choose an app…",
+      "allowedPick": "Choose an app",
       "allowedAddButton": "Add",
-      "serviceStalled": "App lock is on but not running (stopped by the system). Tap Turn on app lock, then check the battery settings.",
-      "open": "Alarms & Lock settings"
+      "allowedAdded": "\"{{app}}\" is always allowed",
+      "allowedRemoved": "\"{{app}}\" follows the lock again",
+      "allowedUnnamed": "App on another device",
+      "rangeMax": "{{max}} at most.",
+      "emergencyOn": "Opens a locked app for {{grant}}, {{times}} a day at most. Each time, tomorrow's Free Time drops by {{cost}}.",
+      "emergencyOff": "A locked app can't be opened early, whatever the reason.",
+      "change": "Change the rules"
     },
     "block": {
       "label": "Locked app screen",
       "title": {
         "quota_exhausted": "Free Time is used up for today",
         "schedule": "It's time to focus",
-        "lazy_lock": "Lazy Lock is on",
-        "session_focus": "A focus session is running",
+        "lazy_lock": "Night lock is on",
+        "session_focus": "You're focusing",
         "app_cap": "Today's limit for {{app}} is reached",
-        "test": "Test block works"
+        "test": "The lock screen works"
       },
       "message": {
-        "quota_exhausted": "Earn more Free Time with productive sessions: every 30 focused minutes = +10 minutes.",
-        "schedule_strict": "{{title}} is in progress. Strict lock: it can't be opened until the schedule ends.",
-        "schedule_focus": "{{title}} is in progress. This app opens again when the schedule ends.",
-        "lazy_lock": "You've done {{progress}} of {{required}} productive minutes today. Finish a {{minutes}}-minute focus session to unlock.",
-        "session_focus": "You're in a {{session}} session. Finish or end it first.",
-        "app_cap": "Today's limit for {{app}} is used up. Other limited apps still work while Free Time lasts.",
-        "test": "This is what a blocked app looks like. This screen closes by itself in 10 seconds."
+        "quota_exhausted": "It grows whenever you focus: 30 minutes of focus adds 10 minutes.",
+        "schedule_strict": "{{title}} is in progress. This app can only be opened after it ends.",
+        "schedule_focus": "{{title}} is in progress. This app opens again after it ends.",
+        "lazy_lock": "You've focused {{progress}} of {{required}} minutes today. Finish {{minutes}} minutes of focus to unlock it.",
+        "session_focus": "{{session}} is still running. Finish or stop it first.",
+        "app_cap": "Other limited apps can still be opened while Free Time lasts.",
+        "test": "This is what a locked app looks like. This screen closes by itself in 10 seconds."
       },
       "minimized": "{{app}} has been minimized.",
-      "kill_one": "{{app}} will be closed in {{count}} second because it keeps reopening while blocked. Save your work now.",
-      "kill_other": "{{app}} will be closed in {{count}} seconds because it keeps reopening while blocked. Save your work now.",
+      "kill_one": "{{app}} will be closed in {{count}} second because it keeps being opened while locked. Save your work now.",
+      "kill_other": "{{app}} will be closed in {{count}} seconds because it keeps being opened while locked. Save your work now.",
       "focus": "Start {{minutes}}-minute focus",
-      "openSession": "Open session",
+      "openSession": "View focus",
       "back": "Go back",
       "done": "Done",
-      "emergency": "Emergency access",
+      "emergency": "Emergency unlock",
       "emergencyWait_one": "Take a breath. The button unlocks in {{count}} second.",
       "emergencyWait_other": "Take a breath. The button unlocks in {{count}} seconds.",
       "emergencyReady": "If it really is an emergency, tick the box and open.",
-      "emergencyCommit_one": "I understand this {{count}} minute will reduce tomorrow's Free Time.",
-      "emergencyCommit_other": "I understand these {{count}} minutes will reduce tomorrow's Free Time.",
-      "emergencyConfirm": "Open with emergency access",
-      "emergencyExhausted": "You've used all emergency access for today."
+      "emergencyCommit_one": "I know this {{count}} minute reduces tomorrow's Free Time.",
+      "emergencyCommit_other": "I know these {{count}} minutes reduce tomorrow's Free Time.",
+      "emergencyConfirm": "Open now",
+      "emergencyExhausted": "You've used every emergency unlock for today."
     },
     "how": {
       "title": "How Free Time works",
       "steps": [
-        "Every day you get a Free Time allowance for games & social media.",
-        "Whenever you focus (Productive timer, reading), the allowance grows.",
-        "Out of time? Limited apps lock. Calls, SMS, maps, and banking never lock."
+        "Every day you get an allowance for the games and social media you limit.",
+        "It grows whenever you focus or read a book.",
+        "When it runs out, the apps lock until tomorrow. Phone, SMS, and maps are never locked."
       ]
     },
     "today": {
       "title": "Free Time",
       "left": "{{time}} left",
-      "over": "{{time}} over"
+      "over": "{{time}} over",
+      "used": "{{used}} of {{granted}} used"
     },
-    "desktopTitle": "Alarms and auto silence run on Android phones",
-    "desktopNote": "You can still set them up here. App locks run on this computer.",
     "during": {
       "locks": "Locks apps",
       "silent": "Phone silent",
@@ -2355,6 +2349,7 @@
       "description": "Your phone's sound returns when the schedule ends. Alarms still ring.",
       "onlyThis": "Only this schedule",
       "soundOf": "Sound during {{name}}",
+      "which": "What gets silenced",
       "pick": "Choose others",
       "callers": "Can still call you",
       "starred": "Starred contacts",
@@ -2375,11 +2370,10 @@
         "silent": "Silent"
       },
       "accessTitle": "Allow Do Not Disturb control",
-      "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule is running.",
+      "accessBody": "Android asks for special access so Lazybreaker can silence your phone while a schedule runs. Your notifications aren't read, and you can remove access anytime.",
       "accessSteps": [
         "On the next screen, find Lazybreaker and turn it on.",
-        "Come back here. Your choice turns on right away.",
-        "Your notifications are never read. You can remove access anytime."
+        "Come back here. Silence turns on right away."
       ],
       "accessOpen": "Open settings",
       "accessLater": "Not now",
@@ -2398,41 +2392,68 @@
     },
     "lock": {
       "title": "App lock",
-      "leisure": "{{minutes}} minutes of Free Time",
-      "leisureNone": "Free Time",
-      "used": "{{used}} of {{granted}} minutes used",
-      "none": "Not calculated yet today. See how it works.",
-      "locked": "Lazy Lock is on: games and social media are locked.",
-      "apps": "Limited apps",
-      "appsCount_one": "{{count}} app",
-      "appsCount_other": "{{count}} apps",
-      "appsNone": "No apps chosen yet"
+      "intro": "Choose the games or social media that take up your time. Each day you get an allowance to use them, and it grows whenever you focus.",
+      "introOther": "Set it up from the Lazybreaker app on Android or Windows.",
+      "uncounted": "Not calculated yet today",
+      "apps_one": "{{count}} app",
+      "apps_other": "{{count}} apps",
+      "off": "The lock on this device is off, so every app can be opened.",
+      "stalled": "The lock stopped by itself, usually because of battery saving.",
+      "turnOn": "Turn on",
+      "turnedOn": "App lock is on",
+      "turnedOff": "App lock is off",
+      "night": "Night lock is on. Limited apps open again after {{minutes}} of focus.",
+      "focus": "Start focus"
+    },
+    "category": {
+      "game": "Games",
+      "social": "Social media",
+      "video": "Video",
+      "chat": "Chat",
+      "browser": "Browser",
+      "other": "Other"
     }
   },
   "wakeup": {
     "title": "Alarms",
-    "emptyTitle": "No alarms yet",
-    "emptyDescription": "Alarms that only stop once you are really awake.",
-    "action": "Create your first alarm",
-    "morningTitle": "Morning screen",
     "add": "Add alarm",
-    "next": "Rings {{time}}",
-    "noNext": "Not ringing in the next 7 days",
-    "off": "Off",
-    "toggle": "Enable {{label}}",
-    "testRing": "Test sound",
-    "testRingDone": "The alarm rings for 5 seconds at full volume.",
-    "testRingFailed": "Sound test failed. Make sure the Android app is up to date.",
+    "all": "All alarms",
+    "toggle": "Turn on {{label}}",
+    "nextAlarm": "Next alarm",
+    "panel": {
+      "emptyTitle": "No alarms yet",
+      "emptyNote": "These alarms only stop once you show your face or answer sums, so you cannot switch them off in your sleep.",
+      "offTitle": "All alarms are off",
+      "offNote": "Turn one on below, or add a new one.",
+      "cityTitle": "Add your city first",
+      "cityNote": "\"{{name}}\" follows a prayer time, which is worked out from your city.",
+      "city": "Add city"
+    },
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "at": "{{day}} at {{time}}",
+      "in": "in {{time}}",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "soon": "in a moment"
+    },
+    "rings": "\"{{name}}\" rings {{when}}",
+    "saved": "\"{{name}}\" saved",
+    "switchedOn": "\"{{name}}\" is on",
+    "switchedOff": "\"{{name}}\" is off",
+    "missingEvent": "Its schedule was deleted. Choose another one.",
+    "eventOver": "Its schedule has passed, so it will not ring again.",
+    "needsCity": "Its time cannot be worked out yet.",
+    "meeting": "the team meeting",
     "permissionsMissing": "Permissions incomplete: alarms may be late or not appear on the lock screen.",
     "fixPermissions": "Complete permissions",
-    "cameraMissing": "No camera permission: camera challenges are replaced with math.",
-    "needsLocation": "Set your location in Settings › Productive so prayer alarms can be calculated.",
-    "missingEvent": "The linked schedule was deleted, so this alarm is off.",
+    "cameraMissing": "No camera permission, so the face challenge is replaced with sums.",
     "repeat": {
       "once": "Once",
       "everyday": "Every day",
-      "weekdays": "Mon–Fri",
-      "weekend": "Sat–Sun"
+      "range": "{{from}} to {{to}}",
+      "every": "Every {{days}}"
     },
     "days": {
       "1": "Mon",
@@ -2452,47 +2473,54 @@
       "6": "Saturday",
       "7": "Sunday"
     },
-    "linked": {
-      "start": "Start of {{title}}",
-      "end": "End of {{title}}",
-      "before_one": "{{count}} minute before {{what}}",
-      "before_other": "{{count}} minutes before {{what}}",
-      "after_one": "{{count}} minute after {{what}}",
-      "after_other": "{{count}} minutes after {{what}}",
-      "exact": "Exactly at {{what}}"
-    },
-    "sick": {
-      "title": "Sick Mode",
-      "description": "For 24 hours every camera challenge becomes math. Health comes first.",
-      "turnOn": "Turn on for 24 hours",
-      "turnOff": "Turn off",
-      "until": "On until {{time}}"
+    "moment": {
+      "before": "{{time}} before {{what}}",
+      "after": "{{time}} after {{what}}",
+      "exact": "When {{what}}",
+      "atPrayer": "Exactly at {{what}}",
+      "start": "it starts",
+      "end": "it ends",
+      "wake": "you wake up",
+      "bed": "you go to bed",
+      "starts": "{{title}} starts",
+      "ends": "{{title}} ends"
     },
     "form": {
       "newTitle": "New alarm",
       "editTitle": "Edit alarm",
-      "label": "Alarm name",
-      "labelPlaceholder": "e.g. Morning class",
       "timeMode": "Ring time",
       "modes": {
         "fixed": "Fixed time",
-        "linked_event": "Follow a schedule",
-        "linked_prayer": "Follow prayer time"
+        "linked_event": "With schedule",
+        "linked_prayer": "With prayer"
       },
       "time": "Time",
-      "repeat": "Repeat",
-      "repeatHint": "No days selected = rings once.",
+      "repeat": "Days",
+      "onceHint": "Once only. Choose days to repeat it.",
       "event": "Schedule",
       "eventPlaceholder": "Choose a schedule",
-      "noEvents": "No schedule to link yet.",
-      "anchor": "Anchor",
-      "anchors": {
-        "start": "When it starts",
-        "end": "When it ends"
-      },
+      "noEvents": "No schedule with a time yet.",
+      "addEvent": "Add schedule",
       "prayer": "Prayer",
-      "offset": "Shift",
+      "moment": "Rings",
+      "label": "Name (optional)",
+      "stop": "How to stop it",
+      "stopMode": {
+        "face_math": "Face, then sums",
+        "random": "One of them, changing every morning",
+        "face": "Face only",
+        "math": "Sums only"
+      },
+      "faceHint": "Show your face with eyes open for 3 seconds, then blink or turn your head. If the camera fails, it becomes sums.",
+      "mathHint": "Three sums, no camera.",
+      "cameraNeeded": "The face challenge needs camera permission on this phone.",
+      "grantCamera": "Allow camera",
+      "more": "Sound and snooze",
+      "moreSummary": "{{sound}}, volume {{volume}}%, {{snooze}}.",
+      "moreSummaryShort": "{{sound}}, volume {{volume}}%.",
       "sound": "Sound",
+      "listen": "Listen",
+      "listenFailed": "The sound cannot be played yet. Update the app first.",
       "sounds": {
         "loud_1": "Siren",
         "loud_2": "Fast bell",
@@ -2501,120 +2529,101 @@
         "loud_5": "Rising tone"
       },
       "volume": "Volume {{value}}%",
-      "ramp": "Gradual volume",
+      "ramp": "Volume at first",
       "rampNone": "Loud right away",
-      "seconds_one": "{{count}} second",
-      "seconds_other": "{{count}} seconds",
+      "rampSeconds_one": "Soft first, loud after {{count}} second",
+      "rampSeconds_other": "Soft first, loud after {{count}} seconds",
       "vibrate": "Vibrate",
-      "challenges": "Challenges",
-      "challengesHint": "The alarm only stops after the challenges. If the camera fails, math is always available as a fallback.",
-      "challengeMode": "How to run them",
-      "challengeModes": {
-        "sequence": "All in order",
-        "random_one": "One random each morning"
-      },
       "snooze": "Snooze",
       "snoozeOff": "No snooze",
-      "snoozeTimes_one": "{{count}}× · {{minutes}} min",
-      "snoozeTimes_other": "{{count}}× · {{minutes}} min",
-      "snoozeHint": "Snooze is only possible after passing the face challenge, and removes the wake bonus.",
+      "snoozeTimes_one": "Up to {{count}} time, {{minutes}} minutes",
+      "snoozeTimes_other": "Up to {{count}} times, {{minutes}} minutes each",
+      "snoozeHint": "The snooze button only appears after the face challenge, and the on-time bonus is lost.",
       "maxRing": "Stop by itself after",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
-      "advanced": "Sound & more",
       "save": "Save",
-      "delete": "Delete alarm",
-      "deleteTitle": "Delete alarm “{{label}}”?",
+      "delete": "Delete",
+      "deleteTitle": "Delete \"{{label}}\"?",
       "deleteDescription": "This alarm will no longer ring on any phone.",
-      "cameraNeeded": "Camera challenges need camera permission on this phone.",
-      "grantCamera": "Allow camera",
-      "syncNote": "Alarms created here ring on the phone after the Android app syncs.",
-      "notFound": "Alarm not found.",
-      "errors": {
-        "labelRequired": "Name the alarm.",
-        "timeRequired": "Enter the ring time.",
-        "eventRequired": "Choose the linked schedule.",
-        "challengeRequired": "Choose at least one challenge."
-      },
       "cancel": "Cancel",
-      "offsetExact": "Exactly on time",
-      "offsetBefore_one": "{{count}} minute before",
-      "offsetBefore_other": "{{count}} minutes before",
-      "offsetAfter_one": "{{count}} minute after",
-      "offsetAfter_other": "{{count}} minutes after"
-    },
-    "challenge": {
-      "face": "Face",
-      "math": "Math"
-    },
-    "challengeDesc": {
-      "face": "Face with eyes open for 3 seconds, then blink or turn your head.",
-      "math": "Answer 3 sums. No camera."
+      "ringsAt": "Rings {{when}}.",
+      "ringsWhenSaved": "This alarm is off. Once saved, it rings {{when}}.",
+      "cityFirst": "After saving, add your city so the time can be worked out.",
+      "needsEvent": "Add the schedule first, or choose a fixed time.",
+      "neverRings": "This schedule has passed, so the alarm will not ring.",
+      "muted": "Alarms are muted right now, so this one stays silent too.",
+      "onPhone": "It rings on the Android phone signed in to your account.",
+      "notFound": "This alarm no longer exists.",
+      "leaveHint": "Your changes to this alarm have not been saved.",
+      "errors": {
+        "timeRequired": "Enter the ring time.",
+        "eventRequired": "Choose the schedule to follow."
+      }
     },
     "setup": {
       "title": "Alarm permissions",
-      "progress": "Step {{current}} of {{total}}",
-      "granted": "Permission granted.",
-      "open": "Open settings",
-      "next": "Next",
-      "skip": "Skip",
-      "done": "Done",
+      "allDone": "All permissions granted. Your alarms are ready to ring.",
+      "ready": "Alarm permissions are complete",
       "exactAlarm": {
         "title": "Exact alarms",
-        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. Lazybreaker uses the system alarm clock, which still rings in battery saver."
+        "why": "Without this, Android may delay alarms by minutes, especially when the phone has been idle. With it, alarms still ring in battery saver."
       },
       "fullScreenIntent": {
         "title": "Full screen when locked",
-        "why": "So the alarm screen appears over the lock screen right away, not as a small notification that is easy to ignore."
+        "why": "So the alarm screen appears over the lock screen right away, not as a small notification that is easy to miss."
       },
       "notifications": {
         "title": "Notifications",
-        "why": "Alarms are shown through an alarm-category notification. Without this, Android does not show the alarm screen."
+        "why": "Android shows alarms through a notification. Without this, the alarm screen does not appear."
       },
       "camera": {
         "title": "Camera",
-        "why": "To turn off an alarm with your face. Images are processed on the phone only: never stored or sent anywhere. Without it, the challenge becomes math."
+        "why": "To turn off an alarm with your face. Images are processed on the phone only: never stored or sent anywhere. Without it, the challenge becomes sums."
       }
     },
-    "stats": {
-      "title": "Last 30 days",
-      "onTime": "On time",
-      "onTimeValue": "{{done}} of {{total}}",
-      "average": "Average time to wake",
-      "hardest": "Slowest challenge",
-      "none": "No alarm has rung yet.",
-      "duration": "{{minutes}} min {{seconds}} s",
-      "emergencies": "Stopped for emergency",
-      "times_one": "Once",
-      "times_other": "{{count}} times"
+    "sick": {
+      "title": "Sick Mode",
+      "description": "For 24 hours, the face challenge is replaced with sums.",
+      "until": "The face challenge is replaced with sums until {{time}}."
     },
-    "tomorrowAt": "tomorrow {{time}}",
+    "testRing": "Test sound",
+    "testRingHint": "Rings for 5 seconds at full volume.",
+    "testRingAction": "Ring",
+    "testRingDone": "The alarm rings for 5 seconds.",
+    "testRingFailed": "Sound test failed. Make sure the app is up to date.",
+    "history": {
+      "title": "Last 30 days",
+      "onTime": "Woke up on time",
+      "value_one": "{{done}} of {{count}} time",
+      "value_other": "{{done}} of {{count}} times",
+      "average": "Alarms stop after {{time}} on average.",
+      "slowest": "The slowest part is {{name}}.",
+      "challenge": {
+        "face": "the face challenge",
+        "math": "the sums"
+      },
+      "emergencies_one": "Stopped in an emergency {{count}} time.",
+      "emergencies_other": "Stopped in an emergency {{count}} times.",
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
     "morning": {
       "greeting": {
-        "morning": "Good morning!",
-        "day": "Hi, have a productive day!"
+        "morning": "Good morning",
+        "day": "You are up"
       },
-      "onTime": "Woke up on time. Free Time bonus +{{minutes}} minutes.",
-      "late": "You're up. Tomorrow, stop the alarm within 5 minutes to earn the bonus.",
-      "prayerUntil": "{{prayer}} until {{time}}",
-      "prayerNext": "{{prayer}} at {{time}}",
-      "prayerTitle": "Prayer",
-      "scheduleTitle": "First things today",
-      "noSchedule": "Nothing else scheduled today.",
-      "routineTitle": "First preparation step",
+      "onTime": "Up on time, so you get {{minutes}} more minutes of Free Time.",
+      "late": "Stop the alarm within 5 minutes tomorrow to earn more Free Time.",
+      "first": "First up",
+      "after": "After that",
+      "prayerUntil": "Until {{time}}",
+      "noSchedule": "Nothing else scheduled today",
+      "free": "Your day is open. Choose one thing to work on.",
       "start": "Start the day"
     },
-    "emptyHighlights": [
-      "The alarm stops only after you finish a challenge",
-      "A face challenge (blink or turn) or a math problem",
-      "There is always a fallback if the camera fails"
-    ],
-    "addShort": "Add",
-    "addFirst": "Add your first alarm",
     "mute": {
       "title": "Mute alarms",
-      "hint": "For hospitals or quiet places",
-      "description": "All alarms are muted. Their notifications still appear.",
+      "short": "Mute",
+      "description": "For hospitals or quiet places. All alarms are muted, their notifications still appear.",
       "until": "Until when",
       "untilChoice": {
         "hours": "8 hours from now",
@@ -2630,12 +2639,11 @@
       "active": "Alarms muted",
       "activeUntil": "{{mode}}, until {{time}}",
       "activeManual": "{{mode}}, until turned back on",
-      "undo": "Unmute",
+      "undo": "Turn back on",
       "today": "Alarms are muted until {{time}}.",
       "todayManual": "Alarms are muted until you turn them back on.",
       "done": "The alarm stopped. If you are still in the same place, mute the other alarms too."
-    },
-    "nextAlarm": "Next alarm"
+    }
   },
   "coach": {
     "title": "AI Coach",
@@ -2648,7 +2656,7 @@
         "productive": "Productive minutes per day, per activity type, and per hour",
         "targets": "Daily target, streak, and average focus rating",
         "quota": "Free Time earned & used, per app category",
-        "checkins": "Check-in counts, on-time wake-ups, Lazy Lock, and emergency unlocks"
+        "checkins": "Check-in counts, on-time wake-ups, Night lock, and emergency unlocks"
       },
       "neverTitle": "What is never sent",
       "never": "Task titles, notes, book content, location, photos/camera, and transaction lists.",
@@ -3614,10 +3622,7 @@
       "whenHint": "This month’s money was already split the old way.",
       "whenNow": "Split this month again",
       "whenNext": "From the next money in",
-      "leaveTitle": "Discard changes?",
-      "leaveHint": "The new split has not been saved.",
-      "leave": "Discard",
-      "stay": "Keep editing"
+      "leaveHint": "The new split has not been saved."
     },
     "goals": {
       "title": "Goals",
@@ -4100,5 +4105,19 @@
       "meeting": "Example: Committee meeting",
       "blank": "Example: Daily journal"
     }
+  },
+  "steps": {
+    "progress": "Step {{current}} of {{total}}",
+    "open": "Open settings",
+    "allow": "Allow",
+    "next": "Next",
+    "later": "Not now",
+    "done": "Done",
+    "granted": "Permission granted.",
+    "given": "{{name}} is allowed.",
+    "howSettings": "On the next screen, find Lazybreaker and turn it on. Then come back here.",
+    "howDialog": "In the window that appears, choose Allow.",
+    "refused": "Not allowed yet. Open it again, find Lazybreaker and turn it on.",
+    "refusedDialog": "Not allowed yet. Try again and choose Allow. If the app settings open, tap Permissions first."
   }
 }

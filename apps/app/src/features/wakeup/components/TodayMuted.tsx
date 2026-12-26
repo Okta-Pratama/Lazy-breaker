@@ -16,7 +16,12 @@ export function TodayMuted() {
   if (!mute || !ctx) return null;
   const text = mute.until
     ? t('wakeup.mute.today', {
-        time: formatRing(new Date(mute.until), now, ctx.timeZone, i18n.language, t),
+        time: formatRing(new Date(mute.until), {
+          now,
+          timeZone: ctx.timeZone,
+          locale: i18n.language,
+          t,
+        }),
       })
     : t('wakeup.mute.todayManual');
   return (

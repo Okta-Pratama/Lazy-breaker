@@ -1,8 +1,9 @@
 import { guardSettingsSchema, newId, type RowOf } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { currentDeviceId } from '@/app/data/device';
 import { androidPlatformWith, desktopPlatformWith, FakeGuard } from '@/test/fake-guard';
 import { androidPlatformWithWake, FakeSoundMode, FakeWakeAlarm } from '@/test/fake-wake';
 import { renderApp, TEST_USER } from '@/test/render-app';
@@ -64,30 +65,98 @@ async function seedLedger(db: LazyBreakerDb, day: string) {
   });
 }
 
-describe('Lazy Guard di web', () => {
-  it('belum ada data hari ini → menjelaskan cara kerja Waktu Santai (About #154)', async () => {
-    await renderApp('/guard/stats');
-    expect(await screen.findByRole('heading', { name: 'Cara kerja Waktu Santai' })).toBeVisible();
-    expect(screen.getByText(/Telepon, SMS, maps, dan bank tidak pernah dikunci/)).toBeVisible();
-    expect(screen.queryByText('Dari mana angka ini?')).toBeNull();
+/** Aplikasi yang dibatasi di perangkat [deviceId]. */
+const addApp = (db: LazyBreakerDb, deviceId: string, patch: Partial<RowOf<'guard_apps'>> = {}) =>
+  createRepository(db, 'guard_apps', deps()).create({
+    device_id: deviceId,
+    app_id: 'com.mobile.legends',
+    display_name: 'Mobile Legends',
+    category: 'game',
+    is_limited: true,
+    daily_cap_minutes: null,
+    ...patch,
   });
 
-  it('menampilkan sisa Waktu Santai dan alasan kuota dari data sinkron', async () => {
+const guardOf = async (db: LazyBreakerDb) =>
+  guardSettingsSchema.parse((await db.rows('user_settings').get(TEST_USER))?.guard ?? {});
+
+const limitedIds = async (db: LazyBreakerDb) =>
+  (await db.rows('guard_apps').toArray())
+    .filter((a) => a.is_limited)
+    .map((a) => a.app_id)
+    .sort();
+
+/** Kembali dari layar pengaturan Android. */
+const comeBack = () =>
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+  });
+
+const ALL_GRANTED = {
+  usageAccess: true,
+  overlay: true,
+  notifications: true,
+  ignoringBatteryOptimizations: true,
+};
+
+/** HP yang kuncinya sudah dipasang: semua izin ada dan satu aplikasi dibatasi. */
+async function installed(path: string, set: (guard: FakeGuard) => void = () => undefined) {
+  const guard = new FakeGuard();
+  guard.permissions = { ...ALL_GRANTED };
+  guard.status = { ...guard.status, enabled: true, running: true, canBlock: true };
+  set(guard);
+  const platform = androidPlatformWith(guard);
+  const app = await renderApp(path, { platform });
+  const deviceId = await currentDeviceId(platform, TEST_USER, Date.now());
+  await addApp(app.db, deviceId);
+  return { ...app, guard, deviceId };
+}
+
+describe('Waktu Santai di web', () => {
+  it('belum ada data → menjelaskan cara kerjanya saja (About #154)', async () => {
+    await renderApp('/guard/stats');
+    expect(await screen.findByRole('heading', { name: 'Cara kerja Waktu Santai' })).toBeVisible();
+    expect(screen.getByText(/Telepon, SMS, dan peta tidak pernah dikunci/)).toBeVisible();
+    expect(screen.queryByRole('region', { name: '7 hari terakhir' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Atur kunci aplikasi' })).toBeNull();
+  });
+
+  it('sisa hari ini di Alarm & Kunci, lalu asal jatahnya di halaman Waktu Santai', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
+    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
+    expect(await within(lock).findByText('Sisa 50 mnt')).toBeInTheDocument();
+    expect(within(lock).getByText('Terpakai 30 mnt dari 1 jam 20 mnt')).toBeInTheDocument();
+    await userEvent.click(within(lock).getByRole('link', { name: 'Waktu Santai' }));
+
+    expect(await screen.findByRole('heading', { name: /^50\smnt$/ })).toBeInTheDocument();
     expect(
-      await screen.findByText('Alarm dan kunci berjalan di aplikasi Lazybreaker'),
+      screen.getByText('Terpakai 30 mnt dari 1 jam 20 mnt, dihitung dari semua perangkatmu.'),
     ).toBeInTheDocument();
-    const left = await screen.findByRole('link', { name: '50 menit Waktu Santai' });
-    expect(screen.getByText('Terpakai 30 dari 80 menit')).toBeInTheDocument();
-    await userEvent.click(left);
-    expect(await screen.findByRole('img', { name: 'Sisa 50 dari 80 menit' })).toBeInTheDocument();
-    expect(screen.getByText('Terpakai 30 dari 80 menit.')).toBeInTheDocument();
-    await userEvent.click(screen.getByText('Dari mana angka ini?'));
-    expect(screen.getByText('Jatah dasar')).toBeInTheDocument();
-    expect(screen.getByText(/mencapai 110% target, jadi jatah dasar ×1.25/)).toBeInTheDocument();
-    expect(screen.getByText('Penalti kunci aplikasi dimatikan')).toBeInTheDocument();
-    expect(screen.getByText('-15 mnt')).toBeInTheDocument();
+    const why = screen.getByRole('region', { name: 'Jatah hari ini' });
+    expect(within(why).getByText('Jatah harian')).toBeInTheDocument();
+    expect(
+      within(why).getByText('Bertambah, karena minggu lalu targetmu tercapai 110%.'),
+    ).toBeInTheDocument();
+    expect(within(why).getByText('Kunci mati kemarin')).toBeInTheDocument();
+    expect(within(why).getByText('-15 mnt')).toBeInTheDocument();
+  });
+
+  it('lewat dari jatah disebut berapa lewatnya, bukan "0 menit"', async () => {
+    const { db } = await renderApp('/guard/stats');
+    await seedLedger(db, today());
+    await createRepository(db, 'app_usage_daily', deps()).create({
+      device_id: DEVICE,
+      usage_date: today(),
+      app_id: 'com.instagram.android',
+      foreground_seconds: 7200,
+      launches: 1,
+      blocked_count: 0,
+      is_limited: true,
+    });
+    expect(await screen.findByRole('heading', { name: /^1\sjam\s10\smnt$/ })).toBeInTheDocument();
+    expect(screen.getByText('Lewat hari ini')).toBeInTheDocument();
+    expect(screen.getByText('Merah: lewat dari jatah hari itu.')).toBeInTheDocument();
   });
 
   it('Hari Ini ikut menampilkan sisa Waktu Santai begitu ada datanya', async () => {
@@ -102,48 +171,196 @@ describe('Lazy Guard di web', () => {
     expect(await within(section).findByText('Sisa 50 mnt')).toBeInTheDocument();
   });
 
-  it('statistik menghitung menit dan blokir', async () => {
+  it('tujuh hari terakhir: rincian hari yang dipilih, berapa kali ditutup, dan aplikasinya', async () => {
     const { db } = await renderApp('/guard/stats');
     await seedLedger(db, today());
-    const blocked = await screen.findByText('Diblokir');
-    await waitFor(() =>
-      expect(within(blocked.parentElement as HTMLElement).getByText('2')).toBeInTheDocument(),
+    const week = await screen.findByRole('region', { name: '7 hari terakhir' });
+    expect(within(week).getByRole('status')).toHaveTextContent(
+      /^Hari ini, 30\smnt dari jatah 1\sjam\s20\smnt$/,
     );
-    expect(screen.getByText('com.mobile.legends')).toBeInTheDocument();
-  });
-
-  it('pengaturan menyimpan jatah dasar saat field ditinggalkan', async () => {
-    const { db } = await renderApp('/settings/guard');
-    const field = await screen.findByLabelText('Jatah dasar');
-    await userEvent.clear(field);
-    await userEvent.type(field, '90');
-    fireEvent.blur(field);
-    await waitFor(async () => {
-      const row = await db.rows('user_settings').get(TEST_USER);
-      expect((row?.guard as { baseDailyMinutes?: number }).baseDailyMinutes).toBe(90);
-    });
+    const days = within(week).getAllByRole('button');
+    expect(days).toHaveLength(7);
+    await userEvent.click(days[0] as HTMLElement);
+    expect(within(week).getByRole('status')).toHaveTextContent(/, tidak dibuka$/);
+    const blocked = within(week).getByText('Ditutup karena terkunci').closest('li');
+    expect(within(blocked as HTMLElement).getByText('2 kali')).toBeInTheDocument();
+    const apps = screen.getByRole('region', { name: 'Aplikasi yang paling lama' });
+    expect(within(apps).getByText('com.mobile.legends')).toBeInTheDocument();
   });
 });
 
-describe('Setup Lazy Guard di Windows', () => {
+describe('Aplikasi yang dibatasi', () => {
+  it('sakelar melepas batasnya, dan bisa diurungkan', async () => {
+    const { db } = await renderApp('/guard/apps');
+    await addApp(db, DEVICE);
+    const toggle = await screen.findByRole('switch', { name: 'Batasi Mobile Legends' });
+    expect(screen.getByText('Game')).toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(await screen.findByText('Game, tidak dibatasi')).toBeInTheDocument();
+    expect(await limitedIds(db)).toEqual([]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Urungkan' }));
+    await waitFor(async () => expect(await limitedIds(db)).toEqual(['com.mobile.legends']));
+  });
+
+  it('mengetuk namanya: batas sendiri dipilih dari daftar', async () => {
+    const { db } = await renderApp('/guard/apps');
+    await addApp(db, DEVICE);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mobile Legends' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Mobile Legends' });
+    expect(within(sheet).getByRole('radio', { name: 'Ikut Waktu Santai saja' })).toBeChecked();
+    await userEvent.click(within(sheet).getByRole('radio', { name: /^30\smnt$/ }));
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Game, paling lama 30 mnt sehari')).toBeInTheDocument();
+    expect((await db.rows('guard_apps').toArray())[0]?.daily_cap_minutes).toBe(30);
+  });
+});
+
+describe('Pengaturan kunci', () => {
+  it('jatah dan peringatannya dipilih dari daftar dan langsung tersimpan', async () => {
+    const { db } = await renderApp('/settings/guard');
+    await userEvent.selectOptions(await screen.findByLabelText('Jatah tiap hari'), '90');
+    await waitFor(async () => expect((await guardOf(db)).baseDailyMinutes).toBe(90));
+    await userEvent.selectOptions(screen.getByLabelText('Beri tahu sebelum habis'), '10,5');
+    await waitFor(async () => expect((await guardOf(db)).warnBeforeMinutes).toEqual([10, 5]));
+    await userEvent.selectOptions(screen.getByLabelText('Beri tahu sebelum habis'), 'Tidak usah');
+    await waitFor(async () => expect((await guardOf(db)).warnBeforeMinutes).toEqual([]));
+  });
+
+  it('Kunci malam ditulis sebagai kalimat; isiannya baru terbuka bila mau diubah', async () => {
+    const { db } = await renderApp('/settings/guard');
+    const night = await screen.findByRole('region', { name: 'Kunci malam' });
+    expect(within(night).getByText(/^Mulai 20\.00, aplikasi yang dibatasi terkunci/)).toBeVisible();
+    expect(within(night).queryByLabelText('Mulai jam')).toBeNull();
+    await userEvent.click(within(night).getByRole('button', { name: 'Ubah aturannya' }));
+    await userEvent.selectOptions(within(night).getByLabelText('Terbuka lagi setelah fokus'), '45');
+    expect(await within(night).findByText(/Terbuka lagi setelah fokus 45 mnt\.$/)).toBeVisible();
+    await userEvent.click(within(night).getByRole('switch', { name: 'Kunci malam' }));
+    await waitFor(async () =>
+      expect((await guardOf(db)).lazyLock).toMatchObject({
+        enabled: false,
+        unlockSessionMinutes: 45,
+      }),
+    );
+    await waitFor(() =>
+      expect(within(night).queryByRole('button', { name: 'Ubah aturannya' })).toBeNull(),
+    );
+  });
+
+  it('aplikasi bank yang ditambahkan disimpan beserta namanya, dan bisa dihapus lagi', async () => {
+    const guard = new FakeGuard();
+    const { db } = await renderApp('/settings/guard', { platform: androidPlatformWith(guard) });
+    const select = await screen.findByLabelText('Tambah aplikasi');
+    await userEvent.selectOptions(select, 'id.co.bankbsi');
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah' }));
+    await waitFor(async () =>
+      expect(await guardOf(db)).toMatchObject({
+        alwaysAllowed: expect.arrayContaining(['id.co.bankbsi']) as string[],
+        allowedNames: { 'id.co.bankbsi': 'BSI Mobile' },
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Hapus BSI Mobile dari daftar' }),
+    );
+    await waitFor(async () =>
+      expect((await guardOf(db)).alwaysAllowed).not.toContain('id.co.bankbsi'),
+    );
+  });
+
+  it('di perangkat lain aplikasinya tetap disebut namanya, bukan id paketnya', async () => {
+    const { db } = await renderApp('/settings/guard');
+    await screen.findByRole('region', { name: 'Selalu boleh dibuka' });
+    const settings = await db.rows('user_settings').get(TEST_USER);
+    await createRepository(db, 'user_settings', deps()).update(TEST_USER, {
+      guard: {
+        ...(settings?.guard as object),
+        alwaysAllowed: ['com.android.dialer', 'com.google.android.apps.maps', 'id.co.bankbsi'],
+        allowedNames: { 'id.co.bankbsi': 'BSI Mobile' },
+      },
+    });
+    expect(await screen.findByText('BSI Mobile')).toBeInTheDocument();
+    expect(screen.queryByText(/com\.android\.dialer|id\.co\.bankbsi/)).toBeNull();
+  });
+});
+
+describe('Kunci di HP ini', () => {
+  it('kunci yang mati disebutkan, dan bisa dinyalakan dari situ', async () => {
+    const { guard } = await installed('/guard', (g) => {
+      g.status = { ...g.status, enabled: false, running: false };
+    });
+    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
+    expect(
+      await within(lock).findByText(
+        'Kunci di perangkat ini mati, jadi semua aplikasi bisa dibuka.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(within(lock).getByRole('button', { name: 'Nyalakan' }));
+    expect(await screen.findByText('Kunci aplikasi menyala')).toBeInTheDocument();
+    expect(guard.status.enabled).toBe(true);
+    await waitFor(() =>
+      expect(within(lock).queryByRole('button', { name: 'Nyalakan' })).toBeNull(),
+    );
+  });
+
+  it('menyala: tidak ada pemberitahuan apa pun di halamannya', async () => {
+    await installed('/guard');
+    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
+    expect(await within(lock).findByText('1 aplikasi')).toBeInTheDocument();
+    expect(within(lock).queryByRole('status')).toBeNull();
+  });
+
+  it('mematikannya ditanya dulu, dengan potongannya', async () => {
+    const { guard } = await installed('/settings/guard');
+    const toggle = await screen.findByRole('switch', { name: 'Kunci aplikasi' });
+    await waitFor(() => expect(toggle).toBeChecked());
+    await userEvent.click(toggle);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Matikan kunci aplikasi?' });
+    expect(within(dialog).getByText(/Waktu Santai besok berkurang 30\smnt\.$/)).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Batal' }));
+    expect(guard.status.enabled).toBe(true);
+
+    await userEvent.click(toggle);
+    await userEvent.click(await screen.findByRole('button', { name: 'Matikan' }));
+    expect(await screen.findByText('Kunci aplikasi mati')).toBeInTheDocument();
+    expect(guard.status.enabled).toBe(false);
+  });
+
+  it('kurang satu izin: langsung ke izin itu, lalu kuncinya menyala sendiri', async () => {
+    const { guard, router } = await installed('/guard', (g) => {
+      g.permissions.overlay = false;
+    });
+    await userEvent.click(await screen.findByRole('link', { name: 'Lengkapi izin' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Tampil di atas aplikasi lain' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Langkah/)).toBeNull();
+
+    // Kembali tanpa mengizinkan: disebut apa yang harus dicari.
+    await userEvent.click(screen.getByRole('button', { name: 'Buka pengaturan' }));
+    expect(guard.opened).toEqual(['overlay']);
+    comeBack();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Belum diizinkan. Buka lagi, cari Lazybreaker, lalu nyalakan.',
+    );
+
+    guard.permissions.overlay = true;
+    comeBack();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/guard'));
+    expect(await screen.findByText('Kunci aplikasi menyala')).toBeInTheDocument();
+  });
+});
+
+describe('Memasang kunci di Windows', () => {
   it('tanpa langkah izin; aplikasi bisa ditambah dari file .exe', async () => {
     const guard = new FakeGuard();
-    guard.permissions = {
-      usageAccess: true,
-      overlay: true,
-      notifications: true,
-      ignoringBatteryOptimizations: true,
-    };
+    guard.permissions = { ...ALL_GRANTED };
     guard.apps = [{ id: 'steam.exe', label: 'Steam', category: 'game' }];
     guard.protectedApps = ['explorer.exe', 'lazy-breaker.exe'];
     const { db } = await renderApp('/guard/setup', { platform: desktopPlatformWith(guard) });
-    await userEvent.click(await screen.findByRole('button', { name: 'Mulai' }));
+    expect(await screen.findByText('Langkah 1 dari 4')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mulai' }));
 
     // Langsung ke pilih aplikasi: tidak ada izin Android di Windows.
-    expect(await screen.findByRole('checkbox', { name: /Steam/ })).toBeChecked();
-    expect(
-      screen.queryByRole('heading', { name: 'Izin Akses Penggunaan' }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('checkbox', { name: 'Steam' })).toBeChecked();
 
     // Exe yang ditolak (mis. Explorer) memberi pesan, daftar tidak berubah.
     guard.picked = new Error('protected');
@@ -153,109 +370,88 @@ describe('Setup Lazy Guard di Windows', () => {
     // Exe pilihan sendiri langsung tampil dan tercentang.
     guard.picked = { id: 'genshinimpact.exe', label: 'genshinimpact', category: 'other' };
     await userEvent.click(screen.getByRole('button', { name: 'Pilih file .exe lainnya' }));
-    expect(await screen.findByRole('checkbox', { name: /genshinimpact/ })).toBeChecked();
+    expect(await screen.findByRole('checkbox', { name: 'genshinimpact' })).toBeChecked();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Simpan 2 aplikasi' }));
-    await waitFor(async () => {
-      const apps = await db.rows('guard_apps').toArray();
-      expect(
-        apps
-          .filter((a) => a.is_limited)
-          .map((a) => a.app_id)
-          .sort(),
-      ).toEqual(['genshinimpact.exe', 'steam.exe']);
-    });
+    await userEvent.click(screen.getByRole('button', { name: 'Batasi 2 aplikasi' }));
+    await waitFor(async () =>
+      expect(await limitedIds(db)).toEqual(['genshinimpact.exe', 'steam.exe']),
+    );
   });
 });
 
-describe('Onboarding Lazy Guard di Android', () => {
-  it('penjelasan sebelum tiap izin → pilih aplikasi → kuota → uji blokir', async () => {
+describe('Memasang kunci di Android', () => {
+  it('penjelasan sebelum tiap izin → pilih aplikasi → jatah → coba kunci', async () => {
     const guard = new FakeGuard();
-    const { db } = await renderApp('/guard/setup', { platform: androidPlatformWith(guard) });
-    await userEvent.click(await screen.findByRole('button', { name: 'Mulai' }));
+    const { db, router } = await renderApp('/guard/setup', {
+      platform: androidPlatformWith(guard),
+    });
+    // Notifikasi sudah diizinkan di FakeGuard, jadi tujuh langkah, bukan delapan.
+    expect(await screen.findByText('Langkah 1 dari 7')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mulai' }));
 
-    // Akses Penggunaan: penjelasan dulu, Lanjut baru muncul setelah izin diberikan.
-    expect(
-      await screen.findByRole('heading', { name: 'Izin Akses Penggunaan' }),
-    ).toBeInTheDocument();
+    // Akses penggunaan wajib: tidak ada tombol untuk melewatinya, dan lanjut sendiri begitu ada.
+    expect(await screen.findByRole('heading', { name: 'Akses penggunaan' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lanjut' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Lewati' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Buka pengaturan Akses Penggunaan' }));
+    expect(screen.queryByRole('button', { name: 'Nanti saja' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Buka pengaturan' }));
     expect(guard.opened).toEqual(['usageAccess']);
     guard.permissions.usageAccess = true;
-    act(() => {
-      window.dispatchEvent(new Event('focus'));
-    });
-    expect(await screen.findByText('Izin sudah diberikan.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
-
+    comeBack();
     expect(
-      await screen.findByRole('heading', { name: 'Izin Tampil di Atas Aplikasi Lain' }),
+      await screen.findByRole('heading', { name: 'Tampil di atas aplikasi lain' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Akses penggunaan sudah diizinkan.')).toBeInTheDocument();
+
+    // Tombol kembali mundur satu langkah, bukan keluar.
+    await userEvent.click(screen.getByRole('link', { name: 'Kembali' }));
+    expect(await screen.findByRole('heading', { name: 'Akses penggunaan' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Lanjut' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Buka pengaturan' }));
     guard.permissions.overlay = true;
-    act(() => {
-      window.dispatchEvent(new Event('focus'));
-    });
-    await userEvent.click(await screen.findByRole('button', { name: 'Lanjut' }));
-
-    // Notifikasi sudah diizinkan di FakeGuard.
-    expect(await screen.findByRole('heading', { name: 'Izin Notifikasi' })).toBeInTheDocument();
-    await userEvent.click(await screen.findByRole('button', { name: 'Lanjut' }));
+    comeBack();
 
     expect(
-      await screen.findByRole('heading', { name: 'Pastikan kunci aplikasi tetap menyala' }),
+      await screen.findByRole('heading', { name: 'Jaga kunci tetap menyala' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Panduan untuk xiaomi')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Lewati' }));
+    expect(await screen.findByText('Khusus HP Xiaomi')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Nanti saja' }));
 
-    // Saran tercentang: game, sosial, video. Bank tidak; telepon & Lazy Breaker tidak tampil.
-    expect(await screen.findByRole('checkbox', { name: /Mobile Legends/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /Instagram/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /BSI Mobile/ })).not.toBeChecked();
+    // Saran tercentang: game, sosial, video. Bank tidak; telepon & Lazybreaker tidak tampil.
+    expect(await screen.findByRole('checkbox', { name: 'Mobile Legends' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Instagram' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'BSI Mobile' })).not.toBeChecked();
     expect(screen.queryByText('com.google.android.dialer')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('checkbox', { name: /YouTube/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Simpan 2 aplikasi' }));
-    await waitFor(async () => {
-      const apps = await db.rows('guard_apps').toArray();
-      expect(
-        apps
-          .filter((a) => a.is_limited)
-          .map((a) => a.app_id)
-          .sort(),
-      ).toEqual(['com.instagram.android', 'com.mobile.legends']);
-    });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'YouTube' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Batasi 2 aplikasi' }));
+    await waitFor(async () =>
+      expect(await limitedIds(db)).toEqual(['com.instagram.android', 'com.mobile.legends']),
+    );
 
-    const base = await screen.findByLabelText('Jatah dasar');
-    await userEvent.clear(base);
-    await userEvent.type(base, '45');
-    await userEvent.click(screen.getByRole('button', { name: 'Simpan & lanjut' }));
-    await waitFor(async () => {
-      const row = await db.rows('user_settings').get(TEST_USER);
-      expect((row?.guard as { baseDailyMinutes?: number }).baseDailyMinutes).toBe(45);
-    });
+    await userEvent.click(await screen.findByRole('radio', { name: /^45\smnt$/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    await waitFor(async () => expect((await guardOf(db)).baseDailyMinutes).toBe(45));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Coba blokir' }));
-    await waitFor(() => expect(guard.testBlocks).toBe(1));
+    await userEvent.click(await screen.findByRole('button', { name: 'Coba kunci' }));
+    expect(await screen.findByText('Sekarang buka salah satu aplikasinya.')).toBeInTheDocument();
+    expect(guard.testBlocks).toBe(1);
     expect(guard.status.enabled).toBe(true);
-  });
-});
+    await userEvent.click(screen.getByRole('button', { name: 'Selesai' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/guard'));
+  }, 20_000);
 
-describe('Selalu diizinkan', () => {
-  it('menambah aplikasi bank ke daftar yang tidak pernah diblokir', async () => {
-    const guard = new FakeGuard();
-    const { db } = await renderApp('/settings/guard', { platform: androidPlatformWith(guard) });
-    const select = await screen.findByLabelText('Tambah aplikasi');
-    await screen.findByRole('option', { name: 'BSI Mobile' });
-    await userEvent.selectOptions(select, 'id.co.bankbsi');
-    await userEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    await waitFor(async () => {
-      const row = await db.rows('user_settings').get(TEST_USER);
-      expect((row?.guard as { alwaysAllowed?: string[] }).alwaysAllowed).toContain('id.co.bankbsi');
+  it('izin yang kurang di langkah terakhir punya tombol ke izin itu', async () => {
+    const { guard, router } = await installed('/guard/setup?step=test', (g) => {
+      g.permissions.usageAccess = false;
     });
-    expect(
-      await screen.findByRole('button', { name: 'Hapus BSI Mobile dari daftar' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Kuncinya belum bisa menyala, karena izin ini belum diberikan: Akses penggunaan.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Beri izin' }));
+    expect(await screen.findByRole('heading', { name: 'Akses penggunaan' })).toBeInTheDocument();
+    guard.permissions.usageAccess = true;
+    comeBack();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/guard'));
   });
 });
 

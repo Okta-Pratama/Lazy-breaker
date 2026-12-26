@@ -48,11 +48,12 @@
 
 /*
  * Angka utama tidak dipotong dan tidak turun baris: di huruf yang sangat besar ia mengecil seperlunya
- * supaya muat di wadahnya (`@container`). Namanya tidak berawalan `text-` supaya `cn()` tidak
+ * supaya muat di wadahnya (`@container`). `--figure-chars` = jumlah hurufnya (bawaannya sepanjang
+ * "Rp125.750.000"), 0,615 = lebar satu huruf. Namanya tidak berawalan `text-` supaya `cn()` tidak
  * menganggapnya warna teks.
  */
 @utility main-figure {
-  font-size: min(1.5rem, 12.5cqi);
+  font-size: min(1.5rem, calc(100cqi / max(var(--figure-chars, 13), 4) / 0.615));
 }
 
 /* Isian yang mendapat fokus lewat keyboard tidak boleh berhenti di balik `SaveBar` yang menempel. */

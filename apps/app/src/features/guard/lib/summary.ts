@@ -1,6 +1,6 @@
 import { guardOffMinutes, type LocalDay } from '@lazy-breaker/core';
 
-/** Urutan tampil "Dari mana angka ini?": jatah, tambahan, bonus, lalu penalti. */
+/** Urutan tampil "Jatah hari ini": jatah, tambahan, bonus, lalu penalti. */
 const REASON_ORDER = [
   'base',
   'earned_productive',
@@ -31,9 +31,12 @@ export interface QuotaRow {
 }
 
 export interface QuotaSummary {
+  /** Jatahnya sudah dihitung; `false` = belum ada perangkat ber-kunci yang dibuka hari ini. */
+  counted: boolean;
   granted: number;
   /** Menit dipakai di semua perangkat hari ini. */
   used: number;
+  /** Negatif = lewat dari jatah. */
   remaining: number;
   rows: QuotaRow[];
 }
@@ -48,37 +51,51 @@ function parseNote(note: string | null): Record<string, unknown> | null {
   }
 }
 
-/** Ringkasan Waktu Santai satu hari untuk cincin & "Dari mana angka ini?". */
+const onDay = (ledger: readonly LedgerLike[], day: LocalDay) =>
+  ledger.filter((r) => r.ledger_date === day && r.deleted_at === null);
+
+const total = (rows: readonly LedgerLike[]) =>
+  Math.max(
+    0,
+    rows.reduce((sum, r) => sum + r.delta_minutes, 0),
+  );
+
+/** Waktu Santai satu hari: jatah, terpakai, sisa, dan asal jatahnya. */
 export function quotaSummary(
   ledger: readonly LedgerLike[],
   usage: readonly { usage_date: string; foreground_seconds: number; device_id: string }[],
   day: LocalDay,
 ): QuotaSummary {
-  const live = ledger.filter((r) => r.ledger_date === day && r.deleted_at === null);
-  const granted = Math.max(
-    0,
-    live.reduce((sum, r) => sum + r.delta_minutes, 0),
-  );
+  const live = onDay(ledger, day);
+  const granted = total(live);
   const used = Math.round(
     usage.filter((u) => u.usage_date === day).reduce((s, u) => s + u.foreground_seconds, 0) / 60,
   );
+  // Bonus Coach bisa lebih dari satu sehari; di layar tetap satu baris per alasan.
+  const byReason = new Map<string, QuotaRow>();
+  for (const { reason, delta_minutes, note } of live) {
+    const row = byReason.get(reason);
+    if (row) row.delta += delta_minutes;
+    else byReason.set(reason, { reason, delta: delta_minutes, note: parseNote(note) });
+  }
   const rank = (reason: string) => {
     const i = REASON_ORDER.indexOf(reason);
     return i === -1 ? REASON_ORDER.length : i;
   };
   return {
+    counted: live.length > 0,
     granted,
     used,
-    remaining: Math.max(0, granted - used),
-    rows: live
-      .filter((r) => r.delta_minutes !== 0)
-      .sort((a, b) => rank(a.reason) - rank(b.reason))
-      .map((r) => ({ reason: r.reason, delta: r.delta_minutes, note: parseNote(r.note) })),
+    remaining: granted - used,
+    rows: [...byReason.values()]
+      .filter((r) => r.delta !== 0)
+      .sort((a, b) => rank(a.reason) - rank(b.reason)),
   };
 }
 
 export interface UsageStats {
-  days: { day: LocalDay; minutes: number }[];
+  /** `granted` null = jatah hari itu tidak pernah dihitung. */
+  days: { day: LocalDay; minutes: number; granted: number | null }[];
   byCategory: { category: string; minutes: number }[];
   byApp: { appId: string; name: string; minutes: number; blocked: number }[];
   blocked: number;
@@ -90,6 +107,7 @@ export interface UsageStats {
 /** Statistik Guard untuk rentang hari (04 §7): per hari, kategori, aplikasi, blokir, uptime. */
 export function usageStats(input: {
   days: readonly LocalDay[];
+  ledger: readonly LedgerLike[];
   usage: readonly {
     usage_date: string;
     app_id: string;
@@ -126,11 +144,18 @@ export function usageStats(input: {
   const everRan = input.events.some(
     (e) => e.kind === 'service_started' || e.kind === 'service_stopped',
   );
-  const total = (input.range.end.getTime() - input.range.start.getTime()) / 60_000;
+  const span = (input.range.end.getTime() - input.range.start.getTime()) / 60_000;
   const off = guardOffMinutes(input.events, input.range);
 
   return {
-    days: input.days.map((day) => ({ day, minutes: minutes(perDay.get(day) ?? 0) })),
+    days: input.days.map((day) => {
+      const live = onDay(input.ledger, day);
+      return {
+        day,
+        minutes: minutes(perDay.get(day) ?? 0),
+        granted: live.length === 0 ? null : total(live),
+      };
+    }),
     byCategory: [...perCategory]
       .map(([category, seconds]) => ({ category, minutes: minutes(seconds) }))
       .sort((a, b) => b.minutes - a.minutes),
@@ -144,7 +169,6 @@ export function usageStats(input: {
       .sort((a, b) => b.minutes - a.minutes),
     blocked: rows.reduce((s, u) => s + u.blocked_count, 0),
     emergencies: inRange.filter((e) => e.kind === 'emergency_unlock').length,
-    uptimePercent:
-      everRan && total > 0 ? Math.round(Math.max(0, 1 - off / total) * 1000) / 10 : null,
+    uptimePercent: everRan && span > 0 ? Math.round(Math.max(0, 1 - off / span) * 1000) / 10 : null,
   };
 }

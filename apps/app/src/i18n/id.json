@@ -212,7 +212,12 @@
     "close": "Tutup",
     "comingInPhase": "Hadir di Fase {{phase}}",
     "clearSearch": "Hapus pencarian",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "leave": {
+      "title": "Buang perubahan?",
+      "confirm": "Buang",
+      "stay": "Lanjut mengubah"
+    }
   },
   "placeholder": {
     "title": "Halaman ini sedang dibangun",
@@ -2070,142 +2075,121 @@
   },
   "guard": {
     "title": "Alarm & Kunci",
-    "action": "Atur kunci aplikasi",
-    "appsTitle": "Aplikasi dibatasi",
+    "appsTitle": "Aplikasi yang dibatasi",
     "interrupted": {
-      "title": "Sesi dihentikan",
-      "description": "Sesi {{activity}} berakhir pukul {{time}} karena {{app}} dibuka. Waktu main tidak dihitung produktif.",
-      "resume": "Lanjutkan sesi",
+      "title": "Fokus dihentikan",
+      "description": "{{activity}} berhenti pukul {{time}} karena {{app}} dibuka. Waktu setelah itu tidak dihitung.",
+      "resume": "Lanjut fokus",
       "dismiss": "Tutup"
     },
     "webTitle": "Alarm dan kunci berjalan di aplikasi Lazybreaker",
-    "webNote": "Semua bisa kamu atur dari sini. Alarm dan senyap otomatis jalan di HP Android, kunci aplikasi di Android dan Windows.",
-    "category": {
-      "game": "Game",
-      "social": "Media sosial",
-      "video": "Video",
-      "chat": "Chat",
-      "browser": "Browser",
-      "other": "Lainnya"
-    },
-    "errors": {
-      "minutes": "Isi angka {{min}}–{{max}}."
-    },
-    "summary": {
-      "quotaTitle": "Waktu Santai hari ini",
-      "quotaHint": "Dihitung dari semua perangkatmu.",
-      "ringLabel": "Sisa {{remaining}} dari {{granted}} menit",
-      "ringUnit": "menit dari {{granted}}",
-      "used": "Terpakai {{used}} dari {{granted}} menit."
-    },
+    "webNote": "Di sini tempat mengaturnya.",
+    "desktopTitle": "Alarm dan senyap bekerja di HP Android",
+    "desktopNote": "Keduanya tetap bisa diatur dari sini. Kunci aplikasi bekerja di komputer ini.",
     "why": {
-      "title": "Dari mana angka ini?",
-      "empty": "Belum ada perhitungan hari ini. Buka aplikasi di HP sebentar untuk menghitungnya.",
-      "baseNote": "Minggu lalu kamu mencapai {{percent}}% target, jadi jatah dasar ×{{multiplier}}.",
-      "baseFirstWeek": "Minggu pertama: jatah dasar tanpa pengali.",
+      "title": "Jatah hari ini",
+      "empty": "Jatah hari ini belum dihitung. Buka Lazybreaker sebentar di HP atau komputer yang memasang kuncinya.",
+      "baseUp": "Bertambah, karena minggu lalu targetmu tercapai {{percent}}%.",
+      "baseDown": "Berkurang, karena minggu lalu targetmu baru tercapai {{percent}}%.",
+      "baseSame": "Tetap, karena minggu lalu targetmu tercapai {{percent}}%.",
       "reasons": {
-        "base": "Jatah dasar",
-        "earned_productive": "Dari waktu produktif hari ini",
-        "bonus_wake": "Bonus bangun tepat waktu",
-        "bonus_sleep": "Bonus tidur tepat waktu",
-        "bonus_streak": "Bonus streak",
+        "base": "Jatah harian",
+        "earned_productive": "Dari fokus hari ini",
+        "bonus_wake": "Bangun tepat waktu",
+        "bonus_sleep": "Tidur tepat waktu",
+        "bonus_streak": "Target tercapai beberapa hari berturut-turut",
         "rollover": "Sisa kemarin",
-        "manual_adjust": "Penyesuaian manual",
-        "coach_adjust": "Penyesuaian Coach",
-        "penalty_sleep_violation": "Penalti main lewat jam tidur",
-        "penalty_overuse": "Penalti pemakaian darurat",
-        "penalty_missed_event": "Penalti jadwal penting terlewat",
-        "penalty_guard_off": "Penalti kunci aplikasi dimatikan"
+        "manual_adjust": "Diubah sendiri",
+        "coach_adjust": "Disesuaikan Coach",
+        "penalty_sleep_violation": "Main lewat jam tidur semalam",
+        "penalty_overuse": "Buka darurat kemarin",
+        "penalty_missed_event": "Jadwal penting terlewat kemarin",
+        "penalty_guard_off": "Kunci mati kemarin"
       }
     },
-    "lazyLock": {
-      "title": "Lazy Lock",
-      "rule": "Mulai pukul {{time}}, game & sosmed dikunci kalau hari ini kamu belum produktif {{required}} menit.",
-      "off": "Lazy Lock dimatikan.",
-      "active": "Terkunci",
-      "safe": "Aman",
-      "progress": "Produktif hari ini {{progress}} dari {{required}} menit."
-    },
     "permissionLost": {
-      "description": "Tanpa izin Akses Penggunaan dan Tampil di Atas, aplikasi tidak bisa dikunci.",
-      "action": "Perbaiki izin"
+      "description": "Izin kunci belum lengkap, jadi aplikasi tidak bisa dikunci.",
+      "action": "Lengkapi izin"
     },
     "apps": {
-      "edit": "Ubah daftar",
-      "description": "Batas harian opsional per aplikasi; kosong berarti hanya ikut Waktu Santai.",
-      "emptyTitle": "Belum ada aplikasi dibatasi",
-      "emptyNative": "Pilih aplikasi yang ingin dibatasi lewat Atur kunci aplikasi.",
-      "emptyOther": "Pilih aplikasi dari aplikasi Lazybreaker di HP Android.",
+      "description": "Semuanya berbagi Waktu Santai yang sama. Ketuk namanya untuk memberi batas sendiri.",
+      "add": "Tambah aplikasi",
+      "pick": "Pilih aplikasi",
+      "emptyTitle": "Belum ada aplikasi yang dibatasi",
+      "emptyNative": "Pilih game atau media sosial yang sering menyita waktumu.",
+      "emptyOther": "Pilih dulu dari aplikasi Lazybreaker di HP Android atau Windows. Daftarnya lalu muncul di sini juga.",
       "unknownDevice": "Perangkat lain",
-      "thisDevice": "(HP ini)",
-      "capLabel": "Batas harian (menit)",
-      "capNone": "Tanpa"
+      "thisDevice": "{{device}}, perangkat ini",
+      "limit": "Batasi {{app}}",
+      "note": "{{category}}, {{limit}}",
+      "noteCap": "paling lama {{time}} sehari",
+      "noteLocked": "selalu terkunci",
+      "noteFree": "tidak dibatasi",
+      "cap": "Paling lama sehari",
+      "capNone": "Ikut Waktu Santai saja",
+      "capLocked": "Selalu terkunci",
+      "capHint": "Lewat dari batas ini aplikasinya terkunci, walau Waktu Santai masih sisa.",
+      "limited": "\"{{app}}\" dibatasi",
+      "unlimited": "\"{{app}}\" tidak dibatasi lagi",
+      "capSaved": "\"{{app}}\" paling lama {{time}} sehari",
+      "capCleared": "\"{{app}}\" ikut Waktu Santai saja",
+      "capLockedSaved": "\"{{app}}\" selalu terkunci",
+      "saved_one": "{{count}} aplikasi dibatasi",
+      "saved_other": "{{count}} aplikasi dibatasi",
+      "save": "Simpan"
     },
     "stats": {
-      "title": "Statistik",
-      "description": "{{days}} hari terakhir, semua perangkat.",
-      "total": "Total main",
-      "blocked": "Diblokir",
-      "emergencies": "Darurat",
+      "title": "Waktu Santai",
+      "left": "Sisa hari ini",
+      "over": "Lewat hari ini",
+      "used": "Terpakai {{used}} dari {{granted}}, dihitung dari semua perangkatmu.",
+      "uncounted": "Belum dihitung hari ini",
+      "week": "7 hari terakhir",
+      "today": "Hari ini",
+      "dayOf": "{{day}}, {{used}} dari jatah {{granted}}",
+      "day": "{{day}}, {{used}}",
+      "dayNone": "{{day}}, tidak dibuka",
+      "overLegend": "Merah: lewat dari jatah hari itu.",
+      "average": "Rata-rata sehari",
+      "overDays": "Lewat dari jatah",
+      "days_one": "{{count}} hari",
+      "days_other": "{{count}} hari",
+      "blocked": "Ditutup karena terkunci",
+      "emergencies": "Dibuka darurat",
+      "times_one": "{{count}} kali",
+      "times_other": "{{count}} kali",
       "uptime": "Kunci menyala",
-      "perDay": "Menit per hari",
-      "dayTooltip": "{{day}}: {{minutes}} menit",
-      "byCategory": "Per kategori",
-      "byApp": "Per aplikasi",
-      "empty": "Belum ada data pemakaian.",
-      "appDetail_one": "{{time}} · {{count}} blokir",
-      "appDetail_other": "{{time}} · {{count}} blokir"
+      "byApp": "Aplikasi yang paling lama",
+      "category": "{{name}} {{time}}"
     },
     "setup": {
       "title": "Atur kunci aplikasi",
-      "progress": "Langkah {{current}} dari {{total}}",
       "start": "Mulai",
-      "next": "Lanjut",
-      "skip": "Lewati",
       "finish": "Selesai",
-      "granted": "Izin sudah diberikan.",
-      "returnHint": "Setelah memberi izin, kembali ke sini.",
       "intro": {
         "title": "Cara kerja kunci aplikasi",
-        "body": "Kamu memilih aplikasi yang ingin dibatasi. Setiap hari ada Waktu Santai untuk aplikasi itu, dan bertambah saat kamu produktif. Kalau habis, aplikasinya diblokir sampai besok.",
-        "privacy": "Lazybreaker hanya mencatat nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
-        "safe": "Telepon, SMS, peta, aplikasi bank pilihanmu, dan Lazybreaker tidak pernah diblokir.",
-        "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, Phone Link, Peta, aplikasi pilihanmu, dan Lazybreaker tidak pernah diblokir."
+        "body": "Pilih aplikasi yang sering menyita waktumu. Tiap hari ada Waktu Santai untuk membukanya, dan waktunya bertambah setiap kamu fokus. Kalau habis, aplikasinya terkunci sampai besok.",
+        "privacy": "Yang dicatat hanya nama aplikasi dan lama pemakaiannya. Isi layar, pesan, dan ketikanmu tidak pernah dibaca.",
+        "safe": "Telepon, SMS, peta, dan aplikasi bank pilihanmu tidak pernah dikunci.",
+        "safeDesktop": "Explorer, Pengelola Tugas, Pengaturan, dan aplikasi yang kamu izinkan tidak pernah dikunci."
       },
       "usageAccess": {
-        "title": "Izin Akses Penggunaan",
-        "why": "Supaya Lazybreaker tahu aplikasi mana yang sedang terbuka dan berapa lama.",
-        "points": {
-          "1": "Dipakai untuk menghitung Waktu Santai yang terpakai.",
-          "2": "Data tetap di HP-mu dan disinkronkan hanya sebagai total menit per aplikasi.",
-          "3": "Di layar berikutnya, cari Lazybreaker lalu aktifkan."
-        },
-        "open": "Buka pengaturan Akses Penggunaan"
+        "title": "Akses penggunaan",
+        "why": "Supaya Lazybreaker tahu aplikasi mana yang sedang terbuka dan berapa lama. Isinya tidak dibaca, yang disimpan hanya jumlah menitnya."
       },
       "overlay": {
-        "title": "Izin Tampil di Atas Aplikasi Lain",
-        "why": "Supaya layar blokir bisa muncul di atas aplikasi yang Waktu Santainya habis.",
-        "points": {
-          "1": "Hanya dipakai untuk layar blokir dan peringatan.",
-          "2": "Di layar berikutnya, aktifkan untuk Lazybreaker."
-        },
-        "open": "Buka pengaturan Tampil di Atas"
+        "title": "Tampil di atas aplikasi lain",
+        "why": "Supaya layar kunci bisa muncul di atas aplikasi yang waktunya habis. Dipakai hanya untuk layar kunci dan peringatannya."
       },
       "notifications": {
-        "title": "Izin Notifikasi",
-        "why": "Untuk menampilkan sisa Waktu Santai dan peringatan sebelum habis.",
-        "points": {
-          "1": "Android mewajibkan notifikasi tetap selama kunci aplikasi berjalan.",
-          "2": "Boleh dilewati, tapi kamu tidak akan melihat peringatan."
-        },
-        "open": "Izinkan notifikasi"
+        "title": "Notifikasi",
+        "why": "Untuk menampilkan sisa Waktu Santai dan memberi tahu sebelum habis. Selama kunci menyala, Android mewajibkan satu notifikasi yang selalu tampil."
       },
       "battery": {
-        "title": "Pastikan kunci aplikasi tetap menyala",
-        "why": "Beberapa HP menghentikan aplikasi di latar belakang untuk menghemat baterai. Kalau Lazybreaker dihentikan, aplikasi tidak lagi terkunci dan ada penalti kunci mati.",
-        "open": "Matikan optimasi baterai",
+        "title": "Jaga kunci tetap menyala",
+        "why": "Beberapa HP menghentikan aplikasi untuk menghemat baterai. Kalau Lazybreaker ikut dihentikan, aplikasimu tidak terkunci lagi.",
         "appDetails": "Buka info aplikasi",
-        "oemTitle": "Panduan untuk {{brand}}",
+        "oemTitle": "Khusus HP {{brand}}",
         "guideLink": "Panduan lengkap di dontkillmyapp.com",
         "oem": {
           "xiaomi": "Buka Keamanan › Izin › Mulai otomatis dan aktifkan Lazybreaker. Lalu di info aplikasi › Penghemat baterai pilih \"Tanpa batasan\".",
@@ -2223,123 +2207,133 @@
       },
       "apps": {
         "title": "Pilih aplikasi yang dibatasi",
-        "why": "Game, media sosial, dan video sudah dicentang sebagai saran. Aplikasi penting tidak ditampilkan.",
-        "save_one": "Simpan {{count}} aplikasi",
-        "save_other": "Simpan {{count}} aplikasi",
+        "why": "Game, media sosial, dan video sudah dicentang. Telepon, SMS, dan peta tidak ada di daftar karena tidak pernah dikunci.",
+        "whyDesktop": "Game, media sosial, dan video sudah dicentang. Aplikasi penting Windows tidak ada di daftar.",
+        "search": "Cari aplikasi",
+        "noMatch": "Tidak ada aplikasi yang cocok.",
+        "save_one": "Batasi {{count}} aplikasi",
+        "save_other": "Batasi {{count}} aplikasi",
         "loading": "Memuat daftar aplikasi",
         "pickExe": "Pilih file .exe lainnya",
-        "pickFailed": "File itu tidak bisa dibatasi: pilih file .exe yang bukan aplikasi penting Windows atau Lazybreaker."
+        "pickFailed": "File itu tidak bisa dibatasi. Pilih file .exe yang bukan aplikasi penting Windows.",
+        "saveNone": "Batasi aplikasi",
+        "none": "Pilih satu aplikasi dulu."
       },
       "quota": {
-        "title": "Jatah dasar per hari",
-        "why": "Ini Waktu Santai awal setiap hari sebelum bonus dan tambahan dari waktu produktif. Mulai minggu kedua, jatah ini menyesuaikan pencapaian targetmu minggu lalu.",
-        "hint": "Bisa diubah kapan saja di Pengaturan.",
-        "save": "Simpan & lanjut"
+        "title": "Waktu Santai tiap hari",
+        "why": "Dipakai bersama oleh semua aplikasi yang kamu pilih, dan bertambah setiap kamu fokus. Bisa diubah kapan saja."
       },
       "test": {
-        "title": "Coba layar blokir",
-        "why": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul dan tertutup sendiri.",
-        "run": "Coba blokir",
-        "missing": "Izin Akses Penggunaan dan Tampil di Atas belum diberikan. Kembali ke langkah izin.",
-        "failed": "Kunci aplikasi belum bisa dinyalakan. Periksa izin, lalu coba lagi.",
-        "whyDesktop": "Tekan \"Coba blokir\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar blokir uji akan muncul di atasnya dan tertutup sendiri."
+        "title": "Coba layar kuncinya",
+        "why": "Tekan \"Coba kunci\", lalu buka salah satu aplikasi yang kamu batasi dalam 1 menit. Layar kuncinya muncul, lalu tertutup sendiri.",
+        "run": "Coba kunci",
+        "ready": "Sekarang buka salah satu aplikasinya.",
+        "missing": "Kuncinya belum bisa menyala, karena izin ini belum diberikan: {{names}}.",
+        "allow": "Beri izin",
+        "failed": "Kuncinya belum bisa dinyalakan. Periksa izinnya, lalu coba lagi."
       }
     },
     "settings": {
-      "title": "Alarm & Kunci",
-      "description": "Waktu Santai, Lazy Lock, buka darurat, dan alarm.",
+      "title": "Pengaturan Alarm & Kunci",
       "cancel": "Batal",
-      "quotaTitle": "Waktu Santai",
-      "quotaHint": "Jatah dasar menyesuaikan pencapaian target minggu lalu bila adaptif aktif.",
-      "base": "Jatah dasar",
-      "min": "Minimum per hari",
-      "max": "Maksimum per hari",
-      "minutesUnit": "menit",
-      "seconds": "detik",
-      "adaptive": "Sesuaikan tiap minggu",
-      "adaptiveHint": "Mencapai target → jatah naik; jauh di bawah target → jatah turun.",
-      "rollover": "Bawa sisa ke besok",
-      "rolloverHint": "Maksimal {{max}} menit.",
-      "warn": "Peringatan sebelum habis (menit)",
-      "warnError": "Isi hingga 5 angka 1–60, pisahkan dengan koma.",
-      "lazyLockHint": "Mengunci aplikasi dibatasi di malam hari bila kamu belum cukup produktif.",
-      "lazyLockEnabled": "Aktifkan Lazy Lock",
-      "checkTime": "Jam cek",
-      "minProgress": "Minimal progres target",
-      "unlockSession": "Sesi untuk membuka",
-      "emergencyTitle": "Buka darurat",
-      "emergencyHint": "Waktu darurat mengurangi Waktu Santai besok (×{{multiplier}}).",
-      "emergencyEnabled": "Izinkan buka darurat",
-      "emergencyMax": "Maksimal per hari",
-      "emergencyWait": "Waktu tunggu",
-      "serviceTitle": "Kunci aplikasi di HP ini",
-      "serviceOn": "Kunci aplikasi sedang berjalan.",
-      "serviceOff": "Kunci aplikasi sedang mati.",
-      "start": "Nyalakan kunci aplikasi",
-      "stop": "Matikan kunci aplikasi",
+      "device": "Kunci di perangkat ini",
+      "deviceSwitch": "Kunci aplikasi",
+      "deviceOn": "Menyala.",
+      "deviceOff": "Mati, jadi semua aplikasi bisa dibuka.",
+      "test": "Coba layar kuncinya",
       "stopTitle": "Matikan kunci aplikasi?",
-      "stopDescription": "Selama mati, aplikasi tidak diblokir dan Waktu Santai besok dikurangi.",
+      "stopDescription": "Semua aplikasi bisa dibuka. Kalau mati lebih dari 30 menit, Waktu Santai besok berkurang {{time}}.",
       "stopConfirm": "Matikan",
-      "allowedTitle": "Selalu diizinkan",
-      "allowedHint": "Aplikasi di sini tidak pernah diblokir, misalnya aplikasi bank. Telepon, SMS, peta, dan Lazybreaker sudah aman otomatis.",
+      "leisure": "Waktu Santai",
+      "base": "Jatah tiap hari",
+      "warn": "Beri tahu sebelum habis",
+      "warnNone": "Tidak usah",
+      "warnTimes": "{{times}} menit sebelumnya",
+      "adaptive": "Sesuaikan tiap minggu",
+      "adaptiveNote": "Jatahnya naik kalau target minggu lalu tercapai, dan turun kalau masih jauh.",
+      "range": "Batas penyesuaian",
+      "rangeSummary": "Antara {{min}} dan {{max}}.",
+      "min": "Paling sedikit",
+      "max": "Paling banyak",
+      "rollover": "Bawa sisa ke besok",
+      "rolloverNote": "Paling banyak {{max}}.",
+      "night": "Kunci malam",
+      "nightOn": "Mulai {{time}}, aplikasi yang dibatasi terkunci kalau hari itu kamu belum fokus {{required}}. Terbuka lagi setelah fokus {{unlock}}.",
+      "nightOff": "Mengunci aplikasi yang dibatasi di malam hari kalau hari itu kamu belum cukup fokus.",
+      "nightTime": "Mulai jam",
+      "nightRequired": "Terkunci kalau fokus hari itu kurang dari",
+      "nightRequiredChoice": "{{time}} ({{percent}}% target)",
+      "nightUnlock": "Terbuka lagi setelah fokus",
+      "emergency": "Buka darurat",
+      "emergencyMax": "Paling banyak sehari",
+      "emergencyWait": "Tunggu dulu",
+      "noWait": "Tidak perlu menunggu",
+      "seconds_one": "{{count}} detik",
+      "seconds_other": "{{count}} detik",
+      "allowed": "Selalu boleh dibuka",
+      "allowedHint": "Telepon, SMS, peta, dan Lazybreaker selalu boleh. Tambahkan yang lain, misalnya aplikasi bank.",
+      "allowedOther": "Telepon, SMS, peta, dan Lazybreaker selalu boleh. Yang lain, misalnya aplikasi bank, ditambahkan dari aplikasi Lazybreaker.",
       "allowedRemove": "Hapus {{app}} dari daftar",
-      "remove": "Hapus",
       "allowedAdd": "Tambah aplikasi",
-      "allowedPick": "Pilih aplikasi…",
+      "allowedPick": "Pilih aplikasi",
       "allowedAddButton": "Tambah",
-      "serviceStalled": "Kunci aplikasi aktif tetapi sedang tidak berjalan (dihentikan sistem). Tekan Nyalakan kunci aplikasi, lalu periksa pengaturan baterai.",
-      "open": "Pengaturan Alarm & Kunci"
+      "allowedAdded": "\"{{app}}\" selalu boleh dibuka",
+      "allowedRemoved": "\"{{app}}\" ikut aturan kunci lagi",
+      "allowedUnnamed": "Aplikasi di perangkat lain",
+      "rangeMax": "Paling banyak {{max}}.",
+      "emergencyOn": "Membuka aplikasi yang terkunci selama {{grant}}, paling banyak {{times}} sehari. Tiap kali, Waktu Santai besok berkurang {{cost}}.",
+      "emergencyOff": "Aplikasi yang terkunci tidak bisa dibuka lebih awal, apa pun alasannya.",
+      "change": "Ubah aturannya"
     },
     "block": {
       "label": "Layar aplikasi terkunci",
       "title": {
         "quota_exhausted": "Waktu Santai hari ini habis",
         "schedule": "Sekarang waktunya fokus",
-        "lazy_lock": "Lazy Lock aktif",
-        "session_focus": "Sesi fokus sedang berjalan",
+        "lazy_lock": "Kunci malam aktif",
+        "session_focus": "Kamu sedang fokus",
         "app_cap": "Batas {{app}} hari ini tercapai",
-        "test": "Uji coba blokir berhasil"
+        "test": "Layar kuncinya berfungsi"
       },
       "message": {
-        "quota_exhausted": "Kumpulkan Waktu Santai lagi dengan sesi produktif: setiap 30 menit fokus = +10 menit.",
-        "schedule_strict": "Jadwal {{title}} sedang berjalan. Kunci ketat: tidak bisa dibuka sampai jadwal selesai.",
-        "schedule_focus": "Jadwal {{title}} sedang berjalan. Aplikasi ini terbuka lagi setelah jadwal selesai.",
-        "lazy_lock": "Progres produktif hari ini baru {{progress}} dari {{required}} menit. Selesaikan sesi fokus {{minutes}} menit untuk membuka.",
-        "session_focus": "Kamu sedang sesi {{session}}. Selesaikan atau akhiri sesinya dulu.",
-        "app_cap": "Batas harian {{app}} sudah terpakai. Aplikasi lain yang dibatasi masih bisa dipakai selama Waktu Santai tersisa.",
-        "test": "Begini tampilan saat aplikasi diblokir. Layar ini menutup sendiri dalam 10 detik."
+        "quota_exhausted": "Waktunya bertambah setiap kamu fokus: 30 menit fokus memberi 10 menit.",
+        "schedule_strict": "{{title}} sedang berjalan. Aplikasi ini baru bisa dibuka setelah jadwalnya selesai.",
+        "schedule_focus": "{{title}} sedang berjalan. Aplikasi ini terbuka lagi setelah jadwalnya selesai.",
+        "lazy_lock": "Hari ini kamu baru fokus {{progress}} dari {{required}} menit. Selesaikan fokus {{minutes}} menit untuk membukanya.",
+        "session_focus": "{{session}} masih berjalan. Selesaikan atau hentikan dulu.",
+        "app_cap": "Aplikasi lain yang dibatasi masih bisa dibuka selama Waktu Santai tersisa.",
+        "test": "Begini tampilannya saat aplikasi terkunci. Layar ini tertutup sendiri dalam 10 detik."
       },
       "minimized": "{{app}} sudah diperkecil.",
-      "kill_one": "{{app}} akan ditutup dalam {{count}} detik karena terus dibuka saat diblokir. Simpan pekerjaanmu sekarang.",
-      "kill_other": "{{app}} akan ditutup dalam {{count}} detik karena terus dibuka saat diblokir. Simpan pekerjaanmu sekarang.",
+      "kill_one": "{{app}} akan ditutup dalam {{count}} detik karena terus dibuka saat terkunci. Simpan pekerjaanmu sekarang.",
+      "kill_other": "{{app}} akan ditutup dalam {{count}} detik karena terus dibuka saat terkunci. Simpan pekerjaanmu sekarang.",
       "focus": "Mulai fokus {{minutes}} menit",
-      "openSession": "Buka sesi",
+      "openSession": "Lihat fokusnya",
       "back": "Kembali",
       "done": "Selesai",
-      "emergency": "Akses darurat",
-      "emergencyWait_one": "Tarik napas dulu. Tombol aktif dalam {{count}} detik.",
-      "emergencyWait_other": "Tarik napas dulu. Tombol aktif dalam {{count}} detik.",
+      "emergency": "Buka darurat",
+      "emergencyWait_one": "Tarik napas dulu. Tombolnya aktif dalam {{count}} detik.",
+      "emergencyWait_other": "Tarik napas dulu. Tombolnya aktif dalam {{count}} detik.",
       "emergencyReady": "Kalau memang darurat, centang lalu buka.",
-      "emergencyCommit_one": "Saya sadar {{count}} menit ini akan mengurangi Waktu Santai besok.",
-      "emergencyCommit_other": "Saya sadar {{count}} menit ini akan mengurangi Waktu Santai besok.",
-      "emergencyConfirm": "Buka dengan akses darurat",
-      "emergencyExhausted": "Jatah akses darurat hari ini sudah habis."
+      "emergencyCommit_one": "Aku tahu {{count}} menit ini mengurangi Waktu Santai besok.",
+      "emergencyCommit_other": "Aku tahu {{count}} menit ini mengurangi Waktu Santai besok.",
+      "emergencyConfirm": "Buka sekarang",
+      "emergencyExhausted": "Buka darurat hari ini sudah habis."
     },
     "how": {
       "title": "Cara kerja Waktu Santai",
       "steps": [
-        "Setiap hari kamu dapat jatah Waktu Santai untuk game & sosmed.",
-        "Setiap kamu fokus (timer Produktif, membaca buku), jatahnya bertambah.",
-        "Jatah habis? Aplikasi yang dibatasi terkunci. Telepon, SMS, maps, dan bank tidak pernah dikunci."
+        "Tiap hari ada jatah waktu untuk game dan media sosial yang kamu batasi.",
+        "Jatahnya bertambah setiap kamu fokus atau membaca buku.",
+        "Kalau habis, aplikasinya terkunci sampai besok. Telepon, SMS, dan peta tidak pernah dikunci."
       ]
     },
     "today": {
       "title": "Waktu Santai",
       "left": "Sisa {{time}}",
-      "over": "Lewat {{time}}"
+      "over": "Lewat {{time}}",
+      "used": "Terpakai {{used}} dari {{granted}}"
     },
-    "desktopTitle": "Alarm dan senyap otomatis jalan di HP Android",
-    "desktopNote": "Kamu tetap bisa mengaturnya dari sini. Kunci aplikasi berjalan di komputer ini.",
     "during": {
       "locks": "Mengunci aplikasi",
       "silent": "HP senyap",
@@ -2355,6 +2349,7 @@
       "description": "Suara HP kembali seperti semula saat jadwal selesai. Alarm tetap berbunyi.",
       "onlyThis": "Hanya jadwal ini",
       "soundOf": "Suara saat {{name}}",
+      "which": "Yang disenyapkan",
       "pick": "Pilih yang lain",
       "callers": "Tetap boleh menelepon",
       "starred": "Kontak berbintang",
@@ -2375,11 +2370,10 @@
         "silent": "Senyap"
       },
       "accessTitle": "Izinkan mengatur Jangan Ganggu",
-      "accessBody": "Android meminta izin khusus supaya Lazybreaker bisa menyenyapkan HP saat jadwalmu berjalan.",
+      "accessBody": "Android meminta izin khusus supaya Lazybreaker bisa menyenyapkan HP selama jadwalmu berjalan. Isi notifikasimu tidak dibaca, dan izinnya bisa dicabut kapan saja.",
       "accessSteps": [
         "Di layar berikutnya, cari Lazybreaker lalu nyalakan.",
-        "Kembali ke sini. Pilihannya langsung menyala.",
-        "Isi notifikasimu tidak dibaca. Izin bisa dicabut kapan saja."
+        "Kembali ke sini. Senyapnya langsung menyala."
       ],
       "accessOpen": "Buka pengaturan",
       "accessLater": "Nanti saja",
@@ -2398,41 +2392,68 @@
     },
     "lock": {
       "title": "Kunci aplikasi",
-      "leisure": "{{minutes}} menit Waktu Santai",
-      "leisureNone": "Waktu Santai",
-      "used": "Terpakai {{used}} dari {{granted}} menit",
-      "none": "Belum dihitung hari ini. Lihat cara kerjanya.",
-      "locked": "Lazy Lock aktif: game dan media sosial terkunci.",
-      "apps": "Aplikasi yang dibatasi",
-      "appsCount_one": "{{count}} aplikasi",
-      "appsCount_other": "{{count}} aplikasi",
-      "appsNone": "Belum ada aplikasi yang dipilih"
+      "intro": "Pilih game atau media sosial yang sering menyita waktumu. Tiap hari ada jatah untuk membukanya, dan jatahnya bertambah setiap kamu fokus.",
+      "introOther": "Memasangnya dari aplikasi Lazybreaker di HP Android atau Windows.",
+      "uncounted": "Belum dihitung hari ini",
+      "apps_one": "{{count}} aplikasi",
+      "apps_other": "{{count}} aplikasi",
+      "off": "Kunci di perangkat ini mati, jadi semua aplikasi bisa dibuka.",
+      "stalled": "Kunci berhenti sendiri, biasanya karena penghemat baterai.",
+      "turnOn": "Nyalakan",
+      "turnedOn": "Kunci aplikasi menyala",
+      "turnedOff": "Kunci aplikasi mati",
+      "night": "Kunci malam aktif. Aplikasi yang dibatasi terbuka lagi setelah fokus {{minutes}}.",
+      "focus": "Mulai fokus"
+    },
+    "category": {
+      "game": "Game",
+      "social": "Media sosial",
+      "video": "Video",
+      "chat": "Chat",
+      "browser": "Browser",
+      "other": "Lainnya"
     }
   },
   "wakeup": {
     "title": "Alarm",
-    "emptyTitle": "Belum ada alarm",
-    "emptyDescription": "Alarm yang baru mati setelah kamu benar-benar bangun.",
-    "action": "Buat alarm pertama",
-    "morningTitle": "Layar pagi",
     "add": "Tambah alarm",
-    "next": "Berbunyi {{time}}",
-    "noNext": "Tidak berbunyi 7 hari ke depan",
-    "off": "Mati",
-    "toggle": "Aktifkan {{label}}",
-    "testRing": "Uji bunyi",
-    "testRingDone": "Alarm berbunyi 5 detik dengan volume penuh.",
-    "testRingFailed": "Uji bunyi gagal. Pastikan aplikasi Android versi terbaru.",
+    "all": "Semua alarm",
+    "toggle": "Nyalakan {{label}}",
+    "nextAlarm": "Alarm berikutnya",
+    "panel": {
+      "emptyTitle": "Belum ada alarm",
+      "emptyNote": "Alarm ini baru berhenti setelah kamu memperlihatkan wajah atau menjawab soal hitungan, jadi tidak bisa dimatikan sambil tidur.",
+      "offTitle": "Semua alarm mati",
+      "offNote": "Nyalakan salah satunya di bawah, atau tambah yang baru.",
+      "cityTitle": "Isi kotamu dulu",
+      "cityNote": "\"{{name}}\" mengikuti waktu sholat, dan jamnya dihitung dari kotamu.",
+      "city": "Isi kota"
+    },
+    "when": {
+      "today": "hari ini",
+      "tomorrow": "besok",
+      "at": "{{day}} {{time}}",
+      "in": "{{time}} lagi",
+      "inDays_one": "{{count}} hari lagi",
+      "inDays_other": "{{count}} hari lagi",
+      "soon": "sebentar lagi"
+    },
+    "rings": "\"{{name}}\" berbunyi {{when}}",
+    "saved": "\"{{name}}\" disimpan",
+    "switchedOn": "\"{{name}}\" dinyalakan",
+    "switchedOff": "\"{{name}}\" dimatikan",
+    "missingEvent": "Jadwalnya sudah dihapus. Pilih jadwal lain.",
+    "eventOver": "Jadwalnya sudah lewat, jadi tidak berbunyi lagi.",
+    "needsCity": "Jamnya belum bisa dihitung.",
+    "meeting": "rapat tim",
     "permissionsMissing": "Izin belum lengkap: alarm bisa terlambat atau tidak muncul saat layar terkunci.",
     "fixPermissions": "Lengkapi izin",
-    "cameraMissing": "Izin kamera belum ada: tantangan kamera diganti matematika.",
-    "needsLocation": "Atur lokasi di Pengaturan › Produktif agar alarm sholat bisa dihitung.",
-    "missingEvent": "Jadwal tertautnya sudah dihapus, alarm ini dimatikan.",
+    "cameraMissing": "Izin kamera belum ada, jadi tantangan wajah diganti soal hitungan.",
     "repeat": {
-      "once": "Sekali",
+      "once": "Sekali saja",
       "everyday": "Setiap hari",
-      "weekdays": "Sen–Jum",
-      "weekend": "Sab–Min"
+      "range": "{{from}} sampai {{to}}",
+      "every": "Setiap {{days}}"
     },
     "days": {
       "1": "Sen",
@@ -2452,47 +2473,54 @@
       "6": "Sabtu",
       "7": "Minggu"
     },
-    "linked": {
-      "start": "Awal {{title}}",
-      "end": "Akhir {{title}}",
-      "before_one": "{{count}} menit sebelum {{what}}",
-      "before_other": "{{count}} menit sebelum {{what}}",
-      "after_one": "{{count}} menit sesudah {{what}}",
-      "after_other": "{{count}} menit sesudah {{what}}",
-      "exact": "Tepat saat {{what}}"
-    },
-    "sick": {
-      "title": "Mode Sakit",
-      "description": "Selama 24 jam semua tantangan kamera diganti soal matematika. Kesehatan lebih penting.",
-      "turnOn": "Nyalakan 24 jam",
-      "turnOff": "Matikan",
-      "until": "Aktif sampai {{time}}"
+    "moment": {
+      "before": "{{time}} sebelum {{what}}",
+      "after": "{{time}} setelah {{what}}",
+      "exact": "Tepat saat {{what}}",
+      "atPrayer": "Tepat saat {{what}}",
+      "start": "mulai",
+      "end": "selesai",
+      "wake": "bangun",
+      "bed": "tidur",
+      "starts": "{{title}} mulai",
+      "ends": "{{title}} selesai"
     },
     "form": {
       "newTitle": "Alarm baru",
       "editTitle": "Ubah alarm",
-      "label": "Nama alarm",
-      "labelPlaceholder": "mis. Kuliah pagi",
       "timeMode": "Waktu bunyi",
       "modes": {
         "fixed": "Jam tetap",
         "linked_event": "Ikut jadwal",
-        "linked_prayer": "Ikut waktu sholat"
+        "linked_prayer": "Ikut sholat"
       },
       "time": "Jam",
-      "repeat": "Ulangi",
-      "repeatHint": "Tanpa hari dipilih = berbunyi sekali saja.",
+      "repeat": "Hari",
+      "onceHint": "Sekali saja. Pilih harinya kalau ingin berulang.",
       "event": "Jadwal",
       "eventPlaceholder": "Pilih jadwal",
-      "noEvents": "Belum ada jadwal untuk ditautkan.",
-      "anchor": "Patokan",
-      "anchors": {
-        "start": "Saat mulai",
-        "end": "Saat selesai"
-      },
+      "noEvents": "Belum ada jadwal yang punya jam.",
+      "addEvent": "Tambah jadwal",
       "prayer": "Sholat",
-      "offset": "Geser",
+      "moment": "Berbunyi",
+      "label": "Nama (opsional)",
+      "stop": "Cara mematikan",
+      "stopMode": {
+        "face_math": "Wajah, lalu soal hitungan",
+        "random": "Salah satunya, berganti tiap pagi",
+        "face": "Wajah saja",
+        "math": "Soal hitungan saja"
+      },
+      "faceHint": "Wajah terlihat dengan mata terbuka 3 detik, lalu kedip atau menoleh. Kalau kamera bermasalah, diganti soal hitungan.",
+      "mathHint": "Tiga soal hitungan, tanpa kamera.",
+      "cameraNeeded": "Tantangan wajah butuh izin kamera di HP ini.",
+      "grantCamera": "Izinkan kamera",
+      "more": "Suara dan tunda",
+      "moreSummary": "{{sound}}, volume {{volume}}%, {{snooze}}.",
+      "moreSummaryShort": "{{sound}}, volume {{volume}}%.",
       "sound": "Suara",
+      "listen": "Dengarkan",
+      "listenFailed": "Suaranya belum bisa diputar. Perbarui dulu aplikasinya.",
       "sounds": {
         "loud_1": "Sirene",
         "loud_2": "Bel cepat",
@@ -2501,120 +2529,101 @@
         "loud_5": "Nada naik"
       },
       "volume": "Volume {{value}}%",
-      "ramp": "Naik bertahap",
+      "ramp": "Volume di awal",
       "rampNone": "Langsung keras",
-      "seconds_one": "{{count}} detik",
-      "seconds_other": "{{count}} detik",
+      "rampSeconds_one": "Pelan dulu, keras setelah {{count}} detik",
+      "rampSeconds_other": "Pelan dulu, keras setelah {{count}} detik",
       "vibrate": "Getar",
-      "challenges": "Tantangan",
-      "challengesHint": "Alarm hanya mati setelah tantangan selesai. Bila kamera bermasalah, matematika selalu tersedia sebagai cadangan.",
-      "challengeMode": "Cara menjalankan",
-      "challengeModes": {
-        "sequence": "Semua berurutan",
-        "random_one": "Satu acak tiap pagi"
-      },
-      "snooze": "Tunda (snooze)",
+      "snooze": "Tunda",
       "snoozeOff": "Tidak bisa ditunda",
-      "snoozeTimes_one": "{{count}}× · {{minutes}} menit",
-      "snoozeTimes_other": "{{count}}× · {{minutes}} menit",
-      "snoozeHint": "Tunda hanya bisa setelah lulus tantangan wajah, dan menghapus bonus bangun.",
+      "snoozeTimes_one": "Boleh {{count}} kali, {{minutes}} menit",
+      "snoozeTimes_other": "Boleh {{count}} kali, masing-masing {{minutes}} menit",
+      "snoozeHint": "Tombol tunda baru muncul setelah tantangan wajah selesai, dan bonus bangun tepat waktu hilang.",
       "maxRing": "Berhenti sendiri setelah",
-      "minutes_one": "{{count}} menit",
-      "minutes_other": "{{count}} menit",
-      "advanced": "Suara & lainnya",
       "save": "Simpan",
-      "delete": "Hapus alarm",
-      "deleteTitle": "Hapus alarm “{{label}}”?",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus \"{{label}}\"?",
       "deleteDescription": "Alarm ini tidak akan berbunyi lagi di HP mana pun.",
-      "cameraNeeded": "Tantangan kamera butuh izin kamera di HP ini.",
-      "grantCamera": "Izinkan kamera",
-      "syncNote": "Alarm yang dibuat di sini berbunyi di HP setelah aplikasi Android tersinkron.",
-      "notFound": "Alarm tidak ditemukan.",
-      "errors": {
-        "labelRequired": "Beri nama alarm.",
-        "timeRequired": "Isi jam bunyi.",
-        "eventRequired": "Pilih jadwal yang ditautkan.",
-        "challengeRequired": "Pilih minimal satu tantangan."
-      },
       "cancel": "Batal",
-      "offsetExact": "Tepat waktu",
-      "offsetBefore_one": "{{count}} menit sebelumnya",
-      "offsetBefore_other": "{{count}} menit sebelumnya",
-      "offsetAfter_one": "{{count}} menit sesudahnya",
-      "offsetAfter_other": "{{count}} menit sesudahnya"
-    },
-    "challenge": {
-      "face": "Wajah",
-      "math": "Matematika"
-    },
-    "challengeDesc": {
-      "face": "Wajah dengan mata terbuka 3 detik, lalu kedip atau menoleh.",
-      "math": "Jawab 3 soal hitungan. Tanpa kamera."
+      "ringsAt": "Berbunyi {{when}}.",
+      "ringsWhenSaved": "Alarm ini mati. Setelah disimpan, berbunyi {{when}}.",
+      "cityFirst": "Setelah disimpan, isi kotamu supaya jamnya bisa dihitung.",
+      "needsEvent": "Tambah jadwalnya dulu, atau pilih jam tetap.",
+      "neverRings": "Jadwal ini sudah lewat, jadi alarmnya tidak akan berbunyi.",
+      "muted": "Alarm sedang dibungkam, jadi yang ini juga tidak berbunyi.",
+      "onPhone": "Bunyinya di HP Android yang masuk dengan akunmu.",
+      "notFound": "Alarm ini sudah tidak ada.",
+      "leaveHint": "Perubahan alarm ini belum disimpan.",
+      "errors": {
+        "timeRequired": "Isi jam bunyinya.",
+        "eventRequired": "Pilih jadwal yang diikuti."
+      }
     },
     "setup": {
       "title": "Izin alarm",
-      "progress": "Langkah {{current}} dari {{total}}",
-      "granted": "Izin sudah diberikan.",
-      "open": "Buka pengaturan",
-      "next": "Lanjut",
-      "skip": "Lewati",
-      "done": "Selesai",
+      "allDone": "Semua izin sudah diberikan. Alarmmu siap berbunyi.",
+      "ready": "Izin alarm sudah lengkap",
       "exactAlarm": {
         "title": "Alarm tepat waktu",
-        "why": "Tanpa izin ini Android boleh menunda alarm beberapa menit, apalagi saat HP lama diam. Lazybreaker memakai jam alarm sistem yang tetap berbunyi di mode hemat daya."
+        "why": "Tanpa izin ini Android boleh menunda alarm beberapa menit, apalagi saat HP lama diam. Dengan izin ini alarm tetap berbunyi di mode hemat daya."
       },
       "fullScreenIntent": {
         "title": "Tampil penuh saat terkunci",
-        "why": "Agar layar alarm langsung muncul di atas layar kunci, bukan hanya notifikasi kecil yang mudah diabaikan."
+        "why": "Supaya layar alarm langsung muncul di atas layar kunci, bukan hanya notifikasi kecil yang mudah terlewat."
       },
       "notifications": {
         "title": "Notifikasi",
-        "why": "Alarm ditampilkan lewat notifikasi kategori alarm. Tanpa izin ini, Android tidak menampilkan layar alarm."
+        "why": "Android menampilkan alarm lewat notifikasi. Tanpa izin ini, layar alarmnya tidak muncul."
       },
       "camera": {
         "title": "Kamera",
-        "why": "Untuk mematikan alarm dengan wajah. Gambar diproses di HP saja: tidak disimpan dan tidak dikirim ke mana pun. Tanpa izin ini, tantangannya diganti matematika."
+        "why": "Untuk mematikan alarm dengan wajah. Gambar diproses di HP saja: tidak disimpan dan tidak dikirim ke mana pun. Tanpa izin ini, tantangannya diganti soal hitungan."
       }
     },
-    "stats": {
-      "title": "30 hari terakhir",
-      "onTime": "Tepat waktu",
-      "onTimeValue": "{{done}} dari {{total}}",
-      "average": "Rata-rata sampai bangun",
-      "hardest": "Tantangan terlama",
-      "none": "Belum ada alarm yang berbunyi.",
-      "duration": "{{minutes}} mnt {{seconds}} dtk",
-      "emergencies": "Dihentikan darurat",
-      "times_one": "{{count}} kali",
-      "times_other": "{{count}} kali"
+    "sick": {
+      "title": "Mode Sakit",
+      "description": "Selama 24 jam, tantangan wajah diganti soal hitungan.",
+      "until": "Tantangan wajah diganti soal hitungan sampai {{time}}."
     },
-    "tomorrowAt": "besok {{time}}",
+    "testRing": "Uji bunyi",
+    "testRingHint": "Berbunyi 5 detik dengan volume penuh.",
+    "testRingAction": "Bunyikan",
+    "testRingDone": "Alarm berbunyi 5 detik.",
+    "testRingFailed": "Uji bunyi gagal. Pastikan aplikasinya versi terbaru.",
+    "history": {
+      "title": "30 hari terakhir",
+      "onTime": "Bangun tepat waktu",
+      "value_one": "{{done}} dari {{count}} kali",
+      "value_other": "{{done}} dari {{count}} kali",
+      "average": "Alarm mati rata-rata setelah {{time}}.",
+      "slowest": "Paling lama di {{name}}.",
+      "challenge": {
+        "face": "tantangan wajah",
+        "math": "soal hitungan"
+      },
+      "emergencies_one": "Dihentikan darurat {{count}} kali.",
+      "emergencies_other": "Dihentikan darurat {{count}} kali.",
+      "seconds": "{{seconds}} dtk",
+      "minutes": "{{minutes}} mnt {{seconds}} dtk"
+    },
     "morning": {
       "greeting": {
-        "morning": "Selamat pagi!",
-        "day": "Halo, selamat beraktivitas!"
+        "morning": "Selamat pagi",
+        "day": "Kamu sudah bangun"
       },
-      "onTime": "Bangun tepat waktu. Bonus Waktu Santai +{{minutes}} menit.",
-      "late": "Sudah bangun. Besok coba matikan alarm dalam 5 menit untuk dapat bonus.",
-      "prayerUntil": "{{prayer}} sampai {{time}}",
-      "prayerNext": "{{prayer}} pukul {{time}}",
-      "prayerTitle": "Sholat",
-      "scheduleTitle": "Jadwal pertama hari ini",
-      "noSchedule": "Belum ada jadwal lagi hari ini.",
-      "routineTitle": "Persiapan pertama",
+      "onTime": "Bangun tepat waktu, Waktu Santai bertambah {{minutes}} menit.",
+      "late": "Matikan alarm dalam 5 menit besok, dan Waktu Santaimu bertambah.",
+      "first": "Yang pertama",
+      "after": "Setelah itu",
+      "prayerUntil": "Waktunya sampai {{time}}",
+      "noSchedule": "Tidak ada jadwal lagi hari ini",
+      "free": "Harimu longgar. Pilih satu hal yang ingin dikerjakan.",
       "start": "Mulai hari"
     },
-    "emptyHighlights": [
-      "Alarm baru mati setelah tantangan selesai",
-      "Tantangan wajah (kedip atau menoleh) atau soal matematika",
-      "Selalu ada cara cadangan kalau kamera bermasalah"
-    ],
-    "addShort": "Tambah",
-    "addFirst": "Tambah alarm pertama",
     "mute": {
       "title": "Jangan bunyikan alarm",
-      "hint": "Untuk rumah sakit atau tempat tenang",
-      "description": "Semua alarm ikut dibungkam. Pemberitahuannya tetap muncul.",
+      "short": "Jangan bunyikan",
+      "description": "Untuk rumah sakit atau tempat tenang. Semua alarm ikut dibungkam, pemberitahuannya tetap muncul.",
       "until": "Sampai kapan",
       "untilChoice": {
         "hours": "8 jam lagi",
@@ -2630,12 +2639,11 @@
       "active": "Alarm dibungkam",
       "activeUntil": "{{mode}}, sampai {{time}}",
       "activeManual": "{{mode}}, sampai dinyalakan lagi",
-      "undo": "Bunyikan",
+      "undo": "Nyalakan lagi",
       "today": "Alarm dibungkam sampai {{time}}.",
       "todayManual": "Alarm dibungkam sampai kamu menyalakannya lagi.",
       "done": "Alarm berhenti. Kalau masih di tempat yang sama, bungkam juga alarm lainnya."
-    },
-    "nextAlarm": "Alarm berikutnya"
+    }
   },
   "coach": {
     "title": "AI Coach",
@@ -2648,7 +2656,7 @@
         "productive": "Menit produktif per hari, per jenis aktivitas, dan per jam",
         "targets": "Target harian, streak, dan rata-rata rating fokus",
         "quota": "Waktu Santai yang didapat & dipakai, per kategori aplikasi",
-        "checkins": "Jumlah check-in, bangun tepat waktu, Lazy Lock, dan buka darurat"
+        "checkins": "Jumlah check-in, bangun tepat waktu, Kunci malam, dan buka darurat"
       },
       "neverTitle": "Yang tidak pernah dikirim",
       "never": "Judul tugas, catatan, isi buku, lokasi, foto/kamera, dan daftar transaksi.",
@@ -3614,10 +3622,7 @@
       "whenHint": "Uang masuk bulan ini sudah dibagi dengan cara yang lama.",
       "whenNow": "Bagi ulang bulan ini",
       "whenNext": "Mulai uang masuk berikutnya",
-      "leaveTitle": "Buang perubahan?",
-      "leaveHint": "Pembagian yang baru belum disimpan.",
-      "leave": "Buang",
-      "stay": "Lanjut mengubah"
+      "leaveHint": "Pembagian yang baru belum disimpan."
     },
     "goals": {
       "title": "Target",
@@ -4100,5 +4105,19 @@
       "meeting": "Contoh: Rapat panitia",
       "blank": "Contoh: Jurnal harian"
     }
+  },
+  "steps": {
+    "progress": "Langkah {{current}} dari {{total}}",
+    "open": "Buka pengaturan",
+    "allow": "Izinkan",
+    "next": "Lanjut",
+    "later": "Nanti saja",
+    "done": "Selesai",
+    "granted": "Izin sudah diberikan.",
+    "given": "{{name}} sudah diizinkan.",
+    "howSettings": "Di layar berikutnya, cari Lazybreaker lalu nyalakan. Setelah itu kembali ke sini.",
+    "howDialog": "Di jendela yang muncul, pilih Izinkan.",
+    "refused": "Belum diizinkan. Buka lagi, cari Lazybreaker, lalu nyalakan.",
+    "refusedDialog": "Belum diizinkan. Coba lagi, lalu pilih Izinkan. Kalau yang terbuka pengaturan aplikasi, ketuk Izin dulu."
   }
 }

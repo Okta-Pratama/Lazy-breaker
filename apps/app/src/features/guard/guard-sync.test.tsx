@@ -28,7 +28,7 @@ describe('GuardSync', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/guard'));
   });
 
-  it('"Lanjutkan sesi?" memulai lagi sesi jenis yang sama', async () => {
+  it('"Lanjut fokus" memulai lagi fokus jenis yang sama', async () => {
     const guard = new FakeGuard();
     const { db } = await renderApp('/', { platform: androidPlatformWith(guard) });
     const type = await createRepository(db, 'activity_types', {
@@ -50,13 +50,11 @@ describe('GuardSync', () => {
       appName: 'Mobile Legends',
       at: '2026-12-14T07:00:00.000Z',
     });
-    expect(await screen.findByText('Sesi dihentikan')).toBeInTheDocument();
+    expect(await screen.findByText('Fokus dihentikan')).toBeInTheDocument();
     expect(
-      screen.getByText(
-        new RegExp(`Sesi ${type.name} berakhir pukul .* karena Mobile Legends dibuka`),
-      ),
+      screen.getByText(/^Ngoding berhenti pukul \d{2}\.\d{2} karena Mobile Legends dibuka\./),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Lanjutkan sesi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lanjut fokus' }));
     expect(useGuardUi.getState().interrupted).toBeNull();
     await waitFor(async () => {
       const running = await db
