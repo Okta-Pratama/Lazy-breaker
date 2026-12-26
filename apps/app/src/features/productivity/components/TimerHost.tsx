@@ -225,7 +225,6 @@ export function TimerHost() {
         session={running ?? null}
         cardTitle={cardOf(running?.card_id)?.title}
         pausedAt={mine.pausedAt}
-        types={types ?? []}
         pomodoro={settings?.pomodoro ?? null}
         onClose={() => setFinishOpen(false)}
         onSave={async (session, details) => {

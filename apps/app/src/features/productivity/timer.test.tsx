@@ -411,7 +411,7 @@ describe('pengingat istirahat', () => {
 });
 
 describe('pengaturan Produktif', () => {
-  it('menambah jenis aktivitas; target per jenis ada di Perkembangan', async () => {
+  it('menambah jenis aktivitas, dan mengatur target tiap hari di Pengaturan Perkembangan', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/settings/productivity');
     await seedTypes(db);
@@ -425,12 +425,12 @@ describe('pengaturan Produktif', () => {
       ).toMatchObject({ slug: 'desain-ui', weight: 1, is_productive: true, position: 2 }),
     );
 
-    expect(screen.queryByRole('button', { name: 'Tambah target' })).toBeNull();
     await router.navigate('/settings/coach');
-    await user.click(await screen.findByRole('button', { name: 'Tambah target' }));
-    await waitFor(async () => expect(await db.rows('goals').count()).toBe(1));
-    const [goal] = await db.rows('goals').toArray();
-    expect(goal).toMatchObject({ is_active: true });
-    expect(goal?.deleted_at).toBeNull();
+    await user.selectOptions(await screen.findByLabelText('Target fokus tiap hari'), '240');
+    await waitFor(async () =>
+      expect((await db.rows('user_settings').get(TEST_USER))?.productivity).toMatchObject({
+        dailyTargetMinutes: 240,
+      }),
+    );
   }, 20_000);
 });

@@ -167,7 +167,7 @@ describe('AppShell dan rute', () => {
   });
 
   // Satu tes per rute: saat seluruh tes berjalan dan mesin sibuk, rute lazy pertama kali
-  // ditransform vitest (recharts di Statistik besar) bisa lama; per rute diberi waktu sendiri.
+  // ditransform vitest bisa lama; per rute diberi waktu sendiri.
   it.each([
     '/schedule/new',
     '/schedule/123',

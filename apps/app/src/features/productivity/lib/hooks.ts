@@ -71,6 +71,26 @@ export function useActivityTypes(): RowOf<'activity_types'>[] | undefined {
   );
 }
 
+/**
+ * Semua jenis, termasuk yang sudah dihapus: waktu yang sudah tercatat tetap dihitung dan tetap
+ * bernama. Untuk pilihan di formulir pakai `useActivityTypes` atau `typeChoices`.
+ */
+export function useAllTypes(): RowOf<'activity_types'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(
+    async () => (await db.rows('activity_types').toArray()).sort(byPosition),
+    [db],
+  );
+}
+
+/** Jenis yang bisa dipilih, ditambah `current` walau sudah dihapus: yang tersimpan tidak bergeser. */
+export function typeChoices(
+  types: readonly RowOf<'activity_types'>[],
+  current: string,
+): RowOf<'activity_types'>[] {
+  return types.filter((type) => type.deleted_at === null || type.id === current);
+}
+
 export function useBooks(): Pick<RowOf<'books'>, 'id' | 'title'>[] | undefined {
   const { db } = useData();
   return useLiveRows(

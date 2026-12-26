@@ -3,7 +3,7 @@ import { useLiveRows } from '@lazy-breaker/db';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
-import { useActivityTypes } from './hooks';
+import { useAllTypes } from './hooks';
 
 type Session = Pick<
   RowOf<'activity_sessions'>,
@@ -23,7 +23,7 @@ export interface SessionName {
 export function useSessionNames(): ((session: Session) => SessionName) | undefined {
   const { t } = useTranslation();
   const { db } = useData();
-  const types = useActivityTypes();
+  const types = useAllTypes();
   const titles = useLiveRows(async () => {
     const [cards, books] = await Promise.all([
       db.rows('cards').toArray(),

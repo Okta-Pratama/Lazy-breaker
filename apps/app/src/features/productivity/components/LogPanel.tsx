@@ -160,7 +160,6 @@ export function LogPanel({ inTeam }: { inTeam: boolean }) {
       />
       <SessionSheet
         session={editing}
-        types={types}
         options={options}
         onClose={() => setEditing(null)}
         onSave={saveEdit}

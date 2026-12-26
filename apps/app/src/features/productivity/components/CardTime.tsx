@@ -3,6 +3,7 @@ import { ListRow } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Fold } from '@/shared/Fold';
+import { useAllTypes } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';
 
 const SHORT_LIST = 3;
@@ -10,14 +11,13 @@ const SHORT_LIST = 3;
 /** Kapan saja tugas ini dikerjakan (baca saja; diubah lewat catatan waktu di tab Fokus). */
 export function CardTime({
   sessions,
-  types,
   timeZone,
 }: {
   sessions: RowOf<'activity_sessions'>[];
-  types: RowOf<'activity_types'>[];
   timeZone: string;
 }) {
   const { t, i18n } = useTranslation();
+  const types = useAllTypes();
   const [showAll, setShowAll] = useState(false);
   if (sessions.length === 0) return null;
   const now = new Date();
@@ -50,7 +50,7 @@ export function CardTime({
             compact
             title={[
               format.format(new Date(s.started_at)),
-              types.find((type) => type.id === s.activity_type_id)?.name,
+              types?.find((type) => type.id === s.activity_type_id)?.name,
             ]
               .filter(Boolean)
               .join(', ')}

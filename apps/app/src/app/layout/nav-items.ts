@@ -56,7 +56,7 @@ export const navItems: readonly NavItem[] = [
     mobile: 'primary',
     requires: 'appGuard',
   },
-  // Statistik dan AI Coach jadi satu (About #168): saran mingguan tampil di atas angkanya.
+  // Angka dan saran mingguan jadi satu (About #168).
   {
     key: 'stats',
     path: '/focus/stats',

@@ -16,7 +16,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SheetActions } from '@/shared/SheetActions';
-import { useAllCards } from '../lib/hooks';
+import { typeChoices, useAllCards, useAllTypes } from '../lib/hooks';
 import { clockParts, draftTimes, type LogDraft } from '../lib/log-draft';
 import { formatSpent } from '../lib/spent';
 import { LogFields } from './LogFields';
@@ -31,7 +31,6 @@ export type SessionPatch = Partial<
 >;
 
 interface SessionSheetProps {
-  types: RowOf<'activity_types'>[];
   options: DayOptions;
   onClose: () => void;
   onSave: (session: Session, patch: SessionPatch) => Promise<void>;
@@ -66,13 +65,13 @@ export function SessionSheet({
 function SessionForm({
   session,
   hasCard,
-  types,
   options,
   onClose,
   onSave,
   onDelete,
 }: SessionSheetProps & { session: Session; hasCard: boolean }) {
   const { t } = useTranslation();
+  const types = useAllTypes();
   const running = session.ended_at === null;
   const [before] = useState<LogDraft>(() => {
     const start = clockParts(session.started_at, options.timeZone);
@@ -123,7 +122,7 @@ function SessionForm({
           setDraft(next);
           setError(null);
         }}
-        types={types}
+        types={typeChoices(types ?? [], session.activity_type_id)}
         label={t(hasCard ? 'focus.timer.note' : 'focus.log.wasLabel')}
         length={seconds === null ? null : t('focus.log.worked', { time: formatSpent(seconds, t) })}
         error={error ? t(`focus.log.errors.${error}`) : null}

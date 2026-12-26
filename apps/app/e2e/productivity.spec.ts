@@ -4,7 +4,7 @@ import { newEmail, newPassword, serviceClient } from './support/test-data';
 
 /**
  * Alur emas Fase 4: buat kartu di Papan Utama → ▶ mulai sesi dari kartu → 30 menit kemudian
- * selesaikan dengan rating fokus → Statistik & skor berubah → sesi tersimpan di server, di
+ * selesaikan dengan nilai fokus → Perkembangan & skor berubah → sesi tersimpan di server, di
  * Ruang Pribadi, tertaut ke kartunya.
  *
  * Jam peramban dipasang ke "kemarin 10:00 WIB" (tetap berjalan) lalu dimajukan 30 menit, supaya
@@ -17,7 +17,7 @@ function yesterdayAtTenWib(): Date {
   return at;
 }
 
-test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan di server', async ({
+test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimpan di server', async ({
   page,
 }) => {
   const service = serviceClient();
@@ -68,15 +68,18 @@ test('Produktif: kartu → timer → selesai → statistik & skor → tersimpan 
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(bar).toBeHidden();
 
-  // 4. Statistik: 30 dari 180 menit berbobot; hanya komponen produktif yang berlaku
-  //    (akun baru tanpa lokasi & event wajib) → skor 30/180 = 17.
+  // 4. Perkembangan: 30 dari 180 menit berbobot; hanya waktu fokus yang berlaku
+  //    (akun baru tanpa lokasi & jadwal wajib) → skor 30/180 = 17.
   await page.goto('/focus/stats');
-  await expect(
-    page.getByRole('img', { name: '30 dari 180 menit produktif hari ini' }),
-  ).toBeVisible();
-  const score = page.getByRole('region', { name: 'Skor harian' });
+  await expect(page.getByRole('region', { name: /^Waktu fokus 30\smnt$/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tiap hari' })).toContainText(
+    /Hari ini, 30\smnt dari target 3\sjam/,
+  );
+  const score = page.getByRole('region', { name: 'Skor hari ini' });
   await expect(score.getByText('17', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Hari ini' })).toContainText('fokus 5/5');
+  await expect(page.getByRole('region', { name: 'Jam berapa kamu paling fokus' })).toContainText(
+    '5 dari 5',
+  );
 
   // 5. Hari Ini menampilkan skor yang sama.
   await page.goto('/');

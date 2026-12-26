@@ -14,6 +14,7 @@ import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { TextAreaField } from '@/shared/TextAreaField';
+import { typeChoices, useAllTypes } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';
 import type { FinishDetails } from '../lib/timer-actions';
 
@@ -27,7 +28,6 @@ export interface FinishSheetProps {
   /** Tugas yang dikerjakan; tanpa itu pekerjaannya ditanyakan. */
   cardTitle: string | undefined;
   pausedAt: string | null;
-  types: RowOf<'activity_types'>[];
   pomodoro: PomodoroConfig | null;
   onClose: () => void;
   onSave: (
@@ -54,13 +54,13 @@ function FinishForm({
   session,
   cardTitle,
   pausedAt,
-  types,
   pomodoro,
   onClose,
   onSave,
   onDiscard,
 }: FinishSheetProps & { session: Session }) {
   const { t } = useTranslation();
+  const types = useAllTypes();
   // Waktu selesai dibekukan saat lembar dibuka: lama mengisi catatan tidak ikut dihitung.
   const [endedAt] = useState(() => new Date());
   const [typeId, setTypeId] = useState(session.activity_type_id);
@@ -103,7 +103,7 @@ function FinishForm({
         onChange={(e) => setNote(e.target.value)}
       />
       <SelectField label={t('focus.timer.type')} value={typeId} onChange={setTypeId}>
-        {types.map((type) => (
+        {typeChoices(types ?? [], session.activity_type_id).map((type) => (
           <option key={type.id} value={type.id}>
             {type.name}
           </option>

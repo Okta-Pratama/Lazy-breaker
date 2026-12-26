@@ -304,7 +304,7 @@ export function CardForm({
         </fieldset>
       </div>
 
-      <CardTime sessions={sessions} types={types} timeZone={options.timeZone} />
+      <CardTime sessions={sessions} timeZone={options.timeZone} />
 
       {readOnly ? null : (
         <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex items-center justify-between gap-4 border-t bg-popover px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">

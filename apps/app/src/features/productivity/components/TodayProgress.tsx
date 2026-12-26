@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { formatMinutes } from '@/shared/format-minutes';
 import { Gauge } from '@/shared/Ruler';
 import { useStats } from '../lib/use-stats';
-import { ScoreBreakdown } from './ScoreBreakdown';
+import { ScoreParts } from './ScoreParts';
 
 /** Menit produktif hari ini dari targetnya, dan skornya yang bisa dibuka rinciannya. */
 export function TodayProgress() {
@@ -13,18 +13,18 @@ export function TodayProgress() {
   const [open, setOpen] = useState(false);
   const stats = useStats();
   if (!stats) return null;
-  const done = Math.floor((stats.todayTotal?.weightedSeconds ?? 0) / 60);
-  const { score } = stats.todayScore;
+  const done = stats.todayMinutes;
+  const { score } = stats.score;
   const streak = stats.streak.current;
   return (
     <>
       <Gauge
         label={
           <Link to="/focus/stats" className={ROW_LINK_CLASS}>
-            {t('nav.focus')}
+            {t('focus.stats.focusTime')}
           </Link>
         }
-        text={t('focus.stats.goalProgress', {
+        text={t('focus.stats.progress', {
           done: formatMinutes(done, t),
           target: formatMinutes(stats.targetMinutes, t),
         })}
@@ -50,7 +50,7 @@ export function TodayProgress() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent aria-describedby={undefined}>
           <SheetHeader closeLabel={t('common.close')}>{t('focus.stats.scoreTitle')}</SheetHeader>
-          <ScoreBreakdown score={stats.todayScore} />
+          <ScoreParts stats={stats} onToday />
           <Button asChild variant="outline" size="lg">
             <Link to="/focus/stats">{t('focus.stats.openStats')}</Link>
           </Button>
