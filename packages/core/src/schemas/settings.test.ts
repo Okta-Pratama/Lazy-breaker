@@ -50,6 +50,7 @@ describe('user_settings default (02-database §5)', () => {
     expect(s.guard.warnBeforeMinutes).toEqual([5, 1]);
     expect(s.guard.rollover).toEqual({ enabled: false, maxMinutes: 30 });
     expect(s.guard.alwaysAllowed).toEqual(['com.android.dialer', 'com.google.android.apps.maps']);
+    expect(s.guard.allowedNames).toEqual({});
   });
 
   it('produktif, wake up, coach sesuai blueprint', () => {

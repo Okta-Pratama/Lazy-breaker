@@ -1,6 +1,10 @@
+export { listAlarms, nextAlarm, nextRing, type AlarmListItem } from './alarm-list';
 export {
   fallbackClock,
+  isAlarmPast,
+  nextOnceDate,
   resolveAlarmTimes,
+  switchAlarm,
   type AlarmTimesContext,
   type WakeAlarmRow,
 } from './alarm-times';
@@ -28,3 +32,4 @@ export {
   type WakeLogRow,
   type WakeStats,
 } from './logs';
+export { toneLoop, TONE_SOUNDS } from './tones';

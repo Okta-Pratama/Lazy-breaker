@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 655544cd0fa4eeab
+// source-hash: 40d23f18d4af2f59
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5945,7 +5945,9 @@ var guardSettingsSchema = object({
 		maxMinutes: minutes$1().default(30)
 	}).prefault({}),
 	autoSilence: autoSilenceSchema,
-	alwaysAllowed: array(string().min(1)).default(["com.android.dialer", "com.google.android.apps.maps"])
+	alwaysAllowed: array(string().min(1)).default([...["com.android.dialer", "com.google.android.apps.maps"]]),
+	/** Nama aplikasi di `alwaysAllowed`, supaya perangkat lain tidak menampilkan id paketnya. */
+	allowedNames: record(string(), string()).default({})
 }).prefault({});
 var productivitySettingsSchema = object({
 	dailyTargetMinutes: minutes$1().default(180),

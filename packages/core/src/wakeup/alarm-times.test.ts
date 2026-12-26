@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { defaultUserSettings, type RowOf } from '../schemas';
 import { computePrayerOccurrences, expandOccurrences, type Occurrence } from '../schedule';
 import { makeEvent } from '../schedule/test-helpers';
-import { fallbackClock, resolveAlarmTimes } from './alarm-times';
+import {
+  fallbackClock,
+  isAlarmPast,
+  nextOnceDate,
+  resolveAlarmTimes,
+  switchAlarm,
+} from './alarm-times';
 import { makeAlarm } from './test-helpers';
 
 const TZ = 'Asia/Jakarta';
@@ -162,6 +168,49 @@ describe('fallbackClock', () => {
       fallbackClock([new Date('2026-12-08T21:25:00Z'), new Date('2026-12-09T21:27:00Z')], TZ),
     ).toBe('04:27');
     expect(fallbackClock([], TZ)).toBeNull();
+  });
+});
+
+describe('alarm sekali yang sudah lewat', () => {
+  const once = (day: string, clock = '20:00') =>
+    makeAlarm({ alarm_time: `${clock}:00`, once_date: day });
+
+  it('lewat begitu jamnya tiba; yang berulang atau ikut jadwal tidak pernah lewat', () => {
+    expect(isAlarmPast(once('2026-12-07'), NOW, TZ)).toBe(true);
+    expect(isAlarmPast(once('2026-12-07', '21:00'), NOW, TZ)).toBe(true);
+    expect(isAlarmPast(once('2026-12-07', '21:01'), NOW, TZ)).toBe(false);
+    expect(isAlarmPast(once('2026-12-08'), NOW, TZ)).toBe(false);
+    expect(isAlarmPast(makeAlarm({ alarm_time: '05:00', repeat_days: [1] }), NOW, TZ)).toBe(false);
+    expect(isAlarmPast(makeAlarm({ time_mode: 'linked_prayer' }), NOW, TZ)).toBe(false);
+  });
+
+  it('memakai zona waktu pengguna', () => {
+    // 21:00 WIB = 23:00 WIT, jadi jam 22:00 di Jayapura sudah lewat.
+    expect(isAlarmPast(once('2026-12-07', '22:00'), NOW, 'Asia/Jayapura')).toBe(true);
+  });
+
+  it('tanggal berikutnya: hari ini bila jamnya belum lewat, selain itu besok', () => {
+    expect(nextOnceDate('22:00', NOW, TZ)).toBe('2026-12-07');
+    expect(nextOnceDate('21:00:00', NOW, TZ)).toBe('2026-12-08');
+    expect(nextOnceDate('05:00', NOW, TZ)).toBe('2026-12-08');
+  });
+
+  it('dinyalakan lagi berarti berbunyi di jam itu berikutnya, bukan di tanggal yang lewat', () => {
+    expect(switchAlarm(once('2026-12-05', '05:00'), true, NOW, TZ)).toEqual({
+      is_enabled: true,
+      once_date: '2026-12-08',
+    });
+    const next = { ...once('2026-12-05', '05:00') };
+    const on = { ...next, ...switchAlarm(next, true, NOW, TZ) };
+    expect(iso(resolveAlarmTimes(on, ctx()))).toEqual(['2026-12-07T22:00:00.000Z']);
+  });
+
+  it('selain itu tanggalnya tidak berubah', () => {
+    expect(switchAlarm(once('2026-12-09'), true, NOW, TZ)).toEqual({ is_enabled: true });
+    expect(switchAlarm(once('2026-12-05'), false, NOW, TZ)).toEqual({ is_enabled: false });
+    expect(
+      switchAlarm(makeAlarm({ alarm_time: '05:00', repeat_days: [1] }), true, NOW, TZ),
+    ).toEqual({ is_enabled: true });
   });
 });
 

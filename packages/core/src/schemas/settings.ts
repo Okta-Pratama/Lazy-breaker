@@ -81,6 +81,9 @@ const autoSilenceSchema = z
   })
   .prefault({});
 
+/** Selalu dilindungi native walau tidak disebut; bukan pilihan pengguna. */
+export const DEFAULT_ALLOWED_APPS = ['com.android.dialer', 'com.google.android.apps.maps'] as const;
+
 export const guardSettingsSchema = z
   .object({
     enabled: z.boolean().default(true),
@@ -135,9 +138,9 @@ export const guardSettingsSchema = z
       })
       .prefault({}),
     autoSilence: autoSilenceSchema,
-    alwaysAllowed: z
-      .array(z.string().min(1))
-      .default(['com.android.dialer', 'com.google.android.apps.maps']),
+    alwaysAllowed: z.array(z.string().min(1)).default([...DEFAULT_ALLOWED_APPS]),
+    /** Nama aplikasi di `alwaysAllowed`, supaya perangkat lain tidak menampilkan id paketnya. */
+    allowedNames: z.record(z.string(), z.string()).default({}),
   })
   .prefault({});
 
