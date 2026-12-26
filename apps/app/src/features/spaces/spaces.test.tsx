@@ -259,7 +259,16 @@ describe('menerima undangan', () => {
     expect(useActiveSpaceStore.getState().activeSpaceId).toBe(TEAM);
   });
 
-  it('undangan kedaluwarsa menjelaskan alasannya', async () => {
+  it('tautan yang salah: dijelaskan, dan ada jalan keluarnya', async () => {
+    const { router } = await renderApp('/invite/salah-ketik');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Undangan tidak ditemukan');
+    await userEvent.click(screen.getByRole('button', { name: 'Buka Produktif' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/focus');
+    });
+  });
+
+  it('undangan kedaluwarsa menjelaskan alasannya dan yang bisa dilakukan', async () => {
     await renderApp(`/invite/${TOKEN}`, {
       setupSpaces: (spaces) => {
         spaces.previews.set(TOKEN, {
@@ -274,7 +283,9 @@ describe('menerima undangan', () => {
         });
       },
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent('sudah kedaluwarsa');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('sudah kedaluwarsa');
+    expect(alert).toHaveTextContent('Minta undangan baru');
   });
 
   it('belum masuk: token disimpan lalu dibuka lagi setelah masuk', async () => {

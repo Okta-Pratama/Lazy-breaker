@@ -3,7 +3,7 @@ import { CalendarRange } from 'lucide-react';
 import type { RowOf } from '@lazy-breaker/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { Page, PAGE_CLASS } from '@/shared/Page';
 import { useBackTo } from '@/shared/use-back-to';
@@ -36,10 +36,19 @@ function Loading() {
 
 function NotFound({ title }: { title: string }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const home = useBackTo('/schedule');
   return (
     <Page title={title} backTo={home}>
-      <EmptyState icon={CalendarRange} title={t('schedule.detail.notFound')} />
+      <EmptyState
+        icon={CalendarRange}
+        title={t('schedule.detail.notFound')}
+        description={t('schedule.detail.notFoundHint')}
+        action={{
+          label: t('schedule.detail.toList'),
+          onClick: () => void navigate('/focus?view=schedule'),
+        }}
+      />
     </Page>
   );
 }

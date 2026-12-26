@@ -48,10 +48,19 @@ function Loading() {
 
 function NotFound() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const home = useBackTo('/focus');
   return (
     <Page title={t('meetings.title')} backTo={home}>
-      <EmptyState icon={CalendarRange} title={t('meetings.notFound')} />
+      <EmptyState
+        icon={CalendarRange}
+        title={t('meetings.notFound')}
+        description={t('meetings.notFoundHint')}
+        action={{
+          label: t('schedule.detail.toList'),
+          onClick: () => void navigate('/focus?view=schedule'),
+        }}
+      />
     </Page>
   );
 }

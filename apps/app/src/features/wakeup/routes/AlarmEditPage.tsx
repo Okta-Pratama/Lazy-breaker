@@ -1,7 +1,8 @@
-import { Skeleton } from '@lazy-breaker/ui';
+import { EmptyState, Skeleton } from '@lazy-breaker/ui';
+import { AlarmClock } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { useNow, useScheduleRows } from '@/features/schedule';
 import { Page } from '@/shared/Page';
@@ -13,6 +14,7 @@ import { useAlarms, useWakeAlarms, useWakeSettings } from '../lib/hooks';
 /** Buat (`/wakeup/new`) atau ubah (`/wakeup/:id`) alarm. */
 export function Component() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { id } = useParams();
   const [params] = useSearchParams();
   const origin = useBackState();
@@ -43,7 +45,12 @@ export function Component() {
       backState={origin?.origin}
     >
       {missing ? (
-        <p className="text-sm text-muted-foreground">{t('wakeup.form.notFound')}</p>
+        <EmptyState
+          icon={AlarmClock}
+          title={t('wakeup.form.notFound')}
+          description={t('wakeup.form.notFoundHint')}
+          action={{ label: t('wakeup.form.toList'), onClick: () => void navigate('/guard') }}
+        />
       ) : alarms && settings && linkable && (!id || existing) ? (
         <AlarmEditor
           key={id ?? 'new'}

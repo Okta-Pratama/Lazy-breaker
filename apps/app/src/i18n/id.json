@@ -520,7 +520,9 @@
       "alarm": "Pasang alarm pukul {{time}}",
       "wakeAlarm": "Pasang alarm bangun pukul {{time}}",
       "deleteWithSteps": "Jadwal ini dan persiapannya dihapus dari semua perangkatmu.",
-      "deleteFailed": "Jadwal gagal dihapus. Coba lagi."
+      "deleteFailed": "Jadwal gagal dihapus. Coba lagi.",
+      "notFoundHint": "Mungkin sudah dihapus, atau belum sampai ke perangkat ini.",
+      "toList": "Lihat jadwal"
     },
     "checkin": {
       "done": "Selesai",
@@ -2607,12 +2609,14 @@
       "neverRings": "Jadwal ini sudah lewat, jadi alarmnya tidak akan berbunyi.",
       "muted": "Alarm sedang dibungkam, jadi yang ini juga tidak berbunyi.",
       "onPhone": "Bunyinya di HP Android yang masuk dengan akunmu.",
-      "notFound": "Alarm ini sudah tidak ada.",
+      "notFound": "Alarm tidak ditemukan",
       "leaveHint": "Perubahan alarm ini belum disimpan.",
       "errors": {
         "timeRequired": "Isi jam bunyinya.",
         "eventRequired": "Pilih jadwal yang diikuti."
-      }
+      },
+      "notFoundHint": "Mungkin sudah dihapus di perangkat lain.",
+      "toList": "Lihat semua alarm"
     },
     "setup": {
       "title": "Izin alarm",
@@ -3319,12 +3323,30 @@
       "signInAction": "Masuk / daftar",
       "retry": "Coba lagi",
       "status": {
-        "expired": "Undangan ini sudah kedaluwarsa. Minta undangan baru ke pengundang.",
-        "revoked": "Undangan ini sudah dicabut.",
-        "used_up": "Undangan ini sudah dipakai sampai batasnya.",
-        "wrong_email": "Undangan ini untuk email lain. Masuk dengan email yang diundang.",
-        "member": "Kamu sudah menjadi anggota ruang ini.",
-        "notFound": "Undangan tidak ditemukan. Periksa lagi tautannya."
+        "expired": {
+          "title": "Undangan ini sudah kedaluwarsa",
+          "hint": "Minta undangan baru ke yang mengundangmu."
+        },
+        "revoked": {
+          "title": "Undangan ini sudah dibatalkan",
+          "hint": "Minta undangan baru kalau kamu masih ingin bergabung."
+        },
+        "used_up": {
+          "title": "Undangan ini sudah dipakai sampai batasnya",
+          "hint": "Minta undangan baru ke yang mengundangmu."
+        },
+        "wrong_email": {
+          "title": "Undangan ini untuk email lain",
+          "hint": "Keluar dulu, lalu masuk dengan email yang diundang."
+        },
+        "member": {
+          "title": "Kamu sudah menjadi anggota ruang ini",
+          "hint": "Tidak perlu bergabung lagi."
+        },
+        "notFound": {
+          "title": "Undangan tidak ditemukan",
+          "hint": "Periksa lagi tautannya, atau minta undangan baru."
+        }
       }
     },
     "errors": {
@@ -4033,7 +4055,8 @@
       "location": "Tempat (opsional)",
       "reach": "Rapat sampai ke HP anggota saat mereka membuka aplikasinya dengan internet."
     },
-    "place": "Tempat"
+    "place": "Tempat",
+    "notFoundHint": "Mungkin rapatnya sudah dihapus, atau kamu bukan anggota timnya lagi."
   },
   "notebooks": {
     "mine": "Buku saya",

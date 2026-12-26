@@ -9,7 +9,7 @@ import { Button, EmptyState } from '@lazy-breaker/ui';
 import { ArrowLeft, BookOpen, CloudOff, Loader2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { currentDeviceId } from '@/app/data/device';
 import { usePlatform } from '@/app/use-platform';
@@ -94,7 +94,18 @@ export function ReaderLoading() {
 
 export function BookNotFound() {
   const { t } = useTranslation();
-  return <EmptyState icon={BookOpen} title={t('books.detail.notFound')} />;
+  const navigate = useNavigate();
+  return (
+    <EmptyState
+      icon={BookOpen}
+      title={t('books.detail.notFound')}
+      description={t('books.detail.notFoundHint')}
+      action={{
+        label: t('books.detail.backToLibrary'),
+        onClick: () => void navigate('/focus?view=books'),
+      }}
+    />
+  );
 }
 
 export function ReaderLoader({ data, book }: { data: BookData; book: RowOf<'books'> }) {

@@ -520,7 +520,9 @@
       "alarm": "Set an alarm for {{time}}",
       "wakeAlarm": "Set a wake-up alarm for {{time}}",
       "deleteWithSteps": "This schedule and its preparation will be deleted from all your devices.",
-      "deleteFailed": "Could not delete the schedule. Try again."
+      "deleteFailed": "Could not delete the schedule. Try again.",
+      "notFoundHint": "It may have been deleted, or it has not reached this device yet.",
+      "toList": "See the schedule"
     },
     "checkin": {
       "done": "Done",
@@ -2607,12 +2609,14 @@
       "neverRings": "This schedule has passed, so the alarm will not ring.",
       "muted": "Alarms are muted right now, so this one stays silent too.",
       "onPhone": "It rings on the Android phone signed in to your account.",
-      "notFound": "This alarm no longer exists.",
+      "notFound": "Alarm not found",
       "leaveHint": "Your changes to this alarm have not been saved.",
       "errors": {
         "timeRequired": "Enter the ring time.",
         "eventRequired": "Choose the schedule to follow."
-      }
+      },
+      "notFoundHint": "It may have been deleted on another device.",
+      "toList": "See all alarms"
     },
     "setup": {
       "title": "Alarm permissions",
@@ -3319,12 +3323,30 @@
       "signInAction": "Sign in / sign up",
       "retry": "Try again",
       "status": {
-        "expired": "This invitation has expired. Ask the inviter for a new one.",
-        "revoked": "This invitation was revoked.",
-        "used_up": "This invitation has reached its usage limit.",
-        "wrong_email": "This invitation is for another email. Sign in with the invited email.",
-        "member": "You are already a member of this space.",
-        "notFound": "Invitation not found. Check the link again."
+        "expired": {
+          "title": "This invitation has expired",
+          "hint": "Ask the person who invited you for a new one."
+        },
+        "revoked": {
+          "title": "This invitation was cancelled",
+          "hint": "Ask for a new one if you still want to join."
+        },
+        "used_up": {
+          "title": "This invitation has reached its limit",
+          "hint": "Ask the person who invited you for a new one."
+        },
+        "wrong_email": {
+          "title": "This invitation is for another email",
+          "hint": "Sign out, then sign in with the invited email."
+        },
+        "member": {
+          "title": "You are already a member of this space",
+          "hint": "There is no need to join again."
+        },
+        "notFound": {
+          "title": "Invitation not found",
+          "hint": "Check the link again, or ask for a new invitation."
+        }
       }
     },
     "errors": {
@@ -4033,7 +4055,8 @@
       "location": "Place (optional)",
       "reach": "The meeting reaches members when they open the app with internet."
     },
-    "place": "Place"
+    "place": "Place",
+    "notFoundHint": "The meeting may have been deleted, or you are no longer on its team."
   },
   "notebooks": {
     "mine": "My notebooks",

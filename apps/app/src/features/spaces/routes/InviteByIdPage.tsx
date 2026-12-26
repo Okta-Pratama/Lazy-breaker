@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { InviteConsent } from '../components/InviteConsent';
+import { InviteProblem } from '../components/InviteProblem';
 import { spaceErrorMessage } from '../lib/errors';
 import { useJoinSpace } from '../lib/use-join-space';
 
@@ -33,7 +34,7 @@ export function Component() {
         ) : invites.isError ? (
           <p role="alert">{spaceErrorMessage(t, invites.error)}</p>
         ) : !invite ? (
-          <p role="alert">{t('spaces.accept.status.notFound')}</p>
+          <InviteProblem status="notFound" />
         ) : (
           <InviteConsent
             spaceName={invite.space_name}
