@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Occurrence } from '../schedule';
-import { scheduleScoreParts, weekSeries } from './day-score';
-import type { DayTotal } from './aggregate';
+import { habitScoreParts, scheduleScoreParts } from './day-score';
 
 const NOW = new Date('2026-12-09T05:00:00Z'); // 12:00 WIB
 
@@ -136,37 +135,59 @@ describe('scheduleScoreParts', () => {
   });
 });
 
-describe('weekSeries', () => {
-  const total = (day: string, byType: Record<string, number>, weighted: number): DayTotal => ({
-    day: day,
-    seconds: weighted,
-    weightedSeconds: weighted,
-    manualSeconds: 0,
-    manualWeightedSeconds: 0,
-    elapsedSeconds: weighted,
-    sessions: 1,
-    byType,
+describe('habitScoreParts', () => {
+  const options = { timeZone: 'Asia/Jakarta', dayStart: '04:00' };
+  const wib = (day: string, clock: string) => new Date(`${day}T${clock}:00+07:00`).toISOString();
+  const log = (
+    day: string,
+    dismissedBy: 'challenge' | 'timeout' | 'cancelled',
+    until = '05:02',
+    snoozes = 0,
+  ) => ({
+    scheduled_for: wib(day, '05:00'),
+    rang_at: wib(day, '05:00'),
+    dismissed_at: wib(day, until),
+    dismissed_by: dismissedBy,
+    snooze_count: snoozes,
+  });
+  const quota = (day: string, delta: number, reason = 'base') => ({
+    ledger_date: day,
+    delta_minutes: delta,
+    reason,
+    deleted_at: null,
+  });
+  const used = (day: string, minutes: number) => ({
+    device_id: 'hp',
+    usage_date: day,
+    foreground_seconds: minutes * 60,
+  });
+  const day = '2026-12-09';
+  const none = { ...options, day, wakeLogs: [], ledger: [], usage: [] };
+
+  it('tanpa alarm dan tanpa kunci, keduanya tidak ikut dihitung', () => {
+    expect(habitScoreParts(none)).toEqual({ wakeOnTime: null, leisure: null });
   });
 
-  it('tujuh hari Senin–Minggu, menit per jenis dibulatkan, hari kosong bernilai nol', () => {
-    const totals = new Map([
-      ['2026-12-07', total('2026-12-07', { a: 3600, b: 1800 }, 5400)],
-      ['2026-12-09', total('2026-12-09', { a: 90 }, 90)],
-      ['2026-12-14', total('2026-12-14', { a: 600 }, 600)],
-    ]);
-    const week = weekSeries(totals, '2026-12-09', 60);
-    expect(week.days.map((d) => d.day)).toEqual([
-      '2026-12-07',
-      '2026-12-08',
-      '2026-12-09',
-      '2026-12-10',
-      '2026-12-11',
-      '2026-12-12',
-      '2026-12-13',
-    ]);
-    expect(week.days[0]).toMatchObject({ byType: { a: 60, b: 30 }, minutes: 90, met: true });
-    expect(week.days[1]).toMatchObject({ byType: {}, minutes: 0, met: false });
-    expect(week.days[2]).toMatchObject({ byType: { a: 2 }, minutes: 2, met: false });
-    expect(week.metDays).toBe(1);
+  it('bangun: tepat waktu bila alarm hari itu dimatikan tanpa ditunda', () => {
+    const wake = (...wakeLogs: ReturnType<typeof log>[]) =>
+      habitScoreParts({ ...none, wakeLogs }).wakeOnTime;
+    expect(wake(log(day, 'challenge'))).toBe(true);
+    expect(wake(log(day, 'challenge', '05:20'))).toBe(false);
+    expect(wake(log(day, 'timeout'))).toBe(false);
+    // Alarm yang dibatalkan dan alarm hari lain tidak membuat hari ini dihitung.
+    expect(wake(log(day, 'cancelled'), log('2026-12-08', 'challenge'))).toBeNull();
+  });
+
+  it('Waktu Santai: dipakai dan jatahnya, hanya di hari yang jatahnya dihitung', () => {
+    const ledger = [quota(day, 60), quota(day, 15, 'earned_productive'), quota('2026-12-08', 60)];
+    const usage = [used(day, 40), used('2026-12-08', 90)];
+    expect(habitScoreParts({ ...none, ledger, usage }).leisure).toEqual({
+      usedMinutes: 40,
+      grantedMinutes: 75,
+    });
+    // Hadiah dari saran mingguan saja bukan berarti kuncinya menyala.
+    expect(
+      habitScoreParts({ ...none, ledger: [quota(day, 10, 'coach_adjust')], usage }).leisure,
+    ).toBeNull();
   });
 });

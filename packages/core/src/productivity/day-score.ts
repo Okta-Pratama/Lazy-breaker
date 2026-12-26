@@ -1,12 +1,21 @@
 /**
- * Bahan skor harian dari jadwal (05 §5) dan deret mingguan untuk statistik (05 §6).
+ * Bahan skor harian (05 §5) dari jadwal, alarm, dan kunci aplikasi.
  * Hanya kejadian yang sudah lewat (atau sudah di-check-in) yang dihitung, supaya skor siang
  * hari tidak turun karena event/sholat yang memang belum waktunya.
  */
 import type { Occurrence } from '../schedule';
-import { addDays, type LocalDay } from '../time';
-import type { DayTotal } from './aggregate';
-import { weekStart } from './aggregate';
+import {
+  grantedMinutesOn,
+  productiveDayRange,
+  usedMinutesOn,
+  type LedgerRowLike,
+  type UsageRowLike,
+  type WakeLogLike,
+} from '../guard/history';
+import type { LocalDay } from '../time';
+import { isWakeCounted, isWakeOnTime } from '../wakeup/logs';
+import type { DayOptions } from './aggregate';
+import type { ScoreInput } from './score';
 
 export type CheckinStatus = 'done' | 'late' | 'missed' | 'skipped';
 
@@ -61,35 +70,36 @@ export function scheduleScoreParts(input: ScheduleScoreInput): ScheduleScorePart
   };
 }
 
-export interface WeekDay {
+export interface HabitScoreInput extends DayOptions {
   day: LocalDay;
-  /** Menit aktif per jenis (semua jenis), dibulatkan. */
-  byType: Record<string, number>;
-  /** Menit produktif (tanpa bobot). */
-  minutes: number;
-  /** Target harian (menit berbobot) tercapai. */
-  met: boolean;
+  wakeLogs: readonly WakeLogLike[];
+  ledger: readonly (LedgerRowLike & { reason: string })[];
+  usage: readonly UsageRowLike[];
 }
 
-export function weekSeries(
-  totals: ReadonlyMap<LocalDay, DayTotal>,
-  today: LocalDay,
-  targetMinutes: number,
-): { days: WeekDay[]; metDays: number } {
-  const monday = weekStart(today);
-  const days = Array.from({ length: 7 }, (_, i): WeekDay => {
-    const day = addDays(monday, i);
-    const total = totals.get(day);
-    const byType: Record<string, number> = {};
-    for (const [typeId, seconds] of Object.entries(total?.byType ?? {})) {
-      byType[typeId] = Math.round(seconds / 60);
-    }
-    return {
-      day,
-      byType,
-      minutes: Math.round((total?.seconds ?? 0) / 60),
-      met: targetMinutes > 0 && (total?.weightedSeconds ?? 0) >= targetMinutes * 60,
-    };
+/**
+ * Bahan skor dari Alarm & Kunci. Alarm dan kunci yang tidak dipakai hari itu tidak ikut dihitung.
+ * Tidur belum bisa: pemakaian aplikasi disimpan per hari, bukan per jam tidurnya.
+ */
+export function habitScoreParts(
+  input: HabitScoreInput,
+): Pick<ScoreInput, 'wakeOnTime' | 'leisure'> {
+  const { day } = input;
+  const { start, end } = productiveDayRange(day, input.timeZone, input.dayStart);
+  const woke = input.wakeLogs.filter((log) => {
+    const at = Date.parse(log.scheduled_for);
+    return at >= start.getTime() && at < end.getTime() && isWakeCounted(log);
   });
-  return { days, metDays: days.filter((d) => d.met).length };
+  const locked = input.ledger.some(
+    (r) => r.ledger_date === day && r.deleted_at === null && r.reason === 'base',
+  );
+  return {
+    wakeOnTime: woke.length > 0 ? woke.some(isWakeOnTime) : null,
+    leisure: locked
+      ? {
+          usedMinutes: Math.floor(usedMinutesOn(input.usage, day)),
+          grantedMinutes: grantedMinutesOn(input.ledger, day),
+        }
+      : null,
+  };
 }

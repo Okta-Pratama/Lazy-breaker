@@ -209,40 +209,6 @@ export function streak(
   return { current, best, todayMet };
 }
 
-export interface HeatmapCell {
-  day: LocalDay;
-  minutes: number;
-  /** 0 = kosong, 1 < 50%, 2 < 100%, 3 < 150%, 4 ≥ 150% target. */
-  level: 0 | 1 | 2 | 3 | 4;
-}
-
-function levelOf(minutes: number, targetMinutes: number): HeatmapCell['level'] {
-  if (minutes <= 0) return 0;
-  const ratio = targetMinutes > 0 ? minutes / targetMinutes : 1;
-  if (ratio < 0.5) return 1;
-  if (ratio < 1) return 2;
-  if (ratio < 1.5) return 3;
-  return 4;
-}
-
-/** Heatmap ala GitHub: `weeks` kolom Senin–Minggu berakhir di minggu ini; hari mendatang = null. */
-export function heatmap(
-  totals: ReadonlyMap<LocalDay, DayTotal>,
-  today: LocalDay,
-  targetMinutes: number,
-  weeks = 12,
-): (HeatmapCell | null)[][] {
-  const first = addDays(weekStart(today), -7 * (weeks - 1));
-  return Array.from({ length: weeks }, (_, w) =>
-    Array.from({ length: 7 }, (_, d) => {
-      const day = addDays(first, w * 7 + d);
-      if (day > today) return null;
-      const minutes = Math.floor((totals.get(day)?.weightedSeconds ?? 0) / 60);
-      return { day, minutes, level: levelOf(minutes, targetMinutes) };
-    }),
-  );
-}
-
 const HOUR_MS = 3_600_000;
 
 /**
@@ -290,21 +256,25 @@ function csvCell(value: string | number | null): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-function clockOf(instant: string, timeZone: string): string {
-  const { minutes } = localTimeOf(new Date(instant), timeZone);
+/** Menit sejak tengah malam → "HH:MM". */
+export function clockOf(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 /**
  * Ekspor CSV sesi selesai. `headers` (9 kolom) datang dari i18n: tanggal, mulai, selesai, jenis,
- * sumber, menit aktif, menit jeda, catatan, rating fokus.
+ * asal catatan, menit aktif, menit jeda, catatan, nilai fokus. `sourceLabel` menulis asalnya dengan
+ * kata sehari-hari.
  */
 export function sessionsToCsv(
   sessions: readonly AggregateSession[],
   types: readonly AggregateType[],
   options: DayOptions,
   headers: readonly string[],
+  sourceLabel: (source: AggregateSession['source']) => string = (source) => source,
 ): string {
+  const clock = (instant: string) =>
+    clockOf(localTimeOf(new Date(instant), options.timeZone).minutes);
   const names = new Map(types.map((t) => [t.id, t.name]));
   const rows = sessions
     .filter((s) => s.ended_at !== null && s.deleted_at === null)
@@ -313,10 +283,10 @@ export function sessionsToCsv(
       const ended = s.ended_at as string;
       return [
         productiveDay(s.started_at, options),
-        clockOf(s.started_at, options.timeZone),
-        clockOf(ended, options.timeZone),
+        clock(s.started_at),
+        clock(ended),
         names.get(s.activity_type_id) ?? null,
-        s.source,
+        sourceLabel(s.source),
         Math.round(sessionActive(s, ended) / 60),
         Math.round(s.paused_seconds / 60),
         s.note,

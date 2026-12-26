@@ -65,7 +65,8 @@ function secondsToWake(log: WakeLogLike): number | null {
 
 const UNCOUNTED: readonly (string | null)[] = [null, 'cancelled', 'emergency'];
 
-function isFinished(log: Pick<WakeLogLike, 'dismissed_by'>): boolean {
+/** Alarmnya sampai selesai: bukan dibatalkan, dibungkam, atau masih berbunyi. */
+export function isWakeCounted(log: Pick<WakeLogLike, 'dismissed_by'>): boolean {
   return !UNCOUNTED.includes(log.dismissed_by);
 }
 
@@ -84,7 +85,7 @@ export function wakeCheckin(
   log: WakeLogLike,
   timeZone: string,
 ): { occurrenceDate: LocalDay; status: 'done' | 'late' | 'missed' } | null {
-  if (!isFinished(log)) return null;
+  if (!isWakeCounted(log)) return null;
   const occurrenceDate = toLocalDay(log.scheduled_for, timeZone);
   if (log.dismissed_by === 'timeout') return { occurrenceDate, status: 'missed' };
   return { occurrenceDate, status: isWakeOnTime(log) ? 'done' : 'late' };
@@ -105,7 +106,7 @@ export interface WakeStats {
 
 /** Statistik Wake Up (08 §8). */
 export function wakeStats(logs: readonly WakeLogRow[]): WakeStats {
-  const finished = logs.filter(isFinished);
+  const finished = logs.filter(isWakeCounted);
   const onTime = finished.filter(isWakeOnTime).length;
   const durations = finished
     .filter((l) => l.dismissed_by !== 'timeout')

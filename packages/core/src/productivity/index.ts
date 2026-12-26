@@ -2,7 +2,6 @@ export {
   activeRatio,
   dailyTotals,
   goalProgress,
-  heatmap,
   hourlyDistribution,
   productiveDay,
   sessionsToCsv,
@@ -14,12 +13,23 @@ export {
   type DayOptions,
   type DayTotal,
   type GoalProgress,
-  type HeatmapCell,
 } from './aggregate';
 export { MIN_POSITION_GAP, moveItem, positionBetween, type Positioned } from './position';
 export {
+  focusHours,
+  focusPeriod,
+  focusRating,
+  heatmap,
+  PATTERN_DAYS,
+  type FocusDay,
+  type FocusHours,
+  type FocusPeriod,
+  type HeatmapCell,
+} from './progress';
+export {
   dailyScore,
   SCORE_WEIGHTS,
+  scoreShares,
   type DailyScore,
   type ScoreComponent,
   type ScoreInput,
@@ -74,11 +84,11 @@ export {
   type SessionEditError,
 } from './time-log';
 export {
+  habitScoreParts,
   scheduleScoreParts,
-  weekSeries,
   type CheckinStatus,
+  type HabitScoreInput,
   type ScheduleScoreInput,
   type ScheduleScoreParts,
   type Tally,
-  type WeekDay,
 } from './day-score';
