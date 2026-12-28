@@ -8,24 +8,21 @@ import { useRepository } from '@/app/data/hooks';
 import { personalSpaceId } from '@/app/data/spaces';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
 import { useActivityTypes, useDayOptions } from '../lib/hooks';
+import { lastType } from '../lib/last-type';
 import { useSessionNames } from '../lib/session-names';
 import { formatSpent } from '../lib/spent';
 import { useNow } from '../lib/use-now';
 import { useMySessions } from '../lib/use-stats';
-import { useRunningSession } from '../lib/use-timer';
 import { ManualSheet, type ManualInput } from './ManualSheet';
-import { RunningPanel } from './RunningPanel';
 import { SessionSheet, type SessionPatch } from './SessionSheet';
-import { StartForm } from './StartForm';
 import { LogSection, OlderDays } from './TimeLog';
 
 type Session = RowOf<'activity_sessions'>;
 
-/** Tab "Fokus": timer dan catatan waktu milikku. `inTeam` = ruang tim sedang dipilih. */
-export function LogPanel({ inTeam }: { inTeam: boolean }) {
+/** Catatan waktuku per hari, dari semua ruang. */
+export function LogPanel() {
   const { t } = useTranslation();
   const { db, session } = useData();
-  const running = useRunningSession();
   const sessions = useMySessions();
   const types = useActivityTypes();
   const names = useSessionNames();
@@ -89,16 +86,11 @@ export function LogPanel({ inTeam }: { inTeam: boolean }) {
     setEditing(null);
   };
 
-  if (!sessions || !types || !options || !names || running === undefined) {
+  if (!sessions || !types || !options || !names) {
     return <Skeleton className="h-32 w-full" aria-busy="true" />;
   }
 
-  // Yang terakhir dicatat sendiri; membaca buku mencatat jenisnya otomatis.
-  const latest = sessions
-    .filter((s) => s.source !== 'reader' && types.some((x) => x.id === s.activity_type_id))
-    .reduce<Session | null>((a, b) => (a && a.started_at > b.started_at ? a : b), null);
-  const typeId =
-    latest?.activity_type_id ?? types.find((x) => x.is_productive)?.id ?? types[0]?.id ?? '';
+  const typeId = lastType(sessions, types);
 
   const today = productiveDay(now, options);
   const [last, ...older] = days.filter((d) => d.day !== today);
@@ -121,7 +113,6 @@ export function LogPanel({ inTeam }: { inTeam: boolean }) {
     <>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
         <div className="flex min-w-0 flex-col gap-10">
-          {running ? <RunningPanel /> : <StartForm types={types} typeId={typeId} />}
           {days.length > 0 ? (
             <>
               <LogSection
@@ -130,9 +121,6 @@ export function LogPanel({ inTeam }: { inTeam: boolean }) {
                 {...log}
               >
                 {byHand}
-                {inTeam ? (
-                  <p className="text-sm text-muted-foreground">{t('focus.log.ownOnly')}</p>
-                ) : null}
               </LogSection>
               {last ? <LogSection group={last} today={today} {...log} /> : null}
             </>

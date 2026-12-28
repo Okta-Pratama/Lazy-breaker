@@ -13,7 +13,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
-import { useActiveSpace } from '@/features/spaces';
+import { booksHome, type MySpace } from '@/features/spaces';
 import { Fold } from '@/shared/Fold';
 import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
@@ -24,16 +24,15 @@ import { useDeviceKey } from '../lib/use-device-key';
 import { NotebookGrid } from './NotebookGrid';
 import { NotebookSheet } from './NotebookSheet';
 
-const BACK = '/focus?view=books';
 /** Dua baris; sisanya dibuka dengan satu ketukan, supaya papan tulis dan bacaan tidak jauh di bawah. */
 const SHORT_LIST = { phone: 4, wide: 8 };
 
-/** Bagian "Buku saya" di tab Buku, Produktif: buku sendiri di ruang aktif. */
-export function NotebooksPanel() {
+/** Buku buatan sendiri di tab Buku: milikku di Produktif, milik bersama di halaman tim. */
+export function NotebooksPanel({ mine }: { mine: MySpace }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const active = useActiveSpace();
-  const spaceId = active?.space.id;
+  const spaceId = mine.space.id;
+  const back = booksHome(mine.kind === 'team' ? spaceId : null);
   const rows = useNotebooks({ spaceId });
   // Hasil kueri ruang sebelumnya masih terpakai sesaat setelah berganti ruang: saring lagi.
   const items = useMemo(() => rows?.filter((i) => i.row.space_id === spaceId), [rows, spaceId]);
@@ -47,15 +46,15 @@ export function NotebooksPanel() {
   const [showAll, setShowAll] = useState(false);
   const limit = useMediaQuery('(min-width: 640px)') ? SHORT_LIST.wide : SHORT_LIST.phone;
 
-  if (!active || !items) return <Skeleton className="h-40 w-full" aria-busy="true" />;
-  const canWrite = can(active.role, 'edit_content', active.kind);
-  const space = { id: active.space.id, kind: active.kind };
+  if (!items) return <Skeleton className="h-40 w-full" aria-busy="true" />;
+  const canWrite = can(mine.role, 'edit_content', mine.kind);
+  const space = { id: mine.space.id, kind: mine.kind };
   const open = showAll || items.length <= limit;
 
   async function create(input: NotebookInput) {
     if (!notebooks || !pages || !device) return;
     const book = await createNotebook({ notebooks, pages }, space.id, input, device, t);
-    const state: BackState = { back: BACK };
+    const state: BackState = { back };
     void navigate(`/notebooks/${book.id}`, { state });
   }
 
@@ -63,7 +62,7 @@ export function NotebooksPanel() {
     <section aria-labelledby="notebooks-title">
       <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id="notebooks-title" className="text-base font-semibold tracking-tight">
-          {t(active.kind === 'team' ? 'notebooks.team' : 'notebooks.mine')}
+          {t(mine.kind === 'team' ? 'notebooks.team' : 'notebooks.mine')}
         </h2>
         {canWrite ? (
           <Button
@@ -84,7 +83,7 @@ export function NotebooksPanel() {
       ) : (
         <NotebookGrid
           items={open ? items : items.slice(0, limit)}
-          back={BACK}
+          back={back}
           className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4"
           menu={
             canWrite

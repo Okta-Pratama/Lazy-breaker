@@ -10,8 +10,9 @@ import { SpaceActivityList } from '../components/SpaceActivityList';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { TeamReportSection } from '../components/TeamReportSection';
 import { useMemberNames, useMemberProfiles, useMySpace } from '../lib/hooks';
+import { peopleHome } from '../lib/team-link';
 
-/** `/spaces/:id/tracking`: laporan jam dan riwayat lengkap (11-fitur-tim §5.4). Status anggota ada di tab Tim. */
+/** `/spaces/:id/tracking`: laporan jam dan riwayat lengkap (11-fitur-tim §5.4). Status anggota ada di tab Anggota. */
 export function Component() {
   const { t } = useTranslation();
   const { spaceId } = useParams();
@@ -48,7 +49,7 @@ export function Component() {
           : t('spaces.tracking.reportTitle')
       }
       description={seesReport ? t('spaces.tracking.privacy') : undefined}
-      backTo="/focus?view=team"
+      backTo={peopleHome(spaceId ?? '')}
     >
       {!mine || !sessions || !session ? (
         <Skeleton className="h-40 w-full" aria-busy="true" />

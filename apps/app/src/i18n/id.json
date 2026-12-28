@@ -205,7 +205,9 @@
       "stats": "Waktu fokus, target, dan saran mingguan",
       "settings": "Akun, fitur, dan aplikasi"
     },
-    "skip": "Lewati ke isi"
+    "skip": "Lewati ke isi",
+    "teams": "Tim",
+    "newTeam": "Buat atau gabung tim"
   },
   "common": {
     "back": "Kembali",
@@ -774,7 +776,9 @@
       "nameMissing": "Tulis nama papannya dulu.",
       "archiveHint": "Papan yang diarsipkan disimpan terpisah, dan tugasnya tidak tampil di Hari Ini.",
       "unarchiveHint": "Keluarkan dari arsip supaya tugasnya tampil lagi di Hari Ini.",
-      "columnMissing": "Tulis nama kolomnya dulu."
+      "columnMissing": "Tulis nama kolomnya dulu.",
+      "emptyTitle": "Belum ada papan",
+      "choose": "Pilih papan, sekarang {{title}}"
     },
     "column": {
       "settings": "Atur kolom {{title}}",
@@ -892,7 +896,6 @@
       "all": "Semua tugas",
       "mine": "Tugasku",
       "empty": "Belum ada tugas. Tulis yang pertama di atas.",
-      "emptyReader": "Belum ada tugas untukmu di ruang ini.",
       "allDone": "Semua tugasmu selesai."
     },
     "breaks": {
@@ -932,7 +935,7 @@
       "note": "Catatan (opsional)",
       "rating": "Seberapa fokus? (opsional)",
       "ratingHint": "1 sangat buyar, 5 sangat fokus.",
-      "keepGoing": "Belum selesai",
+      "keepGoing": "Lanjut dulu",
       "discard": "Buang",
       "discardTitle": "Buang catatan waktu ini?",
       "discardBody": "Waktu {{time}} ini tidak dicatat sama sekali.",
@@ -943,6 +946,13 @@
         "keep": "Tetap hitung",
         "discardStop": "Jangan dihitung, hentikan timer",
         "badge": "diam sejak {{clock}}"
+      },
+      "idleTitle": "Mau mulai fokus?",
+      "idleHint": "Tekan tombol putar di salah satu tugas, atau mulai tanpa tugas.",
+      "taskDone": {
+        "ask": "Tugasnya sudah selesai?",
+        "no": "Belum",
+        "yes": "Sudah selesai"
       }
     },
     "manual": {
@@ -963,13 +973,10 @@
     "views": {
       "label": "Bagian Produktif",
       "schedule": "Jadwal",
-      "log": "Fokus",
       "boards": "Tugas",
-      "books": "Buku",
-      "team": "Tim"
+      "books": "Buku"
     },
     "log": {
-      "quickStart": "Mulai catat waktu",
       "whatLabel": "Sedang mengerjakan apa?",
       "wasLabel": "Tadi mengerjakan apa?",
       "whatPlaceholder": "Contoh: Revisi bab 2",
@@ -1004,7 +1011,10 @@
         "too_long": "Satu catatan paling lama 24 jam.",
         "invalid": "Tanggal atau jamnya belum lengkap."
       },
-      "ownOnly": "Ini catatan waktumu sendiri, dari semua ruang."
+      "ownOnly": "Waktu yang kamu catat, termasuk saat mengerjakan tugas tim.",
+      "title": "Catatan waktu",
+      "open": "Lihat catatan waktu",
+      "todayTitle": "Fokus hari ini"
     },
     "settings": {
       "title": "Pengaturan Produktif",
@@ -1040,7 +1050,6 @@
       "nameEmpty": "Isi nama jenisnya.",
       "deleteType": "Hapus",
       "readingKept": "Dipakai untuk mencatat waktu membaca, jadi tidak bisa dihapus.",
-      "menu": "Pengaturan",
       "ofSpace": "Pengaturan {{name}}"
     },
     "icons": {
@@ -1203,15 +1212,8 @@
       "todayStreak_other": "{{count}} hari berturut-turut mencapai target",
       "openStats": "Buka Perkembangan"
     },
-    "boardRow": {
-      "progress": "{{done}} dari {{total}} selesai",
-      "noCards": "Belum ada tugas",
-      "late_one": "{{count}} terlambat",
-      "late_other": "{{count}} terlambat"
-    },
     "teamSchedule": {
-      "hint": "Rapat dan tenggat tugas tim ini. Jadwal pribadimu ada di",
-      "mine": "Ruang Pribadi",
+      "hint": "Rapat tim ini, bersama tenggat tugasnya.",
       "late": "Terlambat",
       "unassigned": "Belum ada yang mengerjakan",
       "empty": "Belum ada rapat atau tugas bertenggat di tim ini."
@@ -1241,6 +1243,17 @@
       "violet": "Ungu",
       "neutral": "Abu",
       "own": "Warna pilihanmu"
+    },
+    "show": {
+      "label": "Tampilan tugas",
+      "list": "Daftar",
+      "board": "Papan"
+    },
+    "who": {
+      "label": "Tugas siapa",
+      "all": "Semua",
+      "mine": "Tugasku",
+      "free": "Belum ada yang ambil"
     }
   },
   "workspace": {
@@ -3270,12 +3283,6 @@
     }
   },
   "spaces": {
-    "personal": "Ruang Pribadi",
-    "switcher": {
-      "label": "Ruang aktif: {{name}}",
-      "title": "Pilih ruang",
-      "onlyYou": "Hanya kamu"
-    },
     "roles": {
       "owner": "Pemilik",
       "admin": "Admin",
@@ -3296,19 +3303,23 @@
       "invitedBy": "{{inviter}} mengundangmu sebagai {{role}}",
       "review": "Lihat undangan",
       "decline": "Tolak",
-      "declined": "Undangan ditolak"
+      "declined": "Undangan ditolak",
+      "title": "Tim",
+      "description": "Kerjakan tugas, rapat, dan buku bersama. Tugas pribadimu tetap di Produktif.",
+      "mine": "Timku",
+      "empty": "Kamu belum punya tim. Buat yang baru, atau tempel tautan undangan dari temanmu."
     },
     "create": {
-      "action": "Buat ruang tim",
-      "title": "Ruang tim baru",
-      "description": "Kamu menjadi pemilik ruang ini dan bisa mengundang anggota.",
-      "name": "Nama ruang",
+      "action": "Buat tim",
+      "title": "Tim baru",
+      "description": "Kamu menjadi pemilik tim ini dan bisa mengundang anggota.",
+      "name": "Nama tim",
       "color": "Warna",
       "colorOption": "Warna {{index}}",
       "submit": "Buat",
       "cancel": "Batal",
       "nameExample": "Contoh: Panitia Dies Natalis",
-      "nameMissing": "Isi nama ruangnya dulu."
+      "nameMissing": "Isi nama timnya dulu."
     },
     "join": {
       "label": "Tempel tautan undangan",
@@ -3567,6 +3578,13 @@
       "fullReport": "Laporan lengkap",
       "weekEmpty": "Belum ada yang mencatat waktu minggu ini.",
       "weekEmptyMine": "Kamu belum mencatat waktu di ruang ini minggu ini."
+    },
+    "views": {
+      "label": "Bagian halaman tim",
+      "boards": "Tugas",
+      "meetings": "Rapat",
+      "books": "Buku",
+      "people": "Anggota"
     }
   },
   "finance": {

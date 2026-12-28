@@ -27,17 +27,23 @@ export interface FinishSheetProps {
   session: Session | null;
   /** Tugas yang dikerjakan; tanpa itu pekerjaannya ditanyakan. */
   cardTitle: string | undefined;
+  /** Tugasnya bisa langsung ditandai selesai dari lembar ini. */
+  canComplete: boolean;
   pausedAt: string | null;
   pomodoro: PomodoroConfig | null;
   onClose: () => void;
   onSave: (
     session: Session,
     details: Omit<FinishDetails, 'pausedAt' | 'pomodoro'>,
+    taskDone: boolean,
   ) => Promise<void>;
   onDiscard: (session: Session) => Promise<void>;
 }
 
-/** Lembar selesai (05 §3): lamanya, apa yang dikerjakan, dan seberapa fokus (opsional). */
+/**
+ * Lembar selesai (05 §3): lamanya, tugasnya sudah selesai atau belum, catatan, dan seberapa fokus
+ * (opsional).
+ */
 export function FinishSheet(props: FinishSheetProps) {
   return (
     <Sheet open={props.open} onOpenChange={(open) => (open ? undefined : props.onClose())}>
@@ -53,6 +59,7 @@ export function FinishSheet(props: FinishSheetProps) {
 function FinishForm({
   session,
   cardTitle,
+  canComplete,
   pausedAt,
   pomodoro,
   onClose,
@@ -66,6 +73,7 @@ function FinishForm({
   const [typeId, setTypeId] = useState(session.activity_type_id);
   const [note, setNote] = useState(session.note ?? '');
   const [rating, setRating] = useState<Rating | null>(null);
+  const [progress, setProgress] = useState<'going' | 'done'>('going');
   const [busy, setBusy] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const preview = finishSessionPatch(session, {
@@ -81,12 +89,16 @@ function FinishForm({
       onSubmit={(e) => {
         e.preventDefault();
         setBusy(true);
-        void onSave(session, {
-          endedAt,
-          activityTypeId: typeId,
-          note: note.trim() === '' ? null : note.trim(),
-          focusRating: rating === null ? null : Number(rating),
-        }).finally(() => setBusy(false));
+        void onSave(
+          session,
+          {
+            endedAt,
+            activityTypeId: typeId,
+            note: note.trim() === '' ? null : note.trim(),
+            focusRating: rating === null ? null : Number(rating),
+          },
+          canComplete && progress === 'done',
+        ).finally(() => setBusy(false));
       }}
     >
       <SheetTitle>{t('focus.timer.finishTitle', { time })}</SheetTitle>
@@ -95,6 +107,19 @@ function FinishForm({
           ? t('focus.timer.forCard', { title: cardTitle })
           : t('focus.timer.finishExplain')}
       </SheetDescription>
+      {canComplete ? (
+        <ChoiceGroup<'going' | 'done'>
+          name="task-progress"
+          legend={t('focus.timer.taskDone.ask')}
+          value={progress}
+          onChange={setProgress}
+          options={[
+            { value: 'going', labelKey: 'focus.timer.taskDone.no' },
+            { value: 'done', labelKey: 'focus.timer.taskDone.yes' },
+          ]}
+          className="*:flex-1 *:justify-center"
+        />
+      ) : null}
       <TextAreaField
         label={t(cardTitle ? 'focus.timer.note' : 'focus.log.wasLabel')}
         placeholder={cardTitle ? undefined : t('focus.log.whatPlaceholder')}

@@ -117,7 +117,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { useUiStore } from '@/app/stores/ui-store';
 import { usePlatform } from '@/app/use-platform';
-import { useTeamContext } from '@/features/spaces';
+import { booksHome, useTeamContext } from '@/features/spaces';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { TITLE_MAX } from '../lib/actions';
 import '../lib/excalidraw-assets';
@@ -347,7 +347,8 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     [],
   );
   // Pembaca di ruang tim: kanvas mode lihat, tidak ada yang disimpan (penjaga sebenarnya RLS).
-  const readOnly = Boolean(useTeamContext(row.space_id)?.readOnly);
+  const team = useTeamContext(row.space_id);
+  const readOnly = Boolean(team?.readOnly);
   const editing = useEditingSession(row);
   const session = useWhiteboardSession(row, handle, editing.edit);
   const linkedCards = useLinkedCards(row);
@@ -1088,7 +1089,7 @@ export function WhiteboardEditor({ row }: { row: WhiteboardRow }) {
     <div className="lb-whiteboard flex h-dvh flex-col">
       <header className="flex items-center gap-1 border-b px-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/focus?view=books" aria-label={t('workspace.editor.back')}>
+          <Link to={booksHome(team?.spaceId)} aria-label={t('workspace.editor.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
         </Button>

@@ -26,15 +26,15 @@ import {
   useSpaceMembers,
   type MySpace,
 } from '../lib/hooks';
+import { peopleHome } from '../lib/team-link';
 import { useMinute, useStatusText } from '../lib/use-status-text';
 import { InviteSection } from './InviteSection';
 import { MemberStatus } from './MemberStatus';
 import { SpaceActivityList } from './SpaceActivityList';
 
-const BACK: BackState = { back: '/focus?view=team' };
 const RECENT = 5;
 
-/** Tab "Tim" di Produktif: siapa saja dan sedang apa, waktu fokusnya, lalu yang terakhir terjadi. */
+/** Tab "Anggota" di halaman tim: siapa saja dan sedang apa, waktu fokusnya, lalu yang terakhir terjadi. */
 export function TeamPanel({ mine }: { mine: MySpace }) {
   const { t } = useTranslation();
   const [inviting, setInviting] = useState(false);
@@ -84,6 +84,7 @@ function Members({
   const { t } = useTranslation();
   const { session } = useData();
   const spaceId = mine.space.id;
+  const back: BackState = { back: peopleHome(spaceId) };
   const members = useSpaceMembers(spaceId);
   const nameOf = useMemberNames(spaceId);
   const profiles = useMemberProfiles(spaceId);
@@ -130,7 +131,7 @@ function Members({
                         ? '/profile'
                         : `/spaces/${spaceId}/members/${m.user_id}`
                     }
-                    state={BACK}
+                    state={back}
                     className={`wrap-break-word ${ROW_LINK_CLASS}`}
                   >
                     {nameOf(m.user_id)}

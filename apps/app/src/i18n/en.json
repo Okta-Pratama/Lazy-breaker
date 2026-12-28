@@ -205,7 +205,9 @@
       "stats": "Focus time, targets, and weekly suggestions",
       "settings": "Account, features, and app"
     },
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "teams": "Teams",
+    "newTeam": "Create or join a team"
   },
   "common": {
     "back": "Back",
@@ -774,7 +776,9 @@
       "nameMissing": "Write the board name first.",
       "archiveHint": "Archived boards are kept aside, and their tasks do not show in Today.",
       "unarchiveHint": "Unarchive it to show its tasks in Today again.",
-      "columnMissing": "Write the column name first."
+      "columnMissing": "Write the column name first.",
+      "emptyTitle": "No boards yet",
+      "choose": "Choose a board, now {{title}}"
     },
     "column": {
       "settings": "Column settings {{title}}",
@@ -892,7 +896,6 @@
       "all": "All tasks",
       "mine": "My tasks",
       "empty": "No tasks yet. Write the first one above.",
-      "emptyReader": "No tasks for you in this space yet.",
       "allDone": "All your tasks are done."
     },
     "breaks": {
@@ -932,7 +935,7 @@
       "note": "Note (optional)",
       "rating": "How focused were you? (optional)",
       "ratingHint": "1 very distracted, 5 very focused.",
-      "keepGoing": "Not done yet",
+      "keepGoing": "Keep going",
       "discard": "Discard",
       "discardTitle": "Discard this time entry?",
       "discardBody": "This time ({{time}}) is not recorded at all.",
@@ -943,6 +946,13 @@
         "keep": "Count it anyway",
         "discardStop": "Leave it out and stop the timer",
         "badge": "idle since {{clock}}"
+      },
+      "idleTitle": "Ready to focus?",
+      "idleHint": "Press play on one of your tasks, or start without a task.",
+      "taskDone": {
+        "ask": "Is the task finished?",
+        "no": "Not yet",
+        "yes": "Finished"
       }
     },
     "manual": {
@@ -963,13 +973,10 @@
     "views": {
       "label": "Productive sections",
       "schedule": "Schedule",
-      "log": "Focus",
       "boards": "Tasks",
-      "books": "Books",
-      "team": "Team"
+      "books": "Books"
     },
     "log": {
-      "quickStart": "Start tracking time",
       "whatLabel": "What are you working on?",
       "wasLabel": "What did you work on?",
       "whatPlaceholder": "Example: Revise chapter 2",
@@ -1004,7 +1011,10 @@
         "too_long": "One entry can be at most 24 hours.",
         "invalid": "The date or time is incomplete."
       },
-      "ownOnly": "This is your own time log, from every space."
+      "ownOnly": "The time you recorded, including work on team tasks.",
+      "title": "Time log",
+      "open": "Open time log",
+      "todayTitle": "Focus today"
     },
     "settings": {
       "title": "Productive settings",
@@ -1040,7 +1050,6 @@
       "nameEmpty": "Enter a name for this type.",
       "deleteType": "Delete",
       "readingKept": "Used to record reading time, so it can't be deleted.",
-      "menu": "Settings",
       "ofSpace": "{{name}} settings"
     },
     "icons": {
@@ -1203,15 +1212,8 @@
       "todayStreak_other": "Target reached {{count}} days in a row",
       "openStats": "Open Progress"
     },
-    "boardRow": {
-      "progress": "{{done}} of {{total}} done",
-      "noCards": "No tasks yet",
-      "late_one": "{{count}} late",
-      "late_other": "{{count}} late"
-    },
     "teamSchedule": {
-      "hint": "Meetings and task deadlines for this team. Your own schedule is in",
-      "mine": "your Personal space",
+      "hint": "This team's meetings, along with its task deadlines.",
       "late": "Overdue",
       "unassigned": "Not assigned yet",
       "empty": "No meetings or task deadlines in this team yet."
@@ -1241,6 +1243,17 @@
       "violet": "Purple",
       "neutral": "Gray",
       "own": "Your color"
+    },
+    "show": {
+      "label": "Task view",
+      "list": "List",
+      "board": "Board"
+    },
+    "who": {
+      "label": "Whose tasks",
+      "all": "All",
+      "mine": "Mine",
+      "free": "Not taken yet"
     }
   },
   "workspace": {
@@ -3270,12 +3283,6 @@
     }
   },
   "spaces": {
-    "personal": "Personal Space",
-    "switcher": {
-      "label": "Active space: {{name}}",
-      "title": "Choose a space",
-      "onlyYou": "Only you"
-    },
     "roles": {
       "owner": "Owner",
       "admin": "Admin",
@@ -3296,13 +3303,17 @@
       "invitedBy": "{{inviter}} invited you as {{role}}",
       "review": "View invitation",
       "decline": "Decline",
-      "declined": "Invitation declined"
+      "declined": "Invitation declined",
+      "title": "Teams",
+      "description": "Share tasks, meetings, and books. Your own tasks stay in Productive.",
+      "mine": "My teams",
+      "empty": "You have no team yet. Create one, or paste an invite link from a friend."
     },
     "create": {
-      "action": "Create team space",
-      "title": "New team space",
+      "action": "Create team",
+      "title": "New team",
       "description": "You become the owner of this space and can invite members.",
-      "name": "Space name",
+      "name": "Team name",
       "color": "Color",
       "colorOption": "Color {{index}}",
       "submit": "Create",
@@ -3567,6 +3578,13 @@
       "fullReport": "Full report",
       "weekEmpty": "Nobody has recorded time this week.",
       "weekEmptyMine": "You have not recorded time in this space this week."
+    },
+    "views": {
+      "label": "Team page sections",
+      "boards": "Tasks",
+      "meetings": "Meetings",
+      "books": "Books",
+      "people": "Members"
     }
   },
   "finance": {

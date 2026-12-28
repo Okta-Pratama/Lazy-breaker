@@ -92,7 +92,9 @@ describe('Profil saya', () => {
   it('menampilkan tim yang diikuti', async () => {
     const app = await renderApp('/profile');
     await seedTeam(app);
-    const link = await screen.findByRole('link', { name: /Tim Akhir/ });
+    // Tim yang sama juga ada di sidebar.
+    const page = within(screen.getByRole('main'));
+    const link = await page.findByRole('link', { name: /Tim Akhir/ });
     expect(link).toHaveAttribute('href', `/spaces/${TEAM}`);
     await waitFor(() => expect(link.closest('li')).toHaveTextContent('Pemilik, 2 anggota'));
   });

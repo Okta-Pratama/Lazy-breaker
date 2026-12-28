@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
+import { useTaskViewStore } from './lib/task-view-store';
 import {
   createBoard,
   createCard,
@@ -17,6 +18,7 @@ const NOW = new Date('2026-12-09T10:00:00+07:00');
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+  useTaskViewStore.setState({ show: 'list', boards: {} });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -124,9 +126,6 @@ describe('layar Produktif', () => {
       due_at: '2026-12-10T16:59:00.000Z',
       assignee_id: null,
     });
-    const boards = screen.getByRole('region', { name: 'Papan' });
-    expect(await within(boards).findByRole('link', { name: 'Papan Utama' })).toBeVisible();
-    expect(await within(boards).findByText('0 dari 1 selesai')).toBeVisible();
 
     // Yang baru ditulis tetap paling atas, walau tenggatnya paling jauh.
     vi.setSystemTime(new Date(NOW.getTime() + 60_000));
@@ -134,25 +133,36 @@ describe('layar Produktif', () => {
     await waitFor(() => expect(within(mine).getAllByRole('listitem')).toHaveLength(2));
     expect(within(mine).getAllByRole('listitem')[0]).toHaveTextContent('Tanpa tenggat');
     expect(await db.rows('boards').count()).toBe(1);
+
+    // Tugas yang sama sebagai papan; pilihan tampilannya diingat.
+    await user.click(screen.getByRole('radio', { name: 'Papan' }));
+    expect(
+      await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Utama' }),
+    ).toBeVisible();
+    expect(
+      await screen.findByRole('button', { name: 'Buka tugas Tugas Basis Data' }),
+    ).toBeVisible();
+    expect(useTaskViewStore.getState().show).toBe('board');
   }, 20_000);
 
   it('membuat papan, menambah tugas, lalu mengisi detailnya', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=boards');
+    await user.click(await screen.findByRole('radio', { name: 'Papan' }));
     await user.click(await screen.findByRole('button', { name: 'Papan baru' }));
     await user.click(screen.getByRole('button', { name: 'Buat' }));
     expect(screen.getByText('Tulis nama papannya dulu.')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Nama papan'), 'Kuliah');
     await user.click(screen.getByRole('button', { name: 'Buat' }));
 
-    // Membuat papan = 4 tulisan Dexie lalu pindah ke rute lazy BoardPage (dnd-kit). Di suite penuh
-    // yang paralel, langkah ini terukur 1,0–1,4 detik, melewati batas bawaan findBy (1 detik).
+    // Membuat papan = 4 tulisan Dexie. Di suite penuh yang paralel, langkah ini pernah terukur
+    // 1,0–1,4 detik, melewati batas bawaan findBy (1 detik).
     const todo = await screen.findByRole(
       'region',
       { name: 'Akan Dikerjakan' },
       { timeout: 10_000 },
     );
-    expect(screen.getByRole('region', { name: 'Selesai' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Selesai' })).toBeInTheDocument();
     await user.type(
       within(todo).getByLabelText('Tugas baru di Akan Dikerjakan'),
       'Tugas Basis Data{Enter}',
@@ -381,12 +391,10 @@ describe('layar Produktif', () => {
       active_seconds: null,
     });
 
-    // Board list: total waktu board ikut sesi berjalan (60 + 20 menit).
-    expect(await screen.findByText('1 jam 20 mnt dikerjakan')).toBeInTheDocument();
+    // Sesi yang berjalan ikut terhitung (60 + 20 menit).
     await router.navigate(`/focus/boards/${board.id}`);
     const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
-    expect(await within(todo).findByLabelText('Waktu kerja 1 jam 20 mnt')).toBeInTheDocument();
-    expect(within(todo).getByText('1 jam 20 mnt dikerjakan')).toBeInTheDocument();
+    expect(await within(todo).findByText('1 jam 20 mnt dikerjakan')).toBeInTheDocument();
     expect(within(todo).getByText('Timer sedang berjalan')).toBeInTheDocument();
     // Kartu yang sedang berjalan tidak menawarkan ▶ lagi.
     expect(within(todo).queryByRole('button', { name: 'Mulai fokus: Laporan' })).toBeNull();
@@ -399,7 +407,7 @@ describe('layar Produktif', () => {
 
   it('tugas yang mendesak tampil di Hari Ini, dan detailnya terbuka di tempat', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/');
+    const { db, router } = await renderApp('/');
     const { r, columns } = await seedBoard(db);
     const [todo, , done] = columns as [
       RowOf<'board_columns'>,
@@ -425,11 +433,13 @@ describe('layar Produktif', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('region', { name: 'Tugas' })).toBeInTheDocument();
 
-    // Dari detailnya bisa ke papannya, dan dari sana pulang lagi ke Hari Ini.
+    // Dari detailnya bisa ke papannya, yang terbuka di tab Tugas.
     await user.click(within(section).getByRole('link', { name: 'Laporan' }));
     await user.click(await screen.findByRole('link', { name: 'Papan Utama' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Papan Utama' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute('href', '/');
+    expect(
+      await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Utama' }),
+    ).toBeVisible();
+    expect(router.state.location).toMatchObject({ pathname: '/focus', search: '?view=boards' });
   });
 
   it('lingkaran menyelesaikan tugas dari Hari Ini, dan bisa diurungkan', async () => {

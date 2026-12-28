@@ -220,9 +220,9 @@ describe('halaman tracking', () => {
         session({ user_id: TEST_USER, card_id: card.id, active_seconds: 1800, idle_seconds: 300 }),
       ]);
     const save = vi.spyOn(app.platform.fileExport, 'save').mockResolvedValue('saved');
-    await app.router.navigate(`/spaces/${TEAM}`);
+    await app.router.navigate(`/spaces/${TEAM}?view=people`);
 
-    // Status langsung ada di tab Tim, di baris orangnya.
+    // Status langsung ada di tab Anggota, di baris orangnya.
     const members = await screen.findByRole('region', { name: 'Anggota' });
     const rina = (await within(members).findByText('Rina')).closest('li');
     if (!rina) throw new Error('baris Rina tidak ada');

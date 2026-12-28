@@ -6,11 +6,13 @@ import { useLocation } from 'react-router';
 import { useBreakReminderStore } from '@/app/stores/break-reminder-store';
 import { useMyPresenceStore } from '@/app/stores/my-presence-store';
 import { breakReminders } from '../lib/break-reminders';
-import { useActivityTypes, useAllCards } from '../lib/hooks';
+import { useActivityTypes, useAllCards, useDoneColumns } from '../lib/hooks';
 import { useProductivitySettings } from '../lib/settings';
 import { localOf, useTimerStore } from '../lib/timer-store';
 import { useIdleMinutes, useIdleWatch } from '../lib/use-idle-watch';
+import { useMoveTo } from '../lib/use-move-to';
 import { useRunningTimer } from '../lib/use-running-timer';
+import { useTakeUp } from '../lib/use-take-up';
 import { useRunningSession, useTimerActions } from '../lib/use-timer';
 import { focusViewOf } from '../lib/views';
 import { FinishSheet } from './FinishSheet';
@@ -30,6 +32,9 @@ export function TimerHost() {
   const running = useRunningSession();
   const types = useActivityTypes();
   const cards = useAllCards();
+  const doneColumns = useDoneColumns();
+  const moveTo = useMoveTo();
+  const takeUp = useTakeUp();
   const settings = useProductivitySettings();
   const actions = useTimerActions();
   const local = useTimerStore((s) => s.local);
@@ -41,8 +46,7 @@ export function TimerHost() {
   const breaks = useTimerStore((s) => s.breaks);
   const timer = useRunningTimer();
   const { pathname, search } = useLocation();
-  const onFocusTab =
-    pathname === '/focus' && focusViewOf(new URLSearchParams(search), false) === 'log';
+  const onTimerTab = pathname === '/focus' && focusViewOf(new URLSearchParams(search)) === 'boards';
 
   const mine = localOf(local, running?.id);
   const idleMinutes = useIdleMinutes(running);
@@ -119,19 +123,28 @@ export function TimerHost() {
     if (!startRequest || running !== null || !immediate || !actions.ready) return;
     const request = startRequest;
     clearStartRequest();
-    void actions.start({
-      activityTypeId: request.activityTypeId as string,
-      cardId: request.cardId,
-      spaceId: request.spaceId,
-      pomodoro: breaks,
-      note: request.note ?? null,
-    });
-  }, [startRequest, running, immediate, actions, breaks, clearStartRequest]);
+    actions
+      .start({
+        activityTypeId: request.activityTypeId as string,
+        cardId: request.cardId,
+        spaceId: request.spaceId,
+        pomodoro: breaks,
+        note: request.note ?? null,
+      })
+      .then(() => takeUp(request.cardId))
+      .catch((error: unknown) => console.error('Timer gagal dimulai', error));
+  }, [startRequest, running, immediate, actions, breaks, clearStartRequest, takeUp]);
   // Selain itu, lembar pilihan jenis dibuka (bila tidak ada sesi lain yang berjalan).
   const startSheetOpen = startRequest !== null && running === null && !immediate;
 
   const cardOf = (id: string | null | undefined) =>
     id ? cards?.find((c) => c.id === id) : undefined;
+
+  const runningCard = cardOf(running?.card_id);
+  const doneColumn =
+    runningCard && runningCard.completed_at === null
+      ? doneColumns?.get(runningCard.board_id)
+      : undefined;
 
   // ConfirmDialog menutup diri setelah konfirmasi; permintaan mulai harus bertahan agar sesi
   // baru (atau lembar pilih jenis) muncul setelah sesi lama tersimpan.
@@ -150,7 +163,7 @@ export function TimerHost() {
       {running && timer ? (
         <TimerBar
           timer={timer}
-          alertOnly={onFocusTab}
+          alertOnly={onTimerTab}
           longCheck={longCheck}
           idleSince={idle.idleFrom && !idle.idleReturnedAt ? clockOf(idle.idleFrom) : null}
           maxHours={settings?.maxSessionHours ?? 4}
@@ -217,19 +230,22 @@ export function TimerHost() {
           // Permintaan dihapus dulu supaya dialog "akhiri sesi sebelumnya" tidak sempat muncul.
           clearStartRequest();
           await actions.start({ ...options, pomodoro: breaks });
+          await takeUp(options.cardId);
         }}
       />
 
       <FinishSheet
         open={finishOpen && Boolean(running)}
         session={running ?? null}
-        cardTitle={cardOf(running?.card_id)?.title}
+        cardTitle={runningCard?.title}
+        canComplete={doneColumn !== undefined}
         pausedAt={mine.pausedAt}
         pomodoro={settings?.pomodoro ?? null}
         onClose={() => setFinishOpen(false)}
-        onSave={async (session, details) => {
+        onSave={async (session, details, taskDone) => {
           await actions.finish(session, details);
           setFinishOpen(false);
+          if (taskDone && runningCard && doneColumn) await moveTo(runningCard, doneColumn);
         }}
         onDiscard={async (session) => {
           await actions.discard(session);

@@ -59,7 +59,7 @@ import { useData } from '@/app/data/data-context';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { formatDay } from '@/features/schedule';
-import type { MySpace } from '@/features/spaces';
+import { booksHome, type MySpace } from '@/features/spaces';
 import { FormulaSheet, FramePicker, type FormulaSheetMode } from '@/features/workspace';
 import { useBackTo } from '@/shared/use-back-to';
 import { useDocumentTitle } from '@/shared/use-document-title';
@@ -130,7 +130,7 @@ export function BookEditor({
   const notebooks = useRepository('notebooks');
   const timeZone = useProfile()?.timezone;
   const undoable = useUndoable();
-  const backTo = useBackTo('/focus?view=books');
+  const backTo = useBackTo(booksHome(space.kind === 'team' ? space.space.id : null));
   useDocumentTitle(row.title);
   const wide = useMediaQuery('(min-width: 1024px)');
   const touch = useMediaQuery('(pointer: coarse)');

@@ -1,14 +1,21 @@
 import { cn } from '@lazy-breaker/ui';
-import { Search } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
 import { openSearch } from '@/features/search';
+import { SpaceBadge, useMySpaces, type MySpace } from '@/features/spaces';
 import { Logo } from '@/shared/Logo';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { useGlide } from '@/shared/use-glide';
 import { usePlatform } from '../use-platform';
-import { findActiveNavKey, navItems, unavailableBadgeKey, type NavItem } from './nav-items';
+import {
+  activeTeamId,
+  findActiveNavKey,
+  navItems,
+  unavailableBadgeKey,
+  type NavItem,
+} from './nav-items';
 
 /** Dipisah jarak dari menu harian. */
 const SET_APART = 'settings';
@@ -35,7 +42,13 @@ export function Sidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const activeKey = findActiveNavKey(pathname);
-  const glide = useGlide<HTMLDivElement>(activeKey);
+  const teamId = activeTeamId(pathname);
+  const teams = useMySpaces()?.filter((s) => s.kind === 'team') ?? [];
+  // Daftar tim menggeser menu di bawahnya, jadi penandanya dihitung lagi saat jumlahnya berubah.
+  const glide = useGlide<HTMLDivElement>(
+    `${activeKey ?? `team:${teamId ?? ''}`}/${String(teams.length)}`,
+  );
+  const settings = navItems.filter((i) => i.key === SET_APART);
 
   return (
     <div className="sticky top-0 z-40 hidden h-dvh w-[104px] shrink-0 can-hover:w-[72px] sm:block">
@@ -73,8 +86,45 @@ export function Sidebar() {
                   <span className={LABEL}>{t('nav.search')}</span>
                 </button>
               </li>
-              {navItems.map((item) => (
-                <li key={item.key} className={item.key === SET_APART ? 'mt-4' : undefined}>
+              {navItems
+                .filter((i) => i.key !== SET_APART)
+                .map((item) => (
+                  <li key={item.key}>
+                    <SidebarLink item={item} active={item.key === activeKey} />
+                  </li>
+                ))}
+            </ul>
+            <h2
+              id="nav-teams"
+              className={cn(
+                'mt-4 mb-1 px-0.5 text-center text-xs text-muted-foreground can-hover:px-3 can-hover:text-left',
+                REVEAL,
+              )}
+            >
+              {t('nav.teams')}
+            </h2>
+            <ul aria-labelledby="nav-teams">
+              {teams.map((team) => (
+                <li key={team.space.id}>
+                  <TeamLink team={team} active={team.space.id === teamId} />
+                </li>
+              ))}
+              <li>
+                <Link
+                  to="/spaces"
+                  aria-current={teamId === '' ? 'page' : undefined}
+                  data-glide-item
+                  data-glide={teamId === '' ? '' : undefined}
+                  className={cn(ITEM, teamId === '' ? 'font-medium text-foreground' : IDLE)}
+                >
+                  <Users aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+                  <span className={LABEL}>{t('nav.newTeam')}</span>
+                </Link>
+              </li>
+            </ul>
+            <ul className="mt-4">
+              {settings.map((item) => (
+                <li key={item.key}>
                   <SidebarLink item={item} active={item.key === activeKey} />
                 </li>
               ))}
@@ -108,6 +158,33 @@ function ProfileLink({ active }: { active: boolean }) {
       <ProfilePhoto path={profile?.avatar_path ?? null} name={name} className="size-7 text-xs" />
       <span className={cn(LABEL, 'can-hover:min-w-0 can-hover:truncate')}>
         {name || t('profile.title')}
+      </span>
+    </Link>
+  );
+}
+
+function TeamLink({ team: { space }, active }: { team: MySpace; active: boolean }) {
+  return (
+    <Link
+      to={`/spaces/${space.id}`}
+      aria-current={active ? 'page' : undefined}
+      data-glide-item
+      data-glide={active ? '' : undefined}
+      // Lencananya 24px, ikon menu 20px: jarak kirinya dikurangi supaya tetap sesumbu.
+      className={cn(
+        ITEM,
+        'can-hover:gap-3 can-hover:px-2.5',
+        active ? 'font-medium text-foreground' : IDLE,
+      )}
+    >
+      <SpaceBadge space={space} size="sm" />
+      <span
+        className={cn(
+          LABEL,
+          'line-clamp-2 wrap-break-word can-hover:block can-hover:min-w-0 can-hover:truncate',
+        )}
+      >
+        {space.name}
       </span>
     </Link>
   );

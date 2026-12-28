@@ -4,7 +4,6 @@ import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
-import { useActiveSpaceStore } from '../lib/active-space-store';
 import { useMySpaces } from '../lib/hooks';
 
 /**
@@ -30,8 +29,6 @@ export function SpaceEventsHost() {
           setMessage(t('spaces.events.joined', { name }));
           return;
         }
-        const store = useActiveSpaceStore.getState();
-        if (store.activeSpaceId === e.spaceId) store.setActiveSpace(null);
         setMessage(
           e.droppedChanges > 0
             ? t('spaces.events.removedDropped', { name, count: e.droppedChanges })

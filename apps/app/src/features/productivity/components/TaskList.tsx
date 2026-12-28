@@ -9,6 +9,9 @@ import { useDayOptions } from '../lib/hooks';
 import type { MyTask } from '../lib/use-my-tasks';
 import { useNow } from '../lib/use-now';
 import type { TaskListState } from '../lib/use-task-list';
+import { useRunningSession } from '../lib/use-timer';
+import { RunningClock } from './RunningClock';
+import { StartCardButton } from './StartCardButton';
 
 /**
  * Baris tugasku. Lingkarannya menyelesaikan, judulnya membuka detail di tempat (lihat `CardHost`),
@@ -20,6 +23,7 @@ export function TaskList({
   onComplete,
   failed,
   placeOf,
+  startable = false,
 }: Omit<TaskListState, 'tasks' | 'complete'> & {
   tasks: MyTask[];
   /** Daftar pendek dulu; sisanya dibuka dengan satu ketukan (gaya-desain §1). */
@@ -27,12 +31,15 @@ export function TaskList({
   onComplete: TaskListState['complete'];
   /** Papan atau timnya, bila tidak jelas dari halamannya. */
   placeOf: (task: MyTask) => string | null;
+  /** Tombol ▶ di tiap baris; tidak di Hari Ini, yang daftarnya hanya untuk dibaca sekilas. */
+  startable?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
   const [showAll, setShowAll] = useState(false);
   const options = useDayOptions();
   const now = useNow();
+  const runningId = useRunningSession()?.card_id;
   if (!options) return null;
   // Menyembunyikan satu baris saja tidak menghemat tempat: tombolnya sendiri sudah satu baris.
   const hidden = showAll || tasks.length <= limit + 1 ? 0 : tasks.length - limit;
@@ -89,6 +96,13 @@ export function TaskList({
                     {place}
                   </>
                 ) : null
+              }
+              // Pembaca di tim tidak punya kolom tujuan, dan tidak memakai timer ruang (11 §3.1).
+              trailing={startable && runningId === card.id ? <RunningClock /> : undefined}
+              control={
+                startable && !done && doneColumn && runningId !== card.id ? (
+                  <StartCardButton card={card} />
+                ) : undefined
               }
             />
           );

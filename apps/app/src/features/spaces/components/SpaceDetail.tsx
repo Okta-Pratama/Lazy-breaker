@@ -23,11 +23,12 @@ import { Page } from '@/shared/Page';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
+import { useBackTo } from '@/shared/use-back-to';
 import { useUndoStore } from '@/shared/undo-store';
 import { SpaceFields } from './CreateSpaceSheet';
-import { useActiveSpaceStore } from '../lib/active-space-store';
 import { spaceErrorMessage } from '../lib/errors';
 import { useMemberNames, useMemberProfiles, useSpaceMembers, type MySpace } from '../lib/hooks';
+import { peopleHome } from '../lib/team-link';
 import { useShortDate } from '../lib/use-short-date';
 
 type Confirm =
@@ -46,9 +47,8 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
   const memberRepo = useRepository('space_members');
   const { space, role: myRole } = mine;
   const nameOf = useMemberNames(space.id);
-  const setActiveSpace = useActiveSpaceStore((s) => s.setActiveSpace);
-  const activeId = useActiveSpaceStore((s) => s.activeSpaceId);
   const show = useUndoStore((s) => s.show);
+  const backTo = useBackTo(peopleHome(space.id));
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   // Pesan gagal tampil di bagian yang tombolnya ditekan, bukan di puncak halaman yang sudah tergulir.
   const [failed, setFailed] = useState<{ at: 'members' | 'exit'; text: string } | null>(null);
@@ -80,10 +80,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
     });
   };
 
-  const leaveToList = () => {
-    if (activeId === space.id) setActiveSpace(null);
-    void navigate('/focus', { replace: true });
-  };
+  const leaveToList = () => void navigate('/spaces', { replace: true });
 
   const runConfirm = (c: Confirm) =>
     attempt(c.kind === 'remove' || c.kind === 'transfer' ? 'members' : 'exit', async () => {
@@ -136,7 +133,7 @@ export function SpaceDetail({ mine }: { mine: MySpace }) {
         role: t(`spaces.roles.${myRole}`),
         can: t(`spaces.roleHints.${myRole}`),
       })}
-      backTo={`/spaces/${space.id}`}
+      backTo={backTo}
     >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
         <Section id="members-title" title={t('spaces.detail.members')}>

@@ -44,6 +44,9 @@ export function useMyTasks(
     const spaceOf = new Map(spaces.map((s) => [s.space.id, s]));
     const open = cards
       .filter((card) => !spaceId || card.space_id === spaceId)
+      // Tugas tim jadi tugasku hanya bila ditugaskan kepadaku. Yang kutulis di sana dan belum
+      // diambil siapa pun menunggu di halaman timnya (About #244).
+      .filter((card) => card.assignee_id === me || spaceOf.get(card.space_id)?.kind !== 'team')
       .map((card) => ({
         ...card,
         card,

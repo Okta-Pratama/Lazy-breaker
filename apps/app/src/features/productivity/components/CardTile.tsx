@@ -1,5 +1,6 @@
 import { formatMinutes } from '@/shared/format-minutes';
 import {
+  callName,
   dueStatus,
   parseChecklist,
   spaceInitials,
@@ -15,6 +16,7 @@ import { DoneToggle } from '@/shared/DoneToggle';
 import { useCardPeople } from '../lib/card-people';
 import { dueLabel } from '../lib/due-label';
 import { formatSpent } from '../lib/spent';
+import { RunningClock } from './RunningClock';
 
 const dueTone = {
   overdue: 'font-medium text-destructive',
@@ -79,7 +81,8 @@ export function CardTile({
   const done = card.completed_at !== null;
   const status = done ? null : dueStatus(card.due_at, now, options);
   const people = useCardPeople();
-  const assignee = people && card.assignee_id ? people(card.assignee_id) : null;
+  const assignee = people && card.assignee_id ? people.nameOf(card.assignee_id) : null;
+  const mine = people !== null && card.assignee_id === people.me;
   const spent = spentSeconds >= 60 ? formatSpent(spentSeconds, t) : null;
   const estimate = card.estimate_minutes ? formatMinutes(card.estimate_minutes, t) : null;
   return (
@@ -87,7 +90,8 @@ export function CardTile({
       className={cn(
         'relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xs',
         dragging && 'shadow-lg ring-2 ring-ring',
-        running && 'border-primary',
+        // Di papan tim, milikku bertepi tegas supaya langsung terlihat di antara milik orang lain.
+        (running || mine) && 'border-primary',
       )}
     >
       {card.linked_whiteboard_frame_id ? (
@@ -144,13 +148,8 @@ export function CardTile({
                 {checked}/{checklist.length}
               </Fact>
             ) : null}
-            {running ? (
-              <span className="flex items-center gap-1 font-medium text-foreground">
-                <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-sky" />
-                {t('focus.log.runningCard')}
-              </span>
-            ) : null}
-            {spent ? (
+            {running ? <RunningClock /> : null}
+            {spent && !running ? (
               <Fact icon={Clock} label={t('focus.log.cardTime', { time: spent })}>
                 {estimate ? t('focus.card.spentOf', { spent, estimate }) : spent}
               </Fact>
@@ -159,16 +158,23 @@ export function CardTile({
             ) : null}
             {assignee ? (
               <span
-                className="flex items-center"
+                className="flex min-w-0 items-center gap-1.5"
                 aria-label={`${t('spaces.assignee.label')} ${assignee}`}
               >
-                <span
-                  aria-hidden="true"
-                  className="grid h-5 min-w-5 place-items-center rounded-sm bg-secondary px-1 text-xs font-medium text-foreground"
-                >
-                  {spaceInitials(assignee)}
+                {mine ? null : (
+                  <span
+                    aria-hidden="true"
+                    className="grid h-5 min-w-5 place-items-center rounded-sm bg-secondary px-1 text-xs font-medium text-foreground"
+                  >
+                    {spaceInitials(assignee)}
+                  </span>
+                )}
+                <span aria-hidden="true" className="min-w-0 truncate">
+                  {callName(assignee)}
                 </span>
               </span>
+            ) : people && !done ? (
+              <span>{t('focus.who.free')}</span>
             ) : null}
           </span>
           {card.labels.length > 0 ? (

@@ -1,11 +1,16 @@
 import { createContext, useContext } from 'react';
 
-/**
- * Nama anggota untuk kartu di ruang tim (avatar penanggung jawab di kartu). `null` di Ruang
- * Pribadi: kartu tidak menampilkan penanggung jawab.
- */
-export const CardPeopleContext = createContext<((userId: string) => string) | null>(null);
+export interface CardPeople {
+  me: string;
+  nameOf: (userId: string) => string;
+}
 
-export function useCardPeople(): ((userId: string) => string) | null {
+/**
+ * Anggota untuk kartu di halaman tim (siapa yang mengerjakan). `null` di papan pribadi: kartu tidak
+ * menampilkan penanggung jawab.
+ */
+export const CardPeopleContext = createContext<CardPeople | null>(null);
+
+export function useCardPeople(): CardPeople | null {
   return useContext(CardPeopleContext);
 }

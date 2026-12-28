@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
-import { useActiveSpace } from '@/features/spaces';
+import type { MySpace } from '@/features/spaces';
 import { Fold } from '@/shared/Fold';
 import { SearchField } from '@/shared/ListControls';
 import { useUndoable } from '@/shared/use-undoable';
@@ -42,20 +42,19 @@ const SEARCH_FROM = 7;
 const SHORT_LIST = 3;
 const SORTS: WhiteboardSort[] = ['updated', 'title', 'created'];
 
-/** Bagian "Papan tulis" di tab Buku, Produktif: papan tulis di ruang aktif. */
-export function WhiteboardsPanel() {
+/** Bagian "Papan tulis" di tab Buku: di Produktif dan di halaman tim. */
+export function WhiteboardsPanel({ mine }: { mine: MySpace }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { db, whiteboards: remote } = useData();
-  const active = useActiveSpace();
-  const spaceId = active?.space.id;
+  const spaceId = mine.space.id;
   const spaceRows = useWhiteboards(spaceId);
   // Hasil kueri ruang sebelumnya masih terpakai sesaat setelah berganti ruang: saring lagi.
   const rows = useMemo(
-    () => (active ? spaceRows?.filter((w) => w.space_id === active.space.id) : undefined),
-    [active, spaceRows],
+    () => spaceRows?.filter((w) => w.space_id === spaceId),
+    [spaceId, spaceRows],
   );
-  const readOnly = !can(active?.role, 'edit_content', active?.kind);
+  const readOnly = !can(mine.role, 'edit_content', mine.kind);
   const drafts = useDraftIds();
   const repo = useRepository('whiteboards');
   const undoable = useUndoable();
@@ -81,14 +80,14 @@ export function WhiteboardsPanel() {
   );
 
   const create = async (input: { title: string; template: TemplateId }) => {
-    if (!repo || !spaceId || readOnly) return;
+    if (!repo || readOnly) return;
     const row = await createWhiteboard(repo, { ...input, spaceId });
     setCreating(false);
     void navigate(`/workspace/${row.id}`);
   };
 
   const importFile = async (file: File | undefined) => {
-    if (!file || !repo || !spaceId || !saver || readOnly) return;
+    if (!file || !repo || !saver || readOnly) return;
     setImportError(null);
     setImporting(true);
     try {

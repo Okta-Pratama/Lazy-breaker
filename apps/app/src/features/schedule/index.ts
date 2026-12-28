@@ -1,6 +1,5 @@
 import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
-import { useActiveSpaceStore } from '@/features/spaces';
 import { readCalendar, writeCalendar } from './lib/calendar-address';
 
 export { ReminderSync } from './components/ReminderSync';
@@ -35,11 +34,9 @@ const subpages = () => import('./routes/ScheduleSubpages');
 
 export const scheduleRoutes: RouteObject[] = [
   {
-    // Kini tab pertama di Produktif (About #172). Alamat ini berarti jadwal milikku, jadi ruang tim
-    // yang sedang dipilih dilepas dulu.
+    // Kini tab pertama di Produktif (About #172).
     path: 'schedule',
     loader: ({ request }) => {
-      useActiveSpaceStore.getState().setActiveSpace(null);
       const params = new URL(request.url).searchParams;
       // Nama lamanya, masih ada di tautan yang tersimpan.
       const view = params.get('view');

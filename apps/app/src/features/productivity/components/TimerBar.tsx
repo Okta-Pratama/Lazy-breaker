@@ -8,7 +8,7 @@ import { formatClockDuration } from '../lib/duration';
 import type { RunningTimer } from '../lib/use-running-timer';
 
 /**
- * Timer yang berjalan, menempel di atas semua halaman. Di tab Fokus panelnya sudah menampilkan hal
+ * Timer yang berjalan, menempel di atas semua halaman. Di tab Tugas panelnya sudah menampilkan hal
  * yang sama, jadi `alertOnly`: hanya pertanyaan "Masih dikerjakan?" yang tetap muncul.
  */
 export function TimerBar({
@@ -56,10 +56,10 @@ export function TimerBar({
       className="sticky top-0 z-30 border-b bg-background/95 px-5 py-1.5 backdrop-blur sm:px-6"
     >
       {alertOnly ? null : (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Link
-            to="/focus?view=log"
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            to="/focus?view=boards"
+            className="flex min-h-11 min-w-0 flex-[1_1_5rem] items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span
               aria-hidden="true"

@@ -29,6 +29,7 @@ import { Button, cn } from '@lazy-breaker/ui';
 import { CircleCheck, GripVertical, Plus, Settings2 } from 'lucide-react';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SelectField } from '@/shared/SelectField';
 import { formatSpent } from '../lib/spent';
 import { AddColumn } from './AddColumn';
 import { CardTile } from './CardTile';
@@ -54,13 +55,17 @@ export interface BoardViewProps {
   onStartCard: (card: Card) => void;
   onOpenColumn: (column: Column) => void;
   onAddColumn: (title: string) => Promise<void>;
-  onAddCard: (column: Column, title: string) => Promise<void>;
+  onAddCard: (column: Column, title: string, assigneeId: string | null) => Promise<void>;
   onMoveCard: (card: Card, toColumn: Column, toIndex: number) => Promise<void>;
   onMoveColumn: (column: Column, toIndex: number) => Promise<void>;
   /** Total waktu kerja per kartu (catatan waktu). */
   cardSeconds: Map<string, number>;
   /** Kartu yang timernya sedang berjalan. */
   runningCardId: string | null;
+  /** Papan tim: pilihan siapa yang mengerjakan tugas baru; `null` = papan pribadi. */
+  assignees: { userId: string; name: string }[] | null;
+  /** Yang sudah terpilih di sana, mis. aku sendiri saat papannya disaring ke tugasku. */
+  newAssignee: string | null;
   /** Pembaca di ruang tim: tanpa tambah kartu & pengaturan kolom. */
   readOnly?: boolean;
 }
@@ -246,6 +251,8 @@ function SortableColumn({
   onAddCard,
   cardSeconds,
   runningCardId,
+  assignees,
+  newAssignee,
   readOnly = false,
 }: BoardViewProps & { column: Column; cardIds: string[]; cardById: Map<string, Card> }) {
   const { t } = useTranslation();
@@ -261,6 +268,8 @@ function SortableColumn({
   } = useSortable({ id: column.id, data: { type: 'column' }, disabled: readOnly });
   const handlers = (readOnly ? {} : (listeners ?? {})) as Handlers;
   const [draft, setDraft] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const assignee = picked ?? newAssignee ?? '';
   const count = totals[column.id] ?? 0;
   const limit = column.wip_limit;
   const overLimit = limit !== null && count > limit;
@@ -269,8 +278,9 @@ function SortableColumn({
     e.preventDefault();
     const title = draft.trim().slice(0, 200);
     if (!title) return;
-    await onAddCard(column, title);
+    await onAddCard(column, title, assignee || null);
     setDraft('');
+    setPicked(null);
   };
 
   return (
@@ -376,7 +386,7 @@ function SortableColumn({
         </ul>
       </SortableContext>
       {readOnly ? null : (
-        <form onSubmit={(e) => void submit(e)} className="flex shrink-0 gap-2 px-2 pb-2">
+        <form onSubmit={(e) => void submit(e)} className="flex shrink-0 flex-wrap gap-2 px-2 pb-2">
           <input
             aria-label={t('focus.column.cardTitle', { column: column.title })}
             value={draft}
@@ -384,13 +394,29 @@ function SortableColumn({
             enterKeyHint="done"
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t('focus.column.addCard')}
-            className="h-11 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-3 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground hover:bg-card focus-visible:border-ring focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
+            className="h-11 min-w-0 flex-[1_1_8rem] rounded-md border border-transparent bg-transparent px-3 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground hover:bg-card focus-visible:border-ring focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
           />
           {draft.trim() === '' ? null : (
             <Button type="submit" size="icon" aria-label={t('focus.quick.add')}>
               <Plus aria-hidden="true" strokeWidth={1.75} />
             </Button>
           )}
+          {assignees && draft.trim() !== '' ? (
+            <SelectField
+              hideLabel
+              className="w-full"
+              label={t('spaces.assignee.label')}
+              value={assignee}
+              onChange={setPicked}
+            >
+              <option value="">{t('focus.who.free')}</option>
+              {assignees.map((m) => (
+                <option key={m.userId} value={m.userId}>
+                  {m.name}
+                </option>
+              ))}
+            </SelectField>
+          ) : null}
         </form>
       )}
     </section>

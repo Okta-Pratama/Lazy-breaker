@@ -1,11 +1,10 @@
 import { lazy } from 'react';
-import { redirect, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 
 /** Rute yang butuh login (di dalam RequireAuth). */
 export const spacesRoutes: RouteObject[] = [
-  // Daftar ruang kini ada di pemilih ruang Produktif (About #166); alamat lama tetap berlaku.
-  { path: 'spaces', loader: () => redirect('/focus?spaces=1') },
-  { path: 'spaces/:spaceId', lazy: () => import('./routes/SpacePage') },
+  // Halaman timnya sendiri (`spaces/:spaceId`) ada di fitur `productivity`.
+  { path: 'spaces', lazy: () => import('./routes/SpacesPage') },
   { path: 'spaces/:spaceId/settings', lazy: () => import('./routes/SpaceSettingsPage') },
   { path: 'spaces/:spaceId/members/:userId', lazy: () => import('./routes/MemberPage') },
   { path: 'spaces/:spaceId/tracking', lazy: () => import('./routes/TrackingPage') },
@@ -20,7 +19,7 @@ export const inviteRoutes: RouteObject[] = [
 export { CardComments } from './components/CardComments';
 export { MyInvites } from './components/MyInvites';
 export { SpaceBadge } from './components/SpaceBadge';
-export { SpaceSwitcher } from './components/SpaceSwitcher';
+export { SpaceNotFound } from './components/SpaceNotFound';
 export { SpaceEventsHost } from './components/SpaceEventsHost';
 export { SpaceNotifier } from './components/SpaceNotifier';
 export { SpaceLiveHost } from './components/SpaceLiveHost';
@@ -30,9 +29,8 @@ export const TeamPanel = lazy(async () => ({
 }));
 export { TeamPresenceCards } from './components/TeamPresenceCards';
 export { PendingInviteRedirect } from './components/PendingInviteRedirect';
-export { useActiveSpaceStore } from './lib/active-space-store';
+export { booksHome } from './lib/team-link';
 export {
-  useActiveSpace,
   useMemberCounts,
   useSpaceLive,
   useMemberNames,
@@ -41,6 +39,5 @@ export {
   useSpaceMembers,
   useTeamContext,
   type TeamContext,
-  type ActiveSpace,
   type MySpace,
 } from './lib/hooks';

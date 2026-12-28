@@ -3,19 +3,14 @@ import type { LazyBreakerDb } from '@lazy-breaker/db';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPlatform } from '@lazy-breaker/platform';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { NOTIFIED_KEY } from './components/SpaceNotifier';
-import { useActiveSpaceStore } from './lib/active-space-store';
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const TS = '2026-12-01T00:00:00.000Z';
 const TOKEN = 'ab'.repeat(24);
-
-afterEach(() => {
-  useActiveSpaceStore.setState({ activeSpaceId: null });
-});
 
 function spaceRow(): RowOf<'spaces'> {
   return {
@@ -84,7 +79,7 @@ describe('halaman ruang tim', () => {
     });
     expect(await screen.findByText('Rina sekarang Admin')).toBeVisible();
 
-    // Kembali dari pengaturan = tab Tim di Produktif; mengundang dari sana.
+    // Kembali dari pengaturan = tab Anggota di halaman tim; mengundang dari sana.
     await user.click(screen.getByRole('link', { name: 'Kembali' }));
     await user.click(await screen.findByRole('button', { name: 'Undang' }));
     const invite = await screen.findByRole('region', { name: 'Undang anggota' });
@@ -123,7 +118,7 @@ describe('halaman ruang tim', () => {
       invite(1, 'sudah@contoh.test', 1),
       invite(2, 'baru@contoh.test', 0),
     ]);
-    await app.router.navigate(`/spaces/${TEAM}`);
+    await app.router.navigate(`/spaces/${TEAM}?view=people`);
     await user.click(await screen.findByRole('button', { name: 'Undang' }));
     const sheet = await screen.findByRole('region', { name: 'Undang anggota' });
     expect(await within(sheet).findByText('baru@contoh.test')).toBeVisible();
@@ -164,13 +159,13 @@ describe('halaman ruang tim', () => {
     profiles(app);
     await seedTeam(app.db, 'owner');
     await app.router.navigate(`/spaces/${TEAM}/settings`);
-    const name = await screen.findByLabelText('Nama ruang');
+    const name = await screen.findByLabelText('Nama tim');
     await user.clear(name);
     const idle = screen.getByLabelText('Tanya kalau tidak ada aktivitas (menit)');
     await user.clear(idle);
     await user.type(idle, '90');
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
-    expect(screen.getByText('Isi nama ruangnya dulu.')).toBeVisible();
+    expect(screen.getByText('Isi nama timnya dulu.')).toBeVisible();
     expect(screen.getByText('Isi angka 1 sampai 30.')).toBeVisible();
 
     await user.type(name, 'Tim Sidang');
@@ -191,13 +186,12 @@ describe('halaman ruang tim', () => {
     const app = await renderApp('/focus');
     profiles(app);
     await seedTeam(app.db, 'viewer');
-    await app.router.navigate(`/spaces/${TEAM}`);
+    await app.router.navigate(`/spaces/${TEAM}?view=people`);
     expect(await screen.findByRole('region', { name: 'Anggota' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Undang' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Waktu fokus minggu ini' })).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Pengaturan' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Pengaturan Tim Skripsi' }));
+    await user.click(screen.getByRole('link', { name: 'Pengaturan Tim Skripsi' }));
     await screen.findByRole('heading', { level: 1, name: 'Pengaturan Tim Skripsi' });
     expect(screen.queryByRole('region', { name: 'Nama, warna, dan timer' })).toBeNull();
     expect(screen.queryByLabelText('Peran Rina')).toBeNull();
@@ -206,7 +200,7 @@ describe('halaman ruang tim', () => {
     const ask = await screen.findByRole('alertdialog', { name: 'Keluar dari Tim Skripsi?' });
     await user.click(within(ask).getByRole('button', { name: 'Keluar' }));
     await waitFor(() => {
-      expect(app.router.state.location.pathname).toBe('/focus');
+      expect(app.router.state.location.pathname).toBe('/spaces');
     });
     expect(app.spaces.calls.some((c) => c.method === 'leaveSpace')).toBe(true);
   });
@@ -252,11 +246,9 @@ describe('menerima undangan', () => {
     await user.click(screen.getByLabelText('Saya mengerti dan setuju'));
     await user.click(join);
 
-    // Langsung mendarat di tab Tim ruang itu.
-    expect(await screen.findByRole('button', { name: 'Ruang aktif: Tim Skripsi' })).toBeVisible();
-    expect(await screen.findByRole('region', { name: 'Anggota' })).toBeVisible();
-    expect(app.router.state.location.pathname).toBe('/focus');
-    expect(useActiveSpaceStore.getState().activeSpaceId).toBe(TEAM);
+    // Langsung mendarat di halaman timnya.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tim Skripsi' })).toBeVisible();
+    expect(app.router.state.location.pathname).toBe(`/spaces/${TEAM}`);
   });
 
   it('tautan yang salah: dijelaskan, dan ada jalan keluarnya', async () => {
@@ -302,7 +294,7 @@ describe('menerima undangan', () => {
   });
 });
 
-describe('pemilih ruang', () => {
+describe('papan pribadi dan papan tim', () => {
   function board(id: string, spaceId: string, title: string): RowOf<'boards'> {
     return {
       id,
@@ -319,7 +311,7 @@ describe('pemilih ruang', () => {
     };
   }
 
-  it('board mengikuti ruang aktif; Pembaca tidak bisa membuat board', async () => {
+  it('tidak bercampur; Pembaca tidak bisa membuat board', async () => {
     const user = userEvent.setup();
     const app = await renderApp('/focus');
     await seedTeam(app.db, 'viewer');
@@ -330,45 +322,48 @@ describe('pemilih ruang', () => {
         board('0193a000-0000-7000-8000-0000000000b2', TEAM, 'Papan Tim'),
       ]);
     await app.router.navigate('/focus?view=boards');
+    await user.click(await screen.findByRole('radio', { name: 'Papan' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Pribadi' }),
+    );
 
-    expect(await screen.findByText('Papan Pribadi')).toBeVisible();
-    expect(screen.queryByText('Papan Tim')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Papan baru' })).toBeVisible();
+    expect(await screen.findByRole('menuitemradio', { name: 'Papan Pribadi' })).toBeVisible();
+    expect(screen.queryByRole('menuitemradio', { name: 'Papan Tim' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Papan baru' })).toBeVisible();
+    await user.keyboard('{Escape}');
 
-    await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
-    await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
-
-    expect(await screen.findByText('Papan Tim')).toBeVisible();
-    expect(screen.queryByText('Papan Pribadi')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Papan baru' })).toBeNull();
+    await app.router.navigate(`/spaces/${TEAM}`);
+    await user.click(
+      await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Tim' }),
+    );
+    expect(await screen.findByRole('menuitemradio', { name: 'Papan Tim' })).toBeVisible();
+    expect(screen.queryByRole('menuitemradio', { name: 'Papan Pribadi' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Papan baru' })).toBeNull();
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
   });
 });
 
-describe('satu pintu lewat Produktif (About #166)', () => {
-  it('alamat lama /spaces membuka daftar ruang; ruang tim dibuat dari sana', async () => {
+describe('daftar tim (About #244)', () => {
+  it('alamat lama tab Tim membuka daftar tim; tim baru dibuat dari sana', async () => {
     const user = userEvent.setup();
-    const app = await renderApp('/spaces');
-    const sheet = await screen.findByRole('dialog', { name: 'Pilih ruang' });
-    expect(app.router.state.location.pathname).toBe('/focus');
-    expect(within(sheet).getByText('Hanya kamu')).toBeVisible();
-    // Belum punya ruang tim: tidak ada tab Tim.
-    expect(screen.queryByLabelText('Tim')).toBeNull();
+    const app = await renderApp('/focus?view=team');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tim' })).toBeVisible();
+    expect(app.router.state.location.pathname).toBe('/spaces');
+    expect(await screen.findByText(/^Kamu belum punya tim\./)).toBeVisible();
 
-    await user.click(within(sheet).getByRole('button', { name: 'Buat ruang tim' }));
-    const create = await screen.findByRole('dialog', { name: 'Ruang tim baru' });
-    await user.type(within(create).getByLabelText('Nama ruang'), 'Panitia');
+    await user.click(screen.getByRole('button', { name: 'Buat tim' }));
+    const create = await screen.findByRole('dialog', { name: 'Tim baru' });
+    await user.type(within(create).getByLabelText('Nama tim'), 'Panitia');
     await user.click(within(create).getByRole('button', { name: 'Buat' }));
-    expect(await screen.findByRole('button', { name: 'Ruang aktif: Panitia' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Panitia' })).toBeVisible();
     expect(await screen.findByRole('region', { name: 'Anggota' })).toBeVisible();
-    expect(app.router.state.location.search).toBe('?view=team');
+    expect(app.router.state.location.search).toBe('?view=people');
   });
 
   it('gabung lewat tautan: tautan salah dijelaskan, yang benar membuka undangan', async () => {
     const user = userEvent.setup();
-    const app = await renderApp('/focus');
-    await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
-    await user.click(await screen.findByRole('button', { name: 'Gabung lewat tautan' }));
+    const app = await renderApp('/spaces');
     const field = await screen.findByLabelText('Tempel tautan undangan');
     await user.type(field, 'bukan tautan');
     await user.click(screen.getByRole('button', { name: 'Buka' }));
@@ -381,12 +376,11 @@ describe('satu pintu lewat Produktif (About #166)', () => {
     });
   });
 
-  it('editor hanya melihat jam fokusnya sendiri; pindah ke Ruang Pribadi menutup tab Tim', async () => {
-    const user = userEvent.setup();
+  it('editor hanya melihat jam fokusnya sendiri', async () => {
     const app = await renderApp('/focus');
     profiles(app);
     await seedTeam(app.db, 'editor');
-    await app.router.navigate(`/spaces/${TEAM}`);
+    await app.router.navigate(`/spaces/${TEAM}?view=people`);
     const week = await screen.findByRole('region', { name: 'Waktu fokus minggu ini' });
     // Belum ada yang tercatat: satu kalimat, bukan deretan batang kosong.
     expect(
@@ -418,14 +412,6 @@ describe('satu pintu lewat Produktif (About #166)', () => {
     await app.db.rows('activity_sessions').bulkPut([session(1, TEST_USER), session(2, OTHER)]);
     expect(await within(week).findByText('Kamu')).toBeVisible();
     expect(within(week).queryByText('Rina')).toBeNull();
-
-    await user.click(screen.getByRole('button', { name: /^Ruang aktif:/ }));
-    await user.click(await screen.findByRole('button', { name: /Ruang Pribadi/ }));
-    await waitFor(() => {
-      expect(screen.queryByRole('region', { name: 'Anggota' })).toBeNull();
-    });
-    expect(screen.queryByLabelText('Tim')).toBeNull();
-    expect(screen.getByLabelText('Jadwal')).toBeChecked();
   });
 });
 

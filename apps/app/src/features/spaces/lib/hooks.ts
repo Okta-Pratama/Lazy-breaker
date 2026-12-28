@@ -12,7 +12,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
-import { useActiveSpaceStore } from './active-space-store';
 import { liveOf, useSpaceLiveStore } from './live-store';
 
 export interface MySpace {
@@ -67,24 +66,6 @@ export function useMemberCounts(): Map<string, number> | undefined {
     }
     return counts;
   }, [db]);
-}
-
-export interface ActiveSpace extends MySpace {
-  /** `null` = Ruang Pribadi. */
-  setActive: (spaceId: string | null) => void;
-}
-
-/** Ruang aktif (pemilih ruang). `undefined` = memuat atau Ruang Pribadi belum tersinkron. */
-export function useActiveSpace(): ActiveSpace | undefined {
-  const spaces = useMySpaces();
-  const activeId = useActiveSpaceStore((s) => s.activeSpaceId);
-  const setActiveSpace = useActiveSpaceStore((s) => s.setActiveSpace);
-  return useMemo(() => {
-    if (!spaces) return undefined;
-    const chosen =
-      spaces.find((s) => s.space.id === activeId) ?? spaces.find((s) => s.kind === 'personal');
-    return chosen ? { ...chosen, setActive: setActiveSpace } : undefined;
-  }, [spaces, activeId, setActiveSpace]);
 }
 
 /** Satu ruang yang bisa saya buka; `null` = tidak ada / bukan anggota lagi. */
@@ -148,12 +129,6 @@ export function useMemberNames(spaceId: string | undefined): (userId: string | n
       return names.get(userId) || t('spaces.detail.unknownMember');
     };
   }, [profiles, session?.userId, t]);
-}
-
-/** Nama ruang untuk ditampilkan: Ruang Pribadi memakai teks terjemahan. */
-export function useSpaceName(): (s: MySpace) => string {
-  const { t } = useTranslation();
-  return (s) => (s.kind === 'personal' ? t('spaces.personal') : s.space.name);
 }
 
 export interface TeamContext {

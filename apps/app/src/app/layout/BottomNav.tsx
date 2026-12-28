@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useGlide } from '@/shared/use-glide';
 import { MoreSheet } from './MoreSheet';
-import { findActiveNavKey, navItems } from './nav-items';
+import { activeTeamId, findActiveNavKey, navItems } from './nav-items';
 
 const itemClass =
   'relative flex min-h-[52px] w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-md text-[min(0.75rem,3.9vw)] leading-[1.3] font-medium text-muted-foreground outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-[22px] [&_svg]:shrink-0';
@@ -26,7 +26,9 @@ export function BottomNav() {
   const { pathname } = useLocation();
   const activeKey = findActiveNavKey(pathname);
   const primary = navItems.filter((i) => i.mobile === 'primary');
-  const moreActive = navItems.some((i) => i.mobile === 'more' && i.key === activeKey);
+  const moreActive =
+    activeTeamId(pathname) !== null ||
+    navItems.some((i) => i.mobile === 'more' && i.key === activeKey);
   const glide = useGlide<HTMLDivElement>(moreActive ? 'more' : activeKey);
 
   return (

@@ -2,18 +2,13 @@ import { newId, type RowOf, type SpaceRole } from '@lazy-breaker/core';
 import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
-import { useActiveSpaceStore } from '@/features/spaces';
+import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_USER, type RenderedApp } from '@/test/render-app';
 import { createBoard, createCard } from './lib/board-actions';
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const TS = '2026-12-01T00:00:00.000Z';
-
-afterEach(() => {
-  useActiveSpaceStore.setState({ activeSpaceId: null });
-});
 
 /** Ruang tim tempat TEST_USER menjadi anggota dengan `role`, pemiliknya Rina (OTHER). */
 async function seedTeam(db: LazyBreakerDb, role: SpaceRole) {
@@ -68,8 +63,8 @@ async function seedTeamBoard(db: LazyBreakerDb) {
   return { board, card };
 }
 
-describe('Jadwal di ruang tim (About #172)', () => {
-  it('berisi tenggat tugas tim; /schedule tetap membuka jadwal milikku', async () => {
+describe('halaman tim (About #244)', () => {
+  it('Rapat berisi tenggat tugas tim, tidak bercampur dengan jadwal milikku', async () => {
     const user = userEvent.setup();
     const app = await renderApp('/focus');
     profiles(app);
@@ -81,8 +76,10 @@ describe('Jadwal di ruang tim (About #172)', () => {
     });
     expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
 
-    await user.click(await screen.findByRole('button', { name: /^Ruang aktif:/ }));
-    await user.click(await screen.findByRole('button', { name: /Tim Skripsi/ }));
+    // Timnya ada di sidebar; tab pertamanya tugas, rapatnya satu ketukan.
+    const teams = await screen.findByRole('list', { name: 'Tim' });
+    await user.click(await within(teams).findByRole('link', { name: /Tim Skripsi/ }));
+    await user.click(await screen.findByRole('radio', { name: 'Rapat' }));
     expect(await screen.findByRole('link', { name: 'Bab 2' })).toHaveAttribute(
       'href',
       `/focus/boards/${board.id}?card=${card.id}`,
@@ -94,6 +91,55 @@ describe('Jadwal di ruang tim (About #172)', () => {
     await app.router.navigate('/schedule');
     expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Bab 2' })).toBeNull();
+  });
+
+  it('papan langsung terbuka; bisa disaring menurut orangnya, dan tugas baru bisa ditugaskan', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp('/focus');
+    profiles(app);
+    await seedTeam(app.db, 'editor');
+    const { board, card } = await seedTeamBoard(app.db);
+    // Tautan papan (notifikasi, pencarian) berakhir di halaman timnya.
+    await app.router.navigate(`/focus/boards/${board.id}`);
+    await waitFor(() => expect(app.router.state.location.pathname).toBe(`/spaces/${TEAM}`));
+    expect(await screen.findByRole('button', { name: 'Buka tugas Bab 2' })).toBeVisible();
+
+    const input = screen.getAllByLabelText(/^Tugas baru di /)[0] as HTMLElement;
+    await user.type(input, 'Bab 3');
+    const who = await screen.findByLabelText('Ditugaskan ke');
+    expect(who).toHaveDisplayValue('Belum ada yang ambil');
+    await screen.findByRole('option', { name: 'Rina' });
+    await user.selectOptions(who, OTHER);
+    await user.type(input, '{Enter}');
+    expect(await screen.findByRole('button', { name: 'Buka tugas Bab 3' })).toBeVisible();
+    const made = (await app.db.rows('cards').toArray()).find((c) => c.title === 'Bab 3');
+    expect(made).toMatchObject({ assignee_id: OTHER, space_id: TEAM });
+
+    await app.db.rows('cards').update(card.id, { assignee_id: TEST_USER });
+    await user.click(screen.getByRole('radio', { name: 'Tugasku' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Buka tugas Bab 3' })).toBeNull(),
+    );
+    expect(await screen.findByRole('button', { name: 'Buka tugas Bab 2' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Belum ada yang ambil' }));
+    expect(await screen.findByText(/^Tidak ada tugas yang cocok/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Hapus saringan' }));
+    expect(await screen.findByRole('button', { name: 'Buka tugas Bab 3' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Semua' })).toBeChecked();
+  }, 20_000);
+
+  it('tugas tim yang ditugaskan kepadaku tampil di daftar Produktif, bernama timnya', async () => {
+    const app = await renderApp('/focus?view=boards');
+    await seedTeam(app.db, 'editor');
+    const { card } = await seedTeamBoard(app.db);
+    // Kutulis sendiri, tetapi belum ada yang mengambil: bukan tugasku.
+    const mine = await screen.findByRole('region', { name: 'Tugasku' });
+    expect(
+      await within(mine).findByText('Belum ada tugas. Tulis yang pertama di atas.'),
+    ).toBeVisible();
+    await app.db.rows('cards').update(card.id, { assignee_id: TEST_USER });
+    const row = (await within(mine).findByRole('link', { name: 'Bab 2' })).closest('li');
+    expect(row).toHaveTextContent('Tim Skripsi');
   });
 });
 

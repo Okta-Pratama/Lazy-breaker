@@ -4,7 +4,7 @@ import { useUiSettings, useUpdateUiSettings } from '@/app/data/ui-settings';
 
 const STEPS = [
   { key: 'schedule', to: '/schedule/new' },
-  { key: 'focus', to: '/focus?view=log' },
+  { key: 'focus', to: '/focus?view=boards' },
   { key: 'finance', to: '/finance' },
 ] as const;
 

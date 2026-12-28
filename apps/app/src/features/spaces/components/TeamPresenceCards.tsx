@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useMemberNames, useMySpaces, useSpaceLive, type MySpace } from '../lib/hooks';
+import { peopleHome } from '../lib/team-link';
 
 const MAX_NAMES = 3;
 
@@ -49,7 +50,7 @@ function OnlineRow({ team, userIds }: { team: MySpace; userIds: string[] }) {
   return (
     <ListRow
       title={
-        <Link to={`/spaces/${team.space.id}`} className={ROW_LINK_CLASS}>
+        <Link to={peopleHome(team.space.id)} className={ROW_LINK_CLASS}>
           {team.space.name}
         </Link>
       }

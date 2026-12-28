@@ -19,7 +19,7 @@ export function StatsIntro() {
         label: t('focus.timer.startFree'),
         onClick: () => {
           requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false });
-          void navigate('/focus?view=log');
+          void navigate('/focus?view=boards');
         },
       }}
     />

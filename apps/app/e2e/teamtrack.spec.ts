@@ -88,7 +88,7 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
   const pageA = await ctxA.newPage();
   const pageB = await ctxB.newPage();
 
-  // A membuka tab Tim; B membuka board ruang tim.
+  // A membuka tab Anggota; B membuka board ruang tim.
   await signIn(pageA, a.email, a.password);
   await finishOnboarding(pageA);
   await signIn(pageB, b.email, b.password);
@@ -96,7 +96,7 @@ test('Tracking tim: B menyalakan timer → A melihatnya langsung → laporan coc
 
   // Nama tampilan bawaan = bagian depan email.
   const bName = b.email.split('@')[0] ?? '';
-  await pageA.goto(`/spaces/${space.id}`);
+  await pageA.goto(`/spaces/${space.id}?view=people`);
   const memberB = pageA
     .getByRole('region', { name: 'Anggota' })
     .getByRole('listitem')
