@@ -24,6 +24,7 @@ const KINDS: Record<SyncTableName, string> = {
   board_columns: 'column',
   cards: 'task',
   card_comments: 'comment',
+  card_attachments: 'attachment',
   space_activity: 'space',
   activity_sessions: 'focus',
   space_meetings: 'meeting',

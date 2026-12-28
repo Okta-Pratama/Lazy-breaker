@@ -91,6 +91,8 @@ begin
   insert into public.space_meeting_replies (user_id, space_id, meeting_id, answer)
     select user_id, space_id, id, 'yes' from public.space_meetings where user_id = p_user;
   insert into public.cards (user_id, board_id, column_id, title) values (p_user, v_board, v_column, 'Kartu');
+  insert into public.card_attachments (user_id, space_id, card_id, name, url)
+    select user_id, space_id, id, 'Tautan', 'https://example.com' from public.cards where user_id = p_user;
   insert into public.activity_sessions (user_id, activity_type_id, started_at, ended_at)
     values (p_user, v_type, now() - interval '1 hour', now());
   insert into public.guard_apps (user_id, device_id, app_id, display_name)

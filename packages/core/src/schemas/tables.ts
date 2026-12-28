@@ -177,6 +177,22 @@ export const cardCommentsRowSchema = z.object({
   mentions: z.array(uuid),
 });
 
+/** Lampiran tugas (About #249): berkas di bucket `card-files`, atau tautan. */
+export const cardAttachmentsRowSchema = z.object({
+  ...inSpace,
+  card_id: uuid,
+  name: z.string().min(1).max(200),
+  // Hanya http(s): tautan dari anggota lain tidak boleh menjalankan skrip saat ditekan.
+  url: z
+    .string()
+    .max(2000)
+    .regex(/^https?:\/\/\S+$/i)
+    .nullable(),
+  file_path: z.string().max(300).nullable(),
+  mime_type: z.string().max(150).nullable(),
+  size_bytes: z.int().nonnegative().nullable(),
+});
+
 /** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
 export const spaceMeetingsRowSchema = z.object({
   ...inSpace,
@@ -280,11 +296,15 @@ export const boardColumnsRowSchema = z.object({
 });
 
 /** Isi `cards.checklist` (jsonb). Butir yang rusak dibuang saat dibaca (`parseChecklist`). */
-export const checklistItemSchema = z.object({
-  id: z.string().min(1),
-  text: z.string().min(1).max(200),
-  done: z.boolean(),
-});
+export const checklistItemSchema = z
+  .object({
+    id: z.string().min(1),
+    text: z.string().max(200),
+    done: z.boolean(),
+    /** Baris ini judul: butir sesudahnya milik checklist itu (About #250). */
+    title: z.literal(true).optional(),
+  })
+  .refine((row) => row.title === true || row.text.length > 0);
 export type ChecklistItem = z.infer<typeof checklistItemSchema>;
 
 export const cardsRowSchema = z.object({
@@ -643,6 +663,7 @@ export const rowSchemas = {
   board_columns: boardColumnsRowSchema,
   cards: cardsRowSchema,
   card_comments: cardCommentsRowSchema,
+  card_attachments: cardAttachmentsRowSchema,
   space_activity: spaceActivityRowSchema,
   activity_sessions: activitySessionsRowSchema,
   space_meetings: spaceMeetingsRowSchema,

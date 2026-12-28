@@ -59,6 +59,7 @@ export interface RenderedApp {
   coach: FakeCoachRemote;
   avatars: FakeAvatarStorage;
   notebookFiles: FakeNotebookFiles;
+  cardFiles: FakeNotebookFiles;
   platform: Platform;
   /** Idle palsu (hanya bila `platform` tidak diberikan). */
   idle: FakeIdle;
@@ -136,6 +137,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   options.setupCoach?.(coach);
   const avatars = new FakeAvatarStorage();
   const notebookFiles = new FakeNotebookFiles();
+  const cardFiles = new FakeNotebookFiles();
   const services: Services = {
     auth,
     db,
@@ -147,6 +149,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     coach,
     avatars,
     notebookFiles,
+    cardFiles,
   };
   const router = createMemoryRouter(routes, { initialEntries: [path] });
 
@@ -168,6 +171,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     coach,
     avatars,
     notebookFiles,
+    cardFiles,
     platform,
     idle,
     router,

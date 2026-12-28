@@ -494,6 +494,67 @@ export type Database = {
           },
         ];
       };
+      card_attachments: {
+        Row: {
+          card_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          file_path: string | null;
+          id: string;
+          mime_type: string | null;
+          name: string;
+          size_bytes: number | null;
+          space_id: string;
+          updated_at: string;
+          url: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          card_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          file_path?: string | null;
+          id?: string;
+          mime_type?: string | null;
+          name: string;
+          size_bytes?: number | null;
+          space_id: string;
+          updated_at?: string;
+          url?: string | null;
+          user_id: string;
+        };
+        Update: {
+          card_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          file_path?: string | null;
+          id?: string;
+          mime_type?: string | null;
+          name?: string;
+          size_bytes?: number | null;
+          space_id?: string;
+          updated_at?: string;
+          url?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_attachments_card_id_space_id_fkey';
+            columns: ['card_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'card_attachments_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       card_comments: {
         Row: {
           body: string;
@@ -2418,6 +2479,7 @@ export type Database = {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
       can_see_avatar: { Args: { p_path: string }; Returns: boolean };
+      can_use_card_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
       can_use_notebook_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
       catalog_object_active: { Args: { object_name: string }; Returns: boolean };
       coach_weekly_tick: { Args: Record<PropertyKey, never>; Returns: number };

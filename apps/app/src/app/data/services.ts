@@ -15,6 +15,7 @@ import {
   type BookStorage,
   type CoachRemote,
   type NotebookFileStorage,
+  CARD_FILES_BUCKET,
   type RemoteGateway,
   type SpaceRealtime,
   type SpacesRemote,
@@ -48,6 +49,7 @@ export interface Services {
   avatars: AvatarStorage;
   /** Gambar di buku sendiri (Storage privat). */
   notebookFiles: NotebookFileStorage;
+  cardFiles: NotebookFileStorage;
 }
 
 const envSchema = z.object({
@@ -100,5 +102,6 @@ export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Se
     coach: new SupabaseCoachRemote(client),
     avatars: new SupabaseAvatarStorage(client),
     notebookFiles: new SupabaseNotebookFiles(client),
+    cardFiles: new SupabaseNotebookFiles(client, CARD_FILES_BUCKET),
   };
 }

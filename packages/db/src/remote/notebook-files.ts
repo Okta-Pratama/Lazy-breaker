@@ -8,19 +8,25 @@ export interface NotebookFileStorage {
   download(path: string): Promise<Blob>;
 }
 
+/** Lampiran tugas: caranya sama dengan gambar buku, hanya beda bucket. */
+export const CARD_FILES_BUCKET = 'card-files';
+
 export class SupabaseNotebookFiles implements NotebookFileStorage {
-  constructor(private readonly client: LbSupabaseClient) {}
+  constructor(
+    private readonly client: LbSupabaseClient,
+    private readonly bucket: string = NOTEBOOK_FILES_BUCKET,
+  ) {}
 
   async upload(path: string, file: Blob): Promise<void> {
     const { error } = await this.client.storage
-      .from(NOTEBOOK_FILES_BUCKET)
+      .from(this.bucket)
       .upload(path, file, { contentType: file.type });
     // Sudah terkirim sebelumnya tetapi jawabannya tidak sampai: isinya sama karena namanya acak.
     if (error && !/already exists|duplicate/i.test(error.message)) throw new Error(error.message);
   }
 
   async download(path: string): Promise<Blob> {
-    const { data, error } = await this.client.storage.from(NOTEBOOK_FILES_BUCKET).download(path);
+    const { data, error } = await this.client.storage.from(this.bucket).download(path);
     if (error) throw new Error(error.message);
     return data;
   }

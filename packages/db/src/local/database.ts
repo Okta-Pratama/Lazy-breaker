@@ -7,6 +7,7 @@ const laterTables = new Set<SyncTableName>([
   'spaces',
   'space_members',
   'card_comments',
+  'card_attachments',
   'space_activity',
   'finance_goals',
   'finance_pockets',
@@ -34,6 +35,7 @@ export const inSpaceTables = new Set<SyncTableName>([
   ...v2InSpaceTables,
   'whiteboard_frames',
   'card_comments',
+  'card_attachments',
   'space_activity',
   'space_meetings',
   'space_meeting_replies',
@@ -236,6 +238,10 @@ export class LazyBreakerDb extends Dexie {
           await tx.table('kv').put({ key: PULLED_ONCE_KEY, value: true });
         }
       });
+    // Versi 12 (About #249): lampiran tugas.
+    this.version(12).stores({
+      card_attachments: 'id, updated_at, user_id, space_id, card_id',
+    });
   }
 
   /** Akses bertipe ke tabel data yang disinkronkan. */
