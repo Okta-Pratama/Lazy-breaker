@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Satu rak buku dan papan tulis, bagian tim di sidebar (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/components/ShelfPanel.tsx` + `lib/shelf.ts`: satu rak dengan satu tombol Tambah, dipakai di Produktif dan tim (About #247); `NotebookTile`, `WhiteboardTile`, `NewNotebook`, `NewWhiteboard`, `shared/ShelfItem`; `NotebooksPanel` dan `WhiteboardsPanel` dihapus
+- `Sidebar`: Tugas, Rapat, Buku di bawah tim yang dibuka; `TeamHome` selebar layar (About #248)
+- `TeamPanel` + `TeamSettings`: anggota dan pengaturan satu panel; `SpaceDetail` dan `SpaceSettingsPage` dihapus, alamat lamanya dialihkan
+- `filterCards` menerima orang; Saring dan kartu tugas menampilkan foto anggota (`MemberFaces`)
+**Commit:**
+- `8325cd4` feat(core): saringan tugas menurut orangnya
+- `207a3fa` feat(spaces): satu rak, bagian tim di sidebar, panel anggota
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 641 lulus; tes browser 17 lulus (tim, tracking, produktif, papan tulis, buku, sidebar). Dilihat di 320, 390, 820, 1440, dan 1845 px. Belum dicoba di HP fisik.
+
 ## 2026-12-29 · Fase 10 · Satu papan otomatis untuk setiap tim (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/productivity/lib/use-team-board.ts` + `ensureTeamBoard`: papan tim dibuat sendiri, sekali saja (About #246)

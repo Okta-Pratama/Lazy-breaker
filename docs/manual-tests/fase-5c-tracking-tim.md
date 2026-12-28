@@ -24,7 +24,7 @@
 6. Ruang Pribadi: **Pengaturan → Produktif → Kalau timer ditinggal, tanya setelah** = "Tidak pernah" mematikan dialog di Ruang Pribadi.
 
 ## 3. Laporan & CSV
-1. A: tab Anggota → **Laporan lengkap** → **Minggu ini**, **Per anggota**.
+1. A: foto anggota di kanan atas → **Laporan lengkap** → **Minggu ini**, **Per anggota**.
    - ✅ Baris B: lamanya, jumlah catatan, jeda yang tidak dihitung, dan jeda yang ikut dihitung sesuai langkah 2.
 2. Ganti ke **Per tugas** dan **Per hari**; rentang **Pilih tanggal** (dua tanggal).
 3. **Unduh laporan** → buka di Excel/Google Sheets.

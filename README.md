@@ -46,7 +46,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Profil** | ✅ Foto, sampul bermotif, kesibukan, tentang, angka bulan ini, dan daftar tim. Teman satu tim bisa membukanya; angka hanya terlihat bila kamu izinkan, sedangkan email, kota, jadwal, dan keuangan tidak pernah terlihat |
 | ✅ | **Rapat tim** | ✅ Buat rapat sekali atau berulang dengan tempat atau tautan; muncul di jadwal semua anggota dan ikut dicek bentroknya. Jawab Datang, Mungkin, atau Tidak. Tiap orang memilih sendiri mau dibangunkan alarm atau cukup notifikasi |
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab tugas**, **komentar dengan @nama**, riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
-| ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada tugas (menit tetap masuk skor pribadi), **status langsung** anggota di tab Anggota lewat Realtime (< 3 detik, cadangan sync 30 detik), **pertanyaan saat tidak ada aktivitas** (*Jangan dihitung · Tetap hitung*) dengan batas per ruang (1–30 menit), **laporan jam** per anggota/tugas/hari + **unduh CSV**, "Timmu sekarang" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
+| ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada tugas (menit tetap masuk skor pribadi), **status langsung** anggota di panel tim lewat Realtime (< 3 detik, cadangan sync 30 detik), **pertanyaan saat tidak ada aktivitas** (*Jangan dihitung · Tetap hitung*) dengan batas per ruang (1–30 menit), **laporan jam** per anggota/tugas/hari + **unduh CSV**, "Timmu sekarang" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
 | ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), **penghasilan tetap atau tidak tetap** (simpanan bulan sepi, modal dagang), jatah harian yang aman dipakai, **catat uang keluar cukup nominal, pos, Simpan**, menutup pos yang lewat batas dari pos lain, satu **Riwayat** uang keluar, masuk, dan pindah yang bisa dicari dan diubah, sisa akhir bulan otomatis (bawa / ke target / kembalikan), **target tabungan** dengan nominal per bulan, laporan "uangku habis ke mana" + **CSV**, ringkasan di Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, **rumus matematika**, gambar, 6 template, **bingkai jadi sampul kartu tugas**, **panel Rancang** (bingkai HP/tablet/laptop, komponen dan ikon siap pakai, **Komponen saya**), **susun otomatis**, **prototipe** yang bisa diketuk, **komponen induk** yang salinannya ikut berubah, **pena** dan gabung bentuk, **panel Lapisan** (urutan, nama, kunci, sembunyi), **panel Gaya** (ukuran, warna, rata, warna proyek, gradasi, bayangan, sudut per pojok); offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku sendiri** | ✅ Catatan kuliah, PRD, catatan rapat, atau buku kosong. Ketuk di mana saja untuk menulis; judul, daftar centang, tabel, kode, **rumus**, gambar, coretan pena, dan papan tulis sisipan. Halamannya sama persis di HP dan laptop (kertas folio bergaris, 37 baris; layar lebar: dua halaman berdampingan). Offline, dan tulisan dua orang digabung per kotak. Tersambung ke jadwal (**Buka catatan** di Hari Ini), Cari, dan profil; cetak atau PDF folio, salin ke tim. 🚧 Uji manual di HP fisik |
@@ -199,35 +199,35 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 7. **Perkembangan**: waktu fokus 7 hari terakhir atau minggu lalu, tiap hari per jenis, target (ketuk untuk mengubah), saran mingguan, skor hari ini + rinciannya, 12 minggu terakhir, jam paling fokus, dan **Unduh catatan waktu** (CSV). Ringkasannya juga tampil di **Hari Ini**.
 
 **Buku sendiri:**
-1. **Produktif → Buku → Buku baru**, pilih jenis dan sampul, beri judul.
+1. **Produktif → Buku → Tambah → Buku**, pilih jenis dan sampul, beri judul.
 2. Ketuk garis mana pun dan tulis. Tulisan yang tidak muat pindah sendiri ke halaman berikutnya.
 3. Pindahkan kotak: di HP tahan lalu geser, di laptop tarik pegangan di kirinya.
 4. **⋯ → Ubah buku → Tautkan ke jadwal**: selama jadwalnya berjalan, Hari Ini menampilkan **Buka catatan**.
 5. **Bagikan**: cetak atau simpan PDF, atau salin ke ruang tim.
 
 **Workspace:**
-1. **Produktif → Buku → Papan baru** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
+1. **Produktif → Buku → Tambah → Papan tulis** → pilih template. Coretan tersimpan otomatis (offline juga) dan terkirim ke server tiap 10 detik.
 2. Sisipkan gambar lewat toolbar editor atau seret file ke kanvas. Gambar ikut tersinkron ke perangkat lain dan tersedia offline setelah dibuka sekali; daftar whiteboard menampilkan thumbnail.
 3. Tombol **Rumus** (Σ) di editor: ketuk papan ketiknya, atau ketik `akar`, `^2`, dan `/`. Ketuk dua kali pada rumus untuk mengubahnya.
 4. Tombol **Rancang** (di HP: **+ → Rancang**): pilih bingkai HP atau laptop, lalu tambahkan tombol, isian, kartu, daftar, gambar, atau menu atas. Di laptop komponennya juga bisa ditarik ke papan.
    Tab **Gaya** di panel yang sama mengatur posisi, ukuran, putaran, sudut, warna, garis, dan teks benda yang dipilih, serta meratakannya ke bingkai. Di HP ketuk ikon palet. Warna yang sering dipakai bisa disimpan di **Warna proyek**. Kotak, lingkaran, dan wajik bisa diberi gradasi dan bayangan; bingkai bisa diberi latar.
    Tombol **Lapisan** (di HP: **+ → Lapisan**) menampilkan semua isi papan: pilih, cari, ganti nama, kunci, sembunyikan, ubah urutan, atau pindahkan ke bingkai lain.
 5. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazybreaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
-6. Menu titik tiga di samping judul Papan tulis → **Impor** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
+6. **Tambah → Buka berkas papan tulis** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
 7. Di rincian tugas, buka **Gambar, buku, dan perkiraan waktu** → **Pilih gambar** → pilih papan dan bingkainya. Gambarnya jadi sampul tugas dan berubah saat papannya diubah; ketuk gambarnya untuk membuka papan di bingkai itu. **Pengaturan → Produktif → Waktu di papan tulis dicatat sebagai**: pilih jenis kegiatan agar waktu menggambar masuk catatan waktu.
 
 **Ruang Tim:**
 1. **Buat atau gabung tim** (PC: sidebar, HP: **Lainnya**) → **Buat tim** (nama + warna), atau tempel tautan undangan.
-2. Buka timnya → tab **Anggota** → **Undang** → pilih peran → **Buat undangan** → salin/bagikan tautan (tampil sekali). Isi email bila undangan hanya untuk satu akun; penerima melihatnya di atas halaman **Produktif**.
+2. Buka timnya → foto anggota di kanan atas → **Undang** → pilih peran → **Buat undangan** → salin/bagikan tautan (tampil sekali). Isi email bila undangan hanya untuk satu akun; penerima melihatnya di atas halaman **Produktif**.
 3. Penerima membuka tautan → masuk → baca layar persetujuan → centang → **Bergabung**.
-4. Halaman tim berisi **Tugas**, **Rapat**, **Buku**, dan **Anggota**. Setiap tim punya satu papan yang langsung ada, dan bisa disaring: Semua, Tugasku, Belum ada yang ambil. Saat menambah tugas, pilih siapa yang mengerjakan. Komentar ada di rincian tugas (ketik `@` untuk menyebut anggota).
-5. Tombol pengaturan di kanan atas halaman tim: atur peran (pilih **Pemilik** untuk memindahkan kepemilikan), nama, warna, dan batas tidak ada aktivitas, atau keluar dan hapus ruang. Riwayat ruang ada di tab **Anggota**.
+4. Tim berisi **Tugas**, **Rapat**, dan **Buku**: di PC pilihannya di bawah nama tim di sidebar, di HP di atas halaman. Setiap tim punya satu papan yang langsung ada. **Saring** memilih menurut orangnya, tenggat, prioritas, atau label. Saat menambah tugas, pilih siapa yang mengerjakan. Komentar ada di rincian tugas (ketik `@` untuk menyebut anggota).
+5. Foto anggota di kanan atas membuka satu panel untuk anggota dan pengaturan: atur peran (pilih **Pemilik** untuk memindahkan kepemilikan), nama, warna, dan batas tidak ada aktivitas, atau keluar dan hapus ruang. Waktu fokus minggu ini dan riwayat ada di panel yang sama.
 
 **Tracking Tim:**
 1. Di papan ruang tim, tekan ▶ pada tugas → pilih jenis → **Mulai**. Timer ruang tim selalu terhubung ke tugas.
 2. Tinggalkan perangkat lebih dari 5 menit (bisa diatur per ruang). Saat kembali muncul pertanyaan: **Jangan dihitung** · **Tetap hitung** · **Jangan dihitung, hentikan timer**.
-3. Halaman tim → tab **Anggota**: siapa yang sedang mengerjakan apa, dan waktu fokus minggu ini. **Laporan lengkap** berisi jam per anggota, tugas, atau hari → **Unduh laporan**.
-4. **Hari Ini** menampilkan "Timmu sekarang" dengan nama yang sedang online; ketuk untuk membuka tab Anggota.
+3. Halaman tim → foto anggota di kanan atas: siapa yang sedang mengerjakan apa, dan waktu fokus minggu ini. **Laporan lengkap** berisi jam per anggota, tugas, atau hari → **Unduh laporan**.
+4. **Hari Ini** menampilkan "Timmu sekarang" dengan nama yang sedang online; ketuk untuk membuka panel anggotanya.
 
 **Keuangan:**
 1. **Keuangan** (navigasi bawah) → pilih penghasilan **Tetap** (isi tanggal gajian) atau **Tidak tetap** → **Mulai**. Pos awal penghasilan tetap: Kebutuhan 50% (Makan, Transport, Tagihan), Tabungan 20%, Keinginan 20%, Sedekah 10%.

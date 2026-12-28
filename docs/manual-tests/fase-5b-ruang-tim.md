@@ -18,8 +18,8 @@ perangkat, akun (A/B), dan langkah terakhir.
    Notifikasi bisa dicoba.
 
 ## Membuat ruang & undangan (akun A)
-- [ ] **Buat atau gabung tim** (PC: sidebar, HP: Lainnya) › **Buat tim**: isi nama + pilih warna → tab **Anggota** di halaman tim terbuka, A tercatat sebagai Pemilik ("Kamu").
-- [ ] Tab **Anggota** › **Undang** › Peran Editor › email kosong › **Buat undangan** → tautan tampil sekali; **Salin tautan** berhasil; di HP tombol **Bagikan** membuka lembar bagikan.
+- [ ] **Buat atau gabung tim** (PC: sidebar, HP: Lainnya) › **Buat tim**: isi nama + pilih warna → panel **Anggota dan pengaturan** di halaman tim terbuka, A tercatat sebagai Pemilik ("Kamu").
+- [ ] Di panel itu › **Undang** › Peran Editor › email kosong › **Buat undangan** → tautan tampil sekali; **Salin tautan** berhasil; di HP tombol **Bagikan** membuka lembar bagikan.
 - [ ] Undangan muncul di **Undangan yang masih berlaku**; tanda silang di kanannya membatalkannya, dan tautan yang dibatalkan ditolak saat dibuka. Undangan yang sudah diterima atau kedaluwarsa tidak tampil di daftar itu.
 - [ ] Undangan **lewat email** (isi email akun B) → B melihatnya di atas halaman Produktif, **Undangan untukmu** (tanpa email masuk ke kotak surat, ini memang disengaja).
 
@@ -34,18 +34,19 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] Nama tim ada di sidebar (PC) dan **Lainnya** (HP). Halamannya hanya berisi tugas, rapat, dan buku tim itu; yang dibuat di sana menjadi milik tim.
 - [ ] Tim baru langsung punya satu papan tiga kolom; tidak ada tombol Papan baru.
 - [ ] Tambah tugas di papan tim dan pilih B → di Produktif › Tugas milik B muncul dengan nama timnya. Selesaikan dari sana → di papan tim ikut selesai.
-- [ ] Saring **Tugasku** dan **Belum ada yang ambil** menampilkan tugas yang benar.
+- [ ] **Saring** → pilih satu orang, dua orang, atau **Belum ada yang ambil**: tugasnya benar. Foto (atau inisial) yang mengerjakan tampil di kartunya.
+- [ ] Di PC, Tugas, Rapat, dan Buku ada di bawah nama tim di sidebar, juga saat sidebar sempit. Di HP ada di atas halaman. Papannya memakai seluruh lebar layar.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).
 - [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak muncul di Pengaturan › Data › Perlu diperiksa).
-- [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul inisial dan nama B; di HP B kartu itu muncul di **Hari Ini › Tugas**.
+- [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul foto atau inisial B; di HP B kartu itu muncul di **Hari Ini › Tugas**.
 - [ ] **Komentar**: ketik `@` lalu awal nama anggota → saran nama muncul → pilih → kirim. Ubah dan hapus komentar sendiri; komentar orang lain tidak punya tombol ubah/hapus.
-- [ ] Tab **Anggota** › **Riwayat** (5 terbaru, **Lihat semua** untuk sisanya): tugas dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat per hari dengan nama yang benar.
+- [ ] Foto anggota di kanan atas › **Riwayat** (5 terbaru, **Lihat semua** untuk sisanya): tugas dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat per hari dengan nama yang benar.
 - [ ] Whiteboard tim disunting A dan B bergantian (juga satu offline lalu online lagi) → coretan keduanya tergabung; bila bentrok di elemen yang sama muncul salinan konflik.
 
 ## Peran
 - [ ] A mengubah peran B menjadi **Pembaca** → di perangkat B setelah sync: keterangan "Kamu Pembaca di ruang ini…", tidak ada tombol Board baru / tambah kartu / tambah kolom / simpan kartu, kartu tidak bisa digeser, whiteboard terbuka dalam mode lihat. B **tetap bisa berkomentar**.
 - [ ] Admin tidak bisa mengubah/mengeluarkan Pemilik; pilihan peran yang tampil tidak lebih tinggi dari perannya sendiri.
-- [ ] A memilih **Pemilik** di kotak peran B (tombol pengaturan di halaman tim) → muncul pertanyaan → **Jadikan pemilik** → B menjadi Pemilik, A menjadi Admin.
+- [ ] A memilih **Pemilik** di kotak peran B (foto anggota di kanan atas halaman tim) → muncul pertanyaan → **Jadikan pemilik** → B menjadi Pemilik, A menjadi Admin.
 
 ## Notifikasi (akun B, izin notifikasi aktif)
 - [ ] A menugaskan kartu ke B → notifikasi "A menugaskan "…" kepadamu" muncul di HP/PC B setelah sync. Ketuk → board kartu itu terbuka.

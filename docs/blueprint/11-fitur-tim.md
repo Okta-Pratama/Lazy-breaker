@@ -133,9 +133,9 @@
 - Baris ruang buatan anggota lain dikirim sebagai **update (PATCH)**, bukan upsert, karena `INSERT … ON CONFLICT` tetap diperiksa policy INSERT (`user_id = auth.uid()`).
 
 ## 8. Tampilan & Navigasi
-- Halaman tim: tab **Tugas · Rapat · Buku · Anggota** (About #244, dulu tab Produktif dengan pemilih ruang, #166). Tiap tim punya tepat satu papan yang dibuat otomatis (About #246), langsung terbuka; tiap kartu menulis siapa yang mengerjakan, milikku bertepi tegas, dan bisa disaring Semua / Tugasku / Belum ada yang ambil.
+- Halaman tim selebar layar: **Tugas · Rapat · Buku** dipilih di bawah nama tim di sidebar (PC, tablet) atau lewat baris tab (HP). Foto anggota di kanan atas membuka satu panel: anggota dan peran, undang, waktu fokus, riwayat, dan pengaturan (About #248; dulu tab Anggota dan halaman pengaturan, #244). Tiap tim punya tepat satu papan yang dibuat otomatis (About #246), langsung terbuka; tiap kartu menampilkan foto yang mengerjakan, milikku bertepi tegas, dan **Saring** memilih satu atau beberapa orang, termasuk Belum ada yang ambil.
 - Produktif menampilkan tugas tim yang ditugaskan kepadaku dan rapat dari semua tim, dengan nama timnya. Tugasnya baris data yang sama, bukan salinan.
-- Rute: `/spaces` (timku, buat, gabung), `/spaces/:id` (halaman tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
+- Rute: `/spaces` (timku, buat, gabung), `/spaces/:id` (halaman tim), `/spaces/:id?panel=people` (anggota & pengaturan; `/spaces/:id/settings` dialihkan ke sini), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
 - Hari Ini: bagian "Timmu sekarang" menyebut nama anggota lain yang sedang online, per ruang; hilang bila sepi (About #202).
 - Detail desain di demo dan 09 §3, §6.
 
