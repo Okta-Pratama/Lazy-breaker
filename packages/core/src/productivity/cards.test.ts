@@ -9,6 +9,7 @@ import {
   myOpenTasks,
   quickDue,
   tasksForToday,
+  workingColumn,
   type CardFilter,
   type FilterableCard,
 } from './cards';
@@ -303,5 +304,34 @@ describe('planCardReminders', () => {
         { now: NOW, horizonDays: 14 },
       ),
     ).toEqual([]);
+  });
+});
+
+describe('kolom kartu yang mulai dikerjakan', () => {
+  const board = (...titles: string[]) =>
+    titles.map((title) => ({ id: title, title, is_done_column: title === 'Selesai' }));
+
+  it('papan bawaan: dari Akan Dikerjakan ke Sedang Dikerjakan', () => {
+    const columns = board('Akan Dikerjakan', 'Sedang Dikerjakan', 'Selesai');
+    expect(workingColumn(columns, 'Akan Dikerjakan')?.id).toBe('Sedang Dikerjakan');
+  });
+
+  it('nama kolomnya didahulukan, letaknya cadangan', () => {
+    expect(workingColumn(board('Ide', 'To do', 'Doing', 'Cek', 'Selesai'), 'Ide')?.id).toBe(
+      'Doing',
+    );
+    expect(workingColumn(board('Akan', 'Jalan', 'Selesai'), 'Akan')?.id).toBe('Jalan');
+  });
+
+  it('tidak pernah mundur, dan yang selesai tidak dibuka lagi', () => {
+    const columns = board('Akan', 'Sedang', 'Cek', 'Selesai');
+    expect(workingColumn(columns, 'Sedang')).toBeNull();
+    expect(workingColumn(columns, 'Cek')).toBeNull();
+    expect(workingColumn(columns, 'Selesai')).toBeNull();
+  });
+
+  it('papan tanpa kolom antara: tetap di tempat', () => {
+    expect(workingColumn(board('Daftar', 'Selesai'), 'Daftar')).toBeNull();
+    expect(workingColumn([], 'Daftar')).toBeNull();
   });
 });

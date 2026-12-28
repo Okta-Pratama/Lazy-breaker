@@ -196,3 +196,24 @@ export function planCardReminders(
     ];
   });
 }
+
+type FlowColumn = Pick<RowOf<'board_columns'>, 'id' | 'title' | 'is_done_column'>;
+
+const WORKING_NAME = /\b(sedang|dikerjakan|doing|progress)\b/i;
+const WAITING_NAME = /\b(akan|belum|to ?do)\b/i;
+
+/**
+ * Kolom tujuan saat sebuah kartu mulai dikerjakan, dari kolom papannya yang sudah urut. Papan tidak
+ * menandai kolom "sedang dikerjakan", jadi dikenali dari namanya, atau kolom kedua sebelum selesai.
+ * `null` = tetap di tempat: kartu hanya boleh maju, dan yang sudah selesai tidak dibuka lagi.
+ */
+export function workingColumn<T extends FlowColumn>(
+  columns: readonly T[],
+  currentId: string,
+): T | null {
+  const open = columns.filter((c) => !c.is_done_column);
+  const target =
+    open.find((c) => WORKING_NAME.test(c.title) && !WAITING_NAME.test(c.title)) ?? open[1];
+  const from = open.findIndex((c) => c.id === currentId);
+  return target && from >= 0 && from < open.indexOf(target) ? target : null;
+}
