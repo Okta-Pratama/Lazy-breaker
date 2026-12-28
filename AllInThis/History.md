@@ -15,8 +15,8 @@
 **Commit:**
 - `634d00b` feat(core): kolom tujuan saat timer sebuah tugas dimulai
 - `2a88df7` feat(productivity): timer dan papan tugas di satu tab, tiap tim punya halaman sendiri, pemilih ruang dihapus
-- docs: commit dokumen ini sendiri
-**Catatan:** Tes unit 1.991 lulus (core 1.102, platform 56, db 137, ui 59, app 637), lint, typecheck, dan build bersih. Layarnya dilihat dengan data contoh di 320, 390, dan 1280 px, gelap, dan huruf 200%. Empat berkas E2E sudah disesuaikan tetapi **belum dijalankan** karena Docker mati.
+- `9bf5775` docs: timer di tab Tugas, halaman tim, dan keputusan #243 sampai #244
+**Catatan:** Tes unit 1.991 lulus (core 1.102, platform 56, db 137, ui 59, app 637), lint, typecheck, dan build bersih. Layarnya dilihat dengan data contoh di 320, 390, dan 1280 px, gelap, dan huruf 200%. E2E 21/21 lulus terhadap Supabase lokal, termasuk `productivity`, `spaces`, dan `teamtrack` yang disesuaikan dengan alur baru.
 
 ## 2026-12-29 · Fase 10 · "Datamu belum lengkap" di website (branch `feat/ux-awam`)
 **Dibuat/diubah:**

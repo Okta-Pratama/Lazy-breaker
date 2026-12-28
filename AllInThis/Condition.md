@@ -24,7 +24,7 @@
 - [x] Produktif, Workspace, dan Ruang Tim jadi satu menu bertab (About #166)
 - [x] Statistik + AI Coach jadi "Perkembangan" (About #168)
 - [x] Lazy Guard + Wake Up jadi satu halaman (sekarang "Alarm & Kunci"), dengan alarm darurat dan HP senyap otomatis (About #169); uji di HP: `docs/manual-tests/penjaga.md`
-- [x] **Timer + papan di satu tab, tim di halaman sendiri** (About #243, #244), menunggu tinjauan pemilik. ⚠️ E2E `spaces`, `productivity`, `teamtrack` sudah disesuaikan tetapi belum dijalankan (Docker mati): jalankan sebelum merge
+- [x] **Timer + papan di satu tab, tim di halaman sendiri** (About #243, #244), menunggu tinjauan pemilik. Tes unit dan E2E (21/21) lulus 2026-12-29; belum dicoba di HP fisik
 - [ ] Langkah berikutnya dari usulan itu: **kas tim** di halaman tim. Butuh tabel baru, jadi dibahas dulu
 - [ ] Ide pemilik 2026-12-25: **anggaran tim**. Keuangan pribadi tetap tertutup; uang pribadi yang disisihkan muncul di tim sebagai setoran. **Diskusi dulu**: menunggu pemilik membenarkan pemahaman ini dan memutuskan siapa yang boleh memakai uang tim. Mengubah blueprint 12 (keuangan tim tadinya di luar cakupan)
 - [x] Revisi sembilan poin (Cari, Produktif + buku sendiri + rapat tim, senyap ikut jadwal, Hari Ini & Pengaturan, Keuangan tidak tetap, profil, nama Penjaga, rumus, halaman buku tetap): delapan tahap di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` (About #170–#174). **Semua tahap selesai** (About #172–#174, #178–#183), menunggu review pemilik. Buku sendiri belum diuji di HP fisik: `docs/manual-tests/buku-sendiri.md`. Hasilnya: menu tinggal 6, tab Jadwal · Fokus · Tugas · Buku · Tim, Pengaturan yang dikelompokkan, rumus di papan tulis
