@@ -138,13 +138,15 @@ export function completionPatch(
   return {};
 }
 
-export type FilterableCard = Pick<RowOf<'cards'>, 'labels' | 'priority' | 'due_at'>;
+export type FilterableCard = Pick<RowOf<'cards'>, 'labels' | 'priority' | 'due_at' | 'assignee_id'>;
 
 export interface CardFilter {
   /** Kartu harus punya semua label ini. */
   labels?: readonly string[];
   priorities?: readonly number[];
   due?: 'overdue' | 'today' | 'week';
+  /** Salah satu dari orang-orang ini; `null` = belum ada yang mengambil. */
+  assignees?: readonly (string | null)[];
 }
 
 export function filterCards<T extends FilterableCard>(
@@ -156,6 +158,7 @@ export function filterCards<T extends FilterableCard>(
   return cards.filter((card) => {
     if (filter.labels?.some((l) => !card.labels.includes(l))) return false;
     if (filter.priorities?.length && !filter.priorities.includes(card.priority)) return false;
+    if (filter.assignees?.length && !filter.assignees.includes(card.assignee_id)) return false;
     if (filter.due) {
       const status = dueStatus(card.due_at, now, options);
       if (filter.due === 'week') return status === 'today' || status === 'week';

@@ -235,6 +235,7 @@ describe('filterCards', () => {
     labels: [],
     priority: 2,
     due_at: null,
+    assignee_id: null,
     ...over,
   });
   const cards = [
@@ -260,6 +261,14 @@ describe('filterCards', () => {
     expect(run({ due: 'overdue' })).toEqual([0]);
     expect(run({ due: 'today' })).toEqual([1]);
     expect(run({ due: 'week' })).toEqual([1, 2]);
+  });
+  it('orangnya: salah satu yang dipilih, termasuk yang belum diambil siapa pun', () => {
+    const team = [card({ assignee_id: 'a' }), card({ assignee_id: 'b' }), card({})];
+    const who = (assignees: CardFilter['assignees']) =>
+      filterCards(team, { assignees }, NOW, OPTS).map((c) => team.indexOf(c));
+    expect(who(['a'])).toEqual([0]);
+    expect(who(['b', null])).toEqual([1, 2]);
+    expect(who([])).toEqual([0, 1, 2]);
   });
 });
 
