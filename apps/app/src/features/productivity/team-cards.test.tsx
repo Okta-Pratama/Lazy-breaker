@@ -140,6 +140,44 @@ describe('halaman tim (About #244)', () => {
     ).not.toBeChecked();
   }, 20_000);
 
+  it('lampiran: berkas terkirim, tautan ditempel, dan keduanya bisa dihapus', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp('/focus');
+    await seedTeam(app.db, 'editor');
+    const { card } = await seedTeamBoard(app.db);
+    await app.router.navigate(`/spaces/${TEAM}?card=${card.id}`);
+    const panel = await screen.findByRole('dialog', { name: 'Detail tugas' });
+
+    await within(panel).findByRole('button', { name: 'Tambah berkas' });
+    const picker = panel.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!picker) throw new Error('pemilih berkas tidak ada');
+    await user.upload(picker, new File(['isi'], 'brief.pdf', { type: 'application/pdf' }));
+    const files = await within(panel).findByRole('list', { name: 'Lampiran' });
+    expect(within(files).getByRole('button', { name: /^brief\.pdf/ })).toBeVisible();
+    const [row] = await app.db.rows('card_attachments').toArray();
+    expect(row).toMatchObject({ card_id: card.id, space_id: TEAM, size_bytes: 3, url: null });
+    expect(app.cardFiles.files.has(row?.file_path ?? '')).toBe(true);
+
+    const link = within(panel).getByLabelText('Tempel tautan');
+    await user.type(link, 'javascript:alert(1){Enter}');
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('Tautannya belum benar');
+    await user.clear(link);
+    await user.type(link, 'canva.com/logo{Enter}');
+    expect(await within(files).findByRole('link', { name: /canva\.com/ })).toHaveAttribute(
+      'href',
+      'https://canva.com/logo',
+    );
+    await user.click(within(files).getByRole('button', { name: 'Hapus lampiran brief.pdf' }));
+    await waitFor(() => expect(within(files).getAllByRole('listitem')).toHaveLength(1));
+    expect(screen.getByLabelText('1 lampiran')).toBeInTheDocument();
+
+    // Tanpa internet: dijelaskan, dan tidak ada baris yang menunjuk berkas yang tidak ada.
+    app.cardFiles.online = false;
+    await user.upload(picker, new File(['isi'], 'lain.pdf', { type: 'application/pdf' }));
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('belum terkirim');
+    expect(await app.db.rows('card_attachments').count()).toBe(2);
+  });
+
   it('tugas tim yang ditugaskan kepadaku tampil di daftar Produktif, bernama timnya', async () => {
     const app = await renderApp('/focus?view=boards');
     await seedTeam(app.db, 'editor');
@@ -220,7 +258,7 @@ describe('kartu ruang tim', () => {
     expect(await screen.findByLabelText('Komentar baru')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Simpan' })).toBeNull();
     expect(screen.queryByPlaceholderText('Tambah tugas')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Tambah kolom' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tambah list' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Atur papan' })).toBeNull();
 
     await app.router.navigate('/');

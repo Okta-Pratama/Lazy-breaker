@@ -1,3 +1,4 @@
+import { can } from '@lazy-breaker/core';
 import { Button, cn, Skeleton } from '@lazy-breaker/ui';
 import { Settings2 } from 'lucide-react';
 import { Suspense, useState } from 'react';
@@ -15,6 +16,7 @@ import { PageHeader } from '@/shared/Page';
 import { ShelfPanel } from './ShelfPanel';
 import { SpaceBoard } from './SpaceBoard';
 import { TeamSchedule } from './TeamSchedule';
+import { TeamTimer } from './TeamTimer';
 import { useTeamBoard } from '../lib/use-team-board';
 import { TEAM_VIEWS, teamViewOf } from '../lib/views';
 
@@ -81,7 +83,14 @@ export function TeamHome({ mine }: { mine: MySpace }) {
 
       <div className={cn('mt-4 sm:mt-6', view === 'meetings' && 'max-w-[1280px]')}>
         <Suspense fallback={<Skeleton className="h-32 w-full" />}>
-          {view === 'boards' ? <SpaceBoard mine={mine} actions={actions} /> : null}
+          {view === 'boards' ? (
+            <div className="flex flex-col gap-4 sm:gap-6">
+              {can(mine.role, 'use_timer') ? <TeamTimer spaceId={id} /> : null}
+              <div className="min-w-0">
+                <SpaceBoard mine={mine} actions={actions} />
+              </div>
+            </div>
+          ) : null}
           {view === 'meetings' ? <TeamSchedule mine={mine} actions={actions} /> : null}
           {view === 'books' ? <ShelfPanel mine={mine} /> : null}
         </Suspense>

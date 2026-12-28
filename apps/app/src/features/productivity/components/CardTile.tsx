@@ -1,12 +1,13 @@
 import { formatMinutes } from '@/shared/format-minutes';
 import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
 import { Badge, Button, cn } from '@lazy-breaker/ui';
-import { CalendarClock, CheckSquare, Clock, Flag, Play } from 'lucide-react';
+import { AlignLeft, CalendarClock, CheckSquare, Clock, Flag, Paperclip, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameCover } from '@/features/workspace';
 import { DoneToggle } from '@/shared/DoneToggle';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
+import { useAttachmentImage, useCardFiles } from '../lib/card-files';
 import { useCardPeople } from '../lib/card-people';
 import { dueLabel } from '../lib/due-label';
 import { formatSpent } from '../lib/spent';
@@ -29,7 +30,7 @@ function Fact({
   icon: typeof Clock;
   /** Untuk pembaca layar, bila angkanya saja tidak menjelaskan. */
   label?: string;
-  className?: string;
+  className?: string | undefined;
   children: ReactNode;
 }) {
   return (
@@ -74,6 +75,9 @@ export function CardTile({
   const checked = checklist.filter((i) => i.done).length;
   const done = card.completed_at !== null;
   const status = done ? null : dueStatus(card.due_at, now, options);
+  const files = useCardFiles(card.id);
+  // Gambar yang dipilih sendiri dari papan tulis didahulukan daripada lampiran.
+  const cover = useAttachmentImage(card.linked_whiteboard_frame_id ? null : (files?.cover ?? null));
   const people = useCardPeople();
   const assignee =
     people && card.assignee_id
@@ -102,6 +106,16 @@ export function CardTile({
         >
           <FrameCover frameId={card.linked_whiteboard_frame_id} size="card" />
         </button>
+      ) : cover ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={onOpen}
+          className="block w-full cursor-pointer border-b bg-muted"
+        >
+          <img src={cover} alt="" draggable={false} className="h-32 w-full object-cover" />
+        </button>
       ) : null}
       <div className="flex items-start gap-3 px-3">
         {onToggle ? (
@@ -118,6 +132,15 @@ export function CardTile({
           aria-label={t('focus.card.open', { title: card.title })}
           className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start gap-2 rounded-md py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
+          {card.labels.length > 0 ? (
+            <span className="flex max-w-full flex-wrap gap-1">
+              {card.labels.map((label) => (
+                <Badge key={label} variant="secondary" className="max-w-full text-xs">
+                  <span className="truncate">{label}</span>
+                </Badge>
+              ))}
+            </span>
+          ) : null}
           <span
             className={cn(
               'max-w-full text-sm leading-snug font-medium break-words',
@@ -137,9 +160,24 @@ export function CardTile({
                 {t('focus.card.priorities.3')}
               </Fact>
             ) : null}
+            {card.description ? (
+              <span role="img" aria-label={t('focus.card.hasDescription')}>
+                <AlignLeft aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              </span>
+            ) : null}
+            {files ? (
+              <Fact icon={Paperclip} label={t('focus.card.files.count', { total: files.count })}>
+                {files.count}
+              </Fact>
+            ) : null}
             {checklist.length > 0 ? (
               <Fact
                 icon={CheckSquare}
+                className={
+                  checked === checklist.length
+                    ? 'rounded-sm bg-sky/15 px-1.5 py-0.5 font-medium text-sky'
+                    : undefined
+                }
                 label={t('focus.card.checklistLabel', { done: checked, total: checklist.length })}
               >
                 {checked}/{checklist.length}
@@ -154,17 +192,9 @@ export function CardTile({
               <Fact icon={Clock}>{t('focus.card.estimated', { time: estimate })}</Fact>
             ) : null}
           </span>
-          {card.labels.length > 0 ? (
-            <span className="flex max-w-full flex-wrap gap-1">
-              {card.labels.map((label) => (
-                <Badge key={label} variant="secondary" className="max-w-full text-xs">
-                  <span className="truncate">{label}</span>
-                </Badge>
-              ))}
-            </span>
-          ) : null}
         </button>
-        <div className="flex shrink-0 flex-col items-end empty:hidden">
+        {/* Setinggi kartu, supaya fotonya tetap di bawah walau tombol putarnya hilang. */}
+        <div className="flex shrink-0 flex-col items-end self-stretch empty:hidden">
           {onStart && !done && !running ? (
             <Button
               variant="ghost"
@@ -181,7 +211,7 @@ export function CardTile({
               role="img"
               aria-label={`${t('spaces.assignee.label')} ${assignee.name}`}
               title={assignee.name}
-              className="mt-auto mb-2.5"
+              className="mt-auto pt-2 pb-2.5"
             >
               <ProfilePhoto
                 path={assignee.face.path}

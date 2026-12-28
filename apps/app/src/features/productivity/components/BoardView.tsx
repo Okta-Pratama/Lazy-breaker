@@ -31,6 +31,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SelectField } from '@/shared/SelectField';
 import { formatSpent } from '../lib/spent';
+import { CardFilesContext, useSpaceCardFiles } from '../lib/card-files';
 import { AddColumn } from './AddColumn';
 import { CardTile } from './CardTile';
 
@@ -96,6 +97,7 @@ function groupCards(columns: Column[], cards: Card[]): Containers {
 export function BoardView(props: BoardViewProps) {
   const { columns, cards, now, options } = props;
   const { t } = useTranslation();
+  const files = useSpaceCardFiles(columns[0]?.space_id);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [dragItems, setDragItems] = useState<Containers | null>(null);
 
@@ -195,43 +197,45 @@ export function BoardView(props: BoardViewProps) {
   const activeColumn = activeId !== null ? columnById.get(String(activeId)) : undefined;
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={collision}
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDragEnd={onDragEnd}
-      onDragCancel={reset}
-      accessibility={{
-        announcements,
-        screenReaderInstructions: { draggable: t('focus.dnd.instructions') },
-      }}
-    >
-      <SortableContext items={columns.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
-        {/* `relative`: label tersembunyi di kolom yang belum tergeser ikut terpotong, tidak melebarkan halaman. */}
-        <div className="relative -mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-4 overflow-x-auto px-5 pb-4 sm:-mx-10 sm:snap-none sm:px-10 lg:-mx-14 lg:px-14">
-          {columns.map((column) => (
-            <SortableColumn
-              key={column.id}
-              column={column}
-              cardIds={items[column.id] ?? []}
-              cardById={cardById}
-              {...props}
-            />
-          ))}
-          {props.readOnly ? null : <AddColumn onAdd={props.onAddColumn} />}
-        </div>
-      </SortableContext>
-      <DragOverlay>
-        {activeCard ? (
-          <CardTile card={activeCard} now={now} options={options} dragging />
-        ) : activeColumn ? (
-          <div className="w-72 rounded-lg border bg-secondary px-4 py-3 text-base font-semibold shadow-lg">
-            {activeColumn.title}
+    <CardFilesContext value={files}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={collision}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={reset}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: { draggable: t('focus.dnd.instructions') },
+        }}
+      >
+        <SortableContext items={columns.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
+          {/* `relative`: label tersembunyi di kolom yang belum tergeser ikut terpotong, tidak melebarkan halaman. */}
+          <div className="relative -mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-4 overflow-x-auto px-5 pb-4 sm:-mx-10 sm:snap-none sm:px-10 lg:-mx-14 lg:px-14">
+            {columns.map((column) => (
+              <SortableColumn
+                key={column.id}
+                column={column}
+                cardIds={items[column.id] ?? []}
+                cardById={cardById}
+                {...props}
+              />
+            ))}
+            {props.readOnly ? null : <AddColumn onAdd={props.onAddColumn} />}
           </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+        </SortableContext>
+        <DragOverlay>
+          {activeCard ? (
+            <CardTile card={activeCard} now={now} options={options} dragging />
+          ) : activeColumn ? (
+            <div className="w-72 rounded-lg border bg-secondary px-4 py-3 text-base font-semibold shadow-lg">
+              {activeColumn.title}
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+    </CardFilesContext>
   );
 }
 
@@ -387,6 +391,11 @@ function SortableColumn({
       </SortableContext>
       {readOnly ? null : (
         <form onSubmit={(e) => void submit(e)} className="flex shrink-0 flex-wrap gap-2 px-2 pb-2">
+          <Plus
+            aria-hidden="true"
+            className="pointer-events-none -mr-11 ml-3 size-4 shrink-0 self-start text-muted-foreground mt-3.5"
+            strokeWidth={1.75}
+          />
           <input
             aria-label={t('focus.column.cardTitle', { column: column.title })}
             value={draft}
@@ -394,11 +403,11 @@ function SortableColumn({
             enterKeyHint="done"
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t('focus.column.addCard')}
-            className="h-11 min-w-0 flex-[1_1_8rem] rounded-md border border-transparent bg-transparent px-3 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground hover:bg-card focus-visible:border-ring focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
+            className="h-11 min-w-0 flex-[1_1_8rem] rounded-md border border-transparent bg-transparent pr-3 pl-10 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground hover:bg-card focus-visible:border-ring focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
           />
           {draft.trim() === '' ? null : (
-            <Button type="submit" size="icon" aria-label={t('focus.quick.add')}>
-              <Plus aria-hidden="true" strokeWidth={1.75} />
+            <Button type="submit" className="px-4">
+              {t('focus.quick.add')}
             </Button>
           )}
           {assignees && draft.trim() !== '' ? (

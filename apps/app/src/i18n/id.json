@@ -769,14 +769,14 @@
       "archived": "Papan ini diarsipkan. Tugasnya tidak tampil di Hari Ini.",
       "delete": "Hapus papan",
       "deleteConfirmTitle": "Hapus papan ini?",
-      "deleteConfirmBody": "Semua kolom dan tugas di dalamnya ikut terhapus.",
-      "addColumn": "Tambah kolom",
-      "columnName": "Nama kolom",
-      "noColumns": "Belum ada kolom. Tambahkan yang pertama.",
+      "deleteConfirmBody": "Semua list dan tugas di dalamnya ikut terhapus.",
+      "addColumn": "Tambah list",
+      "columnName": "Nama list",
+      "noColumns": "Belum ada list. Tambahkan yang pertama.",
       "nameMissing": "Tulis nama papannya dulu.",
       "archiveHint": "Papan yang diarsipkan disimpan terpisah, dan tugasnya tidak tampil di Hari Ini.",
       "unarchiveHint": "Keluarkan dari arsip supaya tugasnya tampil lagi di Hari Ini.",
-      "columnMissing": "Tulis nama kolomnya dulu.",
+      "columnMissing": "Tulis nama listnya dulu.",
       "emptyTitle": "Belum ada papan",
       "choose": "Pilih papan, sekarang {{title}}",
       "teamWaitTitle": "Papan tim belum siap",
@@ -784,39 +784,38 @@
       "teamWaitMember": "Papannya muncul setelah pemilik tim membuka halaman ini."
     },
     "column": {
-      "settings": "Atur kolom {{title}}",
-      "title": "Nama kolom",
-      "isDone": "Kolom selesai",
-      "isDoneHint": "Tugas yang masuk ke sini dianggap selesai. Hanya satu kolom per papan.",
-      "delete": "Hapus kolom",
-      "deleteConfirmTitle": "Hapus kolom ini?",
+      "settings": "Atur list {{title}}",
+      "title": "Nama list",
+      "isDone": "List selesai",
+      "isDoneHint": "Tugas yang masuk ke sini dianggap selesai. Hanya satu list per papan.",
+      "delete": "Hapus list",
+      "deleteConfirmTitle": "Hapus list ini?",
       "deleteConfirmBody_one": "{{count}} tugas di dalamnya ikut terhapus.",
       "deleteConfirmBody_other": "{{count}} tugas di dalamnya ikut terhapus.",
       "addCard": "Tambah tugas",
       "cardTitle": "Tugas baru di {{column}}",
       "empty": "Belum ada tugas",
-      "doneBadge": "Kolom selesai",
+      "doneBadge": "List selesai",
       "limit": "Batas tugas (opsional)",
-      "limitHint": "Kolomnya diberi tanda kalau tugasnya lebih banyak dari batas ini.",
+      "limitHint": "Listnya diberi tanda kalau tugasnya lebih banyak dari batas ini.",
       "limitError": "Isi angka bulat lebih dari 0, atau kosongkan.",
       "overLimit_one": "Lebih dari batas {{count}} tugas",
       "overLimit_other": "Lebih dari batas {{count}} tugas",
       "moveLeft": "Geser ke kiri",
       "moveRight": "Geser ke kanan",
-      "deleteConfirmEmpty": "Kolom ini kosong."
+      "deleteConfirmEmpty": "List ini kosong."
     },
     "card": {
       "open": "Buka tugas {{title}}",
       "details": "Detail tugas",
       "title": "Judul",
-      "description": "Catatan",
+      "description": "Deskripsi",
       "descriptionHint": "Bisa memakai **tebal**, _miring_, daftar dengan tanda -, dan tautan.",
       "preview": "Lihat hasilnya",
       "edit": "Ubah",
       "checklist": "Checklist",
       "checklistItem": "Butir baru",
       "checklistRemove": "Hapus butir {{text}}",
-      "checklistProgress": "{{done}} dari {{total}}",
       "labels": "Label",
       "priority": "Prioritas",
       "priorities": {
@@ -829,7 +828,7 @@
       "activityType": "Jenis aktivitas",
       "book": "Buku",
       "none": "Tidak ada",
-      "column": "Kolom",
+      "column": "List",
       "delete": "Hapus",
       "deleteConfirmTitle": "Hapus tugas ini?",
       "deleteConfirmBody": "Tugas ini hilang dari papannya. Waktu yang sudah tercatat tetap ada.",
@@ -857,7 +856,30 @@
       "askType": "Tanyakan saat mulai",
       "more": "Gambar, buku, dan perkiraan waktu",
       "spentOf": "{{spent}} dari {{estimate}}",
-      "estimated": "perkiraan {{time}}"
+      "estimated": "perkiraan {{time}}",
+      "files": {
+        "title": "Lampiran",
+        "pick": "Tambah berkas",
+        "sending": "Mengirim",
+        "link": "Tempel tautan",
+        "linkExample": "Tempel tautan",
+        "untitled": "Berkas",
+        "remove": "Hapus lampiran {{name}}",
+        "errors": {
+          "size": "Paling besar 10 MB per berkas.",
+          "send": "Berkasnya belum terkirim. Periksa internetmu, lalu coba lagi.",
+          "link": "Tautannya belum benar. Contoh: https://canva.com/logo",
+          "open": "Belum bisa dibuka. Periksa internetmu."
+        },
+        "count": "{{total}} lampiran"
+      },
+      "checklistAdd": "Tambah checklist",
+      "checklistTitle": "Judul checklist",
+      "checklistHide": "Sembunyikan yang selesai",
+      "checklistShow": "Tampilkan yang selesai ({{done}})",
+      "checklistDelete": "Hapus checklist {{title}}",
+      "noTime": "Belum ada waktu tercatat. Tekan Mulai fokus saat mengerjakannya.",
+      "hasDescription": "Ada deskripsi"
     },
     "due": {
       "lateSince": "Terlambat sejak {{since}}",
@@ -889,7 +911,7 @@
       "dropped": "{{title}} diletakkan.",
       "cancelled": "Pemindahan {{title}} dibatalkan.",
       "handleCard": "Pindahkan tugas {{title}}",
-      "handleColumn": "Pindahkan kolom {{title}}"
+      "handleColumn": "Pindahkan list {{title}}"
     },
     "tasks": {
       "title": "Tugas",
@@ -956,7 +978,9 @@
         "ask": "Tugasnya sudah selesai?",
         "no": "Belum",
         "yes": "Sudah selesai"
-      }
+      },
+      "teamHint": "Tekan tombol putar di sebuah tugas untuk mulai fokus. Waktunya masuk laporan tim dan Perkembanganmu.",
+      "teamToday": "Fokusmu di sini hari ini {{time}}"
     },
     "manual": {
       "title": "Catat manual",
@@ -1220,7 +1244,7 @@
       "unassigned": "Belum ada yang mengerjakan",
       "empty": "Belum ada rapat atau tugas bertenggat di tim ini."
     },
-    "newBoardHint": "Dimulai dengan tiga kolom: Akan Dikerjakan, Sedang Dikerjakan, dan Selesai. Semuanya bisa diubah.",
+    "newBoardHint": "Dimulai dengan tiga list: Akan Dikerjakan, Sedang Dikerjakan, dan Selesai. Semuanya bisa diubah.",
     "boardNameExample": "Contoh: Skripsi",
     "boardsEmpty": "Papan mengelompokkan tugas menurut tahapnya: Akan Dikerjakan, Sedang Dikerjakan, lalu Selesai.",
     "archivedBoards_one": "Diarsipkan ({{count}})",
@@ -3283,7 +3307,8 @@
       "pocket": "Pos uang",
       "income": "Pemasukan",
       "expense": "Pengeluaran",
-      "transfer": "Pindah uang"
+      "transfer": "Pindah uang",
+      "attachment": "Lampiran"
     },
     "banner": {
       "label": "Status koneksi",

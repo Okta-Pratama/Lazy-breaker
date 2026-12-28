@@ -91,7 +91,7 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await openTeamBoard(pageB, 'Tim E2E');
   await pageB.getByRole('button', { name: 'Buka tugas Bab 2' }).click();
   await pageB
-    .getByRole('combobox', { name: 'Kolom', exact: true })
+    .getByRole('combobox', { name: 'List', exact: true })
     .selectOption({ label: 'Sedang Dikerjakan' });
   await pageB.getByRole('button', { name: 'Simpan' }).click();
   await expect

@@ -14,7 +14,7 @@ import { useMoveTo } from '../lib/use-move-to';
 import { useRunningTimer } from '../lib/use-running-timer';
 import { useTakeUp } from '../lib/use-take-up';
 import { useRunningSession, useTimerActions } from '../lib/use-timer';
-import { focusViewOf } from '../lib/views';
+import { focusViewOf, teamViewOf } from '../lib/views';
 import { FinishSheet } from './FinishSheet';
 import { StartSheet } from './StartSheet';
 import { TimerBar } from './TimerBar';
@@ -46,7 +46,12 @@ export function TimerHost() {
   const breaks = useTimerStore((s) => s.breaks);
   const timer = useRunningTimer();
   const { pathname, search } = useLocation();
-  const onTimerTab = pathname === '/focus' && focusViewOf(new URLSearchParams(search)) === 'boards';
+  const params = new URLSearchParams(search);
+  // Papan pribadi dan papan tim sudah menampilkan timernya sendiri di atas papan.
+  const onTimerTab =
+    pathname === '/focus'
+      ? focusViewOf(params) === 'boards'
+      : /^\/spaces\/[^/]+$/.test(pathname) && teamViewOf(params) === 'boards';
 
   const mine = localOf(local, running?.id);
   const idleMinutes = useIdleMinutes(running);

@@ -179,8 +179,20 @@ describe('layar Produktif', () => {
     await user.click(screen.getByRole('radio', { name: 'Tinggi' }));
     await user.type(screen.getByLabelText('Tenggat'), '2026-12-09');
     await user.type(screen.getByLabelText('Jam (opsional)'), '15:00');
-    await user.type(screen.getByLabelText('Butir baru'), 'ERD{Enter}');
-    await user.type(screen.getByLabelText('Catatan'), '**Bab 3**');
+    await user.click(screen.getByRole('button', { name: 'Tambah checklist' }));
+    const first = screen.getByRole('group', { name: 'Checklist' });
+    await user.type(within(first).getByLabelText('Butir baru'), 'ERD{Enter}');
+    await user.type(within(first).getByLabelText('Butir baru'), 'Relasi{Enter}');
+    await user.click(within(first).getByRole('checkbox', { name: 'ERD' }));
+    expect(within(first).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+    await user.click(within(first).getByRole('button', { name: 'Sembunyikan yang selesai' }));
+    expect(within(first).queryByRole('checkbox', { name: 'ERD' })).toBeNull();
+    // Checklist kedua dengan judul sendiri; judulnya langsung bisa diketik.
+    await user.click(screen.getByRole('button', { name: 'Tambah checklist' }));
+    await user.keyboard('Bahan bacaan');
+    const second = screen.getByRole('group', { name: 'Bahan bacaan' });
+    await user.type(within(second).getByLabelText('Butir baru'), 'Buku Date{Enter}');
+    await user.type(screen.getByLabelText('Deskripsi'), '**Bab 3**');
     await user.click(screen.getByRole('button', { name: 'Lihat hasilnya' }));
     expect(screen.getByText('Bab 3').tagName).toBe('STRONG');
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
@@ -194,7 +206,15 @@ describe('layar Produktif', () => {
       }),
     );
     const saved = (await liveCards(db))[0];
-    expect(saved?.checklist).toEqual([expect.objectContaining({ text: 'ERD', done: false })]);
+    expect(saved?.checklist).toEqual([
+      expect.objectContaining({ text: 'Checklist', title: true }),
+      expect.objectContaining({ text: 'ERD', done: true }),
+      expect.objectContaining({ text: 'Relasi', done: false }),
+      expect.objectContaining({ text: 'Bahan bacaan', title: true }),
+      expect.objectContaining({ text: 'Buku Date', done: false }),
+    ]);
+    // Judul tidak ikut dihitung di kartu.
+    expect(screen.getByLabelText('Checklist 1 dari 3')).toBeInTheDocument();
     expect(await screen.findByText('Hari ini, 15.00')).toBeInTheDocument();
   }, 20_000);
 
@@ -209,7 +229,7 @@ describe('layar Produktif', () => {
     await router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
 
     await user.click(await screen.findByRole('radio', { name: 'Tinggi' }));
-    await user.selectOptions(screen.getByLabelText('Kolom'), doing.title);
+    await user.selectOptions(screen.getByLabelText('List'), doing.title);
     // Judul yang dikosongkan tidak ikut tersimpan; yang lain tetap.
     await user.clear(screen.getByLabelText('Judul'));
     await user.keyboard('{Escape}');

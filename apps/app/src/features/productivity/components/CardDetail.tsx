@@ -25,8 +25,8 @@ import { CardForm } from './CardForm';
 type Card = RowOf<'cards'>;
 
 /**
- * Detail satu tugas di panel kanan (di HP selebar layar), bisa dibuka dari papan, tab Tugas, dan Hari
- * Ini. Semua datanya dimuat di sini, jadi halamannya cukup tahu id tugasnya.
+ * Isi satu tugas dalam jendela lebar dua kolom ala Trello (di HP selayar penuh, About #249), bisa
+ * dibuka dari papan, tab Tugas, dan Hari Ini. Semua datanya dimuat di sini, jadi halamannya cukup tahu id tugasnya.
  */
 export function CardDetail({
   cardId,
@@ -90,10 +90,7 @@ export function CardDetail({
       onOpenChange={(open) => (open ? undefined : onClose())}
     >
       {/* `pb-0`: bilah Simpan menempel di tepi bawah, bukan mengambang di atas jarak panel. */}
-      <SheetContent
-        side="right"
-        className="w-full overflow-y-auto pb-0 sm:w-[30rem] sm:max-w-[30rem] sm:pb-0"
-      >
+      <SheetContent className="pb-0 max-sm:top-0 max-sm:max-h-none max-sm:rounded-none max-sm:border-0 max-sm:pb-0 sm:max-w-2xl sm:pb-0 lg:max-w-5xl">
         <SheetHeader closeLabel={t('common.close')}>{t('focus.card.details')}</SheetHeader>
         <SheetDescription className={onBoard ? 'sr-only' : '-mt-2'}>
           {onBoard || !shown ? (
@@ -121,6 +118,7 @@ export function CardDetail({
             sessions={(sessions ?? []).filter((s) => s.card_id === shown.card.id)}
             running={running?.card_id === shown.card.id}
             team={team}
+            comments={team ? <CardComments cardId={shown.card.id} spaceId={team.spaceId} /> : null}
             onSave={save}
             onClose={onClose}
             onStart={(activityTypeId) => {
@@ -140,15 +138,6 @@ export function CardDetail({
               onClose();
             }}
           />
-        ) : null}
-        {shown && team ? (
-          <div className="pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-            <CardComments
-              key={`c-${shown.card.id}`}
-              cardId={shown.card.id}
-              spaceId={team.spaceId}
-            />
-          </div>
         ) : null}
       </SheetContent>
     </Sheet>

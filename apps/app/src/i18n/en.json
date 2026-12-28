@@ -769,14 +769,14 @@
       "archived": "This board is archived. Its tasks do not show in Today.",
       "delete": "Delete board",
       "deleteConfirmTitle": "Delete this board?",
-      "deleteConfirmBody": "All its columns and tasks are deleted too.",
-      "addColumn": "Add column",
-      "columnName": "Column name",
-      "noColumns": "No columns yet. Add the first one.",
+      "deleteConfirmBody": "All its lists and tasks are deleted too.",
+      "addColumn": "Add list",
+      "columnName": "List name",
+      "noColumns": "No lists yet. Add the first one.",
       "nameMissing": "Write the board name first.",
       "archiveHint": "Archived boards are kept aside, and their tasks do not show in Today.",
       "unarchiveHint": "Unarchive it to show its tasks in Today again.",
-      "columnMissing": "Write the column name first.",
+      "columnMissing": "Write the list name first.",
       "emptyTitle": "No boards yet",
       "choose": "Choose a board, now {{title}}",
       "teamWaitTitle": "The team board isn't ready yet",
@@ -784,39 +784,38 @@
       "teamWaitMember": "It appears once the team owner opens this page."
     },
     "column": {
-      "settings": "Column settings {{title}}",
-      "title": "Column name",
-      "isDone": "Done column",
-      "isDoneHint": "Tasks moved here count as done. Only one column per board.",
-      "delete": "Delete column",
-      "deleteConfirmTitle": "Delete this column?",
+      "settings": "List settings {{title}}",
+      "title": "List name",
+      "isDone": "Done list",
+      "isDoneHint": "Tasks moved here count as done. Only one list per board.",
+      "delete": "Delete list",
+      "deleteConfirmTitle": "Delete this list?",
       "deleteConfirmBody_one": "{{count}} task in it is deleted too.",
       "deleteConfirmBody_other": "{{count}} tasks in it are deleted too.",
       "addCard": "Add a task",
       "cardTitle": "New task in {{column}}",
       "empty": "No tasks yet",
-      "doneBadge": "Done column",
+      "doneBadge": "Done list",
       "limit": "Task limit (optional)",
-      "limitHint": "The column is flagged when it holds more tasks than this.",
+      "limitHint": "The list is flagged when it holds more tasks than this.",
       "limitError": "Enter a whole number above 0, or leave it empty.",
       "overLimit_one": "Over the limit of {{count}} task",
       "overLimit_other": "Over the limit of {{count}} tasks",
       "moveLeft": "Move left",
       "moveRight": "Move right",
-      "deleteConfirmEmpty": "This column is empty."
+      "deleteConfirmEmpty": "This list is empty."
     },
     "card": {
       "open": "Open task {{title}}",
       "details": "Task details",
       "title": "Title",
-      "description": "Notes",
+      "description": "Description",
       "descriptionHint": "You can use **bold**, _italic_, lists with a - sign, and links.",
       "preview": "See the result",
       "edit": "Edit",
       "checklist": "Checklist",
       "checklistItem": "New item",
       "checklistRemove": "Remove item {{text}}",
-      "checklistProgress": "{{done}} of {{total}}",
       "labels": "Labels",
       "priority": "Priority",
       "priorities": {
@@ -829,7 +828,7 @@
       "activityType": "Activity type",
       "book": "Book",
       "none": "None",
-      "column": "Column",
+      "column": "List",
       "delete": "Delete",
       "deleteConfirmTitle": "Delete this task?",
       "deleteConfirmBody": "The task is removed from its board. Time already logged stays.",
@@ -857,7 +856,30 @@
       "askType": "Ask when starting",
       "more": "Picture, book, and time estimate",
       "spentOf": "{{spent}} of {{estimate}}",
-      "estimated": "about {{time}}"
+      "estimated": "about {{time}}",
+      "files": {
+        "title": "Attachments",
+        "pick": "Add file",
+        "sending": "Sending",
+        "link": "Paste a link",
+        "linkExample": "Paste a link",
+        "untitled": "File",
+        "remove": "Remove attachment {{name}}",
+        "errors": {
+          "size": "At most 10 MB per file.",
+          "send": "The file was not sent. Check your internet and try again.",
+          "link": "That link is not right. Example: https://canva.com/logo",
+          "open": "Cannot open it yet. Check your internet."
+        },
+        "count": "{{total}} attachments"
+      },
+      "checklistAdd": "Add checklist",
+      "checklistTitle": "Checklist title",
+      "checklistHide": "Hide checked items",
+      "checklistShow": "Show checked items ({{done}})",
+      "checklistDelete": "Delete checklist {{title}}",
+      "noTime": "No time recorded yet. Press Start focus when you work on it.",
+      "hasDescription": "Has a description"
     },
     "due": {
       "lateSince": "Late since {{since}}",
@@ -889,7 +911,7 @@
       "dropped": "Dropped {{title}}.",
       "cancelled": "Moving {{title}} was cancelled.",
       "handleCard": "Move task {{title}}",
-      "handleColumn": "Move column {{title}}"
+      "handleColumn": "Move list {{title}}"
     },
     "tasks": {
       "title": "Tasks",
@@ -956,7 +978,9 @@
         "ask": "Is the task finished?",
         "no": "Not yet",
         "yes": "Finished"
-      }
+      },
+      "teamHint": "Press play on a task to start focusing. The time counts in the team report and in your own progress.",
+      "teamToday": "Your focus here today {{time}}"
     },
     "manual": {
       "title": "Log manually",
@@ -1220,7 +1244,7 @@
       "unassigned": "Not assigned yet",
       "empty": "No meetings or task deadlines in this team yet."
     },
-    "newBoardHint": "It starts with three columns: To Do, Doing, and Done. You can change them all.",
+    "newBoardHint": "It starts with three lists: To Do, Doing, and Done. You can change them all.",
     "boardNameExample": "Example: Thesis",
     "boardsEmpty": "A board groups tasks by stage: To Do, Doing, then Done.",
     "archivedBoards_one": "Archived ({{count}})",
@@ -3283,7 +3307,8 @@
       "pocket": "Pocket",
       "income": "Income",
       "expense": "Expense",
-      "transfer": "Money move"
+      "transfer": "Money move",
+      "attachment": "Attachment"
     },
     "banner": {
       "label": "Connection status",

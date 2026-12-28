@@ -19,8 +19,8 @@ export function AddColumn({ onAdd }: { onAdd: (title: string) => Promise<void> }
   if (!open) {
     return (
       <Button
-        variant="outline"
-        className="shrink-0 snap-start text-muted-foreground"
+        variant="ghost"
+        className="h-12 w-[85vw] max-w-80 shrink-0 snap-start justify-start rounded-lg bg-secondary/40 px-4 text-muted-foreground hover:text-foreground sm:w-72"
         onClick={() => setOpen(true)}
       >
         <Plus aria-hidden="true" strokeWidth={1.75} />
