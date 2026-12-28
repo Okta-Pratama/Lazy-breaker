@@ -2,24 +2,27 @@ import { z } from 'zod';
 import type { PageBox } from './boxes';
 
 /**
- * Kertas buku: ukurannya sama di semua perangkat (perbandingan A5), jadi letak tulisan tidak pernah
+ * Kertas buku: ukurannya sama di semua perangkat (folio, 215 x 330 mm), jadi letak tulisan tidak pernah
  * berubah; layar hanya memperbesar atau memperkecilnya. Semua angka di sini satuan halaman.
  */
-export const PAGE_WIDTH = 480;
-export const PAGE_HEIGHT = 679;
+export const PAGE_WIDTH = 716;
+export const PAGE_HEIGHT = 1099;
 export const LINE = 28;
-/** Tepi atas baris tulisan pertama; 22 baris muat di bawahnya. */
+/** Tepi atas baris tulisan pertama; 37 baris muat di bawahnya. */
 export const FIRST_LINE = 40;
 /** Batas bawah tulisan; di bawahnya nomor halaman. */
-export const TEXT_BOTTOM = FIRST_LINE + LINE * 22;
+export const TEXT_BOTTOM = FIRST_LINE + LINE * 37;
 /** Garis tepi buku, lalu awal dan akhir tulisan. */
 export const MARGIN_X = 37;
 export const TEXT_X = 54;
-export const TEXT_RIGHT = 460;
+export const TEXT_RIGHT = 696;
 /** Kotak yang mengalir dari atas ke bawah; satu per halaman, jadi id-nya tetap. */
 export const MAIN_BOX = 'main';
 /** Judul memakai baris pertama, lalu satu baris kosong. */
 export const MAIN_Y = FIRST_LINE + LINE * 2;
+
+/** Lebar bawaan tulisan utama saat kertasnya masih A5 (About #245). */
+const OLD_MAIN_WIDTH = 406;
 
 const MIN_WIDTH = 48;
 const MIN_TEXT_WIDTH = 80;
@@ -87,6 +90,14 @@ export function readBox(box: PageBox): KnownBox | null {
   let known = parsed.get(box);
   if (known === undefined) {
     known = box.deleted ? null : (knownBoxSchema.safeParse(box).data ?? null);
+    // Tanpa ini buku lama menulis di separuh kiri kertas. Tersimpan lebarnya saat halamannya diubah.
+    if (
+      known?.kind === 'text' &&
+      known.id === MAIN_BOX &&
+      known.x === TEXT_X &&
+      known.w === OLD_MAIN_WIDTH
+    )
+      known = { ...known, w: TEXT_RIGHT - TEXT_X };
     parsed.set(box, known);
   }
   return known;

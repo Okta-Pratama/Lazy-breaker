@@ -17,6 +17,7 @@ import {
   splitDoc,
   strokeHit,
   strokePath,
+  TEXT_BOTTOM,
   TEXT_RIGHT,
   TEXT_X,
   FIRST_LINE,
@@ -31,9 +32,16 @@ const doc = (...content: DocNode[]): DocNode => ({ type: 'doc', content });
 const item = (...content: DocNode[]): DocNode => ({ type: 'listItem', content });
 
 describe('kertas', () => {
-  it('perbandingannya A5 dan memuat 22 baris', () => {
-    expect(PAGE_HEIGHT / PAGE_WIDTH).toBeCloseTo(210 / 148.5, 2);
-    expect(Math.floor((PAGE_HEIGHT - FIRST_LINE) / LINE)).toBe(22);
+  it('perbandingannya folio (215 x 330 mm) dan memuat 37 baris', () => {
+    expect(PAGE_HEIGHT / PAGE_WIDTH).toBeCloseTo(330 / 215, 2);
+    expect(Math.floor((PAGE_HEIGHT - FIRST_LINE) / LINE)).toBe(37);
+    expect(TEXT_BOTTOM).toBeLessThan(PAGE_HEIGHT);
+  });
+  it('tulisan utama dari kertas A5 lama melebar ke tepi folio, kotak lain tetap', () => {
+    const old = { v: {}, kind: 'text', x: TEXT_X, y: 96, w: 406, doc: doc(p('a')) };
+    expect(readBox({ ...old, id: MAIN_BOX })).toMatchObject({ x: TEXT_X, w: TEXT_RIGHT - TEXT_X });
+    expect(readBox({ ...old, id: 'lain' })).toMatchObject({ w: 406 });
+    expect(readBox({ ...old, id: MAIN_BOX, w: 200 })).toMatchObject({ w: 200 });
   });
 
   it('tulisan baru jatuh di baris yang diketuk', () => {
@@ -45,7 +53,7 @@ describe('kertas', () => {
   });
   it('dekat tepi kiri menempel ke garis tepi, dan di ujung kanan tetap ada ruang menulis', () => {
     expect(newTextFrame(70, 200).x).toBe(TEXT_X);
-    const right = newTextFrame(475, 200);
+    const right = newTextFrame(TEXT_RIGHT + 15, 200);
     expect(right.w).toBeGreaterThanOrEqual(80);
     expect(right.x + right.w).toBeLessThanOrEqual(TEXT_RIGHT);
   });
@@ -66,7 +74,7 @@ describe('menggeser kotak', () => {
     expect(placeBox({ x: 246, y: 300, ...size }, [other])).toMatchObject({ x: 250, guideX: 350 });
   });
   it('tidak bisa keluar dari halaman', () => {
-    const far = placeBox({ x: 900, y: 900, ...size }, []);
+    const far = placeBox({ x: 2000, y: 2000, ...size }, []);
     expect(far.x + size.w).toBeLessThanOrEqual(PAGE_WIDTH);
     expect(far.y + size.h).toBeLessThanOrEqual(PAGE_HEIGHT);
     expect(placeBox({ x: -50, y: -50, ...size }, [])).toMatchObject({ x: 0, y: FIRST_LINE - LINE });

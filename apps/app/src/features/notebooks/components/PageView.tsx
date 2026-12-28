@@ -34,7 +34,7 @@ const RULES = Array.from(
 
 type PlacedBox = Exclude<KnownBox, { kind: 'ink' }>;
 
-/** Satu lembar buku. Isinya selalu 480 × 679 satuan; `scale` hanya memperbesarnya. */
+/** Satu lembar buku. Isinya selalu 716 × 1099 satuan; `scale` hanya memperbesarnya. */
 export function PageView({
   page,
   number,

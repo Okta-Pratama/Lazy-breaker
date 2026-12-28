@@ -1,11 +1,11 @@
 /*
- * Kertas buku. Ukuran dalam piksel = satuan halaman (480 x 679), lalu diperbesar lewat `transform`,
+ * Kertas buku. Ukuran dalam piksel = satuan halaman (716 x 1099, folio), lalu diperbesar lewat `transform`,
  * supaya patahan baris sama persis di semua layar (About #182).
  */
 .nb-sheet {
   position: relative;
-  width: 480px;
-  height: 679px;
+  width: 716px;
+  height: 1099px;
   transform-origin: 0 0;
   /* Pengali untuk melawan ukuran huruf sistem Android, yang akan menggeser semua tulisan. */
   font-size: calc(18px / var(--nb-text-scale, 1));
@@ -172,13 +172,13 @@
   outline-offset: 2px;
 }
 
-/* Cetak dan PDF: hanya lembar bukunya, satu halaman per kertas A5, selalu dalam warna terang. */
+/* Cetak dan PDF: hanya lembar bukunya, satu halaman per kertas folio, selalu dalam warna terang. */
 .nb-print {
   display: none;
 }
 @media print {
   @page {
-    size: A5;
+    size: 215mm 330mm;
     margin: 0;
   }
   /* Tema gelap: tanpa ini tepi kertasnya ikut gelap. */
@@ -203,14 +203,14 @@
     print-color-adjust: exact;
   }
   .nb-print .nb-page {
-    width: 148mm !important;
-    height: 209.5mm !important;
+    width: 215mm !important;
+    height: 329.5mm !important;
     overflow: hidden;
     border: 0;
     border-radius: 0;
     break-after: page;
   }
   .nb-print .nb-sheet {
-    transform: scale(1.1653) !important;
+    transform: scale(1.1349) !important;
   }
 }
