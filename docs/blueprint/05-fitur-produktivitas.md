@@ -4,7 +4,7 @@
 > **Blueprint 1.1:** board dan sesi berada di dalam **ruang** (`space_id`). Fase 4 memasang fondasinya (Ruang Pribadi); fitur tim ada di [11-fitur-tim.md](11-fitur-tim.md).
 
 ## 1. Tujuan
-- Mengelola pekerjaan ala **Trello** (board → kolom → kartu).
+- Mengelola pekerjaan ala **Trello** (board → kolom → kartu). Di layar kolom disebut **list** dan kartu disebut **tugas**.
 - Melacak **berapa lama produktif dan aktif**, serta mencatat **semua aktivitas produktif**: membaca, ngoding, belajar, bekerja, olahraga, menulis, dan jenis buatan sendiri.
 - Menjadi "mata uang" untuk Lazy Guard: menit produktif menghasilkan Waktu Santai.
 
@@ -14,7 +14,7 @@
 - **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
   - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
 - **Di layar namanya "tugas", bukan "kartu"** (About #208). Tab Tugas berisi timer di atas, lalu **Daftar** (tugasku, termasuk yang ditugaskan kepadaku di tim) atau **Papan** (papan pribadi); pilihannya diingat (About #243). Tugas pertama membuat "Papan Utama" bila belum ada papan.
-- **Isi tugas:** judul, tenggat (jamnya boleh kosong, dianggap 23.59), prioritas, penanggung jawab, checklist, label, catatan (Markdown), dan di dalam lipatan: gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku, jenis aktivitas, dan perkiraan menit.
+- **Isi tugas:** judul, tenggat (jamnya boleh kosong, dianggap 23.59), prioritas, penanggung jawab, label, deskripsi (Markdown), lampiran (berkas atau tautan, About #249), beberapa checklist berjudul (About #250), dan di dalam lipatan: gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku, jenis aktivitas, dan perkiraan menit.
 - **Rinciannya terbuka di tempat** (panel kanan di PC, selayar penuh di HP), dari Hari Ini, tab Tugas, atau papan. Ditutup dengan cara apa pun tetap tersimpan, hanya isian yang diubah, dan bisa diurungkan.
 - Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi. **Lingkaran** di tugas melakukan hal yang sama tanpa menggeser.
 - **Batas tugas** per kolom (opsional, dulu "Batas WIP"): peringatan visual bila terlampaui.

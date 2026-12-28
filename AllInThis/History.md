@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Papan dan isi tugas ala Trello, lampiran, beberapa checklist (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261229000001_card_attachments.sql`: tabel lampiran, bucket `card-files`, pembersih file yatim mengenal lampiran (**baru di lokal, belum di cloud**)
+- `CardForm`, `CardDetail`: jendela lebar dua kolom; `CardAttachments`, `CardChecklists`, `lib/attachments.ts`, `lib/card-files.ts`
+- `CardTile`: sampul dari gambar lampiran, tanda deskripsi, jumlah lampiran, checklist penuh; `AddColumn`, `BoardView`: tambah list dan tugas lebih jelas
+- `TeamTimer`: timer di atas papan tim, sama dengan halaman pribadi
+- `packages/core`: `parseChecklists`, `checklistRows`
+**Commit:**
+- `c118425` feat(db): lampiran tugas
+- `eb1a45d` feat(core): beberapa checklist berjudul
+- `193be4a` feat(productivity): papan dan isi tugas ala Trello, timer di halaman tim
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 644, core 1108, db 137, database 398 lulus. Tes browser 15 lulus; satu tes papan tulis (Komponen induk) sempat gagal sekali di rangkaian penuh, lalu lulus tiga kali saat dijalankan sendiri. Dilihat di 390 dan 1600 px. Belum dicoba di HP fisik.
+
 ## 2026-12-29 · Fase 10 · Satu rak buku dan papan tulis, bagian tim di sidebar (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/productivity/components/ShelfPanel.tsx` + `lib/shelf.ts`: satu rak dengan satu tombol Tambah, dipakai di Produktif dan tim (About #247); `NotebookTile`, `WhiteboardTile`, `NewNotebook`, `NewWhiteboard`, `shared/ShelfItem`; `NotebooksPanel` dan `WhiteboardsPanel` dihapus

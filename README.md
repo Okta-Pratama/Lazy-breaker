@@ -406,6 +406,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer), `consented_at` — anggota baru hanya lewat undangan, tepat 1 owner |
 | | `space_invites` | `space_id`, `email` (null = tautan), `role`, `token_hash` (SHA-256), `expires_at`, `max_uses`, `revoked_at` — online saja, tidak disinkronkan |
 | | `card_comments` | `space_id`, `card_id`, `body`, `mentions` (anggota yang disebut) |
+| | `card_attachments` | `space_id`, `card_id`, `name`, `url` atau `file_path`, `mime_type`, `size_bytes` |
 | | `space_activity` | `space_id`, `user_id` (pelaku), `kind`, `ref_table`, `ref_id`, `payload` — ditulis trigger, hanya ditambah; sejak 5C juga sesi dimulai/selesai & idle dibuang/dihitung |
 | Jadwal | `events` | `kind` (routine/recurring/step/once/sleep), `start_date`, `start_time`, `duration_minutes`, `rrule`, `anchor_event_id`, `priority`, `guard_mode` |
 | | `event_exceptions` | `event_id`, `occurrence_date`, `action` |

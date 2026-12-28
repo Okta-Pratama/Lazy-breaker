@@ -43,7 +43,7 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 33 migration (lihat §3)
+│   ├── migrations/                 34 migration (lihat §3)
 │   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
 │   ├── tests/                      pgTAP: 000_setup + 26 file (284 tes)
 │   └── seed.sql
@@ -177,6 +177,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `space_members` | space_id, user_id, role (owner/admin/editor/viewer), consented_at, joined_at | unik (space_id, user_id); Ruang Pribadi hanya 1 anggota; RLS isi ruang memakai `is_space_member(space_id, min_role)` |
 | `space_invites` | space_id, user_id (pengundang), email (null = tautan), role (admin/editor/viewer), token_hash (SHA-256), expires_at, max_uses, used_count, revoked_at | **5B, tidak disinkronkan** (online saja). Dibuat lewat RPC `create_space_invite`; dibaca & dicabut owner/admin |
 | `card_comments` | space_id, card_id, user_id (penulis), body, mentions uuid[] | **5B.** FK (card_id, space_id); semua anggota (termasuk viewer) boleh berkomentar; ubah/hapus hanya penulis |
+| `card_attachments` | space_id, card_id, user_id, name, url **atau** file_path, mime_type, size_bytes | **About #249.** FK (card_id, space_id); anggota melihat, editor ke atas menambah/menghapus; tautan hanya http(s); berkas di bucket `card-files` `{space_id}/{card_id}/…` (10 MB) |
 | `space_activity` | space_id, user_id (pelaku), kind, ref_table, ref_id, payload | **5B.** Hanya ditambah, ditulis trigger (kartu dibuat/dipindah/selesai/ditugaskan, komentar, anggota masuk/keluar/dikeluarkan/ganti peran); dibaca anggota |
 | `events` | kind, start_date, start_time, duration_minutes, rrule, until_date, anchor_event_id, anchor_offset_minutes, priority, guard_mode, reminder_offsets | self (step → anchor), → event_exceptions, checkins, wake_alarms |
 | `event_exceptions` | event_id, occurrence_date, action, new_start_time | → events |
@@ -243,6 +244,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000005_notebooks.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `notebooks`, `notebook_pages` + trigger `notebook_page_before_write` (gabung per kotak, isi `plain_text`), bucket `notebook-files` (5 MB, gambar), `storage_orphans` mengenal bucket itu (About #182) |
 | `20261225000006_profile_books.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_member_profile` menambah `books_written` (jumlah buku yang ditulis; hanya bila anggota mengizinkan angkanya terlihat) |
 | `20261225000007_design_components.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `design_components` (Komponen saya) + RLS pemilik + Realtime (About #192) |
+| `20261229000001_card_attachments.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 32 file, 374 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

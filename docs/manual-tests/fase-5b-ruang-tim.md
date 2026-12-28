@@ -48,6 +48,12 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] Admin tidak bisa mengubah/mengeluarkan Pemilik; pilihan peran yang tampil tidak lebih tinggi dari perannya sendiri.
 - [ ] A memilih **Pemilik** di kotak peran B (foto anggota di kanan atas halaman tim) → muncul pertanyaan → **Jadikan pemilik** → B menjadi Pemilik, A menjadi Admin.
 
+## Lampiran dan checklist (HP fisik)
+- [ ] Buka tugas di HP → **Tambah berkas** → pilih foto dari galeri → foto kecilnya tampil di Lampiran, dan jadi sampul tugas di papan.
+- [ ] Ketuk lampirannya → lembar bagikan Android terbuka dengan berkas yang benar.
+- [ ] Mode pesawat → **Tambah berkas** → tertulis berkasnya belum terkirim, dan tidak ada lampiran kosong.
+- [ ] **Tambah checklist** dua kali, beri judul berbeda, centang beberapa butir → persennya berubah; akun B melihat hal yang sama.
+
 ## Notifikasi (akun B, izin notifikasi aktif)
 - [ ] A menugaskan kartu ke B → notifikasi "A menugaskan "…" kepadamu" muncul di HP/PC B setelah sync. Ketuk → board kartu itu terbuka.
 - [ ] A menyebut `@B` di komentar → notifikasi "menyebutmu".
