@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · "Datamu belum lengkap" di website (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/app/FirstSync.tsx`: kendala server punya kalimat sendiri, tidak lagi "Internet terputus" (About #242)
+**Commit:**
+- `338f193` fix(app): data akun yang gagal diambil karena server tidak lagi disebut internet terputus
+- docs: commit dokumen ini sendiri
+**Catatan:** `main` (PR 17, 2026-12-26) memuat aplikasi baru, sedangkan cloud belum punya 6 tabelnya, jadi setiap unduhan pertama gagal. Obatnya mengirim 12 migration, menunggu izin pemilik. Tes unit 1.983 lulus. Tes browser tidak dijalankan karena Docker mati.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Pengaturan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/settings`: halaman depan dengan Akun, Fitur, Tampilan, dan Aplikasi; Keluar, tema, bahasa, dan zona waktu langsung di sana; email dan kata sandi di lembar; perubahan yang ditolak disebut nama dan sebabnya; pengingat, izin, dan bantuan yang dirapikan (About #235, #237 sampai #239)
