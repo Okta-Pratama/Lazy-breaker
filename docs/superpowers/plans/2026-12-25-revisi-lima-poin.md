@@ -141,6 +141,7 @@ RLS memakai `space_role()` seperti `whiteboards`. Gambar masuk bucket baru denga
 
 ## Poin 9: Halaman buku yang sama di HP dan laptop
 
+- _(Ukurannya diganti folio 716 × 1099 satuan, 37 baris: About #245.)_
 - **Satu ukuran halaman** untuk semua perangkat: 480 × 679 satuan, perbandingan kertas A5, 22 baris. Letak dan lebar tulisan disimpan dalam satuan halaman, bukan piksel layar. Yang berubah hanya besar kecilnya, seperti melihat kertas yang sama dari dekat atau jauh.
 - **Di HP:** satu halaman selebar layar, digulir ke bawah ke halaman berikutnya. Huruf 18 satuan tampil sekitar 13 px di layar 375 px, masih terbaca tanpa diperbesar. Dua jari untuk memperbesar.
 - **Di laptop:** dua halaman berdampingan seperti buku terbuka, dengan daftar halaman di kiri. Jendela sempit menampilkan satu halaman.

@@ -13,7 +13,9 @@ Butuh HP Android (versi terbaru hasil `pnpm android:sync` + pasang APK) dan lapt
 8. **Pengaturan Android → Ukuran font** paling besar, buka bukunya lagi. ☐ Patahan barisnya sama seperti sebelumnya.
 
 ## 2. HP dan laptop
-1. Buka buku yang sama di laptop. ☐ Letak tulisan persis sama, dua halaman berdampingan.
+1. Buka buku yang sama di laptop. ☐ Letak tulisan persis sama; satu halaman folio besar yang digulir (monitor lebar: dua halaman berdampingan).
+   Di HP: ketuk tulisan. ☐ Halaman membesar, layar mengikuti kursor, dan kembali ke kiri saat ganti baris. Tutup papan ketik lalu ketuk di luar. ☐ Halaman utuh lagi.
+   Cetak atau simpan PDF. ☐ Kertasnya folio (215 × 330 mm).
 2. Matikan internet HP, tulis di HP dan di laptop pada kotak yang berbeda, lalu nyalakan lagi. ☐ Keduanya ada.
 3. Ubah **kotak yang sama** di keduanya selagi HP offline. ☐ Muncul salinannya, tidak ada tulisan yang hilang.
 

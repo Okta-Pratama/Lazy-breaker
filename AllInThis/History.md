@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Buku catatan jadi folio bergaris (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/notebook/page.ts`: kertas 716 × 1099 satuan (215 × 330 mm), 37 baris; tulisan utama buku lama melebar saat dibaca (About #245)
+- `features/notebooks`: laptop satu halaman besar yang digulir, dua halaman hanya di layar lebar; di HP halaman membesar saat menulis; gambar dan papan sisipan lebih besar
+- Cetak: `@page` folio, dan `PrintPlugin.kt` memakai ukuran folio
+**Commit:**
+- `31fe1b9` feat(books): kertas buku jadi folio bergaris 37 baris
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes unit 1.992 lulus, E2E `notebooks` lulus, lint, typecheck, build web, dan build Android bersih. PDF dari Chromium dua halaman 215 × 330 mm. HP fisik belum dicoba.
+
 ## 2026-12-29 · Fase 10 · Timer menyatu dengan papan, tim punya halaman sendiri (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core`: `workingColumn` = kolom tujuan saat timer sebuah tugas dimulai
