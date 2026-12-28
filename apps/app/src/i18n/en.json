@@ -3175,7 +3175,10 @@
       "partialTitle": "Your data isn't complete on this device",
       "partialDescription": "The connection dropped while your data was being fetched. If you open the app now, some schedules and numbers won't show yet.",
       "retry": "Try again",
-      "openAnyway": "Open it anyway"
+      "openAnyway": "Open it anyway",
+      "serverTitle": "Your account data couldn't be fetched",
+      "serverDescription": "The problem is on our server, not your internet. Try again in a moment.",
+      "serverPartialDescription": "The problem is on our server, not your internet. If you open the app now, some schedules and numbers won't show yet."
     },
     "password": {
       "show": "Show characters",

@@ -32,13 +32,18 @@ export function FirstSync({ onOpenAnyway }: { onOpenAnyway?: () => void }) {
       </div>
     );
   }
+  // Server yang menolak bukan salah internet pengguna: menyuruhnya menyambungkan internet percuma.
+  const server = status.state === 'error';
+  const title = server ? 'auth.firstSync.serverTitle' : 'auth.firstSync.title';
+  const description = server ? 'auth.firstSync.serverDescription' : 'auth.firstSync.description';
+  const partial = server
+    ? 'auth.firstSync.serverPartialDescription'
+    : 'auth.firstSync.partialDescription';
   return (
     <EmptyState
       icon={CloudOff}
-      title={t(onOpenAnyway ? 'auth.firstSync.partialTitle' : 'auth.firstSync.title')}
-      description={t(
-        onOpenAnyway ? 'auth.firstSync.partialDescription' : 'auth.firstSync.description',
-      )}
+      title={t(onOpenAnyway ? 'auth.firstSync.partialTitle' : title)}
+      description={t(onOpenAnyway ? partial : description)}
     >
       <div className="flex flex-wrap justify-center gap-4">
         <Button size="lg" onClick={() => void engine.syncNow()}>

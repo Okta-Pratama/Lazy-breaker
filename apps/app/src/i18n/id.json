@@ -3175,7 +3175,10 @@
       "partialTitle": "Datamu belum lengkap di perangkat ini",
       "partialDescription": "Internet terputus saat datamu diambil. Kalau dibuka sekarang, sebagian jadwal dan angka belum muncul.",
       "retry": "Coba lagi",
-      "openAnyway": "Buka dulu saja"
+      "openAnyway": "Buka dulu saja",
+      "serverTitle": "Data akunmu belum bisa diambil",
+      "serverDescription": "Ada kendala di server kami, bukan di internetmu. Coba lagi sebentar lagi.",
+      "serverPartialDescription": "Ada kendala di server kami, bukan di internetmu. Kalau dibuka sekarang, sebagian jadwal dan angka belum muncul."
     },
     "password": {
       "show": "Lihat sandi",
