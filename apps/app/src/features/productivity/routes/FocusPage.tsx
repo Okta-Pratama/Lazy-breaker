@@ -4,12 +4,11 @@ import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { ReadingPanel } from '@/features/books';
-import { NotebooksPanel } from '@/features/notebooks';
 import { SchedulePanel } from '@/features/schedule';
 import { MyInvites, useMySpaces } from '@/features/spaces';
-import { WhiteboardsPanel } from '@/features/workspace';
 import { PageHeader, PAGE_CLASS } from '@/shared/Page';
 import type { BackState } from '@/shared/use-back-to';
+import { ShelfPanel } from '../components/ShelfPanel';
 import { TasksPanel } from '../components/TasksPanel';
 import { ViewTabs } from '../components/ViewTabs';
 import { useTimerStore } from '../lib/timer-store';
@@ -77,10 +76,7 @@ export function Component() {
             {view === 'boards' ? <TasksPanel mine={personal} /> : null}
             {view === 'books' ? (
               <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
-                <div className="flex min-w-0 flex-col gap-10">
-                  <NotebooksPanel mine={personal} />
-                  <WhiteboardsPanel mine={personal} />
-                </div>
+                <ShelfPanel mine={personal} />
                 <ReadingPanel />
               </div>
             ) : null}

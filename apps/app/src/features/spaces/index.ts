@@ -1,11 +1,16 @@
 import { lazy } from 'react';
-import type { RouteObject } from 'react-router';
+import { redirect, type RouteObject } from 'react-router';
+import { peopleHome } from './lib/team-link';
 
 /** Rute yang butuh login (di dalam RequireAuth). */
 export const spacesRoutes: RouteObject[] = [
   // Halaman timnya sendiri (`spaces/:spaceId`) ada di fitur `productivity`.
   { path: 'spaces', lazy: () => import('./routes/SpacesPage') },
-  { path: 'spaces/:spaceId/settings', lazy: () => import('./routes/SpaceSettingsPage') },
+  // Pengaturan kini di panel yang sama dengan anggota (About #248); alamat lama tetap berlaku.
+  {
+    path: 'spaces/:spaceId/settings',
+    loader: ({ params }) => redirect(peopleHome(params.spaceId ?? '')),
+  },
   { path: 'spaces/:spaceId/members/:userId', lazy: () => import('./routes/MemberPage') },
   { path: 'spaces/:spaceId/tracking', lazy: () => import('./routes/TrackingPage') },
   { path: 'invite/by-id/:inviteId', lazy: () => import('./routes/InviteByIdPage') },
@@ -23,13 +28,14 @@ export { SpaceNotFound } from './components/SpaceNotFound';
 export { SpaceEventsHost } from './components/SpaceEventsHost';
 export { SpaceNotifier } from './components/SpaceNotifier';
 export { SpaceLiveHost } from './components/SpaceLiveHost';
-/** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
+/** Dimuat saat halaman tim dibuka: `index.ts` ikut di berkas awal aplikasi. */
 export const TeamPanel = lazy(async () => ({
   default: (await import('./components/TeamPanel')).TeamPanel,
 }));
 export { TeamPresenceCards } from './components/TeamPresenceCards';
 export { PendingInviteRedirect } from './components/PendingInviteRedirect';
-export { booksHome } from './lib/team-link';
+export { booksHome, isTeamPanelOpen } from './lib/team-link';
+export { MemberFaces } from './components/MemberFaces';
 export {
   useMemberCounts,
   useSpaceLive,

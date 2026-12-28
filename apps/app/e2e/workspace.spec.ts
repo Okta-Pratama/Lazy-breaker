@@ -98,7 +98,8 @@ test('Workspace: template → tabel & teks → .blb di Storage → gabung per el
 
   // 1. Whiteboard baru dari template Rangkuman materi.
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Papan tulis baru' });
   await sheet.getByText('Rangkuman materi').click();
   await sheet.getByRole('button', { name: 'Buat', exact: true }).click();

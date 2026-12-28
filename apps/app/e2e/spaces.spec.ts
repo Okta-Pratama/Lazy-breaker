@@ -47,7 +47,7 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await pageA.getByRole('button', { name: 'Buat tim' }).click();
   await pageA.getByLabel('Nama tim').fill('Tim E2E');
   await pageA.getByRole('button', { name: 'Buat', exact: true }).click();
-  await expect(pageA.getByRole('heading', { level: 1, name: 'Tim E2E' })).toBeVisible();
+  await expect(pageA).toHaveTitle(/Tim E2E/);
   const members = pageA.getByRole('region', { name: 'Anggota' });
   await expect(members.getByText('Kamu')).toBeVisible();
 

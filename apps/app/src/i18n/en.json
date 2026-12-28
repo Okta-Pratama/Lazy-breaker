@@ -1052,8 +1052,7 @@
       "nameTaken": "There is already a type with this name.",
       "nameEmpty": "Enter a name for this type.",
       "deleteType": "Delete",
-      "readingKept": "Used to record reading time, so it can't be deleted.",
-      "ofSpace": "{{name}} settings"
+      "readingKept": "Used to record reading time, so it can't be deleted."
     },
     "icons": {
       "book-open": "Book",
@@ -1253,25 +1252,36 @@
       "board": "Board"
     },
     "who": {
-      "label": "Whose tasks",
-      "all": "All",
-      "mine": "Mine",
+      "label": "Assigned to",
       "free": "Not taken yet"
+    },
+    "shelf": {
+      "title": "Books and whiteboards",
+      "add": "Add",
+      "book": "Book",
+      "bookAbout": "Lined folio paper for notes and meetings",
+      "board": "Whiteboard",
+      "boardAbout": "Open space for drawings, flows, and ideas",
+      "firstBook": "First book",
+      "firstBookAbout": "For notes and meetings",
+      "firstBoard": "First whiteboard",
+      "firstBoardAbout": "For drawings, flows, and ideas",
+      "emptyReader": "This team has no books or whiteboards yet.",
+      "search": "Search books or whiteboards",
+      "noResults": "Nothing matches.",
+      "showMore_one": "Show {{count}} more",
+      "showMore_other": "Show {{count}} more"
     }
   },
   "workspace": {
-    "emptyDescription": "A canvas for ideas, notes, and plans.",
     "untitled": "Untitled",
     "conflictLabel": "conflict copy, {{time}}",
-    "search": "Search whiteboards",
     "sortLabel": "Sort",
     "sort": {
       "updated": "Last modified",
       "title": "Title (A–Z)",
       "created": "Last created"
     },
-    "noResults": "No matching whiteboards.",
-    "listLabel": "Whiteboard list",
     "newTitle": "New whiteboard",
     "nameLabel": "Title",
     "create": "Create",
@@ -1287,7 +1297,6 @@
     "deleteTitle": "Delete whiteboard?",
     "deleteDescription": "\"{{title}}\" will be removed from all devices.",
     "options": "Options for {{title}}",
-    "updated": "Modified {{when}}",
     "unsynced": "Not saved to the server yet",
     "templates": {
       "blank": {
@@ -1528,16 +1537,12 @@
       "empty": "The board is empty, nothing to export yet."
     },
     "importFile": {
-      "label": "Import from a file (.blb, .excalidraw)",
+      "label": "Open a whiteboard file",
       "working": "Importing…",
       "invalid": "This file is not a whiteboard file (.blb or .excalidraw).",
       "newerVersion": "This file was made by a newer Lazybreaker. Update the app first.",
       "tooLarge": "File is too large (max 50 MB)."
     },
-    "heading": "Whiteboards",
-    "more": "Sort and import",
-    "showMore_one": "Show {{count}} more whiteboard",
-    "showMore_other": "Show {{count}} more whiteboards",
     "frames": {
       "title": "Choose a design picture",
       "hint": "It becomes the task cover and updates when the board changes.",
@@ -1878,7 +1883,6 @@
         "nothing": "The shapes were not changed, because nothing would be left."
       }
     },
-    "new": "New board",
     "prototype": {
       "title": "Prototype",
       "unnamed": "Page {{number}}",
@@ -1932,7 +1936,8 @@
         "out": "Outgoing handle"
       }
     },
-    "nameMissing": "Write a title first."
+    "nameMissing": "Write a title first.",
+    "shelfNote": "Whiteboard, edited {{when}}"
   },
   "books": {
     "action": "Upload book",
@@ -3337,7 +3342,6 @@
       "members": "Members",
       "you": "You",
       "unknownMember": "Member",
-      "joined": "Joined {{date}}",
       "roleOf": "{{name}}'s role",
       "removed": "{{name}} was removed",
       "roleSaved": "{{name}} is now {{role}}",
@@ -3586,8 +3590,11 @@
       "label": "Team page sections",
       "boards": "Tasks",
       "meetings": "Meetings",
-      "books": "Books",
-      "people": "Members"
+      "books": "Books"
+    },
+    "panel": {
+      "title": "Members and settings",
+      "open": "Members and settings of {{name}}"
     }
   },
   "finance": {
@@ -4175,8 +4182,6 @@
   },
   "notebooks": {
     "mine": "My notebooks",
-    "team": "Team notebooks",
-    "new": "New notebook",
     "create": "New book",
     "createHint": "Pick a type, then give it a title",
     "edit": "Edit notebook",
@@ -4205,12 +4210,8 @@
       "decisions": "Decisions",
       "next": "Next steps"
     },
-    "empty": "No notebooks yet. Create one for lectures, meetings, or plans.",
-    "emptyReader": "This team has no notebooks yet.",
     "pageCount_one": "{{count}} page",
     "pageCount_other": "{{count}} pages",
-    "showMore_one": "Show {{count}} more notebook",
-    "showMore_other": "Show {{count}} more notebooks",
     "deleteTitle": "Delete notebook?",
     "notFound": "Notebook not found",
     "notFoundText": "It may have been deleted, or you don't have access.",
@@ -4319,7 +4320,9 @@
       "prd": "Example: Cashier app",
       "meeting": "Example: Committee meeting",
       "blank": "Example: Daily journal"
-    }
+    },
+    "shelfNote_one": "Book, {{count}} page",
+    "shelfNote_other": "Book, {{count}} pages"
   },
   "steps": {
     "progress": "Step {{current}} of {{total}}",

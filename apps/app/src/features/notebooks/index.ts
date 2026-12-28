@@ -9,8 +9,11 @@ export { useNotebooks, type NotebookItem } from './lib/hooks';
 export { NotebookSync } from './lib/images';
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
-export const NotebooksPanel = lazy(async () => ({
-  default: (await import('./components/NotebooksPanel')).NotebooksPanel,
+export const NotebookTile = lazy(async () => ({
+  default: (await import('./components/NotebookTile')).NotebookTile,
+}));
+export const NewNotebook = lazy(async () => ({
+  default: (await import('./components/NewNotebook')).NewNotebook,
 }));
 
 /** Di HP selayar penuh; di laptop sidebar tetap ada. */

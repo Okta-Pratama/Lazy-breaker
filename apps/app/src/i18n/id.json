@@ -1052,8 +1052,7 @@
       "nameTaken": "Sudah ada jenis dengan nama ini.",
       "nameEmpty": "Isi nama jenisnya.",
       "deleteType": "Hapus",
-      "readingKept": "Dipakai untuk mencatat waktu membaca, jadi tidak bisa dihapus.",
-      "ofSpace": "Pengaturan {{name}}"
+      "readingKept": "Dipakai untuk mencatat waktu membaca, jadi tidak bisa dihapus."
     },
     "icons": {
       "book-open": "Buku",
@@ -1253,25 +1252,36 @@
       "board": "Papan"
     },
     "who": {
-      "label": "Tugas siapa",
-      "all": "Semua",
-      "mine": "Tugasku",
+      "label": "Yang mengerjakan",
       "free": "Belum ada yang ambil"
+    },
+    "shelf": {
+      "title": "Buku dan papan tulis",
+      "add": "Tambah",
+      "book": "Buku",
+      "bookAbout": "Kertas folio bergaris untuk catatan dan rapat",
+      "board": "Papan tulis",
+      "boardAbout": "Bidang bebas untuk gambar, alur, dan ide",
+      "firstBook": "Buku pertama",
+      "firstBookAbout": "Untuk catatan dan rapat",
+      "firstBoard": "Papan tulis pertama",
+      "firstBoardAbout": "Untuk gambar, alur, dan ide",
+      "emptyReader": "Belum ada buku atau papan tulis di tim ini.",
+      "search": "Cari buku atau papan tulis",
+      "noResults": "Tidak ada yang cocok.",
+      "showMore_one": "Tampilkan {{count}} lagi",
+      "showMore_other": "Tampilkan {{count}} lagi"
     }
   },
   "workspace": {
-    "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
     "untitled": "Tanpa judul",
     "conflictLabel": "salinan konflik, {{time}}",
-    "search": "Cari papan tulis",
     "sortLabel": "Urutkan",
     "sort": {
       "updated": "Terakhir diubah",
       "title": "Judul (A–Z)",
       "created": "Terakhir dibuat"
     },
-    "noResults": "Tidak ada papan tulis yang cocok.",
-    "listLabel": "Daftar papan tulis",
     "newTitle": "Papan tulis baru",
     "nameLabel": "Judul",
     "create": "Buat",
@@ -1287,7 +1297,6 @@
     "deleteTitle": "Hapus papan tulis?",
     "deleteDescription": "\"{{title}}\" akan dihapus dari semua perangkat.",
     "options": "Opsi untuk {{title}}",
-    "updated": "Diubah {{when}}",
     "unsynced": "Belum tersimpan di server",
     "templates": {
       "blank": {
@@ -1528,16 +1537,12 @@
       "empty": "Papan masih kosong, belum ada yang bisa diekspor."
     },
     "importFile": {
-      "label": "Impor dari file (.blb, .excalidraw)",
+      "label": "Buka berkas papan tulis",
       "working": "Mengimpor…",
       "invalid": "File ini bukan file papan tulis (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "heading": "Papan tulis",
-    "more": "Urutkan dan impor",
-    "showMore_one": "Tampilkan {{count}} papan lagi",
-    "showMore_other": "Tampilkan {{count}} papan lagi",
     "frames": {
       "title": "Pilih gambar rancangan",
       "hint": "Gambarnya jadi sampul tugas dan ikut berubah saat papannya diubah.",
@@ -1878,7 +1883,6 @@
         "nothing": "Bentuknya tidak diubah, karena tidak ada bagian yang tersisa."
       }
     },
-    "new": "Papan baru",
     "prototype": {
       "title": "Prototipe",
       "unnamed": "Halaman {{number}}",
@@ -1932,7 +1936,8 @@
         "out": "Pegangan keluar"
       }
     },
-    "nameMissing": "Tulis judulnya dulu."
+    "nameMissing": "Tulis judulnya dulu.",
+    "shelfNote": "Papan tulis, diubah {{when}}"
   },
   "books": {
     "action": "Unggah buku",
@@ -3337,7 +3342,6 @@
       "members": "Anggota",
       "you": "Kamu",
       "unknownMember": "Anggota",
-      "joined": "Bergabung {{date}}",
       "roleOf": "Peran {{name}}",
       "removed": "{{name}} dikeluarkan",
       "roleSaved": "{{name}} sekarang {{role}}",
@@ -3586,8 +3590,11 @@
       "label": "Bagian halaman tim",
       "boards": "Tugas",
       "meetings": "Rapat",
-      "books": "Buku",
-      "people": "Anggota"
+      "books": "Buku"
+    },
+    "panel": {
+      "title": "Anggota dan pengaturan",
+      "open": "Anggota dan pengaturan {{name}}"
     }
   },
   "finance": {
@@ -4175,8 +4182,6 @@
   },
   "notebooks": {
     "mine": "Buku saya",
-    "team": "Buku tim",
-    "new": "Buku baru",
     "create": "Buku baru",
     "createHint": "Pilih jenis buku lalu beri judul",
     "edit": "Ubah buku",
@@ -4205,12 +4210,8 @@
       "decisions": "Keputusan",
       "next": "Tindak lanjut"
     },
-    "empty": "Belum ada buku. Buat untuk catatan kuliah, rapat, atau rencana kerja.",
-    "emptyReader": "Belum ada buku di tim ini.",
     "pageCount_one": "{{count}} halaman",
     "pageCount_other": "{{count}} halaman",
-    "showMore_one": "Tampilkan {{count}} buku lagi",
-    "showMore_other": "Tampilkan {{count}} buku lagi",
     "deleteTitle": "Hapus buku?",
     "notFound": "Buku tidak ditemukan",
     "notFoundText": "Mungkin sudah dihapus, atau kamu tidak punya akses.",
@@ -4319,7 +4320,9 @@
       "prd": "Contoh: Aplikasi kasir",
       "meeting": "Contoh: Rapat panitia",
       "blank": "Contoh: Jurnal harian"
-    }
+    },
+    "shelfNote_one": "Buku, {{count}} halaman",
+    "shelfNote_other": "Buku, {{count}} halaman"
   },
   "steps": {
     "progress": "Langkah {{current}} dari {{total}}",

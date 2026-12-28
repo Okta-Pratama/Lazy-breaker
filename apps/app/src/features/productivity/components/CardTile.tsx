@@ -1,18 +1,12 @@
 import { formatMinutes } from '@/shared/format-minutes';
-import {
-  callName,
-  dueStatus,
-  parseChecklist,
-  spaceInitials,
-  type DayOptions,
-  type RowOf,
-} from '@lazy-breaker/core';
+import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
 import { Badge, Button, cn } from '@lazy-breaker/ui';
 import { CalendarClock, CheckSquare, Clock, Flag, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameCover } from '@/features/workspace';
 import { DoneToggle } from '@/shared/DoneToggle';
+import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { useCardPeople } from '../lib/card-people';
 import { dueLabel } from '../lib/due-label';
 import { formatSpent } from '../lib/spent';
@@ -81,7 +75,10 @@ export function CardTile({
   const done = card.completed_at !== null;
   const status = done ? null : dueStatus(card.due_at, now, options);
   const people = useCardPeople();
-  const assignee = people && card.assignee_id ? people.nameOf(card.assignee_id) : null;
+  const assignee =
+    people && card.assignee_id
+      ? { name: people.nameOf(card.assignee_id), face: people.faceOf(card.assignee_id) }
+      : null;
   const mine = people !== null && card.assignee_id === people.me;
   const spent = spentSeconds >= 60 ? formatSpent(spentSeconds, t) : null;
   const estimate = card.estimate_minutes ? formatMinutes(card.estimate_minutes, t) : null;
@@ -156,26 +153,6 @@ export function CardTile({
             ) : estimate && !done ? (
               <Fact icon={Clock}>{t('focus.card.estimated', { time: estimate })}</Fact>
             ) : null}
-            {assignee ? (
-              <span
-                className="flex min-w-0 items-center gap-1.5"
-                aria-label={`${t('spaces.assignee.label')} ${assignee}`}
-              >
-                {mine ? null : (
-                  <span
-                    aria-hidden="true"
-                    className="grid h-5 min-w-5 place-items-center rounded-sm bg-secondary px-1 text-xs font-medium text-foreground"
-                  >
-                    {spaceInitials(assignee)}
-                  </span>
-                )}
-                <span aria-hidden="true" className="min-w-0 truncate">
-                  {callName(assignee)}
-                </span>
-              </span>
-            ) : people && !done ? (
-              <span>{t('focus.who.free')}</span>
-            ) : null}
           </span>
           {card.labels.length > 0 ? (
             <span className="flex max-w-full flex-wrap gap-1">
@@ -187,17 +164,33 @@ export function CardTile({
             </span>
           ) : null}
         </button>
-        {onStart && !done && !running ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('focus.timer.startCard', { title: card.title })}
-            onClick={onStart}
-            className="-mr-2 text-muted-foreground hover:text-foreground"
-          >
-            <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          </Button>
-        ) : null}
+        <div className="flex shrink-0 flex-col items-end empty:hidden">
+          {onStart && !done && !running ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('focus.timer.startCard', { title: card.title })}
+              onClick={onStart}
+              className="-mr-2 text-muted-foreground hover:text-foreground"
+            >
+              <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </Button>
+          ) : null}
+          {assignee ? (
+            <span
+              role="img"
+              aria-label={`${t('spaces.assignee.label')} ${assignee.name}`}
+              title={assignee.name}
+              className="mt-auto mb-2.5"
+            >
+              <ProfilePhoto
+                path={assignee.face.path}
+                name={assignee.face.name}
+                className="size-7 text-xs"
+              />
+            </span>
+          ) : null}
+        </div>
       </div>
       {handle}
     </div>

@@ -15,6 +15,7 @@ export const TargetSettings = lazy(async () => ({
 export { finishSession } from './lib/timer-actions';
 export { useTimerStore } from './lib/timer-store';
 export { useNow } from './lib/use-now';
+export { TEAM_VIEWS, teamViewOf, teamViewPath, type TeamView } from './lib/views';
 
 const isOldTeamAddress = ({ searchParams }: URL) =>
   searchParams.get('view') === 'team' || searchParams.has('spaces');

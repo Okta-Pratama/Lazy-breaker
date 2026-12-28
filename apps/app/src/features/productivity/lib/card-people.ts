@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 export interface CardPeople {
   me: string;
   nameOf: (userId: string) => string;
+  faceOf: (userId: string) => { path: string | null; name: string };
 }
 
 /**

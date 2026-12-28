@@ -138,6 +138,8 @@ export interface TeamContext {
   members: { userId: string; name: string }[];
   readOnly: boolean;
   nameOf: (userId: string | null) => string;
+  /** Untuk `ProfilePhoto`: nama lengkapnya (juga milikku) dan alamat fotonya. */
+  faceOf: (userId: string) => { path: string | null; name: string };
 }
 
 /** Konteks ruang tim untuk board/kartu; `null` di Ruang Pribadi atau saat memuat. */
@@ -147,6 +149,7 @@ export function useTeamContext(spaceId: string | undefined): TeamContext | null 
   const mine = useMySpace(spaceId);
   const members = useSpaceMembers(mine?.kind === 'team' ? spaceId : undefined);
   const nameOf = useMemberNames(mine?.kind === 'team' ? spaceId : undefined);
+  const profiles = useMemberProfiles(mine?.kind === 'team' ? spaceId : undefined);
   return useMemo(() => {
     if (!mine || mine.kind !== 'team') return null;
     return {
@@ -158,8 +161,12 @@ export function useTeamContext(spaceId: string | undefined): TeamContext | null 
       })),
       readOnly: !can(mine.role, 'edit_content', 'team'),
       nameOf,
+      faceOf: (userId) => {
+        const profile = profiles.find((p) => p.userId === userId);
+        return { path: profile?.avatarPath ?? null, name: profile?.displayName || nameOf(userId) };
+      },
     };
-  }, [mine, members, nameOf, session?.userId, t]);
+  }, [mine, members, nameOf, profiles, session?.userId, t]);
 }
 
 /** Status langsung semua anggota ruang (Presence, dengan cadangan sesi berjalan hasil sync). */

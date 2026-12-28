@@ -14,7 +14,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { describeWhen } from '@/features/schedule';
-import { COVER_CLASS } from '@/shared/cover';
+import { BOOK_CLASS } from '@/shared/cover';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { TITLE_MAX, type NotebookInput } from '../lib/actions';
@@ -172,7 +172,7 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
               key={c}
               className={cn(
                 'relative h-14 cursor-pointer overflow-hidden rounded-md border has-checked:ring-2 has-checked:ring-sky has-checked:ring-offset-2 has-checked:ring-offset-popover has-focus-visible:ring-4 has-focus-visible:ring-ring/30',
-                COVER_CLASS[c],
+                BOOK_CLASS[c],
               )}
             >
               <input

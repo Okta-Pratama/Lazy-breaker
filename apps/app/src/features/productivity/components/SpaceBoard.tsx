@@ -1,6 +1,7 @@
 import { can, filterCards, type CardFilter, type RowOf } from '@lazy-breaker/core';
 import {
   Button,
+  cn,
   EmptyState,
   Menu,
   MenuContent,
@@ -14,6 +15,7 @@ import {
 } from '@lazy-breaker/ui';
 import { ChevronDown, Kanban, Plus, Settings2, SlidersHorizontal } from 'lucide-react';
 import { useId, useMemo, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
@@ -47,14 +49,12 @@ import { ColumnSheet, type ColumnPatch } from './ColumnSheet';
 
 type Column = RowOf<'board_columns'>;
 
-/** Tugas siapa yang ditampilkan di papan tim. */
-export type WhoFilter = 'all' | 'mine' | 'free';
-
 /** Berapa pilihan yang sedang dipakai menyaring. */
 function filterCount(filter: CardFilter): number {
   return (
     (filter.labels?.length ?? 0) +
     (filter.priorities?.length ?? 0) +
+    (filter.assignees?.length ?? 0) +
     (filter.due === undefined ? 0 : 1)
   );
 }
@@ -66,14 +66,13 @@ function filterCount(filter: CardFilter): number {
 export function SpaceBoard({
   mine,
   lead,
-  who = 'all',
-  onWhoReset,
+  actions,
 }: {
   mine: MySpace;
   /** Pilihan milik halamannya, sebaris dengan pilihan papan. */
-  lead: ReactNode;
-  who?: WhoFilter;
-  onWhoReset?: () => void;
+  lead?: ReactNode;
+  /** Di halaman tim tombol Saring duduk di kepala halaman. */
+  actions?: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const filterId = useId();
@@ -108,12 +107,10 @@ export function SpaceBoard({
   const cardSeconds = useCardSeconds();
   const running = useRunningSession();
 
-  const filtered = useMemo(() => {
-    if (!data || !options) return [];
-    const cards = filterCards(data.cards, filter, now, options);
-    if (who === 'all') return cards;
-    return cards.filter((c) => c.assignee_id === (who === 'mine' ? me : null));
-  }, [data, options, filter, now, who, me]);
+  const filtered = useMemo(
+    () => (data && options ? filterCards(data.cards, filter, now, options) : []),
+    [data, options, filter, now],
+  );
   const totals = useMemo(() => {
     const out: Record<string, number> = {};
     for (const card of data?.cards ?? []) out[card.column_id] = (out[card.column_id] ?? 0) + 1;
@@ -124,7 +121,10 @@ export function SpaceBoard({
       [...new Set((data?.cards ?? []).flatMap((c) => c.labels))].sort((a, b) => a.localeCompare(b)),
     [data],
   );
-  const people = useMemo(() => (team ? { me, nameOf: team.nameOf } : null), [team, me]);
+  const people = useMemo(
+    () => (team ? { me, nameOf: team.nameOf, faceOf: team.faceOf } : null),
+    [team, me],
+  );
 
   if (!boards || !options) return <Skeleton className="h-64 w-full" aria-busy="true" />;
 
@@ -157,7 +157,7 @@ export function SpaceBoard({
   if (!board) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">{lead}</div>
+        {lead ? <div className="flex flex-wrap items-center gap-2 sm:gap-4">{lead}</div> : null}
         {reader}
         <EmptyState
           icon={Kanban}
@@ -184,7 +184,9 @@ export function SpaceBoard({
   const cards = data?.cards ?? [];
   const openColumn = columns.find((c) => c.id === columnId) ?? null;
   const active = filterCount(filter);
-  const narrowed = active > 0 || who !== 'all';
+  const narrowed = active > 0;
+  // Tugas yang ditambah selagi menyaring satu orang jadi miliknya; kalau tidak, ia langsung hilang.
+  const onlyAssignee = filter.assignees?.length === 1 ? (filter.assignees[0] ?? null) : null;
   const doneColumn = columns.find((c) => c.is_done_column);
   const firstColumn = columns.find((c) => !c.is_done_column);
   const setArchived = (is_archived: boolean) => {
@@ -200,10 +202,27 @@ export function SpaceBoard({
       </MenuRadioItem>
     ));
 
+  const filterButton = (
+    <Button
+      variant="outline"
+      className={cn('max-sm:px-3.5', actions === undefined && 'ml-auto')}
+      aria-label={`${t('focus.filter.title')}${active > 0 ? ` (${String(active)})` : ''}`}
+      aria-expanded={filtering}
+      aria-controls={filterId}
+      onClick={() => setFiltering((on) => !on)}
+    >
+      <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />
+      <span className="max-sm:hidden">{t('focus.filter.title')}</span>
+      {active > 0 ? <span>({active})</span> : null}
+    </Button>
+  );
+
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+      {actions ? createPortal(filterButton, actions) : null}
+      {/* Di tim barisnya bisa kosong sama sekali: papannya langsung mulai di bawah kepala halaman. */}
+      <div className="mb-4 flex flex-col gap-4 has-[>:only-child:empty]:hidden">
+        <div className="flex flex-wrap items-center gap-2 empty:hidden sm:gap-4">
           {lead}
           {isTeam && boards.length < 2 ? null : (
             <Menu>
@@ -243,18 +262,7 @@ export function SpaceBoard({
               </MenuContent>
             </Menu>
           )}
-          <Button
-            variant="outline"
-            className="ml-auto max-sm:px-3.5"
-            aria-label={`${t('focus.filter.title')}${active > 0 ? ` (${String(active)})` : ''}`}
-            aria-expanded={filtering}
-            aria-controls={filterId}
-            onClick={() => setFiltering((on) => !on)}
-          >
-            <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />
-            <span className="max-sm:hidden">{t('focus.filter.title')}</span>
-            {active > 0 ? <span>({active})</span> : null}
-          </Button>
+          {actions === undefined ? filterButton : null}
         </div>
         {board.is_archived ? (
           <div
@@ -271,7 +279,13 @@ export function SpaceBoard({
         ) : null}
         {reader}
         {filtering ? (
-          <BoardFilters id={filterId} labels={labels} filter={filter} onChange={setFilter} />
+          <BoardFilters
+            id={filterId}
+            labels={labels}
+            team={team}
+            filter={filter}
+            onChange={setFilter}
+          />
         ) : null}
         {narrowed && data ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -281,14 +295,7 @@ export function SpaceBoard({
                 : t('focus.filter.match', { shown: filtered.length, total: cards.length })}
               {readOnly ? null : ` ${t('focus.filter.dragDisabled')}`}
             </p>
-            <Button
-              variant="link"
-              size="link"
-              onClick={() => {
-                setFilter({});
-                onWhoReset?.();
-              }}
-            >
+            <Button variant="link" size="link" onClick={() => setFilter({})}>
               {t('focus.filter.clear')}
             </Button>
           </div>
@@ -298,7 +305,7 @@ export function SpaceBoard({
         ) : null}
       </div>
 
-      <div className="mt-4 min-w-0">
+      <div className="min-w-0">
         {data ? (
           <CardPeopleContext.Provider value={people}>
             <BoardView
@@ -310,7 +317,7 @@ export function SpaceBoard({
               options={options}
               cardDragDisabled={narrowed || readOnly}
               assignees={team?.members ?? null}
-              newAssignee={who === 'mine' ? me : null}
+              newAssignee={onlyAssignee}
               onOpenCard={(card) => {
                 const next = new URLSearchParams(params);
                 next.set('card', card.id);

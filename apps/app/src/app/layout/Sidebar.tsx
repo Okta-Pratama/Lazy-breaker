@@ -1,8 +1,9 @@
 import { cn } from '@lazy-breaker/ui';
-import { Search, Users } from 'lucide-react';
+import { CalendarDays, Kanban, NotebookText, Search, Users, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
+import { TEAM_VIEWS, teamViewOf, teamViewPath, type TeamView } from '@/features/productivity';
 import { openSearch } from '@/features/search';
 import { SpaceBadge, useMySpaces, type MySpace } from '@/features/spaces';
 import { Logo } from '@/shared/Logo';
@@ -40,13 +41,16 @@ const IDLE = 'text-muted-foreground hover:bg-secondary hover:text-foreground';
  */
 export function Sidebar() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const activeKey = findActiveNavKey(pathname);
   const teamId = activeTeamId(pathname);
+  // Hanya halaman timnya sendiri yang punya bagian; laporan dan profil anggota menandai timnya.
+  const teamView =
+    teamId && pathname === `/spaces/${teamId}` ? teamViewOf(new URLSearchParams(search)) : null;
   const teams = useMySpaces()?.filter((s) => s.kind === 'team') ?? [];
   // Daftar tim menggeser menu di bawahnya, jadi penandanya dihitung lagi saat jumlahnya berubah.
   const glide = useGlide<HTMLDivElement>(
-    `${activeKey ?? `team:${teamId ?? ''}`}/${String(teams.length)}`,
+    `${activeKey ?? `team:${teamId ?? ''}:${teamView ?? ''}`}/${String(teams.length)}`,
   );
   const settings = navItems.filter((i) => i.key === SET_APART);
 
@@ -106,7 +110,12 @@ export function Sidebar() {
             <ul aria-labelledby="nav-teams">
               {teams.map((team) => (
                 <li key={team.space.id}>
-                  <TeamLink team={team} active={team.space.id === teamId} />
+                  <TeamLink
+                    team={team}
+                    open={team.space.id === teamId}
+                    active={team.space.id === teamId && teamView === null}
+                  />
+                  {team.space.id === teamId ? <TeamViews id={teamId} current={teamView} /> : null}
                 </li>
               ))}
               <li>
@@ -163,7 +172,58 @@ function ProfileLink({ active }: { active: boolean }) {
   );
 }
 
-function TeamLink({ team: { space }, active }: { team: MySpace; active: boolean }) {
+const VIEW_ICONS: Record<TeamView, LucideIcon> = {
+  boards: Kanban,
+  meetings: CalendarDays,
+  books: NotebookText,
+};
+
+/** Bagian tim yang sedang dibuka, di bawah namanya (About #248). */
+function TeamViews({ id, current }: { id: string; current: TeamView | null }) {
+  const { t } = useTranslation();
+  return (
+    <ul
+      aria-label={t('spaces.views.label')}
+      // Memudar saja: elemen yang digeser dengan transform mengacaukan letak kapsul penanda.
+      className="mb-2 transition-opacity duration-300 starting:opacity-0"
+    >
+      {TEAM_VIEWS.map((view) => {
+        const Icon = VIEW_ICONS[view];
+        const active = view === current;
+        return (
+          <li key={view}>
+            <Link
+              to={teamViewPath(id, view)}
+              aria-current={active ? 'page' : undefined}
+              data-glide-item
+              data-glide={active ? '' : undefined}
+              className={cn(
+                ITEM,
+                // Menjorok hanya saat melebar; selagi sempit ikonnya tetap sesumbu dengan menu lain.
+                'can-hover:min-h-10 can-hover:transition-[padding,color,background-color] can-hover:group-hover/side:pl-7 can-hover:group-has-focus-visible/side:pl-7',
+                active ? 'font-medium text-foreground' : IDLE,
+              )}
+            >
+              <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
+              <span className={LABEL}>{t(`spaces.views.${view}`)}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function TeamLink({
+  team: { space },
+  open,
+  active,
+}: {
+  team: MySpace;
+  /** Timnya sedang dibuka, dengan bagian-bagiannya di bawah. */
+  open: boolean;
+  active: boolean;
+}) {
   return (
     <Link
       to={`/spaces/${space.id}`}
@@ -174,7 +234,7 @@ function TeamLink({ team: { space }, active }: { team: MySpace; active: boolean 
       className={cn(
         ITEM,
         'can-hover:gap-3 can-hover:px-2.5',
-        active ? 'font-medium text-foreground' : IDLE,
+        open ? 'font-medium text-foreground' : IDLE,
       )}
     >
       <SpaceBadge space={space} size="sm" />

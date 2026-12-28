@@ -64,10 +64,10 @@ describe('halaman ruang tim', () => {
     await seedTeam(app.db, 'owner');
     await app.router.navigate(`/spaces/${TEAM}/settings`);
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Pengaturan Tim Skripsi' }),
-    ).toBeVisible();
-    const members = screen.getByRole('region', { name: 'Anggota' });
+    // Alamat pengaturan yang lama membuka panel di halaman timnya.
+    expect(await screen.findByRole('dialog', { name: 'Anggota dan pengaturan' })).toBeVisible();
+    expect(app.router.state.location.pathname).toBe(`/spaces/${TEAM}`);
+    const members = await screen.findByRole('region', { name: 'Anggota' });
     expect(await within(members).findByText('Rina')).toBeVisible();
     expect(within(members).getByText('Kamu')).toBeVisible();
 
@@ -79,8 +79,7 @@ describe('halaman ruang tim', () => {
     });
     expect(await screen.findByText('Rina sekarang Admin')).toBeVisible();
 
-    // Kembali dari pengaturan = tab Anggota di halaman tim; mengundang dari sana.
-    await user.click(screen.getByRole('link', { name: 'Kembali' }));
+    // Mengundang dari panel yang sama.
     await user.click(await screen.findByRole('button', { name: 'Undang' }));
     const invite = await screen.findByRole('region', { name: 'Undang anggota' });
     await user.selectOptions(within(invite).getByLabelText('Peran'), 'viewer');
@@ -191,8 +190,6 @@ describe('halaman ruang tim', () => {
     expect(screen.queryByRole('button', { name: 'Undang' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Waktu fokus minggu ini' })).toBeNull();
 
-    await user.click(screen.getByRole('link', { name: 'Pengaturan Tim Skripsi' }));
-    await screen.findByRole('heading', { level: 1, name: 'Pengaturan Tim Skripsi' });
     expect(screen.queryByRole('region', { name: 'Nama, warna, dan timer' })).toBeNull();
     expect(screen.queryByLabelText('Peran Rina')).toBeNull();
 
@@ -352,15 +349,20 @@ describe('daftar tim (About #244)', () => {
     const create = await screen.findByRole('dialog', { name: 'Tim baru' });
     await user.type(within(create).getByLabelText('Nama tim'), 'Panitia');
     await user.click(within(create).getByRole('button', { name: 'Buat' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Panitia' })).toBeVisible();
+    // Panelnya langsung terbuka supaya anggota bisa diundang.
     expect(await screen.findByRole('region', { name: 'Anggota' })).toBeVisible();
-    expect(app.router.state.location.search).toBe('?view=people');
+    expect(app.router.state.location.search).toBe('?panel=people');
 
     // Papannya sudah ada tanpa dibuat, walau halaman Tugas belum pernah dibuka.
     await waitFor(async () => expect(await app.db.rows('board_columns').count()).toBe(3));
     expect(await app.db.rows('boards').count()).toBe(1);
-    await user.click(screen.getByRole('radio', { name: 'Tugas' }));
+    await user.click(screen.getByRole('button', { name: 'Tutup' }));
     expect(await screen.findByRole('region', { name: 'Akan Dikerjakan' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Panitia' })).toBeVisible();
+    // Foto anggota di kanan atas membukanya lagi.
+    await user.click(screen.getByRole('button', { name: /^Anggota dan pengaturan/ }));
+    expect(await screen.findByRole('dialog', { name: 'Anggota dan pengaturan' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Tutup' }));
     expect(screen.getByRole('region', { name: 'Selesai' })).toBeVisible();
   });
 

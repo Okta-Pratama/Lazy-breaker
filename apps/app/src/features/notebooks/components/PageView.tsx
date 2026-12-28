@@ -177,7 +177,7 @@ export function PageView({
               ) : (
                 <div className="relative flex size-full items-center justify-center overflow-hidden rounded-md border bg-card text-muted-foreground">
                   <Shapes
-                    aria-label={t('workspace.heading')}
+                    aria-label={t('focus.shelf.board')}
                     className="size-6"
                     strokeWidth={1.5}
                   />

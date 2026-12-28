@@ -47,6 +47,47 @@
 }
 
 /*
+ * Sampul buku buatan sendiri: warna lembut dengan satu motif besar, supaya terbaca sebagai benda dan
+ * bukan kartu (About #247). Yang terang diredupkan sedikit di tema gelap.
+ */
+@utility book-charcoal {
+  background: #3a3a3a
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.08) 0 9px, transparent 9px 34px);
+}
+@utility book-paper {
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 18px) bottom / 100% 50%
+      no-repeat,
+    #dcdcdc;
+  @variant dark {
+    background-color: #c6c6c6;
+  }
+}
+@utility book-sky {
+  background:
+    radial-gradient(
+      circle at 88% 78%,
+      transparent 0 17%,
+      rgb(255 255 255 / 0.5) 17% 17.8%,
+      transparent 17.8% 27%,
+      rgb(255 255 255 / 0.5) 27% 27.8%,
+      transparent 27.8% 37%,
+      rgb(255 255 255 / 0.5) 37% 37.8%,
+      transparent 37.8%
+    ),
+    #a9c9de;
+  @variant dark {
+    background-color: #94b4c9;
+  }
+}
+@utility book-slate {
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 16px) 0 78% / 100%
+      34% no-repeat,
+    #6f7c86;
+}
+
+/*
  * Angka utama tidak dipotong dan tidak turun baris: di huruf yang sangat besar ia mengecil seperlunya
  * supaya muat di wadahnya (`@container`). `--figure-chars` = jumlah hurufnya (bawaannya sepanjang
  * "Rp125.750.000"), 0,615 = lebar satu huruf. Namanya tidak berawalan `text-` supaya `cn()` tidak

@@ -24,6 +24,8 @@ describe('tab halaman tim dari alamat', () => {
   it('tanpa keterangan membuka Tugas', () => {
     expect(teamViewOf(new URLSearchParams(''))).toBe('boards');
     expect(teamViewOf(new URLSearchParams('view=schedule'))).toBe('boards');
-    expect(teamViewOf(new URLSearchParams('view=people'))).toBe('people');
+    expect(teamViewOf(new URLSearchParams('view=meetings'))).toBe('meetings');
+    // Alamat lama tab Anggota: panelnya terbuka di atas tugas.
+    expect(teamViewOf(new URLSearchParams('view=people'))).toBe('boards');
   });
 });

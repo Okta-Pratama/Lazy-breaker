@@ -3,7 +3,12 @@ export function booksHome(teamId: string | null | undefined): string {
   return teamId ? `/spaces/${teamId}?view=books` : '/focus?view=books';
 }
 
-/** Tab Anggota di halaman tim. */
+/** Halaman tim dengan panel anggota dan pengaturannya terbuka (About #248). */
 export function peopleHome(teamId: string): string {
-  return `/spaces/${teamId}?view=people`;
+  return `/spaces/${teamId}?panel=people`;
+}
+
+/** `view=people` adalah alamat lama, waktu Anggota masih berupa tab. */
+export function isTeamPanelOpen(params: URLSearchParams): boolean {
+  return params.get('panel') === 'people' || params.get('view') === 'people';
 }

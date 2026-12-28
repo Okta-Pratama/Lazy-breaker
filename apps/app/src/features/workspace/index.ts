@@ -4,7 +4,12 @@ import type { RouteHandle } from '@/app/layout/AppShell';
 
 export { FrameCover } from './components/FrameCover';
 export type { FramePick } from './components/FramePicker';
-export { useRefreshFrames, useWhiteboardSaver } from './lib/hooks';
+export {
+  useRefreshFrames,
+  useWhiteboards,
+  useWhiteboardSaver,
+  type WhiteboardRow,
+} from './lib/hooks';
 
 export { frameLink, useLinkedFrame } from './lib/linked-frame';
 
@@ -27,8 +32,11 @@ export async function loadFormulaEngine() {
 }
 
 /** Dimuat saat tabnya dibuka: `index.ts` ikut di berkas awal aplikasi. */
-export const WhiteboardsPanel = lazy(async () => ({
-  default: (await import('./components/WhiteboardsPanel')).WhiteboardsPanel,
+export const WhiteboardTile = lazy(async () => ({
+  default: (await import('./components/WhiteboardTile')).WhiteboardTile,
+}));
+export const NewWhiteboard = lazy(async () => ({
+  default: (await import('./components/NewWhiteboard')).NewWhiteboard,
 }));
 
 const fullscreen: RouteHandle = { fullscreen: true };

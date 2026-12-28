@@ -13,12 +13,17 @@ export function focusViewOf(params: URLSearchParams): FocusView {
   return MOVED[asked] ?? FOCUS_VIEWS.find((v) => v === asked) ?? 'schedule';
 }
 
-export type TeamView = 'boards' | 'meetings' | 'books' | 'people';
+export type TeamView = 'boards' | 'meetings' | 'books';
 
-export const TEAM_VIEWS: readonly TeamView[] = ['boards', 'meetings', 'books', 'people'];
+export const TEAM_VIEWS: readonly TeamView[] = ['boards', 'meetings', 'books'];
 
-/** Tab di halaman tim. */
+/** Bagian halaman tim yang diminta alamatnya. */
 export function teamViewOf(params: URLSearchParams): TeamView {
   const asked = params.get('view');
   return TEAM_VIEWS.find((v) => v === asked) ?? 'boards';
+}
+
+/** Alamat satu bagian halaman tim, dipakai sidebar. */
+export function teamViewPath(teamId: string, view: TeamView): string {
+  return `/spaces/${teamId}${view === 'boards' ? '' : `?view=${view}`}`;
 }

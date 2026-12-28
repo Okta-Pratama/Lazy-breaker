@@ -76,10 +76,15 @@ describe('halaman tim (About #244)', () => {
     });
     expect(await screen.findByText('Buat jadwal pertamamu')).toBeVisible();
 
-    // Timnya ada di sidebar; tab pertamanya tugas, rapatnya satu ketukan.
+    // Timnya ada di sidebar; bagiannya terbuka di bawah namanya.
     const teams = await screen.findByRole('list', { name: 'Tim' });
     await user.click(await within(teams).findByRole('link', { name: /Tim Skripsi/ }));
-    await user.click(await screen.findByRole('radio', { name: 'Rapat' }));
+    const views = await screen.findByRole('list', { name: 'Bagian halaman tim' });
+    expect(within(views).getByRole('link', { name: 'Tugas' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await user.click(within(views).getByRole('link', { name: 'Rapat' }));
     expect(await screen.findByRole('link', { name: 'Bab 2' })).toHaveAttribute(
       'href',
       `/focus/boards/${board.id}?card=${card.id}`,
@@ -116,16 +121,23 @@ describe('halaman tim (About #244)', () => {
     expect(made).toMatchObject({ assignee_id: OTHER, space_id: TEAM });
 
     await app.db.rows('cards').update(card.id, { assignee_id: TEST_USER });
-    await user.click(screen.getByRole('radio', { name: 'Tugasku' }));
+    // Orangnya ada di dalam Saring, bersama tenggat dan prioritas.
+    await user.click(screen.getByRole('button', { name: 'Saring' }));
+    const filters = screen.getByRole('group', { name: 'Saring' });
+    await user.click(within(filters).getByRole('checkbox', { name: 'Saya' }));
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Buka tugas Bab 3' })).toBeNull(),
     );
     expect(await screen.findByRole('button', { name: 'Buka tugas Bab 2' })).toBeVisible();
-    await user.click(screen.getByRole('radio', { name: 'Belum ada yang ambil' }));
+    expect(screen.getByRole('img', { name: 'Ditugaskan ke Kamu' })).toBeVisible();
+    await user.click(within(filters).getByRole('checkbox', { name: 'Saya' }));
+    await user.click(within(filters).getByRole('checkbox', { name: 'Belum ada yang ambil' }));
     expect(await screen.findByText(/^Tidak ada tugas yang cocok/)).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Hapus saringan' }));
     expect(await screen.findByRole('button', { name: 'Buka tugas Bab 3' })).toBeVisible();
-    expect(screen.getByRole('radio', { name: 'Semua' })).toBeChecked();
+    expect(
+      within(filters).getByRole('checkbox', { name: 'Belum ada yang ambil' }),
+    ).not.toBeChecked();
   }, 20_000);
 
   it('tugas tim yang ditugaskan kepadaku tampil di daftar Produktif, bernama timnya', async () => {

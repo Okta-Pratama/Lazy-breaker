@@ -1,6 +1,8 @@
 import type { CardFilter } from '@lazy-breaker/core';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TeamContext } from '@/features/spaces';
+import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { ToggleChip } from '@/shared/ToggleChip';
 
 const DUE = ['overdue', 'today', 'week'] as const;
@@ -18,15 +20,18 @@ function Group({ legend, children }: { legend: string; children: ReactNode }) {
   );
 }
 
-/** Isi tombol "Saring": tenggat, prioritas, dan label. */
+/** Isi tombol "Saring": siapa yang mengerjakan (di tim), tenggat, prioritas, dan label. */
 export function BoardFilters({
   id,
   labels,
+  team,
   filter,
   onChange,
 }: {
   id: string;
   labels: string[];
+  /** `null` di papan pribadi: semua tugasnya milikku. */
+  team: TeamContext | null;
   filter: CardFilter;
   onChange: (filter: CardFilter) => void;
 }) {
@@ -38,6 +43,32 @@ export function BoardFilters({
       aria-label={t('focus.filter.title')}
       className="flex flex-wrap gap-x-6 gap-y-4"
     >
+      {team ? (
+        <Group legend={t('focus.who.label')}>
+          {team.members.map(({ userId, name }) => {
+            const face = team.faceOf(userId);
+            return (
+              <ToggleChip
+                key={userId}
+                className="gap-2.5 pl-2"
+                checked={filter.assignees?.includes(userId) ?? false}
+                onChange={() =>
+                  onChange({ ...filter, assignees: toggle(filter.assignees, userId) })
+                }
+              >
+                <ProfilePhoto path={face.path} name={face.name} className="size-7 text-xs" />
+                {name}
+              </ToggleChip>
+            );
+          })}
+          <ToggleChip
+            checked={filter.assignees?.includes(null) ?? false}
+            onChange={() => onChange({ ...filter, assignees: toggle(filter.assignees, null) })}
+          >
+            {t('focus.who.free')}
+          </ToggleChip>
+        </Group>
+      ) : null}
       <Group legend={t('focus.filter.due')}>
         {DUE.map((d) => (
           <ToggleChip
