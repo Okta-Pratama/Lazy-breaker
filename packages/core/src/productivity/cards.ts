@@ -118,12 +118,58 @@ export function quickDue(choice: QuickDue, now: Date, options: DayOptions): stri
   return (end > now ? end : new Date(dayBoundary(addDays(day, 1), options) - MINUTE)).toISOString();
 }
 
-/** `cards.checklist` dari server/perangkat lain divalidasi; butir rusak dibuang, bukan error. */
-export function parseChecklist(value: unknown): ChecklistItem[] {
+/** `cards.checklist` dari server/perangkat lain divalidasi; baris rusak dibuang, bukan error. */
+function checklistRowsOf(value: unknown): ChecklistItem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     const parsed = checklistItemSchema.safeParse(item);
     return parsed.success ? [parsed.data] : [];
+  });
+}
+
+/** Semua butir sebuah tugas tanpa judulnya, untuk menghitung kemajuan. */
+export function parseChecklist(value: unknown): ChecklistItem[] {
+  return checklistRowsOf(value).filter((row) => !row.title);
+}
+
+/** Satu checklist berjudul di dalam tugas. */
+export interface Checklist {
+  id: string;
+  title: string;
+  items: ChecklistItem[];
+}
+
+/** Butir sebelum judul pertama: checklist lama yang belum punya judul (About #250). */
+const UNTITLED_ID = 'untitled';
+
+export function parseChecklists(value: unknown): Checklist[] {
+  const lists: Checklist[] = [];
+  for (const row of checklistRowsOf(value)) {
+    if (row.title) {
+      lists.push({ id: row.id, title: row.text, items: [] });
+      continue;
+    }
+    if (lists.length === 0) lists.push({ id: UNTITLED_ID, title: '', items: [] });
+    lists.at(-1)?.items.push(row);
+  }
+  return lists;
+}
+
+/** Kebalikan `parseChecklists`: tetap satu daftar rata, supaya kolomnya tidak berubah bentuk. */
+export function checklistRows(lists: readonly Checklist[]): ChecklistItem[] {
+  return lists.flatMap(({ id, title, items }) => {
+    const text = title.trim().slice(0, 200);
+    if (id === UNTITLED_ID && text === '') return items;
+    return [
+      // Id tetapnya hanya penanda; dua perangkat tidak boleh berbagi id judul yang sama.
+      {
+        id: id === UNTITLED_ID ? `title-${items[0]?.id ?? id}` : id,
+        text,
+        done: false,
+        title: true,
+      },
+      ...items,
+    ];
   });
 }
 

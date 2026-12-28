@@ -4,7 +4,9 @@ import {
   describeDue,
   dueStatus,
   filterCards,
+  checklistRows,
   parseChecklist,
+  parseChecklists,
   planCardReminders,
   myOpenTasks,
   quickDue,
@@ -212,6 +214,32 @@ describe('parseChecklist', () => {
       ]),
     ).toEqual([{ id: 'a', text: 'Satu', done: true }]);
     expect(parseChecklist('bukan array')).toEqual([]);
+  });
+});
+
+describe('beberapa checklist dalam satu tugas', () => {
+  const item = (id: string, done = false) => ({ id, text: id, done });
+  const heading = (id: string, text: string) => ({ id, text, done: false, title: true });
+
+  it('judul membagi butirnya, dan checklist lama tanpa judul tetap terbaca', () => {
+    const rows = [item('a', true), heading('t1', 'Belajar'), item('b'), heading('t2', '')];
+    expect(parseChecklists(rows)).toEqual([
+      { id: 'untitled', title: '', items: [item('a', true)] },
+      { id: 't1', title: 'Belajar', items: [item('b')] },
+      { id: 't2', title: '', items: [] },
+    ]);
+    expect(checklistRows(parseChecklists(rows))).toEqual(rows);
+    // Judul bukan butir: tidak ikut dihitung.
+    expect(parseChecklist(rows).map((i) => i.id)).toEqual(['a', 'b']);
+  });
+
+  it('checklist lama yang diberi judul mendapat baris judul sendiri', () => {
+    const [list] = parseChecklists([item('a')]);
+    if (!list) throw new Error('kosong');
+    expect(checklistRows([{ ...list, title: ' Bahan ' }])).toEqual([
+      heading('title-a', 'Bahan'),
+      item('a'),
+    ]);
   });
 });
 

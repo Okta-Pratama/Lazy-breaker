@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 5157f22e866733ce
+// source-hash: 56aaedf54b98d5b9
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6281,6 +6281,16 @@ var cardCommentsRowSchema = object({
 	body: string().min(1).max(4e3),
 	mentions: array(uuid)
 });
+/** Lampiran tugas (About #249): berkas di bucket `card-files`, atau tautan. */
+var cardAttachmentsRowSchema = object({
+	...inSpace,
+	card_id: uuid,
+	name: string().min(1).max(200),
+	url: string().max(2e3).regex(/^https?:\/\/\S+$/i).nullable(),
+	file_path: string().max(300).nullable(),
+	mime_type: string().max(150).nullable(),
+	size_bytes: int().nonnegative().nullable()
+});
 /** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
 var spaceMeetingsRowSchema = object({
 	...inSpace,
@@ -6382,9 +6392,11 @@ var boardColumnsRowSchema = object({
 });
 object({
 	id: string().min(1),
-	text: string().min(1).max(200),
-	done: boolean()
-});
+	text: string().max(200),
+	done: boolean(),
+	/** Baris ini judul: butir sesudahnya milik checklist itu (About #250). */
+	title: literal(true).optional()
+}).refine((row) => row.title === true || row.text.length > 0);
 var cardsRowSchema = object({
 	...inSpace,
 	board_id: uuid,
@@ -6725,6 +6737,7 @@ var rowSchemas$1 = {
 	board_columns: boardColumnsRowSchema,
 	cards: cardsRowSchema,
 	card_comments: cardCommentsRowSchema,
+	card_attachments: cardAttachmentsRowSchema,
 	space_activity: spaceActivityRowSchema,
 	activity_sessions: activitySessionsRowSchema,
 	space_meetings: spaceMeetingsRowSchema,
