@@ -4,7 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader } from '@lazy-breake
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { CardComments, useTeamContext } from '@/features/spaces';
+import { CardComments, useMySpace, useTeamContext } from '@/features/spaces';
 import { useBackState } from '@/shared/use-back-to';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
 import { moveCard } from '../lib/board-actions';
@@ -51,6 +51,7 @@ export function CardDetail({
   const books = useBooks();
   const whiteboards = useSpaceWhiteboards(card?.space_id);
   const team = useTeamContext(card?.space_id);
+  const mine = useMySpace(card?.space_id);
   const sessions = useMySessions();
   const running = useRunningSession();
   const requestStart = useTimerStore((s) => s.requestStart);
@@ -103,7 +104,7 @@ export function CardDetail({
               state={{ back: backHere(), origin }}
               className="underline underline-offset-4 hover:text-foreground"
             >
-              {shown.board.title}
+              {mine?.kind === 'team' ? mine.space.name : shown.board.title}
             </Link>
           )}
         </SheetDescription>

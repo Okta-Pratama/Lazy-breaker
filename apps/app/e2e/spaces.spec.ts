@@ -20,13 +20,13 @@ async function newUser(role: string) {
 }
 
 /** Dari Hari Ini ke papan tim: lewat daftar tim di sidebar, papannya langsung terbuka. */
-async function openTeamBoard(page: Page, team: string, board: string) {
+async function openTeamBoard(page: Page, team: string) {
   await page.goto('/');
   await page
     .getByRole('list', { name: 'Tim', exact: true })
     .getByRole('link', { name: new RegExp(team) })
     .click();
-  await expect(page.getByRole('button', { name: `Pilih papan, sekarang ${board}` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: team })).toBeVisible();
 }
 
 test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pemilik melihatnya', async ({
@@ -58,11 +58,8 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   const link = await invite.getByLabel('Tautan undangan').inputValue();
   expect(link).toMatch(/\/invite\/[0-9a-f]{48}$/);
 
-  // 3. A membuat board di ruang tim + satu kartu.
+  // 3. Papan tim sudah ada tanpa dibuat; A menambah satu kartu.
   await pageA.goto(new URL(pageA.url()).pathname);
-  await pageA.getByRole('button', { name: 'Papan baru' }).click();
-  await pageA.getByLabel('Nama papan').fill('Papan Tim');
-  await pageA.getByRole('button', { name: 'Buat', exact: true }).click();
   const todoA = pageA.getByRole('region', { name: 'Akan Dikerjakan' });
   await todoA.getByLabel('Tugas baru di Akan Dikerjakan').fill('Bab 2');
   await todoA.getByLabel('Tugas baru di Akan Dikerjakan').press('Enter');
@@ -91,7 +88,7 @@ test('Ruang tim: undang → setuju & bergabung → anggota memindah kartu → pe
   await expect(pageB.getByRole('heading', { level: 1, name: 'Tim E2E' })).toBeVisible();
 
   // 5. B memindah kartu ke "Sedang Dikerjakan" lewat detail kartu.
-  await openTeamBoard(pageB, 'Tim E2E', 'Papan Tim');
+  await openTeamBoard(pageB, 'Tim E2E');
   await pageB.getByRole('button', { name: 'Buka tugas Bab 2' }).click();
   await pageB
     .getByRole('combobox', { name: 'Kolom', exact: true })

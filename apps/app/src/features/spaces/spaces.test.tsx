@@ -333,14 +333,10 @@ describe('papan pribadi dan papan tim', () => {
     await user.keyboard('{Escape}');
 
     await app.router.navigate(`/spaces/${TEAM}`);
-    await user.click(
-      await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Tim' }),
-    );
-    expect(await screen.findByRole('menuitemradio', { name: 'Papan Tim' })).toBeVisible();
-    expect(screen.queryByRole('menuitemradio', { name: 'Papan Pribadi' })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: 'Papan baru' })).toBeNull();
-    await user.keyboard('{Escape}');
-    expect(screen.getByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
+    expect(await screen.findByRole('note')).toHaveTextContent('Kamu Pembaca di ruang ini');
+    // Tim hanya punya satu papan: tidak ada yang dipilih atau ditambah.
+    expect(screen.queryByRole('button', { name: /^Pilih papan/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Papan baru' })).toBeNull();
   });
 });
 
@@ -359,6 +355,22 @@ describe('daftar tim (About #244)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Panitia' })).toBeVisible();
     expect(await screen.findByRole('region', { name: 'Anggota' })).toBeVisible();
     expect(app.router.state.location.search).toBe('?view=people');
+
+    // Papannya sudah ada tanpa dibuat, walau halaman Tugas belum pernah dibuka.
+    await waitFor(async () => expect(await app.db.rows('board_columns').count()).toBe(3));
+    expect(await app.db.rows('boards').count()).toBe(1);
+    await user.click(screen.getByRole('radio', { name: 'Tugas' }));
+    expect(await screen.findByRole('region', { name: 'Akan Dikerjakan' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Selesai' })).toBeVisible();
+  });
+
+  it('anggota tidak membuat papan sendiri selama papan timnya belum sampai', async () => {
+    const app = await renderApp('/focus');
+    await seedTeam(app.db, 'editor');
+    await app.router.navigate(`/spaces/${TEAM}`);
+    expect(await screen.findByText('Papan tim belum siap')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Papan baru' })).toBeNull();
+    expect(await app.db.rows('boards').count()).toBe(0);
   });
 
   it('gabung lewat tautan: tautan salah dijelaskan, yang benar membuka undangan', async () => {

@@ -93,7 +93,7 @@ describe('Profil saya', () => {
     const app = await renderApp('/profile');
     await seedTeam(app);
     // Tim yang sama juga ada di sidebar.
-    const page = within(screen.getByRole('main'));
+    const page = within(await screen.findByRole('main'));
     const link = await page.findByRole('link', { name: /Tim Akhir/ });
     expect(link).toHaveAttribute('href', `/spaces/${TEAM}`);
     await waitFor(() => expect(link.closest('li')).toHaveTextContent('Pemilik, 2 anggota'));

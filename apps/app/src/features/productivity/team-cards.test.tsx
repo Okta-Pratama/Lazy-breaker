@@ -84,7 +84,7 @@ describe('halaman tim (About #244)', () => {
       'href',
       `/focus/boards/${board.id}?card=${card.id}`,
     );
-    expect(await screen.findByText('Rina, Papan Tim')).toBeVisible();
+    expect(await screen.findByText('Rina')).toBeVisible();
     expect(screen.queryByText('Buat jadwal pertamamu')).toBeNull();
 
     // Tautan jadwal (notifikasi, "Lihat jadwal") berarti jadwal milikku.
@@ -215,7 +215,7 @@ describe('kartu ruang tim', () => {
     // Yang ditugaskan ke saya tampil walau tanpa tenggat; papannya disebut sebagai gantinya.
     const section = await screen.findByRole('region', { name: 'Tugas' });
     expect(await within(section).findByText('Bab 2')).toBeVisible();
-    expect(within(section).getByText('Papan Tim')).toBeVisible();
+    expect(within(section).getByText('Tim Skripsi')).toBeVisible();
     // Pembaca tidak boleh memindahkan kartu, jadi tidak ada lingkaran yang pasti gagal.
     expect(within(section).queryByRole('checkbox')).toBeNull();
 

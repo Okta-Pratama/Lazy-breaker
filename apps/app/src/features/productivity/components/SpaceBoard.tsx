@@ -60,8 +60,8 @@ function filterCount(filter: CardFilter): number {
 }
 
 /**
- * Papan tugas satu ruang, langsung terbuka: papan yang terakhir dipakai, dan pilihannya di satu
- * tombol. Dipakai di Produktif (papan pribadi) dan di halaman tim (About #243, #244).
+ * Papan tugas satu ruang, langsung terbuka. Papan pribadi bisa beberapa dan dipilih di satu tombol;
+ * tim hanya punya satu, jadi tombolnya hanya ada bila tim lama terlanjur punya lebih (About #246).
  */
 export function SpaceBoard({
   mine,
@@ -86,7 +86,9 @@ export function SpaceBoard({
   const setBoard = useTaskViewStore((s) => s.setBoard);
   const open = boards?.filter((b) => !b.is_archived) ?? [];
   const archived = boards?.filter((b) => b.is_archived) ?? [];
-  const board = boards?.find((b) => b.id === chosenId) ?? open[0];
+  const isTeam = mine.kind === 'team';
+  const board =
+    boards?.find((b) => b.id === chosenId) ?? open[0] ?? (isTeam ? archived[0] : undefined);
   const loaded = useBoardData(board?.id);
   const data = loaded && loaded.board.id === board?.id ? loaded : undefined;
   const repos = useBoardRepos();
@@ -159,10 +161,18 @@ export function SpaceBoard({
         {reader}
         <EmptyState
           icon={Kanban}
-          title={t('focus.board.emptyTitle')}
-          description={t('focus.boardsEmpty')}
+          title={t(isTeam ? 'focus.board.teamWaitTitle' : 'focus.board.emptyTitle')}
+          description={t(
+            !isTeam
+              ? 'focus.boardsEmpty'
+              : mine.role === 'owner'
+                ? 'focus.board.teamWaitOwner'
+                : 'focus.board.teamWaitMember',
+          )}
           action={
-            readOnly ? undefined : { label: t('focus.newBoard'), onClick: () => setCreating(true) }
+            readOnly || isTeam
+              ? undefined
+              : { label: t('focus.newBoard'), onClick: () => setCreating(true) }
           }
         />
         {createSheet}
@@ -195,40 +205,44 @@ export function SpaceBoard({
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           {lead}
-          <Menu>
-            <MenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="min-w-0 flex-[1_1_4rem] justify-start max-sm:px-2 sm:flex-none"
-                aria-label={t('focus.board.choose', { title: board.title })}
-              >
-                <span className="min-w-0 truncate">{board.title}</span>
-                <ChevronDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
-              </Button>
-            </MenuTrigger>
-            <MenuContent align="start">
-              <MenuRadioGroup value={board.id} onValueChange={show}>
-                {choices(open)}
-                {archived.length > 0 ? (
-                  <MenuLabel>{t('focus.archivedBoards', { count: archived.length })}</MenuLabel>
-                ) : null}
-                {choices(archived)}
-              </MenuRadioGroup>
-              {readOnly ? null : (
-                <>
-                  <MenuSeparator />
-                  <MenuItem onSelect={() => setBoardSheet(true)}>
-                    <Settings2 aria-hidden="true" strokeWidth={1.75} />
-                    {t('focus.board.settings')}
-                  </MenuItem>
-                  <MenuItem onSelect={() => setCreating(true)}>
-                    <Plus aria-hidden="true" strokeWidth={1.75} />
-                    {t('focus.newBoard')}
-                  </MenuItem>
-                </>
-              )}
-            </MenuContent>
-          </Menu>
+          {isTeam && boards.length < 2 ? null : (
+            <Menu>
+              <MenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="min-w-0 flex-[1_1_4rem] justify-start max-sm:px-2 sm:flex-none"
+                  aria-label={t('focus.board.choose', { title: board.title })}
+                >
+                  <span className="min-w-0 truncate">{board.title}</span>
+                  <ChevronDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
+                </Button>
+              </MenuTrigger>
+              <MenuContent align="start">
+                <MenuRadioGroup value={board.id} onValueChange={show}>
+                  {choices(open)}
+                  {archived.length > 0 ? (
+                    <MenuLabel>{t('focus.archivedBoards', { count: archived.length })}</MenuLabel>
+                  ) : null}
+                  {choices(archived)}
+                </MenuRadioGroup>
+                {readOnly ? null : (
+                  <>
+                    <MenuSeparator />
+                    <MenuItem onSelect={() => setBoardSheet(true)}>
+                      <Settings2 aria-hidden="true" strokeWidth={1.75} />
+                      {t('focus.board.settings')}
+                    </MenuItem>
+                    {isTeam ? null : (
+                      <MenuItem onSelect={() => setCreating(true)}>
+                        <Plus aria-hidden="true" strokeWidth={1.75} />
+                        {t('focus.newBoard')}
+                      </MenuItem>
+                    )}
+                  </>
+                )}
+              </MenuContent>
+            </Menu>
+          )}
           <Button
             variant="outline"
             className="ml-auto max-sm:px-3.5"

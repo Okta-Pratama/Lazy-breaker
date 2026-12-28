@@ -69,7 +69,8 @@ export function TeamSchedule({
     const details = [
       late ? `${date}, ${time}` : null,
       card.assignee_id ? nameOf(card.assignee_id) : t('focus.teamSchedule.unassigned'),
-      boards?.find((b) => b.id === card.board_id)?.title,
+      // Tim hanya punya satu papan; namanya baru berguna bila tim lama punya lebih.
+      boards && boards.length > 1 ? boards.find((b) => b.id === card.board_id)?.title : null,
     ];
     return (
       <ListRow

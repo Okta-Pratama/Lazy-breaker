@@ -36,7 +36,7 @@ export function TodayTasks() {
           onComplete={complete}
           failed={failed}
           // Yang tanpa tenggat tetap punya satu keterangan.
-          placeOf={({ card, board }) => (card.due_at === null ? board.title : null)}
+          placeOf={({ card, board, team }) => (card.due_at === null ? (team ?? board.title) : null)}
         />
       )}
       <CardHost />

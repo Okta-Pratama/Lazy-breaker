@@ -1,4 +1,4 @@
-import { completionPatch, moveItem, type RowOf } from '@lazy-breaker/core';
+import { completionPatch, deterministicId, moveItem, type RowOf } from '@lazy-breaker/core';
 import type { CreateInput, Repository, UpdatePatch } from '@lazy-breaker/db';
 
 /** Repository board; dipisah dari hook supaya aksi bisa dites tanpa React. */
@@ -15,31 +15,55 @@ type Card = RowOf<'cards'>;
 const lastPosition = (rows: readonly { position: number }[]) =>
   rows.reduce((max, r) => Math.max(max, r.position), 0);
 
+export type ColumnTitles = readonly [string, string, string];
+
 /** Board baru di ruang `spaceId`, lengkap dengan 3 kolom default (kolom terakhir = selesai). */
 export async function createBoard(
   repos: BoardRepos,
   input: { title: string; spaceId: string; existing: readonly Board[] },
-  columnTitles: readonly [string, string, string],
+  columnTitles: ColumnTitles,
+  /** Awalan id tetap, untuk papan yang bisa dibuat dua perangkat sekaligus. */
+  key?: string,
 ): Promise<Board> {
-  const board = await repos.boards.create({
-    space_id: input.spaceId,
-    title: input.title,
-    description: null,
-    color: null,
-    position: lastPosition(input.existing) + 1,
-    is_archived: false,
-  });
+  const fixed = (part: string) =>
+    key ? { id: deterministicId(['boards', key, part]) } : undefined;
+  const board = await repos.boards.create(
+    {
+      space_id: input.spaceId,
+      title: input.title,
+      description: null,
+      color: null,
+      position: lastPosition(input.existing) + 1,
+      is_archived: false,
+    },
+    fixed('board'),
+  );
   for (const [i, title] of columnTitles.entries()) {
-    await repos.columns.create({
-      space_id: board.space_id,
-      board_id: board.id,
-      title,
-      position: i + 1,
-      wip_limit: null,
-      is_done_column: i === columnTitles.length - 1,
-    });
+    await repos.columns.create(
+      {
+        space_id: board.space_id,
+        board_id: board.id,
+        title,
+        position: i + 1,
+        wip_limit: null,
+        is_done_column: i === columnTitles.length - 1,
+      },
+      fixed(`column-${String(i)}`),
+    );
   }
   return board;
+}
+
+/** Satu-satunya papan sebuah tim (About #246). Tidak berbuat apa-apa bila papannya sudah ada. */
+export async function ensureTeamBoard(
+  repos: BoardRepos,
+  spaceId: string,
+  title: string,
+  columnTitles: ColumnTitles,
+): Promise<void> {
+  const existing = await repos.boards.list((b) => b.space_id === spaceId);
+  if (existing.length > 0) return;
+  await createBoard(repos, { title, spaceId, existing }, columnTitles, `team:${spaceId}`);
 }
 
 /** Soft delete tidak memicu cascade FK, jadi kolom & kartu ikut dihapus di sini. */

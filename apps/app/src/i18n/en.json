@@ -778,7 +778,10 @@
       "unarchiveHint": "Unarchive it to show its tasks in Today again.",
       "columnMissing": "Write the column name first.",
       "emptyTitle": "No boards yet",
-      "choose": "Choose a board, now {{title}}"
+      "choose": "Choose a board, now {{title}}",
+      "teamWaitTitle": "The team board isn't ready yet",
+      "teamWaitOwner": "It appears on its own once this device is online.",
+      "teamWaitMember": "It appears once the team owner opens this page."
     },
     "column": {
       "settings": "Column settings {{title}}",

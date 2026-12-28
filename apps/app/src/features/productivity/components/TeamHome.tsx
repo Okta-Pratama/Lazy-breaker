@@ -12,6 +12,7 @@ import type { BackState } from '@/shared/use-back-to';
 import { SpaceBoard, type WhoFilter } from './SpaceBoard';
 import { TeamSchedule } from './TeamSchedule';
 import { ViewTabs } from './ViewTabs';
+import { useTeamBoard } from '../lib/use-team-board';
 import { TEAM_VIEWS, teamViewOf } from '../lib/views';
 
 const WHO: readonly WhoFilter[] = ['all', 'mine', 'free'];
@@ -19,6 +20,7 @@ const WHO: readonly WhoFilter[] = ['all', 'mine', 'free'];
 /** Halaman satu tim: tugas, rapat, buku, dan anggotanya. */
 export function TeamHome({ mine }: { mine: MySpace }) {
   const { t } = useTranslation();
+  useTeamBoard(mine);
   const [params, setParams] = useSearchParams();
   const { pathname, search } = useLocation();
   const view = teamViewOf(params);
@@ -72,7 +74,7 @@ export function TeamHome({ mine }: { mine: MySpace }) {
               who={who}
               onWhoReset={() => setWho('all')}
               lead={
-                <div className="max-sm:w-full">
+                <div className="max-sm:min-w-56 max-sm:flex-1">
                   <ChoiceGroup<WhoFilter>
                     name="team-who"
                     legend={t('focus.who.label')}

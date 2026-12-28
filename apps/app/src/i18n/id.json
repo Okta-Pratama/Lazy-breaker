@@ -778,7 +778,10 @@
       "unarchiveHint": "Keluarkan dari arsip supaya tugasnya tampil lagi di Hari Ini.",
       "columnMissing": "Tulis nama kolomnya dulu.",
       "emptyTitle": "Belum ada papan",
-      "choose": "Pilih papan, sekarang {{title}}"
+      "choose": "Pilih papan, sekarang {{title}}",
+      "teamWaitTitle": "Papan tim belum siap",
+      "teamWaitOwner": "Papannya muncul sendiri begitu perangkat ini tersambung ke internet.",
+      "teamWaitMember": "Papannya muncul setelah pemilik tim membuka halaman ini."
     },
     "column": {
       "settings": "Atur kolom {{title}}",
