@@ -207,7 +207,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{pengunggah}/{board}/scene-v{n}-{acak}.blb`, `frame-{acak}.png` (sampul kartu), `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88); anggota ruang membaca berdasarkan id papan di folder kedua (About #176).
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–21 **sudah diterapkan ke project cloud** (1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–33 **sudah diterapkan ke project cloud** (12 terakhir pada 2026-12-29; 1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|

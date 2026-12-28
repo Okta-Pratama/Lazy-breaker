@@ -11,7 +11,7 @@
 **Commit:**
 - `338f193` fix(app): data akun yang gagal diambil karena server tidak lagi disebut internet terputus
 - docs: commit dokumen ini sendiri
-**Catatan:** `main` (PR 17, 2026-12-26) memuat aplikasi baru, sedangkan cloud belum punya 6 tabelnya, jadi setiap unduhan pertama gagal. Obatnya mengirim 12 migration, menunggu izin pemilik. Tes unit 1.983 lulus. Tes browser tidak dijalankan karena Docker mati.
+**Catatan:** `main` (PR 17, 2026-12-26) memuat aplikasi baru, sedangkan cloud belum punya 6 tabelnya, jadi setiap unduhan pertama gagal. 12 migration dikirim ke cloud hari yang sama atas izin pemilik, dan semua tabel sudah terbaca. Tes unit 1.983 lulus. Tes browser tidak dijalankan karena Docker mati.
 
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Pengaturan (branch `feat/ux-awam`)
 **Dibuat/diubah:**

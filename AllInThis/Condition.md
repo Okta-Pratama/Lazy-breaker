@@ -45,7 +45,7 @@
 - [x] Revisi pemilik 4: fitur saling terhubung → tahap 6 sampai 8 rencana sembilan poin (buku ke jadwal, rapat ke jadwal dan alarm, tenggat tim di kalender)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
-Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud** (deploy ditunda pemilik, §4). Migration `20261222000001_catalog_server_delete_time.sql`, `20261222000002_catalog_files_hidden_when_deleted.sql`, `20261223000001_storage_cleanup.sql` + fungsi `storage-cleanup`, `20261224000001_personal_realtime.sql`, dan `20261225000001_wake_emergency.sql` juga belum di cloud; aman dikirim kapan saja karena klien tidak bergantung padanya. **Kecuali** `20261225000002_whiteboard_frames.sql` `20261225000003_profiles.sql`, `20261225000004_space_meetings.sql`, `20261225000005_notebooks.sql`, dan `20261225000006_profile_books.sql`: wajib di cloud **sebelum** versi aplikasi ini dipakai dengan cloud. Tanpa itu, menyimpan kartu dan sinkron berhenti.
+Semua migration sudah di cloud (2026-12-29). Fungsi `coach-weekly` dan `storage-cleanup` **belum** (deploy ditunda pemilik, §4).
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
@@ -65,13 +65,13 @@ Fase 9: migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **be
 | 6 Guard Android | ✅ Selesai | `fase-6-guard-android.md` (HP fisik + baterai 24 jam) |
 | 7 Guard Windows | ✅ Selesai (PR #3), CI Windows hijau | `fase-7-guard-windows.md` (laptop Windows) |
 | 8 Wake Up | ✅ Selesai (PR #4) | `fase-8-wake-up.md` (HP fisik: Doze, terkunci, kamera, gelap) |
-| 9 AI Coach | ✅ Selesai (PR #5); migration & fungsi **belum di cloud** | `fase-9-ai-coach.md` (cloud + kunci Claude) |
+| 9 AI Coach | ✅ Selesai (PR #5); migration sudah di cloud, fungsinya **belum** | `fase-9-ai-coach.md` (cloud + kunci Claude) |
 | 10 Polish & Rilis | 🚧 Polish (branch lokal); rilis ditunda | — |
 
 Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 2. Yang Sudah Berjalan
-- **Database:** 21 migration, semuanya sudah diterapkan ke project cloud `Lazy-breaker` (terakhir `20261214000001_finance.sql`, 2026-12-14). RLS di semua tabel, 4 bucket Storage privat, trigger data awal saat mendaftar. Ringkasan skema: `Tech.md` §3.
+- **Database:** 33 migration, semuanya sudah diterapkan ke project cloud `Lazy-breaker` (terakhir `20261225000007_design_components.sql`, 2026-12-29). RLS di semua tabel, 4 bucket Storage privat, trigger data awal saat mendaftar. Ringkasan skema: `Tech.md` §3.
 - **Tes database:** `supabase/tests/` (pgTAP, 22 file, 252 tes, terakhir lulus 2026-12-14 di Windows). CI `db.yml` menjalankan migration + pgTAP + cek tipe + E2E.
 - **Aplikasi (web, Android, Windows dari satu kode React):** auth + onboarding + sync offline-first; Buku (pustaka = katalog admin, reader PDF & EPUB); Jadwal (sholat, bentrok, persiapan, pengingat Android/Windows/web); Produktif (catatan waktu, tugas & papan, timer, pengingat istirahat, statistik & skor); Workspace (Excalidraw, `.blb` di Storage, gabung per elemen, ekspor/impor); Ruang Tim (undangan, peran, komentar, riwayat, notifikasi); Tracking Tim (status langsung Realtime, idle web, laporan + CSV); Keuangan (pos & pembagian gaji, pengeluaran, jatah harian, penutupan periode, target, laporan); Lazy Guard Android (kuota adaptif, layar blokir, Lazy Lock, darurat, statistik); landing page `/welcome`.
 - **Setelah semua tahap (2026-12-25):** lint dan typecheck bersih; core 820, platform 56, db 101, ui 55, app 430; pgTAP 375 (32 file); E2E 12/12, offline 1/1, buku dan papan tulis di bawah CSP Tauri 2/2; build Android berhasil. Belum ada yang diuji di HP fisik.
@@ -85,7 +85,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - APK Android sudah pernah terbangun (di Windows) tetapi **belum pernah dipasang di HP fisik**.
 - Job CI & E2E baru terpicu oleh pull request/push ke `main`; status CI GitHub setelah merge 2026-12-14 belum dicek.
 - Project cloud: **belum ada akun dan admin katalog**, pengaturan Auth (Site URL & Redirect URLs) belum dipastikan (§6).
-- Hosting web **sudah tayang** di https://lazy-breaker.vercel.app (dicek 2026-12-25, isi = `main` PR #14: tab Buku di sana baru berisi papan tulis; buku sendiri masih di `feat/ux-awam`). Sebelum digabung, 12 migration harus dikirim ke cloud dulu. Belum ada header keamanan, metadata pratinjau, dan domain sendiri.
+- Hosting web **sudah tayang** di https://lazy-breaker.vercel.app (dicek 2026-12-29, isinya sudah memuat Produktif gabungan dan papan rancangan dari `main` PR 17; perbaikan Pengaturan masih di `feat/ux-awam`). Belum ada header keamanan, metadata pratinjau, dan domain sendiri.
 - Login Google (opsional) belum. Wake Up belum pernah berbunyi di HP fisik.
 - Deep link `com.oktapratama.lazybreaker://auth-callback` (konfirmasi/reset email di Android & Windows) belum dipasang; di web sudah jalan.
 - Idle Android (layar mati) untuk Tracking Tim belum dibuat; `IdlePort` Android masih adapter web.
@@ -108,7 +108,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - Dicoba di Chromium dengan HP tiruan: 18 alur, 320 sampai 1920 px, terang dan gelap, huruf 200%, dua bahasa, dan keyboard saja. **HP fisik belum**: bunyi, getar, kamera, layar kunci sungguhan, dan suara di "Dengarkan".
   - Android 13 ke atas bisa mengunci sakelar izin untuk APK yang dipasang di luar Play Store ("setelan terbatas"). Petunjuknya belum ada di aplikasi; dicatat untuk diuji di `docs/manual-tests/penjaga.md`.
   - Menahan tombol Darurat 3 detik belum terbukti di emulator maupun HP fisik (`docs/manual-tests/penjaga.md`). Senyap, getar, dan alarm dibungkam sudah terbukti di emulator Android 17.
-  - Migration `20261225000001_wake_emergency.sql` **belum di cloud**. Sebelum dikirim, server cloud menolak catatan alarm darurat; alarmnya sendiri tetap berhenti.
+  - Migration `20261225000001_wake_emergency.sql` sudah di cloud (2026-12-29), jadi catatan alarm darurat sekarang diterima server.
   - Jam senyap dikirim ke HP untuk 7 hari ke depan; kalau aplikasi tidak dibuka lebih lama dari itu, senyap otomatis berhenti sampai dibuka lagi.
   - Layar alarm dan layar blokir Android masih memakai warna oranye lama.
 - **Gaya Garis Ukur (2026-12-24, About #163–#164):**
@@ -122,7 +122,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - Template email Indonesia baru berlaku di Supabase lokal; di cloud harus ditempel manual (§7).
   - Urungkan hanya muncul beberapa detik; tidak ada tempat sampah.
 - **Saran mingguan (AI Coach, Fase 9):**
-  - Belum pernah memanggil Claude sungguhan; migration `20261221000001_coach_cron.sql` dan fungsi `coach-weekly` **belum di cloud**, jadi tombol "Buat sekarang" di mode cloud saat ini gagal dengan penjelasan di layarnya.
+  - Belum pernah memanggil Claude sungguhan; fungsi `coach-weekly` **belum di cloud**, jadi tombol "Buat sekarang" di mode cloud saat ini gagal dengan penjelasan di layarnya.
   - Aturan minggu yang baru (Senin sampai Rabu membaca minggu sebelumnya, About #230) ada di bundle yang sama, jadi ikut berlaku saat fungsinya dikirim.
   - Bundle `supabase/functions/_shared/coach-core.js` harus dibuat ulang (`pnpm coach:bundle`) setiap kali `packages/core` berubah; tes `coach-bundle` mengingatkan.
   - Laporan cron hanya dibuat paling cepat pada menit ke-5 setelah jam pilihan; maksimal 25 laporan per putaran (sisanya jam berikutnya).
@@ -152,7 +152,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
   - **EPUB:** CSP tingkat aplikasi ada di Windows (Fase 7) tetapi belum di web/Android (konten buku dijaga 3 lapis, About #55); di mode gulir, gulir pertama setelah foliate menata ulang bab tidak memperbarui posisi (upstream); panel pengaturan menyusul ±1 detik bila diklik cepat; buku tata letak tetap hanya bisa ganti tema.
   - **Sisa review akhir Fase 2 (minor, ditunda):** file katalog yatim jika baris ditolak RLS (dibersihkan `storage-cleanup` setelah deploy); setiap konfirmasi password admin membuat sesi login baru. Sudah diperbaiki 2026-12-22: mulai dibaca, label & highlight ganda, sampul kedaluwarsa, jam hapus katalog, file katalog terhapus tidak terbaca (About #146–#148).
 - **Temuan minor review akhir Fase 1 (sisa, ditunda):** halaman daftar membocorkan email terdaftar (keputusan pemilik); schema `tests` memberi akses ke anon (**jangan** jalankan `supabase test db --linked`). Sudah diperbaiki 2026-12-22: Keluar menggantung (batas waktu fetch), onboarding tanpa profil, layar kosong saat sync pertama, 23503, PGRST205, peringatan Keluar & antrean gagal, placeholder email (About #142–#144).
-- **Realtime:** ruang tim (Presence + bel) dan Ruang Pribadi (bel, About #153) sudah ada di kode, tetapi **Realtime pribadi butuh migration `20261224000001_personal_realtime.sql` di cloud**; sebelum itu data pribadi tetap lewat sync ±30 detik. Belum pernah diuji terhadap Realtime **cloud** (status langsung tim maupun pribadi). Tidak berlangganan saat offline; perangkat yang membuka aplikasi memakai 1 koneksi Realtime (kuota gratis 200 bersamaan).
+- **Realtime:** ruang tim (Presence + bel) dan Ruang Pribadi (bel, About #153) sudah ada di kode, tetapi migration untuk Realtime pribadi baru dikirim ke cloud 2026-12-29. Belum pernah diuji terhadap Realtime **cloud** (status langsung tim maupun pribadi). Tidak berlangganan saat offline; perangkat yang membuka aplikasi memakai 1 koneksi Realtime (kuota gratis 200 bersamaan).
 - **Idle:** di web hanya dari input di jendela aplikasi; di Windows dari seluruh sistem (Fase 7, belum diuji di Windows).
 - Keluar saat offline menghapus perubahan yang belum terkirim (ada konfirmasi yang menyebut jumlahnya).
 - Profil gagal tersinkron saat pertama masuk di perangkat baru (offline) → "Butuh internet sekali untuk memulai".
@@ -203,13 +203,13 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Waktu sholat dites terhadap angka **sekunder** (api.myquran.com) untuk Jakarta, Surabaya, Kota Probolinggo (6 Des 2026). Cocokkan langsung di https://bimasislam.kemenag.go.id/jadwalshalat.
 
 ## 6. Langkah Berikutnya
-- ⚠️ **Paling mendesak: kirim 12 migration ke cloud.** `main` sudah memuat aplikasi baru (PR 17, 2026-12-26), tetapi cloud belum punya `notebooks`, `notebook_pages`, `space_meetings`, `space_meeting_replies`, `whiteboard_frames`, dan `design_components`. Akibatnya website menampilkan "Datamu belum lengkap di perangkat ini". Perintahnya `supabase db push --remote`, sesudah pemilik setuju.
+- ✅ 12 migration dikirim ke cloud 2026-12-29 atas izin pemilik; 44 tabel dan semua kolomnya terbaca. Menunggu pemilik memastikan website terbuka normal dengan akunnya.
 - **Tampilan:** [`docs/kekurangan-tampilan.md`](../docs/kekurangan-tampilan.md) (T1–T86, status di bagian atas) dan [`docs/gaya-desain.md`](../docs/gaya-desain.md) (aturan, letak kode, dan urutan pengerjaan). Keenam halaman di sidebar selesai (`docs/uji-pemakaian.md`). Yang tersisa: T21, T22, T50, dan T67 sebagian, T80 dan T81 di halaman depan, dan yang menunggu keputusan pemilik (§7).
 
 0. **Daftar lengkap kekurangan sebelum publikasi:** [`docs/kesiapan-publikasi.md`](../docs/kesiapan-publikasi.md) (audit 2026-12-23, urutan pengerjaan di bagian akhir). Paling mendesak: email pendaftaran (SMTP), hapus akun, kebijakan privasi, izin lokasi Android, papan tugas meluber di HP. Menunggu pemilik memilih mulai dari mana. Logo & ikon (A8) sudah selesai; ikon Windows belum dilihat di Windows sungguhan. Nama aplikasi sudah disamakan menjadi "Lazybreaker" (About #157); prompt Coach ikut berubah dan terbawa saat `coach-weekly` di-deploy.
 1. Push branch `feat/ux-awam` → PR → merge (bila pemilik mau); Vercel ikut memperbarui website. Uji manual: buka website tanpa masuk (harus landing), Coba via web → daftar; di PC cek halaman masuk terbagi; di HP cek Hari Ini, Produktif (timer berjalan), dan tema gelap.
 2. **Revisi sembilan poin** (About #170, #171): mulai dari tahap 1 dan 2 setelah pemilik setuju. Ide terkait: timer yang berjalan bisa tampil di kartu Sekarang di Hari Ini.
-3. **Fase 9 ke cloud** (saat pemilik siap): `db push --remote` (dry-run dulu; akan ada 12 migration, termasuk `20261225000002_whiteboard_frames.sql`, `20261225000003_profiles.sql`, `20261225000004_space_meetings.sql`, dan `20261225000005_notebooks.sql`) → `functions deploy coach-weekly` dan `storage-cleanup` → `functions deploy coach-weekly` → secrets → Vault (`fase-9-ai-coach.md`).
+3. **Fase 9 ke cloud** (saat pemilik siap): `functions deploy coach-weekly` dan `storage-cleanup` → secrets → Vault (`fase-9-ai-coach.md`). Migration-nya sudah terkirim.
 4. **Uji manual** (tabel §1): Wake Up & Guard di HP fisik, Guard Windows di laptop, Keuangan offline → online.
 5. **Cloud & hosting:** akun admin, URL Configuration, Vercel (§5, README).
 6. Branch lama `fix/ci-e2e-realtime` dan `backup/fase-7-sebelum-rewrite` boleh dihapus setelah merge (tanya pemilik).
