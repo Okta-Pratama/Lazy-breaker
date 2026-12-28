@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Satu papan otomatis untuk setiap tim (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/lib/use-team-board.ts` + `ensureTeamBoard`: papan tim dibuat sendiri, sekali saja (About #246)
+- `SpaceBoard`: tim tanpa Papan baru dan pilihan papan; di HP tombol Saring sebaris dengan saringan orang
+- Rincian tugas, Hari Ini, dan Rapat menulis nama tim, bukan "Papan Utama"
+**Commit:**
+- `02bd1f9` feat(productivity): tiap tim langsung punya satu papan
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 638 lulus; E2E `spaces`, `productivity`, `teamtrack` lulus. Dua perangkat pemilik yang membuka tim lama bersamaan menghasilkan satu papan di server lokal. Tes profil yang sesekali gagal (tidak menunggu halaman) dibetulkan.
+
 ## 2026-12-29 · Fase 10 · Buku catatan jadi folio bergaris (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/notebook/page.ts`: kertas 716 × 1099 satuan (215 × 330 mm), 37 baris; tulisan utama buku lama melebar saat dibaca (About #245)

@@ -32,6 +32,7 @@ perangkat, akun (A/B), dan langkah terakhir.
 
 ## Bekerja bersama
 - [ ] Nama tim ada di sidebar (PC) dan **Lainnya** (HP). Halamannya hanya berisi tugas, rapat, dan buku tim itu; yang dibuat di sana menjadi milik tim.
+- [ ] Tim baru langsung punya satu papan tiga kolom; tidak ada tombol Papan baru.
 - [ ] Tambah tugas di papan tim dan pilih B → di Produktif › Tugas milik B muncul dengan nama timnya. Selesaikan dari sana → di papan tim ikut selesai.
 - [ ] Saring **Tugasku** dan **Belum ada yang ambil** menampilkan tugas yang benar.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).

@@ -133,7 +133,7 @@
 - Baris ruang buatan anggota lain dikirim sebagai **update (PATCH)**, bukan upsert, karena `INSERT … ON CONFLICT` tetap diperiksa policy INSERT (`user_id = auth.uid()`).
 
 ## 8. Tampilan & Navigasi
-- Halaman tim: tab **Tugas · Rapat · Buku · Anggota** (About #244, dulu tab Produktif dengan pemilih ruang, #166). Papan tugas langsung terbuka; tiap kartu menulis siapa yang mengerjakan, milikku bertepi tegas, dan bisa disaring Semua / Tugasku / Belum ada yang ambil.
+- Halaman tim: tab **Tugas · Rapat · Buku · Anggota** (About #244, dulu tab Produktif dengan pemilih ruang, #166). Tiap tim punya tepat satu papan yang dibuat otomatis (About #246), langsung terbuka; tiap kartu menulis siapa yang mengerjakan, milikku bertepi tegas, dan bisa disaring Semua / Tugasku / Belum ada yang ambil.
 - Produktif menampilkan tugas tim yang ditugaskan kepadaku dan rapat dari semua tim, dengan nama timnya. Tugasnya baris data yang sama, bukan salinan.
 - Rute: `/spaces` (timku, buat, gabung), `/spaces/:id` (halaman tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
 - Hari Ini: bagian "Timmu sekarang" menyebut nama anggota lain yang sedang online, per ruang; hilang bila sepi (About #202).

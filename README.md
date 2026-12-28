@@ -220,7 +220,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 1. **Buat atau gabung tim** (PC: sidebar, HP: **Lainnya**) → **Buat tim** (nama + warna), atau tempel tautan undangan.
 2. Buka timnya → tab **Anggota** → **Undang** → pilih peran → **Buat undangan** → salin/bagikan tautan (tampil sekali). Isi email bila undangan hanya untuk satu akun; penerima melihatnya di atas halaman **Produktif**.
 3. Penerima membuka tautan → masuk → baca layar persetujuan → centang → **Bergabung**.
-4. Halaman tim berisi **Tugas**, **Rapat**, **Buku**, dan **Anggota**. Papannya langsung terbuka dan bisa disaring: Semua, Tugasku, Belum ada yang ambil. Saat menambah tugas, pilih siapa yang mengerjakan. Komentar ada di rincian tugas (ketik `@` untuk menyebut anggota).
+4. Halaman tim berisi **Tugas**, **Rapat**, **Buku**, dan **Anggota**. Setiap tim punya satu papan yang langsung ada, dan bisa disaring: Semua, Tugasku, Belum ada yang ambil. Saat menambah tugas, pilih siapa yang mengerjakan. Komentar ada di rincian tugas (ketik `@` untuk menyebut anggota).
 5. Tombol pengaturan di kanan atas halaman tim: atur peran (pilih **Pemilik** untuk memindahkan kepemilikan), nama, warna, dan batas tidak ada aktivitas, atau keluar dan hapus ruang. Riwayat ruang ada di tab **Anggota**.
 
 **Tracking Tim:**
