@@ -15,7 +15,7 @@ perangkat dan langkah terakhir.
 
 ## Tugas dan papan (HP & desktop)
 - [ ] **Tugasku**: buka Produktif › Tugas, tulis tugas baru, tekan **Tambah** → langsung ada di atas. Tekan lingkarannya → selesai, dan **Urungkan** mengembalikannya.
-- [ ] **Geser tugas dengan jari** (Android): buka satu papan, tahan tugas ±¼ detik lalu geser ke kolom lain. Menggulir papan ke samping tanpa menahan **tidak** ikut menggeser tugas.
+- [ ] **Geser tugas dengan jari** (Android): Produktif › Tugas › **Papan**, tahan tugas ±¼ detik lalu geser ke kolom lain. Menggulir papan ke samping tanpa menahan **tidak** ikut menggeser tugas.
 - [ ] **Geser kolom**: ikon pengaturan di judul kolom › **Geser ke kiri / kanan** (jari), atau tarik judulnya (mouse).
 - [ ] Tugas yang digeser ke kolom **Selesai** dicoret; dikembalikan → tidak selesai lagi.
 - [ ] **Keyboard** (desktop): Tab ke pegangan ⠿ tugas (muncul saat difokus) → Spasi → panah → Spasi; Enter pada judulnya tetap membuka rincian.
@@ -24,12 +24,13 @@ perangkat dan langkah terakhir.
 
 ## Timer
 - [ ] **Mulai fokus** → pilih jenis → **Mulai**: bar timer tampil di atas di semua layar (pindah ke Jadwal, Buku, Pengaturan: bar tetap ada).
+- [ ] ▶ di tugas → tugasnya pindah ke **Sedang Dikerjakan** dan menulis waktu yang berjalan. **Selesai** › **Sudah selesai** › **Simpan** → pindah ke kolom Selesai.
 - [ ] ▶ di tugas yang sudah punya jenis langsung mulai; tugas tanpa jenis membuka pilihan jenis.
 - [ ] **Jeda** → angka berhenti; **Lanjut** → angka jalan lagi dari titik jeda.
-- [ ] **Ingatkan istirahat**: nyalakan saklarnya, tekan **Mulai**, lalu **kunci layar HP**. Setelah 25 menit ada notifikasi "Waktunya istirahat", 5 menit kemudian "Istirahat selesai". Ketuk → tab Fokus terbuka. Menit istirahat **tidak** masuk lamanya, dan tidak muncul pertanyaan "Tadi sempat berhenti?".
+- [ ] **Ingatkan istirahat**: nyalakan saklarnya, tekan **Mulai**, lalu **kunci layar HP**. Setelah 25 menit ada notifikasi "Waktunya istirahat", 5 menit kemudian "Istirahat selesai". Ketuk → tab Tugas terbuka. Menit istirahat **tidak** masuk lamanya, dan tidak muncul pertanyaan "Tadi sempat berhenti?".
 - [ ] Tekan **Selesai** atau **Jeda** sebelum 25 menit → pengingatnya batal.
 - [ ] **Tutup aplikasi lalu buka lagi** (Android: geser dari Recent; web: tutup tab) → sesi masih berjalan, angka benar.
-- [ ] **Dialog selesai**: ubah jenis, isi catatan, pilih seberapa fokus 1–5, **Simpan**. Coba juga **Belum selesai** dan **Buang** (konfirmasi muncul, waktunya tidak tercatat).
+- [ ] **Dialog selesai**: ubah jenis, isi catatan, pilih seberapa fokus 1–5, **Simpan**. Coba juga **Lanjut dulu** dan **Buang** (konfirmasi muncul, waktunya tidak tercatat).
 - [ ] **Selesaikan yang tadi dulu?**: saat timer berjalan, tekan ▶ di tugas lain → dialog muncul → **Simpan, lalu mulai** → yang lama tersimpan, yang baru berjalan.
 - [ ] **Dua perangkat**: mulai sesi di HP, lalu (tanpa menyelesaikannya) mulai sesi di web. Setelah sinkron (≤ 30 detik / buka ulang app), hanya sesi **terbaru** yang berjalan; sesi lama berakhir tepat saat sesi baru dimulai.
 - [ ] **Lupa matikan**: Pengaturan bawaan 4 jam. (Opsional, lama) biarkan sesi tanpa menyentuh aplikasi > 4 jam → muncul "Masih jalan?"; tanpa jawaban sampai batasnya, sesi berhenti di **interaksi terakhir**, bukan di jam sekarang.

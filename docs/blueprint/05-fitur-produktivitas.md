@@ -10,17 +10,17 @@
 
 ## 2. Board (ala Trello)
 - Banyak board. Board default "Papan Utama" dengan kolom *Akan Dikerjakan · Sedang Dikerjakan · Selesai* dibuat saat daftar, di dalam **Ruang Pribadi**.
-- **Ruang:** setiap board milik satu ruang (`space_id`). Fase 4 hanya memakai Ruang Pribadi, tetapi kode dan query sudah menyertakan `space_id` agar Fase 5B tinggal menambah ruang tim. Pemilih ruang di kanan atas layar Produktif muncul mulai Fase 5B.
+- **Ruang:** setiap board milik satu ruang (`space_id`). Fase 4 hanya memakai Ruang Pribadi, tetapi kode dan query sudah menyertakan `space_id` agar Fase 5B tinggal menambah ruang tim. Papan tim ada di halaman timnya (About #244).
 - **Drag & drop** kolom dan kartu dengan `@dnd-kit`, mendukung sentuh, mouse, dan keyboard.
   - `position` bertipe `double precision`: posisi baru = rata-rata dua tetangga. Normalisasi ulang (1, 2, 3, …) jika selisih < 1e-6.
-- **Di layar namanya "tugas", bukan "kartu"** (About #208). Tab Tugas dibuka dengan **Tugasku** dan satu isian "Tulis tugas baru", papannya di samping (PC) atau di bawahnya (HP). Ruang Pribadi memuat tugasku dari semua ruang; ruang tim hanya tugas di tim itu, dan tugas yang ditambah dari sana langsung menjadi tugasku. Tugas pertama membuat "Papan Utama" bila belum ada papan.
+- **Di layar namanya "tugas", bukan "kartu"** (About #208). Tab Tugas berisi timer di atas, lalu **Daftar** (tugasku, termasuk yang ditugaskan kepadaku di tim) atau **Papan** (papan pribadi); pilihannya diingat (About #243). Tugas pertama membuat "Papan Utama" bila belum ada papan.
 - **Isi tugas:** judul, tenggat (jamnya boleh kosong, dianggap 23.59), prioritas, penanggung jawab, checklist, label, catatan (Markdown), dan di dalam lipatan: gambar rancangan dari whiteboard (tampil sebagai sampul, 06 §4.2), tautan ke buku, jenis aktivitas, dan perkiraan menit.
 - **Rinciannya terbuka di tempat** (panel kanan di PC, selayar penuh di HP), dari Hari Ini, tab Tugas, atau papan. Ditutup dengan cara apa pun tetap tersimpan, hanya isian yang diubah, dan bisa diurungkan.
 - Memindahkan kartu ke kolom `is_done_column` mengisi `completed_at`. Memindahkannya keluar mengosongkannya lagi. **Lingkaran** di tugas melakukan hal yang sama tanpa menggeser.
 - **Batas tugas** per kolom (opsional, dulu "Batas WIP"): peringatan visual bila terlampaui.
 - **Saring** (satu tombol): label, prioritas, tenggat (hari ini, minggu ini, terlambat). Halaman Hari Ini menampilkan tugasku: yang terlambat, bertenggat sampai pekan ini, dan yang ditugaskan ke saya; lingkarannya memindahkan kartu ke kolom selesai (About #200).
 - Kartu bertenggat ikut dijadwalkan sebagai pengingat (1 jam sebelum) oleh perencana notifikasi Jadwal.
-- Tombol **▶ Mulai** di kartu memulai sesi dengan `card_id` dan jenis aktivitas kartu.
+- Tombol **▶ Mulai** di kartu memulai sesi dengan `card_id` dan jenis aktivitas kartu, dan memindahkan kartunya ke kolom yang sedang dikerjakan (About #243). **Selesai** menanyakan apakah tugasnya juga beres.
 
 ```
 ┌ Papan Utama                                      [Saring] ┐
@@ -35,7 +35,7 @@
 ```
 
 ## 3. Timer & Sesi Aktivitas
-- **Bar timer global** selalu terlihat saat sesi berjalan, memuat nama pekerjaannya: `Revisi bab 2 23.11  [Jeda] [Selesai]`. Di tab Fokus bar itu tidak tampil karena panelnya sendiri sudah ada di sana (About #207).
+- **Bar timer global** selalu terlihat saat sesi berjalan, memuat nama pekerjaannya: `Revisi bab 2 23.11  [Jeda] [Selesai]`. Di tab Tugas bar itu tidak tampil karena panelnya sendiri sudah ada di sana (About #207).
 - **Hanya satu sesi berjalan** (dijaga index unik di database). Memulai sesi baru menawarkan "Akhiri sesi sebelumnya?".
 - **Durasi tidak bergantung pada timer yang terus jalan.** Yang disimpan hanya `started_at`, jeda, dan `ended_at`, sehingga sesi tetap akurat walaupun aplikasi ditutup, HP restart, atau sesi dilanjutkan di perangkat lain.
 - **Jeda/lanjut:** `paused_at` disimpan lokal, lalu akumulasi masuk ke `paused_seconds`.

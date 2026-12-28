@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Timer menyatu dengan papan, tim punya halaman sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core`: `workingColumn` = kolom tujuan saat timer sebuah tugas dimulai
+- `features/productivity`: tab Tugas berisi `TimerPanel`, Daftar atau Papan (`SpaceBoard`), dan `TodayFocus`; halaman `/focus/log` dan `/spaces/:id` (`TeamHome`); alamat papan lama dialihkan (About #243, #244)
+- `features/spaces`: halaman `/spaces` (timku, buat, gabung); pemilih ruang dan `active-space-store` dihapus
+- `app/layout`: daftar tim di sidebar dan Lainnya
+- Dihapus karena diganti: `StartForm`, `BoardList`, `FocusSettingsButton`, `SpaceSwitcher`, `SpacePage`
+**Commit:**
+- `634d00b` feat(core): kolom tujuan saat timer sebuah tugas dimulai
+- `2a88df7` feat(productivity): timer dan papan tugas di satu tab, tiap tim punya halaman sendiri, pemilih ruang dihapus
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes unit 1.991 lulus (core 1.102, platform 56, db 137, ui 59, app 637), lint, typecheck, dan build bersih. Layarnya dilihat dengan data contoh di 320, 390, dan 1280 px, gelap, dan huruf 200%. Empat berkas E2E sudah disesuaikan tetapi **belum dijalankan** karena Docker mati.
+
 ## 2026-12-29 · Fase 10 · "Datamu belum lengkap" di website (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `apps/app/src/app/FirstSync.tsx`: kendala server punya kalimat sendiri, tidak lagi "Internet terputus" (About #242)

@@ -77,8 +77,8 @@ lazy-breaker/
 │       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
-│       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Fokus, Tugas, Buku, Tim lewat ?view=; BoardPage, StatsPage,
-│       │                           ProductivitySettingsPage), components/ (Fokus: LogPanel, StartForm, BreakSwitch, RunningPanel, TimeLog, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, BoardList,
+│       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Tugas, Buku lewat ?view=; TeamPage = /spaces/:id, LogPage = /focus/log, BoardPage = pengalih alamat papan, StatsPage,
+│       │                           ProductivitySettingsPage), components/ (Waktu: TimerPanel, RunningPanel, TodayFocus, LogPanel, TimeLog, BreakSwitch, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, SpaceBoard = papan di Produktif dan tim · TeamHome = halaman tim,
 │       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · TargetSettings = target di /settings/coach · FocusSettings, ActivityTypes, TypeSheet = /settings/productivity), lib/ (counting = "dihitung untuk target", timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
 │       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCover, AnnotationList, CatalogForm, ReaderLoader,
@@ -94,9 +94,9 @@ lazy-breaker/
 │       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
 │       │                           NotebooksPanel = tab Buku, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
-│       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
+│       ├── features/spaces/        routes/ (SpacesPage = daftar tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (JoinByLink, TeamPanel = tab Anggota, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
-│       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
+│       │                           PendingInviteRedirect, SelectField), lib/ (hooks, team-link, errors, pending-invite, use-join-space)
 │       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, LayersPanel + LayerActions, StylePanel + StyleFields, PenOverlay, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail,
 │       │                           FramePicker, FrameCover, BlobImage, DesignPanel), lib/ (design-items, saver, hooks, actions, linked-frame,
@@ -261,6 +261,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
 - Papan tulis: perubahan yang belum jadi draf saat halaman mati dicatat di localStorage `lb:board-draft:{akun}:{papan}` (`packages/core/src/workspace/draft-note.ts`), dipulihkan `saver.open`/`restore`, dan dihapus saat keluar dari akun (About #197).
+- Tampilan tugas (Daftar/Papan) dan papan terakhir tiap ruang disimpan di localStorage `lb-tasks` (About #243).
 - Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
 
 **Fase 5C (idle & Realtime):**

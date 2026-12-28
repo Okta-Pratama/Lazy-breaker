@@ -31,7 +31,7 @@ Di HP: Hari Ini · Produktif · Keuangan · Alarm · Lainnya (Perkembangan dan P
 ## Poin 2a: Produktif bertab Jadwal · Fokus · Tugas · Buku · Tim
 
 - Produktif terbuka di **Jadwal**, karena itu yang paling sering dilihat. Di Hari Ini ada tautan "Lihat jadwal".
-- Tab Jadwal mengikuti ruang aktif. Ruang Pribadi menampilkan semua jadwal milikku, termasuk rapat dari semua tim. Ruang tim menampilkan rapat dan tenggat tugas tim itu.
+- _(Diganti About #244: rapat tim ada di halaman timnya.)_ Tab Jadwal mengikuti ruang aktif. Ruang Pribadi menampilkan semua jadwal milikku, termasuk rapat dari semua tim. Ruang tim menampilkan rapat dan tenggat tugas tim itu.
 - **Buku** berisi tiga bagian dalam satu halaman: Buku saya, Papan tulis, Bacaan (katalog admin). Tab Papan tulis yang disetujui di About #166 pindah ke sini supaya tabnya tidak menjadi enam.
 - Catatan, sorotan, dan penanda dari bacaan tetap ada, dibuka dari bagian Bacaan.
 - `/schedule`, `/books`, dan `/focus?view=whiteboards` dialihkan. Alamat anak seperti `/schedule/new` dan `/books/:id/read` tidak berubah.

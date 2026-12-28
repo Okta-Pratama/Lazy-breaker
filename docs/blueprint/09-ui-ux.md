@@ -39,6 +39,7 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 - **Buku pindah ke Lainnya.** Tim tidak mendapat tab sendiri: pemilih ruang ada di kanan atas layar Produktif, dengan chip *Board · Whiteboard · Tracking*.
 - **Sejak About #166:** Produktif menampung Workspace dan Ruang Tim sebagai tab *Fokus · Tugas · Papan tulis · Tim* (Tim hanya saat ruang tim aktif). Pemilih ruang selalu tampil; membuat dan bergabung ke ruang tim juga dari sana.
 - **Sejak About #172:** `Hari Ini · Produktif · Keuangan · Alarm · Lainnya`. Jadwal dan Buku menjadi tab Produktif: *Jadwal · Fokus · Tugas · Buku · Tim* (papan tulis ada di tab Buku; Tim hanya saat ruang tim aktif). *Lainnya* berisi Perkembangan dan Pengaturan. Cari adalah lembar yang dibuka dari Hari Ini, tanpa halaman sendiri.
+- **Sejak About #243, #244:** tab Produktif tinggal *Jadwal · Tugas · Buku*; timer ada di tab Tugas. Pemilih ruang dihapus. Tiap tim punya halaman sendiri (*Tugas · Rapat · Buku · Anggota*), terdaftar di bawah judul "Tim" di sidebar PC dan di *Lainnya* di HP.
 - Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Editor papan tulis dan Reader tampil layar penuh (bottom nav disembunyikan).
@@ -68,10 +69,10 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /wakeup              → dialihkan ke /guard
 /wakeup/morning      → Layar pagi
 /coach               → Saran mingguan (?report= membuka laporan lama)
-/spaces              → dialihkan ke Produktif, pemilih ruang terbuka [5B]
-/spaces/:id          → jadikan ruang aktif, buka tab Tim     [5B]
+/spaces              → Timku, buat tim, gabung lewat tautan [5B]
+/spaces/:id          → Halaman tim (?view=meetings|books|people) [5B]
 /spaces/:id/settings → Peran, nama ruang, keluar, hapus      [5B]
-/spaces/:id/tracking → Laporan jam + riwayat (status langsung ada di tab Tim) [5C]
+/spaces/:id/tracking → Laporan jam + riwayat (status langsung ada di tab Anggota) [5C]
 /invite/:token       → Terima undangan (+ persetujuan)       [5B]
 /finance             → Keuangan: uang harian, pos, target (?pocket= membuka lembar pos) [5D]
 /finance/history     → Riwayat: uang keluar, masuk, dan pindah [5D]
@@ -156,7 +157,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 - Hari Ini menyapa ("Selamat siang, Okta") dan, untuk akun baru, menampilkan **Mulai di sini**: buat jadwal pertama, jalankan timer pertama, atur keuangan. Tercentang otomatis dari data, hilang setelah selesai atau ditutup.
 - Perangkat tanpa mouse (tablet) menampilkan nama menu kecil di bawah ikon sidebar, karena tidak punya hover untuk melebarkannya.
 - Form jadwal: isian utama saja (nama, kategori, tanggal, jam, durasi dengan pilihan cepat 30 mnt–2 jam, hari); batas akhir, prioritas, pembatasan HP, pengingat, dan lokasi ada di **Opsi lainnya** dengan ringkasan nilai bawaan. Rutin cukup memilih hari; "Ubah pola" membuka tiap-N/bulanan. Jenis jadwal diurutkan: Sekali, Rutin, Berkala, Rangkaian, Tidur.
-- ~~Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu Ruang Tim ada di sidebar dan Lainnya.~~ Diganti About #166: pemilih ruang selalu tampil di Produktif, dan tidak ada menu Ruang Tim.
+- ~~Pemilih ruang hanya tampil bila pengguna sudah punya ruang tim; menu Ruang Tim ada di sidebar dan Lainnya.~~ Diganti About #166: pemilih ruang selalu tampil di Produktif, dan tidak ada menu Ruang Tim. Diganti lagi About #244: pemilih ruang dihapus, tim ada di sidebar dan Lainnya.
 - **Menu tinggal 6 (About #166, #168, #169, #172):** Statistik dan AI Coach jadi Perkembangan; Lazy Guard dan Wake Up jadi Alarm & Kunci (sempat bernama Penjaga); Jadwal, Buku, Workspace, dan Ruang Tim jadi tab Produktif. Alamat lama tetap jalan.
 - **Buku sendiri (About #182, #183):** selayar penuh di HP (alat di bawah, di atas papan ketik), sidebar tetap ada di PC (dua halaman berdampingan, daftar halaman di kiri). Tab Buku punya tombol sendiri untuk tiap bagian: **Buku baru** dan **Papan baru** (About #184).
 - Layar kosong memberi 2–3 poin manfaat (EmptyState `highlights`); Lazy Guard tanpa data hari ini menampilkan **Cara kerja Waktu Santai**.
@@ -174,7 +175,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 | Alarm & Kunci: kunci aplikasi | Ringkasan, Dari mana angka ini (dulu "Kenapa kuotaku segini"), Aplikasi dibatasi, Statistik, Onboarding izin, Panduan merek HP, Layar blokir (native) |
 | Alarm & Kunci: alarm | Daftar alarm, Editor alarm, Pemilih tantangan, Uji tantangan, Layar alarm/tantangan (native), Riwayat |
 | Perkembangan | 7 hari terakhir, Minggu lalu, Target (dialog), Saran mingguan (persetujuan, laporan, laporan lama), Pengaturan Perkembangan |
-| Ruang Tim (tab Produktif) | Pemilih ruang (sheet), Tim, Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
+| Ruang Tim | Timku, Halaman tim (Tugas, Rapat, Buku, Anggota), Pengaturan ruang, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan, Lembar pos, Catat uang keluar, Catat uang masuk, Pindahkan uang, Riwayat, Pembagian uang, Target, Laporan |
 | Pengaturan | Profil, Email (lembar), Kata sandi (lembar), Data (keadaan, perlu diperiksa, unduh data), satu halaman per fitur, Pengingat, Zona waktu (lembar), Izin di HP ini, Bantuan |
 

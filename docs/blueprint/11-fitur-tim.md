@@ -23,7 +23,7 @@
 - **Ruang** = wadah untuk board dan whiteboard. Mirip *team/workspace* di Trello atau Slack.
 - `kind = 'personal'`: dibuat otomatis saat mendaftar (trigger `handle_new_user`), **tidak bisa** punya anggota lain, tidak bisa dihapus.
 - `kind = 'team'`: dibuat pengguna, punya nama, warna, dan inisial. Pembuatnya menjadi Owner.
-- Pengguna bisa menjadi anggota banyak ruang tim. Pemilih ruang ada di kanan atas layar **Produktif**.
+- Pengguna bisa menjadi anggota banyak ruang tim. Tiap tim punya halaman sendiri, terdaftar di sidebar dan Lainnya (About #244).
 
 ### 3.1 Peran
 | Kemampuan | Owner | Admin | Editor | Viewer |
@@ -133,13 +133,14 @@
 - Baris ruang buatan anggota lain dikirim sebagai **update (PATCH)**, bukan upsert, karena `INSERT … ON CONFLICT` tetap diperiksa policy INSERT (`user_id = auth.uid()`).
 
 ## 8. Tampilan & Navigasi
-- Layar Produktif: pemilih ruang di kanan atas; tab **Fokus · Tugas · Papan tulis · Tim** (About #166, dulu chip Board · Whiteboard · Tracking).
-- Rute: `/spaces` (membuka pemilih ruang), `/spaces/:id` (membuka tab Tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
+- Halaman tim: tab **Tugas · Rapat · Buku · Anggota** (About #244, dulu tab Produktif dengan pemilih ruang, #166). Papan tugas langsung terbuka; tiap kartu menulis siapa yang mengerjakan, milikku bertepi tegas, dan bisa disaring Semua / Tugasku / Belum ada yang ambil.
+- Produktif menampilkan tugas tim yang ditugaskan kepadaku dan rapat dari semua tim, dengan nama timnya. Tugasnya baris data yang sama, bukan salinan.
+- Rute: `/spaces` (timku, buat, gabung), `/spaces/:id` (halaman tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
 - Hari Ini: bagian "Timmu sekarang" menyebut nama anggota lain yang sedang online, per ruang; hilang bila sepi (About #202).
 - Detail desain di demo dan 09 §3, §6.
 
 ### Rapat tim (About #180)
-Tab Jadwal di ruang tim menampilkan rapat 14 hari ke depan bersama tenggat tugas. Pemilik, Admin, dan Penyunting membuat rapat; semua anggota menjawab Datang, Mungkin, atau Tidak. Rapat tampil di jadwal setiap anggota kecuali yang menjawab Tidak. Alarm bersifat pribadi. Batas: rapat baru sampai saat anggota membuka aplikasi dengan internet.
+Tab Rapat di halaman tim menampilkan rapat 14 hari ke depan bersama tenggat tugas. Pemilik, Admin, dan Penyunting membuat rapat; semua anggota menjawab Datang, Mungkin, atau Tidak. Rapat tampil di jadwal setiap anggota kecuali yang menjawab Tidak. Alarm bersifat pribadi. Batas: rapat baru sampai saat anggota membuka aplikasi dengan internet.
 
 ## 9. Definition of Done
 ### Fase 4 (tambahan fondasi ruang)
