@@ -74,7 +74,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 | Jadwal | Pengingat tanggal gajian dan tagihan berulang (dibuat sebagai pengingat di perencana notifikasi, bukan event jadwal yang bisa bentrok) |
 | Pengingat malam | Opsional: "Sudah catat pengeluaran hari ini?" pada jam pilihan (default 21:00) |
 | AI Coach | **Opt-in terpisah** (`user_settings.coach.includeFinance`, default `false`). Hanya menerima agregat per pos (persen terpakai, lewat batas ya/tidak), tidak pernah daftar transaksi atau catatan |
-| Ruang Tim | **Tidak ada.** Keuangan tidak pernah terlihat oleh anggota tim mana pun |
+| Ruang Tim | **Tidak ada.** Keuangan pribadi tidak pernah terlihat oleh anggota tim mana pun. Uang tim dicatat terpisah (11 §4, About #251) |
 
 ## 7. Privasi & Keamanan
 - Semua tabel memakai RLS `user_id = auth.uid()` (pola lama), 4 policy, tes pgTAP.
@@ -104,7 +104,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 Sama di Android, Windows, dan Web (murni UI + data, tanpa kode native). Bisa dipakai offline.
 
 ## 10. Bukan Cakupan v1
-Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/aset, keuangan bersama pasangan atau tim, utang-piutang.
+Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/aset, keuangan bersama pasangan, utang-piutang. _Keuangan tim masuk cakupan sejak About #251, di tabel sendiri (11 §4)._
 
 ## 11. Definition of Done (Fase 5D)
 - [x] Migration 5 tabel + `user_settings.finance` + RLS + pgTAP hijau; `pnpm db:types`

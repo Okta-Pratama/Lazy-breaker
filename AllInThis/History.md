@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Keuangan tim (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261229000002_space_money.sql`: `space_projects`, `space_money`, bucket `space-receipts`, pembersih file yatim mengenal nota (**baru di lokal, belum di cloud**)
+- `packages/core/src/finance/team-money.ts`: sisa tim, per project, anggaran, dan CSV; izin `add_deposit` dan `manage_money`
+- `features/team-money/`: `TeamMoneyPanel`, `EntrySheet`, `ProjectSheet`; bagian Keuangan di sidebar dan halaman tim (About #251)
+- Dua tes lama dibuat menunggu layar: detail tugas dan ganti akun
+**Commit:**
+- `fa31e15` feat(db): project dan catatan uang tim, nota, dan aksesnya
+- `c8d109f` feat(core): hitungan sisa dan anggaran uang tim, izin mencatat
+- `c18a9db` test(app): tes ganti akun menunggu halaman tampil dulu
+- `1556082` feat(spaces): halaman Keuangan di tim
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 649, core 1117, db 137, database 422 lulus; tes browser Produktif, sidebar, ruang tim, tracking lulus. Dicoba dengan dua akun di browser: setoran dan nota anggota sampai ke pemilik tanpa muat ulang. Dilihat di 320, 390, dan 1600 px. Belum dicoba di HP fisik.
+
 ## 2026-12-29 · Fase 10 · Papan dan isi tugas ala Trello, lampiran, beberapa checklist (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261229000001_card_attachments.sql`: tabel lampiran, bucket `card-files`, pembersih file yatim mengenal lampiran (**baru di lokal, belum di cloud**)

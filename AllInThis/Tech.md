@@ -43,7 +43,7 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 34 migration (lihat §3)
+│   ├── migrations/                 35 migration (lihat §3)
 │   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
 │   ├── tests/                      pgTAP: 000_setup + 26 file (284 tes)
 │   └── seed.sql
@@ -97,6 +97,7 @@ lazy-breaker/
 │       ├── features/spaces/        routes/ (SpacesPage = daftar tim, InvitePage, InviteByIdPage), components/ (JoinByLink, TeamPanel = panel anggota + pengaturan, TeamSettings, MemberFaces = foto bertumpuk, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, team-link, errors, pending-invite, use-join-space)
+│       ├── features/team-money/    keuangan tim (About #251): components/ (TeamMoneyPanel, EntrySheet, ProjectSheet), lib/use-team-money; dimuat saat tab Keuangan tim dibuka
 │       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardTile = papan di rak, NewWhiteboard = buat + buka berkas, WhiteboardEditor, LayersPanel + LayerActions, StylePanel + StyleFields, PenOverlay, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail,
 │       │                           FramePicker, FrameCover, BlobImage, DesignPanel), lib/ (design-items, saver, hooks, actions, linked-frame,
@@ -178,6 +179,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `space_invites` | space_id, user_id (pengundang), email (null = tautan), role (admin/editor/viewer), token_hash (SHA-256), expires_at, max_uses, used_count, revoked_at | **5B, tidak disinkronkan** (online saja). Dibuat lewat RPC `create_space_invite`; dibaca & dicabut owner/admin |
 | `card_comments` | space_id, card_id, user_id (penulis), body, mentions uuid[] | **5B.** FK (card_id, space_id); semua anggota (termasuk viewer) boleh berkomentar; ubah/hapus hanya penulis |
 | `card_attachments` | space_id, card_id, user_id, name, url **atau** file_path, mime_type, size_bytes | **About #249.** FK (card_id, space_id); anggota melihat, editor ke atas menambah/menghapus; tautan hanya http(s); berkas di bucket `card-files` `{space_id}/{card_id}/…` (10 MB) |
+| `space_projects` | space_id, user_id (pembuat), name, budget (rupiah, null) | **About #251.** Semua anggota melihat; tulis: admin ke atas |
+| `space_money` | space_id, user_id (pencatat), project_id (null = Umum), card_id, kind (in/out), amount, entry_date, note, receipt_path/name/type | **About #251.** FK (project_id, space_id) dan (card_id, space_id), set null; tulis lewat `can_write_space_money`: admin semuanya, editor hanya `in` miliknya; nota di bucket `space-receipts` `{space_id}/{user_id}/…` (10 MB, gambar/PDF) |
 | `space_activity` | space_id, user_id (pelaku), kind, ref_table, ref_id, payload | **5B.** Hanya ditambah, ditulis trigger (kartu dibuat/dipindah/selesai/ditugaskan, komentar, anggota masuk/keluar/dikeluarkan/ganti peran); dibaca anggota |
 | `events` | kind, start_date, start_time, duration_minutes, rrule, until_date, anchor_event_id, anchor_offset_minutes, priority, guard_mode, reminder_offsets | self (step → anchor), → event_exceptions, checkins, wake_alarms |
 | `event_exceptions` | event_id, occurrence_date, action, new_start_time | → events |
@@ -245,6 +248,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000006_profile_books.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_member_profile` menambah `books_written` (jumlah buku yang ditulis; hanya bila anggota mengizinkan angkanya terlihat) |
 | `20261225000007_design_components.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `design_components` (Komponen saya) + RLS pemilik + Realtime (About #192) |
 | `20261229000001_card_attachments.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
+| `20261229000002_space_money.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 32 file, 374 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

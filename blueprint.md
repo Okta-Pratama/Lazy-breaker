@@ -61,7 +61,7 @@ Pembedanya dengan aplikasi to-do atau pemblokir aplikasi biasa: **semua fitur sa
 - Kontrol orang tua (mengatur perangkat orang lain). Lazy Breaker adalah alat **disiplin diri**.
 - Fitur sosial seperti leaderboard dan teman.
 - Menggambar bersama secara live di satu whiteboard dengan kursor anggota (v2). *Ruang tim, undangan, assignee, komentar, dan tracking tim **masuk v1** sejak blueprint 1.1 (Fase 5B–5C, lihat 11).*
-- Koneksi ke rekening bank/e-wallet, investasi, dan keuangan bersama (lihat 12 §10).
+- Koneksi ke rekening bank/e-wallet, investasi, dan keuangan bersama pasangan (lihat 12 §10). Catatan uang tim per project ada sejak About #251 (11 §4).
 - Distribusi buku berhak cipta. Modul Buku hanya untuk file milik pengguna, domain publik, atau katalog Insbook yang memang sudah ada.
 
 ### Anti-Goal (dianggap GAGAL walaupun secara teknis berfungsi)

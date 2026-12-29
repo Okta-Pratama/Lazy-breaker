@@ -28,10 +28,9 @@
 - [x] **Satu papan otomatis per tim** (About #246), tanpa migration
 - [x] **Satu rak buku + papan tulis, bagian tim di sidebar, panel anggota + pengaturan, saringan orang berfoto** (About #247, #248), menunggu tinjauan pemilik; belum dicoba di HP fisik
 - [x] **Papan dan isi tugas ala Trello, lampiran, beberapa checklist, timer di halaman tim** (About #249, #250), menunggu tinjauan pemilik; belum dicoba di HP fisik. ⚠️ Migration `20261229000001` harus dikirim ke cloud sebelum branch ini di-merge
-- [ ] **Keuangan tim (uang masuk dan keluar per project)**: rancangan ditunjukkan ke pemilik, belum dibuat
+- [x] **Keuangan tim: uang masuk dan keluar per project** (About #251), menunggu tinjauan pemilik; belum dicoba di HP fisik. Uji manual: `docs/manual-tests/keuangan-tim.md`. ⚠️ Migration `20261229000002` juga harus dikirim ke cloud sebelum branch ini di-merge
 - [x] **Buku catatan jadi folio bergaris** 37 baris (About #245), menunggu tinjauan pemilik; membesar saat menulis dan cetak folio belum dicoba di HP fisik
-- [ ] Langkah berikutnya dari usulan itu: **kas tim** di halaman tim. Butuh tabel baru, jadi dibahas dulu
-- [ ] Ide pemilik 2026-12-25: **anggaran tim**. Keuangan pribadi tetap tertutup; uang pribadi yang disisihkan muncul di tim sebagai setoran. **Diskusi dulu**: menunggu pemilik membenarkan pemahaman ini dan memutuskan siapa yang boleh memakai uang tim. Mengubah blueprint 12 (keuangan tim tadinya di luar cakupan)
+- [x] Ide pemilik 2026-12-25: **anggaran tim** (About #251). Uang pribadi yang disisihkan dicatat di tim sebagai setoran; keuangan pribadi tetap tertutup
 - [x] Revisi sembilan poin (Cari, Produktif + buku sendiri + rapat tim, senyap ikut jadwal, Hari Ini & Pengaturan, Keuangan tidak tetap, profil, nama Penjaga, rumus, halaman buku tetap): delapan tahap di `docs/superpowers/plans/2026-12-25-revisi-lima-poin.md` (About #170–#174). **Semua tahap selesai** (About #172–#174, #178–#183), menunggu review pemilik. Buku sendiri belum diuji di HP fisik: `docs/manual-tests/buku-sendiri.md`. Hasilnya: menu tinggal 6, tab Jadwal · Fokus · Tugas · Buku · Tim, Pengaturan yang dikelompokkan, rumus di papan tulis
 - [x] **Papan tulis untuk merancang, bagian A sampai C** (About #176, #177): papan baru cepat tersimpan, bingkai papan jadi sampul kartu, panel Rancang, papan tim bisa dibuka dan disunting anggota. Belum diuji di HP fisik: `docs/manual-tests/papan-rancangan.md`
 - [x] **Panel Lapisan di papan tulis** (About #186), bagian D dari rencana `docs/superpowers/plans/2026-12-25-papan-lebih-lengkap.md`. Belum diuji di HP fisik: `docs/manual-tests/papan-rancangan.md`
@@ -78,7 +77,7 @@ Semua migration sudah di cloud (2026-12-29). Fungsi `coach-weekly` dan `storage-
 Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 
 ## 2. Yang Sudah Berjalan
-- **Database:** 34 migration. 33 sudah diterapkan ke project cloud `Lazy-breaker` (terakhir `20261225000007_design_components.sql`, 2026-12-29); `20261229000001_card_attachments.sql` **baru di lokal**. RLS di semua tabel, bucket Storage privat, trigger data awal saat mendaftar. Ringkasan skema: `Tech.md` §3.
+- **Database:** 35 migration. 33 sudah diterapkan ke project cloud `Lazy-breaker` (terakhir `20261225000007_design_components.sql`, 2026-12-29); `20261229000001_card_attachments.sql` dan `20261229000002_space_money.sql` **baru di lokal**. RLS di semua tabel, bucket Storage privat, trigger data awal saat mendaftar. Ringkasan skema: `Tech.md` §3.
 - **Tes database:** `supabase/tests/` (pgTAP, 22 file, 252 tes, terakhir lulus 2026-12-14 di Windows). CI `db.yml` menjalankan migration + pgTAP + cek tipe + E2E.
 - **Aplikasi (web, Android, Windows dari satu kode React):** auth + onboarding + sync offline-first; Buku (pustaka = katalog admin, reader PDF & EPUB); Jadwal (sholat, bentrok, persiapan, pengingat Android/Windows/web); Produktif (catatan waktu, tugas & papan, timer, pengingat istirahat, statistik & skor); Workspace (Excalidraw, `.blb` di Storage, gabung per elemen, ekspor/impor); Ruang Tim (undangan, peran, komentar, riwayat, notifikasi); Tracking Tim (status langsung Realtime, idle web, laporan + CSV); Keuangan (pos & pembagian gaji, pengeluaran, jatah harian, penutupan periode, target, laporan); Lazy Guard Android (kuota adaptif, layar blokir, Lazy Lock, darurat, statistik); landing page `/welcome`.
 - **Setelah semua tahap (2026-12-25):** lint dan typecheck bersih; core 820, platform 56, db 101, ui 55, app 430; pgTAP 375 (32 file); E2E 12/12, offline 1/1, buku dan papan tulis di bawah CSP Tauri 2/2; build Android berhasil. Belum ada yang diuji di HP fisik.
@@ -100,6 +99,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - Pengaturan baca (huruf, spasi, tema) hanya untuk EPUB; PDF hanya zoom.
 
 ## 4. Bug & Keterbatasan yang Diketahui
+- Data lokal yang ditulis tepat saat halaman pertama kali membaca kadang tidak langsung tampil sampai ada perubahan berikutnya. Baru terlihat di tes ganti akun (sekitar 1 dari 5), belum pernah di aplikasi; sebabnya belum dipastikan.
 - **Papan tulis:** perubahan yang belum sempat tersimpan kini dicatat saat halaman mati (About #197). Yang masih bisa hilang: bila aplikasinya mati mendadak tanpa pemberitahuan (baterai habis, macet) dalam 1,5 detik terakhir (paling lama 5 detik bila menggambar tanpa jeda), dan isi gambar baru yang lebih besar dari sekitar 4 MB. Baru diuji di Chromium; HP fisik, Windows, Firefox, dan Safari belum.
 - **Pengingat istirahat (2026-12-26, About #207):** di web hanya berbunyi selama tabnya terbuka; di Android dan Windows lewat sistem. Dengan layar HP terkunci belum diuji (`docs/manual-tests/fase-4-produktif.md`).
 - **Tes yang mengukur waktu** (`combine.test.ts`, form alarm) bisa gagal bila komputer sedang sibuk, misalnya saat tes browser berjalan bersamaan. Ulangi `pnpm test` sendirian sebelum mencari sebabnya di kode.

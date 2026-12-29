@@ -52,6 +52,7 @@
 - **Komentar kartu:** tabel `card_comments`, teks biasa + sebut anggota (`@nama`). Bisa diubah/dihapus oleh penulisnya.
 - **Lampiran tugas (About #249):** tabel `card_attachments`, berkas sampai 10 MB atau tautan; berlaku juga di papan pribadi. Editor ke atas menambah dan menghapus, pembaca hanya membuka.
 - **Timer di halaman tim (About #249):** panel timer yang sama dengan halaman pribadi berada di atas papan. Satu sesi satu baris, dibaca laporan tim dan Perkembangan.
+- **Keuangan tim (About #251):** uang masuk dan keluar per project atau Umum, anggaran project opsional, nota (foto/PDF sampai 10 MB), kaitan ke tugas, unduh CSV. Pemilik/Admin mencatat semuanya dan mengatur project; Editor mencatat, mengubah, dan menghapus setorannya sendiri; Pembaca melihat. Hanya catatan, tidak memindahkan uang. Terpisah dari keuangan pribadi.
 - **Riwayat aktivitas:** tabel `space_activity` (hanya ditambah): kartu dibuat/dipindah/selesai, anggota masuk/keluar, sesi dimulai/selesai, idle dibuang/dihitung. Ditulis oleh trigger database, bukan client, agar tidak bisa dipalsukan.
 - **Notifikasi:** ditugaskan ke kartu, disebut di komentar, kartu saya dipindah ke Selesai. v1: notifikasi lokal saat sync menemukan kejadian baru. Push notification ditunda ke Fase 10.
 - **Whiteboard tim (diputuskan Fase 5B, About #94):** tidak memakai kunci sunting. Penyimpan `.blb` Fase 5 sudah menggabungkan perubahan **per elemen** dari beberapa penyunting (06 §5), dan "salinan konflik" tetap pengaman terakhir. Jadi whiteboard tim bisa disunting siapa pun yang berperan Editor ke atas, termasuk offline; Pembaca hanya melihat. _(Sampai 2026-12-25 ini tidak benar-benar berjalan: berkas papan dan penyimpanannya hanya terbuka untuk pembuatnya. Diperbaiki, About #176.)_ Kolom `lock_user_id`/`lock_expires_at` dibiarkan untuk v2 (menggambar bersama secara live).
@@ -109,6 +110,8 @@
 | `space_invites` | `id`, `space_id`, `email` (nullable), `role`, `token_hash`, `expires_at`, `max_uses`, `used_count`, `created_by`, `revoked_at` | Tidak pernah menyimpan token mentah |
 | `card_comments` | `id`, `space_id`, `card_id`, `user_id` (penulis), `body`, `mentions uuid[]`, timestamps, `deleted_at` | FK `(card_id, space_id)` |
 | `card_attachments` | `id`, `space_id`, `card_id`, `user_id`, `name`, `url` atau `file_path`, `mime_type`, `size_bytes`, timestamps, `deleted_at` | FK `(card_id, space_id)` |
+| `space_projects` | `id`, `space_id`, `user_id`, `name`, `budget` (rupiah, null), timestamps, `deleted_at` | unik `(id, space_id)` |
+| `space_money` | `id`, `space_id`, `user_id` (pencatat), `project_id` (null = Umum), `card_id`, `kind` (in/out), `amount`, `entry_date`, `note`, `receipt_path/name/type`, timestamps, `deleted_at` | FK `(project_id, space_id)` dan `(card_id, space_id)`, set null |
 | `space_activity` | `id`, `space_id`, `actor_id`, `kind`, `ref_table`, `ref_id`, `payload jsonb`, `created_at` | Hanya ditambah, ditulis trigger; tanpa `updated_at`/`deleted_at` |
 
 ### 7.2 Perubahan tabel lama
