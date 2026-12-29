@@ -11,7 +11,7 @@
 | Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1 (di Windows; belum dipasang di Mac), Kotlin (lewat Android Gradle Plugin) + KSP 2.3.15 |
 | Build web | Vite, @vitejs/plugin-react; vite-plugin-pwa (+ workbox-build, workbox-window) untuk buka tanpa internet | 8.4.0, 6.3.0; 2.0.0 (7.4.1, 7.4.1) |
 | UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
-| Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
+| Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri); landing: Excalifont, disalin dari paket Excalidraw (lisensi OFL 1.1) | 5.3.0 |
 | State & validasi | TanStack Query, Zustand, Zod (skema 24 tabel + user_settings di packages/core) | 5.108.4, 5.1.0, Zod 4.6.7 |
 | ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
@@ -90,8 +90,9 @@ lazy-breaker/
 │       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
 │       ├── features/settings/      routes/ (Settings = empat kelompok, Sync = Data, Reminders, Permissions, Help), components/ (EmailSheet, PasswordSheet,
 │       │                           ZoneRow, SignOutRow, RejectedChanges, ExportSection, Question), lib/ (use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
-│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
-│       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
+│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (TodayLine = kamar + garis hari, Features = tiga gambar,
+│       │                           DayWalk + DayExamples + GuardDemo = contoh satu hari, LandingSections, Sketch = gambar dan bingkai goresan), paper.css = tema kertas,
+│       │                           assets/ (art.json, kertas.webp, bintik.webp, huruf tulisan tangan), dibuat ulang lewat `node apps/app/brand/landing/generate.js`
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
 │       │                           NotebookTile + NotebookCover = buku di rak, NewNotebook, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
 │       ├── features/spaces/        routes/ (SpacesPage = daftar tim, InvitePage, InviteByIdPage), components/ (JoinByLink, TeamPanel = panel anggota + pengaturan, TeamSettings, MemberFaces = foto bertumpuk, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store

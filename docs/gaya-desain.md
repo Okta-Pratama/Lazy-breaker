@@ -165,10 +165,21 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 - [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
 - [x] Huruf, sudut, tombol, dan tepi yang sama di semua halaman (About #165).
 - [x] Keenam halaman di sidebar dan Profil, lewat uji pemakaian (About #199 sampai #239). Menunggu tinjauan pemilik.
-- [ ] Landing page: sudah ikut aturan yang sama, revisinya paling akhir (permintaan pemilik).
+- [x] Landing page: gaya kertas tua dan goresan tangan (About #252), lihat bagian di bawah.
 - [ ] Pendaftaran, halaman masuk, dan layar alarm serta layar kunci Android (masih oranye).
 
 Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70. Yang sudah beres ditandai di [kekurangan-tampilan.md](kekurangan-tampilan.md).
+
+## Landing page: kertas tua dan goresan tangan
+
+Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Garis Ukur sampai pemilik memutuskan lain.
+
+- **Kertas:** krem bergradasi, makin kuning ke bawah. Bayangan lipatannya sangat halus, bintiknya sedikit dan kebanyakan di pinggir. Percobaan yang lebih lecek ditolak karena mengganggu teks.
+- **Lembar:** gambar dan contoh berada di lembar krem polos (`paper-sheet`), jadi selalu bersih.
+- **Huruf:** tulisan tangan (Excalifont) untuk semua teks, satu ketebalan, paling kecil 16. Berkasnya 25 KB dan disimpan sendiri, tidak diambil dari situs lain.
+- **Goresan:** tombol, garis pemisah, dan gambar ditarik tangan. Garisnya dihitung sekali lewat `apps/app/brand/landing/generate.js`, bukan di browser pengunjung.
+- **Warna:** tinta charcoal, biru langit hanya untuk "sekarang" dan keterangan "Segera", sisanya krem. Selalu terang, juga saat perangkat memakai tema gelap.
+- **Teks:** kalimat sehari-hari yang rapi dan langsung jelas. Tidak memakai kalimat kiasan atau yang menyindir pembaca.
 
 ## Bagian yang dipakai di kode
 

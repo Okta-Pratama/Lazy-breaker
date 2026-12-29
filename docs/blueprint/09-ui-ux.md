@@ -25,7 +25,7 @@ Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan le
 | Jarak | Hanya enam: 4 · 8 · 16 · 24 · 40 (antarbagian) · 56 px (tepi dan antarkolom PC). Tepi layar HP 20 px |
 | Teks | Judul boleh turun sampai tiga baris, tidak dipotong "…"; angka dan satuannya selalu sebaris; paling banyak 70 huruf per baris; paling kecil 12 px |
 | Jendela formulir | HP: dari bawah. PC: isian pendek di tengah layar, detail dan ubah di panel kanan. Panel setinggi layar selalu punya tombol tutup |
-| Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing |
+| Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing, yang memakai gaya kertas tua dan goresan tangan sendiri (About #252) |
 | Gerak | 150–250 ms, ease-out; penanda menu dan tab 350 ms; hormati `prefers-reduced-motion` |
 | Ikon | lucide-react, garis 1,75 |
 

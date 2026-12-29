@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-29 · Fase 10 · Landing page kertas tua dan goresan tangan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/`: tema `paper.css`, `Sketch` (gambar, bingkai, garis), `Features` (tiga gambar), `TodayLine` jadi kamar dengan garis hari dan jam dinding sungguhan; semua bagian lain ikut gaya yang sama (About #252)
+- `apps/app/brand/landing/`: pembuat gambar dan kertasnya
+- Semua teks landing dan slogan ditulis ulang, Indonesia dan Inggris
+**Commit:**
+- `c2244ef` feat(ui): landing page bergaya kertas tua dan goresan tangan dengan teks baru
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 649, core 1117, db 137 lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Satu tes kecepatan di core sempat gagal saat komputer sibuk, lulus saat diulang sendiri. Dilihat di 320, 390, 820, dan 1440 px, juga dengan tema perangkat gelap. Belum dicoba di HP fisik.
+
 ## 2026-12-29 · Fase 10 · Keuangan tim (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `supabase/migrations/20261229000002_space_money.sql`: `space_projects`, `space_money`, bucket `space-receipts`, pembersih file yatim mengenal nota (**baru di lokal, belum di cloud**)
