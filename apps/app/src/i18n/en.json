@@ -3308,7 +3308,9 @@
       "income": "Income",
       "expense": "Expense",
       "transfer": "Money move",
-      "attachment": "Attachment"
+      "attachment": "Attachment",
+      "project": "Team project",
+      "teamMoney": "Team money record"
     },
     "banner": {
       "label": "Connection status",
@@ -3615,7 +3617,8 @@
       "label": "Team page sections",
       "boards": "Tasks",
       "meetings": "Meetings",
-      "books": "Books"
+      "books": "Books",
+      "money": "Money"
     },
     "panel": {
       "title": "Members and settings",
@@ -4382,5 +4385,79 @@
       "America": "Americas",
       "Atlantic": "Atlantic"
     }
+  },
+  "teamMoney": {
+    "record": "Record money",
+    "deposit": "Record deposit",
+    "csv": "Download CSV",
+    "csvName": "money",
+    "csvFailed": "The CSV could not be saved. Try again.",
+    "left": "Team money left",
+    "in": "Money in",
+    "out": "Money out",
+    "projects": "Projects",
+    "all": "All projects",
+    "general": "General",
+    "generalHint": "Not part of a specific project",
+    "addProject": "Add project",
+    "editProject": "Edit project {{name}}",
+    "used": "Used {{used}} of {{budget}}",
+    "over": "{{over}} over the {{budget}} budget",
+    "flow": "In {{in}}, out {{out}}",
+    "emptyTitle": "No money recorded yet",
+    "emptyBody": "Money coming in and going out for team projects is recorded here. The app only keeps records, it does not move money.",
+    "emptyProject": "Nothing recorded here yet.",
+    "by": "Recorded by {{name}}",
+    "byYou": "Recorded by you",
+    "edit": "Edit {{name}}, {{amount}}",
+    "receiptOpen": "Open receipt {{name}}",
+    "receiptFailed": "The receipt cannot be opened yet. Check your internet.",
+    "more": "Show more",
+    "csvHeaders": {
+      "date": "Date",
+      "project": "Project",
+      "note": "Note",
+      "in": "Money in",
+      "out": "Money out",
+      "by": "Recorded by"
+    },
+    "form": {
+      "kind": "Type",
+      "amount": "Amount",
+      "amountError": "Enter the amount first.",
+      "date": "Date",
+      "dateError": "Pick the date first.",
+      "note": "Note",
+      "noteIn": "Example: Down payment from a customer",
+      "noteOut": "Example: Sticker printing",
+      "project": "Project",
+      "card": "Related task",
+      "cardNone": "None",
+      "receipt": "Receipt",
+      "receiptAdd": "Add receipt",
+      "receiptRemove": "Remove receipt",
+      "receiptSize": "At most 10 MB.",
+      "receiptType": "The receipt must be a photo or PDF.",
+      "receiptSend": "The receipt was not sent. Check your internet and try again, or save without it.",
+      "editTitle": "Edit record",
+      "saving": "Saving",
+      "deleteTitle": "Delete this record?",
+      "deleteBody": "The team balance changes for every member.",
+      "depositHint": "Your deposit is visible to all team members. Your personal finances are not."
+    },
+    "projectForm": {
+      "name": "Project name",
+      "nameExample": "Example: New gallon label",
+      "nameError": "Enter the project name first.",
+      "budget": "Budget (optional)",
+      "budgetHint": "To see how much has been used.",
+      "deleteTitle": "Delete project {{name}}?",
+      "deleteBody": "Its money records are kept and move to General."
+    },
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "change": "Edit",
+    "receipt": "receipt"
   }
 }

@@ -1,5 +1,13 @@
 import { cn } from '@lazy-breaker/ui';
-import { CalendarDays, Kanban, NotebookText, Search, Users, type LucideIcon } from 'lucide-react';
+import {
+  CalendarDays,
+  Kanban,
+  NotebookText,
+  Search,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
@@ -176,6 +184,7 @@ const VIEW_ICONS: Record<TeamView, LucideIcon> = {
   boards: Kanban,
   meetings: CalendarDays,
   books: NotebookText,
+  money: Wallet,
 };
 
 /** Bagian tim yang sedang dibuka, di bawah namanya (About #248). */

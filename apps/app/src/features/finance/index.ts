@@ -34,4 +34,4 @@ export const financeRoutes: RouteObject[] = [
   },
 ];
 
-export { formatRupiah } from './lib/format';
+export { formatDay, formatRupiah, parseRupiah } from './lib/format';

@@ -1,7 +1,7 @@
 import { can } from '@lazy-breaker/core';
 import { Button, cn, Skeleton } from '@lazy-breaker/ui';
 import { Settings2 } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import {
@@ -20,8 +20,13 @@ import { TeamTimer } from './TeamTimer';
 import { useTeamBoard } from '../lib/use-team-board';
 import { TEAM_VIEWS, teamViewOf } from '../lib/views';
 
+// Dimuat saat tabnya dibuka: isian uang dan notanya tidak ikut memberatkan papan tugas.
+const TeamMoneyPanel = lazy(async () => ({
+  default: (await import('@/features/team-money')).TeamMoneyPanel,
+}));
+
 /**
- * Halaman satu tim, selebar layar: tugas, rapat, atau bukunya. Di layar bersidebar bagiannya dipilih
+ * Halaman satu tim, selebar layar: tugas, rapat, buku, atau keuangannya. Di layar bersidebar bagiannya dipilih
  * di sidebar; di HP lewat baris tab. Anggota dan pengaturan ada di panel kanan (About #248).
  */
 export function TeamHome({ mine }: { mine: MySpace }) {
@@ -93,6 +98,7 @@ export function TeamHome({ mine }: { mine: MySpace }) {
           ) : null}
           {view === 'meetings' ? <TeamSchedule mine={mine} actions={actions} /> : null}
           {view === 'books' ? <ShelfPanel mine={mine} /> : null}
+          {view === 'money' ? <TeamMoneyPanel mine={mine} actions={actions} /> : null}
         </Suspense>
       </div>
       <Suspense>

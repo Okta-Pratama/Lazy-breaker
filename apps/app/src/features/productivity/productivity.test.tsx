@@ -214,7 +214,7 @@ describe('layar Produktif', () => {
       expect.objectContaining({ text: 'Buku Date', done: false }),
     ]);
     // Judul tidak ikut dihitung di kartu.
-    expect(screen.getByLabelText('Checklist 1 dari 3')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Checklist 1 dari 3')).toBeInTheDocument();
     expect(await screen.findByText('Hari ini, 15.00')).toBeInTheDocument();
   }, 20_000);
 

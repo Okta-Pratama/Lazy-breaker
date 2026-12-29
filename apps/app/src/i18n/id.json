@@ -3308,7 +3308,9 @@
       "income": "Pemasukan",
       "expense": "Pengeluaran",
       "transfer": "Pindah uang",
-      "attachment": "Lampiran"
+      "attachment": "Lampiran",
+      "project": "Project tim",
+      "teamMoney": "Catatan uang tim"
     },
     "banner": {
       "label": "Status koneksi",
@@ -3615,7 +3617,8 @@
       "label": "Bagian halaman tim",
       "boards": "Tugas",
       "meetings": "Rapat",
-      "books": "Buku"
+      "books": "Buku",
+      "money": "Keuangan"
     },
     "panel": {
       "title": "Anggota dan pengaturan",
@@ -4382,5 +4385,79 @@
       "America": "Amerika",
       "Atlantic": "Atlantik"
     }
+  },
+  "teamMoney": {
+    "record": "Catat uang",
+    "deposit": "Catat setoran",
+    "csv": "Unduh CSV",
+    "csvName": "keuangan",
+    "csvFailed": "CSV belum bisa disimpan. Coba lagi.",
+    "left": "Sisa uang tim",
+    "in": "Uang masuk",
+    "out": "Uang keluar",
+    "projects": "Project",
+    "all": "Semua project",
+    "general": "Umum",
+    "generalHint": "Yang bukan milik project tertentu",
+    "addProject": "Tambah project",
+    "editProject": "Ubah project {{name}}",
+    "used": "Terpakai {{used}} dari {{budget}}",
+    "over": "Lewat {{over}} dari anggaran {{budget}}",
+    "flow": "Masuk {{in}}, keluar {{out}}",
+    "emptyTitle": "Belum ada catatan uang",
+    "emptyBody": "Uang yang masuk dan keluar untuk project tim tercatat di sini. Aplikasi hanya mencatat, tidak memindahkan uang.",
+    "emptyProject": "Belum ada catatan di sini.",
+    "by": "Dicatat {{name}}",
+    "byYou": "Dicatat kamu",
+    "edit": "Ubah {{name}}, {{amount}}",
+    "receiptOpen": "Buka nota {{name}}",
+    "receiptFailed": "Nota belum bisa dibuka. Periksa internetmu.",
+    "more": "Tampilkan lebih banyak",
+    "csvHeaders": {
+      "date": "Tanggal",
+      "project": "Project",
+      "note": "Keterangan",
+      "in": "Uang masuk",
+      "out": "Uang keluar",
+      "by": "Dicatat oleh"
+    },
+    "form": {
+      "kind": "Jenis",
+      "amount": "Jumlah",
+      "amountError": "Tulis jumlahnya dulu.",
+      "date": "Tanggal",
+      "dateError": "Pilih tanggalnya dulu.",
+      "note": "Keterangan",
+      "noteIn": "Contoh: Uang muka dari pelanggan",
+      "noteOut": "Contoh: Cetak stiker",
+      "project": "Project",
+      "card": "Tugas terkait",
+      "cardNone": "Tidak ada",
+      "receipt": "Nota",
+      "receiptAdd": "Tambah nota",
+      "receiptRemove": "Hapus nota",
+      "receiptSize": "Paling besar 10 MB.",
+      "receiptType": "Nota berupa foto atau PDF.",
+      "receiptSend": "Notanya belum terkirim. Periksa internetmu, lalu coba lagi, atau simpan tanpa nota.",
+      "editTitle": "Ubah catatan",
+      "saving": "Menyimpan",
+      "deleteTitle": "Hapus catatan ini?",
+      "deleteBody": "Sisa uang tim ikut berubah untuk semua anggota.",
+      "depositHint": "Setoranmu terlihat oleh semua anggota tim. Keuangan pribadimu tidak."
+    },
+    "projectForm": {
+      "name": "Nama project",
+      "nameExample": "Contoh: Label galon baru",
+      "nameError": "Tulis nama projectnya dulu.",
+      "budget": "Anggaran (opsional)",
+      "budgetHint": "Untuk melihat sudah terpakai berapa.",
+      "deleteTitle": "Hapus project {{name}}?",
+      "deleteBody": "Catatan uangnya tidak ikut terhapus, tetapi pindah ke Umum."
+    },
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "change": "Ubah",
+    "receipt": "nota"
   }
 }

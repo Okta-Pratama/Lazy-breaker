@@ -13,9 +13,9 @@ export function focusViewOf(params: URLSearchParams): FocusView {
   return MOVED[asked] ?? FOCUS_VIEWS.find((v) => v === asked) ?? 'schedule';
 }
 
-export type TeamView = 'boards' | 'meetings' | 'books';
+export type TeamView = 'boards' | 'meetings' | 'books' | 'money';
 
-export const TEAM_VIEWS: readonly TeamView[] = ['boards', 'meetings', 'books'];
+export const TEAM_VIEWS: readonly TeamView[] = ['boards', 'meetings', 'books', 'money'];
 
 /** Bagian halaman tim yang diminta alamatnya. */
 export function teamViewOf(params: URLSearchParams): TeamView {
