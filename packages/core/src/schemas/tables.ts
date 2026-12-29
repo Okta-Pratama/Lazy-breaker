@@ -502,6 +502,27 @@ export const guardEventsRowSchema = z.object({
 const rupiah = z.number().int().refine(Number.isSafeInteger);
 const note = nullable(z.string().max(200));
 
+/** Project tim, wadah catatan uangnya (About #251). */
+export const spaceProjectsRowSchema = z.object({
+  ...inSpace,
+  name: z.string().min(1).max(80),
+  budget: rupiah.positive().nullable(),
+});
+
+/** Uang masuk atau keluar milik tim; `user_id` = pencatatnya, tanpa project = Umum. */
+export const spaceMoneyRowSchema = z.object({
+  ...inSpace,
+  project_id: uuid.nullable(),
+  card_id: uuid.nullable(),
+  kind: z.enum(['in', 'out']),
+  amount: rupiah.positive(),
+  entry_date: z.iso.date(),
+  note,
+  receipt_path: z.string().max(300).nullable(),
+  receipt_name: z.string().max(200).nullable(),
+  receipt_type: z.string().max(150).nullable(),
+});
+
 export const financeGoalsRowSchema = z.object({
   ...syncable,
   name: z.string().min(1).max(60),
@@ -664,6 +685,8 @@ export const rowSchemas = {
   cards: cardsRowSchema,
   card_comments: cardCommentsRowSchema,
   card_attachments: cardAttachmentsRowSchema,
+  space_projects: spaceProjectsRowSchema,
+  space_money: spaceMoneyRowSchema,
   space_activity: spaceActivityRowSchema,
   activity_sessions: activitySessionsRowSchema,
   space_meetings: spaceMeetingsRowSchema,

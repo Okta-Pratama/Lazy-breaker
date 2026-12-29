@@ -10,6 +10,8 @@ export interface NotebookFileStorage {
 
 /** Lampiran tugas: caranya sama dengan gambar buku, hanya beda bucket. */
 export const CARD_FILES_BUCKET = 'card-files';
+/** Nota catatan uang tim (About #251). */
+export const SPACE_RECEIPTS_BUCKET = 'space-receipts';
 
 export class SupabaseNotebookFiles implements NotebookFileStorage {
   constructor(

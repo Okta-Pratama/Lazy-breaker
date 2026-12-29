@@ -42,6 +42,7 @@ export function DataProvider({
     avatars,
     notebookFiles,
     cardFiles,
+    receipts,
   } = services;
   const engine = useMemo(
     () =>
@@ -149,6 +150,7 @@ export function DataProvider({
       avatars,
       notebookFiles,
       cardFiles,
+      receipts,
       session,
       signOut,
     }),
@@ -164,6 +166,7 @@ export function DataProvider({
       avatars,
       notebookFiles,
       cardFiles,
+      receipts,
       session,
       signOut,
     ],

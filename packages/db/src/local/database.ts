@@ -8,6 +8,8 @@ const laterTables = new Set<SyncTableName>([
   'space_members',
   'card_comments',
   'card_attachments',
+  'space_projects',
+  'space_money',
   'space_activity',
   'finance_goals',
   'finance_pockets',
@@ -36,6 +38,8 @@ export const inSpaceTables = new Set<SyncTableName>([
   'whiteboard_frames',
   'card_comments',
   'card_attachments',
+  'space_projects',
+  'space_money',
   'space_activity',
   'space_meetings',
   'space_meeting_replies',
@@ -241,6 +245,11 @@ export class LazyBreakerDb extends Dexie {
     // Versi 12 (About #249): lampiran tugas.
     this.version(12).stores({
       card_attachments: 'id, updated_at, user_id, space_id, card_id',
+    });
+    // Versi 13 (About #251): keuangan tim.
+    this.version(13).stores({
+      space_projects: 'id, updated_at, user_id, space_id',
+      space_money: 'id, updated_at, user_id, space_id, project_id',
     });
   }
 

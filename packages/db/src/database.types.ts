@@ -2017,6 +2017,125 @@ export type Database = {
           },
         ];
       };
+      space_money: {
+        Row: {
+          amount: number;
+          card_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          entry_date: string;
+          id: string;
+          kind: string;
+          note: string | null;
+          project_id: string | null;
+          receipt_name: string | null;
+          receipt_path: string | null;
+          receipt_type: string | null;
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          card_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          entry_date: string;
+          id?: string;
+          kind: string;
+          note?: string | null;
+          project_id?: string | null;
+          receipt_name?: string | null;
+          receipt_path?: string | null;
+          receipt_type?: string | null;
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          card_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          entry_date?: string;
+          id?: string;
+          kind?: string;
+          note?: string | null;
+          project_id?: string | null;
+          receipt_name?: string | null;
+          receipt_path?: string | null;
+          receipt_type?: string | null;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_money_card_id_space_id_fkey';
+            columns: ['card_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'space_money_project_id_space_id_fkey';
+            columns: ['project_id', 'space_id'];
+            isOneToOne: false;
+            referencedRelation: 'space_projects';
+            referencedColumns: ['id', 'space_id'];
+          },
+          {
+            foreignKeyName: 'space_money_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      space_projects: {
+        Row: {
+          budget: number | null;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          name: string;
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          budget?: number | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          name: string;
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          budget?: number | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          name?: string;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_projects_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       spaces: {
         Row: {
           color: string | null;
@@ -2481,6 +2600,11 @@ export type Database = {
       can_see_avatar: { Args: { p_path: string }; Returns: boolean };
       can_use_card_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
       can_use_notebook_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
+      can_use_space_receipt: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
+      can_write_space_money: {
+        Args: { p_kind: string; p_space: string; p_user: string };
+        Returns: boolean;
+      };
       catalog_object_active: { Args: { object_name: string }; Returns: boolean };
       coach_weekly_tick: { Args: Record<PropertyKey, never>; Returns: number };
       create_space_invite: {

@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 56aaedf54b98d5b9
+// source-hash: 8a7679247cf7d10a
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6599,6 +6599,25 @@ var guardEventsRowSchema = object({
 /** Rupiah bulat. */
 var rupiah = number().int().refine(Number.isSafeInteger);
 var note = nullable(string().max(200));
+/** Project tim, wadah catatan uangnya (About #251). */
+var spaceProjectsRowSchema = object({
+	...inSpace,
+	name: string().min(1).max(80),
+	budget: rupiah.positive().nullable()
+});
+/** Uang masuk atau keluar milik tim; `user_id` = pencatatnya, tanpa project = Umum. */
+var spaceMoneyRowSchema = object({
+	...inSpace,
+	project_id: uuid.nullable(),
+	card_id: uuid.nullable(),
+	kind: _enum(["in", "out"]),
+	amount: rupiah.positive(),
+	entry_date: date$1(),
+	note,
+	receipt_path: string().max(300).nullable(),
+	receipt_name: string().max(200).nullable(),
+	receipt_type: string().max(150).nullable()
+});
 var financeGoalsRowSchema = object({
 	...syncable,
 	name: string().min(1).max(60),
@@ -6738,6 +6757,8 @@ var rowSchemas$1 = {
 	cards: cardsRowSchema,
 	card_comments: cardCommentsRowSchema,
 	card_attachments: cardAttachmentsRowSchema,
+	space_projects: spaceProjectsRowSchema,
+	space_money: spaceMoneyRowSchema,
 	space_activity: spaceActivityRowSchema,
 	activity_sessions: activitySessionsRowSchema,
 	space_meetings: spaceMeetingsRowSchema,

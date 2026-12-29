@@ -57,6 +57,8 @@ export const SPACE_REALTIME_TABLES = [
   'whiteboard_frames',
   'card_comments',
   'card_attachments',
+  'space_projects',
+  'space_money',
   'activity_sessions',
   'space_activity',
   'space_members',

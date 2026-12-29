@@ -66,6 +66,7 @@ export { AVATARS_BUCKET, SupabaseAvatarStorage, type AvatarStorage } from './rem
 export {
   CARD_FILES_BUCKET,
   NOTEBOOK_FILES_BUCKET,
+  SPACE_RECEIPTS_BUCKET,
   SupabaseNotebookFiles,
   type NotebookFileStorage,
 } from './remote/notebook-files';
