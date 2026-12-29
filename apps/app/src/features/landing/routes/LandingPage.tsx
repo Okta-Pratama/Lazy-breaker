@@ -1,22 +1,22 @@
-import { defaultUserSettings } from '@lazy-breaker/core';
-import { Button, cn } from '@lazy-breaker/ui';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { Logo } from '@/shared/Logo';
 import { DayWalk } from '../components/DayWalk';
+import { Features } from '../components/Features';
 import { Closing, Downloads, Privacy } from '../components/LandingSections';
+import { Fold, SketchButton, SketchFrame, SketchLine } from '../components/Sketch';
 import { TodayLine } from '../components/TodayLine';
-import { demoRules } from '../lib/guard-demo';
 import { WRAP } from '../lib/layout';
+import { sketchButton } from '../lib/sketch-button';
 import { useSmoothScroll } from '../lib/use-landing-motion';
+import '../paper.css';
 
-const RULES = demoRules(defaultUserSettings().guard);
 const NAV_LINK =
-  'relative mx-4 hidden h-11 items-center text-sm font-medium text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-out hover:text-foreground hover:after:scale-x-100 sm:inline-flex';
+  'relative mx-4 hidden h-11 items-center text-lg text-foreground transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 sm:inline-flex';
 
-/** Landing page web (promosi + unduhan + "Coba via web"), sebelum aplikasi web dibuka. */
+/** Landing page web (promosi + unduhan + "Coba gratis"), sebelum aplikasi web dibuka. */
 export function Component() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export function Component() {
   const webLabel = signedIn ? t('landing.openApp') : t('landing.tryWeb');
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="paper min-h-dvh text-foreground">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -37,7 +37,7 @@ export function Component() {
         {t('landing.skip')}
       </a>
 
-      <header className="sticky top-0 z-40 border-b bg-background">
+      <header className="sticky top-0 z-40 bg-background/95">
         <nav
           aria-label={t('landing.navLabel')}
           className={cn(WRAP, 'flex h-16 items-center gap-1 sm:gap-2')}
@@ -53,76 +53,77 @@ export function Component() {
             {t('landing.nav.download')}
           </a>
           {signedIn ? null : (
-            <Button asChild variant="ghost" size="sm" className="px-3 sm:px-4">
-              <Link to="/auth/sign-in">{t('landing.signIn')}</Link>
-            </Button>
+            <Link
+              to="/auth/sign-in"
+              className="inline-flex min-h-11 items-center px-3 text-base sm:mr-2 sm:px-4 sm:text-lg"
+            >
+              {t('landing.signIn')}
+            </Link>
           )}
-          <Button size="sm" variant="outline" className="px-3 sm:px-4" onClick={openWeb}>
+          <SketchButton
+            className="min-h-11 px-3 text-base whitespace-nowrap sm:px-5 sm:text-lg"
+            onClick={openWeb}
+          >
             {webLabel}
-          </Button>
+          </SketchButton>
         </nav>
+        <SketchLine className="-mb-1" />
       </header>
+      <div aria-hidden="true" className="paper-specks" />
+      <Fold d="M0 0 C30 34 64 62 100 100" className="top-0 right-0 h-28 w-1/6 sm:h-64 sm:w-1/5" />
+      <Fold d="M0 0 C34 30 60 68 100 100" className="bottom-0 left-0 h-80 w-1/4" />
 
       <main id="main">
         <section>
           <div
             className={cn(
               WRAP,
-              // Jaraknya ikut tinggi layar, supaya garis harinya sudah terlihat tanpa menggulir di laptop.
-              'grid gap-6 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-14 lg:pt-[min(6rem,11svh)]',
+              'grid gap-6 pt-9 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-end lg:gap-14',
             )}
           >
-            <h1 className="max-w-[12em] text-[2rem] leading-[1.2] font-semibold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+            <h1 className="max-w-[12em] text-[2.3rem] leading-[1.18] text-balance sm:text-5xl sm:leading-[1.18] lg:text-[3.6rem] lg:leading-[1.16]">
               {t('app.tagline')}
             </h1>
             <div>
-              <p className="max-w-[34rem] text-base leading-relaxed text-pretty text-muted-foreground lg:text-lg lg:leading-relaxed">
-                {t('landing.hero.body', {
-                  focus: RULES.focusMinutes,
-                  reward: RULES.rewardMinutes,
-                  wait: RULES.waitSeconds,
-                  grant: RULES.grantMinutes,
-                  cost: RULES.costMinutes,
-                })}
+              <p className="max-w-[36rem] text-lg leading-normal text-pretty text-muted-foreground lg:text-xl lg:leading-normal">
+                {t('landing.hero.body')}
               </p>
-              {/* Di HP keduanya tidak muat sebaris, jadi selebar layar: tulisan di kiri, ujungnya di kanan. */}
-              <div className="mt-7 flex flex-wrap gap-3 max-sm:*:w-full sm:mt-8 sm:gap-4">
-                <Button size="lg" onClick={openWeb}>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <SketchButton tone="ink" onClick={openWeb}>
                   {webLabel}
-                  <ArrowRight aria-hidden="true" strokeWidth={1.75} />
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href="#download">
-                    {t('landing.hero.download')}
-                    <ArrowDown aria-hidden="true" strokeWidth={1.75} />
-                  </a>
-                </Button>
+                </SketchButton>
+                <a href="#download" className={sketchButton('paper')}>
+                  <SketchFrame />
+                  {t('landing.hero.download')}
+                </a>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
-                {t('landing.hero.soon')}
-              </p>
             </div>
           </div>
-          <TodayLine className="mt-5 sm:mt-12 lg:mt-[min(5rem,7svh)]" />
+          <TodayLine className="mt-8 lg:mt-10" />
+          <p className={cn(WRAP, 'mt-4 text-base text-pretty text-muted-foreground')}>
+            {t('landing.hero.soon')}
+          </p>
         </section>
 
+        <Features />
         <DayWalk />
         <Privacy />
         <Downloads
           webAction={
-            <Button size="lg" className="lg:min-w-44" onClick={openWeb}>
+            <SketchButton tone="ink" className="lg:min-w-48" onClick={openWeb}>
               {webLabel}
-            </Button>
+            </SketchButton>
           }
         />
         <Closing label={webLabel} onOpen={openWeb} />
       </main>
 
-      <footer className="border-t">
+      <footer>
+        <SketchLine />
         <div
           className={cn(
             WRAP,
-            'flex flex-col gap-3 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
+            'flex flex-col gap-3 py-8 text-base text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
           )}
         >
           <Logo className="h-6 self-start text-foreground sm:self-auto" />

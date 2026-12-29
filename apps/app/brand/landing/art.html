@@ -1,0 +1,279 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Sumber gambar landing page. Dijalankan lewat generate.js, bukan bagian dari aplikasi. -->
+<script src="rough.js"></script>
+<script>
+  const I = '#343434',
+    K = '#2a6aa3',
+    Z = '#d8e8ee',
+    M = '#ebdfc5',
+    L = '#b9aa8c';
+  let sd = 7;
+  const art = {};
+  const rs = rough.svg(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+  const short = (d) =>
+    d
+      .replace(/-?\d+\.\d+/g, (n) => String(Math.round(n * 10) / 10))
+      .replace(/\s+/g, ' ')
+      .trim();
+  const kit = (id) => {
+    const out = (art[id] = []),
+      o = (x) => ({
+        stroke: I,
+        strokeWidth: 2.2,
+        roughness: 1.1,
+        bowing: 1.4,
+        disableMultiStroke: true,
+        fillStyle: 'solid',
+        seed: sd++,
+        ...x,
+      }),
+      a = (n) =>
+        n.querySelectorAll('path').forEach((p) => {
+          const s = p.getAttribute('stroke'),
+            f = p.getAttribute('fill');
+          out.push({
+            d: short(p.getAttribute('d')),
+            ...(s && s !== 'none' ? { stroke: s, width: +p.getAttribute('stroke-width') } : {}),
+            ...(f && f !== 'none' ? { fill: f } : {}),
+          });
+        });
+    return {
+      l: (a1, b, c, d, x) => a(rs.line(a1, b, c, d, o(x))),
+      r: (a1, b, c, d, x) => a(rs.rectangle(a1, b, c, d, o(x))),
+      e: (a1, b, c, d, x) => a(rs.ellipse(a1, b, c, d, o(x))),
+      p: (d, x) => a(rs.path(d, o({ roughness: 0.8, ...x }))),
+    };
+  };
+  const hatch = { fillStyle: 'hachure', hachureGap: 9, fillWeight: 1, hachureAngle: -50 };
+  function room(id) {
+    sd = 7;
+    const g = kit(id);
+    // jendela
+    g.r(130, 90, 230, 230, { fill: Z });
+    g.e(290, 160, 58, 58, { fill: '#fdf8ec', stroke: K });
+    g.p('M131 290 Q180 235 235 275 T359 255 L359 319 L131 319Z', { fill: '#fdf8ec' });
+    g.l(245, 90, 245, 320);
+    g.l(130, 205, 360, 205);
+    g.l(112, 326, 378, 326, { strokeWidth: 3 });
+    g.p('M118 78 Q140 180 112 300 L84 300 Q100 180 92 78Z', { fill: M });
+    g.p('M372 78 Q352 180 380 300 L408 300 Q392 180 400 78Z', { fill: M });
+    g.l(70, 76, 420, 76, { strokeWidth: 3 });
+    // tanaman
+    g.p('M150 400 L210 400 L200 468 L160 468Z', { fill: '#fdf8ec' });
+    g.p('M180 400 Q176 350 142 338 Q148 380 180 400', { fill: M });
+    g.p('M180 400 Q188 330 224 322 Q226 372 180 400', { fill: '#d3c29d' });
+    g.p('M180 400 Q170 330 184 300 Q204 340 180 400', { fill: M });
+    // meja & laptop
+    g.l(300, 362, 530, 362, { strokeWidth: 3 });
+    g.l(316, 364, 308, 468);
+    g.l(514, 364, 522, 468);
+    g.r(372, 296, 88, 56, { fill: Z });
+    g.l(356, 358, 476, 358, { strokeWidth: 3.4 });
+    g.r(312, 340, 36, 20, { fill: '#fdf8ec' });
+    g.r(316, 326, 30, 14, { fill: I, ...hatch });
+    g.p('M490 360 L486 334 L510 334 L506 360Z', { fill: '#fdf8ec' });
+    g.p('M494 326 Q490 316 497 308 M504 326 Q500 316 507 308', { stroke: L });
+    // lampu
+    g.l(610, 160, 610, 466);
+    g.p('M572 160 L648 160 L632 104 L588 104Z', { fill: M });
+    g.e(610, 468, 64, 12, { fill: I });
+    // sofa
+    g.p('M700 330 Q700 262 760 262 L1040 262 Q1100 262 1100 330 L1100 400 L700 400Z', { fill: M });
+    g.l(900, 266, 900, 366, { stroke: L });
+    g.r(716, 366, 368, 62, { fill: '#fdf8ec' });
+    g.p('M676 340 Q676 314 702 314 Q728 314 728 340 L728 440 L676 440Z', { fill: '#dfd0b0' });
+    g.p('M1072 340 Q1072 314 1098 314 Q1124 314 1124 340 L1124 440 L1072 440Z', {
+      fill: '#dfd0b0',
+    });
+    g.l(676, 440, 1124, 440);
+    g.l(700, 442, 696, 468);
+    g.l(1100, 442, 1104, 468);
+    // orang di bawah selimut
+    g.p('M734 362 Q734 330 768 330 L806 334 Q820 350 806 366 L740 368Z', { fill: '#fdf8ec' });
+    g.e(796, 338, 54, 50, { fill: '#fdf8ec' });
+    g.p('M772 328 Q780 304 806 310 Q826 316 822 334 Q806 320 772 328', { fill: I });
+    g.p('M784 342 q6 5 12 0 M804 342 q6 5 12 0', { strokeWidth: 2 });
+    g.p(
+      'M822 370 Q830 322 880 326 Q930 300 966 328 Q1010 330 1036 370 L1040 408 Q1020 420 1000 408 Q980 422 960 408 Q940 422 920 408 Q900 422 880 408 Q856 420 836 408Z',
+      { fill: Z, stroke: K },
+    );
+    g.p('M880 326 Q890 350 876 380 M966 328 Q960 356 976 386', { stroke: K, strokeWidth: 1.5 });
+    g.p(
+      'M1036 372 Q1052 340 1064 346 Q1070 362 1052 378Z M1040 382 Q1062 358 1072 366 Q1072 382 1052 390Z',
+      { fill: '#fdf8ec' },
+    );
+
+    // jam
+    g.e(740, 130, 84, 84, { fill: '#fdf8ec' });
+    // hp di lantai
+    g.p('M836 462 L846 448 L900 448 L892 462Z', { fill: I });
+    // bingkai
+    g.r(960, 84, 110, 120, { fill: '#fdf8ec' });
+    g.p('M976 188 L1006 140 L1024 166 L1036 150 L1056 188Z', { fill: M });
+    // rak
+    g.l(1180, 190, 1300, 190, { strokeWidth: 3 });
+    for (const [x, h, f] of [
+      [1190, 60, M],
+      [1210, 74, '#fdf8ec'],
+      [1230, 54, I],
+      [1250, 68, Z],
+    ])
+      g.r(x, 188 - h, 17, h, f === I ? { fill: I, ...hatch } : { fill: f });
+    g.p('M1200 468 L1210 400 L1276 400 L1286 468Z', { fill: '#fdf8ec' });
+    g.l(1207, 424, 1280, 424, { stroke: L });
+    g.l(0, 470, 1328, 471, { strokeWidth: 2.6, roughness: 1.6 });
+  }
+  room('room');
+  {
+    const g = kit('alarm');
+    g.e(200, 158, 150, 150, { fill: '#fdf8ec' });
+    g.p('M138 98 Q120 60 160 62 Z M262 98 Q280 60 240 62 Z', { fill: M });
+    g.l(200, 158, 200, 108, { strokeWidth: 3 });
+    g.l(200, 158, 232, 176, { strokeWidth: 3, stroke: K });
+    g.l(150, 222, 136, 246);
+    g.l(250, 222, 264, 246);
+    g.p('M96 110 Q82 130 90 152 M304 110 Q318 130 310 152', { stroke: L });
+  }
+  {
+    const g = kit('board');
+    [
+      [44, 3],
+      [152, 2],
+      [260, 1],
+    ].forEach(([x, n], c) => {
+      g.r(x, 44, 96, 212, { fill: M });
+      g.l(x + 12, 64, x + 56, 64);
+      for (let i = 0; i < n; i++)
+        g.r(x + 10, 80 + i * 54, 76, 42, {
+          fill: c === 1 && !i ? Z : '#fdf8ec',
+          stroke: c === 1 && !i ? K : I,
+        });
+    });
+    g.e(224, 112, 20, 20, { fill: '#fdf8ec' });
+    g.p('M282 100 l8 9 l16 -18', { stroke: K, strokeWidth: 3 });
+  }
+  {
+    const g = kit('jars');
+    [
+      [60, 96, K, Z],
+      [160, 60, I, M],
+      [260, 128, I, '#dfd0b0'],
+    ].forEach(([x, h, s, f]) => {
+      g.p(
+        `M${x + 4} ${232 - h} L${x + 76} ${232 - h} L${x + 78} 232 Q${x + 40} 244 ${x + 2} 232Z`,
+        { fill: f, stroke: s },
+      );
+      g.p(`M${x + 4} 74 L${x + 2} 232 Q${x + 40} 244 ${x + 78} 232 L${x + 76} 74`, {});
+      g.e(x + 40, 74, 74, 16, { fill: '#fdf8ec' });
+    });
+  }
+
+  window.art = art;
+  let q = 11;
+  const R = () => {
+      q = (q * 16807) % 2147483647;
+      return q / 2147483647;
+    },
+    rr = (a, b) => a + (b - a) * R();
+  // Lembar kertas 1200x1200 yang tepinya bersambung: titik di kolom terakhir = titik di kolom pertama.
+  function paper() {
+    const W = 1200,
+      cv = document.createElement('canvas');
+    cv.width = cv.height = W;
+    const top = cv.getContext('2d');
+    let x;
+    const lay = (n, amp, bl) => {
+      const size = W / n,
+        of = document.createElement('canvas');
+      of.width = of.height = W;
+      x = of.getContext('2d');
+      const G = [];
+      for (let i = 0; i < n * n; i++)
+        G.push([rr(-0.46, 0.46), rr(-0.46, 0.46), rr(-1, 1) * size * 0.3]);
+      const P = (a, b) => {
+        const g = G[(((b % n) + n) % n) * n + (((a % n) + n) % n)];
+        return [(a + g[0]) * size, (b + g[1]) * size, g[2]];
+      };
+      const flip = Array.from({ length: n * n }, () => R() < 0.5);
+      const tri = (A, B, D) => {
+        const ux = B[0] - A[0],
+          uy = B[1] - A[1],
+          uz = B[2] - A[2],
+          vx = D[0] - A[0],
+          vy = D[1] - A[1],
+          vz = D[2] - A[2];
+        let nx = uy * vz - uz * vy,
+          ny = uz * vx - ux * vz,
+          nz = ux * vy - uy * vx;
+        if (nz < 0) {
+          nx = -nx;
+          ny = -ny;
+          nz = -nz;
+        }
+        const l = Math.hypot(nx, ny, nz),
+          v = ((nx * -0.62 + ny * -0.62) / l) * amp;
+        const col = (q) =>
+          q < 0
+            ? `rgba(112,78,32,${Math.min(0.34, -q)})`
+            : `rgba(255,253,245,${Math.min(0.75, q * 2)})`;
+        const mx = (B[0] + D[0]) / 2,
+          my = (B[1] + D[1]) / 2,
+          g = x.createLinearGradient(A[0], A[1], mx, my);
+        g.addColorStop(0, col(v * 1.35));
+        g.addColorStop(1, col(v * 0.45));
+        x.fillStyle = g;
+        x.beginPath();
+        x.moveTo(A[0], A[1]);
+        x.lineTo(B[0], B[1]);
+        x.lineTo(D[0], D[1]);
+        x.fill();
+      };
+
+      for (let b = -2; b < n + 2; b++)
+        for (let a = -2; a < n + 2; a++) {
+          const A = P(a, b),
+            B = P(a + 1, b),
+            D = P(a, b + 1),
+            E = P(a + 1, b + 1);
+          if (flip[(((b % n) + n) % n) * n + (((a % n) + n) % n)]) {
+            tri(A, B, D);
+            tri(E, D, B);
+          } else {
+            tri(B, A, E);
+            tri(D, E, A);
+          }
+        }
+      top.filter = `blur(${bl}px)`;
+      for (const dx of [-W, 0, W]) for (const dy of [-W, 0, W]) top.drawImage(of, dx, dy);
+      top.filter = 'none';
+    };
+    lay(4, 0.13, 5);
+    lay(9, 0.07, 2.5); // Isinya sudah kabur, jadi disimpan kecil dan dibesarkan lagi lewat CSS.
+    const small = document.createElement('canvas');
+    small.width = small.height = 400;
+    small.getContext('2d').drawImage(cv, 0, 0, 400, 400);
+    return small.toDataURL('image/webp', 0.7);
+  }
+  // Bintik di pinggir halaman, bersambung ke bawah. Sisi kanan memakai gambar yang sama, dicerminkan.
+  function specks() {
+    const W = 420,
+      H = 1400,
+      cv = document.createElement('canvas');
+    cv.width = W * 2;
+    cv.height = H * 2;
+    const c = cv.getContext('2d');
+    c.scale(2, 2);
+    for (let i = 0; i < 150; i++) {
+      const r = Math.pow(R(), 4) * 1.9 + 0.35,
+        X = Math.pow(R(), 1.8) * W,
+        Y = rr(4, H - 4);
+      c.fillStyle = `rgba(${(92 + R() * 50) | 0},${(62 + R() * 34) | 0},28,${rr(0.16, 0.5)})`;
+      c.beginPath();
+      c.ellipse(X, Y, r, r * rr(0.6, 1), R() * 3, 0, 7);
+      c.fill();
+    }
+    return cv.toDataURL('image/webp', 0.85);
+  }
+  window.images = { 'kertas.webp': paper(), 'bintik.webp': specks() };
+</script>

@@ -46,7 +46,7 @@ function WakeExample() {
           {ANSWER.slice(0, typed)}
         </span>
       </p>
-      <p className="mt-5 flex items-center gap-3 text-sm text-muted-foreground">
+      <p className="mt-5 flex items-center gap-3 text-base text-muted-foreground">
         <Count on={solved ? QUESTIONS : QUESTIONS - 1} total={QUESTIONS} />
         {solved
           ? t('landing.examples.alarmOff')
@@ -78,13 +78,13 @@ function RoutineExample() {
         }))}
       />
       <div
-        className="mt-3 grid text-sm"
+        className="mt-3 grid text-base"
         style={{ gridTemplateColumns: ROUTINE.map((item) => `${item.minutes}fr`).join(' ') }}
       >
         {ROUTINE.map((item) => (
           <div key={item.key} className="min-w-0">
             <p className="font-medium">{t(`landing.examples.${item.key}`)}</p>
-            <p className="text-sm text-muted-foreground">{formatMinutes(item.minutes, t)}</p>
+            <p className="text-base text-muted-foreground">{formatMinutes(item.minutes, t)}</p>
           </div>
         ))}
       </div>
@@ -107,7 +107,7 @@ function WorkspaceExample() {
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)');
   const drawn = useDayTime((m) => Math.round(clamp((m - clock(9)) / 70, 1) * 120) / 20);
   return (
-    <div className="rounded-sm border bg-card text-sm leading-snug">
+    <div className="rounded-sm border bg-card text-base leading-snug">
       <p className="border-b px-4 py-3 font-medium">{t('landing.examples.noteTitle')}</p>
       <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]">
         <p className="border-r px-4 py-4 font-medium">{t('landing.examples.noteCue')}</p>
@@ -163,10 +163,10 @@ function ScheduleExample() {
   const guidance = t('landing.examples.guidance');
   const meeting = t('landing.examples.meeting');
   return (
-    <div className="divide-y border-y text-sm leading-snug">
+    <div className="divide-y border-y text-base leading-snug">
       <Row time={time(10, 30)} title={guidance} />
       <Row time={time(11)} title={meeting}>
-        <p className="mt-1 text-sm text-destructive">
+        <p className="mt-1 text-base text-destructive">
           {t('schedule.conflicts.pair', { a: meeting, b: guidance })}
         </p>
       </Row>
@@ -223,7 +223,7 @@ function FocusExample() {
   const earned = Math.floor(minutes / FOCUS.block) * FOCUS.reward;
   return (
     <div>
-      <p className="flex items-center gap-2.5 text-sm font-medium">
+      <p className="flex items-center gap-2.5 text-base font-medium">
         <span className={cn('size-2.5 rounded-full', running ? 'bg-sky' : 'bg-tick-off')} />
         {t('landing.examples.task')}
       </p>
@@ -241,7 +241,7 @@ function FocusExample() {
       />
       <p
         className={cn(
-          'mt-3 text-sm text-muted-foreground tabular-nums',
+          'mt-3 text-base text-muted-foreground tabular-nums',
           earned > 0 && 'font-medium text-foreground',
         )}
       >
@@ -260,7 +260,7 @@ function TeamExample() {
     { name: 'Dewi', task: 'sponsor', note: t('landing.examples.notStarted'), running: false },
   ];
   return (
-    <div className="divide-y border-y text-sm leading-snug">
+    <div className="divide-y border-y text-base leading-snug">
       {people.map((person) => (
         <div key={person.name} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3">
           <span className="w-12 shrink-0 font-medium">{person.name}</span>
@@ -348,16 +348,16 @@ function CoachExample() {
                 <span key={block} className="h-7 w-0.5 bg-tick" />
               ))}
             </div>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               {weekday.format(MONDAY + i * DAY_MS)}
             </p>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-sm font-medium">
+      <p className="mt-4 text-base font-medium">
         {t('landing.examples.week', { total: formatMinutes(total, t) })}
       </p>
-      <p className="mt-1 text-sm text-muted-foreground">{t('landing.examples.advice')}</p>
+      <p className="mt-1 text-base text-muted-foreground">{t('landing.examples.advice')}</p>
     </div>
   );
 }

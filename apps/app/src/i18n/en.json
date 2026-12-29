@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Lazybreaker",
-    "tagline": "Make laziness more work than being productive."
+    "tagline": "Easier to focus, harder to put things off."
   },
   "landing": {
     "skip": "Skip to content",
@@ -11,7 +11,7 @@
       "download": "Download"
     },
     "signIn": "Sign in",
-    "tryWeb": "Try on the web",
+    "tryWeb": "Try it free",
     "openApp": "Open the app",
     "duration": {
       "m": "{{m}} min",
@@ -19,68 +19,91 @@
       "hm": "{{h}} hr {{m}} min"
     },
     "hero": {
-      "body": "Lazybreaker brings your schedule, prayers, tasks, notes, reading, and money together. {{focus}} minutes of focus earns {{reward}} minutes of Free Time. Opening Instagram anyway? Wait {{wait}} seconds, get {{grant}} minutes, lose {{cost}} tomorrow.",
+      "body": "Your schedule, tasks, notes, and money in one app. Get your work done first, then enjoy your free time with a clear mind.",
       "download": "Download the app",
-      "note": "Free, right in your browser. Nothing to install.",
-      "soon": "Free, right in your browser. App blocking and the alarm follow in the Android and Windows apps."
+      "note": "Free and ready to use in your browser, with nothing to install.",
+      "soon": "Free and ready to use in your browser. The alarm and app lock are coming soon to Android and Windows."
     },
     "now": {
       "clock": "It is {{time}}.",
-      "left": "You have {{left}} left today.",
-      "scale": "One line, {{count}} minutes",
+      "left": "You still have {{left}} left today.",
+      "scale": "Lines are {{count}} minutes apart",
       "ahead": "{{span}} from now",
       "ago": "{{span}} ago",
       "same": "now"
     },
+    "features": {
+      "title": "One app to organise your day",
+      "body": "Everything is connected, so you don't have to jump between apps.",
+      "items": {
+        "alarm": {
+          "title": "An alarm that only stops once you're really awake",
+          "body": "Answer three short questions to turn it off."
+        },
+        "team": {
+          "title": "Share tasks with your team",
+          "body": "See who is doing what and how far along it is."
+        },
+        "money": {
+          "title": "Keep your money in order",
+          "body": "Set an amount for each need, then watch what's left every time you spend."
+        }
+      },
+      "jars": {
+        "food": "Food",
+        "snack": "Snacks",
+        "savings": "Savings"
+      }
+    },
     "day": {
-      "title": "One day, from alarm to sleep",
-      "body": "Scroll slowly: the blue needle moves with you. One line, 10 minutes.",
+      "title": "A sample day with Lazybreaker",
+      "body": "Scroll down to see how each feature helps you, from waking up to going to bed.",
       "soonAndroid": "Coming to Android",
       "soonBoth": "Coming to Android and Windows",
       "stops": {
         "wakeup": {
-          "title": "An alarm that wants proof",
-          "body": "Wake Up only goes quiet after three right answers, so you can't switch it off half asleep."
+          "title": "Wake up on time",
+          "body": "The alarm only stops after you answer three short questions, so you can't turn it off half asleep."
         },
         "routine": {
-          "title": "Class at {{lecture}}, so shower at {{start}}",
-          "body": "Enter how long showering, breakfast, and the trip take. Schedule counts back to when you need to start."
+          "title": "Know when to start getting ready",
+          "body": "Class at {{lecture}}? Enter how long your shower, breakfast, and trip take, and Lazybreaker works out that you need to start at {{start}}."
         },
         "workspace": {
-          "title": "Notes are allowed to be messy",
-          "body": "Workspace holds sketches, Cornell notes, mind maps, and tables. It saves itself and keeps working offline."
+          "title": "Take notes your own way",
+          "body": "Write in a notebook or draw on a whiteboard. Everything saves automatically and opens without internet."
         },
         "schedule": {
-          "title": "Clashes show up before the day does",
-          "body": "Prayer times fill in by themselves for your city. Two plans at the same hour get flagged right away."
+          "title": "Spot schedule clashes right away",
+          "body": "Prayer times fill in automatically for your city. If two events overlap, you're told immediately."
         },
         "finance": {
-          "title": "Buy lunch and still know what's left",
-          "body": "Finance splits your salary into pockets. Log an expense and that pocket shrinks right away."
+          "title": "Always know what's left",
+          "body": "Divide your money between your needs. Each time you log a purchase, the remaining amount updates."
         },
         "focus": {
-          "title": "Work is counted, rest is earned",
-          "body": "Start a timer from a task card in Focus. Every {{focus}} minutes of focus becomes {{reward}} minutes of Free Time."
+          "title": "Focus first, relax after",
+          "body": "Start a timer right from your task. Every {{focus}} minutes of focus gives you {{reward}} minutes of Free Time."
         },
         "team": {
-          "title": "See who is doing what",
-          "body": "Team spaces share one task board, so nobody has to ask \"where are we?\" in the group chat."
+          "title": "See your team's work clearly",
+          "body": "All team tasks are on one board, so you don't have to ask for updates in the group chat."
         },
         "books": {
-          "title": "Twenty pages before bed",
-          "body": "Books opens PDF and EPUB files with highlights and notes. Reading minutes count too."
+          "title": "Read a little before bed",
+          "body": "Open PDF or EPUB books, highlight what matters, and write notes. Your reading time is recorded too."
         },
         "guard": {
-          "title": "You can still be lazy. It's just more work.",
-          "body": "When Free Time runs out, Lazy Guard closes games and social media. Try it yourself: force Instagram open, or earn the minutes."
+          "title": "Social media within limits",
+          "body": "When Free Time runs out, games and social media are locked until you focus again. Try the example here."
         },
         "sleep": {
-          "title": "Sleep. Tomorrow starts blank.",
-          "body": "{{hours}} hours until the next alarm."
+          "title": "Get enough rest",
+          "body": "There are still {{hours}} hours until the next alarm."
         },
         "coach": {
-          "title": "One summary on Sunday night",
-          "body": "AI Coach reads the totals of your week and gives at most three suggestions. It stays off until you turn it on."
+          "title": "A summary at the end of the week",
+          "body": "AI Coach reads the totals of your week and gives at most three suggestions. It only works once you turn it on."
         }
       }
     },
@@ -114,12 +137,12 @@
       "advice": "Suggestion: raise the daily target by 15 minutes."
     },
     "demo": {
-      "label": "Sample Lazy Guard block screen",
-      "perMinute": "One line, 1 minute",
-      "perSecond": "One line, 1 second",
+      "label": "Example of a locked app screen",
+      "perMinute": "Each line is 1 minute",
+      "perSecond": "Each line is 1 second",
       "focusInstead": "Focus instead",
       "again": "Start over",
-      "rules": "These numbers are the default rules. You can change all of them.",
+      "rules": "The numbers in this example are the default rules. You can change all of them.",
       "blocked": {
         "count": "{{base}} of {{base}} minutes used"
       },
@@ -128,63 +151,61 @@
       },
       "opened": {
         "title": "Instagram is open for {{grant}} minutes",
-        "body": "The price: {{cost}} minutes less Free Time tomorrow.",
-        "count": "{{grant}} minutes gained, {{cost}} minutes lost"
+        "body": "In return, tomorrow's Free Time is cut by {{cost}} minutes.",
+        "count": "{{grant}} minutes now, {{cost}} minutes less tomorrow"
       },
       "focusing": {
         "title": "{{focus}} minutes of focus",
-        "body": "Sped up here, so you don't have to wait along.",
+        "body": "Time is sped up in this example, so you don't have to wait.",
         "count": "{{passed}} of {{focus}} minutes"
       },
       "earned": {
         "title": "+{{reward}} minutes of Free Time",
-        "body": "Instagram opens again, and nothing is cut tomorrow.",
+        "body": "Instagram can be opened again, and tomorrow's Free Time isn't cut.",
         "count": "{{focus}} minutes of focus, {{reward}} minutes of rest"
       }
     },
     "privacy": {
-      "title": "Three things Lazybreaker never does",
+      "title": "Your privacy stays protected",
       "items": {
         "camera": {
-          "title": "Store your camera images",
-          "body": "Wake Up camera challenges run on your phone. The images are not saved and not sent anywhere."
+          "title": "Camera images are not saved",
+          "body": "Camera challenges for the alarm run on your phone. The images are not saved and not sent anywhere."
         },
         "coach": {
-          "title": "Send your notes to AI",
+          "title": "Your notes are not sent to AI",
           "body": "AI Coach only receives summary numbers, and only after you turn it on."
         },
         "essential": {
-          "title": "Lock essential apps",
+          "title": "Essential apps are never locked",
           "body": "Calls, SMS, maps, and the banking apps you choose can always be opened."
         }
       }
     },
     "download": {
-      "title": "Use it anywhere",
-      "body": "One account for every device. Your data syncs automatically.",
+      "title": "Use it on any device",
+      "body": "One account is enough. Your data stays the same on every device.",
       "soon": "Coming soon",
       "web": {
         "title": "Web",
-        "body": "Everything on this page except the alarm and app blocking. Nothing to install."
+        "body": "Every feature on this page except the alarm and app lock. Nothing to install."
       },
       "android": {
         "title": "Android",
-        "body": "The most complete version: adds reminders, Lazy Guard, and the Wake Up alarm.",
+        "body": "The most complete version, with reminders, the alarm, and app lock.",
         "action": "Download APK"
       },
       "windows": {
         "title": "Windows",
-        "body": "Runs in the tray, reminds you with notifications, and brings Lazy Guard to your PC.",
+        "body": "Reminders through notifications and app lock for your computer.",
         "action": "Download for Windows"
       }
     },
     "closing": {
-      "title": "{{left}} left today.",
-      "body_zero": "Reading this far took less than a minute.",
-      "body_one": "Reading this far took {{count}} minute.",
-      "body_other": "Reading this far took {{count}} minutes."
+      "title": "There are still {{left}} left today.",
+      "body": "Start with one small thing."
     },
-    "footer": "© {{year}} Lazybreaker. Made to beat procrastination."
+    "footer": "© {{year}} Lazybreaker"
   },
   "nav": {
     "main": "Main navigation",

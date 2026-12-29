@@ -28,7 +28,7 @@ describe('panel Lazy Guard yang bisa dicoba', () => {
     // Pembaca layar diberi tahu sekali saat siap, bukan tiap detik.
     expect(screen.getByRole('status')).toHaveTextContent('Kalau memang darurat');
     press('Buka sekarang');
-    expect(screen.getByRole('heading')).toHaveTextContent('Instagram terbuka 5 menit');
+    expect(screen.getByRole('heading')).toHaveTextContent('Instagram terbuka selama 5 menit');
     expect(screen.getByText(/besok dipotong 10 menit/)).toBeInTheDocument();
   });
 

@@ -5,36 +5,37 @@ import { renderApp } from '@/test/render-app';
 import { downloadLinks } from '@/shared/downloads';
 
 describe('landing page web', () => {
-  it('web tanpa sesi → landing; "Coba via web" membuka daftar akun, landing tetap pintu masuk', async () => {
+  it('web tanpa sesi → landing; "Coba gratis" membuka daftar akun, landing tetap pintu masuk', async () => {
     const user = userEvent.setup();
     const { router, unmount } = await renderApp('/', { session: null });
     await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'));
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Bikin malas jadi lebih repot daripada produktif.',
+        name: 'Lebih mudah fokus, lebih sulit menunda.',
       }),
     ).toBeInTheDocument();
-    // Angka di kalimat pembuka mengikuti aturan bawaan Lazy Guard.
-    expect(
-      screen.getByText(/Fokus 30 menit dibayar 10 menit.*Tunggu 30 detik, dapat 5 menit/),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/^Harimu tinggal/, { ignore: '.sr-only' })).toBeInTheDocument();
+    expect(screen.getByText(/^Hari ini masih tersisa/, { ignore: '.sr-only' })).toBeInTheDocument();
     // Semua modul punya perhentian di garis hari, termasuk yang dulu tidak disebut (T80).
-    for (const name of [/Keuangan membagi gaji/, /Ruang Tim punya/, /AI Coach membaca/]) {
+    for (const name of [/Bagi uangmu ke beberapa/, /Semua tugas tim/, /AI Coach membaca/]) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
+    // Jam di dalam kalimat benar-benar terisi.
+    expect(screen.getByText(/Kuliah mulai 08.00.*bersiap dari 07.00/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('{{');
     // Yang belum bisa dipakai di web disebut terus terang di tempatnya.
-    expect(screen.getByText('Segera di Android')).toBeInTheDocument();
+    expect(screen.getAllByText('Segera di Android')).toHaveLength(2);
     expect(screen.getByText('Segera di Android dan Windows')).toBeInTheDocument();
     // Tanpa tautan unduhan, tombol unduh menunggu ("Segera hadir").
-    const download = screen.getByRole('heading', { name: 'Pakai di mana saja' }).closest('section');
+    const download = screen
+      .getByRole('heading', { name: 'Pakai di perangkat mana pun' })
+      .closest('section');
     if (!download) throw new Error('bagian unduh tidak ada');
     const soon = within(download).getAllByRole('button', { name: 'Segera hadir' });
     expect(soon).toHaveLength(2);
     for (const button of soon) expect(button).toBeDisabled();
 
-    const [hero] = screen.getAllByRole('button', { name: /Coba via web/ });
+    const [hero] = screen.getAllByRole('button', { name: /Coba gratis/ });
     if (!hero) throw new Error('tombol coba tidak ada');
     await user.click(hero);
     await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-up'));

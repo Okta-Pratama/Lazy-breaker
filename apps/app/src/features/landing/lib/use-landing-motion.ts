@@ -24,8 +24,8 @@ export function useSmoothScroll() {
 /** Setengah lebar gelombang. Di HP dibatasi sebagian layar, supaya tidak separuh garis ikut terangkat. */
 const WAVE_PX = 54;
 const WAVE_SHARE = 0.07;
-/** Seberapa tinggi garis terdekat terangkat. */
-const WAVE_RISE = 0.7;
+/** Seberapa panjang garis terdekat bertambah. */
+const WAVE_RISE = 0.45;
 /** Sesudah jari diangkat, angkanya masih terbaca sebentar. */
 const TOUCH_LINGER_MS = 1200;
 

@@ -1,14 +1,17 @@
-import { Button, cn } from '@lazy-breaker/ui';
-import { ArrowDown, ArrowRight } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { cn } from '@lazy-breaker/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNow } from '@/features/schedule';
 import { downloadLinks } from '@/shared/downloads';
 import { formatMinutes } from '@/shared/format-minutes';
 import { leftToday } from '../lib/day-line';
-import { SECTION_TITLE, WRAP } from '../lib/layout';
+import { SECTION_BODY, SECTION_TITLE, WRAP } from '../lib/layout';
+import { sketchButton } from '../lib/sketch-button';
+import { SketchButton, SketchFrame, SketchLine } from './Sketch';
 
-const SECTION = 'pt-24 lg:pt-40';
+const SECTION = 'pt-20 lg:pt-32';
+const ROW = 'pt-6 pb-7 lg:grid lg:gap-14 lg:pt-8 lg:pb-9';
+const ROW_TITLE = 'text-2xl leading-snug';
 const PRIVACY = ['camera', 'coach', 'essential'] as const;
 
 export function Privacy() {
@@ -19,16 +22,14 @@ export function Privacy() {
         <h2 id="privacy-title" className={SECTION_TITLE}>
           {t('landing.privacy.title')}
         </h2>
-        <dl className="mt-10 divide-y border-y lg:mt-14">
+        <dl className="mt-8 lg:mt-12">
           {PRIVACY.map((key) => (
-            <div
-              key={key}
-              className="py-6 lg:grid lg:grid-cols-2 lg:items-baseline lg:gap-14 lg:py-8"
-            >
-              <dt className="text-lg leading-snug font-semibold">
+            <div key={key} className={cn(ROW, 'relative lg:grid-cols-2 lg:items-baseline')}>
+              <dt className={ROW_TITLE}>
+                <SketchLine className="absolute inset-x-0 top-0" />
                 {t(`landing.privacy.items.${key}.title`)}
               </dt>
-              <dd className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-base">
+              <dd className={cn(SECTION_BODY, 'mt-2 lg:mt-0')}>
                 {t(`landing.privacy.items.${key}.body`)}
               </dd>
             </div>
@@ -41,11 +42,10 @@ export function Privacy() {
 
 function DownloadRow({ title, body, action }: { title: string; body: string; action: ReactNode }) {
   return (
-    <li className="py-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_auto] lg:items-center lg:gap-14 lg:py-8">
-      <h3 className="text-lg leading-snug font-semibold">{title}</h3>
-      <p className="mt-2 max-w-[34rem] leading-relaxed text-pretty text-muted-foreground lg:mt-0 lg:text-base">
-        {body}
-      </p>
+    <li className={cn(ROW, 'relative lg:grid-cols-[14rem_minmax(0,1fr)_auto] lg:items-center')}>
+      <SketchLine className="absolute inset-x-0 top-0" />
+      <h3 className={ROW_TITLE}>{title}</h3>
+      <p className={cn(SECTION_BODY, 'mt-2 lg:mt-0')}>{body}</p>
       <div className="mt-5 lg:mt-0">{action}</div>
     </li>
   );
@@ -63,16 +63,14 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
         body={t(`landing.download.${key}.body`)}
         action={
           href ? (
-            <Button asChild size="lg" variant="outline" className="lg:min-w-44">
-              <a href={href} rel="noopener" download>
-                {t(`landing.download.${key}.action`)}
-                <ArrowDown aria-hidden="true" strokeWidth={1.75} />
-              </a>
-            </Button>
+            <a href={href} rel="noopener" download className={sketchButton('paper', 'lg:min-w-48')}>
+              <SketchFrame />
+              {t(`landing.download.${key}.action`)}
+            </a>
           ) : (
-            <Button size="lg" variant="outline" className="lg:min-w-44" disabled>
+            <SketchButton className="lg:min-w-48" disabled>
               {t('landing.download.soon')}
-            </Button>
+            </SketchButton>
           )
         }
       />
@@ -84,10 +82,8 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
         <h2 id="download-title" className={SECTION_TITLE}>
           {t('landing.download.title')}
         </h2>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-          {t('landing.download.body')}
-        </p>
-        <ul className="mt-10 divide-y border-y lg:mt-14">
+        <p className={cn(SECTION_BODY, 'mt-3')}>{t('landing.download.body')}</p>
+        <ul className="mt-8 lg:mt-12">
           <DownloadRow
             title={t('landing.download.web.title')}
             body={t('landing.download.web.body')}
@@ -100,32 +96,22 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
   );
 }
 
-const MINUTE = 60_000;
-
-/** Penutup yang menagih: sisa hari pengunjung, dan waktu yang habis untuk membaca halaman ini. */
+/** Penutup: sisa hari pengunjung, dan ajakan memakainya untuk satu hal dulu. */
 export function Closing({ label, onOpen }: { label: string; onOpen: () => void }) {
   const { t } = useTranslation();
   const { t: tLanding } = useTranslation('translation', { keyPrefix: 'landing' });
-  const now = useNow(5_000);
-  const [opened] = useState(now);
+  const now = useNow(30_000);
   const { left } = leftToday(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const read = Math.floor((now.getTime() - opened.getTime()) / MINUTE);
   return (
-    <section aria-labelledby="closing-title" className={cn(SECTION, 'pb-24 lg:pb-40')}>
+    <section aria-labelledby="closing-title" className={cn(SECTION, 'pb-20 lg:pb-32')}>
       <div className={WRAP}>
-        <h2
-          id="closing-title"
-          className="text-2xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl"
-        >
+        <h2 id="closing-title" className={SECTION_TITLE}>
           {t('landing.closing.title', { left: formatMinutes(left, tLanding) })}
         </h2>
-        <p className="mt-4 text-base text-muted-foreground lg:mt-5 lg:text-lg">
-          {t('landing.closing.body', { count: read })}
-        </p>
-        <Button size="lg" className="mt-8 max-sm:w-full" onClick={onOpen}>
+        <p className={cn(SECTION_BODY, 'mt-3')}>{t('landing.closing.body')}</p>
+        <SketchButton tone="ink" className="mt-7" onClick={onOpen}>
           {label}
-          <ArrowRight aria-hidden="true" strokeWidth={1.75} />
-        </Button>
+        </SketchButton>
       </div>
     </section>
   );

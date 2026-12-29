@@ -1,5 +1,4 @@
 import { defaultUserSettings } from '@lazy-breaker/core';
-import { Button } from '@lazy-breaker/ui';
 import { useEffect, useReducer, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Ruler } from '@/shared/Ruler';
@@ -12,6 +11,7 @@ import {
   type DemoState,
   type DemoTick,
 } from '../lib/guard-demo';
+import { SketchButton } from './Sketch';
 
 const RULES = demoRules(defaultUserSettings().guard);
 const APP = 'Instagram';
@@ -98,14 +98,12 @@ export function GuardDemo() {
       aria-label={t('landing.demo.label')}
       className="flex min-h-[27rem] flex-col sm:min-h-[21rem]"
     >
-      <h4
-        ref={heading}
-        tabIndex={-1}
-        className="text-2xl leading-tight font-semibold text-balance outline-none"
-      >
+      <h4 ref={heading} tabIndex={-1} className="text-3xl leading-tight text-balance outline-none">
         {copy.title}
       </h4>
-      <p className="mt-2 min-h-[3em] text-muted-foreground tabular-nums lg:min-h-0">{copy.body}</p>
+      <p className="mt-2 min-h-[3em] text-lg text-muted-foreground tabular-nums lg:min-h-0">
+        {copy.body}
+      </p>
       <p role="status" className="sr-only">
         {step === 'waiting' && left === 0 ? t('guard.block.emergencyReady') : null}
       </p>
@@ -118,7 +116,7 @@ export function GuardDemo() {
             className: TICK_COLOR[kind],
           }))}
         />
-        <div className="mt-3 flex flex-wrap justify-between gap-x-6 text-sm text-muted-foreground tabular-nums">
+        <div className="mt-3 flex flex-wrap justify-between gap-x-6 text-base text-muted-foreground tabular-nums">
           <span>{t(`landing.demo.${step}.count`, values)}</span>
           <span>{t(step === 'waiting' ? 'landing.demo.perSecond' : 'landing.demo.perMinute')}</span>
         </div>
@@ -127,17 +125,17 @@ export function GuardDemo() {
       <div className="mt-auto pt-6">
         {step === 'blocked' ? (
           <div className="flex flex-wrap gap-4">
-            <Button size="lg" onClick={() => act('focus')}>
+            <SketchButton tone="ink" onClick={() => act('focus')}>
               {t('guard.block.focus', { minutes: RULES.focusMinutes })}
-            </Button>
-            <Button size="lg" variant="outline" onClick={() => act('emergency')}>
+            </SketchButton>
+            <SketchButton onClick={() => act('emergency')}>
               {t('guard.block.emergency')}
-            </Button>
+            </SketchButton>
           </div>
         ) : null}
         {state.step === 'waiting' ? (
           <>
-            <label className="flex min-h-11 items-start gap-3 text-sm leading-snug">
+            <label className="flex min-h-11 items-start gap-3 text-base leading-snug">
               <input
                 type="checkbox"
                 className="mt-0.5 size-4"
@@ -147,25 +145,21 @@ export function GuardDemo() {
               {t('guard.block.emergencyCommit', { count: RULES.grantMinutes })}
             </label>
             <div className="mt-4 flex flex-wrap gap-4">
-              <Button
-                size="lg"
-                variant="outline"
+              <SketchButton
                 className="min-w-0 shrink"
                 disabled={!canOpen(state, RULES)}
                 onClick={() => act('open')}
               >
                 {t('guard.block.emergencyConfirm')}
-              </Button>
-              <Button size="lg" onClick={() => act('focus')}>
+              </SketchButton>
+              <SketchButton tone="ink" onClick={() => act('focus')}>
                 {t('landing.demo.focusInstead')}
-              </Button>
+              </SketchButton>
             </div>
           </>
         ) : null}
         {step === 'opened' || step === 'earned' ? (
-          <Button size="lg" variant="outline" onClick={() => act('again')}>
-            {t('landing.demo.again')}
-          </Button>
+          <SketchButton onClick={() => act('again')}>{t('landing.demo.again')}</SketchButton>
         ) : null}
       </div>
     </div>

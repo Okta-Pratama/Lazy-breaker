@@ -6,6 +6,7 @@ import { formatMinutes } from '@/shared/format-minutes';
 import { clockText, DAY_MINUTES, DAY_STEP, leftToday, measureFrom } from '../lib/day-line';
 import { WRAP } from '../lib/layout';
 import { useDayRuler } from '../lib/use-landing-motion';
+import { Drawing } from './Sketch';
 
 const TICKS = Array.from({ length: DAY_MINUTES / DAY_STEP }, (_, i) => i * DAY_STEP);
 /** Tengah malam tidak ditulis: letaknya persis di kedua tepi layar. */
@@ -13,17 +14,29 @@ const HOURS = [3, 6, 9, 12, 15, 18, 21];
 /** Dua angka jam yang lebih dekat dari ini saling menimpa. */
 const LABEL_PX = 170;
 
-/** Garis terpanjang hanya 58%, supaya jarumnya menjulang dan garis di bawah kursor bisa terangkat. */
 const tickClass = (minute: number) => {
-  if (minute % 60 === 0) return 'h-[58%]';
+  if (minute % 60 === 0) return 'h-[70%]';
   // Di HP satu garis = 20 menit, karena 144 garis akan menempel jadi satu bidang.
-  if (minute % 20 !== 0) return cn('hidden sm:block', minute % 30 === 0 ? 'h-[38%]' : 'h-[25%]');
-  return 'h-[25%]';
+  if (minute % 20 !== 0) return cn('hidden sm:block', minute % 30 === 0 ? 'h-[46%]' : 'h-[28%]');
+  return 'h-[28%]';
 };
 
+/** Miring dan panjang sebelahnya sedikit, supaya terlihat ditarik tangan satu per satu. */
+const wobble = (minute: number) => Math.sin(minute * 1.29);
+
+/** Jarum jam dinding di gambar kamar, supaya jamnya sama dengan jam di garis hari. */
+function WallClock({ minutes }: { minutes: number }) {
+  return (
+    <g transform="translate(740 130)" className="stroke-foreground" strokeLinecap="round">
+      <path d="M0 0L1 -20" strokeWidth="3" transform={`rotate(${minutes / 2})`} />
+      <path d="M0 0L-1 -30" strokeWidth="2.2" transform={`rotate(${minutes * 6})`} />
+    </g>
+  );
+}
+
 /**
- * Hari pengunjung sendiri, selebar layar: yang sudah lewat tegas, sisanya pudar. Garisnya bisa
- * dipakai mengukur: tunjuk satu jam, dan jaraknya dari sekarang tertulis di atasnya.
+ * Kamar yang lantainya hari pengunjung sendiri: yang sudah lewat tegas, sisanya pudar. Garisnya bisa
+ * dipakai mengukur: tunjuk satu jam, dan jaraknya dari sekarang tertulis di bawahnya.
  */
 export function TodayLine({ className }: { className?: string }) {
   const { t, i18n } = useTranslation();
@@ -69,64 +82,77 @@ export function TodayLine({ className }: { className?: string }) {
   });
 
   return (
-    <div className={cn('overflow-x-clip', className)}>
-      <div
-        ref={line}
-        aria-hidden="true"
-        className="group/line cursor-crosshair touch-pan-y pt-12 select-none"
-        style={{ '--at': minutes / DAY_MINUTES, '--probe': 0 } as CSSProperties}
-      >
-        <div className="relative h-32 sm:h-36 lg:h-44">
-          {TICKS.map((minute) => (
-            <span
-              key={minute}
-              data-tick={minute}
-              className={cn('absolute bottom-0 w-0.5 origin-bottom bg-tick', tickClass(minute))}
-              style={{ left: `${(minute / DAY_MINUTES) * 100}%` }}
-            />
-          ))}
-          <span className="absolute inset-y-0 right-0 left-[calc(var(--at)*100%)] bg-background/72" />
-          <span className="absolute inset-y-0 left-[calc(var(--at)*(100%-3px))] w-[3px] bg-sky before:absolute before:top-0 before:left-1/2 before:size-3 before:-translate-1/2 before:rounded-full before:bg-sky">
-            {/* Digeser sebanding letaknya, jadi tidak pernah keluar dari tepi layar. */}
+    <div className={cn(WRAP, className)}>
+      <div className="paper-sheet overflow-clip rounded-sm">
+        <Drawing name="room" viewBox="0 20 1328 456" className="-mb-1 hidden sm:block">
+          <WallClock minutes={minutes} />
+        </Drawing>
+        {/* Di HP hanya sofanya yang diperbesar, supaya orangnya tetap kelihatan. */}
+        <Drawing name="room" viewBox="558 60 578 416" className="-mb-0.5 sm:hidden">
+          <WallClock minutes={minutes} />
+        </Drawing>
+        <div
+          ref={line}
+          aria-hidden="true"
+          className="group/line cursor-crosshair touch-pan-y select-none"
+          style={{ '--at': minutes / DAY_MINUTES, '--probe': 0 } as CSSProperties}
+        >
+          <div className="relative h-14 lg:h-16">
+            {TICKS.map((minute) => (
+              <span
+                key={minute}
+                data-tick={minute}
+                className={cn(
+                  'absolute top-0 w-0.5 origin-top rounded-full bg-tick',
+                  tickClass(minute),
+                )}
+                style={{
+                  left: `${(minute / DAY_MINUTES) * 100}%`,
+                  rotate: `${wobble(minute) * 3}deg`,
+                }}
+              />
+            ))}
+            <span className="absolute inset-y-0 right-0 left-[calc(var(--at)*100%)] bg-background/72" />
+            <span className="absolute -top-4 bottom-0 left-[calc(var(--at)*(100%-3px))] w-[3px] rounded-full bg-sky before:absolute before:top-0 before:left-1/2 before:size-3.5 before:-translate-1/2 before:rounded-full before:bg-sky" />
+            <span className="absolute inset-y-0 left-[calc(var(--probe)*(100%-2px))] w-0.5 bg-foreground opacity-0 transition-opacity duration-200 group-data-probe/line:opacity-100" />
+          </div>
+          <div className="relative mt-1 h-6 text-base leading-6 text-muted-foreground">
+            {HOURS.map((hour) => (
+              <span
+                key={hour}
+                className="absolute -translate-x-1/2"
+                style={{ left: `calc(${(hour / 24) * 100}% + 1px)` }}
+              >
+                {hour}
+              </span>
+            ))}
+          </div>
+          {/* Digeser sebanding letaknya, jadi tidak pernah keluar dari tepi lembar. */}
+          <div className="relative mt-1 h-8 text-2xl leading-8 whitespace-nowrap">
             <span
               ref={nowText}
-              className="absolute bottom-[calc(100%+0.75rem)] left-0 translate-x-[calc(var(--at)*-100%)] px-1 text-lg leading-none font-semibold text-sky tabular-nums transition-opacity duration-200 group-data-probe-near/line:opacity-0"
+              className="absolute top-0 left-[calc(var(--at)*100%)] translate-x-[calc(var(--at)*-100%)] px-2 text-sky transition-opacity duration-200 group-data-probe-near/line:opacity-0"
             >
               {clockText(minutes, locale)}
             </span>
-          </span>
-          <span className="absolute inset-y-0 left-[calc(var(--probe)*(100%-2px))] w-0.5 bg-foreground opacity-0 transition-opacity duration-200 group-data-probe/line:opacity-100">
-            <span className="absolute bottom-[calc(100%+0.75rem)] left-0 flex translate-x-[calc(var(--probe)*-100%)] items-baseline gap-2 bg-background px-1 leading-none whitespace-nowrap">
-              <span ref={probeTime} className="text-lg leading-none font-semibold tabular-nums" />
-              <span ref={probeAway} className="text-sm leading-none text-muted-foreground" />
+            <span className="absolute top-0 left-[calc(var(--probe)*100%)] flex translate-x-[calc(var(--probe)*-100%)] items-baseline gap-2 px-2 opacity-0 transition-opacity duration-200 group-data-probe/line:opacity-100">
+              <span ref={probeTime} />
+              <span ref={probeAway} className="text-base text-muted-foreground" />
             </span>
-          </span>
+          </div>
         </div>
-        <div className="relative mt-3 h-5 text-sm leading-5 text-muted-foreground tabular-nums">
-          {HOURS.map((hour) => (
-            <span
-              key={hour}
-              className="absolute -translate-x-1/2"
-              style={{ left: `calc(${(hour / 24) * 100}% + 1px)` }}
-            >
-              {hour}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 px-4 pt-2 pb-5 sm:px-6">
+          <p className="text-xl leading-snug lg:text-2xl">
+            <span className="sr-only">
+              {t('landing.now.clock', { time: clockText(minutes, locale) })}{' '}
             </span>
-          ))}
+            {t('landing.now.left', { left: formatMinutes(left, tLanding) })}
+          </p>
+          <p aria-hidden="true" className="text-base text-muted-foreground">
+            <span className="sm:hidden">{t('landing.now.scale', { count: 20 })}</span>
+            <span className="hidden sm:inline">{t('landing.now.scale', { count: DAY_STEP })}</span>
+          </p>
         </div>
-      </div>
-      <div
-        className={cn(WRAP, 'mt-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1')}
-      >
-        <p className="text-lg leading-snug font-semibold tracking-tight">
-          <span className="sr-only">
-            {t('landing.now.clock', { time: clockText(minutes, locale) })}{' '}
-          </span>
-          {t('landing.now.left', { left: formatMinutes(left, tLanding) })}
-        </p>
-        <p aria-hidden="true" className="text-sm text-muted-foreground">
-          <span className="sm:hidden">{t('landing.now.scale', { count: 20 })}</span>
-          <span className="hidden sm:inline">{t('landing.now.scale', { count: DAY_STEP })}</span>
-        </p>
       </div>
     </div>
   );
