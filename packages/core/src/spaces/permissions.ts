@@ -14,6 +14,8 @@ export type SpaceAction =
   | 'edit_content'
   | 'comment'
   | 'use_timer'
+  | 'add_deposit'
+  | 'manage_money'
   | 'see_presence'
   | 'see_all_reports'
   | 'invite'
@@ -34,6 +36,8 @@ const MIN_ROLE: Record<SpaceAction, SpaceRole> = {
   edit_content: 'editor',
   comment: 'viewer',
   use_timer: 'editor',
+  add_deposit: 'editor',
+  manage_money: 'admin',
   see_presence: 'viewer',
   see_all_reports: 'admin',
   invite: 'admin',
