@@ -182,6 +182,8 @@ describe('akun lain masuk tanpa Keluar', () => {
     const { db, auth, gateway, platform } = await renderApp('/books');
     // Offline agar sync akun berikutnya tidak menarik apa pun dari server palsu.
     gateway.setOnline(false);
+    // Tunggu bacaan pertama selesai: tulisan yang datang tepat di tengahnya kadang terlewat dari layar.
+    await screen.findByText(/^Belum ada bacaan/, undefined, { timeout: 4_000 });
     await db.rows('books').put({
       id: crypto.randomUUID(),
       user_id: TEST_USER,
