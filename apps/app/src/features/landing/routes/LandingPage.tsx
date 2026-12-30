@@ -107,7 +107,7 @@ export function Component() {
         <Features />
         <Downloads
           webAction={
-            <SketchButton tone="ink" className="lg:min-w-48" onClick={openWeb}>
+            <SketchButton tone="ink" className="sm:min-w-44" onClick={openWeb}>
               {webLabel}
             </SketchButton>
           }

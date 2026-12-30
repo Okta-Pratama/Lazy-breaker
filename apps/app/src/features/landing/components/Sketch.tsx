@@ -1,5 +1,13 @@
 import { cn } from '@lazy-breaker/ui';
-import type { ComponentProps, ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import art from '../assets/art.json';
 import { sketchButton, type Tone } from '../lib/sketch-button';
 
@@ -13,6 +21,25 @@ interface Stroke {
   stroke?: string;
   width?: number;
   fill?: string;
+  /** Nama goresan yang bergerak, dipakai `paper.css`. */
+  part?: string;
+}
+
+/** Detik dari goresan pertama sampai goresan terakhir dimulai. */
+const STROKE_GAP = 0.6;
+
+/** Sekali terlihat, tetap terlihat: gambarnya tidak digores ulang saat digulir bolak-balik. */
+function useSeen(target: RefObject<Element | null>) {
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (seen || !target.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
+    });
+    observer.observe(target.current);
+    return () => observer.disconnect();
+  }, [seen, target]);
+  return seen;
 }
 
 export function Drawing({
@@ -28,8 +55,12 @@ export function Drawing({
   children?: ReactNode;
 }) {
   const strokes: Stroke[] = art[name];
+  const svg = useRef<SVGSVGElement>(null);
+  const seen = useSeen(svg);
   return (
     <svg
+      ref={svg}
+      data-sketch={seen ? 'draw' : 'wait'}
       viewBox={viewBox}
       aria-hidden="true"
       className={cn('block h-auto w-full', className)}
@@ -38,6 +69,9 @@ export function Drawing({
       {strokes.map((path, i) => (
         <path
           key={i}
+          data-part={path.part}
+          pathLength={1}
+          style={{ '--order': (i / strokes.length) * STROKE_GAP } as CSSProperties}
           d={path.d}
           fill={path.fill ?? 'none'}
           stroke={path.stroke ?? 'none'}

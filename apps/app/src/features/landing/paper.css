@@ -90,3 +90,139 @@
   background: var(--background);
   box-shadow: 0 0 0 1px #e5dfd2;
 }
+
+/* Selotip di atas kertas yang ditempel. */
+.paper-taped {
+  position: relative;
+}
+
+.paper-taped::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 92px;
+  height: 27px;
+  translate: -50%;
+  rotate: -2deg;
+  background: rgb(230 220 198 / 0.82);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 20%,
+    100% 40%,
+    98% 60%,
+    100% 80%,
+    98% 100%,
+    0 100%,
+    2% 80%,
+    0 60%,
+    2% 40%,
+    0 20%
+  );
+}
+
+/*
+ * Gambar digores saat pertama terlihat, lalu diam. Pengunjung yang meminta "kurangi gerakan" langsung
+ * melihat gambar jadinya, karena semua aturan geraknya ada di dalam media query ini.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch='wait'] path {
+    opacity: 0;
+  }
+
+  [data-sketch='draw'] > path {
+    animation: sketch-draw 0.7s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--order) * 1s) backwards;
+  }
+
+  /* Orang tidur: selimutnya naik turun pelan, dengkurnya muncul bergantian. */
+  [data-sketch='draw'] > path[data-part='breath'] {
+    transform-box: view-box;
+    transform-origin: 0 408px;
+    animation:
+      sketch-draw 0.7s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--order) * 1s) backwards,
+      sketch-breath 4.8s ease-in-out 1.6s infinite;
+  }
+
+  [data-sketch='draw'] > path[data-part='snore'],
+  [data-sketch='draw'] > path[data-part='steam'] {
+    animation: sketch-rise 4.8s ease-in-out calc(var(--order) * 1s) infinite backwards;
+  }
+
+  [data-sketch='draw'] > path[data-part='snore']:last-of-type {
+    animation-delay: 1.4s;
+  }
+
+  .sketch-board > path[data-part='card'],
+  .sketch-jars > path[data-part='level'] {
+    transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .group\/card:hover .sketch-alarm {
+    animation: sketch-ring 0.5s ease-in-out 2;
+  }
+
+  /* Kartunya pindah ke kolom "selesai", di tempat kosong di bawah yang sudah dicentang. */
+  .group\/card:hover .sketch-board > path[data-part='card'] {
+    transform: translate(108px, 54px);
+  }
+
+  .group\/card:hover .sketch-jars > path[data-part='level'] {
+    transform: scaleY(0.72);
+  }
+}
+
+.sketch-jars > path[data-part='level'] {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+@keyframes sketch-draw {
+  from {
+    opacity: 0;
+    fill-opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sketch-breath {
+  50% {
+    transform: scaleY(1.035);
+  }
+}
+
+@keyframes sketch-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes sketch-ring {
+  25% {
+    rotate: -2.5deg;
+  }
+  75% {
+    rotate: 2.5deg;
+  }
+}

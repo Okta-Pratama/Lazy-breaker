@@ -12,12 +12,12 @@ const JARS = [
 ] as const;
 
 const FEATURES = [
-  { key: 'alarm', art: 'alarm' },
-  { key: 'team', art: 'board' },
-  { key: 'money', art: 'jars' },
+  { key: 'alarm', art: 'alarm', top: 26, tilt: '-rotate-[1.4deg]' },
+  { key: 'team', art: 'board', top: 12, tilt: 'rotate-[1deg]' },
+  { key: 'money', art: 'jars', top: 32, tilt: '-rotate-[0.7deg]' },
 ] as const;
 
-/** Tiga hal yang paling sering ditanyakan, masing-masing dengan satu gambar. */
+/** Tiga hal yang paling sering ditanyakan, masing-masing satu gambar yang ditempel di kertas. */
 export function Features() {
   const { t } = useTranslation();
   return (
@@ -31,11 +31,16 @@ export function Features() {
             {t('landing.features.body')}
           </p>
         </div>
-        <ul className="mt-8 grid gap-10 md:grid-cols-3 md:gap-6 lg:mt-12">
-          {FEATURES.map(({ key, art }) => (
-            <li key={key} className="md:nth-2:mt-14">
-              <div className="paper-sheet overflow-hidden rounded-sm">
-                <Drawing name={art} viewBox="0 0 400 300">
+        <ul className="mt-8 grid gap-12 md:grid-cols-3 md:gap-7 lg:mt-14 lg:gap-10">
+          {FEATURES.map(({ key, art, top, tilt }) => (
+            <li key={key} className="group/card">
+              <div
+                className={cn(
+                  'paper-sheet paper-taped rounded-sm transition-transform duration-300 ease-out group-hover/card:rotate-0',
+                  tilt,
+                )}
+              >
+                <Drawing name={art} viewBox={`24 ${top} 352 272`} className={`sketch-${art}`}>
                   {key === 'alarm' ? (
                     <text x="200" y="284" textAnchor="middle" className={LABEL}>
                       17 + 26 = ?
@@ -50,7 +55,7 @@ export function Features() {
                     : null}
                 </Drawing>
               </div>
-              <h3 className="mt-4 text-2xl leading-snug text-balance">
+              <h3 className="mt-6 text-2xl leading-snug text-balance">
                 {t(`landing.features.items.${key}.title`)}
               </h3>
               <p className="mt-1.5 text-lg leading-normal text-pretty text-muted-foreground">

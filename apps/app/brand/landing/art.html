@@ -16,9 +16,9 @@
       .replace(/-?\d+\.\d+/g, (n) => String(Math.round(n * 10) / 10))
       .replace(/\s+/g, ' ')
       .trim();
-  const kit = (id) => {
-    const out = (art[id] = []),
-      o = (x) => ({
+  const kit = (id, out = (art[id] = [])) => {
+    // `part` menandai goresan yang bergerak di halaman.
+    const o = (x) => ({
         stroke: I,
         strokeWidth: 2.2,
         roughness: 1.1,
@@ -28,7 +28,7 @@
         seed: sd++,
         ...x,
       }),
-      a = (n) =>
+      a = (n, x) =>
         n.querySelectorAll('path').forEach((p) => {
           const s = p.getAttribute('stroke'),
             f = p.getAttribute('fill');
@@ -36,13 +36,14 @@
             d: short(p.getAttribute('d')),
             ...(s && s !== 'none' ? { stroke: s, width: +p.getAttribute('stroke-width') } : {}),
             ...(f && f !== 'none' ? { fill: f } : {}),
+            ...(x?.part ? { part: x.part } : {}),
           });
         });
     return {
-      l: (a1, b, c, d, x) => a(rs.line(a1, b, c, d, o(x))),
-      r: (a1, b, c, d, x) => a(rs.rectangle(a1, b, c, d, o(x))),
-      e: (a1, b, c, d, x) => a(rs.ellipse(a1, b, c, d, o(x))),
-      p: (d, x) => a(rs.path(d, o({ roughness: 0.8, ...x }))),
+      l: (a1, b, c, d, x) => a(rs.line(a1, b, c, d, o(x)), x),
+      r: (a1, b, c, d, x) => a(rs.rectangle(a1, b, c, d, o(x)), x),
+      e: (a1, b, c, d, x) => a(rs.ellipse(a1, b, c, d, o(x)), x),
+      p: (d, x) => a(rs.path(d, o({ roughness: 0.8, ...x })), x),
     };
   };
   const hatch = { fillStyle: 'hachure', hachureGap: 9, fillWeight: 1, hachureAngle: -50 };
@@ -96,9 +97,13 @@
     g.p('M784 342 q6 5 12 0 M804 342 q6 5 12 0', { strokeWidth: 2 });
     g.p(
       'M822 370 Q830 322 880 326 Q930 300 966 328 Q1010 330 1036 370 L1040 408 Q1020 420 1000 408 Q980 422 960 408 Q940 422 920 408 Q900 422 880 408 Q856 420 836 408Z',
-      { fill: Z, stroke: K },
+      { fill: Z, stroke: K, part: 'breath' },
     );
-    g.p('M880 326 Q890 350 876 380 M966 328 Q960 356 976 386', { stroke: K, strokeWidth: 1.5 });
+    g.p('M880 326 Q890 350 876 380 M966 328 Q960 356 976 386', {
+      stroke: K,
+      strokeWidth: 1.5,
+      part: 'breath',
+    });
     g.p(
       'M1036 372 Q1052 340 1064 346 Q1070 362 1052 378Z M1040 382 Q1062 358 1072 366 Q1072 382 1052 390Z',
       { fill: '#fffefb' },
@@ -144,13 +149,12 @@
     ].forEach(([x, n], c) => {
       g.r(x, 44, 96, 212, { fill: M });
       g.l(x + 12, 64, x + 56, 64);
-      for (let i = 0; i < n; i++)
-        g.r(x + 10, 80 + i * 54, 76, 42, {
-          fill: c === 1 && !i ? Z : '#fffefb',
-          stroke: c === 1 && !i ? K : I,
-        });
+      for (let i = c === 1 ? 1 : 0; i < n; i++)
+        g.r(x + 10, 80 + i * 54, 76, 42, { fill: '#fffefb' });
     });
-    g.e(224, 112, 20, 20, { fill: '#fffefb' });
+    // Digambar sesudah semua kolom, supaya tetap di depan saat pindah kolom.
+    g.r(162, 80, 76, 42, { fill: Z, stroke: K, part: 'card' });
+    g.e(224, 112, 20, 20, { fill: '#fffefb', part: 'card' });
     g.p('M282 100 l8 9 l16 -18', { stroke: K, strokeWidth: 3 });
   }
   {
@@ -162,11 +166,134 @@
     ].forEach(([x, h, s, f]) => {
       g.p(
         `M${x + 4} ${232 - h} L${x + 76} ${232 - h} L${x + 78} 232 Q${x + 40} 244 ${x + 2} 232Z`,
-        { fill: f, stroke: s },
+        { fill: f, stroke: s, part: 'level' },
       );
       g.p(`M${x + 4} 74 L${x + 2} 232 Q${x + 40} 244 ${x + 78} 232 L${x + 76} 74`, {});
       g.e(x + 40, 74, 74, 16, { fill: '#fffefb' });
     });
+  }
+
+  {
+    // Dengkur, digambar terakhir supaya goresan yang lain tidak ikut berubah.
+    const g = kit('room', art.room);
+    g.p('M838 296 L852 296 L838 312 L853 312', { stroke: K, part: 'snore' });
+    g.p('M860 271 L878 270 L861 290 L880 289', { stroke: K, part: 'snore' });
+  }
+  {
+    // Kamar yang sama setelah orangnya bangun. Lantainya garis di atas kaki halaman, y = 400.
+    const g = kit('awake');
+    g.r(56, 62, 176, 170, { fill: Z });
+    g.e(188, 118, 42, 42, { fill: '#fffefb', stroke: K });
+    g.p('M188 87 L188 79 M209 96 L215 90 M218 118 L225 118 M167 96 L161 90 M159 118 L152 118', {
+      stroke: K,
+    });
+    g.p('M57 206 Q96 170 136 196 T231 186 L231 231 L57 231Z', { fill: '#fffefb' });
+    g.l(144, 62, 144, 232);
+    g.l(42, 238, 246, 238, { strokeWidth: 3 });
+    g.p('M92 334 L148 334 L140 400 L100 400Z', { fill: '#fffefb' });
+    g.p('M120 334 Q116 290 84 280 Q90 318 120 334', { fill: M });
+    g.p('M120 334 Q128 272 160 264 Q162 310 120 334', { fill: '#d9ccb0' });
+    g.p('M120 334 Q110 274 122 248 Q142 284 120 334', { fill: M });
+    // daftar tugas di dinding
+    g.p('M480 52 L596 50 L598 172 L482 174Z', { fill: '#fffefb' });
+    [82, 112, 142].forEach((y, i) => {
+      g.r(496, y - 8, 15, 15, {});
+      g.l(524, y, i === 1 ? 566 : 580, y, { stroke: L });
+      if (i < 2) g.p(`M498 ${y - 2} l5 7 l13 -17`, { stroke: K, strokeWidth: 3 });
+    });
+    // kursi
+    g.p('M296 208 Q288 208 290 220 L300 312 L312 312 L306 216 Q304 206 296 208Z', {
+      fill: '#e6dcc6',
+    });
+    g.r(300, 306, 92, 12, { fill: '#e6dcc6' });
+    g.l(310, 319, 300, 400);
+    g.l(384, 319, 392, 400);
+    // orang
+    g.p(
+      'M320 304 Q318 282 340 282 L432 288 Q450 291 448 310 L442 384 L416 384 L418 326 L338 324 Q320 322 320 304Z',
+      { fill: M },
+    );
+    g.p('M414 384 L443 384 Q466 387 468 400 L413 400Z', { fill: I });
+    g.p('M316 304 Q306 238 326 210 Q348 194 374 208 Q390 246 384 304Z', { fill: Z, stroke: K });
+    g.e(356, 168, 56, 54, { fill: '#fffefb' });
+    g.p('M330 178 Q320 136 356 138 Q386 138 384 158 Q360 150 348 160 Q346 174 330 178', {
+      fill: I,
+    });
+    g.p('M366 167 l0 4 M379 167 l0 4', { strokeWidth: 3 });
+    g.p('M365 181 q7 6 14 0', { strokeWidth: 2 });
+    g.p('M340 224 Q346 280 386 282 L442 272 L438 255 L396 260 Q378 252 370 218 Q350 206 340 224Z', {
+      fill: Z,
+      stroke: K,
+    });
+    g.e(449, 263, 19, 17, { fill: '#fffefb' });
+    // meja, laptop, minuman
+    g.l(412, 280, 726, 280, { strokeWidth: 3.2 });
+    g.l(474, 282, 468, 400);
+    g.l(706, 282, 712, 400);
+    g.l(424, 276, 546, 276, { strokeWidth: 3.4 });
+    g.p('M522 274 L550 200 L634 200 L610 274Z', { fill: Z });
+    g.p('M680 278 L676 250 L704 250 L700 278Z', { fill: '#fffefb' });
+    g.p('M685 242 Q681 232 688 224 M696 242 Q692 232 699 224', { stroke: L, part: 'steam' });
+    // sofa yang sudah kosong, selimutnya terlipat
+    g.p('M774 290 Q774 232 822 232 L940 232 Q988 232 988 290 L988 356 L774 356Z', { fill: M });
+    g.r(788, 326, 186, 46, { fill: '#fffefb' });
+    g.p('M832 326 L832 302 Q832 296 840 296 L916 296 Q926 297 926 308 L926 326Z', {
+      fill: Z,
+      stroke: K,
+    });
+    g.l(834, 311, 925, 311, { stroke: K, strokeWidth: 1.5 });
+    g.p('M752 302 Q752 280 774 280 Q796 280 796 302 L796 380 L752 380Z', { fill: '#e6dcc6' });
+    g.p('M966 302 Q966 280 988 280 Q1010 280 1010 302 L1010 380 L966 380Z', { fill: '#e6dcc6' });
+    g.l(752, 380, 1010, 380);
+    g.l(770, 382, 766, 400);
+    g.l(992, 382, 996, 400);
+  }
+  {
+    // Satu akun di komputer, laptop, dan HP. Ketiga layarnya menunjuk jam yang sama.
+    const g = kit('devices');
+    g.r(236, 24, 300, 196, { fill: '#fffefb' });
+    g.p('M372 222 L400 222 L406 262 L366 262Z', { fill: M });
+    g.l(330, 264, 442, 264, { strokeWidth: 3.4 });
+    [
+      [318, 2],
+      [388, 1],
+      [458, 2],
+    ].forEach(([x, n], c) => {
+      g.r(x, 46, 58, 118, { fill: M });
+      for (let i = 0; i < n; i++)
+        g.r(x + 7, 56 + i * 36, 44, 27, {
+          fill: c === 1 ? Z : '#fffefb',
+          stroke: c === 1 ? K : I,
+          strokeWidth: 1.8,
+        });
+    });
+    g.r(40, 104, 262, 164, { fill: '#fffefb' });
+    g.p('M20 270 L322 270 L338 290 L4 290Z', { fill: M });
+    g.l(62, 128, 142, 128, { strokeWidth: 3 });
+    g.l(62, 146, 188, 146, { stroke: L });
+    for (let i = 0; i < 23; i++)
+      g.l(64 + i * 9.6, 186, 64 + i * 9.6, i % 4 ? 200 : 212, {
+        stroke: i < 14 ? I : L,
+        strokeWidth: 1.8,
+      });
+    g.l(198, 170, 198, 222, { stroke: K, strokeWidth: 3 });
+    g.e(198, 170, 9, 9, { stroke: K, fill: K });
+    g.l(62, 242, 156, 242, { stroke: L });
+    g.p(
+      'M470 128 Q470 116 482 116 L558 116 Q570 116 570 128 L570 280 Q570 292 558 292 L482 292 Q470 292 470 280Z',
+      {
+        fill: '#fffefb',
+      },
+    );
+    g.l(508, 128, 532, 128);
+    g.e(520, 176, 58, 58, { fill: Z, stroke: K });
+    g.l(520, 176, 520, 158, { strokeWidth: 2.6 });
+    g.l(520, 176, 534, 184, { strokeWidth: 2.6 });
+    [224, 244, 264].forEach((y, i) => {
+      g.e(490, y, 9, 9, i ? {} : { fill: K, stroke: K });
+      g.l(504, y, i === 1 ? 540 : 552, y, { stroke: L });
+    });
+    g.l(0, 293, 592, 293, { strokeWidth: 2.6, roughness: 1.6 });
   }
 
   window.art = art;
