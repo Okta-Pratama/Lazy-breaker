@@ -27,7 +27,6 @@
     "now": {
       "clock": "It is {{time}}.",
       "left": "You still have {{left}} left today.",
-      "scale": "Lines are {{count}} minutes apart",
       "ahead": "{{span}} from now",
       "ago": "{{span}} ago",
       "same": "now"
@@ -54,7 +53,30 @@
         "snack": "Snacks",
         "savings": "Savings"
       },
-      "soonAndroid": "Coming to Android"
+      "soonAndroid": "Coming to Android",
+      "more": {
+        "schedule": {
+          "title": "Schedule",
+          "body": "Get a reminder before things start, and a warning when they overlap."
+        },
+        "notes": {
+          "title": "Notes",
+          "body": "Write in a notebook or draw on a whiteboard."
+        },
+        "timer": {
+          "title": "Focus timer",
+          "body": "Track the time you spend studying and working."
+        },
+        "books": {
+          "title": "Books",
+          "body": "Read PDF and EPUB files and mark what matters."
+        },
+        "lock": {
+          "title": "App lock",
+          "body": "Limit your time on games and social media."
+        }
+      },
+      "soonBoth": "Coming to Android and Windows"
     },
     "download": {
       "title": "Use it on any device",
@@ -62,7 +84,7 @@
       "soon": "Coming soon",
       "web": {
         "title": "Web",
-        "body": "Every feature on this page except the alarm and app lock. Nothing to install."
+        "body": "Your schedule, tasks, notes, books, and money are ready to use. Nothing to install."
       },
       "android": {
         "title": "Android",
@@ -76,8 +98,8 @@
       }
     },
     "closing": {
-      "title": "There are still {{left}} left today.",
-      "body": "Start with one small thing."
+      "title": "Start with one small thing today",
+      "body": "It is free and ready to use in your browser."
     },
     "footer": "© {{year}} Lazybreaker"
   },

@@ -27,7 +27,6 @@
     "now": {
       "clock": "Sekarang {{time}}.",
       "left": "Hari ini masih tersisa {{left}}.",
-      "scale": "Jarak antargaris {{count}} menit",
       "ahead": "{{span}} lagi",
       "ago": "{{span}} lalu",
       "same": "sekarang"
@@ -54,7 +53,30 @@
         "snack": "Jajan",
         "savings": "Tabungan"
       },
-      "soonAndroid": "Segera di Android"
+      "soonAndroid": "Segera di Android",
+      "more": {
+        "schedule": {
+          "title": "Jadwal",
+          "body": "Diingatkan sebelum mulai, dan diberi tahu kalau ada yang bentrok."
+        },
+        "notes": {
+          "title": "Catatan",
+          "body": "Tulis di buku catatan atau gambar di papan tulis."
+        },
+        "timer": {
+          "title": "Timer fokus",
+          "body": "Hitung waktu belajar dan kerjamu."
+        },
+        "books": {
+          "title": "Buku",
+          "body": "Baca PDF dan EPUB, lalu tandai bagian penting."
+        },
+        "lock": {
+          "title": "Kunci aplikasi",
+          "body": "Batasi waktu bermain game dan media sosial."
+        }
+      },
+      "soonBoth": "Segera di Android dan Windows"
     },
     "download": {
       "title": "Pakai di perangkat mana pun",
@@ -62,7 +84,7 @@
       "soon": "Segera hadir",
       "web": {
         "title": "Web",
-        "body": "Semua fitur di halaman ini, kecuali alarm dan kunci aplikasi. Tidak perlu memasang apa pun."
+        "body": "Jadwal, tugas, catatan, buku, dan keuangan bisa langsung dipakai. Tidak perlu memasang apa pun."
       },
       "android": {
         "title": "Android",
@@ -76,8 +98,8 @@
       }
     },
     "closing": {
-      "title": "Masih ada {{left}} hari ini.",
-      "body": "Mulai dari satu hal kecil dulu."
+      "title": "Mulai dari satu hal kecil hari ini",
+      "body": "Gratis, dan bisa langsung dipakai di browser."
     },
     "footer": "© {{year}} Lazybreaker"
   },

@@ -1,10 +1,7 @@
 import { cn } from '@lazy-breaker/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNow } from '@/features/schedule';
 import { downloadLinks } from '@/shared/downloads';
-import { formatMinutes } from '@/shared/format-minutes';
-import { leftToday } from '../lib/day-line';
 import { SECTION_BODY, SECTION_TITLE, WRAP } from '../lib/layout';
 import { sketchButton } from '../lib/sketch-button';
 import { Drawing, SketchButton, SketchFrame, SketchLine } from './Sketch';
@@ -81,9 +78,6 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
 /** Penutup: orang yang tidur di pembuka sudah bangun. Lantainya garis di atas kaki halaman. */
 export function Closing({ label, onOpen }: { label: string; onOpen: () => void }) {
   const { t } = useTranslation();
-  const { t: tLanding } = useTranslation('translation', { keyPrefix: 'landing' });
-  const now = useNow(30_000);
-  const { left } = leftToday(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
   return (
     <section aria-labelledby="closing-title" className={SECTION}>
       <div
@@ -94,7 +88,7 @@ export function Closing({ label, onOpen }: { label: string; onOpen: () => void }
       >
         <div className="lg:pb-24">
           <h2 id="closing-title" className={SECTION_TITLE}>
-            {t('landing.closing.title', { left: formatMinutes(left, tLanding) })}
+            {t('landing.closing.title')}
           </h2>
           <p className={cn(SECTION_BODY, 'mt-3')}>{t('landing.closing.body')}</p>
           <SketchButton tone="ink" className="mt-7" onClick={onOpen}>

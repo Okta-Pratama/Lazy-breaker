@@ -141,16 +141,12 @@ export function TodayLine({ className }: { className?: string }) {
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 px-4 pt-2 pb-5 sm:px-6">
+        <div className="px-4 pt-2 pb-5 sm:px-6">
           <p className="text-xl leading-snug lg:text-2xl">
             <span className="sr-only">
               {t('landing.now.clock', { time: clockText(minutes, locale) })}{' '}
             </span>
             {t('landing.now.left', { left: formatMinutes(left, tLanding) })}
-          </p>
-          <p aria-hidden="true" className="text-base text-muted-foreground">
-            <span className="sm:hidden">{t('landing.now.scale', { count: 20 })}</span>
-            <span className="hidden sm:inline">{t('landing.now.scale', { count: DAY_STEP })}</span>
           </p>
         </div>
       </div>

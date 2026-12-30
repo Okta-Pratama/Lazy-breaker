@@ -1,7 +1,7 @@
 import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { SECTION_BODY, SECTION_TITLE, WRAP } from '../lib/layout';
-import { Drawing } from './Sketch';
+import { Drawing, SketchLine } from './Sketch';
 
 const LABEL = 'fill-muted-foreground text-[23px]';
 /** Urutannya sama dengan letak toples di gambar. */
@@ -16,6 +16,8 @@ const FEATURES = [
   { key: 'team', art: 'board', top: 12, tilt: 'rotate-[1deg]' },
   { key: 'money', art: 'jars', top: 32, tilt: '-rotate-[0.7deg]' },
 ] as const;
+
+const MORE = ['schedule', 'notes', 'timer', 'books', 'lock'] as const;
 
 /** Tiga hal yang paling sering ditanyakan, masing-masing satu gambar yang ditempel di kertas. */
 export function Features() {
@@ -67,6 +69,20 @@ export function Features() {
             </li>
           ))}
         </ul>
+        <dl className="relative mt-14 grid gap-x-10 gap-y-6 pt-8 sm:grid-cols-2 lg:mt-16 lg:grid-cols-5 lg:gap-x-8">
+          <SketchLine className="absolute inset-x-0 top-0" />
+          {MORE.map((key) => (
+            <div key={key}>
+              <dt className="text-xl leading-snug">{t(`landing.features.more.${key}.title`)}</dt>
+              <dd className="mt-1 text-base leading-normal text-pretty text-muted-foreground">
+                {t(`landing.features.more.${key}.body`)}
+                {key === 'lock' ? (
+                  <span className="mt-1 block text-sky">{t('landing.features.soonBoth')}</span>
+                ) : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

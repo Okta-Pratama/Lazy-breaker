@@ -20,11 +20,12 @@ describe('landing page web', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Satu aplikasi untuk mengatur harimu',
       'Pakai di perangkat mana pun',
-      expect.stringMatching(/^Masih ada .+ hari ini\.$/),
+      'Mulai dari satu hal kecil hari ini',
     ]);
     expect(document.body.textContent).not.toContain('{{');
     // Yang belum bisa dipakai di web disebut terus terang di tempatnya.
     expect(screen.getByText('Segera di Android')).toBeInTheDocument();
+    expect(screen.getByText('Segera di Android dan Windows')).toBeInTheDocument();
     // Tanpa tautan unduhan, tombol unduh menunggu ("Segera hadir").
     const download = screen
       .getByRole('heading', { name: 'Pakai di perangkat mana pun' })
