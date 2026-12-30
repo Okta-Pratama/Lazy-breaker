@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Landing lebih putih dan lebih ringkas (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/paper.css`, `assets/art.json`, `brand/landing/art.html`: kertas putih tulang, kuningnya hanya di sebagian pinggir (About #253)
+- Dihapus: `DayWalk`, `DayExamples`, `GuardDemo`, bagian Privasi, beserta teks dan tesnya (About #254)
+**Commit:**
+- `8118a14` style(ui): kertas landing putih tulang, kuningnya hanya di sebagian pinggir
+- `1d50f20` refactor(ui): hapus contoh satu hari dan bagian privasi dari landing
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637 (12 lebih sedikit karena tes bagian yang dihapus ikut hilang), core 1117, db 137, ui 59, platform 56 lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Dilihat di PC (1440 px) dan HP (390 px). Belum dicoba di HP fisik.
+
 ## 2026-12-29 · Fase 10 · Landing page kertas tua dan goresan tangan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/landing/`: tema `paper.css`, `Sketch` (gambar, bingkai, garis), `Features` (tiga gambar), `TodayLine` jadi kamar dengan garis hari dan jam dinding sungguhan; semua bagian lain ikut gaya yang sama (About #252)

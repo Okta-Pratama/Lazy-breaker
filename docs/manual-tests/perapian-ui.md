@@ -11,7 +11,7 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 ## Landing page (web saja)
 - [ ] Buka situs dalam keadaan belum masuk → tampil landing `/welcome` bergaya kertas tua. Jarum birunya berjalan ke jam sekarang, dan jam dinding di gambar menunjuk jam yang sama. Gulir terasa halus.
 - [ ] Tunjuk atau sentuh garis di bawah gambar kamar: jam dan jaraknya dari sekarang tertulis di bawahnya.
-- [ ] Tema perangkat gelap: landing tetap krem terang dan semua teksnya terbaca.
+- [ ] Tema perangkat gelap: landing tetap putih tulang dengan sedikit kuning di pinggir, dan semua teksnya terbaca.
 - [ ] Tautan menu (Fitur, Unduh) melompat ke bagian yang benar dan tidak tertutup header.
 - [ ] **Coba gratis** → halaman daftar akun. Muat ulang → langsung ke aplikasi, tidak kembali ke landing.
 - [ ] Tombol unduh Android/Windows bertuliskan "Segera hadir" (tautan belum diisi).

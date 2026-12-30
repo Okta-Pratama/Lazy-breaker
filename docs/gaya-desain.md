@@ -174,11 +174,12 @@ Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15
 
 Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Garis Ukur sampai pemilik memutuskan lain.
 
-- **Kertas:** krem bergradasi, makin kuning ke bawah. Bayangan lipatannya sangat halus, bintiknya sedikit dan kebanyakan di pinggir. Percobaan yang lebih lecek ditolak karena mengganggu teks.
-- **Lembar:** gambar dan contoh berada di lembar krem polos (`paper-sheet`), jadi selalu bersih.
+- **Kertas:** putih tulang (`#faf8f3`). Kuningnya hanya noda tua di sebagian pinggir, berselang kiri dan kanan; kertas yang kuning seluruhnya ditolak pemilik (About #253). Bayangan lipatannya sangat halus, bintiknya sedikit dan kebanyakan di pinggir. Percobaan yang lebih lecek ditolak karena mengganggu teks.
+- **Lembar:** gambar dan contoh berada di lembar putih polos (`paper-sheet`), jadi selalu bersih.
 - **Huruf:** tulisan tangan (Excalifont) untuk semua teks, satu ketebalan, paling kecil 16. Berkasnya 25 KB dan disimpan sendiri, tidak diambil dari situs lain.
 - **Goresan:** tombol, garis pemisah, dan gambar ditarik tangan. Garisnya dihitung sekali lewat `apps/app/brand/landing/generate.js`, bukan di browser pengunjung.
-- **Warna:** tinta charcoal, biru langit hanya untuk "sekarang" dan keterangan "Segera", sisanya krem. Selalu terang, juga saat perangkat memakai tema gelap.
+- **Warna:** tinta charcoal, biru langit hanya untuk "sekarang" dan keterangan "Segera", krem muda hanya di sebagian isi gambar. Selalu terang, juga saat perangkat memakai tema gelap.
+- **Isi:** pembuka, tiga gambar fitur, unduhan, dan penutup. Contoh satu hari dan bagian privasi dihapus supaya halamannya ringkas (About #254).
 - **Teks:** kalimat sehari-hari yang rapi dan langsung jelas. Tidak memakai kalimat kiasan atau yang menyindir pembaca.
 
 ## Bagian yang dipakai di kode

@@ -91,7 +91,7 @@ lazy-breaker/
 │       ├── features/settings/      routes/ (Settings = empat kelompok, Sync = Data, Reminders, Permissions, Help), components/ (EmailSheet, PasswordSheet,
 │       │                           ZoneRow, SignOutRow, RejectedChanges, ExportSection, Question), lib/ (use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (TodayLine = kamar + garis hari, Features = tiga gambar,
-│       │                           DayWalk + DayExamples + GuardDemo = contoh satu hari, LandingSections, Sketch = gambar dan bingkai goresan), paper.css = tema kertas,
+│       │                           LandingSections = unduhan dan penutup, Sketch = gambar dan bingkai goresan), paper.css = tema kertas,
 │       │                           assets/ (art.json, kertas.webp, bintik.webp, huruf tulisan tangan), dibuat ulang lewat `node apps/app/brand/landing/generate.js`
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
 │       │                           NotebookTile + NotebookCover = buku di rak, NewNotebook, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
