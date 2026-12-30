@@ -73,16 +73,12 @@ export function Sidebar() {
   const glide = useGlide<HTMLDivElement>(
     `${activeKey ?? `team:${teamId ?? ''}`}/${String(teams.length)}`,
   );
-  const { isOpen, groupProps, closeAll } = useHoverGroups();
+  const { isOpen, groupProps } = useHoverGroup();
   const settings = navItems.filter((i) => i.key === SET_APART);
 
   return (
     <div className="sticky top-0 z-40 hidden h-dvh w-[104px] shrink-0 can-hover:w-[72px] sm:block">
       <aside
-        onPointerLeave={closeAll}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) closeAll();
-        }}
         className={cn(
           'group/side absolute inset-y-0 left-0 flex w-full flex-col overflow-hidden border-r bg-sidebar',
           // Jeda singkat: tidak membuka saat kursor hanya lewat, tidak menutup saat meleset sedikit.
@@ -182,16 +178,13 @@ export function Sidebar() {
                 </Link>
               </li>
             </ul>
-            <ul className="mt-4">
-              {settings.map((item) => (
-                <li key={item.key}>
-                  <SidebarLink item={item} active={item.key === activeKey} />
-                </li>
-              ))}
-            </ul>
           </div>
         </nav>
-        <div className="shrink-0 px-1.5 pt-2 pb-4 can-hover:px-3.5">
+        {/* Di luar daftar yang bisa digulir: selalu terlihat sepanjang apa pun daftar timnya. */}
+        <div className="shrink-0 border-t px-1.5 pt-2 pb-4 can-hover:px-3.5">
+          {settings.map((item) => (
+            <SidebarLink key={item.key} item={item} active={item.key === activeKey} pinned />
+          ))}
           <ProfileLink active={pathname === '/profile'} />
         </div>
       </aside>
@@ -224,36 +217,52 @@ function ProfileLink({ active }: { active: boolean }) {
 }
 
 /** Cukup singkat untuk terasa langsung, cukup lama supaya tidak terbuka saat kursor hanya lewat. */
-const INTENT_MS = 120;
+const OPEN_MS = 120;
+/** Meleset sedikit dari tepinya tidak langsung menutup. */
+const CLOSE_MS = 250;
+
+const place = (event: PointerEvent) => `${String(event.clientX)},${String(event.clientY)}`;
 
 /**
- * Menu yang bagiannya terbuka saat ditunjuk atau difokus dengan keyboard. Yang sudah terbuka tetap
- * terbuka sampai sidebar ditinggalkan: kalau menutup lebih dulu, menu di bawahnya naik tepat saat
- * mau diklik.
+ * Menu yang bagiannya terbuka hanya selama kursor atau fokus keyboard ada di menu itu atau di
+ * daftarnya; paling banyak satu (About #259).
  */
-function useHoverGroups() {
-  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+function useHoverGroup() {
+  const [opened, setOpened] = useState<string | null>(null);
   const hover = useMediaQuery('(hover: hover) and (pointer: fine)');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const open = (key: string) =>
-    setOpened((keys) => (keys.has(key) ? keys : new Set(keys).add(key)));
+  const next = useRef<string | null>(null);
+  const cursor = useRef('');
+  const later = (key: string | null, ms: number) => {
+    next.current = key;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpened(key), ms);
+  };
   return {
     // Tanpa mouse tidak ada yang bisa ditunjuk: bagian menu yang sedang dibuka selalu tampil.
-    isOpen: (key: string, active: boolean) => opened.has(key) || (!hover && active),
-    closeAll: () => {
-      clearTimeout(timer.current);
-      setOpened((keys) => (keys.size === 0 ? keys : new Set()));
-    },
+    isOpen: (key: string, active: boolean) => opened === key || (!hover && active),
     groupProps: (key: string) => ({
-      onPointerEnter: (event: PointerEvent) => {
-        if (event.pointerType === 'touch') return;
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => open(key), INTENT_MS);
+      // Bukan `onPointerEnter`: saat satu daftar menutup, menu di bawahnya naik melewati kursor yang
+      // diam dan ikut terbuka. Hanya kursor yang benar-benar bergerak yang membuka.
+      onPointerMove: (event: PointerEvent) => {
+        const at = place(event);
+        if (event.pointerType === 'touch' || at === cursor.current) return;
+        cursor.current = at;
+        if (next.current !== key) later(key, OPEN_MS);
       },
-      onPointerLeave: () => clearTimeout(timer.current),
+      onPointerLeave: (event: PointerEvent) => {
+        // Tanpa ini, kembali ke titik yang persis sama dikira tidak bergerak.
+        cursor.current = place(event);
+        later(null, CLOSE_MS);
+      },
       onFocus: (event: FocusEvent) => {
-        if (event.target.matches(':focus-visible')) open(key);
+        if (event.target.matches(':focus-visible')) later(key, 0);
+      },
+      onBlur: (event: FocusEvent<HTMLElement>) => {
+        const inside = event.currentTarget.contains(event.relatedTarget);
+        // Mengklik di tempat lain juga memindahkan fokus; selama masih ditunjuk biarkan terbuka.
+        if (!inside && !event.currentTarget.matches(':hover')) later(null, 0);
       },
     }),
   };
@@ -286,7 +295,10 @@ function SubViews({
         open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0',
       )}
     >
-      <ul aria-label={label} className="min-h-0 overflow-hidden">
+      <ul
+        aria-label={label}
+        className="min-h-0 overflow-hidden can-hover:[&>li:first-child]:pt-0.5"
+      >
         {views.map((view) => {
           const Icon = VIEW_ICONS[view.key] ?? Kanban;
           return (
@@ -296,8 +308,9 @@ function SubViews({
                 aria-current={view.active ? 'page' : undefined}
                 className={cn(
                   ITEM,
-                  'focus-visible:ring-inset focus-visible:ring-offset-0 can-hover:min-h-10 can-hover:pl-7',
-                  view.active ? 'font-medium text-foreground' : IDLE,
+                  // Garisnya tepat di bawah ikon induknya, supaya terbaca bagian itu milik siapa.
+                  'focus-visible:ring-inset focus-visible:ring-offset-0 can-hover:ml-[21px] can-hover:min-h-9 can-hover:gap-3 can-hover:rounded-l-none can-hover:border-l-2 can-hover:pl-3.5',
+                  view.active ? 'border-sky bg-sky-soft font-medium text-foreground' : IDLE,
                 )}
               >
                 <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
@@ -351,11 +364,14 @@ function SidebarLink({
   item,
   active,
   inside = false,
+  pinned = false,
 }: {
   item: NavItem;
   active: boolean;
   /** Lihat `TeamLink`. */
   inside?: boolean;
+  /** Di luar jangkauan kapsul penanda, jadi latarnya digambar sendiri. */
+  pinned?: boolean;
 }) {
   const { t } = useTranslation();
   const { capabilities } = usePlatform();
@@ -367,7 +383,11 @@ function SidebarLink({
       aria-current={active ? (inside ? 'true' : 'page') : undefined}
       data-glide-item
       data-glide={active ? '' : undefined}
-      className={cn(ITEM, active ? 'font-medium text-foreground' : IDLE)}
+      className={cn(
+        ITEM,
+        active ? 'font-medium text-foreground' : IDLE,
+        active && pinned && 'bg-secondary',
+      )}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
       <span className={LABEL}>{t(item.labelKey)}</span>
