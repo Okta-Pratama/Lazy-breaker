@@ -19,6 +19,8 @@ import { currentLocalDay, dayRange } from './time';
 
 const ASK_AFTER_MS = 2 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Sisa kegiatan hari ini kurang dari ini: jadwal besok ikut tampil, supaya malam hari tidak kosong. */
+const AGENDA_SIZE = 3;
 
 export interface TodaySchedule {
   now: Date;
@@ -33,9 +35,11 @@ export interface TodaySchedule {
   main: Occurrence | null;
   /** Kegiatan berikutnya, bisa jadi baru besok. */
   next: Occurrence | null;
-  /** Yang masih berjalan dan yang akan datang, termasuk yang pertama besok bila perlu. */
+  /** Kegiatan yang masih berjalan dan yang akan datang, disambung jadwal besok bila tinggal sedikit. */
   upcoming: Occurrence[];
   past: Occurrence[];
+  /** Sholat yang belum lewat hari ini, atau yang pertama besok. */
+  prayers: Occurrence[];
   /** Mulai dari sini sudah hari berikutnya. */
   dayEnd: Date;
   /** Sholat berikutnya, dan apakah ada celah untuknya di antara kegiatan. */
@@ -78,7 +82,12 @@ export function useTodaySchedule(): TodaySchedule | null {
     const nextPrayer = all.find((o) => o.kind === 'prayer' && o.start > now);
     const past = todays.filter((o) => o.end <= now && !o.allDay);
     const left = todays.filter((o) => o !== main && !past.includes(o));
-    const tomorrow = [next, nextPrayer].flatMap((o) => (o && !left.includes(o) ? [o] : []));
+    const agenda = left.filter((o) => o.kind !== 'prayer');
+    const tomorrow = busy
+      // Tidur besok sama dengan malam ini, jadi tidak memberi tahu apa-apa.
+      .filter((o) => o.start >= range.end && !o.allDay && o.kind !== 'sleep')
+      .slice(0, Math.max(0, AGENDA_SIZE - agenda.length));
+    const prayersLeft = left.filter((o) => o.kind === 'prayer');
     return {
       now,
       day,
@@ -89,8 +98,9 @@ export function useTodaySchedule(): TodaySchedule | null {
       todays,
       main,
       next: next ?? null,
-      upcoming: [...left, ...tomorrow].sort((a, b) => a.start.getTime() - b.start.getTime()),
+      upcoming: [...agenda, ...tomorrow].sort((a, b) => a.start.getTime() - b.start.getTime()),
       past,
+      prayers: prayersLeft.length > 0 ? prayersLeft : nextPrayer ? [nextPrayer] : [],
       dayEnd: range.end,
       prayer: nextPrayer
         ? {

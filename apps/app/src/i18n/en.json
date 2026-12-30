@@ -210,20 +210,20 @@
     "past_other": "{{count}} earlier",
     "until": "Until {{time}}, {{left}} left",
     "nothingLeft": "Nothing else scheduled today.",
-    "freeFor": "Free for {{time}}",
     "empty": "Nothing planned today.",
     "addFirst": "Add your first class, shift, or event.",
     "allPast": "Everything is over.",
     "tomorrow": "tomorrow",
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
-    "seeSchedule": "See schedule",
     "continue": "Last opened",
     "noLocationDismiss": "Close the location hint",
     "zone": "This device is on {{device}} time, while your schedule uses {{zone}} time.",
     "zoneUse": "Switch to {{device}}",
     "zoneKeep": "Keep {{zone}}",
-    "summary": "Summary"
+    "summary": "Summary",
+    "prayers": "Prayer times",
+    "seeSchedule": "See schedule"
   },
   "schedule": {
     "title": "Schedule",
@@ -1161,11 +1161,10 @@
       },
       "emptyTitle": "No time entries yet",
       "emptyDescription": "Start the timer when you study or work. This page will show how long you focus and when you focus the most.",
-      "todayStreak_one": "Target reached {{count}} day in a row",
-      "todayStreak_other": "Target reached {{count}} days in a row",
       "openStats": "Open Progress",
       "focusToday": "Focus today",
-      "targetNote": "Target {{time}}"
+      "targetNote": "Target {{time}}",
+      "short": "{{time}} to go"
     },
     "teamSchedule": {
       "hint": "This team's meetings, along with its task deadlines.",
@@ -3853,7 +3852,7 @@
       "daysLeft_one": "{{count}} day until payday",
       "daysLeft_other": "{{count}} days until payday",
       "allowed": "Can spend today",
-      "monthLeft": "{{amount}} left this month",
+      "monthLeft": "Left this month",
       "add": "Expense"
     },
     "settings": {

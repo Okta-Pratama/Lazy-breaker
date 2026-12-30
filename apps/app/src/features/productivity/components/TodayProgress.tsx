@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatMinutes } from '@/shared/format-minutes';
-import { SummaryRow } from '@/shared/SummaryRow';
+import { SummaryNumber } from '@/shared/SummaryNumber';
 import { useStats } from '../lib/use-stats';
 
 /** Waktu fokus hari ini di Ringkasan. Skornya ada di Perkembangan (About #261). */
@@ -8,18 +8,21 @@ export function TodayProgress() {
   const { t } = useTranslation();
   const stats = useStats();
   if (!stats) return null;
-  const streak = stats.streak.current;
+  const { todayMinutes, targetMinutes } = stats;
+  const short = targetMinutes - todayMinutes;
   return (
-    <SummaryRow
+    <SummaryNumber
       to="/focus/stats"
       label={t('focus.stats.focusToday')}
-      note={
-        <>
-          {t('focus.stats.targetNote', { time: formatMinutes(stats.targetMinutes, t) })}
-          {streak > 0 ? `, ${t('focus.stats.todayStreak', { count: streak })}` : null}
-        </>
+      place={t('nav.stats')}
+      value={formatMinutes(todayMinutes, t)}
+      part={todayMinutes / Math.max(1, targetMinutes)}
+      left={t('focus.stats.targetNote', { time: formatMinutes(targetMinutes, t) })}
+      right={
+        short > 0
+          ? t('focus.stats.short', { time: formatMinutes(short, t) })
+          : t('focus.stats.map.reached')
       }
-      value={formatMinutes(stats.todayMinutes, t)}
     />
   );
 }

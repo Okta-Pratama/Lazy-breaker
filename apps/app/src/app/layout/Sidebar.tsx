@@ -50,7 +50,7 @@ const LABEL = cn(
 );
 const ITEM =
   'relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar can-hover:min-h-11 can-hover:flex-row can-hover:justify-start can-hover:gap-3.5 can-hover:px-3 can-hover:py-0';
-const IDLE = 'text-muted-foreground hover:bg-secondary hover:text-foreground';
+const IDLE = 'text-muted-foreground hover:bg-sky-soft hover:text-foreground';
 
 /**
  * Sidebar ≥640px. Dengan mouse hanya ikon yang tampil, lalu melebar selama ditunjuk (About #164).
@@ -92,12 +92,12 @@ export function Sidebar() {
         </div>
         <nav
           aria-label={t('nav.main')}
-          className="scroll-shadow flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-4 [scrollbar-width:none] can-hover:px-3.5"
+          className="scroll-shadow [--scroll-bg:var(--sidebar)] flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-4 [scrollbar-width:none] can-hover:px-3.5"
         >
           <div ref={glide} className="group/glide relative">
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-secondary opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
+              className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-sky-soft opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
             />
             <ul>
               <li className="mb-4">
@@ -205,7 +205,7 @@ function ProfileLink({ active }: { active: boolean }) {
       className={cn(
         ITEM,
         'can-hover:gap-2.5 can-hover:px-2',
-        active ? 'bg-secondary font-medium text-foreground' : IDLE,
+        active ? 'bg-sky-soft font-medium text-sky' : IDLE,
       )}
     >
       <ProfilePhoto path={profile?.avatar_path ?? null} name={name} className="size-7 text-xs" />
@@ -310,7 +310,7 @@ function SubViews({
                   ITEM,
                   // Garisnya tepat di bawah ikon induknya, supaya terbaca bagian itu milik siapa.
                   'focus-visible:ring-inset focus-visible:ring-offset-0 can-hover:ml-[21px] can-hover:min-h-9 can-hover:gap-3 can-hover:rounded-l-none can-hover:border-l-2 can-hover:pl-3.5',
-                  view.active ? 'border-sky bg-sky-soft font-medium text-foreground' : IDLE,
+                  view.active ? 'border-sky bg-sky-soft font-medium text-sky' : IDLE,
                 )}
               >
                 <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
@@ -344,7 +344,7 @@ function TeamLink({
       className={cn(
         ITEM,
         'can-hover:gap-3 can-hover:px-2.5',
-        active ? 'font-medium text-foreground' : IDLE,
+        active ? 'font-medium text-sky' : IDLE,
       )}
     >
       <SpaceBadge space={space} size="sm" />
@@ -385,8 +385,8 @@ function SidebarLink({
       data-glide={active ? '' : undefined}
       className={cn(
         ITEM,
-        active ? 'font-medium text-foreground' : IDLE,
-        active && pinned && 'bg-secondary',
+        active ? 'font-medium text-sky' : IDLE,
+        active && pinned && 'bg-sky-soft',
       )}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />

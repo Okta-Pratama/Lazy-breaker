@@ -210,20 +210,20 @@
     "past_other": "{{count}} sudah lewat",
     "until": "Sampai {{time}}, sisa {{left}}",
     "nothingLeft": "Tidak ada jadwal lagi hari ini.",
-    "freeFor": "Luang {{time}}",
     "empty": "Belum ada rencana hari ini.",
     "addFirst": "Tambahkan kuliah, kerja, atau acara pertamamu.",
     "allPast": "Semuanya sudah lewat.",
     "tomorrow": "besok",
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
-    "seeSchedule": "Lihat jadwal",
     "continue": "Terakhir dibuka",
     "noLocationDismiss": "Tutup petunjuk lokasi",
     "zone": "Perangkat ini memakai jam {{device}}, sedangkan jadwalmu memakai jam {{zone}}.",
     "zoneUse": "Ganti ke {{device}}",
     "zoneKeep": "Tetap {{zone}}",
-    "summary": "Ringkasan"
+    "summary": "Ringkasan",
+    "prayers": "Waktu sholat",
+    "seeSchedule": "Lihat jadwal"
   },
   "schedule": {
     "title": "Jadwal",
@@ -1161,11 +1161,10 @@
       },
       "emptyTitle": "Belum ada catatan waktu",
       "emptyDescription": "Nyalakan timer saat belajar atau bekerja. Di sini kamu akan melihat berapa lama kamu fokus dan jam berapa kamu paling fokus.",
-      "todayStreak_one": "{{count}} hari berturut-turut mencapai target",
-      "todayStreak_other": "{{count}} hari berturut-turut mencapai target",
       "openStats": "Buka Perkembangan",
       "focusToday": "Fokus hari ini",
-      "targetNote": "Target {{time}}"
+      "targetNote": "Target {{time}}",
+      "short": "Kurang {{time}}"
     },
     "teamSchedule": {
       "hint": "Rapat tim ini, bersama tenggat tugasnya.",
@@ -3853,7 +3852,7 @@
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
       "daysLeft_other": "{{count}} hari lagi sampai gajian",
       "allowed": "Boleh dipakai hari ini",
-      "monthLeft": "Sisa bulan ini {{amount}}",
+      "monthLeft": "Sisa bulan ini",
       "add": "Uang keluar"
     },
     "settings": {

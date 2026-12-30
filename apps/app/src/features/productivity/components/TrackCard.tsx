@@ -40,7 +40,7 @@ function IdleRing({ card, spent }: { card: Card; spent: number }) {
       ) : null}
       <TimeRing
         size="sm"
-        value={0}
+        value={(spent % TURN_SECONDS) / TURN_SECONDS}
         running={false}
         label={t('focus.track.startNamed', { title: card.title })}
         disabled={!sessions || !types}

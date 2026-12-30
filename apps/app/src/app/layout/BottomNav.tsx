@@ -7,7 +7,7 @@ import { activeTeamId, findActiveNavKey, navItems } from './nav-items';
 
 const itemClass =
   'relative flex min-h-[52px] w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-md text-[min(0.75rem,3.9vw)] leading-[1.3] font-medium text-muted-foreground outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-[22px] [&_svg]:shrink-0';
-const activeClass = 'font-medium text-foreground';
+const activeClass = 'font-medium text-sky';
 
 /**
  * Lebar dasar yang sama membuat kolomnya rata. Tulisan yang dibesarkan pengguna boleh memakai ruang
@@ -39,7 +39,7 @@ export function BottomNav() {
       <div ref={glide} className="group/glide relative">
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-(--glide-w) translate-x-(--glide-x) rounded-md bg-secondary opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,width,opacity] group-data-glide-shown/glide:opacity-100"
+          className="absolute inset-y-0 left-0 w-(--glide-w) translate-x-(--glide-x) rounded-md bg-sky-soft opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,width,opacity] group-data-glide-shown/glide:opacity-100"
         />
         <ul className="flex">
           {primary.map((item) => {

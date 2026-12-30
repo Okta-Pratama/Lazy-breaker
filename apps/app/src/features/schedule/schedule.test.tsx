@@ -68,7 +68,7 @@ async function closeDialog(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Hari Ini', () => {
-  it('linimasa: yang sedang berjalan, sholat dan jeda sesudahnya, dan check-in tersimpan', async () => {
+  it('linimasa: yang sedang berjalan, sholat sebaris, dan check-in tersimpan', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     await setLocation(db);
@@ -79,10 +79,10 @@ describe('Hari Ini', () => {
 
     const panel = await screen.findByRole('region', { name: 'Sekarang Kuliah' });
     expect(within(panel).getByText(/^Sampai 09[.:]00, sisa 1 jam 48 mnt$/)).toBeInTheDocument();
-    // Dzuhur Jakarta 7 Des ±11:47 ada di alur yang sama; kuliahnya selesai 09:00.
+    // Dzuhur Jakarta 7 Des ±11:47 ada di baris sholat, bukan di daftar kegiatan.
     const next = screen.getByRole('region', { name: 'Berikutnya' });
-    expect(await within(next).findByText('Dzuhur')).toBeInTheDocument();
-    expect(screen.getByText(/^Luang 1\sjam$/)).toBeInTheDocument();
+    const prayers = await within(next).findByRole('list', { name: 'Waktu sholat' });
+    expect(within(prayers).getByText('Dzuhur')).toBeInTheDocument();
 
     const more = () => within(panel).findByRole('button', { name: 'Pilihan lain untuk Kuliah' });
     await user.click(await more());
@@ -102,6 +102,22 @@ describe('Hari Ini', () => {
     await user.click(await more());
     expect(await screen.findByRole('menuitem', { name: 'Urungkan' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
+  });
+
+  it('malam hari: jadwal besok ikut tampil, tidur besok tidak', async () => {
+    vi.setSystemTime(new Date('2026-12-07T21:00:00+07:00'));
+    const { db } = await renderApp('/');
+    const daily = { rrule: 'FREQ=DAILY' };
+    await db
+      .rows('events')
+      .bulkPut([
+        eventRow({ ...daily, title: 'Lab 2', start_time: '08:00:00' }),
+        eventRow({ ...daily, title: 'Tidur', kind: 'sleep', start_time: '22:30:00' }),
+      ]);
+    const next = await screen.findByRole('region', { name: 'Berikutnya' });
+    expect(await within(next).findByRole('link', { name: 'Lab 2' })).toBeInTheDocument();
+    expect(within(next).getByText(/^Besok/)).toBeInTheDocument();
+    expect(within(next).getAllByText('Tidur')).toHaveLength(1);
   });
 
   it('di web tidak mengaku mengunci aplikasi atau menyenyapkan HP', async () => {

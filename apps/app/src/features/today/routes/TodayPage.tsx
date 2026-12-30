@@ -1,5 +1,5 @@
 import { callName } from '@lazy-breaker/core';
-import { Button, Section, Skeleton } from '@lazy-breaker/ui';
+import { Button, Skeleton } from '@lazy-breaker/ui';
 import { Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -17,12 +17,13 @@ import {
   TrackTime,
   useTrackSchedule,
 } from '@/features/productivity';
-import { formatDay, TodayFlow, TodayNotes, useTodaySchedule } from '@/features/schedule';
+import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
 import { openSearch } from '@/features/search';
 import { TeamPresenceCards } from '@/features/spaces';
 import { TodayAlarm, TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
+import { TODAY_CARD } from '@/shared/today-card';
 import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { GettingStarted } from '../components/GettingStarted';
@@ -39,8 +40,8 @@ function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' | 'night
 }
 
 /**
- * Hari Ini (About #261): alur hari dari atas ke bawah, lalu tugas dan ringkasan. Di PC alurnya di
- * kiri dan sisanya di kanan. Yang belum memakai apa pun cukup melihat langkah pertamanya.
+ * Hari Ini (About #262): kegiatan sekarang di atas pemandangan langit, lalu yang berikutnya, tugas,
+ * dan ringkasan dalam kartu putih. Di PC jadwal di kiri dan sisanya di kanan. Yang belum memakai apa pun cukup melihat langkah pertamanya.
  */
 export function Component() {
   const { t, i18n } = useTranslation();
@@ -62,7 +63,7 @@ export function Component() {
   const wide = useMediaQuery('(min-width: 64rem)');
   const quickAdd = (
     <>
-      <Button asChild variant="outline" size="lg">
+      <Button asChild variant="outline" size="lg" className="bg-card [&_svg]:text-sky">
         <Link to="/schedule/new" state={BACK} aria-label={t('schedule.add')}>
           <Plus aria-hidden="true" strokeWidth={1.75} />
           {t('schedule.title')}
@@ -72,6 +73,8 @@ export function Component() {
       <AddExpenseButton />
     </>
   );
+  // Di HP setelah tugas dan ringkasan; di PC mengisi kolom kiri yang lebih pendek.
+  const reading = <TodayReading writing={written ? <RecentNotebook item={written} /> : null} />;
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
@@ -112,25 +115,16 @@ export function Component() {
           </>
         }
       />
-      <div className="mt-6 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-x-[4.5rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {wide ? null : (
-            <div className="flex gap-2.5 *:min-w-0 *:flex-auto *:px-3">{quickAdd}</div>
-          )}
-          <TodayMuted />
-          {today ? <TodayNotes today={today} /> : null}
-          {fresh ? (
-            <GettingStarted guide={guide} />
-          ) : today ? (
-            <TodayFlow
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-6">
+        <div className="flex min-w-0 flex-col gap-5">
+          {today && !fresh ? (
+            <TodayNow
               today={today}
-              action={
-                <>
-                  <OpenNotesButton occurrence={main} />
-                  {main?.kind === 'sleep' || main?.meeting ? null : (
-                    <TrackTime key={main?.key ?? 'free'} occurrence={main} />
-                  )}
-                </>
+              action={<OpenNotesButton occurrence={main} />}
+              tracker={
+                main?.kind === 'sleep' || main?.meeting ? null : (
+                  <TrackTime key={main?.key ?? 'free'} occurrence={main} />
+                )
               }
               onTrack={
                 main && main.kind !== 'sleep' && !main.meeting && !isTracked(main)
@@ -138,32 +132,40 @@ export function Component() {
                   : undefined
               }
             />
+          ) : null}
+          {wide ? null : (
+            <div className="flex gap-2 *:min-w-0 *:flex-auto *:px-3 max-[23rem]:[&_svg]:hidden">
+              {quickAdd}
+            </div>
+          )}
+          <TodayMuted />
+          {today ? <TodayNotes today={today} /> : null}
+          {fresh ? (
+            <GettingStarted guide={guide} />
+          ) : today ? (
+            <TodayNext today={today} />
           ) : (
             <Skeleton className="h-96 w-full rounded-xl" />
           )}
+          {wide ? reading : null}
         </div>
-        <div className="flex min-w-0 flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-5">
           {guide && !fresh ? <GettingStarted guide={guide} /> : null}
           <TodayTasks hideEmpty={fresh} />
           {fresh ? null : (
-            <Section
-              id="summary-title"
-              title={t('today.summary')}
-              action={
-                <Button asChild variant="link" size="link">
-                  <Link to="/focus/stats">{t('nav.stats')}</Link>
-                </Button>
-              }
-            >
+            <section aria-labelledby="summary-title" className={TODAY_CARD}>
+              <h2 id="summary-title" className="sr-only">
+                {t('today.summary')}
+              </h2>
               <ul className="divide-y">
                 <TodayFinance />
                 <TodayProgress />
                 <TodayLeisure />
                 <TodayAlarm />
               </ul>
-            </Section>
+            </section>
           )}
-          <TodayReading writing={written ? <RecentNotebook item={written} /> : null} />
+          {wide ? null : reading}
           <TeamPresenceCards />
         </div>
       </div>

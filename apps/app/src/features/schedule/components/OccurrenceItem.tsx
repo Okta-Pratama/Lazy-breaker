@@ -10,7 +10,6 @@ import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useMarking } from '../lib/use-marking';
 import type { Mark } from '../lib/use-marks';
 import { OccurrenceMarks } from './OccurrenceMarks';
-import { RailMark } from './Rail';
 
 /**
  * Satu kejadian di daftar: jam, judul utuh, keterangan kecil, dan lingkaran untuk menandainya selesai.
@@ -27,14 +26,13 @@ export function OccurrenceItem({
   notes = [],
   marks = [],
   back,
-  last = false,
 }: {
   occurrence: Occurrence;
   checkin: RowOf<'checkins'> | undefined;
   now: Date;
   timeZone: string;
   showCheckin: boolean;
-  /** `today`: alur Hari Ini, lamanya di kanan. `day`: halaman Jadwal, "sampai jam …" di bawah. */
+  /** `today`: daftar Hari Ini, lamanya di kanan. `day`: halaman Jadwal, "sampai jam …" di bawah. */
   view: 'today' | 'day';
   /** Bertabrakan dengan jadwal lain. */
   conflict?: boolean;
@@ -44,8 +42,6 @@ export function OccurrenceItem({
   marks?: readonly Mark[];
   /** Halaman ini, supaya Kembali di halaman detailnya pulang ke sini. */
   back: string;
-  /** `today`: baris terakhir, garis alurnya berhenti di sini. */
-  last?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { failed, status, done, skipped, toggle } = useMarking(occurrence, checkin);
@@ -59,13 +55,12 @@ export function OccurrenceItem({
   // Sholat dan tidur ada tiap hari, jadi di kalender cukup satu baris tipis.
   const quiet = view === 'day' && daily && !current;
 
-  const flow = view === 'today';
-  const prayer = kind === 'prayer';
-
   const until = t('schedule.until', { time: formatClock(end, timeZone, locale) });
   const zone = otherZoneClock(occurrence, timeZone, locale);
   const note = sentence(
     [
+      // "Besok" mengubah arti jamnya, jadi dibaca paling dulu.
+      ...(view === 'today' ? notes : []),
       ...(current ? [t('schedule.now')] : []),
       ...(allDay ? [t('schedule.allDay').toLocaleLowerCase(locale)] : []),
       // Waktu sholat bukan kegiatan yang berlangsung sampai jam tertentu.
@@ -79,7 +74,7 @@ export function OccurrenceItem({
         : []),
       ...(occurrence.priority === 3 && !daily && !meeting ? [t('schedule.mandatory')] : []),
       ...(zone ? [zone] : []),
-      ...notes,
+      ...(view === 'day' ? notes : []),
       // Selesai sudah terlihat dari lingkarannya.
       ...(status && status !== 'done'
         ? [t(`schedule.checkin.status.${status}`).toLocaleLowerCase(locale)]
@@ -105,18 +100,9 @@ export function OccurrenceItem({
           </span>
         )
       }
-      mark={
-        flow ? (
-          <RailMark dot={current ? 'now' : prayer || allDay ? 'quiet' : 'plan'} end={last} />
-        ) : undefined
-      }
       title={
         <span
-          className={cn(
-            (past || quiet || (flow && prayer)) && 'text-muted-foreground',
-            quiet && 'text-sm font-normal',
-            flow && prayer && 'font-normal',
-          )}
+          className={cn((past || quiet) && 'text-muted-foreground', quiet && 'text-sm font-normal')}
         >
           {href ? (
             <Link to={href} state={{ back } satisfies BackState} className={ROW_LINK_CLASS}>
@@ -144,6 +130,7 @@ export function OccurrenceItem({
         ) : null
       }
       trailing={duration}
+      column
       control={
         showCheckin && started ? (
           <DoneToggle
@@ -156,9 +143,7 @@ export function OccurrenceItem({
       }
       className={cn(
         view === 'day' && (quiet ? 'py-2 lg:py-2' : 'py-3'),
-        flow && 'gap-x-3 py-2.5 sm:gap-x-4 lg:py-2.5',
-        !flow &&
-          current &&
+        current &&
           'py-4 before:absolute before:inset-y-2 before:-left-5 before:w-1 before:bg-sky sm:before:-left-4 lg:py-4',
       )}
       aria-current={current ? 'true' : undefined}

@@ -2,7 +2,7 @@ import { Button } from '@lazy-breaker/ui';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { SummaryRow } from '@/shared/SummaryRow';
+import { SummaryNumber } from '@/shared/SummaryNumber';
 import type { BackState } from '@/shared/use-back-to';
 import { formatRupiah } from '../lib/format';
 import { useFinance } from '../lib/use-finance';
@@ -12,31 +12,38 @@ export function TodayFinance() {
   const { t } = useTranslation();
   const state = useFinance();
   if (!state?.settings.enabled) return null;
-  const { remaining } = state.balances;
+  const { remaining, spent } = state.balances;
   const { daily, daysLeft, settings } = state;
-  const left = t(remaining < 0 ? 'finance.today.over' : 'finance.today.left', {
-    amount: formatRupiah(Math.abs(remaining)),
-  });
+  const over = remaining < 0;
+  const shared = {
+    to: '/finance',
+    place: t('nav.finance'),
+    // Bagian uang bulan ini yang masih ada.
+    part: over ? 1 : remaining / Math.max(1, remaining + spent),
+  };
   // Tanpa pos harian tidak ada jatah per hari, jadi yang ditulis sisa bulannya saja.
-  if (remaining < 0 || daily.pockets.length === 0) {
+  if (over || daily.pockets.length === 0) {
     return (
-      <SummaryRow
-        to="/finance"
+      <SummaryNumber
+        {...shared}
         label={t('finance.today.title')}
-        note={t(settings.incomeType === 'fixed' ? 'finance.today.daysLeft' : 'finance.home.cover', {
+        value={t(over ? 'finance.today.over' : 'finance.today.left', {
+          amount: formatRupiah(Math.abs(remaining)),
+        })}
+        left={t(settings.incomeType === 'fixed' ? 'finance.today.daysLeft' : 'finance.home.cover', {
           count: daysLeft,
         })}
-        value={left}
-        over={remaining < 0}
+        over={over}
       />
     );
   }
   return (
-    <SummaryRow
-      to="/finance"
+    <SummaryNumber
+      {...shared}
       label={t('finance.today.allowed')}
-      note={t('finance.today.monthLeft', { amount: formatRupiah(remaining) })}
       value={formatRupiah(daily.perDay)}
+      left={t('finance.today.monthLeft')}
+      right={formatRupiah(remaining)}
     />
   );
 }
@@ -46,7 +53,7 @@ export function AddExpenseButton() {
   const { t } = useTranslation();
   if (!useFinance()?.settings.enabled) return null;
   return (
-    <Button asChild variant="outline" size="lg">
+    <Button asChild variant="outline" size="lg" className="bg-card [&_svg]:text-sky">
       <Link
         to="/finance/expense/new"
         state={{ back: '/' } satisfies BackState}

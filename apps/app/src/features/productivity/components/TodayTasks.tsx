@@ -1,6 +1,7 @@
-import { Button, Section } from '@lazy-breaker/ui';
+import { Button, cn, Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { TODAY_CARD } from '@/shared/today-card';
 import { useCardSeconds } from '../lib/use-card-seconds';
 import { useTaskList } from '../lib/use-task-list';
 import { useRunningSession } from '../lib/use-timer';
@@ -24,8 +25,8 @@ export function TodayTasks({ hideEmpty = false }: { hideEmpty?: boolean }) {
     <Section
       id="tasks-title"
       title={t('focus.tasks.title')}
-      // Di PC kolomnya tetap ada supaya susunan halaman tidak bergeser; di HP cukup hilang.
-      className={tasks.length === 0 ? 'max-lg:hidden' : undefined}
+      // Di PC kartunya tetap ada supaya susunan halaman tidak bergeser; di HP cukup hilang.
+      className={cn(TODAY_CARD, tasks.length === 0 && 'max-lg:hidden')}
       action={
         <Button asChild variant="link" size="link">
           <Link to="/focus?view=boards">{t('focus.tasks.all')}</Link>

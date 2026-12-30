@@ -217,7 +217,8 @@ describe('Keuangan: uang keluar dan Riwayat', () => {
     const makan = await seedPocket(db, 'Makan');
     await seedIncome(db, { [makan.id]: 1_000_000 });
     expect(await within(section).findByText('Boleh dipakai hari ini')).toBeInTheDocument();
-    expect(await within(section).findByText('Sisa bulan ini Rp1.000.000')).toBeInTheDocument();
+    expect(await within(section).findByText('Sisa bulan ini')).toBeInTheDocument();
+    expect(within(section).getByText('Rp1.000.000')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Catat uang keluar' })).toHaveAttribute(
       'href',
       '/finance/expense/new',

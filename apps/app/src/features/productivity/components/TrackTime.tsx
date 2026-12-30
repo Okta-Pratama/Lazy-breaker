@@ -116,14 +116,14 @@ function RingWithText({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 max-sm:w-full max-sm:flex-row-reverse max-sm:justify-end sm:text-right">
+    <div className="flex w-24 flex-col items-center gap-1.5 text-center">
+      {children}
       <p className="text-sm leading-snug text-muted-foreground">
         {big ? (
-          <span className="block text-xl font-semibold text-foreground tabular-nums">{big}</span>
+          <span className="block text-base font-semibold text-foreground tabular-nums">{big}</span>
         ) : null}
         {text}
       </p>
-      {children}
     </div>
   );
 }

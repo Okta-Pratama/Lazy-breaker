@@ -35,6 +35,7 @@ export function AddTaskButton() {
       <Button
         variant="outline"
         size="lg"
+        className="bg-card [&_svg]:text-sky"
         aria-label={t('focus.quick.label')}
         onClick={() => setOpen(true)}
       >

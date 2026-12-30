@@ -53,6 +53,7 @@ export function TaskList({
             <ListRow
               key={card.id}
               align="start"
+              narrowLead
               control={controlOf?.(task)}
               lead={
                 doneColumn ? (

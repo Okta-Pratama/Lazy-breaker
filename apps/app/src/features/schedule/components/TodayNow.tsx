@@ -1,5 +1,5 @@
-import type { Occurrence, RowOf } from '@lazy-breaker/core';
-import { Button, Menu, MenuContent, MenuItem, MenuTrigger, Panel } from '@lazy-breaker/ui';
+import { localTimeOf, skyAt, type Occurrence, type RowOf } from '@lazy-breaker/core';
+import { Button, cn, Menu, MenuContent, MenuItem, MenuTrigger } from '@lazy-breaker/ui';
 import { Ellipsis, ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,20 +14,23 @@ import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useMarking } from '../lib/use-marking';
 import { useOccurrenceMarks, type Mark } from '../lib/use-marks';
 import type { TodaySchedule } from '../lib/use-today';
+import { SkyScene } from './SkyScene';
 
 const BACK: BackState = { back: '/' };
 
 /**
- * Yang sedang berjalan, di dalam alur hari: apa dan sampai kapan. `action`: tombol dari modul lain.
- * `onTrack`: mencatat waktunya, untuk kegiatan yang tidak dicatat dengan sendirinya.
+ * Yang sedang berjalan, di atas pemandangan langit jam ini: apa dan sampai kapan. `action` dan
+ * `tracker` dari modul lain. `onTrack`: mencatat waktunya, untuk kegiatan yang tidak punya lingkaran.
  */
 export function TodayNow({
   today,
   action,
+  tracker,
   onTrack,
 }: {
   today: TodaySchedule;
   action?: ReactNode;
+  tracker?: ReactNode;
   onTrack?: (() => void) | undefined;
 }) {
   const { t, i18n } = useTranslation();
@@ -46,16 +49,26 @@ export function TodayNow({
   const link = main?.meeting?.link;
   const hasPlans = today.todays.some((o) => o.kind !== 'prayer');
 
+  const minutes = localTimeOf(now, ctx.timeZone).minutes;
+
   return (
-    <Panel aria-labelledby="now-label now-title" className="relative p-4 sm:px-5">
-      <span id="now-label" className="sr-only">
-        {t('today.now')}
-      </span>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <div className="min-w-0 flex-[1_1_11rem]">
+    <section
+      aria-labelledby="now-label now-title"
+      className={cn(
+        'relative @container overflow-hidden rounded-xl',
+        skyAt(minutes).phase === 'day' ? 'scene-day' : 'scene-night',
+      )}
+    >
+      <SkyScene minutes={minutes} />
+      <div className="relative flex items-start justify-between gap-3 p-5 pb-31 @2xl:min-h-57 @2xl:p-6 @2xl:pb-18">
+        <div className="min-w-0 @2xl:max-w-[42%]">
+          <p className="text-sm text-muted-foreground">
+            <span id="now-label">{t('today.now')}</span>
+            {`, ${formatClock(now, ctx.timeZone, locale)}`}
+          </p>
           <h2
             id="now-title"
-            className="text-xl leading-[1.3] font-semibold tracking-tight text-balance max-sm:pr-8"
+            className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-balance @2xl:text-[1.75rem]"
           >
             {href ? (
               <Link to={href} state={BACK} className="hover:underline">
@@ -65,7 +78,7 @@ export function TodayNow({
               title
             )}
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {until
               ? t('today.until', {
                   time: formatClock(until, ctx.timeZone, locale),
@@ -77,27 +90,33 @@ export function TodayNow({
             <p className="text-sm text-muted-foreground">{effects.join(', ')}</p>
           ) : null}
           {zone ? <p className="text-sm text-muted-foreground">{zone}</p> : null}
+          <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
+            {link ? (
+              <Button asChild size="lg">
+                <a href={link} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink aria-hidden="true" strokeWidth={1.75} />
+                  {t('meetings.join')}
+                </a>
+              </Button>
+            ) : null}
+            {action}
+          </div>
         </div>
-        {link ? (
-          <Button asChild size="lg" className="max-sm:h-auto max-sm:min-h-12 max-sm:flex-1">
-            <a href={link} target="_blank" rel="noopener noreferrer">
-              <ExternalLink aria-hidden="true" strokeWidth={1.75} />
-              {t('meetings.join')}
-            </a>
-          </Button>
-        ) : null}
-        {action}
-        {main ? (
-          <NowMenu
-            key={main.key}
-            main={main}
-            checkable={canCheckIn(main, ctx)}
-            checkin={today.checkins.get(main.key)}
-            onTrack={onTrack}
-          />
-        ) : null}
+        <div className="flex shrink-0 items-start">
+          {tracker}
+          {main ? (
+            <NowMenu
+              // `tracker` di sebelahnya sudah memakai kunci kejadian yang sama.
+              key={`menu:${main.key}`}
+              main={main}
+              checkable={canCheckIn(main, ctx)}
+              checkin={today.checkins.get(main.key)}
+              onTrack={onTrack}
+            />
+          ) : null}
+        </div>
       </div>
-    </Panel>
+    </section>
   );
 }
 
@@ -131,13 +150,13 @@ function NowMenu({
   const { failed, status, mark, clear } = useMarking(main, checkin);
   if (!checkable && !onTrack) return null;
   return (
-    <>
+    <div className="flex flex-col items-end">
       <Menu>
         <MenuTrigger asChild>
           <Button
             size="icon"
             variant="ghost"
-            className="-mr-2 text-muted-foreground max-sm:absolute max-sm:top-2 max-sm:right-3"
+            className="-mt-2 -mr-2"
             aria-label={t('schedule.checkin.more', { title: main.title })}
           >
             <Ellipsis aria-hidden="true" strokeWidth={1.75} />
@@ -158,17 +177,17 @@ function NowMenu({
         </MenuContent>
       </Menu>
       {status ? (
-        <p className="w-full text-sm text-muted-foreground">
+        <p className="max-w-24 text-right text-sm text-muted-foreground">
           {t('schedule.checkin.marked', {
             status: t(`schedule.checkin.status.${status}`).toLocaleLowerCase(i18n.language),
           })}
         </p>
       ) : null}
       {failed ? (
-        <p role="alert" className="w-full text-sm text-destructive">
+        <p role="alert" className="max-w-24 text-right text-sm text-destructive">
           {t('schedule.checkin.failed')}
         </p>
       ) : null}
-    </>
+    </div>
   );
 }
