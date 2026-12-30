@@ -1,5 +1,5 @@
 /*
- * Tema kertas tua untuk landing page (gaya-desain §12, About #252): kertas krem bergradasi, garis yang
+ * Tema kertas tua untuk landing page (gaya-desain §12, About #252, #253): kertas putih tulang yang menguning sebagian, garis yang
  * digores tangan, dan tulisan tangan. Hanya mengganti nilai warna, jadi komponen yang sama dipakai di
  * dalam aplikasi tetap memakai tampilannya sendiri. Kertasnya selalu terang, juga saat perangkat gelap.
  */
@@ -10,23 +10,23 @@
 }
 
 .paper {
-  --background: #f6ecd8;
+  --background: #faf8f3;
   --foreground: #2f2d2a;
-  --card: #fdf8ec;
+  --card: #fffefb;
   --card-foreground: #2f2d2a;
   --primary: #343434;
-  --primary-foreground: #fdf8ec;
-  --secondary: #ebdfc5;
+  --primary-foreground: #fffefb;
+  --secondary: #eeeae1;
   --secondary-foreground: #2f2d2a;
-  --muted: #ebdfc5;
-  --muted-foreground: #4d4639;
-  --accent: #ebdfc5;
+  --muted: #eeeae1;
+  --muted-foreground: #4b4740;
+  --accent: #eeeae1;
   --accent-foreground: #2f2d2a;
-  --border: #cdbc96;
+  --border: #cfc8b9;
   --input: #343434;
   --ring: #2a6aa3;
   --tick: #343434;
-  --tick-off: #b9aa8c;
+  --tick-off: #b3ac9f;
   --sky: #2a6aa3;
   --destructive: #a3261a;
 
@@ -36,9 +36,13 @@
   font-family: 'Tulisan Tangan', 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   /* Huruf ini hanya punya satu ketebalan; tebal buatan browser membuat goresannya kotor. */
   font-synthesis: none;
+  /* Kuningnya hanya noda tua di pinggir, berselang kiri dan kanan. Tengah kertas dibiarkan putih tulang. */
   background:
-    radial-gradient(1100px 800px at 18% 0, #fbf4e2, transparent 72%),
-    linear-gradient(168deg, #f8efdb 0%, #f3e6c9 45%, #e6d0a1 100%);
+    radial-gradient(min(560px, 62vw) 520px at 100% 620px, rgb(222 184 104 / 0.34), transparent) 0
+      0 / 100% 2900px,
+    radial-gradient(min(480px, 56vw) 640px at 0 1980px, rgb(222 184 104 / 0.3), transparent) 0 0 /
+      100% 2900px,
+    #faf8f3;
 }
 
 /* Lipatan halus dan pinggir yang menua. */
@@ -49,8 +53,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgb(150 104 44 / 0.16), transparent 46px),
-    linear-gradient(270deg, rgb(150 104 44 / 0.16), transparent 46px),
+    linear-gradient(90deg, rgb(150 112 56 / 0.1), transparent 32px),
+    linear-gradient(270deg, rgb(150 112 56 / 0.1), transparent 32px),
     url('./assets/kertas.webp') 0 0 / 1200px 1200px;
 }
 
@@ -82,7 +86,7 @@
 
 /* Lembar yang ditempel di atas kertas. Warnanya rata, karena selubung garis ukur memakai warna yang sama. */
 .paper-sheet {
-  --background: #fcf6e8;
+  --background: #fffefb;
   background: var(--background);
-  box-shadow: 0 0 0 1px #e4d6b6;
+  box-shadow: 0 0 0 1px #e5dfd2;
 }
