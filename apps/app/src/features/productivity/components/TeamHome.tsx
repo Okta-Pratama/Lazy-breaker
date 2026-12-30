@@ -52,6 +52,7 @@ export function TeamHome({ mine }: { mine: MySpace }) {
       <PageHeader
         compact
         documentTitle={name}
+        section={t(`spaces.views.${view}`)}
         title={
           <span className="flex items-center gap-3">
             <SpaceBadge space={mine.space} />

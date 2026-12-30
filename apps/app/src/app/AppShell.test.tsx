@@ -115,9 +115,14 @@ describe('AppShell dan rute', () => {
     await renderAt('/schedule');
     await screen.findByRole('heading', { level: 1, name: 'Produktif' });
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Produktif/ })).toHaveAttribute(
+    // Halamannya sendiri adalah bagian Jadwal; menu induknya hanya ikut menyala.
+    expect(within(nav).getByRole('link', { name: 'Jadwal' })).toHaveAttribute(
       'aria-current',
       'page',
+    );
+    expect(within(nav).getByRole('link', { name: 'Produktif' })).toHaveAttribute(
+      'aria-current',
+      'true',
     );
   });
 

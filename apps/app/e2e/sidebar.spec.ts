@@ -49,6 +49,29 @@ test('sidebar melebar saat ditunjuk dan mengecil lagi, juga sesudah menu diklik'
   expect(await contentLeft()).toBe(before);
   await expect.poll(offMark).toBeLessThan(1);
 
+  // Bagian Produktif baru terbuka saat ditunjuk, dan tetap terbuka saat kursor turun ke menu di
+  // bawahnya: menu yang mau diklik tidak boleh melompat (About #258).
+  const tasks = sidebar.getByRole('link', { name: 'Tugas', exact: true });
+  const finance = sidebar.getByRole('link', { name: 'Keuangan' });
+  await sidebar.getByRole('button', { name: 'Cari' }).hover();
+  await expect(tasks).toBeHidden();
+  await sidebar.getByRole('link', { name: 'Produktif' }).hover();
+  await expect(tasks).toBeVisible();
+  await page.waitForTimeout(300);
+  const y = (await finance.boundingBox())?.y;
+  await finance.hover();
+  await page.waitForTimeout(300);
+  expect((await finance.boundingBox())?.y).toBe(y);
+  await sidebar.getByRole('link', { name: 'Produktif' }).hover();
+  await tasks.click();
+  await expect(page).toHaveURL(/\/focus\?view=boards$/);
+  await expect(tasks).toHaveAttribute('aria-current', 'page');
+  await page.mouse.move(900, 400);
+  await expect.poll(width).toBe(RAIL);
+  await expect(tasks).toBeHidden();
+  await page.mouse.move(RAIL / 2, 300);
+  await expect.poll(width).toBe(OPEN);
+
   // Menu yang diklik tetap memegang fokus; itu tidak boleh menahan sidebar terbuka.
   await sidebar.getByRole('link', { name: 'Keuangan' }).click();
   await expect(page).toHaveURL(/\/finance$/);

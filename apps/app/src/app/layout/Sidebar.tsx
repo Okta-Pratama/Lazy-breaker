@@ -8,15 +8,24 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
-import { TEAM_VIEWS, teamViewOf, teamViewPath, type TeamView } from '@/features/productivity';
+import {
+  FOCUS_VIEWS,
+  focusViewOf,
+  focusViewPath,
+  TEAM_VIEWS,
+  teamViewOf,
+  teamViewPath,
+} from '@/features/productivity';
 import { openSearch } from '@/features/search';
 import { SpaceBadge, useMySpaces, type MySpace } from '@/features/spaces';
 import { Logo } from '@/shared/Logo';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { useGlide } from '@/shared/use-glide';
+import { useMediaQuery } from '@/shared/use-media-query';
 import { usePlatform } from '../use-platform';
 import {
   activeTeamId,
@@ -28,6 +37,8 @@ import {
 
 /** Dipisah jarak dari menu harian. */
 const SET_APART = 'settings';
+/** Menu yang punya bagian, seperti tim. */
+const FOCUS = 'focus';
 
 /** Tulisan yang baru terlihat saat sidebar melebar; letaknya tetap, jadi ikonnya tidak bergeser. */
 const REVEAL =
@@ -45,6 +56,7 @@ const IDLE = 'text-muted-foreground hover:bg-secondary hover:text-foreground';
  * Sidebar ≥640px. Dengan mouse hanya ikon yang tampil, lalu melebar selama ditunjuk (About #164).
  * Ia melayang di atas halaman, jadi isi halaman tidak ikut bergeser. Memakai `:focus-visible`,
  * bukan `:focus-within`: menu yang baru diklik tetap memegang fokus dan akan menahannya terbuka.
+ * Bagian Produktif dan tim terbuka saat namanya ditunjuk (About #258).
  * Tanpa mouse (tablet) tidak ada hover, jadi nama menu tampil kecil di bawah ikon (About #154).
  */
 export function Sidebar() {
@@ -56,15 +68,21 @@ export function Sidebar() {
   const teamView =
     teamId && pathname === `/spaces/${teamId}` ? teamViewOf(new URLSearchParams(search)) : null;
   const teams = useMySpaces()?.filter((s) => s.kind === 'team') ?? [];
+  const focusView = pathname === '/focus' ? focusViewOf(new URLSearchParams(search)) : null;
   // Daftar tim menggeser menu di bawahnya, jadi penandanya dihitung lagi saat jumlahnya berubah.
   const glide = useGlide<HTMLDivElement>(
-    `${activeKey ?? `team:${teamId ?? ''}:${teamView ?? ''}`}/${String(teams.length)}`,
+    `${activeKey ?? `team:${teamId ?? ''}`}/${String(teams.length)}`,
   );
+  const { isOpen, groupProps, closeAll } = useHoverGroups();
   const settings = navItems.filter((i) => i.key === SET_APART);
 
   return (
     <div className="sticky top-0 z-40 hidden h-dvh w-[104px] shrink-0 can-hover:w-[72px] sm:block">
       <aside
+        onPointerLeave={closeAll}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) closeAll();
+        }}
         className={cn(
           'group/side absolute inset-y-0 left-0 flex w-full flex-col overflow-hidden border-r bg-sidebar',
           // Jeda singkat: tidak membuka saat kursor hanya lewat, tidak menutup saat meleset sedikit.
@@ -101,8 +119,24 @@ export function Sidebar() {
               {navItems
                 .filter((i) => i.key !== SET_APART)
                 .map((item) => (
-                  <li key={item.key}>
-                    <SidebarLink item={item} active={item.key === activeKey} />
+                  <li key={item.key} {...(item.key === FOCUS ? groupProps(FOCUS) : {})}>
+                    <SidebarLink
+                      item={item}
+                      active={item.key === activeKey}
+                      inside={item.key === FOCUS && focusView !== null}
+                    />
+                    {item.key === FOCUS ? (
+                      <SubViews
+                        label={t('focus.views.label')}
+                        open={isOpen(FOCUS, activeKey === FOCUS)}
+                        views={FOCUS_VIEWS.map((view) => ({
+                          key: view,
+                          to: focusViewPath(view),
+                          label: t(`focus.views.${view}`),
+                          active: view === focusView,
+                        }))}
+                      />
+                    ) : null}
                   </li>
                 ))}
             </ul>
@@ -117,13 +151,22 @@ export function Sidebar() {
             </h2>
             <ul aria-labelledby="nav-teams">
               {teams.map((team) => (
-                <li key={team.space.id}>
+                <li key={team.space.id} {...groupProps(team.space.id)}>
                   <TeamLink
                     team={team}
-                    open={team.space.id === teamId}
-                    active={team.space.id === teamId && teamView === null}
+                    active={team.space.id === teamId}
+                    inside={team.space.id === teamId && teamView !== null}
                   />
-                  {team.space.id === teamId ? <TeamViews id={teamId} current={teamView} /> : null}
+                  <SubViews
+                    label={t('spaces.views.label')}
+                    open={isOpen(team.space.id, team.space.id === teamId)}
+                    views={TEAM_VIEWS.map((view) => ({
+                      key: view,
+                      to: teamViewPath(team.space.id, view),
+                      label: t(`spaces.views.${view}`),
+                      active: team.space.id === teamId && view === teamView,
+                    }))}
+                  />
                 </li>
               ))}
               <li>
@@ -180,70 +223,115 @@ function ProfileLink({ active }: { active: boolean }) {
   );
 }
 
-const VIEW_ICONS: Record<TeamView, LucideIcon> = {
+/** Cukup singkat untuk terasa langsung, cukup lama supaya tidak terbuka saat kursor hanya lewat. */
+const INTENT_MS = 120;
+
+/**
+ * Menu yang bagiannya terbuka saat ditunjuk atau difokus dengan keyboard. Yang sudah terbuka tetap
+ * terbuka sampai sidebar ditinggalkan: kalau menutup lebih dulu, menu di bawahnya naik tepat saat
+ * mau diklik.
+ */
+function useHoverGroups() {
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const hover = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const open = (key: string) =>
+    setOpened((keys) => (keys.has(key) ? keys : new Set(keys).add(key)));
+  return {
+    // Tanpa mouse tidak ada yang bisa ditunjuk: bagian menu yang sedang dibuka selalu tampil.
+    isOpen: (key: string, active: boolean) => opened.has(key) || (!hover && active),
+    closeAll: () => {
+      clearTimeout(timer.current);
+      setOpened((keys) => (keys.size === 0 ? keys : new Set()));
+    },
+    groupProps: (key: string) => ({
+      onPointerEnter: (event: PointerEvent) => {
+        if (event.pointerType === 'touch') return;
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => open(key), INTENT_MS);
+      },
+      onPointerLeave: () => clearTimeout(timer.current),
+      onFocus: (event: FocusEvent) => {
+        if (event.target.matches(':focus-visible')) open(key);
+      },
+    }),
+  };
+}
+
+const VIEW_ICONS: Readonly<Record<string, LucideIcon>> = {
+  schedule: CalendarDays,
   boards: Kanban,
   meetings: CalendarDays,
   books: NotebookText,
   money: Wallet,
 };
 
-/** Bagian tim yang sedang dibuka, di bawah namanya (About #248). */
-function TeamViews({ id, current }: { id: string; current: TeamView | null }) {
-  const { t } = useTranslation();
+/** Bagian satu menu, di bawah namanya. */
+function SubViews({
+  label,
+  open,
+  views,
+}: {
+  label: string;
+  open: boolean;
+  views: { key: string; to: string; label: string; active: boolean }[];
+}) {
   return (
-    <ul
-      aria-label={t('spaces.views.label')}
-      // Memudar saja: elemen yang digeser dengan transform mengacaukan letak kapsul penanda.
-      className="mb-2 transition-opacity duration-300 starting:opacity-0"
+    <div
+      inert={!open}
+      aria-hidden={!open || undefined}
+      className={cn(
+        'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+        open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0',
+      )}
     >
-      {TEAM_VIEWS.map((view) => {
-        const Icon = VIEW_ICONS[view];
-        const active = view === current;
-        return (
-          <li key={view}>
-            <Link
-              to={teamViewPath(id, view)}
-              aria-current={active ? 'page' : undefined}
-              data-glide-item
-              data-glide={active ? '' : undefined}
-              className={cn(
-                ITEM,
-                // Menjorok hanya saat melebar; selagi sempit ikonnya tetap sesumbu dengan menu lain.
-                'can-hover:min-h-10 can-hover:transition-[padding,color,background-color] can-hover:group-hover/side:pl-7 can-hover:group-has-focus-visible/side:pl-7',
-                active ? 'font-medium text-foreground' : IDLE,
-              )}
-            >
-              <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
-              <span className={LABEL}>{t(`spaces.views.${view}`)}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+      <ul aria-label={label} className="min-h-0 overflow-hidden">
+        {views.map((view) => {
+          const Icon = VIEW_ICONS[view.key] ?? Kanban;
+          return (
+            <li key={view.key}>
+              <Link
+                to={view.to}
+                aria-current={view.active ? 'page' : undefined}
+                className={cn(
+                  ITEM,
+                  'focus-visible:ring-inset focus-visible:ring-offset-0 can-hover:min-h-10 can-hover:pl-7',
+                  view.active ? 'font-medium text-foreground' : IDLE,
+                )}
+              >
+                <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.75} />
+                <span className={LABEL}>{view.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 function TeamLink({
   team: { space },
-  open,
   active,
+  inside,
 }: {
   team: MySpace;
-  /** Timnya sedang dibuka, dengan bagian-bagiannya di bawah. */
-  open: boolean;
   active: boolean;
+  /** Halaman yang dibuka adalah salah satu bagiannya, bukan menu ini sendiri. */
+  inside: boolean;
 }) {
   return (
     <Link
       to={`/spaces/${space.id}`}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active ? (inside ? 'true' : 'page') : undefined}
       data-glide-item
       data-glide={active ? '' : undefined}
       // Lencananya 24px, ikon menu 20px: jarak kirinya dikurangi supaya tetap sesumbu.
       className={cn(
         ITEM,
         'can-hover:gap-3 can-hover:px-2.5',
-        open ? 'font-medium text-foreground' : IDLE,
+        active ? 'font-medium text-foreground' : IDLE,
       )}
     >
       <SpaceBadge space={space} size="sm" />
@@ -259,7 +347,16 @@ function TeamLink({
   );
 }
 
-function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
+function SidebarLink({
+  item,
+  active,
+  inside = false,
+}: {
+  item: NavItem;
+  active: boolean;
+  /** Lihat `TeamLink`. */
+  inside?: boolean;
+}) {
   const { t } = useTranslation();
   const { capabilities } = usePlatform();
   const Icon = item.icon;
@@ -267,7 +364,7 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       to={item.path}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active ? (inside ? 'true' : 'page') : undefined}
       data-glide-item
       data-glide={active ? '' : undefined}
       className={cn(ITEM, active ? 'font-medium text-foreground' : IDLE)}

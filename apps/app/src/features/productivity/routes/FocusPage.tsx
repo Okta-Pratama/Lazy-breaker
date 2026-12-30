@@ -6,11 +6,11 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import { ReadingPanel } from '@/features/books';
 import { SchedulePanel } from '@/features/schedule';
 import { MyInvites, useMySpaces } from '@/features/spaces';
+import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { PageHeader, PAGE_CLASS } from '@/shared/Page';
 import type { BackState } from '@/shared/use-back-to';
 import { ShelfPanel } from '../components/ShelfPanel';
 import { TasksPanel } from '../components/TasksPanel';
-import { ViewTabs } from '../components/ViewTabs';
 import { useTimerStore } from '../lib/timer-store';
 import { FOCUS_VIEWS, focusViewOf } from '../lib/views';
 
@@ -24,7 +24,7 @@ export function Component() {
   const { pathname, search } = useLocation();
   const personal = useMySpaces()?.find((s) => s.kind === 'personal');
   const view = focusViewOf(params);
-  // Di PC tombol milik isi tab duduk sebaris dengan tabnya; isinya diisi lewat portal.
+  // Di PC tombol milik isi tab duduk di kepala halaman; diisi lewat portal.
   const [actions, setActions] = useState<HTMLElement | null>(null);
 
   // `/focus?start=25` dari layar blokir: buka lembar mulai sesi, lalu hapus parameternya.
@@ -42,32 +42,42 @@ export function Component() {
       <PageHeader
         compact
         title={t('focus.title')}
+        section={t(`focus.views.${view}`)}
         actions={
-          <Button
-            asChild
-            variant="outline"
-            size="icon"
-            className="max-sm:-mr-3 max-sm:border-transparent max-sm:bg-transparent"
-          >
-            <Link
-              to={`/settings/productivity${view === 'boards' ? '#focus-settings' : ''}`}
-              state={back}
-              aria-label={t('focus.settings.title')}
+          <>
+            <div ref={setActions} className="hidden items-center gap-3 empty:hidden lg:flex" />
+            <Button
+              asChild
+              variant="outline"
+              size="icon"
+              className="max-sm:-mr-3 max-sm:border-transparent max-sm:bg-transparent"
             >
-              <Settings2 aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            </Link>
-          </Button>
+              <Link
+                to={`/settings/productivity${view === 'boards' ? '#focus-settings' : ''}`}
+                state={back}
+                aria-label={t('focus.settings.title')}
+              >
+                <Settings2 aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              </Link>
+            </Button>
+          </>
         }
       />
       <MyInvites />
-      <ViewTabs
-        name="focus-view"
-        legend={t('focus.views.label')}
-        value={view}
-        onChange={(next) => setParams(next === 'schedule' ? {} : { view: next }, { replace: true })}
-        options={FOCUS_VIEWS.map((v) => ({ value: v, labelKey: `focus.views.${v}` }))}
-        actionsRef={setActions}
-      />
+      {/* Di layar bersidebar bagiannya dipilih di sidebar (About #258). */}
+      <div className="mt-4 sm:hidden">
+        <ChoiceGroup
+          variant="tabs"
+          className="[&>label]:px-1"
+          name="focus-view"
+          legend={t('focus.views.label')}
+          value={view}
+          onChange={(next) =>
+            setParams(next === 'schedule' ? {} : { view: next }, { replace: true })
+          }
+          options={FOCUS_VIEWS.map((v) => ({ value: v, labelKey: `focus.views.${v}` }))}
+        />
+      </div>
 
       <div className="mt-4 sm:mt-6">
         {personal ? (

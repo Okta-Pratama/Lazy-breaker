@@ -15,6 +15,8 @@ export const PAGE_CLASS = 'mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-10 sm:p
 
 export interface PageHeaderProps {
   title: ReactNode;
+  /** Bagian yang sedang dibuka, di samping judul. Hanya di layar bersidebar; di HP ada baris tab. */
+  section?: string;
   /** Baris kecil di atas judul, mis. tanggal. */
   above?: ReactNode;
   /** Satu kalimat penjelas di bawah judul. */
@@ -38,6 +40,7 @@ export interface PageHeaderProps {
  */
 export function PageHeader({
   title,
+  section,
   above,
   description,
   documentTitle,
@@ -47,7 +50,8 @@ export function PageHeader({
   compact = false,
 }: PageHeaderProps) {
   const { t } = useTranslation();
-  useDocumentTitle(documentTitle ?? (typeof title === 'string' ? title : undefined));
+  const name = documentTitle ?? (typeof title === 'string' ? title : undefined);
+  useDocumentTitle(name && section ? `${section}, ${name}` : name);
   return (
     <header
       className={cn(
@@ -81,9 +85,14 @@ export function PageHeader({
         {above ? <p className="mb-1 text-sm text-muted-foreground">{above}</p> : null}
         {/* `7.2vw`: huruf yang dibesarkan pengguna berhenti membesar sebelum judul satu kata panjang
             ("Perkembangan") keluar dari layar HP atau terpenggal. Tidak pernah di bawah 24 px. */}
-        <h1 className="text-[min(1.5rem,max(24px,7.2vw))] leading-[1.2] font-semibold tracking-tight text-balance wrap-break-word">
-          {title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <h1 className="min-w-0 text-[min(1.5rem,max(24px,7.2vw))] leading-[1.2] font-semibold tracking-tight text-balance wrap-break-word">
+            {title}
+          </h1>
+          {section ? (
+            <p className="text-lg leading-[1.2] text-muted-foreground max-sm:hidden">{section}</p>
+          ) : null}
+        </div>
         {description ? (
           <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{description}</p>
         ) : null}

@@ -13,6 +13,11 @@ export function focusViewOf(params: URLSearchParams): FocusView {
   return MOVED[asked] ?? FOCUS_VIEWS.find((v) => v === asked) ?? 'schedule';
 }
 
+/** Alamat satu bagian Produktif, dipakai sidebar. */
+export function focusViewPath(view: FocusView): string {
+  return `/focus${view === 'schedule' ? '' : `?view=${view}`}`;
+}
+
 export type TeamView = 'boards' | 'meetings' | 'books' | 'money';
 
 export const TEAM_VIEWS: readonly TeamView[] = ['boards', 'meetings', 'books', 'money'];
