@@ -47,7 +47,7 @@
 - [ ] Revisi per halaman bersama pemilik, satu per satu
 - [x] **Uji pemakaian per halaman sidebar** (permintaan pemilik 2026-12-25, catatannya di `docs/uji-pemakaian.md`): [x] Hari Ini (About #199 sampai #203) · [x] Produktif (About #204 sampai #211) · [x] Keuangan (About #212 sampai #217) · [x] Alarm & Kunci (About #218 sampai #225) · [x] Perkembangan (About #226 sampai #233) · [x] Pengaturan dan Profil (About #234 sampai #241). **Menunggu tinjauan pemilik**
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
-- [ ] Asisten AI (chat, foto struk, foto catatan) dengan DeepSeek: rencana di `docs/superpowers/plans/2026-12-30-asisten-ai.md`, **menunggu persetujuan**; belum ada kodenya
+- [ ] Asisten AI (chat, foto struk, foto catatan) dengan DeepSeek: rencana di `docs/superpowers/plans/2026-12-30-asisten-ai.md`, **ditunda pemilik** (2026-12-30); belum ada kodenya
 - [x] Gaya di Pengaturan: ikut uji pemakaian per halaman di atas
 - [x] Yang menyesatkan atau rusak di `docs/kekurangan-tampilan.md`: semuanya selesai, terakhir T10
 - [x] Revisi pemilik 3: catatan seperti buku → buku sendiri di tab Buku (About #182, #183)
@@ -230,7 +230,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - **Papan rancangan:** pemilik mencobanya di laptop dan HP (`docs/manual-tests/papan-rancangan.md`), lalu memberi masukan.
 - **Review per halaman:** keenam halaman di sidebar sudah selesai diperbaiki dan menunggu dilihat (`docs/uji-pemakaian.md`).
 - **Rencana kata motivasi** disetujui atau diubah, lalu `DEEPSEEK_API_KEY` dipasang pemilik sendiri di Supabase secrets.
-- **Asisten AI:** tiga keputusan di `docs/superpowers/plans/2026-12-30-asisten-ai.md`, terutama apakah foto dan kalimat pengguna boleh dikirim ke DeepSeek.
+- **Asisten AI (ditunda pemilik, jangan ditawarkan lagi):** tiga keputusan di `docs/superpowers/plans/2026-12-30-asisten-ai.md`, terutama apakah foto dan kalimat pengguna boleh dikirim ke DeepSeek.
 - **Keputusan tampilan lain:** T35, T63, T79, T82, dan tombol "Catat" (sisa T83) di `docs/kekurangan-tampilan.md`; P32 (warna ruang dan sampul) dan K35 (uang di luar pos, perlu migration kecil) di `docs/uji-pemakaian.md`.
 - **Hapus akun (A2):** disetujui atau diubah dulu; Google Play mewajibkannya. Tempatnya sudah ada di Pengaturan, bagian Akun.
 - **Paket Recharts:** dihapus atau dibiarkan (tidak dipakai lagi, About #233).

@@ -1,6 +1,6 @@
 # Asisten AI: chat dan foto yang jadi catatan
 
-> Status: **menunggu persetujuan pemilik**. Belum ada kode yang ditulis.
+> Status: **ditunda pemilik** (2026-12-30), belum disetujui. Belum ada kode yang ditulis.
 > Mengganti bagian "Agentic AI: usulan tahap pertama" di `2026-12-25-kata-motivasi.md`.
 
 **Tujuan:** pengguna menulis atau mengirim foto, lalu AI menyiapkan catatannya di tempat yang benar. Pengguna memeriksa dan menekan **Simpan**.
