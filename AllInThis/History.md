@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Isi landing dirapikan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/`: lima fitur lain di bawah tiga gambar, kalimat Web dan penutup baru, tulisan "Jarak antargaris" dihapus (About #256)
+- `e2e/landing-shot.spec.ts`: pembuat tangkapan layar Hari Ini, **belum dipasang** (menunggu desain aplikasi selesai)
+**Commit:**
+- `38b6974` feat(ui): landing menyebut semua fitur, kalimat Web dan penutup diperbaiki
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637, core 1117, db, ui, dan platform lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Dilihat di 1440 dan 390 px.
+
 ## 2026-12-30 · Fase 10 · Landing dipercantik (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `brand/landing/art.html`, `assets/art.json`: gambar `awake` (kamar pagi) dan `devices` (laptop, komputer, HP), dengkur, dan nama goresan yang bergerak
