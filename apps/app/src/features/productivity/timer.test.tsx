@@ -15,7 +15,7 @@ const NOW = new Date('2026-12-09T10:00:00+07:00');
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
   useTimerStore.setState({ local: {}, startRequest: null, finishOpen: false, breaks: false });
-  useTaskViewStore.setState({ show: 'list', boards: {} });
+  useTaskViewStore.setState({ boards: {} });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -235,7 +235,6 @@ describe('timer dari sebuah tugas (About #243)', () => {
 
   it('▶ di papan memindahkan tugasnya ke Sedang Dikerjakan, dan Selesai bisa menuntaskannya', async () => {
     const user = userEvent.setup();
-    useTaskViewStore.setState({ show: 'board' });
     const { db } = await renderApp('/focus?view=boards');
     const { coding } = await seedTypes(db);
     const { doing, done, card } = await seedCard(db, coding.id);
@@ -261,15 +260,14 @@ describe('timer dari sebuah tugas (About #243)', () => {
     expect((await sessions(db))[0]).toMatchObject({ card_id: card.id, active_seconds: 1500 });
   }, 20_000);
 
-  it('▶ juga ada di daftar; yang belum selesai tetap di Sedang Dikerjakan', async () => {
+  it('yang belum selesai tetap di Sedang Dikerjakan', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=boards');
     const { coding } = await seedTypes(db);
     const { doing, card } = await seedCard(db, coding.id);
-    const mine = await screen.findByRole('region', { name: 'Tugasku' });
-    await user.click(await within(mine).findByRole('button', { name: 'Mulai fokus: Laporan' }));
-    expect(await within(mine).findByText('Timer sedang berjalan')).toBeInTheDocument();
-    expect(within(mine).queryByRole('button', { name: 'Mulai fokus: Laporan' })).toBeNull();
+    await user.click(await screen.findByRole('button', { name: 'Mulai fokus: Laporan' }));
+    expect(await screen.findByText('Timer sedang berjalan')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mulai fokus: Laporan' })).toBeNull();
 
     vi.setSystemTime(later(11));
     await user.click(await screen.findByRole('button', { name: 'Selesai' }));

@@ -14,7 +14,7 @@ import {
   Skeleton,
 } from '@lazy-breaker/ui';
 import { ChevronDown, Kanban, Plus, Settings2, SlidersHorizontal } from 'lucide-react';
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -39,6 +39,7 @@ import { useTimerStore } from '../lib/timer-store';
 import { useCardSeconds } from '../lib/use-card-seconds';
 import { useMoveTo } from '../lib/use-move-to';
 import { useNow } from '../lib/use-now';
+import { useTaskList } from '../lib/use-task-list';
 import { useRunningSession } from '../lib/use-timer';
 import { BoardCreateSheet } from './BoardCreateSheet';
 import { BoardFilters } from './BoardFilters';
@@ -46,6 +47,8 @@ import { BoardSettings } from './BoardSettings';
 import { BoardView } from './BoardView';
 import { CardHost } from './CardHost';
 import { ColumnSheet, type ColumnPatch } from './ColumnSheet';
+import { QuickTask, type NewTask } from './QuickTask';
+import { TeamTasksColumn } from './TeamTasksColumn';
 
 type Column = RowOf<'board_columns'>;
 
@@ -62,15 +65,13 @@ function filterCount(filter: CardFilter): number {
 /**
  * Papan tugas satu ruang, langsung terbuka. Papan pribadi bisa beberapa dan dipilih di satu tombol;
  * tim hanya punya satu, jadi tombolnya hanya ada bila tim lama terlanjur punya lebih (About #246).
+ * Papan pribadi juga punya baris tulis cepat dan kolom tugas dari tim (About #257).
  */
 export function SpaceBoard({
   mine,
-  lead,
   actions,
 }: {
   mine: MySpace;
-  /** Pilihan milik halamannya, sebaris dengan pilihan papan. */
-  lead?: ReactNode;
   /** Di halaman tim tombol Saring duduk di kepala halaman. */
   actions?: HTMLElement | null;
 }) {
@@ -106,11 +107,22 @@ export function SpaceBoard({
   const requestStart = useTimerStore((s) => s.requestStart);
   const cardSeconds = useCardSeconds();
   const running = useRunningSession();
+  const { tasks: myTasks, complete, failed } = useTaskList({ pick: 'open' });
 
   const filtered = useMemo(
     () => (data && options ? filterCards(data.cards, filter, now, options) : []),
     [data, options, filter, now],
   );
+  const teamTasks = useMemo(
+    () => (isTeam ? [] : (myTasks ?? []).filter((task) => task.team !== null)),
+    [isTeam, myTasks],
+  );
+  const shownTeamTasks = useMemo(() => {
+    if (!options) return [];
+    const cards = teamTasks.map((task) => task.card);
+    const kept = new Set(filterCards(cards, filter, now, options).map((c) => c.id));
+    return teamTasks.filter((task) => kept.has(task.card.id));
+  }, [teamTasks, filter, now, options]);
   const totals = useMemo(() => {
     const out: Record<string, number> = {};
     for (const card of data?.cards ?? []) out[card.column_id] = (out[card.column_id] ?? 0) + 1;
@@ -137,14 +149,67 @@ export function SpaceBoard({
   };
   const create = async (title: string) => {
     if (!repos) return;
-    const created = await createBoard(repos, { title, spaceId, existing: boards }, [
-      t('focus.defaultColumns.todo'),
-      t('focus.defaultColumns.doing'),
-      t('focus.defaultColumns.done'),
-    ]);
+    const created = await createBoard(
+      repos,
+      { title, spaceId, existing: boards },
+      defaultColumns(),
+    );
     setCreating(false);
     show(created.id);
   };
+  const defaultColumns = (): [string, string, string] => [
+    t('focus.defaultColumns.todo'),
+    t('focus.defaultColumns.doing'),
+    t('focus.defaultColumns.done'),
+  ];
+  // Tugas pertama menyiapkan papannya sendiri: papan kosong bukan langkah yang perlu dilewati.
+  const addQuick = async ({ title, dueAt }: NewTask) => {
+    if (!repos) return;
+    const target =
+      board ??
+      (await createBoard(
+        repos,
+        { title: t('focus.defaultBoard'), spaceId, existing: boards },
+        defaultColumns(),
+      ));
+    const its = (await repos.columns.list((c) => c.board_id === target.id)).sort(
+      (a, b) => a.position - b.position,
+    );
+    const column =
+      its.find((c) => !c.is_done_column) ??
+      (await createColumn(repos, target, t('focus.defaultColumns.todo'), its));
+    const inColumn = await repos.cards.list((c) => c.column_id === column.id);
+    // Paling atas: di kolom yang panjang, tugas yang jatuh ke bawah terlihat seperti tidak tersimpan.
+    const position = Math.min(1, ...inColumn.map((c) => c.position)) - 1;
+    await createCard(repos, column, title, inColumn, new Date(), { due_at: dueAt, position });
+    setFilter({});
+  };
+  const openCard = (card: RowOf<'cards'>) => {
+    const next = new URLSearchParams(params);
+    next.set('card', card.id);
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
+  const startCard = (card: RowOf<'cards'>) =>
+    requestStart({
+      cardId: card.id,
+      activityTypeId: card.activity_type_id,
+      spaceId: card.space_id,
+      immediate: card.activity_type_id !== null,
+    });
+  const teamColumn =
+    shownTeamTasks.length > 0 ? (
+      <TeamTasksColumn
+        tasks={shownTeamTasks}
+        now={now}
+        options={options}
+        cardSeconds={cardSeconds}
+        runningCardId={running?.card_id ?? null}
+        failed={failed}
+        onOpen={openCard}
+        onStart={startCard}
+        onComplete={complete}
+      />
+    ) : null;
   const createSheet = (
     <BoardCreateSheet open={creating} onClose={() => setCreating(false)} onCreate={create} />
   );
@@ -154,29 +219,36 @@ export function SpaceBoard({
     </p>
   ) : null;
 
-  if (!board) {
+  if (!board && isTeam) {
     return (
       <div className="flex flex-col gap-4">
-        {lead ? <div className="flex flex-wrap items-center gap-2 sm:gap-4">{lead}</div> : null}
         {reader}
         <EmptyState
           icon={Kanban}
-          title={t(isTeam ? 'focus.board.teamWaitTitle' : 'focus.board.emptyTitle')}
+          title={t('focus.board.teamWaitTitle')}
           description={t(
-            !isTeam
-              ? 'focus.boardsEmpty'
-              : mine.role === 'owner'
-                ? 'focus.board.teamWaitOwner'
-                : 'focus.board.teamWaitMember',
+            mine.role === 'owner' ? 'focus.board.teamWaitOwner' : 'focus.board.teamWaitMember',
           )}
-          action={
-            readOnly || isTeam
-              ? undefined
-              : { label: t('focus.newBoard'), onClick: () => setCreating(true) }
-          }
         />
-        {createSheet}
+        <CardHost />
       </div>
+    );
+  }
+  if (!board) {
+    // Susunan luarnya sengaja sama dengan yang di bawah: begitu tugas pertama membuat papannya,
+    // baris tulisnya tidak dipasang ulang dan kursornya tetap di sana.
+    return (
+      <>
+        {null}
+        <div className="mb-4 flex flex-col gap-4">
+          <div className="flex flex-wrap items-start gap-2 sm:gap-4">
+            <QuickTask options={options} onAdd={addQuick} />
+          </div>
+          <p className="text-sm text-muted-foreground">{t('focus.tasks.empty')}</p>
+        </div>
+        <div className="min-w-0">{teamColumn}</div>
+        <CardHost onBoard />
+      </>
     );
   }
 
@@ -185,6 +257,7 @@ export function SpaceBoard({
   const openColumn = columns.find((c) => c.id === columnId) ?? null;
   const active = filterCount(filter);
   const narrowed = active > 0;
+  const matching = filtered.length + shownTeamTasks.length;
   // Tugas yang ditambah selagi menyaring satu orang jadi miliknya; kalau tidak, ia langsung hilang.
   const onlyAssignee = filter.assignees?.length === 1 ? (filter.assignees[0] ?? null) : null;
   const doneColumn = columns.find((c) => c.is_done_column);
@@ -222,8 +295,8 @@ export function SpaceBoard({
       {actions ? createPortal(filterButton, actions) : null}
       {/* Di tim barisnya bisa kosong sama sekali: papannya langsung mulai di bawah kepala halaman. */}
       <div className="mb-4 flex flex-col gap-4 has-[>:only-child:empty]:hidden">
-        <div className="flex flex-wrap items-center gap-2 empty:hidden sm:gap-4">
-          {lead}
+        <div className="flex flex-wrap items-start gap-2 empty:hidden sm:gap-4">
+          {isTeam || board.is_archived ? null : <QuickTask options={options} onAdd={addQuick} />}
           {isTeam && boards.length < 2 ? null : (
             <Menu>
               <MenuTrigger asChild>
@@ -290,9 +363,12 @@ export function SpaceBoard({
         {narrowed && data ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <p role="status">
-              {filtered.length === 0
+              {matching === 0
                 ? t('focus.filter.noMatch')
-                : t('focus.filter.match', { shown: filtered.length, total: cards.length })}
+                : t('focus.filter.match', {
+                    shown: matching,
+                    total: cards.length + teamTasks.length,
+                  })}
               {readOnly ? null : ` ${t('focus.filter.dragDisabled')}`}
             </p>
             <Button variant="link" size="link" onClick={() => setFilter({})}>
@@ -318,23 +394,13 @@ export function SpaceBoard({
               cardDragDisabled={narrowed || readOnly}
               assignees={team?.members ?? null}
               newAssignee={onlyAssignee}
-              onOpenCard={(card) => {
-                const next = new URLSearchParams(params);
-                next.set('card', card.id);
-                setParams(next, { replace: true, preventScrollReset: true });
-              }}
+              extra={teamColumn}
+              onOpenCard={openCard}
               toggleTarget={(card) =>
                 readOnly ? undefined : card.completed_at ? doneColumn && firstColumn : doneColumn
               }
               onToggleCard={(card, target) => run(moveTo(card, target))}
-              onStartCard={(card) =>
-                requestStart({
-                  cardId: card.id,
-                  activityTypeId: card.activity_type_id,
-                  spaceId: card.space_id,
-                  immediate: card.activity_type_id !== null,
-                })
-              }
+              onStartCard={startCard}
               onOpenColumn={(column) => setColumnId(column.id)}
               onAddColumn={async (title) => {
                 if (repos) await createColumn(repos, board, title, columns);

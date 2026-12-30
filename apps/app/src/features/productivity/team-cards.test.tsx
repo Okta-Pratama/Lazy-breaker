@@ -80,9 +80,11 @@ describe('halaman tim (About #244)', () => {
     const teams = await screen.findByRole('list', { name: 'Tim' });
     await user.click(await within(teams).findByRole('link', { name: /Tim Skripsi/ }));
     const views = await screen.findByRole('list', { name: 'Bagian halaman tim' });
-    expect(within(views).getByRole('link', { name: 'Tugas' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    await waitFor(() =>
+      expect(within(views).getByRole('link', { name: 'Tugas' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      ),
     );
     await user.click(within(views).getByRole('link', { name: 'Rapat' }));
     expect(await screen.findByRole('link', { name: 'Bab 2' })).toHaveAttribute(
@@ -178,18 +180,26 @@ describe('halaman tim (About #244)', () => {
     expect(await app.db.rows('card_attachments').count()).toBe(2);
   });
 
-  it('tugas tim yang ditugaskan kepadaku tampil di daftar Produktif, bernama timnya', async () => {
+  it('tugas tim yang ditugaskan kepadaku tampil di papan Produktif, bernama timnya', async () => {
     const app = await renderApp('/focus?view=boards');
     await seedTeam(app.db, 'editor');
     const { card } = await seedTeamBoard(app.db);
     // Kutulis sendiri, tetapi belum ada yang mengambil: bukan tugasku.
-    const mine = await screen.findByRole('region', { name: 'Tugasku' });
-    expect(
-      await within(mine).findByText('Belum ada tugas. Tulis yang pertama di atas.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Belum ada tugas. Tulis yang pertama di atas.')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Dari tim' })).toBeNull();
     await app.db.rows('cards').update(card.id, { assignee_id: TEST_USER });
-    const row = (await within(mine).findByRole('link', { name: 'Bab 2' })).closest('li');
-    expect(row).toHaveTextContent('Tim Skripsi');
+    const fromTeams = await screen.findByRole('region', { name: 'Dari tim' });
+    expect(within(fromTeams).getByRole('button', { name: 'Buka tugas Bab 2' })).toHaveTextContent(
+      'Tim Skripsi',
+    );
+    // Selesai di sini berarti selesai di papan timnya, lalu hilang dari kolom ini.
+    await userEvent
+      .setup()
+      .click(within(fromTeams).getByRole('checkbox', { name: 'Tandai Bab 2 selesai' }));
+    await waitFor(async () =>
+      expect((await app.db.rows('cards').get(card.id))?.completed_at).not.toBeNull(),
+    );
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Dari tim' })).toBeNull());
   });
 });
 

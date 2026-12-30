@@ -694,7 +694,6 @@
       "archiveHint": "Papan yang diarsipkan disimpan terpisah, dan tugasnya tidak tampil di Hari Ini.",
       "unarchiveHint": "Keluarkan dari arsip supaya tugasnya tampil lagi di Hari Ini.",
       "columnMissing": "Tulis nama listnya dulu.",
-      "emptyTitle": "Belum ada papan",
       "choose": "Pilih papan, sekarang {{title}}",
       "teamWaitTitle": "Papan tim belum siap",
       "teamWaitOwner": "Papannya muncul sendiri begitu perangkat ini tersambung ke internet.",
@@ -836,9 +835,8 @@
       "complete": "Tandai {{title}} selesai",
       "failed": "Tugas gagal diselesaikan. Coba lagi.",
       "all": "Semua tugas",
-      "mine": "Tugasku",
       "empty": "Belum ada tugas. Tulis yang pertama di atas.",
-      "allDone": "Semua tugasmu selesai."
+      "fromTeams": "Dari tim"
     },
     "breaks": {
       "label": "Ingatkan istirahat",
@@ -1163,7 +1161,6 @@
     },
     "newBoardHint": "Dimulai dengan tiga list: Akan Dikerjakan, Sedang Dikerjakan, dan Selesai. Semuanya bisa diubah.",
     "boardNameExample": "Contoh: Skripsi",
-    "boardsEmpty": "Papan mengelompokkan tugas menurut tahapnya: Akan Dikerjakan, Sedang Dikerjakan, lalu Selesai.",
     "archivedBoards_one": "Diarsipkan ({{count}})",
     "archivedBoards_other": "Diarsipkan ({{count}})",
     "defaultBoard": "Papan Utama",
@@ -1172,7 +1169,6 @@
       "placeholder": "Tulis tugas baru",
       "due": "Tenggat",
       "noDue": "Tanpa tenggat",
-      "board": "Papan",
       "add": "Tambah",
       "empty": "Tulis dulu tugasnya.",
       "failed": "Tugas gagal disimpan. Coba lagi."
@@ -1186,11 +1182,6 @@
       "violet": "Ungu",
       "neutral": "Abu",
       "own": "Warna pilihanmu"
-    },
-    "show": {
-      "label": "Tampilan tugas",
-      "list": "Daftar",
-      "board": "Papan"
     },
     "who": {
       "label": "Yang mengerjakan",

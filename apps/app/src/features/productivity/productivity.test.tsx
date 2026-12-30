@@ -18,7 +18,7 @@ const NOW = new Date('2026-12-09T10:00:00+07:00');
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
-  useTaskViewStore.setState({ show: 'list', boards: {} });
+  useTaskViewStore.setState({ boards: {} });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -116,11 +116,10 @@ describe('layar Produktif', () => {
 
     await user.selectOptions(screen.getByLabelText('Tenggat'), 'Besok');
     await user.type(input, 'Tugas Basis Data{Enter}');
-    const mine = screen.getByRole('region', { name: 'Tugasku' });
-    expect(await within(mine).findByRole('link', { name: 'Tugas Basis Data' })).toBeVisible();
-    expect(within(mine).getByRole('listitem')).toHaveTextContent('Besok');
-    expect(input).toHaveValue('');
-    expect(input).toHaveFocus();
+    const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
+    expect(
+      await within(todo).findByRole('button', { name: 'Buka tugas Tugas Basis Data' }),
+    ).toHaveTextContent('Besok');
     expect((await liveCards(db))[0]).toMatchObject({
       space_id: TEST_SPACE,
       due_at: '2026-12-10T16:59:00.000Z',
@@ -129,27 +128,24 @@ describe('layar Produktif', () => {
 
     // Yang baru ditulis tetap paling atas, walau tenggatnya paling jauh.
     vi.setSystemTime(new Date(NOW.getTime() + 60_000));
-    await user.type(input, 'Tanpa tenggat{Enter}');
-    await waitFor(() => expect(within(mine).getAllByRole('listitem')).toHaveLength(2));
-    expect(within(mine).getAllByRole('listitem')[0]).toHaveTextContent('Tanpa tenggat');
+    // Baris tulisnya tetap satu dan tetap siap dipakai setelah papannya muncul.
+    const again = screen.getByLabelText('Tugas baru');
+    expect(again).toHaveValue('');
+    expect(again).toHaveFocus();
+    await user.type(again, 'Tanpa tenggat{Enter}');
+    await waitFor(() => expect(within(todo).getAllByRole('listitem')).toHaveLength(2));
+    expect(within(todo).getAllByRole('listitem')[0]).toHaveTextContent('Tanpa tenggat');
     expect(await db.rows('boards').count()).toBe(1);
 
-    // Tugas yang sama sebagai papan; pilihan tampilannya diingat.
-    await user.click(screen.getByRole('radio', { name: 'Papan' }));
-    expect(
-      await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Utama' }),
-    ).toBeVisible();
-    expect(
-      await screen.findByRole('button', { name: 'Buka tugas Tugas Basis Data' }),
-    ).toBeVisible();
-    expect(useTaskViewStore.getState().show).toBe('board');
+    expect(screen.getByRole('button', { name: 'Pilih papan, sekarang Papan Utama' })).toBeVisible();
   }, 20_000);
 
   it('membuat papan, menambah tugas, lalu mengisi detailnya', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=boards');
-    await user.click(await screen.findByRole('radio', { name: 'Papan' }));
-    await user.click(await screen.findByRole('button', { name: 'Papan baru' }));
+    await seedBoard(db);
+    await user.click(await screen.findByRole('button', { name: /^Pilih papan/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Papan baru' }));
     await user.click(screen.getByRole('button', { name: 'Buat' }));
     expect(screen.getByText('Tulis nama papannya dulu.')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Nama papan'), 'Kuliah');
@@ -157,11 +153,12 @@ describe('layar Produktif', () => {
 
     // Membuat papan = 4 tulisan Dexie. Di suite penuh yang paralel, langkah ini pernah terukur
     // 1,0–1,4 detik, melewati batas bawaan findBy (1 detik).
-    const todo = await screen.findByRole(
-      'region',
-      { name: 'Akan Dikerjakan' },
+    await screen.findByRole(
+      'button',
+      { name: 'Pilih papan, sekarang Kuliah' },
       { timeout: 10_000 },
     );
+    const todo = await screen.findByRole('region', { name: 'Akan Dikerjakan' });
     expect(await screen.findByRole('region', { name: 'Selesai' })).toBeInTheDocument();
     await user.type(
       within(todo).getByLabelText('Tugas baru di Akan Dikerjakan'),
@@ -177,7 +174,9 @@ describe('layar Produktif', () => {
     );
     await user.type(await screen.findByLabelText('Label baru'), 'kuliah, basis data');
     await user.click(screen.getByRole('radio', { name: 'Tinggi' }));
-    await user.type(screen.getByLabelText('Tenggat'), '2026-12-09');
+    // Baris tulis cepat di belakangnya juga punya isian Tenggat.
+    const detail = within(screen.getByRole('dialog'));
+    await user.type(detail.getByLabelText('Tenggat'), '2026-12-09');
     await user.type(screen.getByLabelText('Jam (opsional)'), '15:00');
     await user.click(screen.getByRole('button', { name: 'Tambah checklist' }));
     const first = screen.getByRole('group', { name: 'Checklist' });
@@ -220,7 +219,7 @@ describe('layar Produktif', () => {
 
   it('menutup detail tanpa Simpan tetap menyimpan perubahannya, dan bisa diurungkan', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus?view=boards');
+    const { db, router } = await renderApp('/focus');
     const { r, board, columns } = await seedBoard(db);
     const [todo, doing] = columns as [RowOf<'board_columns'>, RowOf<'board_columns'>];
     const card = await createCard(r, todo, 'Laporan', [], NOW);
@@ -260,7 +259,7 @@ describe('layar Produktif', () => {
 
   it('lingkaran di kartu memindahkannya ke kolom selesai dan kembali', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus?view=boards');
+    const { db, router } = await renderApp('/focus');
     const { r, board, columns } = await seedBoard(db);
     const [todo, , done] = columns as [
       RowOf<'board_columns'>,
@@ -286,7 +285,7 @@ describe('layar Produktif', () => {
 
   it('kartu menautkan whiteboard di ruang yang sama dan membukanya', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus?view=boards');
+    const { db, router } = await renderApp('/focus');
     const { r, board, columns } = await seedBoard(db);
     await createCard(r, columns[0] as RowOf<'board_columns'>, 'Rangkum Bab 2', [], NOW);
     const whiteboard = await createRepository(db, 'whiteboards', {
@@ -330,7 +329,7 @@ describe('layar Produktif', () => {
 
   it('saringan prioritas menyembunyikan tugas lain dan mematikan geser', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus?view=boards');
+    const { db, router } = await renderApp('/focus');
     const { r, board, columns } = await seedBoard(db);
     await createCard(r, columns[0] as RowOf<'board_columns'>, 'Penting', [], NOW).then((c) =>
       r.cards.update(c.id, { priority: 3 }),
@@ -363,7 +362,7 @@ describe('layar Produktif', () => {
 
   it('waktu kerja tampil di kartu, kolom, dan riwayat kartu', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/focus?view=boards');
+    const { db, router } = await renderApp('/focus');
     const { r, board, columns } = await seedBoard(db);
     const card = await createCard(r, columns[0] as RowOf<'board_columns'>, 'Laporan', [], NOW);
     const sessions = createRepository(db, 'activity_sessions', {

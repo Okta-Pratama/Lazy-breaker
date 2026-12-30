@@ -1,7 +1,16 @@
 import { formatMinutes } from '@/shared/format-minutes';
 import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
 import { Badge, Button, cn } from '@lazy-breaker/ui';
-import { AlignLeft, CalendarClock, CheckSquare, Clock, Flag, Paperclip, Play } from 'lucide-react';
+import {
+  AlignLeft,
+  CalendarClock,
+  CheckSquare,
+  Clock,
+  Flag,
+  Paperclip,
+  Play,
+  Users,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameCover } from '@/features/workspace';
@@ -53,6 +62,7 @@ export function CardTile({
   dragging = false,
   spentSeconds = 0,
   running = false,
+  place = null,
 }: {
   card: RowOf<'cards'>;
   now: Date;
@@ -69,6 +79,8 @@ export function CardTile({
   spentSeconds?: number;
   /** Timer sedang berjalan untuk kartu ini. */
   running?: boolean;
+  /** Nama timnya, bila kartunya tampil di luar papan tim itu. */
+  place?: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const checklist = parseChecklist(card.checklist);
@@ -150,6 +162,7 @@ export function CardTile({
             {card.title}
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums empty:hidden">
+            {place ? <Fact icon={Users}>{place}</Fact> : null}
             {status && card.due_at ? (
               <Fact icon={CalendarClock} className={dueTone[status]}>
                 {dueLabel(card.due_at, now, options, i18n.language, t)}

@@ -319,7 +319,6 @@ describe('papan pribadi dan papan tim', () => {
         board('0193a000-0000-7000-8000-0000000000b2', TEAM, 'Papan Tim'),
       ]);
     await app.router.navigate('/focus?view=boards');
-    await user.click(await screen.findByRole('radio', { name: 'Papan' }));
     await user.click(
       await screen.findByRole('button', { name: 'Pilih papan, sekarang Papan Pribadi' }),
     );

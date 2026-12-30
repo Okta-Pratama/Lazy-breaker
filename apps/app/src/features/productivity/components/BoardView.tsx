@@ -27,9 +27,10 @@ import { CSS } from '@dnd-kit/utilities';
 import type { DayOptions, RowOf } from '@lazy-breaker/core';
 import { Button, cn } from '@lazy-breaker/ui';
 import { CircleCheck, GripVertical, Plus, Settings2 } from 'lucide-react';
-import { useMemo, useState, type SyntheticEvent } from 'react';
+import { useMemo, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SelectField } from '@/shared/SelectField';
+import { useMediaQuery } from '@/shared/use-media-query';
 import { formatSpent } from '../lib/spent';
 import { CardFilesContext, useSpaceCardFiles } from '../lib/card-files';
 import { AddColumn } from './AddColumn';
@@ -56,6 +57,8 @@ export interface BoardViewProps {
   onStartCard: (card: Card) => void;
   onOpenColumn: (column: Column) => void;
   onAddColumn: (title: string) => Promise<void>;
+  /** Kolom yang bukan milik papan ini; di HP duduk paling akhir supaya kolomnya sendiri tetap pertama. */
+  extra?: ReactNode;
   onAddCard: (column: Column, title: string, assigneeId: string | null) => Promise<void>;
   onMoveCard: (card: Card, toColumn: Column, toIndex: number) => Promise<void>;
   onMoveColumn: (column: Column, toIndex: number) => Promise<void>;
@@ -97,6 +100,7 @@ function groupCards(columns: Column[], cards: Card[]): Containers {
 export function BoardView(props: BoardViewProps) {
   const { columns, cards, now, options } = props;
   const { t } = useTranslation();
+  const wide = useMediaQuery('(min-width: 640px)');
   const files = useSpaceCardFiles(columns[0]?.space_id);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [dragItems, setDragItems] = useState<Containers | null>(null);
@@ -213,6 +217,7 @@ export function BoardView(props: BoardViewProps) {
         <SortableContext items={columns.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
           {/* `relative`: label tersembunyi di kolom yang belum tergeser ikut terpotong, tidak melebarkan halaman. */}
           <div className="relative -mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-4 overflow-x-auto px-5 pb-4 sm:-mx-10 sm:snap-none sm:px-10 lg:-mx-14 lg:px-14">
+            {wide ? props.extra : null}
             {columns.map((column) => (
               <SortableColumn
                 key={column.id}
@@ -222,6 +227,7 @@ export function BoardView(props: BoardViewProps) {
                 {...props}
               />
             ))}
+            {wide ? null : props.extra}
             {props.readOnly ? null : <AddColumn onAdd={props.onAddColumn} />}
           </div>
         </SortableContext>

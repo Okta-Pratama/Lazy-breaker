@@ -153,7 +153,7 @@ export async function createCard(
   title: string,
   cards: readonly Card[],
   now: Date,
-  extra: Partial<Pick<CreateInput<'cards'>, 'due_at' | 'assignee_id'>> = {},
+  extra: Partial<Pick<CreateInput<'cards'>, 'due_at' | 'assignee_id' | 'position'>> = {},
 ): Promise<Card> {
   const input: CreateInput<'cards'> = {
     space_id: column.space_id,

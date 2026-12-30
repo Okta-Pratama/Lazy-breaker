@@ -24,14 +24,11 @@ export function Component() {
   const board = data?.board.id === id ? data?.board : undefined;
   const mine = useMySpace(board?.space_id);
   const setBoard = useTaskViewStore((s) => s.setBoard);
-  const setShow = useTaskViewStore((s) => s.setShow);
   const missing = data === null || (board !== undefined && mine === null);
 
   useEffect(() => {
     if (!board || !mine) return;
     setBoard(board.space_id, board.id);
-    // Tautan ke satu tugas membuka tugasnya di atas tampilan yang sedang dipakai.
-    if (mine.kind === 'personal' && !cardId) setShow('board');
     const query = new URLSearchParams(mine.kind === 'personal' ? { view: 'boards' } : {});
     if (cardId) query.set('card', cardId);
     void navigate(
@@ -41,7 +38,7 @@ export function Component() {
       },
       { replace: true },
     );
-  }, [board, mine, cardId, setBoard, setShow, navigate]);
+  }, [board, mine, cardId, setBoard, navigate]);
 
   if (missing) {
     return (

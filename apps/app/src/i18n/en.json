@@ -694,7 +694,6 @@
       "archiveHint": "Archived boards are kept aside, and their tasks do not show in Today.",
       "unarchiveHint": "Unarchive it to show its tasks in Today again.",
       "columnMissing": "Write the list name first.",
-      "emptyTitle": "No boards yet",
       "choose": "Choose a board, now {{title}}",
       "teamWaitTitle": "The team board isn't ready yet",
       "teamWaitOwner": "It appears on its own once this device is online.",
@@ -836,9 +835,8 @@
       "complete": "Mark {{title}} done",
       "failed": "Could not complete the task. Try again.",
       "all": "All tasks",
-      "mine": "My tasks",
       "empty": "No tasks yet. Write the first one above.",
-      "allDone": "All your tasks are done."
+      "fromTeams": "From teams"
     },
     "breaks": {
       "label": "Remind me to take breaks",
@@ -1163,7 +1161,6 @@
     },
     "newBoardHint": "It starts with three lists: To Do, Doing, and Done. You can change them all.",
     "boardNameExample": "Example: Thesis",
-    "boardsEmpty": "A board groups tasks by stage: To Do, Doing, then Done.",
     "archivedBoards_one": "Archived ({{count}})",
     "archivedBoards_other": "Archived ({{count}})",
     "defaultBoard": "Main Board",
@@ -1172,7 +1169,6 @@
       "placeholder": "Write a new task",
       "due": "Due",
       "noDue": "No due date",
-      "board": "Board",
       "add": "Add",
       "empty": "Write the task first.",
       "failed": "Could not save the task. Try again."
@@ -1186,11 +1182,6 @@
       "violet": "Purple",
       "neutral": "Gray",
       "own": "Your color"
-    },
-    "show": {
-      "label": "Task view",
-      "list": "List",
-      "board": "Board"
     },
     "who": {
       "label": "Assigned to",

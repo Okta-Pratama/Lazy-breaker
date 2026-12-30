@@ -34,7 +34,6 @@ test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimp
 
   // 1. Papan Utama (dibuat saat pendaftaran) → kartu baru di kolom pertama.
   await page.goto('/focus?view=boards');
-  await page.getByText('Papan', { exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Pilih papan, sekarang Papan Utama' }),
   ).toBeVisible();

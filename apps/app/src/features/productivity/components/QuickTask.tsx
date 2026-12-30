@@ -1,4 +1,4 @@
-import { quickDue, type DayOptions, type QuickDue, type RowOf } from '@lazy-breaker/core';
+import { quickDue, type DayOptions, type QuickDue } from '@lazy-breaker/core';
 import { Button, cn } from '@lazy-breaker/ui';
 import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,20 +9,13 @@ import { useNow } from '../lib/use-now';
 export interface NewTask {
   title: string;
   dueAt: string | null;
-  /** `null` = belum ada papan sama sekali. */
-  boardId: string | null;
 }
 
-/** Satu baris untuk menulis tugas baru. Tenggat dan papannya baru ditanyakan setelah ada isinya. */
+/** Satu baris untuk menulis tugas baru. Di HP tenggatnya baru ditanyakan setelah ada isinya. */
 export function QuickTask({
-  boards,
-  boardId,
   options,
   onAdd,
 }: {
-  boards: RowOf<'boards'>[];
-  /** Papan yang terakhir dipakai. */
-  boardId: string | null;
   options: DayOptions;
   onAdd: (task: NewTask) => Promise<void>;
 }) {
@@ -32,10 +25,8 @@ export function QuickTask({
   const errorId = useId();
   const [title, setTitle] = useState('');
   const [due, setDue] = useState<QuickDue>('none');
-  const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<'empty' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
-  const chosen = boards.some((b) => b.id === picked) ? picked : boardId;
 
   const sunday = quickDue('week', now, options);
   const parts = sunday ? formatDueParts(sunday, options.timeZone, i18n.language) : null;
@@ -52,7 +43,7 @@ export function QuickTask({
     setBusy(true);
     setError(null);
     try {
-      await onAdd({ title: text, dueAt: quickDue(due, new Date(), options), boardId: chosen });
+      await onAdd({ title: text, dueAt: quickDue(due, new Date(), options) });
       setTitle('');
       // Di HP pilihannya tersembunyi lagi; tenggat yang tertinggal akan menempel di tugas berikutnya.
       setDue('none');
@@ -65,7 +56,7 @@ export function QuickTask({
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="mb-2">
+    <form onSubmit={(e) => void submit(e)} className="min-w-0 flex-[1_1_100%] lg:flex-1">
       <div className="flex flex-wrap gap-2 lg:flex-nowrap">
         <input
           ref={input}
@@ -102,21 +93,6 @@ export function QuickTask({
               <option value="week">{`${parts.weekdayName}, ${parts.date}`}</option>
             ) : null}
           </SelectField>
-          {boards.length > 1 ? (
-            <SelectField
-              className="min-w-0 flex-1 lg:w-40"
-              label={t('focus.quick.board')}
-              hideLabel
-              value={chosen ?? ''}
-              onChange={setPicked}
-            >
-              {boards.map((board) => (
-                <option key={board.id} value={board.id}>
-                  {board.title}
-                </option>
-              ))}
-            </SelectField>
-          ) : null}
         </div>
         <Button type="submit" disabled={busy}>
           {t('focus.quick.add')}
