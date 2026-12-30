@@ -120,7 +120,7 @@
     "guardShort": "Alarm",
     "descriptions": {
       "stats": "Waktu fokus, target, dan saran mingguan",
-      "settings": "Akun, fitur, dan aplikasi"
+      "settings": "Tampilan, pengingat, fitur, dan akun"
     },
     "skip": "Lewati ke isi",
     "teams": "Tim",
@@ -485,7 +485,7 @@
         "mark": "Tandai selesai untuk sholat",
         "markNote": "Lingkaran di tiap sholat, ikut dihitung di skor harian",
         "lock": "Kunci aplikasi saat sholat",
-        "lockNote": "Berlaku di HP Android, hanya selama sholatnya.",
+        "lockNote": "Di HP Android, hanya selama sholatnya",
         "shift": "Geser {{prayer}}",
         "shiftNone": "Sesuai perhitungan",
         "shiftEarlier_one": "{{count}} menit lebih awal",
@@ -502,7 +502,7 @@
         "unset": "Belum diisi",
         "least": "Beri tahu kalau tidur kurang dari",
         "never": "Tidak perlu",
-        "leastNote": "Umumnya orang dewasa butuh 7 sampai 9 jam."
+        "leastNote": "Umumnya orang dewasa butuh 7 sampai 9 jam"
       }
     },
     "reminders": {
@@ -571,9 +571,9 @@
           "android": "Tekan Buka pengaturan.\nNyalakan notifikasi untuk Lazybreaker.\nKembali ke sini.",
           "desktop": "Buka Pengaturan Windows, lalu Sistem dan Notifikasi.\nCari Lazybreaker di daftarnya, lalu nyalakan.\nBuka lagi halaman ini."
         },
-        "times": "Kapan diingatkan",
+        "times": "Jadwal dan sholat",
         "schedule": "Jadwal baru",
-        "scheduleNote": "Bisa diubah lagi di tiap jadwal.",
+        "scheduleNote": "Bisa diubah lagi di tiap jadwal",
         "prayer": "Sholat",
         "prayerOff": "Waktu sholat sedang dimatikan.",
         "prayerSet": "Atur"
@@ -959,20 +959,19 @@
       "todayTitle": "Fokus hari ini"
     },
     "settings": {
-      "title": "Pengaturan Produktif",
-      "timerTitle": "Fokus",
-      "idle": "Kalau timer ditinggal, tanya setelah",
-      "idleNever": "Tidak pernah",
-      "idleNote": "Supaya waktu kamu pergi tidak ikut tercatat.",
-      "turns": "Lama fokus dan istirahat",
+      "timerTitle": "Timer",
+      "idle": "Kalau timer lupa dimatikan",
+      "idleNever": "Tidak perlu ditanya",
+      "idleNote": "Supaya waktu kamu pergi tidak ikut tercatat",
+      "turns": "Lama fokus",
       "turn": "{{focus}}, istirahat {{rest}}",
-      "turnsNote_one": "Dipakai saat \"Ingatkan istirahat\" menyala. Setiap {{count}} giliran, istirahatnya {{long}}.",
-      "turnsNote_other": "Dipakai saat \"Ingatkan istirahat\" menyala. Setiap {{count}} giliran, istirahatnya {{long}}.",
+      "turnsNote_one": "Setiap {{count}} kali fokus, istirahatnya {{long}}",
+      "turnsNote_other": "Setiap {{count}} kali fokus, istirahatnya {{long}}",
       "lock": "Kunci aplikasi selama fokus",
-      "lockNote": "Aplikasi yang kamu batasi ikut terkunci di HP Android sampai timernya berhenti.",
-      "board": "Waktu di papan tulis dicatat sebagai",
+      "lockNote": "Di HP Android, untuk aplikasi yang kamu batasi",
+      "board": "Catat waktu di papan tulis",
       "boardOff": "Tidak dicatat",
-      "boardNote": "Dihitung selama kamu menggambar dan timernya tidak sedang berjalan.",
+      "boardNote": "Selama kamu menggambar tanpa timer",
       "typesTitle": "Jenis kegiatan",
       "addType": "Tambah",
       "newType": "Jenis baru",
@@ -991,7 +990,9 @@
       "nameTaken": "Sudah ada jenis dengan nama ini.",
       "nameEmpty": "Isi nama jenisnya.",
       "deleteType": "Hapus",
-      "readingKept": "Dipakai untuk mencatat waktu membaca, jadi tidak bisa dihapus."
+      "readingKept": "Dipakai untuk mencatat waktu membaca, jadi tidak bisa dihapus.",
+      "targetTitle": "Target",
+      "idleAfter": "Tanya setelah {{time}}"
     },
     "icons": {
       "book-open": "Buku",
@@ -1074,7 +1075,7 @@
       },
       "targetName": "Target {{type}}",
       "deleteTarget": "Hapus",
-      "targetPerType": "Target untuk satu jenis, misalnya membaca, diatur di halaman",
+      "targetPerType": "Target tiap jenis kegiatan ada di",
       "scoreTitle": "Skor hari ini",
       "scoreNone": "Belum ada skor hari ini",
       "outOf": "dari 100",
@@ -2298,7 +2299,6 @@
       }
     },
     "settings": {
-      "title": "Pengaturan Alarm & Kunci",
       "cancel": "Batal",
       "device": "Kunci di perangkat ini",
       "deviceSwitch": "Kunci aplikasi",
@@ -2313,20 +2313,20 @@
       "warn": "Beri tahu sebelum habis",
       "warnNone": "Tidak usah",
       "warnTimes": "{{times}} menit sebelumnya",
-      "adaptive": "Sesuaikan tiap minggu",
-      "adaptiveNote": "Jatahnya naik kalau target minggu lalu tercapai, dan turun kalau masih jauh.",
-      "range": "Batas penyesuaian",
-      "rangeSummary": "Antara {{min}} dan {{max}}.",
+      "adaptive": "Sesuaikan otomatis tiap minggu",
+      "adaptiveNote": "Naik kalau target minggu lalu tercapai, turun kalau masih jauh",
+      "range": "Batas naik turunnya",
+      "rangeSummary": "Antara {{min}} dan {{max}}",
       "min": "Paling sedikit",
       "max": "Paling banyak",
       "rollover": "Bawa sisa ke besok",
-      "rolloverNote": "Paling banyak {{max}}.",
+      "rolloverNote": "Paling banyak {{max}}",
       "night": "Kunci malam",
-      "nightOn": "Mulai {{time}}, aplikasi yang dibatasi terkunci kalau hari itu kamu belum fokus {{required}}. Terbuka lagi setelah fokus {{unlock}}.",
+      "nightOn": "Mulai {{time}}, aplikasi terkunci kalau fokusmu hari itu belum {{percent}}% dari target. Terbuka lagi setelah fokus {{unlock}}.",
       "nightOff": "Mengunci aplikasi yang dibatasi di malam hari kalau hari itu kamu belum cukup fokus.",
       "nightTime": "Mulai jam",
       "nightRequired": "Terkunci kalau fokus hari itu kurang dari",
-      "nightRequiredChoice": "{{time}} ({{percent}}% target)",
+      "nightRequiredChoice": "{{percent}}% target ({{time}})",
       "nightUnlock": "Terbuka lagi setelah fokus",
       "emergency": "Buka darurat",
       "emergencyMax": "Paling banyak sehari",
@@ -2344,7 +2344,7 @@
       "allowedAdded": "\"{{app}}\" selalu boleh dibuka",
       "allowedRemoved": "\"{{app}}\" ikut aturan kunci lagi",
       "allowedUnnamed": "Aplikasi di perangkat lain",
-      "rangeMax": "Paling banyak {{max}}.",
+      "rangeMax": "Paling banyak {{max}}",
       "emergencyOn": "Membuka aplikasi yang terkunci selama {{grant}}, paling banyak {{times}} sehari. Tiap kali, Waktu Santai besok berkurang {{cost}}.",
       "emergencyOff": "Aplikasi yang terkunci tidak bisa dibuka lebih awal, apa pun alasannya.",
       "change": "Ubah aturannya"
@@ -2747,7 +2747,7 @@
       "note": "Bisa dimatikan kapan saja. Laporan lama tetap tersimpan di akunmu."
     },
     "settings": {
-      "title": "Pengaturan Perkembangan",
+      "section": "Laporan tiap minggu",
       "enabled": "Saran dari AI",
       "on": "Laporan berikutnya {{day}} pukul {{time}}",
       "off": "Mati, tidak ada yang dikirim ke AI",
@@ -2966,7 +2966,6 @@
   },
   "settings": {
     "title": "Pengaturan",
-    "featuresTitle": "Fitur",
     "appearance": "Tampilan",
     "theme": "Tema",
     "themeSystem": "Ikut perangkat",
@@ -2983,17 +2982,10 @@
       "signOutHint": "Data di perangkat ini dihapus. Semuanya tetap ada di akunmu dan muncul lagi saat kamu masuk.",
       "pendingWarning_one": "{{count}} perubahan belum terkirim ke akunmu dan akan hilang kalau kamu keluar sekarang. Sambungkan internet dulu supaya ikut tersimpan.",
       "pendingWarning_other": "{{count}} perubahan belum terkirim ke akunmu dan akan hilang kalau kamu keluar sekarang. Sambungkan internet dulu supaya ikut tersimpan.",
-      "rejectedWarning_one": "{{count}} perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Buka Data dulu untuk melihatnya.",
-      "rejectedWarning_other": "{{count}} perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Buka Data dulu untuk melihatnya.",
+      "rejectedWarning_one": "{{count}} perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Lihat dulu di Akun & data.",
+      "rejectedWarning_other": "{{count}} perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Lihat dulu di Akun & data.",
       "signOutAnyway": "Tetap keluar",
       "cancel": "Batal"
-    },
-    "appTitle": "Aplikasi",
-    "features": {
-      "focus": "Sholat, tidur, fokus, dan jenis kegiatan",
-      "finance": "Pengingat dan jatah harian",
-      "guard": "Waktu Santai, buka darurat, dan alarm",
-      "stats": "Target dan saran mingguan"
     },
     "sync": {
       "saved": "Tersimpan {{when}}",
@@ -3004,20 +2996,6 @@
       "rejected_one": "{{count}} perubahan perlu diperiksa",
       "rejected_other": "{{count}} perubahan perlu diperiksa",
       "stale": "Belum bisa diperbarui"
-    },
-    "reminders": {
-      "title": "Pengingat",
-      "note": "Jadwal, sholat, dan keuangan",
-      "items": {
-        "finance": {
-          "title": "Keuangan",
-          "note": "Gajian, tagihan, dan catatan malam"
-        },
-        "report": {
-          "title": "Saran mingguan",
-          "note": "Hari dan jam laporannya dibuat"
-        }
-      }
     },
     "permissions": {
       "title": "Izin di HP ini",
@@ -3061,6 +3039,32 @@
       },
       "missing": "Belum diizinkan",
       "given": "Sudah diizinkan"
+    },
+    "device": "Waktu dan perangkat",
+    "open": "Pengaturan {{name}}",
+    "sections": {
+      "label": "Bagian pengaturan",
+      "general": "Umum",
+      "reminders": "Pengingat",
+      "prayer": "Sholat & tidur",
+      "focus": "Fokus",
+      "finance": "Keuangan",
+      "guard": "Alarm & Kunci",
+      "coach": "Saran mingguan",
+      "account": "Akun & data",
+      "help": "Bantuan"
+    },
+    "notes": {
+      "prayerOff": "Waktu sholat mati",
+      "noCity": "Kota belum dipilih",
+      "bedtime": "tidur pukul {{time}}",
+      "noBedtime": "jam tidur belum diisi",
+      "focus": "{{focus}}, target {{target}} sehari",
+      "payday": "Gajian tanggal {{day}}",
+      "irregular": "Penghasilan tidak tetap",
+      "leisure": "Waktu Santai {{time}} sehari",
+      "weekly": "Setiap {{day}}",
+      "off": "Belum menyala"
     }
   },
   "auth": {
@@ -3148,7 +3152,6 @@
   },
   "sync": {
     "title": "Data",
-    "stateTitle": "Penyimpanan",
     "state": {
       "saved": "Semua tersimpan di akunmu",
       "saving": "Sedang menyimpan…",
@@ -3158,7 +3161,7 @@
       "stale": "Belum bisa diperbarui"
     },
     "notes": {
-      "saved": "Diperbarui {{when}}. Datamu sama di semua perangkat yang memakai akun ini.",
+      "saved": "Diperbarui {{when}}. Sama di semua perangkatmu.",
       "saving_one": "{{count}} perubahan sedang dikirim.",
       "saving_other": "{{count}} perubahan sedang dikirim.",
       "waiting_one": "{{count}} perubahan aman di perangkat ini dan dikirim saat internet kembali.",
@@ -3169,7 +3172,7 @@
       "never": "Datamu baru ada di perangkat ini.",
       "stale": "Perubahan dari perangkat lain belum terambil. Dicoba lagi sendiri."
     },
-    "syncNow": "Perbarui sekarang",
+    "syncNow": "Perbarui",
     "rejectedTitle": "Perlu diperiksa",
     "rejectedAt": "Dicoba {{when}}.",
     "named": "{{kind}} \"{{name}}\"",
@@ -3838,22 +3841,22 @@
       "daysLeft_other": "{{count}} hari lagi sampai gajian"
     },
     "settings": {
-      "title": "Pengaturan Keuangan",
       "daily": "Uang harian",
-      "roundTo": "Dibulatkan ke bawah per",
-      "reminders": "Pengingat",
+      "roundTo": "Bulatkan ke bawah",
       "paydayReminder": "Hari gajian",
       "paydayReminderNote": "Setiap tanggal {{day}}",
       "billReminders": "Tagihan",
-      "billRemindersNote": "Sehari sebelum dan pada tanggal tagihan, pukul 09.00",
-      "evening": "Catatan malam",
-      "eveningNote": "\"Sudah catat uang keluar hari ini?\"",
-      "eveningTime": "Jam catatan malam",
+      "billRemindersNote": "Sehari sebelumnya dan pada harinya, pukul 09.00",
+      "evening": "Catat uang keluar",
+      "eveningNote": "Setiap malam",
+      "eveningTime": "Jam diingatkan",
       "buffer": "Pos simpanan bulan sepi",
       "bufferNone": "Tidak ada",
-      "bufferHint": "Saat uang harian menipis, aplikasi menawarkan mengambil dari pos ini.",
-      "paydayHint": "1–31. Catatan lama ikut bulan yang memuat tanggalnya.",
-      "saved": "Pengaturan tersimpan"
+      "bufferHint": "Ditawarkan saat uang harian menipis",
+      "paydayHint": "Bulan keuanganmu dimulai di tanggal ini",
+      "saved": "Pengaturan tersimpan",
+      "roundNote": "Misalnya {{from}} jadi {{to}}",
+      "roundChoice": "Kelipatan {{amount}}"
     },
     "reminders": {
       "paydayTitle": "Hari gajian",
@@ -3901,7 +3904,11 @@
     "m": "{{m}} mnt",
     "h": "{{h}} jam",
     "hm": "{{h}} jam {{m}} mnt",
-    "underMinute": "kurang dari 1 mnt"
+    "underMinute": "kurang dari 1 mnt",
+    "longM_one": "{{count}} menit",
+    "longM_other": "{{count}} menit",
+    "longH_one": "{{count}} jam",
+    "longH_other": "{{count}} jam"
   },
   "appUpdate": {
     "ready": "Versi baru tersedia.",
@@ -3961,7 +3968,7 @@
     "resetSent": "Tautan untuk membuat kata sandi baru sudah dikirim ke {{email}}.",
     "export": {
       "title": "Unduh datamu",
-      "description": "Semua jadwal, tugas, catatan, keuangan, dan pengaturanmu dalam satu file (JSON), untuk disimpan sendiri.",
+      "description": "Semua jadwal, tugas, catatan, dan keuanganmu dalam satu file",
       "action": "Unduh data",
       "busy": "Menyiapkan…",
       "downloaded": "Tersimpan di folder unduhan:",
@@ -3992,7 +3999,7 @@
       },
       "prayer": {
         "q": "Waktu sholat tidak muncul atau kurang pas?",
-        "a": "Pilih kotamu di Pengaturan › Produktif. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
+        "a": "Pilih kotamu di Pengaturan › Sholat & tidur. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
       },
       "reminder": {
         "q": "Kenapa pengingat tidak berbunyi?",
@@ -4008,7 +4015,7 @@
       },
       "privacy": {
         "q": "Bagaimana cara mengambil salinan dataku?",
-        "a": "Buka Pengaturan › Data, lalu tekan Unduh data."
+        "a": "Buka Pengaturan › Akun & data, lalu tekan Unduh data."
       }
     },
     "note": "Pertanyaan umum dan lapor masalah"
@@ -4276,12 +4283,10 @@
   },
   "zones": {
     "title": "Zona waktu",
-    "about": "Alarm, sholat, dan pergantian hari mengikuti zona ini. Jadwal yang sudah ada tetap di jam asalnya.",
+    "about": "Dipakai untuk jadwal, sholat, dan alarm",
     "pick": "Pilih zona",
-    "differs": "{{zone}}, sedangkan perangkat ini memakai {{device}}",
+    "differs": "Perangkat ini memakai {{device}}",
     "saved": "Zona waktu jadi {{zone}}",
-    "save": "Simpan",
-    "cancel": "Batal",
     "indonesia": "Indonesia",
     "regions": {
       "Asia": "Asia",

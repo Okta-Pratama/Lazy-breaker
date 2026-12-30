@@ -1,7 +1,7 @@
 import { CITIES, nearestCity, type GeoPoint } from '@lazy-breaker/core';
-import { Button } from '@lazy-breaker/ui';
+import { Button, cn } from '@lazy-breaker/ui';
 import { MapPin } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SelectField } from './SelectField';
 
@@ -19,10 +19,15 @@ const GPS = 'gps';
 export function LocationPicker({
   value,
   onPick,
+  note,
 }: {
   value: PickedLocation | null;
   onPick: (location: PickedLocation) => void;
+  /** Diisi (boleh `null`) = tampil sebagai baris setelan: nama di kiri, pilihannya di kanan. */
+  note?: string | null;
 }) {
+  const row = note !== undefined;
+  const cityId = useId();
   const { t } = useTranslation();
   const [state, setState] = useState<'idle' | 'locating' | 'failed'>('idle');
   const known = CITIES.some((c) => c.name === value?.city);
@@ -49,11 +54,34 @@ export function LocationPicker({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-2">
+    <div
+      className={
+        row
+          ? 'flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5'
+          : 'flex flex-col gap-3'
+      }
+    >
+      {row ? (
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <label htmlFor={cityId} className="leading-snug font-medium">
+            {t('location.city')}
+          </label>
+          {note ? <p className="mt-1 text-sm text-muted-foreground">{note}</p> : null}
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          'flex flex-wrap items-end gap-2',
+          // Dibalik supaya daftar kotanya sejajar dengan isian baris lain di tepi kanan.
+          row &&
+            'min-w-0 flex-[1_1_17.5rem] sm:max-w-70 xl:max-w-none xl:flex-initial xl:flex-row-reverse',
+        )}
+      >
         <SelectField
           label={t('location.city')}
-          className="flex-[1_1_11rem]"
+          id={cityId}
+          hideLabel={row}
+          className={row ? 'flex-[1_1_100%] xl:w-70 xl:flex-initial' : 'flex-[1_1_11rem]'}
           value={known ? (value?.city ?? '') : value ? GPS : ''}
           onChange={(name) => {
             const city = CITIES.find((c) => c.name === name);
@@ -78,7 +106,7 @@ export function LocationPicker({
         </Button>
       </div>
       {state === 'failed' ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="w-full text-sm text-destructive">
           {t('location.failed')}
         </p>
       ) : null}

@@ -114,7 +114,7 @@ describe('keluar', () => {
   };
 
   it('menghapus seluruh data lokal termasuk antrean, lalu membatalkan notifikasi', async () => {
-    const { db, platform, auth, router, gateway } = await renderApp('/settings');
+    const { db, platform, auth, router, gateway } = await renderApp('/settings/account');
     const cancelAll = vi.spyOn(platform.notifications, 'cancelAll');
     // Offline dengan perubahan yang belum terkirim (baris perangkat dari registrasi).
     gateway.setOnline(false);
@@ -132,7 +132,7 @@ describe('keluar', () => {
   });
 
   it('semua sudah tersimpan: tetap ditanya, dan Batal tidak mengeluarkan', async () => {
-    const { auth, db } = await renderApp('/settings');
+    const { auth, db } = await renderApp('/settings/account');
     await waitFor(async () => expect(await db.outbox.count()).toBe(0));
     const dialog = await ask();
     // Baris perangkat bisa baru masuk antrean saat ditekan; tulisannya ikut begitu terkirim.
@@ -143,8 +143,8 @@ describe('keluar', () => {
     expect(screen.getByRole('button', { name: 'Keluar' })).toHaveFocus();
   });
 
-  it('yang ditolak server ikut diperingatkan, dan diarahkan ke Data (bukan ke internet)', async () => {
-    const { db } = await renderApp('/settings');
+  it('yang ditolak server ikut diperingatkan, dan diarahkan ke Akun & data (bukan ke internet)', async () => {
+    const { db } = await renderApp('/settings/account');
     await waitFor(async () => expect(await db.outbox.count()).toBe(0));
     await db.outbox_dead.add({
       table: 'boards',
@@ -157,7 +157,7 @@ describe('keluar', () => {
     const dialog = await ask();
     await waitFor(() =>
       expect(dialog).toHaveTextContent(
-        '1 perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Buka Data dulu',
+        '1 perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Lihat dulu di Akun & data',
       ),
     );
   });

@@ -314,10 +314,7 @@ describe('Hari Ini', () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     const name = 'Atur lokasi agar waktu sholat muncul';
-    expect(await screen.findByRole('link', { name })).toHaveAttribute(
-      'href',
-      '/settings/productivity',
-    );
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/settings/prayer');
     await user.click(screen.getByRole('button', { name: 'Tutup petunjuk lokasi' }));
     await waitFor(() => expect(screen.queryByRole('link', { name })).toBeNull());
     expect((await db.rows('user_settings').get(TEST_USER))?.ui).toMatchObject({
@@ -852,12 +849,12 @@ describe('Halaman Jadwal', () => {
   });
 });
 
-describe('Sholat dan Tidur di Pengaturan Produktif (About #234)', () => {
+describe('Sholat dan Tidur di Pengaturan (About #234, #260)', () => {
   const settings = async (db: LazyBreakerDb) => db.rows('user_settings').get(TEST_USER);
 
   it('jam sholat digeser atau disembunyikan, dan jamnya langsung ikut berubah', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/prayer');
     await setLocation(db);
     const prayer = await screen.findByRole('region', { name: 'Sholat' });
     const times = await within(prayer).findByRole('button', { name: 'Jam sholat' });
@@ -889,7 +886,7 @@ describe('Sholat dan Tidur di Pengaturan Produktif (About #234)', () => {
 
   it('tanda selesai dan kuncinya; semuanya hilang saat waktu sholat dimatikan', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/prayer');
     await setLocation(db);
     const prayer = await screen.findByRole('region', { name: 'Sholat' });
     await user.click(
@@ -907,7 +904,7 @@ describe('Sholat dan Tidur di Pengaturan Produktif (About #234)', () => {
 
   it('batas tidur dipilih, bukan diketik, jadi tersimpan persis yang dipilih', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/prayer');
     const least = await screen.findByLabelText('Beri tahu kalau tidur kurang dari');
     await user.selectOptions(least, screen.getByRole('option', { name: /^8\sjam$/ }));
     await waitFor(async () =>

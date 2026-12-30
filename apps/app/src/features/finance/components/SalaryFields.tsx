@@ -1,7 +1,7 @@
 import type { FinanceSettings } from '@lazy-breaker/core';
-import { TextField } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InputRow } from '@/shared/SettingRows';
 import { formatRupiah, parseRupiah } from '../lib/format';
 import { parsePayday } from '../lib/settings';
 import type { FinanceSettingsPatch } from '../lib/settings';
@@ -36,30 +36,30 @@ export function SalaryFields({
   return (
     <form
       noValidate
-      className="grid grid-cols-[minmax(0,1fr)] gap-6"
       onBlur={commit}
       onSubmit={(e) => {
         e.preventDefault();
         commit();
       }}
     >
-      <TextField
-        label={t('finance.setup.payday')}
-        hint={t('finance.settings.paydayHint')}
-        inputMode="numeric"
-        inputClassName="max-w-32"
-        value={payday}
-        error={day === null ? t('finance.setup.paydayError') : null}
-        onChange={(e) => setPayday(e.target.value.replace(/\D/g, '').slice(0, 2))}
-      />
-      <TextField
-        label={t('finance.setup.salary')}
-        hint={t('finance.setup.salaryHint')}
-        inputMode="numeric"
-        placeholder="Rp8.000.000"
-        value={salary === null ? '' : formatRupiah(salary)}
-        onChange={(e) => setSalary(parseRupiah(e.target.value))}
-      />
+      <ul className="divide-y">
+        <InputRow
+          label={t('finance.setup.payday')}
+          note={t('finance.settings.paydayHint')}
+          inputMode="numeric"
+          value={payday}
+          error={day === null ? t('finance.setup.paydayError') : null}
+          onChange={(e) => setPayday(e.target.value.replace(/\D/g, '').slice(0, 2))}
+        />
+        <InputRow
+          label={t('finance.setup.salary')}
+          note={t('finance.setup.salaryHint')}
+          inputMode="numeric"
+          placeholder="Rp8.000.000"
+          value={salary === null ? '' : formatRupiah(salary)}
+          onChange={(e) => setSalary(parseRupiah(e.target.value))}
+        />
+      </ul>
       {/* Enter menyimpan tanpa tombol; tombol tersembunyi ini membuatnya berlaku di semua peramban. */}
       <button type="submit" className="sr-only" tabIndex={-1}>
         {t('finance.save')}

@@ -1,7 +1,8 @@
 import { financeSettingsSchema, type FinanceSettings } from '@lazy-breaker/core';
 import { useLiveRows, type LazyBreakerDb, type Repository } from '@lazy-breaker/db';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
+import { useRepository } from '@/app/data/hooks';
 
 export function parseFinance(raw: unknown): FinanceSettings {
   return financeSettingsSchema.parse(raw ?? {});
@@ -55,4 +56,16 @@ export function updateFinanceSettings(
   });
   queue = run.catch(() => undefined);
   return run;
+}
+
+/** Menyimpan sebagian pengaturan Keuangan milik yang sedang masuk. */
+export function useSaveFinance(): (patch: FinanceSettingsPatch) => Promise<void> {
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  const userId = session?.userId;
+  return useCallback(
+    (patch) =>
+      repo && userId ? updateFinanceSettings(db, repo, userId, patch) : Promise.resolve(),
+    [db, repo, userId],
+  );
 }

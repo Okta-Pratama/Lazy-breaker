@@ -29,7 +29,11 @@ export function Component() {
         title={t('nav.stats')}
         actions={
           <Button asChild variant="ghost" size="icon" className="-mr-3">
-            <Link to="/settings/coach" state={BACK} aria-label={t('coach.settings.title')}>
+            <Link
+              to="/settings/focus"
+              state={BACK}
+              aria-label={t('settings.open', { name: t('settings.sections.focus') })}
+            >
               <Settings2 aria-hidden="true" strokeWidth={1.75} />
             </Link>
           </Button>

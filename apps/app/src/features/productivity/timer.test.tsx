@@ -494,13 +494,13 @@ describe('pengingat istirahat', () => {
   }, 20_000);
 });
 
-describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => {
+describe('Fokus dan jenis kegiatan di Pengaturan (About #234, #260)', () => {
   const types = async (db: LazyBreakerDb) => db.rows('activity_types').toArray();
   const form = (name: string) => screen.findByRole('dialog', { name });
 
   it('jenis baru diperiksa namanya, dan besar hitungannya diberi contoh', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/focus');
     await seedTypes(db);
     await screen.findByRole('button', { name: 'Ngoding' });
     await user.click(screen.getByRole('button', { name: 'Tambah' }));
@@ -526,14 +526,14 @@ describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => 
         position: 2,
       }),
     );
-    expect(
-      (await screen.findByRole('button', { name: 'Desain UI' })).closest('li'),
-    ).toHaveTextContent('Dihitung 50%');
+    expect(await screen.findByRole('button', { name: /^Desain UI/ })).toHaveTextContent(
+      'Dihitung 50%',
+    );
   });
 
   it('"Tidak dihitung" tetap menyimpan bobotnya; jenis yang dihapus bisa dibuat lagi', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/focus');
     const { study } = await seedTypes(db);
     await user.click(await screen.findByRole('button', { name: 'Belajar' }));
     let sheet = await form('Ubah jenis');
@@ -550,12 +550,12 @@ describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => 
       }),
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Belajar' }));
+    await user.click(await screen.findByRole('button', { name: /^Belajar.*Tidak dihitung/ }));
     sheet = await form('Ubah jenis');
     vi.setSystemTime(later(2));
     await user.click(within(sheet).getByRole('button', { name: 'Hapus' }));
     expect(await screen.findByText('"Belajar" dihapus')).toBeVisible();
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Belajar' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Belajar/ })).toBeNull());
 
     // Server masih menyimpan baris lamanya dan menolak penanda yang sama.
     await user.click(screen.getByRole('button', { name: 'Tambah' }));
@@ -572,7 +572,7 @@ describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => 
 
   it('"Membaca" tidak bisa dihapus karena dipakai mencatat waktu membaca', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/focus');
     await createRepository(db, 'activity_types', deps()).create({
       slug: 'membaca',
       name: 'Membaca',
@@ -590,17 +590,18 @@ describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => 
 
   it('lama fokus, kunci selama fokus, dan waktu papan tulis tersimpan saat dipilih', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/focus');
     await seedTypes(db);
-    const focus = await screen.findByRole('region', { name: 'Fokus' });
+    const focus = await screen.findByRole('region', { name: 'Timer' });
+    const kinds = screen.getByRole('region', { name: 'Jenis kegiatan' });
     await user.selectOptions(
-      within(focus).getByLabelText('Lama fokus dan istirahat'),
-      within(focus).getByRole('option', { name: /^50\smnt, istirahat 10\smnt$/ }),
+      within(focus).getByLabelText('Lama fokus'),
+      within(focus).getByRole('option', { name: /^50\smenit, istirahat 10\smenit$/ }),
     );
     await user.click(within(focus).getByRole('switch', { name: 'Kunci aplikasi selama fokus' }));
     await user.selectOptions(
-      within(focus).getByLabelText('Waktu di papan tulis dicatat sebagai'),
-      await within(focus).findByRole('option', { name: 'Belajar' }),
+      within(kinds).getByLabelText('Catat waktu di papan tulis'),
+      await within(kinds).findByRole('option', { name: 'Belajar' }),
     );
     const saved = async () => (await db.rows('user_settings').get(TEST_USER))?.productivity;
     await waitFor(async () =>
@@ -611,7 +612,6 @@ describe('Fokus dan jenis kegiatan di Pengaturan Produktif (About #234)', () => 
       }),
     );
 
-    await router.navigate('/settings/coach');
     await user.selectOptions(await screen.findByLabelText('Target fokus tiap hari'), '240');
     await waitFor(async () => expect(await saved()).toMatchObject({ dailyTargetMinutes: 240 }));
   }, 20_000);

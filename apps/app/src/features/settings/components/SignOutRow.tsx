@@ -1,6 +1,5 @@
 import { useLiveRows, type LazyBreakerDb } from '@lazy-breaker/db';
 import { ConfirmDialog } from '@lazy-breaker/ui';
-import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -41,7 +40,6 @@ export function SignOutRow() {
   return (
     <>
       <ActionRow
-        icon={LogOut}
         title={t(leaving ? 'settings.account.leaving' : 'settings.account.signOut')}
         chevron={false}
         disabled={leaving}

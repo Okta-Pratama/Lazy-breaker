@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { LocationPicker, type PickedLocation } from '@/shared/LocationPicker';
 import { RowArrow } from '@/shared/RowArrow';
-import { SelectField } from '@/shared/SelectField';
+import { SelectRow } from '@/shared/SettingRows';
 import type { BackState } from '@/shared/use-back-to';
 import { describePrayerReminders } from '../lib/describe';
 import {
@@ -21,7 +21,7 @@ import { PrayerTimesSheet } from './PrayerTimesSheet';
 const LOCKS = ['none', 'focus', 'strict'] as const;
 
 /**
- * Bagian Sholat di Pengaturan Produktif (03 §4). Isinya hilang bersama waktu sholatnya. Datanya
+ * Bagian Sholat di Pengaturan (03 §4). Isinya hilang bersama waktu sholatnya. Datanya
  * dibawa halamannya: kalau dimuat sendiri, bagian di bawahnya bergeser setelah halaman tampil.
  */
 export function PrayerSettings({ ctx, back }: { ctx: ScheduleContext; back: BackState }) {
@@ -63,13 +63,12 @@ export function PrayerSettings({ ctx, back }: { ctx: ScheduleContext; back: Back
           }
         />
         {prayer.enabled ? (
-          <li className="py-4">
-            <LocationPicker value={location ? { ...location, city } : null} onPick={saveLocation} />
-            {location ? null : (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t('schedule.settings.prayer.noLocation')}
-              </p>
-            )}
+          <li className="py-4 lg:py-3">
+            <LocationPicker
+              value={location ? { ...location, city } : null}
+              onPick={saveLocation}
+              note={location ? null : t('schedule.settings.prayer.noLocation')}
+            />
           </li>
         ) : null}
         {prayer.enabled && times ? (
@@ -117,25 +116,21 @@ export function PrayerSettings({ ctx, back }: { ctx: ScheduleContext; back: Back
                 />
               }
             />
-            <li className="py-4">
-              <SelectField
-                label={t('schedule.settings.prayer.lock')}
-                value={prayer.guardMode}
-                onChange={(value) => {
-                  const guardMode = LOCKS.find((mode) => mode === value);
-                  if (guardMode) set({ guardMode });
-                }}
-              >
-                {LOCKS.map((mode) => (
-                  <option key={mode} value={mode}>
-                    {t(`schedule.form.guardModes.${mode}`)}
-                  </option>
-                ))}
-              </SelectField>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t('schedule.settings.prayer.lockNote')}
-              </p>
-            </li>
+            <SelectRow
+              label={t('schedule.settings.prayer.lock')}
+              note={t('schedule.settings.prayer.lockNote')}
+              value={prayer.guardMode}
+              onChange={(value) => {
+                const guardMode = LOCKS.find((mode) => mode === value);
+                if (guardMode) set({ guardMode });
+              }}
+            >
+              {LOCKS.map((mode) => (
+                <option key={mode} value={mode}>
+                  {t(`schedule.form.guardModes.${mode}`)}
+                </option>
+              ))}
+            </SelectRow>
           </>
         ) : null}
       </ul>

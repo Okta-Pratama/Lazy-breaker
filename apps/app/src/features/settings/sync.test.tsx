@@ -20,42 +20,44 @@ const BOARD = {
   deleted_at: null,
 };
 
-describe('Pengaturan › Data', () => {
+describe('Pengaturan › Akun & data', () => {
   it('menyebut sudah tersimpan dan kapan, dan bisa diperbarui sendiri', async () => {
-    const { gateway, db } = await renderApp('/settings/sync');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
+    const { gateway, db } = await renderApp('/settings/account');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Akun & data' }),
+    ).toBeInTheDocument();
     expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
     expect(
-      screen.getByText(/^Diperbarui baru saja\. Datamu sama di semua perangkat/),
+      screen.getByText(/^Diperbarui baru saja\. Sama di semua perangkatmu/),
     ).toBeInTheDocument();
     // Perubahan lokal yang belum terkirim; tombol harus mengirimnya.
     await db.rows('boards').put(BOARD);
     await enqueue(db, 'boards', 'b9', Date.parse(TS));
-    await userEvent.click(screen.getByRole('button', { name: 'Perbarui sekarang' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbarui' }));
     await waitFor(() => expect(gateway.get('boards', 'b9')?.title).toBe('Manual'));
   });
 
   it('tanpa internet: menunggu, menghitung yang belum terkirim, dan tanpa tombol percuma', async () => {
-    const { gateway, db } = await renderApp('/settings/sync');
+    const { gateway, db } = await renderApp('/settings/account');
     expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
     gateway.setOnline(false);
     await db.rows('boards').put(BOARD);
     await enqueue(db, 'boards', 'b9', Date.parse(TS));
-    await userEvent.click(screen.getByRole('button', { name: 'Perbarui sekarang' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbarui' }));
     expect(await screen.findByText('Menunggu internet')).toBeInTheDocument();
     expect(
       screen.getByText('1 perubahan aman di perangkat ini dan dikirim saat internet kembali.'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Perbarui sekarang' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Perbarui' })).toBeNull();
   });
 
   it('server sedang bermasalah: yang belum terkirim disebut akan dicoba lagi', async () => {
-    const { gateway, db } = await renderApp('/settings/sync');
+    const { gateway, db } = await renderApp('/settings/account');
     expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
     await db.rows('boards').put(BOARD);
     await enqueue(db, 'boards', 'b9', Date.parse(TS));
     gateway.failTransientOnce();
-    await userEvent.click(screen.getByRole('button', { name: 'Perbarui sekarang' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Perbarui' }));
     expect(await screen.findByText('Sebagian belum terkirim')).toBeInTheDocument();
   });
 
@@ -70,7 +72,7 @@ describe('Pengaturan › Data', () => {
     });
 
   it('yang ditolak menyebut apa dan kenapa; "Coba lagi" mengembalikannya ke antrean', async () => {
-    const { db, gateway } = await renderApp('/settings/sync');
+    const { db, gateway } = await renderApp('/settings/account');
     expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Perlu diperiksa' })).toBeNull();
     gateway.setOnline(false);
@@ -89,7 +91,7 @@ describe('Pengaturan › Data', () => {
 
   it('Buang selalu bertanya dulu, karena tidak bisa diurungkan', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings/sync');
+    const { db } = await renderApp('/settings/account');
     await reject(db, '23514', {});
     // Tanpa nama pun jenis datanya tetap disebut.
     const discard = await screen.findByRole('button', { name: 'Buang Papan tugas' });

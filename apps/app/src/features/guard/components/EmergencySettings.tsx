@@ -1,8 +1,8 @@
 import type { GuardSettings } from '@lazy-breaker/core';
 import { useTranslation } from 'react-i18next';
 import type { GuardSettingsPatch } from '@/app/data/guard-settings';
-import { formatMinutes } from '@/shared/format-minutes';
-import { SelectField } from '@/shared/SelectField';
+import { formatMinutesLong } from '@/shared/format-minutes';
+import { SelectRow } from '@/shared/SettingRows';
 import { withCurrent } from '@/shared/with-current';
 import { RuleSection } from './RuleSection';
 
@@ -21,7 +21,7 @@ export function EmergencySettings({
     seconds === 0
       ? t('guard.settings.noWait')
       : seconds % 60 === 0
-        ? formatMinutes(seconds / 60, t)
+        ? formatMinutesLong(seconds / 60, t)
         : t('guard.settings.seconds', { count: seconds });
   return (
     <RuleSection
@@ -30,16 +30,16 @@ export function EmergencySettings({
       note={
         enabled
           ? t('guard.settings.emergencyOn', {
-              grant: formatMinutes(grantMinutes, t),
+              grant: formatMinutesLong(grantMinutes, t),
               times: t('guard.stats.times', { count: maxPerDay }),
-              cost: formatMinutes(Math.round(grantMinutes * costMultiplier), t),
+              cost: formatMinutesLong(Math.round(grantMinutes * costMultiplier), t),
             })
           : t('guard.settings.emergencyOff')
       }
       checked={enabled}
       onChange={(on) => onSave({ emergency: { enabled: on } })}
     >
-      <SelectField
+      <SelectRow
         label={t('guard.settings.emergencyMax')}
         value={String(maxPerDay)}
         onChange={(v) => onSave({ emergency: { maxPerDay: Number(v) } })}
@@ -49,8 +49,8 @@ export function EmergencySettings({
             {t('guard.stats.times', { count })}
           </option>
         ))}
-      </SelectField>
-      <SelectField
+      </SelectRow>
+      <SelectRow
         label={t('guard.settings.emergencyWait')}
         value={String(waitSeconds)}
         onChange={(v) => onSave({ emergency: { waitSeconds: Number(v) } })}
@@ -60,7 +60,7 @@ export function EmergencySettings({
             {wait(n)}
           </option>
         ))}
-      </SelectField>
+      </SelectRow>
     </RuleSection>
   );
 }

@@ -229,11 +229,11 @@ describe('Pengaturan kunci', () => {
   it('Kunci malam ditulis sebagai kalimat; isiannya baru terbuka bila mau diubah', async () => {
     const { db } = await renderApp('/settings/guard');
     const night = await screen.findByRole('region', { name: 'Kunci malam' });
-    expect(within(night).getByText(/^Mulai 20\.00, aplikasi yang dibatasi terkunci/)).toBeVisible();
+    expect(within(night).getByText(/^Mulai 20\.00, aplikasi terkunci/)).toBeVisible();
     expect(within(night).queryByLabelText('Mulai jam')).toBeNull();
     await userEvent.click(within(night).getByRole('button', { name: 'Ubah aturannya' }));
     await userEvent.selectOptions(within(night).getByLabelText('Terbuka lagi setelah fokus'), '45');
-    expect(await within(night).findByText(/Terbuka lagi setelah fokus 45 mnt\.$/)).toBeVisible();
+    expect(await within(night).findByText(/Terbuka lagi setelah fokus 45\smenit\.$/)).toBeVisible();
     await userEvent.click(within(night).getByRole('switch', { name: 'Kunci malam' }));
     await waitFor(async () =>
       expect((await guardOf(db)).lazyLock).toMatchObject({
@@ -314,7 +314,9 @@ describe('Kunci di HP ini', () => {
     await waitFor(() => expect(toggle).toBeChecked());
     await userEvent.click(toggle);
     const dialog = await screen.findByRole('alertdialog', { name: 'Matikan kunci aplikasi?' });
-    expect(within(dialog).getByText(/Waktu Santai besok berkurang 30\smnt\.$/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Waktu Santai besok berkurang 30\smenit\.$/),
+    ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Batal' }));
     expect(guard.status.enabled).toBe(true);
 

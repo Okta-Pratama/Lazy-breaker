@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
-import { SelectField } from '@/shared/SelectField';
+import { SelectRow } from '@/shared/SettingRows';
 import type { BackState } from '@/shared/use-back-to';
 import { describePrayerReminders, describeReminderChoice } from '../lib/describe';
 import { useScheduleContext, useUpdateScheduleSettings } from '../lib/hooks';
@@ -21,8 +21,10 @@ function OffsetSelect({
   choices,
   describe,
   onChange,
+  note,
 }: {
   label: string;
+  note?: ReactNode;
   value: readonly number[];
   choices: readonly (readonly number[])[];
   describe: typeof describeReminderChoice;
@@ -31,8 +33,9 @@ function OffsetSelect({
   const { t, i18n } = useTranslation();
   const list = choices.some((c) => keyOf(c) === keyOf(value)) ? choices : [...choices, value];
   return (
-    <SelectField
+    <SelectRow
       label={label}
+      note={note}
       value={keyOf(value)}
       onChange={(key) => {
         const picked = list.find((c) => keyOf(c) === key);
@@ -44,12 +47,12 @@ function OffsetSelect({
           {describe(offsets, i18n.language, t)}
         </option>
       ))}
-    </SelectField>
+    </SelectRow>
   );
 }
 
-/** Kapan jadwal baru dan sholat diingatkan; `children` = baris menuju pengingat fitur lain. */
-export function ReminderTimes({ back, children }: { back: BackState; children?: ReactNode }) {
+/** Kapan jadwal baru dan sholat diingatkan. */
+export function ReminderTimes({ back }: { back: BackState }) {
   const { t } = useTranslation();
   const ctx = useScheduleContext();
   const update = useUpdateScheduleSettings();
@@ -58,50 +61,42 @@ export function ReminderTimes({ back, children }: { back: BackState; children?: 
   return (
     <Section id="reminder-times" title={t('schedule.reminders.settings.times')}>
       <ul className="divide-y border-t">
-        <li className="py-4">
+        <OffsetSelect
+          label={t('schedule.reminders.settings.schedule')}
+          note={t('schedule.reminders.settings.scheduleNote')}
+          value={defaultReminderOffsets}
+          choices={SCHEDULE_CHOICES}
+          describe={describeReminderChoice}
+          onChange={(offsets) => update(() => ({ defaultReminderOffsets: offsets }))}
+        />
+        {prayer.enabled && ctx.location ? (
           <OffsetSelect
-            label={t('schedule.reminders.settings.schedule')}
-            value={defaultReminderOffsets}
-            choices={SCHEDULE_CHOICES}
-            describe={describeReminderChoice}
-            onChange={(offsets) => update(() => ({ defaultReminderOffsets: offsets }))}
+            label={t('schedule.reminders.settings.prayer')}
+            value={prayer.reminderOffsets}
+            choices={PRAYER_CHOICES}
+            describe={describePrayerReminders}
+            onChange={(reminderOffsets) =>
+              update((current) => ({ prayer: { ...current.prayer, reminderOffsets } }))
+            }
           />
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t('schedule.reminders.settings.scheduleNote')}
-          </p>
-        </li>
-        <li className="py-4">
-          {prayer.enabled && ctx.location ? (
-            <OffsetSelect
-              label={t('schedule.reminders.settings.prayer')}
-              value={prayer.reminderOffsets}
-              choices={PRAYER_CHOICES}
-              describe={describePrayerReminders}
-              onChange={(reminderOffsets) =>
-                update((current) => ({ prayer: { ...current.prayer, reminderOffsets } }))
-              }
-            />
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="min-w-0 flex-[1_1_10rem]">
-                <p className="font-medium">{t('schedule.reminders.settings.prayer')}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {t(
-                    prayer.enabled
-                      ? 'schedule.settings.prayer.noLocation'
-                      : 'schedule.reminders.settings.prayerOff',
-                  )}
-                </p>
-              </div>
+        ) : (
+          <ListRow
+            align="center"
+            title={t('schedule.reminders.settings.prayer')}
+            note={t(
+              prayer.enabled
+                ? 'schedule.settings.prayer.noLocation'
+                : 'schedule.reminders.settings.prayerOff',
+            )}
+            trailing={
               <Button asChild variant="outline">
-                <Link to="/settings/productivity" state={back}>
+                <Link to="/settings/prayer" state={back}>
                   {t('schedule.reminders.settings.prayerSet')}
                 </Link>
               </Button>
-            </div>
-          )}
-        </li>
-        {children}
+            }
+          />
+        )}
       </ul>
     </Section>
   );

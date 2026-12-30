@@ -255,11 +255,11 @@ describe('sinkron pengingat', () => {
 
     await user.selectOptions(
       screen.getByLabelText('Jadwal baru'),
-      screen.getByRole('option', { name: /^30\smnt sebelumnya$/ }),
+      screen.getByRole('option', { name: /^30\smenit sebelumnya$/ }),
     );
     await user.selectOptions(
       await screen.findByLabelText('Sholat'),
-      screen.getByRole('option', { name: /^5\smnt sebelumnya dan saat adzan$/ }),
+      screen.getByRole('option', { name: /^5\smenit sebelumnya dan saat adzan$/ }),
     );
     await waitFor(async () =>
       expect((await db.rows('user_settings').get(TEST_USER))?.schedule).toMatchObject({

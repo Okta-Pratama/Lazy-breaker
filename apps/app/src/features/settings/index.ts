@@ -1,12 +1,13 @@
 import { redirect, type RouteObject } from 'react-router';
 
 export const settingsRoutes: RouteObject[] = [
-  { path: 'settings/sync', lazy: () => import('./routes/SyncSettingsPage') },
+  { path: 'settings/general', lazy: () => import('./routes/GeneralPage') },
   { path: 'settings/reminders', lazy: () => import('./routes/RemindersPage') },
   { path: 'settings/permissions', lazy: () => import('./routes/PermissionsPage') },
+  { path: 'settings/account', lazy: () => import('./routes/AccountPage') },
   { path: 'settings/help', lazy: () => import('./routes/HelpPage') },
-  // Isinya kini langsung di halaman Pengaturan (About #238).
-  { path: 'settings/account', loader: () => redirect('/settings') },
-  { path: 'settings/appearance', loader: () => redirect('/settings') },
+  // Alamat lama (About #260).
+  { path: 'settings/sync', loader: () => redirect('/settings/account') },
+  { path: 'settings/appearance', loader: () => redirect('/settings/general') },
   { path: 'settings/*', lazy: () => import('./routes/SettingsPage') },
 ];

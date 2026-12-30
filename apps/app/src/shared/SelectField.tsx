@@ -13,6 +13,7 @@ export function SelectField({
   className,
   hideLabel = false,
   error = null,
+  id: ownId,
 }: {
   label: string;
   value: string;
@@ -23,12 +24,16 @@ export function SelectField({
   hideLabel?: boolean;
   /** Pesan bila belum dipilih saat disimpan. */
   error?: string | null;
+  /** Untuk nama yang ditulis di tempat lain dan perlu menunjuk ke sini. */
+  id?: string;
 }) {
-  const id = useId();
+  const newId = useId();
+  const id = ownId ?? newId;
   return (
     <label className={cn('flex max-w-full min-w-0 flex-col gap-2 text-sm font-medium', className)}>
       <span className={hideLabel ? 'sr-only' : undefined}>{label}</span>
       <select
+        id={id}
         value={value}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}

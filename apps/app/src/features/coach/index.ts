@@ -6,4 +6,5 @@ export const coachRoutes: RouteObject[] = [
 ];
 
 export { CoachSummary } from './components/CoachSummary';
+export { useCoachSettings } from './lib/data';
 export { CoachNotifier } from './components/CoachNotifier';

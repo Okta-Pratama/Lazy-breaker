@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GuardSettingsPatch } from '@/app/data/guard-settings';
 import { Fold } from '@/shared/Fold';
-import { formatMinutes } from '@/shared/format-minutes';
-import { SelectField } from '@/shared/SelectField';
+import { formatMinutesLong } from '@/shared/format-minutes';
+import { SelectRow } from '@/shared/SettingRows';
 import { withCurrent } from '@/shared/with-current';
 import { baseChoices, basePatch } from '../lib/leisure';
 
@@ -23,7 +23,7 @@ export function LeisureSettings({
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const { baseDailyMinutes: base, minDailyMinutes: min, maxDailyMinutes: max } = settings;
-  const time = (minutes: number) => formatMinutes(minutes, t);
+  const time = (minutes: number) => formatMinutesLong(minutes, t);
   const warn = [...settings.warnBeforeMinutes].sort((a, b) => b - a);
   const key = (list: readonly number[]) => list.join();
   const warnings = WARNINGS.some((w) => key(w) === key(warn)) ? WARNINGS : [...WARNINGS, warn];
@@ -36,15 +36,15 @@ export function LeisureSettings({
 
   return (
     <Section id="guard-set-leisure" title={t('guard.settings.leisure')}>
-      <div className="mt-4 mb-4 flex flex-col gap-6">
-        <SelectField
+      <ul className="divide-y border-t">
+        <SelectRow
           label={t('guard.settings.base')}
           value={String(base)}
           onChange={(v) => onSave(basePatch(settings, Number(v)))}
         >
           {minutesOf(baseChoices(base))}
-        </SelectField>
-        <SelectField
+        </SelectRow>
+        <SelectRow
           label={t('guard.settings.warn')}
           value={key(warn)}
           onChange={(v) =>
@@ -60,9 +60,7 @@ export function LeisureSettings({
                   })}
             </option>
           ))}
-        </SelectField>
-      </div>
-      <ul className="divide-y border-t">
+        </SelectRow>
         <ListRow
           title={t('guard.settings.adaptive')}
           note={t('guard.settings.adaptiveNote')}
@@ -95,8 +93,8 @@ export function LeisureSettings({
               )}
             </Fold>
             {open ? (
-              <div id="guard-set-range" className="flex flex-col gap-6 pt-3 pb-6">
-                <SelectField
+              <ul id="guard-set-range" className="divide-y border-t">
+                <SelectRow
                   label={t('guard.settings.min')}
                   value={String(min)}
                   onChange={(v) => onSave({ minDailyMinutes: Number(v) })}
@@ -107,8 +105,8 @@ export function LeisureSettings({
                       min,
                     ),
                   )}
-                </SelectField>
-                <SelectField
+                </SelectRow>
+                <SelectRow
                   label={t('guard.settings.max')}
                   value={String(max)}
                   onChange={(v) => onSave({ maxDailyMinutes: Number(v) })}
@@ -119,8 +117,8 @@ export function LeisureSettings({
                       max,
                     ),
                   )}
-                </SelectField>
-              </div>
+                </SelectRow>
+              </ul>
             ) : null}
           </li>
         ) : null}

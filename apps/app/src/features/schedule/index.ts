@@ -17,12 +17,6 @@ export const SchedulePanel = lazy(async () => ({
 }));
 
 // Isi halaman pengaturan. Dimuat saat dibuka, seperti di atas.
-export const PrayerSettings = lazy(async () => ({
-  default: (await import('./components/PrayerSettings')).PrayerSettings,
-}));
-export const SleepSettings = lazy(async () => ({
-  default: (await import('./components/SleepSettings')).SleepSettings,
-}));
 export const ReminderStatus = lazy(async () => ({
   default: (await import('./components/ReminderSettings')).ReminderStatus,
 }));
@@ -62,8 +56,9 @@ export const scheduleRoutes: RouteObject[] = [
     path: 'schedule/:id',
     lazy: () => subpages().then((m) => ({ Component: m.ScheduleDetailPage })),
   },
-  // Kini satu halaman dengan pengaturan timer (About #234).
-  { path: 'settings/schedule', loader: () => redirect('/settings/productivity') },
+  { path: 'settings/prayer', lazy: () => import('./routes/PrayerSettingsPage') },
+  // Alamat lama (About #260).
+  { path: 'settings/schedule', loader: () => redirect('/settings/prayer') },
 ];
 
 // Dipakai skor harian di Produktif (05 §5): kejadian & check-in per hari.
@@ -77,7 +72,7 @@ export {
 } from './lib/hooks';
 export { currentLocalDay, dayRange, formatClock, formatDay, formatWallClock } from './lib/time';
 // Alarm & Kunci: memilih jadwal yang disenyapkan. Cari: keterangan di bawah judulnya.
-export { describeWhen } from './lib/describe';
+export { describeReminderChoice, describeWhen } from './lib/describe';
 export { CATEGORIES } from './lib/draft';
 // Onboarding: jam tidur langsung menjadi jadwal tidur.
 export { sleepEventFields } from './lib/draft';

@@ -29,7 +29,6 @@ export function RuleSection({
       id={id}
       title={title}
       action={
-        // Margin negatif: tinggi kepalanya tetap sama dengan bagian lain di kolom sebelah.
         <Switch className="-my-2" checked={checked} aria-label={title} onCheckedChange={onChange} />
       }
     >
@@ -40,9 +39,9 @@ export function RuleSection({
             {t('guard.settings.change')}
           </Fold>
           {open ? (
-            <div id={`${id}-fields`} className="flex flex-col gap-6 pt-2 pb-6">
+            <ul id={`${id}-fields`} className="divide-y border-t">
               {children}
-            </div>
+            </ul>
           ) : null}
         </div>
       ) : null}

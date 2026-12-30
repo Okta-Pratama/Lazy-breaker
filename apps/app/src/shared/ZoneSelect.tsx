@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SelectRow } from './SettingRows';
 import { SelectField } from './SelectField';
 import { INDONESIA_ZONES, zoneCity, zoneName } from './time-zones';
 
@@ -35,18 +36,21 @@ export function ZoneSelect({
   label,
   value,
   onChange,
+  note,
 }: {
   label: string;
   value: string;
   onChange: (zone: string) => void;
+  /** Diisi = tampil sebagai baris setelan. */
+  note?: string;
 }) {
   const { t, i18n } = useTranslation();
   const others = useMemo(() => otherZones(), []);
   const known =
     (INDONESIA_ZONES as readonly string[]).includes(value) ||
     others.some(({ zones }) => zones.includes(value));
-  return (
-    <SelectField label={label} value={value} onChange={onChange}>
+  const options = (
+    <>
       <optgroup label={t('zones.indonesia')}>
         {INDONESIA_ZONES.map((zone) => (
           <option key={zone} value={zone}>
@@ -64,6 +68,11 @@ export function ZoneSelect({
           ))}
         </optgroup>
       ))}
-    </SelectField>
+    </>
+  );
+  return note === undefined ? (
+    <SelectField {...{ label, value, onChange }}>{options}</SelectField>
+  ) : (
+    <SelectRow {...{ label, note, value, onChange }}>{options}</SelectRow>
   );
 }

@@ -15,6 +15,7 @@ export interface ChoiceOption<T extends string> {
  * - `tabs`: satu bilah untuk tab dan saringan di atas daftar; penandanya meluncur ke yang dipilih. Di
  *   HP selebar layar; yang tidak muat turun jadi dua baris dulu, baru bisa digeser. Judulnya hanya
  *   untuk pembaca layar.
+ * - `row`: baris setelan: nama di kiri, tombolnya di kanan (lihat `SettingRow`).
  * - `list`: satu pilihan per baris selebar kolom, untuk label panjang (mis. zona waktu).
  */
 export function ChoiceGroup<T extends string>({
@@ -33,7 +34,7 @@ export function ChoiceGroup<T extends string>({
   /** `null` = belum ada yang dipilih. */
   value: T | null;
   onChange: (value: T) => void;
-  variant?: 'default' | 'tabs' | 'list';
+  variant?: 'default' | 'tabs' | 'list' | 'row';
   /** Untuk pilihan opsional: menekan yang sudah terpilih mengosongkannya. */
   onClear?: () => void;
   /** Untuk baris pilihannya. */
@@ -44,8 +45,23 @@ export function ChoiceGroup<T extends string>({
     return <Tabs {...{ name, legend, options, value, onChange, className }} />;
   }
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+    <fieldset
+      className={cn(
+        'flex min-w-0',
+        variant === 'row'
+          ? 'flex-wrap items-center justify-between gap-x-6 gap-y-2.5'
+          : 'flex-col gap-2',
+      )}
+    >
+      {/* `legend` tidak ikut tata letak flex, jadi di barisnya nama yang terlihat ditulis terpisah. */}
+      <legend className={variant === 'row' ? 'sr-only' : 'mb-2 text-sm font-medium'}>
+        {legend}
+      </legend>
+      {variant === 'row' ? (
+        <span aria-hidden="true" className="leading-snug font-medium">
+          {legend}
+        </span>
+      ) : null}
       <div className={cn('flex gap-2', variant === 'list' ? 'flex-col' : 'flex-wrap', className)}>
         {options.map((option) => (
           <label

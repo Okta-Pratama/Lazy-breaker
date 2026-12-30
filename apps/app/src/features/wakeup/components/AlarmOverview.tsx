@@ -132,7 +132,7 @@ function AlarmPanel({
         note={t('wakeup.panel.cityNote', { name: waiting.title })}
       >
         <Button asChild size="lg">
-          <Link to="/settings/productivity" state={BACK}>
+          <Link to="/settings/prayer" state={BACK}>
             {t('wakeup.panel.city')}
           </Link>
         </Button>
@@ -202,7 +202,7 @@ function AlarmRow({
           <>
             {note}. {t('wakeup.needsCity')}{' '}
             <Link
-              to="/settings/productivity"
+              to="/settings/prayer"
               state={BACK}
               className="relative z-10 inline-block py-1 font-medium text-foreground underline underline-offset-4"
             >

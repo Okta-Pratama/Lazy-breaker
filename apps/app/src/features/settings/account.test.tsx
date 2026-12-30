@@ -18,7 +18,7 @@ const board = (title: string) => ({
 describe('Ganti email', () => {
   it('memeriksa isiannya, lalu menyebut dua alamat yang harus dibuka', async () => {
     const user = userEvent.setup();
-    const { auth } = await renderApp('/settings');
+    const { auth } = await renderApp('/settings/account');
     const open = await screen.findByRole('button', { name: 'Email' });
     await user.click(open);
     const sheet = await screen.findByRole('dialog', { name: 'Ganti email' });
@@ -62,7 +62,7 @@ describe('Ganti kata sandi', () => {
 
   it('kesalahannya ditulis di isian yang salah, dan sandinya tidak tertinggal di layar', async () => {
     const user = userEvent.setup();
-    const { auth } = await renderApp('/settings');
+    const { auth } = await renderApp('/settings/account');
     auth.users.set('okta@test.local', { id: TEST_USER, password: 'sandi-lama-1', confirmed: true });
     const { old, next, save } = await open(user);
 
@@ -98,7 +98,7 @@ describe('Ganti kata sandi', () => {
 
   it('lupa kata sandi: tautannya dikirim ke email akun ini; tanpa internet disebut', async () => {
     const user = userEvent.setup();
-    const { auth } = await renderApp('/settings');
+    const { auth } = await renderApp('/settings/account');
     const { sheet, old, next, save } = await open(user);
     auth.networkDown = true;
     await user.type(old, 'sandi-lama-1');
@@ -114,7 +114,7 @@ describe('Ganti kata sandi', () => {
   });
 });
 
-describe('Pengaturan › Data', () => {
+describe('Pengaturan › Akun & data', () => {
   it('unduh data: hanya baris milik sendiri yang belum dihapus', async () => {
     const user = userEvent.setup();
     const saved: ExportFile[] = [];
@@ -127,7 +127,7 @@ describe('Pengaturan › Data', () => {
         },
       },
     };
-    const { db } = await renderApp('/settings/sync', { platform });
+    const { db } = await renderApp('/settings/account', { platform });
     const mine = createRepository(db, 'boards', { now: Date.now, newId, userId: () => TEST_USER });
     await mine.create(board('Papanku'));
     await mine.softDelete((await mine.create(board('Sudah dihapus'))).id);

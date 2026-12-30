@@ -69,7 +69,11 @@ export function Component() {
         }
         actions={
           <Button asChild variant="ghost" size="icon" className="-mr-3">
-            <Link to="/settings/finance" state={BACK} aria-label={t('finance.settings.title')}>
+            <Link
+              to="/settings/finance"
+              state={BACK}
+              aria-label={t('settings.open', { name: t('settings.sections.finance') })}
+            >
               <Settings2 aria-hidden="true" strokeWidth={1.75} />
             </Link>
           </Button>

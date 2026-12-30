@@ -2,7 +2,7 @@ import { Button, ConfirmDialog, ListRow, ROW_LINK_CLASS, Section, Switch } from 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { formatMinutes } from '@/shared/format-minutes';
+import { formatMinutesLong } from '@/shared/format-minutes';
 import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { useDeviceLock } from '../lib/use-device-lock';
@@ -75,7 +75,7 @@ export function DeviceLockRows({
         open={asking}
         onOpenChange={setAsking}
         title={t('guard.settings.stopTitle')}
-        description={t('guard.settings.stopDescription', { time: formatMinutes(penalty, t) })}
+        description={t('guard.settings.stopDescription', { time: formatMinutesLong(penalty, t) })}
         confirmLabel={t('guard.settings.stopConfirm')}
         cancelLabel={t('guard.settings.cancel')}
         destructive

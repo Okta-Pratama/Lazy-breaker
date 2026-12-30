@@ -38,7 +38,7 @@ test('Offline: tab baru terbuka tanpa internet, perubahan terkirim saat online',
     ['/finance', 'Keuangan'],
     ['/books', 'Produktif'],
     ['/focus/stats', 'Perkembangan'],
-    ['/settings/help', 'Bantuan'],
+    ['/settings/help', 'Pengaturan'],
   ] as const) {
     await offline.goto(url);
     await expect(offline.getByRole('heading', { name: heading, level: 1 })).toBeVisible();

@@ -7,6 +7,7 @@ import { ReadingPanel } from '@/features/books';
 import { SchedulePanel } from '@/features/schedule';
 import { MyInvites, useMySpaces } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { settingsPath } from '@/shared/settings-sections';
 import { PageHeader, PAGE_CLASS } from '@/shared/Page';
 import type { BackState } from '@/shared/use-back-to';
 import { ShelfPanel } from '../components/ShelfPanel';
@@ -24,6 +25,7 @@ export function Component() {
   const { pathname, search } = useLocation();
   const personal = useMySpaces()?.find((s) => s.kind === 'personal');
   const view = focusViewOf(params);
+  const settings = view === 'schedule' ? 'prayer' : 'focus';
   // Di PC tombol milik isi tab duduk di kepala halaman; diisi lewat portal.
   const [actions, setActions] = useState<HTMLElement | null>(null);
 
@@ -53,9 +55,9 @@ export function Component() {
               className="max-sm:-mr-3 max-sm:border-transparent max-sm:bg-transparent"
             >
               <Link
-                to={`/settings/productivity${view === 'boards' ? '#focus-settings' : ''}`}
+                to={settingsPath(settings)}
                 state={back}
-                aria-label={t('focus.settings.title')}
+                aria-label={t('settings.open', { name: t(`settings.sections.${settings}`) })}
               >
                 <Settings2 aria-hidden="true" className="size-5" strokeWidth={1.75} />
               </Link>

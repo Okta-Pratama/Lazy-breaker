@@ -9,32 +9,32 @@ import { renderApp, TEST_USER } from '@/test/render-app';
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Baris daftar: judulnya tautan atau tombol, keterangannya di sebelahnya. */
+/** Baris daftar: judulnya tautan, keterangannya di sebelahnya. */
 const row = (control: HTMLElement) => control.closest('li') as HTMLElement;
 
-describe('Pengaturan di satu halaman (About #172, #238)', () => {
-  it('akun, fitur, tampilan, dan aplikasi; keadaannya terbaca tanpa membuka halamannya', async () => {
+/** Layar PC. jsdom selalu menjawab "tidak cocok", jadi tes lain melihat susunan HP. */
+const wideScreen = () =>
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: query.includes('min-width'),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+
+describe('Daftar bagian Pengaturan di HP (About #260)', () => {
+  it('pilihan yang sedang berlaku terbaca tanpa membuka halamannya', async () => {
     const { db } = await renderApp('/settings');
-    const account = await screen.findByRole('region', { name: 'Akun' });
-    expect(await within(account).findByRole('link', { name: 'Okta' })).toHaveAttribute(
-      'href',
-      '/profile',
-    );
-    expect(row(within(account).getByRole('button', { name: 'Email' }))).toHaveTextContent(
-      'okta@test.local',
-    );
-    const data = within(account).getByRole('link', { name: 'Data' });
-    await waitFor(() => expect(row(data)).toHaveTextContent('Tersimpan baru saja'));
-    expect(within(account).getByRole('button', { name: 'Keluar' })).toBeVisible();
-    expect(within(screen.getByRole('region', { name: 'Fitur' })).getAllByRole('link')).toHaveLength(
-      4,
-    );
-    const app = screen.getByRole('region', { name: 'Aplikasi' });
-    expect(row(within(app).getByRole('button', { name: 'Zona waktu' }))).toHaveTextContent(
-      'WIB, Jakarta',
-    );
-    // Izin Android tidak ada artinya di browser.
-    expect(within(app).queryByRole('link', { name: 'Izin di HP ini' })).toBeNull();
+    const list = await screen.findByRole('navigation', { name: 'Bagian pengaturan' });
+    expect(within(list).getAllByRole('link')).toHaveLength(9);
+    const note = (name: string) => row(within(list).getByRole('link', { name }));
+    expect(note('Umum')).toHaveTextContent('Ikut perangkat, Bahasa Indonesia');
+    await waitFor(() => expect(note('Fokus')).toHaveTextContent(/25\smenit, target 3\sjam sehari/));
+    expect(note('Sholat & tidur')).toHaveTextContent('Kota belum dipilih, jam tidur belum diisi');
+    await waitFor(() => expect(note('Keuangan')).toHaveTextContent('Gajian tanggal 25'));
+    await waitFor(() => expect(note('Akun & data')).toHaveTextContent('Tersimpan baru saja'));
 
     await db.outbox_dead.add({
       table: 'boards',
@@ -44,18 +44,87 @@ describe('Pengaturan di satu halaman (About #172, #238)', () => {
       message: 'row-level security',
       failedAt: '2026-12-22T00:00:00.000Z',
     });
-    await waitFor(() => expect(row(data)).toHaveTextContent('1 perubahan perlu diperiksa'));
+    await waitFor(() =>
+      expect(note('Akun & data')).toHaveTextContent('1 perubahan perlu diperiksa'),
+    );
   });
 
+  it('alamat lama dibawa ke bagian yang sekarang memuat isinya', async () => {
+    const { router } = await renderApp('/settings');
+    for (const [old, now] of [
+      ['productivity', 'focus'],
+      ['schedule', 'prayer'],
+      ['sync', 'account'],
+      ['appearance', 'general'],
+    ] as const) {
+      await router.navigate(`/settings/${old}`);
+      await waitFor(() => expect(router.state.location.pathname).toBe(`/settings/${now}`));
+    }
+  });
+
+  it('Kembali pulang ke halaman yang membukanya', async () => {
+    const user = userEvent.setup();
+    const { router } = await renderApp('/settings');
+    await user.click(await screen.findByRole('link', { name: 'Fokus' }));
+    for (const name of ['Timer', 'Target', 'Jenis kegiatan'])
+      expect(await screen.findByRole('region', { name })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Kembali' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
+
+    // Dibuka dari Produktif: bagian yang sesuai tabnya, lalu kembali ke sana.
+    await router.navigate('/focus?view=boards');
+    await user.click(await screen.findByRole('link', { name: 'Pengaturan Fokus' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fokus' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute(
+      'href',
+      '/focus?view=boards',
+    );
+    await router.navigate('/focus');
+    expect(await screen.findByRole('link', { name: 'Pengaturan Sholat & tidur' })).toHaveAttribute(
+      'href',
+      '/settings/prayer',
+    );
+  });
+});
+
+describe('Pengaturan di PC (About #260)', () => {
+  it('daftarnya selalu ada di kiri, dan bagian yang dibuka ditandai', async () => {
+    wideScreen();
+    const user = userEvent.setup();
+    const { router } = await renderApp('/settings');
+    const list = await screen.findByRole('navigation', { name: 'Bagian pengaturan' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Pengaturan' })).toBeVisible();
+    // Langsung bagian pertamanya, bukan halaman kosong.
+    expect(screen.getByRole('region', { name: 'Tampilan' })).toBeVisible();
+    expect(within(list).getByRole('link', { name: 'Umum' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await user.click(within(list).getByRole('link', { name: 'Akun & data' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/account'));
+    expect(await screen.findByRole('region', { name: 'Akun' })).toBeVisible();
+    const after = screen.getByRole('navigation', { name: 'Bagian pengaturan' });
+    expect(within(after).getByRole('link', { name: 'Akun & data' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.queryByRole('link', { name: 'Kembali' })).toBeNull();
+  });
+});
+
+describe('Pengaturan › Umum', () => {
   it('tema dan bahasa langsung berubah di tempat', async () => {
     const user = userEvent.setup();
-    await renderApp('/settings');
+    await renderApp('/settings/general');
     const look = await screen.findByRole('region', { name: 'Tampilan' });
+    // Izin Android tidak ada artinya di browser.
+    expect(screen.queryByRole('link', { name: 'Izin di HP ini' })).toBeNull();
     try {
       await user.click(within(look).getByRole('radio', { name: 'Gelap' }));
       await waitFor(() => expect(document.documentElement).toHaveClass('dark'));
       await user.click(within(look).getByRole('radio', { name: 'English' }));
-      expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+      expect(await screen.findByRole('heading', { level: 1, name: 'General' })).toBeVisible();
     } finally {
       useUiStore.getState().setTheme('system');
       useUiStore.getState().setLanguage('id');
@@ -63,53 +132,18 @@ describe('Pengaturan di satu halaman (About #172, #238)', () => {
     }
   });
 
-  it('zona waktu dipilih dari daftar, dan bisa diurungkan', async () => {
+  it('zona waktu tersimpan saat dipilih, dan bisa diurungkan', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/settings');
+    const { db } = await renderApp('/settings/general');
     const zone = async () => (await db.rows('profiles').get(TEST_USER))?.timezone;
-    const button = await screen.findByRole('button', { name: 'Zona waktu' });
-    await user.click(button);
-    const sheet = await screen.findByRole('dialog', { name: 'Zona waktu' });
-    await user.selectOptions(within(sheet).getByLabelText('Pilih zona'), 'WITA (Makassar)');
-    await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    const field = await screen.findByLabelText('Zona waktu');
+    await user.selectOptions(field, 'WITA (Makassar)');
     await waitFor(async () => expect(await zone()).toBe('Asia/Makassar'));
     expect(await screen.findByText('Zona waktu jadi WITA')).toBeVisible();
     // Perangkatnya sendiri masih WIB, dan bedanya disebut.
-    await waitFor(() =>
-      expect(row(button)).toHaveTextContent('WITA, sedangkan perangkat ini memakai WIB'),
-    );
+    await waitFor(() => expect(field).toHaveAccessibleDescription('Perangkat ini memakai WIB'));
     await user.click(screen.getByRole('button', { name: 'Urungkan' }));
     await waitFor(async () => expect(await zone()).toBe('Asia/Jakarta'));
-  });
-
-  it('alamat lama dibawa ke halaman yang sekarang memuat isinya', async () => {
-    const { router } = await renderApp('/settings/account');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
-    await router.navigate('/settings/appearance');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
-    await router.navigate('/settings/schedule');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/productivity'));
-  });
-
-  it('Kembali pulang ke halaman yang membukanya', async () => {
-    const user = userEvent.setup();
-    const { router } = await renderApp('/settings');
-    const features = await screen.findByRole('region', { name: 'Fitur' });
-    await user.click(within(features).getByRole('link', { name: 'Produktif' }));
-    // Semuanya di satu halaman, tanpa tab.
-    for (const name of ['Sholat', 'Tidur', 'Fokus', 'Jenis kegiatan'])
-      expect(await screen.findByRole('region', { name })).toBeVisible();
-    await user.click(screen.getByRole('link', { name: 'Kembali' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
-
-    // Dibuka dari Fokus: kembali ke Fokus.
-    await router.navigate('/focus?view=log');
-    await user.click(await screen.findByRole('link', { name: 'Pengaturan Produktif' }));
-    expect(await screen.findByRole('heading', { name: 'Pengaturan Produktif' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Kembali' })).toHaveAttribute(
-      'href',
-      '/focus?view=log',
-    );
   });
 });
 
@@ -120,7 +154,7 @@ describe('Izin di HP ini', () => {
     const wake = new FakeWakeAlarm();
     const sound = new FakeSoundMode();
     const platform = androidPlatformWithWake(wake, guard, sound);
-    const { router } = await renderApp('/settings', { platform });
+    const { router } = await renderApp('/settings/general', { platform });
     // Notifikasi dan Jangan Ganggu sudah diberikan.
     expect(await screen.findByText('2 dari 8 diizinkan')).toBeVisible();
 

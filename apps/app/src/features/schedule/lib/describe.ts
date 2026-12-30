@@ -6,7 +6,7 @@ import {
   type RowOf,
 } from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
-import { formatMinutes } from '@/shared/format-minutes';
+import { formatMinutes, formatMinutesLong } from '@/shared/format-minutes';
 import { formatClock, formatDay, formatWallClock, otherZoneClock } from './time';
 
 /** "Setiap 3 minggu: Sab", "Setiap bulan: Jum ke-2, Jum ke-4", sampai tanggal …. */
@@ -102,7 +102,13 @@ export function describeReminders(
   });
 }
 
-/** Seperti di atas untuk sholat: "10 mnt sebelumnya dan saat masuk waktu". */
+/** Dipakai Pengaturan, yang menulis waktunya utuh: "10 menit sebelumnya". */
+const longReminder = (minutes: number, t: TFunction) =>
+  minutes === 0 || minutes % 1440 === 0
+    ? describeReminder(minutes, t)
+    : t('schedule.form.reminderBefore', { time: formatMinutesLong(minutes, t) });
+
+/** Seperti di atas untuk sholat: "10 menit sebelumnya dan saat masuk waktu". */
 export function describePrayerReminders(
   offsets: readonly number[],
   locale: string,
@@ -111,18 +117,18 @@ export function describePrayerReminders(
   if (offsets.length === 0) return t('schedule.form.noReminder');
   const list = [...offsets]
     .sort((a, b) => b - a)
-    .map((m) => (m === 0 ? t('schedule.settings.prayer.reminderNow') : describeReminder(m, t)));
+    .map((m) => (m === 0 ? t('schedule.settings.prayer.reminderNow') : longReminder(m, t)));
   return sentence(new Intl.ListFormat(locale, { type: 'conjunction' }).format(list));
 }
 
-/** Satu pilihan pengingat jadwal: "10 mnt sebelumnya", "Saat mulai", atau "Tidak diingatkan". */
+/** Satu pilihan pengingat jadwal: "10 menit sebelumnya", "Saat mulai", atau "Tidak diingatkan". */
 export function describeReminderChoice(
   offsets: readonly number[],
   locale: string,
   t: TFunction,
 ): string {
   if (offsets.length === 0) return t('schedule.form.noReminder');
-  const list = [...offsets].sort((a, b) => b - a).map((m) => describeReminder(m, t));
+  const list = [...offsets].sort((a, b) => b - a).map((m) => longReminder(m, t));
   return sentence(new Intl.ListFormat(locale, { type: 'conjunction' }).format(list));
 }
 

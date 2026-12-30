@@ -102,7 +102,7 @@ describe('Alarm di web', () => {
     expect(screen.getByText(/^15\smnt sebelum Subuh/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Isi kota' })[0]).toHaveAttribute(
       'href',
-      '/settings/productivity',
+      '/settings/prayer',
     );
     expect((await liveAlarms(app))[0]).toMatchObject({
       label: 'Subuh',
@@ -286,10 +286,8 @@ describe('Alarm di Android', () => {
 
     // Zona waktunya diganti di Pengaturan: jam bunyinya dihitung ulang dan dikirim lagi ke HP.
     const sent = wake.applied.length;
-    await app.router.navigate('/settings');
-    await userEvent.click(await screen.findByRole('button', { name: 'Zona waktu' }));
-    await userEvent.selectOptions(await screen.findByLabelText('Pilih zona'), 'WITA (Makassar)');
-    await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    await app.router.navigate('/settings/general');
+    await userEvent.selectOptions(await screen.findByLabelText('Zona waktu'), 'WITA (Makassar)');
     await waitFor(() => expect(wake.applied.length).toBeGreaterThan(sent), { timeout: 5_000 });
 
     wake.dismiss('log-1');

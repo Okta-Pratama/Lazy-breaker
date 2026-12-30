@@ -1,15 +1,9 @@
-import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 
 export { StartFocusButton } from './components/StartFocusButton';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';
 export { TodayTasks } from './components/TodayTasks';
-
-/** Dimuat saat halamannya dibuka: `index.ts` ikut di berkas awal aplikasi. */
-export const TargetSettings = lazy(async () => ({
-  default: (await import('./components/TargetSettings')).TargetSettings,
-}));
 
 // Dipakai Lazy Guard (04 §2.7): sesi diakhiri saat aplikasi terbatas dibuka di tengah sesi.
 export { finishSession } from './lib/timer-actions';
@@ -41,5 +35,7 @@ export const productivityRoutes: RouteObject[] = [
   { path: 'focus/log', lazy: () => import('./routes/LogPage') },
   { path: 'focus/boards/:id', lazy: () => import('./routes/BoardPage') },
   { path: 'focus/stats', lazy: () => import('./routes/StatsPage') },
-  { path: 'settings/productivity', lazy: () => import('./routes/ProductivitySettingsPage') },
+  { path: 'settings/focus', lazy: () => import('./routes/FocusSettingsPage') },
+  // Alamat lama (About #260).
+  { path: 'settings/productivity', loader: () => redirect('/settings/focus') },
 ];

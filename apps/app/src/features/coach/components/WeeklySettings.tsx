@@ -4,12 +4,12 @@ import {
   type CoachSettings,
   type DayOptions,
 } from '@lazy-breaker/core';
-import { Button, ListRow, Section, Switch, TextField } from '@lazy-breaker/ui';
+import { Button, ListRow, Section, Switch } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useNow } from '@/features/productivity';
 import { formatDay, formatWallClock } from '@/features/schedule';
-import { SelectField } from '@/shared/SelectField';
+import { SelectRow, TimeRow } from '@/shared/SettingRows';
 import type { BackState } from '@/shared/use-back-to';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -36,7 +36,7 @@ export function WeeklySettings({
   // Belum pernah menyala: isinya dijelaskan dulu di layar persetujuan (04 §7).
   if (!settings.enabled && reported.length === 0) {
     return (
-      <Section id="coach-settings" title={t('coach.title')}>
+      <Section id="coach-settings" title={t('coach.settings.section')}>
         <p className="border-t pt-3 text-sm text-muted-foreground">{t('coach.settings.never')}</p>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/coach" state={BACK}>
@@ -49,7 +49,7 @@ export function WeeklySettings({
 
   const day = settings.weeklyDay;
   return (
-    <Section id="coach-settings" title={t('coach.title')}>
+    <Section id="coach-settings" title={t('coach.settings.section')}>
       <ul className="divide-y border-t">
         <ListRow
           title={t('coach.settings.enabled')}
@@ -85,12 +85,17 @@ export function WeeklySettings({
               />
             ))
           : null}
-      </ul>
-      {settings.enabled ? (
-        <div className="mt-4 flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <SelectField
+        {settings.enabled ? (
+          <>
+            <SelectRow
               label={t('coach.settings.day')}
+              note={
+                reportsLastWeek(day)
+                  ? t('coach.settings.coversLast')
+                  : day === 7
+                    ? t('coach.settings.coversWeek')
+                    : t('coach.settings.coversPart', { day: t(`coach.days.${String(day)}`) })
+              }
               value={String(day)}
               onChange={(value) => onChange({ weeklyDay: Number(value) })}
             >
@@ -99,26 +104,15 @@ export function WeeklySettings({
                   {t(`coach.days.${String(n)}`)}
                 </option>
               ))}
-            </SelectField>
-            <p className="text-sm text-muted-foreground">
-              {reportsLastWeek(day)
-                ? t('coach.settings.coversLast')
-                : day === 7
-                  ? t('coach.settings.coversWeek')
-                  : t('coach.settings.coversPart', { day: t(`coach.days.${String(day)}`) })}
-            </p>
-          </div>
-          <TextField
-            label={t('coach.settings.time')}
-            type="time"
-            inputClassName="max-w-40"
-            value={settings.weeklyTime}
-            onChange={(e) => {
-              if (/^\d{2}:\d{2}$/.test(e.target.value)) onChange({ weeklyTime: e.target.value });
-            }}
-          />
-        </div>
-      ) : null}
+            </SelectRow>
+            <TimeRow
+              label={t('coach.settings.time')}
+              value={settings.weeklyTime}
+              onChange={(weeklyTime) => onChange({ weeklyTime })}
+            />
+          </>
+        ) : null}
+      </ul>
     </Section>
   );
 }

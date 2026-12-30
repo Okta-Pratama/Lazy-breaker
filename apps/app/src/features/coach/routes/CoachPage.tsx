@@ -46,7 +46,11 @@ export function Component() {
       actions={
         loaded && !asking ? (
           <Button asChild variant="ghost" size="icon" className="-mr-3">
-            <Link to="/settings/coach" state={BACK} aria-label={t('coach.settings.title')}>
+            <Link
+              to="/settings/coach"
+              state={BACK}
+              aria-label={t('settings.open', { name: t('settings.sections.coach') })}
+            >
               <Settings2 aria-hidden="true" strokeWidth={1.75} />
             </Link>
           </Button>

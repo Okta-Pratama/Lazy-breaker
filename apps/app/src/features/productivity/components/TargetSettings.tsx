@@ -1,43 +1,43 @@
-import { Section, Skeleton } from '@lazy-breaker/ui';
+import type { ProductivitySettings } from '@lazy-breaker/core';
+import { Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useData } from '@/app/data/data-context';
-import { useRepository } from '@/app/data/hooks';
-import { updateProductivitySettings, useProductivitySettings } from '../lib/settings';
-import { TargetLength } from './TargetLength';
+import { formatMinutesLong } from '@/shared/format-minutes';
+import { SelectRow } from '@/shared/SettingRows';
+import { useSaveProductivity } from '../lib/settings';
+import { targetChoices } from '../lib/target-choices';
 
-/** Target tiap hari di Pengaturan › Perkembangan; target per jenis diatur di halamannya. */
-export function TargetSettings() {
+/** Target tiap hari di Pengaturan › Fokus; target per jenis diatur di halaman Perkembangan. */
+export function TargetSettings({ settings }: { settings: ProductivitySettings }) {
   const { t } = useTranslation();
-  const { db, session } = useData();
-  const repo = useRepository('user_settings');
-  const settings = useProductivitySettings();
-  if (!settings) return <Skeleton className="h-28 w-full" aria-busy="true" />;
+  const save = useSaveProductivity();
   const target = settings.dailyTargetMinutes;
   return (
-    <Section id="target-settings" title={t('focus.stats.targets')}>
-      <div className="mt-4 flex flex-col gap-2">
-        <TargetLength
-          period="daily"
+    <Section id="target-settings" title={t('focus.settings.targetTitle')}>
+      <ul className="divide-y border-t">
+        <SelectRow
           label={t('focus.stats.dailyTarget')}
-          value={target}
-          saved={target}
-          onChange={(dailyTargetMinutes) => {
-            if (repo && session)
-              void updateProductivitySettings(db, repo, session.userId, { dailyTargetMinutes });
-          }}
-        />
-        <p className="text-sm text-muted-foreground">
-          {t('focus.stats.targetPerType')}{' '}
-          <Link
-            to="/focus/stats"
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            {t('nav.stats')}
-          </Link>
-          .
-        </p>
-      </div>
+          note={
+            <>
+              {t('focus.stats.targetPerType')}{' '}
+              <Link
+                to="/focus/stats"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                {t('nav.stats')}
+              </Link>
+            </>
+          }
+          value={String(target)}
+          onChange={(minutes) => save({ dailyTargetMinutes: Number(minutes) })}
+        >
+          {targetChoices('daily', target).map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {formatMinutesLong(minutes, t)}
+            </option>
+          ))}
+        </SelectRow>
+      </ul>
     </Section>
   );
 }

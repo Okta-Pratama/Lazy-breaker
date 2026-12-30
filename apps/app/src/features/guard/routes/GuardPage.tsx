@@ -45,7 +45,11 @@ export function Component() {
         title={t('guard.title')}
         actions={
           <Button asChild variant="ghost" size="icon" className="-mr-3">
-            <Link to="/settings/guard" state={BACK} aria-label={t('guard.settings.title')}>
+            <Link
+              to="/settings/guard"
+              state={BACK}
+              aria-label={t('settings.open', { name: t('settings.sections.guard') })}
+            >
               <Settings2 aria-hidden="true" strokeWidth={1.75} />
             </Link>
           </Button>

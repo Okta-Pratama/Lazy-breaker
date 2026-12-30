@@ -120,7 +120,7 @@
     "guardShort": "Alarms",
     "descriptions": {
       "stats": "Focus time, targets, and weekly suggestions",
-      "settings": "Account, features, and app"
+      "settings": "Appearance, reminders, features, and account"
     },
     "skip": "Skip to content",
     "teams": "Teams",
@@ -485,7 +485,7 @@
         "mark": "Mark prayers as done",
         "markNote": "A circle next to each prayer, also counted in your daily score",
         "lock": "Lock apps during prayer",
-        "lockNote": "Works on Android phones, only while you pray.",
+        "lockNote": "On Android phones, only during the prayer",
         "shift": "Shift {{prayer}}",
         "shiftNone": "As calculated",
         "shiftEarlier_one": "{{count}} minute earlier",
@@ -502,7 +502,7 @@
         "unset": "Not set yet",
         "least": "Tell me when I sleep less than",
         "never": "No need",
-        "leastNote": "Most adults need 7 to 9 hours."
+        "leastNote": "Most adults need 7 to 9 hours"
       }
     },
     "reminders": {
@@ -571,9 +571,9 @@
           "android": "Press Open settings.\nTurn on notifications for Lazybreaker.\nCome back here.",
           "desktop": "Open Windows Settings, then System and Notifications.\nFind Lazybreaker in the list and turn it on.\nOpen this page again."
         },
-        "times": "When to remind you",
+        "times": "Schedules and prayers",
         "schedule": "New schedules",
-        "scheduleNote": "You can change it in each schedule.",
+        "scheduleNote": "You can change it per schedule",
         "prayer": "Prayer",
         "prayerOff": "Prayer times are turned off.",
         "prayerSet": "Set up"
@@ -959,20 +959,19 @@
       "todayTitle": "Focus today"
     },
     "settings": {
-      "title": "Productive settings",
-      "timerTitle": "Focus",
-      "idle": "If the timer is left alone, ask after",
-      "idleNever": "Never",
-      "idleNote": "So the time you are away isn't recorded.",
-      "turns": "Focus and break length",
+      "timerTitle": "Timer",
+      "idle": "If you forget to stop the timer",
+      "idleNever": "Do not ask",
+      "idleNote": "So time away is not counted",
+      "turns": "Focus length",
       "turn": "{{focus}}, {{rest}} break",
-      "turnsNote_one": "Used while \"Remind me to take breaks\" is on. After {{count}} round, the break is {{long}}.",
-      "turnsNote_other": "Used while \"Remind me to take breaks\" is on. After every {{count}} rounds, the break is {{long}}.",
+      "turnsNote_one": "After every {{count}} focus session, the break is {{long}}",
+      "turnsNote_other": "After every {{count}} focus sessions, the break is {{long}}",
       "lock": "Lock apps while focusing",
-      "lockNote": "The apps you limit are locked on your Android phone until the timer stops.",
-      "board": "Record whiteboard time as",
+      "lockNote": "On Android phones, for the apps you limit",
+      "board": "Track time on whiteboards",
       "boardOff": "Not recorded",
-      "boardNote": "Counted while you draw and no timer is running.",
+      "boardNote": "While you draw without a timer",
       "typesTitle": "Activity types",
       "addType": "Add",
       "newType": "New type",
@@ -991,7 +990,9 @@
       "nameTaken": "There is already a type with this name.",
       "nameEmpty": "Enter a name for this type.",
       "deleteType": "Delete",
-      "readingKept": "Used to record reading time, so it can't be deleted."
+      "readingKept": "Used to record reading time, so it can't be deleted.",
+      "targetTitle": "Target",
+      "idleAfter": "Ask after {{time}}"
     },
     "icons": {
       "book-open": "Book",
@@ -1074,7 +1075,7 @@
       },
       "targetName": "{{type}} target",
       "deleteTarget": "Delete",
-      "targetPerType": "A target for one type, such as reading, is set on the page",
+      "targetPerType": "Targets per activity type are in",
       "scoreTitle": "Today's score",
       "scoreNone": "No score yet today",
       "outOf": "of 100",
@@ -2298,7 +2299,6 @@
       }
     },
     "settings": {
-      "title": "Alarms & Lock settings",
       "cancel": "Cancel",
       "device": "Lock on this device",
       "deviceSwitch": "App lock",
@@ -2313,20 +2313,20 @@
       "warn": "Warn before it runs out",
       "warnNone": "No warning",
       "warnTimes": "{{times}} minutes before",
-      "adaptive": "Adjust every week",
-      "adaptiveNote": "The allowance goes up when you reached last week's target, and down when you were far from it.",
-      "range": "Adjustment limits",
-      "rangeSummary": "Between {{min}} and {{max}}.",
+      "adaptive": "Adjust automatically every week",
+      "adaptiveNote": "Goes up if last week's target was met, down if it was far off",
+      "range": "How far it can move",
+      "rangeSummary": "Between {{min}} and {{max}}",
       "min": "At least",
       "max": "At most",
       "rollover": "Carry leftovers to tomorrow",
-      "rolloverNote": "{{max}} at most.",
+      "rolloverNote": "At most {{max}}",
       "night": "Night lock",
-      "nightOn": "From {{time}}, limited apps lock if you haven't focused for {{required}} that day. They open again after {{unlock}} of focus.",
+      "nightOn": "From {{time}}, apps lock if your focus that day is below {{percent}}% of the target. They open again after {{unlock}} of focus.",
       "nightOff": "Locks limited apps in the evening if you haven't focused enough that day.",
       "nightTime": "Starts at",
       "nightRequired": "Lock if that day's focus is under",
-      "nightRequiredChoice": "{{time}} ({{percent}}% of target)",
+      "nightRequiredChoice": "{{percent}}% of target ({{time}})",
       "nightUnlock": "Opens again after focusing for",
       "emergency": "Emergency unlock",
       "emergencyMax": "At most per day",
@@ -2344,7 +2344,7 @@
       "allowedAdded": "\"{{app}}\" is always allowed",
       "allowedRemoved": "\"{{app}}\" follows the lock again",
       "allowedUnnamed": "App on another device",
-      "rangeMax": "{{max}} at most.",
+      "rangeMax": "At most {{max}}",
       "emergencyOn": "Opens a locked app for {{grant}}, {{times}} a day at most. Each time, tomorrow's Free Time drops by {{cost}}.",
       "emergencyOff": "A locked app can't be opened early, whatever the reason.",
       "change": "Change the rules"
@@ -2747,7 +2747,7 @@
       "note": "You can turn it off any time. Past reports stay in your account."
     },
     "settings": {
-      "title": "Progress settings",
+      "section": "Weekly report",
       "enabled": "Suggestions from AI",
       "on": "Next report {{day}} at {{time}}",
       "off": "Off, nothing is sent to the AI",
@@ -2966,7 +2966,6 @@
   },
   "settings": {
     "title": "Settings",
-    "featuresTitle": "Features",
     "appearance": "Appearance",
     "theme": "Theme",
     "themeSystem": "Match device",
@@ -2983,17 +2982,10 @@
       "signOutHint": "Data on this device is erased. Everything stays in your account and comes back when you sign in.",
       "pendingWarning_one": "{{count}} change has not reached your account and will be lost if you sign out now. Connect to the internet first to keep it.",
       "pendingWarning_other": "{{count}} changes have not reached your account and will be lost if you sign out now. Connect to the internet first to keep them.",
-      "rejectedWarning_one": "{{count}} change needs a look and will be lost if you sign out now. Open Data first to see it.",
-      "rejectedWarning_other": "{{count}} changes need a look and will be lost if you sign out now. Open Data first to see them.",
+      "rejectedWarning_one": "{{count}} change needs checking and will be lost if you sign out now. Look at it first in Account & data.",
+      "rejectedWarning_other": "{{count}} changes need checking and will be lost if you sign out now. Look at them first in Account & data.",
       "signOutAnyway": "Sign out anyway",
       "cancel": "Cancel"
-    },
-    "appTitle": "App",
-    "features": {
-      "focus": "Prayer, sleep, focus, and activity types",
-      "finance": "Reminders and daily allowance",
-      "guard": "Free Time, emergency unlock, and alarms",
-      "stats": "Targets and weekly suggestions"
     },
     "sync": {
       "saved": "Saved {{when}}",
@@ -3004,20 +2996,6 @@
       "rejected_one": "{{count}} change needs a look",
       "rejected_other": "{{count}} changes need a look",
       "stale": "Can't update yet"
-    },
-    "reminders": {
-      "title": "Reminders",
-      "note": "Schedule, prayer, and finance",
-      "items": {
-        "finance": {
-          "title": "Finance",
-          "note": "Payday, bills, and the evening note"
-        },
-        "report": {
-          "title": "Weekly suggestions",
-          "note": "The day and time the report is made"
-        }
-      }
     },
     "permissions": {
       "title": "Permissions on this phone",
@@ -3061,6 +3039,32 @@
       },
       "missing": "Not allowed yet",
       "given": "Allowed"
+    },
+    "device": "Time and device",
+    "open": "{{name}} settings",
+    "sections": {
+      "label": "Settings sections",
+      "general": "General",
+      "reminders": "Reminders",
+      "prayer": "Prayer & sleep",
+      "focus": "Focus",
+      "finance": "Finance",
+      "guard": "Alarms & Lock",
+      "coach": "Weekly suggestions",
+      "account": "Account & data",
+      "help": "Help"
+    },
+    "notes": {
+      "prayerOff": "Prayer times off",
+      "noCity": "No city yet",
+      "bedtime": "sleep at {{time}}",
+      "noBedtime": "no bedtime yet",
+      "focus": "{{focus}}, target {{target}} a day",
+      "payday": "Payday on day {{day}}",
+      "irregular": "Irregular income",
+      "leisure": "{{time}} of Free Time a day",
+      "weekly": "Every {{day}}",
+      "off": "Not on yet"
     }
   },
   "auth": {
@@ -3148,7 +3152,6 @@
   },
   "sync": {
     "title": "Data",
-    "stateTitle": "Storage",
     "state": {
       "saved": "Everything is saved to your account",
       "saving": "Saving…",
@@ -3158,7 +3161,7 @@
       "stale": "Can't update yet"
     },
     "notes": {
-      "saved": "Updated {{when}}. Your data is the same on every device that uses this account.",
+      "saved": "Updated {{when}}. The same on all your devices.",
       "saving_one": "{{count}} change is being sent.",
       "saving_other": "{{count}} changes are being sent.",
       "waiting_one": "{{count}} change is safe on this device and will be sent when you are back online.",
@@ -3169,7 +3172,7 @@
       "never": "Your data is only on this device so far.",
       "stale": "Changes from your other devices have not arrived. It tries again by itself."
     },
-    "syncNow": "Update now",
+    "syncNow": "Update",
     "rejectedTitle": "Needs a look",
     "rejectedAt": "Tried {{when}}.",
     "named": "{{kind}} \"{{name}}\"",
@@ -3838,22 +3841,22 @@
       "daysLeft_other": "{{count}} days until payday"
     },
     "settings": {
-      "title": "Finance settings",
       "daily": "Daily money",
-      "roundTo": "Rounded down to the nearest",
-      "reminders": "Reminders",
+      "roundTo": "Round down",
       "paydayReminder": "Payday",
       "paydayReminderNote": "Every month on day {{day}}",
       "billReminders": "Bills",
-      "billRemindersNote": "The day before and on the due day, at 09:00",
-      "evening": "Evening note",
-      "eveningNote": "\"Recorded today’s money out?\"",
-      "eveningTime": "Evening note time",
+      "billRemindersNote": "The day before and on the day, at 09.00",
+      "evening": "Record spending",
+      "eveningNote": "Every evening",
+      "eveningTime": "Reminder time",
       "buffer": "Slow month savings pocket",
       "bufferNone": "None",
-      "bufferHint": "When daily money runs low, the app offers to take from this pocket.",
-      "paydayHint": "1–31. Older records follow the month that contains their date.",
-      "saved": "Settings saved"
+      "bufferHint": "Offered when daily money runs low",
+      "paydayHint": "Your money month starts on this date",
+      "saved": "Settings saved",
+      "roundNote": "For example {{from}} becomes {{to}}",
+      "roundChoice": "To the nearest {{amount}}"
     },
     "reminders": {
       "paydayTitle": "Payday",
@@ -3901,7 +3904,11 @@
     "m": "{{m}} min",
     "h": "{{h}} hr",
     "hm": "{{h}} hr {{m}} min",
-    "underMinute": "under 1 min"
+    "underMinute": "under 1 min",
+    "longM_one": "{{count}} minute",
+    "longM_other": "{{count}} minutes",
+    "longH_one": "{{count}} hour",
+    "longH_other": "{{count}} hours"
   },
   "appUpdate": {
     "ready": "A new version is available.",
@@ -3961,7 +3968,7 @@
     "resetSent": "A link to create a new password was sent to {{email}}.",
     "export": {
       "title": "Download your data",
-      "description": "Your schedule, tasks, notes, finances, and settings in one file (JSON), to keep for yourself.",
+      "description": "All your schedules, tasks, notes, and finances in one file",
       "action": "Download data",
       "busy": "Preparing…",
       "downloaded": "Saved to your downloads folder:",
@@ -3992,7 +3999,7 @@
       },
       "prayer": {
         "q": "Prayer times missing or slightly off?",
-        "a": "Choose your city in Settings › Productive. You can also shift each time by a few minutes to match your local mosque."
+        "a": "Choose your city in Settings › Prayer & sleep. You can also shift the times by a few minutes there to match your nearest mosque."
       },
       "reminder": {
         "q": "Why is there no reminder?",
@@ -4008,7 +4015,7 @@
       },
       "privacy": {
         "q": "How do I get a copy of my data?",
-        "a": "Open Settings › Data, then press Download data."
+        "a": "Open Settings › Account & data, then press Download data."
       }
     },
     "note": "Common questions, report a problem"
@@ -4276,12 +4283,10 @@
   },
   "zones": {
     "title": "Time zone",
-    "about": "Alarms, prayers, and day changes follow this zone. Existing schedules stay at their original time.",
+    "about": "Used for schedules, prayers, and alarms",
     "pick": "Choose a zone",
-    "differs": "{{zone}}, while this device uses {{device}}",
+    "differs": "This device uses {{device}}",
     "saved": "Time zone is now {{zone}}",
-    "save": "Save",
-    "cancel": "Cancel",
     "indonesia": "Indonesia",
     "regions": {
       "Asia": "Asia",

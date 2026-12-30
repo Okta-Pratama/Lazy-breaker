@@ -6,7 +6,8 @@ import { RowArrow } from './RowArrow';
 import type { BackState } from './use-back-to';
 
 interface RowContent {
-  icon: LucideIcon;
+  /** Untuk daftar pilihan halaman; baris di dalam satu bagian Pengaturan tanpa ikon. */
+  icon?: LucideIcon;
   title: ReactNode;
   note?: ReactNode;
 }
@@ -16,6 +17,8 @@ export interface LinkRowItem extends RowContent {
 }
 
 const ROW = 'relative flex items-center gap-4 py-4 lg:py-3';
+/** Lebih rapat, supaya semua bagian Pengaturan terlihat di satu layar HP. */
+const TIGHT = 'py-2.5';
 const TITLE = 'block max-w-full text-left leading-snug font-medium wrap-break-word';
 
 function RowBody({
@@ -25,19 +28,27 @@ function RowBody({
 }: Omit<RowContent, 'title'> & { children: ReactNode }) {
   return (
     <>
-      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+      {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} /> : null}
       <div className="min-w-0 flex-1">
         {children}
-        {note ? <p className="mt-1 text-sm wrap-break-word text-muted-foreground">{note}</p> : null}
+        {note ? (
+          <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">{note}</p>
+        ) : null}
       </div>
     </>
   );
 }
 
 /** Baris yang membuka halaman lain: ikon, nama, dan keadaannya. Taruh di `<ul className="divide-y">`. */
-export function LinkRow({ to, back, title, ...row }: LinkRowItem & { back: BackState }) {
+export function LinkRow({
+  to,
+  back,
+  title,
+  tight = false,
+  ...row
+}: LinkRowItem & { back: BackState; tight?: boolean }) {
   return (
-    <li className={ROW}>
+    <li className={cn(ROW, tight && TIGHT)}>
       <RowBody {...row}>
         <Link to={to} state={back} className={cn(TITLE, ROW_LINK_CLASS)}>
           {title}

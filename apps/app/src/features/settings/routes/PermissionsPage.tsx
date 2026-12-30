@@ -2,7 +2,8 @@ import { Button, ListRow, Section, Skeleton } from '@lazy-breaker/ui';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
-import { Page, UnsupportedOnPlatform } from '@/shared/Page';
+import { UnsupportedOnPlatform } from '@/shared/Page';
+import { SettingsPage } from '@/shared/SettingsPage';
 import {
   openPermission,
   PHONE_PERMISSIONS,
@@ -19,18 +20,22 @@ export function Component() {
 
   if (!supported) {
     return (
-      <Page title={title} backTo="/settings">
+      <SettingsPage section="general" title={title}>
         <UnsupportedOnPlatform feature={title} capability="wakeUp" />
-      </Page>
+      </SettingsPage>
     );
   }
   const missing = PHONE_PERMISSIONS.filter((type) => !permissions?.granted[type]);
   const given = PHONE_PERMISSIONS.filter((type) => permissions?.granted[type]);
   const nameOf = (type: PhonePermission) => t(`settings.permissions.items.${type}.title`);
   return (
-    <Page title={title} description={t('settings.permissions.description')} backTo="/settings">
+    <SettingsPage
+      section="general"
+      title={title}
+      description={t('settings.permissions.description')}
+    >
       {permissions ? (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2 lg:gap-x-14">
+        <>
           {missing.length > 0 ? (
             <Section id="permission-missing" title={t('settings.permissions.missing')}>
               <ul className="divide-y border-t">
@@ -76,10 +81,10 @@ export function Component() {
               </ul>
             </Section>
           ) : null}
-        </div>
+        </>
       ) : (
         <Skeleton className="h-64 w-full" />
       )}
-    </Page>
+    </SettingsPage>
   );
 }
