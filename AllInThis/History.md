@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Hari Ini jadi Alur hari (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule/components/{TodayFlow,TodayNow,Rail}.tsx`: satu garis dari atas ke bawah menggantikan panel lebar, garis hari, dan daftar terpisah (About #261)
+- `shared/TimeRing.tsx`, `features/productivity/{components/TrackTime,components/TrackCard,lib/tracking}`: lingkaran pencatat waktu untuk Belajar, tugas tim, dan waktu luang
+- `features/productivity/components/AddTaskButton.tsx`, `lib/add-quick-task.ts`: tombol cepat Tugas; `shared/SummaryRow.tsx`: baris Ringkasan
+- Kategori jadwal **Belajar**; panduan pengguna baru jadi empat langkah
+- Dihapus: `DayRuler`, `TodayNext`, dan `dayRuler` di core (tidak dipakai lagi)
+**Commit:**
+- `1824fb9` feat(today): Hari Ini jadi Alur hari, waktu dicatat lewat lingkaran, kategori Belajar
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 643 lulus; lint, tipe, dan build bersih; tes browser Produktif, jadwal, dan tim lulus. Dilihat di 1440, 1024, 390, dan 320 px, terang dan gelap. Belum dicoba di HP fisik. Akun lokal pemilik diisi data contoh (id berawalan `da7a0000`).
+
 ## 2026-12-30 · Fase 10 · Pengaturan disusun ulang, rencana asisten AI (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `shared/SettingsPage.tsx`, `shared/SettingRows.tsx`, `shared/settings-sections.ts`: daftar bagian di kiri dan bentuk baris yang sama di semua setelan (About #260)

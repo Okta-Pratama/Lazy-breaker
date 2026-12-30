@@ -29,7 +29,7 @@
 6. **Sisihkan** Rp300.000 → hapus targetnya → ✅ tertulis uangnya kembali ke pos mana, dan benar kembali.
 
 ## 4. Hari Ini, pengingat, laporan
-1. **Hari Ini** → ✅ "Uang bulan ini" dengan sisa dan jatah hari ini, serta tautan **Catat uang keluar**.
+1. **Hari Ini** → ✅ "Boleh dipakai hari ini" dengan sisa bulan ini, serta tombol cepat **Uang keluar**.
 2. **Pengaturan → Keuangan** → nyalakan **Catatan malam** jam beberapa menit dari sekarang.
    - ✅ Notifikasi "Sudah catat uang keluar hari ini?"; mengetuknya membuka **Catat uang keluar**.
 3. Isi **Tanggal tagihan** di pos Tagihan = besok → ✅ (Android) notifikasi pukul 09.00 besok dan lusa.

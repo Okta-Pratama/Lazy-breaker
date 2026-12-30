@@ -70,11 +70,11 @@ lazy-breaker/
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
 │       ├── features/schedule/      routes/ (Subpages: jadwal baru, rincian, ubah; MeetingPages; /schedule dialihkan ke tab Jadwal;
-│       │                           PrayerSettingsPage = /settings/prayer), components/ (SchedulePanel = tab Jadwal, PrayerSettings + PrayerTimesSheet + SleepSettings + ReminderSettings = isi Pengaturan, ZoneNote = pertanyaan zona waktu, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
-│       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
+│       │                           PrayerSettingsPage = /settings/prayer), components/ (SchedulePanel = tab Jadwal, PrayerSettings + PrayerTimesSheet + SleepSettings + ReminderSettings = isi Pengaturan, ZoneNote = pertanyaan zona waktu, ReminderCard, TodayFlow = alur hari (Rail + TodayNow + yang berikutnya),
+│       │                           TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
 │       │                           NewSchedule, EditSchedule, DraftEditor + WhenFields = satu formulir, FirstSchedule = contoh jadwal pertama, MarkOccurrence, ScopeSheet),
 │       │                           lib/ (hooks, use-today, settings, draft, prefill = isian awal, calendar-address = tampilan & tanggal di alamat, actions, describe, links, time, use-checkin)
-│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
+│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayFlow/Notes), productivity (AddTaskButton, TrackTime + TrackCard = lingkaran pencatat waktu,
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Tugas, Buku lewat ?view=; TeamPage = /spaces/:id, LogPage = /focus/log, BoardPage = pengalih alamat papan, StatsPage,
@@ -129,7 +129,7 @@ lazy-breaker/
 └── packages/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
     │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
-    │                               ruler/ (gauge, dayRuler, placeNames: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
+    │                               ruler/ (gauge: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/CSV, progress = 7 hari + pembandingnya, 12 minggu, jam fokus, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, alarm, dan kunci),

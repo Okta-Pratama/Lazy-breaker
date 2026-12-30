@@ -25,7 +25,7 @@ Diperbarui 2026-12-26, setelah keenam halaman di sidebar diuji dan diperbaiki. D
 | T21, T22 | Keenam halaman di sidebar, Profil, dan semua jendela formulir | Pendaftaran, halaman masuk, dan halaman depan |
 | T50 | Label tugas dan nama hari di grafik 12 minggu 12 px | Contoh HP di halaman depan |
 | T67 | Keenam halaman di sidebar: tombolnya selalu bisa ditekan, lalu menyebut yang kurang | Isian kecil yang tombolnya masih mati selama kosong: komentar tugas, tabel dan Komponen saya di papan tulis, halaman buku sendiri, catatan dan cari di pembaca buku, dan Selalu boleh dibuka |
-| T83 | "Mulai fokus" dan Waktu Santai ada di Hari Ini | Tombol "Catat" (dibahas bersama E11) |
+| T83 | "Mulai fokus" dan Waktu Santai ada di Hari Ini | Selesai: tombol cepat Jadwal, Tugas, Uang keluar (About #261) |
 
 Sisanya belum dikerjakan. Saat memasang gaya ini ditemukan dua hal baru, T84 dan T85. T86 ditemukan saat uji pemakaian Pengaturan dan belum dikerjakan.
 
@@ -177,7 +177,7 @@ Diukur di 45 layar pada lebar 320, 375, 820, 1024, dan 1366 px, lalu dilihat sat
 | No | Di mana | Yang kurang | Saran | Jenis |
 |---|---|---|---|---|
 | T82 | Hari Ini (blueprint 09 §4) | Urutan kartu belum bisa diubah atau disembunyikan | 👤 Masih mau dibuat, atau dihapus dari blueprint | Selera |
-| T83 🔶 | Hari Ini (blueprint 09 §4) | Tombol cepat "Mulai fokus" dan "Catat" serta kartu Waktu Santai belum ada. Memulai timer harus pindah ke Produktif | 👤 Dibahas bersama E11 (fitur saling terhubung) | Kurang nyaman |
+| T83 ✅ | Hari Ini (blueprint 09 §4) | Tombol cepat "Mulai fokus" dan "Catat" serta kartu Waktu Santai belum ada. Memulai timer harus pindah ke Produktif | 👤 Dibahas bersama E11 (fitur saling terhubung) | Kurang nyaman |
 
 ## Yang sudah baik
 
@@ -203,7 +203,7 @@ HP Android dan iPhone sungguhan, Safari, Firefox, Windows, website produksi, pem
 7. **T60–T75:** warna dan keseragaman, setelah pemilik memilih yang bertanda 👤.
 8. **T76–T83:** keyboard, halaman depan, dan janji blueprint.
 
-**Keputusan yang ditunggu dari pemilik (👤):** T35, T63, T79, T82, dan sisa T83. T7, T60, T63, dan T65 sudah dijawab dengan menyetujui [gaya-desain.md](gaya-desain.md); T63 dikerjakan bersama halaman Ruang tim dan Buku. Tidak ada yang menghalangi pengerjaan T1–T5, T8–T10, dan T12.
+**Keputusan yang ditunggu dari pemilik (👤):** T35, T63, T79, dan T82. T7, T60, T63, dan T65 sudah dijawab dengan menyetujui [gaya-desain.md](gaya-desain.md); T63 dikerjakan bersama halaman Ruang tim dan Buku. Tidak ada yang menghalangi pengerjaan T1–T5, T8–T10, dan T12.
 
 ## Letak di kode
 

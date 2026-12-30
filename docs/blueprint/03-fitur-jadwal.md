@@ -18,7 +18,7 @@ Menjadi **pengingat, pengatur waktu, dan manajer waktu**: tahu apa yang harus di
 
 ### 3.1 Tampilan
 Susunan sejak About #163 (gaya di [gaya-desain.md](../gaya-desain.md)):
-- **Hari Ini** (di Beranda): panel "Sekarang" berisi kegiatan yang berjalan, sisa waktunya, garis hari dengan jarum jam, dan tombol check-in. Di bawahnya daftar **Berikutnya** (termasuk sholat berikutnya), lalu yang sudah lewat dalam lipatan. Gambar susunannya di [09 §4](09-ui-ux.md).
+- **Hari Ini** (di Beranda): alur hari satu garis dari atas ke bawah (09 §4, About #261): yang sudah lewat dilipat, kegiatan yang berjalan dengan sisa waktunya, lalu **Berikutnya** termasuk sholat. Menandai kegiatan yang berjalan lewat menu "…"; yang sudah lewat lewat lingkarannya.
 - **Hari** (HP dan layar < 1024 px): satu hari, digeser per hari. **Pekan** (PC): 7 kolom. Keduanya pilihan yang sama di alamat (`/focus?show=week`).
 - **Agenda:** 7 hari ke depan, dikelompokkan per hari, dengan tombol "Muat 7 hari lagi".
 - **Bulan:** satu titik per kegiatan, gelap = wajib hadir dan pudar = biasa, dengan keterangan di bawahnya. Sholat dan tidur tidak diberi titik. Ketuk tanggal untuk melihat isinya.

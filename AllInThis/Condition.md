@@ -44,7 +44,8 @@
 - [x] **Komponen induk** (About #195), bagian J. Varian dan induk lintas papan belum ada
 - [x] **Pena dan gabung bentuk** (About #196), bagian K. Rencana papan lebih lengkap (bagian D sampai K) selesai; menunggu tinjauan pemilik. Yang belum ada dibanding Figma dicatat di akhir tiap bagian rencananya
 - [x] **Landing page** bergaya kertas tua dan goresan tangan (About #252), kuningnya dikurangi dan isinya diringkas (About #253, #254), lalu dipercantik dengan gambar baru dan gerakan (About #255), semua fitur disebut (About #256). Tangkapan layar aplikasi dipasang setelah desain aplikasi selesai: `LANDING_SHOT=1 pnpm exec playwright test landing-shot` di `apps/app`. Menunggu tinjauan pemilik. Apakah gaya ini dipakai di dalam aplikasi belum diputuskan
-- [ ] Revisi per halaman bersama pemilik, satu per satu
+- [ ] Revisi per halaman bersama pemilik, satu per satu. Sudah: sidebar (#259), Pengaturan (#260), Hari Ini (#261, **menunggu tinjauan pemilik**)
+- [ ] Tagihan di jadwal (permintaan pemilik 2026-12-30): tagihan bertanggal bayar tampil di alur hari dan kalender, sekali ketuk tercatat sebagai uang keluar. Sekarang yang ada baru satu tanggal per pos (`finance_pockets.due_day`) dengan pengingat H-1 dan hari-H. Bentuknya **menunggu keputusan pemilik**
 - [x] **Uji pemakaian per halaman sidebar** (permintaan pemilik 2026-12-25, catatannya di `docs/uji-pemakaian.md`): [x] Hari Ini (About #199 sampai #203) · [x] Produktif (About #204 sampai #211) · [x] Keuangan (About #212 sampai #217) · [x] Alarm & Kunci (About #218 sampai #225) · [x] Perkembangan (About #226 sampai #233) · [x] Pengaturan dan Profil (About #234 sampai #241). **Menunggu tinjauan pemilik**
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
 - [ ] Asisten AI (chat, foto struk, foto catatan) dengan DeepSeek: rencana di `docs/superpowers/plans/2026-12-30-asisten-ai.md`, **ditunda pemilik** (2026-12-30); belum ada kodenya
@@ -231,7 +232,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - **Review per halaman:** keenam halaman di sidebar sudah selesai diperbaiki dan menunggu dilihat (`docs/uji-pemakaian.md`).
 - **Rencana kata motivasi** disetujui atau diubah, lalu `DEEPSEEK_API_KEY` dipasang pemilik sendiri di Supabase secrets.
 - **Asisten AI (ditunda pemilik, jangan ditawarkan lagi):** tiga keputusan di `docs/superpowers/plans/2026-12-30-asisten-ai.md`, terutama apakah foto dan kalimat pengguna boleh dikirim ke DeepSeek.
-- **Keputusan tampilan lain:** T35, T63, T79, T82, dan tombol "Catat" (sisa T83) di `docs/kekurangan-tampilan.md`; P32 (warna ruang dan sampul) dan K35 (uang di luar pos, perlu migration kecil) di `docs/uji-pemakaian.md`.
+- **Keputusan tampilan lain:** T35, T63, T79, dan T82 di `docs/kekurangan-tampilan.md`; P32 (warna ruang dan sampul) dan K35 (uang di luar pos, perlu migration kecil) di `docs/uji-pemakaian.md`.
 - **Hapus akun (A2):** disetujui atau diubah dulu; Google Play mewajibkannya. Tempatnya sudah ada di Pengaturan, bagian Akun.
 - **Paket Recharts:** dihapus atau dibiarkan (tidak dipakai lagi, About #233).
 - **Keputusan audit:** E7 (push web). D9 (jumlah menu) ditunda pemilik, dibahas nanti.

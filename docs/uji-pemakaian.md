@@ -57,7 +57,7 @@ Dibuka jam 06.50, 08.30, 09.00, 10.15, 11.15, 12.10, 19.15, 21.35, dan 23.10. Se
 | H16 | Saat timer berjalan, panel Sekarang menyisakan ruang kosong di bawah garis hari | Tidak ada ruang kosong | ✅ |
 | H17 | Lembar "Mulai sesi" mengulang kalimat yang sama sebagai judul dan contoh isian, ikonnya warna-warni | Satu lembar "Mulai fokus" dengan contoh isian yang nyata, dan ikonnya abu | ✅ |
 | H18 | Jadwal baru dibuka jam 19.20 tetapi jam mulainya terisi 08.00 hari itu, jadi langsung lewat. Setelah disimpan mendarat di halaman rincian, bukan di tempat asal | Jam terisi yang akan datang, dan kembali ke asal | ✅ |
-| H19 | Urutan kartu belum bisa diubah atau disembunyikan (T82), tombol cepat "Catat" belum ada (T83) | Menunggu arahan | 👤 |
+| H19 | Urutan kartu belum bisa diubah atau disembunyikan (T82), tombol cepat sudah ada (T83, About #261) | Menunggu arahan | 👤 |
 
 ### Dari kacamata tiga pengguna
 
