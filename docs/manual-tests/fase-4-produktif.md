@@ -14,8 +14,9 @@ perangkat dan langkah terakhir.
    Windows: `pnpm desktop:dev`.
 
 ## Tugas dan papan (HP & desktop)
-- [ ] **Tugasku**: buka Produktif › Tugas, tulis tugas baru, tekan **Tambah** → langsung ada di atas. Tekan lingkarannya → selesai, dan **Urungkan** mengembalikannya.
-- [ ] **Geser tugas dengan jari** (Android): Produktif › Tugas › **Papan**, tahan tugas ±¼ detik lalu geser ke kolom lain. Menggulir papan ke samping tanpa menahan **tidak** ikut menggeser tugas.
+- [ ] **Tulis cepat**: buka Produktif › Tugas, tulis tugas baru, tekan **Tambah** → langsung ada paling atas di **Akan Dikerjakan**. Tekan lingkarannya → pindah ke Selesai, dan **Urungkan** mengembalikannya.
+- [ ] **Dari tim**: minta anggota tim menugaskan satu tugas kepadamu → muncul di kolom **Dari tim** (PC paling kiri, HP geser ke kolom terakhir). Diselesaikan di sini → selesai juga di papan timnya.
+- [ ] **Geser tugas dengan jari** (Android): Produktif › Tugas, tahan tugas ±¼ detik lalu geser ke kolom lain. Menggulir papan ke samping tanpa menahan **tidak** ikut menggeser tugas.
 - [ ] **Geser kolom**: ikon pengaturan di judul kolom › **Geser ke kiri / kanan** (jari), atau tarik judulnya (mouse).
 - [ ] Tugas yang digeser ke kolom **Selesai** dicoret; dikembalikan → tidak selesai lagi.
 - [ ] **Keyboard** (desktop): Tab ke pegangan ⠿ tugas (muncul saat difokus) → Spasi → panah → Spasi; Enter pada judulnya tetap membuka rincian.

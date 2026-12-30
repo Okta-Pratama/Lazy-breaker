@@ -35,7 +35,7 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] Tim baru langsung punya satu papan tiga kolom; tidak ada tombol Papan baru.
 - [ ] Tambah tugas di papan tim dan pilih B → di Produktif › Tugas milik B muncul dengan nama timnya. Selesaikan dari sana → di papan tim ikut selesai.
 - [ ] **Saring** → pilih satu orang, dua orang, atau **Belum ada yang ambil**: tugasnya benar. Foto (atau inisial) yang mengerjakan tampil di kartunya.
-- [ ] Di PC, Tugas, Rapat, dan Buku ada di bawah nama tim di sidebar, juga saat sidebar sempit. Di HP ada di atas halaman. Papannya memakai seluruh lebar layar.
+- [ ] Di PC, Tugas, Rapat, Buku, dan Keuangan terbuka di bawah nama tim saat namanya ditunjuk di sidebar. Di HP ada di atas halaman. Papannya memakai seluruh lebar layar.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).
 - [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak muncul di Pengaturan › Data › Perlu diperiksa).
 - [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul foto atau inisial B; di HP B kartu itu muncul di **Hari Ini › Tugas**.

@@ -40,6 +40,7 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 - **Sejak About #166:** Produktif menampung Workspace dan Ruang Tim sebagai tab *Fokus · Tugas · Papan tulis · Tim* (Tim hanya saat ruang tim aktif). Pemilih ruang selalu tampil; membuat dan bergabung ke ruang tim juga dari sana.
 - **Sejak About #172:** `Hari Ini · Produktif · Keuangan · Alarm · Lainnya`. Jadwal dan Buku menjadi tab Produktif: *Jadwal · Fokus · Tugas · Buku · Tim* (papan tulis ada di tab Buku; Tim hanya saat ruang tim aktif). *Lainnya* berisi Perkembangan dan Pengaturan. Cari adalah lembar yang dibuka dari Hari Ini, tanpa halaman sendiri.
 - **Sejak About #243, #244:** tab Produktif tinggal *Jadwal · Tugas · Buku*; timer ada di tab Tugas. Pemilih ruang dihapus. Tiap tim punya halaman sendiri (*Tugas · Rapat · Buku · Anggota*), terdaftar di bawah judul "Tim" di sidebar PC dan di *Lainnya* di HP.
+- **Sejak About #258:** di layar bersidebar, bagian Produktif dan tiap tim dipilih di sidebar dan terbuka saat namanya ditunjuk. Baris tab hanya ada di HP.
 - Demo tampilan: <https://claude.ai/artifact/T2LzyiBk99gPMToYPdjw7g>
 - **Bar timer** melayang di atas bottom nav saat sesi berjalan.
 - Editor papan tulis dan Reader tampil layar penuh (bottom nav disembunyikan).

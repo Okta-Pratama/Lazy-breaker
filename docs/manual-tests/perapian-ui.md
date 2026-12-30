@@ -21,6 +21,7 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 ## Tema & animasi
 - [ ] Tema terang & gelap: charcoal, putih, dan abu dengan sedikit biru, tanpa krem. Teks keterangan tetap terbaca.
 - [ ] PC: sidebar hanya selebar ikon. Tunjuk dengan mouse → melebar dan nama menunya terbaca, isi halaman tidak bergeser. Gerakkan mouse keluar → mengecil lagi. Klik satu menu lalu keluar → tetap mengecil.
+- [ ] PC: tunjuk **Produktif** → Jadwal, Tugas, Buku terbuka di bawahnya; tunjuk nama tim → bagiannya terbuka juga. Turun ke menu lain → menunya tidak melompat. Kursor keluar → semuanya menutup.
 - [ ] Tablet atau layar sentuh ≥ 640 px: nama menu selalu tertulis kecil di bawah ikon.
 - [ ] Berpindah menu (Hari Ini → Jadwal → Produktif …): isi halaman muncul halus (pudar + naik sedikit), tidak terasa lambat.
 - [ ] Nyalakan **kurangi animasi** (Windows: Pengaturan → Aksesibilitas → Efek visual → Efek animasi **mati**; Android: Aksesibilitas → Hapus animasi). Isi halaman hanya memudar tanpa bergerak, landing tanpa animasi gulir.
@@ -31,7 +32,7 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] **Fokus**: tulis "Baca bab 3", pilih jenis, tekan **Mulai** → panel "Sedang dikerjakan" muncul di tempat isiannya. Pindah ke halaman lain: barnya memuat "Baca bab 3".
 - [ ] **Selesai** → catatannya tampil di Hari ini dengan total hari itu. Ketuk → ubah jam mulai/selesai → **Simpan**: lamanya dan totalnya berubah. Jam selesai di masa depan ditolak dengan pesan jelas.
 - [ ] ▶ di catatan lama → timer mulai dengan nama & jenis yang sama.
-- [ ] **Tugas**: di PC, Tugasku di kiri dan papan di kanan. Buka satu tugas → panel di kanan, isinya tidak bergeser. Di HP selayar penuh.
+- [ ] **Tugas**: satu baris tulis cepat di atas papan. Buka satu tugas → panel di kanan, isinya tidak bergeser. Di HP selayar penuh.
 - [ ] Papan di HP: geser antar kolom dengan jari terasa halus, kolomnya berhenti rapi di tepi, dan tepi yang memudar menandakan masih ada lanjutannya.
 - [ ] **Buku**: halaman 1 PDF terlihat utuh di bawah bilah alat. Di tema gelap EPUB ikut gelap, dan pratinjau papan tulis tidak menyilaukan.
 - [ ] **Tim**: titik biru di baris sendiri. **Undang** → tautannya bisa langsung disalin atau dibagikan.

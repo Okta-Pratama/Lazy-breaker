@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Tugas jadi satu tampilan, bagian menu saat ditunjuk (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/`: pilihan Daftar/Papan dihapus; tulis cepat di atas papan; `TeamTasksColumn.tsx` untuk tugas dari tim (About #257)
+- `app/layout/Sidebar.tsx`: bagian Produktif dan tiap tim terbuka saat ditunjuk atau lewat keyboard (About #258)
+- `shared/Page.tsx`: nama bagian di samping judul halaman
+**Commit:**
+- `d38476a` feat(productivity): daftar dan papan tugas jadi satu tampilan
+- `29987b1` feat(ui): bagian Produktif dan tim terbuka di sidebar saat ditunjuk
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637 lulus; lint, tipe, dan build bersih; tes browser 17 lulus (Produktif, sidebar, tim, jadwal, buku, bingkai, tracking). Dilihat di 1440, 820, 390, dan 320 px. Belum dicoba di HP fisik.
+
 ## 2026-12-30 · Fase 10 · Isi landing dirapikan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/landing/`: lima fitur lain di bawah tiga gambar, kalimat Web dan penutup baru, tulisan "Jarak antargaris" dihapus (About #256)
