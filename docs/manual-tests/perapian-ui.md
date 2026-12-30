@@ -38,8 +38,10 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] **Tim**: titik biru di baris sendiri. **Undang** → tautannya bisa langsung disalin atau dibagikan.
 
 ## Layar lain
-- [ ] **Hari Ini** di desktop: alur hari di kiri, Tugas dan Ringkasan di kanan. Di HP satu kolom, tiga tombol cepat tepat di bawah sapaan.
-- [ ] Buat jadwal berkategori **Belajar** yang sedang berjalan → ada lingkaran di kotaknya. Ketuk → langsung menghitung, ketuk lagi → jeda. Kunci layar HP 5 menit saat menghitung → angkanya tetap benar.
+- [ ] **Hari Ini** di desktop: langit dan Berikutnya di kiri, Tugas dan ringkasan di kanan. Di HP satu kolom, tiga tombol cepat tepat di bawah kartu langit.
+- [ ] **Langit:** buka pagi, siang, sore, dan malam → matahari atau bulan pindah sesuai jam, dan tidak pernah menutupi tulisan. Coba juga tema gelap, serta HP dengan pengaturan "kurangi gerakan" (awannya diam).
+- [ ] Malam hari, saat jadwal hari ini tinggal sedikit → jadwal besok ikut tampil dengan tulisan "Besok".
+- [ ] Buat jadwal berkategori **Belajar** yang sedang berjalan → ada lingkaran di kartu langit. Ketuk → langsung menghitung, ketuk lagi → jeda. Kunci layar HP 5 menit saat menghitung → angkanya tetap benar.
 - [ ] Jadwal Kuliah yang berjalan → tidak ada lingkaran; "…" → **Catat waktu** membuka lembar mulai.
 - [ ] **Hari Ini** di HP: tekan lingkaran di kiri tugas → tercoret, lalu hilang, dan muncul **Urungkan**. Buka "… sudah lewat" → **Tandai semua selesai** → Urungkan.
 - [ ] Dari Hari Ini buka satu jadwal, satu tugas, buku, dan **Catat pengeluaran** → panah kembali di tiap halaman pulang ke Hari Ini.

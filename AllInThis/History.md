@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Hari Ini memakai desain Langit (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule/components/{SkyScene,TodayNow,TodayNext}.tsx`: kegiatan sekarang di atas langit yang mengikuti jam, lalu daftar Berikutnya dengan sholat sebaris (About #262)
+- `packages/core/src/sky/`: letak matahari dan bulan menurut jam
+- `shared/{TimeRing,SummaryNumber}.tsx`: lingkaran waktu dengan garis halus, angka besar dengan bilah
+- `packages/ui/src/styles/theme.css`: latar putih kebiruan dan warna langit; menu aktif biru di sidebar dan menu bawah
+- `shared/DoneToggle.tsx`: bidang sentuh lingkaran tugas kembali 44 px di kolom sempit
+- Dihapus: `TodayFlow`, `Rail`
+**Commit:**
+- `72f553c` feat(today): Hari Ini memakai desain Langit dengan kartu putih dan angka besar
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 644 lulus; lint, tipe, dan build bersih; tes browser Produktif, jadwal, tim, dan sidebar lulus. Dilihat di 1440, 1024, 390, dan 320 px pada pagi, siang, sore, dan malam, terang dan gelap. Belum dicoba di HP fisik.
+
 ## 2026-12-30 · Fase 10 · Hari Ini jadi Alur hari (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/schedule/components/{TodayFlow,TodayNow,Rail}.tsx`: satu garis dari atas ke bawah menggantikan panel lebar, garis hari, dan daftar terpisah (About #261)

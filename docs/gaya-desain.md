@@ -81,9 +81,9 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 
 | Warna | Tugasnya |
 |---|---|
-| Charcoal | Tulisan, panel utama, dan satu tombol utama per layar |
-| Putih dan abu | Latar, garis tipis, dan pilihan yang sedang terpilih |
-| Biru langit | Hanya "sekarang": jarum dan kegiatan yang berjalan, ditambah cincin fokus |
+| Charcoal | Tulisan, panel utama (selain Hari Ini), dan satu tombol utama per layar |
+| Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
+| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, dan pemandangan langit di Hari Ini (About #262) |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 | Koral | Hanya di logo |
@@ -96,10 +96,11 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 - Selalu ada angka tertulis di dekatnya. Garisnya pelengkap, jadi pembaca layar cukup membaca angkanya.
 - Dipakai untuk isi hari, timer, target, Waktu Santai, pos keuangan, target tabungan, dan kemajuan membaca.
 - Tidak pernah dipakai sebagai hiasan latar. Lingkaran dan titik dilepas.
+- **Pengecualian di Hari Ini (About #262):** memakai bilah dan lingkaran halus, karena garis rapat di banyak tempat sekaligus melelahkan mata.
 
 ### 5. Panel, daftar, dan formulir
 
-- Satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
+- Hari Ini memakai kartu langit dan kartu putih (About #262). Halaman lain masih satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
 - Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.

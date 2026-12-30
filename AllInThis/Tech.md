@@ -74,7 +74,7 @@ lazy-breaker/
 │       │                           TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
 │       │                           NewSchedule, EditSchedule, DraftEditor + WhenFields = satu formulir, FirstSchedule = contoh jadwal pertama, MarkOccurrence, ScopeSheet),
 │       │                           lib/ (hooks, use-today, settings, draft, prefill = isian awal, calendar-address = tampilan & tanggal di alamat, actions, describe, links, time, use-checkin)
-│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayFlow/Notes), productivity (AddTaskButton, TrackTime + TrackCard = lingkaran pencatat waktu,
+│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow + SkyScene/TodayNext/Notes), productivity (AddTaskButton, TrackTime + TrackCard = lingkaran pencatat waktu,
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Tugas, Buku lewat ?view=; TeamPage = /spaces/:id, LogPage = /focus/log, BoardPage = pengalih alamat papan, StatsPage,
@@ -129,7 +129,7 @@ lazy-breaker/
 └── packages/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
     │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
-    │                               ruler/ (gauge: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
+    │                               ruler/ (gauge: hitungan garis ukur), sky/ (skyAt: letak matahari dan bulan menurut jam), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/CSV, progress = 7 hari + pembandingnya, 12 minggu, jam fokus, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, alarm, dan kunci),

@@ -115,37 +115,39 @@ Sembilan bagian dalam tiga kelompok. Di PC daftarnya selalu ada di kiri dan isin
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
-Susunan **Alur hari** (About #261), menggantikan panel selebar halaman dengan garis hari dan tiga kolom. Satu hari adalah satu garis dari atas ke bawah; jadwalnya hanya tampil sekali. Di HP:
+Susunan **Langit** (About #262), menggantikan garis alur hari dan kotak charcoal. Kegiatan sekarang ada di atas pemandangan langit, sisanya di kartu putih. Di HP:
 ```
 ┌────────────────────────────────────────┐
 │ Rabu, 30 Desember                       │
 │ Selamat malam, Okta                     │
+│ ┌────────────────────────────────────┐ │
+│ │ Sekarang, 20.25               (▷) … │ │ ← langit: matahari atau bulan
+│ │ Belajar Statistika      Catat waktu │ │   sesuai jamnya
+│ │ Sampai 21.00, sisa 35 mnt           │ │
+│ └────────────────────────────────────┘ │
 │ [ + Jadwal ] [ + Tugas ] [ + Uang keluar ]│
-│       │ 10 sudah lewat                ⌄ │
-│ 20.25 ● ┌────────────────────────────┐ │
-│       │ │ Belajar Statistika       … │ │ ← kotak charcoal
-│       │ │ Sampai 21.00, sisa 35 mnt  │ │
-│       │ │ (▷) Catat waktu            │ │ ← lingkaran pencatat
-│       │ └────────────────────────────┘ │
-│       │ Luang 1 jam 30 mnt              │
-│ 22.30 ● Tidur                    7 jam  │
-│ 04.14 · Subuh                           │
-│         Lihat jadwal                  › │
+│ Berikutnya              10 sudah lewat ⌄│
+│ 22.30  Tidur                     7 jam  │
+│ Subuh 04.14 besok                       │ ← sholat cukup sebaris
+│ Lihat jadwal                          › │
 │ Tugas                      Semua tugas  │
 │ ○ Desain logo galon        50 mnt (▷)   │
-│ Ringkasan                 Perkembangan  │
-│ Boleh dipakai hari ini        Rp65.000  │
-│ Fokus hari ini            1 jam 35 mnt  │
+│ Boleh dipakai hari ini        Keuangan  │
+│ Rp65.000   ▓▓▓▓▓▓▓▓░░░                  │
+│ Fokus hari ini            Perkembangan  │
+│ 1 jam 35 mnt   ▓▓▓▓▓░░░░                │
 │ Terakhir dibuka (bila ada)              │
 │ Timmu sekarang (bila ada yang online)   │
 └────────────────────────────────────────┘
 ```
-- **PC:** alur di kiri, sisanya di kanan (Tugas · Ringkasan · Terakhir dibuka · Timmu sekarang). Tombol cepat di kepala halaman. Yang berikutnya tampil 8 di PC dan 4 di HP, sisanya di balik "Tampilkan N lagi".
-- **Lingkaran pencatat waktu:** garis ukur yang melingkar, sekali ketuk langsung mencatat atau menjeda. Tampil sendiri hanya untuk jadwal berkategori **Belajar**, tugas **tim** yang ditugaskan kepadaku, dan saat waktu luang. Jadwal lain lewat "…" → **Catat waktu**. Satu putaran = lamanya jadwal; pada tugas = 1 jam. Angkanya selalu tertulis di sebelahnya.
-- **Ringkasan** hanya berisi angka. Skor harian ada di Perkembangan. Catatan di atas alur hanya muncul bila ada yang perlu dijawab atau diketahui ("Sudah selesai?" untuk jadwal wajib, izin pengingat, tidur kurang).
-- Sholat ada di alur yang sama dengan titik dan tulisan lebih ringan. Keterangannya hanya muncul bila tidak ada celah atau masuk di jam tidur.
+- **PC:** langit, Berikutnya, dan Terakhir dibuka di kiri; Tugas, ringkasan, dan Timmu sekarang di kanan. Tombol cepat di kepala halaman. Yang berikutnya tampil 6 di PC dan 4 di HP, sisanya di balik "Tampilkan N lagi".
+- **Langit:** siang 06.00 sampai 18.00, sisanya malam. Letak matahari atau bulan mengikuti jam (`skyAt` di core). Hanya gambar: jamnya selalu tertulis, dan jalurnya tidak melewati tulisan. Di tema gelap warnanya lebih redup.
+- **Jadwal besok** ikut tampil bila sisa kegiatan hari ini kurang dari tiga, kecuali tidur.
+- **Lingkaran pencatat waktu:** garis tepinya terisi sesuai waktu yang tercatat, sekali ketuk langsung mencatat atau menjeda. Tampil sendiri hanya untuk jadwal berkategori **Belajar**, tugas **tim** yang ditugaskan kepadaku, dan saat waktu luang. Jadwal lain lewat "…" → **Catat waktu**. Satu putaran = lamanya jadwal; pada tugas = 1 jam. Angkanya selalu tertulis di dekatnya.
+- **Ringkasan** berisi angka besar dengan bilahnya. Skor harian ada di Perkembangan. Catatan di atas Berikutnya hanya muncul bila ada yang perlu dijawab atau diketahui ("Sudah selesai?" untuk jadwal wajib, izin pengingat, tidur kurang).
+- Sholat ditulis sebaris di bawah daftar, yang terdekat berwarna biru. Keterangannya hanya muncul bila tidak ada celah atau masuk di jam tidur.
 - **Pengguna baru** hanya melihat "Mulai dari sini" dengan empat langkah (jadwal, catat waktu, keuangan, waktu sholat). Bagian lain muncul sesudah salah satunya dipakai atau panduannya ditutup.
-- Panel Sekarang hanya menulis "Mengunci aplikasi" atau "HP senyap" di perangkat yang benar-benar melakukannya. Saat rapat, tombol utamanya tautan rapat.
+- Kartu langit hanya menulis "Mengunci aplikasi" atau "HP senyap" di perangkat yang benar-benar melakukannya. Saat rapat, tombol utamanya tautan rapat.
 - Sesudah satu langkah selesai, **Mulai dari sini** memuat langkah yang tersisa, di atas Tugas.
 - Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82).
 
