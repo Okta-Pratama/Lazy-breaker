@@ -26,7 +26,7 @@
 - [x] Lazy Guard + Wake Up jadi satu halaman (sekarang "Alarm & Kunci"), dengan alarm darurat dan HP senyap otomatis (About #169); uji di HP: `docs/manual-tests/penjaga.md`
 - [x] **Timer + papan di satu tab, tim di halaman sendiri** (About #243, #244), menunggu tinjauan pemilik. Tes unit dan E2E (21/21) lulus 2026-12-29; belum dicoba di HP fisik
 - [x] **Satu papan otomatis per tim** (About #246), tanpa migration
-- [x] **Daftar dan Papan jadi satu, bagian Produktif dan tim terbuka saat ditunjuk** (About #257, #258), tanpa migration, menunggu tinjauan pemilik; belum dicoba di HP fisik
+- [x] **Daftar dan Papan jadi satu, bagian Produktif dan tim terbuka saat ditunjuk, Pengaturan menetap di bawah sidebar** (About #257, #258, #259), tanpa migration, menunggu tinjauan pemilik; belum dicoba di HP fisik
 - [x] **Satu rak buku + papan tulis, bagian tim di sidebar, panel anggota + pengaturan, saringan orang berfoto** (About #247, #248), menunggu tinjauan pemilik; belum dicoba di HP fisik
 - [x] **Papan dan isi tugas ala Trello, lampiran, beberapa checklist, timer di halaman tim** (About #249, #250), menunggu tinjauan pemilik; belum dicoba di HP fisik. ⚠️ Migration `20261229000001` harus dikirim ke cloud sebelum branch ini di-merge
 - [x] **Keuangan tim: uang masuk dan keluar per project** (About #251), menunggu tinjauan pemilik; belum dicoba di HP fisik. Uji manual: `docs/manual-tests/keuangan-tim.md`. ⚠️ Migration `20261229000002` juga harus dikirim ke cloud sebelum branch ini di-merge

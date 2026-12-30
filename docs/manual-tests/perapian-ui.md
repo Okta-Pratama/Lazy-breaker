@@ -21,7 +21,7 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 ## Tema & animasi
 - [ ] Tema terang & gelap: charcoal, putih, dan abu dengan sedikit biru, tanpa krem. Teks keterangan tetap terbaca.
 - [ ] PC: sidebar hanya selebar ikon. Tunjuk dengan mouse → melebar dan nama menunya terbaca, isi halaman tidak bergeser. Gerakkan mouse keluar → mengecil lagi. Klik satu menu lalu keluar → tetap mengecil.
-- [ ] PC: tunjuk **Produktif** → Jadwal, Tugas, Buku terbuka di bawahnya; tunjuk nama tim → bagiannya terbuka juga. Turun ke menu lain → menunya tidak melompat. Kursor keluar → semuanya menutup.
+- [ ] PC: tunjuk **Produktif** → Jadwal, Tugas, Buku terbuka di bawahnya, dan yang sedang dibuka bertanda biru. Pindah ke menu lain → daftarnya menutup. Nama tim bekerja sama. Pengaturan selalu terlihat di bawah walau timnya banyak.
 - [ ] Tablet atau layar sentuh ≥ 640 px: nama menu selalu tertulis kecil di bawah ikon.
 - [ ] Berpindah menu (Hari Ini → Jadwal → Produktif …): isi halaman muncul halus (pudar + naik sedikit), tidak terasa lambat.
 - [ ] Nyalakan **kurangi animasi** (Windows: Pengaturan → Aksesibilitas → Efek visual → Efek animasi **mati**; Android: Aksesibilitas → Hapus animasi). Isi halaman hanya memudar tanpa bergerak, landing tanpa animasi gulir.

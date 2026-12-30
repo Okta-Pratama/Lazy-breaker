@@ -114,7 +114,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 
 - Selebar ikon saja (72 px), lalu melebar (236 px) selama ditunjuk dan mengecil lagi begitu kursor keluar. Tidak ada tombol untuk menciutkan (About #164).
 - Saat melebar ia melayang di atas halaman, jadi isi halaman tidak bergeser. Ada jeda 0,1 detik supaya tidak terbuka karena kursor hanya lewat.
-- Produktif dan tiap tim punya bagian yang terbuka di bawah namanya saat ditunjuk, dan baru menutup saat kursor keluar dari sidebar, supaya menu di bawahnya tidak melompat (About #258). Halamannya menulis nama bagian itu di samping judul.
+- Produktif dan tiap tim punya bagian yang terbuka di bawah namanya hanya selama kursor ada di menu itu atau di daftarnya, paling banyak satu (About #258, #259). Halamannya menulis nama bagian itu di samping judul.
+- Bagian yang aktif: latar biru langit lembut dan garis biru di kiri. Pengaturan dan profil menetap di bawah (About #259). Saat sempit cukup ikon, tanpa tulisan.
 - Pindah menu dengan keyboard juga melebarkannya. Tablet tidak punya kursor, jadi di sana nama menu selalu tertulis di bawah ikon.
 
 ### 7. Gerak

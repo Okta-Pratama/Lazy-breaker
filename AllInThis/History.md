@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Sidebar lebih rapi (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `app/layout/Sidebar.tsx`: paling banyak satu daftar terbuka, hanya selama ditunjuk; penanda biru untuk bagian yang aktif; Pengaturan menetap di bawah (About #259)
+- `e2e/sidebar.spec.ts`: daftar menutup saat pindah, dan menu yang lewat di bawah kursor diam tidak ikut terbuka
+**Commit:**
+- `60f6879` feat(ui): sidebar hanya membuka bagian yang ditunjuk, Pengaturan menetap di bawah
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637 lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Dicoba dengan dua tim, tema terang dan gelap, 1440 px. Saat satu daftar menutup, menu di bawahnya masih naik.
+
 ## 2026-12-30 · Fase 10 · Tugas jadi satu tampilan, bagian menu saat ditunjuk (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/productivity/`: pilihan Daftar/Papan dihapus; tulis cepat di atas papan; `TeamTasksColumn.tsx` untuk tugas dari tim (About #257)
