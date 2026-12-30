@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Landing dipercantik (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `brand/landing/art.html`, `assets/art.json`: gambar `awake` (kamar pagi) dan `devices` (laptop, komputer, HP), dengkur, dan nama goresan yang bergerak
+- `Sketch`, `Features`, `LandingSections`, `paper.css`: gambar digores saat terlihat, kertas ditempel selotip, unduhan dua kolom, penutup berdiri di atas garis kaki halaman (About #255)
+**Commit:**
+- `a6f82f1` feat(ui): gambar kamar pagi, gambar perangkat, dan gerakan halus di landing
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637, core 1117, db, ui, dan platform lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Satu tes buku catatan sempat melewati batas 5 detik saat dua bagian tes berjalan bersamaan, lulus saat diulang. Dilihat di 320, 390, 820, dan 1440 px; gerakannya dicek di 1280 px. Belum dicoba di HP fisik.
+
 ## 2026-12-30 · Fase 10 · Landing lebih putih dan lebih ringkas (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/landing/paper.css`, `assets/art.json`, `brand/landing/art.html`: kertas putih tulang, kuningnya hanya di sebagian pinggir (About #253)
