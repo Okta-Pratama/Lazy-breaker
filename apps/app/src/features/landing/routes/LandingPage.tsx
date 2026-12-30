@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { Logo } from '@/shared/Logo';
-import { DayWalk } from '../components/DayWalk';
 import { Features } from '../components/Features';
-import { Closing, Downloads, Privacy } from '../components/LandingSections';
+import { Closing, Downloads } from '../components/LandingSections';
 import { Fold, SketchButton, SketchFrame, SketchLine } from '../components/Sketch';
 import { TodayLine } from '../components/TodayLine';
 import { WRAP } from '../lib/layout';
@@ -106,8 +105,6 @@ export function Component() {
         </section>
 
         <Features />
-        <DayWalk />
-        <Privacy />
         <Downloads
           webAction={
             <SketchButton tone="ink" className="lg:min-w-48" onClick={openWeb}>

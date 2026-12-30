@@ -57,7 +57,7 @@ export function Features() {
                 {t(`landing.features.items.${key}.body`)}
               </p>
               {key === 'alarm' ? (
-                <p className="mt-1.5 text-base text-sky">{t('landing.day.soonAndroid')}</p>
+                <p className="mt-1.5 text-base text-sky">{t('landing.features.soonAndroid')}</p>
               ) : null}
             </li>
           ))}

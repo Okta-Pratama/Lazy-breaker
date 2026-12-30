@@ -12,33 +12,6 @@ import { SketchButton, SketchFrame, SketchLine } from './Sketch';
 const SECTION = 'pt-20 lg:pt-32';
 const ROW = 'pt-6 pb-7 lg:grid lg:gap-14 lg:pt-8 lg:pb-9';
 const ROW_TITLE = 'text-2xl leading-snug';
-const PRIVACY = ['camera', 'coach', 'essential'] as const;
-
-export function Privacy() {
-  const { t } = useTranslation();
-  return (
-    <section aria-labelledby="privacy-title" className={SECTION}>
-      <div className={WRAP}>
-        <h2 id="privacy-title" className={SECTION_TITLE}>
-          {t('landing.privacy.title')}
-        </h2>
-        <dl className="mt-8 lg:mt-12">
-          {PRIVACY.map((key) => (
-            <div key={key} className={cn(ROW, 'relative lg:grid-cols-2 lg:items-baseline')}>
-              <dt className={ROW_TITLE}>
-                <SketchLine className="absolute inset-x-0 top-0" />
-                {t(`landing.privacy.items.${key}.title`)}
-              </dt>
-              <dd className={cn(SECTION_BODY, 'mt-2 lg:mt-0')}>
-                {t(`landing.privacy.items.${key}.body`)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
 
 function DownloadRow({ title, body, action }: { title: string; body: string; action: ReactNode }) {
   return (

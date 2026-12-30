@@ -16,16 +16,15 @@ describe('landing page web', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/^Hari ini masih tersisa/, { ignore: '.sr-only' })).toBeInTheDocument();
-    // Semua modul punya perhentian di garis hari, termasuk yang dulu tidak disebut (T80).
-    for (const name of [/Bagi uangmu ke beberapa/, /Semua tugas tim/, /AI Coach membaca/]) {
-      expect(screen.getByText(name)).toBeInTheDocument();
-    }
-    // Jam di dalam kalimat benar-benar terisi.
-    expect(screen.getByText(/Kuliah mulai 08.00.*bersiap dari 07.00/)).toBeInTheDocument();
+    // Contoh satu hari dan bagian privasi dihapus atas permintaan pemilik (About #254).
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Satu aplikasi untuk mengatur harimu',
+      'Pakai di perangkat mana pun',
+      expect.stringMatching(/^Masih ada .+ hari ini\.$/),
+    ]);
     expect(document.body.textContent).not.toContain('{{');
     // Yang belum bisa dipakai di web disebut terus terang di tempatnya.
-    expect(screen.getAllByText('Segera di Android')).toHaveLength(2);
-    expect(screen.getByText('Segera di Android dan Windows')).toBeInTheDocument();
+    expect(screen.getByText('Segera di Android')).toBeInTheDocument();
     // Tanpa tautan unduhan, tombol unduh menunggu ("Segera hadir").
     const download = screen
       .getByRole('heading', { name: 'Pakai di perangkat mana pun' })
