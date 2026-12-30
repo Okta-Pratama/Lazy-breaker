@@ -42,8 +42,8 @@
 - **Idle (Windows):** tidak ada input selama `idleAutoPauseMinutes` (default 5 menit) memicu jeda otomatis yang dihitung mundur sejak input terakhir. Saat kembali muncul pilihan: *"Kamu idle 12 menit. Tetap hitung atau buang?"*. Sejak blueprint 1.1, idle juga dideteksi di web (aktivitas tab) dan Android (layar mati/terkunci), dan hasilnya disimpan di `idle_seconds`/`idle_kept_seconds` (11 §5.3).
 - **Pengaman lupa matikan:** sesi lebih dari `maxSessionHours` (default 4 jam) memunculkan konfirmasi "Masih jalan?". Tanpa jawaban sampai 1 jam berikutnya, sesi dihentikan pada waktu interaksi terakhir yang diketahui.
 - **Selesai:** konfirmasi jenis aktivitas, catatan, dan rating fokus 1–5 (opsional). `active_seconds = durasi − jeda − idle`.
-- **Ingatkan istirahat** (opsional, dulu "Pomodoro"): satu saklar di bawah isian. Bawaannya 25/5 dengan istirahat panjang 15 menit setiap 4 giliran; lima susunan bisa dipilih di Pengaturan › Produktif, dari 15/5 sampai 90/20 (About #234). Pengingatnya notifikasi sungguhan saat waktunya istirahat dan saat mulai lagi: lewat sistem di Android dan Windows, di web hanya selama tabnya terbuka. Istirahat **tidak** dihitung produktif, dan tidak dianggap diam.
-- **Kunci fokus:** selama sesi berjalan, aplikasi terbatas dikunci (default aktif, sakelarnya di Pengaturan › Produktif, lihat 04 §2.7).
+- **Ingatkan istirahat** (opsional, dulu "Pomodoro"): satu saklar di bawah isian. Bawaannya 25/5 dengan istirahat panjang 15 menit setiap 4 giliran; lima susunan bisa dipilih di Pengaturan › Fokus, dari 15/5 sampai 90/20 (About #234). Pengingatnya notifikasi sungguhan saat waktunya istirahat dan saat mulai lagi: lewat sistem di Android dan Windows, di web hanya selama tabnya terbuka. Istirahat **tidak** dihitung produktif, dan tidak dianggap diam.
+- **Kunci fokus:** selama sesi berjalan, aplikasi terbatas dikunci (default aktif, sakelarnya di Pengaturan › Fokus, lihat 04 §2.7).
 - **Sumber sesi:** `timer` · `pomodoro` · `manual` · `reader` (otomatis dari Buku) · `workspace` (opsional dari Workspace) · `auto` (cadangan untuk deteksi otomatis di masa depan).
 
 ### Catat Manual

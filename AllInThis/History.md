@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-30 · Fase 10 · Pengaturan disusun ulang, rencana asisten AI (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `shared/SettingsPage.tsx`, `shared/SettingRows.tsx`, `shared/settings-sections.ts`: daftar bagian di kiri dan bentuk baris yang sama di semua setelan (About #260)
+- `features/settings/`: bagian Umum, Pengingat, Akun & data; daftar HP menulis pilihan yang sedang berlaku
+- `features/{schedule,productivity,finance,guard,coach}/`: isi dipindah ke bagiannya, kalimatnya diperjelas; alamat lama dialihkan
+- `docs/superpowers/plans/2026-12-30-asisten-ai.md`: rencana chat dan foto struk dengan DeepSeek, menunggu persetujuan
+**Commit:**
+- `caa9198` feat(settings): Pengaturan jadi sembilan bagian dengan daftar di kiri dan kalimat lebih jelas
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 638 lulus; lint, tipe, dan build bersih; tes browser 7 lulus (offline, sidebar, Produktif, jadwal, Realtime pribadi, buku). Dilihat di 1440, 1024, 390, dan 320 px, terang dan gelap. Belum dicoba di HP fisik.
+
 ## 2026-12-30 · Fase 10 · Sidebar lebih rapi (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `app/layout/Sidebar.tsx`: paling banyak satu daftar terbuka, hanya selama ditunjuk; penanda biru untuk bagian yang aktif; Pengaturan menetap di bawah (About #259)

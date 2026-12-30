@@ -58,7 +58,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 | **Pembagian uang** | Satu baris per pos: persen dan rupiahnya. Sisanya (cara membagi, tanggal tagihan, sisa akhir bulan, urutan) di lembar pos |
 | **Target** | Kemajuan, kurang berapa, dan sebulan perlu berapa sampai tanggalnya. Sisihkan, ubah, tandai tercapai, hapus |
 | **Laporan** | Paling banyak keluar untuk apa, enam bulan terakhir, pos yang lewat batas, unduh CSV |
-| **Pengaturan Keuangan** | Cara uang masuk, tanggal gajian dan gaji per bulan, uang harian, pengingat |
+| **Pengaturan Keuangan** | Cara uang masuk, tanggal gajian dan gaji per bulan, uang harian. Pengingatnya di Pengaturan › Pengingat (About #260) |
 
 - **Rute:** `/finance`, `/finance/history`, `/finance/expense/new`, `/finance/expense/:id`, `/finance/income/new`, `/finance/income/:id`, `/finance/goals`, `/finance/rules`, `/finance/report`, `/settings/finance`. Alamat lama `/finance/expenses` dan `/finance/income` dialihkan ke Riwayat.
 - "Catat uang keluar" juga ada di Hari Ini.

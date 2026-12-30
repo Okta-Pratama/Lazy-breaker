@@ -85,22 +85,29 @@ Menu yang aktif: latar abu lembut yang meluncur. Tab: kotak putih yang meluncur 
 /profile             → Profil saya (About #179); foto di Hari Ini (HP) dan di bawah sidebar (PC)
 /schedule/meeting/new, /schedule/meeting/:id → Rapat tim (About #180)
 /spaces/:id/members/:userId → Profil teman setim
-/settings            → Pengaturan: Akun, Fitur, Tampilan, Aplikasi (§3.1)
-/settings/*          → productivity, finance, guard, coach, sync (Data), reminders, permissions, help. `account` dan `appearance` dialihkan ke /settings, `schedule` ke productivity (About #234, #238)
+/settings            → Pengaturan: daftar bagian (HP) atau bagian Umum (PC) (§3.1)
+/settings/*          → general, reminders, prayer, focus, finance, guard, coach, account, help, permissions. Alamat lama dialihkan: productivity ke focus, schedule ke prayer, sync ke account, appearance ke general (About #260)
 /onboarding/*        → Onboarding
 ```
 
-### 3.1 Pengaturan (About #172, #173, #234 sampai #239)
-Satu daftar dengan empat kelompok; di PC dua kolom. Tiap baris menulis keadaannya, supaya tidak perlu dibuka hanya untuk melihat.
+### 3.1 Pengaturan (About #172, #173, #234 sampai #239, #260)
+Sembilan bagian dalam tiga kelompok. Di PC daftarnya selalu ada di kiri dan isinya di kanan. Di HP daftarnya muat satu layar, tiap baris menulis pilihan yang sedang berlaku, dan isinya dibuka sebagai halaman sendiri.
 
-| Kelompok | Baris |
+| Bagian | Isi |
 |---|---|
-| Akun | Profil · Email dan Kata sandi (dibuka sebagai lembar) · Data (keadaan penyimpanan, yang perlu diperiksa, unduh data) · Keluar (selalu bertanya, dan menyebut yang akan hilang) |
-| Fitur | Produktif (sholat, tidur, fokus, dan jenis kegiatan, satu halaman) · Keuangan · Alarm & Kunci · Perkembangan (target harian dan saran mingguan) |
-| Tampilan | Tema dan bahasa, dipilih langsung di tempat |
-| Aplikasi | Pengingat · Zona waktu · Izin di HP ini (hanya Android) · Bantuan |
+| Umum | Tema · Bahasa · Zona waktu · Izin di HP ini (hanya Android) |
+| Pengingat | Menyala atau belum di perangkat ini · Jadwal baru · Sholat · Hari gajian · Tagihan · Catat uang keluar |
+| Sholat & tidur | Waktu sholat, kota, jam, tanda selesai, kunci · Jam tidur dan batasnya |
+| Fokus | Timer · Target tiap hari · Jenis kegiatan · Catat waktu di papan tulis |
+| Keuangan | Cara uang masuk · Tanggal gajian dan gaji · Pembulatan uang harian · Pos cadangan |
+| Alarm & Kunci | Mode Sakit · Waktu Santai · Kunci malam · Buka darurat · Selalu boleh dibuka |
+| Saran mingguan | Persetujuan, hari, dan jam laporan |
+| Akun & data | Profil · Email dan Kata sandi (lembar) · Keluar (selalu bertanya, dan menyebut yang akan hilang) · Keadaan penyimpanan · Unduh data |
+| Bantuan | Pertanyaan umum · Lapor masalah |
 
-- **Cara menyimpan:** semuanya dipilih dari daftar atau sakelar dan langsung tersimpan. Yang memakai tombol Simpan hanya lembar formulir (email, kata sandi, zona waktu, jenis kegiatan).
+- **Bentuk baris:** nama dan keterangan pendek di kiri, pilihannya di kanan. Yang tidak muat turun ke bawah namanya (`shared/SettingRows.tsx`).
+- **Kalimatnya** menyebut kejadian sehari-hari ("Kalau timer lupa dimatikan"), dan waktu ditulis utuh ("25 menit").
+- **Cara menyimpan:** semuanya dipilih dari daftar atau sakelar dan langsung tersimpan. Yang memakai tombol Simpan hanya lembar formulir (email, kata sandi, jenis kegiatan).
 - **Data:** "Semua tersimpan di akunmu", "Menunggu internet", atau "Sebagian belum terkirim", dengan waktu terakhirnya. Perubahan yang ditolak server disebut jenis, nama, dan sebabnya, lalu Coba lagi atau Buang. Bagian itu hanya tampil kalau ada isinya.
 - **Pengingat:** sudah menyala atau belum di perangkat ini (dan langkah menyalakannya), lalu kapan jadwal baru dan sholat diingatkan.
 - **Zona waktu:** dipilih dari daftar. Kalau perangkatnya memakai zona yang jamnya berbeda, Hari Ini bertanya sekali: ganti, atau tetap.
@@ -178,7 +185,7 @@ Susunan sejak About #163, dilengkapi About #181 (HP senyap dan tautan rapat di p
 | Perkembangan | 7 hari terakhir, Minggu lalu, Target (dialog), Saran mingguan (persetujuan, laporan, laporan lama), Pengaturan Perkembangan |
 | Ruang Tim | Timku, Halaman tim (Tugas, Rapat, Buku, Keuangan), Panel anggota dan pengaturan, Undang (sheet), Terima undangan + persetujuan, Komentar kartu, Riwayat aktivitas, Tracking (Sedang apa / Laporan), Dialog kembali dari idle |
 | Keuangan | Ringkasan, Lembar pos, Catat uang keluar, Catat uang masuk, Pindahkan uang, Riwayat, Pembagian uang, Target, Laporan |
-| Pengaturan | Profil, Email (lembar), Kata sandi (lembar), Data (keadaan, perlu diperiksa, unduh data), satu halaman per fitur, Pengingat, Zona waktu (lembar), Izin di HP ini, Bantuan |
+| Pengaturan | Profil, Email (lembar), Kata sandi (lembar), sembilan bagian (§3.1), Izin di HP ini |
 
 ## 7. Keadaan Layar (wajib di setiap daftar dan halaman)
 - **Kosong:** ilustrasi sederhana + satu tombol aksi ("Belum ada jadwal. **Buat jadwal pertama**").

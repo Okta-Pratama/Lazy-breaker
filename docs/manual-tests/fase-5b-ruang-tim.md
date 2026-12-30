@@ -37,7 +37,7 @@ perangkat, akun (A/B), dan langkah terakhir.
 - [ ] **Saring** → pilih satu orang, dua orang, atau **Belum ada yang ambil**: tugasnya benar. Foto (atau inisial) yang mengerjakan tampil di kartunya.
 - [ ] Di PC, Tugas, Rapat, Buku, dan Keuangan terbuka di bawah nama tim saat namanya ditunjuk di sidebar. Di HP ada di atas halaman. Papannya memakai seluruh lebar layar.
 - [ ] B memindah kartu / menambah kartu → A melihatnya setelah sync (buka ulang layar atau tunggu sync berkala).
-- [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak muncul di Pengaturan › Data › Perlu diperiksa).
+- [ ] B **mengubah kartu buatan A** (judul, kolom, tenggat) → tersimpan di server (tidak muncul di Pengaturan › Akun & data › Perlu diperiksa).
 - [ ] Detail kartu › **Ditugaskan ke** B → di kartu muncul foto atau inisial B; di HP B kartu itu muncul di **Hari Ini › Tugas**.
 - [ ] **Komentar**: ketik `@` lalu awal nama anggota → saran nama muncul → pilih → kirim. Ubah dan hapus komentar sendiri; komentar orang lain tidak punya tombol ubah/hapus.
 - [ ] Foto anggota di kanan atas › **Riwayat** (5 terbaru, **Lihat semua** untuk sisanya): tugas dibuat/dipindah/selesai, penugasan, komentar, anggota bergabung/peran berubah tercatat per hari dengan nama yang benar.

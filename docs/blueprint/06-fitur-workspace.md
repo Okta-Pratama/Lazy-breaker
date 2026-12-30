@@ -147,7 +147,7 @@ Excalidraw **tidak punya elemen tabel bawaan**, padahal fitur ini diminta. Solus
 
 ## 8. Integrasi
 - Kartu Board bisa menampilkan bingkai whiteboard sebagai sampul (§4.2), dan whiteboard menampilkan "Ditautkan ke kartu X (nama bingkai)".
-- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Produktif › Fokus (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
+- **Opsional:** waktu aktif menyunting (ada perubahan dalam 2 menit terakhir) dicatat sebagai sesi `workspace` dengan jenis pilihan pengguna, mis. Belajar. Diatur di Pengaturan › Fokus (default mati); minimal 1 menit; tidak dicatat saat timer sedang berjalan (About #90).
 - Pilihan whiteboard di kartu hanya dari ruang yang sama dengan board-nya.
 
 ## 9. Bukan Cakupan v1

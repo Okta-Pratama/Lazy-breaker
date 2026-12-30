@@ -35,7 +35,7 @@ Sejak uji pemakaian 2026-12-26 tidak ada lagi langkah "Jadwal apa?". Semua jenis
 4. **Pemeriksaan bentrok otomatis** sebelum disimpan (lihat §5). Dua jadwal wajib yang bertabrakan perlu dicentang "Tetap simpan walaupun bentrok" dulu.
 5. Setelah disimpan pulang ke halaman asal, tepat di hari jadwal itu, dengan Urungkan. Rapat tim yang baru tetap membuka halaman rapatnya.
 
-**Jam tidur** punya formulir sendiri yang hanya berisi dua jam. Kalau sudah ada, yang dibuka adalah jadwal tidur yang itu, bukan jadwal tidur kedua. Sholat dan batas tidur diatur di Pengaturan › Produktif. Pengguna yang belum punya jadwal melihat tiga contoh yang tinggal diketuk.
+**Jam tidur** punya formulir sendiri yang hanya berisi dua jam. Kalau sudah ada, yang dibuka adalah jadwal tidur yang itu, bukan jadwal tidur kedua. Sholat dan batas tidur diatur di Pengaturan › Sholat & tidur. Pengguna yang belum punya jadwal melihat tiga contoh yang tinggal diketuk.
 
 ### 3.3 Persiapan sebelum jadwal (dulu Rangkaian Rutinitas)
 ```
@@ -57,7 +57,7 @@ Sebelum Kuliah Algoritma, 08.00
 Pilihan: **Hanya kejadian ini** (`event_exceptions`, `reschedule`/`skip`) · **Ini dan berikutnya** (event lama diberi `until_date`, lalu dibuat event baru) · **Semua kejadian**.
 
 ### 3.5 Check-in
-Bisa dari notifikasi (§6) dan dari daftar jadwal. Di Hari Ini dan di Jadwal lingkarannya sama: satu ketukan berarti selesai, dan bisa diurungkan (About #201, #206). **Telat** dan **Lewati** ada di rincian jadwalnya. Hari Ini juga punya "Tandai semua selesai". Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini (kotak "Sudah selesai?", jawabannya Selesai atau Tidak). **Tidak** otomatis dianggap bolos. Menandai sholat bersifat opsional (Pengaturan › Produktif › "Tandai selesai untuk sholat").
+Bisa dari notifikasi (§6) dan dari daftar jadwal. Di Hari Ini dan di Jadwal lingkarannya sama: satu ketukan berarti selesai, dan bisa diurungkan (About #201, #206). **Telat** dan **Lewati** ada di rincian jadwalnya. Hari Ini juga punya "Tandai semua selesai". Event wajib (prioritas 3) yang tidak di-check-in sampai 2 jam setelah selesai ditanyakan sekali di layar Hari Ini (kotak "Sudah selesai?", jawabannya Selesai atau Tidak). **Tidak** otomatis dianggap bolos. Menandai sholat bersifat opsional (Pengaturan › Sholat & tidur › "Tandai selesai untuk sholat").
 
 ## 4. Sholat
 - Dihitung dengan library `adhan` dari koordinat `profiles.latitude/longitude` dan zona waktu.
@@ -98,7 +98,7 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 4. Kelompokkan per pasangan event: *"Olahraga (tiap 3 minggu, Sab 07:00) bentrok dengan Rapat Organisasi pada 3 tanggal: 12 Des, 2 Jan, 23 Jan."*
 5. Saran perbaikan sederhana: geser ke slot kosong terdekat dengan durasi sama di hari yang sama.
 
-**Tidur sehat:** jika durasi `sleep` di bawah `minHealthyMinutes` (default 7 jam), tampilkan peringatan lembut. Rekomendasi umum orang dewasa 7–9 jam, batasnya dipilih di Pengaturan › Produktif ("Beri tahu kalau tidur kurang dari", termasuk "Tidak perlu"). `targetMinutes` tetap ada di data tetapi tidak dipakai dan tidak ditampilkan (About #234). Tampilkan "utang tidur" mingguan dari check-in tidur.
+**Tidur sehat:** jika durasi `sleep` di bawah `minHealthyMinutes` (default 7 jam), tampilkan peringatan lembut. Rekomendasi umum orang dewasa 7–9 jam, batasnya dipilih di Pengaturan › Sholat & tidur ("Beri tahu kalau tidur kurang dari", termasuk "Tidak perlu"). `targetMinutes` tetap ada di data tetapi tidak dipakai dan tidak ditampilkan (About #234). Tampilkan "utang tidur" mingguan dari check-in tidur.
 
 ## 6. Pengingat (Notifikasi)
 - `planNotifications(occurrences, settings, horizonDays=14)` di core menghasilkan daftar `PlannedNotification` **deterministik**: `id` = hash 31-bit dari `occurrenceKey + offset`, agar penjadwalan ulang idempoten.

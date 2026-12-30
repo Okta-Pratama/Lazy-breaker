@@ -70,7 +70,7 @@ lazy-breaker/
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
 │       ├── features/schedule/      routes/ (Subpages: jadwal baru, rincian, ubah; MeetingPages; /schedule dialihkan ke tab Jadwal;
-│       │                           /settings/schedule dialihkan ke /settings/productivity), components/ (SchedulePanel = tab Jadwal, PrayerSettings + PrayerTimesSheet + SleepSettings + ReminderSettings = isi Pengaturan, ZoneNote = pertanyaan zona waktu, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
+│       │                           PrayerSettingsPage = /settings/prayer), components/ (SchedulePanel = tab Jadwal, PrayerSettings + PrayerTimesSheet + SleepSettings + ReminderSettings = isi Pengaturan, ZoneNote = pertanyaan zona waktu, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
 │       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
 │       │                           NewSchedule, EditSchedule, DraftEditor + WhenFields = satu formulir, FirstSchedule = contoh jadwal pertama, MarkOccurrence, ScopeSheet),
 │       │                           lib/ (hooks, use-today, settings, draft, prefill = isian awal, calendar-address = tampilan & tanggal di alamat, actions, describe, links, time, use-checkin)
@@ -78,8 +78,8 @@ lazy-breaker/
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Tugas, Buku lewat ?view=; TeamPage = /spaces/:id, LogPage = /focus/log, BoardPage = pengalih alamat papan, StatsPage,
-│       │                           ProductivitySettingsPage), components/ (Waktu: TimerPanel, RunningPanel, TodayFocus, LogPanel, TimeLog, BreakSwitch, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, SpaceBoard = papan di Produktif dan tim · TeamHome = halaman tim,
-│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · TargetSettings = target di /settings/coach · FocusSettings, ActivityTypes, TypeSheet = /settings/productivity), lib/ (counting = "dihitung untuk target", timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
+│       │                           FocusSettingsPage = /settings/focus), components/ (Waktu: TimerPanel, RunningPanel, TodayFocus, LogPanel, TimeLog, BreakSwitch, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, SpaceBoard = papan di Produktif dan tim · TeamHome = halaman tim,
+│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · FocusSettings, TargetSettings, ActivityTypes, TypeSheet = /settings/focus), lib/ (counting = "dihitung untuk target", timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
 │       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
@@ -88,8 +88,8 @@ lazy-breaker/
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
 │       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
-│       ├── features/settings/      routes/ (Settings = empat kelompok, Sync = Data, Reminders, Permissions, Help), components/ (EmailSheet, PasswordSheet,
-│       │                           ZoneRow, SignOutRow, RejectedChanges, ExportSection, Question), lib/ (use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
+│       ├── features/settings/      routes/ (Settings = daftar bagian, General, Reminders, Account = Akun & data, Permissions, Help), components/ (SectionList, EmailSheet, PasswordSheet,
+│       │                           ZoneRow, SignOutRow, RejectedChanges, ExportRow, Question), lib/ (use-section-notes = pilihan yang sedang berlaku per bagian, use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
 │       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (TodayLine = kamar + garis hari, Features = tiga gambar,
 │       │                           LandingSections = unduhan dan penutup, Sketch = gambar dan bingkai goresan), paper.css = tema kertas,
 │       │                           assets/ (art.json, kertas.webp, bintik.webp, huruf tulisan tangan), dibuat ulang lewat `node apps/app/brand/landing/generate.js`
@@ -107,7 +107,7 @@ lazy-breaker/
 │       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx
 │       ├── features/finance/       **5D:** routes/ (FinancePage, HistoryPage, ExpensePage, IncomePage, RulesPage = Pembagian uang, GoalsPage, ReportPage,
 │       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketRows, PocketSheet, MoveSheet = semua pemindahan uang,
-│       │                           HistoryRows, ExpenseForm, IncomeForm, AmountField + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, …),
+│       │                           HistoryRows, ExpenseForm, IncomeForm, AmountField + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, FinanceReminders = di /settings/reminders, …),
 │       │                           lib/ (format rupiah, use-finance, pockets, goals, entry-text, actions, rules-draft); data uji di src/test/finance-data.ts
 │       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: AlarmOverview dari wakeup, LockSection, SilenceSection; GuardStatsPage = Waktu Santai;
 │       │                           GuardAppsPage, GuardSetupPage, GuardSettingsPage = /settings/guard), components/ (GuardSync + dialog Fokus dihentikan, GuardSetup, AppsStep,

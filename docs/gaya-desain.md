@@ -110,6 +110,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 - Lebar isi sama dengan lebar judul halamannya. Halaman tim memakai seluruh lebar layar, karena papannya butuh ruang (About #248). Halaman formulir boleh lebih sempit, tetapi tetap rata kiri.
 - Judul selalu rata dengan isi di bawahnya. Panah kembali di PC menggantung di kiri judul, sejajar baris pertamanya. Di HP panah punya baris sendiri di atas judul, karena tepi layarnya terlalu sempit (T25, T68).
 
+- Baris setelan (About #260): nama dan keterangan pendek di kiri, pilihan selebar 280 px di kanan (`shared/SettingRows.tsx`).
+
 ### 6. Sidebar PC
 
 - Selebar ikon saja (72 px), lalu melebar (236 px) selama ditunjuk dan mengecil lagi begitu kursor keluar. Tidak ada tombol untuk menciutkan (About #164).

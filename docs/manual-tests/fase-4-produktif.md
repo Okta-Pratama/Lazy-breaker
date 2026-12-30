@@ -46,7 +46,7 @@ perangkat dan langkah terakhir.
 ## Perkembangan & skor
 - [ ] **7 hari terakhir** cocok dengan catatan waktu di Produktif, dan **Minggu lalu** menampilkan Senin sampai Minggu sebelumnya.
 - [ ] **Tiap hari**: ketuk batang mana saja → tulisan di atasnya berganti ke hari itu. Garis hitamnya target harian.
-- [ ] Hapus satu jenis yang pernah dipakai (Pengaturan › Produktif) → waktunya tetap ada di Perkembangan, dengan namanya.
+- [ ] Hapus satu jenis yang pernah dipakai (Pengaturan › Fokus) → waktunya tetap ada di Perkembangan, dengan namanya.
 - [ ] **Skor** berubah setelah sesi selesai. Rinciannya menampilkan yang berlaku hari itu: Waktu fokus; Jadwal wajib bila sudah ada yang lewat; Sholat bila lokasinya diisi; Bangun tepat waktu bila alarmnya berbunyi; Waktu Santai bila ada aplikasi yang dibatasi. Jumlah bagiannya sama dengan skornya.
 - [ ] **12 minggu terakhir**: ketuk satu kotak → tanggal dan waktunya tertulis. "Berturut-turut sekarang" naik setelah target harian tercapai beberapa hari berturut-turut.
 - [ ] **Unduh catatan waktu**: web & Windows → file `lazybreaker-catatan-waktu-YYYY-MM-DD.csv` terunduh, muncul kabar "tersimpan", dan terbuka rapi di Excel (huruf Indonesia benar). **Android**: lembar bagikan muncul dengan filenya.

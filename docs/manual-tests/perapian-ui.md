@@ -43,5 +43,5 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] Dari Hari Ini buka satu jadwal, satu tugas, buku, dan **Catat pengeluaran** → panah kembali di tiap halaman pulang ke Hari Ini.
 - [ ] Hari tanpa jadwal: hanya satu ajakan "Tambah jadwal", bukan dua.
 - [ ] **Jadwal** di HP: tombol di kepala halaman muat satu baris.
-- [ ] **Pengaturan**: Akun (dengan **Keluar** yang terlihat tanpa menggulir), Fitur, Tampilan (tema dan bahasa langsung di tempat), Aplikasi. Selebihnya di `pengaturan.md`.
+- [ ] **Pengaturan** di HP: kesembilan bagian terlihat tanpa menggulir, dan tiap baris menulis pilihannya sekarang. Buka satu bagian → panah kembali pulang ke daftarnya. Di PC daftarnya tetap di kiri. Selebihnya di `pengaturan.md`.
 - [ ] **Workspace**: template Catatan Kuliah & Rencana Mingguan tidak lagi terpotong ("Judul materi", "Catatan" utuh), juga di papan lama.

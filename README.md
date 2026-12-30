@@ -173,10 +173,10 @@ pnpm desktop:dev     # Aplikasi Windows (Tauri) mode dev
 pnpm desktop:build   # Installer Windows: .exe (NSIS) + .msi
 ```
 
-**Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Email, kata sandi, tema, bahasa, zona waktu, dan **Keluar** ada di **Pengaturan**; keadaan penyimpanan dan unduh data di **Pengaturan → Data**.
+**Mulai pertama kali:** buat akun → konfirmasi email → masuk → zona waktu & lokasi (opsional, untuk sholat) → jam tidur & bangun → target produktif harian → Hari Ini. Tema, bahasa, dan zona waktu ada di **Pengaturan → Umum**; email, kata sandi, **Keluar**, keadaan penyimpanan, dan unduh data di **Pengaturan → Akun & data**.
 
 **Jadwal & pengingat:**
-1. **Pengaturan → Produktif → Kota** agar waktu sholat muncul. Di bagian yang sama: geser atau sembunyikan tiap waktu sholat, kunci aplikasi saat sholat, dan batas tidur. Kapan jadwal dan sholat diingatkan ada di **Pengaturan → Pengingat**.
+1. **Pengaturan → Sholat & tidur → Kota** agar waktu sholat muncul. Di bagian yang sama: geser atau sembunyikan tiap waktu sholat, kunci aplikasi saat sholat, dan batas tidur. Kapan jadwal dan sholat diingatkan ada di **Pengaturan → Pengingat**.
 2. **Produktif → Jadwal → Tambah** → pilih jenis (Rutin, Berkala, Rangkaian, Sekali, Tidur). Jika bertabrakan dengan jadwal lain, bentrok tampil sebelum disimpan; bentrok berat (dua jadwal Wajib) harus dikonfirmasi.
 3. **Hari Ini** menampilkan kegiatan sekarang & berikutnya, **Mulai fokus** untuk menyalakan timer, dan **Tugas** dengan yang paling mendesak di atas. Yang sudah lewat ditandai dengan satu ketukan pada lingkarannya, atau **Tandai semua selesai**; semuanya bisa diurungkan. Kartu **Pengingat** menjelaskan lalu meminta izin notifikasi; di Android 12+ juga izin "Alarm & pengingat" agar tepat waktu.
 4. Jadwal berulang bisa diubah atau dihapus untuk satu kejadian, kejadian ini & berikutnya, atau semuanya.
@@ -195,7 +195,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 3. Ketuk tugas untuk rinciannya (tenggat, prioritas, checklist, label, catatan). Perubahan tersimpan saat ditutup. Tugas yang terlambat atau mendekati tenggat, dan tugas tim yang ditugaskan kepadamu, juga muncul di **Hari Ini**.
 4. Di halaman lain timernya tampil sebagai bar di atas: **Jeda**, **Lanjut**, dan **Selesai** (ubah jenis, catatan, seberapa fokus 1–5, atau buang).
 5. **Lihat catatan waktu** di tab Tugas: riwayat per hari, ubah atau hapus, dan **Catat manual** kalau lupa menyalakan timer (sampai 30 hari ke belakang).
-6. **Pengaturan → Produktif**: lama fokus dan istirahat, kapan timer bertanya kalau ditinggal, kunci aplikasi selama fokus, dan jenis kegiatan (ikon, warna, dan dihitung penuh, setengah, atau tidak). Target harian dan target per jenis ada di **Perkembangan**.
+6. **Pengaturan → Fokus**: lama fokus dan istirahat, kapan timer bertanya kalau lupa dimatikan, kunci aplikasi selama fokus, target harian, dan jenis kegiatan (ikon, warna, dan dihitung penuh, setengah, atau tidak). Target per jenis ada di **Perkembangan**.
 7. **Perkembangan**: waktu fokus 7 hari terakhir atau minggu lalu, tiap hari per jenis, target (ketuk untuk mengubah), saran mingguan, skor hari ini + rinciannya, 12 minggu terakhir, jam paling fokus, dan **Unduh catatan waktu** (CSV). Ringkasannya juga tampil di **Hari Ini**.
 
 **Buku sendiri:**
@@ -214,7 +214,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
    Tombol **Lapisan** (di HP: **+ → Lapisan**) menampilkan semua isi papan: pilih, cari, ganti nama, kunci, sembunyikan, ubah urutan, atau pindahkan ke bingkai lain.
 5. Tombol **Ekspor** di editor: PNG, SVG, `.blb` (file Lazybreaker), atau `.excalidraw` (bisa dibuka di excalidraw.com). Web = unduhan, Android = lembar bagikan, Windows = dialog simpan.
 6. **Tambah → Buka berkas papan tulis** membuka `.blb`/`.excalidraw` (maks 50 MB) sebagai whiteboard baru.
-7. Di rincian tugas, buka **Gambar, buku, dan perkiraan waktu** → **Pilih gambar** → pilih papan dan bingkainya. Gambarnya jadi sampul tugas dan berubah saat papannya diubah; ketuk gambarnya untuk membuka papan di bingkai itu. **Pengaturan → Produktif → Waktu di papan tulis dicatat sebagai**: pilih jenis kegiatan agar waktu menggambar masuk catatan waktu.
+7. Di rincian tugas, buka **Gambar, buku, dan perkiraan waktu** → **Pilih gambar** → pilih papan dan bingkainya. Gambarnya jadi sampul tugas dan berubah saat papannya diubah; ketuk gambarnya untuk membuka papan di bingkai itu. **Pengaturan → Fokus → Catat waktu di papan tulis**: pilih jenis kegiatan agar waktu menggambar masuk catatan waktu.
 
 **Ruang Tim:**
 1. **Buat atau gabung tim** (PC: sidebar, HP: **Lainnya**) → **Buat tim** (nama + warna), atau tempel tautan undangan.
@@ -233,7 +233,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 1. **Keuangan** (navigasi bawah) → pilih penghasilan **Tetap** (isi tanggal gajian) atau **Tidak tetap** → **Mulai**. Pos awal penghasilan tetap: Kebutuhan 50% (Makan, Transport, Tagihan), Tabungan 20%, Keinginan 20%, Sedekah 10%.
 2. Saat gajian, tekan **Catat Rp…** pada pertanyaan "Gaji bulan ini sudah masuk?", atau **Uang masuk** untuk nominal lain. Uangnya langsung terbagi ke pos.
 3. **Uang keluar** → isi nominal → pilih pos → **Simpan**. Sisa pos dan jatah per harinya tertulis sebelum disimpan. Salah catat? Tekan **Urungkan**, atau buka catatannya di **Riwayat**.
-4. Ketuk sebuah pos untuk melihat rinciannya atau **memindahkan uang** ke pos lain. **Pembagian uang** mengatur bagian tiap pos, **Target** untuk tabungan, dan **Laporan** untuk melihat uangmu habis ke mana (bisa diunduh sebagai CSV). Tanggal gajian dan pengingat ada di **Pengaturan → Keuangan**.
+4. Ketuk sebuah pos untuk melihat rinciannya atau **memindahkan uang** ke pos lain. **Pembagian uang** mengatur bagian tiap pos, **Target** untuk tabungan, dan **Laporan** untuk melihat uangmu habis ke mana (bisa diunduh sebagai CSV). Tanggal gajian ada di **Pengaturan → Keuangan**, pengingatnya di **Pengaturan → Pengingat**.
 
 **Lazy Guard (Android):**
 1. **Alarm & Kunci → Atur kunci aplikasi.** Setiap izin didahului layar penjelasan: Akses penggunaan → Tampil di atas aplikasi lain → Notifikasi → baterai (dengan panduan sesuai merek HP). Izin yang sudah ada tidak ditanyakan lagi.
@@ -312,7 +312,7 @@ Alurnya sama dengan Guard: aplikasi web menghitung jam bunyi 7 hari ke depan →
 
 **Saran mingguan (AI Coach):**
 1. **Perkembangan** → *Mau saran dari AI seminggu sekali?* → baca daftar data yang dikirim → nyalakan tambahan bila mau → **Nyalakan saran mingguan**.
-2. **Buat sekarang**, atau tunggu laporan otomatis pada hari & jam di **Pengaturan → Perkembangan**. Laporan yang dibuat Senin sampai Rabu membaca minggu sebelumnya.
+2. **Buat sekarang**, atau tunggu laporan otomatis pada hari & jam di **Pengaturan → Saran mingguan**. Laporan yang dibuat Senin sampai Rabu membaca minggu sebelumnya.
 3. Di laporannya: ringkasan (*ditulis AI* atau *disusun otomatis*), saran yang bisa **Terapkan** atau **Abaikan** (keduanya bisa diurungkan), lalu angka minggu itu yang selalu dihitung aplikasi.
 
 ### Cara kerja Edge Function saran mingguan (analogi Laravel)
