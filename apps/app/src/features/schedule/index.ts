@@ -4,9 +4,8 @@ import { readCalendar, writeCalendar } from './lib/calendar-address';
 
 export { ReminderSync } from './components/ReminderSync';
 export { Note } from './components/Note';
-export { TodayNext } from './components/TodayNext';
+export { TodayFlow } from './components/TodayFlow';
 export { TodayNotes } from './components/TodayNotes';
-export { TodayNow } from './components/TodayNow';
 export { describeReplies, useMeetingReplies } from './lib/meetings';
 export { useReminderStatus } from './lib/use-reminders';
 export { useTodaySchedule } from './lib/use-today';

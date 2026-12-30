@@ -53,14 +53,7 @@ function unmarked(key: ScoreKey, input: ScoreInput): boolean {
  * Skor hari ini dan bagian-bagiannya (05 §5: skor selalu disertai rinciannya). Angka tiap bagian
  * berjumlah tepat skornya, jadi bisa ditelusuri dari mana asalnya.
  */
-export function ScoreParts({
-  stats,
-  onToday = false,
-}: {
-  stats: Stats;
-  /** Sudah di Hari Ini, tempat menandai jadwalnya. */
-  onToday?: boolean;
-}) {
+export function ScoreParts({ stats }: { stats: Stats }) {
   const { t } = useTranslation();
   const { score, scoreInput, averageScore } = stats;
   if (score.score === null) {
@@ -88,7 +81,7 @@ export function ScoreParts({
             >
               <p>
                 {factOf(key, scoreInput, t)}
-                {!onToday && unmarked(key, scoreInput) ? (
+                {unmarked(key, scoreInput) ? (
                   <>
                     {'. '}
                     <Link

@@ -210,14 +210,15 @@ describe('Keuangan: uang keluar dan Riwayat', () => {
 
   it('Hari Ini menampilkan sisa uang bulan ini dan tautan mencatat', async () => {
     const { db } = await renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Sejauh ini' });
-    expect(within(section).queryByText('Uang bulan ini')).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Tambah jadwal' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Catat uang keluar' })).toBeNull();
     await enableFinance(db);
+    const section = await screen.findByRole('region', { name: 'Ringkasan' });
     const makan = await seedPocket(db, 'Makan');
     await seedIncome(db, { [makan.id]: 1_000_000 });
-    expect(await within(section).findByText('Uang bulan ini')).toBeInTheDocument();
-    expect(await within(section).findByText('Sisa Rp1.000.000')).toBeInTheDocument();
-    expect(within(section).getByRole('link', { name: 'Catat uang keluar' })).toHaveAttribute(
+    expect(await within(section).findByText('Boleh dipakai hari ini')).toBeInTheDocument();
+    expect(await within(section).findByText('Sisa bulan ini Rp1.000.000')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Catat uang keluar' })).toHaveAttribute(
       'href',
       '/finance/expense/new',
     );

@@ -11,6 +11,7 @@ import type { TFunction } from 'i18next';
 /** Urutan tampil: yang paling sering perlu tenang lebih dulu. `sholat` bukan kategori jadwal. */
 export const SILENCE_CATEGORIES = [
   'kuliah',
+  'belajar',
   'kerja',
   'rapat',
   'sholat',

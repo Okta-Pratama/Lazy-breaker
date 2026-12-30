@@ -1,29 +1,35 @@
 import type { Occurrence, RowOf } from '@lazy-breaker/core';
-import { Button, cn, Panel } from '@lazy-breaker/ui';
+import { Button, Menu, MenuContent, MenuItem, MenuTrigger, Panel } from '@lazy-breaker/ui';
 import { Ellipsis, ExternalLink } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useGuardSettings } from '@/app/data/guard-settings';
 import { usePlatform } from '@/app/use-platform';
 import { formatMinutes } from '@/shared/format-minutes';
 import type { BackState } from '@/shared/use-back-to';
-import type { CheckinStatus } from '../lib/actions';
 import { canCheckIn } from '../lib/hooks';
 import { detailHref } from '../lib/links';
 import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
-import { useCheckin } from '../lib/use-checkin';
+import { useMarking } from '../lib/use-marking';
 import { useOccurrenceMarks, type Mark } from '../lib/use-marks';
 import type { TodaySchedule } from '../lib/use-today';
-import { DayRuler } from './DayRuler';
 
 const BACK: BackState = { back: '/' };
 
 /**
- * Panel utama Hari Ini: sedang apa sekarang, sampai kapan, dan letaknya di hari ini.
- * `action`: tombol dari modul lain di samping "Tandai selesai".
+ * Yang sedang berjalan, di dalam alur hari: apa dan sampai kapan. `action`: tombol dari modul lain.
+ * `onTrack`: mencatat waktunya, untuk kegiatan yang tidak dicatat dengan sendirinya.
  */
-export function TodayNow({ today, action }: { today: TodaySchedule; action?: ReactNode }) {
+export function TodayNow({
+  today,
+  action,
+  onTrack,
+}: {
+  today: TodaySchedule;
+  action?: ReactNode;
+  onTrack?: (() => void) | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const { main, next, now, ctx, dayEnd } = today;
   const locale = i18n.language;
@@ -32,7 +38,6 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
   const title = main?.title ?? t('today.free');
   const href = main ? detailHref(main) : null;
   const zone = main ? otherZoneClock(main, ctx.timeZone, locale) : null;
-  const checkin = main ? today.checkins.get(main.key) : undefined;
   const marksOf = useOccurrenceMarks();
   const happensHere = useEffectsHere();
   const effects = main
@@ -42,69 +47,55 @@ export function TodayNow({ today, action }: { today: TodaySchedule; action?: Rea
   const hasPlans = today.todays.some((o) => o.kind !== 'prayer');
 
   return (
-    <Panel
-      aria-labelledby="now-label now-title"
-      className="relative grid grid-cols-[minmax(0,1fr)] items-start gap-x-4 lg:grid-cols-[minmax(0,1fr)_auto_auto]"
-    >
-      <div className="min-w-0">
-        <p id="now-label" className="text-sm font-medium text-sky">
-          {t('today.now')}
-        </p>
-        <h2
-          id="now-title"
-          className="my-1 text-2xl leading-[1.2] font-semibold tracking-tight text-balance"
-        >
-          {href ? (
-            <Link to={href} state={BACK} className="hover:underline">
-              {title}
-            </Link>
-          ) : (
-            title
-          )}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {until
-            ? t('today.until', {
-                time: formatClock(until, ctx.timeZone, locale),
-                left: formatMinutes(minutesUntil(now, until), t),
-              })
-            : t(hasPlans ? 'today.nothingLeft' : 'today.empty')}
-        </p>
-        {effects.length > 0 ? (
-          <p className="text-sm text-muted-foreground">{effects.join(', ')}</p>
-        ) : null}
-        {zone ? <p className="text-sm text-muted-foreground">{zone}</p> : null}
-        {checkin ? (
-          <p className="text-sm text-muted-foreground">
-            {t('schedule.checkin.marked', {
-              status: t(`schedule.checkin.status.${checkin.status}`).toLocaleLowerCase(locale),
-            })}
+    <Panel aria-labelledby="now-label now-title" className="relative p-4 sm:px-5">
+      <span id="now-label" className="sr-only">
+        {t('today.now')}
+      </span>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-[1_1_11rem]">
+          <h2
+            id="now-title"
+            className="text-xl leading-[1.3] font-semibold tracking-tight text-balance max-sm:pr-8"
+          >
+            {href ? (
+              <Link to={href} state={BACK} className="hover:underline">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {until
+              ? t('today.until', {
+                  time: formatClock(until, ctx.timeZone, locale),
+                  left: formatMinutes(minutesUntil(now, until), t),
+                })
+              : t(hasPlans ? 'today.nothingLeft' : 'today.empty')}
           </p>
+          {effects.length > 0 ? (
+            <p className="text-sm text-muted-foreground">{effects.join(', ')}</p>
+          ) : null}
+          {zone ? <p className="text-sm text-muted-foreground">{zone}</p> : null}
+        </div>
+        {link ? (
+          <Button asChild size="lg" className="max-sm:h-auto max-sm:min-h-12 max-sm:flex-1">
+            <a href={link} target="_blank" rel="noopener noreferrer">
+              <ExternalLink aria-hidden="true" strokeWidth={1.75} />
+              {t('meetings.join')}
+            </a>
+          </Button>
         ) : null}
-      </div>
-      <NowActions
-        key={main?.key ?? 'free'}
-        main={main && canCheckIn(main, ctx) ? main : null}
-        checkin={checkin}
-        action={
-          link ? (
-            <>
-              {/* Yang dicari saat rapat mulai adalah tautannya, jadi di HP paling atas. */}
-              <Button asChild size="lg" className="lg:order-last">
-                <a href={link} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink aria-hidden="true" strokeWidth={1.75} />
-                  {t('meetings.join')}
-                </a>
-              </Button>
-              {action}
-            </>
-          ) : (
-            action
-          )
-        }
-      />
-      <div className="col-span-full mt-4 max-lg:order-1">
-        <DayRuler today={today} />
+        {action}
+        {main ? (
+          <NowMenu
+            key={main.key}
+            main={main}
+            checkable={canCheckIn(main, ctx)}
+            checkin={today.checkins.get(main.key)}
+            onTrack={onTrack}
+          />
+        ) : null}
       </div>
     </Panel>
   );
@@ -121,91 +112,60 @@ function useEffectsHere(): (mark: Mark) => boolean {
   return (mark) => (mark === 'locks' ? locking : mark !== 'alarm' && silencing);
 }
 
-function NowActions({
+/**
+ * Menandai kegiatan yang belum selesai jarang perlu: setelah lewat ada lingkarannya sendiri. Jadi
+ * pilihannya di "…", dan panelnya cukup berisi yang sedang berjalan.
+ */
+function NowMenu({
   main,
+  checkable,
   checkin,
-  action,
+  onTrack,
 }: {
-  main: Occurrence | null;
+  main: Occurrence;
+  checkable: boolean;
   checkin: RowOf<'checkins'> | undefined;
-  action: ReactNode;
+  onTrack: (() => void) | undefined;
 }) {
-  const { t } = useTranslation();
-  const { save, undo } = useCheckin();
-  const [more, setMore] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  function run(result: Promise<void>) {
-    setFailed(false);
-    setMore(false);
-    result.catch((error: unknown) => {
-      console.error('Check-in gagal', error);
-      setFailed(true);
-    });
-  }
-  const mark = (status: CheckinStatus) => () => main && run(save(main, status));
-  const open = main !== null && !checkin;
-
-  if (!main && !action) return null;
+  const { t, i18n } = useTranslation();
+  const { failed, status, mark, clear } = useMarking(main, checkin);
+  if (!checkable && !onTrack) return null;
   return (
     <>
-      <div
-        className={cn(
-          'flex flex-wrap gap-4 empty:hidden max-lg:order-2 max-lg:mt-6 lg:justify-end',
-          // Jumlah ganjil: tombol pertama, yang utama, memakai lebar penuh dan sisanya berpasangan.
-          'max-lg:*:flex-[1_1_7.5rem] max-lg:*:px-2 max-lg:[&>:first-child:nth-last-child(odd)]:basis-full',
-          // Huruf yang dibesarkan pengguna turun baris, bukan keluar dari panel.
-          'max-lg:*:h-auto max-lg:*:min-h-12 max-lg:*:py-2 max-lg:*:whitespace-normal',
-          // Tanpa "…" kolomnya kosong; tombol tetap rata dengan ujung garis di bawahnya.
-          !open && 'lg:col-span-2',
-        )}
-      >
-        {open ? (
+      <Menu>
+        <MenuTrigger asChild>
           <Button
-            size="lg"
-            className="lg:order-last"
-            aria-describedby="now-title"
-            onClick={mark('done')}
+            size="icon"
+            variant="ghost"
+            className="-mr-2 text-muted-foreground max-sm:absolute max-sm:top-2 max-sm:right-3"
+            aria-label={t('schedule.checkin.more', { title: main.title })}
           >
-            {t('schedule.checkin.markDone')}
+            <Ellipsis aria-hidden="true" strokeWidth={1.75} />
           </Button>
-        ) : null}
-        {checkin ? (
-          <Button size="lg" variant="outline" onClick={() => run(undo(checkin))}>
-            {t('schedule.checkin.undo')}
-          </Button>
-        ) : null}
-        {action}
-        {open && more
-          ? (['late', 'skipped'] as const).map((status) => (
-              <Button
-                key={status}
-                size="lg"
-                variant="outline"
-                aria-label={t(`schedule.checkin.label.${status}`, { title: main.title })}
-                onClick={mark(status)}
-              >
-                {t(`schedule.checkin.${status}`)}
-              </Button>
-            ))
-          : null}
-      </div>
-      {open ? (
-        // Telat & Lewati jarang dipakai, jadi disembunyikan di "…". Di HP menempel di pojok
-        // supaya judul memakai lebar penuh.
-        <Button
-          size="icon"
-          variant="ghost"
-          className="max-lg:absolute max-lg:top-3 max-lg:right-3 lg:mt-0.5 lg:-mr-2"
-          aria-expanded={more}
-          aria-label={t('schedule.checkin.more', { title: main.title })}
-          onClick={() => setMore((shown) => !shown)}
-        >
-          <Ellipsis aria-hidden="true" strokeWidth={1.75} />
-        </Button>
+        </MenuTrigger>
+        <MenuContent>
+          {onTrack ? <MenuItem onSelect={onTrack}>{t('focus.track.start')}</MenuItem> : null}
+          {checkable && !status ? (
+            <>
+              <MenuItem onSelect={() => mark('done')}>{t('schedule.checkin.markDone')}</MenuItem>
+              <MenuItem onSelect={() => mark('late')}>{t('schedule.checkin.late')}</MenuItem>
+              <MenuItem onSelect={() => mark('skipped')}>{t('schedule.checkin.skipped')}</MenuItem>
+            </>
+          ) : null}
+          {checkable && status ? (
+            <MenuItem onSelect={clear}>{t('schedule.checkin.undo')}</MenuItem>
+          ) : null}
+        </MenuContent>
+      </Menu>
+      {status ? (
+        <p className="w-full text-sm text-muted-foreground">
+          {t('schedule.checkin.marked', {
+            status: t(`schedule.checkin.status.${status}`).toLocaleLowerCase(i18n.language),
+          })}
+        </p>
       ) : null}
       {failed ? (
-        <p role="alert" className="col-span-full mt-4 text-sm text-destructive max-lg:order-3">
+        <p role="alert" className="w-full text-sm text-destructive">
           {t('schedule.checkin.failed')}
         </p>
       ) : null}

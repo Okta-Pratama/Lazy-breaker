@@ -6,17 +6,25 @@ import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { TodayReading } from '@/features/books';
-import { TodayFinance } from '@/features/finance';
+import { AddExpenseButton, TodayFinance } from '@/features/finance';
 import { TodayLeisure } from '@/features/guard';
 import { OpenNotesButton, RecentNotebook, useNotebooks } from '@/features/notebooks';
-import { StartFocusButton, TodayProgress, TodayTasks } from '@/features/productivity';
-import { formatDay, TodayNext, TodayNotes, TodayNow, useTodaySchedule } from '@/features/schedule';
+import {
+  AddTaskButton,
+  isTracked,
+  TodayProgress,
+  TodayTasks,
+  TrackTime,
+  useTrackSchedule,
+} from '@/features/productivity';
+import { formatDay, TodayFlow, TodayNotes, useTodaySchedule } from '@/features/schedule';
 import { openSearch } from '@/features/search';
 import { TeamPresenceCards } from '@/features/spaces';
 import { TodayAlarm, TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import type { BackState } from '@/shared/use-back-to';
+import { useMediaQuery } from '@/shared/use-media-query';
 import { GettingStarted } from '../components/GettingStarted';
 import { useGettingStarted } from '../lib/use-getting-started';
 
@@ -31,8 +39,8 @@ function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' | 'night
 }
 
 /**
- * Hari Ini: panel "sekarang", lalu yang berikutnya, tugasku, dan takaran hari ini. Di HP berurutan
- * ke bawah, di PC berdampingan (gaya-desain, contoh "Hari Ini").
+ * Hari Ini (About #261): alur hari dari atas ke bawah, lalu tugas dan ringkasan. Di PC alurnya di
+ * kiri dan sisanya di kanan. Yang belum memakai apa pun cukup melihat langkah pertamanya.
  */
 export function Component() {
   const { t, i18n } = useTranslation();
@@ -47,6 +55,23 @@ export function Component() {
   );
   const main = today?.main ?? null;
   const guide = useGettingStarted();
+  const track = useTrackSchedule();
+  // Rapat dari tim bisa sudah ada sebelum pengguna membuat apa pun.
+  const fresh = guide?.fresh === true && !today?.todays.some((o) => o.meeting);
+  // Satu tempat saja yang dirender: di PC di kepala halaman, di HP di bawah salam.
+  const wide = useMediaQuery('(min-width: 64rem)');
+  const quickAdd = (
+    <>
+      <Button asChild variant="outline" size="lg">
+        <Link to="/schedule/new" state={BACK} aria-label={t('schedule.add')}>
+          <Plus aria-hidden="true" strokeWidth={1.75} />
+          {t('schedule.title')}
+        </Link>
+      </Button>
+      <AddTaskButton />
+      <AddExpenseButton />
+    </>
+  );
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
@@ -83,67 +108,63 @@ export function Component() {
                 className="size-9 text-xs"
               />
             </Link>
-            <Button asChild variant="outline" size="lg" className="max-lg:hidden">
-              <Link to="/schedule/new" state={BACK}>
-                <Plus aria-hidden="true" strokeWidth={1.75} />
-                {t('schedule.add')}
-              </Link>
-            </Button>
+            {wide ? <div className="flex gap-2.5">{quickAdd}</div> : null}
           </>
         }
       />
-      <div className="mt-6 flex flex-col gap-10">
-        {/* Hari kosong: panduannya lebih dulu. Begitu ada isinya, hari ini yang lebih penting. */}
-        {guide?.done === 0 ? <GettingStarted guide={guide} /> : null}
-        <TodayMuted />
-        {today ? (
-          <TodayNow
-            today={today}
-            action={
-              main?.kind === 'sleep' ? null : (
+      <div className="mt-6 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-x-[4.5rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {wide ? null : (
+            <div className="flex gap-2.5 *:min-w-0 *:flex-auto *:px-3">{quickAdd}</div>
+          )}
+          <TodayMuted />
+          {today ? <TodayNotes today={today} /> : null}
+          {fresh ? (
+            <GettingStarted guide={guide} />
+          ) : today ? (
+            <TodayFlow
+              today={today}
+              action={
                 <>
                   <OpenNotesButton occurrence={main} />
-                  {main?.meeting ? null : (
-                    <StartFocusButton
-                      note={main?.title ?? null}
-                      variant={main ? 'outline' : 'default'}
-                    />
+                  {main?.kind === 'sleep' || main?.meeting ? null : (
+                    <TrackTime key={main?.key ?? 'free'} occurrence={main} />
                   )}
                 </>
-              )
-            }
-          />
-        ) : (
-          <Skeleton className="h-72 w-full rounded-xl" />
-        )}
-        {guide && guide.done > 0 ? <GettingStarted guide={guide} /> : null}
-        {today ? <TodayNotes today={today} /> : null}
-        {/* Di HP pembungkus kolomnya dilebur supaya bagian yang kosong tidak menyisakan jarak. */}
-        <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_290px]">
-          {today ? <TodayNext today={today} /> : null}
-          <div className="flex flex-col gap-10 max-lg:contents">
-            <TodayReading writing={written ? <RecentNotebook item={written} /> : null} />
-            <TodayTasks />
-          </div>
-          <div className="flex flex-col gap-10 max-lg:contents lg:max-xl:col-span-2">
+              }
+              onTrack={
+                main && main.kind !== 'sleep' && !main.meeting && !isTracked(main)
+                  ? () => track(main)
+                  : undefined
+              }
+            />
+          ) : (
+            <Skeleton className="h-96 w-full rounded-xl" />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-10">
+          {guide && !fresh ? <GettingStarted guide={guide} /> : null}
+          <TodayTasks hideEmpty={fresh} />
+          {fresh ? null : (
             <Section
-              id="so-far-title"
-              title={t('today.soFar')}
+              id="summary-title"
+              title={t('today.summary')}
               action={
                 <Button asChild variant="link" size="link">
                   <Link to="/focus/stats">{t('nav.stats')}</Link>
                 </Button>
               }
             >
-              <div className="grid gap-x-14 lg:max-xl:grid-cols-2">
+              <ul className="divide-y">
+                <TodayFinance />
                 <TodayProgress />
                 <TodayLeisure />
-                <TodayFinance />
                 <TodayAlarm />
-              </div>
+              </ul>
             </Section>
-            <TeamPresenceCards />
-          </div>
+          )}
+          <TodayReading writing={written ? <RecentNotebook item={written} /> : null} />
+          <TeamPresenceCards />
         </div>
       </div>
     </div>

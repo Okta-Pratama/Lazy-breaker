@@ -32,6 +32,7 @@ import {
   moveColumn,
   updateColumn,
 } from '../lib/board-actions';
+import { addQuickTask, defaultColumns, type NewTask } from '../lib/add-quick-task';
 import { CardPeopleContext } from '../lib/card-people';
 import { useBoardData, useBoardRepos, useBoards, useDayOptions } from '../lib/hooks';
 import { useTaskViewStore } from '../lib/task-view-store';
@@ -47,7 +48,7 @@ import { BoardSettings } from './BoardSettings';
 import { BoardView } from './BoardView';
 import { CardHost } from './CardHost';
 import { ColumnSheet, type ColumnPatch } from './ColumnSheet';
-import { QuickTask, type NewTask } from './QuickTask';
+import { QuickTask } from './QuickTask';
 import { TeamTasksColumn } from './TeamTasksColumn';
 
 type Column = RowOf<'board_columns'>;
@@ -152,36 +153,14 @@ export function SpaceBoard({
     const created = await createBoard(
       repos,
       { title, spaceId, existing: boards },
-      defaultColumns(),
+      defaultColumns(t),
     );
     setCreating(false);
     show(created.id);
   };
-  const defaultColumns = (): [string, string, string] => [
-    t('focus.defaultColumns.todo'),
-    t('focus.defaultColumns.doing'),
-    t('focus.defaultColumns.done'),
-  ];
-  // Tugas pertama menyiapkan papannya sendiri: papan kosong bukan langkah yang perlu dilewati.
-  const addQuick = async ({ title, dueAt }: NewTask) => {
+  const addQuick = async (task: NewTask) => {
     if (!repos) return;
-    const target =
-      board ??
-      (await createBoard(
-        repos,
-        { title: t('focus.defaultBoard'), spaceId, existing: boards },
-        defaultColumns(),
-      ));
-    const its = (await repos.columns.list((c) => c.board_id === target.id)).sort(
-      (a, b) => a.position - b.position,
-    );
-    const column =
-      its.find((c) => !c.is_done_column) ??
-      (await createColumn(repos, target, t('focus.defaultColumns.todo'), its));
-    const inColumn = await repos.cards.list((c) => c.column_id === column.id);
-    // Paling atas: di kolom yang panjang, tugas yang jatuh ke bawah terlihat seperti tidak tersimpan.
-    const position = Math.min(1, ...inColumn.map((c) => c.position)) - 1;
-    await createCard(repos, column, title, inColumn, new Date(), { due_at: dueAt, position });
+    await addQuickTask(repos, task, { board, spaceId, existing: boards }, t);
     setFilter({});
   };
   const openCard = (card: RowOf<'cards'>) => {

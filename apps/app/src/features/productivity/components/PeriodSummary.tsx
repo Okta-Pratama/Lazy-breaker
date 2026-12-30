@@ -50,9 +50,7 @@ export function PeriodSummary({ stats }: { stats: Stats }) {
           title={formatMinutes(period.minutes, t)}
           note={note.filter(Boolean).join(' ')}
         >
-          {period.minutes === 0 && shown === 'recent' ? (
-            <StartFocusButton note={null} variant="default" />
-          ) : null}
+          {period.minutes === 0 && shown === 'recent' ? <StartFocusButton /> : null}
         </MainPanel>
       </div>
       {period.byType.length > 0 ? <Days key={shown} stats={stats} period={period} /> : null}

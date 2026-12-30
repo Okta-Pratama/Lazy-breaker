@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 
 export { FinanceSync } from './components/FinanceSync';
-export { TodayFinance } from './components/TodayFinance';
+export { AddExpenseButton, TodayFinance } from './components/TodayFinance';
 export { useFinanceRows } from './lib/use-finance';
 export { useFinanceSettings } from './lib/settings';
 

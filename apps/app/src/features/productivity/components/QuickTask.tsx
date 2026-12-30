@@ -3,28 +3,29 @@ import { Button, cn } from '@lazy-breaker/ui';
 import { useId, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SelectField } from '@/shared/SelectField';
+import type { NewTask } from '../lib/add-quick-task';
 import { formatDueParts } from '../lib/format';
 import { useNow } from '../lib/use-now';
-
-export interface NewTask {
-  title: string;
-  dueAt: string | null;
-}
 
 /** Satu baris untuk menulis tugas baru. Di HP tenggatnya baru ditanyakan setelah ada isinya. */
 export function QuickTask({
   options,
   onAdd,
+  initialDue = 'none',
+  stacked = false,
 }: {
   options: DayOptions;
   onAdd: (task: NewTask) => Promise<void>;
+  initialDue?: QuickDue;
+  /** Di lembar yang sempit: tenggatnya selalu terlihat, di bawah tulisannya. */
+  stacked?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const input = useRef<HTMLInputElement>(null);
   const errorId = useId();
   const [title, setTitle] = useState('');
-  const [due, setDue] = useState<QuickDue>('none');
+  const [due, setDue] = useState<QuickDue>(initialDue);
   const [error, setError] = useState<'empty' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,7 +47,7 @@ export function QuickTask({
       await onAdd({ title: text, dueAt: quickDue(due, new Date(), options) });
       setTitle('');
       // Di HP pilihannya tersembunyi lagi; tenggat yang tertinggal akan menempel di tugas berikutnya.
-      setDue('none');
+      setDue(initialDue);
     } catch (cause) {
       console.error('Tugas gagal ditambah', cause);
       setError('failed');
@@ -57,7 +58,7 @@ export function QuickTask({
 
   return (
     <form onSubmit={(e) => void submit(e)} className="min-w-0 flex-[1_1_100%] lg:flex-1">
-      <div className="flex flex-wrap gap-2 lg:flex-nowrap">
+      <div className={cn('flex flex-wrap gap-2', !stacked && 'lg:flex-nowrap')}>
         <input
           ref={input}
           aria-label={t('focus.quick.label')}
@@ -75,12 +76,13 @@ export function QuickTask({
         />
         <div
           className={cn(
-            'flex gap-2 max-lg:order-last max-lg:w-full',
-            title.trim() === '' && 'max-lg:hidden',
+            'flex gap-2',
+            stacked ? 'order-last w-full' : 'max-lg:order-last max-lg:w-full',
+            !stacked && title.trim() === '' && 'max-lg:hidden',
           )}
         >
           <SelectField
-            className="min-w-0 flex-1 lg:w-44"
+            className={cn('min-w-0 flex-1', !stacked && 'lg:w-44')}
             label={t('focus.quick.due')}
             hideLabel
             value={due}

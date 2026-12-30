@@ -278,6 +278,7 @@ describe('kartu ruang tim', () => {
     expect(within(section).getByText('Tim Skripsi')).toBeVisible();
     // Pembaca tidak boleh memindahkan kartu, jadi tidak ada lingkaran yang pasti gagal.
     expect(within(section).queryByRole('checkbox')).toBeNull();
+    expect(within(section).queryByRole('button', { name: /^Catat waktu/ })).toBeNull();
 
     const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
     await app.db.rows('cards').update(card.id, { due_at: hourAgo });
@@ -286,6 +287,6 @@ describe('kartu ruang tim', () => {
 
     // Begitu jadi tugas orang lain, ia tidak lagi ada di daftarku.
     await app.db.rows('cards').update(card.id, { assignee_id: OTHER });
-    await waitFor(() => expect(within(section).queryByText('Bab 2')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Bab 2')).toBeNull());
   });
 });

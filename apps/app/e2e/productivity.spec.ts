@@ -89,10 +89,10 @@ test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimp
     '5 dari 5',
   );
 
-  // 5. Hari Ini menampilkan skor yang sama.
+  // 5. Hari Ini menulis waktu fokus yang sama.
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText(
-    'Skor hari ini 17 dari 100',
+  await expect(page.getByRole('region', { name: 'Ringkasan' })).toContainText(
+    /Fokus hari ini.*30\smnt/,
   );
 
   // 6. Server: satu sesi selesai, tertaut ke kartu, di Ruang Pribadi.

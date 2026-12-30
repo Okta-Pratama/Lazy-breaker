@@ -168,7 +168,6 @@
     "now": "Now",
     "free": "Nothing scheduled",
     "next": "Next",
-    "prayerGap": "free {{start}}–{{end}}",
     "prayerNoGap": "no free gap",
     "noLocation": "Set your location to see prayer times",
     "askTitle": "Already done?",
@@ -184,20 +183,25 @@
     },
     "gettingStarted": {
       "title": "Start here",
+      "intro": "Pick one to begin. This page fills in as you use the app.",
       "progress": "{{done}} of {{total}} done",
       "dismiss": "Close the Start here guide",
       "steps": {
         "schedule": {
           "title": "Create your first schedule",
-          "body": "Classes, work, or events. You get a reminder before it starts."
+          "body": "You get a reminder before it starts"
         },
         "focus": {
-          "title": "Run your first focus timer",
-          "body": "Write what you are working on, then press Start."
+          "title": "Try tracking time",
+          "body": "See how long you study or work"
         },
         "finance": {
           "title": "Set up finance",
-          "body": "Enter your payday; your salary is split into pockets right away."
+          "body": "Know how much you can spend each day"
+        },
+        "prayer": {
+          "title": "Show prayer times",
+          "body": "Choose your city"
         }
       }
     },
@@ -206,20 +210,20 @@
     "past_other": "{{count}} earlier",
     "until": "Until {{time}}, {{left}} left",
     "nothingLeft": "Nothing else scheduled today.",
+    "freeFor": "Free for {{time}}",
     "empty": "Nothing planned today.",
     "addFirst": "Add your first class, shift, or event.",
     "allPast": "Everything is over.",
     "tomorrow": "tomorrow",
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
-    "soFar": "So far",
     "seeSchedule": "See schedule",
-    "continue": "Continue",
-    "add": "Add",
+    "continue": "Last opened",
     "noLocationDismiss": "Close the location hint",
     "zone": "This device is on {{device}} time, while your schedule uses {{zone}} time.",
     "zoneUse": "Switch to {{device}}",
-    "zoneKeep": "Keep {{zone}}"
+    "zoneKeep": "Keep {{zone}}",
+    "summary": "Summary"
   },
   "schedule": {
     "title": "Schedule",
@@ -264,6 +268,7 @@
     },
     "categories": {
       "kuliah": "Class",
+      "belajar": "Study",
       "kerja": "Work",
       "pribadi": "Personal",
       "olahraga": "Exercise",
@@ -897,6 +902,13 @@
       "teamHint": "Press play on a task to start focusing. The time counts in the team report and in your own progress.",
       "teamToday": "Your focus here today {{time}}"
     },
+    "track": {
+      "start": "Track time",
+      "startNamed": "Track time: {{title}}",
+      "pauseNamed": "Pause: {{title}}",
+      "of": "of {{time}}",
+      "week": "{{time}} this week"
+    },
     "manual": {
       "title": "Log manually",
       "prompt": "Forgot to start the timer?",
@@ -1149,10 +1161,11 @@
       },
       "emptyTitle": "No time entries yet",
       "emptyDescription": "Start the timer when you study or work. This page will show how long you focus and when you focus the most.",
-      "todayScore": "Today's score {{score}} of 100",
       "todayStreak_one": "Target reached {{count}} day in a row",
       "todayStreak_other": "Target reached {{count}} days in a row",
-      "openStats": "Open Progress"
+      "openStats": "Open Progress",
+      "focusToday": "Focus today",
+      "targetNote": "Target {{time}}"
     },
     "teamSchedule": {
       "hint": "This team's meetings, along with its task deadlines.",
@@ -1172,7 +1185,8 @@
       "noDue": "No due date",
       "add": "Add",
       "empty": "Write the task first.",
-      "failed": "Could not save the task. Try again."
+      "failed": "Could not save the task. Try again.",
+      "added": "Task added"
     },
     "colors": {
       "blue": "Blue",
@@ -3834,11 +3848,13 @@
     },
     "today": {
       "title": "Money this month",
-      "daily": "{{amount}} today for {{names}}",
       "left": "{{amount}} left",
       "over": "{{amount}} over",
       "daysLeft_one": "{{count}} day until payday",
-      "daysLeft_other": "{{count}} days until payday"
+      "daysLeft_other": "{{count}} days until payday",
+      "allowed": "Can spend today",
+      "monthLeft": "{{amount}} left this month",
+      "add": "Expense"
     },
     "settings": {
       "daily": "Daily money",

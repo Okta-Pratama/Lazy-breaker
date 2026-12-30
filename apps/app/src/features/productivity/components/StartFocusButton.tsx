@@ -1,17 +1,11 @@
-import { Button, type ButtonProps } from '@lazy-breaker/ui';
+import { Button } from '@lazy-breaker/ui';
 import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTimerStore } from '../lib/timer-store';
 import { useRunningSession } from '../lib/use-timer';
 
-/** Membuka lembar mulai sesi dari halaman lain, dengan catatannya sudah terisi. */
-export function StartFocusButton({
-  note,
-  variant,
-}: {
-  note: string | null;
-  variant: ButtonProps['variant'];
-}) {
+/** Membuka lembar mulai sesi dari halaman lain. */
+export function StartFocusButton() {
   const { t } = useTranslation();
   const running = useRunningSession();
   const requestStart = useTimerStore((s) => s.requestStart);
@@ -20,9 +14,8 @@ export function StartFocusButton({
   return (
     <Button
       size="lg"
-      variant={variant}
       onClick={() =>
-        requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false, note })
+        requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false })
       }
     >
       <Play className="size-4 fill-current" aria-hidden="true" strokeWidth={1.75} />

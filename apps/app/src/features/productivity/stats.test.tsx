@@ -221,19 +221,14 @@ describe('Perkembangan', () => {
     expect(lines[2]).toBe(`2026-12-09,08:00,09:30,Ngoding,Timer,90,0,"'=SUM(A1), ""rapi""",4`);
   }, 20_000);
 
-  it('Hari Ini memakai skor yang sama, dengan rincian yang sama', async () => {
+  it('Hari Ini menulis waktu fokus yang sama, tanpa skor, dan membuka Perkembangan', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     await seed(db);
-    const card = await region('Sejauh ini');
-    await user.click(
-      await within(card).findByRole('button', { name: 'Skor hari ini 50 dari 100' }),
-    );
-    const detail = await screen.findByRole('dialog', { name: 'Skor hari ini' });
-    expect(within(detail).getByText('50 dari 100')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await user.click(within(card).getByRole('link', { name: 'Waktu fokus' }));
+    const card = await region('Ringkasan');
+    expect(await within(card).findByText(/^1\sjam 30\smnt$/)).toBeInTheDocument();
+    expect(within(card).queryByText(/Skor/)).toBeNull();
+    await user.click(within(card).getByRole('link', { name: 'Fokus hari ini' }));
     expect(
       await screen.findByRole('heading', { name: 'Perkembangan', level: 1 }),
     ).toBeInTheDocument();

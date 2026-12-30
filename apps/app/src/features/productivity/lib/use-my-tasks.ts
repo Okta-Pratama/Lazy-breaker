@@ -11,6 +11,8 @@ export interface MyTask {
   /** Nama ruang timnya; `null` = Ruang Pribadi. */
   team: string | null;
   status: DueStatus | null;
+  /** Boleh mengerjakannya; di ruang yang hanya boleh dilihat tidak ada tombol apa pun. */
+  editable: boolean;
   /** Kolom "selesai" papannya; `null` = tidak ada, atau saya hanya boleh melihat ruang itu. */
   doneColumn: RowOf<'board_columns'> | null;
 }
@@ -57,13 +59,14 @@ export function useMyTasks(
       const board = active.get(card.board_id);
       const space = spaceOf.get(card.space_id);
       if (!board) return [];
-      const editable = space && can(space.role, 'edit_content', space.kind);
+      const editable = Boolean(space && can(space.role, 'edit_content', space.kind));
       return [
         {
           card,
           board,
           team: space?.kind === 'team' ? space.space.name : null,
           status,
+          editable,
           doneColumn: (editable && doneColumns.get(board.id)) || null,
         },
       ];

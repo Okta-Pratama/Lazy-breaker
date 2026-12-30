@@ -1,8 +1,7 @@
 import { activeMute } from '@lazy-breaker/core';
-import { ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useNow } from '@/features/schedule';
+import { SummaryRow } from '@/shared/SummaryRow';
 import { formatRing } from '../lib/format';
 import { useAlarms, useWakeSettings } from '../lib/hooks';
 
@@ -14,14 +13,12 @@ export function TodayAlarm() {
   const settings = useWakeSettings();
   if (!alarms?.next?.at || !settings || activeMute(settings.alarmMute, now)) return null;
   const { next, timeZone } = alarms;
+  if (!next.at) return null;
   return (
-    <div className="relative flex flex-wrap items-baseline justify-between gap-x-4 py-3 lg:py-2">
-      <Link to="/guard" className={`font-medium ${ROW_LINK_CLASS}`}>
-        {t('wakeup.nextAlarm')}
-      </Link>
-      <span className="text-sm text-muted-foreground tabular-nums">
-        {next.at ? formatRing(next.at, { now, timeZone, locale: i18n.language, t }) : null}
-      </span>
-    </div>
+    <SummaryRow
+      to="/guard"
+      label={t('wakeup.nextAlarm')}
+      value={formatRing(next.at, { now, timeZone, locale: i18n.language, t })}
+    />
   );
 }

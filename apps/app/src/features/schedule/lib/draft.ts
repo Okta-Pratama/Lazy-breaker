@@ -24,6 +24,7 @@ export type GuardModeValue = RowOf<'events'>['guard_mode'];
 
 export const CATEGORIES = [
   'kuliah',
+  'belajar',
   'kerja',
   'pribadi',
   'olahraga',
@@ -57,12 +58,13 @@ export interface EventDraft {
   sound: EventSound;
 }
 
-/** Default dari kategori (03 §3.2): kuliah & kerja = Fokus + Wajib, tidur = Ketat + Wajib. */
+/** Default dari kategori (03 §3.2): kuliah & kerja = Fokus + Wajib, belajar = Fokus, tidur = Ketat + Wajib. */
 export function categoryDefaults(category: string): {
   guardMode: GuardModeValue;
   priority: 1 | 2 | 3;
 } {
   if (category === 'kuliah' || category === 'kerja') return { guardMode: 'focus', priority: 3 };
+  if (category === 'belajar') return { guardMode: 'focus', priority: 2 };
   if (category === 'tidur') return { guardMode: 'strict', priority: 3 };
   return { guardMode: 'none', priority: 2 };
 }

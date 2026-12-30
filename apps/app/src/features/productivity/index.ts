@@ -1,9 +1,11 @@
 import { redirect, type RouteObject } from 'react-router';
 
-export { StartFocusButton } from './components/StartFocusButton';
+export { AddTaskButton } from './components/AddTaskButton';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';
 export { TodayTasks } from './components/TodayTasks';
+export { TrackTime } from './components/TrackTime';
+export { isTracked, useTrackSchedule } from './lib/use-track-schedule';
 
 // Dipakai Lazy Guard (04 §2.7): sesi diakhiri saat aplikasi terbatas dibuka di tengah sesi.
 export { finishSession } from './lib/timer-actions';

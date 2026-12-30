@@ -161,7 +161,10 @@ describe('Waktu Santai di web', () => {
 
   it('Hari Ini ikut menampilkan sisa Waktu Santai begitu ada datanya', async () => {
     const { db } = await renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Sejauh ini' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Tutup panduan Mulai dari sini' }),
+    );
+    const section = await screen.findByRole('region', { name: 'Ringkasan' });
     expect(within(section).queryByText('Waktu Santai')).toBeNull();
     await seedLedger(db, today());
     expect(await within(section).findByRole('link', { name: 'Waktu Santai' })).toHaveAttribute(

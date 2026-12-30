@@ -84,10 +84,10 @@ describe('buku sendiri', () => {
     );
   });
 
-  it('muncul di Lanjutkan (Hari Ini) dan di profil', async () => {
+  it('muncul di Terakhir dibuka (Hari Ini) dan di profil', async () => {
     const { db, router } = await renderApp('/');
     const book = await add(db);
-    const next = await screen.findByRole('region', { name: 'Lanjutkan' });
+    const next = await screen.findByRole('region', { name: 'Terakhir dibuka' });
     expect(within(next).getByRole('link', { name: 'Basis Data' })).toHaveAttribute(
       'href',
       `/notebooks/${book.id}`,

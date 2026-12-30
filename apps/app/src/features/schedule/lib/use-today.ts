@@ -27,7 +27,7 @@ export interface TodaySchedule {
   hasEvents: boolean;
   hasSleepEvent: boolean;
   checkins: ReadonlyMap<string, RowOf<'checkins'>>;
-  /** Semua kejadian hari ini, untuk garis hari. */
+  /** Semua kejadian hari ini. */
   todays: Occurrence[];
   /** Kegiatan yang sedang dijalani; yang lain yang bersamaan ada di `upcoming`. */
   main: Occurrence | null;
@@ -38,8 +38,8 @@ export interface TodaySchedule {
   past: Occurrence[];
   /** Mulai dari sini sudah hari berikutnya. */
   dayEnd: Date;
-  /** Sholat berikutnya dan celahnya di antara kegiatan. */
-  prayer: { key: string; gap: { start: Date; end: Date } | null; inSleep: boolean } | null;
+  /** Sholat berikutnya, dan apakah ada celah untuknya di antara kegiatan. */
+  prayer: { key: string; hasGap: boolean; inSleep: boolean } | null;
   /** Jadwal Wajib yang sudah lama selesai tetapi belum ditandai (03 §3.5). */
   ask: Occurrence[];
   /** Menit kurang dari batas tidur sehat, bila tidur hari ini terlalu pendek. */
@@ -95,7 +95,7 @@ export function useTodaySchedule(): TodaySchedule | null {
       prayer: nextPrayer
         ? {
             key: nextPrayer.key,
-            gap: findPrayerGaps(nextPrayer, busy)[0] ?? null,
+            hasGap: findPrayerGaps(nextPrayer, busy).length > 0,
             // Tanpa celah hanya karena jam tidur (umumnya Subuh) bukan bentrok kegiatan.
             inSleep:
               findPrayerGaps(

@@ -168,7 +168,6 @@
     "now": "Sekarang",
     "free": "Waktu luang",
     "next": "Berikutnya",
-    "prayerGap": "ada celah {{start}}–{{end}}",
     "prayerNoGap": "tidak ada celah",
     "noLocation": "Atur lokasi agar waktu sholat muncul",
     "askTitle": "Sudah selesai?",
@@ -183,21 +182,26 @@
       "withName": "{{greeting}}, {{name}}"
     },
     "gettingStarted": {
-      "title": "Mulai di sini",
+      "title": "Mulai dari sini",
+      "intro": "Pilih satu dulu. Isi halaman ini muncul sesuai yang kamu pakai.",
       "progress": "{{done}} dari {{total}} selesai",
-      "dismiss": "Tutup panduan Mulai di sini",
+      "dismiss": "Tutup panduan Mulai dari sini",
       "steps": {
         "schedule": {
-          "title": "Buat jadwal pertamamu",
-          "body": "Kuliah, kerja, atau acara. Kamu akan diingatkan sebelum mulai."
+          "title": "Buat jadwal pertama",
+          "body": "Kamu diingatkan sebelum mulai"
         },
         "focus": {
-          "title": "Jalankan timer fokus pertama",
-          "body": "Tulis yang sedang dikerjakan, lalu tekan Mulai."
+          "title": "Coba catat waktu",
+          "body": "Tahu berapa lama kamu belajar atau bekerja"
         },
         "finance": {
           "title": "Atur keuangan",
-          "body": "Isi tanggal gajian, gaji langsung dibagi ke pos-pos."
+          "body": "Tahu berapa yang boleh dipakai tiap hari"
+        },
+        "prayer": {
+          "title": "Tampilkan waktu sholat",
+          "body": "Pilih kotamu"
         }
       }
     },
@@ -206,20 +210,20 @@
     "past_other": "{{count}} sudah lewat",
     "until": "Sampai {{time}}, sisa {{left}}",
     "nothingLeft": "Tidak ada jadwal lagi hari ini.",
+    "freeFor": "Luang {{time}}",
     "empty": "Belum ada rencana hari ini.",
     "addFirst": "Tambahkan kuliah, kerja, atau acara pertamamu.",
     "allPast": "Semuanya sudah lewat.",
     "tomorrow": "besok",
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
-    "soFar": "Sejauh ini",
     "seeSchedule": "Lihat jadwal",
-    "continue": "Lanjutkan",
-    "add": "Tambah",
+    "continue": "Terakhir dibuka",
     "noLocationDismiss": "Tutup petunjuk lokasi",
     "zone": "Perangkat ini memakai jam {{device}}, sedangkan jadwalmu memakai jam {{zone}}.",
     "zoneUse": "Ganti ke {{device}}",
-    "zoneKeep": "Tetap {{zone}}"
+    "zoneKeep": "Tetap {{zone}}",
+    "summary": "Ringkasan"
   },
   "schedule": {
     "title": "Jadwal",
@@ -264,6 +268,7 @@
     },
     "categories": {
       "kuliah": "Kuliah",
+      "belajar": "Belajar",
       "kerja": "Kerja",
       "pribadi": "Pribadi",
       "olahraga": "Olahraga",
@@ -897,6 +902,13 @@
       "teamHint": "Tekan tombol putar di sebuah tugas untuk mulai fokus. Waktunya masuk laporan tim dan Perkembanganmu.",
       "teamToday": "Fokusmu di sini hari ini {{time}}"
     },
+    "track": {
+      "start": "Catat waktu",
+      "startNamed": "Catat waktu: {{title}}",
+      "pauseNamed": "Jeda: {{title}}",
+      "of": "dari {{time}}",
+      "week": "pekan ini {{time}}"
+    },
     "manual": {
       "title": "Catat manual",
       "prompt": "Lupa menyalakan timer?",
@@ -1149,10 +1161,11 @@
       },
       "emptyTitle": "Belum ada catatan waktu",
       "emptyDescription": "Nyalakan timer saat belajar atau bekerja. Di sini kamu akan melihat berapa lama kamu fokus dan jam berapa kamu paling fokus.",
-      "todayScore": "Skor hari ini {{score}} dari 100",
       "todayStreak_one": "{{count}} hari berturut-turut mencapai target",
       "todayStreak_other": "{{count}} hari berturut-turut mencapai target",
-      "openStats": "Buka Perkembangan"
+      "openStats": "Buka Perkembangan",
+      "focusToday": "Fokus hari ini",
+      "targetNote": "Target {{time}}"
     },
     "teamSchedule": {
       "hint": "Rapat tim ini, bersama tenggat tugasnya.",
@@ -1172,7 +1185,8 @@
       "noDue": "Tanpa tenggat",
       "add": "Tambah",
       "empty": "Tulis dulu tugasnya.",
-      "failed": "Tugas gagal disimpan. Coba lagi."
+      "failed": "Tugas gagal disimpan. Coba lagi.",
+      "added": "Tugas ditambahkan"
     },
     "colors": {
       "blue": "Biru",
@@ -3834,11 +3848,13 @@
     },
     "today": {
       "title": "Uang bulan ini",
-      "daily": "Jatah hari ini {{amount}} untuk {{names}}",
       "left": "Sisa {{amount}}",
       "over": "Lewat {{amount}}",
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
-      "daysLeft_other": "{{count}} hari lagi sampai gajian"
+      "daysLeft_other": "{{count}} hari lagi sampai gajian",
+      "allowed": "Boleh dipakai hari ini",
+      "monthLeft": "Sisa bulan ini {{amount}}",
+      "add": "Uang keluar"
     },
     "settings": {
       "daily": "Uang harian",
