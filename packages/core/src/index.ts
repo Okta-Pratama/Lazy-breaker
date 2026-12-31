@@ -4,7 +4,6 @@ export * from './schemas';
 export * from './books';
 export * from './schedule';
 export * from './productivity';
-export * from './ruler';
 export * from './sky';
 export * from './notices';
 export * from './notebook';
