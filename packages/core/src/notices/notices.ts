@@ -102,6 +102,29 @@ export const countUnread = (
   filter: NoticeFilter,
 ): number => filterNotices(list, filter).filter((n) => isUnread(n, read)).length;
 
+export interface NoticeGroups {
+  /** Belum dibaca. */
+  fresh: Notice[];
+  /** Jadwal dan sholat: cukup satu baris kecil, tidak pernah menunggu dibaca. */
+  schedule: Notice[];
+  /** Sudah dibaca. */
+  past: Notice[];
+}
+
+/** Dikelompokkan menurut yang perlu dibuka lebih dulu, urutan di dalamnya tetap (About #269). */
+export function groupNotices(list: readonly Notice[], read: NoticeRead): NoticeGroups {
+  const waits = list.filter((n) => WAITS.has(n.kind));
+  return {
+    fresh: waits.filter((n) => isUnread(n, read)),
+    schedule: list.filter((n) => !WAITS.has(n.kind)),
+    past: waits.filter((n) => !isUnread(n, read)),
+  };
+}
+
+/** Yang disebut di samping kotak surat: uang dulu karena ada tanggalnya, lalu yang terbaru. */
+export const noticeToMention = (fresh: readonly Notice[]): Notice | undefined =>
+  fresh.find((n) => n.kind === 'money') ?? fresh[0];
+
 export type NoticeDay = 'today' | 'yesterday' | 'earlier';
 
 export function noticeDay(at: string, now: Date, timeZone: string): NoticeDay {

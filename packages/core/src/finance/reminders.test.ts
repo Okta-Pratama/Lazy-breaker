@@ -62,6 +62,10 @@ describe('planFinanceReminders (12 §6)', () => {
       ['Cicilan motor', 1440, '2027-01-04T02:00:00.000Z'],
       ['Cicilan motor', 0, '2027-01-05T02:00:00.000Z'],
     ]);
+    expect(later.every((b) => b.actions.join() === 'paid')).toBe(true);
+    expect(
+      items.filter((i) => i.kind !== 'finance_bill').every((i) => i.actions.length === 0),
+    ).toBe(true);
     expect(later.map((b) => [b.channel, b.amount])).toEqual([
       ['uang', 850_000],
       ['uang', 850_000],

@@ -53,7 +53,7 @@ export function planFinanceReminders(input: {
       startsAt: offsetMinutes > 0 ? addDayIso(iso) : iso,
       durationMinutes: 0,
       ...(amount === undefined ? {} : { amount }),
-      actions: [],
+      actions: kind === 'finance_bill' ? ['paid'] : [],
     });
   };
 

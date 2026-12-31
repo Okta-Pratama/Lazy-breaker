@@ -240,7 +240,7 @@ export function planCardReminders(
         at: new Date(at).toISOString(),
         startsAt: card.due_at,
         durationMinutes: 0,
-        actions: [],
+        actions: ['finish' as const],
       },
     ];
   });

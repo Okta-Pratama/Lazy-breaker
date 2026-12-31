@@ -3,9 +3,11 @@ import {
   countUnread,
   dueNotices,
   filterNotices,
+  groupNotices,
   isUnread,
   mergeNotices,
   noticeDay,
+  noticeToMention,
   type Notice,
 } from './notices';
 
@@ -118,4 +120,30 @@ it('noticeDay memakai tanggal di zona pengguna', () => {
   expect(noticeDay('2026-12-29T17:30:00.000Z', NOW, TZ)).toBe('today');
   expect(noticeDay('2026-12-29T16:30:00.000Z', NOW, TZ)).toBe('yesterday');
   expect(noticeDay('2026-12-27T16:30:00.000Z', NOW, TZ)).toBe('earlier');
+});
+
+describe('groupNotices', () => {
+  const read = { before: '2026-12-30T00:00:00.000Z', ids: ['3'] };
+  const list = [
+    notice({ id: '1', kind: 'task' }),
+    notice({ id: '2', kind: 'schedule' }),
+    notice({ id: '3', kind: 'team' }),
+    notice({ id: '4', kind: 'money' }),
+    notice({ id: '5', kind: 'prayer' }),
+    notice({ id: '6', kind: 'advice', at: '2026-12-28T02:00:00.000Z' }),
+  ];
+  const ids = (items: readonly Notice[]) => items.map((n) => n.id);
+
+  it('yang belum dibaca, jadwal, dan yang sudah dibaca terpisah tanpa ada yang hilang', () => {
+    const groups = groupNotices(list, read);
+    expect(ids(groups.fresh)).toEqual(['1', '4']);
+    expect(ids(groups.schedule)).toEqual(['2', '5']);
+    expect(ids(groups.past)).toEqual(['3', '6']);
+  });
+
+  it('yang disebut lebih dulu adalah uang, lalu yang terbaru', () => {
+    expect(noticeToMention(groupNotices(list, read).fresh)?.id).toBe('4');
+    expect(noticeToMention(list.slice(0, 1))?.id).toBe('1');
+    expect(noticeToMention([])).toBeUndefined();
+  });
 });

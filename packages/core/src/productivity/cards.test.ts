@@ -307,7 +307,7 @@ describe('planCardReminders', () => {
     completed_at: null,
     deleted_at: null,
   };
-  it('pengingat 1 jam sebelum tenggat, kanal jadwal, tanpa tombol aksi', () => {
+  it('pengingat 1 jam sebelum tenggat, kanal tugas, dengan tombol selesai', () => {
     const items = planCardReminders(
       [{ ...base, due_at: wib('2026-12-09', '15:00').toISOString() }],
       {
@@ -324,7 +324,7 @@ describe('planCardReminders', () => {
       offsetMinutes: 60,
       at: wib('2026-12-09', '14:00').toISOString(),
       startsAt: wib('2026-12-09', '15:00').toISOString(),
-      actions: [],
+      actions: ['finish'],
     });
   });
   it('melewati kartu selesai, terhapus, tanpa tenggat, lewat, atau di luar horizon', () => {
