@@ -6,6 +6,11 @@ export { TodayAlarm } from './components/TodayAlarm';
 export { TodayMuted } from './components/TodayMuted';
 export { WakeSync } from './components/WakeSync';
 
+// Asisten: alarm dari percakapan.
+export { describeEvery } from './lib/describe';
+export { notifyWakeChanged } from './lib/events';
+export { useAddAlarm } from './lib/use-add-alarm';
+
 export const wakeupRoutes: RouteObject[] = [
   // Daftar alarm kini di Alarm & Kunci (About #167); alamat lama tetap jalan.
   { path: 'wakeup', loader: () => redirect('/guard') },
