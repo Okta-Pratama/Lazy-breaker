@@ -22,15 +22,19 @@ import { fileURLToPath } from 'node:url';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const res = join(app, 'android/app/src/main/res');
-const CHARCOAL = '#343434';
+// Simbol dan tulisan putih di atas biru (About #270); warna di berkas aslinya tidak diubah.
+const BLUE = '#2a6aa3';
 
 const source = readFileSync(join(app, 'brand/logo-horizontal.svg'), 'utf8');
-const paths = source.match(/<path [^>]*\/>/g);
+const paths = source
+  .match(/<path [^>]*\/>/g)
+  ?.map((path) => path.replace(/fill="[^"]*"/, 'fill="#ffffff"'));
 if (paths?.length !== 3) throw new Error('Logo harus berisi 3 path: badan, aksen, tulisan.');
-const mark = paths.slice(0, 2).join('');
+// Garis tepi 1 menutup sela tipis di sambungan kedua bagian simbolnya.
+const mark = `<g stroke="#ffffff">${paths.slice(0, 2).join('')}</g>`;
 // Kotak batas simbol dan logo lengkap di koordinat berkas asli.
 const MARK = { x: 44.15, y: 38.39, w: 100.62, h: 87.22, body: mark };
-const FULL = { x: 44.15, y: 38.39, w: 486.59, h: 87.22, body: paths.join('') };
+const FULL = { x: 44.15, y: 38.39, w: 486.59, h: 87.22, body: mark + paths[2] };
 
 /** Seni di tengah kanvas; `ratio` = lebar seni dibanding sisi terpendek kanvas. */
 function compose(width, height, ratio, art, background = '') {
@@ -40,10 +44,8 @@ function compose(width, height, ratio, art, background = '') {
   const place = `translate(${dx.toFixed(3)} ${dy.toFixed(3)}) scale(${scale.toFixed(5)})`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${background}<g transform="${place}">${art.body}</g></svg>`;
 }
-const rounded = (size) =>
-  `<rect width="${size}" height="${size}" rx="${size * 0.22}" fill="${CHARCOAL}"/>`;
 const circle = (size) =>
-  `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${CHARCOAL}"/>`;
+  `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${BLUE}"/>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -54,17 +56,17 @@ async function png(file, width, height, svg) {
 }
 
 // Web
-const favicon = compose(64, 64, 0.7, MARK, rounded(64)).replace(' width="64" height="64"', '');
+const favicon = compose(64, 64, 0.62, MARK, circle(64)).replace(' width="64" height="64"', '');
 writeFileSync(join(app, 'public/favicon.svg'), `${favicon}\n`);
 const icons = join(app, 'public/icons');
 mkdirSync(icons, { recursive: true });
-const square = (size) => `<rect width="${size}" height="${size}" fill="${CHARCOAL}"/>`;
+const square = (size) => `<rect width="${size}" height="${size}" fill="${BLUE}"/>`;
 for (const size of [192, 512]) {
   await png(
     join(icons, `icon-${size}.png`),
     size,
     size,
-    compose(size, size, 0.7, MARK, rounded(size)),
+    compose(size, size, 0.62, MARK, circle(size)),
   );
 }
 // Maskable & iOS dipotong sistem: latar penuh, simbol di dalam lingkaran aman 80%.
@@ -82,7 +84,7 @@ for (const [name, factor] of Object.entries(densities)) {
     join(dir, 'ic_launcher.png'),
     legacy,
     legacy,
-    compose(legacy, legacy, 0.7, MARK, rounded(legacy)),
+    compose(legacy, legacy, 0.62, MARK, circle(legacy)),
   );
   await png(
     join(dir, 'ic_launcher_round.png'),
@@ -103,13 +105,13 @@ for (const dir of readdirSync(res).filter((name) => /^drawable(-(land|port)-.+)?
   const file = join(res, dir, 'splash.png');
   const header = readFileSync(file);
   const [width, height] = [header.readUInt32BE(16), header.readUInt32BE(20)];
-  const background = `<rect width="${width}" height="${height}" fill="${CHARCOAL}"/>`;
+  const background = `<rect width="${width}" height="${height}" fill="${BLUE}"/>`;
   await png(file, width, height, compose(width, height, 0.6, FULL, background));
 }
 
 // Windows: `tauri icon` juga membuat folder android/ios; ambil hanya berkas yang memang dipakai.
 const temp = mkdtempSync(join(tmpdir(), 'lazy-breaker-icons-'));
-await png(join(temp, 'source.png'), 1024, 1024, compose(1024, 1024, 0.7, MARK, rounded(1024)));
+await png(join(temp, 'source.png'), 1024, 1024, compose(1024, 1024, 0.62, MARK, circle(1024)));
 await browser.close();
 const output = join(temp, 'icons');
 execFileSync('pnpm', ['exec', 'tauri', 'icon', join(temp, 'source.png'), '-o', output], {

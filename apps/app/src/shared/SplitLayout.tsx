@@ -20,7 +20,7 @@ export function SplitLayout({ children, className }: { children: ReactNode; clas
   return (
     <div className="flex min-h-dvh">
       <aside className="ink-panel sticky top-0 hidden h-dvh w-[44%] max-w-[640px] shrink-0 flex-col justify-between p-14 lg:flex">
-        <Logo className="h-10 self-start" />
+        <Logo className="h-12 self-start" />
         <div>
           <p className="max-w-md text-3xl font-semibold leading-tight tracking-tight text-balance">
             {t('app.tagline')}

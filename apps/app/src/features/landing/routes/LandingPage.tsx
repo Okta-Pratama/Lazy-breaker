@@ -43,7 +43,7 @@ export function Component() {
         >
           <a href="#main" className="mr-auto flex min-w-0 items-center">
             {/* Boleh menyusut supaya tombol di kanan tetap muat di HP sempit. */}
-            <Logo className="h-6 min-w-0 shrink sm:h-8" />
+            <Logo className="h-7 min-w-0 shrink sm:h-9" />
           </a>
           <a href="#features" className={NAV_LINK}>
             {t('landing.nav.features')}
@@ -123,7 +123,7 @@ export function Component() {
             'flex flex-col gap-3 py-8 text-base text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
           )}
         >
-          <Logo className="h-6 self-start text-foreground sm:self-auto" />
+          <Logo className="h-7 self-start text-foreground sm:self-auto" />
           <span>{t('landing.footer', { year: 2026 })}</span>
         </div>
       </footer>

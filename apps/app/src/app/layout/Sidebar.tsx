@@ -95,7 +95,7 @@ export function Sidebar() {
         )}
       >
         <div className="flex shrink-0 pt-6 pb-6 pl-[37px] can-hover:pl-[21px]">
-          <Logo className="h-[26px]" wordClassName={cn('opacity-0', REVEAL)} />
+          <Logo className="h-[30px]" wordClassName={cn('opacity-0', REVEAL)} />
         </div>
         <nav
           aria-label={t('nav.main')}

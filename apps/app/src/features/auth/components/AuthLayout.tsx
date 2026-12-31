@@ -18,7 +18,7 @@ export function AuthLayout({
   useDocumentTitle(title);
   return (
     <SplitLayout className="justify-center max-lg:min-h-dvh">
-      <Logo className="mb-8 h-8 self-start lg:hidden" />
+      <Logo className="mb-8 h-9 self-start lg:hidden" />
       <h1 className="text-2xl font-semibold leading-tight tracking-tight">{title}</h1>
       {description ? <p className="mt-1.5 text-sm text-muted-foreground">{description}</p> : null}
       <div className="mt-8">{children}</div>
