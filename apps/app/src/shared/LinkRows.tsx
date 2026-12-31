@@ -8,6 +8,8 @@ import type { BackState } from './use-back-to';
 interface RowContent {
   /** Untuk daftar pilihan halaman; baris di dalam satu bagian Pengaturan tanpa ikon. */
   icon?: LucideIcon;
+  /** Gambar kecil sebagai ganti ikon, mis. bagian Pengaturan di HP. */
+  picture?: ReactNode;
   title: ReactNode;
   note?: ReactNode;
 }
@@ -18,17 +20,19 @@ export interface LinkRowItem extends RowContent {
 
 const ROW = 'relative flex items-center gap-4 py-4 lg:py-3';
 /** Lebih rapat, supaya semua bagian Pengaturan terlihat di satu layar HP. */
-const TIGHT = 'py-2.5';
+const TIGHT = 'py-2';
 const TITLE = 'block max-w-full text-left leading-snug font-medium wrap-break-word';
 
 function RowBody({
   icon: Icon,
+  picture,
   note,
   children,
 }: Omit<RowContent, 'title'> & { children: ReactNode }) {
   return (
     <>
       {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} /> : null}
+      {picture ? <div className="w-15 shrink-0">{picture}</div> : null}
       <div className="min-w-0 flex-1">
         {children}
         {note ? (

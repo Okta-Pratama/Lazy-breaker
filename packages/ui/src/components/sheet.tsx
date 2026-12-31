@@ -91,13 +91,31 @@ export function SheetTitle({ className, ...props }: ComponentProps<typeof SheetP
  * Judul dan tombol tutup untuk panel setinggi layar, tetap terlihat saat isinya digulir. Di HP panel
  * itu menutup seluruh layar, jadi tidak ada latar yang bisa diketuk untuk keluar.
  */
-export function SheetHeader({ children, closeLabel }: { children: ReactNode; closeLabel: string }) {
+export function SheetHeader({
+  children,
+  closeLabel,
+  quiet = false,
+  picture,
+}: {
+  children: ReactNode;
+  closeLabel: string;
+  /** Isinya punya judul besar sendiri, jadi nama panelnya cukup kecil. */
+  quiet?: boolean;
+  /** Gambar kecil di ujung judul, berdiri di garis tanah seperti kepala halaman. */
+  picture?: ReactNode;
+}) {
   return (
     <div
       data-slot="sheet-header"
-      className="sticky top-0 z-10 -mx-5 -mb-4 flex items-center justify-between gap-4 bg-popover pt-[max(0.75rem,env(safe-area-inset-top))] pr-2 pb-2 pl-5 sm:-mx-6 sm:pr-3 sm:pl-6"
+      className={cn(
+        'sticky top-0 z-10 -mx-5 flex items-center justify-between gap-4 bg-popover pt-[max(0.75rem,env(safe-area-inset-top))] pr-2 pl-5 sm:-mx-6 sm:pr-3 sm:pl-6',
+        picture ? 'mb-1 border-b-[3px] border-art-leaf' : '-mb-4 pb-2',
+      )}
     >
-      <SheetTitle>{children}</SheetTitle>
+      <SheetTitle className={quiet ? 'text-sm font-normal text-muted-foreground' : undefined}>
+        {children}
+      </SheetTitle>
+      {picture ? <div className="-mb-px ml-auto w-24 shrink-0 self-end">{picture}</div> : null}
       <SheetClose asChild>
         <Button variant="ghost" size="icon" aria-label={closeLabel}>
           <X aria-hidden="true" strokeWidth={1.75} />

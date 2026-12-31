@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { COVER_CLASS } from './cover';
+import { BalloonScene } from './pictures/BalloonScene';
 import { ProfilePhoto } from './ProfilePhoto';
 
 /** Kepala halaman profil: sampul selebar layar di HP, foto, nama, kesibukan, dan tentang. */
@@ -32,11 +33,17 @@ export function ProfileHeader({
     <header>
       <div
         className={cn(
-          '-mx-5 -mt-6 h-32 px-2 pt-2 sm:mx-0 sm:mt-0 sm:h-44 sm:rounded-lg',
+          'relative -mx-5 -mt-6 h-40 overflow-hidden px-2 pt-2 sm:mx-0 sm:mt-0 sm:h-52 sm:rounded-lg',
           COVER_CLASS[cover],
         )}
       >
-        <Button asChild variant="ghost" size="icon" className="text-current hover:bg-current/10">
+        <BalloonScene className="absolute inset-0 size-full" />
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="relative text-current hover:bg-current/10"
+        >
           <Link to={backTo} aria-label={t('common.back')}>
             <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
           </Link>
@@ -46,7 +53,7 @@ export function ProfileHeader({
         <ProfilePhoto
           path={photoPath}
           name={name}
-          className="-mt-10 size-20 border-4 border-background text-xl"
+          className="relative -mt-10 size-20 border-4 border-background text-xl"
         />
         <div className="pt-3">{action}</div>
       </div>

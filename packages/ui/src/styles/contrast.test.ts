@@ -49,6 +49,8 @@ const pairs: Array<[string, string]> = [
   ['sky', 'sky-soft'], // label di atas sorotan langit muda
   ['sky-foreground', 'sky'],
   ['foreground', 'sky-soft'],
+  // Nama aplikasi dan semboyannya di atas langit halaman masuk.
+  ['foreground', 'art-sky'],
   // Panel langit (gaya-desain §5).
   ['ink-panel-foreground', 'ink-panel'],
   ['ink-panel-muted', 'ink-panel'],

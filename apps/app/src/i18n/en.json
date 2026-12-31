@@ -755,6 +755,8 @@
       "checklistItem": "New item",
       "checklistRemove": "Remove item {{text}}",
       "labels": "Labels",
+      "labelsPick": "Choose labels",
+      "labelsClose": "Close label choices",
       "priority": "Priority",
       "priorities": {
         "1": "Low",
@@ -974,7 +976,7 @@
       "boardTime": "{{time}} worked",
       "cardTime": "Time spent {{time}}",
       "runningCard": "Timer running",
-      "cardHistory": "Time history",
+      "cardHistory": "Time spent",
       "errors": {
         "order": "End time must be after start time.",
         "future": "The end time has not passed yet.",
@@ -984,7 +986,8 @@
       "ownOnly": "The time you recorded, including work on team tasks.",
       "title": "Time log",
       "open": "Open time log",
-      "todayTitle": "Focus today"
+      "todayTitle": "Focus today",
+      "todayHead": "Logged today"
     },
     "settings": {
       "timerTitle": "Timer",
@@ -2236,10 +2239,9 @@
     },
     "stats": {
       "title": "Free Time",
-      "left": "Left today",
-      "over": "Over today",
+      "left": "Free time left",
+      "over": "Free time over",
       "used": "{{used}} of {{granted}} used, counted across all your devices.",
-      "uncounted": "Not calculated yet today",
       "week": "Last 7 days",
       "today": "Today",
       "dayOf": "{{day}}, {{used}} of the {{granted}} allowance",
@@ -2256,7 +2258,8 @@
       "times_other": "{{count}} times",
       "uptime": "Lock was on",
       "byApp": "Most used apps",
-      "category": "{{name}} {{time}}"
+      "category": "{{name}} {{time}}",
+      "uncountedNote": "Not counted yet today."
     },
     "setup": {
       "title": "Set up app lock",
@@ -3009,6 +3012,7 @@
   },
   "settings": {
     "title": "Settings",
+    "subtitle": "Set it up your way.",
     "appearance": "Appearance",
     "theme": "Theme",
     "themeSystem": "Match device",
@@ -3874,7 +3878,8 @@
         "pocket": "Pocket",
         "amount": "Amount",
         "note": "Note"
-      }
+      },
+      "spentTitle": "Money out"
     },
     "today": {
       "title": "Money this month",
@@ -4078,10 +4083,10 @@
     "saveFailed": "Your profile couldn't be saved. Try again.",
     "cover": "Cover",
     "covers": {
-      "charcoal": "Navy, diagonal lines",
-      "paper": "Paper, grid",
-      "sky": "Blue, diagonal lines",
-      "slate": "Gray, ruled lines"
+      "charcoal": "Hot-air balloons at midday",
+      "paper": "Hot-air balloons in the afternoon",
+      "sky": "Hot-air balloons in the morning",
+      "slate": "Hot-air balloons at night"
     },
     "name": "Name",
     "headline": "What you do",

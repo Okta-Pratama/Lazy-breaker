@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Capabilities } from '@lazy-breaker/platform';
 import { Link } from 'react-router';
+import { PictureHead } from './PictureHead';
 import { isAndroidOnly } from './is-android-only';
 import type { BackState } from './use-back-to';
 import { useDocumentTitle } from './use-document-title';
@@ -11,7 +12,9 @@ import { useDocumentTitle } from './use-document-title';
 /** Lebar & jarak halaman yang sama di semua layar utama. */
 // PC: memakai lebar layar (maks. 1280px, sidebar kini hanya selebar ikon) dengan jarak lega, bukan
 // kolom sempit ala HP (About #155, #164).
-export const PAGE_CLASS = 'mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14';
+// Halaman berisi formulir bertombol Simpan mengisi tinggi layar HP, supaya tombolnya di tepi bawah.
+const FILL = 'max-lg:has-[[data-save-bar]]:flex max-lg:has-[[data-save-bar]]:flex-col';
+export const PAGE_CLASS = `mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14 ${FILL} max-lg:has-[[data-save-bar]]:min-h-[calc(100dvh-env(safe-area-inset-top))]`;
 
 export interface PageHeaderProps {
   title: ReactNode;
@@ -29,8 +32,33 @@ export interface PageHeaderProps {
   backState?: BackState | undefined;
   /** Tombol aksi di kanan judul (turun ke baris baru di layar sempit). */
   actions?: ReactNode;
+  /** Gambar milik halaman ini; kepalanya jadi berdiri di garis tanah (About #275). */
+  picture?: ReactNode;
+  /** Angka utama halaman bergambar; judulnya jadi keterangan kecil di atasnya. */
+  figure?: string | undefined;
+  /** Isinya memasang `PictureHead` sendiri, mis. karena angka besarnya isian. Di sini cukup panahnya. */
+  ownHead?: boolean;
   /** Aksinya hanya ikon: sebaris dengan judul, dan judul panjang yang turun baris. */
   compact?: boolean;
+}
+
+function BackButton({
+  to,
+  state,
+  className,
+}: {
+  to: string;
+  state?: BackState | undefined;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Button asChild variant="ghost" size="icon" className={className}>
+      <Link to={to} state={state} aria-label={t('common.back')}>
+        <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
+      </Link>
+    </Button>
+  );
 }
 
 /**
@@ -47,11 +75,28 @@ export function PageHeader({
   backTo,
   backState,
   actions,
+  picture,
+  figure,
+  ownHead = false,
   compact = false,
 }: PageHeaderProps) {
-  const { t } = useTranslation();
   const name = documentTitle ?? (typeof title === 'string' ? title : undefined);
   useDocumentTitle(name && section ? `${section}, ${name}` : name);
+  if (picture || ownHead) {
+    return (
+      <header>
+        {backTo || actions ? (
+          <div className="mb-1 flex min-h-11 flex-wrap items-center justify-between gap-2 sm:mb-2">
+            {backTo ? <BackButton to={backTo} state={backState} className="-ml-3" /> : null}
+            {actions ? (
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>
+            ) : null}
+          </div>
+        ) : null}
+        {ownHead ? null : <PictureHead {...{ title, figure, above, description, picture }} />}
+      </header>
+    );
+  }
   return (
     <header
       className={cn(
@@ -63,16 +108,11 @@ export function PageHeader({
       )}
     >
       {backTo ? (
-        <Button
-          asChild
-          variant="ghost"
-          size="icon"
+        <BackButton
+          to={backTo}
+          state={backState}
           className="-ml-3 lg:absolute lg:-top-1 lg:-left-12 lg:ml-0"
-        >
-          <Link to={backTo} state={backState} aria-label={t('common.back')}>
-            <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-          </Link>
-        </Button>
+        />
       ) : null}
       <div
         className={cn(
@@ -116,7 +156,15 @@ export function Page({ children, ...header }: PageHeaderProps & { children: Reac
   return (
     <div className={PAGE_CLASS}>
       <PageHeader {...header} />
-      <div className="mt-6">{children}</div>
+      <div
+        className={cn(
+          header.ownHead ? undefined : 'mt-6',
+          FILL,
+          'max-lg:has-[[data-save-bar]]:grow',
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }

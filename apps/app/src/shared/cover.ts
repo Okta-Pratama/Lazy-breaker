@@ -1,6 +1,6 @@
 import type { Cover } from '@lazy-breaker/core';
 
-/** Motif sampul profil dan bacaan; kelasnya di `index.css`. Tulisan di atasnya ikut warnanya. */
+/** Waktu di sampul balon udara milik profil; kelasnya di `index.css`. Panah di atasnya ikut warnanya. */
 export const COVER_CLASS: Record<Cover, string> = {
   charcoal: 'cover-charcoal',
   paper: 'cover-paper',

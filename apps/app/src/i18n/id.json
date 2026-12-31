@@ -755,6 +755,8 @@
       "checklistItem": "Butir baru",
       "checklistRemove": "Hapus butir {{text}}",
       "labels": "Label",
+      "labelsPick": "Pilih label",
+      "labelsClose": "Tutup pilihan label",
       "priority": "Prioritas",
       "priorities": {
         "1": "Rendah",
@@ -974,7 +976,7 @@
       "boardTime": "{{time}} dikerjakan",
       "cardTime": "Waktu kerja {{time}}",
       "runningCard": "Timer sedang berjalan",
-      "cardHistory": "Riwayat waktu",
+      "cardHistory": "Waktu terpakai",
       "errors": {
         "order": "Jam selesai harus setelah jam mulai.",
         "future": "Jam selesainya belum lewat.",
@@ -984,7 +986,8 @@
       "ownOnly": "Waktu yang kamu catat, termasuk saat mengerjakan tugas tim.",
       "title": "Catatan waktu",
       "open": "Lihat catatan waktu",
-      "todayTitle": "Fokus hari ini"
+      "todayTitle": "Fokus hari ini",
+      "todayHead": "Tercatat hari ini"
     },
     "settings": {
       "timerTitle": "Timer",
@@ -2236,10 +2239,9 @@
     },
     "stats": {
       "title": "Waktu Santai",
-      "left": "Sisa hari ini",
-      "over": "Lewat hari ini",
+      "left": "Waktu Santai tersisa",
+      "over": "Waktu Santai lewat",
       "used": "Terpakai {{used}} dari {{granted}}, dihitung dari semua perangkatmu.",
-      "uncounted": "Belum dihitung hari ini",
       "week": "7 hari terakhir",
       "today": "Hari ini",
       "dayOf": "{{day}}, {{used}} dari jatah {{granted}}",
@@ -2256,7 +2258,8 @@
       "times_other": "{{count}} kali",
       "uptime": "Kunci menyala",
       "byApp": "Aplikasi yang paling lama",
-      "category": "{{name}} {{time}}"
+      "category": "{{name}} {{time}}",
+      "uncountedNote": "Belum dihitung hari ini."
     },
     "setup": {
       "title": "Atur kunci aplikasi",
@@ -3009,6 +3012,7 @@
   },
   "settings": {
     "title": "Pengaturan",
+    "subtitle": "Atur sesuai kebiasaanmu.",
     "appearance": "Tampilan",
     "theme": "Tema",
     "themeSystem": "Ikut perangkat",
@@ -3874,7 +3878,8 @@
         "pocket": "Pos",
         "amount": "Nominal",
         "note": "Catatan"
-      }
+      },
+      "spentTitle": "Uang keluar"
     },
     "today": {
       "title": "Uang bulan ini",
@@ -4078,10 +4083,10 @@
     "saveFailed": "Profil belum bisa disimpan. Coba lagi.",
     "cover": "Sampul",
     "covers": {
-      "charcoal": "Biru tua, garis miring",
-      "paper": "Kertas, kotak-kotak",
-      "sky": "Biru, garis miring",
-      "slate": "Abu kebiruan, bergaris"
+      "charcoal": "Balon udara di siang hari",
+      "paper": "Balon udara di sore hari",
+      "sky": "Balon udara di pagi hari",
+      "slate": "Balon udara di malam hari"
     },
     "name": "Nama",
     "headline": "Kesibukan",

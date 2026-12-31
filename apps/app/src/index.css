@@ -12,38 +12,34 @@
 }
 
 /*
- * Sampul profil dan buku (nama `charcoal` dipertahankan karena tersimpan di data, warnanya biru tua): warna + motif garis dari keluarga garis ukur. Warnanya dari palet yang ada,
- * dan yang terang ikut meredup di tema gelap supaya tidak silau.
+ * Sampul profil: pemandangan balon udara yang sama pada empat waktu (About #275). Nama `charcoal`,
+ * `paper`, dan `slate` adalah nilai lama di database; artinya sekarang siang, sore, dan malam.
  */
 @utility cover-charcoal {
-  color: #ffffff;
-  background: #1f4669
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 12px);
+  color: var(--foreground);
 }
 @utility cover-paper {
-  color: var(--foreground);
-  background:
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--foreground) 9%, transparent) 0 1px,
-      transparent 1px 14px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--foreground) 9%, transparent) 0 1px,
-      transparent 1px 14px
-    ),
-    var(--secondary);
+  color: #3d2415;
+  --art-sky: #fbd9b0;
+  --art-cloud: #fff0dd;
+  --art-meadow: #d9b878;
+  --art-leaf: #a8a467;
 }
 @utility cover-sky {
-  color: #ffffff;
-  background: #2a6aa3
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 12px);
+  color: #2b2450;
+  --art-sky: #e6def5;
+  --art-cloud: #f8f3fd;
+  --art-meadow: #bcd8b8;
+  --art-leaf: #8fc09b;
 }
 @utility cover-slate {
   color: #ffffff;
-  background: #587286
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 12px);
+  --art-sky: #1d3a55;
+  --art-cloud: #35566f;
+  --art-meadow: #35604a;
+  --art-leaf: #2b5343;
+  --art-pine: #1f4133;
+  --art-pine-soft: #275040;
 }
 
 /*

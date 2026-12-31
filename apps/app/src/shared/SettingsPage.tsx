@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PAGE_CLASS, PageHeader } from './Page';
+import { PictureHead } from './PictureHead';
+import { SectionPicture } from './SectionPicture';
 import {
   SETTINGS_GROUPS,
   SETTINGS_ICONS,
@@ -21,18 +23,23 @@ export function SettingsPage({
   section,
   title,
   description,
+  status,
   children,
 }: {
   section: SettingsSection;
   /** Halaman di dalam bagian itu, mis. izin HP di dalam Umum. */
   title?: string;
   description?: string;
+  /** Pilihan yang sedang berlaku, di bawah nama bagiannya. */
+  status?: string | undefined;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const wide = useWideSettings();
   const origin = useBackState();
   const name = title ?? t(`settings.sections.${section}`);
+  // Selalu ada isinya, supaya kepalanya tidak bergeser saat pilihannya selesai dimuat.
+  const note = description ?? status ?? '\u00a0';
   const parent = title ? settingsPath(section) : '/settings';
 
   if (!wide) {
@@ -40,7 +47,8 @@ export function SettingsPage({
       <div className={PAGE_CLASS}>
         <PageHeader
           title={name}
-          description={description}
+          description={note}
+          picture={<SectionPicture section={section} />}
           backTo={origin?.back ?? parent}
           backState={origin?.origin}
         />
@@ -57,7 +65,7 @@ export function SettingsPage({
         documentTitle={`${name}, ${t('settings.title')}`}
         {...(outside ? { backTo: outside.back, backState: outside.origin } : {})}
       />
-      <div className="mt-6 grid grid-cols-[14.75rem_minmax(0,1fr)] items-start gap-16">
+      <div className="mt-6 grid grid-cols-[14.75rem_minmax(0,52rem)] items-start gap-16">
         <nav
           aria-label={t('settings.sections.label')}
           className="sticky top-6 -ml-3.5 max-h-[calc(100dvh-3rem)] divide-y overflow-y-auto"
@@ -89,21 +97,21 @@ export function SettingsPage({
           ))}
         </nav>
         <div className="flex min-w-0 flex-col gap-10">
-          {title ? (
-            <div>
-              <div className="flex items-center gap-2">
-                <Button asChild variant="ghost" size="icon" className="-ml-3">
-                  <Link to={parent} aria-label={t('common.back')}>
-                    <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
-                  </Link>
-                </Button>
-                <p className="text-lg font-semibold">{title}</p>
-              </div>
-              {description ? (
-                <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{description}</p>
-              ) : null}
-            </div>
-          ) : null}
+          <div>
+            {title ? (
+              <Button asChild variant="ghost" size="icon" className="-ml-3">
+                <Link to={parent} aria-label={t('common.back')}>
+                  <ArrowLeft aria-hidden="true" strokeWidth={1.75} />
+                </Link>
+              </Button>
+            ) : null}
+            <PictureHead
+              as="h2"
+              title={name}
+              description={note}
+              picture={<SectionPicture section={section} />}
+            />
+          </div>
           {children}
         </div>
       </div>
