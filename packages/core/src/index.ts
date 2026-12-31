@@ -6,6 +6,7 @@ export * from './schedule';
 export * from './productivity';
 export * from './ruler';
 export * from './sky';
+export * from './notices';
 export * from './notebook';
 export * from './workspace';
 export * from './spaces';
