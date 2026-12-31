@@ -47,44 +47,33 @@
 }
 
 /*
- * Sampul buku buatan sendiri: warna lembut dengan satu motif besar, supaya terbaca sebagai benda dan
- * bukan kartu (About #247). Yang terang diredupkan sedikit di tema gelap.
+ * Sampul buku di rak: satu warna alam tanpa motif, judulnya langsung di sampul (About #273). Nama
+ * `charcoal`, `paper`, dan `slate` adalah nilai lama di database; warnanya sekarang biru, kuning,
+ * dan hijau.
  */
 @utility book-charcoal {
-  background: #274d6e
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.08) 0 9px, transparent 9px 34px);
+  color: #ffffff;
+  background: #2a6aa3;
 }
 @utility book-paper {
-  background:
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 18px) bottom / 100% 50%
-      no-repeat,
-    #d6e3ec;
-  @variant dark {
-    background-color: #b9cad6;
-  }
+  color: #3b2c08;
+  background: #f0b43c;
 }
 @utility book-sky {
-  background:
-    radial-gradient(
-      circle at 88% 78%,
-      transparent 0 17%,
-      rgb(255 255 255 / 0.5) 17% 17.8%,
-      transparent 17.8% 27%,
-      rgb(255 255 255 / 0.5) 27% 27.8%,
-      transparent 27.8% 37%,
-      rgb(255 255 255 / 0.5) 37% 37.8%,
-      transparent 37.8%
-    ),
-    #a9c9de;
-  @variant dark {
-    background-color: #94b4c9;
-  }
+  color: #17364d;
+  background: #a9cfec;
 }
 @utility book-slate {
-  background:
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 16px) 0 78% / 100%
-      34% no-repeat,
-    #6f7c86;
+  color: #ffffff;
+  background: #3f8258;
+}
+@utility book-coral {
+  color: #3a1410;
+  background: #ee8577;
+}
+@utility book-violet {
+  color: #ffffff;
+  background: #7459b8;
 }
 
 /*

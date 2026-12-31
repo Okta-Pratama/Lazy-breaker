@@ -179,7 +179,7 @@ function Form({ book, space, onClose, onSave }: Omit<Parameters<typeof NotebookS
                 type="radio"
                 name="notebook-cover"
                 className="sr-only"
-                aria-label={t(`profile.covers.${c}`)}
+                aria-label={t(`notebooks.covers.${c}`)}
                 checked={cover === c}
                 onChange={() => setPickedCover(c)}
               />

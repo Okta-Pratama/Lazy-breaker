@@ -1,5 +1,6 @@
 import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
+import { SHELF_CLASS } from '@/shared/shelf-class';
 import { ShelfItem } from '@/shared/ShelfItem';
 import type { NotebookItem } from '../lib/hooks';
 import { NotebookCover } from './NotebookCover';
@@ -17,7 +18,7 @@ export function NotebookGrid({
 }) {
   const { t } = useTranslation();
   return (
-    <ul aria-label={t('notebooks.mine')} className={cn('grid gap-x-4 gap-y-5', className)}>
+    <ul aria-label={t('notebooks.mine')} className={cn(SHELF_CLASS, 'gap-x-4 gap-y-3', className)}>
       {items.map(({ row, pageCount }) => (
         <li key={row.id} className="min-w-0">
           <ShelfItem

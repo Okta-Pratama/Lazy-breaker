@@ -8,7 +8,7 @@ export const COVER_CLASS: Record<Cover, string> = {
   slate: 'cover-slate',
 };
 
-/** Sampul buku buatan sendiri; judulnya di label putih, jadi tidak ada warna tulisan. */
+/** Sampul buku buatan sendiri; warna tulisannya ikut di kelasnya. */
 export const BOOK_CLASS: Record<Cover, string> = {
   charcoal: 'book-charcoal',
   paper: 'book-paper',

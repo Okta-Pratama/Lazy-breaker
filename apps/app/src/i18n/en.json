@@ -817,7 +817,8 @@
       "checklistShow": "Show checked items ({{done}})",
       "checklistDelete": "Delete checklist {{title}}",
       "noTime": "No time recorded yet. Press Start focus when you work on it.",
-      "hasDescription": "Has a description"
+      "hasDescription": "Has a description",
+      "important": "Important"
     },
     "due": {
       "lateSince": "Late since {{since}}",
@@ -909,8 +910,6 @@
         "discardStop": "Leave it out and stop the timer",
         "badge": "idle since {{clock}}"
       },
-      "idleTitle": "Ready to focus?",
-      "idleHint": "Press play on one of your tasks, or start without a task.",
       "taskDone": {
         "ask": "Is the task finished?",
         "no": "Not yet",
@@ -1207,7 +1206,8 @@
     },
     "who": {
       "label": "Assigned to",
-      "free": "Not taken yet"
+      "free": "Not taken yet",
+      "you": "You"
     },
     "shelf": {
       "title": "Books and whiteboards",
@@ -1225,6 +1225,17 @@
       "noResults": "Nothing matches.",
       "showMore_one": "Show {{count}} more",
       "showMore_other": "Show {{count}} more"
+    },
+    "climb": {
+      "today": "Today's tasks",
+      "teamToday": "The team's tasks today",
+      "count": "{{done}} of {{total}} done",
+      "none": "No tasks for today",
+      "noneHint": "Write one below, or just start focusing.",
+      "allDone": "All of today's tasks are done.",
+      "next": "Next: {{title}}.",
+      "nextBefore": "Next: {{title}}, before {{time}}.",
+      "nextLate": "Next: {{title}}, past its due date."
     }
   },
   "workspace": {
@@ -1926,8 +1937,7 @@
       "progress": "{{percent}}% read",
       "unread": "Not started",
       "finished": "Finished",
-      "noAuthor": "Unknown author",
-      "percent": "{{percent}}%"
+      "noAuthor": "Unknown author"
     },
     "annotations": {
       "empty": {
@@ -4304,8 +4314,12 @@
       "meeting": "Example: Committee meeting",
       "blank": "Example: Daily journal"
     },
-    "shelfNote_one": "Book, {{count}} page",
-    "shelfNote_other": "Book, {{count}} pages"
+    "covers": {
+      "charcoal": "Blue",
+      "paper": "Yellow",
+      "sky": "Light blue",
+      "slate": "Green"
+    }
   },
   "steps": {
     "progress": "Step {{current}} of {{total}}",

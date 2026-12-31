@@ -42,6 +42,8 @@ export interface ListRowProps {
   lead?: ReactNode;
   /** Kolom kiri hanya selebar lingkaran, untuk daftar yang tidak berisi jam. */
   narrowLead?: boolean;
+  /** Gambar yang membentang setinggi baris, di antara kolom kiri dan judul. Lebarnya 3rem. */
+  picture?: ReactNode;
   title: ReactNode;
   /** Keterangan kecil di bawah judul. */
   note?: ReactNode;
@@ -80,6 +82,7 @@ export interface ListRowProps {
 export function ListRow({
   lead,
   narrowLead = false,
+  picture,
   title,
   note,
   trailing,
@@ -112,6 +115,12 @@ export function ListRow({
           {lead}
         </span>
       )}
+      {picture ? (
+        <>
+          {picture}
+          <span className="hidden w-9 shrink-0 @[17rem]:block" />
+        </>
+      ) : null}
       {/* Lebar dasarnya 5rem: di huruf besar jamnya naik ke atas, bukan judulnya terpotong per huruf. */}
       <div
         className={cn(

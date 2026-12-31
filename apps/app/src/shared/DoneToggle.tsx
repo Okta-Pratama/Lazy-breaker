@@ -36,7 +36,9 @@ export function DoneToggle({
         aria-hidden="true"
         className={cn(
           'size-[1.375rem]',
-          done ? 'animate-in text-foreground duration-200 zoom-in-75' : 'text-muted-foreground',
+          done
+            ? 'animate-in text-card duration-200 zoom-in-75 [&>circle]:fill-done [&>circle]:stroke-done'
+            : 'text-muted-foreground',
         )}
         strokeWidth={1.75}
       />

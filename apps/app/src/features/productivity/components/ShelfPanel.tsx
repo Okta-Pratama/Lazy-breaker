@@ -1,6 +1,7 @@
 import { can } from '@lazy-breaker/core';
 import {
   Button,
+  cn,
   Menu,
   MenuContent,
   MenuItem,
@@ -15,6 +16,8 @@ import { NewNotebook, NotebookTile, useNotebooks } from '@/features/notebooks';
 import { booksHome, type MySpace } from '@/features/spaces';
 import { NewWhiteboard, useWhiteboards, WhiteboardTile } from '@/features/workspace';
 import { Fold } from '@/shared/Fold';
+import { Plank } from '@/shared/Plank';
+import { SHELF_CLASS } from '@/shared/shelf-class';
 import { ListToolbar, SearchField, SortSelect } from '@/shared/ListControls';
 import { SHELF_SORTS, searchShelf, shelfEntries, type ShelfSort } from '../lib/shelf';
 
@@ -146,7 +149,7 @@ export function ShelfPanel({ mine }: { mine: MySpace }) {
       ) : null}
       {entries.length === 0 ? (
         canWrite ? (
-          <div className={GRID}>
+          <div className={cn(SHELF_CLASS, GRID, 'pb-1')}>
             <FirstItem
               name={t('focus.shelf.firstBook')}
               about={t('focus.shelf.firstBookAbout')}
@@ -156,7 +159,8 @@ export function ShelfPanel({ mine }: { mine: MySpace }) {
             <FirstItem
               name={t('focus.shelf.firstBoard')}
               about={t('focus.shelf.firstBoardAbout')}
-              className="col-span-2 aspect-[1.8/1] h-full w-full bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-size-[14px_14px]"
+              holder="col-span-2"
+              className="aspect-[1.9/1] bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-size-[14px_14px]"
               onClick={() => setCreating('board')}
             />
           </div>
@@ -166,7 +170,7 @@ export function ShelfPanel({ mine }: { mine: MySpace }) {
       ) : visible.length === 0 ? (
         <p className="py-3 text-sm text-muted-foreground">{t('focus.shelf.noResults')}</p>
       ) : (
-        <ul aria-label={t('focus.shelf.title')} className={GRID}>
+        <ul aria-label={t('focus.shelf.title')} className={cn(SHELF_CLASS, GRID)}>
           {visible.map((entry) =>
             entry.kind === 'book' ? (
               <li key={entry.id} className="min-w-0">
@@ -178,6 +182,7 @@ export function ShelfPanel({ mine }: { mine: MySpace }) {
               </li>
             ),
           )}
+          <Pot used={visible.reduce((sum, e) => sum + (e.kind === 'book' ? 1 : 2), 0)} />
         </ul>
       )}
       {open ? null : (
@@ -193,7 +198,37 @@ export function ShelfPanel({ mine }: { mine: MySpace }) {
 
 /** Kolomnya mengikuti lebar rak, bukan layar: di Produktif rak berbagi baris dengan Bacaan. */
 const GRID =
-  'grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-4 @lg:grid-cols-4 @lg:gap-x-5 @4xl:grid-cols-6 @7xl:grid-cols-8';
+  'grid-flow-dense grid-cols-3 gap-x-3.5 gap-y-3 @md:grid-cols-4 @2xl:grid-cols-6 @2xl:gap-x-5 @5xl:grid-cols-8';
+/** Potnya hanya tampil bila baris terakhir masih punya tempat; kalau tidak, ia membuat rak baru. */
+const POT = [
+  { columns: 3, show: 'flex', hide: 'hidden' },
+  { columns: 4, show: '@md:flex', hide: '@md:hidden' },
+  { columns: 6, show: '@2xl:flex', hide: '@2xl:hidden' },
+  { columns: 8, show: '@5xl:flex', hide: '@5xl:hidden' },
+];
+
+/** Pot kecil pengisi rak yang belum penuh. */
+function Pot({ used }: { used: number }) {
+  return (
+    <li
+      aria-hidden="true"
+      className={cn(
+        'flex-col items-end justify-end pb-14',
+        POT.map(({ columns, show, hide }) => (used % columns === 0 ? hide : show)),
+      )}
+    >
+      <svg viewBox="0 0 46 74" className="w-10">
+        <path
+          d="M23 48V20M23 38C10 38 6 28 7 20 18 20 23 28 23 38ZM23 30C34 30 40 22 39 12 28 12 23 20 23 30Z"
+          className="fill-plant-leaf stroke-plant-stem"
+          strokeWidth="3"
+        />
+        <path d="M8 46H38L34 74H12Z" className="fill-peak-tent" />
+        <path d="M6 44H40V52H6Z" className="fill-peak-tent-dark" />
+      </svg>
+    </li>
+  );
+}
 
 function AddChoice({
   icon,
@@ -222,22 +257,27 @@ function FirstItem({
   name,
   about,
   className,
+  holder,
   onClick,
 }: {
   name: string;
   about: string;
   className: string;
+  holder?: string;
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-input text-center text-sm transition-colors duration-200 outline-none hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring ${className}`}
-    >
-      <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      <span className="px-2 font-medium">{name}</span>
-      <span className="px-2 text-xs text-muted-foreground">{about}</span>
-    </button>
+    <div className={cn('flex min-w-0 flex-col justify-end', holder)}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-t-md border border-b-0 border-dashed border-input text-center text-sm transition-colors duration-200 outline-none hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      >
+        <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        <span className="px-2 font-medium">{name}</span>
+        <span className="px-2 text-xs text-muted-foreground max-sm:hidden">{about}</span>
+      </button>
+      <Plank />
+    </div>
   );
 }

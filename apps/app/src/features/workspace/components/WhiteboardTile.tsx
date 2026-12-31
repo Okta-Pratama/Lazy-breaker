@@ -35,10 +35,10 @@ export function WhiteboardTile({ row, canWrite }: { row: WhiteboardRow; canWrite
       <ShelfItem
         to={`/workspace/${row.id}`}
         face={
-          // Sedikit lebih pendek daripada buku, lalu tumbuh setinggi barisnya.
-          <span className="flex aspect-[1.8/1] min-h-0 grow flex-col overflow-hidden rounded-md border border-input bg-card">
+          // Sedikit lebih pendek daripada buku di sampingnya.
+          <span className="flex aspect-[1.9/1] min-h-0 flex-col overflow-hidden rounded-t-md border-2 border-b-0 border-peak bg-card">
             <WhiteboardThumbnail row={row} />
-            <span className="flex shrink-0 items-center gap-1.5 border-t px-3.5 py-2.5 text-[13px] leading-snug font-medium">
+            <span className="flex shrink-0 items-center gap-1.5 border-t px-3 py-2 text-[13px] leading-snug font-medium">
               {row.is_pinned ? (
                 <Pin
                   aria-label={t('workspace.pinned')}
@@ -46,13 +46,13 @@ export function WhiteboardTile({ row, canWrite }: { row: WhiteboardRow; canWrite
                   className="size-4 shrink-0"
                 />
               ) : null}
-              <span className="line-clamp-2 min-w-0 wrap-break-word">{row.title}</span>
+              <span className="min-w-0 truncate">{row.title}</span>
             </span>
           </span>
         }
         note={
           <>
-            <span className="min-w-0">
+            <span className="min-w-0 truncate">
               {t('workspace.shelfNote', {
                 when: describeEdited(row.updated_at, new Date(), i18n.language),
               })}

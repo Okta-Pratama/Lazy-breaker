@@ -817,7 +817,8 @@
       "checklistShow": "Tampilkan yang selesai ({{done}})",
       "checklistDelete": "Hapus checklist {{title}}",
       "noTime": "Belum ada waktu tercatat. Tekan Mulai fokus saat mengerjakannya.",
-      "hasDescription": "Ada deskripsi"
+      "hasDescription": "Ada deskripsi",
+      "important": "Penting"
     },
     "due": {
       "lateSince": "Terlambat sejak {{since}}",
@@ -909,8 +910,6 @@
         "discardStop": "Jangan dihitung, hentikan timer",
         "badge": "diam sejak {{clock}}"
       },
-      "idleTitle": "Mau mulai fokus?",
-      "idleHint": "Tekan tombol putar di salah satu tugas, atau mulai tanpa tugas.",
       "taskDone": {
         "ask": "Tugasnya sudah selesai?",
         "no": "Belum",
@@ -1207,7 +1206,8 @@
     },
     "who": {
       "label": "Yang mengerjakan",
-      "free": "Belum ada yang ambil"
+      "free": "Belum ada yang ambil",
+      "you": "Kamu"
     },
     "shelf": {
       "title": "Buku dan papan tulis",
@@ -1225,6 +1225,17 @@
       "noResults": "Tidak ada yang cocok.",
       "showMore_one": "Tampilkan {{count}} lagi",
       "showMore_other": "Tampilkan {{count}} lagi"
+    },
+    "climb": {
+      "today": "Tugas hari ini",
+      "teamToday": "Tugas tim hari ini",
+      "count": "{{done}} dari {{total}} selesai",
+      "none": "Belum ada tugas hari ini",
+      "noneHint": "Tulis tugas di bawah, atau langsung mulai fokus.",
+      "allDone": "Semua tugas hari ini selesai.",
+      "next": "Berikutnya {{title}}.",
+      "nextBefore": "Berikutnya {{title}}, sebelum {{time}}.",
+      "nextLate": "Berikutnya {{title}}, sudah lewat tenggat."
     }
   },
   "workspace": {
@@ -1926,8 +1937,7 @@
       "progress": "{{percent}}% dibaca",
       "unread": "Belum dibaca",
       "finished": "Selesai",
-      "noAuthor": "Penulis tidak diketahui",
-      "percent": "{{percent}}%"
+      "noAuthor": "Penulis tidak diketahui"
     },
     "annotations": {
       "empty": {
@@ -4304,8 +4314,12 @@
       "meeting": "Contoh: Rapat panitia",
       "blank": "Contoh: Jurnal harian"
     },
-    "shelfNote_one": "Buku, {{count}} halaman",
-    "shelfNote_other": "Buku, {{count}} halaman"
+    "covers": {
+      "charcoal": "Biru",
+      "paper": "Kuning",
+      "sky": "Biru muda",
+      "slate": "Hijau"
+    }
   },
   "steps": {
     "progress": "Langkah {{current}} dari {{total}}",

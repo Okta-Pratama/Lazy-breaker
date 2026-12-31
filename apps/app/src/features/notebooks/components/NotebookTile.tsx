@@ -33,7 +33,9 @@ export function NotebookTile({
         to={`/notebooks/${row.id}`}
         state={{ back }}
         face={<NotebookCover cover={row.cover} title={row.title} />}
-        note={t('notebooks.shelfNote', { count: pageCount })}
+        note={
+          <span className="min-w-0 truncate">{t('notebooks.pageCount', { count: pageCount })}</span>
+        }
         menu={
           canWrite ? (
             <Menu>
