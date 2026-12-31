@@ -7,12 +7,16 @@ import type {
   AssistantSummary,
   CreatedInvite,
   InvitePreview,
+  ManagedUserDetail,
+  ManagedUserList,
   MyInvite,
   PresencePayload,
   SpaceInviteRow,
   SyncTableName,
+  UserQuota,
 } from '@lazy-breaker/core';
 import { inSpaceTables } from './local/database';
+import { AdminError, type AdminRemote, type UserQuery } from './remote/admin-remote';
 import type { AssistantAnswer, AssistantRemote } from './remote/assistant-remote';
 import type { CoachRemote, CoachRequestResult } from './remote/coach-remote';
 import type { TableMeta } from './local/table-meta';
@@ -520,6 +524,49 @@ export class FakeAssistantRemote implements AssistantRemote {
   saveLimits(limits: AssistantLimits): Promise<void> {
     this.saved = limits;
     return Promise.resolve();
+  }
+}
+
+/** Kelola Pengguna palsu; `fresh` = kata sandi admin baru saja dimasukkan. */
+export class FakeAdminRemote implements AdminRemote {
+  people: ManagedUserDetail[] = [];
+  fresh = true;
+  queries: UserQuery[] = [];
+
+  users(query: UserQuery): Promise<ManagedUserList> {
+    this.queries.push(query);
+    const text = query.search.trim().toLowerCase();
+    const found = this.people.filter(
+      (p) =>
+        `${p.name} ${p.email}`.toLowerCase().includes(text) &&
+        (query.filter === 'all' || p[query.filter]),
+    );
+    return Promise.resolve({
+      total: this.people.length,
+      recent: 0,
+      matching: found.length,
+      users: found.slice(0, query.limit),
+    });
+  }
+  user(id: string): Promise<ManagedUserDetail | null> {
+    return Promise.resolve(this.people.find((p) => p.id === id) ?? null);
+  }
+  setQuota(id: string, quota: UserQuota | null): Promise<void> {
+    this.patch(id, { quota });
+    return Promise.resolve();
+  }
+  setAdmin(id: string, admin: boolean): Promise<void> {
+    if (!this.fresh) return Promise.reject(new AdminError('confirm_password'));
+    this.patch(id, { admin });
+    return Promise.resolve();
+  }
+  setDisabled(id: string, disabled: boolean): Promise<void> {
+    if (!this.fresh) return Promise.reject(new AdminError('confirm_password'));
+    this.patch(id, { disabled });
+    return Promise.resolve();
+  }
+  private patch(id: string, change: Partial<ManagedUserDetail>): void {
+    this.people = this.people.map((p) => (p.id === id ? { ...p, ...change } : p));
   }
 }
 

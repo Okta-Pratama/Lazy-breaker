@@ -146,4 +146,11 @@ export {
   type AssistantAnswer,
   type AssistantRemote,
 } from './remote/assistant-remote';
+export {
+  AdminError,
+  SupabaseAdminRemote,
+  type AdminErrorReason,
+  type AdminRemote,
+  type UserQuery,
+} from './remote/admin-remote';
 export type { Database } from './database.types';
