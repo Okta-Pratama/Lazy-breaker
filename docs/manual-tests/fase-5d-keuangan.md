@@ -5,16 +5,16 @@
 
 ## 1. Pertama kali
 1. Menu bawah (HP) → **Keuangan**. Pilih **Tetap**, isi **Tanggal gajian** (mis. 25) dan **Gaji per bulan** (mis. 8000000) → **Mulai**.
-   - ✅ Panel bertanya "Gaji bulan ini sudah masuk?". Di bawahnya tertulis bagian tiap pos (50%, 20%, 20%, 10%), bukan Rp0.
+   - ✅ Bagian atas bertanya "Gaji bulan ini sudah masuk?". Di bawahnya tertulis bagian tiap pos (50%, 20%, 20%, 10%), bukan Rp0.
 2. Tekan **Catat Rp8.000.000**.
    - ✅ Pesan "Rp8.000.000 masuk dan sudah dibagi ke pos" dengan **Urungkan**.
-   - ✅ Sisa uang Rp8.000.000. Kebutuhan Rp4.000.000 (Makan Rp2.400.000, Transport Rp800.000, Tagihan Rp800.000), Tabungan Rp1.600.000, Keinginan Rp1.600.000, Sedekah Rp800.000.
+   - ✅ "Sisa tiap pos" dengan Total Rp8.000.000 dan satu toples per pos: Kebutuhan Rp4.000.000 (ketuk untuk melihat Makan Rp2.400.000, Transport Rp800.000, Tagihan Rp800.000), Tabungan Rp1.600.000, Keinginan Rp1.600.000, Sedekah Rp800.000.
 
 ## 2. Uang keluar
 1. **Uang keluar** → tombol angka `2`, `5`, `000` → pilih **Makan**.
    - ✅ Di atas Simpan tertulis sisa Makan dan jatah per harinya. Simpan terlihat tanpa menggulir.
 2. **Simpan** → ✅ kembali ke Keuangan dengan pesan "Rp25.000 keluar dari Makan". Coba **Urungkan**.
-3. Catat yang melebihi isi pos → ✅ peringatan merah, tetap bisa disimpan. Pos menulis "Lewat Rp…".
+3. Catat yang melebihi isi pos → ✅ peringatan merah, tetap bisa disimpan. Toplesnya kosong dan menulis "Lewat Rp…". Bila yang lewat sub-pos (mis. Makan), tertulis "Makan lewat Rp…" di bawah toples Kebutuhan.
 4. Ketuk pos itu → **Tutup dari pos lain** → **Pindahkan** → ✅ tidak merah lagi, dan pemindahannya ada di **Riwayat**.
 5. **Riwayat → Lihat semua**: cari sebagian catatannya, buka, ubah nominalnya, lalu hapus dan **Urungkan**.
 6. Di PC: buka **Uang keluar** lalu langsung ketik angkanya → ✅ masuk ke Nominal tanpa diklik dulu.

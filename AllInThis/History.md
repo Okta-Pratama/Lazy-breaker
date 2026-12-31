@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Keuangan dengan toples, tanpa kartu (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/finance/jar.ts`: berapa baris koin di toples sebuah pos (About #266)
+- `features/finance/components/{MoneyJar,PocketShelf,SeeAll}.tsx`: gambar toples, raknya, dan tautan "Lihat semua"; `PocketRows` diganti `PocketShelf`
+- `features/finance/components/{FinancePanel,HistoryRows,GoalGauge}.tsx`, `routes/FinancePage.tsx`: angka utama di latar, Riwayat dua baris, bilah halus, tanpa kartu
+- `packages/ui`: warna toples di `theme.css`
+**Commit:**
+- `03469fa` feat(core): isi toples pos keuangan
+- `2194d38` feat(finance): Keuangan dengan rak toples, tanpa kartu
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1128, app 654, platform 56, ui 59, db 137 lulus; lint, tipe, dan build bersih; tes browser sidebar dan jadwal lulus. Dilihat di 1440, 820, 390, dan 320 px, juga gelap, nominal ratusan juta, sub-pos lewat batas, dan saat belum ada uang masuk, dengan akun sementara.
+
 ## 2026-12-31 · Fase 10 · Alarm & Kunci dengan jam beker (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/wakeup/sleep-span.ts`: tidur yang diakhiri sebuah alarm (About #265)

@@ -45,12 +45,12 @@ Setiap pos punya aturan `rollover`:
 - Mengganti aturan akhir bulan hanya berlaku untuk bulan yang belum selesai. Uang yang sudah pindah saat penutupan bulan lalu tetap di tujuannya.
 - **Target yang ditandai tercapai** dianggap sudah dipakai: uangnya tidak kembali ke pos, dan sisa pos yang tadinya menuju ke sana dibawa ke bulan depan. Target yang dihapus sebelum tercapai mengembalikan uangnya ke pos asal.
 
-## 5. Layar (diperbarui 2026-12-26, About #212–#217)
+## 5. Layar (diperbarui 2026-12-31, About #212–#217 dan #266)
 Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 
 | Layar | Isi |
 |---|---|
-| **Keuangan** (menu utama) | Panel "Aman dipakai per hari" dengan tombol Uang keluar dan Uang masuk. Sebelum ada uang masuk, panelnya bertanya "Gaji bulan ini sudah masuk?" dan pos menampilkan bagiannya, bukan Rp0. Di bawahnya: sisa uang, pos beserta sub-posnya, empat catatan terakhir, target, lalu Pembagian uang dan Laporan |
+| **Keuangan** (menu utama) | Tanpa kartu. Di atas: "Aman dipakai hari ini" dengan tombol Uang keluar dan Uang masuk. Sebelum ada uang masuk, bagian atas bertanya "Gaji bulan ini sudah masuk?" dan pos menampilkan bagiannya, bukan Rp0. Lalu rak "Sisa tiap pos": satu toples per pos, tinggi koinnya sisa dibanding jatahnya, kosong bila habis atau lewat batas. Sub-pos ada di lembar posnya, dan yang lewat batas tetap ditulis merah di bawah toples induknya. Di bawahnya empat catatan terakhir, target, Pembagian uang, dan Laporan |
 | **Lembar pos** (`/finance?pocket=…`) | Sisanya, dari mana angkanya, tiga catatan terakhir, Uang keluar, Pindahkan uang, dan Ubah pos. Bila lewat batas: "Tutup dari pos lain" |
 | **Catat dan ubah uang keluar** | Nominal (langsung diketik di PC, tombol angka di HP), pos beserta sisanya, catatan, tanggal. Akibatnya tertulis di atas tombol Simpan yang selalu terlihat |
 | **Catat dan ubah uang masuk** | Gaji atau selain gaji, nominal, tanggal, untuk bulan mana, dan pembagiannya. Mengganti catatan saja tidak membagi ulang |

@@ -107,7 +107,7 @@ lazy-breaker/
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets,
 │       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx
 │       ├── features/finance/       **5D:** routes/ (FinancePage, HistoryPage, ExpensePage, IncomePage, RulesPage = Pembagian uang, GoalsPage, ReportPage,
-│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketRows, PocketSheet, MoveSheet = semua pemindahan uang,
+│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketShelf + MoneyJar = rak toples, PocketSheet, MoveSheet = semua pemindahan uang,
 │       │                           HistoryRows, ExpenseForm, IncomeForm, AmountField + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, FinanceReminders = di /settings/reminders, …),
 │       │                           lib/ (format rupiah, use-finance, pockets, goals, entry-text, actions, rules-draft); data uji di src/test/finance-data.ts
 │       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: AlarmOverview dari wakeup (AlarmHero + AlarmDial = jam beker), LockSection, SilenceSection; GuardStatsPage = Waktu Santai;

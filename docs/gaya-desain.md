@@ -81,14 +81,14 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 
 | Warna | Tugasnya |
 |---|---|
-| Charcoal | Tulisan, panel utama (selain Hari Ini dan Alarm & Kunci), dan satu tombol utama per layar |
+| Charcoal | Tulisan, panel utama (selain Hari Ini, Alarm & Kunci, dan Keuangan), dan satu tombol utama per layar |
 | Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
-| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), dan jam beker di Alarm & Kunci (About #265) |
+| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), jam beker di Alarm & Kunci (About #265), dan toples uang di Keuangan (About #266) |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 | Koral | Hanya di logo |
 
-**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci. Yang sama di semua halaman: kartu putih, huruf, dan birunya.
+**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
 
 Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
@@ -102,6 +102,7 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 
 ### 5. Panel, daftar, dan formulir
 
+- **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Keuangan tidak memakai kartu sama sekali.
 - Hari Ini memakai kartu langit dan kartu putih (About #262). Halaman lain masih satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
 - Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
