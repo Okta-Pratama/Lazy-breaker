@@ -958,7 +958,8 @@ Struktur data Insbook belum diketahui. Saat audit Fase 0, Claude Code mencatat d
 - Skrip impor sekali jalan di `supabase/scripts/import-insbook.ts` jika ada data yang perlu dipindahkan.
 
 **Sudah dibuat (Fase 2, migration `20261206000001_book_catalog.sql`):**
-- `app_admins (user_id)`: daftar admin aplikasi. Pengguna hanya bisa membaca barisnya sendiri; diisi lewat SQL Editor (tidak ada UI). Fungsi `is_app_admin()` dipakai policy katalog.
+- `app_admins (user_id)`: daftar admin aplikasi. Pengguna hanya bisa membaca barisnya sendiri; admin pertama diisi lewat SQL Editor, berikutnya lewat Pengaturan › Pengguna (About #283). Fungsi `is_app_admin()` dipakai policy katalog.
+- `assistant_quotas (user_id, photos_per_day, messages_per_day)`: jatah Asisten khusus satu orang. `admin_actions (actor_id, target_id, action, detail)`: riwayat tindakan admin. Keduanya RLS tanpa policy: hanya terbaca lewat fungsi `admin_*` yang memeriksa `is_app_admin()`.
 - `book_catalog (title, author, language, format, external_url, cover_url, created_by, deleted_at)`: katalog bersama. Dibaca semua pengguna yang login, ditulis hanya admin. **Tidak tersinkron offline** (tidak punya `user_id`); aplikasi membacanya langsung saat online lalu menyalin entri yang dipilih ke `books` milik pengguna.
 - `reading_progress.device_id` (nullable, FK komposit ke `devices`, `on delete set null`): perangkat terakhir yang menulis progres, untuk tawaran "lanjutkan dari perangkat lain".
 

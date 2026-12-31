@@ -5,6 +5,18 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Kelola Pengguna untuk admin (branch `feat/kelola-pengguna`)
+**Dibuat/diubah:**
+- `supabase/migrations/20270101000001_admin_users.sql`: daftar dan rincian pengguna, jatah Asisten per orang, admin, akun nonaktif, dan riwayat tindakan (About #283)
+- `packages/core/src/admin/`, `packages/db/src/remote/admin-remote.ts`: bentuk data dan panggilannya
+- `apps/app/src/features/users/`: halaman Pengguna dan rinciannya; `VillagePicture`; pesan masuk untuk akun nonaktif
+- `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`: rencana Asisten untuk semua fitur, belum dikerjakan (About #284)
+**Commit:**
+- `1cfdc4d` feat(db): kelola pengguna, jatah Asisten per orang, dan riwayat tindakan admin
+- `eb8f088` feat(settings): halaman Pengguna untuk admin
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1157, app 681, db 140, pgTAP 494 lulus; E2E 21 lulus, 2 dilewati. Penolakan akun nonaktif dan jatah khusus dicoba terhadap Supabase lokal sungguhan. Belum di-push, dan migration-nya belum di cloud.
+
 ## 2027-01-01 · Fase 10 · Asisten lewat AriaRouter (branch `feat/asisten`)
 **Dibuat/diubah:**
 - `apps/app/src/i18n/`: layar izin dan pesan admin menyebut AriaRouter (About #282)

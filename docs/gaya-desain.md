@@ -222,7 +222,7 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |
 | Kepala halaman | `Page`, `PageHeader` (`picture`, `figure`, `above`) | `apps/app/src/shared/Page.tsx` |
 | Kepala bergambar di tempat lain | `PictureHead` | `apps/app/src/shared/PictureHead.tsx` |
-| Gambar tiap topik | `TentPicture`, `TrailPicture`, dan lainnya; warnanya token `--art-*` | `apps/app/src/shared/pictures/` |
+| Gambar tiap topik | `TentPicture`, `TrailPicture`, `VillagePicture`, dan lainnya; warnanya token `--art-*` | `apps/app/src/shared/pictures/` |
 | Baris isian | `SelectRow`, `DateRow`, `TextRow`, `SettingRow` | `apps/app/src/shared/SettingRows.tsx` |
 | Tab dan pilihan | `ChoiceGroup` | `apps/app/src/shared/ChoiceGroup.tsx` |
 | Angka dengan satuannya | `formatMinutes` (spasinya tidak bisa pecah) | `apps/app/src/shared/format-minutes.ts` |
