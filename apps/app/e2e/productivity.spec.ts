@@ -85,9 +85,7 @@ test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimp
   );
   const score = page.getByRole('region', { name: 'Skor hari ini' });
   await expect(score.getByText('17', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Jam berapa kamu paling fokus' })).toContainText(
-    '5 dari 5',
-  );
+  await expect(page.getByRole('region', { name: 'Paling fokus' })).toContainText('5 dari 5');
 
   // 5. Hari Ini menulis waktu fokus yang sama.
   await page.goto('/');

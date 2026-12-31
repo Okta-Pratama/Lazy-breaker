@@ -1,8 +1,8 @@
 import { sessionsToCsv } from '@lazy-breaker/core';
-import { Button } from '@lazy-breaker/ui';
 import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
+import { ActionRow } from '@/shared/LinkRows';
 import { useUndoStore } from '@/shared/undo-store';
 import { csvBlob } from '../lib/stats-format';
 import type { Stats } from '../lib/use-stats';
@@ -49,12 +49,12 @@ export function LogExport({ stats }: { stats: Stats }) {
   };
 
   return (
-    <div>
-      <Button variant="outline" onClick={() => void save()}>
-        <Download aria-hidden="true" strokeWidth={1.75} />
-        {t('focus.stats.export')}
-      </Button>
-      <p className="mt-2 text-sm text-muted-foreground">{t('focus.stats.exportHint')}</p>
-    </div>
+    <ActionRow
+      icon={Download}
+      title={t('focus.stats.export')}
+      note={t('focus.stats.exportHint')}
+      chevron={false}
+      onClick={() => void save()}
+    />
   );
 }

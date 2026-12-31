@@ -18,12 +18,16 @@ export function FocusHoursChart({ stats }: { stats: Stats }) {
   if (hours.peak === null) {
     return (
       <Section id="focus-hours" title={title}>
-        <p className="border-t py-4 text-sm text-muted-foreground">{t('focus.stats.hoursNone')}</p>
+        <p className="text-sm text-muted-foreground">{t('focus.stats.hoursNone')}</p>
       </Section>
     );
   }
   return (
-    <Section id="focus-hours" title={title}>
+    <Section
+      id="focus-hours"
+      title={title}
+      action={<span className="text-sm text-muted-foreground">{t('focus.stats.hoursFrom')}</span>}
+    >
       <DayColumns
         label={title}
         initial={hours.peak}
@@ -41,8 +45,7 @@ export function FocusHoursChart({ stats }: { stats: Stats }) {
           ),
         }))}
       />
-      <p className="text-xs text-muted-foreground">{t('focus.stats.hoursFrom')}</p>
-      <ul className="mt-4 divide-y border-t text-sm">
+      <ul className="mt-2 divide-y text-sm">
         {breakMinutes === null ? null : (
           <ListRow
             column

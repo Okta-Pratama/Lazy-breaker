@@ -1064,13 +1064,11 @@
         }
       },
       "days": "Each day",
-      "targetLine": "Target {{time}} a day",
       "dayMet": "{{day}}, {{time}}, target reached",
       "dayOf": "{{day}}, {{time}} of the {{target}} target",
       "dayCounted": "{{day}}, {{time}}. Counts as {{counted}} of the {{target}} target",
       "dayTime": "{{day}}, {{time}}",
       "dayNone": "{{day}}, no focus time",
-      "byType": "By type",
       "weight": "Counts {{percent}}% toward the target",
       "notCounted": "Does not count toward the target",
       "targets": "Targets",
@@ -1106,9 +1104,8 @@
       "scoreTitle": "Today's score",
       "scoreNone": "No score yet today",
       "outOf": "of 100",
-      "averageScore": "Average of the 7 days before: {{score}}",
+      "averageScore": "Average {{score}}",
       "scoreDetails": "Score breakdown",
-      "scoreHint": "Focus time weighs the most. Parts that do not apply today are left out.",
       "components": {
         "productive": "Focus time",
         "mandatoryEvents": "Must-do schedule",
@@ -1118,17 +1115,7 @@
         "leisure": "Free Time"
       },
       "points": "{{earned}} of {{of}}",
-      "mark": "Mark them on Today",
-      "facts": {
-        "productive": "{{done}} of the {{target}} target",
-        "marked_one": "{{done}} of {{count}} marked done",
-        "marked_other": "{{done}} of {{count}} marked done",
-        "late_one": "{{count}} late",
-        "late_other": "{{count}} late",
-        "woke": "Alarm turned off on time",
-        "overslept": "Alarm snoozed or turned off late",
-        "leisure": "Used {{used}} of {{granted}}"
-      },
+      "mark": "Mark",
       "mapTitle": "Last 12 weeks",
       "map": {
         "empty": "Empty",
@@ -1140,9 +1127,9 @@
       "bestStreak": "Longest in a row",
       "dayCount_one": "{{count}} day",
       "dayCount_other": "{{count}} days",
-      "hoursTitle": "When you focus the most",
+      "hoursTitle": "Most focused",
       "hoursNone": "No focus time in the last 4 weeks.",
-      "hoursFrom": "From the last 4 weeks.",
+      "hoursFrom": "Last 4 weeks",
       "hourPeak": "Most between {{from}} and {{to}}, {{time}} a day on average",
       "hour": "Between {{from}} and {{to}}, {{time}} a day on average",
       "hourNone": "Between {{from}} and {{to}}, never",
@@ -1152,7 +1139,7 @@
       "ratingTitle": "Focus rating",
       "ratingOf": "{{rating}} of 5",
       "export": "Download time log",
-      "exportHint": "A CSV file with every entry. It opens in Excel or Google Sheets.",
+      "exportHint": "Opens in Excel or Google Sheets",
       "exportFile": "lazybreaker-time-log",
       "exportFailed": "The time log could not be downloaded",
       "sources": {
@@ -1179,7 +1166,11 @@
       "openStats": "Open Progress",
       "focusToday": "Focus today",
       "targetNote": "Target {{time}}",
-      "short": "{{time}} to go"
+      "short": "{{time}} to go",
+      "typesTitle": "What it was for",
+      "countedAs": "Counts as {{time}}",
+      "unmarked_one": "{{count}} not marked yet.",
+      "unmarked_other": "{{count}} not marked yet."
     },
     "teamSchedule": {
       "hint": "This team's meetings, along with its task deadlines.",
@@ -2757,8 +2748,6 @@
     "title": "Weekly suggestions",
     "summary": {
       "off": "Want suggestions from AI once a week?",
-      "offDetail": "AI reads the summary numbers of your week and gives at most three suggestions. Off until you turn it on.",
-      "waiting": "No suggestions yet",
       "waitingDetail": "The first report is made on {{day}} at {{time}}.",
       "report": "Report for {{period}}",
       "open_one": "{{count}} suggestion for you",

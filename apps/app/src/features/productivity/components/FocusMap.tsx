@@ -2,21 +2,21 @@ import type { HeatmapCell } from '@lazy-breaker/core';
 import { cn, ListRow, Section } from '@lazy-breaker/ui';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dayText, longDateLabel, monthLabel, weekdayLabel } from '../lib/stats-format';
+import { dayText, longDateLabel, monthLabel } from '../lib/stats-format';
 import type { Stats } from '../lib/use-stats';
 
 const LEVEL_CLASS: Record<HeatmapCell['level'], string> = {
   0: 'bg-secondary',
-  1: 'bg-primary/30',
-  2: 'bg-primary/50',
-  3: 'bg-primary/80',
-  4: 'bg-primary',
+  1: 'bg-plant-soil',
+  2: 'bg-plant-leaf',
+  3: 'bg-plant-flower',
+  4: 'bg-plant-flower',
 };
 
 const LEGEND = [
   { key: 'empty', levels: [0] },
   { key: 'below', levels: [1, 2] },
-  { key: 'reached', levels: [3, 4] },
+  { key: 'reached', levels: [4] },
 ] as const;
 
 /**
@@ -47,13 +47,11 @@ export function FocusMap({ stats }: { stats: Stats }) {
 
   return (
     <Section id="focus-map" title={t('focus.stats.mapTitle')}>
-      <p className="min-h-10 text-sm font-medium text-pretty tabular-nums sm:min-h-5">
-        {shown ? text(shown) : null}
-      </p>
+      <p className="min-h-10 text-sm text-pretty tabular-nums">{shown ? text(shown) : null}</p>
       <div
         role="radiogroup"
         aria-label={t('focus.stats.mapTitle')}
-        className="mt-3 grid max-w-96 grid-cols-[auto_repeat(12,minmax(0,1fr))] gap-[3px] text-xs text-muted-foreground"
+        className="mt-3 grid max-w-96 grid-cols-[repeat(12,minmax(0,1fr))] gap-1 text-xs text-muted-foreground"
       >
         {weeks.map((week, w) => {
           const start = week[0]?.day ?? '';
@@ -65,24 +63,12 @@ export function FocusMap({ stats }: { stats: Stats }) {
               key={start}
               aria-hidden="true"
               className="w-0 whitespace-nowrap"
-              style={{ gridColumn: w + 2, gridRow: 1 }}
+              style={{ gridColumn: w + 1, gridRow: 1 }}
             >
               {monthLabel(start, locale)}
             </span>
           ) : null;
         })}
-        {(weeks[0] ?? []).map((cell, d) =>
-          cell && d % 2 === 0 ? (
-            <span
-              key={cell.day}
-              aria-hidden="true"
-              className="self-center pr-1.5 leading-none"
-              style={{ gridColumn: 1, gridRow: d + 2 }}
-            >
-              {weekdayLabel(cell.day, locale)}
-            </span>
-          ) : null,
-        )}
         {weeks.map((week, w) =>
           week.map((cell, d) =>
             cell ? (
@@ -97,7 +83,7 @@ export function FocusMap({ stats }: { stats: Stats }) {
                   LEVEL_CLASS[cell.level],
                   cell === shown && 'outline-2 outline-offset-1 outline-foreground',
                 )}
-                style={{ gridColumn: w + 2, gridRow: d + 2 }}
+                style={{ gridColumn: w + 1, gridRow: d + 2 }}
               >
                 <input
                   type="radio"
@@ -127,7 +113,7 @@ export function FocusMap({ stats }: { stats: Stats }) {
           </li>
         ))}
       </ul>
-      <ul className="mt-4 divide-y border-t text-sm">
+      <ul className="mt-2 divide-y text-sm">
         {facts.map(([key, count]) => (
           <ListRow
             key={key}

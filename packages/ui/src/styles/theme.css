@@ -64,6 +64,12 @@
   --jar-coin: #a9cfec;
   --jar-coin-line: #7fb0d6;
   --jar-shine: rgb(255 255 255 / 0.85);
+  /* Kebun fokus di Perkembangan (About #268). */
+  --plant-stem: #5b97c4;
+  --plant-leaf: #8fbfe0;
+  --plant-flower: #2a6aa3;
+  --plant-heart: #ffffff;
+  --plant-soil: #c3dcee;
   /* Pemandangan langit di Hari Ini, dipasang lewat `scene-day` dan `scene-night`. */
   --day-top: #cfe6f7;
   --day-bottom: #f3f9fd;
@@ -133,6 +139,11 @@
   --jar-coin: #6aa3cb;
   --jar-coin-line: #1f2d38;
   --jar-shine: rgb(255 255 255 / 0.18);
+  --plant-stem: #5b93bd;
+  --plant-leaf: #467596;
+  --plant-flower: #a6d3f0;
+  --plant-heart: #1c1c1c;
+  --plant-soil: #2c4354;
   --switch-knob: #f3f3f3;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;
@@ -198,8 +209,10 @@
   --color-sidebar: var(--sidebar);
   --color-tick: var(--tick);
   --color-tick-off: var(--tick-off);
-  --color-tick-next: var(--tick-next);
-  --color-tick-past: var(--tick-past);
+  --color-plant-stem: var(--plant-stem);
+  --color-plant-leaf: var(--plant-leaf);
+  --color-plant-flower: var(--plant-flower);
+  --color-plant-soil: var(--plant-soil);
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sky-soft: var(--sky-soft);
@@ -216,9 +229,8 @@
   --tracking-tight: -0.01em;
   --text-xs--line-height: 1.5;
   --text-sm--line-height: 1.5;
-  /* Garis ukur bergerak sekali saat muncul: terisi dari kiri, jarum bergeser ke tempatnya. */
-  --animate-tick: tick-in 120ms ease-out backwards;
-  --animate-needle: needle-in 250ms var(--ease-out) backwards;
+  /* Tanaman tumbuh sekali dari tanah saat halamannya dibuka. */
+  --animate-grow: grow 600ms var(--ease-out) backwards;
   /* Awan bergeser pelan bolak-balik; berhenti bila pengguna meminta gerakan dikurangi. */
   --animate-cloud: cloud 28s ease-in-out infinite alternate;
   @keyframes cloud {
@@ -226,15 +238,9 @@
       transform: translateX(1.75rem);
     }
   }
-  @keyframes tick-in {
+  @keyframes grow {
     from {
-      background-color: var(--tick-off);
-    }
-  }
-  @keyframes needle-in {
-    from {
-      transform: translateX(-1.5rem);
-      opacity: 0;
+      transform: scaleY(0);
     }
   }
 }

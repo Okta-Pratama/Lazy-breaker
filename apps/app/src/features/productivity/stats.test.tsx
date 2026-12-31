@@ -103,7 +103,13 @@ describe('Perkembangan', () => {
       within(days).getByRole('radio', { name: /^Selasa, 3\sjam, target tercapai$/ }),
     );
     expect(within(days).getByText(/^Selasa, 3\sjam, target tercapai$/)).toBeVisible();
-    const types = within(days).getByRole('list', { name: 'Per jenis' });
+    // Hanya hari yang mencapai target yang berbunga, dan hari tanpa fokus tinggal tanahnya.
+    const plants = [...days.querySelectorAll<SVGElement>('[data-plant]')].map(
+      (plant) => plant.dataset.plant,
+    );
+    expect(plants).toEqual(['empty', 'empty', 'empty', 'empty', 'empty', 'bloom', 'leaf']);
+
+    const types = await region('Untuk apa saja');
     expect(within(types).getAllByRole('listitem')).toHaveLength(1);
     expect(types).toHaveTextContent(/Ngoding.*4\sjam 30\smnt/);
 
@@ -115,7 +121,6 @@ describe('Perkembangan', () => {
     const score = await region('Skor hari ini');
     expect(within(score).getByText('50', { exact: true })).toBeInTheDocument();
     expect(within(score).getByText('50 dari 100')).toBeInTheDocument();
-    expect(within(score).getByText('1 jam 30 mnt dari target 3 jam')).toBeInTheDocument();
 
     const map = await region('12 minggu terakhir');
     expect(
@@ -125,7 +130,7 @@ describe('Perkembangan', () => {
       '1 hari',
     );
 
-    const hours = await region('Jam berapa kamu paling fokus');
+    const hours = await region('Paling fokus');
     // Empat jam sama banyaknya: yang paling pagi yang disebut.
     expect(within(hours).getByText(/^Paling banyak pukul 08\.00 sampai 09\.00/)).toBeVisible();
     expect(within(hours).getByText('4 dari 5')).toBeInTheDocument();
@@ -152,7 +157,7 @@ describe('Perkembangan', () => {
     // Targetnya ikut hilang; waktunya tidak.
     await waitFor(() => expect(screen.queryByText('Ngoding hari ini')).toBeNull());
     expect(await region('Waktu fokus 4 jam 30 mnt')).toBeInTheDocument();
-    expect(within(await region('Tiap hari')).getByText('Ngoding')).toBeInTheDocument();
+    expect(within(await region('Untuk apa saja')).getByText('Ngoding')).toBeInTheDocument();
   }, 20_000);
 
   it('target diubah, ditambah, yang ganda ditolak, dan yang dihapus bisa diurungkan', async () => {

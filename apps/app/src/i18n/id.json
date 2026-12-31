@@ -1064,13 +1064,11 @@
         }
       },
       "days": "Tiap hari",
-      "targetLine": "Target {{time}} sehari",
       "dayMet": "{{day}}, {{time}}, target tercapai",
       "dayOf": "{{day}}, {{time}} dari target {{target}}",
       "dayCounted": "{{day}}, {{time}}. Dihitung {{counted}} dari target {{target}}",
       "dayTime": "{{day}}, {{time}}",
       "dayNone": "{{day}}, tidak ada waktu fokus",
-      "byType": "Per jenis",
       "weight": "Dihitung {{percent}}% untuk target",
       "notCounted": "Tidak dihitung untuk target",
       "targets": "Target",
@@ -1106,9 +1104,8 @@
       "scoreTitle": "Skor hari ini",
       "scoreNone": "Belum ada skor hari ini",
       "outOf": "dari 100",
-      "averageScore": "Rata-rata 7 hari sebelumnya {{score}}",
+      "averageScore": "Rata-rata {{score}}",
       "scoreDetails": "Rincian skor",
-      "scoreHint": "Waktu fokus paling besar pengaruhnya. Bagian yang tidak ada hari ini tidak dihitung.",
       "components": {
         "productive": "Waktu fokus",
         "mandatoryEvents": "Jadwal wajib",
@@ -1118,17 +1115,7 @@
         "leisure": "Waktu Santai"
       },
       "points": "{{earned}} dari {{of}}",
-      "mark": "Tandai di Hari Ini",
-      "facts": {
-        "productive": "{{done}} dari target {{target}}",
-        "marked_one": "{{done}} dari {{count}} ditandai selesai",
-        "marked_other": "{{done}} dari {{count}} ditandai selesai",
-        "late_one": "{{count}} telat",
-        "late_other": "{{count}} telat",
-        "woke": "Alarm dimatikan tepat waktu",
-        "overslept": "Alarm ditunda atau telat dimatikan",
-        "leisure": "Terpakai {{used}} dari {{granted}}"
-      },
+      "mark": "Tandai",
       "mapTitle": "12 minggu terakhir",
       "map": {
         "empty": "Kosong",
@@ -1140,9 +1127,9 @@
       "bestStreak": "Rekor berturut-turut",
       "dayCount_one": "{{count}} hari",
       "dayCount_other": "{{count}} hari",
-      "hoursTitle": "Jam berapa kamu paling fokus",
+      "hoursTitle": "Paling fokus",
       "hoursNone": "Belum ada waktu fokus 4 minggu terakhir.",
-      "hoursFrom": "Dari 4 minggu terakhir.",
+      "hoursFrom": "4 minggu terakhir",
       "hourPeak": "Paling banyak pukul {{from}} sampai {{to}}, rata-rata {{time}} sehari",
       "hour": "Pukul {{from}} sampai {{to}}, rata-rata {{time}} sehari",
       "hourNone": "Pukul {{from}} sampai {{to}}, tidak pernah",
@@ -1152,7 +1139,7 @@
       "ratingTitle": "Nilai fokus",
       "ratingOf": "{{rating}} dari 5",
       "export": "Unduh catatan waktu",
-      "exportHint": "Berkas CSV berisi semua catatan, bisa dibuka di Excel atau Google Sheets.",
+      "exportHint": "Bisa dibuka di Excel atau Google Sheets",
       "exportFile": "lazybreaker-catatan-waktu",
       "exportFailed": "Catatan waktu gagal diunduh",
       "sources": {
@@ -1179,7 +1166,11 @@
       "openStats": "Buka Perkembangan",
       "focusToday": "Fokus hari ini",
       "targetNote": "Target {{time}}",
-      "short": "Kurang {{time}}"
+      "short": "Kurang {{time}}",
+      "typesTitle": "Untuk apa saja",
+      "countedAs": "Dihitung {{time}}",
+      "unmarked_one": "{{count}} belum ditandai.",
+      "unmarked_other": "{{count}} belum ditandai."
     },
     "teamSchedule": {
       "hint": "Rapat tim ini, bersama tenggat tugasnya.",
@@ -2757,8 +2748,6 @@
     "title": "Saran mingguan",
     "summary": {
       "off": "Mau saran dari AI seminggu sekali?",
-      "offDetail": "AI membaca angka ringkasan minggumu lalu memberi paling banyak tiga saran. Mati sampai kamu menyalakannya.",
-      "waiting": "Belum ada saran",
       "waitingDetail": "Laporan pertama dibuat hari {{day}} pukul {{time}}.",
       "report": "Laporan {{period}}",
       "open_one": "{{count}} saran untukmu",

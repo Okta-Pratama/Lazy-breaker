@@ -2,8 +2,8 @@ import type { RowOf } from '@lazy-breaker/core';
 import { Button, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Bar } from '@/shared/Bar';
 import { formatMinutes } from '@/shared/format-minutes';
-import { Gauge } from '@/shared/Ruler';
 import { useGoals } from '../lib/hooks';
 import type { Stats } from '../lib/use-stats';
 import { TargetSheet, type TargetEdit } from './TargetSheet';
@@ -16,21 +16,20 @@ export function TargetSection({ stats }: { stats: Stats }) {
   const nameOf = new Map(stats.types.map((type) => [type.id, type.name]));
 
   const row = (key: string, label: string, done: number, target: number, edit: TargetEdit) => (
-    <li key={key} className="py-1">
-      <Gauge
-        label={
-          <button type="button" className={ROW_LINK_CLASS} onClick={() => setEditing(edit)}>
-            {label}
-          </button>
-        }
-        text={t('focus.stats.progress', {
-          done: formatMinutes(done, t),
-          target: formatMinutes(target, t),
-        })}
-        // Melewati target itu bagus, jadi tidak merah.
-        value={Math.min(done, target)}
-        limit={target}
-      />
+    <li key={key} className="relative py-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <button type="button" className={ROW_LINK_CLASS} onClick={() => setEditing(edit)}>
+          {label}
+        </button>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {t('focus.stats.progress', {
+            done: formatMinutes(done, t),
+            target: formatMinutes(target, t),
+          })}
+        </span>
+      </div>
+      {/* Melewati target itu bagus, jadi tidak merah. */}
+      <Bar part={target > 0 ? done / target : 0} />
     </li>
   );
 
@@ -44,7 +43,7 @@ export function TargetSection({ stats }: { stats: Stats }) {
         </Button>
       }
     >
-      <ul className="divide-y border-t">
+      <ul>
         {row(
           'all',
           t('focus.stats.target.daily', { type: t('focus.stats.anyType') }),
