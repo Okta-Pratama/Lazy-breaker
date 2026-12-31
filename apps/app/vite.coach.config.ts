@@ -1,25 +1,30 @@
 /**
- * Bundle logika AI Coach (packages/core/src/coach + Zod) menjadi satu file ESM untuk Edge Function
- * Deno `coach-weekly`. Core memakai import tanpa ekstensi (gaya bundler) yang tidak bisa dibaca Deno
- * langsung, jadi dibundel; Edge Function cukup `import ... from '../_shared/coach-core.js'`.
+ * Bundle logika Edge Function (packages/core/src/coach dan /assistant + Zod) menjadi satu file ESM
+ * per fungsi. Core memakai import tanpa ekstensi (gaya bundler) yang tidak bisa dibaca Deno
+ * langsung, jadi dibundel; fungsinya cukup `import ... from '../_shared/coach-core.js'`.
+ * Modulnya dipilih lewat `--mode coach` atau `--mode assistant`.
  */
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { defineConfig } from 'vite';
-import { bundleBanner, COACH_BUNDLE, CORE_SRC, coachSourceHash } from './coach-bundle-hash';
+import { bundleBanner, CORE_SRC, coachSourceHash, FUNCTION_BUNDLES } from './coach-bundle-hash';
 
-export default defineConfig({
-  publicDir: false,
-  build: {
-    target: 'es2022',
-    outDir: dirname(COACH_BUNDLE),
-    emptyOutDir: false,
-    minify: false,
-    copyPublicDir: false,
-    lib: {
-      entry: join(CORE_SRC, 'coach/index.ts'),
-      formats: ['es'],
-      fileName: () => 'coach-core.js',
+export default defineConfig(({ mode }) => {
+  const module = mode === 'assistant' ? 'assistant' : 'coach';
+  const output = FUNCTION_BUNDLES[module];
+  return {
+    publicDir: false,
+    build: {
+      target: 'es2022',
+      outDir: dirname(output),
+      emptyOutDir: false,
+      minify: false,
+      copyPublicDir: false,
+      lib: {
+        entry: join(CORE_SRC, module, 'index.ts'),
+        formats: ['es'],
+        fileName: () => basename(output),
+      },
+      rollupOptions: { output: { banner: bundleBanner(module, coachSourceHash()) } },
     },
-    rollupOptions: { output: { banner: bundleBanner(coachSourceHash()) } },
-  },
+  };
 });

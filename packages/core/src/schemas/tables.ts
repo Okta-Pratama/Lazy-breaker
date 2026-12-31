@@ -63,6 +63,7 @@ export const userSettingsRowSchema = z.object({
   ui: json,
   // Fase 5D. Baris lokal dari sebelum migration belum punya kolom ini.
   finance: json.default({}),
+  assistant: json.default({}),
   created_at: timestamp,
   updated_at: timestamp,
 });
