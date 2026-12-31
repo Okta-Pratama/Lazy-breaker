@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Tombol Catat waktu lebih kecil (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/components/TrackTime.tsx`, `features/schedule/components/TodayNow.tsx`: lingkaran besar di kartu langit jadi tombol pendek di bawah judul (About #263)
+- `shared/TimeRing.tsx`: lingkaran di baris tugas 32 px, gambarnya dipakai bersama lewat `RingMark`
+- `features/notebooks/components/OpenNotesButton.tsx`: ukurannya disamakan
+**Commit:**
+- `e61ff2e` feat(today): Catat waktu jadi tombol pendek di bawah judul, lingkaran tugas mengecil
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 644 lulus; lint dan tipe bersih; tes browser Produktif, jadwal, dan tim lulus. Dilihat di 1440, 390, dan 320 px, siang dan malam. Belum dicoba di HP fisik.
+
 ## 2026-12-30 · Fase 10 · Hari Ini memakai desain Langit (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/schedule/components/{SkyScene,TodayNow,TodayNext}.tsx`: kegiatan sekarang di atas langit yang mengikuti jam, lalu daftar Berikutnya dengan sholat sebaris (About #262)
