@@ -44,7 +44,7 @@ export function MoneyJar({
       </g>
       <path d={GLASS} fill="none" stroke="var(--jar-line)" strokeWidth="4" />
       <path d="M19 56V84" stroke="var(--jar-shine)" strokeWidth="5" strokeLinecap="round" />
-      <rect x="23" y="9" width="64" height="15" rx="4" fill="var(--jar-line)" />
+      <rect x="23" y="9" width="64" height="15" rx="4" fill="var(--jar-lid)" />
     </svg>
   );
 }

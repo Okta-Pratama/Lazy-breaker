@@ -193,7 +193,7 @@ describe('readerCss & paginatorAttributes (pengaturan baca)', () => {
       lineHeight: 1.8,
     });
     expect(css).toContain('color-scheme: dark');
-    expect(css).toContain('background: #1c1c1c !important');
+    expect(css).toContain('background: #121d27 !important');
     expect(css).toContain('color: inherit !important');
     expect(css).toMatch(/font-family: Georgia[^;]*!important/);
     expect(css).toContain('font-size: 130% !important');

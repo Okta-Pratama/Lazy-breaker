@@ -49,12 +49,13 @@ const pairs: Array<[string, string]> = [
   ['sky', 'sky-soft'], // label di atas sorotan langit muda
   ['sky-foreground', 'sky'],
   ['foreground', 'sky-soft'],
-  // Panel charcoal (gaya-desain §5).
+  // Panel langit (gaya-desain §5).
   ['ink-panel-foreground', 'ink-panel'],
   ['ink-panel-muted', 'ink-panel'],
   ['ink-panel-sky', 'ink-panel'],
   ['ink-panel-over', 'ink-panel'],
   ['ink-panel-action-foreground', 'ink-panel-action'],
+  ['ink-panel-action', 'ink-panel'], // tautan di panel
 ];
 
 describe.each([':root', '.dark'] as const)('kontras token %s', (selector) => {

@@ -11,9 +11,9 @@ export function withAppTheme(settings: ReaderSettings, dark: boolean): ReaderLoo
 }
 
 export const READER_THEMES = {
-  light: { background: '#ffffff', color: '#262626', link: '#2f6f94' },
+  light: { background: '#ffffff', color: '#1b2a36', link: '#2a6aa3' },
   sepia: { background: '#f4ecd8', color: '#433422', link: '#7a4a1e' },
-  dark: { background: '#1c1c1c', color: '#e2e2e2', link: '#9cc9e3' },
+  dark: { background: '#121d27', color: '#dfe7ee', link: '#8ec5e8' },
 } as const satisfies Record<ReaderLook['theme'], Record<string, string>>;
 
 const FONT_STACKS: Record<Exclude<ReaderSettings['fontFamily'], 'publisher'>, string> = {

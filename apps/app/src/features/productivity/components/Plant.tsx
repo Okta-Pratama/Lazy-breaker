@@ -2,6 +2,8 @@ import { PLANT_BASE as BASE, PLANT_ROOM } from '../lib/plant-size';
 
 const SOIL = 5;
 const HEIGHT = BASE + SOIL;
+/** Warna bunganya bergiliran tiap hari; murni hiasan, tidak berarti apa-apa. */
+const PETAL_COLORS = ['var(--petal-1)', 'var(--petal-2)', 'var(--petal-3)', 'var(--petal-4)'];
 const PETALS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 /** Daun dari batang di (x, y), sepanjang `size`; `side` 1 ke kanan, -1 ke kiri. */
@@ -73,7 +75,7 @@ export function Plant({
           <path d={leaves.join('')} fill="var(--plant-leaf)" />
           {bloom ? (
             <>
-              <g fill="var(--plant-flower)">
+              <g fill={PETAL_COLORS[index % PETAL_COLORS.length]}>
                 {PETALS.map((turn) => (
                   <ellipse
                     key={turn}
@@ -90,7 +92,7 @@ export function Plant({
           ) : null}
         </g>
       ) : null}
-      <ellipse cx={middle} cy={BASE} rx={size * 0.5} ry={SOIL} fill="var(--plant-soil)" />
+      <ellipse cx={middle} cy={BASE} rx={size * 0.5} ry={SOIL} fill="var(--plant-ground)" />
     </svg>
   );
 }

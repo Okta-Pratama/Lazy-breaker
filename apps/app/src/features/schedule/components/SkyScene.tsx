@@ -55,10 +55,10 @@ export function SkyScene({ minutes }: { minutes: number }) {
         >
           {night ? (
             <svg viewBox="0 0 48 48" className="size-9 @2xl:size-13">
-              <path d="M31 1A24 24 0 1 0 47 31 19 19 0 0 1 31 1z" fill="var(--scene-light)" />
+              <path d="M31 1A24 24 0 1 0 47 31 19 19 0 0 1 31 1z" fill="var(--scene-sun)" />
             </svg>
           ) : (
-            <span className="block size-9 rounded-full bg-(--scene-light) ring-8 ring-(--scene-halo) @2xl:size-13 @2xl:ring-[14px]" />
+            <span className="block size-9 rounded-full bg-(--scene-sun) ring-8 ring-(--scene-halo) @2xl:size-13 @2xl:ring-[14px]" />
           )}
         </span>
         {night ? null : (
@@ -80,7 +80,27 @@ export function SkyScene({ minutes }: { minutes: number }) {
         />
         <path d="M150 90C280 78 380 66 480 66S640 80 720 90z" fill="var(--scene-near)" />
       </svg>
+      <Trees />
     </div>
+  );
+}
+
+/** Pohon di bukit kanan, terpisah dari bukitnya supaya tidak ikut melebar. */
+function Trees() {
+  return (
+    <svg viewBox="0 0 84 44" className="absolute right-[7%] bottom-3 w-17 @2xl:w-24">
+      <path
+        d="M14 32v9M40 27v14M66 33v8"
+        stroke="var(--scene-trunk)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <g fill="var(--scene-tree)">
+        <path d="M14 12 24 34H4z" />
+        <path d="M40 2 53 31H27z" />
+        <circle cx="66" cy="25" r="10" />
+      </g>
+    </svg>
   );
 }
 

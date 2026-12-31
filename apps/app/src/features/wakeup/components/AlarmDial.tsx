@@ -37,11 +37,11 @@ export function AlarmDial({
         <path d="M56 184 42 204M144 184l14 20" strokeWidth="10" />
         <path d="M100 28V14M88 12h24" strokeWidth="7" />
       </g>
-      <g fill="var(--clock-body)">
+      <g fill="var(--clock-bell)">
         <path d="M22 62A34 34 0 0 1 74 22Z" />
         <path d="M178 62A34 34 0 0 0 126 22Z" />
-        <circle cx={CX} cy={CY} r="84" />
       </g>
+      <circle cx={CX} cy={CY} r="84" fill="var(--clock-body)" />
       <circle cx={CX} cy={CY} r="70" fill="var(--clock-face)" />
       {asleep ? (
         <path

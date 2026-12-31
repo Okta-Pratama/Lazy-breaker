@@ -171,9 +171,9 @@ function PrayerRow({ prayers, props }: { prayers: readonly Occurrence[]; props: 
 
 type Tone = 'mandatory' | 'normal' | 'now';
 
-/** Yang wajib hadir bergaris charcoal, sisanya abu, yang sedang berjalan biru (T59). */
+/** Yang wajib hadir bergaris biru tua, sisanya abu, yang sedang berjalan biru (T59). */
 const LINE: Record<Tone, string> = {
-  mandatory: 'border-tick',
+  mandatory: 'border-foreground',
   normal: 'border-tick-off',
   now: 'border-sky',
 };
@@ -372,7 +372,7 @@ export function MonthView(
                       key={i}
                       className={cn(
                         'size-1.5 rounded-full',
-                        i < mandatory ? 'bg-tick' : 'bg-tick-off',
+                        i < mandatory ? 'bg-foreground' : 'bg-tick-off',
                       )}
                     />
                   ))}
@@ -388,7 +388,7 @@ export function MonthView(
                 aria-hidden="true"
                 className={cn(
                   'size-1.5 rounded-full',
-                  tone === 'mandatory' ? 'bg-tick' : 'bg-tick-off',
+                  tone === 'mandatory' ? 'bg-foreground' : 'bg-tick-off',
                 )}
               />
               {t(`schedule.legend.${tone}`)}
