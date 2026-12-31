@@ -52,7 +52,7 @@ describe('Keuangan: mulai dan uang masuk', () => {
     expect(income?.allocation[byName('Makan')]).toBe(2_400_000);
     expect(income?.period_start).toBe('2026-12-25');
 
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
+    const remaining = await screen.findByRole('region', { name: 'Sisa tiap pos' });
     expect(within(remaining).getByText('Rp8.000.000')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Catat Rp8.000.000' })).not.toBeInTheDocument();
   });
@@ -123,7 +123,7 @@ describe('Keuangan: mulai dan uang masuk', () => {
         { note: 'Bonus', allocation: { [all.id]: 500_000 } },
       ]),
     );
-    await screen.findByRole('region', { name: 'Sisa uang' });
+    await screen.findByRole('region', { name: 'Sisa tiap pos' });
 
     await router.navigate(`/finance/income/${income.id}`);
     const amount = await screen.findByLabelText('Nominal');
@@ -190,10 +190,10 @@ describe('Keuangan: uang keluar dan Riwayat', () => {
     expect(await live(db, 'finance_expenses')).toMatchObject([
       { pocket_id: makan.id, amount: 25_000 },
     ]);
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
-    expect(await within(remaining).findByText('Sisa Rp975.000')).toBeInTheDocument();
+    const remaining = await screen.findByRole('region', { name: 'Sisa tiap pos' });
+    expect(await within(remaining).findAllByText('Rp975.000')).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Urungkan' }));
-    expect(await within(remaining).findByText('Sisa Rp1.000.000')).toBeInTheDocument();
+    expect(await within(remaining).findAllByText('Rp1.000.000')).toHaveLength(2);
     expect(await live(db, 'finance_expenses')).toHaveLength(0);
   });
 
@@ -311,7 +311,7 @@ describe('Keuangan: pos dan memindahkan uang', () => {
     await seedIncome(db, { [makan.id]: 100_000, [hiburan.id]: 300_000 });
     await seedExpense(db, makan.id, 140_000);
 
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
+    const remaining = await screen.findByRole('region', { name: 'Sisa tiap pos' });
     expect(await within(remaining).findByText('Lewat Rp40.000')).toBeInTheDocument();
     await user.click(within(remaining).getByRole('link', { name: 'Makan' }));
     const sheet = await screen.findByRole('dialog', { name: 'Makan' });
@@ -330,6 +330,22 @@ describe('Keuangan: pos dan memindahkan uang', () => {
     expect(await live(db, 'finance_transfers')).toMatchObject([
       { kind: 'manual', from_pocket_id: hiburan.id, to_pocket_id: makan.id, amount: 40_000 },
     ]);
+  });
+
+  it('sub-pos yang lewat batas tetap ditulis walau toples induknya masih berisi', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/finance');
+    await enableFinance(db);
+    const pokok = await seedPocket(db, 'Kebutuhan');
+    const listrik = await seedPocket(db, 'Listrik', { parent_id: pokok.id });
+    const makan = await seedPocket(db, 'Makan', { parent_id: pokok.id });
+    await seedIncome(db, { [pokok.id]: 1_000_000, [listrik.id]: 200_000, [makan.id]: 800_000 });
+    await seedExpense(db, listrik.id, 250_000);
+
+    const shelf = await screen.findByRole('region', { name: 'Sisa tiap pos' });
+    expect(within(shelf).queryByRole('link', { name: 'Makan' })).toBeNull();
+    await user.click(await within(shelf).findByRole('link', { name: 'Listrik lewat Rp50.000' }));
+    expect(await screen.findByRole('dialog', { name: 'Listrik' })).toBeInTheDocument();
   });
 
   it('pemindahan bisa dihapus dari Riwayat dan uangnya kembali', async () => {
@@ -427,8 +443,8 @@ describe('Keuangan: pergantian bulan', () => {
       { [makan.id]: 1_000_000 },
       { received_on: oldStart, period_start: oldStart },
     );
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
-    expect(await within(remaining).findByText('Masuk Rp1.000.000, keluar Rp0')).toBeInTheDocument();
+    const remaining = await screen.findByRole('region', { name: 'Sisa tiap pos' });
+    expect(await within(remaining).findAllByText('Rp1.000.000')).toHaveLength(2);
   });
 });
 

@@ -3596,9 +3596,7 @@
     "backspace": "Hapus angka terakhir",
     "nav": {
       "more": "Lainnya",
-      "goalsNote": "Kumpulkan uang untuk sesuatu",
-      "rulesNote": "Atur berapa bagian tiap pos",
-      "reportNote": "Lihat uangmu habis ke mana"
+      "goalsNote": "Kumpulkan uang untuk sesuatu"
     },
     "setup": {
       "payday": "Tanggal gajian",
@@ -3627,14 +3625,12 @@
       "capital": "Modal"
     },
     "home": {
-      "safe": "Aman dipakai per hari",
+      "safe": "Aman dipakai hari ini",
       "safeCover_one": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
       "safeCover_other": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
-      "safeUntilPayday_one": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
-      "safeUntilPayday_other": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
+      "safeUntilPayday": "Untuk {{names}}, cukup sampai gajian",
       "safeOver": "{{names}} sudah lewat {{amount}}. Tutup dengan uang dari pos lain.",
       "remaining": "Sisa uang",
-      "pockets": "Pos",
       "incomeSpent": "Masuk {{income}}, keluar {{spent}}",
       "general": "Belum masuk pos",
       "askTitle": "Sudah ada uang masuk?",
@@ -3650,7 +3646,12 @@
       "cover_one": "Untuk {{count}} hari ke depan",
       "cover_other": "Untuk {{count}} hari ke depan",
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
-      "daysLeft_other": "{{count}} hari lagi sampai gajian"
+      "daysLeft_other": "{{count}} hari lagi sampai gajian",
+      "perPocket": "Sisa tiap pos",
+      "total": "Total",
+      "unused": "belum dipakai",
+      "of": "dari {{amount}}",
+      "childOver": "{{name}} lewat {{amount}}"
     },
     "pocket": {
       "rest": "{{name}} lainnya",

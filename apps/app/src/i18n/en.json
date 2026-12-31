@@ -3596,9 +3596,7 @@
     "backspace": "Delete the last digit",
     "nav": {
       "more": "More",
-      "goalsNote": "Save up for something",
-      "rulesNote": "Set how much each pocket gets",
-      "reportNote": "See where your money went"
+      "goalsNote": "Save up for something"
     },
     "setup": {
       "payday": "Payday",
@@ -3627,14 +3625,12 @@
       "capital": "Capital"
     },
     "home": {
-      "safe": "Safe to spend per day",
+      "safe": "Safe to spend today",
       "safeCover_one": "For {{names}}, to last the next {{count}} day",
       "safeCover_other": "For {{names}}, to last the next {{count}} days",
-      "safeUntilPayday_one": "For {{names}}, to last until payday in {{count}} day",
-      "safeUntilPayday_other": "For {{names}}, to last until payday in {{count}} days",
+      "safeUntilPayday": "For {{names}}, enough until payday",
       "safeOver": "{{names}} is over by {{amount}}. Cover it with money from another pocket.",
       "remaining": "Money left",
-      "pockets": "Pockets",
       "incomeSpent": "In {{income}}, out {{spent}}",
       "general": "Not in a pocket yet",
       "askTitle": "Has any money come in?",
@@ -3650,7 +3646,12 @@
       "cover_one": "For the next {{count}} day",
       "cover_other": "For the next {{count}} days",
       "daysLeft_one": "{{count}} day until payday",
-      "daysLeft_other": "{{count}} days until payday"
+      "daysLeft_other": "{{count}} days until payday",
+      "perPocket": "Left in each pocket",
+      "total": "Total",
+      "unused": "not used yet",
+      "of": "of {{amount}}",
+      "childOver": "{{name}} is over by {{amount}}"
     },
     "pocket": {
       "rest": "Other {{name}}",

@@ -1,10 +1,10 @@
 import { financeHistory, periodOf } from '@lazy-breaker/core';
-import { Button, ROW_LINK_CLASS, Section, Skeleton } from '@lazy-breaker/ui';
+import { Button, cn, ROW_LINK_CLASS, Section, Skeleton } from '@lazy-breaker/ui';
 import { ChartColumn, Settings2, Split, Target } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { LinkRows } from '@/shared/LinkRows';
+import { LinkRow } from '@/shared/LinkRows';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import type { BackState } from '@/shared/use-back-to';
 import { FinancePanel } from '../components/FinancePanel';
@@ -12,9 +12,10 @@ import { GoalGauge } from '../components/GoalGauge';
 import { HistoryRows } from '../components/HistoryRows';
 import { MoveSheet, type MoveIntent } from '../components/MoveSheet';
 import { PeriodLabel } from '../components/PeriodLabel';
-import { PocketRows, SharesPreview } from '../components/PocketRows';
+import { PocketShelf, SharesPreview } from '../components/PocketShelf';
 import { PocketSheet } from '../components/PocketSheet';
 import { Prompts } from '../components/Prompts';
+import { SeeAll } from '../components/SeeAll';
 import { SetupForm } from '../components/SetupForm';
 import { formatWhen, formatPeriod, formatRupiah } from '../lib/format';
 import { sortGoals } from '../lib/goals';
@@ -25,7 +26,10 @@ const BACK: BackState = { back: '/finance' };
 const RECENT = 4;
 const GOALS = 2;
 
-/** Keuangan (12 §5): aman dipakai per hari, sisa tiap pos, riwayat, lalu target. */
+/**
+ * Keuangan (12 §5): aman dipakai per hari, rak toples, riwayat, lalu target. Tanpa kartu: bagiannya
+ * dipisah judul, jarak, dan garis tipis (About #266).
+ */
 export function Component() {
   const { t, i18n } = useTranslation();
   const state = useFinance();
@@ -79,67 +83,60 @@ export function Component() {
           </Button>
         }
       />
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
-        <div className="flex min-w-0 flex-col gap-10">
-          <FinancePanel state={state} salary={salary} />
-          <Prompts state={state} salary={salary} onMove={setMove} />
-          {waiting ? (
-            <Section id="finance-shares" title={t('finance.home.willDivide')}>
-              <SharesPreview state={state} />
-            </Section>
-          ) : (
-            <Section
-              id="finance-remaining"
-              title={t(
-                daily.pockets.length > 0 ? 'finance.home.remaining' : 'finance.home.pockets',
-              )}
-              action={
-                daily.pockets.length > 0 ? (
+      <div className="mt-8 flex flex-col gap-10">
+        <FinancePanel state={state} salary={salary} />
+        <Prompts state={state} salary={salary} onMove={setMove} />
+        {waiting ? (
+          <Section
+            id="finance-shares"
+            title={t('finance.home.willDivide')}
+            className="w-full max-w-2xl"
+          >
+            <SharesPreview state={state} />
+          </Section>
+        ) : (
+          <Section
+            id="finance-remaining"
+            title={t('finance.home.perPocket')}
+            action={
+              // Tanpa uang harian, totalnya sudah jadi angka besar di atas.
+              daily.pockets.length > 0 ? (
+                <span className="text-sm text-muted-foreground">
+                  {t('finance.home.total')}{' '}
                   <span
-                    className={
-                      balances.remaining < 0 ? 'font-medium text-destructive' : 'font-medium'
-                    }
+                    className={cn(
+                      'font-semibold tabular-nums',
+                      balances.remaining < 0 ? 'text-destructive' : 'text-foreground',
+                    )}
                   >
-                    <span className="tabular-nums">{formatRupiah(balances.remaining)}</span>
+                    {formatRupiah(balances.remaining)}
                   </span>
-                ) : null
-              }
-            >
-              {daily.pockets.length > 0 ? (
-                <p className="mb-4 text-sm text-muted-foreground">
-                  {t('finance.home.incomeSpent', {
-                    income: formatRupiah(balances.income),
-                    spent: formatRupiah(balances.spent),
-                  })}
-                </p>
-              ) : null}
-              <PocketRows state={state} />
-            </Section>
+                </span>
+              ) : null
+            }
+          >
+            <PocketShelf state={state} />
+          </Section>
+        )}
+        {upcoming[0] ? (
+          <p className="-mt-4 text-sm text-muted-foreground">
+            {t('finance.home.upcoming', {
+              amount: formatRupiah(later),
+              period: formatPeriod(periodOf(upcoming[0].period_start, state.payday), i18n.language),
+            })}
+          </p>
+        ) : null}
+        <div
+          className={cn(
+            'grid grid-cols-[minmax(0,1fr)] items-start gap-10',
+            recent.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-16',
           )}
-          {upcoming[0] ? (
-            <p className="-mt-6 text-sm text-muted-foreground">
-              {t('finance.home.upcoming', {
-                amount: formatRupiah(later),
-                period: formatPeriod(
-                  periodOf(upcoming[0].period_start, state.payday),
-                  i18n.language,
-                ),
-              })}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex min-w-0 flex-col gap-10">
+        >
           {recent.length > 0 ? (
             <Section
               id="finance-recent"
               title={t('finance.history.title')}
-              action={
-                <Button asChild variant="link" size="link" className="px-0">
-                  <Link to="/finance/history" state={BACK}>
-                    {t('finance.history.all')}
-                  </Link>
-                </Button>
-              }
+              action={<SeeAll to="/finance/history" />}
             >
               <HistoryRows
                 state={state}
@@ -150,54 +147,57 @@ export function Component() {
               />
             </Section>
           ) : null}
-          {goals.length > 0 ? (
-            <Section id="finance-goals" title={t('finance.goals.title')}>
-              <ul className="divide-y border-t">
-                {goals.map((g) => (
-                  <li key={g.goal.id} className="py-1">
-                    <GoalGauge
-                      goal={g}
-                      today={state.today}
-                      label={
-                        <Link to="/finance/goals" state={BACK} className={ROW_LINK_CLASS}>
-                          {g.goal.name}
-                        </Link>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-          <LinkRows
-            id="finance-more"
-            title={t('finance.nav.more')}
-            back="/finance"
-            items={[
-              ...(goals.length > 0
-                ? []
-                : [
-                    {
-                      to: '/finance/goals',
-                      icon: Target,
-                      title: t('finance.goals.title'),
-                      note: t('finance.nav.goalsNote'),
-                    },
-                  ]),
-              {
-                to: '/finance/rules',
-                icon: Split,
-                title: t('finance.rules.title'),
-                note: t('finance.nav.rulesNote'),
-              },
-              {
-                to: '/finance/report',
-                icon: ChartColumn,
-                title: t('finance.report.title'),
-                note: t('finance.nav.reportNote'),
-              },
-            ]}
-          />
+          <div className={cn('flex min-w-0 flex-col gap-8', recent.length === 0 && 'max-w-2xl')}>
+            {goals.length > 0 ? (
+              <Section
+                id="finance-goals"
+                title={t('finance.goals.title')}
+                action={<SeeAll to="/finance/goals" />}
+              >
+                <ul>
+                  {goals.map((g) => (
+                    <li key={g.goal.id}>
+                      <GoalGauge
+                        goal={g}
+                        today={state.today}
+                        label={
+                          <Link to="/finance/goals" state={BACK} className={ROW_LINK_CLASS}>
+                            {g.goal.name}
+                          </Link>
+                        }
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+            <ul
+              aria-label={t('finance.nav.more')}
+              className="divide-y border-t [&>li>svg:first-child]:text-sky"
+            >
+              {goals.length > 0 ? null : (
+                <LinkRow
+                  to="/finance/goals"
+                  back={BACK}
+                  icon={Target}
+                  title={t('finance.goals.title')}
+                  note={t('finance.nav.goalsNote')}
+                />
+              )}
+              <LinkRow
+                to="/finance/rules"
+                back={BACK}
+                icon={Split}
+                title={t('finance.rules.title')}
+              />
+              <LinkRow
+                to="/finance/report"
+                back={BACK}
+                icon={ChartColumn}
+                title={t('finance.report.title')}
+              />
+            </ul>
+          </div>
         </div>
       </div>
       <PocketSheet state={state} onMove={setMove} />

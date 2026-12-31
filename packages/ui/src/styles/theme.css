@@ -58,6 +58,12 @@
   --clock-body: #2a6aa3;
   --clock-face: #ffffff;
   --clock-sleep: #a9cfec;
+  /* Toples uang di Keuangan (About #266). */
+  --jar-line: #2a6aa3;
+  --jar-glass: #ffffff;
+  --jar-coin: #a9cfec;
+  --jar-coin-line: #7fb0d6;
+  --jar-shine: rgb(255 255 255 / 0.85);
   /* Pemandangan langit di Hari Ini, dipasang lewat `scene-day` dan `scene-night`. */
   --day-top: #cfe6f7;
   --day-bottom: #f3f9fd;
@@ -122,6 +128,11 @@
   --clock-body: #3d6f94;
   --clock-face: #1c1c1c;
   --clock-sleep: #8ec5e8;
+  --jar-line: #5b93bd;
+  --jar-glass: #232a2f;
+  --jar-coin: #6aa3cb;
+  --jar-coin-line: #1f2d38;
+  --jar-shine: rgb(255 255 255 / 0.18);
   --switch-knob: #f3f3f3;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;

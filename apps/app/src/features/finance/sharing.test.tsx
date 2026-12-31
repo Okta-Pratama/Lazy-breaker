@@ -131,8 +131,8 @@ describe('Pembagian uang', () => {
         { from_pocket_id: hiburan.id, to_pocket_id: makan.id, amount: 350_000 },
       ]),
     );
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
-    expect(await within(remaining).findByText('Sisa Rp950.000')).toBeInTheDocument();
+    const remaining = await screen.findByRole('region', { name: 'Sisa tiap pos' });
+    expect(await within(remaining).findAllByText('Rp950.000')).toHaveLength(2);
 
     await router.navigate('/finance/rules');
     await user.click(await screen.findByRole('button', { name: /1 pos diarsipkan/ }));
