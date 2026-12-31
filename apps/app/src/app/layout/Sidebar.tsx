@@ -39,6 +39,8 @@ import {
 
 /** Dipisah jarak dari menu harian. */
 const SET_APART = 'settings';
+/** Di atas, bersama Cari dan Pemberitahuan: dipakai dari halaman mana pun. */
+const ON_TOP = 'assistant';
 /** Menu yang punya bagian, seperti tim. */
 const FOCUS = 'focus';
 
@@ -79,6 +81,7 @@ export function Sidebar() {
   // Panelnya menempel di tepi sidebar yang kecil, jadi sidebar tidak melebar menutupinya.
   const still = useNoticePanel((s) => s.open);
   const settings = navItems.filter((i) => i.key === SET_APART);
+  const onTop = navItems.filter((i) => i.key === ON_TOP);
 
   return (
     <div className="sticky top-0 z-40 hidden h-dvh w-[104px] shrink-0 can-hover:w-[72px] sm:block">
@@ -119,11 +122,16 @@ export function Sidebar() {
                   <span className={LABEL}>{t('nav.search')}</span>
                 </button>
               </li>
-              <li className="mb-4">
+              <li>
                 <NoticeButton />
               </li>
+              {onTop.map((item) => (
+                <li key={item.key} className="mb-4">
+                  <SidebarLink item={item} active={item.key === activeKey} />
+                </li>
+              ))}
               {navItems
-                .filter((i) => i.key !== SET_APART)
+                .filter((i) => i.key !== SET_APART && i.key !== ON_TOP)
                 .map((item) => (
                   <li key={item.key} {...(item.key === FOCUS ? groupProps(FOCUS) : {})}>
                     <SidebarLink

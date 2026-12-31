@@ -1,6 +1,6 @@
 # Asisten AI: chat dan foto yang jadi catatan
 
-> Status: **ditunda pemilik** (2026-12-30), belum disetujui. Belum ada kode yang ditulis.
+> Status: **tahap 1 disetujui dan selesai di laptop** (2026-12-31, About #279). Spesifikasinya di `docs/blueprint/13-asisten.md`. Tahap 2 sampai 4 belum dikerjakan. Jatahnya jadi 5 foto dan 20 pesan per hari, bukan 20 permintaan.
 > Mengganti bagian "Agentic AI: usulan tahap pertama" di `2026-12-25-kata-motivasi.md`.
 
 **Tujuan:** pengguna menulis atau mengirim foto, lalu AI menyiapkan catatannya di tempat yang benar. Pengguna memeriksa dan menekan **Simpan**.

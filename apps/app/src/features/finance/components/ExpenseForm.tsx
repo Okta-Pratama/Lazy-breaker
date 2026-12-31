@@ -1,10 +1,4 @@
-import {
-  addDays,
-  previewExpense,
-  toLocalDay,
-  zonedDateTimeToInstant,
-  type FinanceExpenseRow,
-} from '@lazy-breaker/core';
+import { addDays, previewExpense, toLocalDay, type FinanceExpenseRow } from '@lazy-breaker/core';
 import { Button, cn, ConfirmDialog } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
@@ -16,6 +10,7 @@ import { DateRow, TextRow } from '@/shared/SettingRows';
 import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
+import { saveExpense } from '../lib/actions';
 import { formatRupiah } from '../lib/format';
 import { pocketName, spendOptions } from '../lib/pockets';
 import type { FinanceState } from '../lib/use-finance';
@@ -86,18 +81,6 @@ export function ExpenseForm({
     setErrors(found);
     if (found.length > 0 || !chosen || !repo) return;
     setBusy(true);
-    const values = {
-      pocket_id: chosen.pocket.id,
-      amount,
-      note: note.trim() === '' ? null : note.trim().slice(0, 200),
-      // Jam aslinya dipertahankan; tanggal lain dicatat tengah hari supaya tidak bergeser hari.
-      spent_at:
-        expense && day === oldDay
-          ? expense.spent_at
-          : day === state.today
-            ? new Date().toISOString()
-            : zonedDateTimeToInstant(day, '12:00', state.timeZone).toISOString(),
-    };
     try {
       await undoable(
         t(expense ? 'finance.changed' : 'finance.expense.saved', {
@@ -105,10 +88,12 @@ export function ExpenseForm({
           pocket: chosen.pocket.name,
         }),
         ['finance_expenses'],
-        async () => {
-          if (expense) await repo.update(expense.id, values);
-          else await repo.create(values);
-        },
+        () =>
+          saveExpense(
+            repo,
+            { pocketId: chosen.pocket.id, amount, note, day, existing: expense },
+            state,
+          ),
       );
       void navigate(backTo, { replace: true });
     } finally {

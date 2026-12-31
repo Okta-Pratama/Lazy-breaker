@@ -213,6 +213,11 @@ export const coachSettingsSchema = z
   })
   .prefault({});
 
+/** Asisten AI (13). Mati sampai pengguna menyetujui layar penjelasannya. */
+export const assistantSettingsSchema = z
+  .object({ enabled: z.boolean().catch(false).default(false) })
+  .prefault({});
+
 /** Keuangan pribadi (12 §8). `enabled` = wizard awal sudah selesai. */
 export const FINANCE_ROUND_OPTIONS = [100, 500, 1000] as const;
 /** Berapa hari uang yang ada harus cukup, untuk penghasilan tidak tetap (12 §12). */
@@ -328,6 +333,7 @@ export const userSettingsSchema = z.object({
   coach: coachSettingsSchema,
   ui: uiSettingsSchema,
   finance: financeSettingsSchema,
+  assistant: assistantSettingsSchema,
 });
 
 export type UserSettings = z.infer<typeof userSettingsSchema>;
@@ -336,6 +342,7 @@ export type GuardSettings = z.infer<typeof guardSettingsSchema>;
 export type ProductivitySettings = z.infer<typeof productivitySettingsSchema>;
 export type WakeupSettings = z.infer<typeof wakeupSettingsSchema>;
 export type CoachSettings = z.infer<typeof coachSettingsSchema>;
+export type AssistantSettings = z.infer<typeof assistantSettingsSchema>;
 export type FinanceSettings = z.infer<typeof financeSettingsSchema>;
 export type UiSettings = z.infer<typeof uiSettingsSchema>;
 

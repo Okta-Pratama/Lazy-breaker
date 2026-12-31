@@ -11,7 +11,13 @@ import { DateRow, TextRow } from '@/shared/SettingRows';
 import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
-import { existingSalary, previewIncome, saveIncome, type IncomeInput } from '../lib/actions';
+import {
+  existingSalary,
+  previewIncome,
+  saveIncome,
+  suggestedSalaryStart,
+  type IncomeInput,
+} from '../lib/actions';
 import { formatPeriod, formatRupiah } from '../lib/format';
 import { pocketName } from '../lib/pockets';
 import type { FinanceState } from '../lib/use-finance';
@@ -68,10 +74,7 @@ export function IncomeForm({
   const periodStart = early
     ? choices.some((p) => p.start === pickedPeriod)
       ? (pickedPeriod ?? own.start)
-      : // Gaji bulan ini belum tercatat: kemungkinan besar inilah gajinya.
-        salaryOf(own.start)
-        ? own.next
-        : own.start
+      : suggestedSalaryStart(day, state.payday, state.rows.incomes, income?.id)
     : own?.start;
 
   const input: IncomeInput | null =

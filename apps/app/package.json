@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "icons": "node scripts/generate-icons.js",
-    "coach:bundle": "vite build --config vite.coach.config.ts",
+    "coach:bundle": "vite build --config vite.coach.config.ts --mode coach && vite build --config vite.coach.config.ts --mode assistant",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",

@@ -1,8 +1,10 @@
 import {
   AlarmClock,
   Bell,
+  Bot,
   CircleHelp,
   CircleUserRound,
+  Gauge,
   MoonStar,
   SlidersHorizontal,
   Sparkles,
@@ -13,7 +15,17 @@ import {
 import { useMediaQuery } from './use-media-query';
 
 export type SettingsSection =
-  'general' | 'reminders' | 'prayer' | 'focus' | 'finance' | 'guard' | 'coach' | 'account' | 'help';
+  | 'general'
+  | 'reminders'
+  | 'prayer'
+  | 'focus'
+  | 'finance'
+  | 'guard'
+  | 'assistant'
+  | 'coach'
+  | 'account'
+  | 'help'
+  | 'limits';
 
 export const SETTINGS_ICONS: Record<SettingsSection, LucideIcon> = {
   general: SlidersHorizontal,
@@ -22,17 +34,22 @@ export const SETTINGS_ICONS: Record<SettingsSection, LucideIcon> = {
   focus: Target,
   finance: Wallet,
   guard: AlarmClock,
+  assistant: Bot,
   coach: Sparkles,
   account: CircleUserRound,
   help: CircleHelp,
+  limits: Gauge,
 };
 
 /** Urutan bagian Pengaturan (About #260): yang umum, tiap fitur, lalu akun dan bantuan. */
 export const SETTINGS_GROUPS: readonly (readonly SettingsSection[])[] = [
   ['general', 'reminders'],
-  ['prayer', 'focus', 'finance', 'guard', 'coach'],
+  ['prayer', 'focus', 'finance', 'guard', 'assistant', 'coach'],
   ['account', 'help'],
 ];
+
+/** Hanya tampil untuk admin aplikasi (About #279). */
+export const ADMIN_SETTINGS: readonly SettingsSection[] = ['limits'];
 
 export const settingsPath = (section: SettingsSection) => `/settings/${section}`;
 

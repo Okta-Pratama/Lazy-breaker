@@ -9,6 +9,7 @@ import { COVERS } from './tables';
  * - `app_admins`: status admin, hanya bisa diisi lewat SQL.
  * - `space_invites`: undangan ruang tim (5B). Dibuat lewat RPC (token di server), dibaca &
  *   dicabut owner/admin saat online. Tidak perlu offline: mengundang memang butuh internet.
+ * - `assistant_limits`, `assistant_usage`: jatah Asisten (About #279), dibaca lewat fungsi database.
  */
 
 const timestamp = z.iso.datetime({ offset: true });
@@ -90,10 +91,33 @@ export type InvitePreview = z.infer<typeof invitePreviewSchema>;
 export const myInviteSchema = invitePreviewSchema.omit({ status: true });
 export type MyInvite = z.infer<typeof myInviteSchema>;
 
+export const assistantLimitsRowSchema = z.object({
+  id: z.boolean(),
+  enabled: z.boolean(),
+  photos_per_day: z.number().int(),
+  messages_per_day: z.number().int(),
+  monthly_budget_micros: z.number().int(),
+  updated_by: z.uuid().nullable(),
+  created_at: timestamp,
+  updated_at: timestamp,
+});
+
+export const assistantUsageRowSchema = z.object({
+  user_id: z.uuid(),
+  usage_date: z.iso.date(),
+  photos: z.number().int(),
+  messages: z.number().int(),
+  cost_micros: z.number().int(),
+  created_at: timestamp,
+  updated_at: timestamp,
+});
+
 export const onlineRowSchemas = {
   book_catalog: bookCatalogRowSchema,
   app_admins: appAdminsRowSchema,
   space_invites: spaceInvitesRowSchema,
+  assistant_limits: assistantLimitsRowSchema,
+  assistant_usage: assistantUsageRowSchema,
 } as const;
 
 export type OnlineTableName = keyof typeof onlineRowSchemas;

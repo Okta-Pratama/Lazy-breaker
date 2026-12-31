@@ -7,8 +7,11 @@ import {
   periodOf,
   redividePeriod,
   salaryPeriodStart,
+  toLocalDay,
+  zonedDateTimeToInstant,
   type AllocPocket,
   type AllocationResult,
+  type FinanceExpenseRow,
   type FinanceGoalRow,
   type FinanceIncomeRow,
   type FinancePocketRow,
@@ -35,6 +38,39 @@ export function toAllocPockets(pockets: readonly FinancePocketRow[]): AllocPocke
         priority: p.priority,
       }))
   );
+}
+
+export interface ExpenseInput {
+  pocketId: string;
+  amount: number;
+  note: string;
+  day: string;
+  /** Catatan yang sedang diubah. */
+  existing?: FinanceExpenseRow | undefined;
+}
+
+const noteOf = (text: string) => text.trim().slice(0, 200) || null;
+
+/** Simpan uang keluar baru, atau ubahan dari `existing`. */
+export async function saveExpense(
+  repo: Repository<'finance_expenses'>,
+  { pocketId, amount, note, day, existing }: ExpenseInput,
+  { today, timeZone }: Pick<FinanceState, 'today' | 'timeZone'>,
+): Promise<void> {
+  const values = {
+    pocket_id: pocketId,
+    amount,
+    note: noteOf(note),
+    // Jam aslinya dipertahankan; tanggal lain dicatat tengah hari supaya tidak bergeser hari.
+    spent_at:
+      existing && day === toLocalDay(existing.spent_at, timeZone)
+        ? existing.spent_at
+        : day === today
+          ? new Date().toISOString()
+          : zonedDateTimeToInstant(day, '12:00', timeZone).toISOString(),
+  };
+  if (existing) await repo.update(existing.id, values);
+  else await repo.create(values);
 }
 
 export interface IncomeInput {
@@ -199,6 +235,22 @@ export async function saveSharing({
       note: null,
     });
   }
+}
+
+/**
+ * Periode yang diusulkan untuk gaji yang diterima `day`. Gaji yang cair beberapa hari lebih awal
+ * dihitung untuk bulan ini bila gaji bulan ini belum tercatat, selain itu untuk bulan depan.
+ */
+export function suggestedSalaryStart(
+  day: string,
+  payday: number,
+  incomes: readonly FinanceIncomeRow[],
+  exceptId?: string,
+): string {
+  const own = periodOf(day, payday);
+  if (salaryPeriodStart(day, payday) === own.start) return own.start;
+  const recorded = existingSalary(incomes, own.start);
+  return recorded && recorded.id !== exceptId ? own.next : own.start;
 }
 
 /** Gaji yang sudah tercatat untuk periode itu (`incomes` sudah diselaraskan ke tanggal gajian). */

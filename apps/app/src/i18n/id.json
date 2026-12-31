@@ -111,11 +111,13 @@
     "guardShort": "Alarm",
     "descriptions": {
       "stats": "Waktu fokus, target, dan saran mingguan",
-      "settings": "Tampilan, pengingat, fitur, dan akun"
+      "settings": "Tampilan, pengingat, fitur, dan akun",
+      "assistant": "Catat uang lewat tulisan atau foto struk"
     },
     "skip": "Lewati ke isi",
     "teams": "Tim",
-    "newTeam": "Buat atau gabung tim"
+    "newTeam": "Buat atau gabung tim",
+    "assistant": "Asisten"
   },
   "common": {
     "back": "Kembali",
@@ -2941,7 +2943,7 @@
       },
       "privacy": {
         "title": "Datamu milikmu",
-        "body": "Data tersimpan di perangkat dan akunmu sendiri. Saran dari AI hanya aktif jika kamu izinkan."
+        "body": "Data tersimpan di perangkat dan akunmu sendiri. Fitur AI hanya aktif jika kamu izinkan."
       },
       "signUp": "Buat akun"
     },
@@ -3090,7 +3092,10 @@
       "guard": "Alarm & Kunci",
       "coach": "Saran mingguan",
       "account": "Akun & data",
-      "help": "Bantuan"
+      "help": "Bantuan",
+      "assistant": "Asisten",
+      "limits": "Jatah Asisten",
+      "adminOnly": "Hanya admin"
     },
     "notes": {
       "prayerOff": "Waktu sholat mati",
@@ -4462,5 +4467,159 @@
     "scheduleToday": "Jadwal hari ini",
     "past": "Sudah dibaca",
     "seeAll": "Lihat semua"
+  },
+  "assistant": {
+    "title": "Asisten",
+    "subtitle": "Tulis atau foto, nanti disiapkan catatannya. Kamu yang memeriksa dan menyimpan.",
+    "thread": "Percakapan dengan Asisten",
+    "thinking": "Sedang membaca...",
+    "retry": "Coba lagi",
+    "noPhotos": "Foto habis",
+    "composer": {
+      "label": "Tulis catatanmu",
+      "placeholder": "Tulis atau kirim foto",
+      "textOnly": "Tulis catatanmu",
+      "send": "Kirim",
+      "placeholderWide": "Tulis atau kirim foto, misalnya \"gaji masuk 5 juta\""
+    },
+    "photo": {
+      "add": "Tambah foto",
+      "take": "Ambil foto",
+      "pick": "Pilih dari galeri",
+      "why": "Kamera hanya dibuka saat kamu memilih Ambil foto. Fotonya dibaca AI, lalu tidak kami simpan.",
+      "remove": "Hapus foto",
+      "alt": "Foto yang kamu kirim",
+      "sent": "Foto",
+      "failed": "Fotonya tidak bisa dibuka. Coba foto lain."
+    },
+    "welcome": {
+      "title": "Mau catat apa?",
+      "body": "Tulis seperti biasa atau foto struknya. Kamu periksa dulu sebelum disimpan.",
+      "examples": {
+        "lunch": "makan siang 25rb",
+        "salary": "gaji masuk 5 juta",
+        "rent": "bayar kos 1,5 juta kemarin"
+      }
+    },
+    "needsFinance": {
+      "title": "Siapkan Keuangan dulu",
+      "body": "Asisten menyimpan catatanmu ke pos di Keuangan. Menyiapkannya cukup sebentar.",
+      "action": "Buka Keuangan"
+    },
+    "draft": {
+      "label": "Rancangan {{kind}}",
+      "out": "Uang keluar",
+      "in": "Uang masuk",
+      "note": "Untuk",
+      "noNote": "Belum diisi",
+      "pocket": "Pos",
+      "choosePocket": "Pilih pos",
+      "edit": "Ubah",
+      "doneEditing": "Selesai",
+      "checkPhoto": "Cocokkan dulu jumlahnya dengan struk.",
+      "divided": "Uangnya dibagi ke pos sesuai aturanmu.",
+      "dropped": "Tidak jadi dicatat",
+      "savedOut": "Tersimpan: {{note}}, {{amount}} dari pos {{pocket}}",
+      "savedIn": "Tersimpan: {{note}}, {{amount}}"
+    },
+    "say": {
+      "noAmount": "Tulis juga jumlahnya, misalnya \"makan siang 25rb\".",
+      "not_money": "Aku baru bisa mencatat uang masuk dan uang keluar. Tulis untuk apa dan berapa jumlahnya.",
+      "unreadable": "Jumlah di foto ini tidak terbaca. Coba foto lagi lebih dekat dan terang, atau tulis jumlahnya.",
+      "photoSaved": "Foto ini sudah dicatat tadi.",
+      "offline": "Perlu internet untuk membaca ini. Catatan singkat seperti \"makan 25rb\" tetap bisa tanpa internet.",
+      "error": "Belum ada jawaban dari AI. Jatahmu tidak berkurang.",
+      "not_ready": "Asisten belum siap di server ini. Sementara itu, catat lewat formulir di Keuangan.",
+      "wrong_clock": "Tanggal di perangkatmu tidak cocok dengan server. Periksa pengaturan tanggalnya, lalu coba lagi.",
+      "no_consent": "Persetujuanmu belum sampai ke server. Tunggu sebentar, lalu kirim lagi.",
+      "off": "Asisten sedang dimatikan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
+      "budget": "Asisten sedang istirahat sampai bulan depan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
+      "photos": "Jatah foto hari ini sudah habis. Tulis saja jumlahnya, misalnya \"belanja 87rb\".",
+      "messages": "Jatah pesan hari ini sudah habis. Catatan singkat seperti \"makan 25rb\" tetap bisa."
+    },
+    "rest": {
+      "photos": {
+        "title": "Jatah foto hari ini sudah habis",
+        "body": "Terisi lagi besok. Kamu masih bisa menulis di bawah, atau mencatat lewat formulir."
+      },
+      "messages": {
+        "title": "Jatah pesan hari ini sudah habis",
+        "body": "Terisi lagi besok. Catatan singkat seperti \"makan 25rb\" tetap bisa, atau catat lewat formulir."
+      },
+      "budget": {
+        "title": "Asisten istirahat sampai bulan depan",
+        "body": "Batas biaya bulan ini sudah tercapai. Catatan singkat seperti \"makan 25rb\" tetap bisa, atau catat lewat formulir."
+      },
+      "off": {
+        "title": "Asisten sedang dimatikan",
+        "body": "Catatan singkat seperti \"makan 25rb\" tetap bisa, atau catat lewat formulir."
+      }
+    },
+    "quota": {
+      "title": "Sisa hari ini",
+      "photos": "Foto",
+      "messages": "Pesan",
+      "of": "dari {{total}}",
+      "note": "Terisi lagi besok. Catatan singkat seperti \"makan 25rb\" tidak mengurangi jatah."
+    },
+    "able": {
+      "title": "Yang bisa dicatat",
+      "receipt": "Foto struk belanja",
+      "out": "Uang keluar",
+      "in": "Uang masuk",
+      "disclaimer": "Bukan saran keuangan."
+    },
+    "consent": {
+      "title": "Nyalakan Asisten?",
+      "body": "Asisten memakai AI dari DeepSeek untuk membaca foto dan tulisanmu.",
+      "sentTitle": "Yang dikirim",
+      "sent": {
+        "content": "Foto dan tulisan yang kamu kirim di sini",
+        "pockets": "Nama pos keuanganmu, tanpa jumlahnya"
+      },
+      "knowTitle": "Yang perlu kamu tahu",
+      "know": {
+        "storage": "DeepSeek menyimpan datanya di Tiongkok, dan kami tidak bisa menjamin datanya tidak dipakai melatih AI",
+        "photo": "Kami tidak menyimpan fotomu",
+        "never": "Jangan kirim KTP, kartu bank, atau kata sandi"
+      },
+      "enable": "Nyalakan",
+      "decline": "Tidak sekarang",
+      "note": "Bisa dimatikan kapan saja di Pengaturan"
+    },
+    "settings": {
+      "on": "Menyala",
+      "enabled": "Asisten menyala",
+      "enabledNote": "Kalau dimatikan, tidak ada yang dikirim ke DeepSeek",
+      "open": "Buka Asisten"
+    },
+    "limits": {
+      "description": "Berlaku untuk semua pengguna, langsung setelah disimpan.",
+      "spent": "Terpakai bulan ini",
+      "counts": "{{photos}} dan {{messages}}",
+      "photoCount_one": "{{count}} foto",
+      "photoCount_other": "{{count}} foto",
+      "messageCount_one": "{{count}} pesan",
+      "messageCount_other": "{{count}} pesan",
+      "userCount_one": "dari {{count}} pengguna",
+      "userCount_other": "dari {{count}} pengguna",
+      "left": "Batas {{budget}}, jadi masih sisa {{left}}",
+      "reached": "Batas {{budget}} sudah tercapai. Asisten berhenti sampai bulan depan atau sampai batasnya dinaikkan.",
+      "enabled": "Asisten menyala",
+      "enabledNote": "Kalau dimatikan, Asisten berhenti untuk semua orang",
+      "photos": "Foto per orang",
+      "messages": "Pesan per orang",
+      "perDay": "Setiap hari",
+      "budget": "Batas biaya",
+      "budgetNote": "Setiap bulan. Kalau tercapai, Asisten berhenti sampai bulan depan",
+      "less": "Kurangi {{name}}",
+      "more": "Tambah {{name}}",
+      "privacy": "Kamu hanya melihat jumlahnya. Isi foto dan pesan orang lain tidak pernah tampil di sini.",
+      "offline": "Perlu internet untuk membuka halaman ini.",
+      "failed": "Jatahnya belum bisa dimuat. Coba buka lagi sebentar lagi.",
+      "saveFailed": "Belum tersimpan. Periksa internetmu, lalu coba lagi."
+    },
+    "photosLeft_one": "Sisa {{count}} foto",
+    "photosLeft_other": "Sisa {{count}} foto"
   }
 }

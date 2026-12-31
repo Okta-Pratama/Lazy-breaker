@@ -140,4 +140,10 @@ export {
   type CoachRemote,
   type CoachRequestResult,
 } from './remote/coach-remote';
+export {
+  classifyAssistantReply,
+  SupabaseAssistantRemote,
+  type AssistantAnswer,
+  type AssistantRemote,
+} from './remote/assistant-remote';
 export type { Database } from './database.types';

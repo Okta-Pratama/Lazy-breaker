@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: cea203dbcb1c207c
+// source-hash: b619e544cab4b9b5
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5999,6 +5999,8 @@ var coachSettingsSchema = object({
 	weeklyDay: number().int().min(1).max(7).default(7),
 	weeklyTime: clock$1.default("19:00")
 }).prefault({});
+/** Asisten AI (13). Mati sampai pengguna menyetujui layar penjelasannya. */
+var assistantSettingsSchema = object({ enabled: boolean().catch(false).default(false) }).prefault({});
 var financeSettingsSchema = object({
 	enabled: boolean().catch(false).default(false),
 	currency: literal("IDR").catch("IDR").default("IDR"),
@@ -6096,7 +6098,8 @@ var userSettingsSchema = object({
 			wakeTime: clock$1.optional()
 		}).default({})
 	}).prefault({}),
-	finance: financeSettingsSchema
+	finance: financeSettingsSchema,
+	assistant: assistantSettingsSchema
 });
 // ../../packages/core/src/schemas/tables.ts
 /**
@@ -6155,6 +6158,7 @@ var userSettingsRowSchema = object({
 	coach: json,
 	ui: json,
 	finance: json.default({}),
+	assistant: json.default({}),
 	created_at: timestamp$1,
 	updated_at: timestamp$1
 });
@@ -6804,6 +6808,7 @@ Object.keys(rowSchemas$1);
 * - `app_admins`: status admin, hanya bisa diisi lewat SQL.
 * - `space_invites`: undangan ruang tim (5B). Dibuat lewat RPC (token di server), dibaca &
 *   dicabut owner/admin saat online. Tidak perlu offline: mengundang memang butuh internet.
+* - `assistant_limits`, `assistant_usage`: jatah Asisten (About #279), dibaca lewat fungsi database.
 */
 var timestamp = datetime({ offset: true });
 var bookCatalogRowSchema = object({
@@ -6870,6 +6875,25 @@ object({
 	status: inviteStatusSchema,
 	expires_at: timestamp
 }).omit({ status: true });
+object({
+	id: boolean(),
+	enabled: boolean(),
+	photos_per_day: number().int(),
+	messages_per_day: number().int(),
+	monthly_budget_micros: number().int(),
+	updated_by: uuid$1().nullable(),
+	created_at: timestamp,
+	updated_at: timestamp
+});
+object({
+	user_id: uuid$1(),
+	usage_date: date$1(),
+	photos: number().int(),
+	messages: number().int(),
+	cost_micros: number().int(),
+	created_at: timestamp,
+	updated_at: timestamp
+});
 bookCatalogRowSchema.pick({
 	id: true,
 	title: true,

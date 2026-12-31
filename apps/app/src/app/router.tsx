@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { assistantRoutes } from '@/features/assistant';
 import { authRoutes } from '@/features/auth';
 import { booksRoutes } from '@/features/books';
 import { coachRoutes } from '@/features/coach';
@@ -36,6 +37,7 @@ const protectedRoutes = withErrorBoundary([
   workspaceRoutes,
   spacesRoutes,
   financeRoutes,
+  assistantRoutes,
   booksRoutes,
   notebooksRoutes,
   guardRoutes,

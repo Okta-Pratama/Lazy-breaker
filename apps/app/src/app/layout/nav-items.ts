@@ -3,6 +3,7 @@ import {
   AlarmClock,
   ChartColumn,
   House,
+  MessageCircleMore,
   Settings,
   Target,
   Wallet,
@@ -35,6 +36,14 @@ export const navItems: readonly NavItem[] = [
     icon: House,
     labelKey: 'nav.today',
     mobile: 'primary',
+  },
+  // Di sidebar letaknya di atas, bersama Cari dan Pemberitahuan (About #279).
+  {
+    key: 'assistant',
+    path: '/assistant',
+    icon: MessageCircleMore,
+    labelKey: 'nav.assistant',
+    mobile: 'more',
   },
   // Jadwal, tugas dengan timernya, dan buku milikku (About #172, #243).
   {

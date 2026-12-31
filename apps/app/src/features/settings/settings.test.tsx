@@ -28,7 +28,7 @@ describe('Daftar bagian Pengaturan di HP (About #260)', () => {
   it('pilihan yang sedang berlaku terbaca tanpa membuka halamannya', async () => {
     const { db } = await renderApp('/settings');
     const list = await screen.findByRole('navigation', { name: 'Bagian pengaturan' });
-    expect(within(list).getAllByRole('link')).toHaveLength(9);
+    expect(within(list).getAllByRole('link')).toHaveLength(10);
     const note = (name: string) => row(within(list).getByRole('link', { name }));
     expect(note('Umum')).toHaveTextContent('Ikut perangkat, Bahasa Indonesia');
     await waitFor(() => expect(note('Fokus')).toHaveTextContent(/25\smenit, target 3\sjam sehari/));

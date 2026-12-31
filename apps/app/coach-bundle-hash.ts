@@ -1,6 +1,7 @@
 /**
- * Sidik jari sumber `packages/core/src` untuk bundle AI Coach di Edge Function. Bundle menyimpan
- * hash ini di baris pertamanya; tes `coach-bundle.test.ts` gagal bila core berubah tetapi
+ * Sidik jari sumber `packages/core/src` untuk bundle core di Edge Function (Saran mingguan dan
+ * Asisten). Bundle menyimpan
+ * hash ini di baris keduanya; tes `coach-bundle.test.ts` gagal bila core berubah tetapi
  * `pnpm coach:bundle` lupa dijalankan (mirip memastikan `npm run build` sudah di-commit).
  */
 import { createHash } from 'node:crypto';
@@ -10,7 +11,11 @@ import { join, relative, resolve } from 'node:path';
 // Relatif ke folder apps/app (cwd skrip pnpm & Vitest); import.meta.url diubah Vitest jadi /@fs/.
 const ROOT = resolve(process.cwd(), '../..');
 export const CORE_SRC = join(ROOT, 'packages/core/src');
-export const COACH_BUNDLE = join(ROOT, 'supabase/functions/_shared/coach-core.js');
+/** Folder di `core/src` yang dipakai Edge Function → berkas hasil bundelnya. */
+export const FUNCTION_BUNDLES = {
+  coach: join(ROOT, 'supabase/functions/_shared/coach-core.js'),
+  assistant: join(ROOT, 'supabase/functions/_shared/assistant-core.js'),
+} as const;
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -29,5 +34,5 @@ export function coachSourceHash(): string {
   return hash.digest('hex').slice(0, 16);
 }
 
-export const bundleBanner = (hash: string) =>
-  `// @generated oleh \`pnpm coach:bundle\` dari packages/core/src/coach. Jangan diedit.\n// source-hash: ${hash}`;
+export const bundleBanner = (module: keyof typeof FUNCTION_BUNDLES, hash: string) =>
+  `// @generated oleh \`pnpm coach:bundle\` dari packages/core/src/${module}. Jangan diedit.\n// source-hash: ${hash}`;

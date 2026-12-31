@@ -1,0 +1,106 @@
+/**
+ * Alur Edge Function `assistant` tanpa Supabase/Deno (polanya sama dengan `coach/job.ts`): masuk →
+ * persetujuan → jatah → AI → periksa jawaban → catat biayanya. Isi pesan dan foto tidak pernah
+ * masuk ke penyimpanan maupun log.
+ */
+import { z } from 'zod';
+import { addDays, toLocalDay } from '../time';
+import { costMicros, RESERVED_MICROS, tokenUsageSchema } from './cost';
+import { deepSeekReplySchema, type DeepSeekBody, deepSeekBody } from './prompt';
+import { assistantRequestSchema, checkReply } from './request';
+
+/** Hasil memesan jatah (fungsi SQL `assistant_reserve`). */
+export const assistantReserveSchema = z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), day: z.string() }),
+  z.object({ ok: z.literal(false), reason: z.enum(['off', 'budget', 'photos', 'messages']) }),
+]);
+export type AssistantReserve = z.infer<typeof assistantReserveSchema>;
+
+export interface AssistantStore {
+  /** Pengguna sudah menyalakan Asisten di Pengaturan. */
+  hasConsent(userId: string): Promise<boolean>;
+  reserve(userId: string, photo: boolean, reservedMicros: number): Promise<AssistantReserve>;
+  settle(result: {
+    userId: string;
+    day: string;
+    photo: boolean;
+    reservedMicros: number;
+    costMicros: number;
+    /** Tidak ada jawaban yang bisa dipakai: jatahnya dikembalikan. */
+    refund: boolean;
+  }): Promise<void>;
+}
+
+export interface AssistantDeps {
+  store: AssistantStore;
+  now: () => Date;
+  /** `null` = `DEEPSEEK_API_KEY` belum dipasang. */
+  ask: ((body: DeepSeekBody) => Promise<unknown>) | null;
+  model: string;
+  verifyUser(token: string): Promise<string | null>;
+  log?: (message: string) => void;
+}
+
+export interface AssistantHttpRequest {
+  method: string;
+  authorization: string | null;
+  body: unknown;
+}
+
+export interface AssistantHttpResponse {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+const fail = (status: number, error: string): AssistantHttpResponse => ({
+  status,
+  body: { error },
+});
+
+export async function handleAssistantRequest(
+  http: AssistantHttpRequest,
+  deps: AssistantDeps,
+): Promise<AssistantHttpResponse> {
+  if (http.method !== 'POST') return fail(405, 'method_not_allowed');
+  const token = /^Bearer\s+(.+)$/i.exec(http.authorization ?? '')?.[1];
+  const userId = token ? await deps.verifyUser(token) : null;
+  if (!userId) return fail(401, 'unauthorized');
+
+  const parsed = assistantRequestSchema.safeParse(http.body);
+  if (!parsed.success) return fail(400, 'invalid_request');
+  const request = parsed.data;
+  // Tanggal dari perangkat boleh beda satu hari karena zona waktu, selebihnya jamnya salah.
+  const utcDay = toLocalDay(deps.now(), 'UTC');
+  if (request.today < addDays(utcDay, -1) || request.today > addDays(utcDay, 1)) {
+    return fail(400, 'wrong_clock');
+  }
+
+  if (!(await deps.store.hasConsent(userId))) return fail(403, 'no_consent');
+  if (!deps.ask) return fail(503, 'not_configured');
+
+  const photo = request.photo !== null;
+  const reserved = await deps.store.reserve(userId, photo, RESERVED_MICROS);
+  if (!reserved.ok) return fail(429, reserved.reason);
+
+  let cost = 0;
+  let reply: ReturnType<typeof checkReply> = null;
+  try {
+    const answer = deepSeekReplySchema.parse(await deps.ask(deepSeekBody(request, deps.model)));
+    const usage = tokenUsageSchema.safeParse(answer.usage);
+    // Tanpa angka pemakaian biayanya dianggap sebesar yang dipesan, bukan gratis.
+    cost = usage.success ? costMicros(usage.data, deps.now()) : RESERVED_MICROS;
+    reply = checkReply(answer.choices[0]?.message.content ?? '', request);
+    if (!reply) deps.log?.('assistant: jawaban AI tidak bisa dipakai');
+  } catch (error) {
+    deps.log?.(`assistant: AI gagal (${error instanceof Error ? error.message : 'tidak dikenal'})`);
+  }
+  await deps.store.settle({
+    userId,
+    day: reserved.day,
+    photo,
+    reservedMicros: RESERVED_MICROS,
+    costMicros: cost,
+    refund: reply === null,
+  });
+  return reply ? { status: 200, body: { reply } } : fail(502, 'ai_failed');
+}

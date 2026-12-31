@@ -1,4 +1,5 @@
 import type {
+  AssistantRemote,
   AvatarStorage,
   CoachRemote,
   LazyBreakerDb,
@@ -21,6 +22,7 @@ export interface DataContextValue {
   spaces: SpacesRemote;
   realtime: SpaceRealtime;
   coach: CoachRemote;
+  assistant: AssistantRemote;
   avatars: AvatarStorage;
   notebookFiles: NotebookFileStorage;
   cardFiles: NotebookFileStorage;

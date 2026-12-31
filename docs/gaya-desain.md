@@ -198,6 +198,13 @@ Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Gari
 - **Gerak:** saat dibuka matahari atau bulan berjalan ke jam pengunjung, jalan setapak muncul mengikuti gulir, dan gambar digores sekali saat pertama terlihat. Sesudah itu hanya napas dan dengkur yang bergerak pelan. Semua gerak mati bila pengunjung meminta "kurangi gerakan".
 - **Teks:** kalimat sehari-hari yang rapi dan langsung jelas. Tidak memakai kalimat kiasan atau yang menyindir pembaca.
 
+## Asisten: percakapan tanpa kartu
+
+- Pesan pengguna satu gelembung biru muda di kanan. Jawaban Asisten langsung di latar halaman.
+- Jumlah uangnya yang paling besar di layar, karena itu yang harus dicocokkan. Rinciannya baris biasa.
+- Robotnya punya tiga keadaan: memegang struk, melambai (izin dan admin), dan tidur (jatah habis).
+- Kolom tulis menempel di tepi bawah. Di HP kepalanya satu baris saja.
+
 ## Bagian yang dipakai di kode
 
 Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.

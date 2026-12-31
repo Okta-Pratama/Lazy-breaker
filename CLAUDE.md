@@ -6,7 +6,7 @@
 
 ## 0. Sumber Kebenaran
 1. `blueprint.md`: visi, keputusan teknologi, sinergi fitur, roadmap fase. **Baca di awal setiap fase.**
-2. `docs/blueprint/01–10`: spesifikasi detail. Baca file yang relevan sebelum menyentuh fitur itu.
+2. `docs/blueprint/01–13`: spesifikasi detail. Baca file yang relevan sebelum menyentuh fitur itu.
 3. `AllInThis/Condition.md`: kondisi terkini. **Baca di awal setiap sesi.**
 4. Jika implementasi harus menyimpang dari blueprint: **jelaskan dan tanya dulu**. Setelah disetujui, perbarui dokumen blueprint terkait dan catat alasannya di `AllInThis/About.md` (Log Keputusan).
 
@@ -113,6 +113,7 @@ Jangan menyatakan berhasil tanpa bukti. Jalankan dan laporkan hasilnya:
 ## 9. Keamanan & Privasi (tidak bisa ditawar)
 - Frame kamera Wake Up tidak disimpan dan tidak dikirim ke mana pun.
 - AI Coach hanya menerima agregat (lihat 04 §7) dan hanya jika pengguna opt-in.
+- Asisten hanya mengirim foto dan tulisan yang sengaja dimasukkan pengguna di sana, beserta nama pos keuangan tanpa jumlahnya, dan hanya jika pengguna opt-in. Fotonya tidak disimpan, dan AI tidak pernah menyimpan, mengubah, atau menghapus sendiri (lihat 13 §1).
 - Guard tidak pernah memblokir: telepon, SMS, maps, aplikasi bank yang dipilih, dan Lazy Breaker sendiri.
 - Alarm Wake Up harus selalu punya fallback (08 §6).
 - Setiap izin Android didahului layar penjelasan.

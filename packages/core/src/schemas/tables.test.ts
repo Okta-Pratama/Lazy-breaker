@@ -39,6 +39,7 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     coach: {},
     ui: {},
     finance: {},
+    assistant: {},
     created_at: TS,
     updated_at: TS,
   },

@@ -30,6 +30,7 @@ describe('item navigasi aktif', () => {
     expect(findActiveNavKey('/books/abc')).toBe('focus');
     expect(navItems.map((i) => i.key)).toEqual([
       'today',
+      'assistant',
       'focus',
       'finance',
       'guard',
