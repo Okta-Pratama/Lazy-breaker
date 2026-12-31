@@ -20,7 +20,7 @@ const BACK: BackState = { back: '/' };
 
 /**
  * Yang sedang berjalan, di atas pemandangan langit jam ini: apa dan sampai kapan. `action` dan
- * `tracker` dari modul lain. `onTrack`: mencatat waktunya, untuk kegiatan yang tidak punya lingkaran.
+ * `tracker` dari modul lain. `onTrack`: mencatat waktunya, untuk kegiatan yang tidak punya tombolnya.
  */
 export function TodayNow({
   today,
@@ -99,22 +99,19 @@ export function TodayNow({
                 </a>
               </Button>
             ) : null}
+            {tracker}
             {action}
           </div>
         </div>
-        <div className="flex shrink-0 items-start">
-          {tracker}
-          {main ? (
-            <NowMenu
-              // `tracker` di sebelahnya sudah memakai kunci kejadian yang sama.
-              key={`menu:${main.key}`}
-              main={main}
-              checkable={canCheckIn(main, ctx)}
-              checkin={today.checkins.get(main.key)}
-              onTrack={onTrack}
-            />
-          ) : null}
-        </div>
+        {main ? (
+          <NowMenu
+            key={main.key}
+            main={main}
+            checkable={canCheckIn(main, ctx)}
+            checkin={today.checkins.get(main.key)}
+            onTrack={onTrack}
+          />
+        ) : null}
       </div>
     </section>
   );
@@ -150,7 +147,7 @@ function NowMenu({
   const { failed, status, mark, clear } = useMarking(main, checkin);
   if (!checkable && !onTrack) return null;
   return (
-    <div className="flex flex-col items-end">
+    <div className="flex shrink-0 flex-col items-end">
       <Menu>
         <MenuTrigger asChild>
           <Button

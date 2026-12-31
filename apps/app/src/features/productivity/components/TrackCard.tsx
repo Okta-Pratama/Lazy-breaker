@@ -39,7 +39,6 @@ function IdleRing({ card, spent }: { card: Card; spent: number }) {
         <span className="text-sm text-muted-foreground tabular-nums">{formatSpent(spent, t)}</span>
       ) : null}
       <TimeRing
-        size="sm"
         value={(spent % TURN_SECONDS) / TURN_SECONDS}
         running={false}
         label={t('focus.track.startNamed', { title: card.title })}
@@ -70,7 +69,6 @@ function RunningRing({ card }: { card: Card }) {
         {formatClockDuration(timer.seconds)}
       </span>
       <TimeRing
-        size="sm"
         value={(timer.seconds % TURN_SECONDS) / TURN_SECONDS}
         running={active}
         label={t(active ? 'focus.track.pauseNamed' : 'focus.track.startNamed', {

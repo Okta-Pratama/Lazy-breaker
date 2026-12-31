@@ -5,9 +5,12 @@ import {
   type Occurrence,
   type RowOf,
 } from '@lazy-breaker/core';
+import { Button } from '@lazy-breaker/ui';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMinutes } from '@/shared/format-minutes';
-import { TimeRing } from '@/shared/TimeRing';
+import { RingMark } from '@/shared/TimeRing';
+import { SCENE_BUTTON } from '@/shared/today-card';
 import { formatClockDuration } from '../lib/duration';
 import { useActivityTypes, useDayOptions } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';
@@ -18,38 +21,34 @@ import { useRunningSession, useTimerActions } from '../lib/use-timer';
 import { isTracked, useTrackSchedule } from '../lib/use-track-schedule';
 
 /**
- * Lingkaran di panel sekarang: untuk jadwal Belajar, untuk jadwal lain yang sedang dicatat, dan
- * saat waktu luang. Satu putaran penuh = lamanya jadwal.
+ * Tombol catat waktu di panel sekarang: untuk jadwal Belajar, untuk jadwal lain yang sedang dicatat, dan
+ * saat waktu luang. Satu putaran penuh lingkarannya = lamanya jadwal.
  */
 export function TrackTime({ occurrence }: { occurrence: Occurrence | null }) {
   const running = useRunningSession();
   if (running === undefined) return null;
   if (occurrence === null) {
     // Yang sedang dicatat sudah punya bilahnya sendiri di atas halaman.
-    return running === null ? <FreeRing /> : null;
+    return running === null ? <FreeButton /> : null;
   }
   const mine = running !== null && belongsTo(running, occurrence);
   if (!mine && !isTracked(occurrence)) return null;
-  return <ScheduleRing occurrence={occurrence} />;
+  return <ScheduleButton occurrence={occurrence} />;
 }
 
-function FreeRing() {
+function FreeButton() {
   const { t } = useTranslation();
   const track = useTrackSchedule();
   return (
-    <RingWithText text={t('focus.track.start')}>
-      <TimeRing
-        size="lg"
-        value={0}
-        running={false}
-        label={t('focus.track.start')}
-        onClick={() => track(null)}
-      />
-    </RingWithText>
+    <TrackButton
+      text={t('focus.track.start')}
+      label={t('focus.track.start')}
+      onClick={() => track(null)}
+    />
   );
 }
 
-function ScheduleRing({ occurrence }: { occurrence: Occurrence }) {
+function ScheduleButton({ occurrence }: { occurrence: Occurrence }) {
   const { t } = useTranslation();
   const timer = useRunningTimer();
   const sessions = useMySessions();
@@ -86,44 +85,58 @@ function ScheduleRing({ occurrence }: { occurrence: Occurrence }) {
   }
 
   return (
-    <RingWithText text={small} big={big}>
-      <TimeRing
-        size="lg"
-        value={seconds / length}
-        running={active}
-        label={t(active ? 'focus.track.pauseNamed' : 'focus.track.startNamed', { title })}
-        disabled={!actions.ready}
-        onClick={() => {
-          if (!mine) track(occurrence);
-          else if (active) actions.pause(mine.session);
-          else void actions.resume(mine.session);
-        }}
-      />
-    </RingWithText>
+    <TrackButton
+      big={big}
+      text={small}
+      value={seconds / length}
+      running={active}
+      label={t(active ? 'focus.track.pauseNamed' : 'focus.track.startNamed', { title })}
+      disabled={!actions.ready}
+      onClick={() => {
+        if (!mine) track(occurrence);
+        else if (active) actions.pause(mine.session);
+        else void actions.resume(mine.session);
+      }}
+    />
   );
 }
 
 const inWeek = (s: RowOf<'activity_sessions'>, typeId: string | undefined, monday: Date) =>
   s.activity_type_id === typeId && Date.parse(s.started_at) >= monday.getTime();
 
-function RingWithText({
+/** Yang terlihat tombol pendek supaya tidak menutupi langitnya; bidang sentuhnya tetap 44 px. */
+function TrackButton({
   big = null,
   text,
-  children,
+  value = 0,
+  running = false,
+  label,
+  onClick,
+  disabled = false,
 }: {
   big?: string | null;
   text: string;
-  children: React.ReactNode;
+  value?: number;
+  running?: boolean;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
 }) {
+  const detail = useId();
   return (
-    <div className="flex w-24 flex-col items-center gap-1.5 text-center">
-      {children}
-      <p className="text-sm leading-snug text-muted-foreground">
-        {big ? (
-          <span className="block text-base font-semibold text-foreground tabular-nums">{big}</span>
-        ) : null}
-        {text}
-      </p>
-    </div>
+    <Button
+      variant="outline"
+      className={SCENE_BUTTON}
+      aria-label={label}
+      aria-describedby={big ? detail : undefined}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <RingMark box={22} stroke={2} value={value} running={running} />
+      <span id={detail}>
+        {big ? <span className="font-semibold tabular-nums">{big} </span> : null}
+        <span className={big ? 'font-normal text-muted-foreground' : undefined}>{text}</span>
+      </span>
+    </Button>
   );
 }

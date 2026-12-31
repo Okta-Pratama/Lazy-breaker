@@ -23,7 +23,7 @@ export function SkyScene({ minutes }: { minutes: number }) {
   const night = phase === 'night';
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute inset-x-[10%] bottom-10 h-16 @2xl:top-13 @2xl:right-[17%] @2xl:left-[46%] @2xl:h-auto">
+      <div className="absolute inset-x-[10%] bottom-10 h-13 @2xl:top-13 @2xl:right-[17%] @2xl:left-[46%] @2xl:h-auto">
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
