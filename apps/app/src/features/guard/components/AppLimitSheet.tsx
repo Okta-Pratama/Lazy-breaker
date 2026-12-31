@@ -7,6 +7,7 @@ import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { formatMinutes } from '@/shared/format-minutes';
 import { SheetActions } from '@/shared/SheetActions';
 import { useUndoableAction } from '@/shared/use-undoable';
+import { PadlockPicture } from '@/shared/pictures/PadlockPicture';
 import { capChoices } from '../lib/apps';
 import { notifyGuardChanged } from '../lib/use-guard-sync';
 
@@ -23,7 +24,9 @@ export function AppLimitSheet({ app, onClose }: { app: App | undefined; onClose:
       <SheetContent>
         {shown ? (
           <>
-            <SheetHeader closeLabel={t('common.close')}>{shown.display_name}</SheetHeader>
+            <SheetHeader picture={<PadlockPicture />} closeLabel={t('common.close')}>
+              {shown.display_name}
+            </SheetHeader>
             <SheetDescription className="mt-0">{t('guard.apps.capHint')}</SheetDescription>
             <LimitForm key={shown.id} app={shown} onClose={onClose} />
           </>

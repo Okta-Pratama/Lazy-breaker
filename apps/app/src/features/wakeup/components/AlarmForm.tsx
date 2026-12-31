@@ -5,8 +5,10 @@ import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
-import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Fold } from '@/shared/Fold';
+import { PictureHead } from '@/shared/PictureHead';
+import { AlarmPicture } from '@/shared/pictures/AlarmPicture';
+import { SelectRow, TextRow } from '@/shared/SettingRows';
 import { formatMinutes } from '@/shared/format-minutes';
 import { SelectField } from '@/shared/SelectField';
 import { ToggleChip } from '@/shared/ToggleChip';
@@ -40,6 +42,8 @@ const PREVIEW_SECONDS = 3;
 
 /** Isian alarm (08 §2): kapan berbunyi, namanya, cara mematikannya, lalu suara dan tunda. */
 export function AlarmForm({
+  title,
+  hint,
   draft,
   autoName,
   onChange,
@@ -47,6 +51,8 @@ export function AlarmForm({
   events,
   status,
 }: {
+  title: string;
+  hint: string | null;
   draft: AlarmDraft;
   /** Nama yang dipakai bila namanya dikosongkan. */
   autoName: string;
@@ -62,97 +68,109 @@ export function AlarmForm({
 
   return (
     <div className="flex max-w-2xl min-w-0 flex-col gap-7">
-      <ChoiceGroup
-        name="time-mode"
-        variant="tabs"
-        className="max-sm:[&>label]:px-1"
-        legend={t('wakeup.form.timeMode')}
-        value={draft.timeMode}
-        onChange={(mode) => onChange(pickMode(draft, mode, events))}
-        options={TIME_MODES.map((value) => ({ value, labelKey: `wakeup.form.modes.${value}` }))}
-      />
-
       <div>
-        {draft.timeMode === 'fixed' ? (
-          <>
-            <TimeField
-              value={draft.time}
-              error={error('timeRequired')}
-              onChange={(time) => onChange({ time })}
-            />
-            {status}
-            <fieldset className="mt-4">
-              <legend className="sr-only">{t('wakeup.form.repeat')}</legend>
-              <div className="mx-auto grid max-w-md grid-cols-[repeat(auto-fit,minmax(1.875rem,1fr))] gap-1">
-                {WEEK.map((day) => (
-                  <ToggleChip
-                    key={day}
-                    className={cn(
-                      'min-w-0 border-transparent px-0',
-                      draft.repeatDays.includes(day)
-                        ? 'border-transparent bg-sky-soft text-sky'
-                        : 'text-muted-foreground',
-                    )}
-                    checked={draft.repeatDays.includes(day)}
-                    onChange={(on) =>
-                      onChange({
-                        repeatDays: on
-                          ? [...draft.repeatDays, day]
-                          : draft.repeatDays.filter((d) => d !== day),
-                      })
-                    }
-                  >
-                    {t(`wakeup.days.${String(day)}`)}
-                  </ToggleChip>
-                ))}
-              </div>
-              <p className="mt-2 text-center text-sm text-muted-foreground">
-                {draft.repeatDays.length === 0
-                  ? t('wakeup.form.onceHint')
-                  : `${describeEvery(draft.repeatDays, i18n.language, t)}.`}
-              </p>
-            </fieldset>
-          </>
-        ) : draft.timeMode === 'linked_event' ? (
-          <EventFields {...{ draft, onChange, events }} error={error('eventRequired')} />
-        ) : (
-          <div className={PAIR}>
-            <SelectField
-              label={t('wakeup.form.prayer')}
-              value={draft.linkedPrayer}
-              onChange={(value) => {
-                const linkedPrayer = PRAYER_ORDER.find((p) => p === value);
-                if (linkedPrayer) onChange({ linkedPrayer });
-              }}
-            >
-              {PRAYER_ORDER.map((p) => (
-                <option key={p} value={p}>
-                  {t(`schedule.prayers.${p}`)}
-                </option>
-              ))}
-            </SelectField>
-            <MomentField
-              choices={momentChoices('prayer', { anchor: 'start', offset: draft.offsetMinutes })}
-              current={{ anchor: 'start', offset: draft.offsetMinutes }}
-              say={(m) =>
-                describeMoment('prayer', m, t, t(`schedule.prayers.${draft.linkedPrayer}`))
+        <PictureHead
+          title={title}
+          picture={<AlarmPicture />}
+          {...(draft.timeMode === 'fixed'
+            ? {
+                figure: (
+                  <TimeField
+                    value={draft.time}
+                    error={error('timeRequired')}
+                    onChange={(time) => onChange({ time })}
+                  />
+                ),
               }
-              onChange={({ offset }) => onChange({ offsetMinutes: offset })}
-            />
-          </div>
-        )}
-        {draft.timeMode === 'fixed' ? null : status}
+            : {})}
+          description={status}
+        />
+        {hint ? <p className="mt-3 text-sm text-muted-foreground">{hint}</p> : null}
       </div>
-
-      <StopField draft={draft} onChange={onChange} />
-      <div className="border-t pt-3">
-        <NameField
+      {draft.timeMode === 'fixed' ? (
+        <fieldset className="min-w-0">
+          <legend className="sr-only">{t('wakeup.form.repeat')}</legend>
+          <div className="-mx-1 grid max-w-lg grid-cols-[repeat(auto-fit,minmax(1.875rem,1fr))] gap-1">
+            {WEEK.map((day) => (
+              <ToggleChip
+                key={day}
+                className={cn(
+                  'min-w-0 border-transparent px-0',
+                  draft.repeatDays.includes(day)
+                    ? 'border-transparent bg-sky-soft text-sky'
+                    : 'text-muted-foreground',
+                )}
+                checked={draft.repeatDays.includes(day)}
+                onChange={(on) =>
+                  onChange({
+                    repeatDays: on
+                      ? [...draft.repeatDays, day]
+                      : draft.repeatDays.filter((d) => d !== day),
+                  })
+                }
+              >
+                {t(`wakeup.days.${String(day)}`)}
+              </ToggleChip>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {draft.repeatDays.length === 0
+              ? t('wakeup.form.onceHint')
+              : `${describeEvery(draft.repeatDays, i18n.language, t)}.`}
+          </p>
+        </fieldset>
+      ) : draft.timeMode === 'linked_event' ? (
+        <EventFields {...{ draft, onChange, events }} error={error('eventRequired')} />
+      ) : (
+        <div className={PAIR}>
+          <SelectField
+            label={t('wakeup.form.prayer')}
+            value={draft.linkedPrayer}
+            onChange={(value) => {
+              const linkedPrayer = PRAYER_ORDER.find((p) => p === value);
+              if (linkedPrayer) onChange({ linkedPrayer });
+            }}
+          >
+            {PRAYER_ORDER.map((p) => (
+              <option key={p} value={p}>
+                {t(`schedule.prayers.${p}`)}
+              </option>
+            ))}
+          </SelectField>
+          <MomentField
+            choices={momentChoices('prayer', { anchor: 'start', offset: draft.offsetMinutes })}
+            current={{ anchor: 'start', offset: draft.offsetMinutes }}
+            say={(m) => describeMoment('prayer', m, t, t(`schedule.prayers.${draft.linkedPrayer}`))}
+            onChange={({ offset }) => onChange({ offsetMinutes: offset })}
+          />
+        </div>
+      )}
+      <ul className="-my-3 divide-y border-y">
+        <SelectRow
+          label={t('wakeup.form.timeMode')}
+          value={draft.timeMode}
+          onChange={(value) => {
+            const mode = TIME_MODES.find((m) => m === value);
+            if (mode) onChange(pickMode(draft, mode, events));
+          }}
+        >
+          {TIME_MODES.map((value) => (
+            <option key={value} value={value}>
+              {t(`wakeup.form.modes.${value}`)}
+            </option>
+          ))}
+        </SelectRow>
+        <TextRow
+          label={t('wakeup.form.label')}
           value={draft.label}
           placeholder={autoName}
+          maxLength={60}
           onChange={(label) => onChange({ label })}
         />
-        <SoundFields draft={draft} onChange={onChange} />
-      </div>
+      </ul>
+
+      <StopField draft={draft} onChange={onChange} />
+      <SoundFields draft={draft} onChange={onChange} />
     </div>
   );
 }
@@ -329,7 +347,7 @@ function StopChoice({
   );
 }
 
-/** Jamnya besar di tengah kartu: itu yang paling sering diubah. */
+/** Jamnya angka besar di kepala halaman: itu yang paling sering diubah. */
 function TimeField({
   value,
   error,
@@ -342,7 +360,7 @@ function TimeField({
   const { t } = useTranslation();
   const id = useId();
   return (
-    <div className="text-center">
+    <div>
       <label htmlFor={id} className="sr-only">
         {t('wakeup.form.time')}
       </label>
@@ -353,41 +371,13 @@ function TimeField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(e) => onChange(e.target.value)}
-        className="mx-auto block max-w-full rounded-md bg-transparent px-2 text-center text-[3.25rem] leading-tight font-semibold tracking-tight tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-calendar-picker-indicator]:size-6 max-sm:[&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-date-and-time-value]:text-center"
+        className="-ml-1 block max-w-full rounded-md bg-transparent px-1 text-[min(3.25rem,26cqi)] leading-tight font-semibold tracking-tight tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-calendar-picker-indicator]:size-6 max-sm:[&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-date-and-time-value]:text-left"
       />
       {error ? (
         <p id={`${id}-error`} className="text-sm font-medium text-destructive">
           {error}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-function NameField({
-  value,
-  placeholder,
-  onChange,
-}: {
-  value: string;
-  placeholder: string;
-  onChange: (value: string) => void;
-}) {
-  const { t } = useTranslation();
-  const id = useId();
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-3">
-      <label htmlFor={id} className="text-sm font-medium">
-        {t('wakeup.form.label')}
-      </label>
-      <input
-        id={id}
-        value={value}
-        placeholder={placeholder}
-        maxLength={60}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-11 min-w-0 flex-[1_1_8rem] rounded-md border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 sm:text-sm"
-      />
     </div>
   );
 }

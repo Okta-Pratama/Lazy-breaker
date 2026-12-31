@@ -11,3 +11,4 @@ export const guardRoutes: RouteObject[] = [
   { path: 'guard/stats', lazy: () => import('./routes/GuardStatsPage') },
   { path: 'settings/guard', lazy: () => import('./routes/GuardSettingsPage') },
 ];
+export { useGuardNote } from './lib/use-settings-note';

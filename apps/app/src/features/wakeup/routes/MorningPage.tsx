@@ -13,8 +13,8 @@ import {
   useScheduleContext,
   useScheduleRows,
 } from '@/features/schedule';
-import { MainPanel } from '@/shared/MainPanel';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
+import { RoosterPicture } from '@/shared/pictures/RoosterPicture';
 import { useWakeLogs } from '../lib/hooks';
 
 const HOUR = 60 * 60_000;
@@ -63,7 +63,7 @@ export function Component() {
   if (!coming || !ctx || !local || !logs || settingsRow === undefined) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title={title} />
+        <PageHeader picture={<RoosterPicture />} title={title} />
         <Skeleton className="mt-6 h-48 w-full rounded-xl" />
       </div>
     );
@@ -84,30 +84,37 @@ export function Component() {
 
   return (
     <div className={PAGE_CLASS}>
-      <PageHeader title={title} description={formatDay(local.day, locale)} />
+      <PageHeader
+        picture={<RoosterPicture />}
+        title={title}
+        description={formatDay(local.day, locale)}
+      />
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
         <div className="flex min-w-0 flex-col gap-4">
-          <MainPanel
-            id="morning"
-            label={first ? t('wakeup.morning.first') : undefined}
-            title={first ? clock(first.start) : t('wakeup.morning.noSchedule')}
-            note={
-              first ? (
+          <section aria-labelledby="morning-now">
+            {first ? (
+              <p className="text-sm text-muted-foreground">{t('wakeup.morning.first')}</p>
+            ) : null}
+            <h2
+              id="morning-now"
+              className="text-[1.375rem] leading-snug font-semibold tracking-tight wrap-break-word"
+            >
+              {first ? (
                 <>
-                  <span className="block font-medium wrap-break-word text-foreground">
-                    {first.title}
-                  </span>
-                  {until(first)}
+                  <span className="mr-3 text-sky tabular-nums">{clock(first.start)}</span>
+                  {first.title}
                 </>
               ) : (
-                t('wakeup.morning.free')
-              )
-            }
-          >
-            <Button size="lg" onClick={() => void navigate('/')}>
+                t('wakeup.morning.noSchedule')
+              )}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground empty:hidden">
+              {first ? until(first) : t('wakeup.morning.free')}
+            </p>
+            <Button size="lg" className="mt-5 max-sm:w-full" onClick={() => void navigate('/')}>
               {t('wakeup.morning.start')}
             </Button>
-          </MainPanel>
+          </section>
           {latest && latest.dismissed_by !== 'cancelled' ? (
             <p role="status" className="text-sm text-muted-foreground">
               {isWakeOnTime(latest)

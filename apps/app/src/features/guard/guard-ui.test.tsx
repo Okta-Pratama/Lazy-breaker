@@ -130,7 +130,10 @@ describe('Waktu Santai di web', () => {
     expect(within(lock).getByText(/^Jatah 1\sjam\s20\smnt$/)).toBeInTheDocument();
     await userEvent.click(within(lock).getByRole('link', { name: 'Rincian' }));
 
-    expect(await screen.findByRole('heading', { name: /^50\smnt$/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Waktu Santai tersisa' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^50\smnt$/)).toBeInTheDocument();
     expect(
       screen.getByText('Terpakai 30 mnt dari 1 jam 20 mnt, dihitung dari semua perangkatmu.'),
     ).toBeInTheDocument();
@@ -155,8 +158,8 @@ describe('Waktu Santai di web', () => {
       blocked_count: 0,
       is_limited: true,
     });
-    expect(await screen.findByRole('heading', { name: /^1\sjam\s10\smnt$/ })).toBeInTheDocument();
-    expect(screen.getByText('Lewat hari ini')).toBeInTheDocument();
+    expect(await screen.findByText(/^1\sjam\s10\smnt$/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Waktu Santai lewat' })).toBeInTheDocument();
     expect(screen.getByText('Merah: lewat dari jatah hari itu.')).toBeInTheDocument();
   });
 

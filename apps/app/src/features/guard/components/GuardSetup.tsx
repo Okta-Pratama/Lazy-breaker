@@ -22,6 +22,7 @@ import { PermissionStep, SetupStep } from '@/shared/SetupStep';
 import { useUndoStore } from '@/shared/undo-store';
 import { useBackTo } from '@/shared/use-back-to';
 import { useSteps } from '@/shared/use-steps';
+import { PadlockPicture } from '@/shared/pictures/PadlockPicture';
 import { baseChoices, basePatch } from '../lib/leisure';
 import { setupSteps } from '../lib/setup-steps';
 import { useDeviceId, useGuardRows, useNativeGuard } from '../lib/use-guard-data';
@@ -59,7 +60,7 @@ export function Setup() {
 
   if (!settings || !rows || !deviceId || !state) {
     return (
-      <Page title={t('guard.setup.title')} backTo={backTo}>
+      <Page picture={<PadlockPicture />} title={t('guard.setup.title')} backTo={backTo}>
         <Skeleton className="h-64 w-full max-w-xl" />
       </Page>
     );
@@ -148,6 +149,7 @@ function Steps({
 
   return (
     <Page
+      picture={<PadlockPicture />}
       title={t('guard.setup.title')}
       description={
         steps.length > 1

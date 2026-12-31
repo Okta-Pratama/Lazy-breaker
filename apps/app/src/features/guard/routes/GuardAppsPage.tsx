@@ -1,7 +1,6 @@
 import type { RowOf } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
 import { Button, EmptyState, Section, Skeleton } from '@lazy-breaker/ui';
-import { AppWindow } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -10,6 +9,7 @@ import { deviceLabel } from '@/app/data/device';
 import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
 import type { BackState } from '@/shared/use-back-to';
+import { PadlockPicture } from '@/shared/pictures/PadlockPicture';
 import { AppLimitSheet } from '../components/AppLimitSheet';
 import { AppRow } from '../components/AppRow';
 import { useDeviceId, useGuardRows } from '../lib/use-guard-data';
@@ -29,16 +29,15 @@ export function Component() {
 
   if (!rows || !devices || !deviceId) {
     return (
-      <Page title={t('guard.appsTitle')} backTo="/guard">
+      <Page picture={<PadlockPicture />} title={t('guard.appsTitle')} backTo="/guard">
         <Skeleton className="h-64 w-full" />
       </Page>
     );
   }
   if (rows.apps.length === 0) {
     return (
-      <Page title={t('guard.appsTitle')} backTo="/guard">
+      <Page picture={<PadlockPicture />} title={t('guard.appsTitle')} backTo="/guard">
         <EmptyState
-          icon={AppWindow}
           title={t('guard.apps.emptyTitle')}
           description={t(native ? 'guard.apps.emptyNative' : 'guard.apps.emptyOther')}
           {...(native
@@ -75,6 +74,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<PadlockPicture />}
       title={t('guard.appsTitle')}
       description={t('guard.apps.description')}
       backTo="/guard"

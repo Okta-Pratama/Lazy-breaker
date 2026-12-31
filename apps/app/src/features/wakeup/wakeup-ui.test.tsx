@@ -95,7 +95,7 @@ describe('Alarm di web', () => {
 
   it('nama yang dikosongkan diisi dari sholatnya; tanpa kota, panelnya meminta kota', async () => {
     const app = await renderApp('/wakeup/new');
-    await userEvent.click(await screen.findByRole('radio', { name: 'Ikut sholat' }));
+    await userEvent.selectOptions(await screen.findByLabelText('Waktu bunyi'), 'Ikut sholat');
     await userEvent.selectOptions(screen.getByLabelText('Berbunyi'), 'start:-15');
     expect(
       screen.getByText('Setelah disimpan, isi kotamu supaya jamnya bisa dihitung.'),
@@ -117,7 +117,7 @@ describe('Alarm di web', () => {
   it('ikut jadwal: berbunyi sebelum mulai, bukan sebelum selesai', async () => {
     const app = await renderApp('/wakeup/new');
     await addClass(app.db);
-    await userEvent.click(await screen.findByRole('radio', { name: 'Ikut jadwal' }));
+    await userEvent.selectOptions(await screen.findByLabelText('Waktu bunyi'), 'Ikut jadwal');
     await userEvent.selectOptions(
       await screen.findByRole('combobox', { name: 'Jadwal' }),
       'Kuliah Basis Data',

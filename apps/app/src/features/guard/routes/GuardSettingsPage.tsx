@@ -12,11 +12,13 @@ import { LeisureSettings } from '../components/LeisureSettings';
 import { NightLockSettings } from '../components/NightLockSettings';
 import { useDeviceId, useGuardRows } from '../lib/use-guard-data';
 import { useSaveGuard } from '../lib/use-save-guard';
+import { useGuardNote } from '../lib/use-settings-note';
 
 const BACK: BackState = { back: '/settings/guard' };
 
 /** Pengaturan Alarm & Kunci (04 §2, 08 §6): dipilih dari daftar dan langsung tersimpan. */
 export function Component() {
+  const note = useGuardNote();
   const native = usePlatform().guard.isSupported();
   const settings = useGuardSettings();
   const rows = useGuardRows();
@@ -25,7 +27,7 @@ export function Component() {
   const save = useSaveGuard();
 
   return (
-    <SettingsPage section="guard">
+    <SettingsPage section="guard" status={note}>
       {settings && rows && deviceId && ctx ? (
         <>
           <AlarmSettings />

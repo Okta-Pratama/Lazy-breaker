@@ -14,6 +14,7 @@ import { usePlatform } from '@/app/use-platform';
 import { SELECT_CLASS } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { useStringList } from '@/shared/use-string-list';
+import { BellPicture } from '@/shared/pictures/BellPicture';
 import { applySelection, categoryName, silencedEvents, type SilenceChoice } from '../lib/silence';
 import { SilencePicker } from './SilencePicker';
 
@@ -56,7 +57,9 @@ export function SilenceSheet({
   return (
     <Sheet open={view !== null} onOpenChange={(open) => (open ? undefined : onView(null))}>
       <SheetContent aria-describedby={undefined}>
-        <SheetHeader closeLabel={t('common.close')}>{title[view ?? 'main']}</SheetHeader>
+        <SheetHeader picture={<BellPicture />} closeLabel={t('common.close')}>
+          {title[view ?? 'main']}
+        </SheetHeader>
         {view === 'pick' ? (
           <SilencePicker
             settings={settings}

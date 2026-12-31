@@ -40,7 +40,7 @@ export function Component() {
   return (
     <Page
       title={t(id ? 'wakeup.form.editTitle' : 'wakeup.form.newTitle')}
-      description={wakeAlarm.isSupported() || missing ? undefined : t('wakeup.form.onPhone')}
+      ownHead={!missing}
       backTo={home}
       backState={origin?.origin}
     >
@@ -60,6 +60,8 @@ export function Component() {
               : draftFromLink(params, defaultDraft(settings), linkable)
           }
           {...{ existing, alarms, settings, now }}
+          title={t(id ? 'wakeup.form.editTitle' : 'wakeup.form.newTitle')}
+          hint={wakeAlarm.isSupported() ? null : t('wakeup.form.onPhone')}
           events={linkable}
           home={home}
           homeState={origin?.origin}
