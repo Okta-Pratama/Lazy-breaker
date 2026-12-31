@@ -157,17 +157,16 @@ Pesan berbeda per alasan: `schedule_focus` ("Sedang Kuliah Algoritma sampai 10:3
 - **Autostart** (tauri-plugin-autostart), **single-instance**.
 - Situs web di browser (YouTube/TikTok web) **tidak** diblokir di v1 (Non-Goal). Rencana v2: ekstensi browser.
 
-## 6. Layar di Aplikasi (diperbarui 2026-12-26, About #218–#225)
+## 6. Layar di Aplikasi (diperbarui 2026-12-31, About #218–#225 dan #265)
 Di layar dipakai kata sehari-hari: **Kunci malam** (Lazy Lock), **Buka darurat** (Akses Darurat), **Jatah harian** (kuota dasar), dan **fokus** (sesi produktif). Nama di kode dan di dokumen ini tetap.
 
 ### 6.1 Halaman Alarm & Kunci (`/guard`, satu halaman tanpa tab)
 | Bagian | Isi |
 |---|---|
-| **Panel utama** | Alarm berikutnya: jamnya, namanya, harinya, dan berapa lama lagi. Tombol Tambah alarm dan Jangan bunyikan. Saat dibungkam, panelnya "Alarm dibungkam" dengan Nyalakan lagi |
-| **Semua alarm** | Satu daftar menurut waktu bunyinya, termasuk alarm rapat tim, dengan sakelar |
-| **30 hari terakhir** | Berapa kali bangun tepat waktu (08 §8) |
-| **Kunci aplikasi** | Sisa Waktu Santai dengan garis ukur, Kunci malam bila sedang aktif, dan aplikasi yang dibatasi. Sebelum dipasang hanya penjelasan dan "Atur kunci aplikasi" |
-| **HP senyap** | Senyap saat ada jadwal (§6.2) |
+| **Kartu utama** | Alarm berikutnya: jamnya, namanya, harinya, berapa lama lagi, tombol Jangan bunyikan, dan gambar jam beker yang menunjuk jam itu. Bila ada jadwal tidur: jam tidur, lamanya, dan jam bangun. Saat dimatikan sementara: sampai kapan, kapan berbunyi lagi, dan Bunyikan lagi |
+| **Alarm** | Satu daftar menurut waktu bunyinya, termasuk alarm rapat tim, dengan sakelar dan Tambah alarm. Baris terakhirnya berapa kali bangun tepat waktu 30 hari terakhir (08 §8) |
+| **Waktu Santai** | Sisa hari ini dengan bilah, Kunci malam bila sedang aktif, dan lama tiap aplikasi yang dibatasi dipakai hari ini. Sebelum dipasang hanya penjelasan dan "Atur kunci aplikasi" |
+| **Senyap saat ada jadwal** | Satu sakelar, ketuk kartunya untuk memilih jadwalnya (§6.2) |
 
 Izin yang hilang, kunci yang dimatikan, dan kunci yang dihentikan HP ditulis di bagiannya masing-masing, dengan satu tombol untuk membereskannya. Kalau semuanya beres, tidak ada tulisan apa pun.
 

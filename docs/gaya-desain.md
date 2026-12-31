@@ -81,12 +81,14 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 
 | Warna | Tugasnya |
 |---|---|
-| Charcoal | Tulisan, panel utama (selain Hari Ini), dan satu tombol utama per layar |
+| Charcoal | Tulisan, panel utama (selain Hari Ini dan Alarm & Kunci), dan satu tombol utama per layar |
 | Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
-| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, dan pemandangan langit di Hari Ini (About #262) |
+| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), dan jam beker di Alarm & Kunci (About #265) |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 | Koral | Hanya di logo |
+
+**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci. Yang sama di semua halaman: kartu putih, huruf, dan birunya.
 
 Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
@@ -199,6 +201,7 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
 | Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
 | Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
+| Kartu putih dan bilah halus | `CARD_CLASS`, `Bar` | `apps/app/src/shared/card.ts`, `Bar.tsx` |
 | Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
 | Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |
 | Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |

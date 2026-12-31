@@ -110,7 +110,7 @@ lazy-breaker/
 │       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketRows, PocketSheet, MoveSheet = semua pemindahan uang,
 │       │                           HistoryRows, ExpenseForm, IncomeForm, AmountField + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, FinanceReminders = di /settings/reminders, …),
 │       │                           lib/ (format rupiah, use-finance, pockets, goals, entry-text, actions, rules-draft); data uji di src/test/finance-data.ts
-│       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: AlarmOverview dari wakeup, LockSection, SilenceSection; GuardStatsPage = Waktu Santai;
+│       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: AlarmOverview dari wakeup (AlarmHero + AlarmDial = jam beker), LockSection, SilenceSection; GuardStatsPage = Waktu Santai;
 │       │                           GuardAppsPage, GuardSetupPage, GuardSettingsPage = /settings/guard), components/ (GuardSync + dialog Fokus dihentikan, GuardSetup, AppsStep,
 │       │                           AppRow + AppLimitSheet, WeekStats, AllowanceRows, RuleSection dan bagian pengaturannya, SilenceSheet + SilencePicker, BlockRoot + BlockScreenView = layar blokir
 │       │                           Windows di /block), lib/ (sync, use-guard-sync, use-sound-sync, use-guard-data, silence, summary, apps,

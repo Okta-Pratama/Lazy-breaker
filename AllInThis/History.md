@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Alarm & Kunci dengan jam beker (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/wakeup/sleep-span.ts`: tidur yang diakhiri sebuah alarm (About #265)
+- `features/wakeup/components/{AlarmHero,AlarmDial}.tsx`: kartu alarm berikutnya dengan jam beker dan waktu tidur
+- `features/wakeup/components/{AlarmOverview,WakeHistory,AlarmForm,AlarmEditor}.tsx`: kartu Alarm, dan halaman Tambah alarm dengan jam besar
+- `features/guard/components/{LockSection,SilenceSection}.tsx`: kartu Waktu Santai dengan lama tiap aplikasi dipakai, kartu Senyap satu sakelar
+- `shared/{card,Bar}`: kartu putih dan bilah halus dipakai bersama Hari Ini (dulu `today-card`)
+- `packages/ui`: sakelar menyala berwarna biru; warna jam beker di `theme.css`
+- Dihapus: `LeisureGauge`
+**Commit:**
+- `a4f9c91` feat(core): lama tidur sebelum alarm bangun
+- `14ae1da` feat(ui): sakelar yang menyala berwarna biru
+- `fb9aa05` feat(guard): Alarm & Kunci dengan jam beker, waktu tidur, dan kartu yang lebih jelas
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1125, app 653, platform 56, ui 59, db 137 lulus; lint, tipe, build, tes dan build Android bersih; tes browser sidebar, jadwal, tim, dan Produktif lulus. Dilihat di 1440, 820, 390, dan 320 px, juga gelap, saat dimatikan sementara, dan saat belum ada alarm, dengan akun sementara. Belum dicoba di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Pemberitahuan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/notices/`: daftar pemberitahuan (gabung dengan rencana, urut, belum dibaca, saringan, per hari) (About #264)
