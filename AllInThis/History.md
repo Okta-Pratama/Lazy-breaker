@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Produktif dengan gunung, jalan setapak, rak kayu, dan kartu berkotak (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/productivity/day-tasks.ts`: hitungan "tugas hari ini" (selesai, bertenggat, sedang dikerjakan, terlambat)
+- `features/productivity/components/{ClimbHero,MountainScene,TodayCount}.tsx`: pendakian tugas hari ini di papan pribadi dan tim (About #273)
+- `CardTile.tsx`, `BoardView.tsx`, `column-class.ts`, `TeamTasksColumn.tsx`: kartu berkotak, foto dan nama yang mengerjakan di papan tim, kolom bersusun di HP (About #274)
+- `features/schedule/components/DayTrail.tsx`: jalan setapak di tampilan Hari
+- `shared/{Plank,shelf-class,ShelfItem}`, `NotebookCover`, `BookCover`: rak kayu dan sampul berwarna rata
+**Commit:**
+- `d4d8815` feat(core): hitungan tugas hari ini untuk pendakian di Produktif
+- `41d6ddc` feat(books): buku, papan tulis, dan bacaan berdiri di rak kayu
+- `cf449a5` feat(schedule): jadwal per hari jadi jalan setapak dengan bendera di kegiatan sekarang
+- `a051cd7` feat(productivity): pendakian tugas hari ini dan kartu berkotak dengan nama yang mengerjakan
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1133, app 661, ui 61, dan 21 tes E2E lulus; lint, tipe, dan build web berhasil. Dilihat di lebar 1440, 820, 390, dan 320 px, terang dan gelap, dengan akun sementara. APK tidak dibangun ulang karena tidak ada kode native yang berubah. Menggeser tugas dicoba dengan mouse, belum dengan jari di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Tema biru dan langit dengan warna alam (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/ui/src/styles/theme.css`: tombol biru, panel langit muda, tulisan biru tua, tema gelap biru malam (About #271); warna alam untuk gambar tiap halaman (About #272)

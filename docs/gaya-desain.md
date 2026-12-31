@@ -91,7 +91,7 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 
-**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan, kotak surat hanya untuk Pemberitahuan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
+**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan, kotak surat hanya untuk Pemberitahuan, gunung (Tugas), jalan setapak (Jadwal per hari), dan rak kayu (Buku) hanya untuk Produktif (About #273). Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
 
 Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas biru malam (About #271). Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
@@ -108,6 +108,7 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 ### 5. Panel, daftar, dan formulir
 
 - **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Hari Ini, Alarm & Kunci, Pemberitahuan, dan Keuangan tidak memakai kartu putih (About #267).
+- **Pengecualian: papan tugas (About #274).** Tugasnya kotak putih di kolom berlatar tipis, supaya mudah dibedakan. Di papan tim kotaknya memuat foto dan nama yang mengerjakan, dan milikku bertepi biru.
 - Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Halaman lain masih satu panel langit muda per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
 - Yang terpilih memakai langit muda dengan garis tepi biru. Biru penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).

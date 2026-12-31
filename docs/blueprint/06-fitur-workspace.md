@@ -14,7 +14,7 @@ Kanvas bebas ala **Excalidraw** untuk belajar, mencatat, dan berdiskusi: teks be
 - Tema Excalidraw mengikuti tema aplikasi (terang/gelap). Bahasa UI Excalidraw: `id-ID` jika tersedia, selain itu `en`.
 
 ## 3. Daftar Whiteboard
-- Satu rak dengan buku sendiri (About #247): papan tulis lebar dengan gambarnya sendiri dan nama di bawah, buku tegak dengan punggung dan label judul. Papan bisa disematkan (pin); keduanya bisa dicari dan diurutkan begitu isinya tujuh atau lebih.
+- Satu rak kayu dengan buku sendiri (About #247, #273): papan tulis lebar dengan gambarnya sendiri dan namanya, buku tegak dengan punggung dan judul langsung di sampulnya. Papan bisa disematkan (pin); keduanya bisa dicari dan diurutkan begitu isinya tujuh atau lebih.
 - **Tambah → Papan tulis** dari: Kosong · Rangkuman materi (Cornell) · Peta pikiran · Rencana mingguan · Kumpulkan ide · Alur tugas. Pilihannya menampilkan gambar isi template, dan setiap kotak di dalamnya berisi petunjuk (About #184).
 - Template = fungsi di `packages/core/src/workspace/templates.ts` yang menghasilkan elemen awal (`convertToExcalidrawElements`).
 

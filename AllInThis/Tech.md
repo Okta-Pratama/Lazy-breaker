@@ -78,7 +78,7 @@ lazy-breaker/
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
 │       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Tugas, Buku lewat ?view=; TeamPage = /spaces/:id, LogPage = /focus/log, BoardPage = pengalih alamat papan, StatsPage,
-│       │                           FocusSettingsPage = /settings/focus), components/ (Waktu: TimerPanel, RunningPanel, TodayFocus, LogPanel, TimeLog, BreakSwitch, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, SpaceBoard = papan di Produktif dan tim · TeamHome = halaman tim,
+│       │                           FocusSettingsPage = /settings/focus), components/ (Waktu: TimerPanel, RunningPanel, TodayFocus, LogPanel, TimeLog, BreakSwitch, TimerHost + TimerBar · Tugas: ClimbHero + MountainScene + TodayCount = pendakian tugas hari ini, TasksPanel, QuickTask, TaskList, SpaceBoard = papan di Produktif dan tim · TeamHome = halaman tim,
 │       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · FocusSettings, TargetSettings, ActivityTypes, TypeSheet = /settings/focus), lib/ (counting = "dihitung untuk target", timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
 │       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCover, AnnotationList, CatalogForm, ReaderLoader,
@@ -95,7 +95,7 @@ lazy-breaker/
 │       │                           LandingSections = unduhan dan penutup, Sketch = gambar dan bingkai goresan), paper.css = tema kertas,
 │       │                           assets/ (art.json, kertas.webp, bintik.webp, huruf tulisan tangan), dibuat ulang lewat `node apps/app/brand/landing/generate.js`
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
-│       │                           NotebookTile + NotebookCover = buku di rak, NewNotebook, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
+│       │                           NotebookTile + NotebookCover = buku di rak kayu (shared/Plank, shelf-class), NewNotebook, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
 │       ├── features/spaces/        routes/ (SpacesPage = daftar tim, InvitePage, InviteByIdPage), components/ (JoinByLink, TeamPanel = panel anggota + pengaturan, TeamSettings, MemberFaces = foto bertumpuk, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
 │       │                           CreateSpaceSheet, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
 │       │                           PendingInviteRedirect, SelectField), lib/ (hooks, team-link, errors, pending-invite, use-join-space)
@@ -161,7 +161,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet biru + langit + putih (About #271), warna alam di token `--day-*`, `--night-*`, `--plant-*`, `--petal-*`, `--jar-*`, `--clock-*`, `--mail-*` (About #272), token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 8 dan 10 px, lencana 4 px (About #165); varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
+│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet biru + langit + putih (About #271), warna alam di token `--day-*`, `--night-*`, `--plant-*`, `--petal-*`, `--jar-*`, `--clock-*`, `--mail-*` (About #272), `--peak-*`, `--trail-*`, `--wood*`, `--done` (About #273), token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 8 dan 10 px, lencana 4 px (About #165); varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)

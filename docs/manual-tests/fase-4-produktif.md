@@ -15,8 +15,10 @@ perangkat dan langkah terakhir.
 
 ## Tugas dan papan (HP & desktop)
 - [ ] **Tulis cepat**: buka Produktif › Tugas, tulis tugas baru, tekan **Tambah** → langsung ada paling atas di **Akan Dikerjakan**. Tekan lingkarannya → pindah ke Selesai, dan **Urungkan** mengembalikannya.
-- [ ] **Dari tim**: minta anggota tim menugaskan satu tugas kepadamu → muncul di kolom **Dari tim** (PC paling kiri, HP geser ke kolom terakhir). Diselesaikan di sini → selesai juga di papan timnya.
-- [ ] **Geser tugas dengan jari** (Android): Produktif › Tugas, tahan tugas ±¼ detik lalu geser ke kolom lain. Menggulir papan ke samping tanpa menahan **tidak** ikut menggeser tugas.
+- [ ] **Dari tim**: minta anggota tim menugaskan satu tugas kepadamu → muncul di kolom **Dari tim** (PC paling kiri, HP di bawah kolom yang belum selesai). Diselesaikan di sini → selesai juga di papan timnya.
+- [ ] **Geser tugas dengan jari** (Android): Produktif › Tugas, tahan tugas ±¼ detik lalu geser ke kolom di atas atau di bawahnya. Menggulir halaman tanpa menahan **tidak** ikut menggeser tugas.
+- [ ] **Gunung** (About #273): selesaikan satu tugas hari ini → angkanya naik dan jalur kuningnya bertambah satu titik. Mulai fokus → api unggun menyala, Selesai → padam.
+- [ ] **Papan tim** (About #274): tiap tugas menulis nama yang mengerjakan, milikmu bertepi biru dengan tulisan **Kamu**, yang kosong **Belum ada yang ambil**.
 - [ ] **Geser kolom**: ikon pengaturan di judul kolom › **Geser ke kiri / kanan** (jari), atau tarik judulnya (mouse).
 - [ ] Tugas yang digeser ke kolom **Selesai** dicoret; dikembalikan → tidak selesai lagi.
 - [ ] **Keyboard** (desktop): Tab ke pegangan ⠿ tugas (muncul saat difokus) → Spasi → panah → Spasi; Enter pada judulnya tetap membuka rincian.
