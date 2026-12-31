@@ -7,6 +7,7 @@ import { useData } from '@/app/data/data-context';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
 import { useBackTo, type BackState } from '@/shared/use-back-to';
+import { OwlPicture } from '@/shared/pictures/OwlPicture';
 import { ConsentScreen } from '../components/ConsentScreen';
 import { WeeklyReports } from '../components/WeeklyReports';
 import { updateCoachSettings, useCoachReports, useCoachSettings } from '../lib/data';
@@ -41,6 +42,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<OwlPicture />}
       title={t('coach.title')}
       backTo={backTo}
       actions={

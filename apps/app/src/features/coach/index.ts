@@ -8,3 +8,4 @@ export const coachRoutes: RouteObject[] = [
 export { CoachRow } from './components/CoachRow';
 export { useCoachSettings } from './lib/data';
 export { CoachNotifier } from './components/CoachNotifier';
+export { useCoachNote } from './lib/use-settings-note';

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
+import { SailboatPicture } from '@/shared/pictures/SailboatPicture';
 import { TokenInvite } from '../components/TokenInvite';
 import { savePendingInvite } from '../lib/pending-invite';
 
@@ -22,7 +23,7 @@ export function Component() {
 
   return (
     <div className={`${PAGE_CLASS} max-w-2xl`}>
-      <PageHeader title={t('spaces.accept.title')} />
+      <PageHeader picture={<SailboatPicture />} title={t('spaces.accept.title')} />
       <div className="mt-5">
         {session === undefined ? null : session === null ? (
           <div className="flex flex-col items-start gap-3">

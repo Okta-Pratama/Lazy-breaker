@@ -36,10 +36,7 @@ export function MyInvites() {
   return (
     <section aria-label={t('spaces.list.invitesTitle')} className="mt-4 flex flex-col gap-2">
       {pending.map((invite) => (
-        <div
-          key={invite.invite_id}
-          className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4"
-        >
+        <div key={invite.invite_id} className="flex flex-wrap items-center gap-3 border-b py-4">
           <Mail aria-hidden="true" className="size-5 text-muted-foreground" strokeWidth={1.75} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium wrap-break-word">{invite.space_name}</p>

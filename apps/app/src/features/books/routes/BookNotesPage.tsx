@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Page } from '@/shared/Page';
+import { BookPicture } from '@/shared/pictures/BookPicture';
 import { AnnotationList } from '../components/AnnotationList';
 
 const KINDS = ['note', 'highlight', 'bookmark'] as const;
@@ -13,7 +14,7 @@ export function Component() {
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find((k) => k === params.get('view')) ?? 'note';
   return (
-    <Page title={t('books.notes.title')} backTo="/focus?view=books">
+    <Page picture={<BookPicture />} title={t('books.notes.title')} backTo="/focus?view=books">
       <ChoiceGroup<Kind>
         name="notes-kind"
         legend={t('books.notes.label')}

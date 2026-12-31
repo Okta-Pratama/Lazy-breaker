@@ -62,8 +62,8 @@ export function CardComments({ cardId, spaceId }: { cardId: string; spaceId: str
   };
 
   return (
-    <section aria-labelledby="card-comments" className="flex flex-col gap-3 border-t pt-6">
-      <h3 id="card-comments" className="text-sm font-medium">
+    <section aria-labelledby="card-comments" className="flex flex-col gap-3">
+      <h3 id="card-comments" className="font-semibold">
         {t('spaces.comments.title')}
       </h3>
       {comments && comments.length === 0 ? (

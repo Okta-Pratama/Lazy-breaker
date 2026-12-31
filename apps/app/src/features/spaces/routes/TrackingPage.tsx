@@ -6,6 +6,7 @@ import { useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
+import { HourglassPicture } from '@/shared/pictures/HourglassPicture';
 import { SpaceActivityList } from '../components/SpaceActivityList';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { TeamReportSection } from '../components/TeamReportSection';
@@ -41,6 +42,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<HourglassPicture />}
       title={
         mine
           ? t(seesReport ? 'spaces.tracking.titleOf' : 'spaces.tracking.historyOf', {

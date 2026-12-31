@@ -13,6 +13,7 @@ import { formatMinutes } from '@/shared/format-minutes';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { useBackState, type BackState } from '@/shared/use-back-to';
 import { useOnline } from '@/shared/use-online';
+import { BookPicture } from '@/shared/pictures/BookPicture';
 import { BookCover, ProgressBar } from '../components/BookCover';
 import { loadBookFile } from '../lib/book-file';
 import { useBook, useOfflineAvailable } from '../lib/hooks';
@@ -136,7 +137,12 @@ export function Component() {
 
   return (
     <div className={PAGE_CLASS}>
-      <PageHeader title={book.title} description={book.author} backTo={backTo} />
+      <PageHeader
+        picture={<BookPicture />}
+        title={book.title}
+        description={book.author}
+        backTo={backTo}
+      />
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
         {/* Di HP tombolnya selebar layar di bawah sampul; di PC di sampingnya. */}

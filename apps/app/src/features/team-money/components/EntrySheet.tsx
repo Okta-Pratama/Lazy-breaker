@@ -18,6 +18,7 @@ import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
+import { ReceiptPicture } from '@/shared/pictures/ReceiptPicture';
 import type { Entry, TeamMoneyData } from '../lib/use-team-money';
 
 /** Sama dengan batas bucket `space-receipts` di server. */
@@ -150,7 +151,7 @@ function EntryForm({
 
   return (
     <form className="contents" noValidate onSubmit={(e) => void submit(e)}>
-      <SheetHeader closeLabel={t('common.close')}>
+      <SheetHeader picture={<ReceiptPicture />} closeLabel={t('common.close')}>
         {t(entry ? 'teamMoney.form.editTitle' : manager ? 'teamMoney.record' : 'teamMoney.deposit')}
       </SheetHeader>
       <SheetDescription className={manager ? 'sr-only' : undefined}>

@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useRepository } from '@/app/data/hooks';
 import { SheetActions } from '@/shared/SheetActions';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
+import { SavingsPicture } from '@/shared/pictures/SavingsPicture';
 import type { Project } from '../lib/use-team-money';
 
 export function ProjectSheet({
@@ -74,7 +75,7 @@ function ProjectForm({
 
   return (
     <form className="contents" noValidate onSubmit={(e) => void submit(e)}>
-      <SheetHeader closeLabel={t('common.close')}>
+      <SheetHeader picture={<SavingsPicture />} closeLabel={t('common.close')}>
         {project ? t('teamMoney.editProject', { name: project.name }) : t('teamMoney.addProject')}
       </SheetHeader>
       <SheetDescription className="sr-only">

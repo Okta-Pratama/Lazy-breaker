@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { Page } from '@/shared/Page';
+import { SailboatPicture } from '@/shared/pictures/SailboatPicture';
 import { CreateSpaceSheet } from '../components/CreateSpaceSheet';
 import { JoinByLink } from '../components/JoinByLink';
 import { MyInvites } from '../components/MyInvites';
@@ -21,6 +22,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<SailboatPicture />}
       title={t('spaces.list.title')}
       description={t('spaces.list.description')}
       actions={
