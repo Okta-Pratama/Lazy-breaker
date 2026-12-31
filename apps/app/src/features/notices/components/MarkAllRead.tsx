@@ -14,6 +14,7 @@ export function MarkAllRead() {
     <Button
       variant="link"
       size="link"
+      className="text-sky"
       onClick={() => {
         markAllNoticesRead(db, new Date()).catch((error: unknown) =>
           console.warn('Tanda dibaca gagal disimpan', error),

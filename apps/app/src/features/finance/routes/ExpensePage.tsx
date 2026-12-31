@@ -5,6 +5,10 @@ import { useBackTo } from '@/shared/use-back-to';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { useFinance } from '../lib/use-finance';
 
+/** Dari tombol di notifikasi tagihan; alamat yang diutak-atik cukup membuka formulir kosong. */
+const amountOf = (raw: string | null): number =>
+  raw !== null && /^[1-9]\d{0,11}$/.test(raw) ? Number(raw) : 0;
+
 /** Catat uang keluar baru, atau ubah dan hapus yang sudah ada (`/finance/expense/:id`, T2). */
 export function Component() {
   const { t } = useTranslation();
@@ -39,6 +43,7 @@ export function Component() {
         state={state}
         expense={expense}
         initialPocket={params.get('pocket')}
+        initialAmount={amountOf(params.get('amount'))}
         backTo={backTo}
       />
     </Page>

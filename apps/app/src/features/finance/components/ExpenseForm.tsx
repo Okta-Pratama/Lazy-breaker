@@ -27,11 +27,13 @@ export function ExpenseForm({
   state,
   expense,
   initialPocket,
+  initialAmount,
   backTo,
 }: {
   state: FinanceState;
   expense: FinanceExpenseRow | undefined;
   initialPocket: string | null;
+  initialAmount: number;
   backTo: string;
 }) {
   const { t } = useTranslation();
@@ -40,7 +42,7 @@ export function ExpenseForm({
   const undoable = useUndoableAction();
   const undoableDelete = useUndoable();
   const oldDay = expense ? toLocalDay(expense.spent_at, state.timeZone) : null;
-  const [amount, setAmount] = useState(expense?.amount ?? 0);
+  const [amount, setAmount] = useState(expense?.amount ?? initialAmount);
   const [picked, setPicked] = useState<string | null>(expense?.pocket_id ?? initialPocket);
   const [day, setDay] = useState(oldDay ?? state.today);
   const [note, setNote] = useState(expense?.note ?? '');

@@ -511,7 +511,6 @@
       }
     },
     "reminders": {
-      "prayerTitle": "Waktunya sholat {{prayer}}",
       "prayerNow": "Sudah masuk waktu, {{clock}}",
       "before_one": "Mulai {{count}} menit lagi, pukul {{clock}}",
       "before_other": "Mulai {{count}} menit lagi, pukul {{clock}}",
@@ -555,7 +554,9 @@
         "done": "Selesai",
         "snooze_one": "Tunda {{count}} mnt",
         "snooze_other": "Tunda {{count}} mnt",
-        "skip": "Lewati"
+        "skip": "Lewati",
+        "finish": "Tandai selesai",
+        "paid": "Catat sudah dibayar"
       },
       "card": {
         "explain": "Lazybreaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah persiapan tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
@@ -596,7 +597,8 @@
         "startAt": "Mulai {{clock}} di {{place}}",
         "next": "Mulai {{clock}}, berikutnya {{next}}",
         "prayer": "Masuk pukul {{clock}}",
-        "due": "Tenggat {{date}}, {{clock}}"
+        "due": "Tenggat {{date}}, {{clock}}",
+        "prayerTitle": "Sholat {{prayer}}"
       }
     },
     "addShort": "Tambah",
@@ -4435,11 +4437,20 @@
     },
     "days": {
       "today": "Hari ini",
-      "yesterday": "Kemarin",
-      "earlier": "Sebelumnya"
+      "yesterday": "Kemarin"
     },
-    "empty": "Belum ada pemberitahuan",
     "emptyNote": "Pengingat jadwal, uang, tugas, dan kabar dari tim akan terkumpul di sini.",
-    "emptyFilter": "Belum ada di bagian ini"
+    "emptyFilter": "Belum ada di bagian ini",
+    "settings": "Atur pengingat",
+    "newCount_one": "{{count}} baru",
+    "newCount_other": "{{count}} baru",
+    "mentionMoney": "Jangan lupa: {{title}}",
+    "mention": "Terbaru: {{title}}",
+    "noneNew": "Tidak ada yang baru",
+    "allRead": "Semua sudah kamu baca.",
+    "fresh": "Baru",
+    "scheduleToday": "Jadwal hari ini",
+    "past": "Sudah dibaca",
+    "seeAll": "Lihat semua"
   }
 }

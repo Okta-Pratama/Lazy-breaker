@@ -7,7 +7,11 @@ import {
   type NotificationPlanItem,
   type PrayerName,
 } from '@lazy-breaker/core';
-import type { NotificationTexts, PlannedNotification } from '@lazy-breaker/platform';
+import type {
+  NotificationActionEvent,
+  NotificationTexts,
+  PlannedNotification,
+} from '@lazy-breaker/platform';
 import type { TFunction } from 'i18next';
 import { formatDay, formatRupiah } from '@/features/finance';
 import { formatClock } from './time';
@@ -41,6 +45,8 @@ export function notificationTexts(t: TFunction): NotificationTexts {
       done: t('schedule.reminders.actions.done'),
       snooze: t('schedule.reminders.actions.snooze', { count: SNOOZE_MINUTES }),
       skip: t('schedule.reminders.actions.skip'),
+      finish: t('schedule.reminders.actions.finish'),
+      paid: t('schedule.reminders.actions.paid'),
     },
   };
 }
@@ -110,6 +116,12 @@ export function toPlannedNotification(
           }),
         ),
         billBody(item, t, locale, timeZone),
+        {
+          data: {
+            key: item.occurrenceKey,
+            ...(item.amount === undefined ? {} : { amount: String(item.amount) }),
+          },
+        },
       );
     case 'card':
       return make(named('task', item.title), t('schedule.reminders.cardDue', { clock }), {
@@ -128,7 +140,7 @@ export function toPlannedNotification(
   }
   const prayer = prayerOf(item.occurrenceKey);
   const title = prayer
-    ? t('schedule.reminders.prayerTitle', { prayer: t(`schedule.prayers.${prayer}`) })
+    ? named('prayer', t(`schedule.prayers.${prayer}`))
     : named('schedule', item.title);
   if (item.offsetMinutes > 0) {
     return make(title, t('schedule.reminders.before', { count: item.offsetMinutes, clock }));
@@ -216,7 +228,7 @@ export function toNotice(
       const prayer = prayerOf(key);
       return make(
         'prayer',
-        t('schedule.reminders.prayerTitle', {
+        t('schedule.reminders.notice.prayerTitle', {
           prayer: prayer ? t(`schedule.prayers.${prayer}`) : item.title,
         }),
         t('schedule.reminders.notice.prayer', { clock }),
@@ -235,6 +247,23 @@ export function toNotice(
         : t('schedule.reminders.notice.start', { clock }),
     meetingRoute(key) ?? `/schedule/${eventId ?? ''}?date=${date ?? ''}`,
   );
+}
+
+/**
+ * Yang baru saja tampil, dirakit lagi dari isinya sendiri: begitu berbunyi ia sudah keluar dari
+ * rencana, dan bila aplikasinya baru dibuka oleh tombolnya, rencananya belum ada sama sekali.
+ */
+export function shownAgain(event: NotificationActionEvent, now: Date): PlannedNotification | null {
+  return event.shown
+    ? {
+        id: event.id,
+        channel: event.data.key?.startsWith('prayer:') ? 'sholat' : 'jadwal',
+        ...event.shown,
+        at: now.toISOString(),
+        actions: ['done', 'snooze', 'skip'],
+        data: event.data,
+      }
+    : null;
 }
 
 /** Salinan notifikasi yang ditunda 5 menit; id berbeda agar tidak tertimpa rencana biasa. */
@@ -309,4 +338,12 @@ export function focusRoute(key: string | undefined): string | null {
 export function financeRoute(key: string | undefined): string | null {
   if (!key?.startsWith('finance:')) return null;
   return key.startsWith('finance:evening:') ? '/finance/expense/new' : '/finance';
+}
+
+/** "Catat sudah dibayar": formulir uang keluar dengan pos dan nominalnya, tinggal disimpan. */
+export function paidRoute(data: Readonly<Record<string, string>>): string | null {
+  const [source, kind, pocket] = data.key?.split(':') ?? [];
+  if (source !== 'finance' || kind !== 'bill' || !pocket) return null;
+  const query = new URLSearchParams({ pocket, ...(data.amount ? { amount: data.amount } : {}) });
+  return `/finance/expense/new?${query.toString()}`;
 }

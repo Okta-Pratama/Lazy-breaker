@@ -13,6 +13,7 @@ import { renderApp, TEST_USER } from '@/test/render-app';
 import {
   finalPlan,
   MAX_PLANNED,
+  paidRoute,
   snoozedCopy,
   toNotice,
   toPlannedNotification,
@@ -54,7 +55,7 @@ describe('teks pengingat', () => {
         'Asia/Jakarta',
       ),
     ).toMatchObject({
-      title: 'Waktunya sholat Dzuhur',
+      title: 'Sholat: Dzuhur',
       body: expect.stringMatching(/07[.:]00/) as unknown,
     });
     expect(
@@ -89,7 +90,11 @@ describe('teks pengingat', () => {
     expect(phone(bill)).toMatchObject({
       title: 'Uang: bayar Kos besok',
       body: 'Rp1.500.000, jatuh tempo 31 Des',
+      data: { amount: '1500000' },
     });
+    // Tombol "Catat sudah dibayar" membawa pos dan nominalnya ke formulir.
+    expect(paidRoute(phone(bill).data)).toBe('/finance/expense/new?pocket=p1&amount=1500000');
+    expect(paidRoute({ key: 'finance:evening:2026-12-31' })).toBeNull();
     // Nama pos yang sudah memakai "Bayar" tidak diulang.
     expect(phone({ ...bill, title: 'Bayar listrik', offsetMinutes: 0 }).title).toBe(
       'Uang: bayar listrik hari ini',
@@ -254,7 +259,13 @@ describe('sinkron pengingat', () => {
       expect(plans.at(-1)?.some((p) => p.title === 'Jadwal: Kuliah')).toBe(true);
     });
     const kuliah = plans.at(-1)?.find((p) => p.title === 'Jadwal: Kuliah');
-    listener?.({ id: kuliah?.id ?? 0, action: 'snooze', data: kuliah?.data ?? {} });
+    // Id yang tidak ada di rencana: yang sudah berbunyi memang sudah keluar dari sana.
+    listener?.({
+      id: 987,
+      action: 'snooze',
+      data: kuliah?.data ?? {},
+      shown: { title: 'Jadwal: Kuliah', body: 'Mulai 10 menit lagi' },
+    });
     const at = new Date(NOW.getTime() + 5 * 60_000).toISOString();
     await waitFor(() => {
       expect(plans.at(-1)?.some((p) => p.title === 'Jadwal: Kuliah' && p.at === at)).toBe(true);

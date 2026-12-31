@@ -43,7 +43,7 @@ async function seed(db: LazyBreakerDb) {
         id: '3',
         key: '3',
         kind: 'prayer',
-        title: 'Waktunya sholat Isya',
+        title: 'Sholat Isya',
         at: '2026-12-29T12:26:00.000Z',
       }),
       notice({ id: '4', key: '4', title: 'Belum waktunya', at: '2026-12-30T09:00:00.000Z' }),
@@ -89,29 +89,45 @@ describe('halaman Pemberitahuan', () => {
     vi.useRealTimers();
   });
 
-  it('per hari, terbaru di atas, tiap baris menyebut jenisnya; yang belum waktunya tidak tampil', async () => {
+  it('yang belum dibaca di atas, jadwal hari ini satu baris kecil; yang belum waktunya tidak tampil', async () => {
     const { db } = await renderApp('/notices');
     await seed(db);
     await seedTeamActivity(db);
-    const today = await screen.findByRole('region', { name: 'Hari ini' });
-    await waitFor(() => expect(within(today).getAllByRole('listitem')).toHaveLength(3));
-    const rows = within(today).getAllByRole('listitem');
-    expect(rows[0]).toHaveTextContent(/^Jadwal09[.:]15Kuliah Basis Data/);
-    expect(rows[1]).toHaveTextContent(/^Uang, belum dibaca09[.:]00Bayar kos/);
-    expect(rows[2]).toHaveTextContent(
+    const fresh = await screen.findByRole('region', { name: 'Baru' });
+    await waitFor(() => expect(within(fresh).getAllByRole('listitem')).toHaveLength(2));
+    const rows = within(fresh).getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent(/^Uang, belum dibaca09[.:]00Bayar kos/);
+    expect(rows[1]).toHaveTextContent(
       /^Tim, belum dibaca08[.:]40Rina menugaskanmuDesain logo galon, Velora Air$/,
     );
+    expect(screen.getByText('2 baru')).toBeVisible();
+    // Uang disebut lebih dulu daripada kabar tim, karena ada tanggalnya.
+    expect(screen.getByText('Jangan lupa: Bayar kos')).toBeVisible();
     expect(
-      within(screen.getByRole('region', { name: 'Kemarin' })).getByText('Waktunya sholat Isya'),
-    ).toBeVisible();
+      within(screen.getByRole('region', { name: 'Jadwal hari ini' })).getByRole('listitem'),
+    ).toHaveTextContent(/^09[.:]15Kuliah Basis DataMulai 09\.30$/);
     expect(screen.queryByText('Belum waktunya')).toBeNull();
+  });
+
+  it('jadwal kemarin baru terlihat lewat "Lihat semua"', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/notices');
+    await seed(db);
+    const seeAll = await screen.findByRole('button', { name: 'Lihat semua' });
+    expect(screen.queryByText('Sholat Isya')).toBeNull();
+    await user.click(seeAll);
+    expect(screen.getByRole('radio', { name: 'Jadwal' })).toHaveFocus();
+    expect(
+      within(screen.getByRole('region', { name: 'Kemarin' })).getByText('Sholat Isya'),
+    ).toBeVisible();
+    expect(screen.queryByText('Bayar kos')).toBeNull();
   });
 
   it('disaring per jenis, dan membuka satu baris menandainya sudah dibaca', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/notices');
     await seed(db);
-    await user.click(await screen.findByRole('radio', { name: /^Uang/ }));
+    await user.click(await screen.findByRole('radio', { name: 'Uang' }));
     expect(screen.getAllByRole('listitem').filter((li) => li.closest('main'))).toHaveLength(1);
     await user.click(screen.getByRole('link', { name: 'Bayar kos' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/finance'));
@@ -130,11 +146,17 @@ describe('halaman Pemberitahuan', () => {
     await user.click(await screen.findByRole('button', { name: 'Tandai dibaca' }));
     expect(await screen.findByRole('button', { name: 'Pemberitahuan' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tandai dibaca' })).toBeNull();
+    expect(screen.getByText('Semua sudah kamu baca.')).toBeVisible();
+    expect(
+      within(screen.getByRole('region', { name: 'Sudah dibaca' })).getByText('Bayar kos'),
+    ).toBeVisible();
   });
 
   it('kosong: menjelaskan apa yang nanti muncul', async () => {
     await renderApp('/notices');
-    expect(await screen.findByText('Belum ada pemberitahuan')).toBeVisible();
+    expect(await screen.findByText('Tidak ada yang baru')).toBeVisible();
+    expect(screen.getByText(/akan terkumpul di sini/)).toBeVisible();
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 });
 

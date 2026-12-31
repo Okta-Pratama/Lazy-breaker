@@ -2,8 +2,8 @@ import { Sheet, SheetContent, SheetTitle } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { useNoticePanel } from '../lib/notice-panel';
-import { MarkAllRead } from './MarkAllRead';
 import { NoticeList } from './NoticeList';
+import { ReminderSettingsLink } from './ReminderSettingsLink';
 
 /**
  * Pemberitahuan di layar bersidebar: menempel di kanan sidebar, halaman di belakangnya tetap terang
@@ -14,6 +14,8 @@ export function NoticePanel() {
   const open = useNoticePanel((s) => s.open);
   const setOpen = useNoticePanel((s) => s.setOpen);
   const { pathname, search } = useLocation();
+  const back = pathname + search;
+  const close = () => setOpen(false);
   return (
     <Sheet modal={false} open={open} onOpenChange={setOpen}>
       <SheetContent
@@ -31,11 +33,11 @@ export function NoticePanel() {
           }
         }}
       >
-        <div className="mb-4 flex min-h-7 items-center justify-between gap-4">
+        <div className="mb-3 flex min-h-7 items-center justify-between gap-4">
           <SheetTitle className="text-xl">{t('notices.title')}</SheetTitle>
-          <MarkAllRead />
+          <ReminderSettingsLink back={back} onOpen={close} />
         </div>
-        <NoticeList back={pathname + search} onOpen={() => setOpen(false)} />
+        <NoticeList back={back} onOpen={close} />
       </SheetContent>
     </Sheet>
   );

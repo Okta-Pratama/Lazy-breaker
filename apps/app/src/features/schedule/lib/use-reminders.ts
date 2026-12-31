@@ -32,7 +32,9 @@ import {
   HORIZON_DAYS,
   meetingRoute,
   notificationTexts,
+  paidRoute,
   readSnoozes,
+  shownAgain,
   snoozedCopy,
   toNotice,
   toPlannedNotification,
@@ -156,6 +158,8 @@ export function useReminderSync(): void {
 
   // Ref agar listener aksi tidak dipasang ulang setiap data berubah.
   const handlerRef = useRef<(e: NotificationActionEvent) => void>(() => undefined);
+  // Aplikasi yang dibuka oleh tombolnya sendiri belum selesai memuat jadwal saat aksinya datang.
+  const waiting = useRef<NotificationActionEvent | null>(null);
   const handleAction = (event: NotificationActionEvent) => {
     // Yang sudah dibuka dari layar HP tidak perlu dibaca lagi di halaman Pemberitahuan.
     markNoticeRead(db, String(event.id)).catch((error: unknown) =>
@@ -170,14 +174,25 @@ export function useReminderSync(): void {
       void navigate(href ?? financeRoute(key) ?? meetingRoute(key) ?? focusRoute(key) ?? '/');
       return;
     }
+    // Tugas ditandai selesai oleh TaskReminderActions.
+    if (event.action === 'finish') return;
+    if (event.action === 'paid') {
+      void navigate(paidRoute(event.data) ?? '/finance');
+      return;
+    }
     if (event.action === 'snooze') {
-      const original = lastPlan.current.find((p) => p.id === event.id);
+      const original =
+        lastPlan.current.find((p) => p.id === event.id) ?? shownAgain(event, new Date());
       if (!original) return;
       writeSnoozes([...readSnoozes(new Date()), snoozedCopy(original, new Date())]);
       setBump((n) => n + 1);
       return;
     }
-    const occurrence = rows && ctx ? findOccurrence(rows, ctx, key) : undefined;
+    if (!rows || !ctx) {
+      waiting.current = event;
+      return;
+    }
+    const occurrence = findOccurrence(rows, ctx, key);
     if (!occurrence) return;
     save(occurrence, event.action === 'done' ? 'done' : 'skipped').catch((error: unknown) =>
       console.error('Check-in dari notifikasi gagal', error),
@@ -186,6 +201,10 @@ export function useReminderSync(): void {
 
   useEffect(() => {
     handlerRef.current = handleAction;
+    const late = waiting.current;
+    if (!late || !rows || !ctx) return;
+    waiting.current = null;
+    handleAction(late);
   });
 
   useEffect(

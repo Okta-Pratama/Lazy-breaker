@@ -225,6 +225,16 @@ describe('Keuangan: uang keluar dan Riwayat', () => {
     );
   });
 
+  it('dari notifikasi tagihan: pos dan nominalnya sudah terisi, belum tercatat', async () => {
+    const { db, router } = await renderApp('/finance');
+    await enableFinance(db);
+    const kos = await seedPocket(db, 'Kos');
+    await router.navigate(`/finance/expense/new?pocket=${kos.id}&amount=1500000`);
+    expect(await screen.findByLabelText('Nominal')).toHaveValue('Rp1.500.000');
+    expect(screen.getByRole('radio', { name: /Kos/ })).toBeChecked();
+    expect(await db.rows('finance_expenses').count()).toBe(0);
+  });
+
   it('yang salah catat bisa dibuka dari Riwayat, diubah, lalu dihapus (T2)', async () => {
     const user = userEvent.setup();
     // Alamat lama tetap sampai ke Riwayat.

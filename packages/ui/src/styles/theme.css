@@ -54,6 +54,8 @@
   --input: #c6d0d7;
   --ring: #2a6aa3;
   --sidebar: #ffffff;
+  /* Lingkaran di logo: sama di kedua tema (About #270). */
+  --brand: #2a6aa3;
   /* Jam beker di Alarm & Kunci (About #265). */
   --clock-body: #2a6aa3;
   --clock-face: #ffffff;
@@ -70,6 +72,14 @@
   --plant-flower: #2a6aa3;
   --plant-heart: #ffffff;
   --plant-soil: #c3dcee;
+  /* Kotak surat di Pemberitahuan (About #269). */
+  --mail-box: #2a6aa3;
+  --mail-mouth: #17466f;
+  --mail-flag: #8fbfe0;
+  --mail-letter: #ffffff;
+  --mail-line: #7fb0d6;
+  --mail-ground: #c3dcee;
+  --mail-post: #5b97c4;
   /* Pemandangan langit di Hari Ini, dipasang lewat `scene-day` dan `scene-night`. */
   --day-top: #cfe6f7;
   --day-bottom: #f3f9fd;
@@ -144,6 +154,13 @@
   --plant-flower: #a6d3f0;
   --plant-heart: #1c1c1c;
   --plant-soil: #2c4354;
+  --mail-box: #5b93bd;
+  --mail-mouth: #22394a;
+  --mail-flag: #a6d3f0;
+  --mail-letter: #e6eef4;
+  --mail-line: #6aa3cb;
+  --mail-ground: #2c4354;
+  --mail-post: #467596;
   --switch-knob: #f3f3f3;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;
@@ -209,10 +226,18 @@
   --color-sidebar: var(--sidebar);
   --color-tick: var(--tick);
   --color-tick-off: var(--tick-off);
+  --color-brand: var(--brand);
   --color-plant-stem: var(--plant-stem);
   --color-plant-leaf: var(--plant-leaf);
   --color-plant-flower: var(--plant-flower);
   --color-plant-soil: var(--plant-soil);
+  --color-mail-box: var(--mail-box);
+  --color-mail-mouth: var(--mail-mouth);
+  --color-mail-flag: var(--mail-flag);
+  --color-mail-letter: var(--mail-letter);
+  --color-mail-line: var(--mail-line);
+  --color-mail-ground: var(--mail-ground);
+  --color-mail-post: var(--mail-post);
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sky-soft: var(--sky-soft);

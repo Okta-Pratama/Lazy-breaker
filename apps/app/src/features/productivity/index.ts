@@ -1,6 +1,7 @@
 import { redirect, type RouteObject } from 'react-router';
 
 export { AddTaskButton } from './components/AddTaskButton';
+export { TaskReminderActions } from './components/TaskReminderActions';
 export { TimerHost } from './components/TimerHost';
 export { TodayProgress } from './components/TodayProgress';
 export { TodayTasks } from './components/TodayTasks';

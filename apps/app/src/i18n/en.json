@@ -511,7 +511,6 @@
       }
     },
     "reminders": {
-      "prayerTitle": "Time for {{prayer}} prayer",
       "prayerNow": "Prayer time started at {{clock}}",
       "before_one": "Starts in {{count}} minute, at {{clock}}",
       "before_other": "Starts in {{count}} minutes, at {{clock}}",
@@ -555,7 +554,9 @@
         "done": "Done",
         "snooze_one": "Snooze {{count}} min",
         "snooze_other": "Snooze {{count}} min",
-        "skip": "Skip"
+        "skip": "Skip",
+        "finish": "Mark as done",
+        "paid": "Record as paid"
       },
       "card": {
         "explain": "Lazybreaker needs notification permission to remind you of schedules, prayer times, and preparation steps on time. Notifications are created on this device; no data is sent.",
@@ -596,7 +597,8 @@
         "startAt": "Starts at {{clock}}, {{place}}",
         "next": "Starts at {{clock}}, next {{next}}",
         "prayer": "Started at {{clock}}",
-        "due": "Due {{date}}, {{clock}}"
+        "due": "Due {{date}}, {{clock}}",
+        "prayerTitle": "{{prayer}} prayer"
       }
     },
     "addShort": "Add",
@@ -4435,11 +4437,20 @@
     },
     "days": {
       "today": "Today",
-      "yesterday": "Yesterday",
-      "earlier": "Earlier"
+      "yesterday": "Yesterday"
     },
-    "empty": "No notifications yet",
     "emptyNote": "Reminders for schedules, money, tasks, and news from your team will gather here.",
-    "emptyFilter": "Nothing in this section yet"
+    "emptyFilter": "Nothing in this section yet",
+    "settings": "Reminder settings",
+    "newCount_one": "{{count}} new",
+    "newCount_other": "{{count}} new",
+    "mentionMoney": "Don't forget: {{title}}",
+    "mention": "Latest: {{title}}",
+    "noneNew": "Nothing new",
+    "allRead": "You have read everything.",
+    "fresh": "New",
+    "scheduleToday": "Today's schedule",
+    "past": "Already read",
+    "seeAll": "See all"
   }
 }
