@@ -195,7 +195,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `activity_sessions` | **space_id**, activity_type_id, card/book/whiteboard_id, source, started_at, ended_at, paused_seconds, active_seconds, idle_seconds, idle_kept_seconds | 1 sesi berjalan per pengguna; dibaca pemilik atau owner/admin ruang; **5C:** di ruang tim wajib `card_id` (trigger `activity_sessions_z_require_team_card`), mulai/selesai/idle dicatat ke `space_activity` |
 | `books` · `reading_progress` · `book_annotations` | format, source (`catalog` saja), **catalog_id**, file_path (`catalog/…`), cover_path, total_pages · location, percent, finished_at, **device_id** · kind, location, color | buku → book_catalog (restrict) & progres/anotasi; progres → devices (set null) |
 | `book_catalog` _(online saja)_ | title, author, format, file_path (`catalog/{id}.{format}`), cover_path, file_size_bytes, total_pages, created_by, deleted_at | tabel bersama: semua pengguna login membaca; tulis hanya admin yang baru memasukkan password (`is_confirmed_app_admin()`, ≤ 15 menit) |
-| `app_admins` _(online saja)_ | user_id | diisi lewat SQL saja; dicek `is_app_admin()` |
+| `app_admins` _(online saja)_ | user_id | admin pertama lewat SQL, berikutnya lewat `admin_set_admin()`; dicek `is_app_admin()` |
 | `space_meetings` · `space_meeting_replies` | space_id, title, timezone, start_date, start_time, duration_minutes, rrule, until_date, location, link · meeting_id, answer (`yes`/`maybe`/`no`) | Penyunting ke atas mengubah rapat; tiap anggota hanya menulis jawabannya sendiri |
 | `notebooks` · `notebook_pages` | space_id, title, template, cover, linked_event_id, linked_meeting_id · notebook_id, chapter, title, position, content (`{boxes}`), plain_text | Anggota membaca, Penyunting ke atas menulis; layar di `features/notebooks` |
 | `whiteboards` · `whiteboard_files` | **space_id**, scene_path (`.blb` di Storage), scene (lama), version, thumbnail_path, lock_user_id, lock_expires_at · storage_path | RPC `save_whiteboard_file` (+ `save_whiteboard` lama); trigger pelindung isi; pembuat dan Editor ruang boleh menyimpan |
@@ -209,6 +209,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `coach_reports` | period_start, period_end, metrics (agregat `coachMetricsSchema` v1), summary (kosong = template), wins, patterns (jsonb array, Fase 9), suggestions (+ `state` applied/dismissed per saran), suggested_base_quota_minutes, status new/accepted/dismissed, model (null = template); unik `(user_id, period_start)` | insert hanya oleh service role (Edge Function) |
 | `assistant_limits` | satu baris untuk semua: enabled, photos_per_day, messages_per_day, monthly_budget_micros. Tanpa policy; hanya lewat fungsi |
 | `assistant_usage` | (user_id, usage_date) → jumlah foto, pesan, dan biaya (sepersejuta dolar). Tanpa isi percakapan; pemilik hanya bisa membaca |
+| `assistant_quotas` | user_id → photos_per_day, messages_per_day; jatah khusus satu orang. Tanpa policy; hanya lewat fungsi |
+| `admin_actions` | actor_id, target_id, action, detail; riwayat tindakan admin. Tanpa policy; hanya lewat fungsi |
 | `finance_goals` | name, target_amount, due_date, is_done | target tabungan |
 | `finance_pockets` | parent_id (maks. 2 tingkat), rule (fixed/percent/remainder), rule_value (rupiah / basis poin), priority, is_daily, due_day, rollover (carry/to_goal/reset), rollover_goal_id, is_archived | pos & sub-pos |
 | `finance_incomes` | amount, received_on, period_start, kind (salary/other), allocation (JSON hasil pembagian) | 1 gaji per periode |
@@ -256,6 +258,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261229000001_card_attachments.sql` | `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
 | `20261229000002_space_money.sql` | `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
 | `20261231000001_assistant.sql` | `user_settings.assistant`, `assistant_limits`, `assistant_usage`, fungsi jatah `assistant_reserve`/`assistant_settle` (server), `assistant_status()` (pengguna), `assistant_admin_summary()`/`assistant_set_limits()` (admin) (About #279) |
+| `20270101000001_admin_users.sql` | `assistant_quotas`, `admin_actions`, fungsi `admin_users`, `admin_user`, `admin_set_quota`, `admin_set_admin`, `admin_set_disabled` (About #283). **Belum di cloud** |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 36 file, 451 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

@@ -11,6 +11,7 @@ export type AuthErrorReason =
   | 'email_taken'
   | 'weak_password'
   | 'same_password'
+  | 'disabled'
   | 'rate_limited'
   | 'network'
   | 'unknown';
@@ -51,6 +52,9 @@ export function mapAuthError(error: SupabaseAuthError): AuthErrorReason {
       return 'invalid_credentials';
     case 'email_not_confirmed':
       return 'email_not_confirmed';
+    // Dinonaktifkan admin (About #283).
+    case 'user_banned':
+      return 'disabled';
     case 'user_already_exists':
     case 'email_exists':
       return 'email_taken';

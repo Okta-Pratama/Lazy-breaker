@@ -6,7 +6,9 @@ import { COVERS } from './tables';
  * - `book_catalog`: katalog bersama tanpa user_id, ditulis hanya admin yang baru memasukkan
  *   password (About #62, #64). Memilih buku dari katalog butuh internet; setelah dipilih, data
  *   filenya disalin ke baris `books` pengguna sehingga buku bisa dibuka offline.
- * - `app_admins`: status admin, hanya bisa diisi lewat SQL.
+ * - `app_admins`: status admin, diubah lewat fungsi `admin_set_admin` (About #283).
+ * - `assistant_quotas`, `admin_actions`: jatah khusus per orang dan riwayat tindakan admin, hanya
+ *   lewat fungsi database.
  * - `space_invites`: undangan ruang tim (5B). Dibuat lewat RPC (token di server), dibaca &
  *   dicabut owner/admin saat online. Tidak perlu offline: mengundang memang butuh internet.
  * - `assistant_limits`, `assistant_usage`: jatah Asisten (About #279), dibaca lewat fungsi database.
@@ -112,12 +114,31 @@ export const assistantUsageRowSchema = z.object({
   updated_at: timestamp,
 });
 
+export const assistantQuotasRowSchema = z.object({
+  user_id: z.uuid(),
+  photos_per_day: z.number().int(),
+  messages_per_day: z.number().int(),
+  created_at: timestamp,
+  updated_at: timestamp,
+});
+
+export const adminActionsRowSchema = z.object({
+  id: z.uuid(),
+  actor_id: z.uuid().nullable(),
+  target_id: z.uuid().nullable(),
+  action: z.string(),
+  detail: z.unknown(),
+  created_at: timestamp,
+});
+
 export const onlineRowSchemas = {
   book_catalog: bookCatalogRowSchema,
   app_admins: appAdminsRowSchema,
   space_invites: spaceInvitesRowSchema,
   assistant_limits: assistantLimitsRowSchema,
   assistant_usage: assistantUsageRowSchema,
+  assistant_quotas: assistantQuotasRowSchema,
+  admin_actions: adminActionsRowSchema,
 } as const;
 
 export type OnlineTableName = keyof typeof onlineRowSchemas;

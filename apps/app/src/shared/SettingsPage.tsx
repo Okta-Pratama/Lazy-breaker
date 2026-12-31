@@ -26,6 +26,7 @@ export function SettingsPage({
   title,
   description,
   status,
+  head,
   children,
 }: {
   section: SettingsSection;
@@ -34,6 +35,8 @@ export function SettingsPage({
   description?: string;
   /** Pilihan yang sedang berlaku, di bawah nama bagiannya. */
   status?: string | undefined;
+  /** Pengganti kepala bergambar, mis. foto dan nama seseorang. */
+  head?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -52,9 +55,11 @@ export function SettingsPage({
           title={name}
           description={note}
           picture={<SectionPicture section={section} />}
+          ownHead={head !== undefined}
           backTo={origin?.back ?? parent}
           backState={origin?.origin}
         />
+        {head}
         <div className="mt-6 flex flex-col gap-10">{children}</div>
       </div>
     );
@@ -113,12 +118,14 @@ export function SettingsPage({
                 </Link>
               </Button>
             ) : null}
-            <PictureHead
-              as="h2"
-              title={name}
-              description={note}
-              picture={<SectionPicture section={section} />}
-            />
+            {head ?? (
+              <PictureHead
+                as="h2"
+                title={name}
+                description={note}
+                picture={<SectionPicture section={section} />}
+              />
+            )}
           </div>
           {children}
         </div>

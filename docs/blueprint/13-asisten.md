@@ -29,6 +29,7 @@ Foto dikecilkan di perangkat (paling banyak 1,69 juta piksel, JPEG), sekaligus m
 - Foto hanya mengurangi jatah foto, tulisan hanya mengurangi jatah pesan. Harinya mengikuti zona waktu pengguna.
 - Jatah dipesan sebelum DeepSeek ditanya, jadi foto yang dikirim bersamaan tidak bisa melewati batas. Kalau AI gagal menjawab, jatahnya dikembalikan. Kunci yang ditolak dan saldo yang habis disebut hanya kepada admin.
 - Admin aplikasi (`app_admins`) mengubah batasnya di **Pengaturan › Jatah Asisten**. Yang terlihat hanya jumlah foto, pesan, pengguna, dan biayanya.
+- Jatah satu orang bisa dibuat berbeda di **Pengaturan › Pengguna** (About #283); tanpa itu ia ikut jatah umum.
 - Saat jatah habis, kalimat sederhana dan formulir Keuangan tetap jalan.
 
 ## 4. Letak
@@ -39,4 +40,6 @@ Foto dikecilkan di perangkat (paling banyak 1,69 juta piksel, JPEG), sekaligus m
 Foto diambil lewat menu "Ambil foto" atau "Pilih dari galeri". Penjelasan izin kamera ada di menu yang sama, sebelum kamera dibuka.
 
 ## 6. Tahap berikutnya (belum disetujui untuk dikerjakan)
+Pemilik ingin Asisten menjangkau semua fitur kecuali papan tulis (About #284). Rencananya, yang menggantikan urutan lama di bawah ini: `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`.
+
 2. Foto catatan jadi halaman buku. 3. Jadwal dan tugas lewat kalimat. 4. Bagikan foto dari galeri HP langsung ke Asisten.

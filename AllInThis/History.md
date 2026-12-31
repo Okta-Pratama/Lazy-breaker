@@ -5,6 +5,18 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Kelola Pengguna untuk admin (branch `feat/kelola-pengguna`)
+**Dibuat/diubah:**
+- `supabase/migrations/20270101000001_admin_users.sql`: daftar dan rincian pengguna, jatah Asisten per orang, admin, akun nonaktif, dan riwayat tindakan (About #283)
+- `packages/core/src/admin/`, `packages/db/src/remote/admin-remote.ts`: bentuk data dan panggilannya
+- `apps/app/src/features/users/`: halaman Pengguna dan rinciannya; `VillagePicture`; pesan masuk untuk akun nonaktif
+- `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`: rencana Asisten untuk semua fitur, belum dikerjakan (About #284)
+**Commit:**
+- `1cfdc4d` feat(db): kelola pengguna, jatah Asisten per orang, dan riwayat tindakan admin
+- `eb8f088` feat(settings): halaman Pengguna untuk admin
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1157, app 681, db 140, pgTAP 494 lulus; E2E 21 lulus, 2 dilewati. Penolakan akun nonaktif dan jatah khusus dicoba terhadap Supabase lokal sungguhan. Belum di-push, dan migration-nya belum di cloud.
+
 ## 2027-01-01 · Fase 10 · Asisten lewat AriaRouter (branch `feat/asisten`)
 **Dibuat/diubah:**
 - `apps/app/src/i18n/`: layar izin dan pesan admin menyebut AriaRouter (About #282)
@@ -12,7 +24,7 @@
 **Commit:**
 - `91ffeeb` feat(assistant): dukung AriaRouter dan sebutkan di layar izin
 - docs: commit dokumen ini sendiri
-**Catatan:** Tes core 1154 dan app 674 lulus. `DEEPSEEK_BASE_URL` belum dipasang di Supabase, jadi jawaban AI yang asli belum dicoba. Belum di-push.
+**Catatan:** Tes core 1154 dan app 674 lulus. E2E 21 lulus. Fungsinya dipasang ulang di cloud, lalu branch di-push dan di-merge ke `main` (`aeaa759`) setelah persetujuan pemilik ("Ya, kirim"). Jawaban AI yang asli belum dicoba.
 
 ## 2027-01-01 · Fase 10 · Asisten menyebut sebab AI gagal (branch `feat/asisten`)
 **Dibuat/diubah:**

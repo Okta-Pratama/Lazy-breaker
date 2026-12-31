@@ -162,6 +162,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_actions: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          created_at: string;
+          detail: NonNullable<Json>;
+          id: string;
+          target_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          created_at?: string;
+          detail?: NonNullable<Json>;
+          id?: string;
+          target_id?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          detail?: NonNullable<Json>;
+          id?: string;
+          target_id?: string | null;
+        };
+        Relationships: [];
+      };
       app_admins: {
         Row: {
           created_at: string;
@@ -260,6 +288,31 @@ export type Database = {
           photos_per_day?: number;
           updated_at?: string;
           updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      assistant_quotas: {
+        Row: {
+          created_at: string;
+          messages_per_day: number;
+          photos_per_day: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          messages_per_day: number;
+          photos_per_day: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          messages_per_day?: number;
+          photos_per_day?: number;
+          updated_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -2665,6 +2718,16 @@ export type Database = {
     Functions: {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
+      admin_set_admin: { Args: { p_admin: boolean; p_user: string }; Returns: undefined };
+      admin_set_disabled: { Args: { p_disabled: boolean; p_user: string }; Returns: undefined };
+      admin_set_quota: {
+        Args: { p_messages: number; p_photos: number; p_user: string };
+        Returns: undefined;
+      };
+      admin_user: { Args: { p_user: string }; Returns: Json };
+      admin_users: { Args: { p_filter: string; p_limit: number; p_search: string }; Returns: Json };
+      assert_app_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
+      assert_confirmed_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
       assistant_admin_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       assistant_month_cost: { Args: Record<PropertyKey, never>; Returns: number };
       assistant_reserve: {

@@ -129,7 +129,9 @@
       "title": "Discard changes?",
       "confirm": "Discard",
       "stay": "Keep editing"
-    }
+    },
+    "less": "Decrease {{name}}",
+    "more": "Increase {{name}}"
   },
   "placeholder": {
     "title": "This page is under construction",
@@ -3095,7 +3097,8 @@
       "help": "Help",
       "assistant": "Assistant",
       "limits": "Assistant limits",
-      "adminOnly": "Admins only"
+      "adminOnly": "Admins only",
+      "users": "Users"
     },
     "notes": {
       "prayerOff": "Prayer times off",
@@ -3132,7 +3135,8 @@
       "rate_limited": "Too many attempts. Wait a moment and try again.",
       "network": "Can't reach the server. Check your internet and try again.",
       "unknown": "The server had a problem. Try again in a moment.",
-      "same_password": "The new password must be different from the current one."
+      "same_password": "The new password must be different from the current one.",
+      "disabled": "This account has been disabled. Contact the Lazybreaker team if you think this is a mistake."
     },
     "signIn": {
       "title": "Sign in",
@@ -4616,12 +4620,121 @@
       "perDay": "Every day",
       "budget": "Cost limit",
       "budgetNote": "Every month. When it is reached, the Assistant stops until next month",
-      "less": "Decrease {{name}}",
-      "more": "Increase {{name}}",
       "privacy": "You only see the totals. Other people's photos and messages never appear here.",
       "offline": "This page needs the internet.",
       "failed": "The allowance can't be loaded yet. Try opening it again in a moment.",
       "saveFailed": "Not saved yet. Check your internet, then try again."
+    }
+  },
+  "users": {
+    "count_one": "{{count}} person",
+    "count_other": "{{count}} people",
+    "recent_one": "{{total}}, {{count}} new this week",
+    "recent_other": "{{total}}, {{count}} new this week",
+    "search": "Search name or email",
+    "filter": "Filter users",
+    "filters": {
+      "all": "All",
+      "disabled": "Disabled",
+      "admin": "Admins"
+    },
+    "name": "Name",
+    "joined": "Joined",
+    "lastSeen": "Last sign-in",
+    "today": "Assistant today",
+    "month": "This month",
+    "lastSeenLine": "Last sign-in {{when}}",
+    "neverLine": "Never signed in",
+    "when": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "todayLow": "today",
+      "yesterdayLow": "yesterday",
+      "never": "Never",
+      "at": "{{day}}, {{time}}"
+    },
+    "unused": "Not used",
+    "stopped": "Stopped",
+    "usage": "{{photos}}, {{messages}}",
+    "disabledTag": "Disabled",
+    "adminTag": "Admin",
+    "privacy": "Other people's money, schedules, notes, and messages are never shown here.",
+    "none": "No matches.",
+    "showMore": "Show more",
+    "offline": "You need internet to open this page.",
+    "loadFailed": "The data couldn't be loaded. Open it again in a moment.",
+    "gone": "This account no longer exists.",
+    "quota": {
+      "title": "Assistant allowance",
+      "own": "Set for this person only",
+      "ownNote": "When off, the allowance for everyone applies",
+      "photos": "Photos per day",
+      "messages": "Messages per day",
+      "shared": "Now {{photos}} and {{messages}} per day",
+      "save": "Save allowance",
+      "saved": "Allowance for {{name}} saved"
+    },
+    "access": {
+      "title": "Access",
+      "admin": "Admin",
+      "adminNote": "Can manage users, the Assistant allowance, and the book catalog",
+      "onlyAdmin": "The only admin, so this can't be removed yet",
+      "blockedAdmin": "Enable the account first to make it an admin",
+      "disable": "Disable account",
+      "disableNote": "Can't sign in, but the data stays intact",
+      "disableAdmin": "Remove admin first to disable this account",
+      "enable": "Enable again",
+      "enableNote": "This account can't sign in right now"
+    },
+    "ask": {
+      "cancel": "Cancel",
+      "password": "Your password",
+      "passwordHint": "The password of your admin account, so someone borrowing this device can't do this",
+      "disable": {
+        "title": "Disable {{name}}?",
+        "body": "{{name}} can no longer sign in on any device. A device that is open now is signed out within an hour. Their schedule, tasks, and money records are kept, and you can enable the account again any time.",
+        "confirm": "Disable",
+        "done": "{{name}} is disabled"
+      },
+      "enable": {
+        "title": "Enable {{name}} again?",
+        "body": "{{name}} can sign in again with the same password.",
+        "confirm": "Enable",
+        "done": "{{name}} is enabled again"
+      },
+      "grant": {
+        "title": "Make {{name}} an admin?",
+        "body": "{{name}} will be able to see the user list, set allowances, disable accounts, and change admins, including you.",
+        "confirm": "Make admin",
+        "done": "{{name}} is now an admin"
+      },
+      "revoke": {
+        "title": "Remove admin from {{name}}?",
+        "body": "The account stays, but {{name}} no longer sees the admin menu.",
+        "confirm": "Remove admin",
+        "done": "{{name}} is no longer an admin"
+      }
+    },
+    "errors": {
+      "last_admin": "This is the last admin. Make someone else an admin first.",
+      "is_admin": "This account is an admin. Remove admin first.",
+      "account_disabled": "This account is disabled. Enable it first.",
+      "offline": "No internet. Try again once you're connected.",
+      "failed": "Not saved. Try again in a moment.",
+      "confirm_password": "Enter your password to continue."
+    },
+    "history": {
+      "title": "Admin activity",
+      "none": "No admin activity for this account yet.",
+      "by": "{{when}}, by {{name}}",
+      "photos": "Photo allowance changed from {{from}} to {{to}}",
+      "messages": "Message allowance changed from {{from}} to {{to}}",
+      "quota_same": "Own allowance turned on",
+      "quota_cleared": "Back to the allowance for everyone",
+      "admin_granted": "Made an admin",
+      "admin_revoked": "Admin removed",
+      "disabled": "Account disabled",
+      "enabled": "Account enabled again"
     }
   }
 }

@@ -129,7 +129,9 @@
       "title": "Buang perubahan?",
       "confirm": "Buang",
       "stay": "Lanjut mengubah"
-    }
+    },
+    "less": "Kurangi {{name}}",
+    "more": "Tambah {{name}}"
   },
   "placeholder": {
     "title": "Halaman ini sedang dibangun",
@@ -3095,7 +3097,8 @@
       "help": "Bantuan",
       "assistant": "Asisten",
       "limits": "Jatah Asisten",
-      "adminOnly": "Hanya admin"
+      "adminOnly": "Hanya admin",
+      "users": "Pengguna"
     },
     "notes": {
       "prayerOff": "Waktu sholat mati",
@@ -3132,7 +3135,8 @@
       "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
       "network": "Tidak bisa terhubung ke server. Periksa internet lalu coba lagi.",
       "unknown": "Ada kendala di server. Coba lagi sebentar lagi.",
-      "same_password": "Kata sandi baru harus berbeda dari yang sekarang."
+      "same_password": "Kata sandi baru harus berbeda dari yang sekarang.",
+      "disabled": "Akun ini dinonaktifkan. Hubungi pengelola Lazybreaker kalau menurutmu ini keliru."
     },
     "signIn": {
       "title": "Masuk",
@@ -4614,8 +4618,6 @@
       "perDay": "Setiap hari",
       "budget": "Batas biaya",
       "budgetNote": "Setiap bulan. Kalau tercapai, Asisten berhenti sampai bulan depan",
-      "less": "Kurangi {{name}}",
-      "more": "Tambah {{name}}",
       "privacy": "Kamu hanya melihat jumlahnya. Isi foto dan pesan orang lain tidak pernah tampil di sini.",
       "offline": "Perlu internet untuk membuka halaman ini.",
       "failed": "Jatahnya belum bisa dimuat. Coba buka lagi sebentar lagi.",
@@ -4623,5 +4625,116 @@
     },
     "photosLeft_one": "Sisa {{count}} foto",
     "photosLeft_other": "Sisa {{count}} foto"
+  },
+  "users": {
+    "count_one": "{{count}} orang",
+    "count_other": "{{count}} orang",
+    "recent_one": "{{total}}, {{count}} baru minggu ini",
+    "recent_other": "{{total}}, {{count}} baru minggu ini",
+    "search": "Cari nama atau email",
+    "filter": "Saring pengguna",
+    "filters": {
+      "all": "Semua",
+      "disabled": "Nonaktif",
+      "admin": "Admin"
+    },
+    "name": "Nama",
+    "joined": "Terdaftar",
+    "lastSeen": "Terakhir masuk",
+    "today": "Asisten hari ini",
+    "month": "Bulan ini",
+    "lastSeenLine": "Terakhir masuk {{when}}",
+    "neverLine": "Belum pernah masuk",
+    "when": {
+      "today": "Hari ini",
+      "yesterday": "Kemarin",
+      "todayLow": "hari ini",
+      "yesterdayLow": "kemarin",
+      "never": "Belum pernah",
+      "at": "{{day}}, {{time}}"
+    },
+    "unused": "Belum dipakai",
+    "stopped": "Dihentikan",
+    "usage": "{{photos}}, {{messages}}",
+    "disabledTag": "Nonaktif",
+    "adminTag": "Admin",
+    "privacy": "Keuangan, jadwal, catatan, dan pesan orang lain tidak pernah tampil di sini.",
+    "none": "Tidak ada yang cocok.",
+    "showMore": "Tampilkan lebih banyak",
+    "offline": "Perlu internet untuk membuka halaman ini.",
+    "loadFailed": "Datanya belum bisa dimuat. Coba buka lagi sebentar lagi.",
+    "gone": "Akun ini sudah tidak ada.",
+    "quota": {
+      "title": "Jatah Asisten",
+      "own": "Atur khusus orang ini",
+      "ownNote": "Kalau dimatikan, jatahnya ikut yang berlaku untuk semua orang",
+      "photos": "Foto setiap hari",
+      "messages": "Pesan setiap hari",
+      "shared": "Sekarang {{photos}} dan {{messages}} setiap hari",
+      "save": "Simpan jatah",
+      "saved": "Jatah {{name}} tersimpan"
+    },
+    "access": {
+      "title": "Akses",
+      "admin": "Admin",
+      "adminNote": "Bisa mengatur pengguna, jatah Asisten, dan katalog buku",
+      "onlyAdmin": "Satu-satunya admin, jadi belum bisa dicabut",
+      "blockedAdmin": "Aktifkan akunnya dulu untuk menjadikannya admin",
+      "disable": "Nonaktifkan akun",
+      "disableNote": "Tidak bisa masuk, tapi datanya tetap utuh",
+      "disableAdmin": "Cabut admin-nya dulu untuk menonaktifkan akun ini",
+      "enable": "Aktifkan lagi",
+      "enableNote": "Akun ini sedang tidak bisa masuk"
+    },
+    "ask": {
+      "cancel": "Batal",
+      "password": "Kata sandimu",
+      "passwordHint": "Kata sandi akun adminmu, supaya tidak bisa dilakukan orang yang meminjam perangkat ini",
+      "disable": {
+        "title": "Nonaktifkan {{name}}?",
+        "body": "{{name}} tidak bisa masuk lagi di semua perangkat. Perangkat yang sedang terbuka keluar paling lama satu jam lagi. Jadwal, tugas, dan keuangannya tetap tersimpan, dan akunnya bisa diaktifkan lagi kapan saja.",
+        "confirm": "Nonaktifkan",
+        "done": "{{name}} dinonaktifkan"
+      },
+      "enable": {
+        "title": "Aktifkan lagi {{name}}?",
+        "body": "{{name}} bisa masuk lagi dengan kata sandi yang sama.",
+        "confirm": "Aktifkan",
+        "done": "{{name}} aktif lagi"
+      },
+      "grant": {
+        "title": "Jadikan {{name}} admin?",
+        "body": "{{name}} bisa melihat daftar pengguna, mengatur jatah, menonaktifkan akun, dan mengubah admin, termasuk kamu.",
+        "confirm": "Jadikan admin",
+        "done": "{{name}} sekarang admin"
+      },
+      "revoke": {
+        "title": "Cabut admin dari {{name}}?",
+        "body": "Akunnya tetap ada, tapi menu admin tidak tampil lagi untuk {{name}}.",
+        "confirm": "Cabut admin",
+        "done": "{{name}} bukan admin lagi"
+      }
+    },
+    "errors": {
+      "last_admin": "Ini admin terakhir. Jadikan orang lain admin dulu.",
+      "is_admin": "Akun ini admin. Cabut admin-nya dulu.",
+      "account_disabled": "Akun ini nonaktif. Aktifkan dulu.",
+      "offline": "Tidak ada internet. Coba lagi setelah tersambung.",
+      "failed": "Belum tersimpan. Coba lagi sebentar lagi.",
+      "confirm_password": "Masukkan kata sandimu untuk melanjutkan."
+    },
+    "history": {
+      "title": "Riwayat tindakan admin",
+      "none": "Belum ada tindakan admin untuk akun ini.",
+      "by": "{{when}}, oleh {{name}}",
+      "photos": "Jatah foto diubah dari {{from}} menjadi {{to}}",
+      "messages": "Jatah pesan diubah dari {{from}} menjadi {{to}}",
+      "quota_same": "Jatah khusus dinyalakan",
+      "quota_cleared": "Jatah kembali ikut yang umum",
+      "admin_granted": "Dijadikan admin",
+      "admin_revoked": "Admin dicabut",
+      "disabled": "Akun dinonaktifkan",
+      "enabled": "Akun diaktifkan lagi"
+    }
   }
 }

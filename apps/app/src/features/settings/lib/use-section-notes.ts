@@ -45,6 +45,7 @@ export function useSectionNotes(): Record<SettingsSection, string | undefined> {
     coach: useCoachNote(),
     account: useAccountNote(),
     help: t('help.note'),
+    users: t('settings.sections.adminOnly'),
     limits: t('settings.sections.adminOnly'),
   };
 }

@@ -1,4 +1,5 @@
 import type {
+  AdminRemote,
   AssistantRemote,
   AvatarStorage,
   CoachRemote,
@@ -23,6 +24,7 @@ export interface DataContextValue {
   realtime: SpaceRealtime;
   coach: CoachRemote;
   assistant: AssistantRemote;
+  admin: AdminRemote;
   avatars: AvatarStorage;
   notebookFiles: NotebookFileStorage;
   cardFiles: NotebookFileStorage;

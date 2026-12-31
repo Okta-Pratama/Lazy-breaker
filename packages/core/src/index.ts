@@ -15,4 +15,5 @@ export * from './sound';
 export * from './finance';
 export * from './wakeup';
 export * from './coach';
+export * from './admin';
 export * from './assistant';
