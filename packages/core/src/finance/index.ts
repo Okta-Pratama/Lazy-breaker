@@ -4,6 +4,7 @@ export * from './closing';
 export * from './goals';
 export * from './history';
 export * from './irregular';
+export * from './jar';
 export * from './period';
 export * from './redivide';
 export * from './reminders';
