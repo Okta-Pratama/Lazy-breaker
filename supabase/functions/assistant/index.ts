@@ -54,11 +54,16 @@ function must<T>(result: { data: T; error: { message: string } | null }): T {
 }
 
 const store = {
-  async hasConsent(userId: string): Promise<boolean> {
+  async consent(userId: string) {
     const row = must(
       await supabase.from('user_settings').select('assistant').eq('user_id', userId).maybeSingle(),
     );
-    return row?.assistant?.enabled === true;
+    const money = row?.assistant?.enabled === true;
+    return { money, plans: money && row?.assistant?.plans === true };
+  },
+  async access(userId: string) {
+    const row = must(await supabase.rpc('assistant_access', { p_user: userId }));
+    return { money: row?.money === true, plans: row?.plans === true };
   },
   async reserve(userId: string, photo: boolean, reservedMicros: number) {
     return assistantReserveSchema.parse(

@@ -487,6 +487,8 @@ export class FakeAssistantRemote implements AssistantRemote {
   requests: AssistantRequest[] = [];
   current: AssistantStatus = {
     enabled: true,
+    money: true,
+    plans: false,
     budgetReached: false,
     photosPerDay: 5,
     messagesPerDay: 20,
@@ -495,6 +497,7 @@ export class FakeAssistantRemote implements AssistantRemote {
   };
   month = { costMicros: 0, photos: 0, messages: 0, users: 0 };
   saved: AssistantLimits | null = null;
+  people: AssistantSummary['people'] = [];
 
   ask(request: AssistantRequest): Promise<AssistantAnswer> {
     this.requests.push(request);
@@ -510,10 +513,12 @@ export class FakeAssistantRemote implements AssistantRemote {
     return Promise.resolve(this.current);
   }
   summary(): Promise<AssistantSummary> {
-    const { enabled, photosPerDay, messagesPerDay } = this.current;
+    const { photosPerDay, messagesPerDay } = this.current;
     return Promise.resolve({
+      people: this.people,
       limits: this.saved ?? {
-        enabled,
+        moneyAccess: 'all',
+        plansAccess: 'admin',
         photosPerDay,
         messagesPerDay,
         monthlyBudgetMicros: 5_000_000,

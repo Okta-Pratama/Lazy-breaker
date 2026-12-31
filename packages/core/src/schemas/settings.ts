@@ -215,7 +215,14 @@ export const coachSettingsSchema = z
 
 /** Asisten AI (13). Mati sampai pengguna menyetujui layar penjelasannya. */
 export const assistantSettingsSchema = z
-  .object({ enabled: z.boolean().catch(false).default(false) })
+  .object({
+    enabled: z.boolean().catch(false).default(false),
+    /**
+     * Setuju nama kolom papannya ikut dikirim, supaya tugas, jadwal, dan alarm bisa dicatat.
+     * `null` = belum ditanya; `false` = tetap untuk uang saja.
+     */
+    plans: z.boolean().nullable().catch(null).default(null),
+  })
   .prefault({});
 
 /** Keuangan pribadi (12 §8). `enabled` = wizard awal sudah selesai. */

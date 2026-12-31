@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: ae9d1d3cbb32853e
+// source-hash: 3e0e209596037b40
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6000,7 +6000,14 @@ var coachSettingsSchema = object({
 	weeklyTime: clock$1.default("19:00")
 }).prefault({});
 /** Asisten AI (13). Mati sampai pengguna menyetujui layar penjelasannya. */
-var assistantSettingsSchema = object({ enabled: boolean().catch(false).default(false) }).prefault({});
+var assistantSettingsSchema = object({
+	enabled: boolean().catch(false).default(false),
+	/**
+	* Setuju nama kolom papannya ikut dikirim, supaya tugas, jadwal, dan alarm bisa dicatat.
+	* `null` = belum ditanya; `false` = tetap untuk uang saja.
+	*/
+	plans: boolean().nullable().catch(null).default(null)
+}).prefault({});
 var financeSettingsSchema = object({
 	enabled: boolean().catch(false).default(false),
 	currency: literal("IDR").catch("IDR").default("IDR"),
@@ -6883,6 +6890,16 @@ object({
 	photos_per_day: number().int(),
 	messages_per_day: number().int(),
 	monthly_budget_micros: number().int(),
+	money_access: _enum([
+		"off",
+		"admin",
+		"all"
+	]),
+	plans_access: _enum([
+		"off",
+		"admin",
+		"all"
+	]),
 	updated_by: uuid$1().nullable(),
 	created_at: timestamp,
 	updated_at: timestamp

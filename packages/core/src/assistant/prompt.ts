@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_PLANS_TOKENS, PLANS_SYSTEM_PROMPT, plansContext } from './plans-prompt';
 import type { AssistantRequest } from './request';
 
 /** Cukup untuk satu rancangan atau satu pertanyaan pendek. */
@@ -51,20 +52,12 @@ export interface DeepSeekBody {
 
 /** Isi permintaan ke DeepSeek. Tidak memuat siapa pengguna maupun jumlah uang di posnya. */
 export function deepSeekBody(request: AssistantRequest, model: string): DeepSeekBody {
-  const context = [
-    `Language: ${request.locale === 'en' ? 'English' : 'Indonesian'}`,
-    `Today: ${request.today}`,
-    'Pockets:',
-    ...(request.pockets.length > 0
-      ? request.pockets.map((name, i) => `${String(i + 1)}. ${name}`)
-      : ['(none)']),
-    '',
-    `Message: ${request.text === '' ? '(only a photo)' : request.text}`,
-  ].join('\n');
+  const plans = usesPlans(request);
+  const context = plans ? plansContext(request) : moneyContext(request);
   return {
     model,
     messages: [
-      { role: 'system', content: ASSISTANT_SYSTEM_PROMPT },
+      { role: 'system', content: plans ? PLANS_SYSTEM_PROMPT : ASSISTANT_SYSTEM_PROMPT },
       ...request.history.map(({ role, text }) => ({ role, content: text })),
       {
         role: 'user',
@@ -80,8 +73,25 @@ export function deepSeekBody(request: AssistantRequest, model: string): DeepSeek
     thinking: { type: 'disabled' },
     response_format: { type: 'json_object' },
     temperature: 0,
-    max_tokens: MAX_TOKENS,
+    max_tokens: plans ? MAX_PLANS_TOKENS : MAX_TOKENS,
   };
+}
+
+/** Foto selalu dibaca sebagai struk: foto catatan baru menyusul di tahap berikutnya (13 §9). */
+export const usesPlans = (request: Pick<AssistantRequest, 'plans' | 'photo'>) =>
+  request.plans && request.photo === null;
+
+function moneyContext(request: AssistantRequest): string {
+  return [
+    `Language: ${request.locale === 'en' ? 'English' : 'Indonesian'}`,
+    `Today: ${request.today}`,
+    'Pockets:',
+    ...(request.pockets.length > 0
+      ? request.pockets.map((name, i) => `${String(i + 1)}. ${name}`)
+      : ['(none)']),
+    '',
+    `Message: ${request.text === '' ? '(only a photo)' : request.text}`,
+  ].join('\n');
 }
 
 export const deepSeekReplySchema = z.object({

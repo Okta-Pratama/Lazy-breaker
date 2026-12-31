@@ -99,6 +99,8 @@ export const assistantLimitsRowSchema = z.object({
   photos_per_day: z.number().int(),
   messages_per_day: z.number().int(),
   monthly_budget_micros: z.number().int(),
+  money_access: z.enum(['off', 'admin', 'all']),
+  plans_access: z.enum(['off', 'admin', 'all']),
   updated_by: z.uuid().nullable(),
   created_at: timestamp,
   updated_at: timestamp,

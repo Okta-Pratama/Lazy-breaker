@@ -97,7 +97,8 @@ export class SupabaseAssistantRemote implements AssistantRemote {
   async saveLimits(limits: AssistantLimits): Promise<void> {
     unwrap(
       await this.client.rpc('assistant_set_limits', {
-        p_enabled: limits.enabled,
+        p_money: limits.moneyAccess,
+        p_plans: limits.plansAccess,
         p_photos: limits.photosPerDay,
         p_messages: limits.messagesPerDay,
         p_budget_micros: limits.monthlyBudgetMicros,

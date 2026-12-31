@@ -263,8 +263,10 @@ export type Database = {
           enabled: boolean;
           id: boolean;
           messages_per_day: number;
+          money_access: string;
           monthly_budget_micros: number;
           photos_per_day: number;
+          plans_access: string;
           updated_at: string;
           updated_by: string | null;
         };
@@ -274,8 +276,10 @@ export type Database = {
           enabled?: boolean;
           id?: boolean;
           messages_per_day?: number;
+          money_access?: string;
           monthly_budget_micros?: number;
           photos_per_day?: number;
+          plans_access?: string;
           updated_at?: string;
           updated_by?: string | null;
         };
@@ -284,8 +288,10 @@ export type Database = {
           enabled?: boolean;
           id?: boolean;
           messages_per_day?: number;
+          money_access?: string;
           monthly_budget_micros?: number;
           photos_per_day?: number;
+          plans_access?: string;
           updated_at?: string;
           updated_by?: string | null;
         };
@@ -2728,6 +2734,7 @@ export type Database = {
       admin_users: { Args: { p_filter: string; p_limit: number; p_search: string }; Returns: Json };
       assert_app_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
       assert_confirmed_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
+      assistant_access: { Args: { p_user: string }; Returns: Json };
       assistant_admin_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       assistant_month_cost: { Args: Record<PropertyKey, never>; Returns: number };
       assistant_reserve: {
@@ -2735,7 +2742,13 @@ export type Database = {
         Returns: Json;
       };
       assistant_set_limits: {
-        Args: { p_budget_micros: number; p_enabled: boolean; p_messages: number; p_photos: number };
+        Args: {
+          p_budget_micros: number;
+          p_messages: number;
+          p_money: string;
+          p_photos: number;
+          p_plans: string;
+        };
         Returns: undefined;
       };
       assistant_settle: {

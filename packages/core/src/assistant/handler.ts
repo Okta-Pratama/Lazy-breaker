@@ -6,8 +6,8 @@
 import { z } from 'zod';
 import { addDays, toLocalDay } from '../time';
 import { costMicros, RESERVED_MICROS, tokenUsageSchema } from './cost';
-import { deepSeekReplySchema, type DeepSeekBody, deepSeekBody } from './prompt';
-import { assistantRequestSchema, checkReply } from './request';
+import { deepSeekReplySchema, type DeepSeekBody, deepSeekBody, usesPlans } from './prompt';
+import { assistantRequestSchema, checkPlansReply, checkReply } from './request';
 
 /** Hasil memesan jatah (fungsi SQL `assistant_reserve`). */
 export const assistantReserveSchema = z.discriminatedUnion('ok', [
@@ -16,9 +16,17 @@ export const assistantReserveSchema = z.discriminatedUnion('ok', [
 ]);
 export type AssistantReserve = z.infer<typeof assistantReserveSchema>;
 
+/** Dua kemampuan yang disetujui dan dibuka sendiri-sendiri. */
+export interface AssistantAbilities {
+  money: boolean;
+  plans: boolean;
+}
+
 export interface AssistantStore {
-  /** Pengguna sudah menyalakan Asisten di Pengaturan. */
-  hasConsent(userId: string): Promise<boolean>;
+  /** Yang disetujui pengguna di layar penjelasannya. */
+  consent(userId: string): Promise<AssistantAbilities>;
+  /** Yang dibuka admin untuk pengguna ini. */
+  access(userId: string): Promise<AssistantAbilities>;
   reserve(userId: string, photo: boolean, reservedMicros: number): Promise<AssistantReserve>;
   settle(result: {
     userId: string;
@@ -75,17 +83,35 @@ export async function handleAssistantRequest(
 
   const parsed = assistantRequestSchema.safeParse(http.body);
   if (!parsed.success) return fail(400, 'invalid_request');
-  const request = parsed.data;
+  const asked = parsed.data;
   // Tanggal dari perangkat boleh beda satu hari karena zona waktu, selebihnya jamnya salah.
   const utcDay = toLocalDay(deps.now(), 'UTC');
-  if (request.today < addDays(utcDay, -1) || request.today > addDays(utcDay, 1)) {
+  if (asked.today < addDays(utcDay, -1) || asked.today > addDays(utcDay, 1)) {
     return fail(400, 'wrong_clock');
   }
 
-  if (!(await deps.store.hasConsent(userId))) return fail(403, 'no_consent');
+  const [consent, access] = await Promise.all([
+    deps.store.consent(userId),
+    deps.store.access(userId),
+  ]);
+  const photo = asked.photo !== null;
+  // Yang diminta aplikasi, yang disetujui pengguna, dan yang dibuka admin harus sama-sama ada.
+  const agreed = {
+    money: asked.money && consent.money,
+    plans: asked.plans && consent.plans && !photo,
+  };
+  if (!agreed.money && !agreed.plans) return fail(403, 'no_consent');
+  const can = { money: agreed.money && access.money, plans: agreed.plans && access.plans };
+  if (!can.money && !can.plans) return fail(429, 'off');
+  const request = {
+    ...asked,
+    ...can,
+    // Nama yang tidak perlu untuk kemampuan yang dipakai tidak ikut dikirim ke AI.
+    pockets: can.money ? asked.pockets : [],
+    columns: can.plans ? asked.columns : [],
+  };
   if (!deps.ask) return fail(503, 'not_configured');
 
-  const photo = request.photo !== null;
   const reserved = await deps.store.reserve(userId, photo, RESERVED_MICROS);
   if (!reserved.ok) return fail(429, reserved.reason);
 
@@ -97,7 +123,8 @@ export async function handleAssistantRequest(
     const usage = tokenUsageSchema.safeParse(answer.usage);
     // Tanpa angka pemakaian biayanya dianggap sebesar yang dipesan, bukan gratis.
     cost = usage.success ? costMicros(usage.data, deps.now()) : RESERVED_MICROS;
-    reply = checkReply(answer.choices[0]?.message.content ?? '', request);
+    const content = answer.choices[0]?.message.content ?? '';
+    reply = usesPlans(request) ? checkPlansReply(content, request) : checkReply(content, request);
     if (!reply) deps.log?.('assistant: jawaban AI tidak bisa dipakai');
   } catch (error) {
     const message = error instanceof Error ? error.message : 'tidak dikenal';
