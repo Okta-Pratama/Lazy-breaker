@@ -1,5 +1,5 @@
 import type { RowOf } from '@lazy-breaker/core';
-import { Button, Panel, Skeleton } from '@lazy-breaker/ui';
+import { Button, Skeleton } from '@lazy-breaker/ui';
 import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useActivityTypes } from '../lib/hooks';
@@ -7,9 +7,11 @@ import { lastType } from '../lib/last-type';
 import { useTimerStore } from '../lib/timer-store';
 import { useMySessions } from '../lib/use-stats';
 import { useRunningSession } from '../lib/use-timer';
+import { ClimbHero } from './ClimbHero';
 import { RunningPanel } from './RunningPanel';
+import { TodayCount } from './TodayCount';
 
-/** Puncak tab Tugas: timer yang berjalan, atau tombol untuk memulai tanpa tugas. */
+/** Puncak tab Tugas: tugas hari ini dan tombol mulai fokus, atau timer yang sedang berjalan. */
 export function TimerPanel() {
   const { t } = useTranslation();
   const running = useRunningSession();
@@ -17,36 +19,32 @@ export function TimerPanel() {
   const sessions = useMySessions();
   const requestStart = useTimerStore((s) => s.requestStart);
   if (running === undefined || !types || !sessions) {
-    return <Skeleton className="h-24 w-full" aria-busy="true" />;
+    return <Skeleton className="h-48 w-full" aria-busy="true" />;
   }
-  if (running) return <RunningPanel />;
   return (
-    <Panel
-      aria-labelledby="timer-idle"
-      className="flex flex-wrap items-center justify-between gap-4 max-sm:p-4"
-    >
-      <div className="min-w-0 flex-[1_1_12rem]">
-        <h2 id="timer-idle" className="text-base leading-snug font-semibold tracking-tight">
-          {t('focus.timer.idleTitle')}
-        </h2>
-        <p className="mt-1 text-sm text-pretty text-muted-foreground">
-          {t('focus.timer.idleHint')}
-        </p>
-      </div>
-      <Button
-        size="lg"
-        onClick={() =>
-          requestStart({
-            cardId: null,
-            activityTypeId: lastType(sessions, types),
-            spaceId: null,
-            immediate: false,
-          })
-        }
-      >
-        <Play aria-hidden="true" strokeWidth={1.75} />
-        {t('focus.timer.startFree')}
-      </Button>
-    </Panel>
+    <ClimbHero>
+      {running ? (
+        <RunningPanel />
+      ) : (
+        <section aria-labelledby="today-count">
+          <TodayCount id="today-count" />
+          <Button
+            size="lg"
+            className="mt-4 sm:mt-5"
+            onClick={() =>
+              requestStart({
+                cardId: null,
+                activityTypeId: lastType(sessions, types),
+                spaceId: null,
+                immediate: false,
+              })
+            }
+          >
+            <Play aria-hidden="true" strokeWidth={1.75} />
+            {t('focus.timer.startFree')}
+          </Button>
+        </section>
+      )}
+    </ClimbHero>
   );
 }

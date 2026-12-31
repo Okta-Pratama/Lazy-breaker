@@ -2,6 +2,7 @@ import type { DayOptions } from '@lazy-breaker/core';
 import { useTranslation } from 'react-i18next';
 import type { MyTask } from '../lib/use-my-tasks';
 import { CardTile } from './CardTile';
+import { COLUMN_CLASS, COLUMN_LIST_CLASS } from './column-class';
 
 /**
  * Tugas tim yang ditugaskan kepadaku, sebagai satu kolom di papan pribadi (About #257). Tahapnya
@@ -30,20 +31,17 @@ export function TeamTasksColumn({
 }) {
   const { t } = useTranslation();
   return (
-    <section
-      aria-labelledby="team-tasks"
-      className="flex max-h-[calc(100dvh-14.5rem)] w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-lg bg-background ring-1 ring-border ring-inset sm:max-h-[calc(100dvh-10rem)] sm:w-72"
-    >
-      <header className="flex items-start gap-2 px-4 pt-1 pb-2">
+    <section aria-labelledby="team-tasks" className={COLUMN_CLASS}>
+      <header className="flex items-baseline gap-2.5 px-2 pt-1 pb-1">
         <h2
           id="team-tasks"
-          className="min-w-0 flex-1 py-2.5 text-base leading-snug font-semibold break-words"
+          className="min-w-0 py-2.5 text-base leading-snug font-semibold break-words"
         >
           {t('focus.tasks.fromTeams')}
         </h2>
-        <span className="py-3 text-sm text-muted-foreground tabular-nums">{tasks.length}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{tasks.length}</span>
       </header>
-      <ul className="flex flex-col gap-2 overflow-y-auto px-2 pt-0.5 pb-3">
+      <ul className={COLUMN_LIST_CLASS}>
         {tasks.map((task) => {
           const { card, team, doneColumn } = task;
           return (
@@ -65,7 +63,7 @@ export function TeamTasksColumn({
         })}
       </ul>
       {failed ? (
-        <p role="alert" className="px-4 pb-3 text-sm text-destructive">
+        <p role="alert" className="px-2 py-2 text-sm text-destructive">
           {t('focus.tasks.failed')}
         </p>
       ) : null}

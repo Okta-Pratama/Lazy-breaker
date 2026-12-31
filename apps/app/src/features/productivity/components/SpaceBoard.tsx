@@ -1,7 +1,6 @@
 import { can, filterCards, type CardFilter, type RowOf } from '@lazy-breaker/core';
 import {
   Button,
-  cn,
   EmptyState,
   Menu,
   MenuContent,
@@ -13,7 +12,7 @@ import {
   MenuTrigger,
   Skeleton,
 } from '@lazy-breaker/ui';
-import { ChevronDown, Kanban, Plus, Settings2, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Ellipsis, Kanban, Plus, Settings2, SlidersHorizontal } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +51,13 @@ import { QuickTask } from './QuickTask';
 import { TeamTasksColumn } from './TeamTasksColumn';
 
 type Column = RowOf<'board_columns'>;
+
+/**
+ * Baris tulis cepat: satu garis di bawahnya, tanpa kotak (About #273). Di HP tombol lain menyingkir
+ * selama menulis, supaya tulisannya punya tempat.
+ */
+const BAR_CLASS =
+  'flex items-center gap-1 border-b border-input transition-colors focus-within:border-ring sm:gap-2 max-sm:[&:has(input:not(:placeholder-shown))>button]:hidden';
 
 /** Berapa pilihan yang sedang dipakai menyaring. */
 function filterCount(filter: CardFilter): number {
@@ -220,7 +226,7 @@ export function SpaceBoard({
       <>
         {null}
         <div className="mb-4 flex flex-col gap-4">
-          <div className="flex flex-wrap items-start gap-2 sm:gap-4">
+          <div className={BAR_CLASS}>
             <QuickTask options={options} onAdd={addQuick} />
           </div>
           <p className="text-sm text-muted-foreground">{t('focus.tasks.empty')}</p>
@@ -256,8 +262,12 @@ export function SpaceBoard({
 
   const filterButton = (
     <Button
-      variant="outline"
-      className={cn('max-sm:px-3.5', actions === undefined && 'ml-auto')}
+      variant={actions === undefined ? 'ghost' : 'outline'}
+      className={
+        actions === undefined
+          ? 'shrink-0 px-2 font-normal text-muted-foreground max-sm:min-w-11 max-[359px]:min-w-9 max-[359px]:px-1'
+          : 'max-sm:px-3.5'
+      }
       aria-label={`${t('focus.filter.title')}${active > 0 ? ` (${String(active)})` : ''}`}
       aria-expanded={filtering}
       aria-controls={filterId}
@@ -274,19 +284,35 @@ export function SpaceBoard({
       {actions ? createPortal(filterButton, actions) : null}
       {/* Di tim barisnya bisa kosong sama sekali: papannya langsung mulai di bawah kepala halaman. */}
       <div className="mb-4 flex flex-col gap-4 has-[>:only-child:empty]:hidden">
-        <div className="flex flex-wrap items-start gap-2 empty:hidden sm:gap-4">
+        <div
+          className={
+            isTeam || board.is_archived ? 'flex items-center gap-2 empty:hidden' : BAR_CLASS
+          }
+        >
           {isTeam || board.is_archived ? null : <QuickTask options={options} onAdd={addQuick} />}
           {isTeam && boards.length < 2 ? null : (
             <Menu>
               <MenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="min-w-0 flex-[1_1_4rem] justify-start max-sm:px-2 sm:flex-none"
-                  aria-label={t('focus.board.choose', { title: board.title })}
-                >
-                  <span className="min-w-0 truncate">{board.title}</span>
-                  <ChevronDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
-                </Button>
+                {boards.length < 2 ? (
+                  // Papannya hanya satu: namanya tidak memilih apa pun, yang tinggal pengaturannya.
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="order-last -mr-3 shrink-0 text-muted-foreground"
+                    aria-label={t('focus.board.choose', { title: board.title })}
+                  >
+                    <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    className="max-w-40 min-w-0 px-2 font-normal max-sm:max-w-24"
+                    aria-label={t('focus.board.choose', { title: board.title })}
+                  >
+                    <span className="min-w-0 truncate">{board.title}</span>
+                    <ChevronDown aria-hidden="true" className="opacity-60" strokeWidth={1.75} />
+                  </Button>
+                )}
               </MenuTrigger>
               <MenuContent align="start">
                 <MenuRadioGroup value={board.id} onValueChange={show}>

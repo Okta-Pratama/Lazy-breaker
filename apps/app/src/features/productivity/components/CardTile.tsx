@@ -1,17 +1,8 @@
 import { formatMinutes } from '@/shared/format-minutes';
 import { dueStatus, parseChecklist, type DayOptions, type RowOf } from '@lazy-breaker/core';
 import { Badge, Button, cn } from '@lazy-breaker/ui';
-import {
-  AlignLeft,
-  CalendarClock,
-  CheckSquare,
-  Clock,
-  Flag,
-  Paperclip,
-  Play,
-  Users,
-} from 'lucide-react';
-import type { ReactNode } from 'react';
+import { AlignLeft, CheckSquare, Clock, Paperclip, Play } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameCover } from '@/features/workspace';
 import { DoneToggle } from '@/shared/DoneToggle';
@@ -24,7 +15,7 @@ import { RunningClock } from './RunningClock';
 
 const dueTone = {
   overdue: 'font-medium text-destructive',
-  today: 'font-medium text-foreground',
+  today: 'font-medium text-sky',
   week: '',
   later: '',
 } as const;
@@ -98,13 +89,23 @@ export function CardTile({
   const mine = people !== null && card.assignee_id === people.me;
   const spent = spentSeconds >= 60 ? formatSpent(spentSeconds, t) : null;
   const estimate = card.estimate_minutes ? formatMinutes(card.estimate_minutes, t) : null;
+  // Yang bisa dibaca sebagai kata ditulis sebagai kata; ikon hanya untuk yang tinggal angkanya.
+  const words = [
+    ...(place ? [{ text: place, tone: '' }] : []),
+    ...(status && card.due_at
+      ? [{ text: dueLabel(card.due_at, now, options, i18n.language, t), tone: dueTone[status] }]
+      : []),
+    ...(card.priority === 3 && !done
+      ? [{ text: t('focus.card.important'), tone: 'font-medium text-foreground' }]
+      : []),
+  ];
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xs',
+        'relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xs transition-shadow hover:shadow-sm',
         dragging && 'shadow-lg ring-2 ring-ring',
-        // Di papan tim, milikku bertepi tegas supaya langsung terlihat di antara milik orang lain.
-        (running || mine) && 'border-primary',
+        // Di papan tim, milikku bertepi biru supaya langsung terlihat di antara milik orang lain.
+        (running || mine) && 'border-sky',
       )}
     >
       {card.linked_whiteboard_frame_id ? (
@@ -142,7 +143,7 @@ export function CardTile({
           type="button"
           onClick={onOpen}
           aria-label={t('focus.card.open', { title: card.title })}
-          className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start gap-2 rounded-md py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 py-3 text-left outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
         >
           {card.labels.length > 0 ? (
             <span className="flex max-w-full flex-wrap gap-1">
@@ -155,23 +156,24 @@ export function CardTile({
           ) : null}
           <span
             className={cn(
-              'max-w-full text-sm leading-snug font-medium break-words',
-              done && 'text-muted-foreground line-through',
+              'max-w-full leading-snug font-medium break-words sm:text-[0.9375rem]',
+              done && 'font-normal text-muted-foreground line-through',
             )}
           >
             {card.title}
           </span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums empty:hidden">
-            {place ? <Fact icon={Users}>{place}</Fact> : null}
-            {status && card.due_at ? (
-              <Fact icon={CalendarClock} className={dueTone[status]}>
-                {dueLabel(card.due_at, now, options, i18n.language, t)}
-              </Fact>
-            ) : null}
-            {card.priority === 3 && !done ? (
-              <Fact icon={Flag} className="font-medium text-foreground">
-                {t('focus.card.priorities.3')}
-              </Fact>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground tabular-nums empty:hidden">
+            {words.length > 0 ? (
+              <span>
+                {words.map((word, i) => (
+                  <Fragment key={word.text}>
+                    {i > 0 ? ', ' : null}
+                    <span className={cn(word.text !== place && 'whitespace-nowrap', word.tone)}>
+                      {word.text}
+                    </span>
+                  </Fragment>
+                ))}
+              </span>
             ) : null}
             {card.description ? (
               <span role="img" aria-label={t('focus.card.hasDescription')}>
@@ -206,35 +208,51 @@ export function CardTile({
             ) : null}
           </span>
         </button>
-        {/* Setinggi kartu, supaya fotonya tetap di bawah walau tombol putarnya hilang. */}
-        <div className="flex shrink-0 flex-col items-end self-stretch empty:hidden">
-          {onStart && !done && !running ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t('focus.timer.startCard', { title: card.title })}
-              onClick={onStart}
-              className="-mr-2 text-muted-foreground hover:text-foreground"
-            >
-              <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            </Button>
-          ) : null}
+        {onStart && !done && !running ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('focus.timer.startCard', { title: card.title })}
+            onClick={onStart}
+            className="z-10 mt-0.5 -mr-2 text-sky"
+          >
+            <Play aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </Button>
+        ) : null}
+      </div>
+      {people ? (
+        <div
+          className={cn(
+            'flex items-center gap-2 border-t px-3 py-2 text-sm',
+            mine ? 'bg-sky-soft font-medium text-sky' : 'text-muted-foreground',
+          )}
+        >
           {assignee ? (
             <span
               role="img"
               aria-label={`${t('spaces.assignee.label')} ${assignee.name}`}
-              title={assignee.name}
-              className="mt-auto pt-2 pb-2.5"
+              className="flex min-w-0 items-center gap-2"
             >
               <ProfilePhoto
                 path={assignee.face.path}
                 name={assignee.face.name}
-                className="size-7 text-xs"
+                className="size-6 text-[0.625rem]"
               />
+              <span className={cn('min-w-0 truncate', !mine && 'text-foreground')}>
+                {mine ? t('focus.who.you') : assignee.name}
+              </span>
             </span>
-          ) : null}
+          ) : (
+            <>
+              <span
+                aria-hidden="true"
+                className="size-6 shrink-0 rounded-full border border-dashed border-muted-foreground"
+              />
+              {t('focus.who.free')}
+            </>
+          )}
         </div>
-      </div>
+      ) : null}
       {handle}
     </div>
   );

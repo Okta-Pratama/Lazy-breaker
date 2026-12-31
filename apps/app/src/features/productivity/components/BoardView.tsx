@@ -26,15 +26,17 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import type { DayOptions, RowOf } from '@lazy-breaker/core';
 import { Button, cn } from '@lazy-breaker/ui';
-import { CircleCheck, GripVertical, Plus, Settings2 } from 'lucide-react';
+import { GripVertical, Plus, Settings2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Fold } from '@/shared/Fold';
 import { SelectField } from '@/shared/SelectField';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { formatSpent } from '../lib/spent';
 import { CardFilesContext, useSpaceCardFiles } from '../lib/card-files';
 import { AddColumn } from './AddColumn';
 import { CardTile } from './CardTile';
+import { COLUMN_CLASS, COLUMN_LIST_CLASS } from './column-class';
 
 type Card = RowOf<'cards'>;
 type Column = RowOf<'board_columns'>;
@@ -57,7 +59,7 @@ export interface BoardViewProps {
   onStartCard: (card: Card) => void;
   onOpenColumn: (column: Column) => void;
   onAddColumn: (title: string) => Promise<void>;
-  /** Kolom yang bukan milik papan ini; di HP duduk paling akhir supaya kolomnya sendiri tetap pertama. */
+  /** Kolom yang bukan milik papan ini; di HP duduk sebelum kolom selesai. */
   extra?: ReactNode;
   onAddCard: (column: Column, title: string, assigneeId: string | null) => Promise<void>;
   onMoveCard: (card: Card, toColumn: Column, toIndex: number) => Promise<void>;
@@ -90,6 +92,22 @@ function groupCards(columns: Column[], cards: Card[]): Containers {
   const out: Containers = Object.fromEntries(columns.map((c) => [c.id, []]));
   for (const card of cards) out[card.column_id]?.push(card.id);
   return out;
+}
+
+/** Di HP kolomnya bersusun, jadi daftar yang panjang dilipat supaya kolom berikutnya tidak jauh. */
+const SHORT_OPEN = 8;
+const SHORT_DONE = 3;
+
+/**
+ * Urutan bersusun di HP: yang sedang dikerjakan dulu, lalu kolom pertama, dan yang selesai di bawah
+ * (About #273).
+ */
+function stacked(columns: Column[]): { open: Column[]; done: Column[] } {
+  const [first, ...rest] = columns.filter((c) => !c.is_done_column);
+  return {
+    open: first ? [...rest, first] : [],
+    done: columns.filter((c) => c.is_done_column),
+  };
 }
 
 /**
@@ -197,6 +215,17 @@ export function BoardView(props: BoardViewProps) {
     void props.onMoveCard(card, toColumn, list.indexOf(id));
   };
 
+  const { open, done } = stacked(columns);
+  const column = (item: Column) => (
+    <SortableColumn
+      key={item.id}
+      column={item}
+      cardIds={items[item.id] ?? []}
+      cardById={cardById}
+      stacked={!wide}
+      {...props}
+    />
+  );
   const activeCard = activeId !== null ? cardById.get(String(activeId)) : undefined;
   const activeColumn = activeId !== null ? columnById.get(String(activeId)) : undefined;
 
@@ -216,18 +245,10 @@ export function BoardView(props: BoardViewProps) {
       >
         <SortableContext items={columns.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
           {/* `relative`: label tersembunyi di kolom yang belum tergeser ikut terpotong, tidak melebarkan halaman. */}
-          <div className="relative -mx-5 flex snap-x snap-mandatory scroll-px-5 items-start gap-4 overflow-x-auto px-5 pb-4 sm:-mx-10 sm:snap-none sm:px-10 lg:-mx-14 lg:px-14">
-            {wide ? props.extra : null}
-            {columns.map((column) => (
-              <SortableColumn
-                key={column.id}
-                column={column}
-                cardIds={items[column.id] ?? []}
-                cardById={cardById}
-                {...props}
-              />
-            ))}
-            {wide ? null : props.extra}
+          <div className="relative flex flex-col gap-4 sm:-mx-10 sm:flex-row sm:items-start sm:overflow-x-auto sm:px-10 sm:pb-4 lg:-mx-14 lg:px-14">
+            {wide ? props.extra : open.map(column)}
+            {wide ? columns.map(column) : props.extra}
+            {wide ? null : done.map(column)}
             {props.readOnly ? null : <AddColumn onAdd={props.onAddColumn} />}
           </div>
         </SortableContext>
@@ -264,8 +285,16 @@ function SortableColumn({
   assignees,
   newAssignee,
   readOnly = false,
-}: BoardViewProps & { column: Column; cardIds: string[]; cardById: Map<string, Card> }) {
+  stacked,
+}: BoardViewProps & {
+  column: Column;
+  cardIds: string[];
+  cardById: Map<string, Card>;
+  stacked: boolean;
+}) {
   const { t } = useTranslation();
+  const [showAll, setShowAll] = useState(false);
+  const fixed = readOnly || stacked;
   const columnSeconds = cardIds.reduce((sum, id) => sum + (cardSeconds.get(id) ?? 0), 0);
   const {
     setNodeRef,
@@ -275,14 +304,29 @@ function SortableColumn({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: column.id, data: { type: 'column' }, disabled: readOnly });
-  const handlers = (readOnly ? {} : (listeners ?? {})) as Handlers;
+  } = useSortable({
+    id: column.id,
+    data: { type: 'column' },
+    // Bersusun: urutannya bukan urutan papannya. Kolomnya digeser lewat pengaturannya. Kolomnya
+    // tetap tempat meletakkan kartu.
+    disabled: { draggable: fixed },
+  });
+  const handlers = (fixed ? {} : (listeners ?? {})) as Handlers;
   const [draft, setDraft] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const assignee = picked ?? newAssignee ?? '';
   const count = totals[column.id] ?? 0;
   const limit = column.wip_limit;
   const overLimit = limit !== null && count > limit;
+
+  // Yang selesai masuk dari bawah, jadi yang tampil di lipatannya justru yang terakhir.
+  const keep = column.is_done_column ? SHORT_DONE : SHORT_OPEN;
+  const folded = stacked && !showAll && cardIds.length > keep + 1;
+  const shownIds = !folded
+    ? cardIds
+    : column.is_done_column
+      ? cardIds.slice(-keep)
+      : cardIds.slice(0, keep);
 
   const submit = async (e: SyntheticEvent) => {
     e.preventDefault();
@@ -298,43 +342,35 @@ function SortableColumn({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       aria-label={column.title}
-      className={cn(
-        // Bilah menu bawah HP, judul halaman, dan jaraknya dikurangi dari tinggi layar, supaya isian
-        // "Tambah tugas" di kaki kolom tidak pernah di bawah layar.
-        'flex max-h-[calc(100dvh-14.5rem)] min-h-40 w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-lg bg-secondary/60 sm:max-h-[calc(100dvh-10rem)] sm:w-72',
-        isDragging && 'opacity-40',
-      )}
+      className={cn(COLUMN_CLASS, isDragging && 'opacity-40')}
     >
       <header
         onMouseDown={handlers.onMouseDown}
         onTouchStart={handlers.onTouchStart}
-        className={cn('relative px-4 pt-1 pb-2', !readOnly && 'cursor-grab')}
+        className={cn('relative px-2 pt-1 pb-1', !fixed && 'cursor-grab')}
       >
         <div className="flex items-start gap-2">
-          <h2 className="min-w-0 flex-1 py-2.5 text-base leading-snug font-semibold break-words">
-            {column.title}
-            {column.is_done_column ? (
-              <CircleCheck
-                role="img"
-                aria-label={t('focus.column.doneBadge')}
-                className="ml-2 inline size-4 align-[-0.125rem] text-muted-foreground"
-                strokeWidth={1.75}
-              />
-            ) : null}
-          </h2>
-          <span
-            className={cn(
-              'py-3 text-sm text-muted-foreground tabular-nums',
-              overLimit && 'font-medium text-destructive',
-            )}
-          >
-            {limit !== null ? `${String(count)}/${String(limit)}` : count}
-          </span>
+          <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
+            <h2 className="min-w-0 py-2.5 text-base leading-snug font-semibold break-words">
+              {column.title}
+              {column.is_done_column ? (
+                <span className="sr-only">, {t('focus.column.doneBadge')}</span>
+              ) : null}
+            </h2>
+            <span
+              className={cn(
+                'text-sm text-muted-foreground tabular-nums',
+                overLimit && 'font-medium text-destructive',
+              )}
+            >
+              {limit !== null ? `${String(count)}/${String(limit)}` : count}
+            </span>
+          </div>
           {readOnly ? null : (
             <Button
               variant="ghost"
               size="icon"
-              className="-mr-3 text-muted-foreground hover:text-foreground"
+              className="-mr-2 text-muted-foreground hover:text-foreground"
               aria-label={t('focus.column.settings', { title: column.title })}
               onClick={() => onOpenColumn(column)}
             >
@@ -352,7 +388,7 @@ function SortableColumn({
             {t('focus.log.boardTime', { time: formatSpent(columnSeconds, t) })}
           </p>
         ) : null}
-        {readOnly ? null : (
+        {fixed ? null : (
           <button
             type="button"
             ref={setActivatorNodeRef}
@@ -367,8 +403,8 @@ function SortableColumn({
       </header>
       <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
         {/* Tepi bawahnya memudar selama masih ada kartu di bawahnya (T28). */}
-        <ul className="flex min-h-12 flex-col gap-2 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-1.25rem),transparent)] px-2 pt-0.5 pb-5">
-          {cardIds.map((id) => {
+        <ul className={cn(COLUMN_LIST_CLASS, 'min-h-12')}>
+          {shownIds.map((id) => {
             const card = cardById.get(id);
             if (!card) return null;
             const target = toggleTarget(card);
@@ -395,11 +431,16 @@ function SortableColumn({
           ) : null}
         </ul>
       </SortableContext>
-      {readOnly ? null : (
-        <form onSubmit={(e) => void submit(e)} className="flex shrink-0 flex-wrap gap-2 px-2 pb-2">
+      {folded ? (
+        <Fold className="px-2" open={false} onToggle={() => setShowAll(true)}>
+          {t('focus.shelf.showMore', { count: cardIds.length - keep })}
+        </Fold>
+      ) : null}
+      {readOnly || (stacked && column.is_done_column) ? null : (
+        <form onSubmit={(e) => void submit(e)} className="flex shrink-0 flex-wrap gap-2">
           <Plus
             aria-hidden="true"
-            className="pointer-events-none -mr-11 ml-3 size-4 shrink-0 self-start text-muted-foreground mt-3.5"
+            className="pointer-events-none -mr-9 ml-2.5 size-4 shrink-0 self-start text-muted-foreground mt-3.5"
             strokeWidth={1.75}
           />
           <input

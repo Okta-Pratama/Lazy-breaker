@@ -144,7 +144,7 @@ describe('timer di tab Tugas', () => {
     );
     // Yang baru selesai terhitung di layar yang sama, dan jenis yang terakhir dipakai sudah terpilih.
     const today = await screen.findByRole('region', { name: 'Fokus hari ini' });
-    expect(await within(today).findByText('Bab 3 beres')).toBeInTheDocument();
+    expect(await within(today).findByText(/25\smnt/)).toBeInTheDocument();
     expect(within(today).getByRole('link', { name: 'Lihat catatan waktu' })).toHaveAttribute(
       'href',
       '/focus/log',
