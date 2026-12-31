@@ -1,6 +1,10 @@
 import type { AvatarStorage } from './remote/avatar-storage';
 import type { NotebookFileStorage } from './remote/notebook-files';
 import type {
+  AssistantLimits,
+  AssistantRequest,
+  AssistantStatus,
+  AssistantSummary,
   CreatedInvite,
   InvitePreview,
   MyInvite,
@@ -9,6 +13,7 @@ import type {
   SyncTableName,
 } from '@lazy-breaker/core';
 import { inSpaceTables } from './local/database';
+import type { AssistantAnswer, AssistantRemote } from './remote/assistant-remote';
 import type { CoachRemote, CoachRequestResult } from './remote/coach-remote';
 import type { TableMeta } from './local/table-meta';
 import {
@@ -469,6 +474,52 @@ export class FakeCoachRemote implements CoachRemote {
     this.calls += 1;
     await this.onRequest?.();
     return this.result;
+  }
+}
+
+/** Asisten palsu: jawabannya diatur tes. */
+export class FakeAssistantRemote implements AssistantRemote {
+  answers: AssistantAnswer[] = [];
+  requests: AssistantRequest[] = [];
+  current: AssistantStatus = {
+    enabled: true,
+    budgetReached: false,
+    photosPerDay: 5,
+    messagesPerDay: 20,
+    photosUsed: 0,
+    messagesUsed: 0,
+  };
+  month = { costMicros: 0, photos: 0, messages: 0, users: 0 };
+  saved: AssistantLimits | null = null;
+
+  ask(request: AssistantRequest): Promise<AssistantAnswer> {
+    this.requests.push(request);
+    const answer = this.answers.shift() ?? { kind: 'error' };
+    if (answer.kind === 'reply') {
+      this.current = request.photo
+        ? { ...this.current, photosUsed: this.current.photosUsed + 1 }
+        : { ...this.current, messagesUsed: this.current.messagesUsed + 1 };
+    }
+    return Promise.resolve(answer);
+  }
+  status(): Promise<AssistantStatus> {
+    return Promise.resolve(this.current);
+  }
+  summary(): Promise<AssistantSummary> {
+    const { enabled, photosPerDay, messagesPerDay } = this.current;
+    return Promise.resolve({
+      limits: this.saved ?? {
+        enabled,
+        photosPerDay,
+        messagesPerDay,
+        monthlyBudgetMicros: 5_000_000,
+      },
+      month: this.month,
+    });
+  }
+  saveLimits(limits: AssistantLimits): Promise<void> {
+    this.saved = limits;
+    return Promise.resolve();
   }
 }
 

@@ -229,6 +229,71 @@ export type Database = {
           },
         ];
       };
+      assistant_limits: {
+        Row: {
+          created_at: string;
+          enabled: boolean;
+          id: boolean;
+          messages_per_day: number;
+          monthly_budget_micros: number;
+          photos_per_day: number;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          enabled?: boolean;
+          id?: boolean;
+          messages_per_day?: number;
+          monthly_budget_micros?: number;
+          photos_per_day?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          enabled?: boolean;
+          id?: boolean;
+          messages_per_day?: number;
+          monthly_budget_micros?: number;
+          photos_per_day?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      assistant_usage: {
+        Row: {
+          cost_micros: number;
+          created_at: string;
+          messages: number;
+          photos: number;
+          updated_at: string;
+          usage_date: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cost_micros?: number;
+          created_at?: string;
+          messages?: number;
+          photos?: number;
+          updated_at?: string;
+          usage_date: string;
+          user_id: string;
+        };
+        Update: {
+          cost_micros?: number;
+          created_at?: string;
+          messages?: number;
+          photos?: number;
+          updated_at?: string;
+          usage_date?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       board_columns: {
         Row: {
           board_id: string;
@@ -2175,6 +2240,7 @@ export type Database = {
       };
       user_settings: {
         Row: {
+          assistant: NonNullable<Json>;
           coach: NonNullable<Json>;
           created_at: string;
           finance: NonNullable<Json>;
@@ -2188,6 +2254,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          assistant?: NonNullable<Json>;
           coach?: NonNullable<Json>;
           created_at?: string;
           finance?: NonNullable<Json>;
@@ -2200,6 +2267,7 @@ export type Database = {
           wakeup?: NonNullable<Json>;
         };
         Update: {
+          assistant?: NonNullable<Json>;
           coach?: NonNullable<Json>;
           created_at?: string;
           finance?: NonNullable<Json>;
@@ -2597,6 +2665,29 @@ export type Database = {
     Functions: {
       accept_space_invite: { Args: { p_token: string }; Returns: string };
       accept_space_invite_by_id: { Args: { p_invite: string }; Returns: string };
+      assistant_admin_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      assistant_month_cost: { Args: Record<PropertyKey, never>; Returns: number };
+      assistant_reserve: {
+        Args: { p_photo: boolean; p_reserved: number; p_user: string };
+        Returns: Json;
+      };
+      assistant_set_limits: {
+        Args: { p_budget_micros: number; p_enabled: boolean; p_messages: number; p_photos: number };
+        Returns: undefined;
+      };
+      assistant_settle: {
+        Args: {
+          p_cost: number;
+          p_day: string;
+          p_photo: boolean;
+          p_refund: boolean;
+          p_reserved: number;
+          p_user: string;
+        };
+        Returns: undefined;
+      };
+      assistant_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      assistant_today: { Args: { p_user: string }; Returns: string };
       can_see_avatar: { Args: { p_path: string }; Returns: boolean };
       can_use_card_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
       can_use_notebook_file: { Args: { p_min_role: string; p_name: string }; Returns: boolean };
