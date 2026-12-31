@@ -15,7 +15,7 @@ Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan le
 | Token | Nilai |
 |---|---|
 | Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri), spasi antarkata +0,07 em, judul dirapatkan paling banyak 0,01 em; angka memakai `font-variant-numeric: tabular-nums` |
-| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang" dan cincin fokus. Warna grafik redup hanya untuk data, koral hanya di logo, krem tidak dipakai lagi |
+| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang" dan cincin fokus. Warna grafik redup hanya untuk data, koral dan krem tidak dipakai lagi (logo putih di lingkaran biru, About #270) |
 | Status | Biru langit = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai cukup charcoal. Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
 | Panel & daftar | Paling banyak **satu panel charcoal** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak |
 | Garis ukur | Deretan garis tipis yang selalu mewakili data dan selalu punya angka tertulis: tegas = terpakai atau tercapai, pudar = sisa, merah = lewat, jarum biru = sekarang. Bukan hiasan latar |
@@ -149,7 +149,7 @@ Susunan **Langit** (About #262), menggantikan garis alur hari dan kotak charcoal
 - **Pengguna baru** hanya melihat "Mulai dari sini" dengan empat langkah (jadwal, catat waktu, keuangan, waktu sholat). Bagian lain muncul sesudah salah satunya dipakai atau panduannya ditutup.
 - Kartu langit hanya menulis "Mengunci aplikasi" atau "HP senyap" di perangkat yang benar-benar melakukannya. Saat rapat, tombol utamanya tautan rapat.
 - Sesudah satu langkah selesai, **Mulai dari sini** memuat langkah yang tersisa, di atas Tugas.
-- **Pemberitahuan (About #264):** lonceng di bawah Cari di sidebar (panel di sampingnya, halaman tetap terang) dan di kepala Hari Ini di HP (halaman sendiri). Tiap baris: ikon dan nama jenis, judul, keterangan, jam atau tanggal. Biru berarti belum dibaca; angka di lonceng hanya menghitung uang, tugas, tim, dan saran. Saringan: Semua, Jadwal (termasuk sholat), Uang, Tugas & tim.
+- **Pemberitahuan (About #264):** lonceng di bawah Cari di sidebar (panel di sampingnya, halaman tetap terang) dan di kepala Hari Ini di HP (halaman sendiri). Kotak surat menunjukkan ada yang baru atau tidak; urutannya Baru, Jadwal hari ini (satu baris kecil), lalu Sudah dibaca (About #269). Tiap surat: perangko dan nama jenis, judul, keterangan, jam atau tanggal. Biru berarti belum dibaca; angka di lonceng hanya menghitung uang, tugas, tim, dan saran. Saringan: Semua, Jadwal (termasuk sholat), Uang, Tugas & tim.
 - Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82).
 
 ## 5. Onboarding (pertama kali)

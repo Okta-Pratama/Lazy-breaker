@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Pemberitahuan dengan kotak surat, notifikasi bertombol, dan logo baru (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/notices/notices.ts`: kelompok Baru, Jadwal hari ini, Sudah dibaca (About #269)
+- `features/notices/components/{Mailbox,Stamp,ReminderSettingsLink}.tsx` dan `NoticeList.tsx`: kotak surat, perangko, daftar terkelompok
+- `packages/platform/src/adapters/android/notifications.ts`: gambar per jenis, tombol per jenis, satu pendengar native untuk semua
+- `features/productivity/components/TaskReminderActions.tsx` dan formulir uang keluar: Tandai selesai dan Catat sudah dibayar dari notifikasi
+- `shared/Logo.tsx`, `scripts/generate-icons.js`, ikon web/Android/Windows, splash: simbol putih di lingkaran biru (About #270)
+**Commit:**
+- `1c137cb` feat(core): kelompok pemberitahuan dan tombol di pengingat tugas dan tagihan
+- `7596fb3` feat(android): notifikasi bergambar, tombol per jenis, dan satu pendengar untuk semua
+- `7488632` feat(notices): Pemberitahuan dengan kotak surat, tandai selesai dan catat tagihan dari notifikasi
+- `5587b34` feat(ui): logo putih di lingkaran biru untuk aplikasi, web, Android, dan Windows
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1128, app 657, platform 56, ui 59, db 137, Rust 59, dan unit Android lulus; lint, tipe, build web, dan APK debug berhasil. Di emulator Android layar pembuka biru, logo di panel notifikasi, warna, gambar, dan tombolnya terdaftar di sistem; menekan tombolnya belum dicoba karena emulatornya macet. Belum dicoba di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Perkembangan dengan kebun fokus (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/productivity/plant.ts`: tinggi tanaman tiap hari dan garis targetnya (About #268)

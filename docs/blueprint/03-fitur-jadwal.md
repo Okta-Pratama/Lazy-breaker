@@ -103,7 +103,7 @@ export function findPrayerGaps(prayer: Occurrence, busy: Occurrence[]): { start:
 ## 6. Pengingat (Notifikasi)
 - `planNotifications(occurrences, settings, horizonDays=14)` di core menghasilkan daftar `PlannedNotification` **deterministik**: `id` = hash 31-bit dari `occurrenceKey + offset`, agar penjadwalan ulang idempoten.
 - Dikirim ke `NotificationsPort.replacePlan()` saat: aplikasi dibuka, setelah sync, setelah jadwal atau pengaturan berubah, dan setiap hari pertama aplikasi dibuka.
-- **Android:** channel terpisah: `jadwal` (default), `sholat` (suara adzan, bisa dimatikan), `rangkaian` (prioritas tinggi), `uang`, `tugas`. Aksi notifikasi: Selesai · Tunda 5 menit · Lewati. Hari ke-12 tanpa aplikasi dibuka: notifikasi "Buka Lazy Breaker agar pengingat tetap aktif". Batas alarm sistem dijaga dengan horizon 14 hari.
+- **Android:** channel terpisah: `jadwal` (default), `sholat` (suara adzan, bisa dimatikan), `rangkaian` (prioritas tinggi), `uang`, `tugas`. Aksi notifikasi: Selesai · Tunda 5 menit · Lewati; tugas: Tandai selesai; tagihan: Catat sudah dibayar (About #269). Hari ke-12 tanpa aplikasi dibuka: notifikasi "Buka Lazy Breaker agar pengingat tetap aktif". Batas alarm sistem dijaga dengan horizon 14 hari.
 - **Windows:** `scheduler.rs` menyimpan rencana dan menembakkan notifikasi Windows (toast) walaupun jendela tersembunyi di tray.
 - **Web:** hanya saat tab terbuka (Notification API). Tampilkan banner "Pasang aplikasi Android/Windows untuk pengingat andal".
 - **Tulisannya diawali jenisnya** (About #264): "Jadwal: Kuliah", "Uang: bayar kos besok", "Tugas: Revisi bab 2", "Tim: Rina menugaskanmu". Semuanya juga terkumpul di **Pemberitahuan** (09 §4), walau izin notifikasi ditolak.

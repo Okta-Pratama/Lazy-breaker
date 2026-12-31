@@ -83,12 +83,11 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 |---|---|
 | Charcoal | Tulisan, panel utama (selain Hari Ini, Alarm & Kunci, dan Keuangan), dan satu tombol utama per layar |
 | Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
-| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), jam beker di Alarm & Kunci (About #265), toples uang di Keuangan (About #266), dan kebun fokus di Perkembangan (About #268) |
+| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), jam beker di Alarm & Kunci (About #265), toples uang di Keuangan (About #266), kebun fokus di Perkembangan (About #268), kotak surat di Pemberitahuan (About #269), dan lingkaran logo (About #270) |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
-| Koral | Hanya di logo |
 
-**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
+**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan, kotak surat hanya untuk Pemberitahuan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
 
 Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
