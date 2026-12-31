@@ -33,6 +33,8 @@ export function UserQuotaForm({ user }: { user: ManagedUserDetail }) {
       await admin.setQuota(user.id, quota);
       show({ message: t('users.quota.saved', { name: user.name }) });
       await queryClient.invalidateQueries({ queryKey: ['assistant-status'] });
+      // Daftar jatah perorangan di Jatah Asisten.
+      await queryClient.invalidateQueries({ queryKey: ['assistant-summary'] });
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
     } catch (e) {
       setError(t(`users.errors.${e instanceof AdminError ? e.reason : 'failed'}`));

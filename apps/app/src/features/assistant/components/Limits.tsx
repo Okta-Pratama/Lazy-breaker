@@ -1,14 +1,30 @@
-import { LIMIT_RANGES, type AssistantLimits, type AssistantSummary } from '@lazy-breaker/core';
-import { Button, ListRow, Switch } from '@lazy-breaker/ui';
+import {
+  ASSISTANT_ACCESS,
+  LIMIT_RANGES,
+  type AssistantLimits,
+  type AssistantSummary,
+} from '@lazy-breaker/core';
+import { Button, cn, ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
 import { useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { Bar } from '@/shared/Bar';
+import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { ProfilePhoto } from '@/shared/ProfilePhoto';
+import { RowArrow } from '@/shared/RowArrow';
 import { StepRow } from '@/shared/StepRow';
+import type { BackState } from '@/shared/use-back-to';
 import { SUMMARY_KEY } from '../lib/summary-key';
 
 const MICROS = 1_000_000;
+const BACK: BackState = { back: '/settings/limits' };
+const ABILITIES = [
+  ['money', 'moneyAccess'],
+  ['plans', 'plansAccess'],
+] as const;
 
 /** Sepersejuta dolar → "$0,31"; bilangan bulat tanpa sen ("$5"). */
 function formatDollars(micros: number, locale: string): string {
@@ -80,20 +96,35 @@ export function Limits({ summary }: { summary: AssistantSummary }) {
           })}
         </p>
       </section>
-      <div>
+      <Section id="assistant-access" title={t('assistant.limits.accessTitle')}>
+        <ul className="divide-y border-t">
+          {ABILITIES.map(([key, field]) => (
+            <ListRow
+              key={key}
+              align="center"
+              title={t(`assistant.limits.${key}.title`)}
+              note={t(`assistant.limits.${key}.note`)}
+              // Tiga pilihannya tidak muat di sebelah namanya di HP.
+              className="max-sm:[&>div:last-child]:ml-0 max-sm:[&>div:last-child]:w-full max-sm:[&>div:last-child>fieldset]:w-full"
+              control={
+                <ChoiceGroup
+                  variant="tabs"
+                  name={`assistant-${key}`}
+                  legend={t(`assistant.limits.${key}.title`)}
+                  options={ASSISTANT_ACCESS.map((value) => ({
+                    value,
+                    label: t(`assistant.limits.access.${value}`),
+                  }))}
+                  value={limits[field]}
+                  onChange={(value) => change({ [field]: value })}
+                />
+              }
+            />
+          ))}
+        </ul>
+      </Section>
+      <Section id="assistant-limits" title={t('assistant.limits.limitsTitle')}>
         <ul className="divide-y border-y">
-          <ListRow
-            align="center"
-            title={t('assistant.limits.enabled')}
-            note={t('assistant.limits.enabledNote')}
-            control={
-              <Switch
-                aria-label={t('assistant.limits.enabled')}
-                checked={limits.enabled}
-                onCheckedChange={(enabled) => change({ enabled })}
-              />
-            }
-          />
           <StepRow
             title={t('assistant.limits.photos')}
             note={t('assistant.limits.perDay')}
@@ -134,7 +165,50 @@ export function Limits({ summary }: { summary: AssistantSummary }) {
             {t('assistant.limits.saveFailed')}
           </p>
         ) : null}
-      </div>
+      </Section>
+      <Section
+        id="assistant-people"
+        title={t('assistant.limits.peopleTitle')}
+        action={
+          <Button asChild variant="link" size="link" className="text-sky">
+            <Link to="/settings/users" state={BACK}>
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+              {t('assistant.limits.pickPerson')}
+            </Link>
+          </Button>
+        }
+      >
+        {summary.people.length > 0 ? (
+          <ul className="divide-y border-y">
+            {summary.people.map((person) => (
+              <li key={person.id} className="relative flex items-center gap-3.5 py-3">
+                <ProfilePhoto path={null} name={person.name} className="size-10 text-sm" />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    to={`/settings/users/${person.id}`}
+                    state={BACK}
+                    className={cn('leading-snug font-medium wrap-anywhere', ROW_LINK_CLASS)}
+                  >
+                    {person.name}
+                  </Link>
+                  <p className="text-sm text-muted-foreground">
+                    {t('assistant.limits.personQuota', {
+                      photos: t('assistant.limits.photoCount', { count: person.photosPerDay }),
+                      messages: t('assistant.limits.messageCount', {
+                        count: person.messagesPerDay,
+                      }),
+                    })}
+                  </p>
+                </div>
+                <RowArrow />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className={cn('text-sm text-muted-foreground', summary.people.length > 0 && 'mt-3')}>
+          {t(summary.people.length > 0 ? 'assistant.limits.others' : 'assistant.limits.nobody')}
+        </p>
+      </Section>
     </>
   );
 }

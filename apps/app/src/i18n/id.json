@@ -4484,7 +4484,8 @@
       "placeholder": "Tulis atau kirim foto",
       "textOnly": "Tulis catatanmu",
       "send": "Kirim",
-      "placeholderWide": "Tulis atau kirim foto, misalnya \"gaji masuk 5 juta\""
+      "placeholderWide": "Tulis atau kirim foto, misalnya \"gaji masuk 5 juta\"",
+      "placeholderPlans": "Tulis atau kirim foto, misalnya \"kuliah tiap Selasa jam 8\""
     },
     "photo": {
       "add": "Tambah foto",
@@ -4502,8 +4503,12 @@
       "examples": {
         "lunch": "makan siang 25rb",
         "salary": "gaji masuk 5 juta",
-        "rent": "bayar kos 1,5 juta kemarin"
-      }
+        "rent": "bayar kos 1,5 juta kemarin",
+        "report": "kumpulkan laporan hari Senin",
+        "class": "kuliah tiap Selasa jam 8 sampai 10",
+        "wake": "bangunkan jam 5 besok"
+      },
+      "bodyPlans": "Tulis seperti biasa. Boleh beberapa hal sekaligus."
     },
     "needsFinance": {
       "title": "Siapkan Keuangan dulu",
@@ -4531,17 +4536,26 @@
       "not_money": "Aku baru bisa mencatat uang masuk dan uang keluar. Tulis untuk apa dan berapa jumlahnya.",
       "unreadable": "Jumlah di foto ini tidak terbaca. Coba foto lagi lebih dekat dan terang, atau tulis jumlahnya.",
       "photoSaved": "Foto ini sudah dicatat tadi.",
-      "offline": "Perlu internet untuk membaca ini. Catatan singkat seperti \"makan 25rb\" tetap bisa tanpa internet.",
+      "offline": "Perlu internet untuk membaca ini. Catatan singkat seperti \"{{example}}\" tetap bisa tanpa internet.",
       "error": "Belum ada jawaban dari AI. Jatahmu tidak berkurang.",
       "not_ready": "Asisten belum siap di server ini. Sementara itu, catat lewat formulir di Keuangan.",
       "wrong_clock": "Tanggal di perangkatmu tidak cocok dengan server. Periksa pengaturan tanggalnya, lalu coba lagi.",
       "no_consent": "Persetujuanmu belum sampai ke server. Tunggu sebentar, lalu kirim lagi.",
-      "off": "Asisten sedang dimatikan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
-      "budget": "Asisten sedang istirahat sampai bulan depan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
+      "off": "Asisten sedang dimatikan. Catatan singkat seperti \"{{example}}\" tetap bisa.",
+      "budget": "Asisten sedang istirahat sampai bulan depan. Catatan singkat seperti \"{{example}}\" tetap bisa.",
       "photos": "Jatah foto hari ini sudah habis. Tulis saja jumlahnya, misalnya \"belanja 87rb\".",
-      "messages": "Jatah pesan hari ini sudah habis. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
+      "messages": "Jatah pesan hari ini sudah habis. Catatan singkat seperti \"{{example}}\" tetap bisa.",
       "bad_key": "Kunci AriaRouter ditolak. Periksa DEEPSEEK_API_KEY dan DEEPSEEK_BASE_URL di Supabase, bagian Edge Functions › Secrets. Pesan ini hanya terlihat oleh admin.",
-      "no_balance": "Saldo AriaRouter habis. Isi ulang di router.ariaseta.com. Pesan ini hanya terlihat oleh admin."
+      "no_balance": "Saldo AriaRouter habis. Isi ulang di router.ariaseta.com. Pesan ini hanya terlihat oleh admin.",
+      "setupFinance": "Siapkan Keuangan dulu, supaya ada pos untuk menyimpan catatannya.",
+      "cannotDelete": "Aku tidak bisa menghapus. Kamu bisa menghapusnya sendiri di halamannya.",
+      "cannotDeleteOn": "Aku tidak bisa menghapus. Kamu bisa menghapusnya sendiri di halaman {{page}}.",
+      "cannotChange": "Aku tidak bisa mengubah yang sudah ada. Kamu bisa mengubahnya sendiri di halamannya.",
+      "cannotChangeOn": "Aku tidak bisa mengubah yang sudah ada. Kamu bisa mengubahnya sendiri di halaman {{page}}.",
+      "cannot": "Aku hanya bisa menambah catatan baru milikmu sendiri. Untuk mengubah atau menghapus yang sudah ada, buka halamannya.",
+      "other": "Aku baru bisa mencatat tugas, jadwal, alarm, dan uang. Coba tulis salah satunya.",
+      "unclear": "Aku belum yakin maksudnya. Tulis lagi dengan nama, hari, dan jamnya.",
+      "too_many": "Paling banyak 5 hal sekaligus. Kirim sebagian dulu, lalu sisanya."
     },
     "rest": {
       "photos": {
@@ -4549,16 +4563,16 @@
         "body": "Terisi lagi besok. Kamu masih bisa menulis di bawah, atau mencatat lewat formulir."
       },
       "messages": {
-        "title": "Jatah pesan hari ini sudah habis",
-        "body": "Terisi lagi besok. Catatan singkat seperti \"makan 25rb\" tetap bisa, atau catat lewat formulir."
+        "title": "Jatah pesan hari ini habis",
+        "body": "Terisi lagi besok. Kalimat singkat seperti \"{{example}}\" tetap bisa ditulis di bawah."
       },
       "budget": {
         "title": "Asisten istirahat sampai bulan depan",
-        "body": "Batas biaya bulan ini sudah tercapai. Catatan singkat seperti \"makan 25rb\" tetap bisa, atau catat lewat formulir."
+        "body": "Batas biaya bulan ini sudah tercapai. Catatan singkat seperti \"{{example}}\" tetap bisa, atau catat lewat formulir."
       },
       "off": {
         "title": "Asisten sedang dimatikan",
-        "body": "Catatan singkat seperti \"makan 25rb\" tetap bisa, atau catat lewat formulir."
+        "body": "Catatan singkat seperti \"{{example}}\" tetap bisa, atau catat lewat formulir."
       }
     },
     "quota": {
@@ -4566,38 +4580,49 @@
       "photos": "Foto",
       "messages": "Pesan",
       "of": "dari {{total}}",
-      "note": "Terisi lagi besok. Catatan singkat seperti \"makan 25rb\" tidak mengurangi jatah."
+      "note": "Terisi lagi besok. Kalimat singkat seperti \"{{example}}\" tidak mengurangi jatah."
     },
     "able": {
       "title": "Yang bisa dicatat",
       "receipt": "Foto struk belanja",
       "out": "Uang keluar",
       "in": "Uang masuk",
-      "disclaimer": "Bukan saran keuangan."
+      "disclaimer": "Bukan saran keuangan.",
+      "task": "Tugas",
+      "event": "Jadwal",
+      "alarm": "Alarm",
+      "money": "Uang dan struk",
+      "noDelete": "Asisten tidak bisa menghapus apa pun."
     },
     "consent": {
       "title": "Nyalakan Asisten?",
-      "body": "Asisten memakai AI DeepSeek lewat layanan perantara AriaRouter untuk membaca foto dan tulisanmu.",
+      "body": "Asisten memakai AI untuk membaca foto dan tulisanmu, lalu menyiapkan catatannya. Kamu yang memeriksa dan menyimpan.",
       "sentTitle": "Yang dikirim",
       "sent": {
         "content": "Foto dan tulisan yang kamu kirim di sini",
-        "pockets": "Nama pos keuanganmu, tanpa jumlahnya"
-      },
-      "knowTitle": "Yang perlu kamu tahu",
-      "know": {
-        "storage": "AriaRouter dan DeepSeek bisa menyimpan datanya di luar Indonesia, dan kami tidak bisa menjamin datanya tidak dipakai melatih AI",
-        "photo": "Kami tidak menyimpan fotomu",
-        "never": "Jangan kirim KTP, kartu bank, atau kata sandi"
+        "pockets": "Nama pos keuangan, tanpa jumlahnya",
+        "columns": "Nama kolom di papan tugasmu"
       },
       "enable": "Nyalakan",
       "decline": "Tidak sekarang",
-      "note": "Bisa dimatikan kapan saja di Pengaturan"
+      "note": "Bisa dimatikan kapan saja di Pengaturan",
+      "bodyPlans": "Asisten memakai AI untuk membaca tulisan dan fotomu, lalu menyiapkan tugas, jadwal, alarm, atau catatan uangnya. Kamu yang memeriksa dan menyimpan.",
+      "new": "(baru)",
+      "notSentTitle": "Yang tidak dikirim",
+      "notSent": {
+        "content": "Isi tugas, jadwal, catatan, dan saldomu",
+        "team": "Data timmu"
+      },
+      "where": "Dikirim lewat AriaRouter ke DeepSeek, yang bisa menyimpannya di luar Indonesia. Kami tidak menyimpan fotomu, tetapi tidak bisa menjamin datanya tidak dipakai melatih AI. Jangan kirim KTP, kartu bank, atau kata sandi."
     },
     "settings": {
       "on": "Menyala",
       "enabled": "Asisten menyala",
       "enabledNote": "Kalau dimatikan, tidak ada yang dikirim ke AriaRouter dan DeepSeek",
-      "open": "Buka Asisten"
+      "open": "Buka Asisten",
+      "plans": "Tugas, jadwal, dan alarm",
+      "plansNote": "Nama kolom papan tugasmu ikut dikirim ke AI",
+      "sent": "Yang dikirim ke AI"
     },
     "limits": {
       "description": "Berlaku untuk semua pengguna, langsung setelah disimpan.",
@@ -4611,8 +4636,6 @@
       "userCount_other": "dari {{count}} pengguna",
       "left": "Batas {{budget}}, jadi masih sisa {{left}}",
       "reached": "Batas {{budget}} sudah tercapai. Asisten berhenti sampai bulan depan atau sampai batasnya dinaikkan.",
-      "enabled": "Asisten menyala",
-      "enabledNote": "Kalau dimatikan, Asisten berhenti untuk semua orang",
       "photos": "Foto per orang",
       "messages": "Pesan per orang",
       "perDay": "Setiap hari",
@@ -4621,10 +4644,123 @@
       "privacy": "Kamu hanya melihat jumlahnya. Isi foto dan pesan orang lain tidak pernah tampil di sini.",
       "offline": "Perlu internet untuk membuka halaman ini.",
       "failed": "Jatahnya belum bisa dimuat. Coba buka lagi sebentar lagi.",
-      "saveFailed": "Belum tersimpan. Periksa internetmu, lalu coba lagi."
+      "saveFailed": "Belum tersimpan. Periksa internetmu, lalu coba lagi.",
+      "accessTitle": "Siapa yang bisa memakai",
+      "access": {
+        "off": "Mati",
+        "admin": "Admin saja",
+        "all": "Semua orang"
+      },
+      "money": {
+        "title": "Uang dan struk",
+        "note": "Mencatat uang masuk dan keluar"
+      },
+      "plans": {
+        "title": "Tugas, jadwal, dan alarm",
+        "note": "Coba dulu sendiri sebelum dibuka untuk semua orang"
+      },
+      "limitsTitle": "Batas",
+      "peopleTitle": "Jatah perorangan",
+      "pickPerson": "Pilih orang",
+      "personQuota": "{{photos}} dan {{messages}} setiap hari",
+      "others": "Selain mereka, semua orang ikut jatah di atas.",
+      "nobody": "Belum ada. Semua orang ikut jatah di atas."
     },
     "photosLeft_one": "Sisa {{count}} foto",
-    "photosLeft_other": "Sisa {{count}} foto"
+    "photosLeft_other": "Sisa {{count}} foto",
+    "example": {
+      "money": "makan 25rb",
+      "plans": "alarm jam 5"
+    },
+    "noMessages": "Pesan habis",
+    "messagesLeft_one": "Sisa {{count}} pesan",
+    "messagesLeft_other": "Sisa {{count}} pesan",
+    "page": {
+      "tasks": "Tugas",
+      "schedule": "Jadwal",
+      "alarms": "Alarm",
+      "finance": "Keuangan"
+    },
+    "openPage": "Buka {{page}}",
+    "ask": {
+      "hour": "Jam {{hour}} pagi atau jam {{hour}} sore?"
+    },
+    "plans": {
+      "label": "Rancangan yang belum disimpan",
+      "kind": {
+        "task": "Tugas",
+        "event": "Jadwal",
+        "alarm": "Alarm"
+      },
+      "kindInline": {
+        "task": "tugas",
+        "event": "jadwal",
+        "alarm": "alarm"
+      },
+      "count": {
+        "task_one": "{{count}} tugas",
+        "task_other": "{{count}} tugas",
+        "event_one": "{{count}} jadwal",
+        "event_other": "{{count}} jadwal",
+        "alarm_one": "{{count}} alarm",
+        "alarm_other": "{{count}} alarm"
+      },
+      "intro": {
+        "task_one": "Aku siapkan tugasnya.",
+        "task_other": "Aku siapkan {{count}} tugas.",
+        "event_one": "Aku siapkan jadwalnya.",
+        "event_other": "Aku siapkan {{count}} jadwal.",
+        "alarm_one": "Aku siapkan alarmnya.",
+        "alarm_other": "Aku siapkan {{count}} alarm."
+      },
+      "introMixed": "Aku siapkan {{names}}nya.",
+      "checkDate": "Cek dulu tanggalnya.",
+      "range": "{{start}} sampai {{end}}",
+      "until": "sampai",
+      "noDue": "tanpa tenggat",
+      "due": "tenggat {{when}}",
+      "saved": "Tersimpan: {{what}}",
+      "savedAlarm": "alarm {{when}}",
+      "saveAll": "Simpan semua",
+      "failed": "Belum ada yang tersimpan. Coba lagi.",
+      "onPhone": "Berbunyi di HP setelah Lazybreaker di HP-mu tersambung internet.",
+      "editRow": "Ubah {{title}}",
+      "doneRow": "Selesai mengubah {{title}}",
+      "removeRow": "Buang {{title}}",
+      "once": "Sekali",
+      "optional": "Boleh kosong",
+      "field": {
+        "kind": "Jenis",
+        "title": "Nama",
+        "repeat": "Hari",
+        "time": "Jam",
+        "end": "Jam selesai",
+        "due": "Tenggat",
+        "from": "Mulai",
+        "date": "Tanggal",
+        "column": "Kolom"
+      },
+      "problem": {
+        "title": "Namanya belum diisi.",
+        "time": "Jamnya belum diisi.",
+        "day": "Tanggalnya belum diisi.",
+        "past": "Waktunya sudah lewat. Pilih yang lain dulu.",
+        "far": "Tanggalnya terlalu jauh. Pilih paling lama dua tahun lagi."
+      }
+    },
+    "more": {
+      "title": "Ingin jatah lebih banyak?",
+      "body": "Dukung Lazybreaker dengan donasi, lalu jatahmu kami tambah. Sebutkan email akunmu saat menghubungi.",
+      "action": "Hubungi Okta",
+      "opens": "Membuka oktapratama.my.id",
+      "link": "Tambah jatah lewat donasi"
+    },
+    "again": {
+      "title": "Asisten kini bisa mencatat lebih banyak",
+      "body": "Selain uang, sekarang juga tugas, jadwal, dan alarm. Karena yang dikirim bertambah, kami tanya lagi.",
+      "accept": "Setuju",
+      "decline": "Tetap untuk uang saja"
+    }
   },
   "users": {
     "count_one": "{{count}} orang",
