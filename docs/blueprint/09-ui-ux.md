@@ -15,9 +15,9 @@ Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan le
 | Token | Nilai |
 |---|---|
 | Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri), spasi antarkata +0,07 em, judul dirapatkan paling banyak 0,01 em; angka memakai `font-variant-numeric: tabular-nums` |
-| Warna (About #84 → #155 → #161 → #162 → #163) | Tiap warna punya satu tugas. **Charcoal #343434**: tulisan, satu panel, dan satu tombol utama per layar. **Putih dan abu netral**: latar, garis, dan yang terpilih. **Biru langit #2A6AA3**: hanya "sekarang" dan cincin fokus. Warna grafik redup hanya untuk data, koral dan krem tidak dipakai lagi (logo putih di lingkaran biru, About #270) |
-| Status | Biru langit = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai cukup charcoal. Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
-| Panel & daftar | Paling banyak **satu panel charcoal** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak |
+| Warna (About #84 → #155 → #161 → #162 → #163 → #271 → #272) | Tema biru dan langit. **Biru #2A6AA3**: tombol utama, "sekarang", isi bilah, cincin fokus. **Langit muda**: panel utama dan yang terpilih. **Biru tua**: tulisan, dan latar di tema gelap. **Warna alam** (kuning, hijau, merah, ungu, merah muda): hanya di dalam gambar khas tiap halaman. Warna grafik redup hanya untuk data. Charcoal, koral di logo, dan krem tidak dipakai lagi |
+| Status | Biru = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai memakai biru. Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
+| Panel & daftar | Paling banyak **satu panel langit muda** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak |
 | Garis ukur | Deretan garis tipis yang selalu mewakili data dan selalu punya angka tertulis: tegas = terpakai atau tercapai, pudar = sisa, merah = lewat, jarum biru = sekarang. Bukan hiasan latar |
 | Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama abu `#B8B8B8` dengan teks hitam, tanpa krem dan cokelat |
 | Radius (About #165) | Yang ditekan dan diisi 8 px · kartu, panel, dialog & sheet 10 px · lencana 4 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tanpa pil |

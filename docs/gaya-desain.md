@@ -1,5 +1,7 @@
 # Gaya Desain: Garis Ukur
 
+> **Warnanya diganti di About #271 dan #272:** tema biru dan langit dengan warna alam di gambarnya, tanpa charcoal. Aturan yang berlaku ada di bagian 3; penyebutan charcoal di bagian lain adalah riwayat.
+
 > **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), dan keenam halaman di sidebar. Yang belum: pendaftaran, halaman masuk, dan halaman depan (lihat "Urutan pengerjaan").
 > Gambar di halaman ini adalah contoh rancangan yang disetujui, bukan tangkapan aplikasi. "Sekarang" di gambar berarti tampilan sebelum gaya ini. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
 > **Sesudah gambar ini dibuat, dua hal berubah** atas permintaan pemilik (About #164): sudutnya jauh lebih tegas daripada di gambar, dan sidebar PC hanya selebar ikon lalu melebar saat ditunjuk.
@@ -81,15 +83,17 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 
 | Warna | Tugasnya |
 |---|---|
-| Charcoal | Tulisan, panel utama (selain Hari Ini, Alarm & Kunci, dan Keuangan), dan satu tombol utama per layar |
+| Biru `#2A6AA3` | Tombol utama, "sekarang", isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, lingkaran logo |
+| Langit muda | Panel utama (`ink-panel`), menu dan pilihan yang sedang dipakai |
+| Biru tua `#1B2A36` | Tulisan. Di tema gelap: latar `#121D27` dengan tulisan terang |
+| Warna alam | Hanya di dalam gambar khas tiap halaman: matahari kuning dan bukit hijau (Hari Ini), lonceng kuning (Alarm & Kunci), koin emas dan tutup kayu (Keuangan), daun hijau dan bunga warna-warni (Perkembangan, termasuk grafiknya), bendera merah (Pemberitahuan) |
 | Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
-| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), jam beker di Alarm & Kunci (About #265), toples uang di Keuangan (About #266), kebun fokus di Perkembangan (About #268), kotak surat di Pemberitahuan (About #269), dan lingkaran logo (About #270) |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 
 **Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan, kotak surat hanya untuk Pemberitahuan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
 
-Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
+Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas biru malam (About #271). Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
 ### 4. Garis ukur
 
@@ -104,8 +108,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 ### 5. Panel, daftar, dan formulir
 
 - **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Hari Ini, Alarm & Kunci, Pemberitahuan, dan Keuangan tidak memakai kartu putih (About #267).
-- Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Halaman lain masih satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
-- Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
+- Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Halaman lain masih satu panel langit muda per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
+- Yang terpilih memakai langit muda dengan garis tepi biru. Biru penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
 - Bila tombol di jendela lebih dari satu, simpan di kanan dan hapus di kiri. Bila hanya satu, selebar jendelanya. Panel setinggi layar punya judul dan tombol tutup yang tetap terlihat saat isinya digulir (T84).
@@ -131,9 +135,9 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 
 ### 8. Tombol, menu, dan pilihan
 
-- Semua tombol sama bentuk, tebal, dan ukuran hurufnya. Yang membedakan hanya warnanya: charcoal untuk aksi utama, bergaris untuk aksi lain, polos untuk ikon.
+- Semua tombol sama bentuk, tebal, dan ukuran hurufnya. Yang membedakan hanya warnanya: biru untuk aksi utama, bergaris untuk aksi lain, polos untuk ikon.
 - Ikon di depan tulisan, kecuali panah yang menunjukkan arah.
-- Yang aktif di sidebar dan menu bawah: latar abu lembut. Di tab: kotak putih di dalam bilah abu. Pilihan di formulir: abu lembut dengan garis tepi charcoal.
+- Yang aktif di sidebar dan menu bawah: latar langit muda. Di tab: kotak putih di dalam bilah kebiruan. Pilihan di formulir: langit muda dengan garis tepi biru.
 
 ## Yang berubah
 
@@ -186,7 +190,7 @@ Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Gari
 - **Lembar:** gambar dan contoh berada di lembar putih polos (`paper-sheet`), jadi selalu bersih.
 - **Huruf:** tulisan tangan (Excalifont) untuk semua teks, satu ketebalan, paling kecil 16. Berkasnya 25 KB dan disimpan sendiri, tidak diambil dari situs lain.
 - **Goresan:** tombol, garis pemisah, dan gambar ditarik tangan. Garisnya dihitung sekali lewat `apps/app/brand/landing/generate.js`, bukan di browser pengunjung.
-- **Warna:** tinta charcoal, biru langit hanya untuk "sekarang" dan keterangan "Segera", krem muda hanya di sebagian isi gambar. Selalu terang, juga saat perangkat memakai tema gelap.
+- **Warna:** goresan tinta gelap, tombol utama biru (About #271), biru langit untuk "sekarang" dan keterangan "Segera", krem muda hanya di sebagian isi gambar. Selalu terang, juga saat perangkat memakai tema gelap.
 - **Isi:** pembuka, tiga gambar fitur dengan lima fitur lain di bawahnya, unduhan, dan penutup. Tangkapan layar aplikasi menyusul setelah desain aplikasinya selesai (About #256). Contoh satu hari dan bagian privasi dihapus supaya halamannya ringkas (About #254).
 - **Cerita:** orang yang tidur di pembuka sudah bangun dan bekerja di penutup, di kamar yang sama. Gambar unduhan memperlihatkan laptop, komputer, dan HP dengan isi yang sama (About #255).
 - **Gerak:** gambar digores sekali saat pertama terlihat. Sesudah itu hanya napas, dengkur, dan uap yang bergerak pelan. Gambar fitur ditempel miring dengan selotip dan bergerak saat ditunjuk. Semua gerak mati bila pengunjung meminta "kurangi gerakan".
@@ -199,7 +203,7 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Bagian | Nama | Letak |
 |---|---|---|
 | Warna, spasi kata, sudut | token dan aturan dasar | `packages/ui/src/styles/theme.css` |
-| Panel charcoal | `Panel` | `packages/ui/src/components/panel.tsx` |
+| Panel langit | `Panel` | `packages/ui/src/components/panel.tsx` |
 | Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
 | Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
 | Angka besar di awal halaman | `Headline` | `apps/app/src/shared/Headline.tsx` |

@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Tema biru dan langit dengan warna alam (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: tombol biru, panel langit muda, tulisan biru tua, tema gelap biru malam (About #271); warna alam untuk gambar tiap halaman (About #272)
+- `SkyScene` (matahari, bukit, pohon), `AlarmDial`, `MoneyJar`, `Plant`, sampul buku dan profil, landing, email akun, pembaca EPUB
+- `android/.../values/guard_colors.xml`: layar kunci dan alarm biru malam
+- `packages/core/src/productivity/session.ts`: sesi yang lupa dimatikan tanpa aplikasinya disentuh lagi berakhir satu detik sesudah mulai, karena server menolak yang nol detik
+**Commit:**
+- `5d066eb` fix(core): sesi yang lupa dimatikan tanpa disentuh tidak lagi ditolak server
+- `d7527ab` feat(android): layar kunci dan alarm memakai warna biru malam
+- `1b1c83d` feat(ui): tema biru dan langit dengan warna alam di gambar tiap halaman
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1128, app 657, ui 61 lulus; lint, tipe, build web, unit Android, dan APK debug berhasil. Dilihat di 16 halaman pada PC dan HP, terang dan gelap, dengan akun sementara. Layar kunci dan alarm Android belum dilihat di HP.
+
 ## 2026-12-31 · Fase 10 · Pemberitahuan dengan kotak surat, notifikasi bertombol, dan logo baru (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/notices/notices.ts`: kelompok Baru, Jadwal hari ini, Sudah dibaca (About #269)
