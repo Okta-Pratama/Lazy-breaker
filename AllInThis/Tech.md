@@ -214,7 +214,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{pengunggah}/{board}/scene-v{n}-{acak}.blb`, `frame-{acak}.png` (sampul kartu), `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88); anggota ruang membaca berdasarkan id papan di folder kedua (About #176).
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–33 **sudah diterapkan ke project cloud** (12 terakhir pada 2026-12-29; 1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–35 **sudah diterapkan ke project cloud** (2 terakhir pada 2026-12-31, 12 sebelumnya pada 2026-12-29; 1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|
@@ -250,8 +250,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000005_notebooks.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `notebooks`, `notebook_pages` + trigger `notebook_page_before_write` (gabung per kotak, isi `plain_text`), bucket `notebook-files` (5 MB, gambar), `storage_orphans` mengenal bucket itu (About #182) |
 | `20261225000006_profile_books.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_member_profile` menambah `books_written` (jumlah buku yang ditulis; hanya bila anggota mengizinkan angkanya terlihat) |
 | `20261225000007_design_components.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `design_components` (Komponen saya) + RLS pemilik + Realtime (About #192) |
-| `20261229000001_card_attachments.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
-| `20261229000002_space_money.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
+| `20261229000001_card_attachments.sql` | `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
+| `20261229000002_space_money.sql` | `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 32 file, 374 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

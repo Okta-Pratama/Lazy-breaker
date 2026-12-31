@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Lampiran tugas dan keuangan tim siap di cloud (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: `20261229000001_card_attachments.sql` dan `20261229000002_space_money.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 35/35 cocok, ketiga tabelnya terbaca di cloud (About #278)
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Tidak ada kode yang berubah. Unggah lampiran dan nota terhadap cloud belum dicoba.
+
 ## 2026-12-31 · Fase 10 · Landing dengan jalan setapak dan tampilan asli aplikasi (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/landing/components/HeroScene.tsx`, `lib/sky-path.ts`: bukit, ayunan, dan matahari atau bulan di jam pengunjung (About #277)
