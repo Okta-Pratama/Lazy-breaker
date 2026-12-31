@@ -150,7 +150,8 @@ function optionsOf(options: readonly string[]): string[] {
 
 function parseJson(content: string): unknown {
   try {
-    return JSON.parse(content);
+    // Gemini kadang membungkus jawabannya dengan pagar kode.
+    return JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
   } catch {
     return null;
   }

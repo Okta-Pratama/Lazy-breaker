@@ -4615,12 +4615,13 @@
         "content": "Your tasks, schedules, notes, and balances",
         "team": "Your team's data"
       },
-      "where": "Sent through AriaRouter to DeepSeek, which may store it outside Indonesia. We don't keep your photos, but we can't guarantee the data isn't used to train AI. Never send ID cards, bank cards, or passwords."
+      "where": "Sent to Google Gemini. When its free limit runs out, it goes through AriaRouter to DeepSeek instead. Both may store it outside Indonesia and use it to train AI, and people at Google may read it. We don't keep your photos. Never send ID cards, bank cards, passwords, or anything confidential.",
+      "whereDeepSeek": "Sent through AriaRouter to DeepSeek, which may store it outside Indonesia. We don't keep your photos, but we can't guarantee the data isn't used to train AI. Never send ID cards, bank cards, or passwords."
     },
     "settings": {
       "on": "On",
       "enabled": "Assistant on",
-      "enabledNote": "When off, nothing is sent to AriaRouter and DeepSeek",
+      "enabledNote": "When off, nothing is sent to the AI",
       "open": "Open the Assistant",
       "plans": "Tasks, schedules, and alarms",
       "plansNote": "Column names on your task board are sent to the AI",

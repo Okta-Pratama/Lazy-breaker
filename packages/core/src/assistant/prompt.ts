@@ -50,6 +50,25 @@ export interface DeepSeekBody {
   max_tokens: number;
 }
 
+/** Gemini lewat alamat yang bentuknya sama; bedanya hanya cara mengurangi berpikirnya. */
+export type GeminiBody = Pick<DeepSeekBody, 'model' | 'messages' | 'temperature' | 'max_tokens'> & {
+  reasoning_effort: 'minimal';
+};
+
+/** Berpikirnya tidak bisa dimatikan penuh dan ikut dihitung, jadi jawabannya diberi ruang lebih. */
+const GEMINI_THINKING_ROOM = 1000;
+
+export function geminiBody(request: AssistantRequest, model: string): GeminiBody {
+  const { messages, temperature, max_tokens } = deepSeekBody(request, model);
+  return {
+    model,
+    messages,
+    temperature,
+    max_tokens: max_tokens + GEMINI_THINKING_ROOM,
+    reasoning_effort: 'minimal',
+  };
+}
+
 /** Isi permintaan ke DeepSeek. Tidak memuat siapa pengguna maupun jumlah uang di posnya. */
 export function deepSeekBody(request: AssistantRequest, model: string): DeepSeekBody {
   const plans = usesPlans(request);

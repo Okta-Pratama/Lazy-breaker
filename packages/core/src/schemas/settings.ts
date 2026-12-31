@@ -222,6 +222,8 @@ export const assistantSettingsSchema = z
      * `null` = belum ditanya; `false` = tetap untuk uang saja.
      */
     plans: z.boolean().nullable().catch(null).default(null),
+    /** Setuju isinya juga dikirim ke Google Gemini. Yang setuju sebelum itu tetap `false`. */
+    google: z.boolean().catch(false).default(false),
   })
   .prefault({});
 

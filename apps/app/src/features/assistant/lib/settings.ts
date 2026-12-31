@@ -38,10 +38,11 @@ export function useSaveAssistant(): (settings: AssistantSettings) => Promise<voi
 export const enabledSettings = (plansOpen: boolean): AssistantSettings => ({
   enabled: true,
   plans: plansOpen ? true : null,
+  google: true,
 });
 
 /** Dimatikan berarti persetujuannya ditarik; saat dinyalakan lagi ditanya dari awal. */
-export const DISABLED: AssistantSettings = { enabled: false, plans: null };
+export const DISABLED: AssistantSettings = { enabled: false, plans: null, google: false };
 
 /** Menyala atau belum, untuk Pengaturan › Asisten. */
 export function useAssistantNote(): string | undefined {

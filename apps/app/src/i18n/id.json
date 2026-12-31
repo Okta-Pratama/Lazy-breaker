@@ -4613,12 +4613,13 @@
         "content": "Isi tugas, jadwal, catatan, dan saldomu",
         "team": "Data timmu"
       },
-      "where": "Dikirim lewat AriaRouter ke DeepSeek, yang bisa menyimpannya di luar Indonesia. Kami tidak menyimpan fotomu, tetapi tidak bisa menjamin datanya tidak dipakai melatih AI. Jangan kirim KTP, kartu bank, atau kata sandi."
+      "where": "Dikirim ke Google Gemini. Kalau jatahnya habis, dikirim lewat AriaRouter ke DeepSeek. Keduanya bisa menyimpannya di luar Indonesia dan memakainya untuk melatih AI, dan isinya bisa dibaca petugas Google. Kami tidak menyimpan fotomu. Jangan kirim KTP, kartu bank, kata sandi, atau hal yang rahasia.",
+      "whereDeepSeek": "Dikirim lewat AriaRouter ke DeepSeek, yang bisa menyimpannya di luar Indonesia. Kami tidak menyimpan fotomu, tetapi tidak bisa menjamin datanya tidak dipakai melatih AI. Jangan kirim KTP, kartu bank, atau kata sandi."
     },
     "settings": {
       "on": "Menyala",
       "enabled": "Asisten menyala",
-      "enabledNote": "Kalau dimatikan, tidak ada yang dikirim ke AriaRouter dan DeepSeek",
+      "enabledNote": "Kalau dimatikan, tidak ada yang dikirim ke AI",
       "open": "Buka Asisten",
       "plans": "Tugas, jadwal, dan alarm",
       "plansNote": "Nama kolom papan tugasmu ikut dikirim ke AI",

@@ -68,13 +68,14 @@ describe('Asisten', () => {
     const { db, assistant } = await renderApp('/assistant');
     await enableFinance(db);
     expect(await screen.findByRole('heading', { name: 'Nyalakan Asisten?' })).toBeInTheDocument();
-    expect(await screen.findByText(/bisa menyimpannya di luar Indonesia/)).toBeInTheDocument();
+    expect(await screen.findByText(/dibaca petugas Google/)).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nyalakan' }));
     expect(await screen.findByRole('textbox', { name: 'Tulis catatanmu' })).toBeInTheDocument();
     expect((await db.rows('user_settings').get(TEST_USER))?.assistant).toEqual({
       enabled: true,
       plans: null,
+      google: true,
     });
     expect(assistant.requests).toHaveLength(0);
   });
@@ -386,6 +387,7 @@ describe('Asisten: tugas, jadwal, dan alarm', () => {
     expect((await db.rows('user_settings').get(TEST_USER))?.assistant).toEqual({
       enabled: true,
       plans: false,
+      google: false,
     });
     for (const request of assistant.requests) {
       expect(request).toMatchObject({ plans: false, columns: [] });

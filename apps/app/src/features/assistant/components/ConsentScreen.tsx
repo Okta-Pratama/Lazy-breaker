@@ -8,10 +8,13 @@ const NOT_SENT = ['content', 'team'] as const;
 /** Persis apa yang dikirim dan ke mana. Dipakai layar persetujuan dan Pengaturan › Asisten. */
 export function WhatIsSent({
   plans,
+  google = true,
   isNew = false,
 }: {
   /** Nama kolom papannya ikut dikirim. */
   plans: boolean;
+  /** Sudah setuju dikirim ke Google; yang setuju sebelum itu tetap hanya ke DeepSeek. */
+  google?: boolean;
   /** Tandai yang bertambah sejak persetujuan sebelumnya. */
   isNew?: boolean;
 }) {
@@ -52,7 +55,7 @@ export function WhatIsSent({
         </Section>
       </div>
       <p className="mt-5 max-w-[70ch] text-sm text-pretty text-muted-foreground">
-        {t('assistant.consent.where')}
+        {t(google ? 'assistant.consent.where' : 'assistant.consent.whereDeepSeek')}
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 3e0e209596037b40
+// source-hash: bafdaf879cbfad6c
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6006,7 +6006,9 @@ var assistantSettingsSchema = object({
 	* Setuju nama kolom papannya ikut dikirim, supaya tugas, jadwal, dan alarm bisa dicatat.
 	* `null` = belum ditanya; `false` = tetap untuk uang saja.
 	*/
-	plans: boolean().nullable().catch(null).default(null)
+	plans: boolean().nullable().catch(null).default(null),
+	/** Setuju isinya juga dikirim ke Google Gemini. Yang setuju sebelum itu tetap `false`. */
+	google: boolean().catch(false).default(false)
 }).prefault({});
 var financeSettingsSchema = object({
 	enabled: boolean().catch(false).default(false),

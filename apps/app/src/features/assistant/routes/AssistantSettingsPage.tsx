@@ -70,7 +70,7 @@ export function Component() {
                     <Switch
                       aria-label={t('assistant.settings.plans')}
                       checked={settings.plans === true}
-                      onCheckedChange={(plans) => void save({ enabled: true, plans })}
+                      onCheckedChange={(plans) => void save({ ...settings, plans })}
                     />
                   }
                 />
@@ -99,7 +99,7 @@ export function Component() {
                 </Fold>
                 {open ? (
                   <div className="pt-2 pb-6">
-                    <WhatIsSent plans={settings.plans === true} />
+                    <WhatIsSent plans={settings.plans === true} google={settings.google} />
                   </div>
                 ) : null}
               </li>

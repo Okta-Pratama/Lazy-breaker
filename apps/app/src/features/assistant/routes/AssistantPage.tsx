@@ -30,12 +30,12 @@ export function Component() {
         isNew
         body={t('assistant.again.body')}
         action={t('assistant.again.accept')}
-        onEnable={() => void save({ enabled: true, plans: true })}
+        onEnable={() => void save({ enabled: true, plans: true, google: true })}
         decline={
           <Button
             variant="ghost"
             size="lg"
-            onClick={() => void save({ enabled: true, plans: false })}
+            onClick={() => void save({ enabled: true, plans: false, google: false })}
           >
             {t('assistant.again.decline')}
           </Button>

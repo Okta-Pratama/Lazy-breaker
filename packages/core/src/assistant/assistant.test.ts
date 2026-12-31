@@ -376,7 +376,7 @@ describe('handleAssistantRequest', () => {
   });
   function setup(patch: Partial<AssistantDeps> = {}, reserve?: AssistantReserve) {
     const store = {
-      consent: vi.fn(() => Promise.resolve({ money: true, plans: true })),
+      consent: vi.fn(() => Promise.resolve({ money: true, plans: true, google: false })),
       access: vi.fn(() => Promise.resolve({ money: true, plans: true })),
       reserve: vi.fn(() =>
         Promise.resolve<AssistantReserve>(reserve ?? { ok: true, day: '2026-12-29' }),
@@ -392,6 +392,7 @@ describe('handleAssistantRequest', () => {
       ask,
       log,
       model: 'deepseek-flash',
+      gemini: null,
       now: () => new Date('2026-12-29T12:00:00Z'),
       verifyUser: (token) => Promise.resolve(token === 'ok' ? 'u1' : null),
       ...patch,
@@ -426,7 +427,7 @@ describe('handleAssistantRequest', () => {
     // Tidak setuju atau belum dibuka: tetap untuk uang, dan nama kolomnya tidak ikut terkirim.
     for (const gate of ['consent', 'access'] as const) {
       const narrow = setup();
-      narrow.store[gate].mockResolvedValue({ money: true, plans: false });
+      narrow.store[gate].mockResolvedValue({ money: true, plans: false, google: false });
       expect((await narrow.send(today)).body.reply).toMatchObject({ type: 'draft' });
       expect(JSON.stringify(narrow.ask.mock.calls)).not.toContain('Dikerjakan');
     }
@@ -443,13 +444,64 @@ describe('handleAssistantRequest', () => {
     expect((await only.send({ ...today, photo: PHOTO })).body).toEqual({ error: 'off' });
   });
 
+  describe('Gemini dulu, lalu DeepSeek', () => {
+    const withGemini = (free = true) => {
+      const gemini = {
+        ask: vi.fn<(body: unknown) => Promise<unknown>>(() =>
+          Promise.resolve(answer('```json\n' + JSON.stringify(draft) + '\n```')),
+        ),
+        model: 'gemini-3.5-flash-lite',
+        free,
+      };
+      const all = setup({ gemini });
+      all.store.consent.mockResolvedValue({ money: true, plans: true, google: true });
+      return { ...all, gemini };
+    };
+
+    it('yang menjawab Gemini, DeepSeek tidak ikut dikirimi', async () => {
+      const { store, send, ask, gemini } = withGemini();
+      expect((await send()).status).toBe(200);
+      expect(gemini.ask).toHaveBeenCalledWith(
+        expect.objectContaining({ model: 'gemini-3.5-flash-lite', reasoning_effort: 'minimal' }),
+      );
+      expect(gemini.ask.mock.calls[0]?.[0]).not.toHaveProperty('thinking');
+      expect(ask).not.toHaveBeenCalled();
+      expect(store.settle).toHaveBeenCalledWith(expect.objectContaining({ costMicros: 0 }));
+
+      const paid = withGemini(false);
+      await paid.send();
+      // 1000 token masuk dan 100 keluar.
+      expect(paid.store.settle).toHaveBeenCalledWith(expect.objectContaining({ costMicros: 550 }));
+    });
+
+    it('jatahnya habis atau gagal: DeepSeek menjawab, jatah pengguna tetap satu', async () => {
+      for (const reason of ['http_429', 'http_401', 'http_503', 'timeout']) {
+        const { store, send, ask, gemini, log } = withGemini();
+        gemini.ask.mockRejectedValue(new Error(reason));
+        expect((await send()).status).toBe(200);
+        expect(ask).toHaveBeenCalledTimes(1);
+        expect(store.reserve).toHaveBeenCalledTimes(1);
+        expect(store.settle).toHaveBeenCalledWith(expect.objectContaining({ costMicros: 210 }));
+        expect(log).toHaveBeenCalledWith(expect.stringContaining(reason));
+      }
+    });
+
+    it('yang belum setuju dikirim ke Google hanya memakai DeepSeek', async () => {
+      const { store, send, ask, gemini } = withGemini();
+      store.consent.mockResolvedValue({ money: true, plans: true, google: false });
+      expect((await send()).status).toBe(200);
+      expect(gemini.ask).not.toHaveBeenCalled();
+      expect(ask).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('tidak bertanya ke AI tanpa masuk, persetujuan, jatah, atau kunci', async () => {
     const guest = setup();
     expect((await guest.send(request, null)).status).toBe(401);
     expect((await guest.send(request, 'Bearer salah')).status).toBe(401);
     expect((await guest.send({ text: 'x' })).status).toBe(400);
     expect((await guest.send({ ...request, today: '2027-02-01' })).body.error).toBe('wrong_clock');
-    guest.store.consent.mockResolvedValue({ money: false, plans: false });
+    guest.store.consent.mockResolvedValue({ money: false, plans: false, google: false });
     expect((await guest.send()).body).toEqual({ error: 'no_consent' });
     expect(guest.ask).not.toHaveBeenCalled();
     expect(guest.store.reserve).not.toHaveBeenCalled();

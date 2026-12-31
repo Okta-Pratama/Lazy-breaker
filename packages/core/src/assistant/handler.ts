@@ -5,8 +5,15 @@
  */
 import { z } from 'zod';
 import { addDays, toLocalDay } from '../time';
-import { costMicros, RESERVED_MICROS, tokenUsageSchema } from './cost';
-import { deepSeekReplySchema, type DeepSeekBody, deepSeekBody, usesPlans } from './prompt';
+import { costMicros, geminiCostMicros, RESERVED_MICROS, tokenUsageSchema } from './cost';
+import {
+  deepSeekBody,
+  deepSeekReplySchema,
+  geminiBody,
+  usesPlans,
+  type DeepSeekBody,
+  type GeminiBody,
+} from './prompt';
 import { assistantRequestSchema, checkPlansReply, checkReply } from './request';
 
 /** Hasil memesan jatah (fungsi SQL `assistant_reserve`). */
@@ -24,7 +31,12 @@ export interface AssistantAbilities {
 
 export interface AssistantStore {
   /** Yang disetujui pengguna di layar penjelasannya. */
-  consent(userId: string): Promise<AssistantAbilities>;
+  consent(userId: string): Promise<
+    AssistantAbilities & {
+      /** Setuju juga dikirim ke Google. Yang setuju sebelum ada Gemini hanya memakai DeepSeek. */
+      google: boolean;
+    }
+  >;
   /** Yang dibuka admin untuk pengguna ini. */
   access(userId: string): Promise<AssistantAbilities>;
   reserve(userId: string, photo: boolean, reservedMicros: number): Promise<AssistantReserve>;
@@ -39,12 +51,22 @@ export interface AssistantStore {
   }): Promise<void>;
 }
 
+/** AI yang ditanya lebih dulu; kalau jatahnya habis atau gagal, DeepSeek yang menjawab. */
+export interface FirstAi {
+  ask(body: GeminiBody): Promise<unknown>;
+  model: string;
+  /** Tingkat gratis: tidak dihitung ke batas biaya bulanan. */
+  free: boolean;
+}
+
 export interface AssistantDeps {
   store: AssistantStore;
   now: () => Date;
   /** `null` = `DEEPSEEK_API_KEY` belum dipasang. */
   ask: ((body: DeepSeekBody) => Promise<unknown>) | null;
   model: string;
+  /** `null` = `GEMINI_API_KEY` belum dipasang. */
+  gemini: FirstAi | null;
   verifyUser(token: string): Promise<string | null>;
   log?: (message: string) => void;
 }
@@ -110,19 +132,38 @@ export async function handleAssistantRequest(
     pockets: can.money ? asked.pockets : [],
     columns: can.plans ? asked.columns : [],
   };
-  if (!deps.ask) return fail(503, 'not_configured');
+  const gemini = consent.google ? deps.gemini : null;
+  if (!deps.ask && !gemini) return fail(503, 'not_configured');
 
   const reserved = await deps.store.reserve(userId, photo, RESERVED_MICROS);
   if (!reserved.ok) return fail(429, reserved.reason);
+
+  const askInOrder = async (): Promise<{ byGemini: boolean; raw: unknown }> => {
+    if (gemini) {
+      try {
+        return { byGemini: true, raw: await gemini.ask(geminiBody(request, gemini.model)) };
+      } catch (error) {
+        // Jatah habis (429), kunci salah, atau tidak menjawab: pengguna tidak perlu tahu bedanya.
+        if (!deps.ask) throw error;
+        const reason = error instanceof Error ? error.message : 'tidak dikenal';
+        deps.log?.(`assistant: pindah dari Gemini ke DeepSeek (${reason})`);
+      }
+    }
+    if (!deps.ask) throw new Error('not_configured');
+    return { byGemini: false, raw: await deps.ask(deepSeekBody(request, deps.model)) };
+  };
 
   let cost = 0;
   let refused: string | undefined;
   let reply: ReturnType<typeof checkReply> = null;
   try {
-    const answer = deepSeekReplySchema.parse(await deps.ask(deepSeekBody(request, deps.model)));
+    const { byGemini, raw } = await askInOrder();
+    const answer = deepSeekReplySchema.parse(raw);
     const usage = tokenUsageSchema.safeParse(answer.usage);
     // Tanpa angka pemakaian biayanya dianggap sebesar yang dipesan, bukan gratis.
-    cost = usage.success ? costMicros(usage.data, deps.now()) : RESERVED_MICROS;
+    if (byGemini && gemini?.free) cost = 0;
+    else if (!usage.success) cost = RESERVED_MICROS;
+    else cost = byGemini ? geminiCostMicros(usage.data) : costMicros(usage.data, deps.now());
     const content = answer.choices[0]?.message.content ?? '';
     reply = usesPlans(request) ? checkPlansReply(content, request) : checkReply(content, request);
     if (!reply) deps.log?.('assistant: jawaban AI tidak bisa dipakai');

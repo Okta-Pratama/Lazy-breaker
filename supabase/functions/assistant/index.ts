@@ -1,13 +1,18 @@
 /**
  * Edge Function `assistant` (docs/blueprint/13-asisten.md): adaptor tipis Deno. Semua keputusan ada
  * di bundle core (`../_shared/assistant-core.js`, dites Vitest); file ini hanya menyambungkan
- * Supabase (service role, hanya di server) dan DeepSeek.
+ * Supabase (service role, hanya di server), Gemini, dan DeepSeek.
  *
  * Dipanggil aplikasi dengan `Authorization: Bearer <JWT pengguna>`. Foto dan pesannya diteruskan ke
- * DeepSeek lalu dilupakan: tidak ditulis ke database, Storage, maupun log.
+ * AI lalu dilupakan: tidak ditulis ke database, Storage, maupun log.
  *
  * Secrets (Supabase → Edge Functions → Secrets, tidak pernah di frontend/repo):
- * - `DEEPSEEK_API_KEY`: tanpa ini Asisten menjawab "belum siap".
+ * - `GEMINI_API_KEY` (opsional, dari Google AI Studio): ditanya lebih dulu, hanya untuk pengguna yang
+ *   setuju dikirim ke Google. Kalau jatahnya habis atau gagal, DeepSeek yang menjawab.
+ * - `GEMINI_FREE` (opsional): isi `true` bila kuncinya tingkat gratis, supaya tidak dihitung ke batas
+ *   biaya bulanan. Tanpa ini dianggap berbayar.
+ * - `GEMINI_MODEL` (opsional, bawaan `gemini-3.5-flash-lite`).
+ * - `DEEPSEEK_API_KEY`: tanpa ini dan tanpa Gemini, Asisten menjawab "belum siap".
  * - `DEEPSEEK_MODEL` (opsional, bawaan `deepseek-flash`). Harganya ada di core `assistant/cost.ts`.
  * - `DEEPSEEK_BASE_URL` (opsional, bawaan https://api.deepseek.com). Kunci hanya berlaku di alamat
  *   penerbitnya: untuk AriaRouter isi https://router.ariaseta.com/v1.
@@ -16,6 +21,9 @@ import { createClient } from 'npm:@supabase/supabase-js@^2';
 import { assistantReserveSchema, handleAssistantRequest } from '../_shared/assistant-core.js';
 
 const TIMEOUT_MS = 45_000;
+/** Lebih singkat, supaya masih ada waktu bertanya ke DeepSeek. */
+const GEMINI_TIMEOUT_MS = 20_000;
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 /** Sedikit di atas batas foto di core, supaya badan yang kebesaran ditolak sebelum dibaca. */
 const MAX_BODY_BYTES = 2_100_000;
 
@@ -33,12 +41,14 @@ const baseUrl = (Deno.env.get('DEEPSEEK_BASE_URL') || 'https://api.deepseek.com'
   '',
 );
 
-async function ask(body: unknown): Promise<unknown> {
-  const response = await fetch(`${baseUrl}/chat/completions`, {
+const geminiKey = (Deno.env.get('GEMINI_API_KEY') ?? '').trim();
+
+async function chat(url: string, key: string, timeout: number, body: unknown): Promise<unknown> {
+  const response = await fetch(`${url}/chat/completions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   });
   // Hanya statusnya: isi balasan galat bisa memuat potongan pesan pengguna.
   if (!response.ok) {
@@ -59,7 +69,11 @@ const store = {
       await supabase.from('user_settings').select('assistant').eq('user_id', userId).maybeSingle(),
     );
     const money = row?.assistant?.enabled === true;
-    return { money, plans: money && row?.assistant?.plans === true };
+    return {
+      money,
+      plans: money && row?.assistant?.plans === true,
+      google: money && row?.assistant?.google === true,
+    };
   },
   async access(userId: string) {
     const row = must(await supabase.rpc('assistant_access', { p_user: userId }));
@@ -131,8 +145,15 @@ Deno.serve(async (req: Request) => {
       {
         store,
         now: () => new Date(),
-        ask: apiKey ? ask : null,
+        ask: apiKey ? (body: unknown) => chat(baseUrl, apiKey, TIMEOUT_MS, body) : null,
         model,
+        gemini: geminiKey
+          ? {
+              ask: (body: unknown) => chat(GEMINI_URL, geminiKey, GEMINI_TIMEOUT_MS, body),
+              model: Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite',
+              free: Deno.env.get('GEMINI_FREE')?.trim().toLowerCase() === 'true',
+            }
+          : null,
         verifyUser,
         log: (message: string) => console.log(message),
       },
