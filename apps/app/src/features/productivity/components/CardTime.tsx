@@ -34,20 +34,18 @@ export function CardTime({
   });
   return (
     <section aria-labelledby="card-time-history">
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <h3 id="card-time-history" className="text-sm font-medium">
-          {t('focus.log.cardHistory')}
-        </h3>
-        {sessions.length > 0 ? (
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {t('focus.log.dayTotal', { time: formatSpent(total, t) })}
-          </span>
-        ) : null}
-      </div>
-      {sessions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('focus.card.noTime')}</p>
+      <h3 id="card-time-history" className="font-semibold">
+        {t('focus.log.cardHistory')}
+      </h3>
+      {total >= 60 ? (
+        <p className="text-[1.625rem] leading-tight font-semibold tracking-tight tabular-nums">
+          {formatSpent(total, t)}
+        </p>
       ) : null}
-      <ul>
+      {sessions.length === 0 ? (
+        <p className="mt-1 text-sm text-muted-foreground">{t('focus.card.noTime')}</p>
+      ) : null}
+      <ul className="mt-1.5">
         {sorted.slice(0, sorted.length - hidden).map((s) => (
           <ListRow
             key={s.id}

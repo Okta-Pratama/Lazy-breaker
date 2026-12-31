@@ -9,6 +9,7 @@ import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
+import { StopwatchPicture } from '@/shared/pictures/StopwatchPicture';
 import { ACTIVITY_COLORS, activityColor } from '../lib/activity-color';
 import { ACTIVITY_ICONS } from '../lib/activity-icons';
 import { countingOf, countingPatch } from '../lib/counting';
@@ -39,7 +40,7 @@ export function TypeSheet({
   return (
     <Sheet open={editing !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
       <SheetContent aria-describedby={undefined}>
-        <SheetHeader closeLabel={t('common.close')}>
+        <SheetHeader picture={<StopwatchPicture />} closeLabel={t('common.close')}>
           {t(shown === 'new' ? 'focus.settings.newType' : 'focus.settings.editType')}
         </SheetHeader>
         {shown ? (

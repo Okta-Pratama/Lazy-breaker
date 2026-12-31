@@ -42,3 +42,4 @@ export const productivityRoutes: RouteObject[] = [
   // Alamat lama (About #260).
   { path: 'settings/productivity', loader: () => redirect('/settings/focus') },
 ];
+export { useFocusNote } from './lib/use-settings-note';

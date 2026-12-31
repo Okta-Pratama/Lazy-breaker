@@ -103,7 +103,7 @@ function ChecklistBlock({
             e.preventDefault();
             e.currentTarget.blur();
           }}
-          className="-ml-2 h-11 min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-2 text-base font-medium outline-none placeholder:text-foreground hover:border-input focus-visible:border-ring sm:text-sm"
+          className="-ml-2 h-11 min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-2 text-base font-semibold outline-none placeholder:text-foreground hover:border-input focus-visible:border-ring"
         />
         {readOnly ? null : (
           <Button
@@ -128,7 +128,7 @@ function ChecklistBlock({
             className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"
           >
             <div
-              className="h-full rounded-full bg-sky transition-[width] duration-300 ease-out"
+              className="h-full rounded-full bg-done transition-[width] duration-300 ease-out"
               style={{ width: `${String(percent)}%` }}
             />
           </div>

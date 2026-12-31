@@ -172,8 +172,9 @@ describe('layar Produktif', () => {
     await user.click(
       await within(todo).findByRole('button', { name: 'Buka tugas Tugas Basis Data' }),
     );
-    await user.type(await screen.findByLabelText('Label baru'), 'kuliah, basis data');
-    await user.click(screen.getByRole('radio', { name: 'Tinggi' }));
+    await user.click(await screen.findByRole('button', { name: 'Pilih label' }));
+    await user.type(screen.getByLabelText('Label baru'), 'kuliah, basis data');
+    await user.selectOptions(screen.getByLabelText('Prioritas'), 'Tinggi');
     // Baris tulis cepat di belakangnya juga punya isian Tenggat.
     const detail = within(screen.getByRole('dialog'));
     await user.type(detail.getByLabelText('Tenggat'), '2026-12-09');
@@ -227,7 +228,7 @@ describe('layar Produktif', () => {
     const stored = async () => db.rows('cards').get(card.id);
     await router.navigate(`/focus/boards/${board.id}?card=${card.id}`);
 
-    await user.click(await screen.findByRole('radio', { name: 'Tinggi' }));
+    await user.selectOptions(await screen.findByLabelText('Prioritas'), 'Tinggi');
     await user.selectOptions(screen.getByLabelText('List'), doing.title);
     // Judul yang dikosongkan tidak ikut tersimpan; yang lain tetap.
     await user.clear(screen.getByLabelText('Judul'));
@@ -419,8 +420,8 @@ describe('layar Produktif', () => {
     expect(within(todo).queryByRole('button', { name: 'Mulai fokus: Laporan' })).toBeNull();
 
     await user.click(within(todo).getByRole('button', { name: 'Buka tugas Laporan' }));
-    const history = await screen.findByRole('region', { name: 'Riwayat waktu' });
-    expect(history).toHaveTextContent('Total 1 jam 20 mnt');
+    const history = await screen.findByRole('region', { name: 'Waktu terpakai' });
+    expect(history).toHaveTextContent('1 jam 20 mnt');
     expect(within(history).getAllByRole('listitem')).toHaveLength(2);
   });
 

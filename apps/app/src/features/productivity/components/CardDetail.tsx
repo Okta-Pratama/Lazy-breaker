@@ -91,24 +91,27 @@ export function CardDetail({
     >
       {/* `pb-0`: bilah Simpan menempel di tepi bawah, bukan mengambang di atas jarak panel. */}
       <SheetContent className="pb-0 max-sm:top-0 max-sm:max-h-none max-sm:rounded-none max-sm:border-0 max-sm:pb-0 sm:max-w-2xl sm:pb-0 lg:max-w-5xl">
-        <SheetHeader closeLabel={t('common.close')}>{t('focus.card.details')}</SheetHeader>
-        <SheetDescription className={onBoard ? 'sr-only' : '-mt-2'}>
-          {onBoard || !shown ? (
-            shown?.card.title
-          ) : (
-            <Link
-              to={`/focus/boards/${shown.board.id}`}
-              state={{ back: backHere(), origin }}
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              {mine?.kind === 'team' ? mine.space.name : shown.board.title}
-            </Link>
-          )}
-        </SheetDescription>
+        <SheetHeader closeLabel={t('common.close')} quiet>
+          {t('focus.card.details')}
+        </SheetHeader>
+        <SheetDescription className="sr-only">{shown?.card.title}</SheetDescription>
         {shown ? (
           <CardForm
             key={shown.card.id}
             card={shown.card}
+            place={
+              onBoard ? (
+                shown.board.title
+              ) : (
+                <Link
+                  to={`/focus/boards/${shown.board.id}`}
+                  state={{ back: backHere(), origin }}
+                  className="underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  {mine?.kind === 'team' ? mine.space.name : shown.board.title}
+                </Link>
+              )
+            }
             columns={shown.columns}
             knownLabels={labels}
             types={types ?? []}

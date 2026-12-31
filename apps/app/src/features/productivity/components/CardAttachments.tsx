@@ -86,7 +86,7 @@ export function CardAttachments({
   return (
     <section aria-labelledby="card-files" className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
-        <h3 id="card-files" className="text-sm font-medium">
+        <h3 id="card-files" className="font-semibold">
           {t('focus.card.files.title')}
         </h3>
         {readOnly ? null : (

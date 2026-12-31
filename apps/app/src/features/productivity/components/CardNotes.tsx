@@ -42,7 +42,7 @@ export function CardNotes({
   return (
     <section aria-label={t('focus.card.description')} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-sm font-medium">{t('focus.card.description')}</h3>
+        <h3 className="font-semibold">{t('focus.card.description')}</h3>
         {readOnly ? null : (
           <Button type="button" variant="link" size="link" onClick={() => setWriting(true)}>
             {t('focus.card.edit')}

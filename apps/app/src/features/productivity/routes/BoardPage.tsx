@@ -1,10 +1,10 @@
 import { EmptyState, Skeleton } from '@lazy-breaker/ui';
-import { Kanban } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useMySpace } from '@/features/spaces';
 import { Page, PAGE_CLASS } from '@/shared/Page';
+import { TentPicture } from '@/shared/pictures/TentPicture';
 import { useBoardData } from '../lib/hooks';
 import { useTaskViewStore } from '../lib/task-view-store';
 
@@ -42,9 +42,8 @@ export function Component() {
 
   if (missing) {
     return (
-      <Page title={t('focus.boardTitle')} backTo={MY_TASKS}>
+      <Page picture={<TentPicture />} title={t('focus.boardTitle')} backTo={MY_TASKS}>
         <EmptyState
-          icon={Kanban}
           title={t('focus.board.notFoundTitle')}
           description={t('focus.board.notFoundDescription')}
           action={{ label: t('focus.board.back'), onClick: () => void navigate(MY_TASKS) }}

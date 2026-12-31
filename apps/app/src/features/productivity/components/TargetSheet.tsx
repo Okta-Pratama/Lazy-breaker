@@ -11,6 +11,7 @@ import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
+import { StopwatchPicture } from '@/shared/pictures/StopwatchPicture';
 import { typeChoices } from '../lib/hooks';
 import { updateProductivitySettings } from '../lib/settings';
 import { TargetLength } from './TargetLength';
@@ -39,7 +40,7 @@ export function TargetSheet({
   return (
     <Sheet open={editing !== null} onOpenChange={(open) => (open ? undefined : props.onClose())}>
       <SheetContent aria-describedby={undefined}>
-        <SheetHeader closeLabel={t('common.close')}>
+        <SheetHeader picture={<StopwatchPicture />} closeLabel={t('common.close')}>
           {t(
             shown === 'new'
               ? 'focus.stats.newTarget'

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMySpaces } from '@/features/spaces';
 import { useUndoableAction } from '@/shared/use-undoable';
+import { TentPicture } from '@/shared/pictures/TentPicture';
 import { addQuickTask, type NewTask } from '../lib/add-quick-task';
 import { useBoardRepos, useBoards, useDayOptions } from '../lib/hooks';
 import { useTaskViewStore } from '../lib/task-view-store';
@@ -44,7 +45,9 @@ export function AddTaskButton() {
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent aria-describedby={undefined}>
-          <SheetHeader closeLabel={t('common.close')}>{t('focus.quick.label')}</SheetHeader>
+          <SheetHeader picture={<TentPicture />} closeLabel={t('common.close')}>
+            {t('focus.quick.label')}
+          </SheetHeader>
           {/* Dengan tenggat hari ini tugasnya langsung terlihat di halaman ini. */}
           {options && boards && spaceId ? (
             <QuickTask options={options} onAdd={add} initialDue="today" stacked />
