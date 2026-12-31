@@ -111,11 +111,13 @@
     "guardShort": "Alarms",
     "descriptions": {
       "stats": "Focus time, targets, and weekly suggestions",
-      "settings": "Appearance, reminders, features, and account"
+      "settings": "Appearance, reminders, features, and account",
+      "assistant": "Record money by text or receipt photo"
     },
     "skip": "Skip to content",
     "teams": "Teams",
-    "newTeam": "Create or join a team"
+    "newTeam": "Create or join a team",
+    "assistant": "Assistant"
   },
   "common": {
     "back": "Back",
@@ -2941,7 +2943,7 @@
       },
       "privacy": {
         "title": "Your data is yours",
-        "body": "Data lives on your device and your own account. AI suggestions only run if you allow them."
+        "body": "Data lives on your device and your own account. AI features only run if you allow them."
       },
       "signUp": "Create account"
     },
@@ -3090,7 +3092,10 @@
       "guard": "Alarms & Lock",
       "coach": "Weekly suggestions",
       "account": "Account & data",
-      "help": "Help"
+      "help": "Help",
+      "assistant": "Assistant",
+      "limits": "Assistant limits",
+      "adminOnly": "Admins only"
     },
     "notes": {
       "prayerOff": "Prayer times off",
@@ -4462,5 +4467,159 @@
     "scheduleToday": "Today's schedule",
     "past": "Already read",
     "seeAll": "See all"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Write or take a photo and the entry is prepared for you. You check it and save it.",
+    "thread": "Conversation with the Assistant",
+    "thinking": "Reading...",
+    "retry": "Try again",
+    "photosLeft_one": "{{count}} photo left",
+    "photosLeft_other": "{{count}} photos left",
+    "noPhotos": "No photos left",
+    "composer": {
+      "label": "Write your entry",
+      "placeholder": "Write or send a photo",
+      "textOnly": "Write your entry",
+      "send": "Send",
+      "placeholderWide": "Write or send a photo, for example \"salary received 5 juta\""
+    },
+    "photo": {
+      "add": "Add a photo",
+      "take": "Take a photo",
+      "pick": "Choose from gallery",
+      "why": "The camera only opens when you choose Take a photo. The AI reads the photo and we don't keep it.",
+      "remove": "Remove photo",
+      "alt": "The photo you sent",
+      "sent": "Photo",
+      "failed": "That photo can't be opened. Try another one."
+    },
+    "welcome": {
+      "title": "What do you want to record?",
+      "body": "Write it the way you normally would, or take a photo of the receipt. You check it before it is saved.",
+      "examples": {
+        "lunch": "lunch 25k",
+        "salary": "salary received 5 juta",
+        "rent": "rent 1.5 juta yesterday"
+      }
+    },
+    "needsFinance": {
+      "title": "Set up Money first",
+      "body": "The Assistant saves your entries to the pockets in Money. Setting it up only takes a moment.",
+      "action": "Open Money"
+    },
+    "draft": {
+      "label": "Draft: {{kind}}",
+      "out": "Money out",
+      "in": "Money in",
+      "note": "For",
+      "noNote": "Not filled in",
+      "pocket": "Pocket",
+      "choosePocket": "Choose a pocket",
+      "edit": "Edit",
+      "doneEditing": "Done",
+      "checkPhoto": "Check the amount against the receipt first.",
+      "divided": "The money is divided into your pockets using your rules.",
+      "dropped": "Not recorded",
+      "savedOut": "Saved: {{note}}, {{amount}} from {{pocket}}",
+      "savedIn": "Saved: {{note}}, {{amount}}"
+    },
+    "say": {
+      "noAmount": "Add the amount too, for example \"lunch 25k\".",
+      "not_money": "For now I can only record money in and money out. Write what it was for and how much.",
+      "unreadable": "The total in this photo can't be read. Take it again closer and in better light, or write the amount.",
+      "photoSaved": "This photo has already been recorded.",
+      "offline": "Reading this needs the internet. Short entries like \"lunch 25k\" still work offline.",
+      "error": "No answer from the AI yet. Your allowance was not used.",
+      "not_ready": "The Assistant isn't ready on this server. For now, use the form in Money.",
+      "wrong_clock": "The date on your device doesn't match the server. Check your date settings, then try again.",
+      "no_consent": "Your consent hasn't reached the server yet. Wait a moment, then send again.",
+      "off": "The Assistant is turned off right now. Short entries like \"lunch 25k\" still work.",
+      "budget": "The Assistant is resting until next month. Short entries like \"lunch 25k\" still work.",
+      "photos": "You've used today's photos. Write the amount instead, for example \"groceries 87k\".",
+      "messages": "You've used today's messages. Short entries like \"lunch 25k\" still work."
+    },
+    "rest": {
+      "photos": {
+        "title": "You've used today's photos",
+        "body": "They refill tomorrow. You can still write below, or use the form."
+      },
+      "messages": {
+        "title": "You've used today's messages",
+        "body": "They refill tomorrow. Short entries like \"lunch 25k\" still work, or use the form."
+      },
+      "budget": {
+        "title": "The Assistant is resting until next month",
+        "body": "This month's cost limit has been reached. Short entries like \"lunch 25k\" still work, or use the form."
+      },
+      "off": {
+        "title": "The Assistant is turned off",
+        "body": "Short entries like \"lunch 25k\" still work, or use the form."
+      }
+    },
+    "quota": {
+      "title": "Left today",
+      "photos": "Photos",
+      "messages": "Messages",
+      "of": "of {{total}}",
+      "note": "Refills tomorrow. Short entries like \"lunch 25k\" don't use your allowance."
+    },
+    "able": {
+      "title": "What you can record",
+      "receipt": "Photos of receipts",
+      "out": "Money out",
+      "in": "Money in",
+      "disclaimer": "Not financial advice."
+    },
+    "consent": {
+      "title": "Turn on the Assistant?",
+      "body": "The Assistant uses AI from DeepSeek to read your photos and text.",
+      "sentTitle": "What is sent",
+      "sent": {
+        "content": "The photos and text you send here",
+        "pockets": "The names of your money pockets, without the amounts"
+      },
+      "knowTitle": "What you should know",
+      "know": {
+        "storage": "DeepSeek stores the data in China, and we can't guarantee it isn't used to train AI",
+        "photo": "We don't keep your photos",
+        "never": "Don't send ID cards, bank cards, or passwords"
+      },
+      "enable": "Turn on",
+      "decline": "Not now",
+      "note": "You can turn it off any time in Settings"
+    },
+    "settings": {
+      "on": "On",
+      "enabled": "Assistant on",
+      "enabledNote": "When off, nothing is sent to DeepSeek",
+      "open": "Open the Assistant"
+    },
+    "limits": {
+      "description": "Applies to every user as soon as you save.",
+      "spent": "Used this month",
+      "counts": "{{photos}} and {{messages}}",
+      "photoCount_one": "{{count}} photo",
+      "photoCount_other": "{{count}} photos",
+      "messageCount_one": "{{count}} message",
+      "messageCount_other": "{{count}} messages",
+      "userCount_one": "from {{count}} user",
+      "userCount_other": "from {{count}} users",
+      "left": "The limit is {{budget}}, so {{left}} is left",
+      "reached": "The {{budget}} limit has been reached. The Assistant stops until next month or until you raise it.",
+      "enabled": "Assistant on",
+      "enabledNote": "When off, the Assistant stops for everyone",
+      "photos": "Photos per person",
+      "messages": "Messages per person",
+      "perDay": "Every day",
+      "budget": "Cost limit",
+      "budgetNote": "Every month. When it is reached, the Assistant stops until next month",
+      "less": "Decrease {{name}}",
+      "more": "Increase {{name}}",
+      "privacy": "You only see the totals. Other people's photos and messages never appear here.",
+      "offline": "This page needs the internet.",
+      "failed": "The allowance can't be loaded yet. Try opening it again in a moment.",
+      "saveFailed": "Not saved yet. Check your internet, then try again."
+    }
   }
 }

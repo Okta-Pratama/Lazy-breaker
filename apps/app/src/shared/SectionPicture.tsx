@@ -7,6 +7,7 @@ import { OwlPicture } from './pictures/OwlPicture';
 import { PadlockPicture } from './pictures/PadlockPicture';
 import { PaintPicture } from './pictures/PaintPicture';
 import type { PictureProps } from './pictures/PictureFrame';
+import { RobotPicture } from './pictures/RobotPicture';
 import { SavingsPicture } from './pictures/SavingsPicture';
 import { StopwatchPicture } from './pictures/StopwatchPicture';
 import type { SettingsSection } from './settings-sections';
@@ -18,9 +19,11 @@ const PICTURES: Record<SettingsSection, ComponentType<PictureProps>> = {
   focus: StopwatchPicture,
   finance: SavingsPicture,
   guard: PadlockPicture,
+  assistant: RobotPicture,
   coach: OwlPicture,
   account: BackpackPicture,
   help: LifebuoyPicture,
+  limits: RobotPicture,
 };
 
 /** Gambar satu bagian Pengaturan: di daftarnya dan di kepala halamannya. */

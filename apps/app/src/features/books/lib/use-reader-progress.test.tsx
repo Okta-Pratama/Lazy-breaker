@@ -1,5 +1,6 @@
 import { LazyBreakerDb } from '@lazy-breaker/db';
 import {
+  FakeAssistantRemote,
   FakeAvatarStorage,
   FakeNotebookFiles,
   FakeCoachRemote,
@@ -40,6 +41,7 @@ beforeEach(async () => {
     spaces: new FakeSpacesRemote(),
     realtime: new FakeSpaceRealtime(),
     coach: new FakeCoachRemote(),
+    assistant: new FakeAssistantRemote(),
     avatars: new FakeAvatarStorage(),
     notebookFiles: new FakeNotebookFiles(),
     cardFiles: new FakeNotebookFiles(),

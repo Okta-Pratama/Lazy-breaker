@@ -1,6 +1,7 @@
 import {
   createSupabaseClient,
   LazyBreakerDb,
+  SupabaseAssistantRemote,
   SupabaseAvatarStorage,
   SupabaseBookCatalog,
   SupabaseBookStorage,
@@ -10,6 +11,7 @@ import {
   SupabaseSpaceRealtime,
   SupabaseSpacesRemote,
   SupabaseWhiteboardRemote,
+  type AssistantRemote,
   type AvatarStorage,
   type BookCatalog,
   type BookStorage,
@@ -46,6 +48,8 @@ export interface Services {
   realtime: SpaceRealtime;
   /** Edge Function saran mingguan (tombol "Buat sekarang", 04 §7). */
   coach: CoachRemote;
+  /** Asisten: tanya, sisa jatah, dan batas dari admin (blueprint 13). */
+  assistant: AssistantRemote;
   /** Foto profil (Storage privat). */
   avatars: AvatarStorage;
   /** Gambar di buku sendiri (Storage privat). */
@@ -102,6 +106,7 @@ export function createServices(env: SupabaseEnv, storage: SecureStoragePort): Se
     spaces: new SupabaseSpacesRemote(client),
     realtime: new SupabaseSpaceRealtime(client),
     coach: new SupabaseCoachRemote(client),
+    assistant: new SupabaseAssistantRemote(client),
     avatars: new SupabaseAvatarStorage(client),
     notebookFiles: new SupabaseNotebookFiles(client),
     cardFiles: new SupabaseNotebookFiles(client, CARD_FILES_BUCKET),

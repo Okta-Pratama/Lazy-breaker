@@ -14,7 +14,8 @@ import { Ellipsis } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useCatalogLibrary, useHasAnnotations, useIsCatalogAdmin, useLibrary } from '../lib/hooks';
+import { useIsAppAdmin } from '@/app/data/use-app-admin';
+import { useCatalogLibrary, useHasAnnotations, useLibrary } from '../lib/hooks';
 import { useReplayPendingProgress } from '../lib/pending-progress';
 import { BooksView } from './BooksView';
 import { CatalogSheet } from './CatalogSheet';
@@ -27,7 +28,7 @@ export function ReadingPanel() {
   const library = useLibrary();
   useReplayPendingProgress();
   const catalog = useCatalogLibrary();
-  const isAdmin = useIsCatalogAdmin();
+  const isAdmin = useIsAppAdmin();
   const hasNotes = useHasAnnotations();
   const [managing, setManaging] = useState(false);
   const [sort, setSort] = useState<LibrarySort>('recent');

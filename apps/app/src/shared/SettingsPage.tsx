@@ -3,10 +3,12 @@ import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useIsAppAdmin } from '@/app/data/use-app-admin';
 import { PAGE_CLASS, PageHeader } from './Page';
 import { PictureHead } from './PictureHead';
 import { SectionPicture } from './SectionPicture';
 import {
+  ADMIN_SETTINGS,
   SETTINGS_GROUPS,
   SETTINGS_ICONS,
   settingsPath,
@@ -36,6 +38,7 @@ export function SettingsPage({
 }) {
   const { t } = useTranslation();
   const wide = useWideSettings();
+  const isAdmin = useIsAppAdmin();
   const origin = useBackState();
   const name = title ?? t(`settings.sections.${section}`);
   // Selalu ada isinya, supaya kepalanya tidak bergeser saat pilihannya selesai dimuat.
@@ -70,8 +73,13 @@ export function SettingsPage({
           aria-label={t('settings.sections.label')}
           className="sticky top-6 -ml-3.5 max-h-[calc(100dvh-3rem)] divide-y overflow-y-auto"
         >
-          {SETTINGS_GROUPS.map((group) => (
+          {(isAdmin ? [...SETTINGS_GROUPS, ADMIN_SETTINGS] : SETTINGS_GROUPS).map((group) => (
             <ul key={group[0]} className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">
+              {group === ADMIN_SETTINGS ? (
+                <li className="px-3.5 pb-1.5 text-sm text-muted-foreground">
+                  {t('settings.sections.adminOnly')}
+                </li>
+              ) : null}
               {group.map((key) => {
                 const Icon = SETTINGS_ICONS[key];
                 const current = key === section;

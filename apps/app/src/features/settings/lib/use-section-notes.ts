@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useUiStore } from '@/app/stores/ui-store';
+import { useAssistantNote } from '@/features/assistant';
 import { useCoachNote } from '@/features/coach';
 import { useFinanceNote } from '@/features/finance';
 import { useGuardNote } from '@/features/guard';
@@ -40,8 +41,10 @@ export function useSectionNotes(): Record<SettingsSection, string | undefined> {
     focus: useFocusNote(),
     finance: useFinanceNote(),
     guard: useGuardNote(),
+    assistant: useAssistantNote(),
     coach: useCoachNote(),
     account: useAccountNote(),
     help: t('help.note'),
+    limits: t('settings.sections.adminOnly'),
   };
 }

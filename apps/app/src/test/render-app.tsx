@@ -1,6 +1,7 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb, markPulledOnce } from '@lazy-breaker/db';
 import {
+  FakeAssistantRemote,
   FakeAvatarStorage,
   FakeCoachRemote,
   FakeGateway,
@@ -46,6 +47,8 @@ export interface RenderAppOptions {
   setupSpaces?: (spaces: FakeSpacesRemote) => void;
   /** Atur Edge Function Coach palsu sebelum render. */
   setupCoach?: (coach: FakeCoachRemote) => void;
+  /** Atur Asisten palsu sebelum render (jawaban, jatah). */
+  setupAssistant?: (assistant: FakeAssistantRemote) => void;
 }
 
 export interface RenderedApp {
@@ -57,6 +60,7 @@ export interface RenderedApp {
   spaces: FakeSpacesRemote;
   realtime: FakeSpaceRealtime;
   coach: FakeCoachRemote;
+  assistant: FakeAssistantRemote;
   avatars: FakeAvatarStorage;
   notebookFiles: FakeNotebookFiles;
   cardFiles: FakeNotebookFiles;
@@ -108,6 +112,7 @@ export async function seedProfile(db: LazyBreakerDb, userId: string, onboarded: 
     coach: {},
     ui: {},
     finance: {},
+    assistant: {},
     created_at: TS,
     updated_at: TS,
   });
@@ -136,6 +141,8 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   const realtime = new FakeSpaceRealtime();
   const coach = new FakeCoachRemote();
   options.setupCoach?.(coach);
+  const assistant = new FakeAssistantRemote();
+  options.setupAssistant?.(assistant);
   const avatars = new FakeAvatarStorage();
   const notebookFiles = new FakeNotebookFiles();
   const cardFiles = new FakeNotebookFiles();
@@ -149,6 +156,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     spaces,
     realtime,
     coach,
+    assistant,
     avatars,
     notebookFiles,
     cardFiles,
@@ -172,6 +180,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     spaces,
     realtime,
     coach,
+    assistant,
     avatars,
     notebookFiles,
     cardFiles,

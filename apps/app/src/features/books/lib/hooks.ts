@@ -157,19 +157,6 @@ export function useCoverUrl(coverPath: string | null): {
   return { url: query.data ?? null, refresh };
 }
 
-export function useIsCatalogAdmin(): boolean {
-  const { books, session } = useData();
-  const online = useOnline();
-  const query = useQuery({
-    queryKey: ['catalog-admin', session?.userId],
-    queryFn: () => books.catalog.isAdmin(),
-    enabled: online && Boolean(session?.userId),
-    staleTime: 10 * 60 * 1000,
-    retry: false,
-  });
-  return query.data === true;
-}
-
 export function useCatalog(enabled: boolean) {
   const { books } = useData();
   return useQuery({
