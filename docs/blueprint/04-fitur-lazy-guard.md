@@ -187,7 +187,7 @@ Web: semuanya bisa dilihat dan diatur kecuali yang butuh perangkatnya (memasang 
 - Telepon dari kontak berbintang dan yang menelepon dua kali boleh masuk bila diizinkan.
 
 ## 7. AI Coach (`supabase/functions/coach-weekly`)
-> Di layar namanya **Saran mingguan** (About #229). "AI Coach" tinggal nama modul, tabel, dan fungsinya.
+> Di layar namanya **Saran mingguan** (About #229). "AI Coach" tinggal nama modul, tabel, dan fungsinya. Asisten fitur terpisah dengan aturannya sendiri (13).
 
 - **Opt-in** (`user_settings.coach.enabled`). Dijalankan mingguan (pg_cron → Edge Function) atau lewat tombol "Buat sekarang". Maksimal 1 laporan per minggu.
 - **Minggu yang dibaca (About #230):** laporan yang dibuat hari Senin sampai Rabu membaca minggu sebelumnya, lengkap. Kamis sampai Minggu membaca minggu yang sedang berjalan. "Buat sekarang" hanya tampil bila minggu itu belum punya laporan, dan bertanya dulu bila minggunya belum selesai.

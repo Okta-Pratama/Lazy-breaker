@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Asisten tahap 1: struk dan uang (branch `feat/asisten`)
+**Dibuat/diubah:**
+- `packages/core/src/assistant/`: pembaca kalimat, prompt, pemeriksa jawaban, biaya, dan jatah (About #279)
+- `supabase/migrations/20261231000001_assistant.sql`, `supabase/functions/assistant/`: jatah per hari, batas biaya, dan pintu ke DeepSeek
+- `packages/db/src/remote/assistant-remote.ts`: panggilan dari aplikasi
+- `apps/app/src/features/assistant/`: percakapan, layar izin, Pengaturan › Asisten, dan Jatah Asisten untuk admin
+- `features/finance/lib/use-money-drafts.ts`: rancangan disimpan lewat jalur yang sama dengan formulir
+- `docs/blueprint/13-asisten.md`, CLAUDE.md §9: aturan privasinya
+**Commit:**
+- `4f7c9cc` feat(assistant): baca kalimat uang, periksa jawaban DeepSeek, dan Edge Function-nya
+- `d6f2a86` feat(db): jatah Asisten, pemakaian per hari, dan batas biaya dari admin
+- `a335ec6` feat(app): layar Asisten, izin, dan Jatah Asisten untuk admin
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1153, app 672, db 139, pgTAP 451, dan E2E 21 lulus (satu tes papan tim gagal saat laptop tidur, lalu lulus dua kali diulang). Fungsinya dicoba di laptop dengan DeepSeek palsu; DeepSeek asli dan HP fisik belum. Migration dan fungsinya belum di cloud.
+
 ## 2026-12-31 · Fase 10 · Lampiran tugas dan keuangan tim siap di cloud (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - Project cloud `Lazy-breaker`: `20261229000001_card_attachments.sql` dan `20261229000002_space_money.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 35/35 cocok, ketiga tabelnya terbaca di cloud (About #278)

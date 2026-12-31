@@ -104,7 +104,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 Sama di Android, Windows, dan Web (murni UI + data, tanpa kode native). Bisa dipakai offline.
 
 ## 10. Bukan Cakupan v1
-Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/aset, keuangan bersama pasangan, utang-piutang. _Keuangan tim masuk cakupan sejak About #251, di tabel sendiri (11 §4)._
+Sinkron rekening bank/e-wallet, banyak mata uang, investasi/aset, keuangan bersama pasangan, utang-piutang. _Keuangan tim masuk cakupan sejak About #251, di tabel sendiri (11 §4). Foto struk ada di Asisten sejak About #279 (13)._
 
 ## 11. Definition of Done (Fase 5D)
 - [x] Migration 5 tabel + `user_settings.finance` + RLS + pgTAP hijau; `pnpm db:types`

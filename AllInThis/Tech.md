@@ -17,7 +17,7 @@
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
 | Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; `kv.sync.last-at` = waktu sinkron terakhir; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache; v6: whiteboard_frames, whiteboard_frame_cache) | 4.4.7, 4.4.0 |
-| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
+| Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly`, `storage-cleanup`, `assistant`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
 | Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari atau jam), `FocusGarden.tsx` + `Plant.tsx` (kebun fokus, SVG), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
@@ -29,6 +29,7 @@
 | Android | @capacitor/core, @capacitor/android, @capacitor/cli (compileSdk/targetSdk 37, minSdk 26), @capacitor/local-notifications 9.0.0, @capacitor/filesystem 9.0.0, @capacitor/share 9.0.2 (ekspor file); Room 2.8.5, DataStore, WorkManager (Lazy Guard, Fase 6); **Wake Up (Fase 8):** CameraX 1.7.0, ML Kit face-detection 16.1.7 (model bundled); `abiFilters` arm64-v8a + armeabi-v7a _(ML Kit pose, MediaPipe, dan model EfficientDet dihapus 2026-12-21, About #132)_ | 9.0.0 |
 | Windows | Tauri 2 (`tauri` crate fitur `tray-icon`, tauri-plugin-log, tauri-plugin-notification 2.8.1, tauri-plugin-dialog 2.9.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-autostart 2.7.0, @tauri-apps/cli, @tauri-apps/api); Guard: crate `windows` 0.62.2 (Win32, hanya Windows), chrono 0.4.46 + chrono-tz 0.10.4, uuid 1.29 (v4), tempfile (tes) | tauri 2.13, tauri-build 2.8, CLI/API 2.13.0, Rust edition 2024 (rust-version 1.92) |
 | AI | Claude API lewat `npm:@anthropic-ai/sdk@^0` di Edge Function (structured outputs `output_config.format`, effort `low`); model dari secret `AI_MODEL` = `claude-haiku-5-5` (About #133). Logika Coach dibundel dari core dengan Vite library mode (`pnpm coach:bundle`, About #134) | Haiku 5.5; bundle ±256 KB (Zod ikut) |
+| AI Asisten | DeepSeek `deepseek-flash` lewat `fetch` di Edge Function `assistant` (mode JSON, tanpa mode berpikir, foto sebagai data URL). Logikanya di `packages/core/src/assistant` | API DeepSeek, dibaca 2026-12-31 |
 | Testing | Vitest (+ @vitest/coverage-v8), React Testing Library, user-event, jest-dom, jsdom, cargo test; fake-indexeddb, pgTAP; **Playwright** (E2E web, Chromium); JUnit, Robolectric _(bertahap)_ | 5.1.2, 16.3.3, 14.6.13, 8.0.0, 31.0.1, fake-indexeddb 6.2.8, @playwright/test 1.65.2 |
 | Tooling | ESLint (flat config) + typescript-eslint + react-hooks + react-refresh, Prettier, GitHub Actions | 10.16.0, 8.74.0, 7.1.1, 0.5.8, Prettier 3.10.1 |
 
@@ -44,7 +45,7 @@ lazy-breaker/
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
 │   ├── migrations/                 35 migration (lihat §3)
-│   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
+│   ├── functions/                  _shared/coach-core.js · assistant-core.js (bundle core, jangan diedit) · assistant/index.ts (Asisten) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
 │   ├── tests/                      pgTAP: 000_setup + 26 file (284 tes)
 │   └── seed.sql
 ├── apps/app/
@@ -206,6 +207,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `guard_events` | device_id, occurred_at, kind, app_id | log |
 | `wake_alarms` · `wake_logs` | time_mode, alarm_time, repeat_days, linked_*, challenges · scheduled_for, dismissed_by | alarm → log |
 | `coach_reports` | period_start, period_end, metrics (agregat `coachMetricsSchema` v1), summary (kosong = template), wins, patterns (jsonb array, Fase 9), suggestions (+ `state` applied/dismissed per saran), suggested_base_quota_minutes, status new/accepted/dismissed, model (null = template); unik `(user_id, period_start)` | insert hanya oleh service role (Edge Function) |
+| `assistant_limits` | satu baris untuk semua: enabled, photos_per_day, messages_per_day, monthly_budget_micros. Tanpa policy; hanya lewat fungsi |
+| `assistant_usage` | (user_id, usage_date) → jumlah foto, pesan, dan biaya (sepersejuta dolar). Tanpa isi percakapan; pemilik hanya bisa membaca |
 | `finance_goals` | name, target_amount, due_date, is_done | target tabungan |
 | `finance_pockets` | parent_id (maks. 2 tingkat), rule (fixed/percent/remainder), rule_value (rupiah / basis poin), priority, is_daily, due_day, rollover (carry/to_goal/reset), rollover_goal_id, is_archived | pos & sub-pos |
 | `finance_incomes` | amount, received_on, period_start, kind (salary/other), allocation (JSON hasil pembagian) | 1 gaji per periode |
@@ -252,9 +255,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000007_design_components.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `design_components` (Komponen saya) + RLS pemilik + Realtime (About #192) |
 | `20261229000001_card_attachments.sql` | `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
 | `20261229000002_space_money.sql` | `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
+| `20261231000001_assistant.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `user_settings.assistant`, `assistant_limits`, `assistant_usage`, fungsi jatah `assistant_reserve`/`assistant_settle` (server), `assistant_status()` (pengguna), `assistant_admin_summary()`/`assistant_set_limits()` (admin) (About #279) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
-**Tes database:** `supabase/tests/` (pgTAP, 32 file, 374 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
+**Tes database:** `supabase/tests/` (pgTAP, 36 file, 451 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
 
 **Tipe:** `packages/db/src/database.types.ts` (hasil `pnpm db:types`). `schema-drift.check.ts` membuat typecheck gagal jika nama tabel/kolom Zod berbeda dari database.
 
@@ -316,6 +320,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - Aplikasi memanggil lewat `CoachRemote.requestWeeklyReport()` (`packages/db/src/remote/coach-remote.ts`), lalu `engine.syncNow()` untuk menarik laporan.
 - Skrip: `pnpm coach:bundle` (root) → `apps/app` `vite build --config vite.coach.config.ts`; hash sumber core di baris ke-2 bundle, dicek `apps/app/src/test/coach-bundle.test.ts`.
 
+### Edge Function `assistant` (13, About #279)
+- `POST` dengan JWT pengguna dan `{text, photo, history, pockets, today, locale}` → 200 rancangan, pertanyaan, atau tidak terbaca · 401 · 403 belum setuju · 429 jatah habis · 400 bentuk salah · 502 AI gagal (jatah dikembalikan) · 503 kunci belum dipasang.
+- Aplikasi memanggil lewat `AssistantRemote` (`packages/db/src/remote/assistant-remote.ts`). Bundlenya ikut dibuat `pnpm coach:bundle`.
+
 ### Edge Function `storage-cleanup` (About #151)
 - `POST` dengan `x-cron-secret` (pg_cron Minggu 03:15 UTC) → 200 `{dryRun, summary: {<bucket>: {found, removed, failed}}}` · 401 · 405 · 500 `list_failed`.
 - Daftar dari RPC `storage_orphans('30 days', 500)`; hapus lewat `storage.from(bucket).remove()` per 100 path. Tanpa `STORAGE_CLEANUP_DRY_RUN=false` hanya mencatat ke log.
@@ -330,6 +338,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `VITE_DOWNLOAD_ANDROID_URL`, `VITE_DOWNLOAD_WINDOWS_URL` | apps/app/.env.local / env build web (opsional) | Tidak (tautan publik; kosong = "Segera hadir") |
 | `ANTHROPIC_API_KEY` | Supabase secrets | **Ya** |
 | `AI_MODEL` | Supabase secrets | Tidak (`claude-haiku-5-5`) |
+| `DEEPSEEK_API_KEY` | Supabase secrets | **Ya** |
+| `DEEPSEEK_MODEL`, `DEEPSEEK_BASE_URL` | Supabase secrets (opsional) | Tidak |
 | `COACH_CRON_SECRET` | Supabase secrets (Edge Function) + Vault `coach_cron_secret` (nilai sama) | **Ya** |
 | `coach_function_url` | Supabase Vault | Tidak (URL fungsi) |
 | `STORAGE_CLEANUP_CRON_SECRET` | Supabase secrets (Edge Function) + Vault `storage_cleanup_cron_secret` (nilai sama) | **Ya** |

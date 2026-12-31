@@ -48,6 +48,7 @@ Android · Windows · Web — kelanjutan dari [Insbook](https://insbook.vercel.a
 | ✅ | **Ruang Tim · Fase 5B** | ✅ Buat ruang tim, **undang lewat tautan atau email** (di aplikasi, tanpa kirim email), layar persetujuan sebelum bergabung, peran Pemilik/Admin/Editor/Pembaca, pindah kepemilikan, keluar/keluarkan anggota, **pemilih ruang** di Produktif & Workspace, **penanggung jawab tugas**, **komentar dengan @nama**, **keuangan tim** (uang masuk dan keluar per project, anggaran, nota, CSV), riwayat ruang, notifikasi lokal (ditugaskan, disebut, kartu tugasku selesai). 🚧 Uji manual dua perangkat |
 | ✅ | **Tracking Tim · Fase 5C** | ✅ Timer ruang tim wajib pada tugas (menit tetap masuk skor pribadi), **status langsung** anggota di panel tim lewat Realtime (< 3 detik, cadangan sync 30 detik), **pertanyaan saat tidak ada aktivitas** (*Jangan dihitung · Tetap hitung*) dengan batas per ruang (1–30 menit), **laporan jam** per anggota/tugas/hari + **unduh CSV**, "Timmu sekarang" di Hari Ini. Owner/Admin melihat semua anggota, Editor hanya dirinya (dijaga RLS). Idle Windows dari seluruh sistem (Fase 7). 🚧 Idle Android (layar mati) |
 | ✅ | **Keuangan · Fase 5D** | ✅ Gaji **langsung dibagi ke pos** (nominal tetap → persen → sisa; sub-pos seperti Makan/Transport/Tagihan), **penghasilan tetap atau tidak tetap** (simpanan bulan sepi, modal dagang), jatah harian yang aman dipakai, **catat uang keluar cukup nominal, pos, Simpan**, menutup pos yang lewat batas dari pos lain, satu **Riwayat** uang keluar, masuk, dan pindah yang bisa dicari dan diubah, sisa akhir bulan otomatis (bawa / ke target / kembalikan), **target tabungan** dengan nominal per bulan, laporan "uangku habis ke mana" + **CSV**, ringkasan di Hari Ini, pengingat gajian/tagihan/malam. Offline & tersinkron. Alat catat, bukan saran keuangan |
+| ✅ | **Asisten** | ✅ Tulis "makan siang 25rb" atau foto struknya, lalu catatan uangnya disiapkan untuk diperiksa dan disimpan. Kalimat sederhana dibaca tanpa AI dan tanpa internet; foto dibaca DeepSeek setelah diizinkan. Jatah harian dan batas biaya diatur admin. Buku, jadwal, dan tugas 🚧 |
 | ✅ | **Workspace** | Kanvas ala Excalidraw: teks, kotak, panah, **tabel**, **rumus matematika**, gambar, 6 template, **bingkai jadi sampul kartu tugas**, **panel Rancang** (bingkai HP/tablet/laptop, komponen dan ikon siap pakai, **Komponen saya**), **susun otomatis**, **prototipe** yang bisa diketuk, **komponen induk** yang salinannya ikut berubah, **pena** dan gabung bentuk, **panel Lapisan** (urutan, nama, kunci, sembunyi), **panel Gaya** (ukuran, warna, rata, warna proyek, gradasi, bayangan, sudut per pojok); offline, tersinkron (gabung per elemen + salinan konflik), ekspor PNG/SVG/`.blb`/`.excalidraw`, tautan ke kartu |
 | ✅ | **Buku sendiri** | ✅ Catatan kuliah, PRD, catatan rapat, atau buku kosong. Ketuk di mana saja untuk menulis; judul, daftar centang, tabel, kode, **rumus**, gambar, coretan pena, dan papan tulis sisipan. Halamannya sama persis di HP dan laptop (kertas folio bergaris, 37 baris; layar lebar: dua halaman berdampingan). Offline, dan tulisan dua orang digabung per kotak. Tersambung ke jadwal (**Buka catatan** di Hari Ini), Cari, dan profil; cetak atau PDF folio, salin ke tim. 🚧 Uji manual di HP fisik |
 | ✅ | **Buku (Insbook) · Fase 2** | ✅ Perpustakaan (rak, cari, urut, lanjutkan membaca), buku katalog **langsung tampil** di pustaka setiap pengguna, **katalog admin langsung di aplikasi** (unggah PDF/EPUB maks 50 MB, ubah, hapus; dilindungi password admin), detail buku, **reader PDF** (zoom, layar penuh, Mode Zen, daftar isi, cari, highlight 4 warna, bookmark, catatan), **reader EPUB** (mode halaman/gulir, tema terang/sepia/gelap, ukuran & jenis huruf, spasi, margin, daftar isi, cari, highlight, bookmark, catatan), progres lintas perangkat, **unduh ke perangkat** (file utuh untuk offline), sesi baca tercatat otomatis. 🚧 Uji manual di HP & Windows |
@@ -141,6 +142,14 @@ Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi
    pnpm exec supabase functions deploy coach-weekly
    ```
 3. Laporan otomatis mingguan: di **SQL Editor** simpan URL fungsi & rahasia yang sama ke Vault (`coach_function_url`, `coach_cron_secret`). Perintah lengkapnya ada di [`docs/manual-tests/fase-9-ai-coach.md`](docs/manual-tests/fase-9-ai-coach.md).
+
+**Asisten (opsional).** Tanpa langkah ini kalimat sederhana tetap terbaca; foto dijawab "belum siap".
+1. Dashboard → **Edge Functions → Secrets:** `DEEPSEEK_API_KEY`.
+2. Deploy fungsinya:
+   ```bash
+   pnpm exec supabase functions deploy assistant
+   ```
+3. Jadikan satu akun sebagai admin supaya bisa mengatur jatah: [`docs/manual-tests/asisten.md`](docs/manual-tests/asisten.md).
 
 **Pembersih file yatim (opsional).** Menghapus file Storage yang tidak dipakai lebih dari 30 hari, seminggu sekali.
 1. Dashboard → **Edge Functions → Secrets:** `STORAGE_CLEANUP_CRON_SECRET` = teks acak panjang (berbeda dari rahasia Coach). Biarkan `STORAGE_CLEANUP_DRY_RUN` kosong dulu: fungsi hanya mencatat apa yang akan dihapus.
@@ -400,7 +409,7 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | Kelompok | Tabel | Kolom penting |
 |---|---|---|
 | Inti | `profiles` | `display_name`, `avatar_path`, `headline`, `bio`, `cover`, `show_stats`, `timezone`, `day_start_time`, `latitude`, `longitude` |
-| | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `finance`, `ui` (JSON) |
+| | `user_settings` | `schedule`, `guard`, `productivity`, `wakeup`, `coach`, `finance`, `assistant`, `ui` (JSON) |
 | | `devices` | `platform`, `name`, `capabilities`, `last_seen_at` |
 | Ruang | `spaces` | `kind` (personal/team), `name`, `color` — setiap akun punya 1 Ruang Pribadi |
 | | `space_members` | `space_id`, `user_id`, `role` (owner/admin/editor/viewer), `consented_at` — anggota baru hanya lewat undangan, tepat 1 owner |
@@ -440,6 +449,8 @@ Semua tabel memakai **Row Level Security** (`user_id = auth.uid()`; isi **ruang*
 | Wake Up | `wake_alarms` | `time_mode`, `alarm_time`, `repeat_days`, `challenges` |
 | | `wake_logs` | `scheduled_for`, `dismissed_by`, `challenge_results` |
 | Coach | `coach_reports` | `period_start`, `period_end`, `metrics` (angka agregat), `summary`, `wins`, `patterns`, `suggestions` (+ status per saran), `suggested_base_quota_minutes`, `status`, `model`; unik per pengguna per minggu, hanya server yang bisa membuat |
+| Asisten | `assistant_limits` | `enabled`, `photos_per_day`, `messages_per_day`, `monthly_budget_micros`; satu baris, diubah admin |
+| | `assistant_usage` | `usage_date`, jumlah foto, pesan, dan biaya per pengguna; tanpa isi percakapan |
 | View | `v_daily_productivity`, `v_daily_quota` | ringkasan harian |
 
 ---
