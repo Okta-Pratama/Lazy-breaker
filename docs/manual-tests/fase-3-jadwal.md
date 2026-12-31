@@ -7,7 +7,7 @@ Centang setelah dicoba. Kalau ada yang gagal, catat merek/versi Android dan lang
 1. Build APK: `pnpm android:sync`, lalu di `apps/app/android`: `./gradlew assembleDebug`
    (butuh `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`). APK: `apps/app/android/app/build/outputs/apk/debug/app-debug.apk`.
 2. Pasang ke HP (salin APK atau `adb install -r app-debug.apk`), masuk dengan akunmu.
-3. Pengaturan › Jadwal & Sholat › **Perbarui lokasi** agar waktu sholat muncul.
+3. Pengaturan › Sholat & tidur › **Kota** agar waktu sholat muncul.
 
 ## Android
 - [ ] **Layar penjelasan izin**: buat satu jadwal, buka Hari Ini → kartu "Pengingat" menjelaskan alasannya **sebelum** dialog izin Android muncul. Tekan "Izinkan notifikasi" → dialog sistem → Izinkan.
@@ -17,7 +17,7 @@ Centang setelah dicoba. Kalau ada yang gagal, catat merek/versi Android dan lang
 - [ ] **Tombol Tunda 5 mnt**: notifikasi muncul lagi ±5 menit kemudian.
 - [ ] **Tombol Lewati**: jadwal berlabel **Dilewati**; pengingat lain untuk kejadian itu tidak muncul lagi.
 - [ ] **Persiapan**: buka satu jadwal → **Buat persiapan** (Mandi 15 → Sarapan 20 → Berangkat 30) → notifikasi langkah berkategori **Persiapan** dengan teks "15 menit · berikutnya Sarapan".
-- [ ] **Sholat**: notifikasi "Waktunya sholat …" muncul pada waktunya (kategori **Sholat**).
+- [ ] **Sholat**: notifikasi "Sholat: …" muncul pada waktunya (kategori **Sholat**).
 - [ ] **Aplikasi ditutup**: geser aplikasi dari daftar Recent, tunggu pengingat berikutnya → tetap muncul.
 - [ ] **Reboot**: jadwalkan pengingat 10 menit lagi, matikan lalu nyalakan HP **tanpa membuka app** → pengingat tetap muncul.
 - [ ] **Doze**: layar mati, HP diam ±1 jam (atau `adb shell dumpsys deviceidle force-idle`) → pengingat tetap muncul (boleh telat ≤ beberapa menit bila izin alarm tepat waktu ditolak).

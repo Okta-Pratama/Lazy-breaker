@@ -191,7 +191,8 @@ describe('daftar whiteboard', () => {
   it('buat dari template → editor terbuka berisi template, tersimpan di Ruang Pribadi', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/workspace');
-    await user.click(await screen.findByRole('button', { name: 'Papan baru' }));
+    await user.click(await screen.findByRole('button', { name: 'Tambah' }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Papan tulis/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Papan tulis baru' });
     await user.click(within(sheet).getByText('Alur tugas'));
     await user.click(within(sheet).getByRole('button', { name: 'Buat' }));
@@ -211,28 +212,31 @@ describe('daftar whiteboard', () => {
     );
   });
 
-  it('pencarian baru muncul saat papannya banyak; urutan diatur lewat menu', async () => {
+  it('rak kosong menawarkan benda pertama; cari dan urutkan muncul saat isinya banyak', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=whiteboards');
+    expect(await screen.findByRole('button', { name: /^Buku pertama/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Papan tulis pertama/ })).toBeVisible();
     const add = (title: string) =>
       createWhiteboard(repo(db), { title, template: 'blank', spaceId: TEST_SPACE });
     for (const title of ['Aljabar', 'Biologi', 'Fisika', 'Kimia', 'Logika', 'Musik']) {
       await add(title);
     }
-    const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
-    // Berbagi halaman dengan Bacaan: tiga yang terbaru dulu.
-    await user.click(await screen.findByRole('button', { name: 'Tampilkan 3 papan lagi' }));
+    const list = await screen.findByRole('list', { name: 'Buku dan papan tulis' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(6));
     expect(screen.queryByRole('searchbox')).toBeNull();
 
-    await add('Zoologi');
-    const search = await screen.findByRole('searchbox', { name: 'Cari papan tulis' });
+    for (const title of ['Puisi', 'Rumus', 'Seni', 'Zoologi']) await add(title);
+    // Delapan yang terbaru dulu.
+    await user.click(await screen.findByRole('button', { name: 'Tampilkan 2 lagi' }));
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(10));
+
+    const search = await screen.findByRole('searchbox', { name: 'Cari buku atau papan tulis' });
     await user.type(search, 'fis');
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     await user.clear(search);
 
-    await user.click(screen.getByRole('button', { name: 'Urutkan dan impor' }));
-    await user.click(await screen.findByRole('menuitemradio', { name: 'Judul (A–Z)' }));
+    await user.selectOptions(screen.getByLabelText('Urutkan'), 'title');
     expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Aljabar');
   });
 
@@ -254,7 +258,7 @@ describe('daftar whiteboard', () => {
       cachedAt: new Date().toISOString(),
     });
 
-    const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
+    const list = await screen.findByRole('list', { name: 'Buku dan papan tulis' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
 
     // Sematkan Kimia → pindah ke atas.
@@ -312,7 +316,7 @@ describe('daftar whiteboard', () => {
     const path = `${TEST_USER}/${row.id}/thumb-v2-x.png`;
     await db.rows('whiteboards').update(row.id, { thumbnail_path: path });
 
-    const list = await screen.findByRole('list', { name: 'Daftar papan tulis' });
+    const list = await screen.findByRole('list', { name: 'Buku dan papan tulis' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
     const fisika = within(list)
       .getAllByRole('listitem')
@@ -827,7 +831,7 @@ describe('editor whiteboard', () => {
 
 /** Input file tersembunyi di balik tombol Impor. */
 async function importInput(): Promise<HTMLInputElement> {
-  await screen.findByRole('button', { name: 'Urutkan dan impor' });
+  await screen.findByRole('button', { name: 'Tambah' });
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('input impor tidak ada');
   return input;

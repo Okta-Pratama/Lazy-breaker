@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findActiveNavKey, navItems } from './nav-items';
+import { activeTeamId, findActiveNavKey, navItems } from './nav-items';
 
 describe('item navigasi aktif', () => {
   it('memilih path terpanjang yang cocok', () => {
@@ -14,10 +14,13 @@ describe('item navigasi aktif', () => {
     expect(findActiveNavKey('/tidak-ada')).toBeUndefined();
   });
 
-  it('papan tulis, ruang tim, dan undangan menyorot Produktif (About #166)', () => {
+  it('papan tulis menyorot Produktif; tim punya tempatnya sendiri (About #244)', () => {
     expect(findActiveNavKey('/workspace/abc')).toBe('focus');
-    expect(findActiveNavKey('/spaces/abc/tracking')).toBe('focus');
-    expect(findActiveNavKey('/invite/abc')).toBe('focus');
+    expect(findActiveNavKey('/spaces/abc/tracking')).toBeUndefined();
+    expect(activeTeamId('/spaces/abc/tracking')).toBe('abc');
+    expect(activeTeamId('/spaces')).toBe('');
+    expect(activeTeamId('/invite/abc')).toBe('');
+    expect(activeTeamId('/focus')).toBeNull();
     expect(navItems.map((i) => i.key)).not.toContain('workspace');
     expect(navItems.map((i) => i.key)).not.toContain('spaces');
   });

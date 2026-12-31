@@ -1,12 +1,12 @@
 import { EmptyState, Skeleton } from '@lazy-breaker/ui';
-import { CalendarRange } from 'lucide-react';
 import type { RowOf } from '@lazy-breaker/core';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { Page, PAGE_CLASS } from '@/shared/Page';
 import { useBackTo } from '@/shared/use-back-to';
+import { TrailPicture } from '@/shared/pictures/TrailPicture';
 import { ChooseAnchor } from '../components/ChooseAnchor';
 import { EditSchedule } from '../components/EditSchedule';
 import { NewSchedule } from '../components/NewSchedule';
@@ -36,10 +36,18 @@ function Loading() {
 
 function NotFound({ title }: { title: string }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const home = useBackTo('/schedule');
   return (
-    <Page title={title} backTo={home}>
-      <EmptyState icon={CalendarRange} title={t('schedule.detail.notFound')} />
+    <Page picture={<TrailPicture />} title={title} backTo={home}>
+      <EmptyState
+        title={t('schedule.detail.notFound')}
+        description={t('schedule.detail.notFoundHint')}
+        action={{
+          label: t('schedule.detail.toList'),
+          onClick: () => void navigate('/focus?view=schedule'),
+        }}
+      />
     </Page>
   );
 }

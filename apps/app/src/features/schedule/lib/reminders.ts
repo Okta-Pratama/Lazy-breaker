@@ -1,11 +1,19 @@
 import {
   KEEPALIVE_KEY,
   notificationId,
+  toLocalDay,
+  type Notice,
+  type NoticeKind,
   type NotificationPlanItem,
   type PrayerName,
 } from '@lazy-breaker/core';
-import type { NotificationTexts, PlannedNotification } from '@lazy-breaker/platform';
+import type {
+  NotificationActionEvent,
+  NotificationTexts,
+  PlannedNotification,
+} from '@lazy-breaker/platform';
 import type { TFunction } from 'i18next';
+import { formatDay, formatRupiah } from '@/features/finance';
 import { formatClock } from './time';
 
 /** Batas alarm sistem Android ±500 per aplikasi; sisakan ruang untuk modul lain (Wake Up, Guard). */
@@ -16,7 +24,7 @@ const SNOOZE_STORAGE = 'lb-reminder-snoozes';
 const MINUTE = 60_000;
 
 export function notificationTexts(t: TFunction): NotificationTexts {
-  const channel = (id: 'jadwal' | 'sholat' | 'rangkaian' | 'coach') => ({
+  const channel = (id: 'jadwal' | 'sholat' | 'rangkaian' | 'uang' | 'tugas' | 'coach') => ({
     name: t(`schedule.reminders.channels.${id}.name`),
     description: t(`schedule.reminders.channels.${id}.description`),
   });
@@ -25,6 +33,8 @@ export function notificationTexts(t: TFunction): NotificationTexts {
       jadwal: channel('jadwal'),
       sholat: channel('sholat'),
       rangkaian: channel('rangkaian'),
+      uang: channel('uang'),
+      tugas: channel('tugas'),
       coach: channel('coach'),
       ruang: {
         name: t('spaces.notify.channelName'),
@@ -35,6 +45,8 @@ export function notificationTexts(t: TFunction): NotificationTexts {
       done: t('schedule.reminders.actions.done'),
       snooze: t('schedule.reminders.actions.snooze', { count: SNOOZE_MINUTES }),
       skip: t('schedule.reminders.actions.skip'),
+      finish: t('schedule.reminders.actions.finish'),
+      paid: t('schedule.reminders.actions.paid'),
     },
   };
 }
@@ -44,78 +56,214 @@ function prayerOf(key: string): PrayerName | null {
   return source === 'prayer' ? ((name ?? null) as PrayerName | null) : null;
 }
 
+/** Yang tidak ada di rencana core, tetapi diketahui pemanggilnya. */
+export interface ReminderExtra {
+  /** Lokasi jadwalnya. */
+  place?: string | null;
+  /** Papan tempat tugasnya. */
+  boardId?: string;
+}
+
+/** Pos sering dinamai "Bayar listrik"; tanpa ini judulnya jadi "Bayar Bayar listrik". */
+const billName = (name: string) => name.replace(/^(bayar|pay)\s+/i, '');
+
+const cardHref = (key: string, boardId: string) =>
+  `/focus/boards/${boardId}?card=${key.slice('card:'.length)}`;
+
 /** Merakit teks notifikasi dari rencana core (core hanya memberi data, 03 §6). */
 export function toPlannedNotification(
   item: NotificationPlanItem,
   t: TFunction,
   locale: string,
   timeZone: string,
+  { boardId }: ReminderExtra = {},
 ): PlannedNotification {
-  const data = { key: item.occurrenceKey };
-  if (item.kind === 'keepalive') {
-    return {
-      id: item.id,
-      channel: item.channel,
-      title: t('schedule.reminders.keepalive.title'),
-      body: t('schedule.reminders.keepalive.body'),
-      at: item.at,
-      actions: [],
-      data,
-    };
-  }
-  if (item.kind === 'finance_payday' || item.kind === 'finance_evening') {
-    const payday = item.kind === 'finance_payday';
-    return {
-      id: item.id,
-      channel: item.channel,
-      title: t(payday ? 'finance.reminders.paydayTitle' : 'finance.reminders.eveningTitle'),
-      body: t(payday ? 'finance.reminders.paydayBody' : 'finance.reminders.eveningBody'),
-      at: item.at,
-      actions: [],
-      data,
-    };
-  }
-  if (item.kind === 'finance_bill') {
-    return {
-      id: item.id,
-      channel: item.channel,
-      title: item.title,
-      body: t(
-        item.offsetMinutes > 0 ? 'finance.reminders.billSoon' : 'finance.reminders.billToday',
-      ),
-      at: item.at,
-      actions: [],
-      data,
-    };
-  }
-  const clock = formatClock(new Date(item.startsAt), timeZone, locale);
-  const prayer = prayerOf(item.occurrenceKey);
-  const title = prayer
-    ? t('schedule.reminders.prayerTitle', { prayer: t(`schedule.prayers.${prayer}`) })
-    : item.title;
-  let body: string;
-  if (item.kind === 'card') {
-    body = t('schedule.reminders.cardDue', { clock });
-  } else if (item.kind === 'step') {
-    body = item.nextTitle
-      ? t('schedule.reminders.stepNext', { count: item.durationMinutes, next: item.nextTitle })
-      : t('schedule.reminders.stepLast', { count: item.durationMinutes });
-  } else if (item.offsetMinutes > 0) {
-    body = t('schedule.reminders.before', { count: item.offsetMinutes, clock });
-  } else if (prayer) {
-    body = t('schedule.reminders.prayerNow', { clock });
-  } else {
-    body = t('schedule.reminders.now', { count: item.durationMinutes, clock });
-  }
-  return {
+  const named = (kind: NoticeKind, title: string) =>
+    t('notices.named', { kind: t(`notices.kinds.${kind}`), title });
+  const make = (
+    title: string,
+    body: string,
+    rest: Partial<PlannedNotification> = {},
+  ): PlannedNotification => ({
     id: item.id,
     channel: item.channel,
     title,
     body,
     at: item.at,
     actions: item.actions,
-    data,
-  };
+    data: { key: item.occurrenceKey },
+    ...rest,
+  });
+  const startsAt = new Date(item.startsAt);
+  const clock = formatClock(startsAt, timeZone, locale);
+
+  switch (item.kind) {
+    case 'keepalive':
+      return make(t('schedule.reminders.keepalive.title'), t('schedule.reminders.keepalive.body'));
+    case 'finance_payday':
+      return make(named('money', t('finance.reminders.payday')), t('finance.reminders.paydayBody'));
+    case 'finance_evening':
+      return make(
+        named('money', t('finance.reminders.evening')),
+        t('finance.reminders.eveningBody'),
+      );
+    case 'finance_bill':
+      return make(
+        named(
+          'money',
+          t(item.offsetMinutes > 0 ? 'finance.reminders.billSoon' : 'finance.reminders.billToday', {
+            name: billName(item.title),
+          }),
+        ),
+        billBody(item, t, locale, timeZone),
+        {
+          data: {
+            key: item.occurrenceKey,
+            ...(item.amount === undefined ? {} : { amount: String(item.amount) }),
+          },
+        },
+      );
+    case 'card':
+      return make(named('task', item.title), t('schedule.reminders.cardDue', { clock }), {
+        data: {
+          key: item.occurrenceKey,
+          ...(boardId ? { href: cardHref(item.occurrenceKey, boardId) } : {}),
+        },
+      });
+    case 'step':
+      return make(
+        named('schedule', item.title),
+        item.nextTitle
+          ? t('schedule.reminders.stepNext', { count: item.durationMinutes, next: item.nextTitle })
+          : t('schedule.reminders.stepLast', { count: item.durationMinutes }),
+      );
+  }
+  const prayer = prayerOf(item.occurrenceKey);
+  const title = prayer
+    ? named('prayer', t(`schedule.prayers.${prayer}`))
+    : named('schedule', item.title);
+  if (item.offsetMinutes > 0) {
+    return make(title, t('schedule.reminders.before', { count: item.offsetMinutes, clock }));
+  }
+  return make(
+    title,
+    prayer
+      ? t('schedule.reminders.prayerNow', { clock })
+      : t('schedule.reminders.now', { count: item.durationMinutes, clock }),
+  );
+}
+
+function billBody(
+  item: NotificationPlanItem,
+  t: TFunction,
+  locale: string,
+  timeZone: string,
+): string {
+  const date = formatDay(toLocalDay(new Date(item.startsAt), timeZone), locale);
+  return item.amount === undefined
+    ? t('finance.reminders.billDue', { date })
+    : t('finance.reminders.billDueAmount', { date, amount: formatRupiah(item.amount) });
+}
+
+/**
+ * Pengingat yang sama untuk halaman Pemberitahuan. Dibaca belakangan, jadi menyebut jam dan tanggal,
+ * bukan "15 menit lagi" atau "besok". `null` = ajakan membuka aplikasi, tidak perlu dibaca ulang.
+ */
+export function toNotice(
+  item: NotificationPlanItem,
+  t: TFunction,
+  locale: string,
+  timeZone: string,
+  { place, boardId }: ReminderExtra = {},
+): Notice | null {
+  const key = item.occurrenceKey;
+  const make = (kind: NoticeKind, title: string, body: string, href: string): Notice => ({
+    id: String(item.id),
+    key,
+    kind,
+    title,
+    body,
+    at: item.at,
+    href,
+  });
+  const startsAt = new Date(item.startsAt);
+  const clock = formatClock(startsAt, timeZone, locale);
+  const finance = financeRoute(key) ?? '/finance';
+
+  switch (item.kind) {
+    case 'keepalive':
+      return null;
+    case 'finance_payday':
+      return make(
+        'money',
+        t('finance.settings.paydayReminder'),
+        t('finance.reminders.paydayBody'),
+        finance,
+      );
+    case 'finance_evening':
+      return make(
+        'money',
+        t('finance.reminders.eveningNotice'),
+        t('finance.reminders.eveningBody'),
+        finance,
+      );
+    case 'finance_bill':
+      return make(
+        'money',
+        t('finance.reminders.bill', { name: billName(item.title) }),
+        billBody(item, t, locale, timeZone),
+        finance,
+      );
+    case 'card':
+      return make(
+        'task',
+        item.title,
+        t('schedule.reminders.notice.due', {
+          date: formatDay(toLocalDay(startsAt, timeZone), locale),
+          clock,
+        }),
+        boardId ? cardHref(key, boardId) : '/focus?view=boards',
+      );
+    case 'prayer': {
+      const prayer = prayerOf(key);
+      return make(
+        'prayer',
+        t('schedule.reminders.notice.prayerTitle', {
+          prayer: prayer ? t(`schedule.prayers.${prayer}`) : item.title,
+        }),
+        t('schedule.reminders.notice.prayer', { clock }),
+        '/focus',
+      );
+    }
+  }
+  const [eventId, date] = key.split(':');
+  return make(
+    'schedule',
+    item.title,
+    item.nextTitle
+      ? t('schedule.reminders.notice.next', { clock, next: item.nextTitle })
+      : place
+        ? t('schedule.reminders.notice.startAt', { clock, place })
+        : t('schedule.reminders.notice.start', { clock }),
+    meetingRoute(key) ?? `/schedule/${eventId ?? ''}?date=${date ?? ''}`,
+  );
+}
+
+/**
+ * Yang baru saja tampil, dirakit lagi dari isinya sendiri: begitu berbunyi ia sudah keluar dari
+ * rencana, dan bila aplikasinya baru dibuka oleh tombolnya, rencananya belum ada sama sekali.
+ */
+export function shownAgain(event: NotificationActionEvent, now: Date): PlannedNotification | null {
+  return event.shown
+    ? {
+        id: event.id,
+        channel: event.data.key?.startsWith('prayer:') ? 'sholat' : 'jadwal',
+        ...event.shown,
+        at: now.toISOString(),
+        actions: ['done', 'snooze', 'skip'],
+        data: event.data,
+      }
+    : null;
 }
 
 /** Salinan notifikasi yang ditunda 5 menit; id berbeda agar tidak tertimpa rencana biasa. */
@@ -190,4 +338,12 @@ export function focusRoute(key: string | undefined): string | null {
 export function financeRoute(key: string | undefined): string | null {
   if (!key?.startsWith('finance:')) return null;
   return key.startsWith('finance:evening:') ? '/finance/expense/new' : '/finance';
+}
+
+/** "Catat sudah dibayar": formulir uang keluar dengan pos dan nominalnya, tinggal disimpan. */
+export function paidRoute(data: Readonly<Record<string, string>>): string | null {
+  const [source, kind, pocket] = data.key?.split(':') ?? [];
+  if (source !== 'finance' || kind !== 'bill' || !pocket) return null;
+  const query = new URLSearchParams({ pocket, ...(data.amount ? { amount: data.amount } : {}) });
+  return `/finance/expense/new?${query.toString()}`;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 const MAX_ZOOM = 3;
 
@@ -7,10 +7,18 @@ const MAX_ZOOM = 3;
  * aplikasi Android, dan zoom browser akan ikut memperbesar tombol. Titik di antara jari tetap di
  * tempatnya.
  */
-export function usePageZoom(scroller: RefObject<HTMLElement | null>): number {
+export function usePageZoom(scroller: RefObject<HTMLElement | null>): {
+  zoom: number;
+  /** Perbesar di tempat yang terakhir disentuh. */
+  zoomTo: (zoom: number) => void;
+} {
   const [zoom, setZoom] = useState(1);
   const current = useRef(1);
+  const touched = useRef<{ x: number; y: number } | null>(null);
   const anchor = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+
+  const zoomer = useRef<((next: number) => void) | null>(null);
+  const zoomTo = useCallback((next: number) => zoomer.current?.(next), []);
 
   useEffect(() => {
     const el = scroller.current;
@@ -31,6 +39,10 @@ export function usePageZoom(scroller: RefObject<HTMLElement | null>): number {
       };
       current.current = target;
       setZoom(target);
+    };
+    zoomer.current = (next) => {
+      const rect = el.getBoundingClientRect();
+      apply(next, touched.current?.x ?? rect.left, touched.current?.y ?? rect.top);
     };
     const pair = (e: TouchEvent) => {
       const [a, b] = [e.touches[0], e.touches[1]];
@@ -57,10 +69,15 @@ export function usePageZoom(scroller: RefObject<HTMLElement | null>): number {
       e.preventDefault();
       apply(current.current * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
     };
+    const down = (e: PointerEvent) => {
+      touched.current = { x: e.clientX, y: e.clientY };
+    };
+    el.addEventListener('pointerdown', down);
     el.addEventListener('touchstart', start, { passive: true });
     el.addEventListener('touchmove', move, { passive: false });
     el.addEventListener('wheel', wheel, { passive: false });
     return () => {
+      el.removeEventListener('pointerdown', down);
       el.removeEventListener('touchstart', start);
       el.removeEventListener('touchmove', move);
       el.removeEventListener('wheel', wheel);
@@ -72,7 +89,7 @@ export function usePageZoom(scroller: RefObject<HTMLElement | null>): number {
     anchor.current = null;
     if (to) scroller.current?.scrollTo({ left: to.left, top: to.top, behavior: 'instant' });
   }, [zoom, scroller]);
-  return zoom;
+  return { zoom, zoomTo };
 }
 
 /** Lebar dan tinggi elemen, diperbarui saat jendela atau papan ketik HP mengubahnya. */

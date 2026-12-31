@@ -5,8 +5,8 @@ import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { useNow } from '@/features/productivity';
 import { formatMinutes } from '@/shared/format-minutes';
-import { MainPanel } from '@/shared/MainPanel';
 import { Page } from '@/shared/Page';
+import { HammockPicture } from '@/shared/pictures/HammockPicture';
 import { AllowanceRows } from '../components/AllowanceRows';
 import { HowFreeTimeWorks } from '../components/HowFreeTimeWorks';
 import { WeekStats } from '../components/WeekStats';
@@ -27,14 +27,14 @@ export function Component() {
 
   if (!rows || !day) {
     return (
-      <Page title={title} backTo="/guard">
+      <Page picture={<HammockPicture />} title={title} backTo="/guard">
         <Skeleton className="h-48 w-full rounded-xl" />
       </Page>
     );
   }
   if (rows.ledger.length === 0 && rows.usage.length === 0) {
     return (
-      <Page title={title} backTo="/guard">
+      <Page picture={<HammockPicture />} title={title} backTo="/guard">
         <div className="flex max-w-xl flex-col items-start gap-6">
           <HowFreeTimeWorks />
           {native ? (
@@ -71,27 +71,22 @@ export function Component() {
   const most = Math.max(1, ...apps.map((a) => a.minutes));
 
   return (
-    <Page title={title} backTo="/guard">
+    <Page
+      picture={<HammockPicture />}
+      {...(known
+        ? {
+            title: t(remaining < 0 ? 'guard.stats.over' : 'guard.stats.left'),
+            figure: formatMinutes(Math.abs(remaining), t),
+            description: t('guard.stats.used', {
+              used: formatMinutes(used, t),
+              granted: formatMinutes(granted, t),
+            }),
+          }
+        : { title, description: t('guard.stats.uncountedNote') })}
+      backTo="/guard"
+    >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
         <div className="flex min-w-0 flex-col gap-10">
-          {known ? (
-            <MainPanel
-              id="leisure"
-              label={t(remaining < 0 ? 'guard.stats.over' : 'guard.stats.left')}
-              title={formatMinutes(Math.abs(remaining), t)}
-              over={remaining < 0}
-              note={t('guard.stats.used', {
-                used: formatMinutes(used, t),
-                granted: formatMinutes(granted, t),
-              })}
-            />
-          ) : (
-            <MainPanel
-              id="leisure"
-              title={t('guard.stats.uncounted')}
-              note={t('guard.why.empty')}
-            />
-          )}
           <WeekStats stats={stats} today={day.today} />
         </div>
         <div className="flex min-w-0 flex-col gap-10">

@@ -32,4 +32,5 @@ export {
   type WakeLogRow,
   type WakeStats,
 } from './logs';
+export { sleepBefore, type SleepSpan } from './sleep-span';
 export { toneLoop, TONE_SOUNDS } from './tones';

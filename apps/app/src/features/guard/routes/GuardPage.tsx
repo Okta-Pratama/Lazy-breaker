@@ -45,20 +45,27 @@ export function Component() {
         title={t('guard.title')}
         actions={
           <Button asChild variant="ghost" size="icon" className="-mr-3">
-            <Link to="/settings/guard" state={BACK} aria-label={t('guard.settings.title')}>
+            <Link
+              to="/settings/guard"
+              state={BACK}
+              aria-label={t('settings.open', { name: t('settings.sections.guard') })}
+            >
               <Settings2 aria-hidden="true" strokeWidth={1.75} />
             </Link>
           </Button>
         }
       />
       {platform.wakeAlarm.isSupported() ? null : (
-        <AppOnlyNotice title={t(`guard.${where}Title`)} description={t(`guard.${where}Note`)} />
+        <AppOnlyNotice
+          title={t(`guard.${where}Title`)}
+          {...(where === 'desktop' ? { description: t('guard.desktopNote') } : {})}
+        />
       )}
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
-        <div className="flex min-w-0 flex-col gap-10">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-9 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-x-14">
+        <div className="flex min-w-0 flex-col gap-9">
           <AlarmOverview />
         </div>
-        <div className="flex min-w-0 flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-9">
           {rows && day && guard && schedule && ctx ? (
             <>
               <LockSection

@@ -5,19 +5,22 @@ import {
   zonedDateTimeToInstant,
   type FinanceExpenseRow,
 } from '@lazy-breaker/core';
-import { Button, cn, ConfirmDialog, TextField } from '@lazy-breaker/ui';
+import { Button, cn, ConfirmDialog } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
+import { ReceiptPicture } from '@/shared/pictures/ReceiptPicture';
+import { DateRow, TextRow } from '@/shared/SettingRows';
 import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
 import { formatRupiah } from '../lib/format';
 import { pocketName, spendOptions } from '../lib/pockets';
 import type { FinanceState } from '../lib/use-finance';
-import { AmountField } from './AmountField';
+import { AmountHead } from './AmountHead';
+import { Keypad } from './Keypad';
 import { PocketPicker } from './PocketPicker';
 
 type Field = 'amount' | 'pocket' | 'date';
@@ -27,11 +30,13 @@ export function ExpenseForm({
   state,
   expense,
   initialPocket,
+  initialAmount,
   backTo,
 }: {
   state: FinanceState;
   expense: FinanceExpenseRow | undefined;
   initialPocket: string | null;
+  initialAmount: number;
   backTo: string;
 }) {
   const { t } = useTranslation();
@@ -40,7 +45,7 @@ export function ExpenseForm({
   const undoable = useUndoableAction();
   const undoableDelete = useUndoable();
   const oldDay = expense ? toLocalDay(expense.spent_at, state.timeZone) : null;
-  const [amount, setAmount] = useState(expense?.amount ?? 0);
+  const [amount, setAmount] = useState(expense?.amount ?? initialAmount);
   const [picked, setPicked] = useState<string | null>(expense?.pocket_id ?? initialPocket);
   const [day, setDay] = useState(oldDay ?? state.today);
   const [note, setNote] = useState(expense?.note ?? '');
@@ -125,7 +130,9 @@ export function ExpenseForm({
     <>
       <form ref={form} onSubmit={(e) => void submit(e)} className={SAVE_FORM_CLASS} noValidate>
         <div className="flex max-w-2xl min-w-0 flex-col gap-6">
-          <AmountField
+          <AmountHead
+            title={t(expense ? 'finance.expense.editTitle' : 'finance.expense.title')}
+            picture={<ReceiptPicture />}
             value={amount}
             onChange={(v) => {
               setAmount(v);
@@ -142,27 +149,33 @@ export function ExpenseForm({
             }}
             error={errors.includes('pocket') ? t('finance.expense.pocketError') : null}
           />
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-            <TextField
+          <ul className="-mt-2 divide-y border-b">
+            <TextRow
               label={t('finance.note')}
               placeholder={t('finance.expense.notePlaceholder')}
               maxLength={200}
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={setNote}
             />
-            <TextField
+            <DateRow
               label={t('finance.expense.date')}
-              type="date"
               min={earliest}
               max={latest}
               value={day}
               error={dayValid && !errors.includes('date') ? null : t('finance.expense.dateError')}
-              onChange={(e) => {
-                setDay(e.target.value);
+              onChange={(value) => {
+                setDay(value);
                 fixed('date');
               }}
             />
-          </div>
+          </ul>
+          <Keypad
+            value={amount}
+            onChange={(v) => {
+              setAmount(v);
+              fixed('amount');
+            }}
+          />
         </div>
         <SaveBar>
           {preview && chosen ? (

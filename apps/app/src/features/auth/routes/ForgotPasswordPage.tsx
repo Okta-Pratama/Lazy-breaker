@@ -30,6 +30,7 @@ export function Component() {
 
   return (
     <AuthLayout
+      door="key"
       title={t('auth.forgot.title')}
       description={t('auth.forgot.description')}
       footer={

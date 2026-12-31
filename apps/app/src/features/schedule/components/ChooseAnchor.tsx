@@ -1,10 +1,11 @@
 import type { LocalDay, RowOf } from '@lazy-breaker/core';
 import { EmptyState, ListRow, ROW_LINK_CLASS } from '@lazy-breaker/ui';
-import { ChevronRight, Footprints } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { Page } from '@/shared/Page';
+import { RowArrow } from '@/shared/RowArrow';
 import { useBackState, type BackState } from '@/shared/use-back-to';
+import { TrailPicture } from '@/shared/pictures/TrailPicture';
 import { describeRepeat } from '../lib/describe';
 import { formatDay, formatWallClock } from '../lib/time';
 
@@ -37,6 +38,7 @@ export function ChooseAnchor({
     );
   return (
     <Page
+      picture={<TrailPicture />}
       title={t('schedule.steps.choose')}
       description={t('schedule.steps.explain')}
       backTo={origin.back}
@@ -44,7 +46,6 @@ export function ChooseAnchor({
     >
       {anchors.length === 0 ? (
         <EmptyState
-          icon={Footprints}
           title={t('schedule.steps.noAnchor')}
           description={t('schedule.steps.noAnchorHint')}
           action={{
@@ -69,13 +70,7 @@ export function ChooseAnchor({
                   e.rrule ? describeRepeat(e, locale, t) : formatDay(e.start_date, locale),
                   ...(steps > 0 ? [t('schedule.steps.count', { count: steps })] : []),
                 ].join(', ')}
-                control={
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-[18px] text-muted-foreground"
-                    strokeWidth={1.75}
-                  />
-                }
+                control={<RowArrow />}
               />
             );
           })}

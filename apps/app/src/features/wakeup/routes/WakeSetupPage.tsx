@@ -2,6 +2,7 @@ import { Skeleton } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/app/use-platform';
 import { Page, UnsupportedOnPlatform } from '@/shared/Page';
+import { AlarmPicture } from '@/shared/pictures/AlarmPicture';
 import { WakeSetup } from '../components/WakeSetup';
 import { useWakePermissions } from '../lib/use-wake-permissions';
 
@@ -15,14 +16,14 @@ export function Component() {
 
   if (!wakeAlarm.isSupported()) {
     return (
-      <Page title={t('wakeup.setup.title')} backTo={HOME}>
+      <Page picture={<AlarmPicture />} title={t('wakeup.setup.title')} backTo={HOME}>
         <UnsupportedOnPlatform feature={t('wakeup.title')} capability="wakeUp" />
       </Page>
     );
   }
   if (!permissions) {
     return (
-      <Page title={t('wakeup.setup.title')} backTo={HOME}>
+      <Page picture={<AlarmPicture />} title={t('wakeup.setup.title')} backTo={HOME}>
         <Skeleton className="h-64 w-full max-w-xl" />
       </Page>
     );

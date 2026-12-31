@@ -103,7 +103,13 @@ describe('Perkembangan', () => {
       within(days).getByRole('radio', { name: /^Selasa, 3\sjam, target tercapai$/ }),
     );
     expect(within(days).getByText(/^Selasa, 3\sjam, target tercapai$/)).toBeVisible();
-    const types = within(days).getByRole('list', { name: 'Per jenis' });
+    // Hanya hari yang mencapai target yang berbunga, dan hari tanpa fokus tinggal tanahnya.
+    const plants = [...days.querySelectorAll<SVGElement>('[data-plant]')].map(
+      (plant) => plant.dataset.plant,
+    );
+    expect(plants).toEqual(['empty', 'empty', 'empty', 'empty', 'empty', 'bloom', 'leaf']);
+
+    const types = await region('Untuk apa saja');
     expect(within(types).getAllByRole('listitem')).toHaveLength(1);
     expect(types).toHaveTextContent(/Ngoding.*4\sjam 30\smnt/);
 
@@ -115,7 +121,6 @@ describe('Perkembangan', () => {
     const score = await region('Skor hari ini');
     expect(within(score).getByText('50', { exact: true })).toBeInTheDocument();
     expect(within(score).getByText('50 dari 100')).toBeInTheDocument();
-    expect(within(score).getByText('1 jam 30 mnt dari target 3 jam')).toBeInTheDocument();
 
     const map = await region('12 minggu terakhir');
     expect(
@@ -125,7 +130,7 @@ describe('Perkembangan', () => {
       '1 hari',
     );
 
-    const hours = await region('Jam berapa kamu paling fokus');
+    const hours = await region('Paling fokus');
     // Empat jam sama banyaknya: yang paling pagi yang disebut.
     expect(within(hours).getByText(/^Paling banyak pukul 08\.00 sampai 09\.00/)).toBeVisible();
     expect(within(hours).getByText('4 dari 5')).toBeInTheDocument();
@@ -152,7 +157,7 @@ describe('Perkembangan', () => {
     // Targetnya ikut hilang; waktunya tidak.
     await waitFor(() => expect(screen.queryByText('Ngoding hari ini')).toBeNull());
     expect(await region('Waktu fokus 4 jam 30 mnt')).toBeInTheDocument();
-    expect(within(await region('Tiap hari')).getByText('Ngoding')).toBeInTheDocument();
+    expect(within(await region('Untuk apa saja')).getByText('Ngoding')).toBeInTheDocument();
   }, 20_000);
 
   it('target diubah, ditambah, yang ganda ditolak, dan yang dihapus bisa diurungkan', async () => {
@@ -221,19 +226,14 @@ describe('Perkembangan', () => {
     expect(lines[2]).toBe(`2026-12-09,08:00,09:30,Ngoding,Timer,90,0,"'=SUM(A1), ""rapi""",4`);
   }, 20_000);
 
-  it('Hari Ini memakai skor yang sama, dengan rincian yang sama', async () => {
+  it('Hari Ini menulis waktu fokus yang sama, tanpa skor, dan membuka Perkembangan', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/');
     await seed(db);
-    const card = await region('Sejauh ini');
-    await user.click(
-      await within(card).findByRole('button', { name: 'Skor hari ini 50 dari 100' }),
-    );
-    const detail = await screen.findByRole('dialog', { name: 'Skor hari ini' });
-    expect(within(detail).getByText('50 dari 100')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await user.click(within(card).getByRole('link', { name: 'Waktu fokus' }));
+    const card = await region('Ringkasan');
+    expect(await within(card).findByText(/^1\sjam 30\smnt$/)).toBeInTheDocument();
+    expect(within(card).queryByText(/Skor/)).toBeNull();
+    await user.click(within(card).getByRole('link', { name: 'Fokus hari ini' }));
     expect(
       await screen.findByRole('heading', { name: 'Perkembangan', level: 1 }),
     ).toBeInTheDocument();

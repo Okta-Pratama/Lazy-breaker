@@ -29,13 +29,16 @@ export function DoneToggle({
       aria-label={label}
       onClick={onToggle}
       // Tautan judulnya membentang sebaris penuh; tombol ini harus tetap di atasnya.
-      className={cn('z-10 -m-[0.6875rem]', className)}
+      // Lebarnya tidak ikut kolom yang sempit, supaya bidang sentuhnya tetap 44px.
+      className={cn('z-10 -m-[0.6875rem] max-w-none', className)}
     >
       <Icon
         aria-hidden="true"
         className={cn(
           'size-[1.375rem]',
-          done ? 'animate-in text-foreground duration-200 zoom-in-75' : 'text-muted-foreground',
+          done
+            ? 'animate-in text-card duration-200 zoom-in-75 [&>circle]:fill-done [&>circle]:stroke-done'
+            : 'text-muted-foreground',
         )}
         strokeWidth={1.75}
       />

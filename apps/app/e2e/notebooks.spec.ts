@@ -30,24 +30,25 @@ test('Buku sendiri: tulis, lanjut ke halaman kedua, gabung dengan perangkat lain
   await signIn(page, email, password);
   await finishOnboarding(page);
   await page.goto('/focus?view=books');
-  await page.getByRole('button', { name: 'Buku baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Buku/ }).click();
   await page.getByLabel('Judul').fill('Basis Data');
   await page.getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page).toHaveURL(/\/notebooks\/[0-9a-f-]{36}$/);
   const bookId = page.url().split('/').pop() ?? '';
 
-  // 1. Dua puluh dua baris tidak muat di satu halaman: sisanya pindah, kursornya ikut.
+  // 1. Tiga puluh tujuh baris tidak muat di satu halaman: sisanya pindah, kursornya ikut.
   const sheets = page.locator('.nb-page');
   await sheets.first().getByText('Tulis di sini').click({ force: true });
   await page.keyboard.type('Baris 1');
-  for (let i = 2; i <= 22; i++) {
+  for (let i = 2; i <= 37; i++) {
     await page.keyboard.press('Enter');
     await page.keyboard.type(`Baris ${String(i)}`);
   }
   await expect(sheets).toHaveCount(2);
-  await expect(sheets.first()).not.toContainText('Baris 22');
-  await expect(sheets.nth(1)).toContainText('Baris 21');
-  await expect(sheets.nth(1)).toContainText('Baris 22');
+  await expect(sheets.first()).not.toContainText('Baris 37');
+  await expect(sheets.nth(1)).toContainText('Baris 36');
+  await expect(sheets.nth(1)).toContainText('Baris 37');
 
   const serverPages = async () => {
     const { data, error } = await other
@@ -60,7 +61,7 @@ test('Buku sendiri: tulis, lanjut ke halaman kedua, gabung dengan perangkat lain
   };
   await expect
     .poll(async () => (await serverPages())[1]?.plain_text ?? '', { timeout: 45_000 })
-    .toContain('Baris 22');
+    .toContain('Baris 37');
 
   // 2. Perangkat lain menambah kotak di halaman kedua selagi peramban ini offline dan mengetik.
   await page.context().setOffline(true);
@@ -96,7 +97,7 @@ test('Buku sendiri: tulis, lanjut ke halaman kedua, gabung dengan perangkat lain
   if (sent.error) throw sent.error;
   await page.context().setOffline(false);
   await expect(sheets.nth(1)).toContainText('Dari perangkat lain', { timeout: 60_000 });
-  await expect(sheets.nth(1)).toContainText('Baris 22 ditulis offline');
+  await expect(sheets.nth(1)).toContainText('Baris 37 ditulis offline');
   await expect
     .poll(async () => JSON.stringify((await serverPages())[1]?.content), { timeout: 60_000 })
     .toMatch(/Dari perangkat lain.*ditulis offline|ditulis offline.*Dari perangkat lain/);
@@ -108,5 +109,5 @@ test('Buku sendiri: tulis, lanjut ke halaman kedua, gabung dengan perangkat lain
   await page.getByRole('searchbox').fill('ditulis offline');
   await page.getByRole('link', { name: /Basis Data/ }).click();
   await expect(page).toHaveURL(new RegExp(`/notebooks/${bookId}\\?page=${second.id}`));
-  await expect(sheets.nth(1)).toContainText('Baris 22 ditulis offline');
+  await expect(sheets.nth(1)).toContainText('Baris 37 ditulis offline');
 });

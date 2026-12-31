@@ -3,6 +3,7 @@ import { Button, Sheet, SheetContent, SheetDescription, SheetHeader } from '@laz
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { AlarmPicture } from '@/shared/pictures/AlarmPicture';
 
 const UNTIL: readonly MuteChoice[] = ['hours', 'tomorrow', 'manual'];
 const MODES = ['vibrate', 'silent'] as const;
@@ -27,7 +28,9 @@ export function MuteSheet({
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <SheetContent>
-        <SheetHeader closeLabel={t('common.close')}>{t('wakeup.mute.title')}</SheetHeader>
+        <SheetHeader picture={<AlarmPicture />} closeLabel={t('common.close')}>
+          {t('wakeup.mute.title')}
+        </SheetHeader>
         <SheetDescription className="mt-0">
           {t(afterEmergency ? 'wakeup.mute.done' : 'wakeup.mute.description')}
         </SheetDescription>

@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/coach. Jangan diedit.
-// source-hash: 49ce1aa2e605af7a
+// source-hash: cea203dbcb1c207c
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -6281,6 +6281,16 @@ var cardCommentsRowSchema = object({
 	body: string().min(1).max(4e3),
 	mentions: array(uuid)
 });
+/** Lampiran tugas (About #249): berkas di bucket `card-files`, atau tautan. */
+var cardAttachmentsRowSchema = object({
+	...inSpace,
+	card_id: uuid,
+	name: string().min(1).max(200),
+	url: string().max(2e3).regex(/^https?:\/\/\S+$/i).nullable(),
+	file_path: string().max(300).nullable(),
+	mime_type: string().max(150).nullable(),
+	size_bytes: int().nonnegative().nullable()
+});
 /** Rapat tim (About #180). `user_id` = pembuat; waktunya jam dinding di `timezone`. */
 var spaceMeetingsRowSchema = object({
 	...inSpace,
@@ -6382,9 +6392,11 @@ var boardColumnsRowSchema = object({
 });
 object({
 	id: string().min(1),
-	text: string().min(1).max(200),
-	done: boolean()
-});
+	text: string().max(200),
+	done: boolean(),
+	/** Baris ini judul: butir sesudahnya milik checklist itu (About #250). */
+	title: literal(true).optional()
+}).refine((row) => row.title === true || row.text.length > 0);
 var cardsRowSchema = object({
 	...inSpace,
 	board_id: uuid,
@@ -6587,6 +6599,25 @@ var guardEventsRowSchema = object({
 /** Rupiah bulat. */
 var rupiah = number().int().refine(Number.isSafeInteger);
 var note = nullable(string().max(200));
+/** Project tim, wadah catatan uangnya (About #251). */
+var spaceProjectsRowSchema = object({
+	...inSpace,
+	name: string().min(1).max(80),
+	budget: rupiah.positive().nullable()
+});
+/** Uang masuk atau keluar milik tim; `user_id` = pencatatnya, tanpa project = Umum. */
+var spaceMoneyRowSchema = object({
+	...inSpace,
+	project_id: uuid.nullable(),
+	card_id: uuid.nullable(),
+	kind: _enum(["in", "out"]),
+	amount: rupiah.positive(),
+	entry_date: date$1(),
+	note,
+	receipt_path: string().max(300).nullable(),
+	receipt_name: string().max(200).nullable(),
+	receipt_type: string().max(150).nullable()
+});
 var financeGoalsRowSchema = object({
 	...syncable,
 	name: string().min(1).max(60),
@@ -6725,6 +6756,9 @@ var rowSchemas$1 = {
 	board_columns: boardColumnsRowSchema,
 	cards: cardsRowSchema,
 	card_comments: cardCommentsRowSchema,
+	card_attachments: cardAttachmentsRowSchema,
+	space_projects: spaceProjectsRowSchema,
+	space_money: spaceMoneyRowSchema,
 	space_activity: spaceActivityRowSchema,
 	activity_sessions: activitySessionsRowSchema,
 	space_meetings: spaceMeetingsRowSchema,

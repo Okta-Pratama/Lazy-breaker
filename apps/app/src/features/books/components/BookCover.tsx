@@ -1,32 +1,34 @@
 import { cn } from '@lazy-breaker/ui';
 import { useState } from 'react';
-import { COVER_CLASS } from '@/shared/cover';
+import { BOOK_CLASS } from '@/shared/cover';
 import { useCoverUrl } from '../lib/hooks';
 
-// Motif yang sama dengan sampul buku sendiri. Yang biru tidak dipakai: biru berarti "sekarang".
-const PATTERNS = [COVER_CLASS.charcoal, COVER_CLASS.paper, COVER_CLASS.slate];
+const COLORS = ['book-violet', 'book-coral', ...Object.values(BOOK_CLASS)];
 
-function patternFor(title: string): string {
+function colorFor(title: string): string {
   let hash = 0;
   for (const char of title) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
-  return PATTERNS[(hash >>> 16) % PATTERNS.length] ?? COVER_CLASS.charcoal;
+  return COLORS[(hash >>> 16) % COLORS.length] ?? BOOK_CLASS.charcoal;
 }
 
 /**
- * Sampul dari Storage (sekali diekstrak saat ditambahkan). Tanpa sampul / offline: motif polos,
- * supaya tidak ada gambar rusak. Judulnya tidak ditulis di sini karena selalu ada di sebelahnya.
+ * Sampul dari Storage (sekali diekstrak saat ditambahkan). Tanpa sampul / offline: warna polos,
+ * supaya tidak ada gambar rusak. Judulnya hanya ditulis di rak; di tempat lain ada di sebelahnya.
  */
 export function BookCover({
   title,
   coverPath,
+  titled = false,
   className,
 }: {
   title: string;
   coverPath: string | null;
+  /** Di rak: judulnya ditulis di sampul yang tidak bergambar. */
+  titled?: boolean;
   className?: string;
 }) {
   const { url, refresh } = useCoverUrl(coverPath);
-  // Disimpan per URL: URL baru (diperbarui atau diminta ulang) dicoba lagi, bukan motif selamanya.
+  // Disimpan per URL: URL baru (diperbarui atau diminta ulang) dicoba lagi, bukan polos selamanya.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [retried, setRetried] = useState(false);
   const failed = url !== null && url === failedUrl;
@@ -47,7 +49,7 @@ export function BookCover({
           className="size-full object-cover"
           onError={() => {
             setFailedUrl(url);
-            // Sekali minta URL baru (yang lama mungkin kedaluwarsa); gagal lagi = motif.
+            // Sekali minta URL baru (yang lama mungkin kedaluwarsa); gagal lagi = polos.
             if (!retried) {
               setRetried(true);
               refresh();
@@ -57,10 +59,18 @@ export function BookCover({
       ) : (
         <div
           className={cn(
-            'relative size-full before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-black/10',
-            patternFor(title),
+            'relative size-full before:absolute before:inset-y-0 before:left-0 before:w-[8%] before:bg-black/18',
+            colorFor(title),
           )}
-        />
+        >
+          {titled ? (
+            <span className="block pt-[14%] pr-[6%] pl-[16%]">
+              <span className="line-clamp-5 text-[13px] leading-snug max-[359px]:text-xs font-semibold wrap-break-word hyphens-auto">
+                {title}
+              </span>
+            </span>
+          ) : null}
+        </div>
       )}
     </div>
   );

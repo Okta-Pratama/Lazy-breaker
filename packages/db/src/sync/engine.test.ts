@@ -309,6 +309,49 @@ describe('SyncEngine', () => {
     expect(engine.getStatus().state).toBe('idle');
   });
 
+  describe('kapan terakhir tersinkron', () => {
+    it('diingat setelah aplikasi dibuka ulang, juga saat offline', async () => {
+      await engine.syncNow();
+      const last = engine.getStatus().lastSyncedAt;
+      expect(last).not.toBeNull();
+
+      gateway.setOnline(false);
+      const reopened = new SyncEngine({ db, gateway, now });
+      await reopened.syncNow();
+      expect(reopened.getStatus()).toMatchObject({ state: 'offline', lastSyncedAt: last });
+    });
+
+    it('sebelum unduhan sesi ini selesai, datanya belum dianggap terbaru', async () => {
+      await engine.syncNow();
+      expect(engine.getStatus().fresh).toBe(true);
+
+      gateway.setOnline(false);
+      const reopened = new SyncEngine({ db, gateway, now });
+      await reopened.syncNow();
+      expect(reopened.getStatus().fresh).toBe(false);
+      gateway.setOnline(true);
+      await reopened.syncNow();
+      expect(reopened.getStatus().fresh).toBe(true);
+    });
+
+    it('ikut hilang bersama data akunnya', async () => {
+      await engine.syncNow();
+      await db.delete();
+      await db.open();
+      await engine.refreshCounts();
+      expect(engine.getStatus()).toMatchObject({ lastSyncedAt: null, fresh: false });
+    });
+
+    it('mengirim saja tidak mengubahnya', async () => {
+      await engine.syncNow();
+      const last = engine.getStatus().lastSyncedAt;
+      await writeLocal(db, 'boards', board('Baru'));
+      await engine.pushNow();
+      expect(gateway.pushCalls).toBe(1);
+      expect(engine.getStatus().lastSyncedAt).toBe(last);
+    });
+  });
+
   it('pemicu sync bersamaan tidak berjalan paralel: baris terkirim sekali, sisanya digabung', async () => {
     await writeLocal(db, 'boards', board('Sekali'));
     const [, b, c] = await Promise.all([engine.syncNow(), engine.syncNow(), engine.syncNow()]);

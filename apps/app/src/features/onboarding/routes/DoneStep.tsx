@@ -56,12 +56,14 @@ export function Component() {
       busy={busy}
     >
       <div className="flex flex-1 flex-col gap-6">
-        <ol className="flex flex-col gap-3">
+        <ol className="divide-y border-y">
           {LOOP.map(({ key, icon: Icon }, index) => (
-            <li key={key} className="flex items-start gap-4 rounded-xl border bg-card p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
-                <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-              </span>
+            <li key={key} className="flex items-start gap-4 py-4">
+              <Icon
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0 text-sky"
+                strokeWidth={1.75}
+              />
               <div className="flex flex-col gap-1">
                 <p className="font-medium">
                   <span className="sr-only">{index + 1}. </span>

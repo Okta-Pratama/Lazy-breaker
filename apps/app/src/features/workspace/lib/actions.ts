@@ -2,24 +2,6 @@ import type { TemplateId } from '@lazy-breaker/core';
 import type { LazyBreakerDb, Repository, WhiteboardRemote } from '@lazy-breaker/db';
 import type { WhiteboardRow } from './hooks';
 
-export type WhiteboardSort = 'updated' | 'title' | 'created';
-
-/** Disematkan di atas, lalu sesuai urutan pilihan. */
-export function sortWhiteboards(rows: WhiteboardRow[], sort: WhiteboardSort, locale: string) {
-  const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
-  return [...rows].sort((a, b) => {
-    if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
-    if (sort === 'title') return collator.compare(a.title, b.title);
-    const key = sort === 'created' ? 'created_at' : 'updated_at';
-    return b[key].localeCompare(a[key]);
-  });
-}
-
-export function filterWhiteboards(rows: WhiteboardRow[], query: string, locale: string) {
-  const q = query.trim().toLocaleLowerCase(locale);
-  return q ? rows.filter((r) => r.title.toLocaleLowerCase(locale).includes(q)) : rows;
-}
-
 export const TITLE_MAX = 120;
 
 /**

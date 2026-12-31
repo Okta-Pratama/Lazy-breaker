@@ -112,9 +112,9 @@ describe('Saran mingguan', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Perkembangan' }, { timeout: 15_000 }),
     ).toBeInTheDocument();
-    expect(
-      await screen.findByRole('link', { name: 'Mau saran dari AI seminggu sekali?' }),
-    ).toHaveAttribute('href', '/coach');
+    const row = await screen.findByRole('link', { name: 'Saran mingguan' });
+    expect(row).toHaveAttribute('href', '/coach');
+    expect(row.closest('li')).toHaveTextContent('Mau saran dari AI seminggu sekali?');
 
     await enableCoach(app.db);
     expect(
@@ -122,9 +122,8 @@ describe('Saran mingguan', () => {
     ).toBeInTheDocument();
 
     await app.db.rows('coach_reports').put(reportRow());
-    const tips = await screen.findByRole('link', { name: '3 saran untukmu' });
-    expect(tips.closest('li')).toHaveTextContent('Minggu yang solid, kamu konsisten ngoding pagi.');
-    await userEvent.click(tips);
+    expect(await screen.findByText('3 saran untukmu')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Saran mingguan' }));
     expect(await screen.findByRole('link', { name: 'Kembali' })).toHaveAttribute(
       'href',
       '/focus/stats',

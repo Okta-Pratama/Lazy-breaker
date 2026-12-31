@@ -25,6 +25,8 @@ describe('can (matriks 11 §3.1)', () => {
     ['edit_content', true, true, true, false],
     ['comment', true, true, true, true],
     ['use_timer', true, true, true, false],
+    ['add_deposit', true, true, true, false],
+    ['manage_money', true, true, false, false],
     ['see_presence', true, true, true, true],
     ['see_all_reports', true, true, false, false],
     ['invite', true, true, false, false],

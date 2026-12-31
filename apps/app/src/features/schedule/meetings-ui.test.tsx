@@ -3,8 +3,7 @@ import { wakeupSettingsSchema } from '@lazy-breaker/core';
 import type { LazyBreakerDb } from '@lazy-breaker/db';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
-import { useActiveSpaceStore } from '@/features/spaces';
+import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
 const TEAM = '0193a000-0000-7000-8000-00000000aaaa';
@@ -12,10 +11,6 @@ const OTHER = '22222222-2222-4222-8222-222222222222';
 const MEETING = '0193a000-0000-7000-8000-00000000bbbb';
 const TS = '2026-12-01T00:00:00.000Z';
 const sys = { created_at: TS, updated_at: TS, deleted_at: null };
-
-afterEach(() => {
-  useActiveSpaceStore.setState({ activeSpaceId: null });
-});
 
 function member(userId: string, role: SpaceRole, n: number): RowOf<'space_members'> {
   return {

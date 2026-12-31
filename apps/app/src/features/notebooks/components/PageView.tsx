@@ -34,7 +34,7 @@ const RULES = Array.from(
 
 type PlacedBox = Exclude<KnownBox, { kind: 'ink' }>;
 
-/** Satu lembar buku. Isinya selalu 480 × 679 satuan; `scale` hanya memperbesarnya. */
+/** Satu lembar buku. Isinya selalu 716 × 1099 satuan; `scale` hanya memperbesarnya. */
 export function PageView({
   page,
   number,
@@ -177,7 +177,7 @@ export function PageView({
               ) : (
                 <div className="relative flex size-full items-center justify-center overflow-hidden rounded-md border bg-card text-muted-foreground">
                   <Shapes
-                    aria-label={t('workspace.heading')}
+                    aria-label={t('focus.shelf.board')}
                     className="size-6"
                     strokeWidth={1.5}
                   />

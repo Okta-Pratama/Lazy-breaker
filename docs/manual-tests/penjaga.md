@@ -15,15 +15,21 @@
 - [ ] Alarm Lazybreaker tetap berbunyi saat HP senyap.
 
 ## Alarm darurat
-- [ ] Alarm 2 menit lagi → **Jangan bunyikan** → Getar saja → **Bungkam alarm**. HP hanya bergetar dan pemberitahuan muncul.
+- [ ] Alarm 2 menit lagi → **Jangan bunyikan** → Getar saja → **Matikan sementara**. HP hanya bergetar dan pemberitahuan muncul.
 - [ ] Ulangi dengan Diam total: tidak ada bunyi dan getar, pemberitahuan tetap muncul.
-- [ ] Selama dibungkam, Alarm dan Hari Ini menuliskan sampai kapan. **Nyalakan lagi** mengembalikannya.
+- [ ] Selama dimatikan sementara, Alarm dan Hari Ini menuliskan sampai kapan, dan Alarm juga menulis kapan berbunyi lagi. **Bunyikan lagi** mengembalikannya.
 - [ ] Alarm biasa berbunyi → buka soal hitungannya sampai keyboard tampil. Tombol **Darurat** tetap terlihat.
-- [ ] Tahan 1 detik: alarm tetap berbunyi. Tahan 3 detik: bunyi dan getar berhenti, lalu aplikasi menawarkan membungkam alarm lain.
-- [ ] Alarm → **30 hari terakhir** menulis "Dihentikan darurat 1 kali", tanpa bonus bangun.
+- [ ] Tahan 1 detik: alarm tetap berbunyi. Tahan 3 detik: bunyi dan getar berhenti, lalu aplikasi menawarkan mematikan alarm lain.
+- [ ] Alarm → baris terakhir kartu **Alarm** menulis "Dihentikan darurat 1 kali", tanpa bonus bangun.
+
+## Tampilan jam beker (About #265)
+- [ ] Jarum jam beker menunjuk jam yang sama dengan angka besarnya.
+- [ ] Dengan jadwal tidur 22.30 dan alarm 05.00: tertulis 22.30, 6 jam 30 mnt, 05.00. Hapus jadwal tidurnya: baris itu dan lengkungnya hilang.
+- [ ] Di HP, ketuk jam besar di Tambah alarm: pemilih jam Android terbuka.
+- [ ] Pakai satu aplikasi yang dibatasi beberapa menit: menitnya bertambah di kartu Waktu Santai.
 
 ## Alarm yang tidak boleh salah
-- [ ] Tambah alarm jam tetap 2 menit lagi, kosongkan semua harinya. Di atas Simpan tertulis "Berbunyi hari ini …". Sesudah berbunyi, sakelarnya mati sendiri.
+- [ ] Tambah alarm jam tetap 2 menit lagi, kosongkan semua harinya. Di bawah jamnya tertulis "Berbunyi hari ini …". Sesudah berbunyi, sakelarnya mati sendiri.
 - [ ] Nyalakan lagi alarm yang tadi: pesannya "berbunyi besok …", dan besoknya benar berbunyi.
 - [ ] Buat alarm **Ikut jadwal** untuk jadwal yang mulai 15 menit lagi. Pilihan awalnya "10 mnt sebelum mulai" dan berbunyi 10 menit sebelumnya.
 - [ ] Di formulir alarm, buka **Suara dan tunda** → ganti suara dan volume → **Dengarkan**. Yang terdengar suara dan volume yang sedang dipilih, bukan yang tersimpan.
@@ -37,7 +43,7 @@
 - [ ] Tombol kembali HP saat memasang kunci mundur satu langkah, bukan keluar.
 
 ## Izin di HP ini
-- [ ] Lainnya → Pengaturan → **Izin di HP ini**. Jumlah di barisnya ("x dari 8 diberikan") sama dengan yang bertanda Diberikan di halamannya.
-- [ ] Tekan **Izinkan** di tiap izin yang belum: layar pengaturan Android yang benar terbuka. Sesudah diberikan dan kembali, tandanya berubah sendiri.
+- [ ] Lainnya → Pengaturan → **Izin di HP ini**. Jumlah di barisnya ("x dari 8 diizinkan") sama dengan isi "Sudah diizinkan" di halamannya. Yang belum ada di urutan pertama.
+- [ ] Tekan **Izinkan** di tiap izin yang belum: layar pengaturan Android yang benar terbuka. Sesudah diizinkan dan kembali, barisnya pindah sendiri.
 - [ ] Cabut satu izin dari pengaturan Android, lalu buka lagi halamannya: tombol **Izinkan** muncul kembali.
 - [ ] Dari layar kunci aplikasi, tombol untuk mulai fokus membuka Produktif di tab **Fokus**.

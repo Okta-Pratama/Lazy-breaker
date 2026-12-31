@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Lazybreaker",
-    "tagline": "Bikin malas jadi lebih repot daripada produktif."
+    "tagline": "Lebih mudah fokus, lebih sulit menunda."
   },
   "landing": {
     "skip": "Lewati ke isi",
@@ -11,7 +11,7 @@
       "download": "Unduh"
     },
     "signIn": "Masuk",
-    "tryWeb": "Coba via web",
+    "tryWeb": "Coba gratis",
     "openApp": "Buka aplikasi",
     "duration": {
       "m": "{{m}} menit",
@@ -19,172 +19,80 @@
       "hm": "{{h}} jam {{m}} menit"
     },
     "hero": {
-      "body": "Lazybreaker menyatukan jadwal, sholat, tugas, catatan, bacaan, dan uangmu. Fokus {{focus}} menit dibayar {{reward}} menit Waktu Santai. Nekat buka Instagram? Tunggu {{wait}} detik, dapat {{grant}} menit, besok dipotong {{cost}}.",
-      "download": "Unduh aplikasi",
-      "note": "Gratis dan langsung dipakai di browser. Tanpa memasang apa pun.",
-      "soon": "Gratis, langsung di browser. Pemblokir aplikasi dan alarm menyusul lewat aplikasi Android dan Windows."
+      "body": "Jadwal, tugas, catatan, dan keuanganmu dalam satu aplikasi. Selesaikan pekerjaanmu dulu, lalu nikmati waktu santai dengan tenang.",
+      "download": "Unduh aplikasi"
     },
     "now": {
       "clock": "Sekarang {{time}}.",
-      "left": "Harimu tinggal {{left}}.",
-      "scale": "Satu garis, {{count}} menit",
-      "ahead": "{{span}} lagi",
-      "ago": "{{span}} lalu",
-      "same": "sekarang"
+      "left": "Hari ini masih tersisa {{left}}."
     },
-    "day": {
-      "title": "Satu hari, dari alarm sampai tidur",
-      "body": "Gulir pelan: jarum birunya ikut jalan. Satu garis, 10 menit.",
-      "soonAndroid": "Segera di Android",
-      "soonBoth": "Segera di Android dan Windows",
-      "stops": {
-        "wakeup": {
-          "title": "Alarm yang minta bukti",
-          "body": "Wake Up baru diam setelah tiga soal terjawab, jadi tidak bisa dimatikan sambil merem."
-        },
-        "routine": {
-          "title": "Kuliah {{lecture}}, jadi mandi {{start}}",
-          "body": "Isi lama mandi, sarapan, dan perjalanan. Jadwal menghitung mundur kapan kamu harus mulai."
-        },
-        "workspace": {
-          "title": "Catatan boleh berantakan",
-          "body": "Workspace menampung coretan, catatan Cornell, mind map, dan tabel. Tersimpan sendiri, tetap jalan saat offline."
-        },
+    "features": {
+      "title": "Satu aplikasi untuk mengatur harimu",
+      "items": {
         "schedule": {
-          "title": "Bentrok ketahuan sebelum hari-H",
-          "body": "Waktu sholat masuk sendiri sesuai kotamu. Dua janji di jam yang sama langsung diberi tanda."
+          "title": "Jadwal sehari di satu tempat",
+          "body": "Kuliah, kerja, sampai waktu istirahat. Kamu diingatkan sebelum mulai, dan diberi tahu kalau ada yang bentrok."
         },
-        "finance": {
-          "title": "Makan siang dulu, sisanya tetap kelihatan",
-          "body": "Keuangan membagi gaji ke pos-pos. Begitu belanja dicatat, sisa posnya langsung berkurang."
+        "tasks": {
+          "title": "Tugas selesai satu per satu",
+          "body": "Lihat apa yang perlu dikerjakan hari ini. Di dalam tim, terlihat juga siapa mengerjakan apa."
         },
-        "focus": {
-          "title": "Kerja dihitung, santai dibayar",
-          "body": "Mulai timer dari kartu tugas di Produktif. Setiap {{focus}} menit fokus jadi {{reward}} menit Waktu Santai."
+        "money": {
+          "title": "Uang terbagi sejak awal",
+          "body": "Tentukan jatah makan, kos, dan tabungan. Setiap habis belanja, sisanya langsung terlihat."
         },
-        "team": {
-          "title": "Kelihatan siapa mengerjakan apa",
-          "body": "Ruang Tim punya papan tugas bersama. Tidak perlu lagi bertanya \"sampai mana?\" di grup."
+        "alarm": {
+          "title": "Alarm yang memastikan kamu bangun",
+          "body": "Baru berhenti setelah kamu menjawab soal singkat atau wajahmu terlihat bangun di kamera."
+        }
+      },
+      "moreTitle": "Ada juga di dalamnya",
+      "more": {
+        "notes": {
+          "title": "Catatan",
+          "body": "Tulis di buku catatan atau gambar di papan tulis."
         },
         "books": {
-          "title": "Dua puluh halaman sebelum tidur",
-          "body": "Buku membuka PDF dan EPUB, lengkap dengan highlight dan catatan. Menit membacanya ikut dihitung."
+          "title": "Buku",
+          "body": "Baca PDF dan EPUB, lalu tandai bagian penting."
         },
-        "guard": {
-          "title": "Malas tetap boleh. Cuma lebih repot.",
-          "body": "Waktu Santai habis, Lazy Guard menutup game dan media sosial. Coba sendiri: paksa buka Instagram, atau kumpulkan menitnya."
+        "timer": {
+          "title": "Timer fokus",
+          "body": "Hitung waktu belajar dan kerjamu."
         },
-        "sleep": {
-          "title": "Tidur. Besok garisnya kosong lagi.",
-          "body": "{{hours}} jam sampai alarm berikutnya."
-        },
-        "coach": {
-          "title": "Minggu malam, satu rangkuman",
-          "body": "AI Coach membaca angka ringkasan minggumu dan memberi paling banyak tiga saran. Fitur ini mati sampai kamu menyalakannya."
+        "lock": {
+          "title": "Kunci aplikasi",
+          "body": "Batasi waktu bermain game dan media sosial."
         }
-      }
-    },
-    "examples": {
-      "question": "Soal {{current}} dari {{total}}",
-      "alarmOff": "Alarm diam. Selamat pagi.",
-      "shower": "Mandi",
-      "breakfast": "Sarapan",
-      "leave": "Berangkat",
-      "noteTitle": "Struktur Data, pertemuan 5",
-      "noteCue": "Apa itu stack?",
-      "noteBody": "Seperti tumpukan piring. Yang terakhir ditaruh, itu yang pertama diambil.",
-      "noteSummary": "Masuk terakhir, keluar pertama.",
-      "guidance": "Bimbingan skripsi",
-      "meeting": "Rapat kelompok",
-      "prayer": "Dzuhur",
-      "food": "Makan",
-      "transport": "Transportasi",
-      "lunch": "Makan siang",
-      "task": "Kerjakan laporan",
-      "earned": "+{{count}} menit Waktu Santai",
-      "poster": "Desain poster",
-      "invitation": "Cetak undangan",
-      "sponsor": "Cari sponsor",
-      "done": "Selesai",
-      "notStarted": "Belum mulai",
-      "quote": "Pekerjaan berat jarang mengalahkan kita.",
-      "quoteMarked": "Yang mengalahkan kita biasanya pekerjaan yang belum dimulai.",
-      "page": "Halaman {{page}} dari {{total}}",
-      "week": "Fokus {{total}} minggu ini",
-      "advice": "Saran: target harian naik 15 menit."
-    },
-    "demo": {
-      "label": "Contoh layar blokir Lazy Guard",
-      "perMinute": "Satu garis, 1 menit",
-      "perSecond": "Satu garis, 1 detik",
-      "focusInstead": "Fokus saja",
-      "again": "Ulangi",
-      "rules": "Angka di contoh ini aturan bawaan. Semuanya bisa kamu ubah.",
-      "blocked": {
-        "count": "{{base}} dari {{base}} menit terpakai"
       },
-      "waiting": {
-        "count": "{{passed}} dari {{wait}} detik"
-      },
-      "opened": {
-        "title": "Instagram terbuka {{grant}} menit",
-        "body": "Bayarannya: Waktu Santai besok dipotong {{cost}} menit.",
-        "count": "{{grant}} menit dapat, {{cost}} menit hilang"
-      },
-      "focusing": {
-        "title": "Fokus {{focus}} menit",
-        "body": "Di sini dipercepat, supaya kamu tidak ikut menunggu.",
-        "count": "{{passed}} dari {{focus}} menit"
-      },
-      "earned": {
-        "title": "+{{reward}} menit Waktu Santai",
-        "body": "Instagram terbuka lagi, dan besok tidak ada potongan.",
-        "count": "{{focus}} menit fokus, {{reward}} menit santai"
-      }
-    },
-    "privacy": {
-      "title": "Tiga hal yang tidak pernah dilakukan Lazybreaker",
-      "items": {
-        "camera": {
-          "title": "Menyimpan gambar kameramu",
-          "body": "Tantangan kamera Wake Up diproses di HP. Gambarnya tidak disimpan dan tidak dikirim ke mana pun."
-        },
-        "coach": {
-          "title": "Mengirim catatanmu ke AI",
-          "body": "AI Coach hanya menerima angka ringkasan, dan hanya setelah kamu menyalakannya."
-        },
-        "essential": {
-          "title": "Mengunci aplikasi penting",
-          "body": "Telepon, SMS, peta, dan aplikasi bank pilihanmu selalu bisa dibuka."
-        }
-      }
+      "soonAndroid": "Segera di Android",
+      "soonBoth": "Segera di Android dan Windows"
     },
     "download": {
-      "title": "Pakai di mana saja",
-      "body": "Satu akun untuk semua perangkat. Datamu tersinkron otomatis.",
+      "title": "Pakai di perangkat mana pun",
+      "body": "Cukup satu akun. Datamu otomatis sama di semua perangkat.",
       "soon": "Segera hadir",
       "web": {
         "title": "Web",
-        "body": "Semua yang ada di halaman ini, kecuali alarm dan pemblokir aplikasi. Tanpa memasang apa pun."
+        "body": "Langsung dipakai di browser, tanpa memasang apa pun."
       },
       "android": {
         "title": "Android",
-        "body": "Versi terlengkap: ditambah pengingat, Lazy Guard, dan alarm Wake Up.",
+        "body": "Paling lengkap, dengan pengingat, alarm, dan kunci aplikasi.",
         "action": "Unduh APK"
       },
       "windows": {
         "title": "Windows",
-        "body": "Jalan di tray, pengingat lewat notifikasi, dan Lazy Guard untuk PC.",
+        "body": "Pengingat dan kunci aplikasi untuk komputermu.",
         "action": "Unduh untuk Windows"
-      }
+      },
+      "shot": "Lazybreaker di laptop dan HP: jadwal hari ini, daftar tugas, dan keuangan."
     },
     "closing": {
-      "title": "Sisa harimu {{left}}.",
-      "body_zero": "Membaca sejauh ini belum sampai semenit.",
-      "body_one": "Membaca sejauh ini makan {{count}} menit.",
-      "body_other": "Membaca sejauh ini makan {{count}} menit."
+      "title": "Mulai dari satu hal kecil hari ini",
+      "body": "Gratis, dan bisa langsung dipakai di browser."
     },
-    "footer": "© {{year}} Lazybreaker. Dibuat untuk melawan malas."
+    "footer": "© {{year}} Lazybreaker"
   },
   "nav": {
     "main": "Navigasi utama",
@@ -203,16 +111,18 @@
     "guardShort": "Alarm",
     "descriptions": {
       "stats": "Waktu fokus, target, dan saran mingguan",
-      "settings": "Akun, fitur, dan aplikasi"
+      "settings": "Tampilan, pengingat, fitur, dan akun"
     },
-    "skip": "Lewati ke isi"
+    "skip": "Lewati ke isi",
+    "teams": "Tim",
+    "newTeam": "Buat atau gabung tim"
   },
   "common": {
     "back": "Kembali",
     "close": "Tutup",
+    "justNow": "baru saja",
     "comingInPhase": "Hadir di Fase {{phase}}",
     "clearSearch": "Hapus pencarian",
-    "settings": "Pengaturan",
     "leave": {
       "title": "Buang perubahan?",
       "confirm": "Buang",
@@ -249,12 +159,11 @@
     "now": "Sekarang",
     "free": "Waktu luang",
     "next": "Berikutnya",
-    "prayerGap": "ada celah {{start}}–{{end}}",
     "prayerNoGap": "tidak ada celah",
     "noLocation": "Atur lokasi agar waktu sholat muncul",
     "askTitle": "Sudah selesai?",
     "sleepShort": "Tidur terjadwal {{hours}} jam, di bawah batas sehat {{min}} jam.",
-    "sleepDraft": "Jam tidurmu {{sleep}}–{{wake}} belum ada di Jadwal.",
+    "sleepDraft": "Jam tidurmu {{sleep}}–{{wake}} belum ada di jadwalmu.",
     "sleepDraftYes": "Jadikan jadwal tidur",
     "greeting": {
       "morning": "Selamat pagi",
@@ -264,21 +173,26 @@
       "withName": "{{greeting}}, {{name}}"
     },
     "gettingStarted": {
-      "title": "Mulai di sini",
+      "title": "Mulai dari sini",
+      "intro": "Pilih satu dulu. Isi halaman ini muncul sesuai yang kamu pakai.",
       "progress": "{{done}} dari {{total}} selesai",
-      "dismiss": "Tutup panduan Mulai di sini",
+      "dismiss": "Tutup panduan Mulai dari sini",
       "steps": {
         "schedule": {
-          "title": "Buat jadwal pertamamu",
-          "body": "Kuliah, kerja, atau acara. Kamu akan diingatkan sebelum mulai."
+          "title": "Buat jadwal pertama",
+          "body": "Kamu diingatkan sebelum mulai"
         },
         "focus": {
-          "title": "Jalankan timer fokus pertama",
-          "body": "Tulis yang sedang dikerjakan, lalu tekan Mulai."
+          "title": "Coba catat waktu",
+          "body": "Tahu berapa lama kamu belajar atau bekerja"
         },
         "finance": {
           "title": "Atur keuangan",
-          "body": "Isi tanggal gajian, gaji langsung dibagi ke pos-pos."
+          "body": "Tahu berapa yang boleh dipakai tiap hari"
+        },
+        "prayer": {
+          "title": "Tampilkan waktu sholat",
+          "body": "Pilih kotamu"
         }
       }
     },
@@ -293,11 +207,14 @@
     "tomorrow": "besok",
     "showMore_one": "Tampilkan {{count}} lagi",
     "showMore_other": "Tampilkan {{count}} lagi",
-    "soFar": "Sejauh ini",
-    "seeSchedule": "Lihat jadwal",
-    "continue": "Lanjutkan",
-    "add": "Tambah",
-    "noLocationDismiss": "Tutup petunjuk lokasi"
+    "continue": "Terakhir dibuka",
+    "noLocationDismiss": "Tutup petunjuk lokasi",
+    "zone": "Perangkat ini memakai jam {{device}}, sedangkan jadwalmu memakai jam {{zone}}.",
+    "zoneUse": "Ganti ke {{device}}",
+    "zoneKeep": "Tetap {{zone}}",
+    "summary": "Ringkasan",
+    "prayers": "Waktu sholat",
+    "seeSchedule": "Lihat jadwal"
   },
   "schedule": {
     "title": "Jadwal",
@@ -342,6 +259,7 @@
     },
     "categories": {
       "kuliah": "Kuliah",
+      "belajar": "Belajar",
       "kerja": "Kerja",
       "pribadi": "Pribadi",
       "olahraga": "Olahraga",
@@ -506,6 +424,8 @@
     },
     "detail": {
       "notFound": "Jadwal tidak ditemukan",
+      "notFoundHint": "Mungkin sudah dihapus, atau belum sampai ke perangkat ini.",
+      "toList": "Lihat jadwal",
       "editTitle": "Ubah jadwal",
       "time": "Waktu",
       "edit": "Ubah",
@@ -548,37 +468,49 @@
       "markAll": "Tandai semua selesai"
     },
     "settings": {
-      "link": "Atur jadwal & sholat",
       "prayer": {
         "title": "Sholat",
-        "description": "Dihitung otomatis dari lokasimu mengikuti aturan Kemenag RI.",
         "enabled": "Tampilkan waktu sholat",
-        "adjustments": "Sholat yang ditampilkan & koreksi (menit)",
-        "adjustmentFor": "Koreksi {{prayer}}",
-        "duration": "Durasi sholat (menit)",
-        "durationHint": "Sholat dianggap bentrok hanya jika tidak ada celah sepanjang ini di jendelanya.",
-        "guardMode": "Kunci aplikasi saat sholat",
-        "checkins": "Tanya check-in sholat",
-        "noLocation": "Pilih kota dulu supaya waktu sholat bisa dihitung."
+        "source": "Mengikuti perhitungan Kemenag",
+        "noLocation": "Pilih kota dulu supaya waktu sholat bisa dihitung.",
+        "times": "Jam sholat",
+        "timesHint": "Berbeda dengan masjid di dekatmu? Geser beberapa menit di sini.",
+        "allHidden": "Tidak ada yang ditampilkan",
+        "reminders": "Pengingat sholat",
+        "reminderNow": "saat adzan",
+        "mark": "Tandai selesai untuk sholat",
+        "markNote": "Lingkaran di tiap sholat, ikut dihitung di skor harian",
+        "lock": "Kunci aplikasi saat sholat",
+        "lockNote": "Di HP Android, hanya selama sholatnya",
+        "shift": "Geser {{prayer}}",
+        "shiftNone": "Sesuai perhitungan",
+        "shiftEarlier_one": "{{count}} menit lebih awal",
+        "shiftEarlier_other": "{{count}} menit lebih awal",
+        "shiftLater_one": "{{count}} menit lebih lambat",
+        "shiftLater_other": "{{count}} menit lebih lambat",
+        "hidden": "Tidak ditampilkan",
+        "duration": "Lama sholat",
+        "durationHint": "Selama ini aplikasi dikunci, dan jadwal yang tidak menyisakan waktu selama ini ditandai bentrok.",
+        "done": "Selesai"
       },
       "sleep": {
-        "title": "Tidur sehat",
-        "description": "Rekomendasi umum orang dewasa 7–9 jam.",
-        "minHealthy": "Batas tidur sehat (jam)",
-        "target": "Target tidur (jam)"
+        "title": "Tidur",
+        "unset": "Belum diisi",
+        "least": "Beri tahu kalau tidur kurang dari",
+        "never": "Tidak perlu",
+        "leastNote": "Umumnya orang dewasa butuh 7 sampai 9 jam"
       }
     },
     "reminders": {
-      "prayerTitle": "Waktunya sholat {{prayer}}",
       "prayerNow": "Sudah masuk waktu, {{clock}}",
-      "before_one": "Mulai {{count}} menit lagi · {{clock}}",
-      "before_other": "Mulai {{count}} menit lagi · {{clock}}",
-      "now_one": "Mulai sekarang ({{clock}}) · {{count}} menit",
-      "now_other": "Mulai sekarang ({{clock}}) · {{count}} menit",
-      "stepNext_one": "{{count}} menit · berikutnya {{next}}",
-      "stepNext_other": "{{count}} menit · berikutnya {{next}}",
-      "stepLast_one": "{{count}} menit · langkah terakhir",
-      "stepLast_other": "{{count}} menit · langkah terakhir",
+      "before_one": "Mulai {{count}} menit lagi, pukul {{clock}}",
+      "before_other": "Mulai {{count}} menit lagi, pukul {{clock}}",
+      "now_one": "Mulai sekarang ({{clock}}), {{count}} menit",
+      "now_other": "Mulai sekarang ({{clock}}), {{count}} menit",
+      "stepNext_one": "{{count}} menit, berikutnya {{next}}",
+      "stepNext_other": "{{count}} menit, berikutnya {{next}}",
+      "stepLast_one": "{{count}} menit, langkah terakhir",
+      "stepLast_other": "{{count}} menit, langkah terakhir",
       "keepalive": {
         "title": "Buka Lazybreaker",
         "body": "Buka aplikasi sebentar agar pengingat jadwal tetap aktif."
@@ -599,27 +531,66 @@
         "coach": {
           "name": "Saran mingguan",
           "description": "Laporan mingguan siap dibaca"
+        },
+        "uang": {
+          "name": "Uang",
+          "description": "Hari gajian, tagihan, dan catatan uang keluar"
+        },
+        "tugas": {
+          "name": "Tugas",
+          "description": "Tugas yang tenggatnya 1 jam lagi"
         }
       },
       "actions": {
         "done": "Selesai",
         "snooze_one": "Tunda {{count}} mnt",
         "snooze_other": "Tunda {{count}} mnt",
-        "skip": "Lewati"
+        "skip": "Lewati",
+        "finish": "Tandai selesai",
+        "paid": "Catat sudah dibayar"
       },
       "card": {
-        "title": "Pengingat",
         "explain": "Lazybreaker perlu izin notifikasi untuk mengingatkan jadwal, waktu sholat, dan langkah persiapan tepat waktu. Notifikasi dibuat di perangkat ini, tidak ada data yang dikirim.",
         "allow": "Izinkan notifikasi",
-        "denied": "Notifikasi diblokir. Aktifkan lewat pengaturan perangkat atau browser untuk menerima pengingat.",
         "exactAlarm": "Agar pengingat tidak telat beberapa menit, izinkan \"Alarm & pengingat\" untuk Lazybreaker.",
         "openSettings": "Buka pengaturan",
         "webOnly": "Di browser, pengingat hanya berbunyi selama tab ini terbuka. Pasang aplikasi Android atau Windows untuk pengingat yang andal.",
-        "dismiss": "Mengerti",
-        "active": "Pengingat aktif untuk 14 hari ke depan, tetap berbunyi walau aplikasi ditutup atau HP dinyalakan ulang.",
-        "activeDesktop": "Pengingat berbunyi selama Lazybreaker berjalan, termasuk saat tersembunyi di tray."
+        "dismiss": "Mengerti"
       },
-      "cardDue": "Tenggat {{clock}} · 1 jam lagi"
+      "cardDue": "Tenggatnya 1 jam lagi, pukul {{clock}}",
+      "settings": {
+        "here": "Di perangkat ini",
+        "on": "Pengingat menyala",
+        "onNote": {
+          "web": "Hanya muncul selama Lazybreaker terbuka di browser ini. Aplikasi Android dan Windows tetap mengingatkan walau layarnya ditutup.",
+          "android": "Tetap berbunyi walau aplikasinya ditutup atau HP dinyalakan ulang.",
+          "desktop": "Berbunyi selama Lazybreaker berjalan, termasuk saat jendelanya ditutup."
+        },
+        "late": "Pengingat bisa telat beberapa menit",
+        "lateNote": "Izinkan \"Alarm & pengingat\" untuk Lazybreaker supaya tepat waktu.",
+        "prompt": "Pengingat belum menyala",
+        "promptNote": "Izinkan notifikasi supaya jadwal, sholat, dan tagihan diingatkan tepat waktu. Semuanya dibuat di perangkat ini, tidak ada data yang dikirim.",
+        "denied": "Notifikasi dimatikan untuk Lazybreaker",
+        "steps": {
+          "web": "Klik ikon di sebelah kiri alamat situs.\nUbah Notifikasi menjadi Izinkan.\nMuat ulang halaman ini.",
+          "android": "Tekan Buka pengaturan.\nNyalakan notifikasi untuk Lazybreaker.\nKembali ke sini.",
+          "desktop": "Buka Pengaturan Windows, lalu Sistem dan Notifikasi.\nCari Lazybreaker di daftarnya, lalu nyalakan.\nBuka lagi halaman ini."
+        },
+        "times": "Jadwal dan sholat",
+        "schedule": "Jadwal baru",
+        "scheduleNote": "Bisa diubah lagi di tiap jadwal",
+        "prayer": "Sholat",
+        "prayerOff": "Waktu sholat sedang dimatikan.",
+        "prayerSet": "Atur"
+      },
+      "notice": {
+        "start": "Mulai {{clock}}",
+        "startAt": "Mulai {{clock}} di {{place}}",
+        "next": "Mulai {{clock}}, berikutnya {{next}}",
+        "prayer": "Masuk pukul {{clock}}",
+        "due": "Tenggat {{date}}, {{clock}}",
+        "prayerTitle": "Sholat {{prayer}}"
+      }
     },
     "addShort": "Tambah",
     "now": "sekarang",
@@ -728,50 +699,55 @@
       "archived": "Papan ini diarsipkan. Tugasnya tidak tampil di Hari Ini.",
       "delete": "Hapus papan",
       "deleteConfirmTitle": "Hapus papan ini?",
-      "deleteConfirmBody": "Semua kolom dan tugas di dalamnya ikut terhapus.",
-      "addColumn": "Tambah kolom",
-      "columnName": "Nama kolom",
-      "noColumns": "Belum ada kolom. Tambahkan yang pertama.",
+      "deleteConfirmBody": "Semua list dan tugas di dalamnya ikut terhapus.",
+      "addColumn": "Tambah list",
+      "columnName": "Nama list",
+      "noColumns": "Belum ada list. Tambahkan yang pertama.",
       "nameMissing": "Tulis nama papannya dulu.",
       "archiveHint": "Papan yang diarsipkan disimpan terpisah, dan tugasnya tidak tampil di Hari Ini.",
       "unarchiveHint": "Keluarkan dari arsip supaya tugasnya tampil lagi di Hari Ini.",
-      "columnMissing": "Tulis nama kolomnya dulu."
+      "columnMissing": "Tulis nama listnya dulu.",
+      "choose": "Pilih papan, sekarang {{title}}",
+      "teamWaitTitle": "Papan tim belum siap",
+      "teamWaitOwner": "Papannya muncul sendiri begitu perangkat ini tersambung ke internet.",
+      "teamWaitMember": "Papannya muncul setelah pemilik tim membuka halaman ini."
     },
     "column": {
-      "settings": "Atur kolom {{title}}",
-      "title": "Nama kolom",
-      "isDone": "Kolom selesai",
-      "isDoneHint": "Tugas yang masuk ke sini dianggap selesai. Hanya satu kolom per papan.",
-      "delete": "Hapus kolom",
-      "deleteConfirmTitle": "Hapus kolom ini?",
+      "settings": "Atur list {{title}}",
+      "title": "Nama list",
+      "isDone": "List selesai",
+      "isDoneHint": "Tugas yang masuk ke sini dianggap selesai. Hanya satu list per papan.",
+      "delete": "Hapus list",
+      "deleteConfirmTitle": "Hapus list ini?",
       "deleteConfirmBody_one": "{{count}} tugas di dalamnya ikut terhapus.",
       "deleteConfirmBody_other": "{{count}} tugas di dalamnya ikut terhapus.",
       "addCard": "Tambah tugas",
       "cardTitle": "Tugas baru di {{column}}",
       "empty": "Belum ada tugas",
-      "doneBadge": "Kolom selesai",
+      "doneBadge": "List selesai",
       "limit": "Batas tugas (opsional)",
-      "limitHint": "Kolomnya diberi tanda kalau tugasnya lebih banyak dari batas ini.",
+      "limitHint": "Listnya diberi tanda kalau tugasnya lebih banyak dari batas ini.",
       "limitError": "Isi angka bulat lebih dari 0, atau kosongkan.",
       "overLimit_one": "Lebih dari batas {{count}} tugas",
       "overLimit_other": "Lebih dari batas {{count}} tugas",
       "moveLeft": "Geser ke kiri",
       "moveRight": "Geser ke kanan",
-      "deleteConfirmEmpty": "Kolom ini kosong."
+      "deleteConfirmEmpty": "List ini kosong."
     },
     "card": {
       "open": "Buka tugas {{title}}",
       "details": "Detail tugas",
       "title": "Judul",
-      "description": "Catatan",
+      "description": "Deskripsi",
       "descriptionHint": "Bisa memakai **tebal**, _miring_, daftar dengan tanda -, dan tautan.",
       "preview": "Lihat hasilnya",
       "edit": "Ubah",
       "checklist": "Checklist",
       "checklistItem": "Butir baru",
       "checklistRemove": "Hapus butir {{text}}",
-      "checklistProgress": "{{done}} dari {{total}}",
       "labels": "Label",
+      "labelsPick": "Pilih label",
+      "labelsClose": "Tutup pilihan label",
       "priority": "Prioritas",
       "priorities": {
         "1": "Rendah",
@@ -783,7 +759,7 @@
       "activityType": "Jenis aktivitas",
       "book": "Buku",
       "none": "Tidak ada",
-      "column": "Kolom",
+      "column": "List",
       "delete": "Hapus",
       "deleteConfirmTitle": "Hapus tugas ini?",
       "deleteConfirmBody": "Tugas ini hilang dari papannya. Waktu yang sudah tercatat tetap ada.",
@@ -811,7 +787,31 @@
       "askType": "Tanyakan saat mulai",
       "more": "Gambar, buku, dan perkiraan waktu",
       "spentOf": "{{spent}} dari {{estimate}}",
-      "estimated": "perkiraan {{time}}"
+      "estimated": "perkiraan {{time}}",
+      "files": {
+        "title": "Lampiran",
+        "pick": "Tambah berkas",
+        "sending": "Mengirim",
+        "link": "Tempel tautan",
+        "linkExample": "Tempel tautan",
+        "untitled": "Berkas",
+        "remove": "Hapus lampiran {{name}}",
+        "errors": {
+          "size": "Paling besar 10 MB per berkas.",
+          "send": "Berkasnya belum terkirim. Periksa internetmu, lalu coba lagi.",
+          "link": "Tautannya belum benar. Contoh: https://canva.com/logo",
+          "open": "Belum bisa dibuka. Periksa internetmu."
+        },
+        "count": "{{total}} lampiran"
+      },
+      "checklistAdd": "Tambah checklist",
+      "checklistTitle": "Judul checklist",
+      "checklistHide": "Sembunyikan yang selesai",
+      "checklistShow": "Tampilkan yang selesai ({{done}})",
+      "checklistDelete": "Hapus checklist {{title}}",
+      "noTime": "Belum ada waktu tercatat. Tekan Mulai fokus saat mengerjakannya.",
+      "hasDescription": "Ada deskripsi",
+      "important": "Penting"
     },
     "due": {
       "lateSince": "Terlambat sejak {{since}}",
@@ -843,7 +843,7 @@
       "dropped": "{{title}} diletakkan.",
       "cancelled": "Pemindahan {{title}} dibatalkan.",
       "handleCard": "Pindahkan tugas {{title}}",
-      "handleColumn": "Pindahkan kolom {{title}}"
+      "handleColumn": "Pindahkan list {{title}}"
     },
     "tasks": {
       "title": "Tugas",
@@ -851,10 +851,8 @@
       "complete": "Tandai {{title}} selesai",
       "failed": "Tugas gagal diselesaikan. Coba lagi.",
       "all": "Semua tugas",
-      "mine": "Tugasku",
       "empty": "Belum ada tugas. Tulis yang pertama di atas.",
-      "emptyReader": "Belum ada tugas untukmu di ruang ini.",
-      "allDone": "Semua tugasmu selesai."
+      "fromTeams": "Dari tim"
     },
     "breaks": {
       "label": "Ingatkan istirahat",
@@ -893,7 +891,7 @@
       "note": "Catatan (opsional)",
       "rating": "Seberapa fokus? (opsional)",
       "ratingHint": "1 sangat buyar, 5 sangat fokus.",
-      "keepGoing": "Belum selesai",
+      "keepGoing": "Lanjut dulu",
       "discard": "Buang",
       "discardTitle": "Buang catatan waktu ini?",
       "discardBody": "Waktu {{time}} ini tidak dicatat sama sekali.",
@@ -904,7 +902,21 @@
         "keep": "Tetap hitung",
         "discardStop": "Jangan dihitung, hentikan timer",
         "badge": "diam sejak {{clock}}"
-      }
+      },
+      "taskDone": {
+        "ask": "Tugasnya sudah selesai?",
+        "no": "Belum",
+        "yes": "Sudah selesai"
+      },
+      "teamHint": "Tekan tombol putar di sebuah tugas untuk mulai fokus. Waktunya masuk laporan tim dan Perkembanganmu.",
+      "teamToday": "Fokusmu di sini hari ini {{time}}"
+    },
+    "track": {
+      "start": "Catat waktu",
+      "startNamed": "Catat waktu: {{title}}",
+      "pauseNamed": "Jeda: {{title}}",
+      "of": "dari {{time}}",
+      "week": "pekan ini {{time}}"
     },
     "manual": {
       "title": "Catat manual",
@@ -924,13 +936,10 @@
     "views": {
       "label": "Bagian Produktif",
       "schedule": "Jadwal",
-      "log": "Fokus",
       "boards": "Tugas",
-      "books": "Buku",
-      "team": "Tim"
+      "books": "Buku"
     },
     "log": {
-      "quickStart": "Mulai catat waktu",
       "whatLabel": "Sedang mengerjakan apa?",
       "wasLabel": "Tadi mengerjakan apa?",
       "whatPlaceholder": "Contoh: Revisi bab 2",
@@ -958,44 +967,54 @@
       "boardTime": "{{time}} dikerjakan",
       "cardTime": "Waktu kerja {{time}}",
       "runningCard": "Timer sedang berjalan",
-      "cardHistory": "Riwayat waktu",
+      "cardHistory": "Waktu terpakai",
       "errors": {
         "order": "Jam selesai harus setelah jam mulai.",
         "future": "Jam selesainya belum lewat.",
         "too_long": "Satu catatan paling lama 24 jam.",
         "invalid": "Tanggal atau jamnya belum lengkap."
       },
-      "ownOnly": "Ini catatan waktumu sendiri, dari semua ruang."
+      "ownOnly": "Waktu yang kamu catat, termasuk saat mengerjakan tugas tim.",
+      "title": "Catatan waktu",
+      "open": "Lihat catatan waktu",
+      "todayTitle": "Fokus hari ini",
+      "todayHead": "Tercatat hari ini"
     },
     "settings": {
-      "title": "Produktif",
-      "link": "Atur fokus",
-      "typesTitle": "Jenis aktivitas",
-      "typesHint": "Nilai 0–2: seberapa besar menit jenis itu dihitung untuk target dan skor. 1 = dihitung penuh.",
+      "timerTitle": "Timer",
+      "idle": "Kalau timer lupa dimatikan",
+      "idleNever": "Tidak perlu ditanya",
+      "idleNote": "Supaya waktu kamu pergi tidak ikut tercatat",
+      "turns": "Lama fokus",
+      "turn": "{{focus}}, istirahat {{rest}}",
+      "turnsNote_one": "Setiap {{count}} kali fokus, istirahatnya {{long}}",
+      "turnsNote_other": "Setiap {{count}} kali fokus, istirahatnya {{long}}",
+      "lock": "Kunci aplikasi selama fokus",
+      "lockNote": "Di HP Android, untuk aplikasi yang kamu batasi",
+      "board": "Catat waktu di papan tulis",
+      "boardOff": "Tidak dicatat",
+      "boardNote": "Selama kamu menggambar tanpa timer",
+      "typesTitle": "Jenis kegiatan",
+      "addType": "Tambah",
+      "newType": "Jenis baru",
+      "editType": "Ubah jenis",
       "name": "Nama",
       "icon": "Ikon",
       "color": "Warna",
-      "weight": "Nilai",
-      "productive": "Produktif",
-      "deleteType": "Hapus jenis {{name}}",
-      "deleteTypeTitle": "Hapus jenis {{name}}?",
-      "deleteTypeBody": "Sesi lama tetap tersimpan, tetapi jenis ini tidak bisa dipilih lagi.",
-      "deleteTypeConfirm": "Hapus jenis",
-      "newType": "Jenis baru",
-      "addType": "Tambah jenis",
-      "errors": {
-        "minutes": "Isi {{min}}–{{max}} menit."
-      },
-      "workspaceTitle": "Waktu menyunting papan tulis",
-      "workspaceLabel": "Catat sebagai",
-      "workspaceOff": "Tidak dicatat",
-      "workspaceHint": "Waktu aktif menyunting papan tulis (ada perubahan dalam 2 menit terakhir, minimal 1 menit) masuk catatan waktu dengan jenis ini. Tidak dicatat saat timer sedang berjalan.",
-      "idleLimit": "Tanya kalau tidak ada aktivitas (menit)",
-      "idleLimitHint": "Timer bertanya apakah kamu masih bekerja setelah selama ini tidak ada aktivitas. 0 = tidak pernah bertanya.",
-      "counted": "Dihitung produktif",
-      "notCounted": "Tidak dihitung produktif",
-      "menu": "Pengaturan",
-      "ofSpace": "Pengaturan {{name}}"
+      "counting": "Dihitung untuk target",
+      "countFull": "Penuh",
+      "countHalf": "Setengah",
+      "countDouble": "Dua kali lipat",
+      "countNone": "Tidak dihitung",
+      "countNote": "1 jam dihitung {{time}}.",
+      "countNoneNote": "Tetap tercatat, tetapi tidak menambah target dan Waktu Santai.",
+      "countedAs": "Dihitung {{percent}}%",
+      "nameTaken": "Sudah ada jenis dengan nama ini.",
+      "nameEmpty": "Isi nama jenisnya.",
+      "deleteType": "Hapus",
+      "readingKept": "Dipakai untuk mencatat waktu membaca, jadi tidak bisa dihapus.",
+      "targetTitle": "Target",
+      "idleAfter": "Tanya setelah {{time}}"
     },
     "icons": {
       "book-open": "Buku",
@@ -1040,13 +1059,11 @@
         }
       },
       "days": "Tiap hari",
-      "targetLine": "Target {{time}} sehari",
       "dayMet": "{{day}}, {{time}}, target tercapai",
       "dayOf": "{{day}}, {{time}} dari target {{target}}",
       "dayCounted": "{{day}}, {{time}}. Dihitung {{counted}} dari target {{target}}",
       "dayTime": "{{day}}, {{time}}",
       "dayNone": "{{day}}, tidak ada waktu fokus",
-      "byType": "Per jenis",
       "weight": "Dihitung {{percent}}% untuk target",
       "notCounted": "Tidak dihitung untuk target",
       "targets": "Target",
@@ -1078,13 +1095,12 @@
       },
       "targetName": "Target {{type}}",
       "deleteTarget": "Hapus",
-      "targetPerType": "Target untuk satu jenis, misalnya membaca, diatur di halaman",
+      "targetPerType": "Target tiap jenis kegiatan ada di",
       "scoreTitle": "Skor hari ini",
       "scoreNone": "Belum ada skor hari ini",
       "outOf": "dari 100",
-      "averageScore": "Rata-rata 7 hari sebelumnya {{score}}",
+      "averageScore": "Rata-rata {{score}}",
       "scoreDetails": "Rincian skor",
-      "scoreHint": "Waktu fokus paling besar pengaruhnya. Bagian yang tidak ada hari ini tidak dihitung.",
       "components": {
         "productive": "Waktu fokus",
         "mandatoryEvents": "Jadwal wajib",
@@ -1094,17 +1110,7 @@
         "leisure": "Waktu Santai"
       },
       "points": "{{earned}} dari {{of}}",
-      "mark": "Tandai di Hari Ini",
-      "facts": {
-        "productive": "{{done}} dari target {{target}}",
-        "marked_one": "{{done}} dari {{count}} ditandai selesai",
-        "marked_other": "{{done}} dari {{count}} ditandai selesai",
-        "late_one": "{{count}} telat",
-        "late_other": "{{count}} telat",
-        "woke": "Alarm dimatikan tepat waktu",
-        "overslept": "Alarm ditunda atau telat dimatikan",
-        "leisure": "Terpakai {{used}} dari {{granted}}"
-      },
+      "mark": "Tandai",
       "mapTitle": "12 minggu terakhir",
       "map": {
         "empty": "Kosong",
@@ -1116,9 +1122,9 @@
       "bestStreak": "Rekor berturut-turut",
       "dayCount_one": "{{count}} hari",
       "dayCount_other": "{{count}} hari",
-      "hoursTitle": "Jam berapa kamu paling fokus",
+      "hoursTitle": "Paling fokus",
       "hoursNone": "Belum ada waktu fokus 4 minggu terakhir.",
-      "hoursFrom": "Dari 4 minggu terakhir.",
+      "hoursFrom": "4 minggu terakhir",
       "hourPeak": "Paling banyak pukul {{from}} sampai {{to}}, rata-rata {{time}} sehari",
       "hour": "Pukul {{from}} sampai {{to}}, rata-rata {{time}} sehari",
       "hourNone": "Pukul {{from}} sampai {{to}}, tidak pernah",
@@ -1128,7 +1134,7 @@
       "ratingTitle": "Nilai fokus",
       "ratingOf": "{{rating}} dari 5",
       "export": "Unduh catatan waktu",
-      "exportHint": "Berkas CSV berisi semua catatan, bisa dibuka di Excel atau Google Sheets.",
+      "exportHint": "Bisa dibuka di Excel atau Google Sheets",
       "exportFile": "lazybreaker-catatan-waktu",
       "exportFailed": "Catatan waktu gagal diunduh",
       "sources": {
@@ -1152,27 +1158,23 @@
       },
       "emptyTitle": "Belum ada catatan waktu",
       "emptyDescription": "Nyalakan timer saat belajar atau bekerja. Di sini kamu akan melihat berapa lama kamu fokus dan jam berapa kamu paling fokus.",
-      "todayScore": "Skor hari ini {{score}} dari 100",
-      "todayStreak_one": "{{count}} hari berturut-turut mencapai target",
-      "todayStreak_other": "{{count}} hari berturut-turut mencapai target",
-      "openStats": "Buka Perkembangan"
-    },
-    "boardRow": {
-      "progress": "{{done}} dari {{total}} selesai",
-      "noCards": "Belum ada tugas",
-      "late_one": "{{count}} terlambat",
-      "late_other": "{{count}} terlambat"
+      "openStats": "Buka Perkembangan",
+      "focusToday": "Fokus hari ini",
+      "targetNote": "Target {{time}}",
+      "short": "Kurang {{time}}",
+      "typesTitle": "Untuk apa saja",
+      "countedAs": "Dihitung {{time}}",
+      "unmarked_one": "{{count}} belum ditandai.",
+      "unmarked_other": "{{count}} belum ditandai."
     },
     "teamSchedule": {
-      "hint": "Rapat dan tenggat tugas tim ini. Jadwal pribadimu ada di",
-      "mine": "Ruang Pribadi",
+      "hint": "Rapat tim ini, bersama tenggat tugasnya.",
       "late": "Terlambat",
       "unassigned": "Belum ada yang mengerjakan",
       "empty": "Belum ada rapat atau tugas bertenggat di tim ini."
     },
-    "newBoardHint": "Dimulai dengan tiga kolom: Akan Dikerjakan, Sedang Dikerjakan, dan Selesai. Semuanya bisa diubah.",
+    "newBoardHint": "Dimulai dengan tiga list: Akan Dikerjakan, Sedang Dikerjakan, dan Selesai. Semuanya bisa diubah.",
     "boardNameExample": "Contoh: Skripsi",
-    "boardsEmpty": "Papan mengelompokkan tugas menurut tahapnya: Akan Dikerjakan, Sedang Dikerjakan, lalu Selesai.",
     "archivedBoards_one": "Diarsipkan ({{count}})",
     "archivedBoards_other": "Diarsipkan ({{count}})",
     "defaultBoard": "Papan Utama",
@@ -1181,25 +1183,64 @@
       "placeholder": "Tulis tugas baru",
       "due": "Tenggat",
       "noDue": "Tanpa tenggat",
-      "board": "Papan",
       "add": "Tambah",
       "empty": "Tulis dulu tugasnya.",
-      "failed": "Tugas gagal disimpan. Coba lagi."
+      "failed": "Tugas gagal disimpan. Coba lagi.",
+      "added": "Tugas ditambahkan"
+    },
+    "colors": {
+      "blue": "Biru",
+      "aqua": "Toska",
+      "green": "Hijau",
+      "orange": "Jingga",
+      "magenta": "Merah muda",
+      "violet": "Ungu",
+      "neutral": "Abu",
+      "own": "Warna pilihanmu"
+    },
+    "who": {
+      "label": "Yang mengerjakan",
+      "free": "Belum ada yang ambil",
+      "you": "Kamu"
+    },
+    "shelf": {
+      "title": "Buku dan papan tulis",
+      "add": "Tambah",
+      "book": "Buku",
+      "bookAbout": "Kertas folio bergaris untuk catatan dan rapat",
+      "board": "Papan tulis",
+      "boardAbout": "Bidang bebas untuk gambar, alur, dan ide",
+      "firstBook": "Buku pertama",
+      "firstBookAbout": "Untuk catatan dan rapat",
+      "firstBoard": "Papan tulis pertama",
+      "firstBoardAbout": "Untuk gambar, alur, dan ide",
+      "emptyReader": "Belum ada buku atau papan tulis di tim ini.",
+      "search": "Cari buku atau papan tulis",
+      "noResults": "Tidak ada yang cocok.",
+      "showMore_one": "Tampilkan {{count}} lagi",
+      "showMore_other": "Tampilkan {{count}} lagi"
+    },
+    "climb": {
+      "today": "Tugas hari ini",
+      "teamToday": "Tugas tim hari ini",
+      "count": "{{done}} dari {{total}} selesai",
+      "none": "Belum ada tugas hari ini",
+      "noneHint": "Tulis tugas di bawah, atau langsung mulai fokus.",
+      "allDone": "Semua tugas hari ini selesai.",
+      "next": "Berikutnya {{title}}.",
+      "nextBefore": "Berikutnya {{title}}, sebelum {{time}}.",
+      "nextLate": "Berikutnya {{title}}, sudah lewat tenggat."
     }
   },
   "workspace": {
-    "emptyDescription": "Papan coret-coret untuk ide, catatan, dan rencana.",
     "untitled": "Tanpa judul",
     "conflictLabel": "salinan konflik, {{time}}",
-    "search": "Cari papan tulis",
     "sortLabel": "Urutkan",
     "sort": {
       "updated": "Terakhir diubah",
       "title": "Judul (A–Z)",
       "created": "Terakhir dibuat"
     },
-    "noResults": "Tidak ada papan tulis yang cocok.",
-    "listLabel": "Daftar papan tulis",
     "newTitle": "Papan tulis baru",
     "nameLabel": "Judul",
     "create": "Buat",
@@ -1215,7 +1256,6 @@
     "deleteTitle": "Hapus papan tulis?",
     "deleteDescription": "\"{{title}}\" akan dihapus dari semua perangkat.",
     "options": "Opsi untuk {{title}}",
-    "updated": "Diubah {{when}}",
     "unsynced": "Belum tersimpan di server",
     "templates": {
       "blank": {
@@ -1456,16 +1496,12 @@
       "empty": "Papan masih kosong, belum ada yang bisa diekspor."
     },
     "importFile": {
-      "label": "Impor dari file (.blb, .excalidraw)",
+      "label": "Buka berkas papan tulis",
       "working": "Mengimpor…",
       "invalid": "File ini bukan file papan tulis (.blb atau .excalidraw).",
       "newerVersion": "File ini dibuat versi Lazybreaker yang lebih baru. Perbarui aplikasi dulu.",
       "tooLarge": "File terlalu besar (maks. 50 MB)."
     },
-    "heading": "Papan tulis",
-    "more": "Urutkan dan impor",
-    "showMore_one": "Tampilkan {{count}} papan lagi",
-    "showMore_other": "Tampilkan {{count}} papan lagi",
     "frames": {
       "title": "Pilih gambar rancangan",
       "hint": "Gambarnya jadi sampul tugas dan ikut berubah saat papannya diubah.",
@@ -1806,7 +1842,6 @@
         "nothing": "Bentuknya tidak diubah, karena tidak ada bagian yang tersisa."
       }
     },
-    "new": "Papan baru",
     "prototype": {
       "title": "Prototipe",
       "unnamed": "Halaman {{number}}",
@@ -1860,7 +1895,8 @@
         "out": "Pegangan keluar"
       }
     },
-    "nameMissing": "Tulis judulnya dulu."
+    "nameMissing": "Tulis judulnya dulu.",
+    "shelfNote": "Papan tulis, diubah {{when}}"
   },
   "books": {
     "action": "Unggah buku",
@@ -1895,8 +1931,7 @@
       "progress": "{{percent}}% dibaca",
       "unread": "Belum dibaca",
       "finished": "Selesai",
-      "noAuthor": "Penulis tidak diketahui",
-      "percent": "{{percent}}%"
+      "noAuthor": "Penulis tidak diketahui"
     },
     "annotations": {
       "empty": {
@@ -2137,7 +2172,7 @@
       "resume": "Lanjut fokus",
       "dismiss": "Tutup"
     },
-    "webTitle": "Alarm dan kunci berjalan di aplikasi Lazybreaker",
+    "webTitle": "Diatur di sini, bekerja di aplikasi Lazybreaker",
     "webNote": "Di sini tempat mengaturnya.",
     "desktopTitle": "Alarm dan senyap bekerja di HP Android",
     "desktopNote": "Keduanya tetap bisa diatur dari sini. Kunci aplikasi bekerja di komputer ini.",
@@ -2195,10 +2230,9 @@
     },
     "stats": {
       "title": "Waktu Santai",
-      "left": "Sisa hari ini",
-      "over": "Lewat hari ini",
+      "left": "Waktu Santai tersisa",
+      "over": "Waktu Santai lewat",
       "used": "Terpakai {{used}} dari {{granted}}, dihitung dari semua perangkatmu.",
-      "uncounted": "Belum dihitung hari ini",
       "week": "7 hari terakhir",
       "today": "Hari ini",
       "dayOf": "{{day}}, {{used}} dari jatah {{granted}}",
@@ -2215,7 +2249,8 @@
       "times_other": "{{count}} kali",
       "uptime": "Kunci menyala",
       "byApp": "Aplikasi yang paling lama",
-      "category": "{{name}} {{time}}"
+      "category": "{{name}} {{time}}",
+      "uncountedNote": "Belum dihitung hari ini."
     },
     "setup": {
       "title": "Atur kunci aplikasi",
@@ -2289,7 +2324,6 @@
       }
     },
     "settings": {
-      "title": "Pengaturan Alarm & Kunci",
       "cancel": "Batal",
       "device": "Kunci di perangkat ini",
       "deviceSwitch": "Kunci aplikasi",
@@ -2304,20 +2338,20 @@
       "warn": "Beri tahu sebelum habis",
       "warnNone": "Tidak usah",
       "warnTimes": "{{times}} menit sebelumnya",
-      "adaptive": "Sesuaikan tiap minggu",
-      "adaptiveNote": "Jatahnya naik kalau target minggu lalu tercapai, dan turun kalau masih jauh.",
-      "range": "Batas penyesuaian",
-      "rangeSummary": "Antara {{min}} dan {{max}}.",
+      "adaptive": "Sesuaikan otomatis tiap minggu",
+      "adaptiveNote": "Naik kalau target minggu lalu tercapai, turun kalau masih jauh",
+      "range": "Batas naik turunnya",
+      "rangeSummary": "Antara {{min}} dan {{max}}",
       "min": "Paling sedikit",
       "max": "Paling banyak",
       "rollover": "Bawa sisa ke besok",
-      "rolloverNote": "Paling banyak {{max}}.",
+      "rolloverNote": "Paling banyak {{max}}",
       "night": "Kunci malam",
-      "nightOn": "Mulai {{time}}, aplikasi yang dibatasi terkunci kalau hari itu kamu belum fokus {{required}}. Terbuka lagi setelah fokus {{unlock}}.",
+      "nightOn": "Mulai {{time}}, aplikasi terkunci kalau fokusmu hari itu belum {{percent}}% dari target. Terbuka lagi setelah fokus {{unlock}}.",
       "nightOff": "Mengunci aplikasi yang dibatasi di malam hari kalau hari itu kamu belum cukup fokus.",
       "nightTime": "Mulai jam",
       "nightRequired": "Terkunci kalau fokus hari itu kurang dari",
-      "nightRequiredChoice": "{{time}} ({{percent}}% target)",
+      "nightRequiredChoice": "{{percent}}% target ({{time}})",
       "nightUnlock": "Terbuka lagi setelah fokus",
       "emergency": "Buka darurat",
       "emergencyMax": "Paling banyak sehari",
@@ -2335,7 +2369,7 @@
       "allowedAdded": "\"{{app}}\" selalu boleh dibuka",
       "allowedRemoved": "\"{{app}}\" ikut aturan kunci lagi",
       "allowedUnnamed": "Aplikasi di perangkat lain",
-      "rangeMax": "Paling banyak {{max}}.",
+      "rangeMax": "Paling banyak {{max}}",
       "emergencyOn": "Membuka aplikasi yang terkunci selama {{grant}}, paling banyak {{times}} sehari. Tiap kali, Waktu Santai besok berkurang {{cost}}.",
       "emergencyOff": "Aplikasi yang terkunci tidak bisa dibuka lebih awal, apa pun alasannya.",
       "change": "Ubah aturannya"
@@ -2458,7 +2492,17 @@
       "turnedOn": "Kunci aplikasi menyala",
       "turnedOff": "Kunci aplikasi mati",
       "night": "Kunci malam aktif. Aplikasi yang dibatasi terbuka lagi setelah fokus {{minutes}}.",
-      "focus": "Mulai fokus"
+      "focus": "Mulai fokus",
+      "details": "Rincian",
+      "left": "tersisa",
+      "over": "lewat dari jatah",
+      "used": "Terpakai {{time}}",
+      "granted": "Jatah {{time}}",
+      "manage": "Atur",
+      "unopened": "Belum dibuka",
+      "noApps": "Belum ada aplikasi yang dibatasi.",
+      "moreApps_one": "dan {{count}} aplikasi lain",
+      "moreApps_other": "dan {{count}} aplikasi lain"
     },
     "category": {
       "game": "Game",
@@ -2562,7 +2606,7 @@
       "stop": "Cara mematikan",
       "stopMode": {
         "face_math": "Wajah, lalu soal hitungan",
-        "random": "Salah satunya, berganti tiap pagi",
+        "random": "Berganti tiap pagi",
         "face": "Wajah saja",
         "math": "Soal hitungan saja"
       },
@@ -2605,13 +2649,21 @@
       "cityFirst": "Setelah disimpan, isi kotamu supaya jamnya bisa dihitung.",
       "needsEvent": "Tambah jadwalnya dulu, atau pilih jam tetap.",
       "neverRings": "Jadwal ini sudah lewat, jadi alarmnya tidak akan berbunyi.",
-      "muted": "Alarm sedang dibungkam, jadi yang ini juga tidak berbunyi.",
+      "muted": "Alarm sedang dimatikan sementara, jadi yang ini juga tidak berbunyi.",
       "onPhone": "Bunyinya di HP Android yang masuk dengan akunmu.",
-      "notFound": "Alarm ini sudah tidak ada.",
+      "notFound": "Alarm tidak ditemukan",
+      "notFoundHint": "Mungkin sudah dihapus di perangkat lain.",
+      "toList": "Lihat semua alarm",
       "leaveHint": "Perubahan alarm ini belum disimpan.",
       "errors": {
         "timeRequired": "Isi jam bunyinya.",
         "eventRequired": "Pilih jadwal yang diikuti."
+      },
+      "stopNote": {
+        "face_math": "Paling ampuh untuk yang susah bangun",
+        "random": "Kadang wajah, kadang soal",
+        "face": "Cukup terlihat bangun di kamera",
+        "math": "Tanpa kamera"
       }
     },
     "setup": {
@@ -2646,20 +2698,11 @@
     "testRingDone": "Alarm berbunyi 5 detik.",
     "testRingFailed": "Uji bunyi gagal. Pastikan aplikasinya versi terbaru.",
     "history": {
-      "title": "30 hari terakhir",
-      "onTime": "Bangun tepat waktu",
+      "onTime": "Tepat waktu 30 hari terakhir",
       "value_one": "{{done}} dari {{count}} kali",
       "value_other": "{{done}} dari {{count}} kali",
-      "average": "Alarm mati rata-rata setelah {{time}}.",
-      "slowest": "Paling lama di {{name}}.",
-      "challenge": {
-        "face": "tantangan wajah",
-        "math": "soal hitungan"
-      },
       "emergencies_one": "Dihentikan darurat {{count}} kali.",
-      "emergencies_other": "Dihentikan darurat {{count}} kali.",
-      "seconds": "{{seconds}} dtk",
-      "minutes": "{{minutes}} mnt {{seconds}} dtk"
+      "emergencies_other": "Dihentikan darurat {{count}} kali."
     },
     "morning": {
       "greeting": {
@@ -2678,34 +2721,39 @@
     "mute": {
       "title": "Jangan bunyikan alarm",
       "short": "Jangan bunyikan",
-      "description": "Untuk rumah sakit atau tempat tenang. Semua alarm ikut dibungkam, pemberitahuannya tetap muncul.",
+      "description": "Untuk rumah sakit atau tempat tenang. Semua alarm ikut dimatikan, pemberitahuannya tetap muncul.",
       "until": "Sampai kapan",
       "untilChoice": {
         "hours": "8 jam lagi",
         "tomorrow": "Besok jam 12.00",
-        "manual": "Sampai dinyalakan lagi"
+        "manual": "Sampai dibunyikan lagi"
       },
       "mode": "Selama itu",
       "modeChoice": {
         "vibrate": "Getar saja",
         "silent": "Diam total"
       },
-      "apply": "Bungkam alarm",
-      "active": "Alarm dibungkam",
+      "apply": "Matikan sementara",
+      "active": "Alarm dimatikan sementara",
       "activeUntil": "{{mode}}, sampai {{time}}",
-      "activeManual": "{{mode}}, sampai dinyalakan lagi",
-      "undo": "Nyalakan lagi",
-      "today": "Alarm dibungkam sampai {{time}}.",
-      "todayManual": "Alarm dibungkam sampai kamu menyalakannya lagi.",
-      "done": "Alarm berhenti. Kalau masih di tempat yang sama, bungkam juga alarm lainnya."
+      "activeManual": "{{mode}}, sampai dibunyikan lagi",
+      "undo": "Bunyikan lagi",
+      "today": "Alarm dimatikan sementara, sampai {{time}}.",
+      "todayManual": "Alarm dimatikan sampai kamu membunyikannya lagi.",
+      "done": "Alarm berhenti. Kalau masih di tempat yang sama, matikan juga alarm lainnya.",
+      "again": "Berbunyi lagi {{when}}."
+    },
+    "sleep": {
+      "title": "Waktu tidurmu",
+      "start": "Tidur",
+      "length": "Lama tidur",
+      "end": "Bangun"
     }
   },
   "coach": {
     "title": "Saran mingguan",
     "summary": {
       "off": "Mau saran dari AI seminggu sekali?",
-      "offDetail": "AI membaca angka ringkasan minggumu lalu memberi paling banyak tiga saran. Mati sampai kamu menyalakannya.",
-      "waiting": "Belum ada saran",
       "waitingDetail": "Laporan pertama dibuat hari {{day}} pukul {{time}}.",
       "report": "Laporan {{period}}",
       "open_one": "{{count}} saran untukmu",
@@ -2736,7 +2784,7 @@
       "note": "Bisa dimatikan kapan saja. Laporan lama tetap tersimpan di akunmu."
     },
     "settings": {
-      "title": "Pengaturan Perkembangan",
+      "section": "Laporan tiap minggu",
       "enabled": "Saran dari AI",
       "on": "Laporan berikutnya {{day}} pukul {{time}}",
       "off": "Mati, tidak ada yang dikirim ke AI",
@@ -2901,15 +2949,12 @@
       "title": "Zona waktu & lokasi",
       "description": "Dipakai untuk jadwal, pergantian hari, dan waktu sholat.",
       "field": "Zona waktu",
-      "hint": "Contoh: Asia/Singapore, Europe/Amsterdam.",
-      "invalid": "Zona waktu tidak dikenal. Contoh yang benar: Asia/Singapore.",
       "zones": {
         "jakarta": "WIB · Jawa, Sumatra, Kalimantan Barat & Tengah",
         "makassar": "WITA · Bali, NTB, NTT, Sulawesi, Kalimantan Timur & Selatan",
         "jayapura": "WIT · Maluku & Papua"
       },
-      "other": "Zona lain",
-      "otherField": "Nama zona waktu"
+      "other": "Zona lain"
     },
     "location": {
       "title": "Lokasi (opsional)",
@@ -2917,7 +2962,7 @@
     },
     "schedule": {
       "title": "Jam tidur & bangun",
-      "description": "Jadwal tidur ikut menjaga Waktu Santai. Kuliah dan kerja bisa ditambah nanti di Jadwal.",
+      "description": "Jadwal tidur ikut menjaga Waktu Santai. Kuliah dan kerja bisa ditambah nanti di Produktif.",
       "sleep": "Jam tidur",
       "wake": "Jam bangun",
       "invalidTime": "Isi jam dengan format HH:MM.",
@@ -2942,24 +2987,24 @@
       "loop": {
         "plan": {
           "title": "Rencanakan harimu",
-          "body": "Masukkan jadwal kuliah, kerja, atau rutinitas di menu Jadwal. Waktu sholat dihitung otomatis."
+          "body": "Masukkan jadwal kuliah, kerja, atau rutinitas di Produktif. Waktu sholat dihitung otomatis."
         },
         "work": {
           "title": "Kerjakan dengan timer",
-          "body": "Saat mulai mengerjakan sesuatu, tekan Mulai di menu Produktif. Setiap menit fokus tercatat."
+          "body": "Saat mulai mengerjakan sesuatu, tekan Mulai di Produktif. Setiap menit fokus tercatat."
         },
         "reward": {
           "title": "Dapatkan Waktu Santai",
           "body": "Makin banyak menit fokus, makin lama kamu boleh main game & sosmed. Malas? Waktunya berkurang."
         }
       },
-      "sleepCreated": "Jadwal tidurmu ({{sleep}}–{{wake}}) sudah dibuat. Bisa diubah kapan saja di Jadwal."
+      "sleepCreated": "Jadwal tidurmu ({{sleep}}–{{wake}}) sudah dibuat. Bisa diubah kapan saja di Produktif."
     }
   },
   "settings": {
     "title": "Pengaturan",
-    "featuresTitle": "Fitur",
-    "appearance": "Tampilan dan bahasa",
+    "subtitle": "Atur sesuai kebiasaanmu.",
+    "appearance": "Tampilan",
     "theme": "Tema",
     "themeSystem": "Ikut perangkat",
     "themeLight": "Terang",
@@ -2970,65 +3015,32 @@
     "account": {
       "title": "Akun",
       "signOut": "Keluar",
-      "signOutHint": "Keluar menghapus data di perangkat ini. Data yang sudah tersinkron tetap aman di akunmu.",
-      "pendingWarning_one": "{{count}} perubahan belum terkirim ke server dan akan hilang jika kamu keluar sekarang.",
-      "pendingWarning_other": "{{count}} perubahan belum terkirim ke server dan akan hilang jika kamu keluar sekarang.",
-      "confirmSignOut": "Keluar dan hapus data perangkat",
-      "cancel": "Batal",
-      "signOutTitle": "Keluar dari perangkat ini"
-    },
-    "appTitle": "Aplikasi",
-    "features": {
-      "focus": "Jadwal, sholat, dan fokus",
-      "finance": "Pengingat dan jatah harian",
-      "guard": "Waktu Santai, buka darurat, dan alarm",
-      "stats": "Target dan saran mingguan"
-    },
-    "productive": {
-      "label": "Bagian pengaturan Produktif",
-      "schedule": "Jadwal & sholat",
-      "focus": "Fokus"
+      "leaving": "Sedang keluar…",
+      "signOutTitle": "Keluar dari perangkat ini?",
+      "signOutHint": "Data di perangkat ini dihapus. Semuanya tetap ada di akunmu dan muncul lagi saat kamu masuk.",
+      "pendingWarning_one": "{{count}} perubahan belum terkirim ke akunmu dan akan hilang kalau kamu keluar sekarang. Sambungkan internet dulu supaya ikut tersimpan.",
+      "pendingWarning_other": "{{count}} perubahan belum terkirim ke akunmu dan akan hilang kalau kamu keluar sekarang. Sambungkan internet dulu supaya ikut tersimpan.",
+      "rejectedWarning_one": "{{count}} perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Lihat dulu di Akun & data.",
+      "rejectedWarning_other": "{{count}} perubahan perlu diperiksa dan akan hilang kalau kamu keluar sekarang. Lihat dulu di Akun & data.",
+      "signOutAnyway": "Tetap keluar",
+      "cancel": "Batal"
     },
     "sync": {
-      "saved": "Tersimpan, {{when}}",
-      "rejected_one": "{{count}} perubahan ditolak server",
-      "rejected_other": "{{count}} perubahan ditolak server"
-    },
-    "reminders": {
-      "title": "Pengingat",
-      "note": "Jadwal, sholat, keuangan, dan laporan",
-      "places": "Atur isi pengingat",
-      "items": {
-        "schedule": {
-          "title": "Jadwal",
-          "note": "Berapa menit sebelumnya, dipilih di tiap jadwal"
-        },
-        "prayer": {
-          "title": "Sholat",
-          "note": "Kota dan sholat yang diingatkan"
-        },
-        "finance": {
-          "title": "Keuangan",
-          "note": "Gajian, tagihan, dan catatan malam"
-        },
-        "report": {
-          "title": "Saran mingguan",
-          "note": "Hari dan jam laporannya dibuat"
-        }
-      }
+      "saved": "Tersimpan {{when}}",
+      "saving": "Sedang menyimpan…",
+      "waiting": "Menunggu internet",
+      "retry": "Sebagian belum terkirim",
+      "never": "Belum tersimpan di akunmu",
+      "rejected_one": "{{count}} perubahan perlu diperiksa",
+      "rejected_other": "{{count}} perubahan perlu diperiksa",
+      "stale": "Belum bisa diperbarui"
     },
     "permissions": {
       "title": "Izin di HP ini",
-      "description": "Semua izin yang dipakai Lazybreaker dan gunanya. Bisa dicabut kapan saja lewat pengaturan Android.",
-      "count": "{{granted}} dari {{total}} diberikan",
-      "granted": "Diberikan",
+      "description": "Nyalakan yang kamu perlukan saja. Semuanya bisa dicabut lagi di pengaturan Android.",
+      "count": "{{granted}} dari {{total}} diizinkan",
       "allow": "Izinkan",
       "allowNamed": "Izinkan {{name}}",
-      "groups": {
-        "alarm": "Pengingat dan alarm",
-        "lock": "Kunci aplikasi",
-        "silence": "Senyap otomatis"
-      },
       "items": {
         "notifications": {
           "title": "Notifikasi",
@@ -3062,7 +3074,35 @@
           "title": "Jangan Ganggu",
           "why": "Supaya HP senyap sendiri selama jadwalmu berjalan. Isi notifikasimu tidak dibaca."
         }
-      }
+      },
+      "missing": "Belum diizinkan",
+      "given": "Sudah diizinkan"
+    },
+    "device": "Waktu dan perangkat",
+    "open": "Pengaturan {{name}}",
+    "sections": {
+      "label": "Bagian pengaturan",
+      "general": "Umum",
+      "reminders": "Pengingat",
+      "prayer": "Sholat & tidur",
+      "focus": "Fokus",
+      "finance": "Keuangan",
+      "guard": "Alarm & Kunci",
+      "coach": "Saran mingguan",
+      "account": "Akun & data",
+      "help": "Bantuan"
+    },
+    "notes": {
+      "prayerOff": "Waktu sholat mati",
+      "noCity": "Kota belum dipilih",
+      "bedtime": "tidur pukul {{time}}",
+      "noBedtime": "jam tidur belum diisi",
+      "focus": "{{focus}}, target {{target}} sehari",
+      "payday": "Gajian tanggal {{day}}",
+      "irregular": "Penghasilan tidak tetap",
+      "leisure": "Waktu Santai {{time}} sehari",
+      "weekly": "Setiap {{day}}",
+      "off": "Belum menyala"
     }
   },
   "auth": {
@@ -3086,7 +3126,8 @@
       "weak_password": "Kata sandi terlalu mudah ditebak. Coba yang lebih panjang.",
       "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
       "network": "Tidak bisa terhubung ke server. Periksa internet lalu coba lagi.",
-      "unknown": "Ada kendala di server. Coba lagi sebentar lagi."
+      "unknown": "Ada kendala di server. Coba lagi sebentar lagi.",
+      "same_password": "Kata sandi baru harus berbeda dari yang sekarang."
     },
     "signIn": {
       "title": "Masuk",
@@ -3129,7 +3170,10 @@
       "partialTitle": "Datamu belum lengkap di perangkat ini",
       "partialDescription": "Internet terputus saat datamu diambil. Kalau dibuka sekarang, sebagian jadwal dan angka belum muncul.",
       "retry": "Coba lagi",
-      "openAnyway": "Buka dulu saja"
+      "openAnyway": "Buka dulu saja",
+      "serverTitle": "Data akunmu belum bisa diambil",
+      "serverDescription": "Ada kendala di server kami, bukan di internetmu. Coba lagi sebentar lagi.",
+      "serverPartialDescription": "Ada kendala di server kami, bukan di internetmu. Kalau dibuka sekarang, sebagian jadwal dan angka belum muncul."
     },
     "password": {
       "show": "Lihat sandi",
@@ -3145,47 +3189,84 @@
     "secretKey": "Kunci yang diisi adalah kunci rahasia (service_role / secret). Kunci itu bisa melewati semua pengaman data, jadi aplikasi menolaknya. Ganti dengan Publishable key atau anon key."
   },
   "sync": {
-    "title": "Data dan sinkron",
-    "statusTitle": "Status",
+    "title": "Data",
     "state": {
-      "idle": "Tersinkron",
-      "never": "Belum pernah sinkron",
-      "syncing": "Menyinkronkan…",
-      "offline": "Offline",
-      "error": "Sebagian perubahan akan dicoba lagi"
+      "saved": "Semua tersimpan di akunmu",
+      "saving": "Sedang menyimpan…",
+      "waiting": "Menunggu internet",
+      "retry": "Sebagian belum terkirim",
+      "never": "Belum tersimpan di akunmu",
+      "stale": "Belum bisa diperbarui"
     },
-    "lastSynced": "Terakhir sinkron",
-    "neverShort": "Belum pernah",
-    "pendingLabel": "Antrean",
-    "pending_one": "{{count}} perubahan menunggu dikirim",
-    "pending_other": "{{count}} perubahan menunggu dikirim",
-    "syncNow": "Sinkronkan sekarang",
-    "deadTitle": "Perubahan yang ditolak server",
-    "deadListLabel": "Perubahan yang ditolak server",
-    "deadEmptyTitle": "Tidak ada yang tertahan",
-    "deadEmptyDescription": "Semua perubahan diterima server.",
-    "deadMeta": "{{when}} · kode {{code}}",
+    "notes": {
+      "saved": "Diperbarui {{when}}. Sama di semua perangkatmu.",
+      "saving_one": "{{count}} perubahan sedang dikirim.",
+      "saving_other": "{{count}} perubahan sedang dikirim.",
+      "waiting_one": "{{count}} perubahan aman di perangkat ini dan dikirim saat internet kembali.",
+      "waiting_other": "{{count}} perubahan aman di perangkat ini dan dikirim saat internet kembali.",
+      "waitingEmpty": "Semuanya tetap bisa dibuka. Perubahan baru dikirim saat internet kembali.",
+      "retry_one": "{{count}} perubahan aman di perangkat ini dan akan dicoba lagi sendiri.",
+      "retry_other": "{{count}} perubahan aman di perangkat ini dan akan dicoba lagi sendiri.",
+      "never": "Datamu baru ada di perangkat ini.",
+      "stale": "Perubahan dari perangkat lain belum terambil. Dicoba lagi sendiri."
+    },
+    "syncNow": "Perbarui",
+    "rejectedTitle": "Perlu diperiksa",
+    "rejectedAt": "Dicoba {{when}}.",
+    "named": "{{kind}} \"{{name}}\"",
     "retry": "Coba lagi",
-    "discard": "Buang perubahan",
-    "dead": {
-      "forbidden": "Server menolak perubahan ini karena hak akses. Biasanya terjadi jika data milik akun lain.",
-      "invalid": "Server menolak perubahan ini karena isinya tidak sesuai aturan data (mis. ganda atau di luar batas).",
-      "notFound": "Data ini sudah tidak ada di server.",
-      "other": "Server menolak perubahan ini. Coba lagi, atau buang jika tidak diperlukan."
+    "retryNamed": "Coba lagi {{name}}",
+    "discard": "Buang",
+    "discardNamed": "Buang {{name}}",
+    "discardTitle": "Buang perubahan ini?",
+    "discardBody": "{{name}} kembali seperti yang tersimpan di akunmu. Ini tidak bisa diurungkan.",
+    "reasons": {
+      "forbidden": "Tidak tersimpan karena kamu tidak punya izin mengubahnya, misalnya sudah keluar dari timnya.",
+      "taken": "Tidak tersimpan karena sudah ada yang sama di akunmu.",
+      "invalid": "Tidak tersimpan karena isinya tidak diterima.",
+      "notFound": "Tidak tersimpan karena sudah dihapus dari akunmu.",
+      "other": "Tidak tersimpan karena ada kendala di server."
+    },
+    "kinds": {
+      "profile": "Profil",
+      "settings": "Pengaturan",
+      "device": "Perangkat",
+      "space": "Ruang",
+      "member": "Anggota",
+      "schedule": "Jadwal",
+      "checkin": "Tanda selesai",
+      "activityType": "Jenis kegiatan",
+      "target": "Target",
+      "book": "Buku",
+      "reading": "Halaman terakhir dibaca",
+      "annotation": "Catatan buku",
+      "whiteboard": "Papan tulis",
+      "board": "Papan tugas",
+      "column": "Kolom papan tugas",
+      "task": "Tugas",
+      "comment": "Komentar",
+      "focus": "Waktu fokus",
+      "meeting": "Rapat",
+      "page": "Halaman buku",
+      "app": "Aplikasi yang dibatasi",
+      "usage": "Pemakaian HP",
+      "alarm": "Alarm",
+      "report": "Saran mingguan",
+      "saving": "Target tabungan",
+      "pocket": "Pos uang",
+      "income": "Pemasukan",
+      "expense": "Pengeluaran",
+      "transfer": "Pindah uang",
+      "attachment": "Lampiran",
+      "project": "Project tim",
+      "teamMoney": "Catatan uang tim"
     },
     "banner": {
       "label": "Status koneksi",
       "text": "Offline. Perubahan tersimpan di perangkat dan dikirim saat online."
-    },
-    "settingsLink": "Lihat status sinkronisasi"
+    }
   },
   "spaces": {
-    "personal": "Ruang Pribadi",
-    "switcher": {
-      "label": "Ruang aktif: {{name}}",
-      "title": "Pilih ruang",
-      "onlyYou": "Hanya kamu"
-    },
     "roles": {
       "owner": "Pemilik",
       "admin": "Admin",
@@ -3206,19 +3287,23 @@
       "invitedBy": "{{inviter}} mengundangmu sebagai {{role}}",
       "review": "Lihat undangan",
       "decline": "Tolak",
-      "declined": "Undangan ditolak"
+      "declined": "Undangan ditolak",
+      "title": "Tim",
+      "description": "Kerjakan tugas, rapat, dan buku bersama. Tugas pribadimu tetap di Produktif.",
+      "mine": "Timku",
+      "empty": "Kamu belum punya tim. Buat yang baru, atau tempel tautan undangan dari temanmu."
     },
     "create": {
-      "action": "Buat ruang tim",
-      "title": "Ruang tim baru",
-      "description": "Kamu menjadi pemilik ruang ini dan bisa mengundang anggota.",
-      "name": "Nama ruang",
+      "action": "Buat tim",
+      "title": "Tim baru",
+      "description": "Kamu menjadi pemilik tim ini dan bisa mengundang anggota.",
+      "name": "Nama tim",
       "color": "Warna",
       "colorOption": "Warna {{index}}",
       "submit": "Buat",
       "cancel": "Batal",
       "nameExample": "Contoh: Panitia Dies Natalis",
-      "nameMissing": "Isi nama ruangnya dulu."
+      "nameMissing": "Isi nama timnya dulu."
     },
     "join": {
       "label": "Tempel tautan undangan",
@@ -3233,7 +3318,6 @@
       "members": "Anggota",
       "you": "Kamu",
       "unknownMember": "Anggota",
-      "joined": "Bergabung {{date}}",
       "roleOf": "Peran {{name}}",
       "removed": "{{name}} dikeluarkan",
       "roleSaved": "{{name}} sekarang {{role}}",
@@ -3319,12 +3403,30 @@
       "signInAction": "Masuk / daftar",
       "retry": "Coba lagi",
       "status": {
-        "expired": "Undangan ini sudah kedaluwarsa. Minta undangan baru ke pengundang.",
-        "revoked": "Undangan ini sudah dicabut.",
-        "used_up": "Undangan ini sudah dipakai sampai batasnya.",
-        "wrong_email": "Undangan ini untuk email lain. Masuk dengan email yang diundang.",
-        "member": "Kamu sudah menjadi anggota ruang ini.",
-        "notFound": "Undangan tidak ditemukan. Periksa lagi tautannya."
+        "expired": {
+          "title": "Undangan ini sudah kedaluwarsa",
+          "hint": "Minta undangan baru ke yang mengundangmu."
+        },
+        "revoked": {
+          "title": "Undangan ini sudah dibatalkan",
+          "hint": "Minta undangan baru kalau kamu masih ingin bergabung."
+        },
+        "used_up": {
+          "title": "Undangan ini sudah dipakai sampai batasnya",
+          "hint": "Minta undangan baru ke yang mengundangmu."
+        },
+        "wrong_email": {
+          "title": "Undangan ini untuk email lain",
+          "hint": "Keluar dulu, lalu masuk dengan email yang diundang."
+        },
+        "member": {
+          "title": "Kamu sudah menjadi anggota ruang ini",
+          "hint": "Tidak perlu bergabung lagi."
+        },
+        "notFound": {
+          "title": "Undangan tidak ditemukan",
+          "hint": "Periksa lagi tautannya, atau minta undangan baru."
+        }
       }
     },
     "errors": {
@@ -3395,9 +3497,9 @@
       "me": "Saya"
     },
     "notify": {
-      "assigned": "{{actor}} menugaskan \"{{title}}\" kepadamu",
-      "mentioned": "{{actor}} menyebutmu di \"{{title}}\"",
-      "my_card_done": "{{actor}} menyelesaikan \"{{title}}\"",
+      "assigned": "{{actor}} menugaskanmu",
+      "mentioned": "{{actor}} menyebutmu",
+      "my_card_done": "{{actor}} menyelesaikan tugasmu",
       "channelName": "Ruang tim",
       "channelDescription": "Saat kamu ditugaskan, disebut, atau tugasmu selesai"
     },
@@ -3459,6 +3561,17 @@
       "fullReport": "Laporan lengkap",
       "weekEmpty": "Belum ada yang mencatat waktu minggu ini.",
       "weekEmptyMine": "Kamu belum mencatat waktu di ruang ini minggu ini."
+    },
+    "views": {
+      "label": "Bagian halaman tim",
+      "boards": "Tugas",
+      "meetings": "Rapat",
+      "books": "Buku",
+      "money": "Keuangan"
+    },
+    "panel": {
+      "title": "Anggota dan pengaturan",
+      "open": "Anggota dan pengaturan {{name}}"
     }
   },
   "finance": {
@@ -3479,9 +3592,7 @@
     "backspace": "Hapus angka terakhir",
     "nav": {
       "more": "Lainnya",
-      "goalsNote": "Kumpulkan uang untuk sesuatu",
-      "rulesNote": "Atur berapa bagian tiap pos",
-      "reportNote": "Lihat uangmu habis ke mana"
+      "goalsNote": "Kumpulkan uang untuk sesuatu"
     },
     "setup": {
       "payday": "Tanggal gajian",
@@ -3510,14 +3621,12 @@
       "capital": "Modal"
     },
     "home": {
-      "safe": "Aman dipakai per hari",
+      "safe": "Aman dipakai hari ini",
       "safeCover_one": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
       "safeCover_other": "Untuk {{names}}, supaya cukup untuk {{count}} hari ke depan",
-      "safeUntilPayday_one": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
-      "safeUntilPayday_other": "Untuk {{names}}, supaya cukup sampai gajian {{count}} hari lagi",
+      "safeUntilPayday": "Untuk {{names}}, cukup sampai gajian",
       "safeOver": "{{names}} sudah lewat {{amount}}. Tutup dengan uang dari pos lain.",
       "remaining": "Sisa uang",
-      "pockets": "Pos",
       "incomeSpent": "Masuk {{income}}, keluar {{spent}}",
       "general": "Belum masuk pos",
       "askTitle": "Sudah ada uang masuk?",
@@ -3533,7 +3642,12 @@
       "cover_one": "Untuk {{count}} hari ke depan",
       "cover_other": "Untuk {{count}} hari ke depan",
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
-      "daysLeft_other": "{{count}} hari lagi sampai gajian"
+      "daysLeft_other": "{{count}} hari lagi sampai gajian",
+      "perPocket": "Sisa tiap pos",
+      "total": "Total",
+      "unused": "belum dipakai",
+      "of": "dari {{amount}}",
+      "childOver": "{{name}} lewat {{amount}}"
     },
     "pocket": {
       "rest": "{{name}} lainnya",
@@ -3755,40 +3869,47 @@
         "pocket": "Pos",
         "amount": "Nominal",
         "note": "Catatan"
-      }
+      },
+      "spentTitle": "Uang keluar"
     },
     "today": {
       "title": "Uang bulan ini",
-      "daily": "Jatah hari ini {{amount}} untuk {{names}}",
       "left": "Sisa {{amount}}",
       "over": "Lewat {{amount}}",
       "daysLeft_one": "{{count}} hari lagi sampai gajian",
-      "daysLeft_other": "{{count}} hari lagi sampai gajian"
+      "daysLeft_other": "{{count}} hari lagi sampai gajian",
+      "allowed": "Boleh dipakai hari ini",
+      "monthLeft": "Sisa bulan ini",
+      "add": "Uang keluar"
     },
     "settings": {
-      "title": "Pengaturan Keuangan",
       "daily": "Uang harian",
-      "roundTo": "Dibulatkan ke bawah per",
-      "reminders": "Pengingat",
+      "roundTo": "Bulatkan ke bawah",
       "paydayReminder": "Hari gajian",
       "paydayReminderNote": "Setiap tanggal {{day}}",
       "billReminders": "Tagihan",
-      "billRemindersNote": "Sehari sebelum dan pada tanggal tagihan, pukul 09.00",
-      "evening": "Catatan malam",
-      "eveningNote": "\"Sudah catat uang keluar hari ini?\"",
-      "eveningTime": "Jam catatan malam",
+      "billRemindersNote": "Sehari sebelumnya dan pada harinya, pukul 09.00",
+      "evening": "Catat uang keluar",
+      "eveningNote": "Setiap malam",
+      "eveningTime": "Jam diingatkan",
       "buffer": "Pos simpanan bulan sepi",
       "bufferNone": "Tidak ada",
-      "bufferHint": "Saat uang harian menipis, aplikasi menawarkan mengambil dari pos ini.",
-      "paydayHint": "1–31. Catatan lama ikut bulan yang memuat tanggalnya.",
-      "saved": "Pengaturan tersimpan"
+      "bufferHint": "Ditawarkan saat uang harian menipis",
+      "paydayHint": "Bulan keuanganmu dimulai di tanggal ini",
+      "saved": "Pengaturan tersimpan",
+      "roundNote": "Misalnya {{from}} jadi {{to}}",
+      "roundChoice": "Kelipatan {{amount}}"
     },
     "reminders": {
-      "paydayTitle": "Hari gajian",
+      "payday": "hari gajian",
       "paydayBody": "Sudah gajian? Catat supaya langsung terbagi ke pos.",
-      "billSoon": "Tagihan jatuh tempo besok.",
-      "billToday": "Tagihan jatuh tempo hari ini.",
-      "eveningTitle": "Keuangan",
+      "bill": "Bayar {{name}}",
+      "billSoon": "bayar {{name}} besok",
+      "billToday": "bayar {{name}} hari ini",
+      "billDue": "Jatuh tempo {{date}}",
+      "billDueAmount": "{{amount}}, jatuh tempo {{date}}",
+      "evening": "catat uang keluar",
+      "eveningNotice": "Catat uang keluar",
       "eveningBody": "Sudah catat uang keluar hari ini?"
     },
     "incomeType": {
@@ -3829,7 +3950,11 @@
     "m": "{{m}} mnt",
     "h": "{{h}} jam",
     "hm": "{{h}} jam {{m}} mnt",
-    "underMinute": "kurang dari 1 mnt"
+    "underMinute": "kurang dari 1 mnt",
+    "longM_one": "{{count}} menit",
+    "longM_other": "{{count}} menit",
+    "longH_one": "{{count}} jam",
+    "longH_other": "{{count}} jam"
   },
   "appUpdate": {
     "ready": "Versi baru tersedia.",
@@ -3864,8 +3989,6 @@
     "cancel": "Batal"
   },
   "account": {
-    "title": "Email dan kata sandi",
-    "description": "Cara masuk ke akunmu, dan keluar dari perangkat ini.",
     "photo": {
       "choose": "Pilih foto profil",
       "add": "Tambah foto",
@@ -3875,26 +3998,34 @@
       "removed": "Foto dihapus.",
       "failed": "Foto belum bisa disimpan. Periksa koneksi atau coba gambar lain."
     },
-    "login": "Email & kata sandi",
-    "emailHint": "Berlaku setelah kamu menekan tautan di email lama dan email baru.",
     "changeEmail": "Ganti email",
-    "emailSent": "Tautan konfirmasi sudah dikirim. Buka email lama dan email barumu.",
+    "currentEmail": "Email sekarang",
+    "newEmail": "Email baru",
+    "sameEmail": "Ini email yang sedang kamu pakai.",
+    "sendLinks": "Kirim tautan",
+    "emailSent": "Buka tautan yang kami kirim ke dua email ini:",
+    "emailPending": "Emailmu berganti setelah keduanya dibuka.",
+    "understood": "Mengerti",
     "currentPassword": "Kata sandi sekarang",
+    "fillPassword": "Isi kata sandi yang sekarang.",
+    "wrongPassword": "Kata sandi ini tidak cocok.",
     "changePassword": "Ganti kata sandi",
-    "passwordSaved": "Kata sandi diganti.",
+    "passwordSaved": "Kata sandi diganti",
+    "resetSent": "Tautan untuk membuat kata sandi baru sudah dikirim ke {{email}}.",
     "export": {
       "title": "Unduh datamu",
-      "description": "Semua jadwal, tugas, catatan, keuangan, dan pengaturanmu dalam satu file JSON.",
+      "description": "Semua jadwal, tugas, catatan, dan keuanganmu dalam satu file",
       "action": "Unduh data",
       "busy": "Menyiapkan…",
-      "done": "Data siap.",
+      "downloaded": "Tersimpan di folder unduhan:",
+      "saved": "Tersimpan:",
+      "shared": "File ini sudah dibagikan:",
       "missing": "Isi papan tulis ini belum ikut karena tidak bisa dimuat: {{titles}}",
       "failed": "Data belum bisa disiapkan. Coba lagi."
     }
   },
   "help": {
     "title": "Bantuan",
-    "description": "Pertanyaan umum, lapor masalah, dan versi aplikasi.",
     "faqTitle": "Pertanyaan umum",
     "reportTitle": "Ada masalah atau ide?",
     "reportDescription": "Ceritakan apa yang terjadi dan apa yang kamu harapkan.",
@@ -3914,7 +4045,7 @@
       },
       "prayer": {
         "q": "Waktu sholat tidak muncul atau kurang pas?",
-        "a": "Pilih kotamu di Pengaturan › Produktif. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
+        "a": "Pilih kotamu di Pengaturan › Sholat & tidur. Di sana kamu juga bisa menggeser waktunya beberapa menit agar sama dengan masjid terdekat."
       },
       "reminder": {
         "q": "Kenapa pengingat tidak berbunyi?",
@@ -3926,13 +4057,14 @@
       },
       "team": {
         "q": "Apa yang dilihat anggota tim?",
-        "a": "Hanya isi ruang tim dan waktu kerja di tugas ruang itu. Jadwal, sholat, keuangan, dan Ruang Pribadimu tidak pernah terlihat."
+        "a": "Nama, foto, kesibukan, dan tentang di profilmu, isi ruang tim, dan waktu kerjamu di tugas ruang itu. Angka bulananmu terlihat hanya kalau kamu menyalakannya di Profil. Jadwal, sholat, keuangan, dan Ruang Pribadimu tidak pernah terlihat."
       },
       "privacy": {
         "q": "Bagaimana cara mengambil salinan dataku?",
-        "a": "Buka Pengaturan › Data dan sinkron, lalu tekan Unduh data."
+        "a": "Buka Pengaturan › Akun & data, lalu tekan Unduh data."
       }
-    }
+    },
+    "note": "Pertanyaan umum dan lapor masalah"
   },
   "profile": {
     "title": "Profil",
@@ -3942,10 +4074,10 @@
     "saveFailed": "Profil belum bisa disimpan. Coba lagi.",
     "cover": "Sampul",
     "covers": {
-      "charcoal": "Arang, garis miring",
-      "paper": "Kertas, kotak-kotak",
-      "sky": "Biru, garis miring",
-      "slate": "Abu, bergaris"
+      "charcoal": "Balon udara di siang hari",
+      "paper": "Balon udara di sore hari",
+      "sky": "Balon udara di pagi hari",
+      "slate": "Balon udara di malam hari"
     },
     "name": "Nama",
     "headline": "Kesibukan",
@@ -3973,7 +4105,8 @@
     "booksCount_one": "{{count}} buku",
     "booksCount_other": "{{count}} buku",
     "books": "ditulis sendiri",
-    "allBooks": "Lihat semua"
+    "allBooks": "Lihat semua",
+    "nameEmpty": "Isi namamu."
   },
   "meetings": {
     "title": "Rapat tim",
@@ -3981,6 +4114,7 @@
     "createFor": "Semua anggota {{space}} akan melihatnya di jadwal mereka.",
     "edit": "Ubah rapat",
     "notFound": "Rapat tidak ditemukan",
+    "notFoundHint": "Mungkin rapatnya sudah dihapus, atau kamu bukan anggota timnya lagi.",
     "join": "Buka tautan rapat",
     "ask": "Kamu datang?",
     "answer": {
@@ -4037,8 +4171,6 @@
   },
   "notebooks": {
     "mine": "Buku saya",
-    "team": "Buku tim",
-    "new": "Buku baru",
     "create": "Buku baru",
     "createHint": "Pilih jenis buku lalu beri judul",
     "edit": "Ubah buku",
@@ -4067,12 +4199,8 @@
       "decisions": "Keputusan",
       "next": "Tindak lanjut"
     },
-    "empty": "Belum ada buku. Buat untuk catatan kuliah, rapat, atau rencana kerja.",
-    "emptyReader": "Belum ada buku di tim ini.",
     "pageCount_one": "{{count}} halaman",
     "pageCount_other": "{{count}} halaman",
-    "showMore_one": "Tampilkan {{count}} buku lagi",
-    "showMore_other": "Tampilkan {{count}} buku lagi",
     "deleteTitle": "Hapus buku?",
     "notFound": "Buku tidak ditemukan",
     "notFoundText": "Mungkin sudah dihapus, atau kamu tidak punya akses.",
@@ -4181,6 +4309,12 @@
       "prd": "Contoh: Aplikasi kasir",
       "meeting": "Contoh: Rapat panitia",
       "blank": "Contoh: Jurnal harian"
+    },
+    "covers": {
+      "charcoal": "Biru",
+      "paper": "Kuning",
+      "sky": "Biru muda",
+      "slate": "Hijau"
     }
   },
   "steps": {
@@ -4196,5 +4330,137 @@
     "howDialog": "Di jendela yang muncul, pilih Izinkan.",
     "refused": "Belum diizinkan. Buka lagi, cari Lazybreaker, lalu nyalakan.",
     "refusedDialog": "Belum diizinkan. Coba lagi, lalu pilih Izinkan. Kalau yang terbuka pengaturan aplikasi, ketuk Izin dulu."
+  },
+  "zones": {
+    "title": "Zona waktu",
+    "about": "Dipakai untuk jadwal, sholat, dan alarm",
+    "pick": "Pilih zona",
+    "differs": "Perangkat ini memakai {{device}}",
+    "saved": "Zona waktu jadi {{zone}}",
+    "indonesia": "Indonesia",
+    "regions": {
+      "Asia": "Asia",
+      "Australia": "Australia",
+      "Pacific": "Pasifik",
+      "Indian": "Samudra Hindia",
+      "Europe": "Eropa",
+      "Africa": "Afrika",
+      "America": "Amerika",
+      "Atlantic": "Atlantik"
+    }
+  },
+  "teamMoney": {
+    "record": "Catat uang",
+    "deposit": "Catat setoran",
+    "csv": "Unduh CSV",
+    "csvName": "keuangan",
+    "csvFailed": "CSV belum bisa disimpan. Coba lagi.",
+    "left": "Sisa uang tim",
+    "in": "Uang masuk",
+    "out": "Uang keluar",
+    "projects": "Project",
+    "all": "Semua project",
+    "general": "Umum",
+    "generalHint": "Yang bukan milik project tertentu",
+    "addProject": "Tambah project",
+    "editProject": "Ubah project {{name}}",
+    "used": "Terpakai {{used}} dari {{budget}}",
+    "over": "Lewat {{over}} dari anggaran {{budget}}",
+    "flow": "Masuk {{in}}, keluar {{out}}",
+    "emptyTitle": "Belum ada catatan uang",
+    "emptyBody": "Uang yang masuk dan keluar untuk project tim tercatat di sini. Aplikasi hanya mencatat, tidak memindahkan uang.",
+    "emptyProject": "Belum ada catatan di sini.",
+    "by": "Dicatat {{name}}",
+    "byYou": "Dicatat kamu",
+    "edit": "Ubah {{name}}, {{amount}}",
+    "receiptOpen": "Buka nota {{name}}",
+    "receiptFailed": "Nota belum bisa dibuka. Periksa internetmu.",
+    "more": "Tampilkan lebih banyak",
+    "csvHeaders": {
+      "date": "Tanggal",
+      "project": "Project",
+      "note": "Keterangan",
+      "in": "Uang masuk",
+      "out": "Uang keluar",
+      "by": "Dicatat oleh"
+    },
+    "form": {
+      "kind": "Jenis",
+      "amount": "Jumlah",
+      "amountError": "Tulis jumlahnya dulu.",
+      "date": "Tanggal",
+      "dateError": "Pilih tanggalnya dulu.",
+      "note": "Keterangan",
+      "noteIn": "Contoh: Uang muka dari pelanggan",
+      "noteOut": "Contoh: Cetak stiker",
+      "project": "Project",
+      "card": "Tugas terkait",
+      "cardNone": "Tidak ada",
+      "receipt": "Nota",
+      "receiptAdd": "Tambah nota",
+      "receiptRemove": "Hapus nota",
+      "receiptSize": "Paling besar 10 MB.",
+      "receiptType": "Nota berupa foto atau PDF.",
+      "receiptSend": "Notanya belum terkirim. Periksa internetmu, lalu coba lagi, atau simpan tanpa nota.",
+      "editTitle": "Ubah catatan",
+      "saving": "Menyimpan",
+      "deleteTitle": "Hapus catatan ini?",
+      "deleteBody": "Sisa uang tim ikut berubah untuk semua anggota.",
+      "depositHint": "Setoranmu terlihat oleh semua anggota tim. Keuangan pribadimu tidak."
+    },
+    "projectForm": {
+      "name": "Nama project",
+      "nameExample": "Contoh: Label galon baru",
+      "nameError": "Tulis nama projectnya dulu.",
+      "budget": "Anggaran (opsional)",
+      "budgetHint": "Untuk melihat sudah terpakai berapa.",
+      "deleteTitle": "Hapus project {{name}}?",
+      "deleteBody": "Catatan uangnya tidak ikut terhapus, tetapi pindah ke Umum."
+    },
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "change": "Ubah",
+    "receipt": "nota"
+  },
+  "notices": {
+    "title": "Pemberitahuan",
+    "unreadCount_one": "Pemberitahuan, {{count}} belum dibaca",
+    "unreadCount_other": "Pemberitahuan, {{count}} belum dibaca",
+    "unread": "belum dibaca",
+    "markAll": "Tandai dibaca",
+    "named": "{{kind}}: {{title}}",
+    "filter": "Tampilkan",
+    "filters": {
+      "all": "Semua",
+      "schedule": "Jadwal",
+      "money": "Uang",
+      "work": "Tugas & tim"
+    },
+    "kinds": {
+      "schedule": "Jadwal",
+      "prayer": "Sholat",
+      "money": "Uang",
+      "task": "Tugas",
+      "team": "Tim",
+      "advice": "Saran"
+    },
+    "days": {
+      "today": "Hari ini",
+      "yesterday": "Kemarin"
+    },
+    "emptyNote": "Pengingat jadwal, uang, tugas, dan kabar dari tim akan terkumpul di sini.",
+    "emptyFilter": "Belum ada di bagian ini",
+    "settings": "Atur pengingat",
+    "newCount_one": "{{count}} baru",
+    "newCount_other": "{{count}} baru",
+    "mentionMoney": "Jangan lupa: {{title}}",
+    "mention": "Terbaru: {{title}}",
+    "noneNew": "Tidak ada yang baru",
+    "allRead": "Semua sudah kamu baca.",
+    "fresh": "Baru",
+    "scheduleToday": "Jadwal hari ini",
+    "past": "Sudah dibaca",
+    "seeAll": "Lihat semua"
   }
 }

@@ -58,7 +58,7 @@ describe('cardPatch', () => {
   });
 
   it('butir dan label yang sudah diketik ikut tersimpan walau "Tambah" belum ditekan', () => {
-    expect(patch({ newItem: ' Uji coba ' }).checklist).toEqual([
+    expect(patch({ newItems: { untitled: ' Uji coba ' } }).checklist).toEqual([
       CARD.checklist[0],
       { id: expect.any(String) as string, text: 'Uji coba', done: false },
     ]);

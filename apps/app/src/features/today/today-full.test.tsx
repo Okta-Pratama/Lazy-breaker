@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
 
@@ -10,9 +11,12 @@ const sys = { user_id: TEST_USER, created_at: TS, updated_at: TS, deleted_at: nu
 
 describe('Hari Ini versi lengkap (About #181)', () => {
   it('bagian yang kosong tidak ditampilkan', async () => {
+    const user = userEvent.setup();
     await renderApp('/');
-    expect(await screen.findByRole('heading', { name: 'Berikutnya' })).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Lanjutkan' })).toBeNull();
+    await user.click(await screen.findByRole('button', { name: 'Tutup panduan Mulai dari sini' }));
+    expect(await screen.findByRole('region', { name: 'Ringkasan' })).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Terakhir dibuka' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Catat uang keluar' })).toBeNull();
     expect(screen.queryByText('Alarm berikutnya')).toBeNull();
   });
 
@@ -77,7 +81,7 @@ describe('Hari Ini versi lengkap (About #181)', () => {
       'href',
       'https://meet.example.com/a',
     );
-    const resume = await screen.findByRole('region', { name: 'Lanjutkan' });
+    const resume = await screen.findByRole('region', { name: 'Terakhir dibuka' });
     expect(within(resume).getByRole('link', { name: 'Basis Data' })).toHaveAttribute(
       'href',
       `/books/${BOOK}/read`,

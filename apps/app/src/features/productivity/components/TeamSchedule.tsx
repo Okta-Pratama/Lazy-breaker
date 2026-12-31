@@ -12,7 +12,7 @@ import {
   useMeetingReplies,
   useScheduleRows,
 } from '@/features/schedule';
-import { useMemberNames, useSpaceMembers, type ActiveSpace } from '@/features/spaces';
+import { useMemberNames, useSpaceMembers, type MySpace } from '@/features/spaces';
 import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { teamDeadlines } from '../lib/deadlines';
@@ -22,23 +22,23 @@ import { useNow } from '../lib/use-now';
 
 /** Rapat harian tidak boleh memenuhi layar; pengulangannya tetap terbaca di halaman rapatnya. */
 const MEETING_DAYS = 14;
-const BACK: BackState = { back: '/focus' };
 
 /**
- * Tab "Jadwal" di ruang tim: rapat dan tenggat tugas ruang itu. Jadwal pribadi tidak pernah tampil di sini,
- * jadi ada pintu kembali ke Ruang Pribadi supaya tidak dikira hilang.
+ * Tab "Rapat" di halaman tim: rapat tim itu, bersama tenggat tugasnya. Jadwal pribadi anggota tidak
+ * pernah tampil di sini.
  */
 export function TeamSchedule({
-  active,
+  mine,
   actions,
 }: {
-  active: ActiveSpace;
+  mine: MySpace;
   /** Tempat tombolnya di PC, sebaris dengan tab. */
   actions: HTMLElement | null;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
-  const spaceId = active.space.id;
+  const spaceId = mine.space.id;
+  const back: BackState = { back: `/spaces/${spaceId}?view=meetings` };
   const cards = useAllCards();
   const boards = useBoards(spaceId);
   const options = useDayOptions();
@@ -69,18 +69,15 @@ export function TeamSchedule({
     const details = [
       late ? `${date}, ${time}` : null,
       card.assignee_id ? nameOf(card.assignee_id) : t('focus.teamSchedule.unassigned'),
-      boards?.find((b) => b.id === card.board_id)?.title,
+      // Tim hanya punya satu papan; namanya baru berguna bila tim lama punya lebih.
+      boards && boards.length > 1 ? boards.find((b) => b.id === card.board_id)?.title : null,
     ];
     return (
       <ListRow
         key={card.id}
         lead={late ? weekday : time}
         title={
-          <Link
-            to={`/focus/boards/${card.board_id}?card=${card.id}`}
-            state={BACK}
-            className={ROW_LINK_CLASS}
-          >
+          <Link to={`/focus/boards/${card.board_id}?card=${card.id}`} className={ROW_LINK_CLASS}>
             {card.title}
           </Link>
         }
@@ -98,7 +95,7 @@ export function TeamSchedule({
         title={
           <Link
             to={`/schedule/meeting/${o.meeting.id}?date=${o.date}`}
-            state={BACK}
+            state={back}
             className={ROW_LINK_CLASS}
           >
             {o.title}
@@ -128,9 +125,9 @@ export function TeamSchedule({
       ...meetings.map((o) => localTimeOf(o.start, timeZone).day),
     ]),
   ].sort();
-  const create = can(active.role, 'edit_content') ? (
+  const create = can(mine.role, 'edit_content') ? (
     <Button asChild className="shrink-0">
-      <Link to={`/schedule/meeting/new?space=${spaceId}`} state={BACK}>
+      <Link to={`/schedule/meeting/new?space=${spaceId}`} state={back}>
         <Plus aria-hidden="true" strokeWidth={1.75} />
         {t('meetings.create')}
       </Link>
@@ -140,16 +137,7 @@ export function TeamSchedule({
   return (
     <div className="flex flex-col gap-8 lg:gap-10">
       {wide && actions ? createPortal(create, actions) : null}
-      <p className="text-sm text-muted-foreground">
-        {t('focus.teamSchedule.hint')}{' '}
-        <button
-          type="button"
-          className="font-medium text-foreground underline-offset-4 hover:underline"
-          onClick={() => active.setActive(null)}
-        >
-          {t('focus.teamSchedule.mine')}
-        </button>
-      </p>
+      <p className="text-sm text-muted-foreground">{t('focus.teamSchedule.hint')}</p>
       {wide ? null : create}
       {due.late.length > 0 ? (
         <DayGroup id="late" title={t('focus.teamSchedule.late')} alert>

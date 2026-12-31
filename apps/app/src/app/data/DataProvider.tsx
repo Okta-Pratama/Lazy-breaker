@@ -30,8 +30,20 @@ export function DataProvider({
   syncIntervalMs?: number;
 }) {
   const platform = usePlatform();
-  const { auth, db, gateway, books, whiteboards, spaces, realtime, coach, avatars, notebookFiles } =
-    services;
+  const {
+    auth,
+    db,
+    gateway,
+    books,
+    whiteboards,
+    spaces,
+    realtime,
+    coach,
+    avatars,
+    notebookFiles,
+    cardFiles,
+    receipts,
+  } = services;
   const engine = useMemo(
     () =>
       new SyncEngine({ db, gateway, now: Date.now, userId: () => auth.current()?.userId ?? null }),
@@ -137,6 +149,8 @@ export function DataProvider({
       coach,
       avatars,
       notebookFiles,
+      cardFiles,
+      receipts,
       session,
       signOut,
     }),
@@ -151,6 +165,8 @@ export function DataProvider({
       coach,
       avatars,
       notebookFiles,
+      cardFiles,
+      receipts,
       session,
       signOut,
     ],

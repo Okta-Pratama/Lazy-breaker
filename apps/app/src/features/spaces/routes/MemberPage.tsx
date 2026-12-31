@@ -12,6 +12,7 @@ import { useDocumentTitle } from '@/shared/use-document-title';
 import { MemberStatus } from '../components/MemberStatus';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { useMemberProfiles, useMySpace, useSpaceLive, useSpaceMembers } from '../lib/hooks';
+import { peopleHome } from '../lib/team-link';
 import { useMinute, useStatusText } from '../lib/use-status-text';
 
 const DONE_LIMIT = 3;
@@ -24,7 +25,7 @@ export function Component() {
   const mine = useMySpace(spaceId);
   const members = useSpaceMembers(spaceId);
   const basic = useMemberProfiles(spaceId).find((p) => p.userId === userId);
-  const backTo = useBackTo('/focus?view=team');
+  const backTo = useBackTo(peopleHome(spaceId));
   useDocumentTitle(basic?.displayName);
   const now = useMinute();
   const { statuses, connected } = useSpaceLive(spaceId);

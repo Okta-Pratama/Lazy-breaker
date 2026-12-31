@@ -22,14 +22,14 @@ function useThumbnailUrl(path: string | null): string | null {
   return query.data ?? null;
 }
 
-/** Gambar kecil isi papan; ikon template bila belum ada thumbnail atau sedang offline. */
+/** Gambar isi papan di atas latar bertitik; ikon template bila belum ada thumbnail atau sedang offline. */
 export function WhiteboardThumbnail({ row }: { row: WhiteboardRow }) {
   const url = useThumbnailUrl(row.thumbnail_path);
   const [failed, setFailed] = useState<string | null>(null);
   const Icon = isTemplateId(row.template) ? TEMPLATE_ICONS[row.template] : Shapes;
 
   return (
-    <span className="flex aspect-video items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground max-sm:w-16 max-sm:shrink-0">
+    <span className="relative flex min-h-0 grow items-center justify-center overflow-hidden bg-[radial-gradient(var(--input)_1px,transparent_1.2px)] bg-size-[14px_14px] text-muted-foreground">
       {url && failed !== url ? (
         // Dekoratif: judul papan sudah ada di tautan yang sama.
         <img
@@ -38,10 +38,10 @@ export function WhiteboardThumbnail({ row }: { row: WhiteboardRow }) {
           loading="lazy"
           onError={() => setFailed(url)}
           // Papannya sendiri membalik warna di tema gelap; gambar kecilnya mengikuti (T61).
-          className="size-full bg-white object-contain dark:hue-rotate-180 dark:invert-[0.93]"
+          className="absolute inset-0 size-full bg-white object-contain dark:hue-rotate-180 dark:invert-[0.93]"
         />
       ) : (
-        <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 sm:size-8" />
+        <Icon aria-hidden="true" strokeWidth={1.5} className="size-8" />
       )}
     </span>
   );

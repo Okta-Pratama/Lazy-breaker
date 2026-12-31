@@ -42,6 +42,8 @@ export function pocketTotals(state: FinanceState, pocket: FinancePocketRow): Poc
 export interface SpendOption {
   pocket: FinancePocketRow;
   own: number;
+  /** Jatahnya periode ini, untuk tinggi koin di toplesnya. */
+  plan: number;
   /** Uang pos induk yang belum terbagi ke sub-posnya. */
   rest: boolean;
 }
@@ -54,12 +56,14 @@ export interface SpendOption {
 export function spendOptions(state: FinanceState, keepId: string | null = null): SpendOption[] {
   const active = state.activePockets;
   const options = active.flatMap((pocket) => {
-    const own = state.balances.pockets[pocket.id]?.own ?? 0;
+    const balance = state.balances.pockets[pocket.id];
+    const own = balance?.own ?? 0;
+    const plan = balance ? planOf(balance) : 0;
     const rest = active.some((c) => c.parent_id === pocket.id);
-    return !rest || own > 0 || pocket.id === keepId ? [{ pocket, own, rest }] : [];
+    return !rest || own > 0 || pocket.id === keepId ? [{ pocket, own, plan, rest }] : [];
   });
   const kept = state.rows.pockets.find((p) => p.id === keepId && !active.includes(p));
-  return kept ? [...options, { pocket: kept, own: 0, rest: false }] : options;
+  return kept ? [...options, { pocket: kept, own: 0, plan: 0, rest: false }] : options;
 }
 
 /** "Aman dipakai per hari" sesudah uang pindah dari `from` ke `to` (pos atau target). */

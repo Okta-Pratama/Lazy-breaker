@@ -13,6 +13,17 @@ const DEFAULT_COLORS: Readonly<Record<string, string>> = {
   '#64748b': 'neutral', // Lainnya
 };
 
+/** Pilihan warna untuk jenis buatan sendiri: tujuh warna bawaan yang sama. */
+export const ACTIVITY_COLORS = [
+  { value: '#2563EB', key: 'blue' },
+  { value: '#0891B2', key: 'aqua' },
+  { value: '#16A34A', key: 'green' },
+  { value: '#EA580C', key: 'orange' },
+  { value: '#DB2777', key: 'magenta' },
+  { value: '#7C3AED', key: 'violet' },
+  { value: '#64748B', key: 'neutral' },
+] as const;
+
 export function activityColor(color: string | null | undefined): string {
   if (!color) return 'var(--series-neutral)';
   const slot = DEFAULT_COLORS[color.toLowerCase()];

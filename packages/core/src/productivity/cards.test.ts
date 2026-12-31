@@ -4,11 +4,14 @@ import {
   describeDue,
   dueStatus,
   filterCards,
+  checklistRows,
   parseChecklist,
+  parseChecklists,
   planCardReminders,
   myOpenTasks,
   quickDue,
   tasksForToday,
+  workingColumn,
   type CardFilter,
   type FilterableCard,
 } from './cards';
@@ -214,6 +217,32 @@ describe('parseChecklist', () => {
   });
 });
 
+describe('beberapa checklist dalam satu tugas', () => {
+  const item = (id: string, done = false) => ({ id, text: id, done });
+  const heading = (id: string, text: string) => ({ id, text, done: false, title: true });
+
+  it('judul membagi butirnya, dan checklist lama tanpa judul tetap terbaca', () => {
+    const rows = [item('a', true), heading('t1', 'Belajar'), item('b'), heading('t2', '')];
+    expect(parseChecklists(rows)).toEqual([
+      { id: 'untitled', title: '', items: [item('a', true)] },
+      { id: 't1', title: 'Belajar', items: [item('b')] },
+      { id: 't2', title: '', items: [] },
+    ]);
+    expect(checklistRows(parseChecklists(rows))).toEqual(rows);
+    // Judul bukan butir: tidak ikut dihitung.
+    expect(parseChecklist(rows).map((i) => i.id)).toEqual(['a', 'b']);
+  });
+
+  it('checklist lama yang diberi judul mendapat baris judul sendiri', () => {
+    const [list] = parseChecklists([item('a')]);
+    if (!list) throw new Error('kosong');
+    expect(checklistRows([{ ...list, title: ' Bahan ' }])).toEqual([
+      heading('title-a', 'Bahan'),
+      item('a'),
+    ]);
+  });
+});
+
 describe('completionPatch', () => {
   it('masuk kolom selesai mengisi completed_at, keluar mengosongkan', () => {
     expect(completionPatch({ completed_at: null }, true, NOW)).toEqual({
@@ -234,6 +263,7 @@ describe('filterCards', () => {
     labels: [],
     priority: 2,
     due_at: null,
+    assignee_id: null,
     ...over,
   });
   const cards = [
@@ -260,6 +290,14 @@ describe('filterCards', () => {
     expect(run({ due: 'today' })).toEqual([1]);
     expect(run({ due: 'week' })).toEqual([1, 2]);
   });
+  it('orangnya: salah satu yang dipilih, termasuk yang belum diambil siapa pun', () => {
+    const team = [card({ assignee_id: 'a' }), card({ assignee_id: 'b' }), card({})];
+    const who = (assignees: CardFilter['assignees']) =>
+      filterCards(team, { assignees }, NOW, OPTS).map((c) => team.indexOf(c));
+    expect(who(['a'])).toEqual([0]);
+    expect(who(['b', null])).toEqual([1, 2]);
+    expect(who([])).toEqual([0, 1, 2]);
+  });
 });
 
 describe('planCardReminders', () => {
@@ -269,7 +307,7 @@ describe('planCardReminders', () => {
     completed_at: null,
     deleted_at: null,
   };
-  it('pengingat 1 jam sebelum tenggat, kanal jadwal, tanpa tombol aksi', () => {
+  it('pengingat 1 jam sebelum tenggat, kanal tugas, dengan tombol selesai', () => {
     const items = planCardReminders(
       [{ ...base, due_at: wib('2026-12-09', '15:00').toISOString() }],
       {
@@ -281,12 +319,12 @@ describe('planCardReminders', () => {
     expect(items[0]).toMatchObject({
       occurrenceKey: `card:${base.id}`,
       kind: 'card',
-      channel: 'jadwal',
+      channel: 'tugas',
       title: 'Tugas Basis Data',
       offsetMinutes: 60,
       at: wib('2026-12-09', '14:00').toISOString(),
       startsAt: wib('2026-12-09', '15:00').toISOString(),
-      actions: [],
+      actions: ['finish'],
     });
   });
   it('melewati kartu selesai, terhapus, tanpa tenggat, lewat, atau di luar horizon', () => {
@@ -303,5 +341,34 @@ describe('planCardReminders', () => {
         { now: NOW, horizonDays: 14 },
       ),
     ).toEqual([]);
+  });
+});
+
+describe('kolom kartu yang mulai dikerjakan', () => {
+  const board = (...titles: string[]) =>
+    titles.map((title) => ({ id: title, title, is_done_column: title === 'Selesai' }));
+
+  it('papan bawaan: dari Akan Dikerjakan ke Sedang Dikerjakan', () => {
+    const columns = board('Akan Dikerjakan', 'Sedang Dikerjakan', 'Selesai');
+    expect(workingColumn(columns, 'Akan Dikerjakan')?.id).toBe('Sedang Dikerjakan');
+  });
+
+  it('nama kolomnya didahulukan, letaknya cadangan', () => {
+    expect(workingColumn(board('Ide', 'To do', 'Doing', 'Cek', 'Selesai'), 'Ide')?.id).toBe(
+      'Doing',
+    );
+    expect(workingColumn(board('Akan', 'Jalan', 'Selesai'), 'Akan')?.id).toBe('Jalan');
+  });
+
+  it('tidak pernah mundur, dan yang selesai tidak dibuka lagi', () => {
+    const columns = board('Akan', 'Sedang', 'Cek', 'Selesai');
+    expect(workingColumn(columns, 'Sedang')).toBeNull();
+    expect(workingColumn(columns, 'Cek')).toBeNull();
+    expect(workingColumn(columns, 'Selesai')).toBeNull();
+  });
+
+  it('papan tanpa kolom antara: tetap di tempat', () => {
+    expect(workingColumn(board('Daftar', 'Selesai'), 'Daftar')).toBeNull();
+    expect(workingColumn([], 'Daftar')).toBeNull();
   });
 });

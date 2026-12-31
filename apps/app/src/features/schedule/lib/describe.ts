@@ -6,7 +6,7 @@ import {
   type RowOf,
 } from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
-import { formatMinutes } from '@/shared/format-minutes';
+import { formatMinutes, formatMinutesLong } from '@/shared/format-minutes';
 import { formatClock, formatDay, formatWallClock, otherZoneClock } from './time';
 
 /** "Setiap 3 minggu: Sab", "Setiap bulan: Jum ke-2, Jum ke-4", sampai tanggal …. */
@@ -56,16 +56,19 @@ export function describeWhen(
   return row.start_time ? `${day}, ${formatWallClock(row.start_time, locale)}` : day;
 }
 
+/** Jam di kepala rincian: yang paling dicari, jadi biru dan sedikit lebih besar. */
+export const HOURS_CLASS = 'block text-base font-medium text-sky tabular-nums';
+
 /** "Senin, 28 Desember, 22.30 sampai besok 05.30". */
-export function describeOccurrence(
+export function occurrenceWhen(
   occurrence: Occurrence,
   timeZone: string,
   locale: string,
   t: TFunction,
-): string {
+): { day: string; hours: string } {
   const { allDay, date, start, end } = occurrence;
   if (allDay) {
-    return `${formatDay(date, locale)}, ${t('schedule.allDay').toLocaleLowerCase(locale)}`;
+    return { day: formatDay(date, locale), hours: t('schedule.allDay') };
   }
   const day = toLocalDay(start, timeZone);
   const until = formatClock(end, timeZone, locale);
@@ -74,7 +77,7 @@ export function describeOccurrence(
     end: toLocalDay(end, timeZone) > day ? t('schedule.detail.tomorrow', { time: until }) : until,
   });
   const zone = otherZoneClock(occurrence, timeZone, locale);
-  return `${formatDay(day, locale)}, ${hours}${zone ? ` (${zone})` : ''}`;
+  return { day: formatDay(day, locale), hours: `${hours}${zone ? ` (${zone})` : ''}` };
 }
 
 /** "10 menit sebelumnya", "1 jam sebelumnya", "saat mulai". */
@@ -101,6 +104,38 @@ export function describeReminders(
     when: new Intl.ListFormat(locale, { type: 'conjunction' }).format(list),
   });
 }
+
+/** Dipakai Pengaturan, yang menulis waktunya utuh: "10 menit sebelumnya". */
+const longReminder = (minutes: number, t: TFunction) =>
+  minutes === 0 || minutes % 1440 === 0
+    ? describeReminder(minutes, t)
+    : t('schedule.form.reminderBefore', { time: formatMinutesLong(minutes, t) });
+
+/** Seperti di atas untuk sholat: "10 menit sebelumnya dan saat masuk waktu". */
+export function describePrayerReminders(
+  offsets: readonly number[],
+  locale: string,
+  t: TFunction,
+): string {
+  if (offsets.length === 0) return t('schedule.form.noReminder');
+  const list = [...offsets]
+    .sort((a, b) => b - a)
+    .map((m) => (m === 0 ? t('schedule.settings.prayer.reminderNow') : longReminder(m, t)));
+  return sentence(new Intl.ListFormat(locale, { type: 'conjunction' }).format(list));
+}
+
+/** Satu pilihan pengingat jadwal: "10 menit sebelumnya", "Saat mulai", atau "Tidak diingatkan". */
+export function describeReminderChoice(
+  offsets: readonly number[],
+  locale: string,
+  t: TFunction,
+): string {
+  if (offsets.length === 0) return t('schedule.form.noReminder');
+  const list = [...offsets].sort((a, b) => b - a).map((m) => longReminder(m, t));
+  return sentence(new Intl.ListFormat(locale, { type: 'conjunction' }).format(list));
+}
+
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export interface Effect {
   kind: 'must' | 'flexible' | 'locks' | 'silent' | 'vibrate';

@@ -2,7 +2,7 @@ import { Button } from '@lazy-breaker/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { MainPanel } from '@/shared/MainPanel';
+import { Headline } from '@/shared/Headline';
 import type { BackState } from '@/shared/use-back-to';
 import { formatRupiah } from '../lib/format';
 import type { SalaryQuestion } from '../lib/use-salary-question';
@@ -10,7 +10,7 @@ import { isWaiting, type FinanceState } from '../lib/use-finance';
 
 const BACK: BackState = { back: '/finance' };
 
-/** Panel utama Keuangan: berapa yang aman dipakai hari ini, atau pertanyaan uang masuk. */
+/** Bagian teratas Keuangan, langsung di latar halaman: berapa yang aman dipakai hari ini, atau pertanyaan uang masuk. */
 export function FinancePanel({
   state,
   salary,
@@ -24,38 +24,38 @@ export function FinancePanel({
 
   if (isWaiting(state)) {
     return (
-      <MainPanel
-        id="finance"
+      <Headline
+        id="finance-now"
         title={t(fixed ? 'finance.salary.prompt' : 'finance.home.askTitle')}
         note={t('finance.home.askNote')}
       >
         {salary?.amount ? (
           <>
-            <Button size="lg" disabled={salary.busy} onClick={salary.record}>
+            <Button disabled={salary.busy} onClick={salary.record}>
               {t('finance.salary.record', { amount: formatRupiah(salary.amount) })}
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild variant="outline">
               <Link to="/finance/income/new?kind=salary" state={BACK}>
                 {t('finance.salary.different')}
               </Link>
             </Button>
           </>
         ) : (
-          <Button asChild size="lg">
+          <Button asChild>
             <Link to={`/finance/income/new${fixed ? '?kind=salary' : ''}`} state={BACK}>
               <Plus aria-hidden="true" strokeWidth={1.75} />
               {t('finance.income.title')}
             </Link>
           </Button>
         )}
-      </MainPanel>
+      </Headline>
     );
   }
 
   const hasDaily = daily.pockets.length > 0;
   return (
-    <MainPanel
-      id="finance"
+    <Headline
+      id="finance-now"
       label={t(hasDaily ? 'finance.home.safe' : 'finance.home.remaining')}
       title={formatRupiah(hasDaily ? daily.perDay : balances.remaining)}
       over={hasDaily ? daily.remaining < 0 : balances.remaining < 0}
@@ -76,18 +76,18 @@ export function FinancePanel({
               })
       }
     >
-      <Button asChild size="lg">
+      <Button asChild>
         <Link to="/finance/expense/new" state={BACK}>
           <Minus aria-hidden="true" strokeWidth={1.75} />
           {t('finance.home.out')}
         </Link>
       </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button asChild variant="outline">
         <Link to="/finance/income/new" state={BACK}>
           <Plus aria-hidden="true" strokeWidth={1.75} />
           {t('finance.home.in')}
         </Link>
       </Button>
-    </MainPanel>
+    </Headline>
   );
 }

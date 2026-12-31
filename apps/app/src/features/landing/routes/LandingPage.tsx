@@ -1,27 +1,32 @@
-import { defaultUserSettings } from '@lazy-breaker/core';
-import { Button, cn } from '@lazy-breaker/ui';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { Logo } from '@/shared/Logo';
-import { DayWalk } from '../components/DayWalk';
-import { Closing, Downloads, Privacy } from '../components/LandingSections';
-import { TodayLine } from '../components/TodayLine';
-import { demoRules } from '../lib/guard-demo';
+import { HeroScene } from '../components/HeroScene';
+import { Features } from '../components/Features';
+import { Closing, Downloads } from '../components/LandingSections';
+import { SketchButton, SketchFrame } from '../components/Sketch';
+import { useNow } from '@/features/schedule';
+import { formatMinutes } from '@/shared/format-minutes';
+import { clockText, leftToday } from '../lib/day-line';
 import { WRAP } from '../lib/layout';
+import { sketchButton } from '../lib/sketch-button';
 import { useSmoothScroll } from '../lib/use-landing-motion';
+import '../paper.css';
 
-const RULES = demoRules(defaultUserSettings().guard);
 const NAV_LINK =
-  'relative mx-4 hidden h-11 items-center text-sm font-medium text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-out hover:text-foreground hover:after:scale-x-100 sm:inline-flex';
+  'relative mx-4 hidden h-11 items-center text-lg text-foreground transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 sm:inline-flex';
 
-/** Landing page web (promosi + unduhan + "Coba via web"), sebelum aplikasi web dibuka. */
+/** Landing page web (promosi + unduhan + "Coba gratis"), sebelum aplikasi web dibuka. */
 export function Component() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { t: tLanding } = useTranslation('translation', { keyPrefix: 'landing' });
   const navigate = useNavigate();
   const { session } = useData();
   const signedIn = Boolean(session);
+  const now = useNow(5_000);
+  const { minutes, left } = leftToday(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
   useSmoothScroll();
 
   // Pengunjung web langsung ke daftar akun: penjelasan "selamat datang" sudah ada di landing.
@@ -29,7 +34,7 @@ export function Component() {
   const webLabel = signedIn ? t('landing.openApp') : t('landing.tryWeb');
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="paper min-h-dvh text-foreground">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -37,14 +42,14 @@ export function Component() {
         {t('landing.skip')}
       </a>
 
-      <header className="sticky top-0 z-40 border-b bg-background">
+      <header className="sticky top-0 z-40 bg-background/92">
         <nav
           aria-label={t('landing.navLabel')}
           className={cn(WRAP, 'flex h-16 items-center gap-1 sm:gap-2')}
         >
           <a href="#main" className="mr-auto flex min-w-0 items-center">
             {/* Boleh menyusut supaya tombol di kanan tetap muat di HP sempit. */}
-            <Logo className="h-6 min-w-0 shrink sm:h-8" />
+            <Logo className="h-7 min-w-0 shrink sm:h-9" />
           </a>
           <a href="#features" className={NAV_LINK}>
             {t('landing.nav.features')}
@@ -53,79 +58,68 @@ export function Component() {
             {t('landing.nav.download')}
           </a>
           {signedIn ? null : (
-            <Button asChild variant="ghost" size="sm" className="px-3 sm:px-4">
-              <Link to="/auth/sign-in">{t('landing.signIn')}</Link>
-            </Button>
+            <Link
+              to="/auth/sign-in"
+              className="inline-flex min-h-11 items-center px-3 text-base sm:mr-2 sm:px-4 sm:text-lg"
+            >
+              {t('landing.signIn')}
+            </Link>
           )}
-          <Button size="sm" variant="outline" className="px-3 sm:px-4" onClick={openWeb}>
+          <SketchButton
+            className="min-h-11 px-3 text-base whitespace-nowrap sm:px-5 sm:text-lg"
+            onClick={openWeb}
+          >
             {webLabel}
-          </Button>
+          </SketchButton>
         </nav>
       </header>
+      <div aria-hidden="true" className="paper-specks" />
 
       <main id="main">
-        <section>
-          <div
-            className={cn(
-              WRAP,
-              // Jaraknya ikut tinggi layar, supaya garis harinya sudah terlihat tanpa menggulir di laptop.
-              'grid gap-6 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-14 lg:pt-[min(6rem,11svh)]',
-            )}
-          >
-            <h1 className="max-w-[12em] text-[2rem] leading-[1.2] font-semibold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+        <section className="relative overflow-clip lg:h-[660px] xl:h-[690px]">
+          <HeroScene minutes={minutes} className="absolute inset-0 -z-10" />
+          <div className={cn(WRAP, 'pt-5 pb-[min(124vw,670px)] lg:pt-11 lg:pb-0')}>
+            <h1 className="max-w-[12em] text-[2.3rem] leading-[1.18] text-balance sm:text-5xl sm:leading-[1.18] lg:text-[3.1rem] lg:leading-[1.16] xl:text-[3.6rem]">
               {t('app.tagline')}
             </h1>
-            <div>
-              <p className="max-w-[34rem] text-base leading-relaxed text-pretty text-muted-foreground lg:text-lg lg:leading-relaxed">
-                {t('landing.hero.body', {
-                  focus: RULES.focusMinutes,
-                  reward: RULES.rewardMinutes,
-                  wait: RULES.waitSeconds,
-                  grant: RULES.grantMinutes,
-                  cost: RULES.costMinutes,
-                })}
-              </p>
-              {/* Di HP keduanya tidak muat sebaris, jadi selebar layar: tulisan di kiri, ujungnya di kanan. */}
-              <div className="mt-7 flex flex-wrap gap-3 max-sm:*:w-full sm:mt-8 sm:gap-4">
-                <Button size="lg" onClick={openWeb}>
-                  {webLabel}
-                  <ArrowRight aria-hidden="true" strokeWidth={1.75} />
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href="#download">
-                    {t('landing.hero.download')}
-                    <ArrowDown aria-hidden="true" strokeWidth={1.75} />
-                  </a>
-                </Button>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
-                {t('landing.hero.soon')}
-              </p>
+            <p className="mt-3 max-w-[36rem] text-lg leading-normal text-pretty text-muted-foreground lg:mt-4 lg:max-w-[25rem] xl:max-w-[30rem] xl:text-xl xl:leading-normal">
+              {t('landing.hero.body')}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <SketchButton tone="ink" onClick={openWeb}>
+                {webLabel}
+              </SketchButton>
+              <a href="#download" className={sketchButton('paper')}>
+                <SketchFrame />
+                {t('landing.hero.download')}
+              </a>
             </div>
+            <p className="mt-6 text-lg leading-snug">
+              <span>{t('landing.now.clock', { time: clockText(minutes, i18n.language) })} </span>
+              <span>{t('landing.now.left', { left: formatMinutes(left, tLanding) })}</span>
+            </p>
           </div>
-          <TodayLine className="mt-5 sm:mt-12 lg:mt-[min(5rem,7svh)]" />
         </section>
 
-        <DayWalk />
-        <Privacy />
+        <Features />
         <Downloads
           webAction={
-            <Button size="lg" className="lg:min-w-44" onClick={openWeb}>
+            <SketchButton tone="ink" onClick={openWeb}>
               {webLabel}
-            </Button>
+            </SketchButton>
           }
         />
         <Closing label={webLabel} onOpen={openWeb} />
       </main>
 
-      <footer className="border-t">
+      <footer className="relative bg-card">
         <div
           className={cn(
             WRAP,
-            'flex flex-col gap-3 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
+            'flex flex-col gap-3 py-8 text-base text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
           )}
         >
-          <Logo className="h-6 self-start text-foreground sm:self-auto" />
+          <Logo className="h-7 self-start text-foreground sm:self-auto" />
           <span>{t('landing.footer', { year: 2026 })}</span>
         </div>
       </footer>

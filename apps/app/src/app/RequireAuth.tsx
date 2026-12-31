@@ -5,6 +5,7 @@ import { CoachNotifier } from '@/features/coach';
 import { FinanceSync } from '@/features/finance';
 import { GuardSync } from '@/features/guard';
 import { NotebookSync } from '@/features/notebooks';
+import { TaskReminderActions } from '@/features/productivity';
 import { WakeSync } from '@/features/wakeup';
 import { ReminderSync } from '@/features/schedule';
 import {
@@ -44,6 +45,7 @@ export function RequireAuth() {
   return (
     <>
       <ReminderSync />
+      <TaskReminderActions />
       <GuardSync />
       <WakeSync />
       <FinanceSync />

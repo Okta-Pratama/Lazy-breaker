@@ -49,6 +49,34 @@ test('sidebar melebar saat ditunjuk dan mengecil lagi, juga sesudah menu diklik'
   expect(await contentLeft()).toBe(before);
   await expect.poll(offMark).toBeLessThan(1);
 
+  // Bagian Produktif hanya terbuka selama kursor ada di menunya atau di daftarnya (About #259).
+  const tasks = sidebar.getByRole('link', { name: 'Tugas', exact: true });
+  const produktif = sidebar.getByRole('link', { name: 'Produktif' });
+  await sidebar.getByRole('button', { name: 'Cari' }).hover();
+  await expect(tasks).toBeHidden();
+  await produktif.hover();
+  await expect(tasks).toBeVisible();
+  await tasks.hover();
+  await page.waitForTimeout(500);
+  await expect(tasks).toBeVisible();
+  await sidebar.getByRole('link', { name: 'Keuangan' }).hover();
+  await expect(tasks).toBeHidden();
+  await expect.poll(width).toBe(OPEN);
+  // Menunjuk menu yang tadi terdorong turun tidak membuka yang lain saat susunannya naik kembali.
+  await produktif.hover();
+  await expect(tasks).toBeVisible();
+  await sidebar.getByRole('link', { name: 'Alarm & Kunci' }).hover();
+  await page.waitForTimeout(700);
+  await expect(sidebar.getByRole('list', { name: /^Bagian/ })).toHaveCount(0);
+  await produktif.hover();
+  await tasks.click();
+  await expect(page).toHaveURL(/\/focus\?view=boards$/);
+  await expect(tasks).toHaveAttribute('aria-current', 'page');
+  // Juga di halamannya sendiri: menunjuk menu lain tidak membukanya.
+  await sidebar.getByRole('button', { name: 'Cari' }).hover();
+  await expect(tasks).toBeHidden();
+  await expect.poll(width).toBe(OPEN);
+
   // Menu yang diklik tetap memegang fokus; itu tidak boleh menahan sidebar terbuka.
   await sidebar.getByRole('link', { name: 'Keuangan' }).click();
   await expect(page).toHaveURL(/\/finance$/);

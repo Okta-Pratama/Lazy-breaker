@@ -1,4 +1,10 @@
-import { newId, parseChecklist, type ChecklistItem, type RowOf } from '@lazy-breaker/core';
+import {
+  checklistRows,
+  newId,
+  parseChecklists,
+  type Checklist,
+  type RowOf,
+} from '@lazy-breaker/core';
 import type { UpdatePatch } from '@lazy-breaker/db';
 import { fromDateTimeInput, parseLabels } from './format';
 import { clockParts } from './log-draft';
@@ -12,9 +18,9 @@ export interface CardDraft {
   priority: '1' | '2' | '3';
   columnId: string;
   assigneeId: string;
-  checklist: ChecklistItem[];
-  /** Sudah diketik, tetapi "Tambah" belum ditekan. */
-  newItem: string;
+  checklists: Checklist[];
+  /** Butir yang sudah diketik per checklist, tetapi "Tambah" belum ditekan. */
+  newItems: Record<string, string>;
   description: string;
   labels: string[];
   newLabel: string;
@@ -37,8 +43,8 @@ export function cardDraft(card: RowOf<'cards'>, timeZone: string): CardDraft {
     priority: String(card.priority) as CardDraft['priority'],
     columnId: card.column_id,
     assigneeId: card.assignee_id ?? '',
-    checklist: parseChecklist(card.checklist),
-    newItem: '',
+    checklists: parseChecklists(card.checklist),
+    newItems: {},
     description: card.description ?? '',
     labels: card.labels,
     newLabel: '',
@@ -49,9 +55,11 @@ export function cardDraft(card: RowOf<'cards'>, timeZone: string): CardDraft {
   };
 }
 
-export function addItem(list: ChecklistItem[], text: string, now: Date): ChecklistItem[] {
+export function addItem(list: Checklist, text: string, now: Date): Checklist {
   const clean = text.trim().slice(0, 200);
-  return clean ? [...list, { id: newId(now.getTime()), text: clean, done: false }] : list;
+  if (!clean) return list;
+  const item = { id: newId(now.getTime()), text: clean, done: false };
+  return { ...list, items: [...list.items, item] };
 }
 
 /** Beberapa label sekaligus boleh dipisah koma. */
@@ -99,8 +107,10 @@ export function cardPatch(
   }
   if (changed('priority')) patch.priority = Number(draft.priority);
   if (changed('assigneeId')) patch.assignee_id = draft.assigneeId || null;
-  if (changed('checklist', 'newItem')) {
-    patch.checklist = addItem(draft.checklist, draft.newItem, now);
+  if (changed('checklists', 'newItems')) {
+    patch.checklist = checklistRows(
+      draft.checklists.map((list) => addItem(list, draft.newItems[list.id] ?? '', now)),
+    );
   }
   if (changed('description')) {
     patch.description = draft.description.trim() === '' ? null : draft.description;

@@ -59,7 +59,7 @@ import { useData } from '@/app/data/data-context';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { formatDay } from '@/features/schedule';
-import type { MySpace } from '@/features/spaces';
+import { booksHome, type MySpace } from '@/features/spaces';
 import { FormulaSheet, FramePicker, type FormulaSheetMode } from '@/features/workspace';
 import { useBackTo } from '@/shared/use-back-to';
 import { useDocumentTitle } from '@/shared/use-document-title';
@@ -100,8 +100,12 @@ import { ShareSheet } from './ShareSheet';
 const GAP = 12;
 /** Halaman di sekitar yang sedang dibaca; sisanya hanya bingkai kosong supaya buku tebal tetap ringan. */
 const NEAR = 2;
-/** Di bawah ini tulisannya terlalu kecil; halamannya digulir saja. */
+/** Dua halaman berdampingan hanya bila tulisannya tetap sebesar ini; selain itu satu halaman besar. */
 const MIN_SPREAD_SCALE = 0.85;
+/** Ukuran asli: lebih banyak garis yang terlihat, dan tebal garisnya rata. */
+const MAX_SCALE = 1;
+/** Folio selebar layar HP tulisannya kecil, jadi saat menulis halamannya dibesarkan sampai sini. */
+const WRITING_SCALE = 0.7;
 const boxKey = (box: BoxRef) => `${box.pageId}/${box.boxId}`;
 
 export function BookEditor({
@@ -130,7 +134,7 @@ export function BookEditor({
   const notebooks = useRepository('notebooks');
   const timeZone = useProfile()?.timezone;
   const undoable = useUndoable();
-  const backTo = useBackTo('/focus?view=books');
+  const backTo = useBackTo(booksHome(space.kind === 'team' ? space.space.id : null));
   useDocumentTitle(row.title);
   const wide = useMediaQuery('(min-width: 1024px)');
   const touch = useMediaQuery('(pointer: coarse)');
@@ -168,25 +172,22 @@ export function BookEditor({
   );
   const at = Math.min(index, pages.length - 1);
   const current = pages[at];
-  const spread = wide ? at - (at % 2) : at;
-  const shown = new Set(
-    (wide ? pages.slice(spread, spread + 2) : pages.slice(at, at + 1)).map((p) => p.id),
-  );
-
   const scroller = useRef<HTMLDivElement>(null);
   const size = useElementSize(scroller);
-  const zoom = usePageZoom(scroller);
+  const pairScale = (size.width - 96) / (PAGE_WIDTH * 2 + 2);
+  const pair = wide && pairScale >= MIN_SPREAD_SCALE;
+  const perView = pair ? 2 : 1;
+  const spread = at - (at % perView);
+  const shown = new Set(pages.slice(spread, spread + perView).map((p) => p.id));
+  const { zoom, zoomTo } = usePageZoom(scroller);
   const area = useVisibleArea();
   const [textScale] = useState(measureTextScale);
   // Belum terukur (atau di tes): anggap ukuran aslinya.
   const fit = !size.width
     ? 1
-    : wide
-      ? Math.min(
-          (size.width - 96) / (PAGE_WIDTH * 2 + 2),
-          Math.max(MIN_SPREAD_SCALE, (size.height - 24) / PAGE_HEIGHT),
-        )
-      : Math.min(1.25, (size.width - 16) / PAGE_WIDTH);
+    : pair
+      ? Math.min(pairScale, Math.max(MIN_SPREAD_SCALE, (size.height - 24) / PAGE_HEIGHT))
+      : Math.min(MAX_SCALE, (size.width - (wide ? 48 : 16)) / PAGE_WIDTH);
   const scale = fit * zoom;
   const step = PAGE_HEIGHT * scale + GAP;
 
@@ -196,16 +197,22 @@ export function BookEditor({
   const targetIndex = target === null ? -1 : pages.findIndex((p) => p.id === target);
   if (target !== null && targetIndex >= 0 && targetIndex !== index) setIndex(targetIndex);
   useEffect(() => {
-    if (targetIndex < 0 || (!wide && !size.width)) return;
-    if (!wide) scroller.current?.scrollTo({ top: targetIndex * step, behavior: 'instant' });
+    if (targetIndex < 0 || (!pair && !size.width)) return;
+    if (!pair) scroller.current?.scrollTo({ top: targetIndex * step, behavior: 'instant' });
     // Penanda sudah dipakai; menggulir sesudahnya tidak boleh ditarik balik.
     queueMicrotask(() => setTarget(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya saat tujuannya berubah, bukan saat diperbesar
-  }, [targetIndex, wide, size.width > 0]);
+  }, [targetIndex, pair, size.width > 0]);
+  useEffect(() => {
+    if (!size.width) return;
+    // Buku terbuka bisa lebih tinggi dari layar: halaman berikutnya dibaca dari atas.
+    scroller.current?.scrollTo({ top: pair ? 0 : at * step, behavior: 'instant' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- saat digulir, `at` berubah karena gulirannya sendiri
+  }, [pair, pair && spread]);
 
   function onScroll() {
     const el = scroller.current;
-    if (wide || !el || target !== null) return;
+    if (pair || !el || target !== null) return;
     setIndex(Math.max(0, Math.floor((el.scrollTop + el.clientHeight / 3) / step)));
   }
 
@@ -274,6 +281,17 @@ export function BookEditor({
     },
     [activate, setSelected],
   );
+  // Huruf folio di layar HP terlalu kecil untuk diketik; selesai menulis, halamannya utuh lagi.
+  const writing = active !== null;
+  const fitNow = useRef(fit);
+  useEffect(() => {
+    fitNow.current = fit;
+  });
+  useEffect(() => {
+    if (!writing || fitNow.current >= WRITING_SCALE) return;
+    zoomTo(WRITING_SCALE / fitNow.current);
+    return () => zoomTo(1);
+  }, [writing, zoomTo]);
   const setPen = (tool: PenTool | null) => {
     if (tool) select(null);
     if (tool) activate(null);
@@ -551,9 +569,9 @@ export function BookEditor({
     setNotice(null);
     try {
       const { blob, width, height } = await shrinkImage(file);
-      const w = Math.min(280, width);
+      const w = Math.min(400, width);
       // Gambar yang sangat tegak dikecilkan supaya tetap muat di satu halaman.
-      const h = Math.min((w * height) / width, 336);
+      const h = Math.min((w * height) / width, 480);
       await place({
         kind: 'image',
         path: await keepImage(db, row, blob),
@@ -665,9 +683,9 @@ export function BookEditor({
   );
   const counter = t('notebooks.position', { number: at + 1, total: pages.length });
 
-  const lastOfSpread = Math.min(spread + 2, pages.length);
+  const lastOfSpread = Math.min(spread + perView, pages.length);
   const offscreen = pages.filter(
-    (p, i) => flowing.has(p.id) && (wide ? !shown.has(p.id) : Math.abs(i - at) > NEAR),
+    (p, i) => flowing.has(p.id) && (pair ? !shown.has(p.id) : Math.abs(i - at) > NEAR),
   );
   const style = {
     '--nb-text-scale': textScale,
@@ -752,10 +770,10 @@ export function BookEditor({
             onScroll={onScroll}
             className={cn(
               'relative min-h-0 flex-1 overflow-auto overscroll-contain',
-              wide && 'flex px-12 pb-3',
+              pair && 'flex px-12 pb-3',
             )}
           >
-            {wide ? (
+            {pair ? (
               <div className="m-auto flex gap-0.5">
                 {pages.slice(spread, spread + 2).map((page, i) => (
                   <PageView
@@ -813,7 +831,7 @@ export function BookEditor({
                 size="icon"
                 aria-label={t('notebooks.previous')}
                 disabled={spread === 0}
-                onClick={() => goTo(pages[spread - 2]?.id ?? pages[0]?.id ?? '')}
+                onClick={() => goTo(pages[spread - perView]?.id ?? pages[0]?.id ?? '')}
               >
                 <ChevronLeft aria-hidden="true" strokeWidth={1.75} />
               </Button>
@@ -829,7 +847,7 @@ export function BookEditor({
                 size="icon"
                 aria-label={t('notebooks.next')}
                 disabled={lastOfSpread >= pages.length}
-                onClick={() => goTo(pages[spread + 2]?.id ?? '')}
+                onClick={() => goTo(pages[spread + perView]?.id ?? '')}
               >
                 <ChevronRight aria-hidden="true" strokeWidth={1.75} />
               </Button>
@@ -887,7 +905,7 @@ export function BookEditor({
               onClose={() => setSheet(null)}
               onPick={(pick) => {
                 setSheet(null);
-                void place({ kind: 'board', ...pick, w: 336, h: 196 });
+                void place({ kind: 'board', ...pick, w: 480, h: 280 });
               }}
             />
           ) : (

@@ -45,6 +45,22 @@ describe('perangkat baru', () => {
     gateway.setOnline(true);
   });
 
+  it('server menolak satu tabel: yang disebut servernya, bukan internet pengguna', async () => {
+    await renderApp('/', {
+      firstDownload: true,
+      setupGateway: (g) => {
+        const original = g.pullSince.bind(g);
+        g.pullSince = async (table, ...rest) => {
+          if (table === 'notebooks') throw new Error('Could not find the table');
+          return original(table, ...rest);
+        };
+      },
+    });
+    expect(await screen.findByText(/Ada kendala di server kami/)).toBeVisible();
+    expect(screen.queryByText(/Internet terputus/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buka dulu saja' })).toBeVisible();
+  });
+
   it('coba lagi setelah internet kembali membuka aplikasinya', async () => {
     const { gateway } = await renderApp('/', {
       firstDownload: true,

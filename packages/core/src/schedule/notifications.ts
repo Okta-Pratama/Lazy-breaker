@@ -1,7 +1,8 @@
 import type { Occurrence } from './occurrences';
 
-export type NotificationChannel = 'jadwal' | 'sholat' | 'rangkaian';
-export type NotificationAction = 'done' | 'snooze' | 'skip';
+export type NotificationChannel = 'jadwal' | 'sholat' | 'rangkaian' | 'uang' | 'tugas';
+/** `finish` menandai tugasnya selesai, `paid` membuka catatan uang keluar untuk tagihannya. */
+export type NotificationAction = 'done' | 'snooze' | 'skip' | 'finish' | 'paid';
 
 /**
  * Satu notifikasi terencana. Teks akhir dirakit aplikasi lewat i18n; core hanya memberi data.
@@ -28,6 +29,8 @@ export interface NotificationPlanItem {
   durationMinutes: number;
   /** Khusus langkah rangkaian: judul langkah (atau event utama) berikutnya. */
   nextTitle?: string;
+  /** Khusus tagihan yang nominalnya tetap. */
+  amount?: number;
   actions: NotificationAction[];
 }
 

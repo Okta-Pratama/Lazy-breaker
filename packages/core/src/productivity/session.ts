@@ -59,7 +59,9 @@ export function checkLongSession(input: {
   if (now < askAt) return { state: 'ok' };
   const stopAt = askAt + HOUR;
   if (now < stopAt) return { state: 'ask', stopAt: new Date(stopAt) };
-  const last = Math.min(Math.max(ms(input.lastInteractionAt), start), now);
+  // Paling sedikit satu detik: server menolak sesi yang berakhir tepat saat mulainya, dan itu terjadi
+  // bila aplikasinya tidak disentuh lagi sesudah timer dimulai.
+  const last = Math.min(Math.max(ms(input.lastInteractionAt), start + 1000), now);
   return { state: 'stop', endedAt: new Date(last) };
 }
 

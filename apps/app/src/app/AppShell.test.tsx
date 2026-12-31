@@ -55,7 +55,7 @@ describe('alarm di web', () => {
     await renderAt('/wakeup');
     expect(
       await screen.findByRole('complementary', {
-        name: 'Alarm dan kunci berjalan di aplikasi Lazybreaker',
+        name: 'Diatur di sini, bekerja di aplikasi Lazybreaker',
       }),
     ).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
@@ -115,9 +115,14 @@ describe('AppShell dan rute', () => {
     await renderAt('/schedule');
     await screen.findByRole('heading', { level: 1, name: 'Produktif' });
     const nav = mainNav();
-    expect(within(nav).getByRole('link', { name: /Produktif/ })).toHaveAttribute(
+    // Halamannya sendiri adalah bagian Jadwal; menu induknya hanya ikut menyala.
+    expect(within(nav).getByRole('link', { name: 'Jadwal' })).toHaveAttribute(
       'aria-current',
       'page',
+    );
+    expect(within(nav).getByRole('link', { name: 'Produktif' })).toHaveAttribute(
+      'aria-current',
+      'true',
     );
   });
 
@@ -149,7 +154,7 @@ describe('AppShell dan rute', () => {
     await renderAt('/guard');
     expect(
       await screen.findByRole('complementary', {
-        name: 'Alarm dan kunci berjalan di aplikasi Lazybreaker',
+        name: 'Diatur di sini, bekerja di aplikasi Lazybreaker',
       }),
     ).toBeInTheDocument();
     const nav = mainNav();
@@ -186,12 +191,12 @@ describe('AppShell dan rute', () => {
     '/wakeup/morning',
     '/coach',
     '/settings',
-    '/settings/sync',
-    '/settings/productivity',
-    '/settings/schedule',
+    '/settings/general',
+    '/settings/account',
+    '/settings/focus',
+    '/settings/prayer',
     '/settings/reminders',
     '/settings/permissions',
-    '/settings/appearance',
     '/settings/coach',
     '/onboarding',
   ])(

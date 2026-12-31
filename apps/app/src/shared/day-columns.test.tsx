@@ -48,28 +48,3 @@ it('membacakan hari terakhir dulu, lalu yang diketuk, ditunjuk, atau dipilih den
   await userEvent.keyboard('{Tab}{ArrowRight}');
   expect(screen.getByText('Sel, 0 mnt')).toBeInTheDocument();
 });
-
-it('garis target masuk skala, jadi batang di bawahnya tidak tampak penuh', () => {
-  render(
-    <DayColumns
-      label="Tujuh hari"
-      initial={0}
-      line={{ value: 200, label: 'Target 200' }}
-      columns={[
-        {
-          ...column('Sen', 100),
-          parts: [
-            { key: 'a', value: 75, color: 'red' },
-            { key: 'b', value: 25, color: 'blue' },
-          ],
-        },
-        column('Sel', 50),
-      ]}
-    />,
-  );
-  expect(screen.getByText('Target 200')).toBeInTheDocument();
-  expect(screen.getByText('Sen, 100 mnt')).toBeInTheDocument();
-  expect(bar('Sen, 100 mnt')).toEqual([['value', '50%']]);
-  const parts = radio('Sen, 100 mnt').closest('label')?.querySelectorAll('[data-part]');
-  expect(parts).toHaveLength(2);
-});

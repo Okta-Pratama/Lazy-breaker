@@ -29,7 +29,8 @@ describe('buku sendiri', () => {
   it('buat PRD dari tab Buku: terbuka dengan bagian-bagiannya, dan judul halaman tersimpan', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/focus?view=books');
-    await user.click(await screen.findByRole('button', { name: 'Buku baru' }));
+    await user.click(await screen.findByRole('button', { name: 'Tambah' }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Buku/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Buku baru' });
     await user.click(within(sheet).getByRole('radio', { name: /^Rencana produk/ }));
     await user.type(within(sheet).getByLabelText('Judul'), 'Aplikasi Kasir');
@@ -55,7 +56,7 @@ describe('buku sendiri', () => {
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hapus' }),
     );
-    const books = () => within(screen.getByRole('region', { name: 'Buku saya' }));
+    const books = () => within(screen.getByRole('region', { name: 'Buku dan papan tulis' }));
     await waitFor(() => expect(books().queryByRole('link')).toBeNull());
     await user.click(await screen.findByRole('button', { name: 'Urungkan' }));
     expect(await books().findByRole('link', { name: /Basis Data/ })).toBeInTheDocument();
@@ -83,10 +84,10 @@ describe('buku sendiri', () => {
     );
   });
 
-  it('muncul di Lanjutkan (Hari Ini) dan di profil', async () => {
+  it('muncul di Terakhir dibuka (Hari Ini) dan di profil', async () => {
     const { db, router } = await renderApp('/');
     const book = await add(db);
-    const next = await screen.findByRole('region', { name: 'Lanjutkan' });
+    const next = await screen.findByRole('region', { name: 'Terakhir dibuka' });
     expect(within(next).getByRole('link', { name: 'Basis Data' })).toHaveAttribute(
       'href',
       `/notebooks/${book.id}`,

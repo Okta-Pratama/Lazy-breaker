@@ -9,6 +9,7 @@ import { detailHref } from '../lib/links';
 import { formatClock, minutesUntil, otherZoneClock } from '../lib/time';
 import { useMarking } from '../lib/use-marking';
 import type { Mark } from '../lib/use-marks';
+import { DayTrail, type TrailStep } from './DayTrail';
 import { OccurrenceMarks } from './OccurrenceMarks';
 
 /**
@@ -25,6 +26,7 @@ export function OccurrenceItem({
   conflict = false,
   notes = [],
   marks = [],
+  trail,
   back,
 }: {
   occurrence: Occurrence;
@@ -40,6 +42,8 @@ export function OccurrenceItem({
   notes?: readonly string[];
   /** Ikon kecil di samping judul: mengunci aplikasi, HP senyap, ada alarm. */
   marks?: readonly Mark[];
+  /** Potongan jalan setapaknya, di tampilan sehari. */
+  trail?: TrailStep | undefined;
   /** Halaman ini, supaya Kembali di halaman detailnya pulang ke sini. */
   back: string;
 }) {
@@ -59,6 +63,8 @@ export function OccurrenceItem({
   const zone = otherZoneClock(occurrence, timeZone, locale);
   const note = sentence(
     [
+      // "Besok" mengubah arti jamnya, jadi dibaca paling dulu.
+      ...(view === 'today' ? notes : []),
       ...(current ? [t('schedule.now')] : []),
       ...(allDay ? [t('schedule.allDay').toLocaleLowerCase(locale)] : []),
       // Waktu sholat bukan kegiatan yang berlangsung sampai jam tertentu.
@@ -72,7 +78,7 @@ export function OccurrenceItem({
         : []),
       ...(occurrence.priority === 3 && !daily && !meeting ? [t('schedule.mandatory')] : []),
       ...(zone ? [zone] : []),
-      ...notes,
+      ...(view === 'day' ? notes : []),
       // Selesai sudah terlihat dari lingkarannya.
       ...(status && status !== 'done'
         ? [t(`schedule.checkin.status.${status}`).toLocaleLowerCase(locale)]
@@ -128,6 +134,9 @@ export function OccurrenceItem({
         ) : null
       }
       trailing={duration}
+      column
+      align={trail ? 'center' : 'baseline'}
+      picture={trail ? <DayTrail step={trail} /> : undefined}
       control={
         showCheckin && started ? (
           <DoneToggle
@@ -139,8 +148,10 @@ export function OccurrenceItem({
         ) : null
       }
       className={cn(
-        view === 'day' && (quiet ? 'py-2 lg:py-2' : 'py-3'),
+        view === 'day' && (quiet && !trail ? 'py-2 lg:py-2' : 'py-3'),
+        // Di jalan setapak benderanya yang menandai sekarang.
         current &&
+          !trail &&
           'py-4 before:absolute before:inset-y-2 before:-left-5 before:w-1 before:bg-sky sm:before:-left-4 lg:py-4',
       )}
       aria-current={current ? 'true' : undefined}

@@ -1,7 +1,8 @@
 /*
- * Token visual Lazybreaker, gaya "Garis Ukur" (docs/gaya-desain.md, About #163).
- * Tiap warna punya satu tugas: charcoal = tulisan, satu panel, dan satu tombol utama per layar;
- * biru langit = "sekarang"; merah = lewat, terlambat, bentrok, hapus; sisanya putih dan abu.
+ * Token visual Lazybreaker, tema biru dan langit (docs/gaya-desain.md, About #271).
+ * Biru = tombol utama, yang sedang berjalan, dan yang terpilih; langit muda = panel dan sorotan;
+ * biru tua = tulisan; merah = lewat, terlambat, bentrok, hapus; sisanya putih kebiruan.
+ * Warna alam (matahari, bukit, daun, bunga, koin) hanya di dalam gambar khas tiap halaman (About #272).
  * Warna `--series-*` hanya untuk data di Statistik dan Keuangan.
  * Diimpor setelah `@import "tailwindcss"` di apps/app/src/index.css.
  */
@@ -14,46 +15,153 @@
 
 :root {
   --radius: 10px; /* kartu, panel, dialog */
-  --background: #f5f5f5;
-  --foreground: #262626;
+  --background: #f5f9fc; /* putih kebiruan */
+  --foreground: #1b2a36;
   --card: #ffffff;
-  --card-foreground: #262626;
+  --card-foreground: #1b2a36;
   --popover: #ffffff;
-  --popover-foreground: #262626;
-  --primary: #343434; /* Charcoal: tombol utama, progres */
+  --popover-foreground: #1b2a36;
+  --primary: #2a6aa3; /* biru: tombol utama, progres */
   --primary-foreground: #ffffff;
-  --secondary: #e9e9e9; /* abu netral: tombol lembut, latar saat ditunjuk */
-  --secondary-foreground: #262626;
-  --muted: #e9e9e9;
-  --muted-foreground: #5f5f5f;
-  --accent: #e9e9e9; /* yang terpilih: abu lembut (+ garis tepi), charcoal hanya untuk tombol utama */
-  --accent-foreground: #262626;
-  /* Panel charcoal, satu per layar. Dipasang lewat kelas `ink-panel`. */
-  --ink-panel: #343434;
-  --ink-panel-foreground: #ffffff;
-  --ink-panel-muted: #cbcbcb;
-  --ink-panel-sky: #8ec5e8;
-  --ink-panel-over: #ff8f84;
-  --ink-panel-action: #ffffff;
-  --ink-panel-action-foreground: #262626;
-  --ink-panel-past: #969696;
-  --ink-panel-off: #626262;
+  --secondary: #e6eff6; /* abu kebiruan: tombol lembut, latar saat ditunjuk */
+  --secondary-foreground: #1b2a36;
+  --muted: #e6eff6;
+  --muted-foreground: #546673;
+  --accent: #dcecf8; /* yang terpilih: langit muda */
+  --accent-foreground: #17466f;
+  /* Panel langit, satu per layar. Dipasang lewat kelas `ink-panel`. */
+  --ink-panel: #d9ebf8;
+  --ink-panel-foreground: #17364d;
+  --ink-panel-muted: #3b5c74;
+  --ink-panel-sky: #235d91;
+  --ink-panel-over: #b42318;
+  --ink-panel-action: #2a6aa3;
+  --ink-panel-action-foreground: #ffffff;
+  --ink-panel-past: #7ba6c6;
+  --ink-panel-off: #b5d0e4;
+  --ink-panel-soft: rgb(255 255 255 / 0.55);
+  --ink-panel-line: rgb(23 54 77 / 0.16);
+  --ink-panel-input: rgb(23 54 77 / 0.3);
   /* Garis ukur di atas halaman: terpakai dan sisa. */
-  --tick: #343434;
-  --tick-off: #c2c2c2;
-  --sky: #2a6aa3; /* Biru langit: hanya "sekarang" */
+  --tick: #2a6aa3;
+  --tick-off: #cfe0ec;
+  --sky: #2a6aa3; /* "sekarang", isi bilah dan lingkaran waktu */
   --sky-foreground: #ffffff;
   --sky-soft: #e3f0fa;
   --switch-knob: #ffffff;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  /* Berhasil cukup charcoal: biru sudah berarti "sekarang". */
-  --success: #343434;
+  --success: #2a6aa3;
   --warning: #8c5606;
-  --border: #e2e2e2;
-  --input: #cccccc;
+  --border: #dbe7ef;
+  --input: #bdcfdc;
   --ring: #2a6aa3;
-  --sidebar: #f5f5f5;
+  --sidebar: #ffffff;
+  /* Lingkaran di logo: sama di kedua tema (About #270). */
+  --brand: #2a6aa3;
+  /* Jam beker di Alarm & Kunci (About #265). */
+  --clock-body: #2a6aa3;
+  --clock-bell: #f2b04a;
+  --clock-face: #ffffff;
+  --clock-sleep: #b9b4ea;
+  /* Toples uang di Keuangan (About #266). */
+  --jar-line: #2a6aa3;
+  --jar-lid: #c08a58;
+  --jar-glass: #ffffff;
+  --jar-coin: #f7cc62;
+  --jar-coin-line: #d9992f;
+  --jar-shine: rgb(255 255 255 / 0.85);
+  /* Kebun fokus di Perkembangan (About #268). */
+  --plant-stem: #4f9463;
+  --plant-leaf: #83c08d;
+  --plant-flower: #2f7d4f;
+  --plant-heart: #fff3c9;
+  --plant-soil: #d3e8d7;
+  --plant-ground: #cfb18a;
+  --petal-1: #ee8577;
+  --petal-2: #f0b43c;
+  --petal-3: #a98be0;
+  --petal-4: #e88bb6;
+  /* Kotak surat di Pemberitahuan (About #269). */
+  --mail-box: #2a6aa3;
+  --mail-mouth: #17466f;
+  --mail-flag: #e8705f;
+  --mail-letter: #ffffff;
+  --mail-line: #7fb0d6;
+  --mail-ground: #a9d3b1;
+  --mail-post: #b98a5e;
+  /* Gunung, jalan setapak, dan rak kayu di Produktif (About #273). */
+  --peak-far: #b9d4e6;
+  --peak: #7faccc;
+  --peak-snow: #ffffff;
+  --peak-cloud: #dcebf6;
+  --peak-hill: #a9d6ae;
+  --peak-ground: #7cbd88;
+  --peak-pine: #3f8258;
+  --peak-pine-soft: #569a6b;
+  --peak-trunk: #8f6a49;
+  --peak-flag: #e8705f;
+  --peak-tent: #f0955a;
+  --peak-tent-dark: #c96f3c;
+  --trail: #f3e6c9;
+  --trail-quiet: #e9dcc0;
+  --trail-done: #ffc648;
+  --trail-dot: #ffffff;
+  --trail-ring: #5f8fb1;
+  --trail-ring-quiet: #a9c0cf;
+  --wood: #cf9c68;
+  --wood-dark: #b17e4c;
+  --done: #3f8258;
+  /* Gambar kecil di kepala halaman, rumah di halaman masuk, balon di profil (About #275). */
+  --art-leaf: #7cbd88;
+  --art-meadow: #a9d6ae;
+  --art-pine: #3f8258;
+  --art-pine-soft: #569a6b;
+  --art-trunk: #8f6a49;
+  --art-bark: #76553a;
+  --art-wood: #cf9c68;
+  --art-wood-dark: #b17e4c;
+  --art-sun: #ffc648;
+  --art-gold: #e5a52c;
+  --art-red: #e8705f;
+  --art-red-dark: #c9553f;
+  --art-orange: #f0955a;
+  --art-orange-dark: #c96f3c;
+  --art-pink: #f3b6c4;
+  --art-pink-dark: #e08da0;
+  --art-lilac: #b9b4ea;
+  --art-cream: #f3e6c9;
+  --art-navy: #17466f;
+  --art-blue: #2a6aa3;
+  --art-blue-soft: #7faccc;
+  --art-haze: #b9d4e6;
+  --art-cloud: #dcebf6;
+  --art-sky: #cfe6f7;
+  --art-white: #ffffff;
+  /* Pemandangan langit di Hari Ini, dipasang lewat `scene-day` dan `scene-night`. */
+  --day-top: #cfe6f7;
+  --day-bottom: #f3f9fd;
+  --day-far: #c3e0c4;
+  --day-mid: #94c89d;
+  --day-near: #69ab7b;
+  --day-tree: #3f8258;
+  --day-trunk: #8f6a49;
+  --day-sun: #ffc648;
+  --day-light: #ffffff;
+  --day-halo: rgb(255 205 92 / 0.32);
+  --day-ink: #17364d;
+  --day-muted: #3b5c74;
+  --day-sky: #2a6aa3;
+  --day-track: rgb(255 255 255 / 0.8);
+  --day-line: rgb(23 54 77 / 0.25);
+  --night-top: #1f3a52;
+  --night-bottom: #40688a;
+  --night-far: #38685f;
+  --night-mid: #28504a;
+  --night-near: #1a3a36;
+  --night-tree: #122c29;
+  --night-trunk: #2b2a2a;
+  --night-over: #ff9d93;
   /* Warna seri kategori (pos Keuangan, jenis aktivitas), diredupkan (About #161). Divalidasi skrip dataviz: CVD & normal-vision PASS;
      kontras < 3:1 di terang → selalu disertai label/nominal yang terlihat. */
   --series-blue: #347eb7;
@@ -68,45 +176,144 @@
 }
 
 .dark {
-  --background: #1c1c1c;
-  --foreground: #f3f3f3;
-  --card: #252525;
-  --card-foreground: #f3f3f3;
-  --popover: #2a2a2a;
-  --popover-foreground: #f3f3f3;
-  /* Abu netral tanpa krem dan cokelat; sengaja tidak terlalu terang agar tombol tidak silau (About #162). */
-  --primary: #b8b8b8;
-  --primary-foreground: #1c1c1c;
-  --secondary: #2e2e2e;
-  --secondary-foreground: #f3f3f3;
-  --muted: #2e2e2e;
-  --muted-foreground: #a8a8a8;
-  --accent: #2e2e2e;
-  --accent-foreground: #f3f3f3;
-  --ink-panel: #2b2b2b;
-  --ink-panel-foreground: #f3f3f3;
-  --ink-panel-muted: #b0b0b0;
+  --background: #121d27;
+  --foreground: #edf3f8;
+  --card: #1a2833;
+  --card-foreground: #edf3f8;
+  --popover: #1f2f3c;
+  --popover-foreground: #edf3f8;
+  /* Malam berwarna biru tua; tombolnya biru langit yang tidak menyilaukan (About #271). */
+  --primary: #74aed6;
+  --primary-foreground: #0f1b25;
+  --secondary: #223341;
+  --secondary-foreground: #edf3f8;
+  --muted: #223341;
+  --muted-foreground: #a3b6c5;
+  --accent: #23405a;
+  --accent-foreground: #edf3f8;
+  --ink-panel: #1f3a52;
+  --ink-panel-foreground: #f2f7fb;
+  --ink-panel-muted: #bdd0de;
   --ink-panel-sky: #8ec5e8;
-  --ink-panel-over: #ff7a6e;
-  --ink-panel-action: #b8b8b8;
-  --ink-panel-action-foreground: #1c1c1c;
-  --ink-panel-past: #7c7c7c;
-  --ink-panel-off: #505050;
-  --tick: #b8b8b8;
-  --tick-off: #4a4a4a;
+  --ink-panel-over: #ff9d93;
+  --ink-panel-action: #8ec5e8;
+  --ink-panel-action-foreground: #0f1b25;
+  --ink-panel-past: #6f93ae;
+  --ink-panel-off: #40607a;
+  --ink-panel-soft: rgb(255 255 255 / 0.1);
+  --ink-panel-line: rgb(255 255 255 / 0.18);
+  --ink-panel-input: rgb(255 255 255 / 0.34);
+  --tick: #74aed6;
+  --tick-off: #33495a;
   --sky: #8ec5e8;
-  --sky-foreground: #1c1c1c;
-  --sky-soft: #1f2d38;
+  --sky-foreground: #0f1b25;
+  --sky-soft: #1c3245;
+  --clock-body: #3d6f94;
+  --clock-bell: #d39a43;
+  --clock-face: #121d27;
+  --clock-sleep: #a39ddf;
+  --jar-line: #5b93bd;
+  --jar-lid: #9a714c;
+  --jar-glass: #232a2f;
+  --jar-coin: #d9a93f;
+  --jar-coin-line: #5c4419;
+  --jar-shine: rgb(255 255 255 / 0.18);
+  --plant-stem: #5da274;
+  --plant-leaf: #4b8a60;
+  --plant-flower: #8fd3a0;
+  --plant-heart: #fff3c9;
+  --plant-soil: #24402f;
+  --plant-ground: #6d5a43;
+  --petal-1: #ee8577;
+  --petal-2: #e6b04a;
+  --petal-3: #ab92dc;
+  --petal-4: #de8bb0;
+  --mail-box: #5b93bd;
+  --mail-mouth: #22394a;
+  --mail-flag: #ee8577;
+  --mail-letter: #e6eef4;
+  --mail-line: #6aa3cb;
+  --mail-ground: #35604a;
+  --mail-post: #8f6d4c;
+  --peak-far: #223a4d;
+  --peak: #3d6684;
+  --peak-snow: #dbe8f1;
+  --peak-cloud: #1f3342;
+  --peak-hill: #35604a;
+  --peak-ground: #2b5343;
+  --peak-pine: #1f4133;
+  --peak-pine-soft: #275040;
+  --peak-trunk: #7a5b40;
+  --peak-flag: #ee8577;
+  --peak-tent: #f0955a;
+  --peak-tent-dark: #b8683d;
+  --trail: #8d7f62;
+  --trail-quiet: #4a4a3f;
+  --trail-done: #ffd27a;
+  --trail-dot: #1a2833;
+  --trail-ring: #a9c8de;
+  --trail-ring-quiet: #5a7488;
+  --wood: #8a6746;
+  --wood-dark: #6d4f34;
+  --art-leaf: #2b5343;
+  --art-meadow: #234539;
+  --art-pine: #4a8a66;
+  --art-pine-soft: #3b7255;
+  --art-trunk: #7a5b40;
+  --art-bark: #5d432e;
+  --art-wood: #a87f56;
+  --art-wood-dark: #855f3c;
+  --art-sun: #f2c25a;
+  --art-gold: #c99437;
+  --art-red: #dc7768;
+  --art-red-dark: #a94f40;
+  --art-orange: #d9895a;
+  --art-orange-dark: #a96340;
+  --art-pink: #d39dac;
+  --art-pink-dark: #b27587;
+  --art-lilac: #a39ddf;
+  --art-cream: #c9bd9f;
+  --art-navy: #24506f;
+  --art-blue: #4a86b3;
+  --art-blue-soft: #5f8fb1;
+  --art-haze: #7d9db3;
+  --art-cloud: #24394a;
+  --art-sky: #17293a;
+  --art-white: #d5e2ec;
+  --done: #5da274;
   --switch-knob: #f3f3f3;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;
-  --destructive-foreground: #1c1c1c;
-  --success: #b8b8b8;
+  --destructive-foreground: #1a0f0e;
+  --success: #74aed6;
   --warning: #d4a237;
-  --border: #333333;
-  --input: #474747;
+  --border: #263946;
+  --input: #3c5466;
   --ring: #8ec5e8;
-  --sidebar: #1c1c1c;
+  --sidebar: #121d27;
+  /* Siang di tema gelap: biru redup dengan tulisan terang, supaya tidak menyilaukan. */
+  --day-top: #35566f;
+  --day-bottom: #4b7391;
+  --day-far: #4c7f69;
+  --day-mid: #3b6a56;
+  --day-near: #2b5343;
+  --day-tree: #1f4133;
+  --day-trunk: #5b4632;
+  --day-sun: #ffd27a;
+  --day-light: #dbeaf5;
+  --day-halo: rgb(255 205 92 / 0.2);
+  --day-ink: #ffffff;
+  --day-muted: #d3e2ed;
+  --day-sky: #ffffff;
+  --day-track: rgb(255 255 255 / 0.28);
+  --day-line: rgb(255 255 255 / 0.3);
+  --night-top: #15222d;
+  --night-bottom: #27404f;
+  --night-far: #2b5049;
+  --night-mid: #1f3e39;
+  --night-near: #142c29;
+  --night-tree: #0d211e;
+  --night-trunk: #201f1f;
   --series-blue: #5581c5;
   --series-orange: #aa632f;
   --series-aqua: #2ab4a3;
@@ -144,8 +351,64 @@
   --color-sidebar: var(--sidebar);
   --color-tick: var(--tick);
   --color-tick-off: var(--tick-off);
-  --color-tick-next: var(--tick-next);
-  --color-tick-past: var(--tick-past);
+  --color-brand: var(--brand);
+  --color-plant-stem: var(--plant-stem);
+  --color-plant-leaf: var(--plant-leaf);
+  --color-plant-flower: var(--plant-flower);
+  --color-plant-soil: var(--plant-soil);
+  --color-mail-box: var(--mail-box);
+  --color-mail-mouth: var(--mail-mouth);
+  --color-mail-flag: var(--mail-flag);
+  --color-mail-letter: var(--mail-letter);
+  --color-mail-line: var(--mail-line);
+  --color-mail-ground: var(--mail-ground);
+  --color-mail-post: var(--mail-post);
+  --color-peak-far: var(--peak-far);
+  --color-peak: var(--peak);
+  --color-peak-snow: var(--peak-snow);
+  --color-peak-cloud: var(--peak-cloud);
+  --color-peak-hill: var(--peak-hill);
+  --color-peak-ground: var(--peak-ground);
+  --color-peak-pine: var(--peak-pine);
+  --color-peak-pine-soft: var(--peak-pine-soft);
+  --color-peak-trunk: var(--peak-trunk);
+  --color-peak-flag: var(--peak-flag);
+  --color-peak-tent: var(--peak-tent);
+  --color-peak-tent-dark: var(--peak-tent-dark);
+  --color-trail: var(--trail);
+  --color-trail-quiet: var(--trail-quiet);
+  --color-trail-done: var(--trail-done);
+  --color-trail-dot: var(--trail-dot);
+  --color-trail-ring: var(--trail-ring);
+  --color-trail-ring-quiet: var(--trail-ring-quiet);
+  --color-art-leaf: var(--art-leaf);
+  --color-art-meadow: var(--art-meadow);
+  --color-art-pine: var(--art-pine);
+  --color-art-pine-soft: var(--art-pine-soft);
+  --color-art-trunk: var(--art-trunk);
+  --color-art-bark: var(--art-bark);
+  --color-art-wood: var(--art-wood);
+  --color-art-wood-dark: var(--art-wood-dark);
+  --color-art-sun: var(--art-sun);
+  --color-art-gold: var(--art-gold);
+  --color-art-red: var(--art-red);
+  --color-art-red-dark: var(--art-red-dark);
+  --color-art-orange: var(--art-orange);
+  --color-art-orange-dark: var(--art-orange-dark);
+  --color-art-pink: var(--art-pink);
+  --color-art-pink-dark: var(--art-pink-dark);
+  --color-art-lilac: var(--art-lilac);
+  --color-art-cream: var(--art-cream);
+  --color-art-navy: var(--art-navy);
+  --color-art-blue: var(--art-blue);
+  --color-art-blue-soft: var(--art-blue-soft);
+  --color-art-haze: var(--art-haze);
+  --color-art-cloud: var(--art-cloud);
+  --color-art-sky: var(--art-sky);
+  --color-art-white: var(--art-white);
+  --color-wood: var(--wood);
+  --color-wood-dark: var(--wood-dark);
+  --color-done: var(--done);
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sky-soft: var(--sky-soft);
@@ -162,18 +425,18 @@
   --tracking-tight: -0.01em;
   --text-xs--line-height: 1.5;
   --text-sm--line-height: 1.5;
-  /* Garis ukur bergerak sekali saat muncul: terisi dari kiri, jarum bergeser ke tempatnya. */
-  --animate-tick: tick-in 120ms ease-out backwards;
-  --animate-needle: needle-in 250ms var(--ease-out) backwards;
-  @keyframes tick-in {
-    from {
-      background-color: var(--tick-off);
+  /* Tanaman tumbuh sekali dari tanah saat halamannya dibuka. */
+  --animate-grow: grow 600ms var(--ease-out) backwards;
+  /* Awan bergeser pelan bolak-balik; berhenti bila pengguna meminta gerakan dikurangi. */
+  --animate-cloud: cloud 28s ease-in-out infinite alternate;
+  @keyframes cloud {
+    to {
+      transform: translateX(1.75rem);
     }
   }
-  @keyframes needle-in {
+  @keyframes grow {
     from {
-      transform: translateX(-1.5rem);
-      opacity: 0;
+      transform: scaleY(0);
     }
   }
 }
@@ -194,7 +457,7 @@
   html {
     color-scheme: light;
   }
-  /* Kotak centang & radio asli mengikuti palet, bukan biru bawaan browser. */
+  /* Kotak centang & radio asli mengikuti palet aplikasi. */
   input {
     accent-color: var(--primary);
   }
@@ -222,7 +485,7 @@
  */
 select:not(.excalidraw *) {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5f5f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23546673' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 0.625rem center;
   background-size: 1rem;
   background-repeat: no-repeat;
@@ -231,7 +494,7 @@ select:not(.excalidraw *) {
   max-width: 100%;
 }
 .dark select:not(.excalidraw *) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3b6c5' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 /* Kotak pilih yang di HP hanya tampil sebagai ikon (urutkan). */
 @media (width < 40rem) {
@@ -242,8 +505,8 @@ select:not(.excalidraw *) {
 }
 
 /*
- * Panel charcoal (gaya-desain §5). Token di dalamnya diganti, jadi tombol, garis, tautan, dan teks
- * redup yang biasa langsung terbaca di latar gelap tanpa varian khusus.
+ * Panel langit (gaya-desain §5, About #271). Token di dalamnya diganti, jadi tombol, garis, tautan, dan
+ * teks redup yang biasa langsung terbaca di atasnya tanpa varian khusus.
  */
 @utility ink-panel {
   --background: var(--ink-panel);
@@ -252,10 +515,10 @@ select:not(.excalidraw *) {
   --muted-foreground: var(--ink-panel-muted);
   --primary: var(--ink-panel-action);
   --primary-foreground: var(--ink-panel-action-foreground);
-  --secondary: rgb(255 255 255 / 0.1);
+  --secondary: var(--ink-panel-soft);
   --secondary-foreground: var(--ink-panel-foreground);
-  --border: rgb(255 255 255 / 0.18);
-  --input: rgb(255 255 255 / 0.34);
+  --border: var(--ink-panel-line);
+  --input: var(--ink-panel-input);
   --sky: var(--ink-panel-sky);
   --ring: var(--ink-panel-sky);
   --destructive: var(--ink-panel-over);
@@ -267,11 +530,73 @@ select:not(.excalidraw *) {
   color: var(--ink-panel-foreground);
 }
 
-/* Bayangan tipis di tepi atas dan bawah selama isinya masih bisa digulir (T57). */
+/*
+ * Pemandangan langit (About #262). Seperti `ink-panel`: token di dalamnya diganti, jadi tombol, menu,
+ * dan lingkaran waktu yang biasa langsung terbaca di atas gambarnya.
+ */
+@utility scene-day {
+  --foreground: var(--day-ink);
+  --muted-foreground: var(--day-muted);
+  --sky: var(--day-sky);
+  --ring: var(--day-sky);
+  --tick-off: var(--day-track);
+  --border: var(--day-line);
+  --input: var(--day-line);
+  --accent: rgb(255 255 255 / 0.35);
+  --accent-foreground: var(--day-ink);
+  --secondary: rgb(255 255 255 / 0.35);
+  --secondary-foreground: var(--day-ink);
+  --card: transparent;
+  --background: transparent;
+  --primary: var(--day-ink);
+  --primary-foreground: var(--day-top);
+  --scene-far: var(--day-far);
+  --scene-mid: var(--day-mid);
+  --scene-near: var(--day-near);
+  --scene-tree: var(--day-tree);
+  --scene-trunk: var(--day-trunk);
+  --scene-sun: var(--day-sun);
+  --scene-light: var(--day-light);
+  --scene-halo: var(--day-halo);
+  background-image: linear-gradient(var(--day-top), var(--day-bottom));
+  color: var(--day-ink);
+}
+@utility scene-night {
+  --foreground: #ffffff;
+  --muted-foreground: #c9dcea;
+  --sky: #ffffff;
+  --ring: #ffffff;
+  --tick-off: rgb(255 255 255 / 0.28);
+  --border: rgb(255 255 255 / 0.3);
+  --input: rgb(255 255 255 / 0.4);
+  --accent: rgb(255 255 255 / 0.12);
+  --accent-foreground: #ffffff;
+  --secondary: rgb(255 255 255 / 0.12);
+  --secondary-foreground: #ffffff;
+  --card: transparent;
+  --background: transparent;
+  --primary: #ffffff;
+  --primary-foreground: var(--night-top);
+  --destructive: var(--night-over);
+  --scene-far: var(--night-far);
+  --scene-mid: var(--night-mid);
+  --scene-near: var(--night-near);
+  --scene-tree: var(--night-tree);
+  --scene-trunk: var(--night-trunk);
+  --scene-sun: #fdf0c4;
+  --scene-light: #f4f8fb;
+  background-image: linear-gradient(var(--night-top), var(--night-bottom));
+  color: #ffffff;
+}
+
+/* Bayangan tipis di tepi atas dan bawah selama isinya masih bisa digulir (T57). Di atas latar
+   selain latar halaman, isi `--scroll-bg`. */
 @utility scroll-shadow {
   background:
-    linear-gradient(var(--background), var(--background)) top / 100% 24px no-repeat local,
-    linear-gradient(var(--background), var(--background)) bottom / 100% 24px no-repeat local,
+    linear-gradient(var(--scroll-bg, var(--background)), var(--scroll-bg, var(--background))) top /
+      100% 24px no-repeat local,
+    linear-gradient(var(--scroll-bg, var(--background)), var(--scroll-bg, var(--background)))
+      bottom / 100% 24px no-repeat local,
     linear-gradient(to bottom, var(--border), transparent) top / 100% 12px no-repeat scroll,
     linear-gradient(to top, var(--border), transparent) bottom / 100% 12px no-repeat scroll;
 }

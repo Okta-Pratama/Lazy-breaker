@@ -15,6 +15,7 @@ import { ListToolbar, SearchField } from '@/shared/ListControls';
 import { Page } from '@/shared/Page';
 import { SelectField } from '@/shared/SelectField';
 import { useBackState, type BackState } from '@/shared/use-back-to';
+import { ReceiptPicture } from '@/shared/pictures/ReceiptPicture';
 import { HistoryRows } from '../components/HistoryRows';
 import { MoveSheet, type MoveIntent } from '../components/MoveSheet';
 import { SpendingBars } from '../components/SpendingBars';
@@ -41,7 +42,7 @@ export function Component() {
   const backTo = origin?.back ?? '/finance';
   if (!state) {
     return (
-      <Page title={t('finance.history.title')} backTo={backTo}>
+      <Page picture={<ReceiptPicture />} title={t('finance.history.title')} backTo={backTo}>
         <Skeleton className="h-40 w-full" />
       </Page>
     );
@@ -113,6 +114,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<ReceiptPicture />}
       title={t('finance.history.title')}
       description={
         income > 0 && spent > 0

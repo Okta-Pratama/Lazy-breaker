@@ -8,6 +8,7 @@ import {
   type Occurrence,
   type Range,
 } from '@lazy-breaker/core';
+import { zoneName } from '@/shared/time-zones';
 
 /** `HH:MM[:SS]` → `HH:MM` (kolom `time` Postgres datang dengan detik). */
 export function shortClock(clock: string): string {
@@ -64,14 +65,6 @@ export function clockPlus(clock: string, minutes: number): string {
 /** Jam dinding tanpa tanggal (`08:00[:00]`), ditulis sama dengan di daftar: "08.00". */
 export function formatWallClock(clock: string, locale: string): string {
   return formatClock(new Date(`2000-01-01T${shortClock(clock)}:00Z`), 'UTC', locale);
-}
-
-function zoneName(timeZone: string, locale: string): string {
-  return (
-    new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' })
-      .formatToParts(new Date())
-      .find((part) => part.type === 'timeZoneName')?.value ?? timeZone
-  );
 }
 
 /**

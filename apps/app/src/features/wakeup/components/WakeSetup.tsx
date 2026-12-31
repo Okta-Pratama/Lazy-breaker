@@ -8,6 +8,7 @@ import { Page } from '@/shared/Page';
 import { PermissionStep } from '@/shared/SetupStep';
 import { useUndoStore } from '@/shared/undo-store';
 import { useSteps } from '@/shared/use-steps';
+import { AlarmPicture } from '@/shared/pictures/AlarmPicture';
 import { DIALOG_PERMISSIONS, missingPermissions } from '../lib/use-wake-permissions';
 
 const HOME = '/guard';
@@ -35,7 +36,7 @@ function Granted() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <Page title={t('wakeup.setup.title')} backTo={HOME}>
+    <Page picture={<AlarmPicture />} title={t('wakeup.setup.title')} backTo={HOME}>
       <div className="flex max-w-xl flex-col items-start gap-6">
         <p>{t('wakeup.setup.allDone')}</p>
         <Button size="lg" onClick={() => void navigate(HOME)}>
@@ -71,6 +72,7 @@ function Steps({
 
   return (
     <Page
+      picture={<AlarmPicture />}
       title={t('wakeup.setup.title')}
       description={
         steps.length > 1

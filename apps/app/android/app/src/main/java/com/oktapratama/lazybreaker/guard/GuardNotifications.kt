@@ -30,6 +30,7 @@ object GuardNotifications {
     fun status(context: Context, text: String): Notification =
         NotificationCompat.Builder(context, STATUS_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_lb)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(context.getString(R.string.guard_status_title))
             .setContentText(text)
             .setOngoing(true)
@@ -45,6 +46,7 @@ object GuardNotifications {
         id,
         NotificationCompat.Builder(context, ALERT_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_lb)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

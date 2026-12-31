@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** Di samping kolom terakhir, tempat kolom barunya nanti muncul. */
+/** Di ujung kolom terakhir, tempat kolom barunya nanti muncul. Di layar lebar cukup tanda tambah. */
 export function AddColumn({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -19,12 +19,14 @@ export function AddColumn({ onAdd }: { onAdd: (title: string) => Promise<void> }
   if (!open) {
     return (
       <Button
-        variant="outline"
-        className="shrink-0 snap-start text-muted-foreground"
+        variant="ghost"
+        aria-label={t('focus.board.addColumn')}
+        title={t('focus.board.addColumn')}
+        className="justify-start self-start px-3 font-normal text-muted-foreground max-sm:-ml-1 sm:size-11 sm:shrink-0 sm:justify-center sm:px-0"
         onClick={() => setOpen(true)}
       >
         <Plus aria-hidden="true" strokeWidth={1.75} />
-        {t('focus.board.addColumn')}
+        <span className="sm:hidden">{t('focus.board.addColumn')}</span>
       </Button>
     );
   }
@@ -35,10 +37,7 @@ export function AddColumn({ onAdd }: { onAdd: (title: string) => Promise<void> }
     if (name) void onAdd(name).then(close);
   };
   return (
-    <form
-      onSubmit={submit}
-      className="flex w-72 shrink-0 snap-start flex-col gap-4 rounded-lg border p-4"
-    >
+    <form onSubmit={submit} className="flex shrink-0 flex-col gap-4 pt-2.5 sm:w-64">
       <TextField
         label={t('focus.board.columnName')}
         value={title}

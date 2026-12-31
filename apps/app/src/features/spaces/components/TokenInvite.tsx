@@ -1,10 +1,12 @@
-import { Button, Skeleton } from '@lazy-breaker/ui';
+import { Button, EmptyState, Skeleton } from '@lazy-breaker/ui';
 import { useQuery } from '@tanstack/react-query';
+import { CloudOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { InviteConsent } from './InviteConsent';
+import { InviteProblem } from './InviteProblem';
 import { spaceErrorMessage } from '../lib/errors';
 import { useJoinSpace } from '../lib/use-join-space';
 
@@ -31,27 +33,23 @@ export function TokenInvite({ token }: { token: string }) {
   }
   if (preview.isError) {
     return (
-      <div className="flex flex-col items-start gap-3">
-        <p role="alert">{spaceErrorMessage(t, preview.error)}</p>
-        <Button variant="outline" onClick={() => void preview.refetch()}>
-          {t('spaces.accept.retry')}
-        </Button>
+      <div role="alert">
+        <EmptyState
+          icon={CloudOff}
+          title={spaceErrorMessage(t, preview.error)}
+          action={{ label: t('spaces.accept.retry'), onClick: () => void preview.refetch() }}
+        >
+          <Button asChild variant="ghost">
+            <Link to="/focus">{t('spaces.detail.back')}</Link>
+          </Button>
+        </EmptyState>
       </div>
     );
   }
   const data = preview.data;
-  if (!data) return <p role="alert">{t('spaces.accept.status.notFound')}</p>;
+  if (!data) return <InviteProblem status="notFound" />;
   if (data.status !== 'valid') {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <p role="alert">{t(`spaces.accept.status.${data.status}`)}</p>
-        {data.status === 'member' ? (
-          <Button asChild>
-            <Link to={`/spaces/${data.space_id}`}>{t('spaces.accept.open')}</Link>
-          </Button>
-        ) : null}
-      </div>
-    );
+    return <InviteProblem status={data.status} spaceId={data.space_id} />;
   }
   return (
     <InviteConsent

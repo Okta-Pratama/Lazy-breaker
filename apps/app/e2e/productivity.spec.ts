@@ -34,18 +34,26 @@ test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimp
 
   // 1. Papan Utama (dibuat saat pendaftaran) → kartu baru di kolom pertama.
   await page.goto('/focus?view=boards');
-  await page.getByRole('link', { name: /Papan Utama/ }).click();
+  await expect(
+    page.getByRole('button', { name: 'Pilih papan, sekarang Papan Utama' }),
+  ).toBeVisible();
   const todo = page.getByRole('region', { name: 'Akan Dikerjakan' });
   await todo.getByLabel('Tugas baru di Akan Dikerjakan').fill('Tugas E2E');
   await todo.getByLabel('Tugas baru di Akan Dikerjakan').press('Enter');
   await expect(todo.getByRole('button', { name: 'Buka tugas Tugas E2E' })).toBeVisible();
 
-  // 2. ▶ dari kartu tanpa jenis → pilih Ngoding → bar timer muncul.
+  // 2. ▶ dari kartu tanpa jenis → pilih Ngoding → panel timer muncul di atas papannya, dan kartunya
+  //    pindah ke Sedang Dikerjakan.
   await todo.getByRole('button', { name: 'Mulai fokus: Tugas E2E' }).click();
   await page.getByText('Ngoding', { exact: true }).click();
   await page.getByRole('button', { name: 'Mulai', exact: true }).click();
-  const bar = page.getByRole('region', { name: 'Timer berjalan' });
-  await expect(bar).toContainText('Tugas E2E');
+  const bar = page.getByRole('region', { name: 'Sedang dikerjakan Tugas E2E' });
+  await expect(bar).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Sedang Dikerjakan', exact: true })
+      .getByRole('button', { name: 'Buka tugas Tugas E2E' }),
+  ).toBeVisible();
 
   // 3. 30 menit setelah sesi dimulai (bukan setelah `start`: login & onboarding makan waktu):
   //    selesaikan dengan rating 5. Waktu selesai dibekukan saat dialog dibuka.
@@ -58,7 +66,7 @@ test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimp
     .getByRole('alertdialog', { name: 'Tadi sempat berhenti?' })
     .getByRole('button', { name: 'Tetap hitung' })
     .click();
-  await bar.getByRole('button', { name: 'Selesai: Tugas E2E' }).click();
+  await bar.getByRole('button', { name: 'Selesai' }).click();
   // `\s`: angka dan satuannya disambung spasi yang tidak bisa pecah.
   await expect(page.getByText(/Dikerjakan selama 30\smnt/)).toBeVisible();
   await page.getByText('5', { exact: true }).click();
@@ -77,14 +85,12 @@ test('Produktif: kartu → timer → selesai → Perkembangan & skor → tersimp
   );
   const score = page.getByRole('region', { name: 'Skor hari ini' });
   await expect(score.getByText('17', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Jam berapa kamu paling fokus' })).toContainText(
-    '5 dari 5',
-  );
+  await expect(page.getByRole('region', { name: 'Paling fokus' })).toContainText('5 dari 5');
 
-  // 5. Hari Ini menampilkan skor yang sama.
+  // 5. Hari Ini menulis waktu fokus yang sama.
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Sejauh ini' })).toContainText(
-    'Skor hari ini 17 dari 100',
+  await expect(page.getByRole('region', { name: 'Ringkasan' })).toContainText(
+    /Fokus hari ini.*30\smnt/,
   );
 
   // 6. Server: satu sesi selesai, tertaut ke kartu, di Ruang Pribadi.

@@ -12,7 +12,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
-import { useActiveSpaceStore } from './active-space-store';
 import { liveOf, useSpaceLiveStore } from './live-store';
 
 export interface MySpace {
@@ -67,24 +66,6 @@ export function useMemberCounts(): Map<string, number> | undefined {
     }
     return counts;
   }, [db]);
-}
-
-export interface ActiveSpace extends MySpace {
-  /** `null` = Ruang Pribadi. */
-  setActive: (spaceId: string | null) => void;
-}
-
-/** Ruang aktif (pemilih ruang). `undefined` = memuat atau Ruang Pribadi belum tersinkron. */
-export function useActiveSpace(): ActiveSpace | undefined {
-  const spaces = useMySpaces();
-  const activeId = useActiveSpaceStore((s) => s.activeSpaceId);
-  const setActiveSpace = useActiveSpaceStore((s) => s.setActiveSpace);
-  return useMemo(() => {
-    if (!spaces) return undefined;
-    const chosen =
-      spaces.find((s) => s.space.id === activeId) ?? spaces.find((s) => s.kind === 'personal');
-    return chosen ? { ...chosen, setActive: setActiveSpace } : undefined;
-  }, [spaces, activeId, setActiveSpace]);
 }
 
 /** Satu ruang yang bisa saya buka; `null` = tidak ada / bukan anggota lagi. */
@@ -150,12 +131,6 @@ export function useMemberNames(spaceId: string | undefined): (userId: string | n
   }, [profiles, session?.userId, t]);
 }
 
-/** Nama ruang untuk ditampilkan: Ruang Pribadi memakai teks terjemahan. */
-export function useSpaceName(): (s: MySpace) => string {
-  const { t } = useTranslation();
-  return (s) => (s.kind === 'personal' ? t('spaces.personal') : s.space.name);
-}
-
 export interface TeamContext {
   spaceId: string;
   role: SpaceRole;
@@ -163,6 +138,8 @@ export interface TeamContext {
   members: { userId: string; name: string }[];
   readOnly: boolean;
   nameOf: (userId: string | null) => string;
+  /** Untuk `ProfilePhoto`: nama lengkapnya (juga milikku) dan alamat fotonya. */
+  faceOf: (userId: string) => { path: string | null; name: string };
 }
 
 /** Konteks ruang tim untuk board/kartu; `null` di Ruang Pribadi atau saat memuat. */
@@ -172,6 +149,7 @@ export function useTeamContext(spaceId: string | undefined): TeamContext | null 
   const mine = useMySpace(spaceId);
   const members = useSpaceMembers(mine?.kind === 'team' ? spaceId : undefined);
   const nameOf = useMemberNames(mine?.kind === 'team' ? spaceId : undefined);
+  const profiles = useMemberProfiles(mine?.kind === 'team' ? spaceId : undefined);
   return useMemo(() => {
     if (!mine || mine.kind !== 'team') return null;
     return {
@@ -183,8 +161,12 @@ export function useTeamContext(spaceId: string | undefined): TeamContext | null 
       })),
       readOnly: !can(mine.role, 'edit_content', 'team'),
       nameOf,
+      faceOf: (userId) => {
+        const profile = profiles.find((p) => p.userId === userId);
+        return { path: profile?.avatarPath ?? null, name: profile?.displayName || nameOf(userId) };
+      },
     };
-  }, [mine, members, nameOf, session?.userId, t]);
+  }, [mine, members, nameOf, profiles, session?.userId, t]);
 }
 
 /** Status langsung semua anggota ruang (Presence, dengan cadangan sesi berjalan hasil sync). */

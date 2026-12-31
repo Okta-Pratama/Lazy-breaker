@@ -177,17 +177,13 @@ describe('idle timer ruang tim', () => {
     await waitFor(() => expect(app.realtime.myStatus.get(TEAM)?.status).toBe('online'));
   }, 20_000);
 
-  it('Ruang Pribadi: batas idle 0 di Pengaturan Produktif mematikan dialog idle', async () => {
+  it('Ruang Pribadi: batas idle 0 di Pengaturan mematikan dialog idle', async () => {
     const user = userEvent.setup();
-    const app = await renderApp('/settings/productivity');
+    const app = await renderApp('/settings/focus');
     const { typeId } = await seedTeam(app, 'editor');
-    const field = await screen.findByLabelText('Tanya kalau tidak ada aktivitas (menit)');
-    expect(field).toHaveValue(5);
-    await user.clear(field);
-    await user.type(field, '0');
-    await user.click(
-      within(field.closest('form') as HTMLElement).getByRole('button', { name: 'Simpan' }),
-    );
+    const field = await screen.findByLabelText('Kalau timer lupa dimatikan');
+    expect(field).toHaveValue('5');
+    await user.selectOptions(field, 'Tidak perlu ditanya');
     await waitFor(async () => {
       const row = await app.db.rows('user_settings').get(TEST_USER);
       expect((row?.productivity as { idleAutoPauseMinutes?: number }).idleAutoPauseMinutes).toBe(0);
@@ -224,9 +220,9 @@ describe('halaman tracking', () => {
         session({ user_id: TEST_USER, card_id: card.id, active_seconds: 1800, idle_seconds: 300 }),
       ]);
     const save = vi.spyOn(app.platform.fileExport, 'save').mockResolvedValue('saved');
-    await app.router.navigate(`/spaces/${TEAM}`);
+    await app.router.navigate(`/spaces/${TEAM}?view=people`);
 
-    // Status langsung ada di tab Tim, di baris orangnya.
+    // Status langsung ada di tab Anggota, di baris orangnya.
     const members = await screen.findByRole('region', { name: 'Anggota' });
     const rina = (await within(members).findByText('Rina')).closest('li');
     if (!rina) throw new Error('baris Rina tidak ada');

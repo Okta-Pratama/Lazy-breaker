@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
+import { SplitPicture } from '@/shared/pictures/SplitPicture';
 import { formatRupiah, parseRupiah } from '../lib/format';
 import type { FieldError, PocketDraft } from '../lib/rules-draft';
 
@@ -111,7 +112,9 @@ function PocketRule({
         if (errors.length === 0) onClose();
       }}
     >
-      <SheetHeader closeLabel={t('common.close')}>{title}</SheetHeader>
+      <SheetHeader picture={<SplitPicture />} closeLabel={t('common.close')}>
+        {title}
+      </SheetHeader>
       <SheetDescription className={parentName === null ? 'sr-only' : 'mt-0'}>
         {parentName === null
           ? t('finance.rules.sheetHint')
@@ -280,7 +283,7 @@ function ArchiveStep({
   const [moveTo, setMoveTo] = useState(heirs[0]?.key ?? null);
   return (
     <>
-      <SheetHeader closeLabel={t('common.close')}>
+      <SheetHeader picture={<SplitPicture />} closeLabel={t('common.close')}>
         {t('finance.rules.archiveTitle', { name })}
       </SheetHeader>
       <SheetDescription className="mt-0">{t('finance.rules.archiveHint')}</SheetDescription>

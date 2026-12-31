@@ -52,13 +52,3 @@ export function formatRing(at: Date, ctx: RingContext): string {
   if (dayOf(at, ctx).away <= 0) return time;
   return ctx.t('wakeup.when.at', { day: ringDay(at, ctx), time });
 }
-
-/** Detik → "2 mnt 5 dtk" atau "45 dtk". */
-export function formatDuration(seconds: number, t: TFunction): string {
-  const rounded = Math.round(seconds);
-  const minutes = Math.floor(rounded / 60);
-  return t(minutes > 0 ? 'wakeup.history.minutes' : 'wakeup.history.seconds', {
-    minutes,
-    seconds: rounded % 60,
-  }).replaceAll(' ', '\u00a0');
-}

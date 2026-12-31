@@ -6,12 +6,14 @@ import { useParams } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
+import { HourglassPicture } from '@/shared/pictures/HourglassPicture';
 import { SpaceActivityList } from '../components/SpaceActivityList';
 import { SpaceNotFound } from '../components/SpaceNotFound';
 import { TeamReportSection } from '../components/TeamReportSection';
 import { useMemberNames, useMemberProfiles, useMySpace } from '../lib/hooks';
+import { peopleHome } from '../lib/team-link';
 
-/** `/spaces/:id/tracking`: laporan jam dan riwayat lengkap (11-fitur-tim §5.4). Status anggota ada di tab Tim. */
+/** `/spaces/:id/tracking`: laporan jam dan riwayat lengkap (11-fitur-tim §5.4). Status anggota ada di tab Anggota. */
 export function Component() {
   const { t } = useTranslation();
   const { spaceId } = useParams();
@@ -40,6 +42,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<HourglassPicture />}
       title={
         mine
           ? t(seesReport ? 'spaces.tracking.titleOf' : 'spaces.tracking.historyOf', {
@@ -48,7 +51,7 @@ export function Component() {
           : t('spaces.tracking.reportTitle')
       }
       description={seesReport ? t('spaces.tracking.privacy') : undefined}
-      backTo="/focus?view=team"
+      backTo={peopleHome(spaceId ?? '')}
     >
       {!mine || !sessions || !session ? (
         <Skeleton className="h-40 w-full" aria-busy="true" />

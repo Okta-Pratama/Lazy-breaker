@@ -1,10 +1,12 @@
 # Gaya Desain: Garis Ukur
 
-> **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), **Hari Ini**, dan **Jadwal**. Halaman lain sudah ikut bagian bersamanya, sedangkan susunan isinya menyusul (lihat "Urutan pengerjaan").
+> **Warnanya diganti di About #271 dan #272:** tema biru dan langit dengan warna alam di gambarnya, tanpa charcoal. Aturan yang berlaku ada di bagian 3; penyebutan charcoal di bagian lain adalah riwayat.
+
+> **Status: disetujui pemilik 2026-12-24** (About #163). Sudah dipakai di aplikasi: bagian yang dipakai bersama (spasi, jarak, sudut, menu, tab, tombol, jendela formulir), dan keenam halaman di sidebar. Yang belum: pendaftaran, halaman masuk, dan halaman depan (lihat "Urutan pengerjaan").
 > Gambar di halaman ini adalah contoh rancangan yang disetujui, bukan tangkapan aplikasi. "Sekarang" di gambar berarti tampilan sebelum gaya ini. Tidak ada fitur yang dihapus: yang tidak tergambar tetap ada.
 > **Sesudah gambar ini dibuat, dua hal berubah** atas permintaan pemilik (About #164): sudutnya jauh lebih tegas daripada di gambar, dan sidebar PC hanya selebar ikon lalu melebar saat ditunjuk.
 > **Diperbarui 2026-12-25 (About #165):** satu aturan huruf, sudut, dan tombol untuk semua halaman, ada di §2, §5, dan §8. Menu dan tab aktif ditandai abu, bukan garis biru.
-> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T85 dijelaskan.
+> Pasangannya: [kekurangan-tampilan.md](kekurangan-tampilan.md), tempat nomor T1–T86 dijelaskan.
 
 ## Ringkasnya
 
@@ -81,39 +83,52 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 
 | Warna | Tugasnya |
 |---|---|
-| Charcoal | Tulisan, panel utama, dan satu tombol utama per layar |
-| Putih dan abu | Latar, garis tipis, dan pilihan yang sedang terpilih |
-| Biru langit | Hanya "sekarang": jarum dan kegiatan yang berjalan, ditambah cincin fokus |
+| Biru `#2A6AA3` | Tombol utama, "sekarang", isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, lingkaran logo |
+| Langit muda | Panel utama (`ink-panel`), menu dan pilihan yang sedang dipakai |
+| Biru tua `#1B2A36` | Tulisan. Di tema gelap: latar `#121D27` dengan tulisan terang |
+| Warna alam | Hanya di dalam gambar khas tiap halaman: matahari kuning dan bukit hijau (Hari Ini), lonceng kuning (Alarm & Kunci), koin emas dan tutup kayu (Keuangan), daun hijau dan bunga warna-warni (Perkembangan, termasuk grafiknya), bendera merah (Pemberitahuan) |
+| Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
-| Koral | Hanya di logo |
 
-Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
+**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan, kotak surat hanya untuk Pemberitahuan, gunung (Tugas), jalan setapak (Jadwal per hari), dan rak kayu (Buku) hanya untuk Produktif (About #273). Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
+
+Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas biru malam (About #271). Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
 ### 4. Garis ukur
+
+> Sejak About #268 garis ukur di dalam aplikasi diganti bilah halus (`Bar`) dan gambar khas tiap halaman. Bagian ini disimpan sebagai riwayat.
 
 - Tiap garis mewakili jumlah yang sama. Garis tegas berarti terpakai atau tercapai, garis pudar berarti sisa, garis merah berarti lewat batas, dan jarum biru berarti sekarang.
 - Selalu ada angka tertulis di dekatnya. Garisnya pelengkap, jadi pembaca layar cukup membaca angkanya.
 - Dipakai untuk isi hari, timer, target, Waktu Santai, pos keuangan, target tabungan, dan kemajuan membaca.
 - Tidak pernah dipakai sebagai hiasan latar. Lingkaran dan titik dilepas.
+- **Pengecualian di Hari Ini (About #262):** memakai bilah dan lingkaran halus, karena garis rapat di banyak tempat sekaligus melelahkan mata.
 
 ### 5. Panel, daftar, dan formulir
 
-- Satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
-- Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
+- **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Hari Ini, Alarm & Kunci, Pemberitahuan, dan Keuangan tidak memakai kartu putih (About #267).
+- **Pengecualian: papan tugas (About #274).** Tugasnya kotak putih di kolom berlatar tipis, supaya mudah dibedakan. Di papan tim kotaknya memuat foto dan nama yang mengerjakan, dan milikku bertepi biru.
+- Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
+- Yang terpilih memakai langit muda dengan garis tepi biru. Biru penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
 - Bila tombol di jendela lebih dari satu, simpan di kanan dan hapus di kiri. Bila hanya satu, selebar jendelanya. Panel setinggi layar punya judul dan tombol tutup yang tetap terlihat saat isinya digulir (T84).
 - Isian dan tombol di sampingnya sejajar dan sama tinggi, penjelasannya di bawah (T26).
 - Bagian yang bisa dilipat memakai satu bentuk panah di seluruh aplikasi (T70).
 - Sudut hanya dua: 8 px untuk yang ditekan dan diisi, 10 px untuk yang menampung isi (kartu, panel, jendela). Lencana 4 px dan bilah kemajuan 2 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tidak ada pil (About #165).
-- Lebar isi sama dengan lebar judul halamannya. Halaman formulir boleh lebih sempit, tetapi tetap rata kiri.
+- Lebar isi sama dengan lebar judul halamannya. Halaman tim memakai seluruh lebar layar, karena papannya butuh ruang (About #248). Halaman formulir boleh lebih sempit, tetapi tetap rata kiri.
 - Judul selalu rata dengan isi di bawahnya. Panah kembali di PC menggantung di kiri judul, sejajar baris pertamanya. Di HP panah punya baris sendiri di atas judul, karena tepi layarnya terlalu sempit (T25, T68).
+
+- **Kepala halaman rincian (About #275):** judul atau angka utama di kiri, gambar kecil milik halaman itu di kanan, keduanya berdiri di satu garis tanah hijau 3 px. Gambarnya satu per topik, jadi halaman yang berbeda tidak terlihat sama. Di PC lebarnya 224 px, di HP paling lebar 144 px. Panel kecil memakai gambar yang sama selebar 96 px di samping judulnya.
+- **Baris isian (About #260, #276):** nama dan keterangan pendek di kiri, nilainya di kanan tanpa kotak, dengan panah kecil. Ikon di depan nama hanya di rincian (tugas, jadwal, rapat). Kotak hanya untuk tulisan panjang dan formulir yang memang diketik.
 
 ### 6. Sidebar PC
 
 - Selebar ikon saja (72 px), lalu melebar (236 px) selama ditunjuk dan mengecil lagi begitu kursor keluar. Tidak ada tombol untuk menciutkan (About #164).
 - Saat melebar ia melayang di atas halaman, jadi isi halaman tidak bergeser. Ada jeda 0,1 detik supaya tidak terbuka karena kursor hanya lewat.
+- Produktif dan tiap tim punya bagian yang terbuka di bawah namanya hanya selama kursor ada di menu itu atau di daftarnya, paling banyak satu (About #258, #259). Halamannya menulis nama bagian itu di samping judul.
+- Bagian yang aktif: latar biru langit lembut dan garis biru di kiri. Pengaturan dan profil menetap di bawah (About #259). Saat sempit cukup ikon, tanpa tulisan.
 - Pindah menu dengan keyboard juga melebarkannya. Tablet tidak punya kursor, jadi di sana nama menu selalu tertulis di bawah ikon.
 
 ### 7. Gerak
@@ -122,9 +137,9 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 
 ### 8. Tombol, menu, dan pilihan
 
-- Semua tombol sama bentuk, tebal, dan ukuran hurufnya. Yang membedakan hanya warnanya: charcoal untuk aksi utama, bergaris untuk aksi lain, polos untuk ikon.
+- Semua tombol sama bentuk, tebal, dan ukuran hurufnya. Yang membedakan hanya warnanya: biru untuk aksi utama, bergaris untuk aksi lain, polos untuk ikon.
 - Ikon di depan tulisan, kecuali panah yang menunjukkan arah.
-- Yang aktif di sidebar dan menu bawah: latar abu lembut. Di tab: kotak putih di dalam bilah abu. Pilihan di formulir: abu lembut dengan garis tepi charcoal.
+- Yang aktif di sidebar dan menu bawah: latar langit muda. Di tab: kotak putih di dalam bilah kebiruan. Pilihan di formulir: langit muda dengan garis tepi biru.
 
 ## Yang berubah
 
@@ -152,8 +167,8 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 
 ## Yang belum dipastikan
 
-- Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan belum digambar. Aturannya sama, gambarnya dibuat sebelum halaman itu dikerjakan.
-- Contoh ini belum dicoba di HP sungguhan dan belum dinilai pengguna lain.
+- Halaman di luar enam contoh di atas tidak digambar lebih dulu. Hasilnya ditunjukkan sebagai gambar sebelum dan sesudah di tiap halaman ([uji-pemakaian.md](uji-pemakaian.md)).
+- Aplikasinya belum dicoba di HP sungguhan dan belum dinilai pengguna lain.
 
 ## Urutan pengerjaan
 
@@ -163,12 +178,25 @@ Sekali saja saat halaman dibuka: garis terisi dari kiri dan jarum bergeser ke te
 - [x] Blueprint 09 dan Log Keputusan (About #163).
 - [x] Sudut tegas di semua halaman dan sidebar yang melebar saat ditunjuk (About #164).
 - [x] Huruf, sudut, tombol, dan tepi yang sama di semua halaman (About #165).
-- [ ] Revisi per halaman bersama pemilik, satu per satu.
-- [ ] Landing page: sudah ikut aturan yang sama, revisinya paling akhir (permintaan pemilik).
-- [ ] Keuangan, Produktif, dan Lazy Guard. Contoh gambarnya sudah disetujui di atas.
-- [ ] Papan tugas, Workspace, Buku, Ruang Tim, Wake Up, Coach, dan Pengaturan. Gambarnya dibuat dulu.
+- [x] Keenam halaman di sidebar dan Profil, lewat uji pemakaian (About #199 sampai #239). Menunggu tinjauan pemilik.
+- [x] Landing page: gaya kertas tua dan goresan tangan (About #252), lihat bagian di bawah.
+- [ ] Pendaftaran, halaman masuk, dan layar alarm serta layar kunci Android (masih oranye).
 
 Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15, T17, T19, T21–T27, T60, T63, T65, T68, dan T70. Yang sudah beres ditandai di [kekurangan-tampilan.md](kekurangan-tampilan.md).
+
+## Landing page: kertas tua dan goresan tangan
+
+Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Garis Ukur sampai pemilik memutuskan lain.
+
+- **Kertas:** putih tulang (`#faf8f3`). Kuningnya hanya noda tua di sebagian pinggir, berselang kiri dan kanan; kertas yang kuning seluruhnya ditolak pemilik (About #253). Bayangan lipatannya sangat halus, bintiknya sedikit dan kebanyakan di pinggir. Percobaan yang lebih lecek ditolak karena mengganggu teks.
+- **Huruf:** tulisan tangan (Excalifont) untuk semua teks, satu ketebalan, paling kecil 16. Berkasnya 25 KB dan disimpan sendiri, tidak diambil dari situs lain.
+- **Goresan:** tombol dan gambar ditarik tangan, dan warnanya digeser sedikit dari garisnya seperti pensil warna. Dihitung sekali lewat `apps/app/brand/landing/generate.js`, bukan di browser pengunjung. Gambar fitur dan pondoknya dibaca dari `shared/pictures`, jadi selalu sama dengan di aplikasi (About #277). Jalankan lagi bila gambar aplikasinya berubah.
+- **Warna:** warna alam (`--art-*`) di dalam gambar, tombol utama biru, tulisan tinta gelap. Selalu terang, juga saat perangkat memakai tema gelap.
+- **Isi:** pembuka, empat fitur utama di sepanjang jalan setapak, empat fitur lain sebaris, unduhan dengan tampilan asli aplikasi, dan penutup. Tidak ada kartu.
+- **Cerita:** orang yang tidur di ayunan di pembuka sudah bangun di penutup, di depan pondok berpintu terbuka yang muncul lagi di halaman daftar.
+- **Tampilan asli aplikasi:** dibuat dengan `LANDING_SHOT=1 pnpm exec playwright test landing-shot` di `apps/app`, memakai akun contoh, satu set per bahasa. Buat ulang bila Hari Ini, Tugas, atau Keuangan berubah.
+- **Gerak:** saat dibuka matahari atau bulan berjalan ke jam pengunjung, jalan setapak muncul mengikuti gulir, dan gambar digores sekali saat pertama terlihat. Sesudah itu hanya napas dan dengkur yang bergerak pelan. Semua gerak mati bila pengunjung meminta "kurangi gerakan".
+- **Teks:** kalimat sehari-hari yang rapi dan langsung jelas. Tidak memakai kalimat kiasan atau yang menyindir pembaca.
 
 ## Bagian yang dipakai di kode
 
@@ -177,13 +205,17 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Bagian | Nama | Letak |
 |---|---|---|
 | Warna, spasi kata, sudut | token dan aturan dasar | `packages/ui/src/styles/theme.css` |
-| Panel charcoal | `Panel` | `packages/ui/src/components/panel.tsx` |
+| Panel langit | `Panel` | `packages/ui/src/components/panel.tsx` |
 | Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
 | Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
-| Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
+| Angka besar di awal halaman | `Headline` | `apps/app/src/shared/Headline.tsx` |
+| Tombol di bidang biru dan bilah halus | `SCENE_BUTTON`, `Bar` | `apps/app/src/shared/scene-button.ts`, `Bar.tsx` |
 | Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
 | Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |
 | Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |
-| Kepala halaman | `Page`, `PageHeader` | `apps/app/src/shared/Page.tsx` |
+| Kepala halaman | `Page`, `PageHeader` (`picture`, `figure`, `above`) | `apps/app/src/shared/Page.tsx` |
+| Kepala bergambar di tempat lain | `PictureHead` | `apps/app/src/shared/PictureHead.tsx` |
+| Gambar tiap topik | `TentPicture`, `TrailPicture`, dan lainnya; warnanya token `--art-*` | `apps/app/src/shared/pictures/` |
+| Baris isian | `SelectRow`, `DateRow`, `TextRow`, `SettingRow` | `apps/app/src/shared/SettingRows.tsx` |
 | Tab dan pilihan | `ChoiceGroup` | `apps/app/src/shared/ChoiceGroup.tsx` |
 | Angka dengan satuannya | `formatMinutes` (spasinya tidak bisa pecah) | `apps/app/src/shared/format-minutes.ts` |

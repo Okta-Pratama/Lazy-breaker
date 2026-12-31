@@ -88,7 +88,7 @@ adb shell dumpsys usagestats | Select-String com.mobile.legends
   adb shell dumpsys deviceidle force-idle
   ```
   bangunkan HP (`adb shell dumpsys deviceidle unforce`), buka game → tetap terblokir.
-- [ ] Ganti zona waktu di Pengaturan → Guard tetap berjalan, hari produktif mengikuti zona baru.
+- [ ] Ganti zona waktu di Pengaturan Android, lalu tekan **Ganti ke …** di Hari Ini → kunci tetap berjalan, dan harinya berganti mengikuti zona baru.
 
 ## H. Sinkron
 - [ ] Setelah bermain, buka Lazybreaker di web/Windows → **Alarm & Kunci** menampilkan pemakaian yang sama (menit, statistik per aplikasi).

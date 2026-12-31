@@ -7,7 +7,7 @@ select set_eq(
      where pubname = 'supabase_realtime' and schemaname = 'public' $$,
   array[
     -- Ruang tim (Fase 5C)
-    'boards', 'board_columns', 'cards', 'card_comments', 'activity_sessions', 'space_activity',
+    'boards', 'board_columns', 'cards', 'card_comments', 'card_attachments', 'space_projects', 'space_money', 'activity_sessions', 'space_activity',
     'space_members', 'space_meetings', 'space_meeting_replies', 'notebooks', 'notebook_pages',
     -- Ruang Pribadi
     'events', 'event_exceptions', 'checkins', 'activity_types', 'goals', 'books',

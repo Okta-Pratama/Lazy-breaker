@@ -40,6 +40,10 @@ export function Section({ id, title, action, children, className, headerClassNam
 export interface ListRowProps {
   /** Kolom kiri selebar jam: "21.00", "Rab". */
   lead?: ReactNode;
+  /** Kolom kiri hanya selebar lingkaran, untuk daftar yang tidak berisi jam. */
+  narrowLead?: boolean;
+  /** Gambar yang membentang setinggi baris, di antara kolom kiri dan judul. Lebarnya 3rem. */
+  picture?: ReactNode;
   title: ReactNode;
   /** Keterangan kecil di bawah judul. */
   note?: ReactNode;
@@ -77,6 +81,8 @@ export interface ListRowProps {
  */
 export function ListRow({
   lead,
+  narrowLead = false,
+  picture,
   title,
   note,
   trailing,
@@ -100,10 +106,21 @@ export function ListRow({
       {...props}
     >
       {lead === undefined ? null : (
-        <span className="w-12 shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            'shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums',
+            narrowLead ? 'w-6' : 'w-12',
+          )}
+        >
           {lead}
         </span>
       )}
+      {picture ? (
+        <>
+          {picture}
+          <span className="hidden w-9 shrink-0 @[17rem]:block" />
+        </>
+      ) : null}
       {/* Lebar dasarnya 5rem: di huruf besar jamnya naik ke atas, bukan judulnya terpotong per huruf. */}
       <div
         className={cn(

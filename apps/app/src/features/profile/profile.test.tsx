@@ -54,7 +54,7 @@ describe('Profil saya', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
     expect(name).toHaveAccessibleDescription();
     await user.type(name, 'Tama');
-    await user.click(within(sheet).getByRole('radio', { name: 'Biru, garis miring' }));
+    await user.click(within(sheet).getByRole('radio', { name: 'Balon udara di pagi hari' }));
     await user.type(within(sheet).getByLabelText('Kesibukan'), 'Mahasiswa');
     await user.type(within(sheet).getByLabelText('Tentang'), 'Halo semua');
     const share = within(sheet).getByRole('switch', { name: 'Tampilkan angka ke tim' });
@@ -92,9 +92,11 @@ describe('Profil saya', () => {
   it('menampilkan tim yang diikuti', async () => {
     const app = await renderApp('/profile');
     await seedTeam(app);
-    const link = await screen.findByRole('link', { name: /Tim Akhir/ });
+    // Tim yang sama juga ada di sidebar.
+    const page = within(await screen.findByRole('main'));
+    const link = await page.findByRole('link', { name: /Tim Akhir/ });
     expect(link).toHaveAttribute('href', `/spaces/${TEAM}`);
-    await waitFor(() => expect(link).toHaveTextContent('Pemilik, 2 anggota'));
+    await waitFor(() => expect(link.closest('li')).toHaveTextContent('Pemilik, 2 anggota'));
   });
 });
 

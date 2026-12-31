@@ -20,3 +20,14 @@ export function formatMinutes(totalMinutes: number, t: TFunction): string {
         : t('duration.hm', { h, m });
   return (sign + text).replaceAll(' ', NBSP);
 }
+
+/** Ditulis utuh ("1 jam 30 menit") untuk Pengaturan, yang dibaca sebagai kalimat. */
+export function formatMinutesLong(minutes: number, t: TFunction): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const parts = [
+    h > 0 ? t('duration.longH', { count: h }) : null,
+    m > 0 || h === 0 ? t('duration.longM', { count: m }) : null,
+  ];
+  return parts.filter(Boolean).join(' ').replaceAll(' ', NBSP);
+}

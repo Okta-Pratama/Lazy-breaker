@@ -7,6 +7,7 @@ import { useData } from '@/app/data/data-context';
 import { useProfile, useRepository } from '@/app/data/hooks';
 import { Page } from '@/shared/Page';
 import { useBackTo, type BackState } from '@/shared/use-back-to';
+import { OwlPicture } from '@/shared/pictures/OwlPicture';
 import { ConsentScreen } from '../components/ConsentScreen';
 import { WeeklyReports } from '../components/WeeklyReports';
 import { updateCoachSettings, useCoachReports, useCoachSettings } from '../lib/data';
@@ -41,12 +42,17 @@ export function Component() {
 
   return (
     <Page
+      picture={<OwlPicture />}
       title={t('coach.title')}
       backTo={backTo}
       actions={
         loaded && !asking ? (
           <Button asChild variant="ghost" size="icon" className="-mr-3">
-            <Link to="/settings/coach" state={BACK} aria-label={t('coach.settings.title')}>
+            <Link
+              to="/settings/coach"
+              state={BACK}
+              aria-label={t('settings.open', { name: t('settings.sections.coach') })}
+            >
               <Settings2 aria-hidden="true" strokeWidth={1.75} />
             </Link>
           </Button>

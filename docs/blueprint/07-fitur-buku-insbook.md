@@ -70,7 +70,7 @@ Modul Buku hanya menampilkan buku dari katalog yang diunggah admin: buku milik a
 ## 8. Buku Sendiri (revisi 2026-12-25, About #172, #182, #183)
 Selain bacaan dari admin, pengguna menulis bukunya sendiri di tab Buku.
 - **Jenis:** Catatan kuliah, PRD, Catatan rapat, Kosong. Di layar PRD ditulis "Rencana produk (PRD)", dan tiap pilihan disertai contoh isinya. PRD mengisi kerangka di halaman pertama; Catatan rapat di setiap halaman baru.
-- **Halaman tetap 480 × 679 satuan** (A5): letak dan patahan baris sama di semua perangkat, yang berbeda hanya pembesarannya. HP satu halaman selebar layar, laptop dua halaman berdampingan.
+- **Halaman tetap 716 × 1099 satuan** (folio bergaris, 37 baris; About #245, dulu A5): letak dan patahan baris sama di semua perangkat, yang berbeda hanya pembesarannya. HP satu halaman selebar layar dan membesar saat menulis; laptop satu halaman besar yang digulir; layar lebar dua halaman berdampingan.
 - **Isi halaman = kotak:** tulisan utama, kotak tulisan yang ditaruh bebas, gambar, papan tulis sisipan, dan goresan pena. Tulisan yang tidak muat pindah ke halaman berikutnya.
 - **Tidak hilang saat ditutup:** halaman yang belum sempat tersimpan dicatat darurat di perangkat lalu dipulihkan saat bukunya dibuka lagi (About #204).
 - **Ruang:** Ruang Pribadi atau ruang tim. Penyunting ke atas menulis, Pembaca membaca. Digabung per kotak; kotak yang sama diubah bersamaan menjadi salinan. Tidak ada kursor bersama secara langsung.

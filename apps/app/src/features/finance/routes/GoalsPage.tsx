@@ -1,11 +1,12 @@
 import { Button, EmptyState, ROW_LINK_CLASS, Skeleton } from '@lazy-breaker/ui';
-import { Plus, Target } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 import { Fold } from '@/shared/Fold';
 import { Page } from '@/shared/Page';
 import { useBackTo } from '@/shared/use-back-to';
+import { PiggyPicture } from '@/shared/pictures/PiggyPicture';
 import { GoalItem } from '../components/GoalItem';
 import { GoalSheet, type GoalChoice } from '../components/GoalSheet';
 import { MoveSheet, type MoveIntent } from '../components/MoveSheet';
@@ -28,6 +29,7 @@ export function Component() {
 
   return (
     <Page
+      picture={<PiggyPicture />}
       title={t('finance.goals.title')}
       description={t('finance.goals.description')}
       backTo={backTo}
@@ -44,7 +46,6 @@ export function Component() {
         <Skeleton className="h-40 w-full" />
       ) : goals.length === 0 ? (
         <EmptyState
-          icon={Target}
           title={t('finance.goals.emptyTitle')}
           description={t('finance.goals.emptyBody')}
           action={{ label: t('finance.goals.add'), onClick: () => setChoice('new') }}

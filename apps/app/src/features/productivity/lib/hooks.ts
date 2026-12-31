@@ -54,6 +54,12 @@ export function useAllCards(): RowOf<'cards'>[] | undefined {
   return useLiveRows(async () => alive(await db.rows('cards').toArray()), [db]);
 }
 
+/** Semua kolom hidup dari semua papan. */
+export function useAllColumns(): RowOf<'board_columns'>[] | undefined {
+  const { db } = useData();
+  return useLiveRows(async () => alive(await db.rows('board_columns').toArray()), [db]);
+}
+
 /** Kolom "selesai" tiap papan (paling banyak satu), menurut id papannya. */
 export function useDoneColumns(): Map<string, RowOf<'board_columns'>> | undefined {
   const { db } = useData();

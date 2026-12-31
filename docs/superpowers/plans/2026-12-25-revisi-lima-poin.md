@@ -31,7 +31,7 @@ Di HP: Hari Ini · Produktif · Keuangan · Alarm · Lainnya (Perkembangan dan P
 ## Poin 2a: Produktif bertab Jadwal · Fokus · Tugas · Buku · Tim
 
 - Produktif terbuka di **Jadwal**, karena itu yang paling sering dilihat. Di Hari Ini ada tautan "Lihat jadwal".
-- Tab Jadwal mengikuti ruang aktif. Ruang Pribadi menampilkan semua jadwal milikku, termasuk rapat dari semua tim. Ruang tim menampilkan rapat dan tenggat tugas tim itu.
+- _(Diganti About #244: rapat tim ada di halaman timnya.)_ Tab Jadwal mengikuti ruang aktif. Ruang Pribadi menampilkan semua jadwal milikku, termasuk rapat dari semua tim. Ruang tim menampilkan rapat dan tenggat tugas tim itu.
 - **Buku** berisi tiga bagian dalam satu halaman: Buku saya, Papan tulis, Bacaan (katalog admin). Tab Papan tulis yang disetujui di About #166 pindah ke sini supaya tabnya tidak menjadi enam.
 - Catatan, sorotan, dan penanda dari bacaan tetap ada, dibuka dari bagian Bacaan.
 - `/schedule`, `/books`, dan `/focus?view=whiteboards` dialihkan. Alamat anak seperti `/schedule/new` dan `/books/:id/read` tidak berubah.
@@ -141,6 +141,7 @@ RLS memakai `space_role()` seperti `whiteboards`. Gambar masuk bucket baru denga
 
 ## Poin 9: Halaman buku yang sama di HP dan laptop
 
+- _(Ukurannya diganti folio 716 × 1099 satuan, 37 baris: About #245.)_
 - **Satu ukuran halaman** untuk semua perangkat: 480 × 679 satuan, perbandingan kertas A5, 22 baris. Letak dan lebar tulisan disimpan dalam satuan halaman, bukan piksel layar. Yang berubah hanya besar kecilnya, seperti melihat kertas yang sama dari dekat atau jauh.
 - **Di HP:** satu halaman selebar layar, digulir ke bawah ke halaman berikutnya. Huruf 18 satuan tampil sekitar 13 px di layar 375 px, masih terbaca tanpa diperbesar. Dua jari untuk memperbesar.
 - **Di laptop:** dua halaman berdampingan seperti buku terbuka, dengan daftar halaman di kiri. Jendela sempit menampilkan satu halaman.

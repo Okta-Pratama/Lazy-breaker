@@ -45,12 +45,12 @@ Setiap pos punya aturan `rollover`:
 - Mengganti aturan akhir bulan hanya berlaku untuk bulan yang belum selesai. Uang yang sudah pindah saat penutupan bulan lalu tetap di tujuannya.
 - **Target yang ditandai tercapai** dianggap sudah dipakai: uangnya tidak kembali ke pos, dan sisa pos yang tadinya menuju ke sana dibawa ke bulan depan. Target yang dihapus sebelum tercapai mengembalikan uangnya ke pos asal.
 
-## 5. Layar (diperbarui 2026-12-26, About #212–#217)
+## 5. Layar (diperbarui 2026-12-31, About #212–#217 dan #266)
 Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 
 | Layar | Isi |
 |---|---|
-| **Keuangan** (menu utama) | Panel "Aman dipakai per hari" dengan tombol Uang keluar dan Uang masuk. Sebelum ada uang masuk, panelnya bertanya "Gaji bulan ini sudah masuk?" dan pos menampilkan bagiannya, bukan Rp0. Di bawahnya: sisa uang, pos beserta sub-posnya, empat catatan terakhir, target, lalu Pembagian uang dan Laporan |
+| **Keuangan** (menu utama) | Tanpa kartu. Di atas: "Aman dipakai hari ini" dengan tombol Uang keluar dan Uang masuk. Sebelum ada uang masuk, bagian atas bertanya "Gaji bulan ini sudah masuk?" dan pos menampilkan bagiannya, bukan Rp0. Lalu rak "Sisa tiap pos": satu toples per pos, tinggi koinnya sisa dibanding jatahnya, kosong bila habis atau lewat batas. Sub-pos ada di lembar posnya, dan yang lewat batas tetap ditulis merah di bawah toples induknya. Di bawahnya empat catatan terakhir, target, Pembagian uang, dan Laporan |
 | **Lembar pos** (`/finance?pocket=…`) | Sisanya, dari mana angkanya, tiga catatan terakhir, Uang keluar, Pindahkan uang, dan Ubah pos. Bila lewat batas: "Tutup dari pos lain" |
 | **Catat dan ubah uang keluar** | Nominal (langsung diketik di PC, tombol angka di HP), pos beserta sisanya, catatan, tanggal. Akibatnya tertulis di atas tombol Simpan yang selalu terlihat |
 | **Catat dan ubah uang masuk** | Gaji atau selain gaji, nominal, tanggal, untuk bulan mana, dan pembagiannya. Mengganti catatan saja tidak membagi ulang |
@@ -58,7 +58,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 | **Pembagian uang** | Satu baris per pos: persen dan rupiahnya. Sisanya (cara membagi, tanggal tagihan, sisa akhir bulan, urutan) di lembar pos |
 | **Target** | Kemajuan, kurang berapa, dan sebulan perlu berapa sampai tanggalnya. Sisihkan, ubah, tandai tercapai, hapus |
 | **Laporan** | Paling banyak keluar untuk apa, enam bulan terakhir, pos yang lewat batas, unduh CSV |
-| **Pengaturan Keuangan** | Cara uang masuk, tanggal gajian dan gaji per bulan, uang harian, pengingat |
+| **Pengaturan Keuangan** | Cara uang masuk, tanggal gajian dan gaji per bulan, uang harian. Pengingatnya di Pengaturan › Pengingat (About #260) |
 
 - **Rute:** `/finance`, `/finance/history`, `/finance/expense/new`, `/finance/expense/:id`, `/finance/income/new`, `/finance/income/:id`, `/finance/goals`, `/finance/rules`, `/finance/report`, `/settings/finance`. Alamat lama `/finance/expenses` dan `/finance/income` dialihkan ke Riwayat.
 - "Catat uang keluar" juga ada di Hari Ini.
@@ -71,10 +71,10 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 | Dengan | Perilaku |
 |---|---|
 | Hari Ini | Kartu "Sisa jatah hari ini" (pos harian) + tombol catat cepat |
-| Jadwal | Pengingat tanggal gajian dan tagihan berulang (dibuat sebagai pengingat di perencana notifikasi, bukan event jadwal yang bisa bentrok) |
+| Jadwal | Pengingat tanggal gajian dan tagihan berulang (dibuat sebagai pengingat di perencana notifikasi, bukan event jadwal yang bisa bentrok). Nominalnya ditulis bila posnya berjumlah tetap (About #264) |
 | Pengingat malam | Opsional: "Sudah catat pengeluaran hari ini?" pada jam pilihan (default 21:00) |
 | AI Coach | **Opt-in terpisah** (`user_settings.coach.includeFinance`, default `false`). Hanya menerima agregat per pos (persen terpakai, lewat batas ya/tidak), tidak pernah daftar transaksi atau catatan |
-| Ruang Tim | **Tidak ada.** Keuangan tidak pernah terlihat oleh anggota tim mana pun |
+| Ruang Tim | **Tidak ada.** Keuangan pribadi tidak pernah terlihat oleh anggota tim mana pun. Uang tim dicatat terpisah (11 §4, About #251) |
 
 ## 7. Privasi & Keamanan
 - Semua tabel memakai RLS `user_id = auth.uid()` (pola lama), 4 policy, tes pgTAP.
@@ -104,7 +104,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 Sama di Android, Windows, dan Web (murni UI + data, tanpa kode native). Bisa dipakai offline.
 
 ## 10. Bukan Cakupan v1
-Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/aset, keuangan bersama pasangan atau tim, utang-piutang.
+Sinkron rekening bank/e-wallet, foto struk (OCR), banyak mata uang, investasi/aset, keuangan bersama pasangan, utang-piutang. _Keuangan tim masuk cakupan sejak About #251, di tabel sendiri (11 §4)._
 
 ## 11. Definition of Done (Fase 5D)
 - [x] Migration 5 tabel + `user_settings.finance` + RLS + pgTAP hijau; `pnpm db:types`

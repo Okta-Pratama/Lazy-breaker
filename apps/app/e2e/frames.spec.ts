@@ -191,7 +191,8 @@ test('Rancang: bingkai HP, komponen diklik dan ditarik, tersimpan di dalam bingk
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]{36}$/);
   const id = page.url().split('/').pop() ?? '';
@@ -250,7 +251,8 @@ test('Lapisan: urutan, sembunyi, kunci, dan nama tersimpan; pindah bingkai denga
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
 
@@ -319,7 +321,8 @@ test('Gaya: ukuran, warna, rata, dan warna proyek berlaku, bisa diurungkan, dan 
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   const panel = page.getByRole('complementary', { name: 'Rancang' });
@@ -373,7 +376,8 @@ test('Efek: gradasi, bayangan, dan latar bingkai ikut bendanya, sekali urungkan,
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   const id = page.url().split('/').at(-1) ?? '';
@@ -464,7 +468,8 @@ test('Komponen saya: disimpan dari satu papan, dipakai di papan lain, ganti nama
   const layers = page.getByRole('complementary', { name: 'Lapisan' });
   const newBoard = async () => {
     await page.goto('/workspace');
-    await page.getByRole('button', { name: 'Papan baru' }).click();
+    await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+    await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
     await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   };
@@ -551,7 +556,8 @@ test('Susun otomatis: isi bingkai berbaris, ditarik untuk mengubah urutan, dan b
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   const id = page.url().split('/').at(-1) ?? '';
@@ -663,7 +669,8 @@ test('Prototipe: titik biru ditarik ke bingkai lain, dicoba, dan tersimpan', asy
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   const panel = page.getByRole('complementary', { name: 'Rancang' });
@@ -750,7 +757,8 @@ test('Komponen induk: salinannya ikut berubah, yang dibuat berbeda tetap, dan bi
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   const panel = page.getByRole('complementary', { name: 'Rancang' });
@@ -829,7 +837,8 @@ test('Pena: menggambar bentuk, mengubah titiknya, lalu menggabungkannya; bisa di
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
   await page.waitForTimeout(800);
@@ -916,7 +925,8 @@ test('Papan: yang digambar tepat sebelum halaman dimuat ulang atau ditutup tetap
   await signIn(page, a.email, a.password);
   await finishOnboarding(page);
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Papan baru' }).click();
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Papan tulis/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click();
   const canvas = page.locator('.excalidraw canvas').first();
   await expect(canvas).toBeVisible();

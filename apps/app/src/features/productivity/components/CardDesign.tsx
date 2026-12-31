@@ -1,6 +1,6 @@
 import type { RowOf } from '@lazy-breaker/core';
 import { Button } from '@lazy-breaker/ui';
-import { ChevronRight, Frame, PenLine } from 'lucide-react';
+import { Frame, PenLine } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -11,6 +11,7 @@ import {
   useLinkedFrame,
   type FramePick,
 } from '@/features/workspace';
+import { RowArrow } from '@/shared/RowArrow';
 
 /** Bagian "Gambar rancangan" di detail kartu: papan tulis atau salah satu bingkainya. */
 export function CardDesign({
@@ -60,11 +61,7 @@ export function CardDesign({
                 {!removed && frame?.name ? board.title : t('focus.card.openWhiteboard')}
               </span>
             </span>
-            <ChevronRight
-              aria-hidden="true"
-              strokeWidth={1.75}
-              className="size-4 shrink-0 text-muted-foreground"
-            />
+            <RowArrow />
           </span>
         </Link>
       ) : null}

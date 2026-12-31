@@ -23,6 +23,8 @@ export interface DataContextValue {
   coach: CoachRemote;
   avatars: AvatarStorage;
   notebookFiles: NotebookFileStorage;
+  cardFiles: NotebookFileStorage;
+  receipts: NotebookFileStorage;
   /** `undefined` = masih membaca sesi tersimpan. */
   session: Session | null | undefined;
   /** Hapus data lokal + keluar (01-arsitektur §5). */

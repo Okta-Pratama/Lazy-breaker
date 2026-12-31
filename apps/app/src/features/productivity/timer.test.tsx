@@ -5,6 +5,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_SPACE, TEST_USER } from '@/test/render-app';
+import { createBoard, createCard } from './lib/board-actions';
+import { useTaskViewStore } from './lib/task-view-store';
 import { useTimerStore } from './lib/timer-store';
 
 // Rabu, 9 Des 2026 pukul 10:00 WIB.
@@ -13,6 +15,7 @@ const NOW = new Date('2026-12-09T10:00:00+07:00');
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
   useTimerStore.setState({ local: {}, startRequest: null, finishOpen: false, breaks: false });
+  useTaskViewStore.setState({ boards: {} });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -46,12 +49,13 @@ async function seedTypes(db: LazyBreakerDb) {
 const sessions = async (db: LazyBreakerDb) =>
   (await db.rows('activity_sessions').toArray()).filter((s) => s.deleted_at === null);
 
-/** Tulis yang dikerjakan, pilih jenisnya, lalu Mulai: langsung jalan tanpa lembar. */
-async function quickStart(user: ReturnType<typeof userEvent.setup>, typeId: string, note: string) {
-  const form = await screen.findByRole('form', { name: 'Mulai catat waktu' });
-  await user.type(within(form).getByLabelText('Sedang mengerjakan apa?'), note);
-  await user.selectOptions(within(form).getByLabelText('Jenis'), typeId);
-  await user.click(within(form).getByRole('button', { name: 'Mulai' }));
+/** Mulai tanpa tugas dari panel timer: tulis yang dikerjakan, pilih jenisnya, lalu Mulai. */
+async function quickStart(user: ReturnType<typeof userEvent.setup>, type: string, note: string) {
+  await user.click(await screen.findByRole('button', { name: 'Mulai fokus' }));
+  const sheet = await screen.findByRole('dialog', { name: 'Mulai fokus' });
+  await user.type(within(sheet).getByLabelText('Sedang mengerjakan apa?'), note);
+  await user.click(within(sheet).getByRole('radio', { name: type }));
+  await user.click(within(sheet).getByRole('button', { name: 'Mulai' }));
 }
 
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
@@ -81,13 +85,13 @@ async function seedFinished(
   });
 }
 
-describe('tab Fokus', () => {
-  it('mulai dari formulir, jeda, lanjut, lalu selesai dengan catatan dan nilai fokus', async () => {
+describe('timer di tab Tugas', () => {
+  it('mulai tanpa tugas, jeda, lanjut, lalu selesai dengan catatan dan nilai fokus', async () => {
     const user = userEvent.setup();
     const { db } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
 
-    await quickStart(user, coding.id, 'Bab 3');
+    await quickStart(user, 'Ngoding', 'Bab 3');
     const panel = await screen.findByRole('region', { name: 'Sedang dikerjakan Bab 3' });
     await waitFor(async () => expect(await sessions(db)).toHaveLength(1));
     const [started] = await sessions(db);
@@ -101,8 +105,8 @@ describe('tab Fokus', () => {
       paused_seconds: 0,
       note: 'Bab 3',
     });
-    // Panelnya menggantikan formulir, dan bilah di atas halaman tidak mengulang timer yang sama.
-    expect(screen.queryByRole('form', { name: 'Mulai catat waktu' })).toBeNull();
+    // Panelnya menggantikan tombol mulai, dan bilah di atas halaman tidak mengulang timer yang sama.
+    expect(screen.queryByRole('button', { name: 'Mulai fokus' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Timer berjalan' })).toBeNull();
 
     // 10 menit kerja, jeda 5 menit, lanjut, 15 menit kerja lagi.
@@ -138,14 +142,20 @@ describe('tab Fokus', () => {
         focus_rating: 4,
       }),
     );
-    // Formulirnya kembali, dengan jenis yang terakhir dipakai.
-    const form = await screen.findByRole('form', { name: 'Mulai catat waktu' });
-    expect(within(form).getByLabelText('Jenis')).toHaveValue(study.id);
+    // Yang baru selesai terhitung di layar yang sama, dan jenis yang terakhir dipakai sudah terpilih.
+    const today = await screen.findByRole('region', { name: 'Fokus hari ini' });
+    expect(await within(today).findByText(/25\smnt/)).toBeInTheDocument();
+    expect(within(today).getByRole('link', { name: 'Lihat catatan waktu' })).toHaveAttribute(
+      'href',
+      '/focus/log',
+    );
+    await user.click(screen.getByRole('button', { name: 'Mulai fokus' }));
+    expect(await screen.findByRole('radio', { name: 'Belajar' })).toBeChecked();
   }, 20_000);
 
   it('melanjutkan catatan saat timer lain berjalan: yang berjalan disimpan dulu', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus?view=log');
+    const { db, router } = await renderApp('/focus?view=log');
     const { coding, study } = await seedTypes(db);
     const earlier = await seedFinished(db, {
       typeId: study.id,
@@ -154,10 +164,11 @@ describe('tab Fokus', () => {
       note: 'Latihan soal',
     });
 
-    await quickStart(user, coding.id, 'Fitur login');
+    await quickStart(user, 'Ngoding', 'Fitur login');
     await screen.findByRole('region', { name: 'Sedang dikerjakan Fitur login' });
     vi.setSystemTime(later(20));
 
+    await router.navigate('/focus/log');
     await user.click(await screen.findByRole('button', { name: 'Lanjutkan Latihan soal' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Selesaikan yang tadi dulu?' });
     expect(dialog).toHaveTextContent('"Fitur login" masih berjalan');
@@ -176,8 +187,8 @@ describe('tab Fokus', () => {
   it('di halaman lain timernya tetap terlihat, bernama, dan bisa diselesaikan', async () => {
     const user = userEvent.setup();
     const { db, router } = await renderApp('/focus?view=log');
-    const { coding } = await seedTypes(db);
-    await quickStart(user, coding.id, 'Fitur login');
+    await seedTypes(db);
+    await quickStart(user, 'Ngoding', 'Fitur login');
     await screen.findByRole('region', { name: 'Sedang dikerjakan Fitur login' });
 
     await router.navigate('/');
@@ -186,7 +197,7 @@ describe('tab Fokus', () => {
     expect(await within(bar).findByText('Dijeda')).toBeInTheDocument();
     expect(within(bar).getByRole('link', { name: /Fitur login/ })).toHaveAttribute(
       'href',
-      '/focus?view=log',
+      '/focus?view=boards',
     );
     await user.click(within(bar).getByRole('button', { name: 'Selesai: Fitur login' }));
     await user.click(await screen.findByRole('button', { name: 'Simpan' }));
@@ -196,10 +207,83 @@ describe('tab Fokus', () => {
   }, 20_000);
 });
 
+describe('timer dari sebuah tugas (About #243)', () => {
+  async function seedCard(db: LazyBreakerDb, typeId: string) {
+    const repos = {
+      boards: createRepository(db, 'boards', deps()),
+      columns: createRepository(db, 'board_columns', deps()),
+      cards: createRepository(db, 'cards', deps()),
+    };
+    const board = await createBoard(repos, { title: 'Kuliah', spaceId: TEST_SPACE, existing: [] }, [
+      'Akan Dikerjakan',
+      'Sedang Dikerjakan',
+      'Selesai',
+    ]);
+    const columns = (await db.rows('board_columns').toArray()).sort(
+      (a, b) => a.position - b.position,
+    );
+    const [todo, doing, done] = columns as [
+      RowOf<'board_columns'>,
+      RowOf<'board_columns'>,
+      RowOf<'board_columns'>,
+    ];
+    const card = await createCard(repos, todo, 'Laporan', [], NOW);
+    await repos.cards.update(card.id, { activity_type_id: typeId });
+    vi.setSystemTime(later(1));
+    return { board, todo, doing, done, card };
+  }
+
+  it('▶ di papan memindahkan tugasnya ke Sedang Dikerjakan, dan Selesai bisa menuntaskannya', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/focus?view=boards');
+    const { coding } = await seedTypes(db);
+    const { doing, done, card } = await seedCard(db, coding.id);
+
+    await user.click(await screen.findByRole('button', { name: 'Mulai fokus: Laporan' }));
+    const panel = await screen.findByRole('region', { name: 'Sedang dikerjakan Laporan' });
+    const column = screen.getByRole('region', { name: 'Sedang Dikerjakan' });
+    expect(await within(column).findByText('Timer sedang berjalan')).toBeInTheDocument();
+    expect(await db.rows('cards').get(card.id)).toMatchObject({ column_id: doing.id });
+
+    vi.setSystemTime(later(26));
+    await user.click(within(panel).getByRole('button', { name: 'Selesai' }));
+    const sheet = await screen.findByRole('dialog', { name: /^Dikerjakan selama 25\smnt$/ });
+    expect(within(sheet).getByRole('radio', { name: 'Belum' })).toBeChecked();
+    await user.click(within(sheet).getByRole('radio', { name: 'Sudah selesai' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect(await db.rows('cards').get(card.id)).toMatchObject({
+        column_id: done.id,
+        completed_at: later(26).toISOString(),
+      }),
+    );
+    expect((await sessions(db))[0]).toMatchObject({ card_id: card.id, active_seconds: 1500 });
+  }, 20_000);
+
+  it('yang belum selesai tetap di Sedang Dikerjakan', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/focus?view=boards');
+    const { coding } = await seedTypes(db);
+    const { doing, card } = await seedCard(db, coding.id);
+    await user.click(await screen.findByRole('button', { name: 'Mulai fokus: Laporan' }));
+    expect(await screen.findByText('Timer sedang berjalan')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mulai fokus: Laporan' })).toBeNull();
+
+    vi.setSystemTime(later(11));
+    await user.click(await screen.findByRole('button', { name: 'Selesai' }));
+    await user.click(await screen.findByRole('button', { name: 'Simpan' }));
+    await waitFor(async () => expect((await sessions(db))[0]?.ended_at).not.toBeNull());
+    expect(await db.rows('cards').get(card.id)).toMatchObject({
+      column_id: doing.id,
+      completed_at: null,
+    });
+  }, 20_000);
+});
+
 describe('catatan waktu', () => {
   it('hari ini dan hari terakhir terbuka, yang lebih lama satu baris per hari', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus?view=log');
+    const { db } = await renderApp('/focus/log');
     const { coding, study } = await seedTypes(db);
     await seedFinished(db, {
       typeId: coding.id,
@@ -236,7 +320,7 @@ describe('catatan waktu', () => {
 
   it('mengubah jam menolak yang belum lewat; menghapus bisa diurungkan', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus?view=log');
+    const { db } = await renderApp('/focus/log');
     const { coding } = await seedTypes(db);
     const morning = await seedFinished(db, {
       typeId: coding.id,
@@ -280,7 +364,7 @@ describe('catatan waktu', () => {
 
   it('catat manual: terisi setengah jam terakhir, dan jam yang salah ditolak dengan alasannya', async () => {
     const user = userEvent.setup();
-    const { db } = await renderApp('/focus?view=log');
+    const { db } = await renderApp('/focus/log');
     const { coding } = await seedTypes(db);
 
     await user.click(await screen.findByRole('button', { name: 'Catat manual' }));
@@ -349,10 +433,10 @@ describe('pengingat istirahat', () => {
     const user = userEvent.setup();
     const { platform, breaks } = platformWithPlans();
     const { db, router } = await renderApp('/focus?view=log', { platform });
-    const { coding } = await seedTypes(db);
+    await seedTypes(db);
 
-    await user.click(await screen.findByRole('switch', { name: /Ingatkan istirahat/ }));
-    await quickStart(user, coding.id, 'Bab 3');
+    useTimerStore.setState({ breaks: true });
+    await quickStart(user, 'Ngoding', 'Bab 3');
     const panel = await screen.findByRole('region', { name: 'Sedang dikerjakan Bab 3' });
     expect(panel).toHaveTextContent(/istirahat 25\smnt lagi/);
     await waitFor(() => expect(breaks().length).toBeGreaterThan(2), { timeout: 6000 });
@@ -410,27 +494,125 @@ describe('pengingat istirahat', () => {
   }, 20_000);
 });
 
-describe('pengaturan Produktif', () => {
-  it('menambah jenis aktivitas, dan mengatur target tiap hari di Pengaturan Perkembangan', async () => {
+describe('Fokus dan jenis kegiatan di Pengaturan (About #234, #260)', () => {
+  const types = async (db: LazyBreakerDb) => db.rows('activity_types').toArray();
+  const form = (name: string) => screen.findByRole('dialog', { name });
+
+  it('jenis baru diperiksa namanya, dan besar hitungannya diberi contoh', async () => {
     const user = userEvent.setup();
-    const { db, router } = await renderApp('/settings/productivity');
+    const { db } = await renderApp('/settings/focus');
     await seedTypes(db);
+    await screen.findByRole('button', { name: 'Ngoding' });
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+    const sheet = await form('Jenis baru');
+    const name = within(sheet).getByLabelText('Nama');
+    const save = within(sheet).getByRole('button', { name: 'Simpan' });
+    await user.click(save);
+    expect(name).toHaveAccessibleDescription('Isi nama jenisnya.');
+    await user.type(name, 'ngoding');
+    await user.click(save);
+    expect(name).toHaveAccessibleDescription('Sudah ada jenis dengan nama ini.');
 
-    expect(await screen.findByRole('heading', { name: 'Produktif', level: 1 })).toBeInTheDocument();
-    await user.type(await screen.findByLabelText('Jenis baru'), 'Desain UI');
-    await user.click(screen.getByRole('button', { name: 'Tambah jenis' }));
+    await user.clear(name);
+    await user.type(name, 'Desain UI');
+    await user.selectOptions(within(sheet).getByLabelText('Dihitung untuk target'), 'Setengah');
+    expect(within(sheet).getByText(/^1 jam dihitung 30\smnt\.$/)).toBeVisible();
+    await user.click(save);
     await waitFor(async () =>
-      expect(
-        (await db.rows('activity_types').toArray()).find((x) => x.name === 'Desain UI'),
-      ).toMatchObject({ slug: 'desain-ui', weight: 1, is_productive: true, position: 2 }),
-    );
-
-    await router.navigate('/settings/coach');
-    await user.selectOptions(await screen.findByLabelText('Target fokus tiap hari'), '240');
-    await waitFor(async () =>
-      expect((await db.rows('user_settings').get(TEST_USER))?.productivity).toMatchObject({
-        dailyTargetMinutes: 240,
+      expect((await types(db)).find((x) => x.name === 'Desain UI')).toMatchObject({
+        slug: 'desain-ui',
+        weight: 0.5,
+        is_productive: true,
+        position: 2,
       }),
     );
+    expect(await screen.findByRole('button', { name: /^Desain UI/ })).toHaveTextContent(
+      'Dihitung 50%',
+    );
+  });
+
+  it('"Tidak dihitung" tetap menyimpan bobotnya; jenis yang dihapus bisa dibuat lagi', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/focus');
+    const { study } = await seedTypes(db);
+    await user.click(await screen.findByRole('button', { name: 'Belajar' }));
+    let sheet = await form('Ubah jenis');
+    await user.selectOptions(
+      within(sheet).getByLabelText('Dihitung untuk target'),
+      'Tidak dihitung',
+    );
+    vi.setSystemTime(later(1));
+    await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect((await types(db)).find((x) => x.id === study.id)).toMatchObject({
+        is_productive: false,
+        weight: 1,
+      }),
+    );
+
+    await user.click(await screen.findByRole('button', { name: /^Belajar.*Tidak dihitung/ }));
+    sheet = await form('Ubah jenis');
+    vi.setSystemTime(later(2));
+    await user.click(within(sheet).getByRole('button', { name: 'Hapus' }));
+    expect(await screen.findByText('"Belajar" dihapus')).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Belajar/ })).toBeNull());
+
+    // Server masih menyimpan baris lamanya dan menolak penanda yang sama.
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+    sheet = await form('Jenis baru');
+    await user.type(within(sheet).getByLabelText('Nama'), 'Belajar');
+    vi.setSystemTime(later(3));
+    await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
+    await waitFor(async () =>
+      expect((await types(db)).filter((x) => x.name === 'Belajar').map((x) => x.slug)).toEqual(
+        expect.arrayContaining(['belajar', 'belajar-2']),
+      ),
+    );
+  });
+
+  it('"Membaca" tidak bisa dihapus karena dipakai mencatat waktu membaca', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/focus');
+    await createRepository(db, 'activity_types', deps()).create({
+      slug: 'membaca',
+      name: 'Membaca',
+      icon: 'book-open',
+      color: '#2563eb',
+      is_productive: true,
+      weight: 1,
+      position: 0,
+    });
+    await user.click(await screen.findByRole('button', { name: 'Membaca' }));
+    const sheet = await form('Ubah jenis');
+    expect(within(sheet).getByText(/tidak bisa dihapus/)).toBeVisible();
+    expect(within(sheet).queryByRole('button', { name: 'Hapus' })).toBeNull();
+  });
+
+  it('lama fokus, kunci selama fokus, dan waktu papan tulis tersimpan saat dipilih', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/settings/focus');
+    await seedTypes(db);
+    const focus = await screen.findByRole('region', { name: 'Timer' });
+    const kinds = screen.getByRole('region', { name: 'Jenis kegiatan' });
+    await user.selectOptions(
+      within(focus).getByLabelText('Lama fokus'),
+      within(focus).getByRole('option', { name: /^50\smenit, istirahat 10\smenit$/ }),
+    );
+    await user.click(within(focus).getByRole('switch', { name: 'Kunci aplikasi selama fokus' }));
+    await user.selectOptions(
+      within(kinds).getByLabelText('Catat waktu di papan tulis'),
+      await within(kinds).findByRole('option', { name: 'Belajar' }),
+    );
+    const saved = async () => (await db.rows('user_settings').get(TEST_USER))?.productivity;
+    await waitFor(async () =>
+      expect(await saved()).toMatchObject({
+        pomodoro: { focus: 50, shortBreak: 10, longBreak: 20, every: 3 },
+        focusLockDuringSession: false,
+        workspaceCountsAs: 'belajar',
+      }),
+    );
+
+    await user.selectOptions(await screen.findByLabelText('Target fokus tiap hari'), '240');
+    await waitFor(async () => expect(await saved()).toMatchObject({ dailyTargetMinutes: 240 }));
   }, 20_000);
 });

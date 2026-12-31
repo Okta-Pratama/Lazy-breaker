@@ -1,9 +1,15 @@
+import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 
 export { FinanceSync } from './components/FinanceSync';
-export { TodayFinance } from './components/TodayFinance';
+export { AddExpenseButton, TodayFinance } from './components/TodayFinance';
 export { useFinanceRows } from './lib/use-finance';
 export { useFinanceSettings } from './lib/settings';
+
+/** Dimuat saat Pengaturan › Pengingat dibuka: `index.ts` ikut di berkas awal aplikasi. */
+export const FinanceReminders = lazy(async () => ({
+  default: (await import('./components/FinanceReminders')).FinanceReminders,
+}));
 
 const search = (request: Request) => new URL(request.url).search;
 
@@ -34,4 +40,5 @@ export const financeRoutes: RouteObject[] = [
   },
 ];
 
-export { formatRupiah } from './lib/format';
+export { formatDay, formatRupiah, parseRupiah } from './lib/format';
+export { useFinanceNote } from './lib/use-settings-note';

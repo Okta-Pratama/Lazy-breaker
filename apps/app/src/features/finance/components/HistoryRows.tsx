@@ -1,12 +1,12 @@
 import type { FinanceTransferRow, HistoryEntry } from '@lazy-breaker/core';
-import { ROW_LINK_CLASS } from '@lazy-breaker/ui';
+import { cn, ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { BackState } from '@/shared/use-back-to';
 import { entryText } from '../lib/entry-text';
 import type { FinanceState } from '../lib/use-finance';
 
-const TITLE = `line-clamp-3 text-left font-medium wrap-break-word ${ROW_LINK_CLASS}`;
+const TITLE = `line-clamp-3 text-left wrap-break-word ${ROW_LINK_CLASS}`;
 
 /** Baris Riwayat: apa, dari pos mana, dan nominalnya. Mengetuknya membuka untuk diubah. */
 export function HistoryRows({
@@ -25,7 +25,7 @@ export function HistoryRows({
 }) {
   const { t, i18n } = useTranslation();
   return (
-    <ul className="divide-y border-t">
+    <ul className="divide-y">
       {entries.map((entry) => {
         const { title, about, amount } = entryText(entry, state, t, i18n.language);
         const label = t('finance.history.edit', { name: title, amount });
@@ -33,9 +33,9 @@ export function HistoryRows({
         return (
           <li
             key={entry.row.id}
-            className="relative flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 py-2.5 text-sm"
+            className="relative flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-3"
           >
-            <span className="flex min-w-0 flex-[1_1_8rem] flex-wrap gap-x-2">
+            <span className="flex min-w-0 flex-[1_1_8rem] flex-col items-start">
               {entry.kind === 'move' ? (
                 <button
                   type="button"
@@ -55,9 +55,11 @@ export function HistoryRows({
                   {title}
                 </Link>
               )}
-              {note ? <span className="text-muted-foreground">{note}</span> : null}
+              {note ? <span className="text-sm text-muted-foreground">{note}</span> : null}
             </span>
-            <span className="tabular-nums">{amount}</span>
+            <span className={cn('tabular-nums', entry.kind === 'in' && 'font-medium text-sky')}>
+              {amount}
+            </span>
           </li>
         );
       })}

@@ -22,10 +22,15 @@ class PrintPlugin : Plugin() {
                 manager.print(
                     title,
                     bridge.webView.createPrintDocumentAdapter(title),
-                    PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A5).build(),
+                    PrintAttributes.Builder().setMediaSize(FOLIO).build(),
                 )
                 call.resolve()
             }
         }
+    }
+
+    private companion object {
+        /** Kertas buku: 215 x 330 mm, ditulis dalam seperseribu inci. Android tidak punya folio bawaan. */
+        val FOLIO = PrintAttributes.MediaSize("lazybreaker_folio", "Folio", 8465, 12992)
     }
 }

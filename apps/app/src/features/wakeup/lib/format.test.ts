@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import i18n from '@/i18n';
-import {
-  formatDuration,
-  formatRing,
-  ringDay,
-  ringText,
-  untilRing,
-  type RingContext,
-} from './format';
+import { formatRing, ringDay, ringText, untilRing, type RingContext } from './format';
 
 const ctx: RingContext = {
   now: new Date('2026-12-28T00:16:00.000Z'), // Senin 07.16 WIB
@@ -51,10 +44,5 @@ describe('kapan alarm berbunyi', () => {
       'tomorrow at 04:30, in 21 hr 14 min',
     );
     expect(ringText(wib('2026-12-31', '05:00'), en)).toBe('Thursday at 05:00, in 3 days');
-  });
-
-  it('lama mematikan alarm', () => {
-    expect(plain(formatDuration(125, ctx.t))).toBe('2 mnt 5 dtk');
-    expect(plain(formatDuration(45, ctx.t))).toBe('45 dtk');
   });
 });

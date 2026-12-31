@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router';
 import { Page } from '@/shared/Page';
 import { useBackTo } from '@/shared/use-back-to';
+import { SplitPicture } from '@/shared/pictures/SplitPicture';
 import { SharingForm } from '../components/SharingForm';
 import { useFinance } from '../lib/use-finance';
 
@@ -15,6 +16,7 @@ export function Component() {
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
   return (
     <Page
+      picture={<SplitPicture />}
       title={t('finance.rules.title')}
       description={t('finance.rules.description')}
       backTo={backTo}

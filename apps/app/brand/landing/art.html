@@ -1,0 +1,415 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Sumber gambar landing page. Dijalankan lewat generate.js, bukan bagian dari aplikasi. -->
+<script src="rough.js"></script>
+<script>
+  // Diisi generate.js: warna `--art-*` dan `--jar-*` dari theme.css, dan gambar aplikasi (SVG jadi).
+  const { colors, pictures } = window.app;
+  const C = (name) => {
+    const color = colors[name];
+    if (!color) throw new Error(`warna ${name} tidak ada`);
+    return color;
+  };
+  const INK = '#2f2d2a';
+  const SKIN = '#fff8ef';
+  const CARD = '#fffefb';
+  const gen = rough.generator();
+  const art = {};
+  let seed = 7;
+
+  const short = (d) =>
+    d
+      .replace(/-?\d+\.\d+/g, (n) => String(Math.round(n * 10) / 10))
+      .replace(/\s+/g, ' ')
+      .trim();
+  const circle = (x, y, r) =>
+    `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
+  const box = (x, y, w, h, r) =>
+    `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+
+  /** Pena untuk satu gambar. `at` = transform yang berlaku, `part` = nama goresan yang bergerak. */
+  const pen = (out, at = '', extra = {}) => {
+    const add = (stroke) => out.push({ ...stroke, ...(at ? { at } : {}), ...extra });
+    const outline = (d, stroke, width, roughness) => {
+      const drawn = gen.path(d, {
+        roughness,
+        bowing: 1,
+        seed: seed++,
+        disableMultiStroke: true,
+      });
+      for (const set of drawn.sets)
+        if (set.type === 'path') add({ d: short(gen.opsToPath(set)), stroke, width });
+    };
+    return {
+      /** Warnanya digeser sedikit dari garisnya, seperti pensil warna. */
+      shape: (d, fill, { width = 2, rough = 0.8, ink = INK, shift = 2 } = {}) => {
+        if (fill) add({ d: short(d), fill, ...(shift ? { shift } : {}) });
+        if (width) outline(d, ink, width, rough);
+      },
+      line: (d, stroke = INK, width = 2, rough = 0.5) => outline(d, stroke, width, rough),
+      /** Garis tebal berwarna, tanpa garis tinta. */
+      band: (d, stroke, width) => add({ d: short(d), stroke, width }),
+      in: (transform, more = {}) => pen(out, `${at} ${transform}`.trim(), { ...extra, ...more }),
+    };
+  };
+  const draw = (name) => pen((art[name] = []));
+
+  const pine = (g, x, y, scale, soft) => {
+    const p = g.in(`translate(${x} ${y}) scale(${scale})`);
+    p.shape('M-2 0V-10H2V0Z', C('art-trunk'), { width: 0.8 });
+    p.shape('M0 -46L17 -8H-17Z', C(soft ? 'art-pine-soft' : 'art-pine'), {
+      width: 1.1,
+      rough: 0.6,
+    });
+  };
+  const tree = (g, x, y, scale, color) => {
+    const p = g.in(`translate(${x} ${y}) scale(${scale})`);
+    p.shape('M-9 4L-6 -165H6L9 4Z', C('art-trunk'));
+    p.shape(
+      'M0 -262c-52 0-74 38-52 70-18 32 18 64 52 46 34 18 70-14 52-46 22-32 0-70-52-70Z',
+      C(color),
+      { width: 2.4, rough: 1.4 },
+    );
+    p.line('M-26 -196q10 -14 24 -10M10 -176q12 -10 24 -2', INK, 1.6, 0.8);
+  };
+  const cloud = (g, x, y, scale) =>
+    g
+      .in(`translate(${x} ${y}) scale(${scale})`)
+      .shape(
+        'M0 0c-18 0-20-24 0-26 2-22 34-26 42-8 18-8 34 2 32 18 16 0 16 16 0 16z',
+        C('art-white'),
+        {
+          width: 1.8,
+          ink: C('art-blue-soft'),
+        },
+      );
+  const flower = (g, x, y, color) => {
+    g.line(`M${x} ${y}v-16`, C('art-pine'), 2, 0.4);
+    g.shape(circle(x, y - 21, 6), C(color), { width: 1.5, rough: 0.4 });
+  };
+
+  /**
+   * Pembuka. Bukitnya sengaja jauh lebih lebar dari 1440, supaya layar lebar tetap penuh. Langitnya
+   * digambar halaman, karena letaknya mengikuti jam pengunjung (sky-path.ts).
+   */
+  function hills() {
+    const g = draw('hills');
+    g.shape(
+      'M-760 540C-520 420 -240 560 -10 520C160 420 330 470 470 500S760 380 960 400 1300 330 1450 390 1900 470 2240 400V600H-760Z',
+      C('art-meadow'),
+      { width: 2.4, rough: 1.6 },
+    );
+    for (const [x, y, scale, soft] of [
+      [-560, 470, 1.6],
+      [-500, 480, 1.1, true],
+      [-190, 500, 1.4, true],
+      [60, 500, 1.7],
+      [110, 512, 1.2, true],
+      [668, 470, 1.2],
+      [712, 456, 1.7, true],
+      [752, 440, 1.1],
+      [1400, 410, 1.6],
+      [1560, 430, 1.9, true],
+      [1620, 444, 1.3],
+      [1900, 446, 1.6],
+    ])
+      pine(g, x, y, scale, soft);
+    g.shape(
+      'M-760 600C-500 540 -260 640 -10 590C240 500 520 590 760 540S1230 480 1450 540 1900 520 2240 570V650C1960 690 1700 610 1450 655C1300 690 1180 640 1000 668S640 690 480 660 180 692 -10 662 -480 690 -760 650Z',
+      C('art-leaf'),
+      { width: 2.4, rough: 1.6 },
+    );
+    g.shape(
+      'M1010 566C930 590 1010 612 930 628S830 640 800 676L878 674C880 650 1010 650 1040 626S1000 590 1050 568Z',
+      C('art-cream'),
+      { width: 2.2, rough: 1 },
+    );
+    const p = g.in('translate(1080 560)');
+    tree(p, -170, 0, 1, 'art-pine-soft');
+    tree(p, 170, 0, 1.06, 'art-leaf');
+    p.line('M-166 -104L-120 -88M166 -104L120 -88', INK, 2.4);
+    p.shape('M-104 -92c-10 -14 0 -30 18 -28s26 16 18 30z', C('art-white'), { width: 1.8 });
+    p.shape(circle(-70, -104, 21), SKIN, { width: 2.2, rough: 0.6 });
+    p.shape('M-91 -108c0 -20 38 -24 42 -2 -10 -8 -30 -10 -42 2z', INK, { width: 1.6 });
+    p.line('M-78 -98q4 4 8 0M-64 -98q4 4 8 0M-72 -90q4 3 8 0', INK, 1.8, 0.2);
+    p.in('', { part: 'breath' }).shape(
+      'M-52 -92C-20 -128 50 -122 92 -92L100 -72H-50Z',
+      C('art-sky'),
+      {
+        width: 2.2,
+        rough: 1,
+      },
+    );
+    p.shape('M-122 -89Q0 44 122 -89Q0 -36 -122 -89Z', C('art-red'), { width: 2.4, rough: 1 });
+    for (const d of [
+      'M-80 -66Q-70 -42 -54 -30',
+      'M-26 -54q2 23 9 33',
+      'M26 -54q-2 23 -9 33',
+      'M80 -66Q70 -42 54 -30',
+    ])
+      p.line(d, C('art-white'), 7, 0.6);
+    p.in('', { part: 'snore' }).line('M-46 -142h14l-14 16h14', C('art-blue'), 2.6, 0.6);
+    p.in('', { part: 'snore-late' }).line('M-24 -168h20l-20 22h20', C('art-blue'), 2.6, 0.6);
+    for (const [x, y, color] of [
+      [-420, 624, 'art-pink'],
+      [-160, 640, 'art-sun'],
+      [130, 612, 'art-red'],
+      [190, 630, 'art-sun'],
+      [330, 610, 'art-lilac'],
+      [430, 632, 'art-pink'],
+      [620, 622, 'art-sun'],
+      [1180, 616, 'art-red'],
+      [1320, 600, 'art-lilac'],
+      [1375, 624, 'art-sun'],
+      [1530, 600, 'art-pink'],
+      [1720, 606, 'art-red'],
+    ])
+      flower(g, x, y, color);
+  }
+
+  function skyBodies() {
+    const clouds = draw('clouds');
+    cloud(clouds, 1130, 96, 1.25);
+    cloud(clouds, 1300, 250, 0.9);
+    cloud(clouds, 760, 250, 0.9);
+    cloud(clouds, 1690, 170, 1.1);
+    const sun = draw('sun');
+    sun.shape(circle(0, 0, 34), C('art-sun'), { width: 2.4, rough: 1.2 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5;
+      const ray = (r) => `${r * Math.cos(a)} ${r * Math.sin(a)}`;
+      sun.line(`M${ray(46)}L${ray(60)}`, C('art-gold'), 3);
+    }
+    draw('moon').shape('M9 -33A33 33 0 1 0 32 12 27 27 0 0 1 9 -33z', C('art-sun'), {
+      width: 2.4,
+      rough: 1,
+    });
+  }
+
+  /** Titik berhenti di jalan setapak. */
+  function stop() {
+    const g = draw('stop');
+    g.shape(circle(0, 0, 18), CARD, { width: 2.6, rough: 0.7, ink: C('art-blue'), shift: 0 });
+    g.shape(circle(0, 0, 7), C('art-blue'), { width: 0, shift: 0 });
+  }
+
+  /** Catatan tidak punya gambar di aplikasi, jadi digambar di sini dengan ukuran yang sama. */
+  function notes() {
+    const g = draw('notes');
+    const thin = { width: 1, rough: 0.55, shift: 0.8 };
+    g.shape('M8 130C45 114 155 114 192 130Z', C('art-leaf'), thin);
+    g.shape('M56 22H132V122H56Z', C('art-blue'), thin);
+    g.shape('M66 18H140V114H66Z', C('art-white'), thin);
+    g.band('M78 40H126M78 56H126M78 72H112', C('art-blue-soft'), 3.5);
+    g.band('M60 34H72M60 54H72M60 74H72M60 94H72', C('art-navy'), 4);
+    g.shape('M160 40L172 47 134 110 122 114 122 103Z', C('art-sun'), thin);
+    g.shape('M160 40L172 47 178 37 166 30Z', C('art-red'), thin);
+  }
+
+  function devices() {
+    const laptop = draw('laptop');
+    laptop.line(box(236, 16, 648, 416, 14), INK, 3, 1.2);
+    laptop.shape('M190 434H930L906 456H214Z', C('art-haze'), { width: 2.6, rough: 1.2 });
+    laptop.line('M90 458C400 452 900 464 1250 456', C('art-leaf'), 5, 1);
+    pine(laptop, 110, 456, 2);
+    pine(laptop, 150, 458, 1.4, true);
+    const phones = draw('phones');
+    phones.line(box(853, 93, 164, 339, 20), INK, 3, 1.1);
+    phones.line(box(1029, 65, 164, 339, 20), INK, 3, 1.1);
+    const small = draw('laptopSmall');
+    small.line(box(9, 13, 264, 171, 9), INK, 2.2, 0.8);
+    small.shape('M-6 186H290L280 197H4Z', C('art-haze'), { width: 2 });
+    small.line('M-6 260C100 256 240 264 356 258', C('art-leaf'), 4, 0.6);
+    draw('phoneSmall').line(box(241, 49, 102, 209, 13), INK, 2.4, 0.8);
+  }
+
+  /** Orang yang tidur di pembuka, sekarang sudah bangun dan siap berangkat. */
+  function person(g) {
+    const p = g.in('translate(420 566)');
+    p.shape('M-9 -34L-12 2H-3L1 -22 9 2H18L10 -36Z', C('art-navy'));
+    p.shape('M-13 2h12v6h-15zM8 2h13v6h-15z', CARD, { width: 1.8 });
+    p.shape('M-26 -76h14v34h-12q-6 0 -6 -8v-18q0 -8 4 -8Z', C('art-orange'));
+    p.shape('M-14 -80Q0 -88 13 -80L15 -34H-14Z', C('art-sky'), { width: 2.2 });
+    p.line('M12 -74Q30 -78 34 -100', INK, 2.4);
+    p.shape(circle(35, -104, 4.5), SKIN, { width: 1.8, rough: 0.3 });
+    p.shape(circle(1, -101, 17), SKIN, { width: 2.2, rough: 0.6 });
+    p.shape('M-17 -100c-2 -24 34 -26 35 -4 -12 -8 -22 -6 -35 4z', INK, { width: 1.4 });
+    p.line('M-5 -98v1M8 -98v1M-3 -92q5 5 10 0', INK, 2.2, 0.2);
+  }
+
+  /** Mengubah satu gambar aplikasi jadi goresan. `unit` = tebal garis tinta di ukuran gambarnya. */
+  function trace(name, unit, rough) {
+    const g = draw(name);
+    const svg = new DOMParser().parseFromString(pictures[name], 'text/html').querySelector('svg');
+    const own = (el, kind) => {
+      const found = (el.getAttribute('class') ?? '').match(
+        new RegExp(`${kind}-(?:art-([\\w-]+)|\\(--([\\w-]+)\\))`),
+      );
+      return found ? C(found[1] ? `art-${found[1]}` : found[2]) : null;
+    };
+    /** Nilai dari elemennya sendiri atau dari kelompok yang memuatnya. */
+    const near = (el, read) => {
+      for (let e = el; e && e !== svg; e = e.parentElement) {
+        const value = read(e);
+        if (value !== null && value !== undefined) return value;
+      }
+      return null;
+    };
+    for (const el of svg.querySelectorAll('path, circle, rect')) {
+      if (el.closest('clipPath')) continue;
+      const n = (key) => Number(el.getAttribute(key)) || 0;
+      const d =
+        el.tagName === 'path'
+          ? el.getAttribute('d')
+          : el.tagName === 'circle'
+            ? circle(n('cx'), n('cy'), n('r'))
+            : box(n('x'), n('y'), n('width'), n('height'), Math.min(n('rx'), 4));
+      const fill = near(el, (e) => own(e, 'fill'));
+      const stroke = near(el, (e) => own(e, 'stroke'));
+      const width = Number(near(el, (e) => e.getAttribute('stroke-width'))) || 0;
+      const opacity = el.getAttribute('opacity');
+      // Asap putih tidak terlihat di kertas.
+      const smoke = opacity !== null && stroke === C('art-white') && !fill;
+      const at = [];
+      for (let e = el; e !== svg; e = e.parentElement)
+        if (e.hasAttribute('transform')) at.unshift(e.getAttribute('transform'));
+      const place = at.join(' ');
+      // Garis tintanya tetap sama tebal di pohon yang diperbesar.
+      const scale = Number(place.match(/scale\(([\d.]+)/)?.[1] ?? 1);
+      const p = g.in(place, opacity ? { opacity: Number(opacity) } : {});
+      const line = unit / scale;
+      const dot = el.tagName === 'circle' && n('r') < 9;
+      if ((el.getAttribute('class') ?? '').includes('jar-coin')) {
+        p.shape(d, fill, { width: 1.1, rough: 0.3, ink: stroke, shift: 0 });
+      } else if (fill && !(stroke && el.getAttribute('fill') === 'none')) {
+        const bare = opacity !== null || (dot && n('r') < 4);
+        p.shape(d, fill, {
+          width: bare ? 0 : line * (dot ? 0.65 : 1),
+          rough: rough / scale,
+          shift: bare ? 0 : line * 0.8,
+        });
+        if (stroke && width > 3) p.line(d, stroke, width * 0.45, rough / scale);
+      } else if (stroke) {
+        p.band(d, smoke ? C('art-haze') : stroke, width);
+      }
+    }
+    return g;
+  }
+
+  hills();
+  skyBodies();
+  stop();
+  notes();
+  devices();
+  for (const name of ['trail', 'tent', 'savings', 'alarm', 'book', 'hourglass', 'padlock'])
+    trace(name, 1, 0.55);
+  person(trace('cabin', 2.4, 1.1));
+
+  window.art = art;
+  let q = 11;
+  const R = () => {
+      q = (q * 16807) % 2147483647;
+      return q / 2147483647;
+    },
+    rr = (a, b) => a + (b - a) * R();
+  // Lembar kertas 1200x1200 yang tepinya bersambung: titik di kolom terakhir = titik di kolom pertama.
+  function paper() {
+    const W = 1200,
+      cv = document.createElement('canvas');
+    cv.width = cv.height = W;
+    const top = cv.getContext('2d');
+    let x;
+    const lay = (n, amp, bl) => {
+      const size = W / n,
+        of = document.createElement('canvas');
+      of.width = of.height = W;
+      x = of.getContext('2d');
+      const G = [];
+      for (let i = 0; i < n * n; i++)
+        G.push([rr(-0.46, 0.46), rr(-0.46, 0.46), rr(-1, 1) * size * 0.3]);
+      const P = (a, b) => {
+        const g = G[(((b % n) + n) % n) * n + (((a % n) + n) % n)];
+        return [(a + g[0]) * size, (b + g[1]) * size, g[2]];
+      };
+      const flip = Array.from({ length: n * n }, () => R() < 0.5);
+      const tri = (A, B, D) => {
+        const ux = B[0] - A[0],
+          uy = B[1] - A[1],
+          uz = B[2] - A[2],
+          vx = D[0] - A[0],
+          vy = D[1] - A[1],
+          vz = D[2] - A[2];
+        let nx = uy * vz - uz * vy,
+          ny = uz * vx - ux * vz,
+          nz = ux * vy - uy * vx;
+        if (nz < 0) {
+          nx = -nx;
+          ny = -ny;
+          nz = -nz;
+        }
+        const l = Math.hypot(nx, ny, nz),
+          v = ((nx * -0.62 + ny * -0.62) / l) * amp;
+        const col = (q) =>
+          q < 0
+            ? `rgba(112,78,32,${Math.min(0.34, -q)})`
+            : `rgba(255,253,245,${Math.min(0.75, q * 2)})`;
+        const mx = (B[0] + D[0]) / 2,
+          my = (B[1] + D[1]) / 2,
+          g = x.createLinearGradient(A[0], A[1], mx, my);
+        g.addColorStop(0, col(v * 1.35));
+        g.addColorStop(1, col(v * 0.45));
+        x.fillStyle = g;
+        x.beginPath();
+        x.moveTo(A[0], A[1]);
+        x.lineTo(B[0], B[1]);
+        x.lineTo(D[0], D[1]);
+        x.fill();
+      };
+
+      for (let b = -2; b < n + 2; b++)
+        for (let a = -2; a < n + 2; a++) {
+          const A = P(a, b),
+            B = P(a + 1, b),
+            D = P(a, b + 1),
+            E = P(a + 1, b + 1);
+          if (flip[(((b % n) + n) % n) * n + (((a % n) + n) % n)]) {
+            tri(A, B, D);
+            tri(E, D, B);
+          } else {
+            tri(B, A, E);
+            tri(D, E, A);
+          }
+        }
+      top.filter = `blur(${bl}px)`;
+      for (const dx of [-W, 0, W]) for (const dy of [-W, 0, W]) top.drawImage(of, dx, dy);
+      top.filter = 'none';
+    };
+    lay(4, 0.13, 5);
+    lay(9, 0.07, 2.5); // Isinya sudah kabur, jadi disimpan kecil dan dibesarkan lagi lewat CSS.
+    const small = document.createElement('canvas');
+    small.width = small.height = 400;
+    small.getContext('2d').drawImage(cv, 0, 0, 400, 400);
+    return small.toDataURL('image/webp', 0.7);
+  }
+  // Bintik di pinggir halaman, bersambung ke bawah. Sisi kanan memakai gambar yang sama, dicerminkan.
+  function specks() {
+    const W = 420,
+      H = 1400,
+      cv = document.createElement('canvas');
+    cv.width = W * 2;
+    cv.height = H * 2;
+    const c = cv.getContext('2d');
+    c.scale(2, 2);
+    for (let i = 0; i < 150; i++) {
+      const r = Math.pow(R(), 4) * 1.9 + 0.35,
+        X = Math.pow(R(), 1.8) * W,
+        Y = rr(4, H - 4);
+      c.fillStyle = `rgba(${(92 + R() * 50) | 0},${(62 + R() * 34) | 0},28,${rr(0.16, 0.5)})`;
+      c.beginPath();
+      c.ellipse(X, Y, r, r * rr(0.6, 1), R() * 3, 0, 7);
+      c.fill();
+    }
+    return cv.toDataURL('image/webp', 0.85);
+  }
+  window.images = { 'kertas.webp': paper(), 'bintik.webp': specks() };
+</script>

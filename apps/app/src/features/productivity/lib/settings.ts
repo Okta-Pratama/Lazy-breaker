@@ -1,8 +1,9 @@
 import { productivitySettingsSchema, type ProductivitySettings } from '@lazy-breaker/core';
 import type { LazyBreakerDb, Repository } from '@lazy-breaker/db';
 import { useLiveRows } from '@lazy-breaker/db';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useData } from '@/app/data/data-context';
+import { useRepository } from '@/app/data/hooks';
 
 export function parseProductivity(raw: unknown): ProductivitySettings {
   const parsed = productivitySettingsSchema.safeParse(raw ?? {});
@@ -39,4 +40,20 @@ export function updateProductivitySettings(
   });
   queue = run.catch(() => undefined);
   return run;
+}
+
+/** Untuk pilihan yang langsung tersimpan di halaman pengaturan. */
+export function useSaveProductivity(): (patch: Partial<ProductivitySettings>) => void {
+  const { db, session } = useData();
+  const repo = useRepository('user_settings');
+  const userId = session?.userId;
+  return useCallback(
+    (patch) => {
+      if (!repo || !userId) return;
+      updateProductivitySettings(db, repo, userId, patch).catch((error: unknown) => {
+        console.warn('Pengaturan Produktif gagal disimpan', error);
+      });
+    },
+    [db, repo, userId],
+  );
 }

@@ -2,6 +2,8 @@ import { rowSchemas, type SyncTableName } from '@lazy-breaker/core';
 import {
   inSpaceTables,
   markPulledOnce,
+  readLastSynced,
+  writeLastSynced,
   type LazyBreakerDb,
   type OutboxEntry,
 } from '../local/database';
@@ -13,7 +15,10 @@ export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
 
 export interface SyncStatus {
   state: SyncState;
+  /** Diingat perangkat: tetap ada setelah aplikasi dibuka ulang. */
   lastSyncedAt: string | null;
+  /** Sudah selesai mengunduh sejak aplikasi dibuka, jadi data lokal bukan sisa sesi lalu. */
+  fresh: boolean;
   pending: number;
   dead: number;
   lastError: string | null;
@@ -86,6 +91,7 @@ export class SyncEngine {
   private status: SyncStatus = {
     state: 'idle',
     lastSyncedAt: null,
+    fresh: false,
     pending: 0,
     dead: 0,
     lastError: null,
@@ -167,11 +173,14 @@ export class SyncEngine {
     await this.running?.catch(() => undefined);
   }
 
-  /** Muat ulang jumlah antrean & gagal (mis. setelah pengguna mengubah data). */
+  /** Muat ulang yang dicatat di database (mis. setelah pengguna mengubah data, atau dihapus). */
   async refreshCounts(): Promise<void> {
+    const lastSyncedAt = await readLastSynced(this.db);
     this.setStatus({
       pending: await this.db.outbox.count(),
       dead: await this.db.outbox_dead.count(),
+      lastSyncedAt,
+      fresh: this.status.fresh && lastSyncedAt !== null,
     });
   }
 
@@ -186,7 +195,9 @@ export class SyncEngine {
         report.pulled = await this.pull();
         report.pulled += await this.reconcileSpaces();
         await markPulledOnce(this.db);
-        this.setStatus({ lastSyncedAt: new Date(this.now()).toISOString() });
+        const at = new Date(this.now()).toISOString();
+        await writeLastSynced(this.db, at);
+        this.setStatus({ lastSyncedAt: at, fresh: true });
       }
       this.setStatus({
         state: pushed.transient > 0 ? 'error' : 'idle',

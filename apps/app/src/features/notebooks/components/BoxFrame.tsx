@@ -202,7 +202,7 @@ export function BoxFrame({
               onKeyDown={onKeyDown}
               onClick={(e) => e.stopPropagation()}
               className={cn(
-                'absolute flex rounded-lg bg-[#343434] p-1 text-white shadow-lg',
+                'absolute flex rounded-lg bg-[#1f3a52] p-1 text-white shadow-lg',
                 shown.x + 100 > 240 ? 'right-0 origin-bottom-right' : 'left-0 origin-bottom-left',
                 barBelow ? 'top-full mt-3 origin-top-left' : 'bottom-full mb-3',
                 live && 'invisible',

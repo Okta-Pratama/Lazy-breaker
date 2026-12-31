@@ -1,8 +1,6 @@
-import type { FocusDay, RowOf } from '@lazy-breaker/core';
+import type { FocusDay } from '@lazy-breaker/core';
 import type { TFunction } from 'i18next';
 import { formatMinutes } from '@/shared/format-minutes';
-
-type ActivityType = RowOf<'activity_types'>;
 
 const format = (day: string, locale: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(
@@ -42,16 +40,6 @@ export function dayText(
   return counted === minutes
     ? t('focus.stats.dayOf', { day, time, target })
     : t('focus.stats.dayCounted', { day, time, target, counted: formatMinutes(counted, t) });
-}
-
-/**
- * Urutan tumpukan tetap per jenis: posisi genap dulu, lalu ganjil. Warna bawaan yang
- * bersebelahan di daftar (biru Membaca & ungu Ngoding) nyaris sama bagi buta warna merah-hijau;
- * dengan selang-seling, tiap pasangan yang bersentuhan lolos validator palet (About #77).
- */
-export function stackOrder(types: readonly ActivityType[]): ActivityType[] {
-  const sorted = [...types].sort((a, b) => a.position - b.position);
-  return [...sorted.filter((_, i) => i % 2 === 0), ...sorted.filter((_, i) => i % 2 === 1)];
 }
 
 /** CSV siap ekspor. BOM supaya Excel membaca UTF-8 (nama jenis/catatan berhuruf non-ASCII). */

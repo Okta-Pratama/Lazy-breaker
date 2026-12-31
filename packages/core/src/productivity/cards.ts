@@ -118,12 +118,58 @@ export function quickDue(choice: QuickDue, now: Date, options: DayOptions): stri
   return (end > now ? end : new Date(dayBoundary(addDays(day, 1), options) - MINUTE)).toISOString();
 }
 
-/** `cards.checklist` dari server/perangkat lain divalidasi; butir rusak dibuang, bukan error. */
-export function parseChecklist(value: unknown): ChecklistItem[] {
+/** `cards.checklist` dari server/perangkat lain divalidasi; baris rusak dibuang, bukan error. */
+function checklistRowsOf(value: unknown): ChecklistItem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     const parsed = checklistItemSchema.safeParse(item);
     return parsed.success ? [parsed.data] : [];
+  });
+}
+
+/** Semua butir sebuah tugas tanpa judulnya, untuk menghitung kemajuan. */
+export function parseChecklist(value: unknown): ChecklistItem[] {
+  return checklistRowsOf(value).filter((row) => !row.title);
+}
+
+/** Satu checklist berjudul di dalam tugas. */
+export interface Checklist {
+  id: string;
+  title: string;
+  items: ChecklistItem[];
+}
+
+/** Butir sebelum judul pertama: checklist lama yang belum punya judul (About #250). */
+const UNTITLED_ID = 'untitled';
+
+export function parseChecklists(value: unknown): Checklist[] {
+  const lists: Checklist[] = [];
+  for (const row of checklistRowsOf(value)) {
+    if (row.title) {
+      lists.push({ id: row.id, title: row.text, items: [] });
+      continue;
+    }
+    if (lists.length === 0) lists.push({ id: UNTITLED_ID, title: '', items: [] });
+    lists.at(-1)?.items.push(row);
+  }
+  return lists;
+}
+
+/** Kebalikan `parseChecklists`: tetap satu daftar rata, supaya kolomnya tidak berubah bentuk. */
+export function checklistRows(lists: readonly Checklist[]): ChecklistItem[] {
+  return lists.flatMap(({ id, title, items }) => {
+    const text = title.trim().slice(0, 200);
+    if (id === UNTITLED_ID && text === '') return items;
+    return [
+      // Id tetapnya hanya penanda; dua perangkat tidak boleh berbagi id judul yang sama.
+      {
+        id: id === UNTITLED_ID ? `title-${items[0]?.id ?? id}` : id,
+        text,
+        done: false,
+        title: true,
+      },
+      ...items,
+    ];
   });
 }
 
@@ -138,13 +184,15 @@ export function completionPatch(
   return {};
 }
 
-export type FilterableCard = Pick<RowOf<'cards'>, 'labels' | 'priority' | 'due_at'>;
+export type FilterableCard = Pick<RowOf<'cards'>, 'labels' | 'priority' | 'due_at' | 'assignee_id'>;
 
 export interface CardFilter {
   /** Kartu harus punya semua label ini. */
   labels?: readonly string[];
   priorities?: readonly number[];
   due?: 'overdue' | 'today' | 'week';
+  /** Salah satu dari orang-orang ini; `null` = belum ada yang mengambil. */
+  assignees?: readonly (string | null)[];
 }
 
 export function filterCards<T extends FilterableCard>(
@@ -156,6 +204,7 @@ export function filterCards<T extends FilterableCard>(
   return cards.filter((card) => {
     if (filter.labels?.some((l) => !card.labels.includes(l))) return false;
     if (filter.priorities?.length && !filter.priorities.includes(card.priority)) return false;
+    if (filter.assignees?.length && !filter.assignees.includes(card.assignee_id)) return false;
     if (filter.due) {
       const status = dueStatus(card.due_at, now, options);
       if (filter.due === 'week') return status === 'today' || status === 'week';
@@ -185,14 +234,35 @@ export function planCardReminders(
         id: notificationId(key, CARD_REMINDER_MINUTES),
         occurrenceKey: key,
         kind: 'card' as const,
-        channel: 'jadwal' as const,
+        channel: 'tugas' as const,
         title: card.title,
         offsetMinutes: CARD_REMINDER_MINUTES,
         at: new Date(at).toISOString(),
         startsAt: card.due_at,
         durationMinutes: 0,
-        actions: [],
+        actions: ['finish' as const],
       },
     ];
   });
+}
+
+type FlowColumn = Pick<RowOf<'board_columns'>, 'id' | 'title' | 'is_done_column'>;
+
+const WORKING_NAME = /\b(sedang|dikerjakan|doing|progress)\b/i;
+const WAITING_NAME = /\b(akan|belum|to ?do)\b/i;
+
+/**
+ * Kolom tujuan saat sebuah kartu mulai dikerjakan, dari kolom papannya yang sudah urut. Papan tidak
+ * menandai kolom "sedang dikerjakan", jadi dikenali dari namanya, atau kolom kedua sebelum selesai.
+ * `null` = tetap di tempat: kartu hanya boleh maju, dan yang sudah selesai tidak dibuka lagi.
+ */
+export function workingColumn<T extends FlowColumn>(
+  columns: readonly T[],
+  currentId: string,
+): T | null {
+  const open = columns.filter((c) => !c.is_done_column);
+  const target =
+    open.find((c) => WORKING_NAME.test(c.title) && !WAITING_NAME.test(c.title)) ?? open[1];
+  const from = open.findIndex((c) => c.id === currentId);
+  return target && from >= 0 && from < open.indexOf(target) ? target : null;
 }

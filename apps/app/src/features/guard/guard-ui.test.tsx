@@ -124,12 +124,16 @@ describe('Waktu Santai di web', () => {
   it('sisa hari ini di Alarm & Kunci, lalu asal jatahnya di halaman Waktu Santai', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
-    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
-    expect(await within(lock).findByText('Sisa 50 mnt')).toBeInTheDocument();
-    expect(within(lock).getByText('Terpakai 30 mnt dari 1 jam 20 mnt')).toBeInTheDocument();
-    await userEvent.click(within(lock).getByRole('link', { name: 'Waktu Santai' }));
+    const lock = await screen.findByRole('region', { name: 'Waktu Santai' });
+    expect(await within(lock).findByText(/^50\smnt/)).toHaveTextContent(/tersisa$/);
+    expect(within(lock).getByText(/^Terpakai 30\smnt$/)).toBeInTheDocument();
+    expect(within(lock).getByText(/^Jatah 1\sjam\s20\smnt$/)).toBeInTheDocument();
+    await userEvent.click(within(lock).getByRole('link', { name: 'Rincian' }));
 
-    expect(await screen.findByRole('heading', { name: /^50\smnt$/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Waktu Santai tersisa' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^50\smnt$/)).toBeInTheDocument();
     expect(
       screen.getByText('Terpakai 30 mnt dari 1 jam 20 mnt, dihitung dari semua perangkatmu.'),
     ).toBeInTheDocument();
@@ -154,14 +158,17 @@ describe('Waktu Santai di web', () => {
       blocked_count: 0,
       is_limited: true,
     });
-    expect(await screen.findByRole('heading', { name: /^1\sjam\s10\smnt$/ })).toBeInTheDocument();
-    expect(screen.getByText('Lewat hari ini')).toBeInTheDocument();
+    expect(await screen.findByText(/^1\sjam\s10\smnt$/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Waktu Santai lewat' })).toBeInTheDocument();
     expect(screen.getByText('Merah: lewat dari jatah hari itu.')).toBeInTheDocument();
   });
 
   it('Hari Ini ikut menampilkan sisa Waktu Santai begitu ada datanya', async () => {
     const { db } = await renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Sejauh ini' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Tutup panduan Mulai dari sini' }),
+    );
+    const section = await screen.findByRole('region', { name: 'Ringkasan' });
     expect(within(section).queryByText('Waktu Santai')).toBeNull();
     await seedLedger(db, today());
     expect(await within(section).findByRole('link', { name: 'Waktu Santai' })).toHaveAttribute(
@@ -229,11 +236,11 @@ describe('Pengaturan kunci', () => {
   it('Kunci malam ditulis sebagai kalimat; isiannya baru terbuka bila mau diubah', async () => {
     const { db } = await renderApp('/settings/guard');
     const night = await screen.findByRole('region', { name: 'Kunci malam' });
-    expect(within(night).getByText(/^Mulai 20\.00, aplikasi yang dibatasi terkunci/)).toBeVisible();
+    expect(within(night).getByText(/^Mulai 20\.00, aplikasi terkunci/)).toBeVisible();
     expect(within(night).queryByLabelText('Mulai jam')).toBeNull();
     await userEvent.click(within(night).getByRole('button', { name: 'Ubah aturannya' }));
     await userEvent.selectOptions(within(night).getByLabelText('Terbuka lagi setelah fokus'), '45');
-    expect(await within(night).findByText(/Terbuka lagi setelah fokus 45 mnt\.$/)).toBeVisible();
+    expect(await within(night).findByText(/Terbuka lagi setelah fokus 45\smenit\.$/)).toBeVisible();
     await userEvent.click(within(night).getByRole('switch', { name: 'Kunci malam' }));
     await waitFor(async () =>
       expect((await guardOf(db)).lazyLock).toMatchObject({
@@ -287,7 +294,7 @@ describe('Kunci di HP ini', () => {
     const { guard } = await installed('/guard', (g) => {
       g.status = { ...g.status, enabled: false, running: false };
     });
-    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
+    const lock = await screen.findByRole('region', { name: 'Waktu Santai' });
     expect(
       await within(lock).findByText(
         'Kunci di perangkat ini mati, jadi semua aplikasi bisa dibuka.',
@@ -303,8 +310,8 @@ describe('Kunci di HP ini', () => {
 
   it('menyala: tidak ada pemberitahuan apa pun di halamannya', async () => {
     await installed('/guard');
-    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
-    expect(await within(lock).findByText('1 aplikasi')).toBeInTheDocument();
+    const lock = await screen.findByRole('region', { name: 'Waktu Santai' });
+    expect(await within(lock).findByRole('listitem')).toHaveTextContent('Belum dibuka');
     expect(within(lock).queryByRole('status')).toBeNull();
   });
 
@@ -314,7 +321,9 @@ describe('Kunci di HP ini', () => {
     await waitFor(() => expect(toggle).toBeChecked());
     await userEvent.click(toggle);
     const dialog = await screen.findByRole('alertdialog', { name: 'Matikan kunci aplikasi?' });
-    expect(within(dialog).getByText(/Waktu Santai besok berkurang 30\smnt\.$/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Waktu Santai besok berkurang 30\smenit\.$/),
+    ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Batal' }));
     expect(guard.status.enabled).toBe(true);
 
@@ -470,7 +479,7 @@ describe('HP senyap', () => {
 
   it('tanpa jadwal: tidak ada yang bisa dipilih, hanya ajakan menambah jadwal', async () => {
     await renderApp('/guard');
-    const section = await screen.findByRole('region', { name: 'HP senyap' });
+    const section = await screen.findByRole('region', { name: 'Senyap saat ada jadwal' });
     expect(within(section).getByText('Belum ada jadwal')).toBeInTheDocument();
     expect(within(section).queryByRole('switch')).toBeNull();
     expect(within(section).getByRole('link', { name: 'Tambah jadwal' })).toHaveAttribute(

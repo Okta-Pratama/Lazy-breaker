@@ -64,7 +64,9 @@ export {
 } from './remote/book-storage';
 export { AVATARS_BUCKET, SupabaseAvatarStorage, type AvatarStorage } from './remote/avatar-storage';
 export {
+  CARD_FILES_BUCKET,
   NOTEBOOK_FILES_BUCKET,
+  SPACE_RECEIPTS_BUCKET,
   SupabaseNotebookFiles,
   type NotebookFileStorage,
 } from './remote/notebook-files';

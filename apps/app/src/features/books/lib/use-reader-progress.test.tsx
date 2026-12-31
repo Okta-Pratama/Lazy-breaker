@@ -42,6 +42,8 @@ beforeEach(async () => {
     coach: new FakeCoachRemote(),
     avatars: new FakeAvatarStorage(),
     notebookFiles: new FakeNotebookFiles(),
+    cardFiles: new FakeNotebookFiles(),
+    receipts: new FakeNotebookFiles(),
   };
   const platform = createPlatform('web');
   const client = createQueryClient();

@@ -14,6 +14,8 @@ export {
   type DayTotal,
   type GoalProgress,
 } from './aggregate';
+export { dayTasks, type DayTasks } from './day-tasks';
+export { plantScale } from './plant';
 export { MIN_POSITION_GAP, moveItem, positionBetween, type Positioned } from './position';
 export {
   focusHours,
@@ -56,21 +58,25 @@ export {
 } from './session';
 export {
   CARD_REMINDER_MINUTES,
+  checklistRows,
   completionPatch,
   describeDue,
   dueStatus,
   filterCards,
   parseChecklist,
+  parseChecklists,
   planCardReminders,
   myOpenTasks,
   quickDue,
   tasksForToday,
   type CardFilter,
+  type Checklist,
   type DueStatus,
   type DueText,
   type FilterableCard,
   type QuickDue,
   type TodayTask,
+  workingColumn,
 } from './cards';
 export { monthNumbers, type MonthNumbers } from './month-numbers';
 export { slugFromName } from './activity-types';

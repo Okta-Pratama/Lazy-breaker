@@ -1,5 +1,5 @@
 import { activeMute, type RowOf, type WakeupSettings } from '@lazy-breaker/core';
-import { Button, cn, ConfirmDialog } from '@lazy-breaker/ui';
+import { Button, ConfirmDialog } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,8 @@ import { AlarmForm } from './AlarmForm';
 
 /** Isian alarm beserta tombol simpan dan hapusnya. */
 export function AlarmEditor({
+  title,
+  hint,
   initial: first,
   existing,
   alarms,
@@ -33,6 +35,9 @@ export function AlarmEditor({
   home,
   homeState,
 }: {
+  title: string;
+  /** Mis. alarmnya hanya berbunyi di HP. */
+  hint: string | null;
   initial: AlarmDraft;
   existing: AlarmRow | undefined;
   alarms: Alarms;
@@ -147,27 +152,28 @@ export function AlarmEditor({
         }}
       >
         <AlarmForm
+          title={title}
+          hint={hint}
           draft={draft}
           autoName={autoName}
           errors={errors}
           events={events}
+          status={
+            text ? (
+              <span
+                role="status"
+                className={noEvents && errors.length > 0 ? 'text-destructive' : undefined}
+              >
+                {text}
+              </span>
+            ) : null
+          }
           onChange={(patch) => {
             setDraft((d) => ({ ...d, ...patch }));
             if (errors.length > 0) setErrors([]);
           }}
         />
         <SaveBar>
-          {text ? (
-            <p
-              role="status"
-              className={cn(
-                'w-full text-sm text-muted-foreground',
-                noEvents && errors.length > 0 && 'text-destructive',
-              )}
-            >
-              {text}
-            </p>
-          ) : null}
           {existing ? (
             <Button
               type="button"

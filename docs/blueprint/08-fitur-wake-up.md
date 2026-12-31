@@ -74,7 +74,7 @@ UI tantangan: instruksi besar, pratinjau kamera, bilah progres, penghitung repet
 | Snooze (jika diaktifkan) | Hanya bisa setelah lulus tantangan **wajah**. Memakai snooze menghilangkan bonus bangun |
 
 ### 6.1 Darurat dan tempat tenang (About #169)
-- **Sebelum berbunyi:** "Jangan bunyikan alarm" untuk semua alarm: 8 jam, sampai besok 12.00, atau sampai dinyalakan lagi; getar saja atau diam total. Pemberitahuan tetap muncul, dan keadaannya terlihat di Alarm & Kunci dan Hari Ini.
+- **Sebelum berbunyi:** "Jangan bunyikan alarm" untuk semua alarm: 8 jam, sampai besok 12.00, atau sampai dibunyikan lagi; getar saja atau diam total. Pemberitahuan tetap muncul, dan keadaannya terlihat di Alarm & Kunci dan Hari Ini.
 - **Saat berbunyi:** tombol "Darurat" ditahan 3 detik, selalu terlihat juga di atas keyboard. Berhenti tanpa tantangan, tanpa bonus, tercatat `emergency`, lalu aplikasi menawarkan membungkam alarm lain. Tidak ada batas pemakaian.
 
 ## 7. Setelah Bangun: Layar Pagi

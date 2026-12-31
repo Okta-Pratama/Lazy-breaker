@@ -1,6 +1,5 @@
 import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router';
-import { useActiveSpaceStore } from '@/features/spaces';
 import { readCalendar, writeCalendar } from './lib/calendar-address';
 
 export { ReminderSync } from './components/ReminderSync';
@@ -17,20 +16,21 @@ export const SchedulePanel = lazy(async () => ({
   default: (await import('./components/SchedulePanel')).SchedulePanel,
 }));
 
-/** Izin notifikasi beserta keadaannya, untuk Pengaturan › Pengingat. */
-export const ReminderCard = lazy(async () => ({
-  default: (await import('./components/ReminderCard')).ReminderCard,
+// Isi halaman pengaturan. Dimuat saat dibuka, seperti di atas.
+export const ReminderStatus = lazy(async () => ({
+  default: (await import('./components/ReminderSettings')).ReminderStatus,
+}));
+export const ReminderTimes = lazy(async () => ({
+  default: (await import('./components/ReminderSettings')).ReminderTimes,
 }));
 
 const subpages = () => import('./routes/ScheduleSubpages');
 
 export const scheduleRoutes: RouteObject[] = [
   {
-    // Kini tab pertama di Produktif (About #172). Alamat ini berarti jadwal milikku, jadi ruang tim
-    // yang sedang dipilih dilepas dulu.
+    // Kini tab pertama di Produktif (About #172).
     path: 'schedule',
     loader: ({ request }) => {
-      useActiveSpaceStore.getState().setActiveSpace(null);
       const params = new URL(request.url).searchParams;
       // Nama lamanya, masih ada di tautan yang tersimpan.
       const view = params.get('view');
@@ -56,7 +56,9 @@ export const scheduleRoutes: RouteObject[] = [
     path: 'schedule/:id',
     lazy: () => subpages().then((m) => ({ Component: m.ScheduleDetailPage })),
   },
-  { path: 'settings/schedule', lazy: () => import('./routes/ScheduleSettingsPage') },
+  { path: 'settings/prayer', lazy: () => import('./routes/PrayerSettingsPage') },
+  // Alamat lama (About #260).
+  { path: 'settings/schedule', loader: () => redirect('/settings/prayer') },
 ];
 
 // Dipakai skor harian di Produktif (05 §5): kejadian & check-in per hari.
@@ -70,9 +72,10 @@ export {
 } from './lib/hooks';
 export { currentLocalDay, dayRange, formatClock, formatDay, formatWallClock } from './lib/time';
 // Alarm & Kunci: memilih jadwal yang disenyapkan. Cari: keterangan di bawah judulnya.
-export { describeWhen } from './lib/describe';
+export { describeReminderChoice, describeWhen } from './lib/describe';
 export { CATEGORIES } from './lib/draft';
 // Onboarding: jam tidur langsung menjadi jadwal tidur.
 export { sleepEventFields } from './lib/draft';
 // AI Coach: saran "tambah jadwal" membuka form jadwal baru yang sudah terisi.
 export { newScheduleLink } from './lib/prefill';
+export { usePrayerNote, useReminderNote } from './lib/use-settings-note';

@@ -3,7 +3,6 @@ import { ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import {
   AlarmClock,
   Bell,
-  ChevronRight,
   Flag,
   Footprints,
   Lock,
@@ -16,6 +15,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useGuardSettings } from '@/app/data/guard-settings';
+import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { describeEffects, describeReminders, type Effect } from '../lib/describe';
 import { normalizeLink } from '../lib/meetings';
@@ -76,7 +76,8 @@ export function ScheduleFacts({
   ]);
 
   return (
-    <ul className="max-w-2xl divide-y border-y">
+    <ul className="-mt-3 max-w-2xl divide-y">
+      {event.location ? <Place text={event.location} /> : null}
       <Fact icon={Bell}>{describeReminders(event.reminder_offsets, locale, t)}</Fact>
       {describeEffects({ priority: event.priority, guard: event.guard_mode, sound }, t).map(
         ({ kind, text }) => (
@@ -85,7 +86,6 @@ export function ScheduleFacts({
           </Fact>
         ),
       )}
-      {event.location ? <Place text={event.location} /> : null}
       {partOf ? (
         <Fact icon={Footprints} to={`/schedule/routine/${partOf.id}?date=${day}`} state={state}>
           {t('schedule.detail.partOf', { title: partOf.title })}
@@ -146,7 +146,8 @@ function Place({ text }: { text: string }) {
   );
 }
 
-function Fact({
+/** Satu baris rincian: ikon, kalimatnya, dan panah bila membuka halaman lain. */
+export function Fact({
   icon: Icon,
   to,
   state,
@@ -176,13 +177,7 @@ function Fact({
         )}
         {note ? <span className="mt-1 block text-sm text-muted-foreground">{note}</span> : null}
       </span>
-      {to ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="size-[18px] shrink-0 text-muted-foreground"
-          strokeWidth={1.75}
-        />
-      ) : null}
+      {to ? <RowArrow /> : null}
     </li>
   );
 }

@@ -5,6 +5,355 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Lampiran tugas dan keuangan tim siap di cloud (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: `20261229000001_card_attachments.sql` dan `20261229000002_space_money.sql` diterapkan lewat `supabase db push --remote` (dry-run dulu, disetujui pemilik); `migration list --remote` 35/35 cocok, ketiga tabelnya terbaca di cloud (About #278)
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Tidak ada kode yang berubah. Unggah lampiran dan nota terhadap cloud belum dicoba.
+
+## 2026-12-31 · Fase 10 · Landing dengan jalan setapak dan tampilan asli aplikasi (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/components/HeroScene.tsx`, `lib/sky-path.ts`: bukit, ayunan, dan matahari atau bulan di jam pengunjung (About #277)
+- `components/Features.tsx`: empat fitur utama di sepanjang jalan setapak, empat fitur lain sebaris
+- `components/{Devices,LandingSections}.tsx`: laptop dan HP berisi tampilan asli aplikasi, penutup dengan pondok
+- `brand/landing/*`: gambar goresan dibuat dari `shared/pictures`; `e2e/landing-shot.spec.ts` membuat tampilan aplikasinya (id dan en)
+- `TodayLine.tsx` (kamar dan garis hari) dihapus
+**Commit:**
+- `23aa44d` feat(landing): satu jalan setapak dengan gambar berwarna dan tampilan asli aplikasi
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1133, app 661, ui 63, dan 21 tes E2E lulus; lint, tipe, dan build web berhasil. Dilihat di sembilan ukuran layar dari 320 sampai 2560 px, siang dan malam, id dan en. Kelancaran gerakannya belum dicoba di HP fisik.
+
+## 2026-12-31 · Fase 10 · Masuk, Pengaturan, dan semua halaman rincian dengan gambar sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `shared/pictures/*`, `PictureHead`, `SectionPicture`, `Page` (`picture`, `figure`, `above`): kepala halaman dengan gambar khas tiap topik (About #275)
+- `shared/SettingRows`, `SelectField`: isian berupa baris, bukan kotak (About #276)
+- `features/auth`, `onboarding`: pondok kayu di halaman masuk dan daftar
+- Rincian tugas, jadwal, rapat, catat uang, alarm, Waktu Santai, layar pagi, Saran mingguan, Tim, buku, dan panel kecil
+- `AmountField` diganti `AmountHead`; `MainPanel` dihapus karena tidak dipakai lagi
+**Commit:**
+- `7ba86d5` feat(ui): gambar tiap topik, kepala halaman bergambar, dan baris isian
+- `e0d6fc4` feat(app): masuk, daftar, dan langkah awal dengan pondok kayu
+- `f66a503` feat(schedule): rincian jadwal, rapat, dan formulirnya bergambar
+- `0a31de2` feat(productivity): rincian tugas dan catatan waktu berupa baris
+- `e0bc1e0` feat(finance): catat uang dengan nominal besar dan toples pos
+- `5bec58b` feat(guard): Waktu Santai, alarm, dan layar pagi dengan gambar sendiri
+- `591b011` feat(settings): bagian pengaturan bergambar dan panel kecil seragam
+- `afcde32` feat(app): Tim, Saran mingguan, dan buku memakai kepala bergambar
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1133, app 661, ui 63, dan 21 tes E2E lulus; lint, tipe, dan build web berhasil. Dilihat di lebar 1440, 820, 390, dan 320 px, dengan akun sementara; tema gelap dilihat di 1440 dan 390 px. Belum dicoba di HP fisik (langkahnya di `docs/manual-tests/perapian-ui.md`). APK tidak dibangun ulang karena tidak ada kode native yang berubah.
+
+## 2026-12-31 · Fase 10 · Produktif dengan gunung, jalan setapak, rak kayu, dan kartu berkotak (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/productivity/day-tasks.ts`: hitungan "tugas hari ini" (selesai, bertenggat, sedang dikerjakan, terlambat)
+- `features/productivity/components/{ClimbHero,MountainScene,TodayCount}.tsx`: pendakian tugas hari ini di papan pribadi dan tim (About #273)
+- `CardTile.tsx`, `BoardView.tsx`, `column-class.ts`, `TeamTasksColumn.tsx`: kartu berkotak, foto dan nama yang mengerjakan di papan tim, kolom bersusun di HP (About #274)
+- `features/schedule/components/DayTrail.tsx`: jalan setapak di tampilan Hari
+- `shared/{Plank,shelf-class,ShelfItem}`, `NotebookCover`, `BookCover`: rak kayu dan sampul berwarna rata
+**Commit:**
+- `d4d8815` feat(core): hitungan tugas hari ini untuk pendakian di Produktif
+- `41d6ddc` feat(books): buku, papan tulis, dan bacaan berdiri di rak kayu
+- `cf449a5` feat(schedule): jadwal per hari jadi jalan setapak dengan bendera di kegiatan sekarang
+- `a051cd7` feat(productivity): pendakian tugas hari ini dan kartu berkotak dengan nama yang mengerjakan
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1133, app 661, ui 61, dan 21 tes E2E lulus; lint, tipe, dan build web berhasil. Dilihat di lebar 1440, 820, 390, dan 320 px, terang dan gelap, dengan akun sementara. APK tidak dibangun ulang karena tidak ada kode native yang berubah. Menggeser tugas dicoba dengan mouse, belum dengan jari di HP fisik.
+
+## 2026-12-31 · Fase 10 · Tema biru dan langit dengan warna alam (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/ui/src/styles/theme.css`: tombol biru, panel langit muda, tulisan biru tua, tema gelap biru malam (About #271); warna alam untuk gambar tiap halaman (About #272)
+- `SkyScene` (matahari, bukit, pohon), `AlarmDial`, `MoneyJar`, `Plant`, sampul buku dan profil, landing, email akun, pembaca EPUB
+- `android/.../values/guard_colors.xml`: layar kunci dan alarm biru malam
+- `packages/core/src/productivity/session.ts`: sesi yang lupa dimatikan tanpa aplikasinya disentuh lagi berakhir satu detik sesudah mulai, karena server menolak yang nol detik
+**Commit:**
+- `5d066eb` fix(core): sesi yang lupa dimatikan tanpa disentuh tidak lagi ditolak server
+- `d7527ab` feat(android): layar kunci dan alarm memakai warna biru malam
+- `1b1c83d` feat(ui): tema biru dan langit dengan warna alam di gambar tiap halaman
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1128, app 657, ui 61 lulus; lint, tipe, build web, unit Android, dan APK debug berhasil. Dilihat di 16 halaman pada PC dan HP, terang dan gelap, dengan akun sementara. Layar kunci dan alarm Android belum dilihat di HP.
+
+## 2026-12-31 · Fase 10 · Pemberitahuan dengan kotak surat, notifikasi bertombol, dan logo baru (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/notices/notices.ts`: kelompok Baru, Jadwal hari ini, Sudah dibaca (About #269)
+- `features/notices/components/{Mailbox,Stamp,ReminderSettingsLink}.tsx` dan `NoticeList.tsx`: kotak surat, perangko, daftar terkelompok
+- `packages/platform/src/adapters/android/notifications.ts`: gambar per jenis, tombol per jenis, satu pendengar native untuk semua
+- `features/productivity/components/TaskReminderActions.tsx` dan formulir uang keluar: Tandai selesai dan Catat sudah dibayar dari notifikasi
+- `shared/Logo.tsx`, `scripts/generate-icons.js`, ikon web/Android/Windows, splash: simbol putih di lingkaran biru (About #270)
+**Commit:**
+- `1c137cb` feat(core): kelompok pemberitahuan dan tombol di pengingat tugas dan tagihan
+- `7596fb3` feat(android): notifikasi bergambar, tombol per jenis, dan satu pendengar untuk semua
+- `7488632` feat(notices): Pemberitahuan dengan kotak surat, tandai selesai dan catat tagihan dari notifikasi
+- `5587b34` feat(ui): logo putih di lingkaran biru untuk aplikasi, web, Android, dan Windows
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1128, app 657, platform 56, ui 59, db 137, Rust 59, dan unit Android lulus; lint, tipe, build web, dan APK debug berhasil. Di emulator Android layar pembuka biru, logo di panel notifikasi, warna, gambar, dan tombolnya terdaftar di sistem; menekan tombolnya belum dicoba karena emulatornya macet. Belum dicoba di HP fisik.
+
+## 2026-12-31 · Fase 10 · Perkembangan dengan kebun fokus (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/productivity/plant.ts`: tinggi tanaman tiap hari dan garis targetnya (About #268)
+- `features/productivity/components/{Plant,FocusGarden,FocusTypes}.tsx`: gambar tanaman, kebunnya, dan waktu tiap jenis; Target, Skor, peta, jam, dan Unduh tanpa kartu
+- `features/coach/components/CoachRow.tsx` menggantikan `CoachSummary`; `shared/Headline.tsx` dipakai bersama Keuangan
+- Dihapus karena tidak dipakai lagi: `shared/Ruler.tsx` dan `packages/core/src/ruler/`
+**Commit:**
+- `a804554` feat(core): tinggi tanaman dan garis target di kebun fokus
+- `6bd91bb` feat(productivity): Perkembangan dengan kebun fokus, tanpa kartu
+- `28c59d9` refactor(core): hapus hitungan garis ukur yang tidak dipakai lagi
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1126, app 653, platform 56, ui 59, db 137 lulus; lint, tipe, dan build bersih; tes browser Produktif dan sidebar lulus. Dilihat di 1440, 1024, 820, 390, dan 320 px, tema gelap, minggu lalu, dan akun baru, dengan akun sementara. Belum dicoba di HP fisik.
+
+## 2026-12-31 · Fase 10 · Halaman sebelumnya tanpa kartu putih (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Hari Ini, Alarm & Kunci, Tambah alarm, dan Pemberitahuan: bagiannya langsung di latar, dipisah judul, jarak, dan garis tipis (About #267)
+- `shared/card.ts` jadi `shared/scene-button.ts`: kartu putihnya dihapus, tombol di bidang biru tetap
+**Commit:**
+- `3d779c2` refactor(ui): Hari Ini, Alarm & Kunci, dan Pemberitahuan tanpa kartu putih
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 654 lulus; lint, tipe, dan build bersih; tes browser sidebar, jadwal, tim, dan Produktif lulus. Dilihat dengan akun sementara di PC dan HP, tema gelap, dan akun baru. Belum dicoba di HP fisik.
+
+## 2026-12-31 · Fase 10 · Keuangan dengan toples, tanpa kartu (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/finance/jar.ts`: berapa baris koin di toples sebuah pos (About #266)
+- `features/finance/components/{MoneyJar,PocketShelf,SeeAll}.tsx`: gambar toples, raknya, dan tautan "Lihat semua"; `PocketRows` diganti `PocketShelf`
+- `features/finance/components/{FinancePanel,HistoryRows,GoalGauge}.tsx`, `routes/FinancePage.tsx`: angka utama di latar, Riwayat dua baris, bilah halus, tanpa kartu
+- `packages/ui`: warna toples di `theme.css`
+**Commit:**
+- `03469fa` feat(core): isi toples pos keuangan
+- `2194d38` feat(finance): Keuangan dengan rak toples, tanpa kartu
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1128, app 654, platform 56, ui 59, db 137 lulus; lint, tipe, dan build bersih; tes browser sidebar dan jadwal lulus. Dilihat di 1440, 820, 390, dan 320 px, juga gelap, nominal ratusan juta, sub-pos lewat batas, dan saat belum ada uang masuk, dengan akun sementara.
+
+## 2026-12-31 · Fase 10 · Alarm & Kunci dengan jam beker (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/wakeup/sleep-span.ts`: tidur yang diakhiri sebuah alarm (About #265)
+- `features/wakeup/components/{AlarmHero,AlarmDial}.tsx`: kartu alarm berikutnya dengan jam beker dan waktu tidur
+- `features/wakeup/components/{AlarmOverview,WakeHistory,AlarmForm,AlarmEditor}.tsx`: kartu Alarm, dan halaman Tambah alarm dengan jam besar
+- `features/guard/components/{LockSection,SilenceSection}.tsx`: kartu Waktu Santai dengan lama tiap aplikasi dipakai, kartu Senyap satu sakelar
+- `shared/{card,Bar}`: kartu putih dan bilah halus dipakai bersama Hari Ini (dulu `today-card`)
+- `packages/ui`: sakelar menyala berwarna biru; warna jam beker di `theme.css`
+- Dihapus: `LeisureGauge`
+**Commit:**
+- `a4f9c91` feat(core): lama tidur sebelum alarm bangun
+- `14ae1da` feat(ui): sakelar yang menyala berwarna biru
+- `fb9aa05` feat(guard): Alarm & Kunci dengan jam beker, waktu tidur, dan kartu yang lebih jelas
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1125, app 653, platform 56, ui 59, db 137 lulus; lint, tipe, build, tes dan build Android bersih; tes browser sidebar, jadwal, tim, dan Produktif lulus. Dilihat di 1440, 820, 390, dan 320 px, juga gelap, saat dimatikan sementara, dan saat belum ada alarm, dengan akun sementara. Belum dicoba di HP fisik.
+
+## 2026-12-31 · Fase 10 · Pemberitahuan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/notices/`: daftar pemberitahuan (gabung dengan rencana, urut, belum dibaca, saringan, per hari) (About #264)
+- `apps/app/src/app/data/notices.ts`: catatan dan tanda dibaca di Dexie `kv`, per perangkat
+- `features/notices/`: halaman `/notices`, panel di samping sidebar, lonceng dengan angka
+- `features/schedule/lib/{reminders,use-reminders}.ts`: pengingat dicatat sebelum memeriksa izin; tulisan di layar HP diawali jenisnya; ketukan pada pengingat tugas membuka kartunya
+- `features/spaces/lib/team-notices.ts`: kabar tim untuk notifikasi HP dan daftar
+- `packages/core/src/finance/reminders.ts`: nominal tagihan bila posnya berjumlah tetap; saluran `uang` dan `tugas` di port notifikasi
+**Commit:**
+- `fe7ef5e` feat(core): daftar pemberitahuan (gabung, urut, belum dibaca, per hari)
+- `b08ed8c` feat(schedule): pengingat menyebut jenisnya, dicatat untuk Pemberitahuan, saluran uang dan tugas sendiri
+- `1a9c47d` feat(app): halaman dan panel Pemberitahuan dengan lonceng di sidebar dan Hari Ini
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1119, app 652, platform 56, ui 59, db 137 lulus; lint, tipe, dan build bersih; tes browser sidebar, jadwal, tim, tracking tim, dan Produktif lulus. Dilihat di 1440, 820, 390, dan 320 px, juga gelap, dengan akun sementara yang dibuka dua hari berturut-turut (jam tiruan). Notifikasi di layar HP belum dicoba di HP fisik.
+
+## 2026-12-31 · Fase 10 · Tombol Catat waktu lebih kecil (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/components/TrackTime.tsx`, `features/schedule/components/TodayNow.tsx`: lingkaran besar di kartu langit jadi tombol pendek di bawah judul (About #263)
+- `shared/TimeRing.tsx`: lingkaran di baris tugas 32 px, gambarnya dipakai bersama lewat `RingMark`
+- `features/notebooks/components/OpenNotesButton.tsx`: ukurannya disamakan
+**Commit:**
+- `e61ff2e` feat(today): Catat waktu jadi tombol pendek di bawah judul, lingkaran tugas mengecil
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 644 lulus; lint dan tipe bersih; tes browser Produktif, jadwal, dan tim lulus. Dilihat di 1440, 390, dan 320 px, siang dan malam. Belum dicoba di HP fisik.
+
+## 2026-12-30 · Fase 10 · Hari Ini memakai desain Langit (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule/components/{SkyScene,TodayNow,TodayNext}.tsx`: kegiatan sekarang di atas langit yang mengikuti jam, lalu daftar Berikutnya dengan sholat sebaris (About #262)
+- `packages/core/src/sky/`: letak matahari dan bulan menurut jam
+- `shared/{TimeRing,SummaryNumber}.tsx`: lingkaran waktu dengan garis halus, angka besar dengan bilah
+- `packages/ui/src/styles/theme.css`: latar putih kebiruan dan warna langit; menu aktif biru di sidebar dan menu bawah
+- `shared/DoneToggle.tsx`: bidang sentuh lingkaran tugas kembali 44 px di kolom sempit
+- Dihapus: `TodayFlow`, `Rail`
+**Commit:**
+- `72f553c` feat(today): Hari Ini memakai desain Langit dengan kartu putih dan angka besar
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 644 lulus; lint, tipe, dan build bersih; tes browser Produktif, jadwal, tim, dan sidebar lulus. Dilihat di 1440, 1024, 390, dan 320 px pada pagi, siang, sore, dan malam, terang dan gelap. Belum dicoba di HP fisik.
+
+## 2026-12-30 · Fase 10 · Hari Ini jadi Alur hari (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/schedule/components/{TodayFlow,TodayNow,Rail}.tsx`: satu garis dari atas ke bawah menggantikan panel lebar, garis hari, dan daftar terpisah (About #261)
+- `shared/TimeRing.tsx`, `features/productivity/{components/TrackTime,components/TrackCard,lib/tracking}`: lingkaran pencatat waktu untuk Belajar, tugas tim, dan waktu luang
+- `features/productivity/components/AddTaskButton.tsx`, `lib/add-quick-task.ts`: tombol cepat Tugas; `shared/SummaryRow.tsx`: baris Ringkasan
+- Kategori jadwal **Belajar**; panduan pengguna baru jadi empat langkah
+- Dihapus: `DayRuler`, `TodayNext`, dan `dayRuler` di core (tidak dipakai lagi)
+**Commit:**
+- `1824fb9` feat(today): Hari Ini jadi Alur hari, waktu dicatat lewat lingkaran, kategori Belajar
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 643 lulus; lint, tipe, dan build bersih; tes browser Produktif, jadwal, dan tim lulus. Dilihat di 1440, 1024, 390, dan 320 px, terang dan gelap. Belum dicoba di HP fisik. Akun lokal pemilik diisi data contoh (id berawalan `da7a0000`).
+
+## 2026-12-30 · Fase 10 · Pengaturan disusun ulang, rencana asisten AI (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `shared/SettingsPage.tsx`, `shared/SettingRows.tsx`, `shared/settings-sections.ts`: daftar bagian di kiri dan bentuk baris yang sama di semua setelan (About #260)
+- `features/settings/`: bagian Umum, Pengingat, Akun & data; daftar HP menulis pilihan yang sedang berlaku
+- `features/{schedule,productivity,finance,guard,coach}/`: isi dipindah ke bagiannya, kalimatnya diperjelas; alamat lama dialihkan
+- `docs/superpowers/plans/2026-12-30-asisten-ai.md`: rencana chat dan foto struk dengan DeepSeek, menunggu persetujuan
+**Commit:**
+- `caa9198` feat(settings): Pengaturan jadi sembilan bagian dengan daftar di kiri dan kalimat lebih jelas
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 638 lulus; lint, tipe, dan build bersih; tes browser 7 lulus (offline, sidebar, Produktif, jadwal, Realtime pribadi, buku). Dilihat di 1440, 1024, 390, dan 320 px, terang dan gelap. Belum dicoba di HP fisik.
+
+## 2026-12-30 · Fase 10 · Sidebar lebih rapi (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `app/layout/Sidebar.tsx`: paling banyak satu daftar terbuka, hanya selama ditunjuk; penanda biru untuk bagian yang aktif; Pengaturan menetap di bawah (About #259)
+- `e2e/sidebar.spec.ts`: daftar menutup saat pindah, dan menu yang lewat di bawah kursor diam tidak ikut terbuka
+**Commit:**
+- `60f6879` feat(ui): sidebar hanya membuka bagian yang ditunjuk, Pengaturan menetap di bawah
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637 lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Dicoba dengan dua tim, tema terang dan gelap, 1440 px. Saat satu daftar menutup, menu di bawahnya masih naik.
+
+## 2026-12-30 · Fase 10 · Tugas jadi satu tampilan, bagian menu saat ditunjuk (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/`: pilihan Daftar/Papan dihapus; tulis cepat di atas papan; `TeamTasksColumn.tsx` untuk tugas dari tim (About #257)
+- `app/layout/Sidebar.tsx`: bagian Produktif dan tiap tim terbuka saat ditunjuk atau lewat keyboard (About #258)
+- `shared/Page.tsx`: nama bagian di samping judul halaman
+**Commit:**
+- `d38476a` feat(productivity): daftar dan papan tugas jadi satu tampilan
+- `29987b1` feat(ui): bagian Produktif dan tim terbuka di sidebar saat ditunjuk
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637 lulus; lint, tipe, dan build bersih; tes browser 17 lulus (Produktif, sidebar, tim, jadwal, buku, bingkai, tracking). Dilihat di 1440, 820, 390, dan 320 px. Belum dicoba di HP fisik.
+
+## 2026-12-30 · Fase 10 · Isi landing dirapikan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/`: lima fitur lain di bawah tiga gambar, kalimat Web dan penutup baru, tulisan "Jarak antargaris" dihapus (About #256)
+- `e2e/landing-shot.spec.ts`: pembuat tangkapan layar Hari Ini, **belum dipasang** (menunggu desain aplikasi selesai)
+**Commit:**
+- `38b6974` feat(ui): landing menyebut semua fitur, kalimat Web dan penutup diperbaiki
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637, core 1117, db, ui, dan platform lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Dilihat di 1440 dan 390 px.
+
+## 2026-12-30 · Fase 10 · Landing dipercantik (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `brand/landing/art.html`, `assets/art.json`: gambar `awake` (kamar pagi) dan `devices` (laptop, komputer, HP), dengkur, dan nama goresan yang bergerak
+- `Sketch`, `Features`, `LandingSections`, `paper.css`: gambar digores saat terlihat, kertas ditempel selotip, unduhan dua kolom, penutup berdiri di atas garis kaki halaman (About #255)
+**Commit:**
+- `a6f82f1` feat(ui): gambar kamar pagi, gambar perangkat, dan gerakan halus di landing
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637, core 1117, db, ui, dan platform lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Satu tes buku catatan sempat melewati batas 5 detik saat dua bagian tes berjalan bersamaan, lulus saat diulang. Dilihat di 320, 390, 820, dan 1440 px; gerakannya dicek di 1280 px. Belum dicoba di HP fisik.
+
+## 2026-12-30 · Fase 10 · Landing lebih putih dan lebih ringkas (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/paper.css`, `assets/art.json`, `brand/landing/art.html`: kertas putih tulang, kuningnya hanya di sebagian pinggir (About #253)
+- Dihapus: `DayWalk`, `DayExamples`, `GuardDemo`, bagian Privasi, beserta teks dan tesnya (About #254)
+**Commit:**
+- `8118a14` style(ui): kertas landing putih tulang, kuningnya hanya di sebagian pinggir
+- `1d50f20` refactor(ui): hapus contoh satu hari dan bagian privasi dari landing
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 637 (12 lebih sedikit karena tes bagian yang dihapus ikut hilang), core 1117, db 137, ui 59, platform 56 lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Dilihat di PC (1440 px) dan HP (390 px). Belum dicoba di HP fisik.
+
+## 2026-12-29 · Fase 10 · Landing page kertas tua dan goresan tangan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/`: tema `paper.css`, `Sketch` (gambar, bingkai, garis), `Features` (tiga gambar), `TodayLine` jadi kamar dengan garis hari dan jam dinding sungguhan; semua bagian lain ikut gaya yang sama (About #252)
+- `apps/app/brand/landing/`: pembuat gambar dan kertasnya
+- Semua teks landing dan slogan ditulis ulang, Indonesia dan Inggris
+**Commit:**
+- `c2244ef` feat(ui): landing page bergaya kertas tua dan goresan tangan dengan teks baru
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 649, core 1117, db 137 lulus; lint, tipe, dan build bersih; tes browser sidebar lulus. Satu tes kecepatan di core sempat gagal saat komputer sibuk, lulus saat diulang sendiri. Dilihat di 320, 390, 820, dan 1440 px, juga dengan tema perangkat gelap. Belum dicoba di HP fisik.
+
+## 2026-12-29 · Fase 10 · Keuangan tim (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261229000002_space_money.sql`: `space_projects`, `space_money`, bucket `space-receipts`, pembersih file yatim mengenal nota (**baru di lokal, belum di cloud**)
+- `packages/core/src/finance/team-money.ts`: sisa tim, per project, anggaran, dan CSV; izin `add_deposit` dan `manage_money`
+- `features/team-money/`: `TeamMoneyPanel`, `EntrySheet`, `ProjectSheet`; bagian Keuangan di sidebar dan halaman tim (About #251)
+- Dua tes lama dibuat menunggu layar: detail tugas dan ganti akun
+**Commit:**
+- `fa31e15` feat(db): project dan catatan uang tim, nota, dan aksesnya
+- `c8d109f` feat(core): hitungan sisa dan anggaran uang tim, izin mencatat
+- `c18a9db` test(app): tes ganti akun menunggu halaman tampil dulu
+- `1556082` feat(spaces): halaman Keuangan di tim
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 649, core 1117, db 137, database 422 lulus; tes browser Produktif, sidebar, ruang tim, tracking lulus. Dicoba dengan dua akun di browser: setoran dan nota anggota sampai ke pemilik tanpa muat ulang. Dilihat di 320, 390, dan 1600 px. Belum dicoba di HP fisik.
+
+## 2026-12-29 · Fase 10 · Papan dan isi tugas ala Trello, lampiran, beberapa checklist (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `supabase/migrations/20261229000001_card_attachments.sql`: tabel lampiran, bucket `card-files`, pembersih file yatim mengenal lampiran (**baru di lokal, belum di cloud**)
+- `CardForm`, `CardDetail`: jendela lebar dua kolom; `CardAttachments`, `CardChecklists`, `lib/attachments.ts`, `lib/card-files.ts`
+- `CardTile`: sampul dari gambar lampiran, tanda deskripsi, jumlah lampiran, checklist penuh; `AddColumn`, `BoardView`: tambah list dan tugas lebih jelas
+- `TeamTimer`: timer di atas papan tim, sama dengan halaman pribadi
+- `packages/core`: `parseChecklists`, `checklistRows`
+**Commit:**
+- `c118425` feat(db): lampiran tugas
+- `eb1a45d` feat(core): beberapa checklist berjudul
+- `193be4a` feat(productivity): papan dan isi tugas ala Trello, timer di halaman tim
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 644, core 1108, db 137, database 398 lulus. Tes browser 15 lulus; satu tes papan tulis (Komponen induk) sempat gagal sekali di rangkaian penuh, lalu lulus tiga kali saat dijalankan sendiri. Dilihat di 390 dan 1600 px. Belum dicoba di HP fisik.
+
+## 2026-12-29 · Fase 10 · Satu rak buku dan papan tulis, bagian tim di sidebar (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/components/ShelfPanel.tsx` + `lib/shelf.ts`: satu rak dengan satu tombol Tambah, dipakai di Produktif dan tim (About #247); `NotebookTile`, `WhiteboardTile`, `NewNotebook`, `NewWhiteboard`, `shared/ShelfItem`; `NotebooksPanel` dan `WhiteboardsPanel` dihapus
+- `Sidebar`: Tugas, Rapat, Buku di bawah tim yang dibuka; `TeamHome` selebar layar (About #248)
+- `TeamPanel` + `TeamSettings`: anggota dan pengaturan satu panel; `SpaceDetail` dan `SpaceSettingsPage` dihapus, alamat lamanya dialihkan
+- `filterCards` menerima orang; Saring dan kartu tugas menampilkan foto anggota (`MemberFaces`)
+**Commit:**
+- `8325cd4` feat(core): saringan tugas menurut orangnya
+- `207a3fa` feat(spaces): satu rak, bagian tim di sidebar, panel anggota
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 641 lulus; tes browser 17 lulus (tim, tracking, produktif, papan tulis, buku, sidebar). Dilihat di 320, 390, 820, 1440, dan 1845 px. Belum dicoba di HP fisik.
+
+## 2026-12-29 · Fase 10 · Satu papan otomatis untuk setiap tim (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/productivity/lib/use-team-board.ts` + `ensureTeamBoard`: papan tim dibuat sendiri, sekali saja (About #246)
+- `SpaceBoard`: tim tanpa Papan baru dan pilihan papan; di HP tombol Saring sebaris dengan saringan orang
+- Rincian tugas, Hari Ini, dan Rapat menulis nama tim, bukan "Papan Utama"
+**Commit:**
+- `02bd1f9` feat(productivity): tiap tim langsung punya satu papan
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 638 lulus; E2E `spaces`, `productivity`, `teamtrack` lulus. Dua perangkat pemilik yang membuka tim lama bersamaan menghasilkan satu papan di server lokal. Tes profil yang sesekali gagal (tidak menunggu halaman) dibetulkan.
+
+## 2026-12-29 · Fase 10 · Buku catatan jadi folio bergaris (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/notebook/page.ts`: kertas 716 × 1099 satuan (215 × 330 mm), 37 baris; tulisan utama buku lama melebar saat dibaca (About #245)
+- `features/notebooks`: laptop satu halaman besar yang digulir, dua halaman hanya di layar lebar; di HP halaman membesar saat menulis; gambar dan papan sisipan lebih besar
+- Cetak: `@page` folio, dan `PrintPlugin.kt` memakai ukuran folio
+**Commit:**
+- `31fe1b9` feat(books): kertas buku jadi folio bergaris 37 baris
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes unit 1.992 lulus, E2E `notebooks` lulus, lint, typecheck, build web, dan build Android bersih. PDF dari Chromium dua halaman 215 × 330 mm. HP fisik belum dicoba.
+
+## 2026-12-29 · Fase 10 · Timer menyatu dengan papan, tim punya halaman sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core`: `workingColumn` = kolom tujuan saat timer sebuah tugas dimulai
+- `features/productivity`: tab Tugas berisi `TimerPanel`, Daftar atau Papan (`SpaceBoard`), dan `TodayFocus`; halaman `/focus/log` dan `/spaces/:id` (`TeamHome`); alamat papan lama dialihkan (About #243, #244)
+- `features/spaces`: halaman `/spaces` (timku, buat, gabung); pemilih ruang dan `active-space-store` dihapus
+- `app/layout`: daftar tim di sidebar dan Lainnya
+- Dihapus karena diganti: `StartForm`, `BoardList`, `FocusSettingsButton`, `SpaceSwitcher`, `SpacePage`
+**Commit:**
+- `634d00b` feat(core): kolom tujuan saat timer sebuah tugas dimulai
+- `2a88df7` feat(productivity): timer dan papan tugas di satu tab, tiap tim punya halaman sendiri, pemilih ruang dihapus
+- `9bf5775` docs: timer di tab Tugas, halaman tim, dan keputusan #243 sampai #244
+**Catatan:** Tes unit 1.991 lulus (core 1.102, platform 56, db 137, ui 59, app 637), lint, typecheck, dan build bersih. Layarnya dilihat dengan data contoh di 320, 390, dan 1280 px, gelap, dan huruf 200%. E2E 21/21 lulus terhadap Supabase lokal, termasuk `productivity`, `spaces`, dan `teamtrack` yang disesuaikan dengan alur baru.
+
+## 2026-12-29 · Fase 10 · "Datamu belum lengkap" di website (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `apps/app/src/app/FirstSync.tsx`: kendala server punya kalimat sendiri, tidak lagi "Internet terputus" (About #242)
+**Commit:**
+- `338f193` fix(app): data akun yang gagal diambil karena server tidak lagi disebut internet terputus
+- docs: commit dokumen ini sendiri
+**Catatan:** `main` (PR 17, 2026-12-26) memuat aplikasi baru, sedangkan cloud belum punya 6 tabelnya, jadi setiap unduhan pertama gagal. 12 migration dikirim ke cloud hari yang sama atas izin pemilik, dan semua tabel sudah terbaca. Tes unit 1.983 lulus. Tes browser tidak dijalankan karena Docker mati.
+
+## 2026-12-26 · Fase 10 · Uji pemakaian halaman Pengaturan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/settings`: halaman depan dengan Akun, Fitur, Tampilan, dan Aplikasi; Keluar, tema, bahasa, dan zona waktu langsung di sana; email dan kata sandi di lembar; perubahan yang ditolak disebut nama dan sebabnya; pengingat, izin, dan bantuan yang dirapikan (About #235, #237 sampai #239)
+- `features/schedule`, `features/productivity`: isi Pengaturan Produktif di satu halaman, dipilih dari daftar dan langsung tersimpan (About #234 sampai #236), dan pertanyaan zona waktu di Hari Ini (About #237)
+- `packages/db`: waktu sinkron terakhir disimpan di `kv`
+- `features/onboarding`: langkahnya menunggu pengaturan akun terunduh (About #240)
+- `features/spaces`, `wakeup`, `books`, `schedule`: halaman "tidak ditemukan" dengan sebab dan tombol (About #241)
+- `apps/app/src/shared/`: `RowArrow`, `ZoneSelect`, `time-zones`; tombol ikon di kepala halaman pindah baris saat huruf besar
+- Dihapus karena diganti: `AccountPage`, `AppearancePage`, `ScheduleSettingsPage`, `LoginSection`, `SignOutCard`, `DeadItem`, `ProductivitySettingsSections`, `ProductiveSettingsTabs`
+- `docs/`: hasil uji, daftar kekurangan (T86 baru), blueprint 03, 05, dan 09, dan panduan uji `pengaturan.md`
+**Commit:**
+- `93f1829` feat(db): waktu sinkron terakhir diingat di perangkat, jadi tetap benar saat dibuka tanpa internet
+- `9f8ec71` fix(app): jadwal, rapat, alarm, buku, dan undangan yang tidak ditemukan menyebut sebabnya dan punya tombol keluar
+- `052af82` fix(onboarding): langkahnya menunggu pengaturan akun terunduh, jadi Lanjut tidak lagi mati selamanya
+- `f838381` feat(settings): Pengaturan dengan Keluar, tema, dan zona waktu di halaman depan, Produktif jadi satu halaman, dan keadaan penyimpanan apa adanya
+- docs: commit dokumen ini sendiri
+**Catatan:** 42 temuan, 40 selesai. Dua menunggu pemilik: hapus akun (G23) dan alamat email bantuan (G34). Tes unit 1.982 dan tes browser 21 lulus. Belum dicoba di HP fisik, dan email ganti kata sandi baru dicoba di kotak surat lokal. Keenam halaman di sidebar selesai, menunggu tinjauan pemilik.
+
 ## 2026-12-26 · Fase 10 · Uji pemakaian halaman Perkembangan (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/productivity`: Perkembangan dengan satu panel, tujuh hari terakhir atau minggu lalu, target yang diketuk untuk diubah, skor yang menyebut alasannya, 12 minggu dan jam fokus yang bisa dibaca tanpa mouse, dan unduhan dengan kabar (About #226 sampai #228, #232, #233)

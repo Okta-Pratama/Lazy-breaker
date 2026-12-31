@@ -1,12 +1,14 @@
 import { PRAYER_ORDER, TONE_SOUNDS, type RowOf } from '@lazy-breaker/core';
-import { Button, Switch, TextField } from '@lazy-breaker/ui';
+import { Button, cn, Switch } from '@lazy-breaker/ui';
 import { Volume2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
-import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Fold } from '@/shared/Fold';
+import { PictureHead } from '@/shared/PictureHead';
+import { AlarmPicture } from '@/shared/pictures/AlarmPicture';
+import { SelectRow, TextRow } from '@/shared/SettingRows';
 import { formatMinutes } from '@/shared/format-minutes';
 import { SelectField } from '@/shared/SelectField';
 import { ToggleChip } from '@/shared/ToggleChip';
@@ -40,12 +42,17 @@ const PREVIEW_SECONDS = 3;
 
 /** Isian alarm (08 §2): kapan berbunyi, namanya, cara mematikannya, lalu suara dan tunda. */
 export function AlarmForm({
+  title,
+  hint,
   draft,
   autoName,
   onChange,
   errors,
   events,
+  status,
 }: {
+  title: string;
+  hint: string | null;
   draft: AlarmDraft;
   /** Nama yang dipakai bila namanya dikosongkan. */
   autoName: string;
@@ -53,59 +60,65 @@ export function AlarmForm({
   errors: readonly DraftError[];
   /** Jadwal yang bisa diikuti (punya jam, bukan seharian). */
   events: readonly RowOf<'events'>[];
+  /** Kapan berbunyi bila disimpan sekarang, tepat di bawah jamnya. */
+  status: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const error = (key: DraftError) => (errors.includes(key) ? t(`wakeup.form.errors.${key}`) : null);
 
   return (
-    <div className="flex max-w-2xl min-w-0 flex-col gap-6">
-      <ChoiceGroup
-        name="time-mode"
-        variant="tabs"
-        className="max-sm:[&>label]:px-1"
-        legend={t('wakeup.form.timeMode')}
-        value={draft.timeMode}
-        onChange={(mode) => onChange(pickMode(draft, mode, events))}
-        options={TIME_MODES.map((value) => ({ value, labelKey: `wakeup.form.modes.${value}` }))}
-      />
-
+    <div className="flex max-w-2xl min-w-0 flex-col gap-7">
+      <div>
+        <PictureHead
+          title={title}
+          picture={<AlarmPicture />}
+          {...(draft.timeMode === 'fixed'
+            ? {
+                figure: (
+                  <TimeField
+                    value={draft.time}
+                    error={error('timeRequired')}
+                    onChange={(time) => onChange({ time })}
+                  />
+                ),
+              }
+            : {})}
+          description={status}
+        />
+        {hint ? <p className="mt-3 text-sm text-muted-foreground">{hint}</p> : null}
+      </div>
       {draft.timeMode === 'fixed' ? (
-        <>
-          <TextField
-            type="time"
-            label={t('wakeup.form.time')}
-            value={draft.time}
-            error={error('timeRequired')}
-            inputClassName="max-w-40"
-            onChange={(e) => onChange({ time: e.target.value })}
-          />
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">{t('wakeup.form.repeat')}</legend>
-            <div className="grid max-w-md grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
-              {WEEK.map((day) => (
-                <ToggleChip
-                  key={day}
-                  className="px-0"
-                  checked={draft.repeatDays.includes(day)}
-                  onChange={(on) =>
-                    onChange({
-                      repeatDays: on
-                        ? [...draft.repeatDays, day]
-                        : draft.repeatDays.filter((d) => d !== day),
-                    })
-                  }
-                >
-                  {t(`wakeup.days.${String(day)}`)}
-                </ToggleChip>
-              ))}
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {draft.repeatDays.length === 0
-                ? t('wakeup.form.onceHint')
-                : `${describeEvery(draft.repeatDays, i18n.language, t)}.`}
-            </p>
-          </fieldset>
-        </>
+        <fieldset className="min-w-0">
+          <legend className="sr-only">{t('wakeup.form.repeat')}</legend>
+          <div className="-mx-1 grid max-w-lg grid-cols-[repeat(auto-fit,minmax(1.875rem,1fr))] gap-1">
+            {WEEK.map((day) => (
+              <ToggleChip
+                key={day}
+                className={cn(
+                  'min-w-0 border-transparent px-0',
+                  draft.repeatDays.includes(day)
+                    ? 'border-transparent bg-sky-soft text-sky'
+                    : 'text-muted-foreground',
+                )}
+                checked={draft.repeatDays.includes(day)}
+                onChange={(on) =>
+                  onChange({
+                    repeatDays: on
+                      ? [...draft.repeatDays, day]
+                      : draft.repeatDays.filter((d) => d !== day),
+                  })
+                }
+              >
+                {t(`wakeup.days.${String(day)}`)}
+              </ToggleChip>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {draft.repeatDays.length === 0
+              ? t('wakeup.form.onceHint')
+              : `${describeEvery(draft.repeatDays, i18n.language, t)}.`}
+          </p>
+        </fieldset>
       ) : draft.timeMode === 'linked_event' ? (
         <EventFields {...{ draft, onChange, events }} error={error('eventRequired')} />
       ) : (
@@ -132,14 +145,29 @@ export function AlarmForm({
           />
         </div>
       )}
-
-      <TextField
-        label={t('wakeup.form.label')}
-        placeholder={autoName}
-        value={draft.label}
-        maxLength={60}
-        onChange={(e) => onChange({ label: e.target.value })}
-      />
+      <ul className="-my-3 divide-y border-y">
+        <SelectRow
+          label={t('wakeup.form.timeMode')}
+          value={draft.timeMode}
+          onChange={(value) => {
+            const mode = TIME_MODES.find((m) => m === value);
+            if (mode) onChange(pickMode(draft, mode, events));
+          }}
+        >
+          {TIME_MODES.map((value) => (
+            <option key={value} value={value}>
+              {t(`wakeup.form.modes.${value}`)}
+            </option>
+          ))}
+        </SelectRow>
+        <TextRow
+          label={t('wakeup.form.label')}
+          value={draft.label}
+          placeholder={autoName}
+          maxLength={60}
+          onChange={(label) => onChange({ label })}
+        />
+      </ul>
 
       <StopField draft={draft} onChange={onChange} />
       <SoundFields draft={draft} onChange={onChange} />
@@ -248,25 +276,107 @@ function StopField({
   const { permissions, open } = useWakePermissions();
   const mode = stopMode(draft);
   return (
-    <div className="flex flex-col gap-2">
-      <ChoiceGroup
-        name="stop-mode"
-        variant="list"
-        legend={t('wakeup.form.stop')}
-        value={mode}
-        onChange={(next) => onChange(stopPatch(next))}
-        options={STOP_MODES.map((value) => ({ value, labelKey: `wakeup.form.stopMode.${value}` }))}
-      />
-      <p className="text-sm text-muted-foreground">
+    <div>
+      <fieldset className="min-w-0">
+        <legend className="font-semibold">{t('wakeup.form.stop')}</legend>
+        <div className="divide-y">
+          {STOP_MODES.map((value) => (
+            <StopChoice
+              key={value}
+              value={value}
+              checked={value === mode}
+              onPick={() => onChange(stopPatch(value))}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <p className="border-t pt-3 text-sm text-muted-foreground">
         {t(mode === 'math' ? 'wakeup.form.mathHint' : 'wakeup.form.faceHint')}
       </p>
       {mode !== 'math' && permissions?.camera === false ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
           <p className="min-w-0 flex-[1_1_12rem]">{t('wakeup.form.cameraNeeded')}</p>
           <Button type="button" variant="outline" onClick={() => open('camera')}>
             {t('wakeup.form.grantCamera')}
           </Button>
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Radio asli dengan keterangan singkat, supaya bedanya terbaca tanpa mencobanya satu per satu. */
+function StopChoice({
+  value,
+  checked,
+  onPick,
+}: {
+  value: (typeof STOP_MODES)[number];
+  checked: boolean;
+  onPick: () => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="relative flex gap-3.5 py-3">
+      <input
+        id={id}
+        type="radio"
+        name="stop-mode"
+        value={value}
+        checked={checked}
+        aria-describedby={`${id}-hint`}
+        onChange={onPick}
+        className="mt-0.5 size-5 shrink-0 appearance-none rounded-full border-2 border-input outline-none checked:border-[6px] checked:border-sky focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+      />
+      <div className="min-w-0">
+        <label
+          htmlFor={id}
+          className={cn(
+            'cursor-pointer leading-snug after:absolute after:inset-0',
+            checked ? 'font-semibold' : 'font-medium',
+          )}
+        >
+          {t(`wakeup.form.stopMode.${value}`)}
+        </label>
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {t(`wakeup.form.stopNote.${value}`)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Jamnya angka besar di kepala halaman: itu yang paling sering diubah. */
+function TimeField({
+  value,
+  error,
+  onChange,
+}: {
+  value: string;
+  error: string | null;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">
+        {t('wakeup.form.time')}
+      </label>
+      <input
+        id={id}
+        type="time"
+        value={value}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className="-ml-1 block max-w-full rounded-md bg-transparent px-1 text-[min(3.25rem,26cqi)] leading-tight font-semibold tracking-tight tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-calendar-picker-indicator]:size-6 max-sm:[&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-date-and-time-value]:text-left"
+      />
+      {error ? (
+        <p id={`${id}-error`} className="text-sm font-medium text-destructive">
+          {error}
+        </p>
       ) : null}
     </div>
   );
@@ -305,7 +415,7 @@ function SoundFields({
   };
 
   return (
-    <div className="border-y">
+    <div className="border-t">
       <Fold open={open} controls={id} onToggle={() => setOpen(!open)} className="py-3">
         <span className="block font-medium text-foreground">{t('wakeup.form.more')}</span>
         {open ? null : (

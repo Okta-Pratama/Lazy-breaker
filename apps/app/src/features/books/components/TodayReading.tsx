@@ -16,7 +16,7 @@ export function TodayReading({ writing }: { writing?: ReactNode }) {
   if (!last && !writing) return null;
   return (
     <Section id="continue-title" title={t('today.continue')}>
-      <ul>
+      <ul className="divide-y">
         {writing}
         {last ? (
           <ListRow

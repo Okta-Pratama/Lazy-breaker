@@ -23,7 +23,7 @@
 - **Ruang** = wadah untuk board dan whiteboard. Mirip *team/workspace* di Trello atau Slack.
 - `kind = 'personal'`: dibuat otomatis saat mendaftar (trigger `handle_new_user`), **tidak bisa** punya anggota lain, tidak bisa dihapus.
 - `kind = 'team'`: dibuat pengguna, punya nama, warna, dan inisial. Pembuatnya menjadi Owner.
-- Pengguna bisa menjadi anggota banyak ruang tim. Pemilih ruang ada di kanan atas layar **Produktif**.
+- Pengguna bisa menjadi anggota banyak ruang tim. Tiap tim punya halaman sendiri, terdaftar di sidebar dan Lainnya (About #244).
 
 ### 3.1 Peran
 | Kemampuan | Owner | Admin | Editor | Viewer |
@@ -50,8 +50,11 @@
 ## 4. Board & Whiteboard di Ruang Tim
 - **Assignee kartu:** `cards.assignee_id` (anggota ruang). Kartu yang ditugaskan ke saya muncul di Hari Ini, di daftar "Tugas", juga bila tanpa tenggat (About #200).
 - **Komentar kartu:** tabel `card_comments`, teks biasa + sebut anggota (`@nama`). Bisa diubah/dihapus oleh penulisnya.
+- **Lampiran tugas (About #249):** tabel `card_attachments`, berkas sampai 10 MB atau tautan; berlaku juga di papan pribadi. Editor ke atas menambah dan menghapus, pembaca hanya membuka.
+- **Timer di halaman tim (About #249):** panel timer yang sama dengan halaman pribadi berada di atas papan. Satu sesi satu baris, dibaca laporan tim dan Perkembangan.
+- **Keuangan tim (About #251):** uang masuk dan keluar per project atau Umum, anggaran project opsional, nota (foto/PDF sampai 10 MB), kaitan ke tugas, unduh CSV. Pemilik/Admin mencatat semuanya dan mengatur project; Editor mencatat, mengubah, dan menghapus setorannya sendiri; Pembaca melihat. Hanya catatan, tidak memindahkan uang. Terpisah dari keuangan pribadi.
 - **Riwayat aktivitas:** tabel `space_activity` (hanya ditambah): kartu dibuat/dipindah/selesai, anggota masuk/keluar, sesi dimulai/selesai, idle dibuang/dihitung. Ditulis oleh trigger database, bukan client, agar tidak bisa dipalsukan.
-- **Notifikasi:** ditugaskan ke kartu, disebut di komentar, kartu saya dipindah ke Selesai. v1: notifikasi lokal saat sync menemukan kejadian baru. Push notification ditunda ke Fase 10.
+- **Notifikasi:** ditugaskan ke kartu, disebut di komentar, kartu saya dipindah ke Selesai. v1: notifikasi lokal saat sync menemukan kejadian baru. Kabar 14 hari terakhir juga terkumpul di Pemberitahuan (About #264). Push notification ditunda ke Fase 10.
 - **Whiteboard tim (diputuskan Fase 5B, About #94):** tidak memakai kunci sunting. Penyimpan `.blb` Fase 5 sudah menggabungkan perubahan **per elemen** dari beberapa penyunting (06 §5), dan "salinan konflik" tetap pengaman terakhir. Jadi whiteboard tim bisa disunting siapa pun yang berperan Editor ke atas, termasuk offline; Pembaca hanya melihat. _(Sampai 2026-12-25 ini tidak benar-benar berjalan: berkas papan dan penyimpanannya hanya terbuka untuk pembuatnya. Diperbaiki, About #176.)_ Kolom `lock_user_id`/`lock_expires_at` dibiarkan untuk v2 (menggambar bersama secara live).
 - **Pembaca:** tidak melihat tombol buat/ubah (board, kolom, kartu, whiteboard) dan diberi keterangan; penjaga sebenarnya tetap RLS.
 
@@ -106,6 +109,9 @@
 | `space_members` | `space_id`, `user_id`, `role` (`owner`/`admin`/`editor`/`viewer`), `consented_at`, `joined_at`, timestamps, `deleted_at` | PK `(space_id, user_id)`; trigger: ruang `personal` hanya boleh 1 anggota; tepat satu owner |
 | `space_invites` | `id`, `space_id`, `email` (nullable), `role`, `token_hash`, `expires_at`, `max_uses`, `used_count`, `created_by`, `revoked_at` | Tidak pernah menyimpan token mentah |
 | `card_comments` | `id`, `space_id`, `card_id`, `user_id` (penulis), `body`, `mentions uuid[]`, timestamps, `deleted_at` | FK `(card_id, space_id)` |
+| `card_attachments` | `id`, `space_id`, `card_id`, `user_id`, `name`, `url` atau `file_path`, `mime_type`, `size_bytes`, timestamps, `deleted_at` | FK `(card_id, space_id)` |
+| `space_projects` | `id`, `space_id`, `user_id`, `name`, `budget` (rupiah, null), timestamps, `deleted_at` | unik `(id, space_id)` |
+| `space_money` | `id`, `space_id`, `user_id` (pencatat), `project_id` (null = Umum), `card_id`, `kind` (in/out), `amount`, `entry_date`, `note`, `receipt_path/name/type`, timestamps, `deleted_at` | FK `(project_id, space_id)` dan `(card_id, space_id)`, set null |
 | `space_activity` | `id`, `space_id`, `actor_id`, `kind`, `ref_table`, `ref_id`, `payload jsonb`, `created_at` | Hanya ditambah, ditulis trigger; tanpa `updated_at`/`deleted_at` |
 
 ### 7.2 Perubahan tabel lama
@@ -133,13 +139,14 @@
 - Baris ruang buatan anggota lain dikirim sebagai **update (PATCH)**, bukan upsert, karena `INSERT … ON CONFLICT` tetap diperiksa policy INSERT (`user_id = auth.uid()`).
 
 ## 8. Tampilan & Navigasi
-- Layar Produktif: pemilih ruang di kanan atas; tab **Fokus · Tugas · Papan tulis · Tim** (About #166, dulu chip Board · Whiteboard · Tracking).
-- Rute: `/spaces` (membuka pemilih ruang), `/spaces/:id` (membuka tab Tim), `/spaces/:id/settings` (peran & pengaturan), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
+- Halaman tim selebar layar: **Tugas · Rapat · Buku** dipilih di bawah nama tim di sidebar (PC, tablet) atau lewat baris tab (HP). Foto anggota di kanan atas membuka satu panel: anggota dan peran, undang, waktu fokus, riwayat, dan pengaturan (About #248; dulu tab Anggota dan halaman pengaturan, #244). Tiap tim punya tepat satu papan yang dibuat otomatis (About #246), langsung terbuka; tiap kartu menampilkan foto yang mengerjakan, milikku bertepi tegas, dan **Saring** memilih satu atau beberapa orang, termasuk Belum ada yang ambil.
+- Produktif menampilkan tugas tim yang ditugaskan kepadaku dan rapat dari semua tim, dengan nama timnya. Tugasnya baris data yang sama, bukan salinan.
+- Rute: `/spaces` (timku, buat, gabung), `/spaces/:id` (halaman tim), `/spaces/:id?panel=people` (anggota & pengaturan; `/spaces/:id/settings` dialihkan ke sini), `/spaces/:id/tracking` (status langsung + laporan + riwayat), `/invite/:token` (terima undangan).
 - Hari Ini: bagian "Timmu sekarang" menyebut nama anggota lain yang sedang online, per ruang; hilang bila sepi (About #202).
 - Detail desain di demo dan 09 §3, §6.
 
 ### Rapat tim (About #180)
-Tab Jadwal di ruang tim menampilkan rapat 14 hari ke depan bersama tenggat tugas. Pemilik, Admin, dan Penyunting membuat rapat; semua anggota menjawab Datang, Mungkin, atau Tidak. Rapat tampil di jadwal setiap anggota kecuali yang menjawab Tidak. Alarm bersifat pribadi. Batas: rapat baru sampai saat anggota membuka aplikasi dengan internet.
+Tab Rapat di halaman tim menampilkan rapat 14 hari ke depan bersama tenggat tugas. Pemilik, Admin, dan Penyunting membuat rapat; semua anggota menjawab Datang, Mungkin, atau Tidak. Rapat tampil di jadwal setiap anggota kecuali yang menjawab Tidak. Alarm bersifat pribadi. Batas: rapat baru sampai saat anggota membuka aplikasi dengan internet.
 
 ## 9. Definition of Done
 ### Fase 4 (tambahan fondasi ruang)

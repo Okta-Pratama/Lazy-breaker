@@ -11,17 +11,17 @@
 | Bahasa | TypeScript (strict), Rust, Kotlin | TypeScript 6.0.3 (dikunci di bawah 6.1 karena typescript-eslint), rustc 1.98.1 (di Windows; belum dipasang di Mac), Kotlin (lewat Android Gradle Plugin) + KSP 2.3.15 |
 | Build web | Vite, @vitejs/plugin-react; vite-plugin-pwa (+ workbox-build, workbox-window) untuk buka tanpa internet | 8.4.0, 6.3.0; 2.0.0 (7.4.1, 7.4.1) |
 | UI | React, React Router (SPA, mode data), Tailwind CSS (+ @tailwindcss/vite), radix-ui, class-variance-authority, tailwind-merge, tw-animate-css, lucide-react | 19.3.1, 8.5.3, 4.3.5, 1.8.1, 0.7.1, 3.7.1, 1.4.0, 1.84.0 |
-| Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri) | 5.3.0 |
+| Font | @fontsource-variable/plus-jakarta-sans (di-host sendiri); landing: Excalifont, disalin dari paket Excalidraw (lisensi OFL 1.1) | 5.3.0 |
 | State & validasi | TanStack Query, Zustand, Zod (skema 24 tabel + user_settings di packages/core) | 5.108.4, 5.1.0, Zod 4.6.7 |
 | ID | uuid (v7 terurut waktu, v5 deterministik dengan namespace tetap) | 14.0.3 |
 | Jadwal (core) | rrule (ekspansi pengulangan), adhan (waktu sholat, parameter Kemenag) | 2.8.1, 4.4.6 |
 | i18n | i18next, react-i18next (id utama, en) | 27.2.10, 18.0.3 |
-| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache; v6: whiteboard_frames, whiteboard_frame_cache) | 4.4.7, 4.4.0 |
+| Offline | Dexie + dexie-react-hooks (outbox, outbox_dead, sync_cursors, kv; `kv.local-data-owner` = pemilik data lokal; `kv.sync.last-at` = waktu sinkron terakhir; v3: whiteboard_drafts, whiteboard_scene_cache, whiteboard_file_cache; v6: whiteboard_frames, whiteboard_frame_cache) | 4.4.7, 4.4.0 |
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
-| Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari), `shared/Ruler.tsx` (`Gauge`), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
-| Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
+| Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari atau jam), `FocusGarden.tsx` + `Plant.tsx` (kebun fokus, SVG), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
+| Animasi | gsap + @gsap/react (ScrollTrigger) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Editor buku sendiri | @tiptap/core · pm · starter-kit · extension-list · extension-table | 3.35.3 (MIT); dimuat saat sebuah buku dibuka |
 | Rumus | mathlive · mathjax | 0.111.4 (MIT) · 3.2.2 (Apache-2.0); dimuat saat lembar Rumus dibuka, tersedia offline |
@@ -43,7 +43,7 @@ lazy-breaker/
 ├── package.json · pnpm-workspace.yaml · tsconfig.base.json · .editorconfig · .gitattributes · .nvmrc
 ├── supabase/
 │   ├── config.jsonc                konfigurasi lokal (auth, redirect, sandi min 8, konfirmasi email)
-│   ├── migrations/                 33 migration (lihat §3)
+│   ├── migrations/                 35 migration (lihat §3)
 │   ├── functions/                  _shared/coach-core.js (bundle core, jangan diedit) · coach-weekly/index.ts (adaptor Deno) · storage-cleanup/index.ts (pembersih file yatim)
 │   ├── tests/                      pgTAP: 000_setup + 26 file (284 tes)
 │   └── seed.sql
@@ -70,16 +70,16 @@ lazy-breaker/
 │       │   ├── stores/ui-store.ts  tema, bahasa (Zustand + persist "lb-ui")
 │       │   └── theme/use-theme.ts
 │       ├── features/schedule/      routes/ (Subpages: jadwal baru, rincian, ubah; MeetingPages; /schedule dialihkan ke tab Jadwal;
-│       │                           ScheduleSettingsPage = /settings/schedule), components/ (SchedulePanel = tab Jadwal, ReminderCard, TodayNow = panel "Sekarang" + DayRuler,
-│       │                           TodayNext, TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
+│       │                           PrayerSettingsPage = /settings/prayer), components/ (SchedulePanel = tab Jadwal, PrayerSettings + PrayerTimesSheet + SleepSettings + ReminderSettings = isi Pengaturan, ZoneNote = pertanyaan zona waktu, ReminderCard, TodayFlow = alur hari (Rail + TodayNow + yang berikutnya),
+│       │                           TodayNotes, Note, OccurrenceItem, CalendarViews, CalendarNav, ConflictSection, ConflictList,
 │       │                           NewSchedule, EditSchedule, DraftEditor + WhenFields = satu formulir, FirstSchedule = contoh jadwal pertama, MarkOccurrence, ScopeSheet),
 │       │                           lib/ (hooks, use-today, settings, draft, prefill = isian awal, calendar-address = tampilan & tanggal di alamat, actions, describe, links, time, use-checkin)
-│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow/Next/Notes), productivity (StartFocusButton,
+│       ├── features/today/         TodayPage menyusun bagian dari fitur lain: schedule (TodayNow + SkyScene/TodayNext/Notes), productivity (AddTaskButton, TrackTime + TrackCard = lingkaran pencatat waktu,
 │       │                           TodayProgress, TodayTasks), guard (TodayLeisure), finance (TodayFinance), spaces
 │       │                           (TeamPresenceCards) + components/GettingStarted dan lib/use-getting-started (Mulai di sini)
-│       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Fokus, Tugas, Buku, Tim lewat ?view=; BoardPage, StatsPage,
-│       │                           ProductivitySettingsPage), components/ (Fokus: LogPanel, StartForm, BreakSwitch, RunningPanel, TimeLog, TimerHost + TimerBar · Tugas: TasksPanel, QuickTask, TaskList, BoardList,
-│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · TargetSettings = target di /settings/coach), lib/ (timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
+│       ├── features/productivity/  routes/ (FocusPage = tab Jadwal, Tugas, Buku lewat ?view=; TeamPage = /spaces/:id, LogPage = /focus/log, BoardPage = pengalih alamat papan, StatsPage,
+│       │                           FocusSettingsPage = /settings/focus), components/ (Waktu: TimerPanel, RunningPanel, TodayFocus, LogPanel, TimeLog, BreakSwitch, TimerHost + TimerBar · Tugas: ClimbHero + MountainScene + TodayCount = pendakian tugas hari ini, TasksPanel, QuickTask, TaskList, SpaceBoard = papan di Produktif dan tim · TeamHome = halaman tim,
+│       │                           BoardView, CardTile, CardHost + CardDetail + CardForm = rincian di tempat · FocusSettings, TargetSettings, ActivityTypes, TypeSheet = /settings/focus), lib/ (counting = "dihitung untuk target", timer-store, break-reminders, use-idle-watch, card-draft, use-task-list, board-actions, …)
 │       ├── features/books/         routes/ (BookNotesPage = /books/notes, BookDetail, Reader), components/ (ReadingPanel = bacaan di tab Buku, BooksView,
 │       │                           CatalogSheet (kelola katalog, admin), AdminPasswordForm, BookCover, AnnotationList, CatalogForm, ReaderLoader,
 │       │                           PdfReader, EpubReader, ReaderParts, ReaderToolbar, ReaderSettingsPanel, NotesPanel,
@@ -87,27 +87,31 @@ lazy-breaker/
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
+│       ├── features/notices/       halaman /notices, panel & lonceng Pemberitahuan (About #264)
 │       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
-│       ├── features/settings/      routes/ (Settings = tiga kelompok, Account, Sync, Reminders, Permissions, Appearance, Help), components/ (ProfileSection,
-│       │                           LoginSection, SignOutCard, ExportSection, DeadItem), lib/ (use-phone-permissions = 8 izin Android, appearance)
-│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (PhonePreview, LandingSections),
-│       │                           lib/ (downloads: tautan unduhan dari env, web-trial: penanda "Coba via web")
+│       ├── features/settings/      routes/ (Settings = daftar bagian, General, Reminders, Account = Akun & data, Permissions, Help), components/ (SectionList, EmailSheet, PasswordSheet,
+│       │                           ZoneRow, SignOutRow, RejectedChanges, ExportRow, Question), lib/ (use-section-notes = pilihan yang sedang berlaku per bagian, use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
+│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (HeroScene = bukit, ayunan, dan langit sesuai jam, Features = jalan setapak,
+│       │                           Devices = laptop dan HP berisi tampilan asli, LandingSections = unduhan dan penutup, Sketch = gambar dan bingkai goresan),
+│       │                           lib/ (sky-path = letak matahari, day-line = sisa hari, use-landing-motion), paper.css = tema kertas, assets/ (art.json, kertas.webp,
+│       │                           bintik.webp, huruf: `node apps/app/brand/landing/generate.js`; app-*.webp = tampilan aplikasi: `e2e/landing-shot.spec.ts`)
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
-│       │                           NotebooksPanel = tab Buku, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
-│       ├── features/spaces/        routes/ (SpacePage = pembuka tab Tim, SpaceSettingsPage, InvitePage, InviteByIdPage), components/ (SpaceSwitcher, TeamPanel = tab Tim, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
-│       │                           CreateSpaceSheet, SpaceDetail, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
-│       │                           PendingInviteRedirect, SelectField), lib/ (hooks, active-space-store, errors, pending-invite, use-join-space)
-│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardsPanel = papan tulis di tab Buku, WhiteboardEditor, LayersPanel + LayerActions, StylePanel + StyleFields, PenOverlay, NewWhiteboardSheet,
+│       │                           NotebookTile + NotebookCover = buku di rak kayu (shared/Plank, shelf-class), NewNotebook, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
+│       ├── features/spaces/        routes/ (SpacesPage = daftar tim, InvitePage, InviteByIdPage), components/ (JoinByLink, TeamPanel = panel anggota + pengaturan, TeamSettings, MemberFaces = foto bertumpuk, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store
+│       │                           CreateSpaceSheet, InviteSection, InviteConsent, TokenInvite, SpaceEventsHost,
+│       │                           PendingInviteRedirect, SelectField), lib/ (hooks, team-link, errors, pending-invite, use-join-space)
+│       ├── features/team-money/    keuangan tim (About #251): components/ (TeamMoneyPanel, EntrySheet, ProjectSheet), lib/use-team-money; dimuat saat tab Keuangan tim dibuka
+│       ├── features/workspace/     routes/ (EditorPage), components/ (WhiteboardTile = papan di rak, NewWhiteboard = buat + buka berkas, WhiteboardEditor, LayersPanel + LayerActions, StylePanel + StyleFields, PenOverlay, NewWhiteboardSheet,
 │       │                           RenameSheet, TableSheet, FormulaSheet, SaveIndicator, ExportSheet, WhiteboardThumbnail,
 │       │                           FramePicker, FrameCover, BlobImage, DesignPanel), lib/ (design-items, saver, hooks, actions, linked-frame,
 │       │                           use-whiteboard-session, use-pending-flush, scene-signature, use-is-dark, template-icons,
 │       │                           render: PNG/SVG/thumbnail, export: ekspor & impor, excalidraw-assets,
 │       │                           formula-engine: MathLive + MathJax, formula-keys: isi papan ketik), workspace.test.tsx
 │       ├── features/finance/       **5D:** routes/ (FinancePage, HistoryPage, ExpensePage, IncomePage, RulesPage = Pembagian uang, GoalsPage, ReportPage,
-│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketRows, PocketSheet, MoveSheet = semua pemindahan uang,
-│       │                           HistoryRows, ExpenseForm, IncomeForm, AmountField + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, …),
+│       │                           FinanceSettingsPage = /settings/finance), components/ (FinanceSync, TodayFinance, FinancePanel, PocketShelf + MoneyJar = rak toples, PocketSheet, MoveSheet = semua pemindahan uang,
+│       │                           HistoryRows, ExpenseForm, IncomeForm, AmountHead + Keypad, SharingForm + PocketRuleSheet, GoalItem + GoalSheet, SpendingBars, MonthBars, SalaryFields, FinanceReminders = di /settings/reminders, …),
 │       │                           lib/ (format rupiah, use-finance, pockets, goals, entry-text, actions, rules-draft); data uji di src/test/finance-data.ts
-│       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: AlarmOverview dari wakeup, LockSection, SilenceSection; GuardStatsPage = Waktu Santai;
+│       ├── features/guard/         routes/ (GuardPage = halaman Alarm & Kunci: AlarmOverview dari wakeup (AlarmHero + AlarmDial = jam beker), LockSection, SilenceSection; GuardStatsPage = Waktu Santai;
 │       │                           GuardAppsPage, GuardSetupPage, GuardSettingsPage = /settings/guard), components/ (GuardSync + dialog Fokus dihentikan, GuardSetup, AppsStep,
 │       │                           AppRow + AppLimitSheet, WeekStats, AllowanceRows, RuleSection dan bagian pengaturannya, SilenceSheet + SilencePicker, BlockRoot + BlockScreenView = layar blokir
 │       │                           Windows di /block), lib/ (sync, use-guard-sync, use-sound-sync, use-guard-data, silence, summary, apps,
@@ -117,9 +121,9 @@ lazy-breaker/
 │       │                           lib/ (hooks, alarm-draft = isian dan nilai awalnya, describe = kalimat "kapan berbunyi", format, sync, use-wake-sync, preview-sound)
 │       ├── vendor/foliate-js/      salinan resmi foliate-js (tidak diubah) + stub + .d.ts; README berisi SHA-256
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
-│       │                           workspace, books, guard, wakeup, coach, settings (+ Akun, Sinkronisasi),
+│       │                           workspace, books, guard, wakeup, coach, settings,
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), ProductiveSettingsTabs, Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark,, MainPanel (panel gelap satu-satunya di sebuah halaman), DayColumns (batang per hari dengan bacaannya), SetupStep + use-steps (langkah izin di alamat `?step=`), AskBeforeLeaving (tanya sebelum membuang isian), AppOnlyNotice (yang hanya bekerja di aplikasi), with-current (nilai lama tetap ada di daftar pilihan)
+│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), RowArrow, time-zones + ZoneSelect (zona waktu dengan nama kota), Headline (angka besar di awal halaman), Bar (bilah halus), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark, PictureHead (judul atau angka di samping gambar) + pictures/ (gambar tiap topik, CabinScene, BalloonScene), SectionPicture, SettingRows (SelectRow, DateRow, TextRow, …), DayColumns (batang per hari dengan bacaannya), SetupStep + use-steps (langkah izin di alamat `?step=`), AskBeforeLeaving (tanya sebelum membuang isian), AppOnlyNotice (yang hanya bekerja di aplikasi), with-current (nilai lama tetap ada di daftar pilihan)
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
@@ -127,7 +131,7 @@ lazy-breaker/
 └── packages/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
     │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
-    │                               ruler/ (gauge, dayRuler, placeNames: hitungan garis ukur), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
+    │                               sky/ (skyAt: letak matahari dan bulan menurut jam), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/CSV, progress = 7 hari + pembandingnya, 12 minggu, jam fokus, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, alarm, dan kunci),
@@ -158,7 +162,7 @@ lazy-breaker/
 │   ├── core/             time · schedule · guard · productivity · wakeup · workspace · ids · schemas · fixtures
 │   ├── db/               supabase client · dexie · sync · repositories · database.types.ts
 │   ├── platform/         ports · adapters/{web,android,desktop}
-│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet charcoal + putih + abu netral + biru langit, token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 8 dan 10 px, lencana 4 px (About #165); varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
+│   └── ui/               komponen design system gaya Garis Ukur (About #163, aturan di docs/gaya-desain.md; theme.css: palet biru + langit + putih (About #271), warna alam di token `--day-*`, `--night-*`, `--plant-*`, `--petal-*`, `--jar-*`, `--clock-*`, `--mail-*` (About #272), `--peak-*`, `--trail-*`, `--wood*`, `--done` (About #273), token panel `--ink-panel-*` lewat kelas `ink-panel`, garis `--tick*`, warna data `--series-*`, sudut 8 dan 10 px, lencana 4 px (About #165); varian Tailwind `can-hover:` untuk perangkat bermouse, dipakai sidebar)
 ├── supabase/             config.toml · migrations/ · functions/coach-weekly/ · functions/storage-cleanup/ · tests/ · seed.sql
 ├── docs/blueprint/       01–12 + sql/
 ├── docs/manual-tests/    langkah uji manual per fase (fase-3-jadwal.md)
@@ -177,6 +181,9 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `space_members` | space_id, user_id, role (owner/admin/editor/viewer), consented_at, joined_at | unik (space_id, user_id); Ruang Pribadi hanya 1 anggota; RLS isi ruang memakai `is_space_member(space_id, min_role)` |
 | `space_invites` | space_id, user_id (pengundang), email (null = tautan), role (admin/editor/viewer), token_hash (SHA-256), expires_at, max_uses, used_count, revoked_at | **5B, tidak disinkronkan** (online saja). Dibuat lewat RPC `create_space_invite`; dibaca & dicabut owner/admin |
 | `card_comments` | space_id, card_id, user_id (penulis), body, mentions uuid[] | **5B.** FK (card_id, space_id); semua anggota (termasuk viewer) boleh berkomentar; ubah/hapus hanya penulis |
+| `card_attachments` | space_id, card_id, user_id, name, url **atau** file_path, mime_type, size_bytes | **About #249.** FK (card_id, space_id); anggota melihat, editor ke atas menambah/menghapus; tautan hanya http(s); berkas di bucket `card-files` `{space_id}/{card_id}/…` (10 MB) |
+| `space_projects` | space_id, user_id (pembuat), name, budget (rupiah, null) | **About #251.** Semua anggota melihat; tulis: admin ke atas |
+| `space_money` | space_id, user_id (pencatat), project_id (null = Umum), card_id, kind (in/out), amount, entry_date, note, receipt_path/name/type | **About #251.** FK (project_id, space_id) dan (card_id, space_id), set null; tulis lewat `can_write_space_money`: admin semuanya, editor hanya `in` miliknya; nota di bucket `space-receipts` `{space_id}/{user_id}/…` (10 MB, gambar/PDF) |
 | `space_activity` | space_id, user_id (pelaku), kind, ref_table, ref_id, payload | **5B.** Hanya ditambah, ditulis trigger (kartu dibuat/dipindah/selesai/ditugaskan, komentar, anggota masuk/keluar/dikeluarkan/ganti peran); dibaca anggota |
 | `events` | kind, start_date, start_time, duration_minutes, rrule, until_date, anchor_event_id, anchor_offset_minutes, priority, guard_mode, reminder_offsets | self (step → anchor), → event_exceptions, checkins, wake_alarms |
 | `event_exceptions` | event_id, occurrence_date, action, new_start_time | → events |
@@ -207,7 +214,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | View | `v_daily_productivity`, `v_daily_quota` | security_invoker |
 
 **Storage:** `book-files` (maks 50 MB, PDF/EPUB), `book-covers` (maks 5 MB, JPEG/PNG/WebP): file di folder `catalog/` (baca: semua pengguna login; tulis: admin terkonfirmasi). `whiteboard-files`, `avatars`: privat, path `{user_id}/…`. Whiteboard: `{pengunggah}/{board}/scene-v{n}-{acak}.blb`, `frame-{acak}.png` (sampul kartu), `thumb-v{n}-{acak}.png`, `img-{fileId}.{ext}` (About #88); anggota ruang membaca berdasarkan id papan di folder kedua (About #176).
-**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–21 **sudah diterapkan ke project cloud** (1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
+**Migration** (`supabase/migrations/`, diterapkan berurutan; isinya identik dengan 02-database §6). Migration 1–35 **sudah diterapkan ke project cloud** (2 terakhir pada 2026-12-31, 12 sebelumnya pada 2026-12-29; 1–16 pada 2026-12-06, ruang & whiteboard & ruang tim 2026-12-07, tracking tim 2026-12-10, keuangan 2026-12-14); jangan diedit lagi, ubah skema lewat migration baru:
 
 | File | Isi |
 |---|---|
@@ -243,6 +250,8 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000005_notebooks.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `notebooks`, `notebook_pages` + trigger `notebook_page_before_write` (gabung per kotak, isi `plain_text`), bucket `notebook-files` (5 MB, gambar), `storage_orphans` mengenal bucket itu (About #182) |
 | `20261225000006_profile_books.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `space_member_profile` menambah `books_written` (jumlah buku yang ditulis; hanya bila anggota mengizinkan angkanya terlihat) |
 | `20261225000007_design_components.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `design_components` (Komponen saya) + RLS pemilik + Realtime (About #192) |
+| `20261229000001_card_attachments.sql` | `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
+| `20261229000002_space_money.sql` | `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 32 file, 374 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
@@ -255,12 +264,15 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Fase 2:** `BookFilesPort` (`get`, `put`, `remove`, `keys`, `size`, `clear`) untuk file buku yang tersedia offline. Adapter web memakai IndexedDB `lazy-breaker-files` (store `book_blobs`); Android & Windows sementara memakai adapter web yang sama. Dikosongkan saat keluar akun.
 
 **Fase 3 (pengingat):** `NotificationsPort` = `setup(texts)` (channel & label tombol dari i18n), `checkPermission`, `requestPermission`, `checkExactAlarm`, `openExactAlarmSettings`, `replacePlan(items)` (ganti seluruh rencana, idempoten), `cancelAll`, `onAction` (`tap`/`done`/`snooze`/`skip` + `data.key` = kunci kejadian).
-- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian`/`ruang`/`coach` (importance 4/4/5/3/3), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian`/`uang`/`tugas`/`ruang`/`coach` (importance 4/4/5/4/4/3/3), tipe aksi `lb-reminder` (Selesai, Tunda, Lewati), `lb-task` (Tandai selesai), `lb-bill` (Catat sudah dibayar), `largeIcon` `res/drawable-nodpi/ic_notice_*.png`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
+
+**Pemberitahuan (About #264):** `kv.notices.log` = pengingat yang sudah lewat 14 hari terakhir dan yang direncanakan, `kv.notices.read` = `{before, ids}`; keduanya per perangkat. Kabar tim dibaca langsung dari `space_activity`, saran dari `coach_reports`. Pengingat tugas membawa `data.href`. Pengingat tagihan membawa `data.amount`. `NotificationActionEvent.shown` = judul dan isi yang tampil, dipakai Tunda. Adapter Android memasang satu pendengar native lalu meneruskannya ke semua (About #269).
 
 **Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
 - Papan tulis: perubahan yang belum jadi draf saat halaman mati dicatat di localStorage `lb:board-draft:{akun}:{papan}` (`packages/core/src/workspace/draft-note.ts`), dipulihkan `saver.open`/`restore`, dan dihapus saat keluar dari akun (About #197).
+- Papan terakhir tiap ruang disimpan di localStorage `lb-tasks` (About #243, #257).
 - Timer Produktif: status jeda, konfirmasi "masih jalan", dan interaksi terakhir per sesi disimpan di localStorage `lb-timer` (About #76); sesinya sendiri ada di `activity_sessions` sejak mulai.
 
 **Fase 5C (idle & Realtime):**
@@ -289,7 +301,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 - CSP produksi & dev di `tauri.conf.json` (`app.security`); diuji dengan `pnpm test:e2e:csp` (About #122).
 
 - `WakeAlarmPort` (`packages/platform/src/ports/wake-alarm.ts`, About #125): `isSupported`, `getPermissionStatus` → `{exactAlarm, fullScreenIntent, notifications, camera}`, `openPermissionSettings(type)`, `applyConfig(config)` (konfigurasi `WAKE_CONFIG_VERSION = 1` dari `buildWakeNativeConfig`), `getStatus` → `{configGeneratedAt, next}`, `testRing({alarmId?, seconds, sound?, volumePercent?})` (dua yang terakhir untuk tombol Dengarkan), `pullLogs(since)` → `{logs, cursor}` (divalidasi `wakeLogRecordSchema`), event `onDismissed({logId})`. Adapter Android: plugin Capacitor **`WakeAlarm`** (`openPermissionSettings({type})`, `applyConfig({config})`, `pullLogs({since})`, listener `wakeDismissed`). Web/Windows: tidak didukung (daftar alarm tetap bisa diedit).
-- `PrintPort.print(title)` (`ports/print.ts`, About #183): web dan Windows `window.print()`, Android plugin `Print` (`.../lazybreaker/print/PrintPlugin.kt`, `PrintManager` + adapter WebView, A5).
+- `PrintPort.print(title)` (`ports/print.ts`, About #183): web dan Windows `window.print()`, Android plugin `Print` (`.../lazybreaker/print/PrintPlugin.kt`, `PrintManager` + adapter WebView, folio 215 × 330 mm).
 - `SoundModePort` (`ports/sound-mode.ts`, About #169, Android saja): `isSupported`, `hasAccess`, `openAccessSettings`, `applyConfig(config)` (`SOUND_CONFIG_VERSION = 1` dari `buildSoundConfig`, 7 hari). Kotlin `.../sound/`: `SoundModePlugin` (nama Capacitor `SoundMode`), `SoundController` (aturan Jangan Ganggu sendiri; mode dering untuk getar), `SoundReceiver` (awal/akhir jadwal, boot), `SoundStore`, `SoundPlan` (keputusan murni, JUnit). Izin `ACCESS_NOTIFICATION_POLICY`. Kunci `kv`: `sound-config-applied`.
 - `user_settings.guard.allowedNames` = `{id aplikasi: nama}`, supaya daftar "Selalu boleh dibuka" menulis nama aplikasinya di semua perangkat (tidak dikirim ke AI Coach); `user_settings.guard.autoSilence` = `{enabled, categories, events, allowStarredCalls, allowRepeatCallers}`; `user_settings.wakeup.alarmMute` = `{until, mode}` atau `null`.
 - Kunci Dexie `kv` Wake Up: `wake-config-applied` (sidik konfigurasi terakhir), `wake-pull-cursor`.

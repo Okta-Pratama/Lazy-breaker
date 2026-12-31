@@ -1,36 +1,32 @@
-import { Skeleton } from '@lazy-breaker/ui';
+import { Button, Skeleton } from '@lazy-breaker/ui';
+import { Settings2 } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ReadingPanel } from '@/features/books';
-import { NotebooksPanel } from '@/features/notebooks';
 import { SchedulePanel } from '@/features/schedule';
-import { MyInvites, SpaceSwitcher, TeamPanel, useActiveSpace } from '@/features/spaces';
-import { WhiteboardsPanel } from '@/features/workspace';
+import { MyInvites, useMySpaces } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
-import { PAGE_CLASS } from '@/shared/Page';
-import { useDocumentTitle } from '@/shared/use-document-title';
-import { FocusSettingsButton } from '../components/FocusSettingsButton';
-import { LogPanel } from '../components/LogPanel';
+import { settingsPath } from '@/shared/settings-sections';
+import { PageHeader, PAGE_CLASS } from '@/shared/Page';
+import type { BackState } from '@/shared/use-back-to';
+import { ShelfPanel } from '../components/ShelfPanel';
 import { TasksPanel } from '../components/TasksPanel';
-import { TeamSchedule } from '../components/TeamSchedule';
 import { useTimerStore } from '../lib/timer-store';
-import { focusViewOf, focusViews, type FocusView } from '../lib/views';
+import { FOCUS_VIEWS, focusViewOf } from '../lib/views';
 
 /**
- * Produktif: satu pintu untuk jadwal, timer, papan tugas, buku, dan ruang tim (About #166, #172).
- * Jadwal, Tugas, papan tulis, dan Tim mengikuti ruang aktif; Fokus dan Bacaan selalu milikku.
+ * Produktif: jadwal, tugas beserta timernya, dan buku milikku. Tugas dan rapat dari tim ikut tampil
+ * dengan nama timnya; pekerjaan tim selebihnya ada di halaman tim itu (About #243, #244).
  */
 export function Component() {
   const { t } = useTranslation();
-  useDocumentTitle(t('focus.title'));
   const [params, setParams] = useSearchParams();
   const { pathname, search } = useLocation();
-  const here = `${pathname}${search}`;
-  const active = useActiveSpace();
-  const team = active?.kind === 'team';
-  const view = focusViewOf(params, team);
-  // Di PC tombol milik isi tab duduk sebaris dengan tabnya; isinya diisi lewat portal.
+  const personal = useMySpaces()?.find((s) => s.kind === 'personal');
+  const view = focusViewOf(params);
+  const settings = view === 'schedule' ? 'prayer' : 'focus';
+  // Di PC tombol milik isi tab duduk di kepala halaman; diisi lewat portal.
   const [actions, setActions] = useState<HTMLElement | null>(null);
 
   // `/focus?start=25` dari layar blokir: buka lembar mulai sesi, lalu hapus parameternya.
@@ -39,55 +35,63 @@ export function Component() {
   useEffect(() => {
     if (startParam === null) return;
     requestStart({ cardId: null, activityTypeId: null, spaceId: null, immediate: false });
-    setParams({ view: 'log' }, { replace: true });
+    setParams({ view: 'boards' }, { replace: true });
   }, [startParam, requestStart, setParams]);
 
+  const back: BackState = { back: `${pathname}${search}` };
   return (
     <div className={PAGE_CLASS}>
-      {/* Di HP nama ruangnya satu baris kecil di bawah judul; di PC tombol di sampingnya. */}
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[1fr_auto_auto]">
-        <h1 className="text-2xl leading-[1.2] font-semibold tracking-tight">{t('focus.title')}</h1>
-        <SpaceSwitcher className="max-sm:order-1" />
-        <FocusSettingsButton active={active} view={view} back={here} />
-      </header>
+      <PageHeader
+        compact
+        title={t('focus.title')}
+        section={t(`focus.views.${view}`)}
+        actions={
+          <>
+            <div ref={setActions} className="hidden items-center gap-3 empty:hidden lg:flex" />
+            <Button
+              asChild
+              variant="outline"
+              size="icon"
+              className="max-sm:-mr-3 max-sm:border-transparent max-sm:bg-transparent"
+            >
+              <Link
+                to={settingsPath(settings)}
+                state={back}
+                aria-label={t('settings.open', { name: t(`settings.sections.${settings}`) })}
+              >
+                <Settings2 aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              </Link>
+            </Button>
+          </>
+        }
+      />
       <MyInvites />
-      <div className="mt-4 flex items-center justify-between gap-6 sm:mt-6">
-        <div className="min-w-0 max-sm:flex-1">
-          <ChoiceGroup<FocusView>
-            name="focus-view"
-            legend={t('focus.views.label')}
-            variant="tabs"
-            // Lima tab harus muat di layar 320px, juga dalam bahasa Inggris.
-            className="max-sm:[&>label]:px-1"
-            value={view}
-            onChange={(next) =>
-              setParams(next === 'schedule' ? {} : { view: next }, { replace: true })
-            }
-            options={focusViews(team).map((v) => ({ value: v, labelKey: `focus.views.${v}` }))}
-          />
-        </div>
-        <div ref={setActions} className="hidden shrink-0 items-center gap-3 lg:flex" />
+      {/* Di layar bersidebar bagiannya dipilih di sidebar (About #258). */}
+      <div className="mt-4 sm:hidden">
+        <ChoiceGroup
+          variant="tabs"
+          className="[&>label]:px-1"
+          name="focus-view"
+          legend={t('focus.views.label')}
+          value={view}
+          onChange={(next) =>
+            setParams(next === 'schedule' ? {} : { view: next }, { replace: true })
+          }
+          options={FOCUS_VIEWS.map((v) => ({ value: v, labelKey: `focus.views.${v}` }))}
+        />
       </div>
 
       <div className="mt-4 sm:mt-6">
-        {active ? (
+        {personal ? (
           <Suspense fallback={<Skeleton className="h-32 w-full" />}>
-            {view === 'schedule' && !team ? <SchedulePanel actions={actions} /> : null}
-            {view === 'schedule' && team ? (
-              <TeamSchedule key={active.space.id} active={active} actions={actions} />
-            ) : null}
-            {view === 'log' ? <LogPanel inTeam={team} /> : null}
-            {view === 'boards' ? <TasksPanel key={active.space.id} active={active} /> : null}
+            {view === 'schedule' ? <SchedulePanel actions={actions} /> : null}
+            {view === 'boards' ? <TasksPanel mine={personal} /> : null}
             {view === 'books' ? (
               <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
-                <div className="flex min-w-0 flex-col gap-10">
-                  <NotebooksPanel />
-                  <WhiteboardsPanel />
-                </div>
+                <ShelfPanel mine={personal} />
                 <ReadingPanel />
               </div>
             ) : null}
-            {view === 'team' ? <TeamPanel key={active.space.id} mine={active} /> : null}
           </Suspense>
         ) : (
           <Skeleton className="h-32 w-full" aria-busy="true" />

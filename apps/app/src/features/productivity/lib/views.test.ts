@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { focusViewOf, focusViews } from './views';
+import { focusViewOf, teamViewOf } from './views';
 
-const view = (query: string, team = false) => focusViewOf(new URLSearchParams(query), team);
+const view = (query: string) => focusViewOf(new URLSearchParams(query));
 
 describe('tab Produktif dari alamat', () => {
   it('tanpa keterangan membuka Jadwal', () => {
@@ -9,18 +9,24 @@ describe('tab Produktif dari alamat', () => {
     expect(view('view=tidak-ada')).toBe('schedule');
   });
 
-  it('alamat papan tulis yang lama sampai di Buku (About #166)', () => {
+  it('alamat tab yang lama sampai di tempat barunya (About #166, #243)', () => {
     expect(view('view=whiteboards')).toBe('books');
+    expect(view('view=log')).toBe('boards');
   });
 
-  it('ajakan mulai fokus dari layar blokir membuka Fokus, apa pun tabnya', () => {
-    expect(view('start=25')).toBe('log');
-    expect(view('view=boards&start=25')).toBe('log');
+  it('ajakan mulai fokus dari layar blokir membuka timer, apa pun tabnya', () => {
+    expect(view('start=25')).toBe('boards');
+    expect(view('view=books&start=25')).toBe('boards');
   });
+});
 
-  it('tab Tim hanya ada di ruang tim', () => {
-    expect(view('view=team', true)).toBe('team');
-    expect(view('view=team')).toBe('schedule');
-    expect(focusViews(false)).toEqual(['schedule', 'log', 'boards', 'books']);
+describe('tab halaman tim dari alamat', () => {
+  it('tanpa keterangan membuka Tugas', () => {
+    expect(teamViewOf(new URLSearchParams(''))).toBe('boards');
+    expect(teamViewOf(new URLSearchParams('view=schedule'))).toBe('boards');
+    expect(teamViewOf(new URLSearchParams('view=meetings'))).toBe('meetings');
+    expect(teamViewOf(new URLSearchParams('view=money'))).toBe('money');
+    // Alamat lama tab Anggota: panelnya terbuka di atas tugas.
+    expect(teamViewOf(new URLSearchParams('view=people'))).toBe('boards');
   });
 });

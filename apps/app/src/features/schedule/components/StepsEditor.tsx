@@ -11,6 +11,7 @@ import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { startOf, useBackState } from '@/shared/use-back-to';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoableAction } from '@/shared/use-undoable';
+import { TrailPicture } from '@/shared/pictures/TrailPicture';
 import { clockPlus, formatWallClock, shortClock } from '../lib/time';
 
 interface StepDraft {
@@ -119,6 +120,7 @@ export function StepsEditor({
 
   return (
     <Page
+      picture={<TrailPicture />}
       title={t('schedule.steps.title')}
       description={t('schedule.steps.for', { title: anchor.title, time: anchorTime })}
       backTo={origin.back}

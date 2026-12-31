@@ -14,6 +14,7 @@ import { useRepository } from '@/app/data/hooks';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { useUndoableAction } from '@/shared/use-undoable';
+import { SplitPicture } from '@/shared/pictures/SplitPicture';
 import { formatRupiah, parseRupiah } from '../lib/format';
 import { perDayAfterMove, pocketName } from '../lib/pockets';
 import type { FinanceState } from '../lib/use-finance';
@@ -185,7 +186,9 @@ function MoveForm({
   if (closed || !from || !to) {
     return (
       <>
-        <SheetHeader closeLabel={t('common.close')}>{title}</SheetHeader>
+        <SheetHeader picture={<SplitPicture />} closeLabel={t('common.close')}>
+          {title}
+        </SheetHeader>
         <SheetDescription className="mt-0">
           {closed
             ? t('finance.move.closed', {
@@ -206,7 +209,9 @@ function MoveForm({
 
   return (
     <form className="contents" onSubmit={(e) => void submit(e)} noValidate>
-      <SheetHeader closeLabel={t('common.close')}>{title}</SheetHeader>
+      <SheetHeader picture={<SplitPicture />} closeLabel={t('common.close')}>
+        {title}
+      </SheetHeader>
       <SheetDescription className="sr-only">{t('finance.move.hint')}</SheetDescription>
       <div className="flex flex-wrap gap-4">
         <SelectField

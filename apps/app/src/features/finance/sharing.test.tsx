@@ -131,8 +131,8 @@ describe('Pembagian uang', () => {
         { from_pocket_id: hiburan.id, to_pocket_id: makan.id, amount: 350_000 },
       ]),
     );
-    const remaining = await screen.findByRole('region', { name: 'Sisa uang' });
-    expect(await within(remaining).findByText('Sisa Rp950.000')).toBeInTheDocument();
+    const remaining = await screen.findByRole('region', { name: 'Sisa tiap pos' });
+    expect(await within(remaining).findAllByText('Rp950.000')).toHaveLength(2);
 
     await router.navigate('/finance/rules');
     await user.click(await screen.findByRole('button', { name: /1 pos diarsipkan/ }));
@@ -210,14 +210,14 @@ describe('Laporan dan Pengaturan Keuangan', () => {
     await waitFor(() => expect(field).toHaveValue('25'));
   });
 
-  it('pengingat memakai sakelar; jamnya muncul hanya saat catatan malam menyala', async () => {
-    const { user, db } = await setup('/settings/finance');
-    const evening = await screen.findByRole('switch', { name: 'Catatan malam' });
+  it('pengingat memakai sakelar; jamnya muncul hanya saat pengingatnya menyala', async () => {
+    const { user, db } = await setup('/settings/reminders');
+    const evening = await screen.findByRole('switch', { name: 'Catat uang keluar' });
     const wasOn = evening.getAttribute('aria-checked') === 'true';
     if (wasOn) await user.click(evening);
-    await waitFor(() => expect(screen.queryByLabelText('Jam catatan malam')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Jam diingatkan')).toBeNull());
     await user.click(evening);
-    expect(await screen.findByLabelText('Jam catatan malam')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Jam diingatkan')).toBeInTheDocument();
     expect((await db.rows('user_settings').get(TEST_USER))?.finance).toMatchObject({
       eveningReminder: { enabled: true },
     });

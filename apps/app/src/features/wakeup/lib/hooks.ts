@@ -3,11 +3,13 @@ import {
   nextAlarm,
   nextRing,
   PRAYER_ORDER,
+  sleepBefore,
   switchAlarm,
   type AlarmListItem,
   type AlarmMute,
   type AlarmTimesContext,
   type RowOf,
+  type SleepSpan,
   type WakeupSettings,
 } from '@lazy-breaker/core';
 import { useLiveRows, type LazyBreakerDb, type Repository } from '@lazy-breaker/db';
@@ -103,6 +105,10 @@ export interface Alarms {
   next: AlarmListItem | null;
   /** Bunyi berikutnya sebuah alarm, termasuk yang belum disimpan. */
   ringOf: (alarm: RowOf<'wake_alarms'>) => Date | null;
+  /** Bunyi pertama sesudah [at], mis. setelah bungkamnya selesai. */
+  nextAfter: (at: Date) => Date | null;
+  /** Tidur yang diakhiri alarm pada [at]; `null` tanpa jadwal tidur atau untuk alarm siang. */
+  sleepOf: (at: Date) => SleepSpan | null;
   timeZone: string;
   hasLocation: boolean;
   /** Jadwal yang masih ada, menurut id. */
@@ -145,11 +151,14 @@ export function useAlarms(now: Date): Alarms | undefined {
         occurrences: [...near, ...later],
       };
     };
-    const items = listAlarms(alarms, meetings, timesFor(alarms, meetings));
+    const times = timesFor(alarms, meetings);
+    const items = listAlarms(alarms, meetings, times);
     return {
       items,
       next: nextAlarm(items),
       ringOf: (alarm) => nextRing(alarm, timesFor([alarm], {})),
+      nextAfter: (at) => nextAlarm(listAlarms(alarms, meetings, { ...times, now: at }))?.at ?? null,
+      sleepOf: (at) => sleepBefore(at, near),
       timeZone: ctx.timeZone,
       hasLocation: ctx.location !== null,
       events: new Map(rows.events.map((e) => [e.id, e])),

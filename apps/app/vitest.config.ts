@@ -2,6 +2,9 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+// Profil uji memakai WIB; di komputer berzona lain (CI memakai UTC) Hari Ini akan menanyakan zona.
+process.env.TZ = 'Asia/Jakarta';
+
 export default defineConfig({
   plugins: [react()],
   resolve: {

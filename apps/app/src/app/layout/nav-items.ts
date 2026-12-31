@@ -28,12 +28,19 @@ export interface NavItem {
 
 /** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
 export const navItems: readonly NavItem[] = [
-  { key: 'today', path: '/', icon: House, labelKey: 'nav.today', mobile: 'primary' },
-  // Satu menu untuk jadwal, timer, papan tugas, buku, papan tulis, dan ruang tim (About #166, #172).
+  {
+    key: 'today',
+    path: '/',
+    alsoAt: ['/notices'],
+    icon: House,
+    labelKey: 'nav.today',
+    mobile: 'primary',
+  },
+  // Jadwal, tugas dengan timernya, dan buku milikku (About #172, #243).
   {
     key: 'focus',
     path: '/focus',
-    alsoAt: ['/schedule', '/books', '/notebooks', '/workspace', '/spaces', '/invite'],
+    alsoAt: ['/schedule', '/books', '/notebooks', '/workspace'],
     icon: Target,
     labelKey: 'nav.focus',
     mobile: 'primary',
@@ -96,4 +103,10 @@ export function findActiveNavKey(pathname: string): string | undefined {
     }
   }
   return best?.key;
+}
+
+/** Tim yang halamannya sedang dibuka; `''` = daftar tim atau undangan, `null` = bukan soal tim. */
+export function activeTeamId(pathname: string): string | null {
+  if (matches('/invite', pathname)) return '';
+  return matches('/spaces', pathname) ? (pathname.split('/')[2] ?? '') : null;
 }

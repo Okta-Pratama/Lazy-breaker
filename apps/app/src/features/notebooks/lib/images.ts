@@ -6,7 +6,7 @@ import { useSyncStatus } from '@/app/data/hooks';
 import { useOnline } from '@/shared/use-online';
 import { usePagesRestored } from './page-rescue';
 
-/** Cukup tajam untuk dicetak A5, tanpa menyimpan foto kamera 5 MB utuh. */
+/** Cukup tajam untuk dicetak di folio, tanpa menyimpan foto kamera 5 MB utuh. */
 const MAX_SIDE = 1400;
 
 export async function shrinkImage(

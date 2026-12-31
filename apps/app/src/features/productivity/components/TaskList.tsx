@@ -1,5 +1,5 @@
 import { cn, ListRow, ROW_LINK_CLASS } from '@lazy-breaker/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { DoneToggle } from '@/shared/DoneToggle';
@@ -20,6 +20,7 @@ export function TaskList({
   onComplete,
   failed,
   placeOf,
+  controlOf,
 }: Omit<TaskListState, 'tasks' | 'complete'> & {
   tasks: MyTask[];
   /** Daftar pendek dulu; sisanya dibuka dengan satu ketukan (gaya-desain §1). */
@@ -27,6 +28,8 @@ export function TaskList({
   onComplete: TaskListState['complete'];
   /** Papan atau timnya, bila tidak jelas dari halamannya. */
   placeOf: (task: MyTask) => string | null;
+  /** Tombol di ujung kanan barisnya, mis. pencatat waktu. */
+  controlOf?: (task: MyTask) => ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
@@ -50,6 +53,8 @@ export function TaskList({
             <ListRow
               key={card.id}
               align="start"
+              narrowLead
+              control={controlOf?.(task)}
               lead={
                 doneColumn ? (
                   <DoneToggle

@@ -19,7 +19,6 @@ export function CardTime({
   const { t, i18n } = useTranslation();
   const types = useAllTypes();
   const [showAll, setShowAll] = useState(false);
-  if (sessions.length === 0) return null;
   const now = new Date();
   const sorted = [...sessions].sort((a, b) => b.started_at.localeCompare(a.started_at));
   const hidden = showAll || sorted.length <= SHORT_LIST + 1 ? 0 : sorted.length - SHORT_LIST;
@@ -35,15 +34,18 @@ export function CardTime({
   });
   return (
     <section aria-labelledby="card-time-history">
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <h3 id="card-time-history" className="text-sm font-medium">
-          {t('focus.log.cardHistory')}
-        </h3>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {t('focus.log.dayTotal', { time: formatSpent(total, t) })}
-        </span>
-      </div>
-      <ul>
+      <h3 id="card-time-history" className="font-semibold">
+        {t('focus.log.cardHistory')}
+      </h3>
+      {total >= 60 ? (
+        <p className="text-[1.625rem] leading-tight font-semibold tracking-tight tabular-nums">
+          {formatSpent(total, t)}
+        </p>
+      ) : null}
+      {sessions.length === 0 ? (
+        <p className="mt-1 text-sm text-muted-foreground">{t('focus.card.noTime')}</p>
+      ) : null}
+      <ul className="mt-1.5">
         {sorted.slice(0, sorted.length - hidden).map((s) => (
           <ListRow
             key={s.id}

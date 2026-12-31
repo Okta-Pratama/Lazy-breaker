@@ -255,6 +255,28 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
     assignee_id: null,
   },
   card_comments: { ...inSpace, card_id: REF, body: 'Siap?', mentions: [U] },
+  space_projects: { ...inSpace, name: 'Label', budget: 5_000_000 },
+  space_money: {
+    ...inSpace,
+    project_id: REF,
+    card_id: null,
+    kind: 'in',
+    amount: 1000,
+    entry_date: '2026-12-29',
+    note: null,
+    receipt_path: null,
+    receipt_name: null,
+    receipt_type: null,
+  },
+  card_attachments: {
+    ...inSpace,
+    card_id: REF,
+    name: 'Contoh',
+    url: 'https://example.com',
+    file_path: null,
+    mime_type: null,
+    size_bytes: null,
+  },
   space_activity: {
     id: ID,
     space_id: SPACE,
@@ -416,9 +438,9 @@ const samples: Record<SyncTableName, Record<string, unknown>> = {
 };
 
 describe('skema baris tabel', () => {
-  it('mencakup tepat 39 tabel yang disinkronkan', () => {
-    expect(syncTableNames).toHaveLength(39);
-    expect(new Set(syncTableNames).size).toBe(39);
+  it('mencakup tepat 42 tabel yang disinkronkan', () => {
+    expect(syncTableNames).toHaveLength(42);
+    expect(new Set(syncTableNames).size).toBe(42);
     expect([...syncTableNames].sort()).toEqual(Object.keys(samples).sort());
   });
 
@@ -430,6 +452,8 @@ describe('skema baris tabel', () => {
   const invalid: Array<[SyncTableName, string, unknown]> = [
     ['space_activity', 'kind', 'card_deleted'],
     ['card_comments', 'body', ''],
+    ['space_money', 'amount', 0],
+    ['card_attachments', 'url', 'javascript:alert(1)'],
     ['space_members', 'role', 'guest'],
     ['devices', 'platform', 'desktop'],
     ['events', 'kind', 'weekly'],

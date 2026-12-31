@@ -7,6 +7,9 @@ const laterTables = new Set<SyncTableName>([
   'spaces',
   'space_members',
   'card_comments',
+  'card_attachments',
+  'space_projects',
+  'space_money',
   'space_activity',
   'finance_goals',
   'finance_pockets',
@@ -34,6 +37,9 @@ export const inSpaceTables = new Set<SyncTableName>([
   ...v2InSpaceTables,
   'whiteboard_frames',
   'card_comments',
+  'card_attachments',
+  'space_projects',
+  'space_money',
   'space_activity',
   'space_meetings',
   'space_meeting_replies',
@@ -141,6 +147,18 @@ export async function markPulledOnce(db: LazyBreakerDb): Promise<void> {
   if (!(await hasPulledOnce(db))) await db.kv.put({ key: PULLED_ONCE_KEY, value: true });
 }
 
+/** Kapan unduhan terakhir selesai (ISO). Disimpan supaya tetap diketahui saat dibuka offline. */
+const LAST_SYNCED_KEY = 'sync.last-at';
+
+export async function readLastSynced(db: LazyBreakerDb): Promise<string | null> {
+  const value = (await db.kv.get(LAST_SYNCED_KEY))?.value;
+  return typeof value === 'string' ? value : null;
+}
+
+export async function writeLastSynced(db: LazyBreakerDb, at: string): Promise<void> {
+  await db.kv.put({ key: LAST_SYNCED_KEY, value: at });
+}
+
 /**
  * Database lokal (IndexedDB lewat Dexie). Analoginya: cache tabel Supabase di perangkat,
  * ditambah antrean perubahan (outbox) seperti job queue di Laravel.
@@ -224,6 +242,15 @@ export class LazyBreakerDb extends Dexie {
           await tx.table('kv').put({ key: PULLED_ONCE_KEY, value: true });
         }
       });
+    // Versi 12 (About #249): lampiran tugas.
+    this.version(12).stores({
+      card_attachments: 'id, updated_at, user_id, space_id, card_id',
+    });
+    // Versi 13 (About #251): keuangan tim.
+    this.version(13).stores({
+      space_projects: 'id, updated_at, user_id, space_id',
+      space_money: 'id, updated_at, user_id, space_id, project_id',
+    });
   }
 
   /** Akses bertipe ke tabel data yang disinkronkan. */
