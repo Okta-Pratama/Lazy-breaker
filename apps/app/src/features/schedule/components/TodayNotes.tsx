@@ -71,10 +71,7 @@ function AskDone({ occurrences, today }: { occurrences: Occurrence[]; today: Tod
     });
   };
   return (
-    <section
-      aria-labelledby="ask-title"
-      className="rounded-lg border bg-card px-6 pt-4 pb-2 text-sm"
-    >
+    <section aria-labelledby="ask-title" className="border-y pt-4 pb-2 text-sm">
       <h2 id="ask-title" className="font-medium">
         {t('today.askTitle')}
       </h2>

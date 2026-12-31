@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { formatClock, formatWallClock, useNow } from '@/features/schedule';
-import { CARD_CLASS, SCENE_BUTTON } from '@/shared/card';
+import { SCENE_BUTTON } from '@/shared/scene-button';
 import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { describeAlarm, describeMoment } from '../lib/describe';
@@ -52,7 +52,6 @@ export function AlarmOverview() {
         <Section
           id="alarm-list"
           title={t('wakeup.title')}
-          className={CARD_CLASS}
           headerClassName="[&>h2]:flex-[1_1_3rem]"
           action={
             <Link

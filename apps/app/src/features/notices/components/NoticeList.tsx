@@ -162,15 +162,12 @@ function DayGroup({
       <h2 id={id} className="mb-2 text-sm font-medium text-muted-foreground">
         {t(`notices.days.${day}`)}
       </h2>
-      <ul className="divide-y rounded-lg border bg-card">
+      <ul className="divide-y border-t">
         {items.map((notice) => {
           const Icon = ICONS[notice.kind];
           const fresh = isNew(notice);
           return (
-            <li
-              key={notice.id}
-              className="relative flex gap-3.5 px-4 py-3 transition-colors first:rounded-t-lg last:rounded-b-lg hover:bg-secondary/50"
-            >
+            <li key={notice.id} className="relative flex gap-3.5 py-3.5">
               <span
                 className={cn(
                   'grid size-10 shrink-0 place-items-center rounded-md',

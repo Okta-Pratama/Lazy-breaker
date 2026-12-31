@@ -5,7 +5,6 @@ import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
-import { CARD_CLASS } from '@/shared/card';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
 import { Fold } from '@/shared/Fold';
 import { formatMinutes } from '@/shared/format-minutes';
@@ -62,7 +61,7 @@ export function AlarmForm({
   const error = (key: DraftError) => (errors.includes(key) ? t(`wakeup.form.errors.${key}`) : null);
 
   return (
-    <div className="flex max-w-2xl min-w-0 flex-col gap-4">
+    <div className="flex max-w-2xl min-w-0 flex-col gap-7">
       <ChoiceGroup
         name="time-mode"
         variant="tabs"
@@ -73,7 +72,7 @@ export function AlarmForm({
         options={TIME_MODES.map((value) => ({ value, labelKey: `wakeup.form.modes.${value}` }))}
       />
 
-      <div className={cn(CARD_CLASS, 'py-5')}>
+      <div>
         {draft.timeMode === 'fixed' ? (
           <>
             <TimeField
@@ -146,7 +145,7 @@ export function AlarmForm({
       </div>
 
       <StopField draft={draft} onChange={onChange} />
-      <div className={cn(CARD_CLASS, 'pt-3 pb-1')}>
+      <div className="border-t pt-3">
         <NameField
           value={draft.label}
           placeholder={autoName}
@@ -259,7 +258,7 @@ function StopField({
   const { permissions, open } = useWakePermissions();
   const mode = stopMode(draft);
   return (
-    <div className={cn(CARD_CLASS, 'pb-4')}>
+    <div>
       <fieldset className="min-w-0">
         <legend className="font-semibold">{t('wakeup.form.stop')}</legend>
         <div className="divide-y">

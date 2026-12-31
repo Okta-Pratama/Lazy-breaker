@@ -10,7 +10,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMinutes } from '@/shared/format-minutes';
 import { RingMark } from '@/shared/TimeRing';
-import { SCENE_BUTTON } from '@/shared/card';
+import { SCENE_BUTTON } from '@/shared/scene-button';
 import { formatClockDuration } from '../lib/duration';
 import { useActivityTypes, useDayOptions } from '../lib/hooks';
 import { formatSpent } from '../lib/spent';

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
 import { Bar } from '@/shared/Bar';
-import { CARD_CLASS } from '@/shared/card';
 import { formatMinutes } from '@/shared/format-minutes';
 import { quotaSummary, limitedToday } from '../lib/summary';
 import { lazyLockClearedAt } from '../lib/sync';
@@ -76,7 +75,7 @@ export function LockSection({
   if (native && !deviceId) return <Skeleton className="h-48 w-full rounded-xl" />;
   if (count === 0 && !known) {
     return (
-      <Section id="lock-title" title={t('guard.lock.title')} className={cn(CARD_CLASS, 'pb-5')}>
+      <Section id="lock-title" title={t('guard.lock.title')}>
         <div className="flex flex-col items-start gap-4 text-sm">
           <p className="max-w-[60ch] text-muted-foreground">
             {t('guard.lock.intro')} {native ? null : t('guard.lock.introOther')}
@@ -96,7 +95,6 @@ export function LockSection({
     <Section
       id="lock-title"
       title={t('guard.today.title')}
-      className={cn(CARD_CLASS, 'pb-4')}
       action={
         <Link to="/guard/stats" className={MORE_CLASS}>
           {t('guard.lock.details')}

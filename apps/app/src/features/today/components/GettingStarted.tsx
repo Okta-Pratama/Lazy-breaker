@@ -29,7 +29,7 @@ export function GettingStarted({ guide }: { guide: GettingStartedGuide }) {
   const { t } = useTranslation();
   const { steps, fresh, done, total, dismiss } = guide;
   return (
-    <section aria-labelledby="getting-started-title" className="rounded-lg border bg-card p-6 pb-2">
+    <section aria-labelledby="getting-started-title">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2

@@ -24,7 +24,6 @@ import { TeamPresenceCards } from '@/features/spaces';
 import { TodayAlarm, TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
-import { CARD_CLASS } from '@/shared/card';
 import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { GettingStarted } from '../components/GettingStarted';
@@ -42,7 +41,7 @@ function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' | 'night
 
 /**
  * Hari Ini (About #262): kegiatan sekarang di atas pemandangan langit, lalu yang berikutnya, tugas,
- * dan ringkasan dalam kartu putih. Di PC jadwal di kiri dan sisanya di kanan. Yang belum memakai apa pun cukup melihat langkah pertamanya.
+ * dan ringkasan langsung di latarnya, tanpa kartu (About #267). Di PC jadwal di kiri dan sisanya di kanan. Yang belum memakai apa pun cukup melihat langkah pertamanya.
  */
 export function Component() {
   const { t, i18n } = useTranslation();
@@ -117,8 +116,8 @@ export function Component() {
           </>
         }
       />
-      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-6">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="mt-6 grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-x-14">
+        <div className="flex min-w-0 flex-col gap-9">
           {today && !fresh ? (
             <TodayNow
               today={today}
@@ -151,11 +150,11 @@ export function Component() {
           )}
           {wide ? reading : null}
         </div>
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-9">
           {guide && !fresh ? <GettingStarted guide={guide} /> : null}
           <TodayTasks hideEmpty={fresh} />
           {fresh ? null : (
-            <section aria-labelledby="summary-title" className={CARD_CLASS}>
+            <section aria-labelledby="summary-title">
               <h2 id="summary-title" className="sr-only">
                 {t('today.summary')}
               </h2>

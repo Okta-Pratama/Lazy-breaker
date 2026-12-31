@@ -1,7 +1,6 @@
 import { wakeStats } from '@lazy-breaker/core';
 import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
-import { CARD_CLASS } from '@/shared/card';
 import { useWakeLogs } from '../lib/hooks';
 
 const DAY = 24 * 60 * 60_000;
@@ -19,13 +18,7 @@ export function WakeHistory({ now, alone = false }: { now: Date; alone?: boolean
   if (stats.total === 0 && stats.emergencies === 0) return null;
   const { onTime, total, emergencies } = stats;
   return (
-    <div
-      className={cn(
-        'text-sm text-muted-foreground',
-        alone ? CARD_CLASS : 'border-t pt-3.5',
-        alone ? 'pb-4' : 'pb-1',
-      )}
-    >
+    <div className={cn('text-sm text-muted-foreground', !alone && 'border-t pt-3.5')}>
       {total > 0 ? (
         <p className="flex justify-between gap-4">
           <span>{t('wakeup.history.onTime')}</span>

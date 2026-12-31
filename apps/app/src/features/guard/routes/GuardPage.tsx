@@ -61,11 +61,11 @@ export function Component() {
           {...(where === 'desktop' ? { description: t('guard.desktopNote') } : {})}
         />
       )}
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6">
-        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-9 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-x-14">
+        <div className="flex min-w-0 flex-col gap-9">
           <AlarmOverview />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+        <div className="flex min-w-0 flex-col gap-9">
           {rows && day && guard && schedule && ctx ? (
             <>
               <LockSection

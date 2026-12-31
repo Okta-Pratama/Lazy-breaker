@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
-import { CARD_CLASS } from '@/shared/card';
 import { PermissionNotice } from '@/shared/PermissionNotice';
 import type { BackState } from '@/shared/use-back-to';
 import { silenceChoices, silenceSummary, upcomingEvents, upcomingMeetings } from '../lib/silence';
@@ -49,7 +48,7 @@ export function SilenceSection({
   };
 
   return (
-    <section aria-labelledby="silence-title" className={cn(CARD_CLASS, 'relative pb-4')}>
+    <section aria-labelledby="silence-title" className="relative border-t pt-5">
       {settings.enabled && access === false ? (
         <div className="relative z-10 mb-4">
           <PermissionNotice
@@ -68,7 +67,7 @@ export function SilenceSection({
               <button
                 type="button"
                 onClick={() => setView('main')}
-                className={cn('text-left', ROW_LINK_CLASS, 'after:rounded-xl')}
+                className={cn('text-left', ROW_LINK_CLASS, 'after:rounded-md')}
               >
                 {t('guard.silence.title')}
               </button>
