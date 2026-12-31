@@ -14,6 +14,7 @@ import { Link } from 'react-router';
 import type { BackState } from '@/shared/use-back-to';
 import { detailHref } from '../lib/links';
 import { formatClock, formatDay, mondayOf } from '../lib/time';
+import type { TrailStep } from './DayTrail';
 import { OccurrenceItem } from './OccurrenceItem';
 import { useOccurrenceMarks, type Mark } from '../lib/use-marks';
 import { MarkLegend, OccurrenceMarks } from './OccurrenceMarks';
@@ -47,20 +48,41 @@ function groupByDay(
   return map;
 }
 
+/** Jalannya sudah dilalui sampai kejadian terakhir yang sudah dimulai. */
+function trailSteps(items: readonly Occurrence[], now: Date): TrailStep[] {
+  const reached = items.findLastIndex((o) => o.start <= now);
+  return items.map((o, i) => {
+    const here = !o.allDay && o.start <= now && o.end > now;
+    return {
+      side: i % 2 === 0 ? 'left' : 'right',
+      first: i === 0,
+      last: i === items.length - 1,
+      walkedIn: i <= reached,
+      walkedOut: i < reached || (i === reached && !here),
+      here,
+      small: o.kind === 'prayer',
+    };
+  });
+}
+
 /** Kejadian satu hari dalam baris-baris tanpa kotak. */
 function DayRows({
   items,
   props,
+  trail = false,
   children,
 }: {
   items: readonly Occurrence[];
   props: ViewProps;
+  /** Barisnya disambung jalan setapak. */
+  trail?: boolean;
   children?: ReactNode;
 }) {
   const marksOf = useOccurrenceMarks();
+  const steps = trail ? trailSteps(items, props.now) : [];
   return (
-    <ul>
-      {items.map((o) => (
+    <ul className={trail ? '@container' : undefined}>
+      {items.map((o, i) => (
         <OccurrenceItem
           key={o.key}
           occurrence={o}
@@ -71,6 +93,7 @@ function DayRows({
           conflict={props.conflicting.has(o.key)}
           view="day"
           marks={marksOf(o)}
+          trail={steps[i]}
           back={props.here}
         />
       ))}
@@ -96,7 +119,7 @@ export function DayView(props: ViewProps & { day: LocalDay }) {
   const items = groupByDay(props.occurrences, props.dayOf).get(props.day) ?? [];
   return (
     <section aria-label={formatDay(props.day, i18n.language)}>
-      {items.length === 0 ? <NoEvents /> : <DayRows items={items} props={props} />}
+      {items.length === 0 ? <NoEvents /> : <DayRows items={items} props={props} trail />}
       <div className="mt-4 empty:hidden">
         <Legend items={items} />
       </div>
