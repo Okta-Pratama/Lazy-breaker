@@ -9,6 +9,7 @@ import { SheetActions } from '@/shared/SheetActions';
 import { useUndoStore } from '@/shared/undo-store';
 import { useFocusError } from '@/shared/use-focus-error';
 import { MIN_PASSWORD } from '@/shared/use-form-field';
+import { PadlockPicture } from '@/shared/pictures/PadlockPicture';
 
 /** Ganti kata sandi. Isinya dilepas saat lembar tertutup, jadi sandinya tidak tertinggal di layar. */
 export function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -16,7 +17,9 @@ export function PasswordSheet({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <SheetContent aria-describedby={undefined}>
-        <SheetHeader closeLabel={t('common.close')}>{t('account.changePassword')}</SheetHeader>
+        <SheetHeader picture={<PadlockPicture />} closeLabel={t('common.close')}>
+          {t('account.changePassword')}
+        </SheetHeader>
         <PasswordForm onClose={onClose} />
       </SheetContent>
     </Sheet>

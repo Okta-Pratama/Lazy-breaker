@@ -37,6 +37,9 @@ describe('Pengaturan › Akun & data', () => {
     await waitFor(() => expect(gateway.get('boards', 'b9')?.title).toBe('Manual'));
   });
 
+  // Keadaannya juga tertulis di kepala halaman; yang diperiksa rinciannya.
+  const status = async () => within(await screen.findByRole('region', { name: 'Data' }));
+
   it('tanpa internet: menunggu, menghitung yang belum terkirim, dan tanpa tombol percuma', async () => {
     const { gateway, db } = await renderApp('/settings/account');
     expect(await screen.findByText('Semua tersimpan di akunmu')).toBeInTheDocument();
@@ -44,7 +47,7 @@ describe('Pengaturan › Akun & data', () => {
     await db.rows('boards').put(BOARD);
     await enqueue(db, 'boards', 'b9', Date.parse(TS));
     await userEvent.click(screen.getByRole('button', { name: 'Perbarui' }));
-    expect(await screen.findByText('Menunggu internet')).toBeInTheDocument();
+    expect(await (await status()).findByText('Menunggu internet')).toBeInTheDocument();
     expect(
       screen.getByText('1 perubahan aman di perangkat ini dan dikirim saat internet kembali.'),
     ).toBeInTheDocument();
@@ -58,7 +61,7 @@ describe('Pengaturan › Akun & data', () => {
     await enqueue(db, 'boards', 'b9', Date.parse(TS));
     gateway.failTransientOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Perbarui' }));
-    expect(await screen.findByText('Sebagian belum terkirim')).toBeInTheDocument();
+    expect(await (await status()).findByText('Sebagian belum terkirim')).toBeInTheDocument();
   });
 
   const reject = (db: LazyBreakerDb, code: string, payload: Record<string, unknown>) =>

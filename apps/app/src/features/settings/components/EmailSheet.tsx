@@ -6,6 +6,7 @@ import { authErrorMessage } from '@/features/auth';
 import { SheetActions } from '@/shared/SheetActions';
 import { useFocusError } from '@/shared/use-focus-error';
 import { EMAIL_RE } from '@/shared/use-form-field';
+import { BellPicture } from '@/shared/pictures/BellPicture';
 
 /** Ganti email. Emailnya baru berganti setelah tautan di kedua alamat dibuka. */
 export function EmailSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -13,7 +14,9 @@ export function EmailSheet({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <SheetContent aria-describedby={undefined}>
-        <SheetHeader closeLabel={t('common.close')}>{t('account.changeEmail')}</SheetHeader>
+        <SheetHeader picture={<BellPicture />} closeLabel={t('common.close')}>
+          {t('account.changeEmail')}
+        </SheetHeader>
         <EmailForm onClose={onClose} />
       </SheetContent>
     </Sheet>

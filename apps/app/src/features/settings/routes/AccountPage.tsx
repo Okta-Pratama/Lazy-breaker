@@ -13,9 +13,11 @@ import { SignOutRow } from '../components/SignOutRow';
 import { RejectedChanges } from '../components/RejectedChanges';
 import { readRejected } from '../lib/rejected';
 import { useSaveState } from '../lib/use-save-state';
+import { useAccountNote } from '../lib/use-section-notes';
 
 /** Pengaturan › Akun & data: akunnya, lalu datanya sudah tersimpan atau belum dan salinannya. */
 export function Component() {
+  const status = useAccountNote();
   const { t } = useTranslation();
   const { db, engine, session } = useData();
   const profile = useProfile();
@@ -32,7 +34,7 @@ export function Component() {
         : t(`sync.notes.${state}`, { count: pending });
 
   return (
-    <SettingsPage section="account">
+    <SettingsPage section="account" status={status}>
       <Section id="settings-account" title={t('settings.account.title')}>
         <ul className="divide-y border-t">
           <LinkRow

@@ -19,7 +19,7 @@ export function Component() {
   const subject = encodeURIComponent(t('help.reportSubject'));
 
   return (
-    <SettingsPage section="help">
+    <SettingsPage section="help" status={t('help.note')}>
       <Section id="help-faq" title={t('help.faqTitle')}>
         <ul className="divide-y border-t">
           {FAQ.map((key) => (

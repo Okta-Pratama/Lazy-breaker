@@ -54,7 +54,7 @@ describe('Profil saya', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Simpan' }));
     expect(name).toHaveAccessibleDescription();
     await user.type(name, 'Tama');
-    await user.click(within(sheet).getByRole('radio', { name: 'Biru, garis miring' }));
+    await user.click(within(sheet).getByRole('radio', { name: 'Balon udara di pagi hari' }));
     await user.type(within(sheet).getByLabelText('Kesibukan'), 'Mahasiswa');
     await user.type(within(sheet).getByLabelText('Tentang'), 'Halo semua');
     const share = within(sheet).getByRole('switch', { name: 'Tampilkan angka ke tim' });

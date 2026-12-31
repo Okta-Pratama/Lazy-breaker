@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import { useRepository } from '@/app/data/hooks';
 import { COVER_CLASS } from '@/shared/cover';
+import { BalloonScene } from '@/shared/pictures/BalloonScene';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
 import { SheetActions } from '@/shared/SheetActions';
 import { TextAreaField } from '@/shared/TextAreaField';
@@ -79,12 +80,12 @@ function EditForm({ profile, onDone }: { profile: RowOf<'profiles'>; onDone: () 
             <label
               key={option}
               className={cn(
-                'h-12 cursor-pointer rounded-md ring-offset-2 ring-offset-popover transition-shadow duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                'relative h-14 cursor-pointer overflow-hidden rounded-md ring-offset-2 ring-offset-popover transition-shadow duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                 COVER_CLASS[option],
-                option === 'paper' && 'border',
                 cover === option && 'ring-2 ring-foreground',
               )}
             >
+              <BalloonScene className="size-full" />
               <input
                 type="radio"
                 name="profile-cover"

@@ -7,9 +7,11 @@ import { SettingsPage } from '@/shared/SettingsPage';
 import { ZoneRow } from '../components/ZoneRow';
 import { LANGUAGE_OPTIONS, THEME_OPTIONS } from '../lib/appearance';
 import { usePhonePermissions } from '../lib/use-phone-permissions';
+import { useGeneralNote } from '../lib/use-section-notes';
 
 /** Pengaturan › Umum: tampilan, zona waktu, dan izin HP. */
 export function Component() {
+  const note = useGeneralNote();
   const { t } = useTranslation();
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
@@ -17,7 +19,7 @@ export function Component() {
   const setLanguage = useUiStore((s) => s.setLanguage);
   const { supported, permissions } = usePhonePermissions();
   return (
-    <SettingsPage section="general">
+    <SettingsPage section="general" status={note}>
       <Section id="settings-look" title={t('settings.appearance')}>
         <ul className="divide-y border-t">
           <li className="py-4 lg:py-3">
