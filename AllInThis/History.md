@@ -5,6 +5,14 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Rencana Asisten yang minim risiko (branch `feat/kelola-pengguna`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`: pagar pengaman, batas, dan urutan tahap dari yang paling aman (About #285)
+- Catatan Kelola Pengguna: sudah online, CI, Windows, dan Database di GitHub hijau
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Belum ada kode Asisten yang berubah; menunggu persetujuan pemilik. Commit ini belum di-push.
+
 ## 2027-01-01 · Fase 10 · Kelola Pengguna untuk admin (branch `feat/kelola-pengguna`)
 **Dibuat/diubah:**
 - `supabase/migrations/20270101000001_admin_users.sql`: daftar dan rincian pengguna, jatah Asisten per orang, admin, akun nonaktif, dan riwayat tindakan (About #283)
@@ -15,7 +23,7 @@
 - `1cfdc4d` feat(db): kelola pengguna, jatah Asisten per orang, dan riwayat tindakan admin
 - `eb8f088` feat(settings): halaman Pengguna untuk admin
 - docs: commit dokumen ini sendiri
-**Catatan:** Tes core 1157, app 681, db 140, pgTAP 494 lulus; E2E 21 lulus, 2 dilewati. Penolakan akun nonaktif dan jatah khusus dicoba terhadap Supabase lokal sungguhan. Belum di-push, dan migration-nya belum di cloud.
+**Catatan:** Tes core 1157, app 681, db 140, pgTAP 494 lulus; E2E 21 lulus, 2 dilewati. Penolakan akun nonaktif dan jatah khusus dicoba terhadap Supabase lokal sungguhan. Migration-nya dikirim ke cloud (37/37 cocok), lalu branch di-push dan di-merge ke `main` (`7e8876e`) setelah persetujuan pemilik ("Ya, kirim").
 
 ## 2027-01-01 · Fase 10 · Asisten lewat AriaRouter (branch `feat/asisten`)
 **Dibuat/diubah:**

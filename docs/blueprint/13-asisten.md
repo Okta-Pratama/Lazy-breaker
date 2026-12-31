@@ -40,6 +40,6 @@ Foto dikecilkan di perangkat (paling banyak 1,69 juta piksel, JPEG), sekaligus m
 Foto diambil lewat menu "Ambil foto" atau "Pilih dari galeri". Penjelasan izin kamera ada di menu yang sama, sebelum kamera dibuka.
 
 ## 6. Tahap berikutnya (belum disetujui untuk dikerjakan)
-Pemilik ingin Asisten menjangkau semua fitur kecuali papan tulis (About #284). Rencananya, yang menggantikan urutan lama di bawah ini: `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`.
+Pemilik ingin Asisten menjangkau semua fitur kecuali papan tulis (About #284), dengan risiko sekecil mungkin (#285). Rencananya, yang menggantikan urutan lama di bawah ini: `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`.
 
 2. Foto catatan jadi halaman buku. 3. Jadwal dan tugas lewat kalimat. 4. Bagikan foto dari galeri HP langsung ke Asisten.

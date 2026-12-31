@@ -258,7 +258,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261229000001_card_attachments.sql` | `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
 | `20261229000002_space_money.sql` | `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
 | `20261231000001_assistant.sql` | `user_settings.assistant`, `assistant_limits`, `assistant_usage`, fungsi jatah `assistant_reserve`/`assistant_settle` (server), `assistant_status()` (pengguna), `assistant_admin_summary()`/`assistant_set_limits()` (admin) (About #279) |
-| `20270101000001_admin_users.sql` | `assistant_quotas`, `admin_actions`, fungsi `admin_users`, `admin_user`, `admin_set_quota`, `admin_set_admin`, `admin_set_disabled` (About #283). **Belum di cloud** |
+| `20270101000001_admin_users.sql` | `assistant_quotas`, `admin_actions`, fungsi `admin_users`, `admin_user`, `admin_set_quota`, `admin_set_admin`, `admin_set_disabled` (About #283). |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 36 file, 451 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.

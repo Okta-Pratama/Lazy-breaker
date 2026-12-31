@@ -58,15 +58,15 @@
 - [x] **Uji pemakaian per halaman sidebar** (permintaan pemilik 2026-12-25, catatannya di `docs/uji-pemakaian.md`): [x] Hari Ini (About #199 sampai #203) · [x] Produktif (About #204 sampai #211) · [x] Keuangan (About #212 sampai #217) · [x] Alarm & Kunci (About #218 sampai #225) · [x] Perkembangan (About #226 sampai #233) · [x] Pengaturan dan Profil (About #234 sampai #241). **Menunggu tinjauan pemilik**
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
 - [x] **Asisten tahap 1: struk dan uang** (About #279, `docs/blueprint/13-asisten.md`), sudah di `main` dan online (2027-01-01, About #280). Lewat AriaRouter (About #281, #282): `DEEPSEEK_BASE_URL` sudah dipasang dan fungsinya dipasang ulang. AI sudah menjawab online (3 pesan, $0,000321, 2027-01-01); foto struk asli dan HP fisik belum dicoba. ⚠️ Aturan privasi AriaRouter belum dibaca: `docs/manual-tests/asisten.md`
-- [x] **Kelola Pengguna untuk admin** (About #283) di branch lokal `feat/kelola-pengguna`. **Migration `20270101000001` belum di cloud**: kirim dulu sebelum kodenya di-merge. Uji: `docs/manual-tests/kelola-pengguna.md`
-- [ ] **Asisten untuk semua fitur kecuali papan tulis** (About #284): rencananya di `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`, **menunggu persetujuan pemilik**
+- [x] **Kelola Pengguna untuk admin** (About #283) sudah di `main` dan migration-nya di cloud (2027-01-01). **Menunggu tinjauan pemilik.** Uji: `docs/manual-tests/kelola-pengguna.md`
+- [ ] **Asisten untuk semua fitur kecuali papan tulis** (About #284, #285): rencana minim risikonya di `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`, **menunggu persetujuan pemilik**
 - [x] Gaya di Pengaturan: ikut uji pemakaian per halaman di atas
 - [x] Yang menyesatkan atau rusak di `docs/kekurangan-tampilan.md`: semuanya selesai, terakhir T10
 - [x] Revisi pemilik 3: catatan seperti buku → buku sendiri di tab Buku (About #182, #183)
 - [x] Revisi pemilik 4: fitur saling terhubung → tahap 6 sampai 8 rencana sembilan poin (buku ke jadwal, rapat ke jadwal dan alarm, tenggat tim di kalender)
 - [ ] Build rilis ketiga platform + README final dengan screenshot (ditunda)
 
-Semua migration sampai `20261231000001` sudah di cloud; `20270101000001_admin_users.sql` **belum**. Fungsi `coach-weekly` dan `storage-cleanup` **belum** (deploy ditunda pemilik, §4).
+Semua migration sudah di cloud (2027-01-01). Fungsi `coach-weekly` dan `storage-cleanup` **belum** (deploy ditunda pemilik, §4).
 
 **Sejak 2026-12-18 pengembangan pindah dari laptop Windows ke MacBook** (Apple Silicon, macOS 26.6, RAM 16 GB). Tool yang sudah/belum ada di Mac: §9.
 
