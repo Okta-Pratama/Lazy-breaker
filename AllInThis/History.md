@@ -12,7 +12,7 @@
 **Commit:**
 - `91ffeeb` feat(assistant): dukung AriaRouter dan sebutkan di layar izin
 - docs: commit dokumen ini sendiri
-**Catatan:** Tes core 1154 dan app 674 lulus. `DEEPSEEK_BASE_URL` belum dipasang di Supabase, jadi jawaban AI yang asli belum dicoba. Belum di-push.
+**Catatan:** Tes core 1154 dan app 674 lulus. E2E 21 lulus. Fungsinya dipasang ulang di cloud, lalu branch di-push dan di-merge ke `main` (`aeaa759`) setelah persetujuan pemilik ("Ya, kirim"). Jawaban AI yang asli belum dicoba.
 
 ## 2027-01-01 · Fase 10 · Asisten menyebut sebab AI gagal (branch `feat/asisten`)
 **Dibuat/diubah:**
