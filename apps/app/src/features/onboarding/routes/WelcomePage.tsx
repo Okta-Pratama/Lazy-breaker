@@ -5,7 +5,6 @@ import { Link, Navigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useProfile } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
-import { Logo } from '@/shared/Logo';
 import { SplitLayout } from '@/shared/SplitLayout';
 
 /** Langkah 1: selamat datang — masalah → cara kerja → janji privasi (09-ui-ux §5). */
@@ -30,12 +29,13 @@ export function Component() {
   ] as const;
 
   return (
-    <SplitLayout className="min-h-dvh lg:min-h-[min(720px,100dvh)]">
-      <Logo className="h-9 self-start lg:hidden" />
-      <h1 className="mt-8 text-2xl font-semibold tracking-tight lg:mt-0">{t('app.tagline')}</h1>
-      <ul className="mt-8 flex flex-col gap-4">
+    <SplitLayout short className="flex-1 lg:min-h-[min(720px,100dvh)]">
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance">
+        {t('app.tagline')}
+      </h1>
+      <ul className="mt-6 flex flex-col divide-y">
         {slides.map(({ icon: Icon, key }) => (
-          <li key={key} className="flex gap-3.5 rounded-lg border bg-card p-5">
+          <li key={key} className="flex gap-3.5 py-4 first:pt-0">
             <Icon
               aria-hidden="true"
               className="mt-0.5 size-5 shrink-0 text-primary"

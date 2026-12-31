@@ -1,28 +1,31 @@
 import type { ReactNode } from 'react';
-import { Logo } from '@/shared/Logo';
+import type { CabinDoor } from '@/shared/pictures/CabinScene';
 import { SplitLayout } from '@/shared/SplitLayout';
 import { useDocumentTitle } from '@/shared/use-document-title';
 
-/** Kerangka halaman auth tanpa navigasi aplikasi; di PC terbagi dengan panel merek. */
+/** Kerangka halaman auth tanpa navigasi aplikasi, dengan rumah kayu di atas atau di sampingnya. */
 export function AuthLayout({
   title,
   description,
   children,
   footer,
+  door,
+  short,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
+  door?: CabinDoor;
+  short?: boolean;
 }) {
   useDocumentTitle(title);
   return (
-    <SplitLayout className="justify-center max-lg:min-h-dvh">
-      <Logo className="mb-8 h-9 self-start lg:hidden" />
-      <h1 className="text-2xl font-semibold leading-tight tracking-tight">{title}</h1>
+    <SplitLayout {...(door ? { door } : {})} {...(short ? { short } : {})}>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{title}</h1>
       {description ? <p className="mt-1.5 text-sm text-muted-foreground">{description}</p> : null}
-      <div className="mt-8">{children}</div>
-      {footer ? <div className="mt-8 text-sm text-muted-foreground">{footer}</div> : null}
+      <div className="mt-6">{children}</div>
+      {footer ? <div className="mt-6 text-sm text-muted-foreground">{footer}</div> : null}
     </SplitLayout>
   );
 }

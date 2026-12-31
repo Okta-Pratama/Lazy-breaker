@@ -33,7 +33,7 @@ export function Component() {
 
   if (session === null) {
     return (
-      <AuthLayout title={t('auth.reset.title')} description={t('auth.reset.expired')}>
+      <AuthLayout door="key" title={t('auth.reset.title')} description={t('auth.reset.expired')}>
         <Button asChild>
           <Link to="/auth/forgot">{t('auth.forgot.submit')}</Link>
         </Button>
@@ -42,7 +42,7 @@ export function Component() {
   }
 
   return (
-    <AuthLayout title={t('auth.reset.title')} description={t('auth.reset.description')}>
+    <AuthLayout door="key" title={t('auth.reset.title')} description={t('auth.reset.description')}>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <FormAlert message={error} />
         <PasswordField

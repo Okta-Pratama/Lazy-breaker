@@ -62,7 +62,7 @@ export function Component() {
         variant="list"
       />
       {other ? <ZoneSelect label={t('zones.pick')} value={zone} onChange={setZone} /> : null}
-      <div className="flex flex-col gap-2 rounded-lg border bg-card p-5">
+      <div className="flex flex-col gap-2 border-t pt-5">
         <p className="text-sm font-medium">{t('onboarding.location.title')}</p>
         <p className="text-sm text-muted-foreground">{t('onboarding.location.description')}</p>
         <LocationPicker value={location} onPick={setLocation} />

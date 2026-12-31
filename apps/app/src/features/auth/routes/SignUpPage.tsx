@@ -41,7 +41,7 @@ export function Component() {
 
   if (sentTo) {
     return (
-      <AuthLayout title={t('auth.signUp.title')}>
+      <AuthLayout title={t('auth.signUp.title')} door="open">
         <CheckEmail email={sentTo} onWrongEmail={() => setSentTo(null)} />
       </AuthLayout>
     );
@@ -49,6 +49,8 @@ export function Component() {
 
   return (
     <AuthLayout
+      door="open"
+      short
       title={t('auth.signUp.title')}
       description={t('auth.signUp.description')}
       footer={
