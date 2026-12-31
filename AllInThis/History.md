@@ -5,6 +5,15 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Asisten lewat AriaRouter (branch `feat/asisten`)
+**Dibuat/diubah:**
+- `apps/app/src/i18n/`: layar izin dan pesan admin menyebut AriaRouter (About #282)
+- README, `docs/manual-tests/asisten.md`, `docs/blueprint/13-asisten.md`: `DEEPSEEK_BASE_URL`
+**Commit:**
+- `91ffeeb` feat(assistant): dukung AriaRouter dan sebutkan di layar izin
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1154 dan app 674 lulus. `DEEPSEEK_BASE_URL` belum dipasang di Supabase, jadi jawaban AI yang asli belum dicoba. Belum di-push.
+
 ## 2027-01-01 · Fase 10 · Asisten menyebut sebab AI gagal (branch `feat/asisten`)
 **Dibuat/diubah:**
 - `packages/core/src/assistant/`: kunci ditolak dan saldo habis punya kode sendiri; "4 hari" dan "jam 10.30" bukan jumlah uang (About #281)
