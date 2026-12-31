@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/assistant. Jangan diedit.
-// source-hash: fd7a377db559d68a
+// source-hash: 719b2f83fa33f65e
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5310,7 +5310,9 @@ var tokenUsageSchema = object({
 /**
 * Harga `deepseek-flash` per sejuta token dalam dolar, di luar jam sibuk (dibaca 2026-12-31,
 * https://api-docs.deepseek.com/quick_start/pricing/). Per token angkanya sama dalam sepersejuta
-* dolar. Mengganti `DEEPSEEK_MODEL` berarti angka ini ikut diperiksa.
+* dolar. AriaRouter memasang harga yang sama (dibaca 2027-01-01)
+* tanpa menyebut jam sibuk, jadi di jam itu perkiraan ini bisa lebih tinggi dari tagihannya.
+* Mengganti `DEEPSEEK_MODEL` berarti angka ini ikut diperiksa.
 */
 var PRICE = {
 	hit: .003,

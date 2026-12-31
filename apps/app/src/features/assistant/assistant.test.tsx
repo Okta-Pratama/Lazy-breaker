@@ -68,7 +68,9 @@ describe('Asisten', () => {
     const { db, assistant } = await renderApp('/assistant');
     await enableFinance(db);
     expect(await screen.findByRole('heading', { name: 'Nyalakan Asisten?' })).toBeInTheDocument();
-    expect(await screen.findByText(/DeepSeek menyimpan datanya di Tiongkok/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/AriaRouter dan DeepSeek bisa menyimpan datanya di luar Indonesia/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nyalakan' }));
     expect(await screen.findByRole('textbox', { name: 'Tulis catatanmu' })).toBeInTheDocument();
@@ -175,7 +177,7 @@ describe('Asisten', () => {
     });
     await seed(db);
     await sendPhoto(user);
-    expect(await screen.findByText(/Kunci DeepSeek ditolak/)).toBeInTheDocument();
+    expect(await screen.findByText(/Kunci AriaRouter ditolak/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Coba lagi' })).not.toBeInTheDocument();
   });
 

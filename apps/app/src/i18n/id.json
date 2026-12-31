@@ -4536,8 +4536,8 @@
       "budget": "Asisten sedang istirahat sampai bulan depan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
       "photos": "Jatah foto hari ini sudah habis. Tulis saja jumlahnya, misalnya \"belanja 87rb\".",
       "messages": "Jatah pesan hari ini sudah habis. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
-      "bad_key": "Kunci DeepSeek ditolak. Ganti DEEPSEEK_API_KEY di Supabase, bagian Edge Functions › Secrets. Pesan ini hanya terlihat oleh admin.",
-      "no_balance": "Saldo DeepSeek habis. Isi ulang di platform.deepseek.com. Pesan ini hanya terlihat oleh admin."
+      "bad_key": "Kunci AriaRouter ditolak. Periksa DEEPSEEK_API_KEY dan DEEPSEEK_BASE_URL di Supabase, bagian Edge Functions › Secrets. Pesan ini hanya terlihat oleh admin.",
+      "no_balance": "Saldo AriaRouter habis. Isi ulang di router.ariaseta.com. Pesan ini hanya terlihat oleh admin."
     },
     "rest": {
       "photos": {
@@ -4573,7 +4573,7 @@
     },
     "consent": {
       "title": "Nyalakan Asisten?",
-      "body": "Asisten memakai AI dari DeepSeek untuk membaca foto dan tulisanmu.",
+      "body": "Asisten memakai AI DeepSeek lewat layanan perantara AriaRouter untuk membaca foto dan tulisanmu.",
       "sentTitle": "Yang dikirim",
       "sent": {
         "content": "Foto dan tulisan yang kamu kirim di sini",
@@ -4581,7 +4581,7 @@
       },
       "knowTitle": "Yang perlu kamu tahu",
       "know": {
-        "storage": "DeepSeek menyimpan datanya di Tiongkok, dan kami tidak bisa menjamin datanya tidak dipakai melatih AI",
+        "storage": "AriaRouter dan DeepSeek bisa menyimpan datanya di luar Indonesia, dan kami tidak bisa menjamin datanya tidak dipakai melatih AI",
         "photo": "Kami tidak menyimpan fotomu",
         "never": "Jangan kirim KTP, kartu bank, atau kata sandi"
       },
@@ -4592,7 +4592,7 @@
     "settings": {
       "on": "Menyala",
       "enabled": "Asisten menyala",
-      "enabledNote": "Kalau dimatikan, tidak ada yang dikirim ke DeepSeek",
+      "enabledNote": "Kalau dimatikan, tidak ada yang dikirim ke AriaRouter dan DeepSeek",
       "open": "Buka Asisten"
     },
     "limits": {

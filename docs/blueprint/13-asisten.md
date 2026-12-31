@@ -6,7 +6,7 @@ Pengguna menulis atau mengirim foto. Asisten menyiapkan catatannya, lalu penggun
 
 ## 1. Aturan yang tidak boleh dilanggar
 - **Mati sejak awal.** Sebelum dinyalakan, layar izin menjelaskan apa yang dikirim, ke mana, dan apa yang tidak bisa dijamin.
-- **Hanya yang sengaja dikirim.** DeepSeek menerima foto dan tulisan dari kolom Asisten, tanggal hari ini, dan **nama** pos keuangan. Tidak ada saldo, riwayat, jadwal, tugas, nama, atau email.
+- **Hanya yang sengaja dikirim.** AriaRouter (perantara yang dipilih pemilik, About #282) lalu DeepSeek menerima foto dan tulisan dari kolom Asisten, tanggal hari ini, dan **nama** pos keuangan. Tidak ada saldo, riwayat, jadwal, tugas, nama, atau email.
 - **Foto tidak disimpan** di server, di database, di log, maupun di perangkat. Percakapan hanya ada di memori dan hilang saat aplikasi ditutup.
 - **AI tidak pernah menyimpan, mengubah, atau menghapus.** Ia hanya menyiapkan rancangan.
 - **Bukan saran keuangan.** Pertanyaan selain mencatat uang ditolak dengan sopan.
