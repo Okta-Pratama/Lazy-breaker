@@ -14,6 +14,7 @@ export {
   type DayTotal,
   type GoalProgress,
 } from './aggregate';
+export { plantScale } from './plant';
 export { MIN_POSITION_GAP, moveItem, positionBetween, type Positioned } from './position';
 export {
   focusHours,
