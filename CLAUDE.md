@@ -113,7 +113,7 @@ Jangan menyatakan berhasil tanpa bukti. Jalankan dan laporkan hasilnya:
 ## 9. Keamanan & Privasi (tidak bisa ditawar)
 - Frame kamera Wake Up tidak disimpan dan tidak dikirim ke mana pun.
 - AI Coach hanya menerima agregat (lihat 04 §7) dan hanya jika pengguna opt-in.
-- Asisten hanya mengirim foto dan tulisan yang sengaja dimasukkan pengguna di sana, beserta nama pos keuangan tanpa jumlahnya, dan hanya jika pengguna opt-in. Fotonya tidak disimpan, dan AI tidak pernah menyimpan, mengubah, atau menghapus sendiri (lihat 13 §1).
+- Asisten hanya mengirim foto dan tulisan yang sengaja dimasukkan pengguna di sana, beserta nama pos keuangan tanpa jumlahnya dan nama kolom papan tugas pribadi, dan hanya jika pengguna opt-in. Penerima baru (mis. Google) perlu persetujuan baru. Fotonya tidak disimpan, dan AI tidak pernah menyimpan, mengubah, atau menghapus sendiri (lihat 13 §1).
 - Guard tidak pernah memblokir: telepon, SMS, maps, aplikasi bank yang dipilih, dan Lazy Breaker sendiri.
 - Alarm Wake Up harus selalu punya fallback (08 §6).
 - Setiap izin Android didahului layar penjelasan.

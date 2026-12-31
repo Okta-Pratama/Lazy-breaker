@@ -59,7 +59,9 @@
 - [ ] Kata motivasi harian di Hari Ini: rencananya di `docs/superpowers/plans/2026-12-25-kata-motivasi.md`, **menunggu persetujuan pemilik**
 - [x] **Asisten tahap 1: struk dan uang** (About #279, `docs/blueprint/13-asisten.md`), sudah di `main` dan online (2027-01-01, About #280). Lewat AriaRouter (About #281, #282): `DEEPSEEK_BASE_URL` sudah dipasang dan fungsinya dipasang ulang. AI sudah menjawab online (3 pesan, $0,000321, 2027-01-01); foto struk asli dan HP fisik belum dicoba. ⚠️ Aturan privasi AriaRouter belum dibaca: `docs/manual-tests/asisten.md`
 - [x] **Kelola Pengguna untuk admin** (About #283) sudah di `main` dan migration-nya di cloud (2027-01-01). **Menunggu tinjauan pemilik.** Uji: `docs/manual-tests/kelola-pengguna.md`
-- [ ] **Asisten untuk semua fitur kecuali papan tulis** (About #284, #285): rencana minim risikonya di `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`, **menunggu persetujuan pemilik**
+- [x] **Asisten tahap A: tugas, jadwal, dan alarm**, jatah perorangan, kontak donasi, dan Gemini lebih dulu (About #286, #287, #288) selesai di laptop, branch `feat/asisten-tahap-a`. **Belum online:** migration `20270102000001`, fungsi `assistant`, push, dan merge menunggu persetujuan. Terbuka untuk admin saja sampai 20 kalimat di `docs/manual-tests/asisten.md` lolos
+- [ ] ⚠️ **Gemini:** kuncinya dipasang pemilik. Tingkat gratisnya boleh dibaca petugas Google dan tidak untuk aplikasi yang mungkin dipakai orang di bawah 18 tahun
+- [ ] **Asisten tahap B sampai D** (About #284, #285): `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`, setelah tahap A lolos dan pemilik setuju
 - [x] Gaya di Pengaturan: ikut uji pemakaian per halaman di atas
 - [x] Yang menyesatkan atau rusak di `docs/kekurangan-tampilan.md`: semuanya selesai, terakhir T10
 - [x] Revisi pemilik 3: catatan seperti buku → buku sendiri di tab Buku (About #182, #183)
@@ -242,7 +244,7 @@ Belum ada satu pun uji manual di atas yang dilaporkan selesai oleh pemilik.
 - **Papan rancangan:** pemilik mencobanya di laptop dan HP (`docs/manual-tests/papan-rancangan.md`), lalu memberi masukan.
 - **Review per halaman:** keenam halaman di sidebar sudah selesai diperbaiki dan menunggu dilihat (`docs/uji-pemakaian.md`).
 - **Rencana kata motivasi** disetujui atau diubah, lalu `DEEPSEEK_API_KEY` dipasang pemilik sendiri di Supabase secrets.
-- **Asisten:** coba foto struk asli di versi online; cek aturan privasi AriaRouter. Admin aplikasi sudah ada, satu akun. Halaman Kelola Pengguna: gambarnya menunggu persetujuan. Tahap 2 sampai 4 menunggu keputusan.
+- **Asisten:** coba foto struk asli di versi online; cek aturan privasi AriaRouter. Admin aplikasi sudah ada, satu akun. Coba 20 kalimat tahap A setelah online.
 - **Keputusan tampilan lain:** T35, T63, T79, dan T82 di `docs/kekurangan-tampilan.md`; P32 (warna ruang dan sampul) dan K35 (uang di luar pos, perlu migration kecil) di `docs/uji-pemakaian.md`.
 - **Hapus akun (A2):** disetujui atau diubah dulu; Google Play mewajibkannya. Tempatnya sudah ada di Pengaturan, bagian Akun.
 - **Paket Recharts:** dihapus atau dibiarkan (tidak dipakai lagi, About #233).

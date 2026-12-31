@@ -202,6 +202,7 @@ Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Gari
 
 - Pesan pengguna satu gelembung biru muda di kanan. Jawaban Asisten langsung di latar halaman.
 - Jumlah uangnya yang paling besar di layar, karena itu yang harus dicocokkan. Rinciannya baris biasa.
+- Tugas, jadwal, dan alarm jadi baris berikon dengan satu **Simpan semua**. **Ubah** membuka isiannya di baris itu juga.
 - Robotnya punya tiga keadaan: memegang struk, melambai (izin dan admin), dan tidur (jatah habis).
 - Kolom tulis menempel di tepi bawah. Di HP kepalanya satu baris saja.
 

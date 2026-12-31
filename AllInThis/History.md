@@ -5,6 +5,21 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Asisten tahap A, jatah perorangan, donasi, dan Gemini (branch `feat/asisten-tahap-a`)
+**Dibuat/diubah:**
+- `packages/core/src/assistant/`: perintah tugas, jadwal, dan alarm yang dibaca di perangkat atau AI; urutan Gemini lalu DeepSeek (About #286, #288)
+- `supabase/migrations/20270102000001_assistant_access.sql`: akses per kemampuan dan daftar jatah perorangan
+- `apps/app/src/features/assistant/`: rancangan yang bisa diubah, persetujuan ulang, kontak donasi (About #287), dan Jatah Asisten
+- `productivity`, `schedule`, `wakeup`: menambah tugas, jadwal, dan alarm tanpa formulir
+- `docs/manual-tests/asisten.md`: 20 kalimat untuk dicoba dengan AI asli
+**Commit:**
+- `395f2d7` feat(assistant): perintah tugas, jadwal, dan alarm dengan akses per kemampuan
+- `4fcd432` feat(app): tambah tugas, jadwal, dan alarm tanpa formulir
+- `176fb7b` feat(assistant): rancangan tugas, jadwal, alarm, jatah perorangan, dan kontak donasi
+- `4c33a59` feat(assistant): tanya Gemini dulu, pindah ke DeepSeek saat jatahnya habis
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1243, app 693, db 140, pgTAP 507 lulus; E2E 21 lulus, 2 dilewati. Layarnya dilihat di PC, HP, dan 320px, terang dan gelap, dengan jawaban AI tiruan. AI asli, Gemini, dan HP fisik belum dicoba. Belum di-push; migration dan fungsinya belum di cloud.
+
 ## 2027-01-01 · Fase 10 · Rencana Asisten yang minim risiko (branch `feat/kelola-pengguna`)
 **Dibuat/diubah:**
 - `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`: pagar pengaman, batas, dan urutan tahap dari yang paling aman (About #285)
