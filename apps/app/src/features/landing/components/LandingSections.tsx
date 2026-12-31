@@ -4,19 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { downloadLinks } from '@/shared/downloads';
 import { SECTION_BODY, SECTION_TITLE, WRAP } from '../lib/layout';
 import { sketchButton } from '../lib/sketch-button';
-import { Drawing, SketchButton, SketchFrame, SketchLine } from './Sketch';
+import { Devices } from './Devices';
+import { Drawing, SketchButton, SketchFrame } from './Sketch';
 
-const SECTION = 'pt-20 lg:pt-32';
-
-function DownloadRow({ title, body, action }: { title: string; body: string; action: ReactNode }) {
+function Download({ title, body, action }: { title: string; body: string; action: ReactNode }) {
   return (
-    <li className="relative pt-6 pb-7 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-10 lg:py-8">
-      <SketchLine className="absolute inset-x-0 top-0" />
-      <div>
-        <h3 className="text-2xl leading-snug">{title}</h3>
-        <p className={cn(SECTION_BODY, 'mt-1.5')}>{body}</p>
-      </div>
-      <div className="mt-5 sm:mt-0">{action}</div>
+    <li className="flex flex-col items-start">
+      <h3 className="text-[1.6rem] leading-snug">{title}</h3>
+      <p className={cn(SECTION_BODY, 'mt-1 mb-4')}>{body}</p>
+      {/* Tombolnya sejajar walaupun penjelasannya beda panjang. */}
+      <div className="sm:mt-auto">{action}</div>
     </li>
   );
 }
@@ -27,43 +24,33 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
   const apps = (['android', 'windows'] as const).map((key) => {
     const href = links[key];
     return (
-      <DownloadRow
+      <Download
         key={key}
         title={t(`landing.download.${key}.title`)}
         body={t(`landing.download.${key}.body`)}
         action={
           href ? (
-            <a href={href} rel="noopener" download className={sketchButton('paper', 'sm:min-w-44')}>
+            <a href={href} rel="noopener" download className={sketchButton('paper')}>
               <SketchFrame />
               {t(`landing.download.${key}.action`)}
             </a>
           ) : (
-            <SketchButton className="sm:min-w-44" disabled>
-              {t('landing.download.soon')}
-            </SketchButton>
+            <SketchButton disabled>{t('landing.download.soon')}</SketchButton>
           )
         }
       />
     );
   });
   return (
-    <section aria-labelledby="download-title" className={SECTION}>
-      <div
-        id="download"
-        className={cn(
-          WRAP,
-          'scroll-mt-28 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-20',
-        )}
-      >
-        <div>
-          <h2 id="download-title" className={SECTION_TITLE}>
-            {t('landing.download.title')}
-          </h2>
-          <p className={cn(SECTION_BODY, 'mt-3')}>{t('landing.download.body')}</p>
-          <Drawing name="devices" viewBox="-2 14 598 284" className="mt-8 max-w-[36rem] lg:mt-12" />
-        </div>
-        <ul className="mt-8 lg:mt-0">
-          <DownloadRow
+    <section aria-labelledby="download-title" className="pt-20 lg:pt-28">
+      <div id="download" className={cn(WRAP, 'scroll-mt-24')}>
+        <h2 id="download-title" className={SECTION_TITLE}>
+          {t('landing.download.title')}
+        </h2>
+        <p className={cn(SECTION_BODY, 'mt-2')}>{t('landing.download.body')}</p>
+        <Devices className="mt-7 lg:mt-10" />
+        <ul className="mt-9 grid gap-8 sm:grid-cols-3 lg:mt-12 lg:gap-14">
+          <Download
             title={t('landing.download.web.title')}
             body={t('landing.download.web.body')}
             action={webAction}
@@ -75,30 +62,31 @@ export function Downloads({ webAction }: { webAction: ReactNode }) {
   );
 }
 
-/** Penutup: orang yang tidur di pembuka sudah bangun. Lantainya garis di atas kaki halaman. */
+/**
+ * Penutup: orang yang tidur di pembuka sudah bangun, di depan pondok yang juga ada di halaman daftar.
+ * Bukitnya digambar lebih lebar dari layar, jadi letaknya bebas.
+ */
 export function Closing({ label, onOpen }: { label: string; onOpen: () => void }) {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby="closing-title" className={SECTION}>
-      <div
-        className={cn(
-          WRAP,
-          'lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-end lg:gap-10',
-        )}
-      >
-        <div className="lg:pb-24">
-          <h2 id="closing-title" className={SECTION_TITLE}>
-            {t('landing.closing.title')}
-          </h2>
-          <p className={cn(SECTION_BODY, 'mt-3')}>{t('landing.closing.body')}</p>
-          <SketchButton tone="ink" className="mt-7" onClick={onOpen}>
-            {label}
-          </SketchButton>
-        </div>
-        {/* Di HP sofanya dipotong, supaya orangnya tetap besar. */}
-        <Drawing name="awake" viewBox="36 34 986 368" className="mt-10 hidden sm:block lg:mt-0" />
-        <Drawing name="awake" viewBox="256 34 480 368" className="mt-10 sm:hidden" />
+    <section
+      aria-labelledby="closing-title"
+      className="relative mt-20 overflow-clip lg:mt-16 lg:h-[620px]"
+    >
+      <div className={cn(WRAP, 'relative z-10 lg:pt-32')}>
+        <h2 id="closing-title" className={cn(SECTION_TITLE, 'max-w-[11em]')}>
+          {t('landing.closing.title')}
+        </h2>
+        <p className={cn(SECTION_BODY, 'mt-3 lg:max-w-[22rem]')}>{t('landing.closing.body')}</p>
+        <SketchButton tone="ink" className="mt-6" onClick={onOpen}>
+          {label}
+        </SketchButton>
       </div>
+      <Drawing
+        name="cabin"
+        viewBox="0 0 720 620"
+        className="relative left-1/2 w-[min(136vw,40rem)] max-w-none -translate-x-1/2 overflow-visible lg:absolute lg:bottom-0 lg:left-[calc(50%-90px)] lg:w-[600px] lg:translate-x-0 xl:left-[calc(50%-110px)] xl:w-[760px]"
+      />
     </section>
   );
 }

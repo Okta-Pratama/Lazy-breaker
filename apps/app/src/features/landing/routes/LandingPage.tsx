@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { Logo } from '@/shared/Logo';
+import { HeroScene } from '../components/HeroScene';
 import { Features } from '../components/Features';
 import { Closing, Downloads } from '../components/LandingSections';
-import { Fold, SketchButton, SketchFrame, SketchLine } from '../components/Sketch';
-import { TodayLine } from '../components/TodayLine';
+import { SketchButton, SketchFrame } from '../components/Sketch';
+import { useNow } from '@/features/schedule';
+import { formatMinutes } from '@/shared/format-minutes';
+import { clockText, leftToday } from '../lib/day-line';
 import { WRAP } from '../lib/layout';
 import { sketchButton } from '../lib/sketch-button';
 import { useSmoothScroll } from '../lib/use-landing-motion';
@@ -17,10 +20,13 @@ const NAV_LINK =
 
 /** Landing page web (promosi + unduhan + "Coba gratis"), sebelum aplikasi web dibuka. */
 export function Component() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { t: tLanding } = useTranslation('translation', { keyPrefix: 'landing' });
   const navigate = useNavigate();
   const { session } = useData();
   const signedIn = Boolean(session);
+  const now = useNow(5_000);
+  const { minutes, left } = leftToday(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
   useSmoothScroll();
 
   // Pengunjung web langsung ke daftar akun: penjelasan "selamat datang" sudah ada di landing.
@@ -36,7 +42,7 @@ export function Component() {
         {t('landing.skip')}
       </a>
 
-      <header className="sticky top-0 z-40 bg-background/95">
+      <header className="sticky top-0 z-40 bg-background/92">
         <nav
           aria-label={t('landing.navLabel')}
           className={cn(WRAP, 'flex h-16 items-center gap-1 sm:gap-2')}
@@ -66,48 +72,39 @@ export function Component() {
             {webLabel}
           </SketchButton>
         </nav>
-        <SketchLine className="-mb-1" />
       </header>
       <div aria-hidden="true" className="paper-specks" />
-      <Fold d="M0 0 C30 34 64 62 100 100" className="top-0 right-0 h-28 w-1/6 sm:h-64 sm:w-1/5" />
-      <Fold d="M0 0 C34 30 60 68 100 100" className="bottom-0 left-0 h-80 w-1/4" />
 
       <main id="main">
-        <section>
-          <div
-            className={cn(
-              WRAP,
-              'grid gap-6 pt-9 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-end lg:gap-14',
-            )}
-          >
-            <h1 className="max-w-[12em] text-[2.3rem] leading-[1.18] text-balance sm:text-5xl sm:leading-[1.18] lg:text-[3.6rem] lg:leading-[1.16]">
+        <section className="relative overflow-clip lg:h-[660px] xl:h-[690px]">
+          <HeroScene minutes={minutes} className="absolute inset-0 -z-10" />
+          <div className={cn(WRAP, 'pt-5 pb-[min(124vw,670px)] lg:pt-11 lg:pb-0')}>
+            <h1 className="max-w-[12em] text-[2.3rem] leading-[1.18] text-balance sm:text-5xl sm:leading-[1.18] lg:text-[3.1rem] lg:leading-[1.16] xl:text-[3.6rem]">
               {t('app.tagline')}
             </h1>
-            <div>
-              <p className="max-w-[36rem] text-lg leading-normal text-pretty text-muted-foreground lg:text-xl lg:leading-normal">
-                {t('landing.hero.body')}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <SketchButton tone="ink" onClick={openWeb}>
-                  {webLabel}
-                </SketchButton>
-                <a href="#download" className={sketchButton('paper')}>
-                  <SketchFrame />
-                  {t('landing.hero.download')}
-                </a>
-              </div>
+            <p className="mt-3 max-w-[36rem] text-lg leading-normal text-pretty text-muted-foreground lg:mt-4 lg:max-w-[25rem] xl:max-w-[30rem] xl:text-xl xl:leading-normal">
+              {t('landing.hero.body')}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <SketchButton tone="ink" onClick={openWeb}>
+                {webLabel}
+              </SketchButton>
+              <a href="#download" className={sketchButton('paper')}>
+                <SketchFrame />
+                {t('landing.hero.download')}
+              </a>
             </div>
+            <p className="mt-6 text-lg leading-snug">
+              <span>{t('landing.now.clock', { time: clockText(minutes, i18n.language) })} </span>
+              <span>{t('landing.now.left', { left: formatMinutes(left, tLanding) })}</span>
+            </p>
           </div>
-          <TodayLine className="mt-8 lg:mt-10" />
-          <p className={cn(WRAP, 'mt-4 text-base text-pretty text-muted-foreground')}>
-            {t('landing.hero.soon')}
-          </p>
         </section>
 
         <Features />
         <Downloads
           webAction={
-            <SketchButton tone="ink" className="sm:min-w-44" onClick={openWeb}>
+            <SketchButton tone="ink" onClick={openWeb}>
               {webLabel}
             </SketchButton>
           }
@@ -115,8 +112,7 @@ export function Component() {
         <Closing label={webLabel} onOpen={openWeb} />
       </main>
 
-      <footer>
-        <SketchLine />
+      <footer className="relative bg-card">
         <div
           className={cn(
             WRAP,

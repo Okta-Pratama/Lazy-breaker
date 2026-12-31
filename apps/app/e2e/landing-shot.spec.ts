@@ -5,9 +5,9 @@ import { finishOnboarding, signIn } from './support/app';
 import { newEmail, newPassword, serviceClient } from './support/test-data';
 
 /*
- * Bukan tes: membuat tangkapan layar Hari Ini untuk landing page. Gambarnya belum dipasang, menunggu
- * desain aplikasinya selesai (About #256).
- * Jalankan `LANDING_SHOT=1 pnpm exec playwright test landing-shot` saat waktunya.
+ * Bukan tes: membuat tangkapan layar aplikasi untuk landing page (About #277).
+ * Jalankan `LANDING_SHOT=1 pnpm exec playwright test landing-shot` bila tampilan Hari Ini, Tugas, atau
+ * Keuangan berubah.
  * Isinya akun contoh di Supabase lokal, dihapus lagi oleh global-teardown.
  */
 test.skip(process.env.LANDING_SHOT !== '1', 'hanya dijalankan saat gambar landing dibuat ulang');
@@ -16,8 +16,14 @@ const TEXT = {
   id: {
     events: ['Olahraga pagi', 'Kuliah Basis Data', 'Rapat kelompok', 'Latihan futsal', 'Baca buku'],
     sleep: 'Tidur',
-    board: 'Kuliah',
-    tasks: ['Revisi bab 2', 'Siapkan slide presentasi', 'Bayar uang kas'],
+    lists: ['Akan Dikerjakan', 'Sedang Dikerjakan', 'Selesai'],
+    tasks: [
+      ['Revisi bab 2', 1, '21:00', null],
+      ['Siapkan slide presentasi', 0, '18:00', null],
+      ['Bayar uang kas', 0, '20:00', null],
+      ['Kirim berkas', 2, null, '08:10'],
+      ['Baca bab 3', 2, null, '09:35'],
+    ],
     notebook: 'Catatan Basis Data',
     pockets: ['Makan', 'Transportasi', 'Tabungan'],
   },
@@ -30,11 +36,23 @@ const TEXT = {
       'Reading',
     ],
     sleep: 'Sleep',
-    board: 'College',
-    tasks: ['Revise chapter 2', 'Prepare the slides', 'Pay the class fund'],
+    lists: ['To do', 'In progress', 'Done'],
+    tasks: [
+      ['Revise chapter 2', 1, '21:00', null],
+      ['Prepare the slides', 0, '18:00', null],
+      ['Pay the class fund', 0, '20:00', null],
+      ['Send the files', 2, null, '08:10'],
+      ['Read chapter 3', 2, null, '09:35'],
+    ],
     notebook: 'Database notes',
     pockets: ['Food', 'Transport', 'Savings'],
   },
+} as const;
+
+/** Tulisan yang menandakan isi halamannya sudah tampil. */
+const READY = {
+  id: { today: 'Kuliah Basis Data', tasks: 'Siapkan slide presentasi', money: 'Tabungan' },
+  en: { today: 'Database lecture', tasks: 'Prepare the slides', money: 'Savings' },
 } as const;
 
 const must = <T>(result: { data: T; error: { message: string } | null }): NonNullable<T> => {
@@ -60,7 +78,14 @@ for (const language of ['id', 'en'] as const) {
     must(
       await service
         .from('profiles')
-        .update({ display_name: 'Rani', created_at: at('08:00', '2026-12-01') })
+        .update({
+          display_name: 'Rani',
+          created_at: at('08:00', '2026-12-01'),
+          // Dengan lokasi, waktu sholat tampil dan petunjuk mengisinya hilang.
+          city: 'Bandung',
+          latitude: -6.9175,
+          longitude: 107.6191,
+        })
         .eq('id', user_id)
         .select('id'),
     );
@@ -98,37 +123,34 @@ for (const language of ['id', 'en'] as const) {
         )
         .select('id'),
     );
+    // Papan pribadi dan tiga daftarnya sudah dibuat bersama akunnya.
     const board = must(
-      await service
-        .from('boards')
-        .insert({ user_id, space_id, title: text.board })
-        .select('id')
-        .single(),
+      await service.from('boards').select('id').eq('space_id', space_id).limit(1).single(),
     );
-    const column = must(
-      await service
-        .from('board_columns')
-        .insert({ user_id, space_id, board_id: board.id, title: text.board, position: 1 })
-        .select('id')
-        .single(),
+    const columns = must(
+      await service.from('board_columns').select('id').eq('board_id', board.id).order('position'),
     );
-    const due = [at('21:00'), at('21:00', '2026-12-30'), at('21:00', '2026-12-31')];
-    must(
-      await service
-        .from('cards')
-        .insert(
-          text.tasks.map((title, i) => ({
-            user_id,
-            space_id,
-            board_id: board.id,
-            column_id: column.id,
-            title,
-            position: i + 1,
-            due_at: due[i] ?? null,
-          })),
-        )
-        .select('id'),
-    );
+    // Nama daftar adalah data pengguna, jadi tidak ikut berganti bahasa sendiri.
+    for (const [i, title] of text.lists.entries()) {
+      must(
+        await service
+          .from('board_columns')
+          .update({ title })
+          .eq('id', columns[i]?.id ?? '')
+          .select('id'),
+      );
+    }
+    const cards = text.tasks.map(([title, column, due, done], i) => ({
+      user_id,
+      space_id,
+      board_id: board.id,
+      column_id: columns[column]?.id ?? '',
+      title,
+      position: i + 1,
+      due_at: due ? at(due) : null,
+      completed_at: done ? at(done) : null,
+    }));
+    must(await service.from('cards').insert(cards).select('id'));
     const notebook = must(
       await service
         .from('notebooks')
@@ -228,18 +250,18 @@ for (const language of ['id', 'en'] as const) {
       localStorage.setItem('lb-ui', JSON.stringify(saved));
     }, language);
 
-    for (const [name, width, height] of [
-      ['pc', 1360, 850],
-      ['hp', 390, 800],
+    for (const [name, path, width, height] of [
+      ['today', '/', 1360, 850],
+      ['tasks', '/focus?view=boards', 390, 844],
+      ['money', '/finance', 390, 844],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.reload();
-      await expect(page.getByRole('heading', { name: text.events[1] })).toBeVisible();
-      await expect(page.getByText(text.tasks[0]).first()).toBeAttached();
+      await page.goto(path);
+      await expect(page.getByText(READY[language][name]).first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await page.mouse.move(width - 3, 3);
       await page.waitForTimeout(2500);
-      const png = await page.screenshot({ scale: 'device', animations: 'disabled' });
+      const png = await page.screenshot({ animations: 'disabled' });
       // Peramban sendiri yang mengubahnya ke WebP, jadi tidak perlu alat tambahan.
       const webp = await page.evaluate(async (data) => {
         const image = new Image();
@@ -253,7 +275,7 @@ for (const language of ['id', 'en'] as const) {
       }, png.toString('base64'));
       writeFileSync(
         fileURLToPath(
-          new URL(`../src/features/landing/assets/today-${name}-${language}.webp`, import.meta.url),
+          new URL(`../src/features/landing/assets/app-${name}-${language}.webp`, import.meta.url),
         ),
         Buffer.from(webp, 'base64'),
       );
@@ -261,4 +283,5 @@ for (const language of ['id', 'en'] as const) {
   });
 }
 
-test.use({ deviceScaleFactor: 2, colorScheme: 'light' });
+// Di landing gambarnya tampil kurang dari separuh ukuran ini, jadi 1x sudah tajam di layar rapat.
+test.use({ deviceScaleFactor: 1, colorScheme: 'light' });

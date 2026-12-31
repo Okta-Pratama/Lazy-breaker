@@ -19,6 +19,7 @@ describe('landing page web', () => {
     // Contoh satu hari dan bagian privasi dihapus atas permintaan pemilik (About #254).
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Satu aplikasi untuk mengatur harimu',
+      'Ada juga di dalamnya',
       'Pakai di perangkat mana pun',
       'Mulai dari satu hal kecil hari ini',
     ]);

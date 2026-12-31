@@ -20,62 +20,52 @@
     },
     "hero": {
       "body": "Your schedule, tasks, notes, and money in one app. Get your work done first, then enjoy your free time with a clear mind.",
-      "download": "Download the app",
-      "note": "Free and ready to use in your browser, with nothing to install.",
-      "soon": "Free and ready to use in your browser. The alarm and app lock are coming soon to Android and Windows."
+      "download": "Download the app"
     },
     "now": {
       "clock": "It is {{time}}.",
-      "left": "You still have {{left}} left today.",
-      "ahead": "{{span}} from now",
-      "ago": "{{span}} ago",
-      "same": "now"
+      "left": "You still have {{left}} left today."
     },
     "features": {
       "title": "One app to organise your day",
-      "body": "Everything is connected, so you don't have to jump between apps.",
       "items": {
-        "alarm": {
-          "title": "An alarm that only stops once you're really awake",
-          "body": "Answer three short questions to turn it off."
+        "schedule": {
+          "title": "Your whole day in one place",
+          "body": "Classes, work, even rest. You get a reminder before things start, and a warning when they overlap."
         },
-        "team": {
-          "title": "Share tasks with your team",
-          "body": "See who is doing what and how far along it is."
+        "tasks": {
+          "title": "Finish tasks one at a time",
+          "body": "See what needs doing today. In a team, you also see who is doing what."
         },
         "money": {
-          "title": "Keep your money in order",
-          "body": "Set an amount for each need, then watch what's left every time you spend."
+          "title": "Split your money from the start",
+          "body": "Set an amount for food, rent, and savings. Every time you spend, you see what's left."
+        },
+        "alarm": {
+          "title": "An alarm that makes sure you're up",
+          "body": "It only stops once you answer a short question or the camera sees that you're awake."
         }
       },
-      "jars": {
-        "food": "Food",
-        "snack": "Snacks",
-        "savings": "Savings"
-      },
-      "soonAndroid": "Coming to Android",
+      "moreTitle": "Also inside",
       "more": {
-        "schedule": {
-          "title": "Schedule",
-          "body": "Get a reminder before things start, and a warning when they overlap."
-        },
         "notes": {
           "title": "Notes",
           "body": "Write in a notebook or draw on a whiteboard."
         },
-        "timer": {
-          "title": "Focus timer",
-          "body": "Track the time you spend studying and working."
-        },
         "books": {
           "title": "Books",
           "body": "Read PDF and EPUB files and mark what matters."
+        },
+        "timer": {
+          "title": "Focus timer",
+          "body": "Track the time you spend studying and working."
         },
         "lock": {
           "title": "App lock",
           "body": "Limit your time on games and social media."
         }
       },
+      "soonAndroid": "Coming to Android",
       "soonBoth": "Coming to Android and Windows"
     },
     "download": {
@@ -84,7 +74,7 @@
       "soon": "Coming soon",
       "web": {
         "title": "Web",
-        "body": "Your schedule, tasks, notes, books, and money are ready to use. Nothing to install."
+        "body": "Use it right in your browser, with nothing to install."
       },
       "android": {
         "title": "Android",
@@ -93,9 +83,10 @@
       },
       "windows": {
         "title": "Windows",
-        "body": "Reminders through notifications and app lock for your computer.",
+        "body": "Reminders and app lock for your computer.",
         "action": "Download for Windows"
-      }
+      },
+      "shot": "Lazybreaker on a laptop and phones: today's schedule, tasks, and money."
     },
     "closing": {
       "title": "Start with one small thing today",

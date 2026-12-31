@@ -20,62 +20,52 @@
     },
     "hero": {
       "body": "Jadwal, tugas, catatan, dan keuanganmu dalam satu aplikasi. Selesaikan pekerjaanmu dulu, lalu nikmati waktu santai dengan tenang.",
-      "download": "Unduh aplikasi",
-      "note": "Gratis dan bisa langsung dipakai di browser, tanpa memasang apa pun.",
-      "soon": "Gratis dan bisa langsung dipakai di browser. Alarm dan kunci aplikasi segera hadir di Android dan Windows."
+      "download": "Unduh aplikasi"
     },
     "now": {
       "clock": "Sekarang {{time}}.",
-      "left": "Hari ini masih tersisa {{left}}.",
-      "ahead": "{{span}} lagi",
-      "ago": "{{span}} lalu",
-      "same": "sekarang"
+      "left": "Hari ini masih tersisa {{left}}."
     },
     "features": {
       "title": "Satu aplikasi untuk mengatur harimu",
-      "body": "Semua bagiannya saling terhubung, jadi kamu tidak perlu berpindah-pindah aplikasi.",
       "items": {
-        "alarm": {
-          "title": "Alarm yang baru berhenti setelah kamu benar-benar bangun",
-          "body": "Jawab tiga soal singkat untuk mematikannya."
+        "schedule": {
+          "title": "Jadwal sehari di satu tempat",
+          "body": "Kuliah, kerja, sampai waktu istirahat. Kamu diingatkan sebelum mulai, dan diberi tahu kalau ada yang bentrok."
         },
-        "team": {
-          "title": "Bagi tugas bersama tim",
-          "body": "Lihat siapa mengerjakan apa dan sudah sampai mana."
+        "tasks": {
+          "title": "Tugas selesai satu per satu",
+          "body": "Lihat apa yang perlu dikerjakan hari ini. Di dalam tim, terlihat juga siapa mengerjakan apa."
         },
         "money": {
-          "title": "Keuangan yang lebih teratur",
-          "body": "Tentukan jatah tiap kebutuhan, lalu pantau sisanya setiap kali belanja."
+          "title": "Uang terbagi sejak awal",
+          "body": "Tentukan jatah makan, kos, dan tabungan. Setiap habis belanja, sisanya langsung terlihat."
+        },
+        "alarm": {
+          "title": "Alarm yang memastikan kamu bangun",
+          "body": "Baru berhenti setelah kamu menjawab soal singkat atau wajahmu terlihat bangun di kamera."
         }
       },
-      "jars": {
-        "food": "Makan",
-        "snack": "Jajan",
-        "savings": "Tabungan"
-      },
-      "soonAndroid": "Segera di Android",
+      "moreTitle": "Ada juga di dalamnya",
       "more": {
-        "schedule": {
-          "title": "Jadwal",
-          "body": "Diingatkan sebelum mulai, dan diberi tahu kalau ada yang bentrok."
-        },
         "notes": {
           "title": "Catatan",
           "body": "Tulis di buku catatan atau gambar di papan tulis."
         },
-        "timer": {
-          "title": "Timer fokus",
-          "body": "Hitung waktu belajar dan kerjamu."
-        },
         "books": {
           "title": "Buku",
           "body": "Baca PDF dan EPUB, lalu tandai bagian penting."
+        },
+        "timer": {
+          "title": "Timer fokus",
+          "body": "Hitung waktu belajar dan kerjamu."
         },
         "lock": {
           "title": "Kunci aplikasi",
           "body": "Batasi waktu bermain game dan media sosial."
         }
       },
+      "soonAndroid": "Segera di Android",
       "soonBoth": "Segera di Android dan Windows"
     },
     "download": {
@@ -84,18 +74,19 @@
       "soon": "Segera hadir",
       "web": {
         "title": "Web",
-        "body": "Jadwal, tugas, catatan, buku, dan keuangan bisa langsung dipakai. Tidak perlu memasang apa pun."
+        "body": "Langsung dipakai di browser, tanpa memasang apa pun."
       },
       "android": {
         "title": "Android",
-        "body": "Versi paling lengkap, dengan pengingat, alarm, dan kunci aplikasi.",
+        "body": "Paling lengkap, dengan pengingat, alarm, dan kunci aplikasi.",
         "action": "Unduh APK"
       },
       "windows": {
         "title": "Windows",
-        "body": "Pengingat lewat notifikasi dan kunci aplikasi untuk komputermu.",
+        "body": "Pengingat dan kunci aplikasi untuk komputermu.",
         "action": "Unduh untuk Windows"
-      }
+      },
+      "shot": "Lazybreaker di laptop dan HP: jadwal hari ini, daftar tugas, dan keuangan."
     },
     "closing": {
       "title": "Mulai dari satu hal kecil hari ini",
