@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Halaman sebelumnya tanpa kartu putih (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- Hari Ini, Alarm & Kunci, Tambah alarm, dan Pemberitahuan: bagiannya langsung di latar, dipisah judul, jarak, dan garis tipis (About #267)
+- `shared/card.ts` jadi `shared/scene-button.ts`: kartu putihnya dihapus, tombol di bidang biru tetap
+**Commit:**
+- `3d779c2` refactor(ui): Hari Ini, Alarm & Kunci, dan Pemberitahuan tanpa kartu putih
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes app 654 lulus; lint, tipe, dan build bersih; tes browser sidebar, jadwal, tim, dan Produktif lulus. Dilihat dengan akun sementara di PC dan HP, tema gelap, dan akun baru. Belum dicoba di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Keuangan dengan toples, tanpa kartu (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/finance/jar.ts`: berapa baris koin di toples sebuah pos (About #266)

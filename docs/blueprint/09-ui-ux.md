@@ -115,7 +115,7 @@ Sembilan bagian dalam tiga kelompok. Di PC daftarnya selalu ada di kiri dan isin
 - Tombol Kembali pulang ke halaman yang membukanya: dari Pengaturan ke Pengaturan, dari fitur ke fiturnya.
 
 ## 4. Layar Hari Ini (Beranda)
-Susunan **Langit** (About #262), menggantikan garis alur hari dan kotak charcoal. Kegiatan sekarang ada di atas pemandangan langit, sisanya di kartu putih. Di HP:
+Susunan **Langit** (About #262), menggantikan garis alur hari dan kotak charcoal. Kegiatan sekarang ada di atas pemandangan langit, sisanya langsung di latar halaman tanpa kartu (About #267). Di HP:
 ```
 ┌────────────────────────────────────────┐
 │ Rabu, 30 Desember                       │

@@ -102,8 +102,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 
 ### 5. Panel, daftar, dan formulir
 
-- **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Keuangan tidak memakai kartu sama sekali.
-- Hari Ini memakai kartu langit dan kartu putih (About #262). Halaman lain masih satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
+- **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Hari Ini, Alarm & Kunci, Pemberitahuan, dan Keuangan tidak memakai kartu putih (About #267).
+- Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Halaman lain masih satu panel charcoal per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
 - Yang terpilih memakai abu lembut dengan garis tepi. Charcoal penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
@@ -202,7 +202,7 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
 | Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
 | Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
-| Kartu putih dan bilah halus | `CARD_CLASS`, `Bar` | `apps/app/src/shared/card.ts`, `Bar.tsx` |
+| Tombol di bidang biru dan bilah halus | `SCENE_BUTTON`, `Bar` | `apps/app/src/shared/scene-button.ts`, `Bar.tsx` |
 | Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
 | Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |
 | Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |
