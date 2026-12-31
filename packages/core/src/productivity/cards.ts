@@ -234,7 +234,7 @@ export function planCardReminders(
         id: notificationId(key, CARD_REMINDER_MINUTES),
         occurrenceKey: key,
         kind: 'card' as const,
-        channel: 'jadwal' as const,
+        channel: 'tugas' as const,
         title: card.title,
         offsetMinutes: CARD_REMINDER_MINUTES,
         at: new Date(at).toISOString(),

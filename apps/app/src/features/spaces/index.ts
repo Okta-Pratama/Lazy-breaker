@@ -35,6 +35,7 @@ export const TeamPanel = lazy(async () => ({
 export { TeamPresenceCards } from './components/TeamPresenceCards';
 export { PendingInviteRedirect } from './components/PendingInviteRedirect';
 export { booksHome, isTeamPanelOpen } from './lib/team-link';
+export { useTeamNotices } from './lib/team-notices';
 export { MemberFaces } from './components/MemberFaces';
 export {
   useMemberCounts,

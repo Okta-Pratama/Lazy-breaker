@@ -464,8 +464,8 @@ describe('notifikasi ruang tim', () => {
     });
     expect(showNow.mock.calls[0]?.[0]).toMatchObject({
       channel: 'ruang',
-      title: 'Tim Skripsi',
-      body: 'Rina menugaskan "Bab 2" kepadamu',
+      title: 'Tim: Rina menugaskanmu',
+      body: 'Bab 2, Tim Skripsi',
       data: { kind: 'space', spaceId: TEAM, boardId: 'b1' },
     });
   });

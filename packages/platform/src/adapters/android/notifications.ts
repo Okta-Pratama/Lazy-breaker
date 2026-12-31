@@ -46,7 +46,7 @@ export function toLocalNotification(item: PlannedNotification): LocalNotificatio
 
 /**
  * `@capacitor/local-notifications`: alarm sistem, tetap ada setelah reboot (receiver boot
- * bawaan plugin). Channel: jadwal (default), sholat, rangkaian (prioritas tinggi).
+ * bawaan plugin). Channel: jadwal (default), sholat, uang, tugas, rangkaian (prioritas tinggi).
  */
 export function createAndroidNotifications(plugin: Plugin = LocalNotifications): NotificationsPort {
   return {
@@ -54,6 +54,8 @@ export function createAndroidNotifications(plugin: Plugin = LocalNotifications):
       await Promise.all([
         plugin.createChannel({ id: 'jadwal', ...texts.channels.jadwal, importance: 4 }),
         plugin.createChannel({ id: 'sholat', ...texts.channels.sholat, importance: 4 }),
+        plugin.createChannel({ id: 'uang', ...texts.channels.uang, importance: 4 }),
+        plugin.createChannel({ id: 'tugas', ...texts.channels.tugas, importance: 4 }),
         plugin.createChannel({ id: 'ruang', ...texts.channels.ruang, importance: 3 }),
         plugin.createChannel({ id: 'coach', ...texts.channels.coach, importance: 3 }),
         plugin.createChannel({

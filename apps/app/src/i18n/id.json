@@ -513,14 +513,14 @@
     "reminders": {
       "prayerTitle": "Waktunya sholat {{prayer}}",
       "prayerNow": "Sudah masuk waktu, {{clock}}",
-      "before_one": "Mulai {{count}} menit lagi · {{clock}}",
-      "before_other": "Mulai {{count}} menit lagi · {{clock}}",
-      "now_one": "Mulai sekarang ({{clock}}) · {{count}} menit",
-      "now_other": "Mulai sekarang ({{clock}}) · {{count}} menit",
-      "stepNext_one": "{{count}} menit · berikutnya {{next}}",
-      "stepNext_other": "{{count}} menit · berikutnya {{next}}",
-      "stepLast_one": "{{count}} menit · langkah terakhir",
-      "stepLast_other": "{{count}} menit · langkah terakhir",
+      "before_one": "Mulai {{count}} menit lagi, pukul {{clock}}",
+      "before_other": "Mulai {{count}} menit lagi, pukul {{clock}}",
+      "now_one": "Mulai sekarang ({{clock}}), {{count}} menit",
+      "now_other": "Mulai sekarang ({{clock}}), {{count}} menit",
+      "stepNext_one": "{{count}} menit, berikutnya {{next}}",
+      "stepNext_other": "{{count}} menit, berikutnya {{next}}",
+      "stepLast_one": "{{count}} menit, langkah terakhir",
+      "stepLast_other": "{{count}} menit, langkah terakhir",
       "keepalive": {
         "title": "Buka Lazybreaker",
         "body": "Buka aplikasi sebentar agar pengingat jadwal tetap aktif."
@@ -541,6 +541,14 @@
         "coach": {
           "name": "Saran mingguan",
           "description": "Laporan mingguan siap dibaca"
+        },
+        "uang": {
+          "name": "Uang",
+          "description": "Hari gajian, tagihan, dan catatan uang keluar"
+        },
+        "tugas": {
+          "name": "Tugas",
+          "description": "Tugas yang tenggatnya 1 jam lagi"
         }
       },
       "actions": {
@@ -557,7 +565,7 @@
         "webOnly": "Di browser, pengingat hanya berbunyi selama tab ini terbuka. Pasang aplikasi Android atau Windows untuk pengingat yang andal.",
         "dismiss": "Mengerti"
       },
-      "cardDue": "Tenggat {{clock}} · 1 jam lagi",
+      "cardDue": "Tenggatnya 1 jam lagi, pukul {{clock}}",
       "settings": {
         "here": "Di perangkat ini",
         "on": "Pengingat menyala",
@@ -582,6 +590,13 @@
         "prayer": "Sholat",
         "prayerOff": "Waktu sholat sedang dimatikan.",
         "prayerSet": "Atur"
+      },
+      "notice": {
+        "start": "Mulai {{clock}}",
+        "startAt": "Mulai {{clock}} di {{place}}",
+        "next": "Mulai {{clock}}, berikutnya {{next}}",
+        "prayer": "Masuk pukul {{clock}}",
+        "due": "Tenggat {{date}}, {{clock}}"
       }
     },
     "addShort": "Tambah",
@@ -3472,9 +3487,9 @@
       "me": "Saya"
     },
     "notify": {
-      "assigned": "{{actor}} menugaskan \"{{title}}\" kepadamu",
-      "mentioned": "{{actor}} menyebutmu di \"{{title}}\"",
-      "my_card_done": "{{actor}} menyelesaikan \"{{title}}\"",
+      "assigned": "{{actor}} menugaskanmu",
+      "mentioned": "{{actor}} menyebutmu",
+      "my_card_done": "{{actor}} menyelesaikan tugasmu",
       "channelName": "Ruang tim",
       "channelDescription": "Saat kamu ditugaskan, disebut, atau tugasmu selesai"
     },
@@ -3874,11 +3889,15 @@
       "roundChoice": "Kelipatan {{amount}}"
     },
     "reminders": {
-      "paydayTitle": "Hari gajian",
+      "payday": "hari gajian",
       "paydayBody": "Sudah gajian? Catat supaya langsung terbagi ke pos.",
-      "billSoon": "Tagihan jatuh tempo besok.",
-      "billToday": "Tagihan jatuh tempo hari ini.",
-      "eveningTitle": "Keuangan",
+      "bill": "Bayar {{name}}",
+      "billSoon": "bayar {{name}} besok",
+      "billToday": "bayar {{name}} hari ini",
+      "billDue": "Jatuh tempo {{date}}",
+      "billDueAmount": "{{amount}}, jatuh tempo {{date}}",
+      "evening": "catat uang keluar",
+      "eveningNotice": "Catat uang keluar",
       "eveningBody": "Sudah catat uang keluar hari ini?"
     },
     "incomeType": {
@@ -4387,5 +4406,36 @@
     "delete": "Hapus",
     "change": "Ubah",
     "receipt": "nota"
+  },
+  "notices": {
+    "title": "Pemberitahuan",
+    "unreadCount_one": "Pemberitahuan, {{count}} belum dibaca",
+    "unreadCount_other": "Pemberitahuan, {{count}} belum dibaca",
+    "unread": "belum dibaca",
+    "markAll": "Tandai dibaca",
+    "named": "{{kind}}: {{title}}",
+    "filter": "Tampilkan",
+    "filters": {
+      "all": "Semua",
+      "schedule": "Jadwal",
+      "money": "Uang",
+      "work": "Tugas & tim"
+    },
+    "kinds": {
+      "schedule": "Jadwal",
+      "prayer": "Sholat",
+      "money": "Uang",
+      "task": "Tugas",
+      "team": "Tim",
+      "advice": "Saran"
+    },
+    "days": {
+      "today": "Hari ini",
+      "yesterday": "Kemarin",
+      "earlier": "Sebelumnya"
+    },
+    "empty": "Belum ada pemberitahuan",
+    "emptyNote": "Pengingat jadwal, uang, tugas, dan kabar dari tim akan terkumpul di sini.",
+    "emptyFilter": "Belum ada di bagian ini"
   }
 }

@@ -513,14 +513,14 @@
     "reminders": {
       "prayerTitle": "Time for {{prayer}} prayer",
       "prayerNow": "Prayer time started at {{clock}}",
-      "before_one": "Starts in {{count}} minute · {{clock}}",
-      "before_other": "Starts in {{count}} minutes · {{clock}}",
-      "now_one": "Starting now ({{clock}}) · {{count}} minute",
-      "now_other": "Starting now ({{clock}}) · {{count}} minutes",
-      "stepNext_one": "{{count}} minute · next: {{next}}",
-      "stepNext_other": "{{count}} minutes · next: {{next}}",
-      "stepLast_one": "{{count}} minute · last step",
-      "stepLast_other": "{{count}} minutes · last step",
+      "before_one": "Starts in {{count}} minute, at {{clock}}",
+      "before_other": "Starts in {{count}} minutes, at {{clock}}",
+      "now_one": "Starting now ({{clock}}), {{count}} minute",
+      "now_other": "Starting now ({{clock}}), {{count}} minutes",
+      "stepNext_one": "{{count}} minute, next: {{next}}",
+      "stepNext_other": "{{count}} minutes, next: {{next}}",
+      "stepLast_one": "{{count}} minute, last step",
+      "stepLast_other": "{{count}} minutes, last step",
       "keepalive": {
         "title": "Open Lazybreaker",
         "body": "Open the app briefly so schedule reminders stay active."
@@ -541,6 +541,14 @@
         "coach": {
           "name": "Weekly suggestions",
           "description": "Weekly report is ready"
+        },
+        "uang": {
+          "name": "Money",
+          "description": "Payday, bills, and money out reminders"
+        },
+        "tugas": {
+          "name": "Tasks",
+          "description": "Tasks due in 1 hour"
         }
       },
       "actions": {
@@ -557,7 +565,7 @@
         "webOnly": "In the browser, reminders only ring while this tab is open. Install the Android or Windows app for reliable reminders.",
         "dismiss": "Got it"
       },
-      "cardDue": "Due {{clock}} · in 1 hour",
+      "cardDue": "Due in 1 hour, at {{clock}}",
       "settings": {
         "here": "On this device",
         "on": "Reminders are on",
@@ -582,6 +590,13 @@
         "prayer": "Prayer",
         "prayerOff": "Prayer times are turned off.",
         "prayerSet": "Set up"
+      },
+      "notice": {
+        "start": "Starts at {{clock}}",
+        "startAt": "Starts at {{clock}}, {{place}}",
+        "next": "Starts at {{clock}}, next {{next}}",
+        "prayer": "Started at {{clock}}",
+        "due": "Due {{date}}, {{clock}}"
       }
     },
     "addShort": "Add",
@@ -3472,9 +3487,9 @@
       "me": "Me"
     },
     "notify": {
-      "assigned": "{{actor}} assigned \"{{title}}\" to you",
-      "mentioned": "{{actor}} mentioned you on \"{{title}}\"",
-      "my_card_done": "{{actor}} completed \"{{title}}\"",
+      "assigned": "{{actor}} assigned you",
+      "mentioned": "{{actor}} mentioned you",
+      "my_card_done": "{{actor}} completed your task",
       "channelName": "Team spaces",
       "channelDescription": "When you are assigned, mentioned, or your assigned task is done"
     },
@@ -3874,11 +3889,15 @@
       "roundChoice": "To the nearest {{amount}}"
     },
     "reminders": {
-      "paydayTitle": "Payday",
+      "payday": "payday",
       "paydayBody": "Got paid? Record it so it is split into pockets right away.",
-      "billSoon": "Bill due tomorrow.",
-      "billToday": "Bill due today.",
-      "eveningTitle": "Finance",
+      "bill": "Pay {{name}}",
+      "billSoon": "pay {{name}} tomorrow",
+      "billToday": "pay {{name}} today",
+      "billDue": "Due {{date}}",
+      "billDueAmount": "{{amount}}, due {{date}}",
+      "evening": "record money out",
+      "eveningNotice": "Record money out",
       "eveningBody": "Recorded today’s money out?"
     },
     "incomeType": {
@@ -4387,5 +4406,36 @@
     "delete": "Delete",
     "change": "Edit",
     "receipt": "receipt"
+  },
+  "notices": {
+    "title": "Notifications",
+    "unreadCount_one": "Notifications, {{count}} unread",
+    "unreadCount_other": "Notifications, {{count}} unread",
+    "unread": "unread",
+    "markAll": "Mark as read",
+    "named": "{{kind}}: {{title}}",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "schedule": "Schedule",
+      "money": "Money",
+      "work": "Tasks & team"
+    },
+    "kinds": {
+      "schedule": "Schedule",
+      "prayer": "Prayer",
+      "money": "Money",
+      "task": "Task",
+      "team": "Team",
+      "advice": "Suggestions"
+    },
+    "days": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "empty": "No notifications yet",
+    "emptyNote": "Reminders for schedules, money, tasks, and news from your team will gather here.",
+    "emptyFilter": "Nothing in this section yet"
   }
 }

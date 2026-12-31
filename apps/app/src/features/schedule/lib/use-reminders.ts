@@ -3,6 +3,7 @@ import {
   planCardReminders,
   planFinanceReminders,
   planNotifications,
+  type NotificationPlanItem,
   type Occurrence,
 } from '@lazy-breaker/core';
 import { useLiveRows } from '@lazy-breaker/db';
@@ -11,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
+import { markNoticeRead, recordNotices } from '@/app/data/notices';
 import { useBreakReminderStore } from '@/app/stores/break-reminder-store';
 import { usePlatform } from '@/app/use-platform';
 import { useFinanceRows, useFinanceSettings } from '@/features/finance';
@@ -32,8 +34,10 @@ import {
   notificationTexts,
   readSnoozes,
   snoozedCopy,
+  toNotice,
   toPlannedNotification,
   writeSnoozes,
+  type ReminderExtra,
 } from './reminders';
 import { currentLocalDay, daysRange } from './time';
 import { useCheckin } from './use-checkin';
@@ -88,17 +92,11 @@ export function useReminderSync(): void {
 
   const sync = useCallback(async () => {
     if (!rows || !ctx || !cards) return;
-    const notifications = platform.notifications;
-    if ((await notifications.checkPermission()) !== 'granted') return;
-    if (!setupDone.current) {
-      await notifications.setup(notificationTexts(t));
-      setupDone.current = true;
-    }
     const now = new Date();
     const today = currentLocalDay(now, ctx.timeZone, ctx.dayStart);
     const range = daysRange(today, HORIZON_DAYS + 1, ctx.timeZone, ctx.dayStart);
     const doneKeys = new Set(checkinIndex(rows.checkins).keys());
-    const items = [
+    const planned = [
       ...planNotifications(computeAll(rows, ctx, range), {
         now,
         horizonDays: HORIZON_DAYS,
@@ -114,14 +112,40 @@ export function useReminderSync(): void {
             timeZone: ctx.timeZone,
           })
         : []),
-    ].map((item) => toPlannedNotification(item, t, i18n.language, ctx.timeZone));
+    ];
+    const places = new Map(rows.events.map((e) => [e.id, e.location]));
+    const boards = new Map(cards.map((c) => [`card:${c.id}`, c.board_id]));
+    const extraOf = ({ occurrenceKey }: NotificationPlanItem): ReminderExtra => {
+      const boardId = boards.get(occurrenceKey);
+      return {
+        place: places.get(occurrenceKey.split(':')[0] ?? '') ?? null,
+        ...(boardId ? { boardId } : {}),
+      };
+    };
+    // Sebelum memeriksa izin: halaman Pemberitahuan tetap terisi walau notifikasi HP dimatikan.
+    await recordNotices(
+      db,
+      planned.flatMap(
+        (item) => toNotice(item, t, i18n.language, ctx.timeZone, extraOf(item)) ?? [],
+      ),
+      now,
+    );
+    const notifications = platform.notifications;
+    if ((await notifications.checkPermission()) !== 'granted') return;
+    if (!setupDone.current) {
+      await notifications.setup(notificationTexts(t));
+      setupDone.current = true;
+    }
+    const items = planned.map((item) =>
+      toPlannedNotification(item, t, i18n.language, ctx.timeZone, extraOf(item)),
+    );
     const snoozes = readSnoozes(now).filter((s) => !doneKeys.has(s.data.key ?? ''));
     writeSnoozes(snoozes);
     const coming = breaks.filter((b) => Date.parse(b.at) > now.getTime());
     const plan = finalPlan([...items, ...coming], snoozes);
     lastPlan.current = plan;
     await notifications.replacePlan(plan);
-  }, [rows, ctx, cards, financeSettings, finance, breaks, platform, t, i18n.language]);
+  }, [db, rows, ctx, cards, financeSettings, finance, breaks, platform, t, i18n.language]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -133,11 +157,17 @@ export function useReminderSync(): void {
   // Ref agar listener aksi tidak dipasang ulang setiap data berubah.
   const handlerRef = useRef<(e: NotificationActionEvent) => void>(() => undefined);
   const handleAction = (event: NotificationActionEvent) => {
+    // Yang sudah dibuka dari layar HP tidak perlu dibaca lagi di halaman Pemberitahuan.
+    markNoticeRead(db, String(event.id)).catch((error: unknown) =>
+      console.warn('Tanda dibaca gagal disimpan', error),
+    );
     // Notifikasi ruang tim ditangani SpaceNotifier.
     if (event.data.kind === 'space') return;
     const key = event.data.key;
     if (event.action === 'tap' || !key) {
-      void navigate(financeRoute(key) ?? meetingRoute(key) ?? focusRoute(key) ?? '/');
+      // Isinya buatan aplikasi sendiri, tetapi melewati sistem: hanya alamat di dalam aplikasi.
+      const href = event.data.href?.startsWith('/') ? event.data.href : null;
+      void navigate(href ?? financeRoute(key) ?? meetingRoute(key) ?? focusRoute(key) ?? '/');
       return;
     }
     if (event.action === 'snooze') {

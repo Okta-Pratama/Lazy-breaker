@@ -319,7 +319,7 @@ describe('planCardReminders', () => {
     expect(items[0]).toMatchObject({
       occurrenceKey: `card:${base.id}`,
       kind: 'card',
-      channel: 'jadwal',
+      channel: 'tugas',
       title: 'Tugas Basis Data',
       offsetMinutes: 60,
       at: wib('2026-12-09', '14:00').toISOString(),

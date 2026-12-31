@@ -1,6 +1,6 @@
 import type { Occurrence } from './occurrences';
 
-export type NotificationChannel = 'jadwal' | 'sholat' | 'rangkaian';
+export type NotificationChannel = 'jadwal' | 'sholat' | 'rangkaian' | 'uang' | 'tugas';
 export type NotificationAction = 'done' | 'snooze' | 'skip';
 
 /**
@@ -28,6 +28,8 @@ export interface NotificationPlanItem {
   durationMinutes: number;
   /** Khusus langkah rangkaian: judul langkah (atau event utama) berikutnya. */
   nextTitle?: string;
+  /** Khusus tagihan yang nominalnya tetap. */
+  amount?: number;
   actions: NotificationAction[];
 }
 

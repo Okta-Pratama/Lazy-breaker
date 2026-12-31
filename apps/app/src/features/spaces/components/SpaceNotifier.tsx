@@ -1,11 +1,11 @@
-import { notificationIdFor, notificationsFor } from '@lazy-breaker/core';
-import type { MemberProfile } from '@lazy-breaker/db';
+import { notificationsFor } from '@lazy-breaker/core';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useData } from '@/app/data/data-context';
 import { useSyncStatus } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
+import { teamNotice } from '../lib/team-notices';
 
 /** Batas riwayat yang sudah diperiksa (kv): hanya kejadian sesudahnya yang dinotifikasi. */
 export const NOTIFIED_KEY = 'spaces.notifiedAt';
@@ -44,18 +44,12 @@ export function SpaceNotifier() {
         if (items.length === 0) return;
         if ((await platform.notifications.checkPermission()) !== 'granted') return;
         for (const item of items) {
-          const [space, actor] = await Promise.all([
-            db.rows('spaces').get(item.spaceId),
-            actorName(db, item.spaceId, item.actorId),
-          ]);
+          const notice = await teamNotice(db, item, t);
           await platform.notifications.showNow({
-            id: notificationIdFor(item.id),
+            id: Number(notice.id),
             channel: 'ruang',
-            title: space?.name ?? t('spaces.notify.channelName'),
-            body: t(`spaces.notify.${item.kind}`, {
-              actor: actor ?? t('spaces.detail.unknownMember'),
-              title: item.title,
-            }),
+            title: t('notices.named', { kind: t('notices.kinds.team'), title: notice.title }),
+            body: notice.body,
             data: {
               kind: 'space',
               spaceId: item.spaceId,
@@ -76,23 +70,12 @@ export function SpaceNotifier() {
     () =>
       platform.notifications.onAction((event) => {
         if (event.data.kind !== 'space') return;
-        const { boardId, spaceId } = event.data;
-        void navigate(boardId ? `/focus/boards/${boardId}` : `/spaces/${spaceId ?? ''}`);
+        const { boardId, cardId, spaceId } = event.data;
+        const card = cardId ? `?card=${cardId}` : '';
+        void navigate(boardId ? `/focus/boards/${boardId}${card}` : `/spaces/${spaceId ?? ''}`);
       }),
     [navigate, platform],
   );
 
   return null;
-}
-
-async function actorName(
-  db: ReturnType<typeof useData>['db'],
-  spaceId: string,
-  actorId: string | null,
-): Promise<string | null> {
-  if (!actorId) return null;
-  const cached = (await db.kv.get(`spaces.profiles.${spaceId}`))?.value;
-  if (!Array.isArray(cached)) return null;
-  const found = (cached as MemberProfile[]).find((p) => p.userId === actorId);
-  return found?.displayName || null;
 }

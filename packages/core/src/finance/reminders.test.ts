@@ -9,9 +9,33 @@ const settings = financeSettingsSchema.parse({
   eveningReminder: { enabled: true },
 });
 const pockets = [
-  { id: 'cicilan', name: 'Cicilan motor', due_day: 5, is_archived: false, deleted_at: null },
-  { id: 'tanpa', name: 'Makan', due_day: null, is_archived: false, deleted_at: null },
-  { id: 'arsip', name: 'Lama', due_day: 6, is_archived: true, deleted_at: null },
+  {
+    id: 'cicilan',
+    name: 'Cicilan motor',
+    due_day: 5,
+    rule: 'fixed' as const,
+    rule_value: 850_000,
+    is_archived: false,
+    deleted_at: null,
+  },
+  {
+    id: 'tanpa',
+    name: 'Makan',
+    due_day: null,
+    rule: 'percent' as const,
+    rule_value: 3000,
+    is_archived: false,
+    deleted_at: null,
+  },
+  {
+    id: 'arsip',
+    name: 'Lama',
+    due_day: 6,
+    rule: 'percent' as const,
+    rule_value: 1000,
+    is_archived: true,
+    deleted_at: null,
+  },
 ];
 // 14 Des 2026 10:00 WIB
 const now = new Date('2026-12-14T03:00:00Z');
@@ -38,6 +62,24 @@ describe('planFinanceReminders (12 §6)', () => {
       ['Cicilan motor', 1440, '2027-01-04T02:00:00.000Z'],
       ['Cicilan motor', 0, '2027-01-05T02:00:00.000Z'],
     ]);
+    expect(later.map((b) => [b.channel, b.amount])).toEqual([
+      ['uang', 850_000],
+      ['uang', 850_000],
+    ]);
+  });
+
+  it('nominal tidak ditulis bila posnya persen: jumlahnya bergantung uang masuk', () => {
+    const percent = planFinanceReminders({
+      settings,
+      pockets: pockets
+        .slice(0, 1)
+        .map((p) => ({ ...p, rule: 'percent' as const, rule_value: 3000 })),
+      now: new Date('2026-12-30T03:00:00Z'),
+      horizonDays: 14,
+      timeZone: TZ,
+    }).filter((i) => i.kind === 'finance_bill');
+    expect(percent).toHaveLength(2);
+    expect(percent.every((b) => b.amount === undefined)).toBe(true);
   });
 
   it('pengingat malam tiap hari pada jam pilihan, mulai yang belum lewat', () => {

@@ -13,7 +13,7 @@ const DAY_MINUTES = 24 * 60;
 
 type ReminderPocket = Pick<
   FinancePocketRow,
-  'id' | 'name' | 'due_day' | 'is_archived' | 'deleted_at'
+  'id' | 'name' | 'due_day' | 'rule' | 'rule_value' | 'is_archived' | 'deleted_at'
 >;
 
 export function planFinanceReminders(input: {
@@ -37,6 +37,7 @@ export function planFinanceReminders(input: {
     clock: string,
     title: string,
     offsetMinutes: number,
+    amount?: number,
   ) => {
     const at = zonedDateTimeToInstant(day, clock, timeZone);
     if (at.getTime() <= from || at.getTime() > until) return;
@@ -45,12 +46,13 @@ export function planFinanceReminders(input: {
       id: notificationId(key, offsetMinutes),
       occurrenceKey: key,
       kind,
-      channel: 'jadwal',
+      channel: 'uang',
       title,
       offsetMinutes,
       at: iso,
       startsAt: offsetMinutes > 0 ? addDayIso(iso) : iso,
       durationMinutes: 0,
+      ...(amount === undefined ? {} : { amount }),
       actions: [],
     });
   };
@@ -72,11 +74,14 @@ export function planFinanceReminders(input: {
   if (settings.billReminders) {
     for (const pocket of input.pockets) {
       if (pocket.due_day === null || pocket.is_archived || pocket.deleted_at !== null) continue;
+      // Persen dan sisa bergantung pada uang masuk, jadi hanya jumlah tetap yang pasti nominalnya.
+      const amount =
+        pocket.rule === 'fixed' && pocket.rule_value > 0 ? pocket.rule_value : undefined;
       for (const [year, month] of months) {
         const due = paydayIn(year, month, pocket.due_day);
         const key = `finance:bill:${pocket.id}:${due}`;
-        push('finance_bill', key, addDays(due, -1), MORNING, pocket.name, DAY_MINUTES);
-        push('finance_bill', key, due, MORNING, pocket.name, 0);
+        push('finance_bill', key, addDays(due, -1), MORNING, pocket.name, DAY_MINUTES, amount);
+        push('finance_bill', key, due, MORNING, pocket.name, 0, amount);
       }
     }
   }

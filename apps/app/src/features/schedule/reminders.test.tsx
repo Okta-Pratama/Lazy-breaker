@@ -10,7 +10,13 @@ import userEvent from '@testing-library/user-event';
 import i18n from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_USER } from '@/test/render-app';
-import { finalPlan, MAX_PLANNED, snoozedCopy, toPlannedNotification } from './lib/reminders';
+import {
+  finalPlan,
+  MAX_PLANNED,
+  snoozedCopy,
+  toNotice,
+  toPlannedNotification,
+} from './lib/reminders';
 
 configure({ asyncUtilTimeout: 6000 });
 
@@ -36,8 +42,8 @@ function planItem(overrides: Partial<NotificationPlanItem> = {}): NotificationPl
 describe('teks pengingat', () => {
   it('event, sholat, langkah rangkaian, dan keepalive', () => {
     expect(toPlannedNotification(planItem(), t, 'id', 'Asia/Jakarta')).toMatchObject({
-      title: 'Kuliah',
-      body: expect.stringMatching(/^Mulai 10 menit lagi · 07[.:]00$/) as unknown,
+      title: 'Jadwal: Kuliah',
+      body: expect.stringMatching(/^Mulai 10 menit lagi, pukul 07[.:]00$/) as unknown,
       data: { key: 'e1:2026-12-07' },
     });
     expect(
@@ -58,7 +64,7 @@ describe('teks pengingat', () => {
         'id',
         'Asia/Jakarta',
       ).body,
-    ).toBe('15 menit · berikutnya Sarapan');
+    ).toBe('15 menit, berikutnya Sarapan');
     const keepalive = toPlannedNotification(
       planItem({ occurrenceKey: KEEPALIVE_KEY, kind: 'keepalive', actions: [] }),
       t,
@@ -66,6 +72,55 @@ describe('teks pengingat', () => {
       'Asia/Jakarta',
     );
     expect(keepalive).toMatchObject({ title: 'Buka Lazybreaker', actions: [] });
+  });
+
+  it('uang dan tugas menyebut jenisnya, dan nominalnya bila pasti', () => {
+    const bill = planItem({
+      occurrenceKey: 'finance:bill:p1:2026-12-31',
+      kind: 'finance_bill',
+      channel: 'uang',
+      title: 'Kos',
+      offsetMinutes: 1440,
+      startsAt: '2026-12-31T02:00:00.000Z',
+      amount: 1_500_000,
+    });
+    const phone = (item: NotificationPlanItem) =>
+      toPlannedNotification(item, t, 'id', 'Asia/Jakarta', { boardId: 'b1' });
+    expect(phone(bill)).toMatchObject({
+      title: 'Uang: bayar Kos besok',
+      body: 'Rp1.500.000, jatuh tempo 31 Des',
+    });
+    // Nama pos yang sudah memakai "Bayar" tidak diulang.
+    expect(phone({ ...bill, title: 'Bayar listrik', offsetMinutes: 0 }).title).toBe(
+      'Uang: bayar listrik hari ini',
+    );
+    expect(
+      phone(planItem({ occurrenceKey: 'card:c1', kind: 'card', channel: 'tugas', title: 'Bab 2' })),
+    ).toMatchObject({
+      title: 'Tugas: Bab 2',
+      data: { key: 'card:c1', href: '/focus/boards/b1?card=c1' },
+    });
+  });
+
+  it('di halaman Pemberitahuan memakai jam dan tanggal, bukan "besok" atau "menit lagi"', () => {
+    const list = (over: Partial<NotificationPlanItem>, extra = {}) =>
+      toNotice(planItem(over), t, 'id', 'Asia/Jakarta', extra);
+    expect(list({}, { place: 'Gedung C 204' })).toMatchObject({
+      kind: 'schedule',
+      title: 'Kuliah',
+      body: expect.stringMatching(/^Mulai 07[.:]00 di Gedung C 204$/) as unknown,
+      href: '/schedule/e1?date=2026-12-07',
+    });
+    expect(
+      list({
+        occurrenceKey: 'finance:bill:p1:2026-12-31',
+        kind: 'finance_bill',
+        title: 'Kos',
+        offsetMinutes: 1440,
+        startsAt: '2026-12-31T02:00:00.000Z',
+      }),
+    ).toMatchObject({ kind: 'money', title: 'Bayar Kos', body: 'Jatuh tempo 31 Des' });
+    expect(list({ occurrenceKey: KEEPALIVE_KEY, kind: 'keepalive' })).toBeNull();
   });
 
   it('rencana dipotong ke batas alarm, keepalive tetap ikut, tunda punya id sendiri', () => {
@@ -153,7 +208,7 @@ describe('sinkron pengingat', () => {
     await seedKuliah(db);
 
     await waitFor(() => {
-      expect(plans.at(-1)?.some((p) => p.title === 'Kuliah')).toBe(true);
+      expect(plans.at(-1)?.some((p) => p.title === 'Jadwal: Kuliah')).toBe(true);
     });
     const kuliah = plans.at(-1)?.find((p) => p.data.key?.endsWith(':2026-12-07'));
     expect(kuliah).toMatchObject({ channel: 'jadwal', actions: ['done', 'snooze', 'skip'] });
@@ -196,13 +251,13 @@ describe('sinkron pengingat', () => {
     const { db } = await renderApp('/', { platform });
     await seedKuliah(db);
     await waitFor(() => {
-      expect(plans.at(-1)?.some((p) => p.title === 'Kuliah')).toBe(true);
+      expect(plans.at(-1)?.some((p) => p.title === 'Jadwal: Kuliah')).toBe(true);
     });
-    const kuliah = plans.at(-1)?.find((p) => p.title === 'Kuliah');
+    const kuliah = plans.at(-1)?.find((p) => p.title === 'Jadwal: Kuliah');
     listener?.({ id: kuliah?.id ?? 0, action: 'snooze', data: kuliah?.data ?? {} });
     const at = new Date(NOW.getTime() + 5 * 60_000).toISOString();
     await waitFor(() => {
-      expect(plans.at(-1)?.some((p) => p.title === 'Kuliah' && p.at === at)).toBe(true);
+      expect(plans.at(-1)?.some((p) => p.title === 'Jadwal: Kuliah' && p.at === at)).toBe(true);
     });
   });
 
