@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { SheetActions } from '@/shared/SheetActions';
 import type { BackState } from '@/shared/use-back-to';
+import { SplitPicture } from '@/shared/pictures/SplitPicture';
 import { formatWhen, formatRupiah } from '../lib/format';
 import { pocketName, pocketTotals } from '../lib/pockets';
 import type { FinanceState } from '../lib/use-finance';
@@ -125,7 +126,9 @@ function PocketDetail({
 
   return (
     <>
-      <SheetHeader closeLabel={t('common.close')}>{pocket.name}</SheetHeader>
+      <SheetHeader picture={<SplitPicture />} closeLabel={t('common.close')}>
+        {pocket.name}
+      </SheetHeader>
       <SheetDescription className={pocket.parent_id ? 'mt-0' : 'sr-only'}>
         {pocket.parent_id
           ? t('finance.pocket.partOf', { name: pocketName(state.rows, pocket.parent_id) })

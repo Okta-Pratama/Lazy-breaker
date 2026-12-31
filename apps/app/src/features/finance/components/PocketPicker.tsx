@@ -3,8 +3,9 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatRupiah } from '../lib/format';
 import type { SpendOption } from '../lib/pockets';
+import { MoneyJar } from './MoneyJar';
 
-/** Pilih pos: satu kotak per pos dengan sisanya, dua kolom di HP supaya semuanya terlihat. */
+/** Pilih pos dengan mengetuk toplesnya; tinggi koinnya sisa uangnya (About #275). */
 export function PocketPicker({
   options,
   value,
@@ -20,15 +21,18 @@ export function PocketPicker({
   const id = useId();
   return (
     <fieldset className="min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="mb-2 text-sm font-medium">{t('finance.expense.pocket')}</legend>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-2">
-        {options.map(({ pocket, own, rest }) => (
+      <legend className="mb-2 font-semibold">{t('finance.expense.pocket')}</legend>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.5rem),1fr))] gap-1">
+        {options.map(({ pocket, own, plan, rest }) => (
           <label
             key={pocket.id}
             className={cn(
-              'flex min-h-14 cursor-pointer flex-col justify-center rounded-md border border-input px-3.5 py-2 text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-              value === pocket.id ? 'border-primary bg-accent' : 'hover:bg-secondary',
-              error && 'border-destructive',
+              'flex cursor-pointer flex-col items-center rounded-lg border px-1 pt-2 pb-2.5 text-center text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+              value === pocket.id
+                ? 'border-primary bg-accent text-accent-foreground'
+                : error
+                  ? 'border-destructive/50'
+                  : 'border-transparent hover:bg-secondary',
             )}
           >
             <input
@@ -39,7 +43,8 @@ export function PocketPicker({
               onChange={() => onChange(pocket.id)}
               className="sr-only"
             />
-            <span className="font-medium wrap-break-word">
+            <MoneyJar remaining={own} plan={plan} className="block w-16" />
+            <span className="mt-1.5 max-w-full font-medium wrap-break-word">
               {rest ? t('finance.pocket.rest', { name: pocket.name }) : pocket.name}
             </span>
             <span

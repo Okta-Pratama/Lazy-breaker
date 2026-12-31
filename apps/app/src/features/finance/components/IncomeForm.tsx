@@ -1,11 +1,13 @@
 import { addDays, periodOf, salaryPeriodStart, type FinanceIncomeRow } from '@lazy-breaker/core';
-import { Button, ConfirmDialog, TextField } from '@lazy-breaker/ui';
+import { Button, ConfirmDialog } from '@lazy-breaker/ui';
 import { Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useRepository } from '@/app/data/hooks';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { IncomePicture } from '@/shared/pictures/IncomePicture';
+import { DateRow, TextRow } from '@/shared/SettingRows';
 import { SAVE_FORM_CLASS, SaveBar } from '@/shared/SaveBar';
 import { useFocusError } from '@/shared/use-focus-error';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
@@ -13,7 +15,8 @@ import { existingSalary, previewIncome, saveIncome, type IncomeInput } from '../
 import { formatPeriod, formatRupiah } from '../lib/format';
 import { pocketName } from '../lib/pockets';
 import type { FinanceState } from '../lib/use-finance';
-import { AmountField } from './AmountField';
+import { AmountHead } from './AmountHead';
+import { Keypad } from './Keypad';
 
 type Field = 'amount' | 'date';
 type Kind = FinanceIncomeRow['kind'];
@@ -140,6 +143,16 @@ export function IncomeForm({
     <>
       <form ref={form} onSubmit={(e) => void submit(e)} className={SAVE_FORM_CLASS} noValidate>
         <div className="flex max-w-2xl min-w-0 flex-col gap-6">
+          <AmountHead
+            title={t(income ? 'finance.income.editTitle' : 'finance.income.title')}
+            picture={<IncomePicture />}
+            value={amount}
+            onChange={(v) => {
+              setAmount(v);
+              setErrors([]);
+            }}
+            error={errors.includes('amount') ? t('finance.amountError') : null}
+          />
           {state.settings.incomeType === 'fixed' || income?.kind === 'salary' ? (
             <ChoiceGroup
               name="income-kind"
@@ -153,30 +166,28 @@ export function IncomeForm({
               ]}
             />
           ) : null}
-          <AmountField
+          <ul className="-mt-2 divide-y border-b">
+            <TextRow
+              label={t('finance.note')}
+              placeholder={t('finance.income.notePlaceholder')}
+              maxLength={200}
+              value={note}
+              onChange={setNote}
+            />
+            <DateRow
+              label={t('finance.income.date')}
+              value={day}
+              error={dayValid ? null : t('finance.income.dateError')}
+              onChange={setDay}
+            />
+          </ul>
+          <Keypad
             value={amount}
             onChange={(v) => {
               setAmount(v);
               setErrors([]);
             }}
-            error={errors.includes('amount') ? t('finance.amountError') : null}
           />
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-            <TextField
-              label={t('finance.note')}
-              placeholder={t('finance.income.notePlaceholder')}
-              maxLength={200}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-            <TextField
-              label={t('finance.income.date')}
-              type="date"
-              value={day}
-              error={dayValid ? null : t('finance.income.dateError')}
-              onChange={(e) => setDay(e.target.value)}
-            />
-          </div>
           {choices.length > 0 && periodStart ? (
             <ChoiceGroup
               name="income-period"
@@ -200,10 +211,10 @@ export function IncomeForm({
           ) : null}
           {preview ? (
             <section aria-labelledby="income-shares">
-              <h2 id="income-shares" className="mb-2 text-sm font-medium">
+              <h2 id="income-shares" className="mb-1 font-semibold">
                 {t('finance.income.dividedInto')}
               </h2>
-              <ul className="divide-y border-y text-sm">
+              <ul className="divide-y text-[0.9375rem]">
                 {Object.entries(preview.allocation)
                   .filter(([id]) => isTop(id))
                   .sort(

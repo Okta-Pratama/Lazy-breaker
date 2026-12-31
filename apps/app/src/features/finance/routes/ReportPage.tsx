@@ -5,8 +5,8 @@ import {
   spendingByPocket,
   toLocalDay,
 } from '@lazy-breaker/core';
-import { Button, cn, EmptyState, ListRow, Panel, Section, Skeleton } from '@lazy-breaker/ui';
-import { ChartColumn, Download } from 'lucide-react';
+import { Button, cn, EmptyState, ListRow, Section, Skeleton } from '@lazy-breaker/ui';
+import { Download } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useSearchParams } from 'react-router';
@@ -14,6 +14,7 @@ import { usePlatform } from '@/app/use-platform';
 import { Page } from '@/shared/Page';
 import { SelectField } from '@/shared/SelectField';
 import { useBackState } from '@/shared/use-back-to';
+import { SplitPicture } from '@/shared/pictures/SplitPicture';
 import { MonthBars } from '../components/MonthBars';
 import { SpendingBars } from '../components/SpendingBars';
 import { formatPercent, formatPeriod, formatRupiah } from '../lib/format';
@@ -47,7 +48,7 @@ export function Component() {
   if (state && !state.settings.enabled) return <Navigate to="/finance" replace />;
   if (!state || !report) {
     return (
-      <Page title={t('finance.report.title')} backTo={backTo}>
+      <Page picture={<SplitPicture />} title={t('finance.report.title')} backTo={backTo}>
         <Skeleton className="h-40 w-full" />
       </Page>
     );
@@ -56,9 +57,8 @@ export function Component() {
   const chosen = periods.find((p) => p.period.start === params.get('period')) ?? periods.at(-1);
   if (!chosen) {
     return (
-      <Page title={t('finance.report.title')} backTo={backTo}>
+      <Page picture={<SplitPicture />} title={t('finance.report.title')} backTo={backTo}>
         <EmptyState
-          icon={ChartColumn}
           title={t('finance.report.emptyTitle')}
           description={t('finance.report.empty')}
         />
@@ -112,7 +112,25 @@ export function Component() {
 
   return (
     <Page
-      title={t('finance.report.title')}
+      picture={<SplitPicture />}
+      title={t('finance.report.spentTitle')}
+      figure={formatRupiah(spent)}
+      description={
+        <>
+          {t(left < 0 ? 'finance.report.minus' : 'finance.report.plus', {
+            income: formatRupiah(income),
+            left: formatRupiah(Math.abs(left)),
+          })}
+          {finished && before && before.spent > 0 && before.spent !== spent ? (
+            <span className="block">
+              {t(spent > before.spent ? 'finance.report.more' : 'finance.report.less', {
+                amount: formatRupiah(Math.abs(spent - before.spent)),
+                period: formatPeriod(before.period, i18n.language),
+              })}
+            </span>
+          ) : null}
+        </>
+      }
       backTo={backTo}
       actions={
         <SelectField
@@ -133,31 +151,6 @@ export function Component() {
     >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
         <div className="flex min-w-0 flex-col gap-10">
-          <Panel aria-labelledby="report-label report-spent" className="@container">
-            <p id="report-label" className="text-sm font-medium text-muted-foreground">
-              {t('finance.home.out')}
-            </p>
-            <h2
-              id="report-spent"
-              className="main-figure my-1 leading-[1.2] font-semibold tracking-tight tabular-nums"
-            >
-              {formatRupiah(spent)}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {t(left < 0 ? 'finance.report.minus' : 'finance.report.plus', {
-                income: formatRupiah(income),
-                left: formatRupiah(Math.abs(left)),
-              })}
-            </p>
-            {finished && before && before.spent > 0 && before.spent !== spent ? (
-              <p className="text-sm text-muted-foreground">
-                {t(spent > before.spent ? 'finance.report.more' : 'finance.report.less', {
-                  amount: formatRupiah(Math.abs(spent - before.spent)),
-                  period: formatPeriod(before.period, i18n.language),
-                })}
-              </p>
-            ) : null}
-          </Panel>
           <Section id="report-where" title={t('finance.report.where')}>
             {spending.length === 0 ? (
               <p className="border-t py-4 text-sm text-muted-foreground">

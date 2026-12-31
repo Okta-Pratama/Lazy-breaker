@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useRepository } from '@/app/data/hooks';
 import { SheetActions } from '@/shared/SheetActions';
 import { useUndoable, useUndoableAction } from '@/shared/use-undoable';
+import { PiggyPicture } from '@/shared/pictures/PiggyPicture';
 import { deleteGoal } from '../lib/actions';
 import { formatRupiah, parseRupiah } from '../lib/format';
 import type { FinanceGoal, FinanceState } from '../lib/use-finance';
@@ -100,7 +101,7 @@ function GoalForm({
 
   return (
     <form className="contents" onSubmit={(e) => void submit(e)} noValidate>
-      <SheetHeader closeLabel={t('common.close')}>
+      <SheetHeader picture={<PiggyPicture />} closeLabel={t('common.close')}>
         {t(goal ? 'finance.goals.editTitle' : 'finance.goals.add')}
       </SheetHeader>
       <SheetDescription className="sr-only">{t('finance.goals.description')}</SheetDescription>

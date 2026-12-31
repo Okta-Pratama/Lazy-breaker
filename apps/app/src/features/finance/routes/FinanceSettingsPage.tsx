@@ -10,9 +10,11 @@ import { formatRupiah } from '../lib/format';
 import { isActivePocket, sortPockets } from '../lib/pockets';
 import { useFinanceSettings, useSaveFinance, type FinanceSettingsPatch } from '../lib/settings';
 import { useFinanceRows } from '../lib/use-finance';
+import { useFinanceNote } from '../lib/use-settings-note';
 
 /** Pengaturan Keuangan (12 §6, §8, §12): cara uang masuk dan uang harian. */
 export function Component() {
+  const note = useFinanceNote();
   const { t } = useTranslation();
   const save = useSaveFinance();
   const undoable = useUndoableAction();
@@ -24,7 +26,7 @@ export function Component() {
   const example = 47_380;
 
   return (
-    <SettingsPage section="finance">
+    <SettingsPage section="finance" status={note}>
       {settings ? (
         <>
           <Section id="finance-set-income" title={t('finance.home.in')}>

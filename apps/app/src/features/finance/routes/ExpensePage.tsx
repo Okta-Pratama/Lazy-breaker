@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useParams, useSearchParams } from 'react-router';
 import { Page } from '@/shared/Page';
 import { useBackTo } from '@/shared/use-back-to';
+import { ReceiptPicture } from '@/shared/pictures/ReceiptPicture';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { useFinance } from '../lib/use-finance';
 
@@ -20,7 +21,7 @@ export function Component() {
 
   if (!state) {
     return (
-      <Page title={title} backTo={backTo}>
+      <Page picture={<ReceiptPicture />} title={title} backTo={backTo}>
         {null}
       </Page>
     );
@@ -31,13 +32,13 @@ export function Component() {
     : undefined;
   if (id && !expense) {
     return (
-      <Page title={title} backTo={backTo}>
+      <Page picture={<ReceiptPicture />} title={title} backTo={backTo}>
         <p className="text-sm text-muted-foreground">{t('finance.missing')}</p>
       </Page>
     );
   }
   return (
-    <Page title={title} backTo={backTo}>
+    <Page title={title} backTo={backTo} ownHead>
       <ExpenseForm
         key={id ?? 'new'}
         state={state}
