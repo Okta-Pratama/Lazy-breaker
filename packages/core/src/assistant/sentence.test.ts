@@ -102,4 +102,10 @@ describe('hasAmount', () => {
     expect(hasAmount('makan dua puluh lima ribu')).toBe(true);
     expect(hasAmount('bayar sejuta')).toBe(true);
   });
+
+  it('lama waktu bukan jumlah uang', () => {
+    expect(hasAmount('tugas IOT deadline 1 minggu, beli alat paling lambat 4 hari')).toBe(false);
+    expect(hasAmount('rapat jam 10.30')).toBe(false);
+    expect(hasAmount('kos 1 bulan 500')).toBe(true);
+  });
 });

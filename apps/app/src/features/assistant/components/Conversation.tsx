@@ -24,7 +24,7 @@ export function Conversation() {
   const { t, i18n } = useTranslation();
   const money = useMoneyDrafts(i18n.language);
   const status = useAssistantStatus();
-  const { entries, thinking, send, patchDraft, canPhoto } = useAssistant(money, status);
+  const { entries, thinking, send, retry, patchDraft, canPhoto } = useAssistant(money, status);
   const wide = useMediaQuery('(min-width: 1024px)');
   const rest = status ? assistantRest(status) : null;
   const waiting = thinking || entries.some((e) => e.kind === 'draft' && e.state === 'open');
@@ -42,7 +42,7 @@ export function Conversation() {
             thinking={thinking}
             money={money}
             onPatch={patchDraft}
-            onRetry={ask}
+            onRetry={(text, photo) => void retry(text, photo)}
           />
         ) : null}
         {/* Menunggu rancangannya dijawab dulu, supaya tidak mendorongnya keluar layar. */}

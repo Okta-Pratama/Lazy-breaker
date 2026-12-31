@@ -1,5 +1,5 @@
 // @generated oleh `pnpm coach:bundle` dari packages/core/src/assistant. Jangan diedit.
-// source-hash: b619e544cab4b9b5
+// source-hash: 719b2f83fa33f65e
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5310,7 +5310,9 @@ var tokenUsageSchema = object({
 /**
 * Harga `deepseek-flash` per sejuta token dalam dolar, di luar jam sibuk (dibaca 2026-12-31,
 * https://api-docs.deepseek.com/quick_start/pricing/). Per token angkanya sama dalam sepersejuta
-* dolar. Mengganti `DEEPSEEK_MODEL` berarti angka ini ikut diperiksa.
+* dolar. AriaRouter memasang harga yang sama (dibaca 2027-01-01)
+* tanpa menyebut jam sibuk, jadi di jam itu perkiraan ini bisa lebih tinggi dari tagihannya.
+* Mengganti `DEEPSEEK_MODEL` berarti angka ini ikut diperiksa.
 */
 var PRICE = {
 	hit: .003,
@@ -5619,6 +5621,12 @@ var fail = (status, error) => ({
 	status,
 	body: { error }
 });
+/** Penolakan DeepSeek yang hanya bisa diselesaikan pemilik aplikasi, bukan dengan mencoba lagi. */
+var REFUSED = {
+	http_401: "ai_key",
+	http_403: "ai_key",
+	http_402: "ai_balance"
+};
 async function handleAssistantRequest(http, deps) {
 	if (http.method !== "POST") return fail(405, "method_not_allowed");
 	const token = /^Bearer\s+(.+)$/i.exec(http.authorization ?? "")?.[1];
@@ -5635,6 +5643,7 @@ async function handleAssistantRequest(http, deps) {
 	const reserved = await deps.store.reserve(userId, photo, RESERVED_MICROS);
 	if (!reserved.ok) return fail(429, reserved.reason);
 	let cost = 0;
+	let refused;
 	let reply = null;
 	try {
 		const answer = deepSeekReplySchema.parse(await deps.ask(deepSeekBody(request, deps.model)));
@@ -5643,7 +5652,9 @@ async function handleAssistantRequest(http, deps) {
 		reply = checkReply(answer.choices[0]?.message.content ?? "", request);
 		if (!reply) deps.log?.("assistant: jawaban AI tidak bisa dipakai");
 	} catch (error) {
-		deps.log?.(`assistant: AI gagal (${error instanceof Error ? error.message : "tidak dikenal"})`);
+		const message = error instanceof Error ? error.message : "tidak dikenal";
+		refused = REFUSED[message];
+		deps.log?.(`assistant: AI gagal (${message})`);
 	}
 	await deps.store.settle({
 		userId,
@@ -5653,6 +5664,7 @@ async function handleAssistantRequest(http, deps) {
 		costMicros: cost,
 		refund: reply === null
 	});
+	if (refused) return fail(503, refused);
 	return reply ? {
 		status: 200,
 		body: { reply }
@@ -5761,8 +5773,10 @@ var TOPICS = [
 var CORRECTION = /\b(?:(?:se)?harusnya|bukan|salah|maksud\w*|koreksi|betulkan|wrong|should|actually|instead)\b/i;
 /** Membetulkan rancangan sebelumnya ("bukan, 90rb"), bukan catatan baru. */
 var isCorrection = (text) => CORRECTION.test(text);
+/** "4 hari", "jam 10.30": angkanya waktu, bukan uang. */
+var DURATION = /\b\d+\s*(?:menit|jam|hari|minggu|bulan|tahun|minutes?|hours?|days?|weeks?|months?|years?)\b|\b(?:jam|pukul)\s*\d{1,2}(?:[.:]\d{2})?/gi;
 /** Ada jumlahnya, dalam angka atau kata. Tanpa itu tidak ada yang bisa dicatat. */
-var hasAmount = (text) => /\d/.test(text) || NUMBER_WORDS.test(text);
+var hasAmount = (text) => /\d/.test(text.replace(DURATION, " ")) || NUMBER_WORDS.test(text);
 var FACTORS = {
 	ribu: 1e3,
 	rb: 1e3,

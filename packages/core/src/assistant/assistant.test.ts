@@ -236,6 +236,17 @@ describe('handleAssistantRequest', () => {
       expect.objectContaining({ refund: true, costMicros: 0 }),
     );
 
+    // Kunci ditolak atau saldo habis: mencoba lagi percuma, jadi alasannya disebut.
+    for (const [status, error] of [
+      ['http_401', 'ai_key'],
+      ['http_402', 'ai_balance'],
+    ]) {
+      const refused = setup();
+      refused.ask.mockRejectedValue(new Error(status));
+      expect(await refused.send()).toEqual({ status: 503, body: { error } });
+      expect(refused.store.settle).toHaveBeenCalledWith(expect.objectContaining({ refund: true }));
+    }
+
     const blank = setup();
     blank.ask.mockResolvedValue(answer('rahasia'));
     expect((await blank.send()).status).toBe(502);

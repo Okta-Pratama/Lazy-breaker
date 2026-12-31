@@ -5,6 +5,25 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Asisten lewat AriaRouter (branch `feat/asisten`)
+**Dibuat/diubah:**
+- `apps/app/src/i18n/`: layar izin dan pesan admin menyebut AriaRouter (About #282)
+- README, `docs/manual-tests/asisten.md`, `docs/blueprint/13-asisten.md`: `DEEPSEEK_BASE_URL`
+**Commit:**
+- `91ffeeb` feat(assistant): dukung AriaRouter dan sebutkan di layar izin
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1154 dan app 674 lulus. `DEEPSEEK_BASE_URL` belum dipasang di Supabase, jadi jawaban AI yang asli belum dicoba. Belum di-push.
+
+## 2027-01-01 · Fase 10 · Asisten menyebut sebab AI gagal (branch `feat/asisten`)
+**Dibuat/diubah:**
+- `packages/core/src/assistant/`: kunci ditolak dan saldo habis punya kode sendiri; "4 hari" dan "jam 10.30" bukan jumlah uang (About #281)
+- `supabase/functions/assistant/`: spasi di sekitar kunci dibuang
+- `apps/app/src/features/assistant/`: sebabnya tampil untuk admin saja; "Coba lagi" mengganti pesan yang gagal
+**Commit:**
+- `e042308` fix(assistant): sebut kunci atau saldo DeepSeek yang ditolak, dan jangan gandakan pesan saat dicoba lagi
+- docs: commit dokumen ini sendiri
+**Catatan:** Log fungsi online mencatat `http_401`, jadi `DEEPSEEK_API_KEY` di Supabase ditolak DeepSeek dan harus diganti pemilik. Tes core 1154, app 674, db 139 lulus (satu tes buku gagal saat semua tes berjalan bersamaan, lalu lulus tiga kali diulang). E2E tidak diulang. Belum di-push dan fungsinya belum dipasang ulang.
+
 ## 2027-01-01 · Fase 10 · Tabel dan fungsi Asisten di cloud (branch `feat/asisten`)
 **Dibuat/diubah:**
 - Project cloud `Lazy-breaker`: `20261231000001_assistant.sql` diterapkan (36/36 cocok) dan Edge Function `assistant` dipasang (About #280)

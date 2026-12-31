@@ -11,7 +11,9 @@ export type TokenUsage = z.infer<typeof tokenUsageSchema>;
 /**
  * Harga `deepseek-flash` per sejuta token dalam dolar, di luar jam sibuk (dibaca 2026-12-31,
  * https://api-docs.deepseek.com/quick_start/pricing/). Per token angkanya sama dalam sepersejuta
- * dolar. Mengganti `DEEPSEEK_MODEL` berarti angka ini ikut diperiksa.
+ * dolar. AriaRouter memasang harga yang sama (dibaca 2027-01-01)
+ * tanpa menyebut jam sibuk, jadi di jam itu perkiraan ini bisa lebih tinggi dari tagihannya.
+ * Mengganti `DEEPSEEK_MODEL` berarti angka ini ikut diperiksa.
  */
 const PRICE = { hit: 0.003, miss: 0.15, output: 0.6 } as const;
 

@@ -4525,7 +4525,7 @@
       "savedIn": "Saved: {{note}}, {{amount}}"
     },
     "say": {
-      "noAmount": "Add the amount too, for example \"lunch 25k\".",
+      "noAmount": "For now I can only record money in and money out. Add the amount too, for example \"lunch 25k\".",
       "not_money": "For now I can only record money in and money out. Write what it was for and how much.",
       "unreadable": "The total in this photo can't be read. Take it again closer and in better light, or write the amount.",
       "photoSaved": "This photo has already been recorded.",
@@ -4537,7 +4537,9 @@
       "off": "The Assistant is turned off right now. Short entries like \"lunch 25k\" still work.",
       "budget": "The Assistant is resting until next month. Short entries like \"lunch 25k\" still work.",
       "photos": "You've used today's photos. Write the amount instead, for example \"groceries 87k\".",
-      "messages": "You've used today's messages. Short entries like \"lunch 25k\" still work."
+      "messages": "You've used today's messages. Short entries like \"lunch 25k\" still work.",
+      "bad_key": "The AriaRouter key was rejected. Check DEEPSEEK_API_KEY and DEEPSEEK_BASE_URL in Supabase under Edge Functions › Secrets. Only admins see this message.",
+      "no_balance": "The AriaRouter balance has run out. Top it up at router.ariaseta.com. Only admins see this message."
     },
     "rest": {
       "photos": {
@@ -4573,7 +4575,7 @@
     },
     "consent": {
       "title": "Turn on the Assistant?",
-      "body": "The Assistant uses AI from DeepSeek to read your photos and text.",
+      "body": "The Assistant uses DeepSeek AI, through a service called AriaRouter, to read your photos and text.",
       "sentTitle": "What is sent",
       "sent": {
         "content": "The photos and text you send here",
@@ -4581,7 +4583,7 @@
       },
       "knowTitle": "What you should know",
       "know": {
-        "storage": "DeepSeek stores the data in China, and we can't guarantee it isn't used to train AI",
+        "storage": "AriaRouter and DeepSeek may store the data outside Indonesia, and we can't guarantee it isn't used to train AI",
         "photo": "We don't keep your photos",
         "never": "Don't send ID cards, bank cards, or passwords"
       },
@@ -4592,7 +4594,7 @@
     "settings": {
       "on": "On",
       "enabled": "Assistant on",
-      "enabledNote": "When off, nothing is sent to DeepSeek",
+      "enabledNote": "When off, nothing is sent to AriaRouter and DeepSeek",
       "open": "Open the Assistant"
     },
     "limits": {

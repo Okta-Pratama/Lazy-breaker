@@ -68,7 +68,9 @@ describe('Asisten', () => {
     const { db, assistant } = await renderApp('/assistant');
     await enableFinance(db);
     expect(await screen.findByRole('heading', { name: 'Nyalakan Asisten?' })).toBeInTheDocument();
-    expect(await screen.findByText(/DeepSeek menyimpan datanya di Tiongkok/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/AriaRouter dan DeepSeek bisa menyimpan datanya di luar Indonesia/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nyalakan' }));
     expect(await screen.findByRole('textbox', { name: 'Tulis catatanmu' })).toBeInTheDocument();
@@ -162,6 +164,28 @@ describe('Asisten', () => {
     await sendPhoto(user);
     await user.click(await screen.findByRole('button', { name: 'Coba lagi' }));
     expect(await screen.findByText('Rp87.500')).toBeInTheDocument();
+    // Pesan yang gagal diganti, bukan ditambah.
+    expect(useThread.getState().entries.filter((e) => e.kind === 'me' && e.photo)).toHaveLength(1);
+    expect(screen.queryByText(/Belum ada jawaban dari AI/)).not.toBeInTheDocument();
+  });
+
+  it('kunci ditolak: penyebabnya hanya disebut ke admin', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/assistant', {
+      setupBooks: ({ catalog }) => (catalog.admin = true),
+      setupAssistant: (a) => a.answers.push({ kind: 'bad_key' }),
+    });
+    await seed(db);
+    await sendPhoto(user);
+    expect(await screen.findByText(/Kunci AriaRouter ditolak/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Coba lagi' })).not.toBeInTheDocument();
+  });
+
+  it('pengguna biasa tidak diberi tahu soal kunci', async () => {
+    const user = userEvent.setup();
+    await open((a) => a.answers.push({ kind: 'bad_key' }));
+    await sendPhoto(user);
+    expect(await screen.findByText(/Asisten belum siap/)).toBeInTheDocument();
   });
 
   it('Keuangan belum disiapkan: diarahkan ke sana', async () => {

@@ -9,7 +9,8 @@
  * Secrets (Supabase → Edge Functions → Secrets, tidak pernah di frontend/repo):
  * - `DEEPSEEK_API_KEY`: tanpa ini Asisten menjawab "belum siap".
  * - `DEEPSEEK_MODEL` (opsional, bawaan `deepseek-flash`). Harganya ada di core `assistant/cost.ts`.
- * - `DEEPSEEK_BASE_URL` (opsional, bawaan https://api.deepseek.com).
+ * - `DEEPSEEK_BASE_URL` (opsional, bawaan https://api.deepseek.com). Kunci hanya berlaku di alamat
+ *   penerbitnya: untuk AriaRouter isi https://router.ariaseta.com/v1.
  */
 import { createClient } from 'npm:@supabase/supabase-js@^2';
 import { assistantReserveSchema, handleAssistantRequest } from '../_shared/assistant-core.js';
@@ -24,7 +25,8 @@ const supabase = createClient(
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
 
-const apiKey = Deno.env.get('DEEPSEEK_API_KEY') ?? '';
+// Spasi atau baris kosong mudah ikut tersalin saat kuncinya ditempel.
+const apiKey = (Deno.env.get('DEEPSEEK_API_KEY') ?? '').trim();
 const model = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-flash';
 const baseUrl = (Deno.env.get('DEEPSEEK_BASE_URL') || 'https://api.deepseek.com').replace(
   /\/+$/,

@@ -57,6 +57,13 @@ const fail = (status: number, error: string): AssistantHttpResponse => ({
   body: { error },
 });
 
+/** Penolakan DeepSeek yang hanya bisa diselesaikan pemilik aplikasi, bukan dengan mencoba lagi. */
+const REFUSED: Readonly<Record<string, string>> = {
+  http_401: 'ai_key',
+  http_403: 'ai_key',
+  http_402: 'ai_balance',
+};
+
 export async function handleAssistantRequest(
   http: AssistantHttpRequest,
   deps: AssistantDeps,
@@ -83,6 +90,7 @@ export async function handleAssistantRequest(
   if (!reserved.ok) return fail(429, reserved.reason);
 
   let cost = 0;
+  let refused: string | undefined;
   let reply: ReturnType<typeof checkReply> = null;
   try {
     const answer = deepSeekReplySchema.parse(await deps.ask(deepSeekBody(request, deps.model)));
@@ -92,7 +100,9 @@ export async function handleAssistantRequest(
     reply = checkReply(answer.choices[0]?.message.content ?? '', request);
     if (!reply) deps.log?.('assistant: jawaban AI tidak bisa dipakai');
   } catch (error) {
-    deps.log?.(`assistant: AI gagal (${error instanceof Error ? error.message : 'tidak dikenal'})`);
+    const message = error instanceof Error ? error.message : 'tidak dikenal';
+    refused = REFUSED[message];
+    deps.log?.(`assistant: AI gagal (${message})`);
   }
   await deps.store.settle({
     userId,
@@ -102,5 +112,6 @@ export async function handleAssistantRequest(
     costMicros: cost,
     refund: reply === null,
   });
+  if (refused) return fail(503, refused);
   return reply ? { status: 200, body: { reply } } : fail(502, 'ai_failed');
 }
