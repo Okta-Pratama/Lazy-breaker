@@ -24,7 +24,8 @@ const supabase = createClient(
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
 
-const apiKey = Deno.env.get('DEEPSEEK_API_KEY') ?? '';
+// Spasi atau baris kosong mudah ikut tersalin saat kuncinya ditempel.
+const apiKey = (Deno.env.get('DEEPSEEK_API_KEY') ?? '').trim();
 const model = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-flash';
 const baseUrl = (Deno.env.get('DEEPSEEK_BASE_URL') || 'https://api.deepseek.com').replace(
   /\/+$/,

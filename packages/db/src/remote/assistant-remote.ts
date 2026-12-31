@@ -19,6 +19,8 @@ import type { LbSupabaseClient } from './supabase-client';
 export type AssistantAnswer =
   | { kind: 'reply'; reply: AssistantReply }
   | { kind: 'rest'; reason: AssistantRest }
+  /** Hanya bisa diselesaikan admin: kunci DeepSeek ditolak, atau saldonya habis. */
+  | { kind: 'bad_key' | 'no_balance' }
   /** `no_consent` juga berarti persetujuannya belum sampai ke server. */
   | { kind: 'no_consent' | 'not_ready' | 'wrong_clock' | 'offline' | 'error' };
 
@@ -43,6 +45,8 @@ export function classifyAssistantReply(status: number, body: unknown): Assistant
   const reason = assistantFunctionErrorSchema.safeParse(body).data?.error ?? '';
   if (status === 429 && isRest(reason)) return { kind: 'rest', reason };
   if (status === 403) return { kind: 'no_consent' };
+  if (reason === 'ai_key') return { kind: 'bad_key' };
+  if (reason === 'ai_balance') return { kind: 'no_balance' };
   // 404 = fungsinya belum dipasang di server ini.
   if (status === 503 || status === 404) return { kind: 'not_ready' };
   if (reason === 'wrong_clock') return { kind: 'wrong_clock' };

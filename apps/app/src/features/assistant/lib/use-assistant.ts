@@ -13,6 +13,7 @@ import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from '@/app/data/data-context';
 import type { MoneyDrafts } from '@/features/finance';
+import { useIsAppAdmin } from '@/app/data/use-app-admin';
 import { useOnline } from '@/shared/use-online';
 import { correctedDraft, historyFor, useThread, type SayKey } from './thread';
 
@@ -42,9 +43,10 @@ export function useAssistant(money: MoneyDrafts | undefined, status: AssistantSt
   const { i18n } = useTranslation();
   const { assistant, engine, session } = useData();
   const online = useOnline();
+  const isAdmin = useIsAppAdmin();
   const queryClient = useQueryClient();
   const userId = session?.userId;
-  const { owner, entries, thinking, start, add, patchDraft, setThinking } = useThread();
+  const { owner, entries, thinking, start, add, patchDraft, dropFailed, setThinking } = useThread();
 
   useEffect(() => {
     if (userId) start(userId);
@@ -123,7 +125,10 @@ export function useAssistant(money: MoneyDrafts | undefined, status: AssistantSt
         if (corrected) patchDraft(corrected.id, { state: 'dropped' });
         addReply(answer.reply, shown);
       } else if (answer.kind === 'rest') say(answer.reason);
-      else say(answer.kind, answer.kind === 'offline' || answer.kind === 'error');
+      else if (answer.kind === 'bad_key' || answer.kind === 'no_balance') {
+        // Pengguna lain tidak bisa berbuat apa-apa dengan alasan ini.
+        say(isAdmin ? answer.kind : 'not_ready');
+      } else say(answer.kind, answer.kind === 'offline' || answer.kind === 'error');
 
       function addReply(reply: AssistantReply, seen: string | null) {
         if (reply.type === 'none') say(reply.reason);
@@ -147,6 +152,7 @@ export function useAssistant(money: MoneyDrafts | undefined, status: AssistantSt
       assistant,
       engine,
       i18n.language,
+      isAdmin,
       money,
       online,
       patchDraft,
@@ -161,6 +167,11 @@ export function useAssistant(money: MoneyDrafts | undefined, status: AssistantSt
     entries: owner === userId ? entries : [],
     thinking,
     send,
+    /** Kirim ulang pesan yang gagal, tanpa menggandakannya di percakapan. */
+    retry: async (text: string, photo: string | null) => {
+      dropFailed();
+      await send(text, photo);
+    },
     patchDraft,
     canPhoto: status === undefined || (canAsk(status, true) && photosLeft(status) > 0),
   };

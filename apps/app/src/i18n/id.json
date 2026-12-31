@@ -4523,7 +4523,7 @@
       "savedIn": "Tersimpan: {{note}}, {{amount}}"
     },
     "say": {
-      "noAmount": "Tulis juga jumlahnya, misalnya \"makan siang 25rb\".",
+      "noAmount": "Aku baru bisa mencatat uang masuk dan uang keluar. Tulis juga jumlahnya, misalnya \"makan siang 25rb\".",
       "not_money": "Aku baru bisa mencatat uang masuk dan uang keluar. Tulis untuk apa dan berapa jumlahnya.",
       "unreadable": "Jumlah di foto ini tidak terbaca. Coba foto lagi lebih dekat dan terang, atau tulis jumlahnya.",
       "photoSaved": "Foto ini sudah dicatat tadi.",
@@ -4535,7 +4535,9 @@
       "off": "Asisten sedang dimatikan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
       "budget": "Asisten sedang istirahat sampai bulan depan. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
       "photos": "Jatah foto hari ini sudah habis. Tulis saja jumlahnya, misalnya \"belanja 87rb\".",
-      "messages": "Jatah pesan hari ini sudah habis. Catatan singkat seperti \"makan 25rb\" tetap bisa."
+      "messages": "Jatah pesan hari ini sudah habis. Catatan singkat seperti \"makan 25rb\" tetap bisa.",
+      "bad_key": "Kunci DeepSeek ditolak. Ganti DEEPSEEK_API_KEY di Supabase, bagian Edge Functions › Secrets. Pesan ini hanya terlihat oleh admin.",
+      "no_balance": "Saldo DeepSeek habis. Isi ulang di platform.deepseek.com. Pesan ini hanya terlihat oleh admin."
     },
     "rest": {
       "photos": {

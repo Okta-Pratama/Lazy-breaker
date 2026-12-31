@@ -68,8 +68,13 @@ const CORRECTION =
 /** Membetulkan rancangan sebelumnya ("bukan, 90rb"), bukan catatan baru. */
 export const isCorrection = (text: string) => CORRECTION.test(text);
 
+/** "4 hari", "jam 10.30": angkanya waktu, bukan uang. */
+const DURATION =
+  /\b\d+\s*(?:menit|jam|hari|minggu|bulan|tahun|minutes?|hours?|days?|weeks?|months?|years?)\b|\b(?:jam|pukul)\s*\d{1,2}(?:[.:]\d{2})?/gi;
+
 /** Ada jumlahnya, dalam angka atau kata. Tanpa itu tidak ada yang bisa dicatat. */
-export const hasAmount = (text: string) => /\d/.test(text) || NUMBER_WORDS.test(text);
+export const hasAmount = (text: string) =>
+  /\d/.test(text.replace(DURATION, ' ')) || NUMBER_WORDS.test(text);
 
 const FACTORS: Readonly<Record<string, number>> = {
   ribu: 1000,

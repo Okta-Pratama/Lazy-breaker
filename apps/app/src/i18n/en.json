@@ -4525,7 +4525,7 @@
       "savedIn": "Saved: {{note}}, {{amount}}"
     },
     "say": {
-      "noAmount": "Add the amount too, for example \"lunch 25k\".",
+      "noAmount": "For now I can only record money in and money out. Add the amount too, for example \"lunch 25k\".",
       "not_money": "For now I can only record money in and money out. Write what it was for and how much.",
       "unreadable": "The total in this photo can't be read. Take it again closer and in better light, or write the amount.",
       "photoSaved": "This photo has already been recorded.",
@@ -4537,7 +4537,9 @@
       "off": "The Assistant is turned off right now. Short entries like \"lunch 25k\" still work.",
       "budget": "The Assistant is resting until next month. Short entries like \"lunch 25k\" still work.",
       "photos": "You've used today's photos. Write the amount instead, for example \"groceries 87k\".",
-      "messages": "You've used today's messages. Short entries like \"lunch 25k\" still work."
+      "messages": "You've used today's messages. Short entries like \"lunch 25k\" still work.",
+      "bad_key": "The DeepSeek key was rejected. Replace DEEPSEEK_API_KEY in Supabase under Edge Functions › Secrets. Only admins see this message.",
+      "no_balance": "The DeepSeek balance has run out. Top it up at platform.deepseek.com. Only admins see this message."
     },
     "rest": {
       "photos": {

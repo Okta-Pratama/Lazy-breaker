@@ -17,6 +17,8 @@ export type SayKey =
   | 'offline'
   | 'error'
   | 'not_ready'
+  | 'bad_key'
+  | 'no_balance'
   | 'wrong_clock'
   | 'no_consent'
   | 'off'
@@ -52,6 +54,8 @@ interface ThreadState {
   start: (owner: string) => void;
   add: (entry: NewEntry) => void;
   patchDraft: (id: number, patch: Partial<Extract<ThreadEntry, { kind: 'draft' }>>) => void;
+  /** Buang pesan terakhir yang gagal beserta jawabannya, sebelum dicoba lagi. */
+  dropFailed: () => void;
   setThinking: (thinking: boolean) => void;
 }
 
@@ -75,6 +79,11 @@ export const useThread = create<ThreadState>()((set) => ({
     set((s) => ({
       entries: s.entries.map((e) => (e.id === id && e.kind === 'draft' ? { ...e, ...patch } : e)),
     })),
+  dropFailed: () =>
+    set((s) => {
+      const last = s.entries.at(-1);
+      return last?.kind === 'say' && last.retry ? { entries: s.entries.slice(0, -2) } : s;
+    }),
   setThinking: (thinking) => set({ thinking }),
 }));
 

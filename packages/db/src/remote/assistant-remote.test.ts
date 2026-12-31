@@ -20,6 +20,8 @@ describe('classifyAssistantReply', () => {
     });
     expect(classifyAssistantReply(403, { error: 'no_consent' })).toEqual({ kind: 'no_consent' });
     expect(classifyAssistantReply(503, { error: 'not_configured' })).toEqual({ kind: 'not_ready' });
+    expect(classifyAssistantReply(503, { error: 'ai_key' })).toEqual({ kind: 'bad_key' });
+    expect(classifyAssistantReply(503, { error: 'ai_balance' })).toEqual({ kind: 'no_balance' });
     expect(classifyAssistantReply(404, null)).toEqual({ kind: 'not_ready' });
     expect(classifyAssistantReply(400, { error: 'wrong_clock' })).toEqual({ kind: 'wrong_clock' });
     expect(classifyAssistantReply(0, null)).toEqual({ kind: 'offline' });

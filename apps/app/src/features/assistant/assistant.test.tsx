@@ -162,6 +162,28 @@ describe('Asisten', () => {
     await sendPhoto(user);
     await user.click(await screen.findByRole('button', { name: 'Coba lagi' }));
     expect(await screen.findByText('Rp87.500')).toBeInTheDocument();
+    // Pesan yang gagal diganti, bukan ditambah.
+    expect(useThread.getState().entries.filter((e) => e.kind === 'me' && e.photo)).toHaveLength(1);
+    expect(screen.queryByText(/Belum ada jawaban dari AI/)).not.toBeInTheDocument();
+  });
+
+  it('kunci ditolak: penyebabnya hanya disebut ke admin', async () => {
+    const user = userEvent.setup();
+    const { db } = await renderApp('/assistant', {
+      setupBooks: ({ catalog }) => (catalog.admin = true),
+      setupAssistant: (a) => a.answers.push({ kind: 'bad_key' }),
+    });
+    await seed(db);
+    await sendPhoto(user);
+    expect(await screen.findByText(/Kunci DeepSeek ditolak/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Coba lagi' })).not.toBeInTheDocument();
+  });
+
+  it('pengguna biasa tidak diberi tahu soal kunci', async () => {
+    const user = userEvent.setup();
+    await open((a) => a.answers.push({ kind: 'bad_key' }));
+    await sendPhoto(user);
+    expect(await screen.findByText(/Asisten belum siap/)).toBeInTheDocument();
   });
 
   it('Keuangan belum disiapkan: diarahkan ke sana', async () => {
