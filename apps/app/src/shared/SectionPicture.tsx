@@ -10,6 +10,7 @@ import type { PictureProps } from './pictures/PictureFrame';
 import { RobotPicture } from './pictures/RobotPicture';
 import { SavingsPicture } from './pictures/SavingsPicture';
 import { StopwatchPicture } from './pictures/StopwatchPicture';
+import { VillagePicture } from './pictures/VillagePicture';
 import type { SettingsSection } from './settings-sections';
 
 const PICTURES: Record<SettingsSection, ComponentType<PictureProps>> = {
@@ -23,6 +24,7 @@ const PICTURES: Record<SettingsSection, ComponentType<PictureProps>> = {
   coach: OwlPicture,
   account: BackpackPicture,
   help: LifebuoyPicture,
+  users: VillagePicture,
   limits: RobotPicture,
 };
 

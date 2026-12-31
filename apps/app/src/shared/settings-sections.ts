@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Target,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ export type SettingsSection =
   | 'coach'
   | 'account'
   | 'help'
+  | 'users'
   | 'limits';
 
 export const SETTINGS_ICONS: Record<SettingsSection, LucideIcon> = {
@@ -38,6 +40,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, LucideIcon> = {
   coach: Sparkles,
   account: CircleUserRound,
   help: CircleHelp,
+  users: Users,
   limits: Gauge,
 };
 
@@ -48,8 +51,8 @@ export const SETTINGS_GROUPS: readonly (readonly SettingsSection[])[] = [
   ['account', 'help'],
 ];
 
-/** Hanya tampil untuk admin aplikasi (About #279). */
-export const ADMIN_SETTINGS: readonly SettingsSection[] = ['limits'];
+/** Hanya tampil untuk admin aplikasi (About #279, #283). */
+export const ADMIN_SETTINGS: readonly SettingsSection[] = ['users', 'limits'];
 
 export const settingsPath = (section: SettingsSection) => `/settings/${section}`;
 

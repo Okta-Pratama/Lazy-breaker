@@ -1,6 +1,7 @@
 import { createPlatform, type Platform, type PlatformKind } from '@lazy-breaker/platform';
 import { LazyBreakerDb, markPulledOnce } from '@lazy-breaker/db';
 import {
+  FakeAdminRemote,
   FakeAssistantRemote,
   FakeAvatarStorage,
   FakeCoachRemote,
@@ -49,6 +50,8 @@ export interface RenderAppOptions {
   setupCoach?: (coach: FakeCoachRemote) => void;
   /** Atur Asisten palsu sebelum render (jawaban, jatah). */
   setupAssistant?: (assistant: FakeAssistantRemote) => void;
+  /** Atur Kelola Pengguna palsu sebelum render (daftar akun). */
+  setupAdmin?: (admin: FakeAdminRemote) => void;
 }
 
 export interface RenderedApp {
@@ -61,6 +64,7 @@ export interface RenderedApp {
   realtime: FakeSpaceRealtime;
   coach: FakeCoachRemote;
   assistant: FakeAssistantRemote;
+  admin: FakeAdminRemote;
   avatars: FakeAvatarStorage;
   notebookFiles: FakeNotebookFiles;
   cardFiles: FakeNotebookFiles;
@@ -143,6 +147,8 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
   options.setupCoach?.(coach);
   const assistant = new FakeAssistantRemote();
   options.setupAssistant?.(assistant);
+  const admin = new FakeAdminRemote();
+  options.setupAdmin?.(admin);
   const avatars = new FakeAvatarStorage();
   const notebookFiles = new FakeNotebookFiles();
   const cardFiles = new FakeNotebookFiles();
@@ -157,6 +163,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     realtime,
     coach,
     assistant,
+    admin,
     avatars,
     notebookFiles,
     cardFiles,
@@ -181,6 +188,7 @@ export async function renderApp(path: string, options: RenderAppOptions = {}) {
     realtime,
     coach,
     assistant,
+    admin,
     avatars,
     notebookFiles,
     cardFiles,
