@@ -2,7 +2,7 @@
 
 ## Sekali saja, sebelum dicoba online
 1. Pasang `DEEPSEEK_API_KEY` sendiri di Supabase › **Edge Functions › Secrets**. Jangan tempel kuncinya di chat, `.env`, atau Vercel. Tanpa kunci ini Asisten menjawab "belum siap".
-2. Pasang fungsinya: `pnpm exec supabase functions deploy assistant`.
+2. Pasang fungsinya: `pnpm exec supabase functions deploy assistant --remote`.
 3. Pastikan akun admin sudah terdaftar di aplikasi online, lalu di **SQL Editor** jalankan (ganti alamatnya):
    ```sql
    insert into public.app_admins (user_id)

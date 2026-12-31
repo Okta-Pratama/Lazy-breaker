@@ -5,6 +5,13 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Tabel dan fungsi Asisten di cloud (branch `feat/asisten`)
+**Dibuat/diubah:**
+- Project cloud `Lazy-breaker`: `20261231000001_assistant.sql` diterapkan (36/36 cocok) dan Edge Function `assistant` dipasang (About #280)
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Tidak ada kode yang berubah. Kunci DeepSeek dan pembacaan struk asli belum dicoba.
+
 ## 2026-12-31 · Fase 10 · Asisten tahap 1: struk dan uang (branch `feat/asisten`)
 **Dibuat/diubah:**
 - `packages/core/src/assistant/`: pembaca kalimat, prompt, pemeriksa jawaban, biaya, dan jatah (About #279)

@@ -147,7 +147,7 @@ Jika `.env.local` kosong, aplikasi menampilkan layar "Server belum dikonfigurasi
 1. Dashboard → **Edge Functions → Secrets:** `DEEPSEEK_API_KEY`.
 2. Deploy fungsinya:
    ```bash
-   pnpm exec supabase functions deploy assistant
+   pnpm exec supabase functions deploy assistant --remote
    ```
 3. Jadikan satu akun sebagai admin supaya bisa mengatur jatah: [`docs/manual-tests/asisten.md`](docs/manual-tests/asisten.md).
 

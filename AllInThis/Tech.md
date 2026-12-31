@@ -255,7 +255,7 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 | `20261225000007_design_components.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** tabel `design_components` (Komponen saya) + RLS pemilik + Realtime (About #192) |
 | `20261229000001_card_attachments.sql` | `card_attachments`, bucket `card-files` + `can_use_card_file`, `storage_orphans` mengenal lampiran, realtime |
 | `20261229000002_space_money.sql` | `space_projects`, `space_money`, `can_write_space_money`, bucket `space-receipts` + `can_use_space_receipt`, `storage_orphans` mengenal nota, realtime |
-| `20261231000001_assistant.sql` | **(BELUM di cloud, wajib sebelum versi aplikasi ini dipakai dengan cloud):** `user_settings.assistant`, `assistant_limits`, `assistant_usage`, fungsi jatah `assistant_reserve`/`assistant_settle` (server), `assistant_status()` (pengguna), `assistant_admin_summary()`/`assistant_set_limits()` (admin) (About #279) |
+| `20261231000001_assistant.sql` | `user_settings.assistant`, `assistant_limits`, `assistant_usage`, fungsi jatah `assistant_reserve`/`assistant_settle` (server), `assistant_status()` (pengguna), `assistant_admin_summary()`/`assistant_set_limits()` (admin) (About #279) |
 | `20261206000002_catalog_admin_upload.sql` | `is_confirmed_app_admin()` (klaim `amr` password ≤ 15 menit); book_catalog berbasis file; books wajib dari katalog (`catalog_id`); policy storage folder `catalog/`; `book-files` 50 MB; trigger `created_by` (selalu pengunggah), batas judul 300 / penulis 200 |
 
 **Tes database:** `supabase/tests/` (pgTAP, 36 file, 451 tes). Helper di `000_setup.test.sql` membuat schema `tests` yang hanya ada di database lokal/CI.
