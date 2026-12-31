@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quotaSummary, usageStats } from './summary';
+import { limitedToday, quotaSummary, usageStats } from './summary';
 
 const day = '2026-12-14';
 
@@ -184,5 +184,26 @@ describe('usageStats', () => {
       range: { start: new Date(0), end: new Date(1) },
     });
     expect(stats.uptimePercent).toBeNull();
+  });
+});
+
+describe('limitedToday', () => {
+  it('satu baris per aplikasi, dijumlah dari semua perangkat, yang terlama di atas', () => {
+    const apps = [
+      { app_id: 'yt', display_name: 'YouTube' },
+      { app_id: 'tt', display_name: 'TikTok' },
+      { app_id: 'tt', display_name: 'TikTok' },
+    ];
+    const use = (app_id: string, minutes: number, usage_date = '2026-12-30') => ({
+      app_id,
+      usage_date,
+      foreground_seconds: minutes * 60,
+    });
+    expect(
+      limitedToday(apps, [use('tt', 10), use('tt', 15), use('yt', 40, '2026-12-29')], '2026-12-30'),
+    ).toEqual([
+      { appId: 'tt', name: 'TikTok', minutes: 25 },
+      { appId: 'yt', name: 'YouTube', minutes: 0 },
+    ]);
   });
 });

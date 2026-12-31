@@ -1,5 +1,5 @@
 import { newId } from '@lazy-breaker/core';
-import { createRepository, type LazyBreakerDb } from '@lazy-breaker/db';
+import { createRepository, type LazyBreakerDb, type Repository } from '@lazy-breaker/db';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -23,8 +23,10 @@ const ALL_GRANTED = {
   camera: true,
 };
 
+type EventInput = Parameters<Repository<'events'>['create']>[0];
+
 /** Kuliah tiap hari pukul 07.00, tanpa akhir. */
-const addClass = (db: LazyBreakerDb) =>
+const addClass = (db: LazyBreakerDb, other: Partial<EventInput> = {}) =>
   createRepository(db, 'events', { now: Date.now, newId, userId: () => TEST_USER }).create({
     kind: 'recurring',
     title: 'Kuliah Basis Data',
@@ -47,6 +49,7 @@ const addClass = (db: LazyBreakerDb) =>
     reminder_offsets: [],
     location: null,
     is_active: true,
+    ...other,
   });
 
 describe('Alarm di web', () => {
@@ -73,7 +76,7 @@ describe('Alarm di web', () => {
     await userEvent.type(screen.getByLabelText('Nama (opsional)'), 'Kuliah pagi');
     await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
 
-    const list = await screen.findByRole('region', { name: 'Semua alarm' });
+    const list = await screen.findByRole('region', { name: 'Alarm' });
     expect(within(list).getByRole('link', { name: 'Kuliah pagi' })).toBeInTheDocument();
     expect(within(list).getByText('Senin sampai Jumat')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '05.00' })).toBeInTheDocument();
@@ -176,14 +179,33 @@ describe('Alarm di web', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Jangan bunyikan' }));
     const sheet = await screen.findByRole('dialog', { name: 'Jangan bunyikan alarm' });
     await userEvent.click(within(sheet).getByRole('radio', { name: 'Diam total' }));
-    await userEvent.click(within(sheet).getByRole('button', { name: 'Bungkam alarm' }));
-    expect(await screen.findByRole('heading', { name: 'Alarm dibungkam' })).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Matikan sementara' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Alarm dimatikan sementara' }),
+    ).toBeInTheDocument();
     expect(await mute()).toMatchObject({ mode: 'silent' });
+    expect(screen.getByText(/^Berbunyi lagi .+05\.00\.$/)).toBeInTheDocument();
 
     await app.router.navigate('/');
-    expect(await screen.findByText(/Alarm dibungkam sampai/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Nyalakan lagi' }));
+    expect(await screen.findByText(/Alarm dimatikan sementara, sampai/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bunyikan lagi' }));
     await waitFor(async () => expect(await mute()).toBeNull());
+  });
+
+  it('ada jadwal tidur: lamanya tidur sampai alarm berbunyi ikut disebut', async () => {
+    const app = await renderApp('/wakeup/new');
+    await userEvent.click(await screen.findByRole('button', { name: 'Simpan' }));
+    await screen.findByRole('heading', { name: '05.00' });
+    expect(screen.queryByText('Tidur')).toBeNull();
+    await addClass(app.db, {
+      kind: 'sleep',
+      title: 'Tidur',
+      category: 'tidur',
+      start_time: '22:30:00',
+      duration_minutes: 420,
+    });
+    expect(await screen.findByText(/^6\sjam\s30\smnt$/)).toBeInTheDocument();
+    expect(screen.getByText('22.30')).toBeInTheDocument();
   });
 
   it('setelah alarm dihentikan darurat, langsung menawarkan membungkam yang lain', async () => {

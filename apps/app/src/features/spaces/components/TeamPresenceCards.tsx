@@ -3,7 +3,7 @@ import { cn, ListRow, ROW_LINK_CLASS, Section } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useData } from '@/app/data/data-context';
-import { TODAY_CARD } from '@/shared/today-card';
+import { CARD_CLASS } from '@/shared/card';
 import { useMemberNames, useMySpaces, useSpaceLive, type MySpace } from '../lib/hooks';
 import { peopleHome } from '../lib/team-link';
 
@@ -21,7 +21,7 @@ export function TeamPresenceCards() {
     <Section
       id="team-presence-title"
       title={t('spaces.tracking.todayTeam')}
-      className={cn(TODAY_CARD, 'not-has-[li]:hidden')}
+      className={cn(CARD_CLASS, 'not-has-[li]:hidden')}
     >
       <ul className="divide-y">
         {teams.map((team) => (

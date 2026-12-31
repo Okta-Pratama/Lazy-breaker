@@ -104,6 +104,27 @@ export interface UsageStats {
   uptimePercent: number | null;
 }
 
+/** Aplikasi yang dibatasi dan lama dipakainya hari [day], yang paling lama di atas. */
+export function limitedToday(
+  apps: readonly { app_id: string; display_name: string }[],
+  usage: readonly { usage_date: string; app_id: string; foreground_seconds: number }[],
+  day: LocalDay,
+): { appId: string; name: string; minutes: number }[] {
+  // Aplikasi yang sama bisa dibatasi di dua perangkat; di layar tetap satu baris.
+  const names = new Map(apps.map((a) => [a.app_id, a.display_name]));
+  return [...names]
+    .map(([appId, name]) => ({
+      appId,
+      name,
+      minutes: Math.round(
+        usage
+          .filter((u) => u.usage_date === day && u.app_id === appId)
+          .reduce((s, u) => s + u.foreground_seconds, 0) / 60,
+      ),
+    }))
+    .sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name));
+}
+
 /** Statistik Guard untuk rentang hari (04 §7): per hari, kategori, aplikasi, blokir, uptime. */
 export function usageStats(input: {
   days: readonly LocalDay[];

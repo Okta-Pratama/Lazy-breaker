@@ -1,9 +1,10 @@
 import type { AutoSilenceSettings, MeetingEntry, RowOf } from '@lazy-breaker/core';
-import { Button, cn, ListRow, ROW_LINK_CLASS, Section, Switch } from '@lazy-breaker/ui';
+import { Button, cn, ROW_LINK_CLASS, Switch } from '@lazy-breaker/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePlatform } from '@/app/use-platform';
+import { CARD_CLASS } from '@/shared/card';
 import { PermissionNotice } from '@/shared/PermissionNotice';
 import type { BackState } from '@/shared/use-back-to';
 import { silenceChoices, silenceSummary, upcomingEvents, upcomingMeetings } from '../lib/silence';
@@ -48,9 +49,9 @@ export function SilenceSection({
   };
 
   return (
-    <Section id="silence-title" title={t('guard.silence.section')}>
+    <section aria-labelledby="silence-title" className={cn(CARD_CLASS, 'relative pb-4')}>
       {settings.enabled && access === false ? (
-        <div className="mb-4">
+        <div className="relative z-10 mb-4">
           <PermissionNotice
             text={t('guard.silence.accessLost')}
             action={t('guard.silence.accessFix')}
@@ -58,47 +59,44 @@ export function SilenceSection({
           />
         </div>
       ) : null}
-      <ul className="divide-y border-t">
-        {nothing ? (
-          <ListRow
-            align="center"
-            title={t('guard.silence.title')}
-            note={t('guard.silence.noSchedule')}
-            trailing={
-              <Button asChild variant="outline">
-                <Link to="/schedule/new" state={BACK}>
-                  {t('guard.silence.addSchedule')}
-                </Link>
-              </Button>
-            }
-          />
-        ) : (
-          <ListRow
-            title={
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-[1_1_10rem]">
+          <h2 id="silence-title" className="leading-snug font-semibold tracking-tight">
+            {nothing ? (
+              t('guard.silence.title')
+            ) : (
               <button
                 type="button"
                 onClick={() => setView('main')}
-                className={cn('text-left', ROW_LINK_CLASS)}
+                className={cn('text-left', ROW_LINK_CLASS, 'after:rounded-xl')}
               >
                 {t('guard.silence.title')}
               </button>
-            }
-            note={
-              settings.enabled
+            )}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {nothing
+              ? t('guard.silence.noSchedule')
+              : settings.enabled
                 ? silenceSummary(settings, upcoming, choices, i18n.language, t)
-                : t('guard.silence.off')
-            }
-            control={
-              <Switch
-                className="z-10"
-                checked={settings.enabled}
-                aria-label={t('guard.silence.toggle')}
-                onCheckedChange={toggle}
-              />
-            }
+                : t('guard.silence.off')}
+          </p>
+        </div>
+        {nothing ? (
+          <Button asChild variant="outline">
+            <Link to="/schedule/new" state={BACK}>
+              {t('guard.silence.addSchedule')}
+            </Link>
+          </Button>
+        ) : (
+          <Switch
+            className="z-10"
+            checked={settings.enabled}
+            aria-label={t('guard.silence.toggle')}
+            onCheckedChange={toggle}
           />
         )}
-      </ul>
+      </div>
       <SilenceSheet
         view={view}
         onView={setView}
@@ -109,6 +107,6 @@ export function SilenceSection({
         access={access}
         onChange={onChange}
       />
-    </Section>
+    </section>
   );
 }

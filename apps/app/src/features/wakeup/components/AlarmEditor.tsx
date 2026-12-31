@@ -151,23 +151,26 @@ export function AlarmEditor({
           autoName={autoName}
           errors={errors}
           events={events}
+          status={
+            text ? (
+              <p
+                role="status"
+                className={cn(
+                  'text-sm text-muted-foreground',
+                  draft.timeMode === 'fixed' ? 'text-center' : 'mt-4',
+                  noEvents && errors.length > 0 && 'text-destructive',
+                )}
+              >
+                {text}
+              </p>
+            ) : null
+          }
           onChange={(patch) => {
             setDraft((d) => ({ ...d, ...patch }));
             if (errors.length > 0) setErrors([]);
           }}
         />
         <SaveBar>
-          {text ? (
-            <p
-              role="status"
-              className={cn(
-                'w-full text-sm text-muted-foreground',
-                noEvents && errors.length > 0 && 'text-destructive',
-              )}
-            >
-              {text}
-            </p>
-          ) : null}
           {existing ? (
             <Button
               type="button"

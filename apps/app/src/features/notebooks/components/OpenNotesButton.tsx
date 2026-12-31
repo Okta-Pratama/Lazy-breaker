@@ -3,7 +3,7 @@ import { Button } from '@lazy-breaker/ui';
 import { NotebookPen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { SCENE_BUTTON } from '@/shared/today-card';
+import { SCENE_BUTTON } from '@/shared/card';
 import type { BackState } from '@/shared/use-back-to';
 import { useOccurrenceNotebook } from '../lib/hooks';
 

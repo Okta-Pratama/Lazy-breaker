@@ -2175,7 +2175,7 @@
       "resume": "Lanjut fokus",
       "dismiss": "Tutup"
     },
-    "webTitle": "Alarm dan kunci berjalan di aplikasi Lazybreaker",
+    "webTitle": "Diatur di sini, bekerja di aplikasi Lazybreaker",
     "webNote": "Di sini tempat mengaturnya.",
     "desktopTitle": "Alarm dan senyap bekerja di HP Android",
     "desktopNote": "Keduanya tetap bisa diatur dari sini. Kunci aplikasi bekerja di komputer ini.",
@@ -2495,7 +2495,17 @@
       "turnedOn": "Kunci aplikasi menyala",
       "turnedOff": "Kunci aplikasi mati",
       "night": "Kunci malam aktif. Aplikasi yang dibatasi terbuka lagi setelah fokus {{minutes}}.",
-      "focus": "Mulai fokus"
+      "focus": "Mulai fokus",
+      "details": "Rincian",
+      "left": "tersisa",
+      "over": "lewat dari jatah",
+      "used": "Terpakai {{time}}",
+      "granted": "Jatah {{time}}",
+      "manage": "Atur",
+      "unopened": "Belum dibuka",
+      "noApps": "Belum ada aplikasi yang dibatasi.",
+      "moreApps_one": "dan {{count}} aplikasi lain",
+      "moreApps_other": "dan {{count}} aplikasi lain"
     },
     "category": {
       "game": "Game",
@@ -2599,7 +2609,7 @@
       "stop": "Cara mematikan",
       "stopMode": {
         "face_math": "Wajah, lalu soal hitungan",
-        "random": "Salah satunya, berganti tiap pagi",
+        "random": "Berganti tiap pagi",
         "face": "Wajah saja",
         "math": "Soal hitungan saja"
       },
@@ -2642,7 +2652,7 @@
       "cityFirst": "Setelah disimpan, isi kotamu supaya jamnya bisa dihitung.",
       "needsEvent": "Tambah jadwalnya dulu, atau pilih jam tetap.",
       "neverRings": "Jadwal ini sudah lewat, jadi alarmnya tidak akan berbunyi.",
-      "muted": "Alarm sedang dibungkam, jadi yang ini juga tidak berbunyi.",
+      "muted": "Alarm sedang dimatikan sementara, jadi yang ini juga tidak berbunyi.",
       "onPhone": "Bunyinya di HP Android yang masuk dengan akunmu.",
       "notFound": "Alarm tidak ditemukan",
       "notFoundHint": "Mungkin sudah dihapus di perangkat lain.",
@@ -2651,6 +2661,12 @@
       "errors": {
         "timeRequired": "Isi jam bunyinya.",
         "eventRequired": "Pilih jadwal yang diikuti."
+      },
+      "stopNote": {
+        "face_math": "Paling ampuh untuk yang susah bangun",
+        "random": "Kadang wajah, kadang soal",
+        "face": "Cukup terlihat bangun di kamera",
+        "math": "Tanpa kamera"
       }
     },
     "setup": {
@@ -2685,20 +2701,11 @@
     "testRingDone": "Alarm berbunyi 5 detik.",
     "testRingFailed": "Uji bunyi gagal. Pastikan aplikasinya versi terbaru.",
     "history": {
-      "title": "30 hari terakhir",
-      "onTime": "Bangun tepat waktu",
+      "onTime": "Tepat waktu 30 hari terakhir",
       "value_one": "{{done}} dari {{count}} kali",
       "value_other": "{{done}} dari {{count}} kali",
-      "average": "Alarm mati rata-rata setelah {{time}}.",
-      "slowest": "Paling lama di {{name}}.",
-      "challenge": {
-        "face": "tantangan wajah",
-        "math": "soal hitungan"
-      },
       "emergencies_one": "Dihentikan darurat {{count}} kali.",
-      "emergencies_other": "Dihentikan darurat {{count}} kali.",
-      "seconds": "{{seconds}} dtk",
-      "minutes": "{{minutes}} mnt {{seconds}} dtk"
+      "emergencies_other": "Dihentikan darurat {{count}} kali."
     },
     "morning": {
       "greeting": {
@@ -2717,26 +2724,33 @@
     "mute": {
       "title": "Jangan bunyikan alarm",
       "short": "Jangan bunyikan",
-      "description": "Untuk rumah sakit atau tempat tenang. Semua alarm ikut dibungkam, pemberitahuannya tetap muncul.",
+      "description": "Untuk rumah sakit atau tempat tenang. Semua alarm ikut dimatikan, pemberitahuannya tetap muncul.",
       "until": "Sampai kapan",
       "untilChoice": {
         "hours": "8 jam lagi",
         "tomorrow": "Besok jam 12.00",
-        "manual": "Sampai dinyalakan lagi"
+        "manual": "Sampai dibunyikan lagi"
       },
       "mode": "Selama itu",
       "modeChoice": {
         "vibrate": "Getar saja",
         "silent": "Diam total"
       },
-      "apply": "Bungkam alarm",
-      "active": "Alarm dibungkam",
+      "apply": "Matikan sementara",
+      "active": "Alarm dimatikan sementara",
       "activeUntil": "{{mode}}, sampai {{time}}",
-      "activeManual": "{{mode}}, sampai dinyalakan lagi",
-      "undo": "Nyalakan lagi",
-      "today": "Alarm dibungkam sampai {{time}}.",
-      "todayManual": "Alarm dibungkam sampai kamu menyalakannya lagi.",
-      "done": "Alarm berhenti. Kalau masih di tempat yang sama, bungkam juga alarm lainnya."
+      "activeManual": "{{mode}}, sampai dibunyikan lagi",
+      "undo": "Bunyikan lagi",
+      "today": "Alarm dimatikan sementara, sampai {{time}}.",
+      "todayManual": "Alarm dimatikan sampai kamu membunyikannya lagi.",
+      "done": "Alarm berhenti. Kalau masih di tempat yang sama, matikan juga alarm lainnya.",
+      "again": "Berbunyi lagi {{when}}."
+    },
+    "sleep": {
+      "title": "Waktu tidurmu",
+      "start": "Tidur",
+      "length": "Lama tidur",
+      "end": "Bangun"
     }
   },
   "coach": {

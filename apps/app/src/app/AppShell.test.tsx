@@ -55,7 +55,7 @@ describe('alarm di web', () => {
     await renderAt('/wakeup');
     expect(
       await screen.findByRole('complementary', {
-        name: 'Alarm dan kunci berjalan di aplikasi Lazybreaker',
+        name: 'Diatur di sini, bekerja di aplikasi Lazybreaker',
       }),
     ).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Tambah alarm' })).toBeInTheDocument();
@@ -154,7 +154,7 @@ describe('AppShell dan rute', () => {
     await renderAt('/guard');
     expect(
       await screen.findByRole('complementary', {
-        name: 'Alarm dan kunci berjalan di aplikasi Lazybreaker',
+        name: 'Diatur di sini, bekerja di aplikasi Lazybreaker',
       }),
     ).toBeInTheDocument();
     const nav = mainNav();

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useUiSettings, useUpdateUiSettings } from '@/app/data/ui-settings';
 import { Fold } from '@/shared/Fold';
-import { TODAY_CARD } from '@/shared/today-card';
+import { CARD_CLASS } from '@/shared/card';
 import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { useUndoableAction } from '@/shared/use-undoable';
@@ -35,7 +35,7 @@ export function TodayNext({ today }: { today: TodaySchedule }) {
     <Section
       id="next-title"
       title={t('today.next')}
-      className={TODAY_CARD}
+      className={CARD_CLASS}
       action={
         past.length > 0 ? (
           <Button

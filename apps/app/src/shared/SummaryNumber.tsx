@@ -1,5 +1,6 @@
 import { cn, ROW_LINK_CLASS } from '@lazy-breaker/ui';
 import { Link } from 'react-router';
+import { Bar } from './Bar';
 
 /** Satu angka besar di Ringkasan Hari Ini, dengan bilah dan keterangan di bawahnya. Semuanya tautan. */
 export function SummaryNumber({
@@ -42,13 +43,7 @@ export function SummaryNumber({
       >
         {value}
       </p>
-      {/* Pelengkap: angkanya sudah tertulis di atas dan di bawahnya. */}
-      <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-sm bg-tick-off">
-        <div
-          className={cn('h-full rounded-sm', over ? 'bg-destructive' : 'bg-sky')}
-          style={{ width: `${Math.min(1, Math.max(0, part)) * 100}%` }}
-        />
-      </div>
+      <Bar part={part} over={over} />
       <div className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground tabular-nums">
         <span>{left}</span>
         {right ? <span>{right}</span> : null}

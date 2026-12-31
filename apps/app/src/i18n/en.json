@@ -2175,7 +2175,7 @@
       "resume": "Resume focus",
       "dismiss": "Close"
     },
-    "webTitle": "Alarms and app lock run in the Lazybreaker app",
+    "webTitle": "Set it up here, it runs in the Lazybreaker app",
     "webNote": "This is where you set them up.",
     "desktopTitle": "Alarms and silence work on Android phones",
     "desktopNote": "You can still set them up here. App lock works on this computer.",
@@ -2495,7 +2495,17 @@
       "turnedOn": "App lock is on",
       "turnedOff": "App lock is off",
       "night": "Night lock is on. Limited apps open again after {{minutes}} of focus.",
-      "focus": "Start focus"
+      "focus": "Start focus",
+      "details": "Details",
+      "left": "left",
+      "over": "over your limit",
+      "used": "Used {{time}}",
+      "granted": "Limit {{time}}",
+      "manage": "Manage",
+      "unopened": "Not opened yet",
+      "noApps": "No limited apps yet.",
+      "moreApps_one": "and {{count}} more app",
+      "moreApps_other": "and {{count}} more apps"
     },
     "category": {
       "game": "Games",
@@ -2599,7 +2609,7 @@
       "stop": "How to stop it",
       "stopMode": {
         "face_math": "Face, then sums",
-        "random": "One of them, changing every morning",
+        "random": "Changes every morning",
         "face": "Face only",
         "math": "Sums only"
       },
@@ -2651,6 +2661,12 @@
       "errors": {
         "timeRequired": "Enter the ring time.",
         "eventRequired": "Choose the schedule to follow."
+      },
+      "stopNote": {
+        "face_math": "Best if you find it hard to wake up",
+        "random": "Sometimes face, sometimes math",
+        "face": "Just look awake to the camera",
+        "math": "No camera"
       }
     },
     "setup": {
@@ -2685,20 +2701,11 @@
     "testRingDone": "The alarm rings for 5 seconds.",
     "testRingFailed": "Sound test failed. Make sure the app is up to date.",
     "history": {
-      "title": "Last 30 days",
-      "onTime": "Woke up on time",
+      "onTime": "On time in the last 30 days",
       "value_one": "{{done}} of {{count}} time",
       "value_other": "{{done}} of {{count}} times",
-      "average": "Alarms stop after {{time}} on average.",
-      "slowest": "The slowest part is {{name}}.",
-      "challenge": {
-        "face": "the face challenge",
-        "math": "the sums"
-      },
       "emergencies_one": "Stopped in an emergency {{count}} time.",
-      "emergencies_other": "Stopped in an emergency {{count}} times.",
-      "seconds": "{{seconds}} s",
-      "minutes": "{{minutes}} min {{seconds}} s"
+      "emergencies_other": "Stopped in an emergency {{count}} times."
     },
     "morning": {
       "greeting": {
@@ -2736,7 +2743,14 @@
       "undo": "Turn back on",
       "today": "Alarms are muted until {{time}}.",
       "todayManual": "Alarms are muted until you turn them back on.",
-      "done": "The alarm stopped. If you are still in the same place, mute the other alarms too."
+      "done": "The alarm stopped. If you are still in the same place, mute the other alarms too.",
+      "again": "Rings again {{when}}."
+    },
+    "sleep": {
+      "title": "Your sleep",
+      "start": "Sleep",
+      "length": "Sleep length",
+      "end": "Wake up"
     }
   },
   "coach": {

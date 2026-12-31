@@ -24,7 +24,7 @@ import { TeamPresenceCards } from '@/features/spaces';
 import { TodayAlarm, TodayMuted } from '@/features/wakeup';
 import { PAGE_CLASS, PageHeader } from '@/shared/Page';
 import { ProfilePhoto } from '@/shared/ProfilePhoto';
-import { TODAY_CARD } from '@/shared/today-card';
+import { CARD_CLASS } from '@/shared/card';
 import type { BackState } from '@/shared/use-back-to';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { GettingStarted } from '../components/GettingStarted';
@@ -155,7 +155,7 @@ export function Component() {
           {guide && !fresh ? <GettingStarted guide={guide} /> : null}
           <TodayTasks hideEmpty={fresh} />
           {fresh ? null : (
-            <section aria-labelledby="summary-title" className={TODAY_CARD}>
+            <section aria-labelledby="summary-title" className={CARD_CLASS}>
               <h2 id="summary-title" className="sr-only">
                 {t('today.summary')}
               </h2>

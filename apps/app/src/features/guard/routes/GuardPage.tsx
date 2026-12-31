@@ -56,13 +56,16 @@ export function Component() {
         }
       />
       {platform.wakeAlarm.isSupported() ? null : (
-        <AppOnlyNotice title={t(`guard.${where}Title`)} description={t(`guard.${where}Note`)} />
+        <AppOnlyNotice
+          title={t(`guard.${where}Title`)}
+          {...(where === 'desktop' ? { description: t('guard.desktopNote') } : {})}
+        />
       )}
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-14">
-        <div className="flex min-w-0 flex-col gap-10">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <AlarmOverview />
         </div>
-        <div className="flex min-w-0 flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           {rows && day && guard && schedule && ctx ? (
             <>
               <LockSection

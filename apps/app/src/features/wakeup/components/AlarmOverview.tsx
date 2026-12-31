@@ -1,25 +1,23 @@
-import { activeMute, type AlarmListItem } from '@lazy-breaker/core';
-import { Button, cn, ListRow, ROW_LINK_CLASS, Section, Skeleton, Switch } from '@lazy-breaker/ui';
-import { Plus } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { activeMute, type AlarmListItem, type AlarmMute } from '@lazy-breaker/core';
+import { Button, cn, ROW_LINK_CLASS, Section, Skeleton, Switch } from '@lazy-breaker/ui';
+import { Bell, BellOff, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { formatClock, formatWallClock, useNow } from '@/features/schedule';
-import { MainPanel } from '@/shared/MainPanel';
+import { CARD_CLASS, SCENE_BUTTON } from '@/shared/card';
 import { RowArrow } from '@/shared/RowArrow';
 import type { BackState } from '@/shared/use-back-to';
 import { describeAlarm, describeMoment } from '../lib/describe';
-import { ringDay, untilRing, type RingContext } from '../lib/format';
+import { formatRing, ringDay, untilRing, type RingContext } from '../lib/format';
 import { useAlarms, useSetMute, useSwitchAlarm, useWakeSettings, type Alarms } from '../lib/hooks';
 import { muteText } from '../lib/mute-text';
+import { AlarmHero } from './AlarmHero';
 import { MuteSheet } from './MuteSheet';
 import { WakeHistory } from './WakeHistory';
 import { WakePermissionNotice } from './WakePermissionNotice';
 
 const BACK: BackState = { back: '/guard' };
-
-const capital = (text: string, locale: string) =>
-  text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
 /** Kolom alarm di Alarm & Kunci: yang berikutnya, semua alarm, lalu kebiasaan bangunnya (08 §2). */
 export function AlarmOverview() {
@@ -41,38 +39,41 @@ export function AlarmOverview() {
     setOpen(false);
     if (afterEmergency) setParams({}, { replace: true });
   };
-  const add = (main: boolean) => (
-    <Button asChild size="lg" variant={main ? 'default' : 'outline'}>
-      <Link to="/wakeup/new">
-        <Plus aria-hidden="true" strokeWidth={1.75} />
-        {t('wakeup.add')}
-      </Link>
-    </Button>
-  );
 
   return (
     <>
       {mute ? (
-        <MainPanel id="alarm" title={t('wakeup.mute.active')} note={muteText(mute, ctx)}>
-          <Button size="lg" onClick={() => void setMute(null)}>
-            {t('wakeup.mute.undo')}
-          </Button>
-          {add(false)}
-        </MainPanel>
+        <MutedHero mute={mute} alarms={alarms} ctx={ctx} onUndo={() => void setMute(null)} />
       ) : (
-        <AlarmPanel alarms={alarms} ctx={ctx} add={add} onMute={() => setOpen(true)} />
+        <NextHero alarms={alarms} ctx={ctx} onMute={() => setOpen(true)} />
       )}
       <WakePermissionNotice />
       {alarms.items.length > 0 ? (
-        <Section id="alarm-list" title={t('wakeup.all')}>
-          <ul className="divide-y border-t">
+        <Section
+          id="alarm-list"
+          title={t('wakeup.title')}
+          className={CARD_CLASS}
+          headerClassName="[&>h2]:flex-[1_1_3rem]"
+          action={
+            <Link
+              to="/wakeup/new"
+              className="relative inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-sky outline-none before:absolute before:-inset-x-2 before:-inset-y-3 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Plus aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+              {t('wakeup.add')}
+            </Link>
+          }
+        >
+          <ul className="divide-y">
             {alarms.items.map((item) => (
               <AlarmRow key={item.id} item={item} alarms={alarms} ctx={ctx} />
             ))}
           </ul>
+          <WakeHistory now={now} />
         </Section>
-      ) : null}
-      <WakeHistory now={now} />
+      ) : (
+        <WakeHistory now={now} alone />
+      )}
       <MuteSheet
         open={open || (afterEmergency && mute === null)}
         afterEmergency={afterEmergency}
@@ -87,38 +88,78 @@ export function AlarmOverview() {
   );
 }
 
-function AlarmPanel({
+/** Dibungkam: sampai kapan, dan alarm mana yang pertama berbunyi sesudahnya. */
+function MutedHero({
+  mute,
   alarms,
   ctx,
-  add,
+  onUndo,
+}: {
+  mute: AlarmMute;
+  alarms: Alarms;
+  ctx: RingContext;
+  onUndo: () => void;
+}) {
+  const { t } = ctx;
+  const again = mute.until ? alarms.nextAfter(new Date(mute.until)) : null;
+  return (
+    <AlarmHero
+      title={t('wakeup.mute.active')}
+      note={
+        <>
+          <p>{muteText(mute, ctx)}.</p>
+          {again ? <p>{t('wakeup.mute.again', { when: formatRing(again, ctx) })}</p> : null}
+        </>
+      }
+      dial={again ?? ctx.now}
+      timeZone={ctx.timeZone}
+    >
+      <Button variant="outline" className={cn(SCENE_BUTTON, 'whitespace-nowrap')} onClick={onUndo}>
+        <Bell aria-hidden="true" strokeWidth={1.75} />
+        {t('wakeup.mute.undo')}
+      </Button>
+    </AlarmHero>
+  );
+}
+
+function NextHero({
+  alarms,
+  ctx,
   onMute,
 }: {
   alarms: Alarms;
   ctx: RingContext;
-  add: (main: boolean) => ReactNode;
   onMute: () => void;
 }) {
-  const { t, locale } = ctx;
+  const { t, locale, timeZone, now } = ctx;
   const { items, next } = alarms;
   if (next?.at) {
-    const until = untilRing(next.at, ctx);
     return (
-      <MainPanel
-        id="alarm"
+      <AlarmHero
+        figure
         label={t('wakeup.nextAlarm')}
-        title={formatClock(next.at, ctx.timeZone, locale)}
+        title={formatClock(next.at, timeZone, locale)}
         note={
           <>
-            <span className="block font-medium wrap-break-word text-foreground">{next.title}</span>
-            {[capital(ringDay(next.at, ctx), locale), until].filter(Boolean).join(', ')}
+            <p className="text-base font-medium wrap-break-word text-foreground">
+              {next.title}, {ringDay(next.at, ctx)}
+            </p>
+            <p>{untilRing(next.at, ctx)}</p>
           </>
         }
+        dial={next.at}
+        timeZone={timeZone}
+        sleep={alarms.sleepOf(next.at)}
       >
-        {add(true)}
-        <Button size="lg" variant="outline" onClick={onMute}>
+        <Button
+          variant="outline"
+          className={cn(SCENE_BUTTON, 'whitespace-nowrap')}
+          onClick={onMute}
+        >
+          <BellOff aria-hidden="true" strokeWidth={1.75} />
           {t('wakeup.mute.short')}
         </Button>
-      </MainPanel>
+      </AlarmHero>
     );
   }
   const waiting = alarms.hasLocation
@@ -126,25 +167,37 @@ function AlarmPanel({
     : items.find((i) => i.on && i.alarm?.time_mode === 'linked_prayer');
   if (waiting) {
     return (
-      <MainPanel
-        id="alarm"
+      <AlarmHero
         title={t('wakeup.panel.cityTitle')}
         note={t('wakeup.panel.cityNote', { name: waiting.title })}
+        dial={now}
+        timeZone={timeZone}
       >
-        <Button asChild size="lg">
+        <Button asChild>
           <Link to="/settings/prayer" state={BACK}>
             {t('wakeup.panel.city')}
           </Link>
         </Button>
-        {add(false)}
-      </MainPanel>
+      </AlarmHero>
     );
   }
   const key = items.length === 0 ? 'empty' : 'off';
   return (
-    <MainPanel id="alarm" title={t(`wakeup.panel.${key}Title`)} note={t(`wakeup.panel.${key}Note`)}>
-      {add(true)}
-    </MainPanel>
+    <AlarmHero
+      title={t(`wakeup.panel.${key}Title`)}
+      note={t(`wakeup.panel.${key}Note`)}
+      dial={now}
+      timeZone={timeZone}
+    >
+      {key === 'empty' ? (
+        <Button asChild>
+          <Link to="/wakeup/new">
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            {t('wakeup.add')}
+          </Link>
+        </Button>
+      ) : null}
+    </AlarmHero>
   );
 }
 
@@ -186,45 +239,54 @@ function AlarmRow({
   const note = [about, on && at && !named ? ringDay(at, ctx) : null].filter(Boolean).join(', ');
 
   return (
-    <ListRow
-      lead={<span className={cn('text-base font-medium', on && 'text-foreground')}>{clock}</span>}
-      title={
+    <li className="relative flex flex-wrap items-center gap-x-3 gap-y-1 py-3.5 sm:gap-x-4">
+      <span
+        className={cn(
+          'min-w-18 text-[1.625rem] leading-none font-semibold tracking-tight tabular-nums',
+          !on && 'font-medium text-muted-foreground',
+        )}
+      >
+        {clock}
+      </span>
+      <div className="min-w-0 flex-[1_1_5rem]">
         <Link
           to={alarm ? `/wakeup/${alarm.id}` : `/schedule/meeting/${item.id}`}
           state={BACK}
-          className={cn('wrap-break-word', ROW_LINK_CLASS, !on && 'text-muted-foreground')}
+          className={cn(
+            'leading-snug font-medium wrap-break-word',
+            ROW_LINK_CLASS,
+            !on && 'text-muted-foreground',
+          )}
         >
           {title}
         </Link>
-      }
-      note={
-        needsCity ? (
-          <>
-            {note}. {t('wakeup.needsCity')}{' '}
-            <Link
-              to="/settings/prayer"
-              state={BACK}
-              className="relative z-10 inline-block py-1 font-medium text-foreground underline underline-offset-4"
-            >
-              {t('wakeup.panel.city')}
-            </Link>
-          </>
-        ) : (
-          note
-        )
-      }
-      control={
-        alarm && !broken ? (
-          <Switch
-            className="z-10"
-            checked={on}
-            aria-label={t('wakeup.toggle', { label: title })}
-            onCheckedChange={(next) => switchTo(item, next, ctx)}
-          />
-        ) : (
-          <RowArrow />
-        )
-      }
-    />
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          {needsCity ? (
+            <>
+              {note}. {t('wakeup.needsCity')}{' '}
+              <Link
+                to="/settings/prayer"
+                state={BACK}
+                className="relative z-10 inline-block py-1 font-medium text-foreground underline underline-offset-4"
+              >
+                {t('wakeup.panel.city')}
+              </Link>
+            </>
+          ) : (
+            note
+          )}
+        </p>
+      </div>
+      {alarm && !broken ? (
+        <Switch
+          className="z-10"
+          checked={on}
+          aria-label={t('wakeup.toggle', { label: title })}
+          onCheckedChange={(next) => switchTo(item, next, ctx)}
+        />
+      ) : (
+        <RowArrow />
+      )}
+    </li>
   );
 }

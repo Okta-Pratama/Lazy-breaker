@@ -124,10 +124,11 @@ describe('Waktu Santai di web', () => {
   it('sisa hari ini di Alarm & Kunci, lalu asal jatahnya di halaman Waktu Santai', async () => {
     const { db } = await renderApp('/guard');
     await seedLedger(db, today());
-    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
-    expect(await within(lock).findByText('Sisa 50 mnt')).toBeInTheDocument();
-    expect(within(lock).getByText('Terpakai 30 mnt dari 1 jam 20 mnt')).toBeInTheDocument();
-    await userEvent.click(within(lock).getByRole('link', { name: 'Waktu Santai' }));
+    const lock = await screen.findByRole('region', { name: 'Waktu Santai' });
+    expect(await within(lock).findByText(/^50\smnt/)).toHaveTextContent(/tersisa$/);
+    expect(within(lock).getByText(/^Terpakai 30\smnt$/)).toBeInTheDocument();
+    expect(within(lock).getByText(/^Jatah 1\sjam\s20\smnt$/)).toBeInTheDocument();
+    await userEvent.click(within(lock).getByRole('link', { name: 'Rincian' }));
 
     expect(await screen.findByRole('heading', { name: /^50\smnt$/ })).toBeInTheDocument();
     expect(
@@ -290,7 +291,7 @@ describe('Kunci di HP ini', () => {
     const { guard } = await installed('/guard', (g) => {
       g.status = { ...g.status, enabled: false, running: false };
     });
-    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
+    const lock = await screen.findByRole('region', { name: 'Waktu Santai' });
     expect(
       await within(lock).findByText(
         'Kunci di perangkat ini mati, jadi semua aplikasi bisa dibuka.',
@@ -306,8 +307,8 @@ describe('Kunci di HP ini', () => {
 
   it('menyala: tidak ada pemberitahuan apa pun di halamannya', async () => {
     await installed('/guard');
-    const lock = await screen.findByRole('region', { name: 'Kunci aplikasi' });
-    expect(await within(lock).findByText('1 aplikasi')).toBeInTheDocument();
+    const lock = await screen.findByRole('region', { name: 'Waktu Santai' });
+    expect(await within(lock).findByRole('listitem')).toHaveTextContent('Belum dibuka');
     expect(within(lock).queryByRole('status')).toBeNull();
   });
 
@@ -475,7 +476,7 @@ describe('HP senyap', () => {
 
   it('tanpa jadwal: tidak ada yang bisa dipilih, hanya ajakan menambah jadwal', async () => {
     await renderApp('/guard');
-    const section = await screen.findByRole('region', { name: 'HP senyap' });
+    const section = await screen.findByRole('region', { name: 'Senyap saat ada jadwal' });
     expect(within(section).getByText('Belum ada jadwal')).toBeInTheDocument();
     expect(within(section).queryByRole('switch')).toBeNull();
     expect(within(section).getByRole('link', { name: 'Tambah jadwal' })).toHaveAttribute(

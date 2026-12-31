@@ -54,6 +54,10 @@
   --input: #c6d0d7;
   --ring: #2a6aa3;
   --sidebar: #ffffff;
+  /* Jam beker di Alarm & Kunci (About #265). */
+  --clock-body: #2a6aa3;
+  --clock-face: #ffffff;
+  --clock-sleep: #a9cfec;
   /* Pemandangan langit di Hari Ini, dipasang lewat `scene-day` dan `scene-night`. */
   --day-top: #cfe6f7;
   --day-bottom: #f3f9fd;
@@ -115,6 +119,9 @@
   --sky: #8ec5e8;
   --sky-foreground: #1c1c1c;
   --sky-soft: #1f2d38;
+  --clock-body: #3d6f94;
+  --clock-face: #1c1c1c;
+  --clock-sleep: #8ec5e8;
   --switch-knob: #f3f3f3;
   /* Merah terang + teks gelap: merah tua #b42318 hanya ±2:1 sebagai teks error di latar gelap. */
   --destructive: #ff7a6e;
