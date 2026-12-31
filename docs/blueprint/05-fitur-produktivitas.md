@@ -77,17 +77,17 @@ Formulir "Tadi mengerjakan apa?": nama, jenis, tanggal, jam mulai dan jam selesa
 **Di layar (About #228):** Waktu fokus, Jadwal wajib, Sholat, Bangun tepat waktu, Waktu Santai. Alarm dan kunci yang tidak dipakai hari itu tidak ikut dihitung. **Tidur belum dihitung:** pemakaian aplikasi disimpan per hari, bukan per jam tidurnya.
 
 ## 6. Statistik (halaman Perkembangan)
-Disusun ulang sesudah uji pemakaian (About #226, `docs/uji-pemakaian.md` §5). Urutannya di HP:
-- **7 hari terakhir** atau **Minggu lalu** (tab): waktu fokus, berapa hari mencapai target, dan selisihnya dengan masa sebelumnya. Satu-satunya panel charcoal.
-- **Tiap hari:** batang bertumpuk per jenis dengan garis target. Harinya diketuk untuk dibaca. Di bawahnya total per jenis.
+Disusun ulang sesudah uji pemakaian (About #226, `docs/uji-pemakaian.md` §5), lalu digambar ulang sebagai kebun fokus tanpa kartu (About #268). Urutannya di HP:
+- **7 hari terakhir** atau **Minggu lalu** (tab): waktu fokus, berapa hari mencapai target, dan selisihnya dengan masa sebelumnya. Angka besar langsung di latar.
+- **Tiap hari (kebun):** satu tanaman per hari. Tingginya menit yang dihitung, berbunga bila target tercapai, dan hari tanpa fokus hanya tanahnya. Garis putus-putusnya target. Di PC lamanya tertulis di bawah tanaman; di HP harinya diketuk untuk dibaca.
+- **Untuk apa saja:** total per jenis dengan bilahnya, dan tautan ke Catatan waktu.
 - **Target:** target harian dan target per jenis, diketuk untuk mengubah.
-- **Saran mingguan:** ringkasan laporan terbaru (04 §7).
-- **Skor hari ini:** angka, rata-rata tujuh hari sebelumnya, dan rinciannya (§5).
+- **Skor hari ini:** angka, rata-rata tujuh hari sebelumnya, dan rinciannya (§5): satu baris per bagian, dengan tautan Tandai bila ada yang belum ditandai.
 - **12 minggu terakhir** ala GitHub: kotaknya bisa diketuk, dengan jumlah hari yang mencapai target dan rekor berturut-turut (dipakai `bonus_streak`).
-- **Jam berapa kamu paling fokus:** rata-rata sehari per jam selama 4 minggu, jeda (`1 − active_seconds ÷ durasi total`), dan nilai fokus.
-- **Unduh catatan waktu** (CSV).
+- **Paling fokus:** rata-rata sehari per jam selama 4 minggu, jeda (`1 − active_seconds ÷ durasi total`), dan nilai fokus.
+- **Saran mingguan** (satu baris ke laporannya, 04 §7) dan **Unduh catatan waktu** (CSV).
 
-Di PC target, saran, dan skor ada di kolom kanan. Angka waktunya selalu waktu sebenarnya; bila bobotnya bukan 1, tertulis berapa yang dihitung untuk target.
+Di PC target, skor, dan dua baris terakhir ada di kolom kanan. Angka waktunya selalu waktu sebenarnya; bila bobotnya bukan 1, tertulis berapa yang dihitung untuk target.
 
 ## 7. Integrasi
 | Dengan | Perilaku |

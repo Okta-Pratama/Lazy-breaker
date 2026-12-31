@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Perkembangan dengan kebun fokus (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/productivity/plant.ts`: tinggi tanaman tiap hari dan garis targetnya (About #268)
+- `features/productivity/components/{Plant,FocusGarden,FocusTypes}.tsx`: gambar tanaman, kebunnya, dan waktu tiap jenis; Target, Skor, peta, jam, dan Unduh tanpa kartu
+- `features/coach/components/CoachRow.tsx` menggantikan `CoachSummary`; `shared/Headline.tsx` dipakai bersama Keuangan
+- Dihapus karena tidak dipakai lagi: `shared/Ruler.tsx` dan `packages/core/src/ruler/`
+**Commit:**
+- `a804554` feat(core): tinggi tanaman dan garis target di kebun fokus
+- `6bd91bb` feat(productivity): Perkembangan dengan kebun fokus, tanpa kartu
+- `28c59d9` refactor(core): hapus hitungan garis ukur yang tidak dipakai lagi
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1126, app 653, platform 56, ui 59, db 137 lulus; lint, tipe, dan build bersih; tes browser Produktif dan sidebar lulus. Dilihat di 1440, 1024, 820, 390, dan 320 px, tema gelap, minggu lalu, dan akun baru, dengan akun sementara. Belum dicoba di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Halaman sebelumnya tanpa kartu putih (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - Hari Ini, Alarm & Kunci, Tambah alarm, dan Pemberitahuan: bagiannya langsung di latar, dipisah judul, jarak, dan garis tipis (About #267)

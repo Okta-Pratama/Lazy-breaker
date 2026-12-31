@@ -20,7 +20,7 @@
 | Backend | Supabase: PostgreSQL 17 (lokal), Auth email+sandi (PKCE), Storage; @supabase/supabase-js; Supabase CLI (devDependency, config.jsonc); Realtime; **Edge Functions** (Deno 2, `coach-weekly` & `storage-cleanup`, `verify_jwt=false`); pg_cron + pg_net + Vault (cron Coach & pembersih Storage) | supabase-js 2.119.2, CLI 3.4.0, edge-runtime 1.79.5 lokal |
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
-| Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari), `shared/Ruler.tsx` (`Gauge`), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
+| Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari atau jam), `FocusGarden.tsx` + `Plant.tsx` (kebun fokus, SVG), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
 | Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Editor buku sendiri | @tiptap/core · pm · starter-kit · extension-list · extension-table | 3.35.3 (MIT); dimuat saat sebuah buku dibuka |
@@ -122,7 +122,7 @@ lazy-breaker/
 │       ├── features/<modul>/       index.ts (rute) + routes/*Page.tsx: today, schedule, productivity,
 │       │                           workspace, books, guard, wakeup, coach, settings,
 │       │                           auth (masuk/daftar/lupa/reset), onboarding (selamat datang + 4 langkah)
-│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), RowArrow, time-zones + ZoneSelect (zona waktu dengan nama kota), Ruler + Gauge (garis ukur), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark, MainPanel (panel gelap satu-satunya di sebuah halaman), DayColumns (batang per hari dengan bacaannya), SetupStep + use-steps (langkah izin di alamat `?step=`), AskBeforeLeaving (tanya sebelum membuang isian), AppOnlyNotice (yang hanya bekerja di aplikasi), with-current (nilai lama tetap ada di daftar pilihan)
+│       ├── shared/                 LinkRows (sekelompok tautan pengaturan), use-back-to (tujuan tombol Kembali), RowArrow, time-zones + ZoneSelect (zona waktu dengan nama kota), Headline (angka besar di awal halaman), Bar (bilah halus), Fold (baris yang bisa dilipat), Page + PageHeader + PAGE_CLASS (maks. 1280 px), SplitLayout (masuk/daftar/onboarding terbagi di PC), use-string-list (daftar i18n), ChoiceGroup (default/tabs/list), ListControls (ListToolbar, SearchField, SortSelect), SaveBar + use-focus-error (Simpan yang selalu terlihat, isian salah disorot), SheetActions (tombol di kaki lembar), ToggleChip, undo-store (pesan singkat, Urungkan opsional), use-is-dark, MainPanel (panel gelap satu-satunya di sebuah halaman), DayColumns (batang per hari dengan bacaannya), SetupStep + use-steps (langkah izin di alamat `?step=`), AskBeforeLeaving (tanya sebelum membuang isian), AppOnlyNotice (yang hanya bekerja di aplikasi), with-current (nilai lama tetap ada di daftar pilihan)
 │       │                           ComingSoon, SubPage, FullscreenPage, UnsupportedOnPlatform, ChoiceGroup (varian tabs),
 │       │                           useFormField (validasi blur-dulu), useMediaQuery
 │       ├── i18n/                   id.json (utama), en.json, index.ts
@@ -130,7 +130,7 @@ lazy-breaker/
 └── packages/
     ├── core/src/                   time/ (toLocalDay, jam dinding zona waktu: zonedDateTimeToInstant, addDays, …), schedule/ (kejadian, · teamtrack/ (5C: idle, status anggota, laporan, CSV) · finance/ (5D: periode gajian, allocate, saldo pos, penutupan, pengingat, laporan)
     │                               sholat, bentrok + splitConflicts (dekat/nanti), groupSteps, RRULE, rangkaian, edit berulang, rencana notifikasi),
-    │                               ruler/ (gauge: hitungan garis ukur), sky/ (skyAt: letak matahari dan bulan menurut jam), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
+    │                               sky/ (skyAt: letak matahari dan bulan menurut jam), ids/ (newId v7, deterministicId v5), schemas/ (Zod 26 tabel + settings
     │                               + online: book_catalog, app_admins), books/ (lokasi, progres, sesi membaca, rects, pustaka),
     │                               productivity/ (posisi DnD, sesi/pomodoro/pengaman 4 jam, agregat harian/target/CSV, progress = 7 hari + pembandingnya, 12 minggu, jam fokus, skor harian,
     │                               kartu: status tenggat, filter, checklist, completed_at, pengingat tenggat; finishSessionPatch, slug jenis aktivitas, bahan skor dari jadwal, alarm, dan kunci),

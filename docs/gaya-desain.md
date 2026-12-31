@@ -83,16 +83,18 @@ Hanya enam jarak yang dipakai. Sekarang ada 13 (T22).
 |---|---|
 | Charcoal | Tulisan, panel utama (selain Hari Ini, Alarm & Kunci, dan Keuangan), dan satu tombol utama per layar |
 | Putih dan abu kebiruan | Latar, kartu, dan garis tipis |
-| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), jam beker di Alarm & Kunci (About #265), dan toples uang di Keuangan (About #266) |
+| Biru langit | "Sekarang", menu yang sedang dibuka, isi bilah dan lingkaran waktu, ikon tombol cepat, cincin fokus, sakelar yang menyala, pemandangan langit di Hari Ini (About #262), jam beker di Alarm & Kunci (About #265), toples uang di Keuangan (About #266), dan kebun fokus di Perkembangan (About #268) |
 | Merah | Hanya lewat batas, terlambat, bentrok, dan hapus |
 | Warna grafik redup | Hanya data di Statistik dan Keuangan |
 | Koral | Hanya di logo |
 
-**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
+**Tiap halaman punya gambarnya sendiri (About #265).** Langit hanya untuk Hari Ini, jam beker hanya untuk Alarm & Kunci, toples hanya untuk Keuangan, kebun hanya untuk Perkembangan. Yang sama di semua halaman: huruf, jarak, garis tipis, dan birunya.
 
 Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik redup yang sama (T63). Tema gelap memakai aturan yang sama di atas abu netral. Semua tulisan di contoh berkontras 5,2 atau lebih (batas aman 4,5).
 
 ### 4. Garis ukur
+
+> Sejak About #268 garis ukur di dalam aplikasi diganti bilah halus (`Bar`) dan gambar khas tiap halaman. Bagian ini disimpan sebagai riwayat.
 
 - Tiap garis mewakili jumlah yang sama. Garis tegas berarti terpakai atau tercapai, garis pudar berarti sisa, garis merah berarti lewat batas, dan jarum biru berarti sekarang.
 - Selalu ada angka tertulis di dekatnya. Garisnya pelengkap, jadi pembaca layar cukup membaca angkanya.
@@ -201,7 +203,7 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Panel charcoal | `Panel` | `packages/ui/src/components/panel.tsx` |
 | Bagian halaman dan baris daftar | `Section`, `ListRow` | `packages/ui/src/components/section.tsx` |
 | Jendela formulir | `SheetContent` (`desktop="center"` atau `"right"`), `SheetHeader` | `packages/ui/src/components/sheet.tsx` |
-| Garis ukur dan takaran kecil | `Ruler`, `Gauge` | `apps/app/src/shared/Ruler.tsx`, hitungannya di `packages/core/src/ruler/` |
+| Angka besar di awal halaman | `Headline` | `apps/app/src/shared/Headline.tsx` |
 | Tombol di bidang biru dan bilah halus | `SCENE_BUTTON`, `Bar` | `apps/app/src/shared/scene-button.ts`, `Bar.tsx` |
 | Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
 | Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |

@@ -196,7 +196,7 @@ Lalu buka **Produktif → Buku → Kelola katalog**, pilih PDF/EPUB (maks 50 MB)
 4. Di halaman lain timernya tampil sebagai bar di atas: **Jeda**, **Lanjut**, dan **Selesai** (ubah jenis, catatan, seberapa fokus 1–5, atau buang).
 5. **Lihat catatan waktu** di tab Tugas: riwayat per hari, ubah atau hapus, dan **Catat manual** kalau lupa menyalakan timer (sampai 30 hari ke belakang).
 6. **Pengaturan → Fokus**: lama fokus dan istirahat, kapan timer bertanya kalau lupa dimatikan, kunci aplikasi selama fokus, target harian, dan jenis kegiatan (ikon, warna, dan dihitung penuh, setengah, atau tidak). Target per jenis ada di **Perkembangan**.
-7. **Perkembangan**: waktu fokus 7 hari terakhir atau minggu lalu, tiap hari per jenis, target (ketuk untuk mengubah), saran mingguan, skor hari ini + rinciannya, 12 minggu terakhir, jam paling fokus, dan **Unduh catatan waktu** (CSV). Ringkasannya juga tampil di **Hari Ini**.
+7. **Perkembangan**: waktu fokus 7 hari terakhir atau minggu lalu, kebun fokus (satu tanaman per hari, berbunga bila target tercapai), lama tiap jenis, target (ketuk untuk mengubah), skor hari ini + rinciannya, 12 minggu terakhir, jam paling fokus, saran mingguan, dan **Unduh catatan waktu** (CSV). Ringkasannya juga tampil di **Hari Ini**.
 
 **Buku sendiri:**
 1. **Produktif → Buku → Tambah → Buku**, pilih jenis dan sampul, beri judul.
