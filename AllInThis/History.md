@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Pemberitahuan (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `packages/core/src/notices/`: daftar pemberitahuan (gabung dengan rencana, urut, belum dibaca, saringan, per hari) (About #264)
+- `apps/app/src/app/data/notices.ts`: catatan dan tanda dibaca di Dexie `kv`, per perangkat
+- `features/notices/`: halaman `/notices`, panel di samping sidebar, lonceng dengan angka
+- `features/schedule/lib/{reminders,use-reminders}.ts`: pengingat dicatat sebelum memeriksa izin; tulisan di layar HP diawali jenisnya; ketukan pada pengingat tugas membuka kartunya
+- `features/spaces/lib/team-notices.ts`: kabar tim untuk notifikasi HP dan daftar
+- `packages/core/src/finance/reminders.ts`: nominal tagihan bila posnya berjumlah tetap; saluran `uang` dan `tugas` di port notifikasi
+**Commit:**
+- `fe7ef5e` feat(core): daftar pemberitahuan (gabung, urut, belum dibaca, per hari)
+- `b08ed8c` feat(schedule): pengingat menyebut jenisnya, dicatat untuk Pemberitahuan, saluran uang dan tugas sendiri
+- `1a9c47d` feat(app): halaman dan panel Pemberitahuan dengan lonceng di sidebar dan Hari Ini
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1119, app 652, platform 56, ui 59, db 137 lulus; lint, tipe, dan build bersih; tes browser sidebar, jadwal, tim, tracking tim, dan Produktif lulus. Dilihat di 1440, 820, 390, dan 320 px, juga gelap, dengan akun sementara yang dibuka dua hari berturut-turut (jam tiruan). Notifikasi di layar HP belum dicoba di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Tombol Catat waktu lebih kecil (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `features/productivity/components/TrackTime.tsx`, `features/schedule/components/TodayNow.tsx`: lingkaran besar di kartu langit jadi tombol pendek di bawah judul (About #263)

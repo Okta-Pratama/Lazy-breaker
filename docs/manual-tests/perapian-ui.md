@@ -42,6 +42,9 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] **Langit:** buka pagi, siang, sore, dan malam → matahari atau bulan pindah sesuai jam, dan tidak pernah menutupi tulisan. Coba juga tema gelap, serta HP dengan pengaturan "kurangi gerakan" (awannya diam).
 - [ ] Malam hari, saat jadwal hari ini tinggal sedikit → jadwal besok ikut tampil dengan tulisan "Besok".
 - [ ] Buat jadwal berkategori **Belajar** yang sedang berjalan → ada tombol pendek **Catat waktu** di bawah judulnya. Mudah ditekan dengan jempol. Ketuk → langsung menghitung, ketuk lagi → jeda. Kunci layar HP 5 menit saat menghitung → angkanya tetap benar.
+- [ ] **Pemberitahuan** di PC: klik lonceng di bawah Cari → panel terbuka di samping sidebar, halaman di belakangnya tetap terang. Klik lonceng lagi, tekan Esc, atau klik di luar → tertutup.
+- [ ] **Pemberitahuan** di HP: ketuk lonceng di Hari Ini → halaman sendiri. Pilih **Uang** → hanya soal uang. Ketuk satu baris → pindah ke tempatnya, dan angka di lonceng berkurang. **Tandai dibaca** → angkanya hilang.
+- [ ] **Notifikasi di HP Android:** buat jadwal yang mulai 15 menit lagi dengan pengingat 10 menit, beri tanggal bayar besok pada satu pos sebelum jam 9 pagi, dan buat tugas bertenggat 65 menit lagi. Kunci layar → tulisannya diawali "Jadwal:", "Uang:", dan "Tugas:". Ketuk yang tugas → kartunya terbuka. Di Setelan Android › Aplikasi › Lazybreaker › Notifikasi ada saluran **Uang** dan **Tugas**.
 - [ ] Jadwal Kuliah yang berjalan → tidak ada tombolnya; "…" → **Catat waktu** membuka lembar mulai.
 - [ ] **Hari Ini** di HP: tekan lingkaran di kiri tugas → tercoret, lalu hilang, dan muncul **Urungkan**. Buka "… sudah lewat" → **Tandai semua selesai** → Urungkan.
 - [ ] Dari Hari Ini buka satu jadwal, satu tugas, buku, dan **Catat pengeluaran** → panah kembali di tiap halaman pulang ke Hari Ini.

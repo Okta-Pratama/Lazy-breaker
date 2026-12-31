@@ -149,6 +149,7 @@ Susunan **Langit** (About #262), menggantikan garis alur hari dan kotak charcoal
 - **Pengguna baru** hanya melihat "Mulai dari sini" dengan empat langkah (jadwal, catat waktu, keuangan, waktu sholat). Bagian lain muncul sesudah salah satunya dipakai atau panduannya ditutup.
 - Kartu langit hanya menulis "Mengunci aplikasi" atau "HP senyap" di perangkat yang benar-benar melakukannya. Saat rapat, tombol utamanya tautan rapat.
 - Sesudah satu langkah selesai, **Mulai dari sini** memuat langkah yang tersisa, di atas Tugas.
+- **Pemberitahuan (About #264):** lonceng di bawah Cari di sidebar (panel di sampingnya, halaman tetap terang) dan di kepala Hari Ini di HP (halaman sendiri). Tiap baris: ikon dan nama jenis, judul, keterangan, jam atau tanggal. Biru berarti belum dibaca; angka di lonceng hanya menghitung uang, tugas, tim, dan saran. Saringan: Semua, Jadwal (termasuk sholat), Uang, Tugas & tim.
 - Belum dibuat dari rancangan awal, menunggu keputusan pemilik: urutan kartu yang bisa diubah atau disembunyikan (`user_settings.ui.todayCards`, T82).
 
 ## 5. Onboarding (pertama kali)

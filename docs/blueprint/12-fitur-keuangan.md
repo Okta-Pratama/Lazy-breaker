@@ -71,7 +71,7 @@ Di layar hanya ada satu pasang kata: **uang keluar** dan **uang masuk**.
 | Dengan | Perilaku |
 |---|---|
 | Hari Ini | Kartu "Sisa jatah hari ini" (pos harian) + tombol catat cepat |
-| Jadwal | Pengingat tanggal gajian dan tagihan berulang (dibuat sebagai pengingat di perencana notifikasi, bukan event jadwal yang bisa bentrok) |
+| Jadwal | Pengingat tanggal gajian dan tagihan berulang (dibuat sebagai pengingat di perencana notifikasi, bukan event jadwal yang bisa bentrok). Nominalnya ditulis bila posnya berjumlah tetap (About #264) |
 | Pengingat malam | Opsional: "Sudah catat pengeluaran hari ini?" pada jam pilihan (default 21:00) |
 | AI Coach | **Opt-in terpisah** (`user_settings.coach.includeFinance`, default `false`). Hanya menerima agregat per pos (persen terpakai, lewat batas ya/tidak), tidak pernah daftar transaksi atau catatan |
 | Ruang Tim | **Tidak ada.** Keuangan pribadi tidak pernah terlihat oleh anggota tim mana pun. Uang tim dicatat terpisah (11 §4, About #251) |

@@ -87,6 +87,7 @@ lazy-breaker/
 │       │                           lib/ (hooks, ui-settings, add-book, admin-confirm, book-file, metadata PDF/EPUB, pdfjs,
 │       │                           epub-loader, epub-sanitize, epub-style, reader-search, progress-store,
 │       │                           use-reader-progress, use-reading-session, use-reader-chrome), books.test.tsx
+│       ├── features/notices/       halaman /notices, panel & lonceng Pemberitahuan (About #264)
 │       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
 │       ├── features/settings/      routes/ (Settings = daftar bagian, General, Reminders, Account = Akun & data, Permissions, Help), components/ (SectionList, EmailSheet, PasswordSheet,
 │       │                           ZoneRow, SignOutRow, RejectedChanges, ExportRow, Question), lib/ (use-section-notes = pilihan yang sedang berlaku per bagian, use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
@@ -262,8 +263,10 @@ Sumber: [`docs/blueprint/02-database.md`](../docs/blueprint/02-database.md). Set
 **Fase 2:** `BookFilesPort` (`get`, `put`, `remove`, `keys`, `size`, `clear`) untuk file buku yang tersedia offline. Adapter web memakai IndexedDB `lazy-breaker-files` (store `book_blobs`); Android & Windows sementara memakai adapter web yang sama. Dikosongkan saat keluar akun.
 
 **Fase 3 (pengingat):** `NotificationsPort` = `setup(texts)` (channel & label tombol dari i18n), `checkPermission`, `requestPermission`, `checkExactAlarm`, `openExactAlarmSettings`, `replacePlan(items)` (ganti seluruh rencana, idempoten), `cancelAll`, `onAction` (`tap`/`done`/`snooze`/`skip` + `data.key` = kunci kejadian).
-- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian`/`ruang`/`coach` (importance 4/4/5/3/3), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+- Android: `@capacitor/local-notifications`, channel `jadwal`/`sholat`/`rangkaian`/`uang`/`tugas`/`ruang`/`coach` (importance 4/4/5/4/4/3/3), tipe aksi `lb-reminder`, `allowWhileIdle`, ikon `res/drawable/ic_stat_lb.xml`. Izin dari manifest plugin: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
 - Tauri: `notifications_replace_plan(items: {id, title, body, atMs}[])`, `notifications_cancel_all()`. Rencana disimpan di `<app data>/reminders.json`; thread latar memeriksa tiap 15 detik.
+
+**Pemberitahuan (About #264):** `kv.notices.log` = pengingat yang sudah lewat 14 hari terakhir dan yang direncanakan, `kv.notices.read` = `{before, ids}`; keduanya per perangkat. Kabar tim dibaca langsung dari `space_activity`, saran dari `coach_reports`. Pengingat tugas membawa `data.href`.
 
 **Fase 5B (notifikasi ruang tim):** `NotificationsPort.showNow({id, channel, title, body, data})` menampilkan seketika tanpa mengubah rencana; diam bila izin belum diberikan (web). Channel baru `ruang` (Android importance 3). Tauri: `notifications_show_now(title, body)`. Data tap: `kind: 'space'`, `spaceId`, `boardId`, `cardId` (pengingat jadwal mengabaikannya). Batas riwayat yang sudah dinotifikasi disimpan di kv `spaces.notifiedAt`.
 - Tundaan (Tunda 5 menit) disimpan di localStorage `lb-reminder-snoozes` dan ikut dipasang ulang bersama rencana.
