@@ -27,7 +27,7 @@ Foto dikecilkan di perangkat (paling banyak 1,69 juta piksel, JPEG), sekaligus m
 | Biaya semua orang per bulan | $5 |
 
 - Foto hanya mengurangi jatah foto, tulisan hanya mengurangi jatah pesan. Harinya mengikuti zona waktu pengguna.
-- Jatah dipesan sebelum DeepSeek ditanya, jadi foto yang dikirim bersamaan tidak bisa melewati batas. Kalau AI gagal menjawab, jatahnya dikembalikan.
+- Jatah dipesan sebelum DeepSeek ditanya, jadi foto yang dikirim bersamaan tidak bisa melewati batas. Kalau AI gagal menjawab, jatahnya dikembalikan. Kunci yang ditolak dan saldo yang habis disebut hanya kepada admin.
 - Admin aplikasi (`app_admins`) mengubah batasnya di **Pengaturan › Jatah Asisten**. Yang terlihat hanya jumlah foto, pesan, pengguna, dan biayanya.
 - Saat jatah habis, kalimat sederhana dan formulir Keuangan tetap jalan.
 
