@@ -7,7 +7,7 @@ import {
   type MeetingEntry,
 } from '@lazy-breaker/core';
 import { Button, ConfirmDialog, EmptyState, Section, Skeleton } from '@lazy-breaker/ui';
-import { CalendarRange, ExternalLink, Trash2 } from 'lucide-react';
+import { ExternalLink, MapPin, Repeat } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -16,12 +16,14 @@ import { useRepository } from '@/app/data/hooks';
 import { usePlatform } from '@/app/use-platform';
 import { useMemberNames, useMySpace, useSpaceMembers } from '@/features/spaces';
 import { ChoiceGroup } from '@/shared/ChoiceGroup';
+import { CampfirePicture } from '@/shared/pictures/CampfirePicture';
 import { Page, PAGE_CLASS } from '@/shared/Page';
 import { useBackState, useBackTo } from '@/shared/use-back-to';
 import { useUndoable } from '@/shared/use-undoable';
 import { ConflictList } from '../components/ConflictList';
 import { MeetingForm } from '../components/MeetingForm';
-import { describeReminder, describeRepeat } from '../lib/describe';
+import { Fact } from '../components/ScheduleFacts';
+import { describeReminder, describeRepeat, HOURS_CLASS, occurrenceWhen } from '../lib/describe';
 import { computeAll, useNow, useScheduleContext, useScheduleRows } from '../lib/hooks';
 import {
   ANSWERS,
@@ -32,7 +34,7 @@ import {
   type MeetingDraft,
 } from '../lib/meetings';
 import { dayFromParams } from '../lib/prefill';
-import { currentLocalDay, daysRange, formatClock, formatDay, otherZoneClock } from '../lib/time';
+import { currentLocalDay, daysRange } from '../lib/time';
 
 const ALARM_CHOICES = ['off', '0', '10', '30'] as const;
 type AlarmChoice = (typeof ALARM_CHOICES)[number];
@@ -51,9 +53,8 @@ function NotFound() {
   const navigate = useNavigate();
   const home = useBackTo('/focus');
   return (
-    <Page title={t('meetings.title')} backTo={home}>
+    <Page picture={<CampfirePicture />} title={t('meetings.title')} backTo={home}>
       <EmptyState
-        icon={CalendarRange}
         title={t('meetings.notFound')}
         description={t('meetings.notFoundHint')}
         action={{
@@ -92,6 +93,7 @@ export function NewMeetingPage() {
   return (
     <Page
       title={t('meetings.create')}
+      picture={<CampfirePicture />}
       backTo={home}
       description={t('meetings.createFor', { space: mine.space.name })}
     >
@@ -170,6 +172,7 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
     return (
       <Page
         title={t('meetings.edit')}
+        picture={<CampfirePicture />}
         backTo={`/schedule/meeting/${meeting.id}`}
         backState={origin}
       >
@@ -187,42 +190,42 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
     );
   }
 
-  const clock = (at: Date) => formatClock(at, ctx.timeZone, locale);
-  const zone = occurrence ? otherZoneClock(occurrence, ctx.timeZone, locale) : null;
-  const info = [
-    occurrence
-      ? [
-          t('schedule.detail.time'),
-          `${clock(occurrence.start)} ${t('schedule.until', { time: clock(occurrence.end) })}${zone ? ` (${zone})` : ''}`,
-        ]
-      : null,
-    meeting.rrule ? [t('schedule.form.repeat'), describeRepeat(meeting, locale, t)] : null,
-    meeting.location ? [t('meetings.place'), meeting.location] : null,
-  ].filter((row): row is [string, string] => row !== null);
+  const when = occurrence ? occurrenceWhen(occurrence, ctx.timeZone, locale, t) : null;
 
   return (
     <Page
       title={meeting.title}
+      picture={<CampfirePicture />}
       backTo={home}
-      description={[
-        spaceName,
-        occurrence
-          ? formatDay(currentLocalDay(occurrence.start, ctx.timeZone, '00:00'), locale)
-          : null,
-      ]
-        .filter(Boolean)
-        .join(', ')}
+      above={[spaceName, when?.day].filter(Boolean).join(', ')}
+      description={when ? <span className={HOURS_CLASS}>{when.hours}</span> : undefined}
+      actions={
+        editor ? (
+          <>
+            <Button
+              variant="ghost"
+              className="text-destructive"
+              onClick={() => setConfirmDelete(true)}
+            >
+              {t('schedule.detail.delete')}
+            </Button>
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              {t('schedule.detail.edit')}
+            </Button>
+          </>
+        ) : null
+      }
     >
       <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
-          <dl className="divide-y border-y">
-            {info.map(([k, v]) => (
-              <div key={k} className="flex flex-wrap gap-x-4 gap-y-1 py-4 lg:py-3">
-                <dt className="w-full shrink-0 text-muted-foreground sm:w-40">{k}</dt>
-                <dd className="min-w-0 flex-[1_1_10rem] font-medium wrap-break-word">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          {meeting.location || meeting.rrule ? (
+            <ul className="-mt-3 divide-y">
+              {meeting.location ? <Fact icon={MapPin}>{meeting.location}</Fact> : null}
+              {meeting.rrule ? (
+                <Fact icon={Repeat}>{describeRepeat(meeting, locale, t)}</Fact>
+              ) : null}
+            </ul>
+          ) : null}
           {meeting.link ? (
             <Button asChild size="lg" className="self-start max-sm:w-full">
               <a href={meeting.link} target="_blank" rel="noopener noreferrer">
@@ -241,22 +244,6 @@ function MeetingDetail({ entry }: { entry: MeetingEntry }) {
         </div>
         <Replies entry={entry} />
       </div>
-      {editor ? (
-        <div className="mt-10 flex flex-wrap gap-4">
-          <Button size="lg" variant="outline" onClick={() => setEditing(true)}>
-            {t('meetings.edit')}
-          </Button>
-          <Button
-            size="lg"
-            variant="ghost"
-            className="text-destructive"
-            onClick={() => setConfirmDelete(true)}
-          >
-            <Trash2 aria-hidden="true" strokeWidth={1.75} />
-            {t('schedule.detail.delete')}
-          </Button>
-        </div>
-      ) : null}
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}

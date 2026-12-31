@@ -56,16 +56,19 @@ export function describeWhen(
   return row.start_time ? `${day}, ${formatWallClock(row.start_time, locale)}` : day;
 }
 
+/** Jam di kepala rincian: yang paling dicari, jadi biru dan sedikit lebih besar. */
+export const HOURS_CLASS = 'block text-base font-medium text-sky tabular-nums';
+
 /** "Senin, 28 Desember, 22.30 sampai besok 05.30". */
-export function describeOccurrence(
+export function occurrenceWhen(
   occurrence: Occurrence,
   timeZone: string,
   locale: string,
   t: TFunction,
-): string {
+): { day: string; hours: string } {
   const { allDay, date, start, end } = occurrence;
   if (allDay) {
-    return `${formatDay(date, locale)}, ${t('schedule.allDay').toLocaleLowerCase(locale)}`;
+    return { day: formatDay(date, locale), hours: t('schedule.allDay') };
   }
   const day = toLocalDay(start, timeZone);
   const until = formatClock(end, timeZone, locale);
@@ -74,7 +77,7 @@ export function describeOccurrence(
     end: toLocalDay(end, timeZone) > day ? t('schedule.detail.tomorrow', { time: until }) : until,
   });
   const zone = otherZoneClock(occurrence, timeZone, locale);
-  return `${formatDay(day, locale)}, ${hours}${zone ? ` (${zone})` : ''}`;
+  return { day: formatDay(day, locale), hours: `${hours}${zone ? ` (${zone})` : ''}` };
 }
 
 /** "10 menit sebelumnya", "1 jam sebelumnya", "saat mulai". */

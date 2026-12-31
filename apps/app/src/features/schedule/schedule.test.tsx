@@ -600,7 +600,8 @@ describe('Detail jadwal', () => {
     });
     const { db } = await renderApp(`/schedule/${kuliah.id}?date=2026-12-14`);
     await db.rows('events').put(kuliah);
-    expect(await screen.findByText(/^Senin, 14 Desember, 08[.:]00 sampai 10[.:]00$/)).toBeVisible();
+    expect(await screen.findByText(/^08[.:]00 sampai 10[.:]00$/)).toBeVisible();
+    expect(screen.getByText('Senin, 14 Desember')).toBeVisible();
     expect(screen.getByText('Setiap minggu: Sen')).toBeVisible();
     expect(screen.getByText('Diingatkan 1 jam sebelumnya dan 10 mnt sebelumnya')).toBeVisible();
     expect(screen.getByText('Wajib dihadiri')).toBeVisible();

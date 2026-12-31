@@ -76,7 +76,8 @@ export function ScheduleFacts({
   ]);
 
   return (
-    <ul className="max-w-2xl divide-y border-y">
+    <ul className="-mt-3 max-w-2xl divide-y">
+      {event.location ? <Place text={event.location} /> : null}
       <Fact icon={Bell}>{describeReminders(event.reminder_offsets, locale, t)}</Fact>
       {describeEffects({ priority: event.priority, guard: event.guard_mode, sound }, t).map(
         ({ kind, text }) => (
@@ -85,7 +86,6 @@ export function ScheduleFacts({
           </Fact>
         ),
       )}
-      {event.location ? <Place text={event.location} /> : null}
       {partOf ? (
         <Fact icon={Footprints} to={`/schedule/routine/${partOf.id}?date=${day}`} state={state}>
           {t('schedule.detail.partOf', { title: partOf.title })}
@@ -146,7 +146,8 @@ function Place({ text }: { text: string }) {
   );
 }
 
-function Fact({
+/** Satu baris rincian: ikon, kalimatnya, dan panah bila membuka halaman lain. */
+export function Fact({
   icon: Icon,
   to,
   state,

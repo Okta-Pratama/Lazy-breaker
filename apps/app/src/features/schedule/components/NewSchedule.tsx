@@ -8,6 +8,7 @@ import { useSaveEventSound } from '@/app/data/guard-settings';
 import { Page } from '@/shared/Page';
 import { startOf, useBackState, type BackState } from '@/shared/use-back-to';
 import { useUndoableAction } from '@/shared/use-undoable';
+import { TrailPicture } from '@/shared/pictures/TrailPicture';
 import type { ScheduleRepos } from '../lib/actions';
 import { backToDay } from '../lib/calendar-address';
 import { draftToFields, newDraft, newSleepDraft, type EventDraft } from '../lib/draft';
@@ -74,6 +75,7 @@ export function NewSchedule({
 
   return (
     <Page
+      picture={<TrailPicture />}
       title={t(sleep ? 'schedule.sleepTitle' : 'schedule.newTitle')}
       backTo={origin.back}
       backState={origin.origin}

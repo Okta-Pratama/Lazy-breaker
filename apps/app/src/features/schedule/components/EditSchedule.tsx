@@ -14,6 +14,7 @@ import { useGuardSettings, useSaveEventSound, type EventSound } from '@/app/data
 import { Page } from '@/shared/Page';
 import { useBackState } from '@/shared/use-back-to';
 import { useUndoableAction } from '@/shared/use-undoable';
+import { TrailPicture } from '@/shared/pictures/TrailPicture';
 import { applyEditPlan, type ScheduleRepos } from '../lib/actions';
 import { changedFields, eventToDraft, type EventDraft } from '../lib/draft';
 import { findOccurrence } from '../lib/find-occurrence';
@@ -96,6 +97,7 @@ export function EditSchedule({
   if (!settings) return null;
   return (
     <Page
+      picture={<TrailPicture />}
       title={t(event.kind === 'sleep' ? 'schedule.sleepTitle' : 'schedule.detail.editTitle')}
       backTo={back.back}
       backState={back.origin}

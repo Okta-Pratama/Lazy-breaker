@@ -289,9 +289,9 @@ describe('sinkron pengingat', () => {
       onAction: () => () => undefined,
     });
     await renderApp('/settings/reminders', { platform });
-    expect(await screen.findByText('Pengingat belum menyala')).toBeInTheDocument();
+    expect((await screen.findAllByText('Pengingat belum menyala'))[0]).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Izinkan notifikasi' }));
+    await user.click(await screen.findByRole('button', { name: 'Izinkan notifikasi' }));
     expect(request).toHaveBeenCalledOnce();
     expect(await screen.findByText('Pengingat bisa telat beberapa menit')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Buka pengaturan' })).toBeInTheDocument();

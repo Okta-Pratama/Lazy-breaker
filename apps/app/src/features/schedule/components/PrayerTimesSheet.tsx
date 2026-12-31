@@ -10,6 +10,7 @@ import { formatMinutes } from '@/shared/format-minutes';
 import { SelectField } from '@/shared/SelectField';
 import { SheetActions } from '@/shared/SheetActions';
 import { withCurrent } from '@/shared/with-current';
+import { MosquePicture } from '@/shared/pictures/MosquePicture';
 import { formatClock } from '../lib/time';
 
 /** Selisih dengan masjid biasanya beberapa menit; yang lebih jauh cukup beberapa pilihan. */
@@ -58,7 +59,7 @@ export function PrayerTimesSheet({
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <SheetContent>
-        <SheetHeader closeLabel={t('common.close')}>
+        <SheetHeader picture={<MosquePicture />} closeLabel={t('common.close')}>
           {t('schedule.settings.prayer.times')}
         </SheetHeader>
         <SheetDescription className="mt-0">

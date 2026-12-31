@@ -4,10 +4,11 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Page } from '@/shared/Page';
+import { TrailPicture } from '@/shared/pictures/TrailPicture';
 import { useBackState, type BackState } from '@/shared/use-back-to';
 import { useUndoable } from '@/shared/use-undoable';
 import { applyDeletePlan, type ScheduleRepos } from '../lib/actions';
-import { describeOccurrence, describeRepeat, describeWhen } from '../lib/describe';
+import { describeRepeat, describeWhen, HOURS_CLASS, occurrenceWhen } from '../lib/describe';
 import { findOccurrence } from '../lib/find-occurrence';
 import {
   canCheckIn,
@@ -62,6 +63,7 @@ export function ScheduleDetail({
     );
   }, [event.id, rows, ctx, now]);
 
+  const when = occurrence ? occurrenceWhen(occurrence, ctx.timeZone, locale, t) : null;
   const day = occurrence?.date ?? event.start_date;
   const recurring = event.rrule !== null;
   const isStep = event.kind === 'step';
@@ -94,15 +96,13 @@ export function ScheduleDetail({
   return (
     <Page
       title={event.title}
+      picture={<TrailPicture />}
       backTo={home}
       backState={origin?.origin}
+      above={when?.day}
       description={
         <>
-          <span className="block">
-            {occurrence
-              ? describeOccurrence(occurrence, ctx.timeZone, locale, t)
-              : describeWhen(event, locale, t)}
-          </span>
+          <span className={HOURS_CLASS}>{when ? when.hours : describeWhen(event, locale, t)}</span>
           {recurring && occurrence ? (
             <span className="block">{describeRepeat(event, locale, t)}</span>
           ) : null}

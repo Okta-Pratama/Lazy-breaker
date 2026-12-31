@@ -78,3 +78,4 @@ export { CATEGORIES } from './lib/draft';
 export { sleepEventFields } from './lib/draft';
 // AI Coach: saran "tambah jadwal" membuka form jadwal baru yang sudah terisi.
 export { newScheduleLink } from './lib/prefill';
+export { usePrayerNote, useReminderNote } from './lib/use-settings-note';
