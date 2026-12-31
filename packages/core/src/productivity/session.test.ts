@@ -98,7 +98,8 @@ describe('pengaman lupa matikan (maxSessionHours)', () => {
   it('interaksi terakhir sebelum mulai / sesudah sekarang dijepit', () => {
     expect(checkLongSession({ ...base, lastInteractionAt: t('07:00'), now: t('14:00') })).toEqual({
       state: 'stop',
-      endedAt: t('08:00'),
+      // Server menolak sesi yang berakhir tepat di detik mulainya.
+      endedAt: new Date(t('08:00').getTime() + 1000),
     });
     expect(checkLongSession({ ...base, lastInteractionAt: t('20:00'), now: t('14:00') })).toEqual({
       state: 'stop',
