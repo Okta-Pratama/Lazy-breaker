@@ -21,7 +21,7 @@
 | Waktu | date-fns, @date-fns/tz, rrule, adhan | _(Fase 3)_ |
 | Board | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (DnD); react-markdown (deskripsi kartu, tanpa HTML mentah) | 6.3.1, 10.0.0, 3.2.2; 10.1.0 |
 | Grafik | Digambar sendiri: `shared/DayColumns.tsx` (batang per hari atau jam), `FocusGarden.tsx` + `Plant.tsx` (kebun fokus, SVG), `FocusMap.tsx`, `FocusHoursChart.tsx`. Recharts masih terpasang tetapi tidak diimpor lagi (About #233) | recharts 3.11.3 |
-| Animasi | gsap + @gsap/react (ScrollTrigger, SplitText) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
+| Animasi | gsap + @gsap/react (ScrollTrigger) & lenis: hanya landing; motion: animasi mikro aplikasi | 3.15.1, 2.1.2, 1.3.30, 15.0.1 |
 | Workspace | @excalidraw/excalidraw | 0.18.1 (font di-host sendiri di `/excalidraw-assets/`, tanpa Xiaolai) |
 | Editor buku sendiri | @tiptap/core · pm · starter-kit · extension-list · extension-table | 3.35.3 (MIT); dimuat saat sebuah buku dibuka |
 | Rumus | mathlive · mathjax | 0.111.4 (MIT) · 3.2.2 (Apache-2.0); dimuat saat lembar Rumus dibuka, tersedia offline |
@@ -91,9 +91,10 @@ lazy-breaker/
 │       ├── features/search/        components/SearchSheet (lembar, Ctrl/⌘ K), lib/search (cari di Dexie, tanpa server)
 │       ├── features/settings/      routes/ (Settings = daftar bagian, General, Reminders, Account = Akun & data, Permissions, Help), components/ (SectionList, EmailSheet, PasswordSheet,
 │       │                           ZoneRow, SignOutRow, RejectedChanges, ExportRow, Question), lib/ (use-section-notes = pilihan yang sedang berlaku per bagian, use-save-state = keadaan penyimpanan, rejected = nama perubahan yang ditolak, use-phone-permissions = 8 izin Android, export-account, appearance)
-│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (TodayLine = kamar + garis hari, Features = tiga gambar,
-│       │                           LandingSections = unduhan dan penutup, Sketch = gambar dan bingkai goresan), paper.css = tema kertas,
-│       │                           assets/ (art.json, kertas.webp, bintik.webp, huruf tulisan tangan), dibuat ulang lewat `node apps/app/brand/landing/generate.js`
+│       ├── features/landing/       routes/LandingPage (/welcome, hanya web), components/ (HeroScene = bukit, ayunan, dan langit sesuai jam, Features = jalan setapak,
+│       │                           Devices = laptop dan HP berisi tampilan asli, LandingSections = unduhan dan penutup, Sketch = gambar dan bingkai goresan),
+│       │                           lib/ (sky-path = letak matahari, day-line = sisa hari, use-landing-motion), paper.css = tema kertas, assets/ (art.json, kertas.webp,
+│       │                           bintik.webp, huruf: `node apps/app/brand/landing/generate.js`; app-*.webp = tampilan aplikasi: `e2e/landing-shot.spec.ts`)
 │       ├── features/notebooks/     buku sendiri: routes/NotebookPage, components/ (BookEditor = layar buku, PageView = satu halaman, TextBox, BoxFrame, InkLayer, BookToolbar,
 │       │                           NotebookTile + NotebookCover = buku di rak kayu (shared/Plank, shelf-class), NewNotebook, ShareSheet, PrintBook), lib/ (book-session = simpan + Urungkan, images = gambar offline), notebooks.css
 │       ├── features/spaces/        routes/ (SpacesPage = daftar tim, InvitePage, InviteByIdPage), components/ (JoinByLink, TeamPanel = panel anggota + pengaturan, TeamSettings, MemberFaces = foto bertumpuk, MyInvites, SpaceBadge, · **5C:** routes/TrackingPage, components/(SpaceLiveHost, MemberStatus = titik status di baris anggota, TeamReportSection, TeamPresenceCards), lib/live-store

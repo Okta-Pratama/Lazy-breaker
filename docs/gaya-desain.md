@@ -189,13 +189,13 @@ Tiap halaman ditunjukkan sebelum dan sesudahnya. Gaya ini menjawab T7, T13–T15
 Hanya untuk landing page (About #252). Di dalam aplikasi tetap memakai gaya Garis Ukur sampai pemilik memutuskan lain.
 
 - **Kertas:** putih tulang (`#faf8f3`). Kuningnya hanya noda tua di sebagian pinggir, berselang kiri dan kanan; kertas yang kuning seluruhnya ditolak pemilik (About #253). Bayangan lipatannya sangat halus, bintiknya sedikit dan kebanyakan di pinggir. Percobaan yang lebih lecek ditolak karena mengganggu teks.
-- **Lembar:** gambar dan contoh berada di lembar putih polos (`paper-sheet`), jadi selalu bersih.
 - **Huruf:** tulisan tangan (Excalifont) untuk semua teks, satu ketebalan, paling kecil 16. Berkasnya 25 KB dan disimpan sendiri, tidak diambil dari situs lain.
-- **Goresan:** tombol, garis pemisah, dan gambar ditarik tangan. Garisnya dihitung sekali lewat `apps/app/brand/landing/generate.js`, bukan di browser pengunjung.
-- **Warna:** goresan tinta gelap, tombol utama biru (About #271), biru langit untuk "sekarang" dan keterangan "Segera", krem muda hanya di sebagian isi gambar. Selalu terang, juga saat perangkat memakai tema gelap.
-- **Isi:** pembuka, tiga gambar fitur dengan lima fitur lain di bawahnya, unduhan, dan penutup. Tangkapan layar aplikasi menyusul setelah desain aplikasinya selesai (About #256). Contoh satu hari dan bagian privasi dihapus supaya halamannya ringkas (About #254).
-- **Cerita:** orang yang tidur di pembuka sudah bangun dan bekerja di penutup, di kamar yang sama. Gambar unduhan memperlihatkan laptop, komputer, dan HP dengan isi yang sama (About #255).
-- **Gerak:** gambar digores sekali saat pertama terlihat. Sesudah itu hanya napas, dengkur, dan uap yang bergerak pelan. Gambar fitur ditempel miring dengan selotip dan bergerak saat ditunjuk. Semua gerak mati bila pengunjung meminta "kurangi gerakan".
+- **Goresan:** tombol dan gambar ditarik tangan, dan warnanya digeser sedikit dari garisnya seperti pensil warna. Dihitung sekali lewat `apps/app/brand/landing/generate.js`, bukan di browser pengunjung. Gambar fitur dan pondoknya dibaca dari `shared/pictures`, jadi selalu sama dengan di aplikasi (About #277). Jalankan lagi bila gambar aplikasinya berubah.
+- **Warna:** warna alam (`--art-*`) di dalam gambar, tombol utama biru, tulisan tinta gelap. Selalu terang, juga saat perangkat memakai tema gelap.
+- **Isi:** pembuka, empat fitur utama di sepanjang jalan setapak, empat fitur lain sebaris, unduhan dengan tampilan asli aplikasi, dan penutup. Tidak ada kartu.
+- **Cerita:** orang yang tidur di ayunan di pembuka sudah bangun di penutup, di depan pondok berpintu terbuka yang muncul lagi di halaman daftar.
+- **Tampilan asli aplikasi:** dibuat dengan `LANDING_SHOT=1 pnpm exec playwright test landing-shot` di `apps/app`, memakai akun contoh, satu set per bahasa. Buat ulang bila Hari Ini, Tugas, atau Keuangan berubah.
+- **Gerak:** saat dibuka matahari atau bulan berjalan ke jam pengunjung, jalan setapak muncul mengikuti gulir, dan gambar digores sekali saat pertama terlihat. Sesudah itu hanya napas dan dengkur yang bergerak pelan. Semua gerak mati bila pengunjung meminta "kurangi gerakan".
 - **Teks:** kalimat sehari-hari yang rapi dan langsung jelas. Tidak memakai kalimat kiasan atau yang menyindir pembaca.
 
 ## Bagian yang dipakai di kode

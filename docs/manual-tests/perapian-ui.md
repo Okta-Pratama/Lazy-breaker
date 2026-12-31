@@ -9,10 +9,9 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - Android/Windows: build seperti di `docs/manual-tests/fase-4-produktif.md`.
 
 ## Landing page (web saja)
-- [ ] Buka situs dalam keadaan belum masuk → tampil landing `/welcome` bergaya kertas tua. Jarum birunya berjalan ke jam sekarang, dan jam dinding di gambar menunjuk jam yang sama. Gulir terasa halus.
-- [ ] Tunjuk atau sentuh garis di bawah gambar kamar: jam dan jaraknya dari sekarang tertulis di bawahnya.
-- [ ] Gulir sampai bawah: tiap gambar tergores sendiri saat pertama terlihat, dan gerakannya tidak tersendat di HP.
-- [ ] Di PC, tunjuk ketiga gambar fitur: alarm bergetar, kartu biru pindah ke kolom selesai, isi toples berkurang.
+- [ ] Buka situs dalam keadaan belum masuk → tampil landing `/welcome` bergaya kertas tua. Matahari (siang) atau bulan (malam) berjalan ke jam sekarang, dan jamnya tertulis di dekatnya. Gulir terasa halus.
+- [ ] Gulir sampai bawah: jalan setapak kuning muncul mengikuti gulir, tiap gambar tergores sendiri saat pertama terlihat, dan gerakannya tidak tersendat di HP.
+- [ ] Laptop dan HP di bagian unduhan berisi tampilan aplikasi, dan bahasanya ikut bahasa halaman.
 - [ ] Tema perangkat gelap: landing tetap putih tulang dengan sedikit kuning di pinggir, dan semua teksnya terbaca.
 - [ ] Tautan menu (Fitur, Unduh) melompat ke bagian yang benar dan tidak tertutup header.
 - [ ] **Coba gratis** → halaman daftar akun. Muat ulang → langsung ke aplikasi, tidak kembali ke landing.

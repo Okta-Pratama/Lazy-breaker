@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Landing dengan jalan setapak dan tampilan asli aplikasi (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `features/landing/components/HeroScene.tsx`, `lib/sky-path.ts`: bukit, ayunan, dan matahari atau bulan di jam pengunjung (About #277)
+- `components/Features.tsx`: empat fitur utama di sepanjang jalan setapak, empat fitur lain sebaris
+- `components/{Devices,LandingSections}.tsx`: laptop dan HP berisi tampilan asli aplikasi, penutup dengan pondok
+- `brand/landing/*`: gambar goresan dibuat dari `shared/pictures`; `e2e/landing-shot.spec.ts` membuat tampilan aplikasinya (id dan en)
+- `TodayLine.tsx` (kamar dan garis hari) dihapus
+**Commit:**
+- `23aa44d` feat(landing): satu jalan setapak dengan gambar berwarna dan tampilan asli aplikasi
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1133, app 661, ui 63, dan 21 tes E2E lulus; lint, tipe, dan build web berhasil. Dilihat di sembilan ukuran layar dari 320 sampai 2560 px, siang dan malam, id dan en. Kelancaran gerakannya belum dicoba di HP fisik.
+
 ## 2026-12-31 · Fase 10 · Masuk, Pengaturan, dan semua halaman rincian dengan gambar sendiri (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `shared/pictures/*`, `PictureHead`, `SectionPicture`, `Page` (`picture`, `figure`, `above`): kepala halaman dengan gambar khas tiap topik (About #275)
