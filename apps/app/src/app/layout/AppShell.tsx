@@ -1,6 +1,7 @@
 import { cn } from '@lazy-breaker/ui';
 import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
+import { NoticeHost } from '@/features/notices';
 import { TimerHost } from '@/features/productivity';
 import { SearchHost } from '@/features/search';
 import { MotionProvider, PageTransition } from '@/shared/motion';
@@ -58,6 +59,7 @@ export function AppShell() {
             <Outlet />
           </main>
           <SearchHost />
+          <NoticeHost />
           <UndoToast />
           <ScrollRestoration />
         </div>
@@ -102,6 +104,7 @@ export function AppShell() {
         </main>
         <BottomNav />
         <SearchHost />
+        <NoticeHost />
         <UndoToast />
         <ScrollRestoration />
       </div>

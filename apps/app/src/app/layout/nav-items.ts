@@ -28,7 +28,14 @@ export interface NavItem {
 
 /** Sumber tunggal navigasi, urut sesuai sidebar di 09 §3. */
 export const navItems: readonly NavItem[] = [
-  { key: 'today', path: '/', icon: House, labelKey: 'nav.today', mobile: 'primary' },
+  {
+    key: 'today',
+    path: '/',
+    alsoAt: ['/notices'],
+    icon: House,
+    labelKey: 'nav.today',
+    mobile: 'primary',
+  },
   // Jadwal, tugas dengan timernya, dan buku milikku (About #172, #243).
   {
     key: 'focus',

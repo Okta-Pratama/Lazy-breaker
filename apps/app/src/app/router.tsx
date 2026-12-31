@@ -6,6 +6,7 @@ import { financeRoutes } from '@/features/finance';
 import { guardRoutes } from '@/features/guard';
 import { landingRoutes } from '@/features/landing';
 import { notebooksRoutes } from '@/features/notebooks';
+import { noticesRoutes } from '@/features/notices';
 import { onboardingRoutes } from '@/features/onboarding';
 import { productivityRoutes } from '@/features/productivity';
 import { profileRoutes } from '@/features/profile';
@@ -41,6 +42,7 @@ const protectedRoutes = withErrorBoundary([
   wakeupRoutes,
   coachRoutes,
   searchRoutes,
+  noticesRoutes,
   settingsRoutes,
   profileRoutes,
 ]);

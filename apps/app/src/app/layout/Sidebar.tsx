@@ -1,5 +1,6 @@
 import { cn } from '@lazy-breaker/ui';
 import {
+  Bell,
   CalendarDays,
   Kanban,
   NotebookText,
@@ -12,6 +13,7 @@ import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useProfile } from '@/app/data/hooks';
+import { NoticeBadge, useNoticePanel, useUnreadCount } from '@/features/notices';
 import {
   FOCUS_VIEWS,
   focusViewOf,
@@ -74,17 +76,22 @@ export function Sidebar() {
     `${activeKey ?? `team:${teamId ?? ''}`}/${String(teams.length)}`,
   );
   const { isOpen, groupProps } = useHoverGroup();
+  // Panelnya menempel di tepi sidebar yang kecil, jadi sidebar tidak melebar menutupinya.
+  const still = useNoticePanel((s) => s.open);
   const settings = navItems.filter((i) => i.key === SET_APART);
 
   return (
     <div className="sticky top-0 z-40 hidden h-dvh w-[104px] shrink-0 can-hover:w-[72px] sm:block">
       <aside
         className={cn(
-          'group/side absolute inset-y-0 left-0 flex w-full flex-col overflow-hidden border-r bg-sidebar',
+          'absolute inset-y-0 left-0 flex w-full flex-col overflow-hidden border-r bg-sidebar',
+          !still && 'group/side',
           // Jeda singkat: tidak membuka saat kursor hanya lewat, tidak menutup saat meleset sedikit.
           'can-hover:transition-[width,box-shadow] can-hover:delay-150 can-hover:duration-200 can-hover:ease-out',
-          'can-hover:hover:w-[236px] can-hover:hover:shadow-[8px_0_32px_rgb(0_0_0/0.14)] can-hover:hover:delay-100',
-          'can-hover:has-focus-visible:w-[236px] can-hover:has-focus-visible:shadow-[8px_0_32px_rgb(0_0_0/0.14)]',
+          !still &&
+            'can-hover:hover:w-[236px] can-hover:hover:shadow-[8px_0_32px_rgb(0_0_0/0.14)] can-hover:hover:delay-100',
+          !still &&
+            'can-hover:has-focus-visible:w-[236px] can-hover:has-focus-visible:shadow-[8px_0_32px_rgb(0_0_0/0.14)]',
         )}
       >
         <div className="flex shrink-0 pt-6 pb-6 pl-[37px] can-hover:pl-[21px]">
@@ -100,7 +107,7 @@ export function Sidebar() {
               className="absolute inset-x-0 top-0 h-(--glide-h) translate-y-(--glide-y) rounded-md bg-sky-soft opacity-0 duration-350 ease-out group-data-glide-ready/glide:transition-[translate,opacity] group-data-glide-shown/glide:opacity-100"
             />
             <ul>
-              <li className="mb-4">
+              <li>
                 <button
                   type="button"
                   onClick={openSearch}
@@ -111,6 +118,9 @@ export function Sidebar() {
                   <Search aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
                   <span className={LABEL}>{t('nav.search')}</span>
                 </button>
+              </li>
+              <li className="mb-4">
+                <NoticeButton />
               </li>
               {navItems
                 .filter((i) => i.key !== SET_APART)
@@ -189,6 +199,30 @@ export function Sidebar() {
         </div>
       </aside>
     </div>
+  );
+}
+
+function NoticeButton() {
+  const { t } = useTranslation();
+  const count = useUnreadCount();
+  const open = useNoticePanel((s) => s.open);
+  const setOpen = useNoticePanel((s) => s.setOpen);
+  return (
+    <button
+      type="button"
+      data-notice-bell
+      data-glide-item
+      aria-label={count > 0 ? t('notices.unreadCount', { count }) : t('notices.title')}
+      aria-expanded={open}
+      onClick={() => setOpen(!open)}
+      className={cn(ITEM, 'w-full', open ? 'bg-sky-soft font-medium text-sky' : IDLE)}
+    >
+      <span className="relative shrink-0">
+        <Bell aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <NoticeBadge count={count} />
+      </span>
+      <span className={LABEL}>{t('notices.title')}</span>
+    </button>
   );
 }
 

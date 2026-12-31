@@ -9,6 +9,7 @@ import { TodayReading } from '@/features/books';
 import { AddExpenseButton, TodayFinance } from '@/features/finance';
 import { TodayLeisure } from '@/features/guard';
 import { OpenNotesButton, RecentNotebook, useNotebooks } from '@/features/notebooks';
+import { NoticeBell } from '@/features/notices';
 import {
   AddTaskButton,
   isTracked,
@@ -100,6 +101,7 @@ export function Component() {
             >
               <Search aria-hidden="true" strokeWidth={1.75} />
             </Button>
+            <NoticeBell />
             <Link
               to="/profile"
               aria-label={t('profile.title')}
