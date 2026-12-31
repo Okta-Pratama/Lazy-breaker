@@ -49,6 +49,7 @@ object WakeNotifications {
         )
         return NotificationCompat.Builder(context, RING_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_lb)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(label.ifBlank { context.getString(R.string.wake_ring_title) })
             .setContentText(context.getString(if (buttonOnly) R.string.wake_ring_text_button else R.string.wake_ring_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -72,6 +73,7 @@ object WakeNotifications {
         )
         return NotificationCompat.Builder(context, RING_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_lb)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(context.getString(R.string.wake_muted_title, label))
             .setContentText(context.getString(R.string.wake_muted_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -122,6 +124,7 @@ object WakeNotifications {
                 id,
                 NotificationCompat.Builder(context, INFO_CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat_lb)
+                    .setColor(context.getColor(R.color.notification_accent))
                     .setContentTitle(title)
                     .setContentText(text)
                     .setSilent(silent)

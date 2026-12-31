@@ -2,7 +2,7 @@ import type { Unsubscribe } from '../types';
 
 export type NotificationChannelId =
   'jadwal' | 'sholat' | 'rangkaian' | 'uang' | 'tugas' | 'ruang' | 'coach';
-export type NotificationActionId = 'done' | 'snooze' | 'skip';
+export type NotificationActionId = 'done' | 'snooze' | 'skip' | 'finish' | 'paid';
 
 /** Satu notifikasi terjadwal. Teks sudah jadi (i18n dirakit di aplikasi). */
 export interface PlannedNotification {
@@ -25,6 +25,8 @@ export interface NotificationActionEvent {
   id: number;
   action: 'tap' | NotificationActionId;
   data: Record<string, string>;
+  /** Isi yang tampil, supaya bisa ditunda walau rencananya sudah diganti yang baru. */
+  shown?: { title: string; body: string };
 }
 
 /** Teks tetap dari i18n untuk channel & tombol aksi (Android); platform lain mengabaikan. */

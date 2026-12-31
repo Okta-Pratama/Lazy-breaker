@@ -21,11 +21,20 @@ describe('adapter Android', () => {
       id: 42,
       channelId: 'rangkaian',
       actionTypeId: 'lb-reminder',
+      largeIcon: 'ic_notice_schedule',
       extra: { key: 'e1:2026-12-07' },
       schedule: { allowWhileIdle: true },
     });
     expect(n.schedule?.at?.toISOString()).toBe(item.at);
     expect(toLocalNotification({ ...item, actions: [] }).actionTypeId).toBeUndefined();
+    expect(toLocalNotification({ ...item, channel: 'tugas', actions: ['finish'] })).toMatchObject({
+      actionTypeId: 'lb-task',
+      largeIcon: 'ic_notice_task',
+    });
+    expect(toLocalNotification({ ...item, channel: 'uang', actions: ['paid'] })).toMatchObject({
+      actionTypeId: 'lb-bill',
+      largeIcon: 'ic_notice_money',
+    });
   });
 
   it('replacePlan membatalkan yang tertunda lalu menjadwalkan ulang', async () => {
@@ -51,15 +60,23 @@ describe('adapter Android', () => {
     };
     const port = createAndroidNotifications(plugin as never);
     const seen: unknown[] = [];
+    const alsoSeen: unknown[] = [];
     const off = port.onAction((e) => seen.push(e));
-    await Promise.resolve();
-    listener?.({ actionId: 'done', notification: { id: 42, extra: { key: 'k' } } });
-    listener?.({ actionId: 'tap', notification: { id: 7, extra: null } });
+    const offOther = port.onAction((e) => alsoSeen.push(e));
+    // Ketukan yang membuka aplikasi hanya sampai ke pendengar native pertama, jadi cukup satu.
+    expect(plugin.addListener).toHaveBeenCalledOnce();
+    const shown = { title: 'Mandi', body: '15 menit' };
+    listener?.({ actionId: 'done', notification: { id: 42, extra: { key: 'k' }, ...shown } });
+    listener?.({ actionId: 'tap', notification: { id: 7, extra: null, ...shown } });
     expect(seen).toEqual([
-      { id: 42, action: 'done', data: { key: 'k' } },
-      { id: 7, action: 'tap', data: {} },
+      { id: 42, action: 'done', data: { key: 'k' }, shown },
+      { id: 7, action: 'tap', data: {}, shown },
     ]);
+    expect(alsoSeen).toEqual(seen);
     off();
+    await Promise.resolve();
+    expect(handle.remove).not.toHaveBeenCalled();
+    offOther();
     await Promise.resolve();
     expect(handle.remove).toHaveBeenCalled();
   });
@@ -204,6 +221,7 @@ describe('showNow (notifikasi ruang tim, 11 §4)', () => {
           title: 'Ruang tim',
           body: instant.body,
           channelId: 'ruang',
+          largeIcon: 'ic_notice_team',
           extra: { spaceId: 's1' },
           autoCancel: true,
         },
