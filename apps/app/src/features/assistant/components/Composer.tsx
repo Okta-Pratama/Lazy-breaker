@@ -11,6 +11,7 @@ export function Composer({
   busy,
   canPhoto,
   wide,
+  plans,
   onSend,
 }: {
   /** Asisten masih menjawab; tulisannya tetap bisa disiapkan. */
@@ -18,6 +19,8 @@ export function Composer({
   canPhoto: boolean;
   /** Cukup lebar untuk satu contoh di kolom kosong. */
   wide: boolean;
+  /** Bisa mencatat tugas, jadwal, dan alarm; contohnya ikut berganti. */
+  plans: boolean;
   onSend: (text: string, photo: string | null) => void;
 }) {
   const { t } = useTranslation();
@@ -124,7 +127,9 @@ export function Composer({
               !canPhoto
                 ? 'assistant.composer.textOnly'
                 : wide
-                  ? 'assistant.composer.placeholderWide'
+                  ? plans
+                    ? 'assistant.composer.placeholderPlans'
+                    : 'assistant.composer.placeholderWide'
                   : 'assistant.composer.placeholder',
             )}
             onChange={(e) => setText(e.target.value)}

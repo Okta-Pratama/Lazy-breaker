@@ -2,23 +2,43 @@ import { Button } from '@lazy-breaker/ui';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { MoneyDrafts } from '@/features/finance';
-import type { ThreadEntry } from '../lib/thread';
+import { Link } from 'react-router';
+import type { BackState } from '@/shared/use-back-to';
+import type { EntryOf, SayPage, ThreadEntry } from '../lib/thread';
+import type { PlanStore } from '../lib/use-plans';
 import { DraftResult } from './DraftResult';
+import { PlanResult } from './PlanResult';
 
-type DraftEntry = Extract<ThreadEntry, { kind: 'draft' }>;
+const BACK: BackState = { back: '/assistant' };
+const PAGES: Readonly<Record<SayPage, string>> = {
+  tasks: '/focus?view=boards',
+  schedule: '/focus',
+  alarms: '/guard',
+  finance: '/finance',
+};
 
 /** Percakapan: pesanku di kanan, jawaban Asisten langsung di latar halaman. */
 export function Thread({
   entries,
   thinking,
   money,
+  plans,
+  example,
   onPatch,
+  onPatchPlans,
+  onAnswer,
   onRetry,
 }: {
   entries: readonly ThreadEntry[];
   thinking: boolean;
   money: MoneyDrafts;
-  onPatch: (id: number, patch: Partial<DraftEntry>) => void;
+  plans: PlanStore;
+  /** Kalimat singkat yang tidak memakai jatah. */
+  example: string;
+  onPatch: (id: number, patch: Partial<EntryOf<'draft'>>) => void;
+  onPatchPlans: (id: number, patch: Partial<EntryOf<'plans'>>) => void;
+  /** Pilihan jawaban diketuk. */
+  onAnswer: (text: string, label: string) => void;
   onRetry: (text: string, photo: string | null) => void;
 }) {
   const { t } = useTranslation();
@@ -65,17 +85,54 @@ export function Thread({
                 onPatch={(patch) => onPatch(entry.id, patch)}
               />
             );
+          case 'plans':
+            return (
+              <PlanResult
+                key={entry.id}
+                entry={entry}
+                plans={plans}
+                onPatch={(patch) => onPatchPlans(entry.id, patch)}
+              />
+            );
           case 'ask':
             return (
-              <p key={entry.id} className="max-w-[60ch] wrap-break-word">
-                {entry.reply.question}
-              </p>
+              <div key={entry.id} className="max-w-[60ch]">
+                <p className="wrap-break-word">{entry.question}</p>
+                {/* Setelah dijawab pilihannya hilang: mengetuknya lagi hanya menggandakan catatan. */}
+                {entry.options.length > 0 && i === entries.length - 1 && !thinking ? (
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {entry.options.map(({ label, text }) => (
+                      <Button
+                        key={label}
+                        variant="outline"
+                        className="h-auto min-h-11 min-w-28 py-2 whitespace-normal tabular-nums max-sm:flex-1"
+                        onClick={() => onAnswer(text, label)}
+                      >
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             );
           case 'say': {
-            const { retry } = entry;
+            const { retry, page } = entry;
+            const refused = entry.key === 'cannotDelete' || entry.key === 'cannotChange';
             return (
               <div key={entry.id} className="max-w-[60ch]">
-                <p>{t(`assistant.say.${entry.key}`)}</p>
+                <p>
+                  {t(`assistant.say.${entry.key}${refused && page ? 'On' : ''}`, {
+                    example,
+                    page: page ? t(`assistant.page.${page}`) : '',
+                  })}
+                </p>
+                {page ? (
+                  <Button asChild variant="outline" className="mt-3">
+                    <Link to={PAGES[page]} state={BACK}>
+                      {t('assistant.openPage', { page: t(`assistant.page.${page}`) })}
+                    </Link>
+                  </Button>
+                ) : null}
                 {retry && i === entries.length - 1 ? (
                   <Button
                     variant="outline"

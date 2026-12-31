@@ -34,6 +34,16 @@ export function useSaveAssistant(): (settings: AssistantSettings) => Promise<voi
   );
 }
 
+/** Yang menyalakan ikut menyetujui kemampuan yang sudah dibuka untuknya (13 §1). */
+export const enabledSettings = (plansOpen: boolean): AssistantSettings => ({
+  enabled: true,
+  plans: plansOpen ? true : null,
+  google: true,
+});
+
+/** Dimatikan berarti persetujuannya ditarik; saat dinyalakan lagi ditanya dari awal. */
+export const DISABLED: AssistantSettings = { enabled: false, plans: null, google: false };
+
 /** Menyala atau belum, untuk Pengaturan › Asisten. */
 export function useAssistantNote(): string | undefined {
   const { t } = useTranslation();

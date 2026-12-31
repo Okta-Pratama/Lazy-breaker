@@ -4486,7 +4486,8 @@
       "placeholder": "Write or send a photo",
       "textOnly": "Write your entry",
       "send": "Send",
-      "placeholderWide": "Write or send a photo, for example \"salary received 5 juta\""
+      "placeholderWide": "Write or send a photo, for example \"salary received 5 juta\"",
+      "placeholderPlans": "Write or send a photo, e.g. \"class every Tuesday at 8\""
     },
     "photo": {
       "add": "Add a photo",
@@ -4504,8 +4505,12 @@
       "examples": {
         "lunch": "lunch 25k",
         "salary": "salary received 5 juta",
-        "rent": "rent 1.5 juta yesterday"
-      }
+        "rent": "rent 1.5 juta yesterday",
+        "report": "hand in the report on Monday",
+        "class": "class every Tuesday from 8 to 10",
+        "wake": "wake me at 5 tomorrow"
+      },
+      "bodyPlans": "Write the way you normally would. Several things at once is fine."
     },
     "needsFinance": {
       "title": "Set up Money first",
@@ -4533,17 +4538,26 @@
       "not_money": "For now I can only record money in and money out. Write what it was for and how much.",
       "unreadable": "The total in this photo can't be read. Take it again closer and in better light, or write the amount.",
       "photoSaved": "This photo has already been recorded.",
-      "offline": "Reading this needs the internet. Short entries like \"lunch 25k\" still work offline.",
+      "offline": "Reading this needs the internet. Short entries like \"{{example}}\" still work offline.",
       "error": "No answer from the AI yet. Your allowance was not used.",
       "not_ready": "The Assistant isn't ready on this server. For now, use the form in Money.",
       "wrong_clock": "The date on your device doesn't match the server. Check your date settings, then try again.",
       "no_consent": "Your consent hasn't reached the server yet. Wait a moment, then send again.",
-      "off": "The Assistant is turned off right now. Short entries like \"lunch 25k\" still work.",
-      "budget": "The Assistant is resting until next month. Short entries like \"lunch 25k\" still work.",
+      "off": "The Assistant is turned off right now. Short entries like \"{{example}}\" still work.",
+      "budget": "The Assistant is resting until next month. Short entries like \"{{example}}\" still work.",
       "photos": "You've used today's photos. Write the amount instead, for example \"groceries 87k\".",
-      "messages": "You've used today's messages. Short entries like \"lunch 25k\" still work.",
+      "messages": "You've used today's messages. Short entries like \"{{example}}\" still work.",
       "bad_key": "The AriaRouter key was rejected. Check DEEPSEEK_API_KEY and DEEPSEEK_BASE_URL in Supabase under Edge Functions › Secrets. Only admins see this message.",
-      "no_balance": "The AriaRouter balance has run out. Top it up at router.ariaseta.com. Only admins see this message."
+      "no_balance": "The AriaRouter balance has run out. Top it up at router.ariaseta.com. Only admins see this message.",
+      "setupFinance": "Set up Finance first so there is a pocket for this record.",
+      "cannotDelete": "I can't delete things. You can delete it yourself on its page.",
+      "cannotDeleteOn": "I can't delete things. You can delete it yourself on the {{page}} page.",
+      "cannotChange": "I can't change existing things. You can change it yourself on its page.",
+      "cannotChangeOn": "I can't change existing things. You can change it yourself on the {{page}} page.",
+      "cannot": "I can only add new records of your own. To change or delete existing ones, open their page.",
+      "other": "I can only record tasks, schedules, alarms, and money for now. Try one of those.",
+      "unclear": "I'm not sure what you mean. Write it again with the name, day, and time.",
+      "too_many": "Up to 5 things at once. Send some first, then the rest."
     },
     "rest": {
       "photos": {
@@ -4551,16 +4565,16 @@
         "body": "They refill tomorrow. You can still write below, or use the form."
       },
       "messages": {
-        "title": "You've used today's messages",
-        "body": "They refill tomorrow. Short entries like \"lunch 25k\" still work, or use the form."
+        "title": "Today's messages are used up",
+        "body": "It refills tomorrow. Short sentences like \"{{example}}\" still work below."
       },
       "budget": {
         "title": "The Assistant is resting until next month",
-        "body": "This month's cost limit has been reached. Short entries like \"lunch 25k\" still work, or use the form."
+        "body": "This month's cost limit has been reached. Short entries like \"{{example}}\" still work, or use the form."
       },
       "off": {
         "title": "The Assistant is turned off",
-        "body": "Short entries like \"lunch 25k\" still work, or use the form."
+        "body": "Short entries like \"{{example}}\" still work, or use the form."
       }
     },
     "quota": {
@@ -4568,38 +4582,50 @@
       "photos": "Photos",
       "messages": "Messages",
       "of": "of {{total}}",
-      "note": "Refills tomorrow. Short entries like \"lunch 25k\" don't use your allowance."
+      "note": "It refills tomorrow. Short sentences like \"{{example}}\" don't use it up."
     },
     "able": {
       "title": "What you can record",
       "receipt": "Photos of receipts",
       "out": "Money out",
       "in": "Money in",
-      "disclaimer": "Not financial advice."
+      "disclaimer": "Not financial advice.",
+      "task": "Tasks",
+      "event": "Schedules",
+      "alarm": "Alarms",
+      "money": "Money and receipts",
+      "noDelete": "The assistant can't delete anything."
     },
     "consent": {
       "title": "Turn on the Assistant?",
-      "body": "The Assistant uses DeepSeek AI, through a service called AriaRouter, to read your photos and text.",
+      "body": "The assistant uses AI to read your photos and text, then prepares the record. You review and save it.",
       "sentTitle": "What is sent",
       "sent": {
-        "content": "The photos and text you send here",
-        "pockets": "The names of your money pockets, without the amounts"
-      },
-      "knowTitle": "What you should know",
-      "know": {
-        "storage": "AriaRouter and DeepSeek may store the data outside Indonesia, and we can't guarantee it isn't used to train AI",
-        "photo": "We don't keep your photos",
-        "never": "Don't send ID cards, bank cards, or passwords"
+        "content": "Photos and text you send here",
+        "pockets": "Your finance pocket names, without the amounts",
+        "columns": "Column names on your task board"
       },
       "enable": "Turn on",
       "decline": "Not now",
-      "note": "You can turn it off any time in Settings"
+      "note": "You can turn it off any time in Settings",
+      "bodyPlans": "The assistant uses AI to read your text and photos, then prepares tasks, schedules, alarms, or money records. You review and save them.",
+      "new": "(new)",
+      "notSentTitle": "What is not sent",
+      "notSent": {
+        "content": "Your tasks, schedules, notes, and balances",
+        "team": "Your team's data"
+      },
+      "where": "Sent to Google Gemini. When its free limit runs out, it goes through AriaRouter to DeepSeek instead. Both may store it outside Indonesia and use it to train AI, and people at Google may read it. We don't keep your photos. Never send ID cards, bank cards, passwords, or anything confidential.",
+      "whereDeepSeek": "Sent through AriaRouter to DeepSeek, which may store it outside Indonesia. We don't keep your photos, but we can't guarantee the data isn't used to train AI. Never send ID cards, bank cards, or passwords."
     },
     "settings": {
       "on": "On",
       "enabled": "Assistant on",
-      "enabledNote": "When off, nothing is sent to AriaRouter and DeepSeek",
-      "open": "Open the Assistant"
+      "enabledNote": "When off, nothing is sent to the AI",
+      "open": "Open the Assistant",
+      "plans": "Tasks, schedules, and alarms",
+      "plansNote": "Column names on your task board are sent to the AI",
+      "sent": "What is sent to the AI"
     },
     "limits": {
       "description": "Applies to every user as soon as you save.",
@@ -4613,8 +4639,6 @@
       "userCount_other": "from {{count}} users",
       "left": "The limit is {{budget}}, so {{left}} is left",
       "reached": "The {{budget}} limit has been reached. The Assistant stops until next month or until you raise it.",
-      "enabled": "Assistant on",
-      "enabledNote": "When off, the Assistant stops for everyone",
       "photos": "Photos per person",
       "messages": "Messages per person",
       "perDay": "Every day",
@@ -4623,7 +4647,120 @@
       "privacy": "You only see the totals. Other people's photos and messages never appear here.",
       "offline": "This page needs the internet.",
       "failed": "The allowance can't be loaded yet. Try opening it again in a moment.",
-      "saveFailed": "Not saved yet. Check your internet, then try again."
+      "saveFailed": "Not saved yet. Check your internet, then try again.",
+      "accessTitle": "Who can use it",
+      "access": {
+        "off": "Off",
+        "admin": "Admins only",
+        "all": "Everyone"
+      },
+      "money": {
+        "title": "Money and receipts",
+        "note": "Records money in and out"
+      },
+      "plans": {
+        "title": "Tasks, schedules, and alarms",
+        "note": "Try it yourself before opening it to everyone"
+      },
+      "limitsTitle": "Limits",
+      "peopleTitle": "Individual limits",
+      "pickPerson": "Choose someone",
+      "personQuota": "{{photos}} and {{messages}} a day",
+      "others": "Everyone else follows the limits above.",
+      "nobody": "No one yet. Everyone follows the limits above."
+    },
+    "example": {
+      "money": "lunch 25k",
+      "plans": "alarm jam 5"
+    },
+    "noMessages": "No messages left",
+    "messagesLeft_one": "{{count}} message left",
+    "messagesLeft_other": "{{count}} messages left",
+    "page": {
+      "tasks": "Tasks",
+      "schedule": "Schedule",
+      "alarms": "Alarms",
+      "finance": "Finance"
+    },
+    "openPage": "Open {{page}}",
+    "ask": {
+      "hour": "{{hour}} in the morning or {{hour}} in the afternoon?"
+    },
+    "plans": {
+      "label": "Drafts not saved yet",
+      "kind": {
+        "task": "Task",
+        "event": "Schedule",
+        "alarm": "Alarm"
+      },
+      "kindInline": {
+        "task": "task",
+        "event": "schedule",
+        "alarm": "alarm"
+      },
+      "count": {
+        "task_one": "{{count}} task",
+        "task_other": "{{count}} tasks",
+        "event_one": "{{count}} schedule",
+        "event_other": "{{count}} schedules",
+        "alarm_one": "{{count}} alarm",
+        "alarm_other": "{{count}} alarms"
+      },
+      "intro": {
+        "task_one": "Here is the task.",
+        "task_other": "Here are {{count}} tasks.",
+        "event_one": "Here is the schedule.",
+        "event_other": "Here are {{count}} schedules.",
+        "alarm_one": "Here is the alarm.",
+        "alarm_other": "Here are {{count}} alarms."
+      },
+      "introMixed": "Here are the {{names}}.",
+      "checkDate": "Check the date first.",
+      "range": "{{start}} to {{end}}",
+      "until": "to",
+      "noDue": "no deadline",
+      "due": "due {{when}}",
+      "saved": "Saved: {{what}}",
+      "savedAlarm": "alarm {{when}}",
+      "saveAll": "Save all",
+      "failed": "Nothing was saved. Try again.",
+      "onPhone": "It rings on your phone once Lazybreaker there is online.",
+      "editRow": "Edit {{title}}",
+      "doneRow": "Done editing {{title}}",
+      "removeRow": "Remove {{title}}",
+      "once": "Once",
+      "optional": "Optional",
+      "field": {
+        "kind": "Type",
+        "title": "Name",
+        "repeat": "Days",
+        "time": "Time",
+        "end": "End time",
+        "due": "Deadline",
+        "from": "Starts",
+        "date": "Date",
+        "column": "Column"
+      },
+      "problem": {
+        "title": "Add a name.",
+        "time": "Add a time.",
+        "day": "Add a date.",
+        "past": "That time has passed. Pick another one.",
+        "far": "That date is too far. Pick one within two years."
+      }
+    },
+    "more": {
+      "title": "Want more messages and photos?",
+      "body": "Support Lazybreaker with a donation and we'll raise your limit. Mention your account email when you get in touch.",
+      "action": "Contact Okta",
+      "opens": "Opens oktapratama.my.id",
+      "link": "Get more with a donation"
+    },
+    "again": {
+      "title": "The assistant can now record more",
+      "body": "Besides money, it now handles tasks, schedules, and alarms. Because more is sent, we're asking again.",
+      "accept": "Agree",
+      "decline": "Keep it for money only"
     }
   },
   "users": {

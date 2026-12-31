@@ -2,6 +2,7 @@ import {
   nextOnceDate,
   TONE_SOUNDS,
   type Challenge,
+  type LocalDay,
   type PrayerName,
   type RowOf,
   type WakeupSettings,
@@ -26,6 +27,11 @@ export interface AlarmDraft {
   time: string;
   /** Hari ISO 1–7; kosong = sekali (tanggal dihitung saat disimpan). */
   repeatDays: number[];
+  /**
+   * Tanggal alarm sekali yang dipasang untuk hari tertentu (dari Asisten). Formulirnya tidak punya
+   * isian ini, jadi dibawa apa adanya supaya mengubah namanya tidak memindahkan harinya.
+   */
+  onceDate: LocalDay | null;
   linkedEventId: string | null;
   linkedAnchor: 'start' | 'end';
   linkedPrayer: PrayerName;
@@ -80,6 +86,7 @@ export function defaultDraft(settings: WakeupSettings): AlarmDraft {
     timeMode: 'fixed',
     time: '05:00',
     repeatDays: [1, 2, 3, 4, 5],
+    onceDate: null,
     linkedEventId: null,
     linkedAnchor: 'start',
     linkedPrayer: 'subuh',
@@ -214,6 +221,7 @@ export function draftFromRow(row: AlarmRow, settings: WakeupSettings): AlarmDraf
     timeMode: row.time_mode,
     time: row.alarm_time?.slice(0, 5) ?? base.time,
     repeatDays: [...row.repeat_days].sort((a, b) => a - b),
+    onceDate: row.once_date,
     linkedEventId: row.linked_event_id,
     linkedAnchor: row.linked_anchor ?? base.linkedAnchor,
     linkedPrayer: row.linked_prayer ?? base.linkedPrayer,
@@ -255,13 +263,14 @@ export function draftToRow(
 ): AlarmInput {
   const fixed = draft.timeMode === 'fixed';
   const once = fixed && draft.repeatDays.length === 0;
+  const next = nextOnceDate(draft.time, ctx.now, ctx.timeZone);
   return {
     device_id: null,
     label: draft.label.trim() || ctx.name,
     time_mode: draft.timeMode,
     alarm_time: fixed ? draft.time : null,
     repeat_days: fixed ? [...draft.repeatDays].sort((a, b) => a - b) : [],
-    once_date: once ? nextOnceDate(draft.time, ctx.now, ctx.timeZone) : null,
+    once_date: once ? (draft.onceDate && draft.onceDate > next ? draft.onceDate : next) : null,
     linked_event_id: draft.timeMode === 'linked_event' ? draft.linkedEventId : null,
     linked_anchor: draft.timeMode === 'linked_event' ? draft.linkedAnchor : null,
     linked_prayer: draft.timeMode === 'linked_prayer' ? draft.linkedPrayer : null,

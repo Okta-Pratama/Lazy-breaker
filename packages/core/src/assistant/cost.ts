@@ -33,7 +33,20 @@ export function costMicros(usage: TokenUsage, at: Date): number {
 }
 
 /**
- * Dipesan sebelum bertanya ke AI, lalu diganti biaya sebenarnya. Perkiraan atas untuk satu foto di
- * jam sibuk, supaya permintaan yang bersamaan tidak melewati batas bulanan.
+ * Harga `gemini-3.5-flash-lite` berbayar per sejuta token, termasuk token berpikirnya (dibaca
+ * 2027-01-01, https://ai.google.dev/gemini-api/docs/pricing). Tingkat gratisnya tidak ditagih.
+ * Mengganti `GEMINI_MODEL` berarti angka ini ikut diperiksa.
  */
-export const RESERVED_MICROS = 2000;
+const GEMINI_PRICE = { input: 0.3, output: 2.5 } as const;
+
+export function geminiCostMicros(usage: TokenUsage): number {
+  return Math.ceil(
+    usage.prompt_tokens * GEMINI_PRICE.input + usage.completion_tokens * GEMINI_PRICE.output,
+  );
+}
+
+/**
+ * Dipesan sebelum bertanya ke AI, lalu diganti biaya sebenarnya. Perkiraan atas untuk satu foto
+ * di AI yang paling mahal, supaya permintaan yang bersamaan tidak melewati batas bulanan.
+ */
+export const RESERVED_MICROS = 6000;

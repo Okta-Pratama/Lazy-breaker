@@ -5,9 +5,16 @@
  */
 import { z } from 'zod';
 import { addDays, toLocalDay } from '../time';
-import { costMicros, RESERVED_MICROS, tokenUsageSchema } from './cost';
-import { deepSeekReplySchema, type DeepSeekBody, deepSeekBody } from './prompt';
-import { assistantRequestSchema, checkReply } from './request';
+import { costMicros, geminiCostMicros, RESERVED_MICROS, tokenUsageSchema } from './cost';
+import {
+  deepSeekBody,
+  deepSeekReplySchema,
+  geminiBody,
+  usesPlans,
+  type DeepSeekBody,
+  type GeminiBody,
+} from './prompt';
+import { assistantRequestSchema, checkPlansReply, checkReply } from './request';
 
 /** Hasil memesan jatah (fungsi SQL `assistant_reserve`). */
 export const assistantReserveSchema = z.discriminatedUnion('ok', [
@@ -16,9 +23,22 @@ export const assistantReserveSchema = z.discriminatedUnion('ok', [
 ]);
 export type AssistantReserve = z.infer<typeof assistantReserveSchema>;
 
+/** Dua kemampuan yang disetujui dan dibuka sendiri-sendiri. */
+export interface AssistantAbilities {
+  money: boolean;
+  plans: boolean;
+}
+
 export interface AssistantStore {
-  /** Pengguna sudah menyalakan Asisten di Pengaturan. */
-  hasConsent(userId: string): Promise<boolean>;
+  /** Yang disetujui pengguna di layar penjelasannya. */
+  consent(userId: string): Promise<
+    AssistantAbilities & {
+      /** Setuju juga dikirim ke Google. Yang setuju sebelum ada Gemini hanya memakai DeepSeek. */
+      google: boolean;
+    }
+  >;
+  /** Yang dibuka admin untuk pengguna ini. */
+  access(userId: string): Promise<AssistantAbilities>;
   reserve(userId: string, photo: boolean, reservedMicros: number): Promise<AssistantReserve>;
   settle(result: {
     userId: string;
@@ -31,12 +51,22 @@ export interface AssistantStore {
   }): Promise<void>;
 }
 
+/** AI yang ditanya lebih dulu; kalau jatahnya habis atau gagal, DeepSeek yang menjawab. */
+export interface FirstAi {
+  ask(body: GeminiBody): Promise<unknown>;
+  model: string;
+  /** Tingkat gratis: tidak dihitung ke batas biaya bulanan. */
+  free: boolean;
+}
+
 export interface AssistantDeps {
   store: AssistantStore;
   now: () => Date;
   /** `null` = `DEEPSEEK_API_KEY` belum dipasang. */
   ask: ((body: DeepSeekBody) => Promise<unknown>) | null;
   model: string;
+  /** `null` = `GEMINI_API_KEY` belum dipasang. */
+  gemini: FirstAi | null;
   verifyUser(token: string): Promise<string | null>;
   log?: (message: string) => void;
 }
@@ -75,29 +105,67 @@ export async function handleAssistantRequest(
 
   const parsed = assistantRequestSchema.safeParse(http.body);
   if (!parsed.success) return fail(400, 'invalid_request');
-  const request = parsed.data;
+  const asked = parsed.data;
   // Tanggal dari perangkat boleh beda satu hari karena zona waktu, selebihnya jamnya salah.
   const utcDay = toLocalDay(deps.now(), 'UTC');
-  if (request.today < addDays(utcDay, -1) || request.today > addDays(utcDay, 1)) {
+  if (asked.today < addDays(utcDay, -1) || asked.today > addDays(utcDay, 1)) {
     return fail(400, 'wrong_clock');
   }
 
-  if (!(await deps.store.hasConsent(userId))) return fail(403, 'no_consent');
-  if (!deps.ask) return fail(503, 'not_configured');
+  const [consent, access] = await Promise.all([
+    deps.store.consent(userId),
+    deps.store.access(userId),
+  ]);
+  const photo = asked.photo !== null;
+  // Yang diminta aplikasi, yang disetujui pengguna, dan yang dibuka admin harus sama-sama ada.
+  const agreed = {
+    money: asked.money && consent.money,
+    plans: asked.plans && consent.plans && !photo,
+  };
+  if (!agreed.money && !agreed.plans) return fail(403, 'no_consent');
+  const can = { money: agreed.money && access.money, plans: agreed.plans && access.plans };
+  if (!can.money && !can.plans) return fail(429, 'off');
+  const request = {
+    ...asked,
+    ...can,
+    // Nama yang tidak perlu untuk kemampuan yang dipakai tidak ikut dikirim ke AI.
+    pockets: can.money ? asked.pockets : [],
+    columns: can.plans ? asked.columns : [],
+  };
+  const gemini = consent.google ? deps.gemini : null;
+  if (!deps.ask && !gemini) return fail(503, 'not_configured');
 
-  const photo = request.photo !== null;
   const reserved = await deps.store.reserve(userId, photo, RESERVED_MICROS);
   if (!reserved.ok) return fail(429, reserved.reason);
+
+  const askInOrder = async (): Promise<{ byGemini: boolean; raw: unknown }> => {
+    if (gemini) {
+      try {
+        return { byGemini: true, raw: await gemini.ask(geminiBody(request, gemini.model)) };
+      } catch (error) {
+        // Jatah habis (429), kunci salah, atau tidak menjawab: pengguna tidak perlu tahu bedanya.
+        if (!deps.ask) throw error;
+        const reason = error instanceof Error ? error.message : 'tidak dikenal';
+        deps.log?.(`assistant: pindah dari Gemini ke DeepSeek (${reason})`);
+      }
+    }
+    if (!deps.ask) throw new Error('not_configured');
+    return { byGemini: false, raw: await deps.ask(deepSeekBody(request, deps.model)) };
+  };
 
   let cost = 0;
   let refused: string | undefined;
   let reply: ReturnType<typeof checkReply> = null;
   try {
-    const answer = deepSeekReplySchema.parse(await deps.ask(deepSeekBody(request, deps.model)));
+    const { byGemini, raw } = await askInOrder();
+    const answer = deepSeekReplySchema.parse(raw);
     const usage = tokenUsageSchema.safeParse(answer.usage);
     // Tanpa angka pemakaian biayanya dianggap sebesar yang dipesan, bukan gratis.
-    cost = usage.success ? costMicros(usage.data, deps.now()) : RESERVED_MICROS;
-    reply = checkReply(answer.choices[0]?.message.content ?? '', request);
+    if (byGemini && gemini?.free) cost = 0;
+    else if (!usage.success) cost = RESERVED_MICROS;
+    else cost = byGemini ? geminiCostMicros(usage.data) : costMicros(usage.data, deps.now());
+    const content = answer.choices[0]?.message.content ?? '';
+    reply = usesPlans(request) ? checkPlansReply(content, request) : checkReply(content, request);
     if (!reply) deps.log?.('assistant: jawaban AI tidak bisa dipakai');
   } catch (error) {
     const message = error instanceof Error ? error.message : 'tidak dikenal';

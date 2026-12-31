@@ -12,6 +12,8 @@ export { isTracked, useTrackSchedule } from './lib/use-track-schedule';
 export { finishSession } from './lib/timer-actions';
 export { useTimerStore } from './lib/timer-store';
 export { useNow } from './lib/use-now';
+// Asisten: tugas dari percakapan masuk ke papan yang sama.
+export { usePersonalTasks, type PersonalTasks } from './lib/use-personal-tasks';
 export {
   FOCUS_VIEWS,
   focusViewOf,

@@ -5,6 +5,29 @@
 
 ---
 
+## 2027-01-01 · Fase 10 · Asisten tahap A, jatah perorangan, donasi, dan Gemini (branch `feat/asisten-tahap-a`)
+**Dibuat/diubah:**
+- `packages/core/src/assistant/`: perintah tugas, jadwal, dan alarm yang dibaca di perangkat atau AI; urutan Gemini lalu DeepSeek (About #286, #288)
+- `supabase/migrations/20270102000001_assistant_access.sql`: akses per kemampuan dan daftar jatah perorangan
+- `apps/app/src/features/assistant/`: rancangan yang bisa diubah, persetujuan ulang, kontak donasi (About #287), dan Jatah Asisten
+- `productivity`, `schedule`, `wakeup`: menambah tugas, jadwal, dan alarm tanpa formulir
+- `docs/manual-tests/asisten.md`: 20 kalimat untuk dicoba dengan AI asli
+**Commit:**
+- `395f2d7` feat(assistant): perintah tugas, jadwal, dan alarm dengan akses per kemampuan
+- `4fcd432` feat(app): tambah tugas, jadwal, dan alarm tanpa formulir
+- `176fb7b` feat(assistant): rancangan tugas, jadwal, alarm, jatah perorangan, dan kontak donasi
+- `4c33a59` feat(assistant): tanya Gemini dulu, pindah ke DeepSeek saat jatahnya habis
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1243, app 693, db 140, pgTAP 507 lulus; E2E 21 lulus, 2 dilewati. Layarnya dilihat di PC, HP, dan 320px, terang dan gelap, dengan jawaban AI tiruan. AI asli, Gemini, dan HP fisik belum dicoba. Belum di-push; migration dan fungsinya belum di cloud.
+
+## 2027-01-01 · Fase 10 · Rencana Asisten yang minim risiko (branch `feat/kelola-pengguna`)
+**Dibuat/diubah:**
+- `docs/superpowers/plans/2027-01-01-asisten-semua-fitur.md`: pagar pengaman, batas, dan urutan tahap dari yang paling aman (About #285)
+- Catatan Kelola Pengguna: sudah online, CI, Windows, dan Database di GitHub hijau
+**Commit:**
+- docs: commit dokumen ini sendiri
+**Catatan:** Belum ada kode Asisten yang berubah; menunggu persetujuan pemilik. Commit ini belum di-push.
+
 ## 2027-01-01 · Fase 10 · Kelola Pengguna untuk admin (branch `feat/kelola-pengguna`)
 **Dibuat/diubah:**
 - `supabase/migrations/20270101000001_admin_users.sql`: daftar dan rincian pengguna, jatah Asisten per orang, admin, akun nonaktif, dan riwayat tindakan (About #283)
@@ -15,7 +38,7 @@
 - `1cfdc4d` feat(db): kelola pengguna, jatah Asisten per orang, dan riwayat tindakan admin
 - `eb8f088` feat(settings): halaman Pengguna untuk admin
 - docs: commit dokumen ini sendiri
-**Catatan:** Tes core 1157, app 681, db 140, pgTAP 494 lulus; E2E 21 lulus, 2 dilewati. Penolakan akun nonaktif dan jatah khusus dicoba terhadap Supabase lokal sungguhan. Belum di-push, dan migration-nya belum di cloud.
+**Catatan:** Tes core 1157, app 681, db 140, pgTAP 494 lulus; E2E 21 lulus, 2 dilewati. Penolakan akun nonaktif dan jatah khusus dicoba terhadap Supabase lokal sungguhan. Migration-nya dikirim ke cloud (37/37 cocok), lalu branch di-push dan di-merge ke `main` (`7e8876e`) setelah persetujuan pemilik ("Ya, kirim").
 
 ## 2027-01-01 · Fase 10 · Asisten lewat AriaRouter (branch `feat/asisten`)
 **Dibuat/diubah:**

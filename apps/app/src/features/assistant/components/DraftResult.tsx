@@ -8,9 +8,9 @@ import { formatHistoryDay, formatRupiah, parseRupiah, type MoneyDrafts } from '@
 import { DateRow, SelectRow, TextRow } from '@/shared/SettingRows';
 import { SELECT_CLASS } from '@/shared/SelectField';
 import type { BackState } from '@/shared/use-back-to';
-import type { ThreadEntry } from '../lib/thread';
+import type { EntryOf } from '../lib/thread';
 
-type DraftEntry = Extract<ThreadEntry, { kind: 'draft' }>;
+type DraftEntry = EntryOf<'draft'>;
 const BACK: BackState = { back: '/assistant' };
 
 /**

@@ -70,6 +70,20 @@ describe('draft alarm', () => {
     expect(row).toMatchObject({ once_date: '2026-12-08', repeat_days: [] });
   });
 
+  it('alarm sekali untuk hari tertentu tidak pindah hari saat diubah', () => {
+    const row = {
+      ...meta,
+      ...draftToRow(draftWith({ repeatDays: [], onceDate: '2026-12-20' }), ctx),
+    };
+    expect(row.once_date).toBe('2026-12-20');
+    expect(draftToRow({ ...draftFromRow(row, settings), label: 'Ujian' }, ctx).once_date).toBe(
+      '2026-12-20',
+    );
+    // Tanggal yang sudah lewat tidak dipakai lagi.
+    const old = draftWith({ repeatDays: [], onceDate: '2026-12-01' });
+    expect(draftToRow(old, ctx).once_date).toBe('2026-12-08');
+  });
+
   it('yang wajib hanya jam, atau jadwalnya', () => {
     expect(validateDraft(draftWith({ time: '' }))).toEqual(['timeRequired']);
     expect(validateDraft(draftWith({ timeMode: 'linked_event' }))).toEqual(['eventRequired']);

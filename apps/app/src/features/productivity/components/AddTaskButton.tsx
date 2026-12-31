@@ -2,31 +2,25 @@ import { Button, Sheet, SheetContent, SheetHeader } from '@lazy-breaker/ui';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMySpaces } from '@/features/spaces';
 import { useUndoableAction } from '@/shared/use-undoable';
 import { TentPicture } from '@/shared/pictures/TentPicture';
-import { addQuickTask, type NewTask } from '../lib/add-quick-task';
-import { useBoardRepos, useBoards, useDayOptions } from '../lib/hooks';
-import { useTaskViewStore } from '../lib/task-view-store';
+import type { NewTask } from '../lib/add-quick-task';
+import { useDayOptions } from '../lib/hooks';
+import { usePersonalTasks } from '../lib/use-personal-tasks';
 import { QuickTask } from './QuickTask';
 
 /** Tombol cepat di Hari Ini: menulis tugas pribadi tanpa pindah halaman. */
 export function AddTaskButton() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const spaceId = useMySpaces()?.find((s) => s.kind === 'personal')?.space.id;
-  const boards = useBoards()?.filter((b) => b.space_id === spaceId);
-  const chosenId = useTaskViewStore((s) => (spaceId ? s.boards[spaceId] : undefined));
+  const tasks = usePersonalTasks();
   const options = useDayOptions();
-  const repos = useBoardRepos();
   const undoable = useUndoableAction();
 
   const add = async (task: NewTask) => {
-    if (!repos || !spaceId || !boards) return;
-    const active = boards.filter((b) => !b.is_archived);
-    const board = active.find((b) => b.id === chosenId) ?? active[0];
+    if (!tasks) return;
     await undoable(t('focus.quick.added'), ['boards', 'board_columns', 'cards'], () =>
-      addQuickTask(repos, task, { board, spaceId, existing: boards }, t),
+      tasks.add(task),
     );
     setOpen(false);
   };
@@ -49,7 +43,7 @@ export function AddTaskButton() {
             {t('focus.quick.label')}
           </SheetHeader>
           {/* Dengan tenggat hari ini tugasnya langsung terlihat di halaman ini. */}
-          {options && boards && spaceId ? (
+          {options && tasks ? (
             <QuickTask options={options} onAdd={add} initialDue="today" stacked />
           ) : null}
         </SheetContent>

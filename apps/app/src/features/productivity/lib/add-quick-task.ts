@@ -26,7 +26,13 @@ export const defaultColumns = (t: TFunction): ColumnTitles => [
 export async function addQuickTask(
   repos: BoardRepos,
   { title, dueAt }: NewTask,
-  place: { board: RowOf<'boards'> | undefined; spaceId: string; existing: RowOf<'boards'>[] },
+  place: {
+    board: RowOf<'boards'> | undefined;
+    spaceId: string;
+    existing: RowOf<'boards'>[];
+    /** Kolom yang dipilih; tanpa ini, atau bila sudah tidak ada, kolom pertama. */
+    columnId?: string | null;
+  },
   t: TFunction,
 ): Promise<void> {
   const { board, spaceId, existing } = place;
@@ -41,6 +47,7 @@ export async function addQuickTask(
     (a, b) => a.position - b.position,
   );
   const column =
+    its.find((c) => c.id === place.columnId) ??
     its.find((c) => !c.is_done_column) ??
     (await createColumn(repos, target, t('focus.defaultColumns.todo'), its));
   const inColumn = await repos.cards.list((c) => c.column_id === column.id);
