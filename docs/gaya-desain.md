@@ -109,7 +109,7 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 
 - **Kartu sesedikit mungkin (About #266).** Bagian halaman dipisah judul, jarak, dan garis tipis, langsung di latarnya. Hari Ini, Alarm & Kunci, Pemberitahuan, dan Keuangan tidak memakai kartu putih (About #267).
 - **Pengecualian: papan tugas (About #274).** Tugasnya kotak putih di kolom berlatar tipis, supaya mudah dibedakan. Di papan tim kotaknya memuat foto dan nama yang mengerjakan, dan milikku bertepi biru.
-- Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Halaman lain masih satu panel langit muda per layar. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
+- Satu bidang berwarna per halaman, untuk gambarnya: langit di Hari Ini, jam beker di Alarm & Kunci. Sisanya daftar dengan garis tipis, tanpa kotak di dalam kotak.
 - Yang terpilih memakai langit muda dengan garis tepi biru. Biru penuh hanya untuk tombol utama (T65).
 - Di PC, isi dibagi dua atau tiga kolom supaya nama dan nilainya tidak berjauhan (T27).
 - Formulir pendek di PC muncul di tengah layar, sedangkan detail dan ubah muncul di panel kanan (T7). Di HP tetap dari bawah.
@@ -120,7 +120,8 @@ Krem tidak dipakai lagi (T60). Warna ruang dan sampul buku memakai warna grafik 
 - Lebar isi sama dengan lebar judul halamannya. Halaman tim memakai seluruh lebar layar, karena papannya butuh ruang (About #248). Halaman formulir boleh lebih sempit, tetapi tetap rata kiri.
 - Judul selalu rata dengan isi di bawahnya. Panah kembali di PC menggantung di kiri judul, sejajar baris pertamanya. Di HP panah punya baris sendiri di atas judul, karena tepi layarnya terlalu sempit (T25, T68).
 
-- Baris setelan (About #260): nama dan keterangan pendek di kiri, pilihan selebar 280 px di kanan (`shared/SettingRows.tsx`).
+- **Kepala halaman rincian (About #275):** judul atau angka utama di kiri, gambar kecil milik halaman itu di kanan, keduanya berdiri di satu garis tanah hijau 3 px. Gambarnya satu per topik, jadi halaman yang berbeda tidak terlihat sama. Di PC lebarnya 224 px, di HP paling lebar 144 px. Panel kecil memakai gambar yang sama selebar 96 px di samping judulnya.
+- **Baris isian (About #260, #276):** nama dan keterangan pendek di kiri, nilainya di kanan tanpa kotak, dengan panah kecil. Ikon di depan nama hanya di rincian (tugas, jadwal, rapat). Kotak hanya untuk tulisan panjang dan formulir yang memang diketik.
 
 ### 6. Sidebar PC
 
@@ -212,6 +213,9 @@ Halaman baru cukup menyusun bagian ini, bukan membuat kotak dan jarak sendiri.
 | Baris yang bisa dilipat | `Fold` | `apps/app/src/shared/Fold.tsx` |
 | Tombol dan sakelar | `Button`, `Switch` | `packages/ui/src/components/` |
 | Penanda yang meluncur | `useGlide` | `apps/app/src/shared/use-glide.ts` |
-| Kepala halaman | `Page`, `PageHeader` | `apps/app/src/shared/Page.tsx` |
+| Kepala halaman | `Page`, `PageHeader` (`picture`, `figure`, `above`) | `apps/app/src/shared/Page.tsx` |
+| Kepala bergambar di tempat lain | `PictureHead` | `apps/app/src/shared/PictureHead.tsx` |
+| Gambar tiap topik | `TentPicture`, `TrailPicture`, dan lainnya; warnanya token `--art-*` | `apps/app/src/shared/pictures/` |
+| Baris isian | `SelectRow`, `DateRow`, `TextRow`, `SettingRow` | `apps/app/src/shared/SettingRows.tsx` |
 | Tab dan pilihan | `ChoiceGroup` | `apps/app/src/shared/ChoiceGroup.tsx` |
 | Angka dengan satuannya | `formatMinutes` (spasinya tidak bisa pecah) | `apps/app/src/shared/format-minutes.ts` |

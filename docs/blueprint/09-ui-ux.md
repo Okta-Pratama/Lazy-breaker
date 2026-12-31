@@ -17,7 +17,7 @@ Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan le
 | Font | **Plus Jakarta Sans** (dirancang di Indonesia, lisensi OFL, di-host sendiri), spasi antarkata +0,07 em, judul dirapatkan paling banyak 0,01 em; angka memakai `font-variant-numeric: tabular-nums` |
 | Warna (About #84 → #155 → #161 → #162 → #163 → #271 → #272) | Tema biru dan langit. **Biru #2A6AA3**: tombol utama, "sekarang", isi bilah, cincin fokus. **Langit muda**: panel utama dan yang terpilih. **Biru tua**: tulisan, dan latar di tema gelap. **Warna alam** (kuning, hijau, merah, ungu, merah muda): hanya di dalam gambar khas tiap halaman. Warna grafik redup hanya untuk data. Charcoal, koral di logo, dan krem tidak dipakai lagi |
 | Status | Biru = sekarang, merah = lewat batas, terlambat, bentrok, dan hapus, kuning tua = peringatan. Selesai memakai centang hijau (About #273). Warna milik pengguna (kategori, highlight buku, pos keuangan) hanya tampil sebagai data |
-| Panel & daftar | Paling banyak **satu panel langit muda** per layar, berisi jawaban terpenting halaman itu. Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak. Pengecualian: kartu tugas di papan (About #274) |
+| Panel & daftar | Jawaban terpenting halaman ada di kepalanya: judul atau angka utama di samping gambar khas halaman itu, di atas garis tanah (About #275). Sisanya daftar polos dengan garis tipis, tanpa kotak di dalam kotak. Pengecualian: kartu tugas di papan (About #274) |
 | Garis ukur | Deretan garis tipis yang selalu mewakili data dan selalu punya angka tertulis: tegas = terpakai atau tercapai, pudar = sisa, merah = lewat, jarum biru = sekarang. Bukan hiasan latar |
 | Tema | Terang & gelap (ikut sistem, bisa diganti); di gelap tombol utama abu `#B8B8B8` dengan teks hitam, tanpa krem dan cokelat |
 | Radius (About #165) | Yang ditekan dan diisi 8 px · kartu, panel, dialog & sheet 10 px · lencana 4 px. Lingkaran penuh hanya untuk titik penanda dan sakelar; tanpa pil |
@@ -25,7 +25,7 @@ Disetujui pemilik 2026-12-24 (About #163). Aturan lengkap, contoh gambar, dan le
 | Jarak | Hanya enam: 4 · 8 · 16 · 24 · 40 (antarbagian) · 56 px (tepi dan antarkolom PC). Tepi layar HP 20 px |
 | Teks | Judul boleh turun sampai tiga baris, tidak dipotong "…"; angka dan satuannya selalu sebaris; paling banyak 70 huruf per baris; paling kecil 12 px |
 | Jendela formulir | HP: dari bawah. PC: isian pendek di tengah layar, detail dan ubah di panel kanan. Panel setinggi layar selalu punya tombol tutup |
-| Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (panel merek bermotif di kiri, formulir di kanan); web tanpa sesi selalu membuka landing, yang memakai gaya kertas tua dan goresan tangan sendiri (About #252) |
+| Tata letak PC | Halaman memakai lebar sampai 1280 px; masuk/daftar/onboarding terbagi (pondok kayu di kiri, formulir di kanan, About #275); web tanpa sesi selalu membuka landing, yang memakai gaya kertas tua dan goresan tangan sendiri (About #252) |
 | Gerak | 150–250 ms, ease-out; penanda menu dan tab 350 ms; hormati `prefers-reduced-motion` |
 | Ikon | lucide-react, garis 1,75 |
 

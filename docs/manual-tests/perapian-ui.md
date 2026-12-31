@@ -52,3 +52,11 @@ Centang setelah dicoba; kalau ada yang janggal, catat perangkat, ukuran layar, d
 - [ ] **Jadwal** di HP: tombol di kepala halaman muat satu baris.
 - [ ] **Pengaturan** di HP: kesembilan bagian terlihat tanpa menggulir, dan tiap baris menulis pilihannya sekarang. Buka satu bagian → panah kembali pulang ke daftarnya. Di PC daftarnya tetap di kiri. Selebihnya di `pengaturan.md`.
 - [ ] **Workspace**: template Catatan Kuliah & Rencana Mingguan tidak lagi terpotong ("Judul materi", "Catatan" utuh), juga di papan lama.
+
+## Halaman rincian bergambar (About #275, #276), di HP
+
+- [ ] Buka satu tugas. Judulnya bisa langsung diubah, dan **Tenggat** membuka pemilih tanggal bawaan HP begitu diketuk.
+- [ ] Setelah tanggalnya diisi, jamnya muncul di sampingnya dan juga membuka pemilih jam.
+- [ ] **Keuangan** → catat uang keluar. Papan ketik HP tidak muncul; nominalnya diisi lewat tombol angka di bawah. Ketuk toples untuk memilih posnya.
+- [ ] Buka satu alarm. Ketuk jam besarnya, pemilih jam HP terbuka, dan "Berbunyi …" di bawahnya ikut berubah.
+- [ ] Perbesar huruf HP ke ukuran terbesar, lalu ulangi. Tidak ada tulisan yang terpotong atau keluar layar.

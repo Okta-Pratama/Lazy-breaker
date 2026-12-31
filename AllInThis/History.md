@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-31 · Fase 10 · Masuk, Pengaturan, dan semua halaman rincian dengan gambar sendiri (branch `feat/ux-awam`)
+**Dibuat/diubah:**
+- `shared/pictures/*`, `PictureHead`, `SectionPicture`, `Page` (`picture`, `figure`, `above`): kepala halaman dengan gambar khas tiap topik (About #275)
+- `shared/SettingRows`, `SelectField`: isian berupa baris, bukan kotak (About #276)
+- `features/auth`, `onboarding`: pondok kayu di halaman masuk dan daftar
+- Rincian tugas, jadwal, rapat, catat uang, alarm, Waktu Santai, layar pagi, Saran mingguan, Tim, buku, dan panel kecil
+- `AmountField` diganti `AmountHead`; `MainPanel` dihapus karena tidak dipakai lagi
+**Commit:**
+- `7ba86d5` feat(ui): gambar tiap topik, kepala halaman bergambar, dan baris isian
+- `e0d6fc4` feat(app): masuk, daftar, dan langkah awal dengan pondok kayu
+- `f66a503` feat(schedule): rincian jadwal, rapat, dan formulirnya bergambar
+- `0a31de2` feat(productivity): rincian tugas dan catatan waktu berupa baris
+- `e0bc1e0` feat(finance): catat uang dengan nominal besar dan toples pos
+- `5bec58b` feat(guard): Waktu Santai, alarm, dan layar pagi dengan gambar sendiri
+- `591b011` feat(settings): bagian pengaturan bergambar dan panel kecil seragam
+- `afcde32` feat(app): Tim, Saran mingguan, dan buku memakai kepala bergambar
+- docs: commit dokumen ini sendiri
+**Catatan:** Tes core 1133, app 661, ui 63, dan 21 tes E2E lulus; lint, tipe, dan build web berhasil. Dilihat di lebar 1440, 820, 390, dan 320 px, dengan akun sementara; tema gelap dilihat di 1440 dan 390 px. Belum dicoba di HP fisik (langkahnya di `docs/manual-tests/perapian-ui.md`). APK tidak dibangun ulang karena tidak ada kode native yang berubah.
+
 ## 2026-12-31 · Fase 10 · Produktif dengan gunung, jalan setapak, rak kayu, dan kartu berkotak (branch `feat/ux-awam`)
 **Dibuat/diubah:**
 - `packages/core/src/productivity/day-tasks.ts`: hitungan "tugas hari ini" (selesai, bertenggat, sedang dikerjakan, terlambat)
